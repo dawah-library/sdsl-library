@@ -812,7 +812,7 @@
 "tash": 14,
 "lite": 25,
 "unrev": 22,
-"pending": 2819,
+"pending": 2811,
 "prep_avg": 64.4,
 "prep_done": 0,
 "prep_n": 58,
@@ -834,7 +834,7 @@
 "server_search": false,
 "workflows": 99,
 "api": 14,
-"sw": "sdsl-v406",
+"sw": "sdsl-v407",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
