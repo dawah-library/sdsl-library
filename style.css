@@ -2166,3 +2166,9 @@ svg.pli{width:15px;height:15px;fill:currentColor;margin-inline-start:-2px;transf
 @media (max-width:380px){.top .tools .clk{overflow:visible!important;text-overflow:clip!important;flex:0 0 auto}.top .tools #acctbtn{max-width:44px}.top .tools{gap:3px}.top .tools .clk{padding:4px 6px;font-size:.72rem}.top .brand img{width:36px;height:36px}}
 @media (max-width:340px){.top .tools [data-act=rlang]{display:none}}
 .hdsub{margin:16px 0 4px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--ac,#0b4f43) 18%,transparent);font-size:1rem;color:var(--ac,#0b4f43)}.hdtier{display:block;font-size:.72rem;margin:4px 6px 0}
+.jwhero{background:linear-gradient(135deg,#0f5c4d,#0b3b2e);color:#fff;border-radius:18px;padding:18px 20px;margin:8px 0 14px}.jwhero h2{font-family:Amiri,serif;color:#e8c777;margin:0 0 6px}.jwhero p{margin:4px 0;line-height:1.9}.jwhero .mut{color:#cfe6dd}
+.jwidx h4{margin:10px 0 4px;color:var(--ac)}.jwol{columns:2;column-gap:20px;padding-inline-start:34px;margin:0}.jwol li{break-inside:avoid;padding:3px 0}@media(max-width:640px){.jwol{columns:1}}
+.jwg{font-family:Amiri,serif;margin:22px 0 8px;border-bottom:2px solid #d9ae55;padding-bottom:4px}
+.jwc{border:1px solid rgba(217,174,85,.55);border-radius:16px;padding:12px 14px;margin:10px 0;background:linear-gradient(180deg,rgba(251,246,234,.5),transparent)}.jwc header{display:flex;align-items:center;gap:10px}.jwc h4{margin:0;font-size:1.08rem}
+.jwn{min-width:34px;height:34px;border-radius:50%;background:#0f5c4d;color:#e8c777;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.jwc .hdm{text-align:justify;font-size:1.3rem}.jwm{font-size:.92rem;margin:6px 0}
