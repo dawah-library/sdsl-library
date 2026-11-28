@@ -10,7 +10,7 @@ def shot(name, f, **kw):
 if __name__ == "__main__":
     shot("profile", "profile", t="brand")
     shot("fb-cover", "fb", t="brand", title="أكبر مكتبة رقمية لتراث الدعوة السلفية بمصر", sub="كتب ومقالات وبيانات وفتاوى، بتحقيق وسرعة ومتعة قراءة")
-    shot("yt-banner", "yt", t="brand", title="مكتبة الدعوة السلفية الرقمية", sub="علم وعمل ودعوة، على منهج أهل السنة والجماعة")
+    shot("yt-banner", "yt", t="brand", title="علم وعمل ودعوة", sub="على منهج أهل السنة والجماعة")
     shot("post-book", "post", t="book", title="موسوعة الطلائع", sub="دروس مناسبة لكل عمر من ٦ إلى ٢٠ سنة، بالنص الموثّق من كتب أهل العلم", foot="كراسات المكتبة")
     shot("post-section", "post", t="section", title="الحديث النبوي", sub="اضغط الموضوع فتجد كل أحاديثه في قائمة واحدة مرتبة بالأصح فالأقل")
     shot("post-feature", "post", t="feature", title="هدايات وفوائد الآيات", sub="في المصحف: هدية قصيرة لكل آية من التفاسير المعتمدة، مع التنزيل")
@@ -19,4 +19,6 @@ if __name__ == "__main__":
     shot("story-feature", "story", t="feature", title="كل أحاديث الموضوع في قائمة واحدة", sub="الصحيحان أولًا ثم السنن ثم بقية الكتب")
     shot("x-header", "x", t="brand", title="علم وعمل ودعوة", sub="dawahlibrary.org")
     shot("profile-640", "sm", t="brand")
+    shot("welcome-1080x1080", "sq", t="brand", title="مرحبًا بكم في مكتبة الدعوة السلفية الرقمية", sub="كتب ومقالات وبيانات وفتاوى من تراث الدعوة السلفية بمصر", foot="علم وعمل ودعوة")
+    shot("welcome-1080x1350", "post", t="brand", title="مرحبًا بكم في مكتبة الدعوة السلفية الرقمية", sub="على منهج أهل السنة والجماعة", foot="علم وعمل ودعوة")
     shot("thumb", "thumb", t="feature", title="جولة في مكتبة الدعوة السلفية الرقمية", sub="٥ دقائق تعرّفك بأقسامها")
