@@ -1,6 +1,9 @@
 name: دمج شرح جوامع الكلم
 # دمج شروح العلماء في شرح موحد لكل حديث (tools/jawami_merge.py) بمفاتيح Gemini المحجوزة لجوامع الكلم (دور jawami في tools/gkeys.py)، يدويًا.
 on:
+  push:
+    branches: [main]
+    paths: [data/hadith/jawami-merge-req.txt]
   workflow_dispatch:
     inputs:
       only:
@@ -45,6 +48,7 @@ jobs:
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
           JM_ONLY: ${{ github.event.inputs.only }}
+          JM_REQ: data/hadith/jawami-merge-req.txt
           JM_FORCE: ${{ github.event.inputs.force }}
           JM_MINUTES: "100"
           TJ_MODEL: "gemini-3.7-flash"
