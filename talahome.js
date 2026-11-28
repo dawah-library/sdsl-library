@@ -7,7 +7,11 @@ const TLH = (() => {
   const STG = [["t1", "المستكشفون الصغار", "٥–٨ سنوات • الأساس ١–٢", "🧸", "a1"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس ٣–٦", "🌱", "a2"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان", "🧭", "a3"], ["t4", "الناشئة", "١٥–٢٠ سنة • البداية", "🎓", "a4"]];
   const SERIES = { asas: "الأساس", bunyan: "البنيان", bidaya: "البداية" };
   let H = null; const data = async () => H || (H = await fetch("data/tala-home.json").then(r => r.ok ? r.json() : null).catch(() => null) || { pool: {}, lessons: {}, sub: {} });
-  const st = () => { const s = (S.talaH = S.talaH || {}); s.done = s.done || {}; s.log = s.log || []; return s; };
+  // تقدم كل ابن على حدة (حسابات الأبناء، ٢٨ نوفمبر): S.talaK[معرّف الطفل] — يُزامَن مع جدول tala_kids في حساب الوالد (tala.js)، لا مع بيانات الدخول؛
+  // ويُنقل التقدم القديم المشترك (S.talaH) إلى أول طفل مرة واحدة؛ وبلا ملف طفل يبقى المشترك ويتبع الحساب كما كان (Prefs)
+  const st = () => { const R = (S.talaH = S.talaH || {}), id = (S.tala || {}).cur || (((S.tala || {}).kids || [])[0] || {}).id; let s = R;
+    if (id) { const K = (S.talaK = S.talaK || {}); if (!K[id]) { K[id] = !R.moved && (R.done || R.log) ? { done: R.done || {}, log: R.log || [], stage: R.stage, qd: R.qd } : {}; R.moved = 1; } s = K[id]; }
+    s.done = s.done || {}; s.log = s.log || []; return s; };
   const save = () => { saveS(); try { Prefs.push(); } catch (e) { } };
   const day = () => today();
   const hash = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

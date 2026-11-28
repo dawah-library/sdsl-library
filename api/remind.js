@@ -193,6 +193,29 @@ module.exports = async (req, res) => {
       }
       for (const p of hp || []) await sb(`hifz_plans?user_id=eq.${p.user_id}&matn_id=eq.${encodeURIComponent(p.matn_id)}`, { method: "PATCH", body: JSON.stringify({ last_sent: todayU }) });
     } catch (e) { if (!/hifz_plans/.test(e.message)) console.error("hifz", e.message); log.hifz = "غير مفعّل: " + String(e.message).slice(0, 80); }
+    // متابعة الأبناء في الطلائع (tala_kids، ترحيل 2026-11-28-tala-kids.sql — طلب المدير ٢٨ نوفمبر): الساعة ١٩ بتوقيت القاهرة
+    // تنبيه الوالد إن انقطع ابنه عن الدراسة مدة يختارها (٣ أيام افتراضًا، مرة كل مدة)، وتقرير أسبوعي يوم الجمعة بما أتمه كل ابن
+    if (C.hour === 19 || q.force === "tala") try {
+      const todayU = now.toISOString().slice(0, 10), days = d => d ? Math.floor((now - Date.parse(d)) / 864e5) : null;
+      const K = await sb("tala_kids?select=user_id,kid_id,name,g,lessons,last_at,created_at,remind,remind_days,last_sent,week_sent,wk_base&limit=3000") || []; log.tala = 0;
+      const by = {}, of = u => (by[u] = by[u] || { idle: [], week: [] });
+      for (const k of K) {
+        if (k.remind === false) continue; const rd = k.remind_days || 3, idle = days(k.last_at || k.created_at), since = k.last_sent ? days(k.last_sent) : 99;
+        if (idle !== null && idle >= rd && since >= rd) of(k.user_id).idle.push(Object.assign(k, { idle }));
+        if (C.wd === 5 && k.week_sent !== todayU) of(k.user_id).week.push(k);
+      }
+      const nm = k => k.name;
+      for (const [u, B] of Object.entries(by)) {
+        if (B.idle.length) {
+          await tell([u], "tala", "🌱 الطلائع: تذكير بدرس اليوم", "لم يدرس في الطلائع منذ مدة: " + B.idle.map(k => nm(k) + " (" + k.idle + " يومًا)").join("، ") + ". شجّعه على درس قصير اليوم؛ فالقليل الدائم خير من الكثير المنقطع.", "/talaea/parents", "افتح ركن الوالدين", "tala-idle-" + todayU);
+          for (const k of B.idle) await sb(`tala_kids?user_id=eq.${u}&kid_id=eq.${encodeURIComponent(k.kid_id)}`, { method: "PATCH", body: JSON.stringify({ last_sent: todayU }) }); log.tala++;
+        }
+        if (B.week.length) {
+          await tell([u], "tala", "📊 تقرير الطلائع الأسبوعي", B.week.map(k => nm(k) + ": " + Math.max(0, (k.lessons || 0) - (k.wk_base || 0)) + " قراءة ودرسًا هذا الأسبوع (المجموع " + (k.lessons || 0) + ")").join("؛ ") + ".", "/talaea/parents", "افتح ركن الوالدين", "tala-week-" + todayU);
+          for (const k of B.week) await sb(`tala_kids?user_id=eq.${u}&kid_id=eq.${encodeURIComponent(k.kid_id)}`, { method: "PATCH", body: JSON.stringify({ week_sent: todayU, wk_base: k.lessons || 0 }) }); log.tala++;
+        }
+      }
+    } catch (e) { if (!/tala_kids/.test(e.message)) console.error("tala", e.message); log.tala = "غير مفعّل: " + String(e.message).slice(0, 80); }
     // جديد المكتبة والصوتيات والإذاعة: إعلان يومي (الساعة ١٨ بتوقيت القاهرة) بما أُضيف منذ آخر إعلان
     if (C.hour === 18 || q.force === "new") try {
       const seen = await state("seen");
