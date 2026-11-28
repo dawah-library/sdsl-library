@@ -9,7 +9,7 @@ def shot(name, f, **kw):
                     "--allow-file-access-from-files", "--screenshot=%s/%s.png" % (OUT, name), "--window-size=%d,%d" % (w, h), "file://%s/tpl.html?%s" % (D, q)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 if __name__ == "__main__":
     shot("profile", "profile", t="brand")
-    shot("fb-cover", "fb", t="brand", title="أكبر مكتبة رقمية لتراث الدعوة السلفية بمصر", sub="كتب ومقالات وبيانات وفتاوى، بتحقيق وسرعة ومتعة قراءة")
+    shot("fb-cover", "fb", t="brand", title="أول مكتبة رقمية لتراث الدعوة السلفية بمصر", sub="كتب ومقالات وبيانات وفتاوى، بتحقيق وسرعة ومتعة قراءة")
     shot("yt-banner", "yt", t="brand", title="علم وعمل ودعوة", sub="على منهج أهل السنة والجماعة")
     shot("post-book", "post", t="book", title="موسوعة الطلائع", sub="دروس مناسبة لكل عمر من ٦ إلى ٢٠ سنة، بالنص الموثّق من كتب أهل العلم", foot="كراسات المكتبة")
     shot("post-section", "post", t="section", title="الحديث النبوي", sub="اضغط الموضوع فتجد كل أحاديثه في قائمة واحدة مرتبة بالأصح فالأقل")
