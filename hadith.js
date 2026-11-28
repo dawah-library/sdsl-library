@@ -281,10 +281,16 @@ const HDS = (() => {
   // «جوامع الكلم»: الأحاديث الجامعة وكليات الشريعة (المرحلة الأولى: الأربعون النووية وتتمة ابن رجب) من data/hadith/jawami.json ← tools/jawami_build.py
   let JW = null; const jwget = () => JW || (JW = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami.json").then(r => r.json()).catch(() => []));
   const jwTxt = x => `${x.title}\n\n${x.matn}\n\n${x.rawi ? "الراوي: " + x.rawi + "\n" : ""}${x.tk}\n\n${SITENAME} • الأربعون النووية، الحديث ${toAr(x.n)}`;
+  let JT = null; const jtget = () => JT || (JT = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-term.json").then(r => r.json()).catch(() => null));
+  const jtHtml = T => !T ? "" : `<details class="hfold jwterm"><summary>تحرير المصطلح: ما هي «جوامع الكلم»؟</summary><div><p>${esc(T.origin)} <span class="mut">(${esc(T.origin_src.t)})</span></p>
+    <h4>أقوال العلماء في معناها (بنصوصها من كتب المكتبة)</h4>${T.quotes.map(z => `<blockquote class="jwq"><p>${esc(z.text)}</p><footer><b>${esc(z.who)}</b>، <a href="#/book/${z.id}/${z.page}">${esc(z.book)}، ${esc(z.loc)}</a></footer></blockquote>`).join("")}
+    <h4>خلاصة الأقوال</h4><ul>${T.gist.map(g => `<li>${esc(g)}</li>`).join("")}</ul><p class="jwrule"><b>الضابط في هذا القسم:</b> ${esc(T.rule)}</p>
+    <h4>بحوث وكتب في الموضوع</h4><ul>${T.studies.map(s => `<li><a href="${esc(s.u)}"${s.u[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(s.t)}</a><br><span class="mut">${esc(s.n)}</span></li>`).join("")}</ul></div></details>`;
   async function jawamiView(q) {
-    const D = await jwget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
+    const D = await jwget(), TT = await jtget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
     const grp = [["الأربعون النووية", D.filter(x => x.n <= 42)], ["تتمة ابن رجب (الأحاديث ٤٣ إلى ٥٠)", D.filter(x => x.n > 42)]];
     return `<section class="jwhero"><h2>جوامع الكلم</h2><p>الأحاديث القليلة اللفظ الكثيرة المعنى، وكليات الشريعة التي تدور عليها الأحكام. نبدأ بالأربعين النووية وتتمة ابن رجب، ثم نضيف «جوامع الأخبار» للسعدي واختيارات العلماء.</p><p class="mut">${toAr(D.length)} حديثًا، لكل حديث: عنوان، الراوي، العزو المختصر، المصدر.</p></section>
+    ${jtHtml(TT)}
     <details class="hfold" open><summary>الفهرس</summary><div class="jwidx">${grp.map(([g, l]) => `<h4>${esc(g)}</h4><ol class="jwol">${l.map(x => `<li value="${x.n}"><a href="javascript:void 0" data-act="jwgo" data-n="${x.n}">${esc(x.title)}</a></li>`).join("")}</ol>`).join("")}</div></details>
     ${grp.map(([g, l]) => `<h3 class="jwg">${esc(g)}</h3>${l.map(x => `<article class="jwc" id="jw${x.n}"><header><span class="jwn">${toAr(x.n)}</span><h4>${esc(x.title)}</h4></header>
       <p class="hdm">${esc(x.matn)}</p>
