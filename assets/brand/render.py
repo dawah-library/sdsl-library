@@ -2,7 +2,7 @@
 """يولّد صور المنصات الإعلامية من قالب tpl.html بمقاسات كل منصة (Chrome بلا رأس). الاستعمال: python3 assets/brand/render.py <خرج> """
 import subprocess, sys, os, urllib.parse
 D = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/brand"; os.makedirs(OUT, exist_ok=True)
-SZ = {"sq": (1080, 1080), "post": (1080, 1350), "story": (1080, 1920), "fb": (1640, 624), "yt": (2560, 1440), "thumb": (1280, 720), "profile": (800, 800)}
+SZ = {"sq": (1080, 1080), "post": (1080, 1350), "story": (1080, 1920), "fb": (1640, 624), "yt": (2560, 1440), "thumb": (1280, 720), "profile": (800, 800), "x": (1500, 500), "sm": (640, 640)}
 def shot(name, f, **kw):
     w, h = SZ[f]; q = urllib.parse.urlencode(dict(kw, f=f))
     subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--virtual-time-budget=4000",
@@ -17,4 +17,6 @@ if __name__ == "__main__":
     shot("post-wasiyya", "post", t="wasiyya", title="يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنْكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ", src="المجادلة: ١١ • رياض الصالحين", k="ayah")
     shot("post-news", "post", t="news", title="أضفنا «الجامع الكامل» للأعظمي", sub="١٢ مجلدًا في الحديث الصحيح مرتبة على أبواب الفقه، بنصه المضبوط", foot="جديد المكتبة")
     shot("story-feature", "story", t="feature", title="كل أحاديث الموضوع في قائمة واحدة", sub="الصحيحان أولًا ثم السنن ثم بقية الكتب")
+    shot("x-header", "x", t="brand", title="علم وعمل ودعوة", sub="dawahlibrary.org")
+    shot("profile-640", "sm", t="brand")
     shot("thumb", "thumb", t="feature", title="جولة في مكتبة الدعوة السلفية الرقمية", sub="٥ دقائق تعرّفك بأقسامها")
