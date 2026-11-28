@@ -2,6 +2,15 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-abobakrelkady",
+   "k": "p85835734391017",
+   "u": "https://www.facebook.com/abobakrelkady",
+   "t": 1795895399,
+   "text": "عندما تفقد المعنى من الحياة💔 \nذاكرة_الآلم_الحية#\n#د_أبوبكرالقاضي #بالوعي_ننشر_الطمأنينة  #الصحة_النفسية",
+   "video": true,
+   "at": "2026-11-28T21:50:36.323Z"
+  },
+  {
    "src": "fb-mohamadalazhary1",
    "k": "p30477545810472",
    "u": "https://www.facebook.com/mohamad.alazhary.1/posts/pfbid0c9dVL7Gi4XfHotFM42AbUs47bB2iGHPgbG1TwWLkHXX1uKnnKFNozhBdrKaXHvPSl",
@@ -1279,10 +1288,10 @@
    "wn": 0
   },
   "fb-abobakrelkady": {
-   "at": "2026-11-27T20:55:17.083Z",
+   "at": "2026-11-28T21:50:36.323Z",
    "n": 1,
-   "lastNew": "2026-11-27T20:55:17.083Z",
-   "lastSeen": "2026-11-27T20:55:17.083Z",
+   "lastNew": "2026-11-28T21:50:36.323Z",
+   "lastSeen": "2026-11-28T21:50:36.323Z",
    "wn": 0
   },
   "fb-ehabalsharef": {
@@ -1290,7 +1299,8 @@
    "n": 1,
    "lastNew": "2026-11-27T20:55:43.211Z",
    "lastSeen": "2026-11-27T20:55:43.211Z",
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-ragababomo3awya": {
    "at": "2026-11-27T20:56:09.461Z",
@@ -1470,7 +1480,7 @@
    "lastSeen": "2026-11-28T13:36:49.433Z"
   }
  },
- "wall": "2026-11-28T17:10:20.481Z",
+ "wall": "2026-11-28T21:50:52.880Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -1486,6 +1496,6 @@
   "fb-saidabdelfattahkhairy",
   "fb-khaldalrhym"
  ],
- "lastRun": "2026-11-28T20:05:18.791Z",
- "lastAdded": 2
+ "lastRun": "2026-11-28T21:50:52.961Z",
+ "lastAdded": 1
 }
