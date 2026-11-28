@@ -15,6 +15,8 @@ used=set(DUP.values())
 for dn,s in B.items():
     if dn in used: continue
     y=dict(s);y['tp']=TS[dn];out.append(y)
+ADD=json.load(open('data/hadith/jawami-add.json'))
+for y in ADD: out.append(y)
 json.dump({"topics":TOP,"items":out},open('data/hadith/jawami-u.json','w'),ensure_ascii=False,indent=1)
 from collections import Counter
 print(len(out),sorted(Counter(i['tp'] for i in out).items()))

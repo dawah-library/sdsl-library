@@ -300,7 +300,8 @@ const HDS = (() => {
     ${grp.map(([g, l]) => `<h3 class="jwg">${esc(g)}</h3>${l.map(x => `<article class="jwc" id="jw${x.n}"><header><span class="jwn">${toAr(JWNO[x.n])}</span><h4>${esc(x.title)}</h4></header>
       <p class="hdm">${esc(x.matn)}</p>
       <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${esc(x.rawi)} • ` : ""}<b>العزو:</b> ${esc(x.tk)}</p>
-      <p class="mut">المصدر: <a href="#/book/${x.bk || "arbain"}/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a>${x.alt ? ` • وعند السعدي: <a href="#/book/${x.alt.bk}/${x.alt.page}">${esc(x.alt.title)}</a>` : ""}</p>
+      <p class="mut">المصدر: ${x.nolink ? esc(x.src) : `<a href="#/book/${x.bk || "arbain"}/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a>`}${x.alt ? ` • وعند السعدي: <a href="#/book/${x.alt.bk}/${x.alt.page}">${esc(x.alt.title)}</a>` : ""}</p>
+      ${x.why ? `<p class="jwsk"><span class="jwtag">إدراج</span> ${esc(x.why)}</p>` : ""}
       ${SH[x.n] ? jsHtml(SH[x.n]) : ""}
       ${jwShr(x)}${x.alt ? jwShr(x.alt, x.alt.jbook, x.alt.bk, x.alt.page) : ""}
       <div class="row"><button class="btn s" data-act="jwcopy" data-n="${x.n}">نسخ</button><button class="btn s" data-act="jwshare" data-n="${x.n}">مشاركة</button></div></article>`).join("")}`).join("")}`;
