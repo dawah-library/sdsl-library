@@ -278,6 +278,20 @@ const HDS = (() => {
   }
   // مسند الصحابي: العدد الحقيقي لما نُسب إليه في كتب السنة المعروضة (data/hadith/sahabi ← tools/hadith-sahabi.py)
   const RAWSAH = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/sahabi/" + p, SAHC = {}, saget = p => SAHC[p] || (SAHC[p] = fetch(RAWSAH(p)).then(r => r.json()).catch(() => null));
+  // «جوامع الكلم»: الأحاديث الجامعة وكليات الشريعة (المرحلة الأولى: الأربعون النووية وتتمة ابن رجب) من data/hadith/jawami.json ← tools/jawami_build.py
+  let JW = null; const jwget = () => JW || (JW = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami.json").then(r => r.json()).catch(() => []));
+  const jwTxt = x => `${x.title}\n\n${x.matn}\n\n${x.rawi ? "الراوي: " + x.rawi + "\n" : ""}${x.tk}\n\n${SITENAME} • الأربعون النووية، الحديث ${toAr(x.n)}`;
+  async function jawamiView(q) {
+    const D = await jwget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
+    const grp = [["الأربعون النووية", D.filter(x => x.n <= 42)], ["تتمة ابن رجب (الأحاديث ٤٣ إلى ٥٠)", D.filter(x => x.n > 42)]];
+    return `<section class="jwhero"><h2>جوامع الكلم</h2><p>الأحاديث القليلة اللفظ الكثيرة المعنى، وكليات الشريعة التي تدور عليها الأحكام. نبدأ بالأربعين النووية وتتمة ابن رجب، ثم نضيف «جوامع الأخبار» للسعدي واختيارات العلماء.</p><p class="mut">${toAr(D.length)} حديثًا، لكل حديث: عنوان، الراوي، العزو المختصر، المصدر.</p></section>
+    <details class="hfold" open><summary>الفهرس</summary><div class="jwidx">${grp.map(([g, l]) => `<h4>${esc(g)}</h4><ol class="jwol">${l.map(x => `<li value="${x.n}"><a href="javascript:void 0" data-act="jwgo" data-n="${x.n}">${esc(x.title)}</a></li>`).join("")}</ol>`).join("")}</div></details>
+    ${grp.map(([g, l]) => `<h3 class="jwg">${esc(g)}</h3>${l.map(x => `<article class="jwc" id="jw${x.n}"><header><span class="jwn">${toAr(x.n)}</span><h4>${esc(x.title)}</h4></header>
+      <p class="hdm">${esc(x.matn)}</p>
+      <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${esc(x.rawi)} • ` : ""}<b>العزو:</b> ${esc(x.tk)}</p>
+      <p class="mut">المصدر: <a href="#/book/arbain/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a></p>
+      <div class="row"><button class="btn s" data-act="jwcopy" data-n="${x.n}">نسخ</button><button class="btn s" data-act="jwshare" data-n="${x.n}">مشاركة</button></div></article>`).join("")}`).join("")}`;
+  }
   async function sahabiView(q) {
     const idx = await saget("_index.json"); if (!idx) return '<p class="mut">تعذّر تحميل المسانيد.</p>';
     if (q.sh == null || q.sh === "") return `<p class="mut">العدد الحقيقي لما نُسب إلى كل صحابي في كتب السنة المعروضة هنا (${toAr(idx.reduce((n, x) => n + x[1], 0))} حديثًا لـ${toAr(idx.length)} صحابيًّا معروفًا)، يُحسب من بيانات الكتب نفسها ويتحدث بتحديثها. اضغط الصحابي لتفتح مسنده.</p><div class="hdgl hdun">${idx.map(([n, c, k], i) => `<a href="#/hadith?t=sahabi&sh=${i}">${esc(n)} <span class="mut">${toAr(c)} حديثًا • ${toAr(k)} كتابًا</span></a>`).join("")}</div>`;
@@ -459,6 +473,7 @@ const HDS = (() => {
     else if (t === "sahabi" && !q.s) { side = await sahabiView(q); L = []; }
     else if (t === "sahabi") { const c = {}; L.forEach(x => { const k = x.sah.replace(/^(أمير المؤمنين|أبي|أبى)\s+/, m => m).trim(); if (k) (c[k] = c[k] || []).push(x); });
       if (q.s) L = c[q.s] || []; else side = `<div class="hdgl">${Object.entries(c).sort((a, b) => b[1].length - a[1].length).slice(0, 300).map(([k, l]) => `<a href="${u({ s: k })}">${esc(k)} <span class="mut">${toAr(l.length)}</span></a>`).join("")}</div>`; }
+    if (t === "jawami") { side = await jawamiView(q); L = []; }
     if (t === "kutub") { side = await kutub(q); L = []; }
     if (t === "fav") { side = HDX.favHtml(q.f); L = []; }
     const showList = qq || (t === "book" && q.b) || t === "atraf" || (t === "sahabi" && q.s), pg = Math.max(1, +q.pg || 1), np = Math.max(1, Math.ceil(L.length / PER));
@@ -468,7 +483,7 @@ const HDS = (() => {
     <details class="hfold"><summary>🔎 ابحث عن أي حديث وحكمه في كتب السنة (الموسوعة الحديثية)</summary><div><form class="sbox" data-form="noop" id="hddq"><input name="q" type="search" placeholder="اكتب جزءًا من متن الحديث" aria-label="بحث في الموسوعة الحديثية"><button class="btn p">ابحث</button></form><div id="hddr"></div></div></details>
     <div class="row"><button class="btn s" data-act="hdoff">${offState("hadith", "قسم الحديث")}</button></div>
     <form class="sbox" data-form="noop" id="hdq"><input name="q" type="search" value="${esc(qq)}" placeholder="ابحث بطرف الحديث أو الصحابي أو الباب" aria-label="بحث في الأحاديث"><button class="btn p">بحث</button></form>
-    <div class="tabs" role="tablist">${[["kutub", "كتب السنة"], ["topic", "موضوعي"], ["atraf", "الأطراف (معجمي)"], ["sahabi", "بحسب الصحابي"], ["fav", "⭐ مجلداتي"]].map(([k, n]) => `<a role="tab" aria-selected="${k === t}" href="#/hadith?t=${k}">${n}</a>`).join("")}</div>`;
+    <div class="tabs" role="tablist">${[["kutub", "كتب السنة"], ["topic", "موضوعي"], ["atraf", "الأطراف (معجمي)"], ["sahabi", "بحسب الصحابي"], ["jawami", "جوامع الكلم"], ["fav", "⭐ مجلداتي"]].map(([k, n]) => `<a role="tab" aria-selected="${k === t}" href="#/hadith?t=${k}">${n}</a>`).join("")}</div>`;
     view(HERO + (reading ? "" : TOOLS) + `
     ${((q.g && t !== "topic") || q.b || q.s) ? `<p><a href="#/hadith?t=${t === "book" ? "kutub" : t}">← ${t === "topic" ? "الأبواب" : t === "book" ? "كتب السنة" : "الصحابة"}</a> <b>${esc(q.g ? q.g.split(" › ").slice(-1)[0] : q.b ? BK[q.b] : q.s)}</b></p>` : ""}
     ${side}${reading ? `<section class="hdtoolsb"><h3 class="mut">أدوات قسم الحديث</h3>${TOOLS}</section>` : ""}${showList ? `<p class="mut">${toAr(L.length)} حديثًا</p>${L.slice((pg - 1) * PER, pg * PER).map(card).join("")}${np > 1 ? `<div class="pgn">${pg > 1 ? `<a class="btn s" href="${u(Object.assign({}, q, { pg: pg - 1 }))}">السابقة</a>` : ""}<span class="mut">${toAr(pg)} من ${toAr(np)}</span>${pg < np ? `<a class="btn s" href="${u(Object.assign({}, q, { pg: pg + 1 }))}">التالية</a>` : ""}</div>` : ""}` : ""}`);
@@ -542,6 +557,8 @@ const HDS = (() => {
       Object.entries(L).forEach(([b, v]) => { out.push(RAWK(b + ".json"), RAWL(b + ".json")); for (let i = 0; i < Math.ceil((v.n || 0) / 500); i++) out.push(RAWK(b + "/m" + i + ".json")); if (["abudawud", "tirmidhi", "nasai", "ibnmajah"].includes(b)) out.push(RAWK("").replace("/k/", "/grades/") + b + ".json"); });
       ["arbain", "riyad", "bulugh"].forEach(b => out.push(RAWL(b + ".json"))); for (let i = 0; i < 27; i++) out.push(RAWT(i + ".json")); return out; }, el, "قسم الحديث");
     else if (a === "hdbrief") brief(el.dataset.b, el.dataset.n);
+    else if (a === "jwgo") { const n = el.dataset.n, c = document.getElementById("jw" + n); if (c) { c.scrollIntoView({ block: "start", behavior: "smooth" }); c.classList.add("hrhit"); setTimeout(() => c.classList.remove("hrhit"), 2500); } }
+    else if (a === "jwcopy" || a === "jwshare") jwget().then(D => { const x = D.find(y => String(y.n) === el.dataset.n); if (!x) return; const t = jwTxt(x); if (a === "jwshare" && navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast("نُسخ")); });
     else if (a === "hkcopy") navigator.clipboard.writeText(el.dataset.t + "\n" + SITENAME).then(() => toast("نُسخ"));
     else if (a === "hksharh") hadithSheet(el.dataset.m);
     else if (a === "hdexp") exp(el.dataset.id);
