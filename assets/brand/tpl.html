@@ -1,0 +1,50 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="../fonts/fonts.css"><style>
+:root{--g1:#0b3b2e;--g2:#0f5c4d;--g3:#3fb59a;--gold:#d9ae55;--gold2:#b88a2e;--cream:#f3ead8;--ink:#14231f}
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:"SDSL Noto Naskh Arabic",serif;color:#fff}
+.c{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column;padding:calc(var(--u)*5);background:radial-gradient(120% 90% at 85% 0%,var(--g2) 0%,var(--g1) 62%,#07261d 100%);overflow:hidden}
+.c.light{background:var(--cream);color:var(--ink)}
+.pat{position:absolute;inset:0;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23d9ae55' stroke-width='1.4'><path d='M60 6l14 24 28-4-4 28 24 14-24 14 4 28-28-4-14 24-14-24-28 4 4-28L8 68l24-14-4-28 28 4z'/><circle cx='60' cy='60' r='14'/></g></svg>");background-size:calc(var(--u)*14)}
+.light .pat{opacity:.12}
+.frame{position:absolute;inset:calc(var(--u)*2);border:calc(var(--u)*.35) solid var(--gold);border-radius:calc(var(--u)*2);opacity:.75;pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:calc(var(--u)*2);z-index:2}
+.top img{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:22%}
+.brand{font-family:"SDSL Amiri",serif;font-weight:700;font-size:calc(var(--u)*3.2);line-height:1.2;color:var(--gold)}
+.light .brand{color:var(--gold2)}
+.tag{margin-inline-start:auto;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.7) calc(var(--u)*2.2);border-radius:99px;background:var(--gold);color:#2a1c05;font-weight:700}
+.mid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.5)}
+.ttl{font-family:"SDSL Amiri",serif;font-weight:700;font-size:calc(var(--u)*var(--ts,8.5));line-height:1.45}
+.sub{font-size:calc(var(--u)*3.4);line-height:1.8;opacity:.92}
+.q{font-family:"SDSL Amiri",serif;font-size:calc(var(--u)*var(--ts,6.2));line-height:1.9}
+.q.ay:before{content:"﴿ ";color:var(--gold)}.q.ay:after{content:" ﴾";color:var(--gold)}
+.src{font-size:calc(var(--u)*2.8);color:var(--gold)}.light .src{color:var(--gold2)}
+.rule{width:calc(var(--u)*14);height:calc(var(--u)*.6);background:var(--gold);border-radius:9px}
+.bot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--u)*2.7);opacity:.95;border-top:calc(var(--u)*.25) solid rgba(217,174,85,.5);padding-top:calc(var(--u)*2)}
+.bot b{font-family:Arial,sans-serif;letter-spacing:.04em;direction:ltr}
+.big{align-items:center;text-align:center}
+.big .mid{align-items:center;text-align:center}
+.big .top{justify-content:center;flex-direction:column;text-align:center}
+.big .top img{width:calc(var(--u)*30);height:calc(var(--u)*30)}
+.big .brand{font-size:calc(var(--u)*7)}
+</style></head><body><div class="c" id="c"><div class="pat"></div><div class="frame"></div>
+<div class="top"><img src="../logo-sdsl.png" alt=""><div class="brand">مكتبة الدعوة السلفية الرقمية</div><div class="tag" id="tag"></div></div>
+<div class="mid" id="mid"></div>
+<div class="bot"><span id="foot"></span><b>dawahlibrary.org</b></div></div>
+<script>
+const P=new URLSearchParams(location.search),F={sq:[1080,1080],post:[1080,1350],story:[1080,1920],fb:[1640,624],yt:[2560,1440],thumb:[1280,720],profile:[800,800]};
+const f=P.get("f")||"sq",[w,h]=F[f],c=document.getElementById("c");
+document.documentElement.style.setProperty("--u",(Math.min(w,h*(f==="story"?.72:1))/100)+"px");
+const t=P.get("t")||"feature",L={book:"كراسة",section:"قسم",feature:"ميزة",wasiyya:"وصية علمية",news:"خبر",brand:""};
+const T=P.get("title")||"",S=P.get("sub")||"",R=P.get("src")||"";
+if(["wasiyya","news"].includes(t)&&P.get("light")!=="0")c.classList.add("light");
+document.getElementById("tag").textContent=L[t]||"";if(!L[t])document.getElementById("tag").remove();
+document.getElementById("foot").textContent=P.get("foot")||"أصل علمي موثّق من كتب المكتبة";
+const m=document.getElementById("mid");
+const e=s=>String(s).replace(/[&<>]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[x]));
+if(t==="wasiyya")m.innerHTML=`<div class="q${P.get("k")==="ayah"?" ay":""}" style="--ts:${f==="fb"?3.6:(T.length>120?5.2:6.2)}">${e(T)}</div><div class="rule"></div><div class="src">${e(R)}</div>`;
+else if(t==="brand"){c.classList.add("big");m.innerHTML=`<div class="ttl" style="--ts:6">${e(T)}</div><div class="rule"></div><div class="sub">${e(S)}</div>`}
+else m.innerHTML=`<div class="rule"></div><div class="ttl" style="--ts:${f==="fb"?5.6:(T.length>40?7:8.5)}">${e(T)}</div>${S?`<div class="sub">${e(S)}</div>`:""}`;
+if(f==="fb"||f==="yt"){document.querySelector(".bot").style.display="none"}
+if(f==="profile"){document.querySelector(".top").style.display="none";document.querySelector(".bot").style.display="none";document.querySelector(".frame").style.display="none";m.innerHTML=`<img src="../logo-sdsl.png" style="width:78%;margin:auto;border-radius:20%">`;m.style.alignItems="center"}
+</script></body></html>
