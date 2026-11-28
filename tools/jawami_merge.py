@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = os.path.
 OUT = os.path.join(H, "jawami-merge.json")
 SEC = [("ij", "المعنى الإجمالي"), ("fw", "الهدايات والفوائد"), ("ej", "أوجه الإعجاز النبوي"), ("sr", "أسرار كونه من جوامع الكلم"), ("dn", "دلائل النبوة وكمال السنة"), ("bq", "اشتماله على أبواب الدين أصولًا وفروعًا")]
 if "--offline" not in sys.argv:
-    T.KEYS[:] = gkeys.keys("jawami"); T.POOL = gkeys.Pool(T.KEYS); T.EXH.clear()
+    T.KEYS[:] = gkeys.keys("jawami") + [k for k in gkeys.keys("bulk")[:int(os.environ.get("JM_BORROW", "0") or 0)] if k not in gkeys.keys("jawami")]; T.POOL = gkeys.Pool(T.KEYS); T.EXH.clear()
     T.DEADLINE[0] = time.time() + 60 * float(os.environ.get("JM_MINUTES", "100"))
 
 

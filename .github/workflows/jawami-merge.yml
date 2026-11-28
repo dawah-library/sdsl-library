@@ -51,6 +51,7 @@ jobs:
           JM_REQ: data/hadith/jawami-merge-req.txt
           JM_FORCE: ${{ github.event.inputs.force }}
           JM_MINUTES: "100"
+          JM_BORROW: "4"
           TJ_MODEL: "gemini-3.7-flash"
         run: python3 tools/jawami_merge.py
       - name: الحفظ
