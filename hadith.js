@@ -290,6 +290,9 @@ const HDS = (() => {
       <p class="hdm">${esc(x.matn)}</p>
       <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${esc(x.rawi)} • ` : ""}<b>العزو:</b> ${esc(x.tk)}</p>
       <p class="mut">المصدر: <a href="#/book/arbain/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a></p>
+      ${(x.sb || []).length ? `<div class="jwsb"><b>شرح موجز</b>${x.sb.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(x.jbook)}، ${esc(z.p)})</span></p>`).join("")}</div>` : ""}
+      ${(x.sd || []).length > 1 ? `<details class="jwsd"><summary><b>شرح تفصيلي</b> <span class="mut">(من كلام ابن رجب، بنصه)</span></summary>${x.sd.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(z.p)})</span></p>`).join("")}</details>` : ""}
+      ${x.jp ? `<p class="mut"><a href="#/book/jamiulum/${x.jp}">اقرأ شرح ابن رجب كاملًا (${esc(x.jbook)})</a></p>` : ""}
       <div class="row"><button class="btn s" data-act="jwcopy" data-n="${x.n}">نسخ</button><button class="btn s" data-act="jwshare" data-n="${x.n}">مشاركة</button></div></article>`).join("")}`).join("")}`;
   }
   async function sahabiView(q) {

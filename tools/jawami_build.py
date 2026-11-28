@@ -40,3 +40,23 @@ for n in sorted(best):
     out.append({"n": n, "title": x["title"], "rawi": rawi, "matn": matn, "tk": tk, "fn": x["fn"], "page": x["page"], "src": "الأربعون النووية" if n <= 42 else "تتمة ابن رجب"})
 json.dump(out, open(D + "/data/hadith/jawami.json", "w"), ensure_ascii=False, indent=1)
 print(len(out), "حديثًا", "بلا عنوان:", [x["n"] for x in out if not x["title"]], "بلا راوٍ:", [x["n"] for x in out if not x["rawi"]], "بلا عزو:", [x["n"] for x in out if not x["tk"]])
+
+# ===== الشرح من «جامع العلوم والحكم» لابن رجب: اقتباسات حرفية بصفحاتها، بلا نموذج ذكاء اصطناعي =====
+J = json.load(open(D + "/data/books/jamiulum.json")); jp = J["pages"]; jpl = J["pl"]
+tc = [e for e in J["toc"] if e["t"].startswith("الحديث ")]
+ND = lambda x: re.sub(r"[\u064b-\u0652\u0670\u0640]", "", x)
+def clean(p): return re.sub(r"\s*\(\^[\d٠-٩]+\)", "", p.split("\n____")[0])
+JAM = re.compile(r"جوامع الكلم|أحد الأحاديث|الأحاديث التي يدور|يدور (?:الدين|الإسلام|عليه)|مدار (?:الإسلام|الدين)|ثلث (?:الإسلام|العلم|الدين)|نصف (?:الإسلام|الدين|العلم)|أصل (?:عظيم|من أصول)|قاعدة (?:عظيمة|كلية|جليلة|من قواعد)|حديث عظيم|من أجمع|كلمة جامعة|جمع (?:فيه|النبي)|ربع (?:الإسلام|الدين)|عليه مدار|جامع (?:لأحكام|لها|لكل)")
+QW = re.compile(r"^(?:و|ف)?(?:قوله|قولُه)\b"); EXP = re.compile(r"أي\b|يعني|معناه|إشارة|المراد|المعنى|يدل|فيه")
+for x in out:
+    k = x["n"] - 1; a = tc[k]["p"] - 1; z = (tc[k + 1]["p"] - 1) if k + 1 < len(tc) else len(jp)
+    jam, qw = [], []
+    for i in range(a, z):
+        for t in re.split(r"(?<=[\.؟!])\s+|\n", clean(jp[i])):
+            t = t.strip(); nt = ND(t)
+            if i < a + 12 and 40 <= len(t) <= 480 and JAM.search(nt) and not t.startswith("#"): jam.append({"t": t, "p": jpl[i]})
+            if QW.match(nt) and 60 <= len(t) <= 420 and not t.endswith("؟") and "﴿" not in t[:40]: qw.append({"t": t, "p": jpl[i]})
+    x["sb"] = (jam[:2] or qw[:1]); x["sd"] = qw[:8]; x["jp"] = a + 1; x["jr"] = [a + 1, z]
+    x["jbook"] = "جامع العلوم والحكم لابن رجب"
+json.dump(out, open(D + "/data/hadith/jawami.json", "w"), ensure_ascii=False, indent=1)
+print("شرح موجز:", sum(1 for x in out if x["sb"]), "من", len(out), "| تفصيلي (≥3 فقرات):", sum(1 for x in out if len(x["sd"]) >= 3))
