@@ -118,7 +118,10 @@ def main():
     D = {str(x["n"]): x for x in json.load(open(os.path.join(H, "jawami-u.json"), encoding="utf-8"))["items"]}
     try: M = json.load(open(OUT, encoding="utf-8"))
     except Exception: M = {}
-    only = [x.strip() for x in os.environ.get("JM_ONLY", "").split(",") if x.strip()]
+    _o = os.environ.get("JM_ONLY", "")
+    if not _o and os.environ.get("JM_REQ") and os.path.exists(os.environ["JM_REQ"]):
+        _o = open(os.environ["JM_REQ"], encoding="utf-8").read().strip()
+    only = [x.strip() for x in _o.split(",") if x.strip()]
     todo = [n for n in (only or sorted(SP, key=int)) if n in SP and n in D and (os.environ.get("JM_FORCE") == "1" or only or n not in M)]
     print("المطلوب:", todo, "المفاتيح:", len(T.KEYS), flush=True)
     done = 0; rep = []
