@@ -32,7 +32,7 @@ body{font-family:"SDSL Noto Naskh Arabic",serif;color:#fff}
 <div class="mid" id="mid"></div>
 <div class="bot"><span id="foot"></span><b>dawahlibrary.org</b></div></div>
 <script>
-const P=new URLSearchParams(location.search),F={sq:[1080,1080],post:[1080,1350],story:[1080,1920],fb:[1640,624],yt:[2560,1440],thumb:[1280,720],profile:[800,800]};
+const P=new URLSearchParams(location.search),F={sq:[1080,1080],post:[1080,1350],story:[1080,1920],fb:[1640,624],yt:[2560,1440],thumb:[1280,720],profile:[800,800],x:[1500,500],sm:[640,640]};
 const f=P.get("f")||"sq",[w,h]=F[f],c=document.getElementById("c");
 document.documentElement.style.setProperty("--u",(Math.min(w,h*(f==="story"?.72:1))/100)+"px");
 const t=P.get("t")||"feature",L={book:"كراسة",section:"قسم",feature:"ميزة",wasiyya:"وصية علمية",news:"خبر",brand:""};
@@ -45,6 +45,8 @@ const e=s=>String(s).replace(/[&<>]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[x]
 if(t==="wasiyya")m.innerHTML=`<div class="q${P.get("k")==="ayah"?" ay":""}" style="--ts:${f==="fb"?3.6:(T.length>120?5.2:6.2)}">${e(T)}</div><div class="rule"></div><div class="src">${e(R)}</div>`;
 else if(t==="brand"){c.classList.add("big");m.innerHTML=`<div class="ttl" style="--ts:6">${e(T)}</div><div class="rule"></div><div class="sub">${e(S)}</div>`}
 else m.innerHTML=`<div class="rule"></div><div class="ttl" style="--ts:${f==="fb"?5.6:(T.length>40?7:8.5)}">${e(T)}</div>${S?`<div class="sub">${e(S)}</div>`:""}`;
-if(f==="fb"||f==="yt"){document.querySelector(".bot").style.display="none"}
-if(f==="profile"){document.querySelector(".top").style.display="none";document.querySelector(".bot").style.display="none";document.querySelector(".frame").style.display="none";m.innerHTML=`<img src="../logo-sdsl.png" style="width:78%;margin:auto;border-radius:20%">`;m.style.alignItems="center"}
+if(f==="sm"){f2()}
+if(f==="fb"||f==="yt"||f==="x"){document.querySelector(".bot").style.display="none"}
+function f2(){}
+if(f==="profile"||f==="sm"){document.querySelector(".top").style.display="none";document.querySelector(".bot").style.display="none";document.querySelector(".frame").style.display="none";m.innerHTML=`<img src="../logo-sdsl.png" style="width:78%;margin:auto;border-radius:20%">`;m.style.alignItems="center"}
 </script></body></html>
