@@ -281,13 +281,16 @@ const HDS = (() => {
   // «جوامع الكلم»: الأحاديث الجامعة وكليات الشريعة (المرحلة الأولى: الأربعون النووية وتتمة ابن رجب) من data/hadith/jawami.json ← tools/jawami_build.py
   let JW = null; const jwget = () => JW || (JW = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami.json").then(async r => { const a = await r.json(); let b = []; try { b = await (await fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-saadi.json")).json(); } catch (e) {} return a.concat(b); }).catch(() => []));
   const jwTxt = x => `${x.title}\n\n${x.matn}\n\n${x.rawi ? "الراوي: " + x.rawi + "\n" : ""}${x.tk}\n\n${SITENAME} • ${x.src || "الأربعون النووية"}، الحديث ${toAr(x.dn || x.n)}`;
+  let JS = null; const jsget = () => JS || (JS = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-sharh.json").then(r => r.json()).catch(() => ({})));
+  const JSEC = [["ij", "المعنى الإجمالي"], ["fw", "الفوائد"], ["ej", "ملامح الإعجاز والإيجاز"], ["bq", "الأبواب والقواعد"]];
+  const jsHtml = (s) => { if (!s) return ""; const src = new Map(); const sec = JSEC.filter(([k]) => (s[k] || []).length).map(([k, t]) => `<div class="jws"><h5>${t}</h5>${s[k].map(z => { if (z.k === "sabk") return `<p class="jwsk"><span class="jwtag">سبك</span> ${esc(z.t.replace(/^سبك:\s*/, ""))}</p>`; src.set(z.id + z.loc, z); return `<blockquote class="jwq"><p>${esc(z.t)}</p><footer><b>${esc(z.w)}</b>، <a href="#/book/${z.id}/${z.pg}">${esc(z.bk)}، ${esc(z.loc)}</a></footer></blockquote>`; }).join("")}</div>`).join(""); return `<div class="jwt"><h4 class="jwth">الشرح الموحّد</h4>${sec}<details class="jwsrc"><summary>مصادر الشرح (${toAr(src.size)})</summary><ul>${[...src.values()].map(z => `<li><a href="#/book/${z.id}/${z.pg}">${esc(z.bk)}، ${esc(z.w)}، ${esc(z.loc)}</a></li>`).join("")}</ul><p class="mut">النقول بنصوصها من كتب المكتبة. ما وُسم «سبك» صياغة جامعة من الموقع وليست قولًا لأحد.</p></details></div>`; };
   let JT = null; const jtget = () => JT || (JT = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-term.json").then(r => r.json()).catch(() => null));
   const jtHtml = T => !T ? "" : `<details class="hfold jwterm"><summary>تحرير المصطلح: ما هي «جوامع الكلم»؟</summary><div><p>${esc(T.origin)} <span class="mut">(${esc(T.origin_src.t)})</span></p>
     <h4>أقوال العلماء في معناها (بنصوصها من كتب المكتبة)</h4>${T.quotes.map(z => `<blockquote class="jwq"><p>${esc(z.text)}</p><footer><b>${esc(z.who)}</b>، <a href="#/book/${z.id}/${z.page}">${esc(z.book)}، ${esc(z.loc)}</a></footer></blockquote>`).join("")}
     <h4>خلاصة الأقوال</h4><ul>${T.gist.map(g => `<li>${esc(g)}</li>`).join("")}</ul><p class="jwrule"><b>الضابط في هذا القسم:</b> ${esc(T.rule)}</p>
     <h4>بحوث وكتب في الموضوع</h4><ul>${T.studies.map(s => `<li><a href="${esc(s.u)}"${s.u[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(s.t)}</a><br><span class="mut">${esc(s.n)}</span></li>`).join("")}</ul></div></details>`;
   async function jawamiView(q) {
-    const D = await jwget(), TT = await jtget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
+    const D = await jwget(), TT = await jtget(), SH = await jsget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
     const grp = [["الأربعون النووية", D.filter(x => x.n <= 42)], ["تتمة ابن رجب (الأحاديث ٤٣ إلى ٥٠)", D.filter(x => x.n > 42 && x.n <= 50)], ["جوامع الأخبار للسعدي (بهجة قلوب الأبرار)", D.filter(x => x.n > 100)]];
     return `<section class="jwhero"><h2>جوامع الكلم</h2><p>الأحاديث القليلة اللفظ الكثيرة المعنى، وكليات الشريعة التي تدور عليها الأحكام. نبدأ بالأربعين النووية وتتمة ابن رجب، ثم نضيف «جوامع الأخبار» للسعدي واختيارات العلماء.</p><p class="mut">${toAr(D.length)} حديثًا (٥٠ من الأربعين وتتمتها، و٩٩ من جوامع الأخبار للسعدي)، لكل حديث: عنوان، الراوي، العزو المختصر، المصدر.</p></section>
     ${jtHtml(TT)}
@@ -297,6 +300,7 @@ const HDS = (() => {
       <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${esc(x.rawi)} • ` : ""}<b>العزو:</b> ${esc(x.tk)}</p>
       <p class="mut">المصدر: <a href="#/book/${x.bk || "arbain"}/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a></p>
       ${(x.sb || []).length ? `<div class="jwsb"><b>شرح موجز</b>${x.sb.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(x.jbook)}، ${esc(z.p)})</span></p>`).join("")}</div>` : ""}
+      ${SH[x.n] ? jsHtml(SH[x.n]) : ""}
       ${x.sn ? `<p class="mut">${esc(x.sn)}</p>` : ""}
       ${(x.sd || []).length > 1 || (x.bk && (x.sd || []).length) ? `<details class="jwsd"><summary><b>شرح تفصيلي</b> <span class="mut">(${x.bk ? "من كلام السعدي" : "من كلام ابن رجب"}، بنصه)</span></summary>${x.sd.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(z.p)})</span></p>`).join("")}</details>` : ""}
       ${x.bk ? `<p class="mut"><a href="#/book/${x.bk}/${x.page}">اقرأ شرح السعدي كاملًا (${esc(x.jbook)})</a></p>` : x.jp ? `<p class="mut"><a href="#/book/jamiulum/${x.jp}">اقرأ شرح ابن رجب كاملًا (${esc(x.jbook)})</a></p>` : ""}
