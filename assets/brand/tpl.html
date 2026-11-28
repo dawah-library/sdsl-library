@@ -6,7 +6,7 @@ body{font-family:"SDSL Noto Naskh Arabic",serif;color:#fff}
 .c{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column;padding:calc(var(--u)*5);background:radial-gradient(120% 90% at 85% 0%,var(--g2) 0%,var(--g1) 62%,#07261d 100%);overflow:hidden}
 .c.light{background:radial-gradient(110% 90% at 50% 20%,#fbf6ea 0%,var(--cream) 65%,#e8dcc0 100%);color:var(--ink)}
 .pat{position:absolute;inset:0;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23d9ae55' stroke-width='1.4'><path d='M60 6l14 24 28-4-4 28 24 14-24 14 4 28-28-4-14 24-14-24-28 4 4-28L8 68l24-14-4-28 28 4z'/><circle cx='60' cy='60' r='14'/></g></svg>");background-size:calc(var(--u)*14)}
-.light .pat{opacity:.12}
+.light .pat{opacity:.12}.light .sub{color:#33463f}.light .tag{background:var(--g2);color:#fff}
 .frame{position:absolute;inset:calc(var(--u)*2);border:calc(var(--u)*.35) solid var(--gold);border-radius:calc(var(--u)*2);opacity:.75;pointer-events:none}
 .top{position:relative;display:flex;align-items:center;gap:calc(var(--u)*2);z-index:2}
 .top img{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:22%}
@@ -37,7 +37,7 @@ const f=P.get("f")||"sq",[w,h]=F[f],c=document.getElementById("c");
 document.documentElement.style.setProperty("--u",(Math.min(w,h*(f==="story"?.72:1))/100)+"px");
 const t=P.get("t")||"feature",L={book:"كراسة",section:"قسم",feature:"ميزة",wasiyya:"وصية علمية",news:"خبر",brand:""};
 const T=P.get("title")||"",S=P.get("sub")||"",R=P.get("src")||"";
-if((["wasiyya","news","brand"].includes(t)||f==="profile"||f==="sm")&&P.get("light")!=="0")c.classList.add("light");
+if((["wasiyya","news","brand","book","section","feature"].includes(t)||f==="profile"||f==="sm")&&P.get("light")!=="0")c.classList.add("light");
 document.getElementById("tag").textContent=L[t]||"";if(!L[t])document.getElementById("tag").remove();
 document.getElementById("foot").textContent=P.get("foot")||"أصل علمي موثّق من كتب المكتبة";
 const m=document.getElementById("mid");
