@@ -42,6 +42,7 @@ const TALA = (() => {
   const vis = () => locked() ? D.tracks.filter(t => t[0] === kid().track) : D.tracks;
   const own = k => locked() ? kid().track : k;
   async function show(q, sub) {
+    if (signed() && KS.pulled !== Auth.user.id) kidsPull().then(ch => { if (ch && /^#\/talaea/.test(location.hash) && typeof route === "function") route(); });
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
     await load(); await loadBank(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
     if (sub === "games" && q.g) return game(q.g, q);
@@ -81,14 +82,14 @@ const TALA = (() => {
     <fieldset class="talaav"><legend>اختر صورتك</legend><div class="avs" data-avs>${AVS[x.g === "g" ? "g" : "b"].map((a, i) => `<label><input type="radio" name="av" value="${a}"${(x.av ? x.av === a : !i) ? " checked" : ""}><span>${a}</span></label>`).join("")}</div></fieldset>
     <button class="btn p">${x.id ? "حفظ" : "اشترك وابدأ ⭐"}</button></form>`;
   function regCard() { const k = kid();
-    if (!k) return `<section class="card talaregc"><h3>🌟 اشترك في الطلائع باسمك</h3><p class="mut">سجّل اسمك وقسمك (بنين أو بنات) وعمرك، فيتغير لك القسم: ألوانه، وقدواتك، وأنشطتك ومسابقاتك المناسبة لك، وبطاقة يومية لا تتكرر.</p>${regForm()}<p class="mut" style="font-size:.85rem">تُحفظ البيانات على هذا الجهاز وحده.</p></section>`;
+    if (!k) return `<section class="card talaregc"><h3>🌟 اشترك في الطلائع باسمك</h3><p class="mut">سجّل اسمك وقسمك (بنين أو بنات) وعمرك، فيتغير لك القسم: ألوانه، وقدواتك، وأنشطتك ومسابقاتك المناسبة لك، وبطاقة يومية لا تتكرر.</p>${regForm()}<p class="mut" style="font-size:.85rem">${signed() ? "تُحفظ في حسابك فتتابعها من أي جهاز، ويمكنك إضافة أكثر من ابن وبنت لكل منهم ملفه وتقدمه." : "تُحفظ على هذا الجهاز وحده؛ ولحفظها في حسابك ومتابعة أبنائك من أي جهاز وتلقي تنبيهات دراستهم <a href=\"#/account\">سجّل الدخول</a>."}</p></section>`;
     const others = kids().filter(x => x.id !== k.id), fem = k.g === "g";
     return `<section class="talahi"><span class="av">${esc(k.av || (fem ? "🌸" : "🦁"))}</span><div><b>${fem ? "أهلًا بكِ" : "أهلًا بك"} يا ${esc(k.name)} في ${fem ? "زهرات الطلائع" : "فرسان الطلائع"}</b><small class="mut">${esc((D.tracks.find(t => t[0] === k.track) || [])[1] || "")} • ⭐ ${toAr(st().stars)}</small></div>
       <div class="row">${others.map(x => `<button class="btn s" data-act="talakid" data-id="${x.id}" title="التبديل إلى ${esc(x.name)}">${esc(x.av || "🙂")} ${esc(x.name)}</button>`).join("")}<button class="btn s" data-act="talakidedit">✎ ملفي</button><button class="btn s" data-act="talakidnew">＋ طفل آخر</button></div></section>`; }
   document.addEventListener("change", e => { const r = e.target; if (r.name !== "g" || !r.closest("[data-form=talareg]")) return; const box = r.closest("form").querySelector("[data-avs]"); if (box) box.innerHTML = AVS[r.value].map((a, i) => `<label><input type="radio" name="av" value="${a}"${!i ? " checked" : ""}><span>${a}</span></label>`).join(""); r.closest("form").classList.toggle("is-g", r.value === "g"); });
   document.addEventListener("submit", e => { const f = e.target.closest("[data-form=talareg]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
     const fd = new FormData(f), name = String(fd.get("name") || "").trim().slice(0, 20); if (!name) return; const g = fd.get("g") === "g" ? "g" : "b", age = +fd.get("age") || 8, id = String(fd.get("id") || "");
-    const old = id && kids().find(x => x.id === id), x = Object.assign(old || { id: Date.now().toString(36) }, { name, g, age, track: ageTrack(age), av: String(fd.get("av") || AVS[g][0]) });
+    const old = id && kids().find(x => x.id === id), x = Object.assign(old || { id: Date.now().toString(36) }, { name, g, age, track: ageTrack(age), av: String(fd.get("av") || AVS[g][0]), at: Date.now() });
     if (!old) kids().push(x); st().cur = x.id; saveS(); if (typeof closeSheet === "function") closeSheet(); if (typeof TSFX !== "undefined") TSFX.done(); location.hash = "#/talaea"; show({}, ""); }, true);
   const view_ = h => { view(h); if (/class="talawin"/.test(h) && (typeof TSFX !== "undefined")) TSFX.done(); };
   function track(k) {
@@ -408,6 +409,48 @@ const TALA = (() => {
   const kids = () => (st().kids = st().kids || []);
   const kid = () => kids().find(x => x.id === st().cur) || kids()[0] || null;
   const prog = () => { const k = kid(), id = k ? k.id : "_"; st().p = st().p || {}; return st().p[id] = st().p[id] || { done: {}, notes: {}, mins: 0 }; };
+  /* ---------- حسابات الأبناء (طلب المدير، ٢٨ نوفمبر): لكل ابن أو بنت ملفه ومرحلته وتقدمه، يُحفظ في حساب الوالد إن كان داخلًا
+     (جدول tala_kids، ترحيل 2026-11-28-tala-kids.sql) فيتابعه من أي جهاز، ويصله تنبيه إن انقطع ابنه عن الدراسة وتقرير أسبوعي (api/remind.js).
+     بلا حساب: على هذا الجهاز وحده كما كان. الدمج عند السحب: اتحاد ما أُنجز على الأجهزة، وأحدث تعديل للملف. ---------- */
+  const KS = { pulled: null, sig: "", known: new Set(), cnt: {}, t: null };
+  const signed = () => typeof Auth !== "undefined" && Auth.sb && Auth.user;
+  const migH = () => { const R = S.talaH || {}, k0 = kids()[0]; if (k0 && !R.moved && (R.done || R.log)) { const K = (S.talaK = S.talaK || {}); if (!K[k0.id]) K[k0.id] = { done: R.done || {}, log: R.log || [], stage: R.stage, qd: R.qd }; R.moved = 1; S.talaH = R; saveS(); } };  // كما في talahome.js
+  const hOf = id => { const K = (S.talaK = S.talaK || {}); return K[id] = K[id] || {}; };
+  const nDone = id => { const p = (st().p || {})[id] || {}, h = ((S.talaK || {}))[id] || {}; return Object.keys(p.done || {}).length + Object.values(h.done || {}).reduce((n, a) => n + (a || []).length, 0); };
+  const ksig = () => JSON.stringify([kids(), st().p || {}, S.talaK || {}]);
+  const union = (a, b) => [...new Set([].concat(a || [], b || []))];
+  async function kidsPull() {
+    if (!signed() || KS.pulled === Auth.user.id) return false; KS.pulled = Auth.user.id; migH();
+    try {
+      const { data, error } = await Auth.sb.from("tala_kids").select("*"); if (error || !data) return false; let ch = false;
+      data.forEach(r => { KS.known.add(r.kid_id); KS.cnt[r.kid_id] = r.lessons || 0; let x = kids().find(k => k.id === r.kid_id);
+        if (!x) { x = { id: r.kid_id }; kids().push(x); ch = true; }
+        if (!x.at || Date.parse(r.updated_at) > x.at) { Object.assign(x, { name: r.name, g: r.g || x.g, age: r.age || x.age, track: r.track || x.track, av: r.av || x.av, rm: r.remind !== false, rd: r.remind_days || 3 }); ch = true; }
+        const P = (r.prog || {}).p || {}, H = (r.prog || {}).h || {}, p = (st().p = st().p || {})[r.kid_id] = st().p[r.kid_id] || { done: {}, notes: {}, mins: 0 }, h = hOf(r.kid_id);
+        p.done = Object.assign({}, P.done || {}, p.done); p.notes = Object.assign({}, P.notes || {}, p.notes); p.mins = Math.max(p.mins || 0, P.mins || 0);
+        h.done = h.done || {}; Object.entries(H.done || {}).forEach(([k, v]) => h.done[k] = union(h.done[k], v)); if (!h.stage && H.stage) h.stage = H.stage;
+        const lg = (h.log || []).concat(H.log || []), seen = new Set(); h.log = lg.filter(z => { const kk = z.q + z.at; if (seen.has(kk)) return false; seen.add(kk); return true; }).slice(-400);
+      });
+      if (!st().cur && kids().length) { st().cur = kids()[0].id; ch = true; }
+      saveS(); KS.sig = ""; kidsPush(); return ch;
+    } catch (e) { return false; }
+  }
+  async function kidsPush() {
+    if (!signed() || KS.pulled !== Auth.user.id) return; const sg = ksig(); if (sg === KS.sig) return; KS.sig = sg;
+    try {
+      const uid = Auth.user.id, now = new Date().toISOString(), ids = kids().map(x => x.id);
+      const rows = kids().map(x => { const n = nDone(x.id), p = (st().p || {})[x.id] || {}, h = ((S.talaK || {}))[x.id] || {};
+        const r = { user_id: uid, kid_id: x.id, name: String(x.name || "").slice(0, 40), g: x.g === "g" ? "g" : "b", age: Math.min(25, Math.max(3, +x.age || 8)), track: x.track || null, av: x.av || null,
+          prog: { p: { done: p.done || {}, notes: p.notes || {}, mins: p.mins || 0 }, h: { done: h.done || {}, stage: h.stage || null, log: (h.log || []).slice(-150) } }, lessons: n, mins: p.mins || 0,
+          remind: x.rm !== false, remind_days: Math.min(14, Math.max(1, +x.rd || 3)), updated_at: now };
+        if (n > (KS.cnt[x.id] ?? -1)) { if (KS.cnt[x.id] !== undefined) r.last_at = now; KS.cnt[x.id] = n; } return r; });
+      if (rows.length) { const { error } = await Auth.sb.from("tala_kids").upsert(rows, { onConflict: "user_id,kid_id" }); if (error) { KS.sig = ""; return; } }
+      const gone = [...KS.known].filter(id => !ids.includes(id)); KS.known = new Set(ids);
+      if (gone.length) await Auth.sb.from("tala_kids").delete().eq("user_id", uid).in("kid_id", gone);
+    } catch (e) { KS.sig = ""; }
+  }
+  setInterval(() => { if (document.visibilityState === "visible") kidsPush(); }, 15000);
+  addEventListener("pagehide", () => kidsPush());
   const keyOf = it => it.a ? "a:" + it.a : "b:" + it.b + ":" + it.p;
   const itTitle = it => { if (it.a) { const b = B(it.a); return b ? b.title : null; } const b = B(it.b); return b ? (b.setTitle || b.title) + " — ص " + toAr(it.p) + (it.q > it.p ? "–" + toAr(it.q) : "") : null; };
   const itHref = it => it.a ? "#/book/" + encodeURIComponent(it.a) + "/1" : "#/book/" + encodeURIComponent(it.b) + "/" + it.p;
@@ -434,8 +477,10 @@ const TALA = (() => {
   }
   async function parents() {
     const P_ = await plan(), k = kid();
-    const rows = kids().map(x => { const p = (st().p || {})[x.id] || { done: {}, notes: {}, mins: 0 }, n = Object.keys(p.done).length;
-      return `<div class="talait"><b>${esc(x.av || "🙂")} ${esc(x.name)}</b><span class="mut">${esc((D.tracks.find(t => t[0] === x.track) || [])[1] || "")} • ${toAr(n)} قراءة • ${toAr(p.mins || 0)} دقيقة</span>
+    migH(); if (signed()) await kidsPull();
+    const rows = kids().map(x => { const p = (st().p || {})[x.id] || { done: {}, notes: {}, mins: 0 }, n = Object.keys(p.done).length, h = ((S.talaK || {}))[x.id] || {}, hd = Object.values(h.done || {}).reduce((m, a) => m + (a || []).length, 0), bd = ((h.done || {}).t4 || []).filter(d => /^bd:/.test(d)).length;
+      return `<div class="talait"><b>${esc(x.av || "🙂")} ${esc(x.name)}</b><span class="mut">${esc((D.tracks.find(t => t[0] === x.track) || [])[1] || "")} • ${toAr(x.age || "")} سنة • ${toAr(n)} قراءة • ${toAr(hd)} درسًا من المنهج${bd ? " (منها " + toAr(bd) + " من «البداية»)" : ""} • ${toAr(p.mins || 0)} دقيقة</span>
+        ${signed() ? `<label class="inl"><input type="checkbox" data-act="talarm" data-id="${x.id}"${x.rm !== false ? " checked" : ""}> نبّهني إن انقطع عن الدراسة</label> <select data-act="talard" data-id="${x.id}">${[2, 3, 5, 7].map(d => `<option value="${d}"${(x.rd || 3) === d ? " selected" : ""}>${toAr(d)} أيام</option>`).join("")}</select>` : ""}
         <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>
         ${Object.entries(p.notes).slice(-8).map(([kk, v]) => `<p class="mut talanote">💭 «${esc(v)}» — ${esc(itTitle(kk.startsWith("a:") ? { a: kk.slice(2) } : { b: kk.split(":")[1], p: +kk.split(":")[2] }) || "")}</p>`).join("")}`; }).join("");
     view_(head("ركن الوالدين", true) + `<h2 class="talat">👪 ركن الوالدين</h2>
@@ -444,7 +489,8 @@ const TALA = (() => {
       <label class="inl"><input type="checkbox" data-act="talaallst"${st().allst ? " checked" : ""}> إظهار المراحل الأخرى للطفل (الأصل: لا يرى إلا مرحلة عمره)</label>
       <h3>متابعة الأطفال</h3>${rows || '<p class="mut">لا ملفات أطفال بعد.</p>'}
       <h3>مقالات في تربية الأبناء</h3><div class="list">${(P_.parents || []).map(id => B(id)).filter(Boolean).reverse().slice(0, 20).map(bookCard).join("")}</div>
-      <p class="note">كل بيانات الأطفال (الأسماء والتقدم والتأملات) محفوظة على هذا الجهاز وحده، ولا تُرسل إلى أي جهة.</p></div>`);
+      <p><button class="btn p" data-act="talakidnew">＋ إضافة ابن أو بنت</button> <a class="btn s" href="#/talaea/bidaya?fard=1">📌 خريطة «ما لا يسع المسلم جهله»</a></p>
+      <p class="note">${signed() ? "ملفات أبنائك وتقدمهم محفوظة في حسابك وحدك (لا يطّلع عليها غيرك)، فتتابعها من أي جهاز تدخل منه؛ ويصلك تنبيه في حسابك وجهازك وبريدك إن انقطع أحدهم عن الدراسة المدة التي تختارها، وتقرير أسبوعي كل جمعة — ويمكن إيقافهما من <a href=\"#/account\">تفضيلات الإشعارات</a>." : "بيانات الأطفال محفوظة على هذا الجهاز وحده. <a href=\"#/account\">سجّل الدخول</a> لحفظها في حسابك ومتابعة أبنائك من أي جهاز وتلقي تنبيهات دراستهم وتقريرًا أسبوعيًّا."}</p></div>`);
   }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act^=tala]"); if (!el) return; const a = el.dataset.act;
@@ -460,7 +506,8 @@ const TALA = (() => {
       prog().done[k] = Date.now(); prog().mins = (prog().mins || 0) + (+el.dataset.m || 5); if (note) prog().notes[k] = note; star(note ? 3 : 2); saveS();
       toast(note ? "⭐⭐⭐ ثلاث نجوم! تأمل جميل." : "⭐⭐ نجمتان!"); route(); }
   });
-  document.addEventListener("change", e => { const el = e.target.closest("[data-act=talatrack]"); if (!el) return; const x = kids().find(y => y.id === el.dataset.id); if (x) { x.track = el.value; saveS(); toast("تغيّرت المرحلة."); } });
+  document.addEventListener("change", e => { const el = e.target.closest("[data-act=talatrack],[data-act=talard],[data-act=talarm]"); if (!el) return; const x = kids().find(y => y.id === el.dataset.id); if (!x) return; x.at = Date.now();
+    if (el.dataset.act === "talatrack") { x.track = el.value; toast("تغيّرت المرحلة."); } else if (el.dataset.act === "talard") x.rd = +el.value; else x.rm = el.checked; saveS(); kidsPush(); });
 
 
   /* ---------- قضايا الفرقان للناشئة (طلب المدير، ٧ نوفمبر): data/tala-furqan.json

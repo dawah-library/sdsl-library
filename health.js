@@ -10,7 +10,7 @@ const ADMH = (() => {
     ["group_reads", "remind_on", "2026-11-20-member-notify.sql", "تذكير القراءة الجماعية"], ["group_reads", "week_days", "2026-11-13-roles-audio-groups.sql", "أيام القراءة الجماعية"],
     ["member_prefs", "*", "2026-11-20-member-notify.sql", "تفضيلات إشعارات العضو والاشتراك التلقائي"], ["notify_state", "*", "2026-11-20-member-notify.sql", "حالة خدمة الإشعارات"],
     ["subscribers", "*", "2026-11-20-subscribers.sql", "النشرة البريدية"], ["comparisons", "*", "2026-11-20-comparisons.sql", "مقارنات الكتب"],
-    ["hifz_plans", "*", "2026-11-27-hifz.sql", "تذكير ورد الحفظ"], ["hifz_log", "*", "2026-11-27-hifz.sql", "سجل الحفظ"]
+    ["hifz_plans", "*", "2026-11-27-hifz.sql", "تذكير ورد الحفظ"], ["hifz_log", "*", "2026-11-27-hifz.sql", "سجل الحفظ"], ["tala_kids", "*", "2026-11-28-tala-kids.sql", "حسابات الأبناء في الطلائع وتنبيهات الوالدين"]
   ];
   const ago = t => { const m = Math.round((Date.now() - new Date(t).getTime()) / 6e4); return m < 60 ? m + " د" : m < 2880 ? Math.round(m / 60) + " س" : Math.round(m / 1440) + " يوم" };
   const row = (ok, name, note, link) => `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line,#ddd3)"><span aria-hidden="true">${ok === true ? "✅" : ok === false ? "❌" : "⚠️"}</span><b style="flex:1">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name)}</b><span class="mut">${esc(note)}</span></div>`;
