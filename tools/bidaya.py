@@ -158,12 +158,15 @@ PROMPT = """أنت معدّ مناهج تربوية علمية على منهج �
 وتكوين جيل سلفي رباني على بصيرة وهدى، يجمع العلم والعمل والدعوة والإصلاح، ويظهر عليه أثر التوحيد والاتباع والتزكية؛
 والدعوة السلفية جماعة تقوم على العلم والشورى والإصلاح والتعاون.
 
+{fard}
+
 نصوص المصادر من المكتبة (كل نص مسبوق بمرجعه [[...]]):
 {src}
 
 اكتب الدرس من هذه النصوص وحدها، بعربية فصيحة سهلة تخاطب الشاب، دون حشو. الشروط:
 - لا تضف حكمًا ولا قولًا ولا حديثًا ولا أثرًا من عندك؛ وأتبع كل معلومة بعزوها [[المرجع]] كما في النصوص.
 - «النصوص» تنقل فيها الآيات والأحاديث والأقوال المهمة حرفيًّا كما وردت في المصادر، كل نص بمرجعه؛ ولا تكتب آية إلا من نص المصحف المرسل أو كما وردت في المصادر.
+- «fard» (ما لا يسعك جهله): اكتب فيها فقط ما يخص بنود فرض العين المذكورة أعلى النصوص — ما يجب على الشاب علمه منها في هذا الدرس بعينه — نقاطًا قصيرة واضحة معزوة إلى النصوص، ولا تُدخل فيها مستحبًّا ولا فرض كفاية ولا تفصيلًا خلافيًّا؛ وإن لم تُذكر بنود فاجعلها [].
 - «bina» توجيه تربوي من مقتضى الدرس نفسه، لا تُنسب فيه أقوال ولا أحكام بلا عزو.
 - الأسئلة من مضمون الدرس، متدرجة، ولكل سؤال جوابه وتعليله المعزو.
 أخرج JSON وحده:
@@ -174,6 +177,7 @@ PROMPT = """أنت معدّ مناهج تربوية علمية على منهج �
  "fawaid": ["فائدة [[مرجع]]"],
  "qissa": "قصة أو موقف من السلف من النصوص إن وُجد [[مرجع]]، أو فارغ",
  "nashat": "نشاط عملي أو واجب أسبوعي يطبّقه الطالب",
+ "fard": ["نقاط «ما لا يسعك جهله» — انظر الشرط أدناه"],
  "bina": ["٢–٤ نقاط توجيهية قصيرة: صلة الدرس بالقيم الحاكمة أعلاه (أثره في التوحيد أو الاتباع أو التزكية، وفي تكامل الشخصية، وفي العمل مع المجموعة الدعوية، وفي خدمة الدين ونفع المسلمين)؛ توجيه تربوي لا حكم فيه، وما كان من نص المصادر يُعزى [[مرجع]]"],
  "qs": [{{"k": "tf", "q": "عبارة", "a": true, "w": "التعليل [[مرجع]]"}}, {{"k": "mcq", "q": "سؤال", "o": ["أ", "ب", "ج", "د"], "a": 0, "w": "…"}}, {{"k": "open", "q": "سؤال مقالي", "a": "عناصر الإجابة"}}]}}
 اكتب ٣–٦ مقاطع في «sharh»، و٤–٨ فوائد، و٦–٨ أسئلة متنوعة."""
@@ -249,10 +253,41 @@ def merge(plan):
     print("الكتب الرسمية:", len(books), "• دروسها:", len(OL), "• دروس مولَّدة يغطيها الرسمي:", len(dup))
     return dup
 
+FARD = None
+def fard():  # «ما لا يسع المسلم جهله» (data/bidaya/fard.json): بنود فرض العين بنصوص أهل العلم ودروسها
+    global FARD
+    if FARD is None:
+        fp = os.path.join(D, "fard.json"); FARD = J(fp) if os.path.exists(fp) else {"items": [], "basis": {}}
+    return FARD
+def fard_of(lid): return [x for x in fard()["items"] if lid in x.get("L", [])]
+def fard_block(lid):
+    F = fard(); its = fard_of(lid)
+    if not its: return "هذا الدرس ليس من دروس «ما لا يسع المسلم جهله»؛ فاجعل «fard» قائمة فارغة []."
+    out = ["هذا الدرس يقرر من «ما لا يسع المسلم جهله» (فرض العين من العلم بنص أهل العلم) البنود الآتية وحدها:"]
+    for x in its:
+        b = F["basis"].get(x["b"][0], {})
+        out.append("- %s%s — قال %s: «%s»" % (x["t"], " (%s)" % x["cond"] if x.get("cond") else "", b.get("who", ""), x["q"]))
+    return "\n".join(out)
+def fard_check(plan):
+    """تغطية «ما لا يسع المسلم جهله»: كل بند له نص من أهل العلم يطابق مصدره، وله درس واحد على الأقل في الخطة."""
+    F = fard(); ids = {L["id"] for pt in plan["parts"] for L in pt["lessons"]}; rep = []
+    for x in F["items"]:
+        for k in x["b"]:
+            if k not in F["basis"]: rep.append("%s: مصدر غير معروف %s" % (x["id"], k))
+        segs = [norm(t) for t in F["basis"].get(x["b"][0], {}).get("t", "").split("…")]  # النص من المصدر الأول بعينه (إليه يُنسب في العرض)
+        if not any(norm(x["q"]) in sg for sg in segs): rep.append("%s: النص «%s» لا يطابق مصادره" % (x["id"], x["q"][:40]))
+        L = [l for l in x.get("L", []) if l in ids]
+        if not L: rep.append("%s «%s»: لا درس له في الخطة" % (x["id"], x["t"]))
+        miss = [l for l in x.get("L", []) if l not in ids]
+        if miss: rep.append("%s: دروس غير موجودة %s" % (x["id"], miss))
+    return rep
+
 def main():
     plan = J(os.path.join(D, "plan.json")); args = sys.argv[1:]
     dup = merge(plan)
     if "--merge" in args: return
+    if "--fard" in args:
+        r = fard_check(plan); print("\n".join(r) if r else "✓ خريطة «ما لا يسع المسلم جهله» سليمة: %d بندًا، كل بند بنصه ودروسه" % len(fard()["items"])); sys.exit(1 if r else 0)
     only = args[args.index("--only") + 1] if "--only" in args else None
     mx = int(args[args.index("--max") + 1]) if "--max" in args else int(os.environ.get("BD_MAX", "6"))
     LS = [(pi, pt, L) for pi, pt in enumerate(plan["parts"]) for L in pt["lessons"] if not only or L["id"] == only]
@@ -272,14 +307,15 @@ def main():
         pack = J(sp)["pack"]
         if not pack: rep.append("- %s: لا مصادر؛ تُراجع كلمات البحث في الخطة" % L["id"]); continue
         import tashjir as T  # مفاتيح خدمات الكتب وبدائل النماذج
-        prompt = PROMPT.format(t=L["t"], u=plan["units"][L["u"]][0], style=STYLE[L["u"]], part=pt["t"], age=pt["age"],
+        prompt = PROMPT.format(fard=fard_block(L["id"]), t=L["t"], u=plan["units"][L["u"]][0], style=STYLE[L["u"]], part=pt["t"], age=pt["age"],
                                src="\n\n".join("[[%s]] (%s)\n%s" % (p["ref"], p["src"], p["text"]) for p in pack)[:60000])
         out = T.gemini(prompt)
         if out is None: rep.append("- تعذر الوصول إلى النموذج (حصة)؛ يُستكمل في الجولة التالية"); break
         if not isinstance(out, dict) or not out.get("sharh"): rep.append("- %s: رد غير صالح" % L["id"]); continue
         out, warn = check(out, pack)
+        if not fard_of(L["id"]): out.pop("fard", None)  # لا يوصف بـ«ما لا يسعك جهله» إلا درس في خريطة فرض العين
         rec = {"id": L["id"], "t": L["t"], "u": L["u"], "part": pi + 1, "src": [{"ref": p["ref"], "src": p["src"]} for p in pack], **out,
-               "warn": warn, "st": "draft", "at": time.strftime("%Y-%m-%d")}
+               "fardi": [x["id"] for x in fard_of(L["id"])], "warn": warn, "st": "draft", "at": time.strftime("%Y-%m-%d")}
         W(lp, rec); idx["lessons"][L["id"]] = {"st": "draft", "at": rec["at"], "w": len(warn)}; made += 1
         rep.append("- %s «%s»: %d مقاطع، %d سؤالًا%s" % (L["id"], L["t"], len(out.get("sharh") or []), len(out.get("qs") or []), "، %d تنبيهًا" % len(warn) if warn else ""))
         print(rep[-1], flush=True)
