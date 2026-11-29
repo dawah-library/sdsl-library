@@ -625,7 +625,7 @@ const HDS = (() => {
     const r = IX.find(x => x[0] === id); if (!r) return view('<p class="note">الحديث غير موجود.</p>');
     const x = F(r), d = (await det(x.b))[id] || {}, b = B(x.b);
     view(`<p><a href="#/hadith?t=topic">← الحديث</a> › <a href="#/hadith?t=topic&g=${encodeURIComponent((BK[x.b] || x.b) + " › " + (x.k && x.k !== x.bab ? x.k + " › " : "") + x.bab)}">${esc(x.bab)}</a></p>
-    <article class="hdone"><p class="hds">${esc(x.sah ? "عن " + x.sah + " رضي الله عنه" : "")}</p><p class="hdm">«${esc(d.m || x.tarf)}»</p>
+    <article class="hdone"><p class="hds">${esc(x.sah ? "عن " + x.sah + " رضي الله عنه" : "")}</p><p class="hdm">«${esc(d.m || x.tarf)}»</p>${d.mva ? `<div class="ocrb" role="note"><b>⚠ تشكيل آلي غير مراجَع</b><span>شُكّل المتن آليًّا بمرورين مستقلين اتفقا، دون مراجعة بشرية بعد؛ الحروف كما في الأصل.</span><button class="btn s" data-act="hdrep" data-id="${id}">أبلغ عن خطأ في التشكيل</button></div>` : ""}
     ${x.t ? `<p class="hdt"><b>التخريج:</b> ${esc(x.t)}</p>` : ""}${x.h ? `<p class="hdt"><b>الحكم (من كلام المصنف):</b> ${esc(x.h)}</p>` : ""}
     <p class="mut">المصدر: <a href="#/book/${x.b}/${x.p}?h=${encodeURIComponent(x.tarf.split(" ").slice(0, 4).join(" "))}">${esc(BK[x.b] || (b && b.title) || x.b)}، ${esc(b ? PL(b, x.p - 1) || "ص " + toAr(x.p) : "ص " + toAr(x.p))}</a></p>
     ${d.sh ? `<details open><summary><b>شرح موجز من الكتاب</b></summary><p class="hdsh">${esc(d.sh)}</p></details>` : ""}
@@ -686,6 +686,7 @@ const HDS = (() => {
     else if (a === "hkcopy") navigator.clipboard.writeText(el.dataset.t + "\n" + SITENAME).then(() => toast("نُسخ"));
     else if (a === "hksharh") hadithSheet(el.dataset.m);
     else if (a === "hdexp") exp(el.dataset.id);
+    else if (a === "hdrep") { const id = el.dataset.id; if (!(typeof Auth !== "undefined" && Auth.user && Auth.sb)) { toast("سجّل الدخول لتبلغ عن الخطأ"); return; } const r = IX.find(x => x[0] === id), x = F(r); det(x.b).then(async D => { const n = prompt("ما الخطأ في تشكيل هذا الحديث؟ (اكتب الكلمة والصواب)"); if (!n) return; const { error } = await Auth.sb.from("corrections").insert({ book_id: "hadith:" + x.b, page: 0, proposed: String((D[id] || {}).mv || (D[id] || {}).m || "").slice(0, 5000), note: "[تشكيل آلي] " + id + ": " + n.slice(0, 500), user_id: Auth.user.id, user_name: Auth.user.name || "" }); toast(error ? "تعذّر الإرسال" : "شكرًا، أُرسل للمراجعة"); }); }
     else if (a === "hdcopy") { const r = IX.find(x => x[0] === el.dataset.id), x = F(r); det(x.b).then(D => navigator.clipboard.writeText(`عن ${x.sah} رضي الله عنه: «${(D[x.id] || {}).m || x.tarf}» ${x.t}${x.h ? " — " + x.h : ""}\n${BK[x.b] || x.b}`).then(() => toast("نُسخ"))); }
     else if (a === "hdsharh") { const r = IX.find(x => x[0] === el.dataset.id), x = F(r); det(x.b).then(D => hadithSheet((D[x.id] || {}).m || x.tarf)); } });
   return { view: page, isnadOf, splitMatn };
