@@ -22,7 +22,12 @@ const TALA = (() => {
     let out = shuffle(un).slice(0, n); if (out.length < n) { seen.length = 0; out = out.concat(shuffle(list.filter(x => !out.includes(x))).slice(0, n - out.length)); }
     out.forEach(x => { seen.push(qkey(x)); }); if (seen.length > 600) seen.splice(0, seen.length - 600); saveS(); return out; }
   const kidBooks = k => { const ids = new Set(((D.books || {})[k] || [])); return lib.books.filter(b => !b.hidden && !b.demo && (ids.has(b.id) || (b.tags || []).includes("tala:" + k) || (!k && (b.tags || []).some(t => /^tala(:|$)/.test(t))))); };
-  const GAMES = [["ayah", "أكمل الآية", "اختر الكلمة التي تُكمل الآية من سور جزء عمّ", "📖"], ["order", "رتّب الآيات", "رتّب آيات السورة كما في المصحف", "🔢"], ["tf", "صح أم خطأ؟", "ميّز المعلومة الصحيحة من الخاطئة مع الشرح", "✅"], ["memory", "ذاكرة الحروف", "اقلب البطاقات وطابق الحروف المتشابهة", "🧠"], ["adhkar", "أذكار المسلم", "اختر الذكر المناسب لكل موقف من يومك", "🤲"], ["quiz", "مسابقة المعرفة", "أسئلة في العقيدة والسيرة والقرآن تناسب مرحلتك", "🏆"], ["ws", "البحث عن الكلمات", "ابحث عن كلمات مخبأة في شبكة الحروف", "🔍"], ["harakat", "حروف وحركات", "التأسيس اللغوي: اقرأ الحرف بحركته واختر الصحيح", "🔤"], ["word", "ركّب الكلمة", "رتّب حروف كلمة من القرآن الكريم", "🧩"]];
+  // مركز الألعاب (٢٩ نوفمبر): قائمة واحدة مرتبة في مجموعات بدل شبكة مسطحة من ٢٢ بطاقة متشابهة الأسماء
+  const GGROUPS = [["🏁 مسابقات سريعة", ["daily", "race", "quiz", "tf"]], ["📖 القرآن الكريم", ["ayah", "order", "tartib", "sura", "gharib", "haraka", "word"]], ["📜 الحديث والأذكار والتجويد", ["hadith", "rawi", "adhkar", "nazm"]], ["🔤 اللغة العربية", ["harakat", "jarr"]], ["🧠 ذكاء وتسلية", ["lughz", "memory", "ws"]], ["✏️ من دروس المنهج", ["exer"]]];
+  const gamesHtml = () => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES), used = new Set(), card = ([g, n, d, ic]) => `<a class="talac game" href="#/talaea/games?g=${g}"><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span></a>`;
+    const secs = GGROUPS.map(([t, ids]) => { const L = ids.map(id => all.find(x => x[0] === id)).filter(Boolean); L.forEach(x => used.add(x[0])); return L.length ? `<h4 class="tgh">${t}</h4><div class="talag tgames">${L.map(card).join("")}</div>` : ""; }).join("");
+    const rest = all.filter(x => !used.has(x[0])); return secs + (rest.length ? `<h4 class="tgh">🎲 ألعاب أخرى</h4><div class="talag tgames">${rest.map(card).join("")}</div>` : ""); };
+  const GAMES = [["ayah", "أكمل الآية", "اختر الكلمة التي تُكمل الآية من سور جزء عمّ", "📖"], ["order", "رتّب آيات السورة", "اختر سورة ثم رتّب آياتها كما في المصحف", "🔢"], ["tf", "صح أم خطأ؟", "ميّز المعلومة الصحيحة من الخاطئة مع الشرح", "✅"], ["memory", "ذاكرة الحروف", "اقلب البطاقات وطابق الحروف المتشابهة", "🃏"], ["adhkar", "أذكار المسلم", "اختر الذكر المناسب لكل موقف من يومك", "🤲"], ["quiz", "مسابقة المعرفة", "أسئلة في العقيدة والسيرة والقرآن تناسب مرحلتك", "🏆"], ["ws", "البحث عن الكلمات", "ابحث عن كلمات مخبأة في شبكة الحروف", "🔍"], ["harakat", "حروف وحركات", "التأسيس اللغوي: اقرأ الحرف بحركته واختر الصحيح", "🔤"], ["word", "ركّب الكلمة", "رتّب حروف كلمة من القرآن الكريم", "🔡"]];
   // لوحة ترحيب مرسومة بألوان عصرية (طلب المدير، ٢١ نوفمبر): سماء الفجر، والهلال والنجوم، والكتاب المفتوح، والمسجد
   const HERO = `<div class="talahero" aria-hidden="true"><svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" role="presentation"><defs>
     <linearGradient id="thsky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b2ee5"/><stop offset=".55" stop-color="#3a86ff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
@@ -46,6 +51,7 @@ const TALA = (() => {
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
     await load(); await loadBank(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
     if (sub === "games" && q.g) return game(q.g, q);
+    if (sub === "games") return view_(head("الألعاب والمسابقات", true) + `<h2 class="talat">🎮 الألعاب والمسابقات</h2>` + gamesHtml() + "</div>");
     if (sub === "track") { PLc = await plan(); return track(own(q.k || (kid() || {}).track || "t1")); }
     if (sub === "ladder") return ladder(q.k || (kid() || {}).track || "t1", q);
     if (sub === "parents") return parents();
@@ -60,7 +66,8 @@ const TALA = (() => {
     const sg = GEN[q.s] ? q.s : (q.s === "all" ? "" : ((kid() || {}).g || "")), sq = sg ? "&s=" + sg : "";
     view_(head(sg ? GEN[sg].n : "تربيةٌ على صحيح الدين، وعلمٌ نافع يبني جيلًا ربانيًّا") + (sg ? "" : HERO) + `<h2 class="talat">${sg ? GEN[sg].ic + " " + GEN[sg].n : "مرحبًا بك في قسم «طلائع الدعوة السلفية»"}</h2><p>${sg ? esc(GEN[sg].d) : "«جيلٌ سلفيٌّ ربانيٌّ متميز»: نتربّى على صحيح الدين عقيدةً وعبادةً وخُلُقًا وسلوكًا، ونتعلّم القرآن والسنة والمعرفة النافعة من كتب مشايخنا."}</p>
       ${regCard()}${kid() ? await daily() : ""}
-      <h3>🎮 الألعاب والمسابقات</h3><div class="talag tgames"><a class="talac game tmcard" href="#/talaea/mag"><i aria-hidden="true">📰</i><b>مجلة «تحت العشرين»</b><span>عدد شهري للشباب والفتيات: توجيهات المشايخ ووصايا السلف وحدث الشهر ومسابقات</span></a><a class="talac game" href="#/talaea/qasas"><i aria-hidden="true">📚</i><b>قصص الأنبياء والصحابة والتابعين</b><span>قصص ممتعة لكل مرحلة، وأسئلة وألعاب ونشاط عملي</span></a><a class="talac game" href="#/talaea/video"><i aria-hidden="true">🎬</i><b>المقاطع المرئية</b><span>قصص وموضوعات علمية في مقاطع مرئية بإخراج يناسب مرحلتك</span></a><a class="talac game" href="#/tamarin"><i aria-hidden="true">✏️</i><b>تمارين الأساس والبنيان</b><span>أسئلة دروس كتابي الأساس والبنيان بحسب مستواك</span></a>${(typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES).map(([g, n, d, ic]) => `<a class="talac game" href="#/talaea/games?g=${g}"><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span></a>`).join("")}</div>
+      <h3>📚 أنشطة وقراءة</h3><div class="talag tgames"><a class="talac game tmcard" href="#/talaea/mag"><i aria-hidden="true">📰</i><b>مجلة «تحت العشرين»</b><span>عدد شهري للشباب والفتيات: توجيهات المشايخ ووصايا السلف وحدث الشهر ومسابقات</span></a><a class="talac game" href="#/talaea/qasas"><i aria-hidden="true">📚</i><b>قصص الأنبياء والصحابة والتابعين</b><span>قصص ممتعة لكل مرحلة، وأسئلة وألعاب ونشاط عملي</span></a><a class="talac game" href="#/talaea/video"><i aria-hidden="true">🎬</i><b>المقاطع المرئية</b><span>قصص وموضوعات علمية في مقاطع مرئية بإخراج يناسب مرحلتك</span></a><a class="talac game" href="#/tamarin"><i aria-hidden="true">✏️</i><b>دفتر تمارين الأساس والبنيان</b><span>تمارين كل درس بحسب مستواك مع إجاباتها</span></a></div>
+      <h3>🎮 الألعاب والمسابقات</h3>${gamesHtml()}
       ${intro()}
       ${await manhajHome()}
       ${!locked() || /^t[34]$/.test(kid().track) ? FQ_CARD : ""}
@@ -111,7 +118,7 @@ const TALA = (() => {
     if (typeof TPLAY !== "undefined" && TPLAY.has(g)) { const k = q.k || (kid() || {}).track || "t2", sg = GEN[q.s] ? q.s : ((kid() || {}).g || ""); return TPLAY.run(g, q, { k, head, star, kid: kid(), fresh: freshPick, qz: (QZ[k] || QZ.t2).concat(sg ? QZG[sg] : [], bankQZ(k, sg)) }); }
     if (g === "ayah" || g === "order") {
       const Qs = await quran(), am = Qs.filter(s => s.n >= 78), sn = +q.s || 0, s = am.find(x => x.n === sn);
-      if (!s) return view_(head(g === "ayah" ? "أكمل الآية" : "رتّب الآيات", true) + `<h2 class="talat">${g === "ayah" ? "أكمل الآية" : "رتّب الآيات"}</h2><p>اختر سورة من جزء عمّ:</p><div class="chips">${am.slice().reverse().map(x => `<a class="chip" href="#/talaea/games?g=${g}&s=${x.n}">${esc(x.name.replace(/^سُورَةُ\s*/, ""))}</a>`).join("")}</div></div>`);
+      if (!s) return view_(head(g === "ayah" ? "أكمل الآية" : "رتّب آيات السورة", true) + `<h2 class="talat">${g === "ayah" ? "أكمل الآية" : "رتّب آيات السورة"}</h2><p>اختر سورة من جزء عمّ:</p><div class="chips">${am.slice().reverse().map(x => `<a class="chip" href="#/talaea/games?g=${g}&s=${x.n}">${esc(x.name.replace(/^سُورَةُ\s*/, ""))}</a>`).join("")}</div></div>`);
       return g === "ayah" ? ayahRound(s, 0, 0) : orderRound(s);
     }
     if (g === "tf") { const fs = freshPick("tf", (D.facts || []).concat(bankTF()), 10); if (!fs.length) return view_(head("صح أم خطأ؟", true) + '<div class="note">تُضاف الأسئلة قريبًا.</div></div>'); G = { fs, i: 0, s: 0 }; return tfRound(); }
@@ -303,7 +310,7 @@ const TALA = (() => {
   function orderRound(s) {
     const n = Math.min(4, s.ayat.length), st0 = Math.floor(Math.random() * (s.ayat.length - n + 1)), seg = s.ayat.slice(st0, st0 + n).map((t, k) => ({ t, k }));
     G = { s, seg, pick: [] };
-    view_(head("رتّب الآيات — سورة " + sname(s), true) + `<p>اضغط على الآيات بترتيبها في المصحف (من الآية ${toAr(st0 + 1)}):</p><div class="talao col">${shuffle(seg).map(x => `<button class="btn talaopt quran" data-act="tala-or" data-k="${x.k}">${esc(x.t)}</button>`).join("")}</div><ol id="tord" class="quran"></ol><div id="tfb" class="talafb" hidden></div></div>`);
+    view_(head("رتّب آيات السورة — سورة " + sname(s), true) + `<p>اضغط على الآيات بترتيبها في المصحف (من الآية ${toAr(st0 + 1)}):</p><div class="talao col">${shuffle(seg).map(x => `<button class="btn talaopt quran" data-act="tala-or" data-k="${x.k}">${esc(x.t)}</button>`).join("")}</div><ol id="tord" class="quran"></ol><div id="tfb" class="talafb" hidden></div></div>`);
   }
   function tfRound() {
     if (G.i >= G.fs.length) { star(G.s); return view_(head("صح أم خطأ؟", true) + `<div class="talawin"><h2>انتهت الجولة 🎉</h2><p>أجبت ${toAr(G.s)} من ${toAr(G.fs.length)} إجابة صحيحة.</p><a class="btn p" href="#/talaea/games?g=tf&r=${Date.now()}">جولة جديدة</a></div></div>`); }
