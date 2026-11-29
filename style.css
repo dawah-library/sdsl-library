@@ -2390,3 +2390,20 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .cfoot{display:none;margin:.4em 0 0;padding-inline-start:1.4em;font-size:.82em;color:var(--mut,#6b6b6b)}body.citefoot .cfoot{display:block}
 
 .jwgh{margin:.2em 0;display:grid;grid-template-columns:auto 1fr;gap:.35em .8em}.jwgh dt{font-weight:700;color:var(--ac)}.jwgh dd{margin:0}
+/* توحيد أيقونات رؤوس الأقسام (icons.js iconize): أيقونة SVG واحدة الخط بلون التمييز */
+.hico{display:inline-grid;place-items:center;vertical-align:-.12em;margin-inline-end:.35em;color:var(--ac)}.hico .ic-svg{width:1.05em;height:1.05em;stroke-width:2}
+.tala .hico,.tmag .hico{color:#4c3bb3}
+/* أنشطة الطلائع: شارة متدرجة عصرية بأيقونة بيضاء، بألوان متناسقة تتتابع بين البطاقات */
+.tico{display:inline-grid!important;place-items:center;width:54px;height:54px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#5f3dc4,#3b5bdb);box-shadow:0 6px 14px -6px rgba(59,47,184,.55),inset 0 1px 0 rgba(255,255,255,.25);font-size:0!important;animation:none!important}
+.tico .ic-svg{stroke:#fff;stroke-width:2}
+.talag>*:nth-child(6n+2) .tico,.tlhgrid>*:nth-child(6n+2) .tico{background:linear-gradient(135deg,#c2255c,#a61e4d);box-shadow:0 6px 14px -6px rgba(166,30,77,.55)}
+.talag>*:nth-child(6n+3) .tico,.tlhgrid>*:nth-child(6n+3) .tico{background:linear-gradient(135deg,#0b7285,#0c8599);box-shadow:0 6px 14px -6px rgba(11,114,133,.55)}
+.talag>*:nth-child(6n+4) .tico,.tlhgrid>*:nth-child(6n+4) .tico{background:linear-gradient(135deg,#e8590c,#c2410c);box-shadow:0 6px 14px -6px rgba(194,65,12,.55)}
+.talag>*:nth-child(6n+5) .tico,.tlhgrid>*:nth-child(6n+5) .tico{background:linear-gradient(135deg,#2b8a3e,#087f5b);box-shadow:0 6px 14px -6px rgba(8,127,91,.55)}
+.talag>*:nth-child(6n+6) .tico,.tlhgrid>*:nth-child(6n+6) .tico{background:linear-gradient(135deg,#7048e8,#9c36b5);box-shadow:0 6px 14px -6px rgba(112,72,232,.55)}
+.tlhage .tico{background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);width:64px;height:64px;border-radius:20px}
+.tqbig.tico{width:72px;height:72px;border-radius:22px;vertical-align:middle}
+.tala .talac i.tico{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#5f3dc4,#3b5bdb)}
+.tala .talag>*:nth-child(6n+2) i.tico{background:linear-gradient(135deg,#c2255c,#a61e4d)}.tala .talag>*:nth-child(6n+3) i.tico{background:linear-gradient(135deg,#0b7285,#0c8599)}
+.tala .talag>*:nth-child(6n+4) i.tico{background:linear-gradient(135deg,#e8590c,#c2410c)}.tala .talag>*:nth-child(6n+5) i.tico{background:linear-gradient(135deg,#2b8a3e,#087f5b)}
+.tala .talag>*:nth-child(6n+6) i.tico{background:linear-gradient(135deg,#7048e8,#9c36b5)}
