@@ -78,7 +78,7 @@ def clean(t): return re.sub(r"[ \t]+", " ", re.sub(r"\(\d+\)", "", t or "")).str
 def score(t, kw): return len(re.findall(kw, t)) * 3 + len(re.findall(YOUTH, t))
 
 # ---------- الفقرات الثابتة في كل عدد (طلب المدير، ٢٩ نوفمبر): آية وهداية، تغريدات، صورة وتعليق، طرائف ----------
-FIXED = ["kalima", "ayah", "allamani", "manshurat", "tweets", "fatwa", "sura", "tarif"]  # ترتيبها في أول العدد، ثم فقرات الشهر المستجدة
+FIXED = ["kalima", "ayah", "allamani", "manshurat", "tweets", "fatwa", "sura", "faiz", "tarif", "shahr"]  # ترتيبها في أول العدد، ثم فقرات الشهر المستجدة
 def blk_ayah(used, kw, rnd):
     """آية وهداية: من هدايات القرآن (data/hidayat، بنص تفسير السعدي) ونص الآية من مصحف المكتبة."""
     Q = J(D("quran", "quran-tash.json"))["suras"]; QN = J(D("quran", "quran.json"))["suras"]; C = []
@@ -119,6 +119,31 @@ def blk_tarif(used, rnd):
     if not P: return None
     x = rnd.choice(P); used.add("tarif:" + x["id"])
     return {"t": "rukn", "id": "tarif", "title": "طرائف", "ic": "😄", "txt": x["txt"], "src": {"l": "الأذكياء لابن الجوزي، ص %s" % AR(x["p"]), "u": "#/book/adhkiya/%d" % x["p"]}}
+def blk_pools(used, hm, rnd):
+    """فقرات من مخازن data/tala-mag/pools.json (منقولة من الأعداد الورقية ويضيف إليها المشرف): حدث في مثل هذا الشهر بالشهر الهجري،
+    وفقرتان متجددتان بالتناوب من: أسماء الله الحسنى، سنن مهجورة، صحابي تحت العشرين، قطوف شعرية."""
+    P = J(D("tala-mag", "pools.json"), {}) or {}; out = []
+    ok = lambda k, x: not x.get("used") and "%s:%s" % (k, x["id"]) not in used
+    ev = [x for x in P.get("events", {}).get("items", []) if x.get("m") == hm and ok("ev", x)]
+    if ev:
+        for x in ev: used.add("ev:" + x["id"])
+        out.append({"t": "rukn", "id": "shahr", "title": "حدث في مثل هذا الشهر", "ic": "🗓️", "txt": "\n".join("!!%s!!\n%s" % (x["d"], x["txt"]) for x in ev)})
+    K = [("asmaa", "أسماء الله الحسنى", "✨"), ("sunan", "سنن مهجورة", "🚪"), ("sahabi", "صحابي تحت العشرين", "⚔️"), ("shiir", "قطوف شعرية", "📜")]
+    rnd.shuffle(K); n = 0
+    for k, t, ic in K:
+        C = [x for x in P.get(k, {}).get("items", []) if ok(k, x)]
+        if not C or n == 2: continue
+        x = rnd.choice(C); used.add("%s:%s" % (k, x["id"])); n += 1
+        out.append({"t": "rukn", "id": k, "title": t + (": " + x["n"] if x.get("n") else ""), "ic": ic, "txt": ("{{%s}}" % x["txt"].replace("\n", "}}\n{{")) if k == "shiir" else x["txt"]})
+    return out
+def blk_faiz(IX):
+    """التعليق الفائز: أفضل تعليق اختاره المشرف في «صورة وتعليق» بالعدد الشهري السابق، كما كانت المجلة الورقية تنشره في العدد التالي."""
+    M = sorted([x for x in IX.get("issues", []) if not x.get("arc") and x.get("st") == "ok"], key=lambda x: -x["n"])
+    for x in M[:1]:
+        I = J(D("tala-mag", "%d.json" % x["n"]), {}) or {}
+        b = next((b for b in I.get("blocks", []) if b.get("t") == "photoc" and b.get("best")), None)
+        if b: return dict(b, id="faiz", title="التعليق الفائز في العدد الماضي", ic="🏆", open=False, q=b.get("q", ""))
+    return None
 def order(B):
     rank = {k: i for i, k in enumerate(FIXED)}
     return sorted(B, key=lambda b: (rank.get(b["id"], len(FIXED)), B.index(b)))
@@ -264,6 +289,9 @@ def main():
     if bb: used.add("book:" + bb[0]["id"]); B.append({"t": "book", "id": "kitab", "title": "كتاب الشهر", "ic": "📗", "b": bb[0]["id"], "why": "من كتب مشايخ الدعوة المناسبة لموضوع العدد. ابدأ بفصل واحد كل أسبوع، وسجّل فائدة من كل فصل."})
     B.append({"t": "links", "id": "rihla", "title": "واصل رحلتك في المكتبة", "ic": "🧭", "items": [["📜", "موسوعة آثار السلف", "وصايا الصحابة والتابعين", "#/athar/t/" + TH["ath"][0]], ["📗", "منهج البداية", "دروس الناشئة ١٥–٢٠ بالترتيب", "#/talaea/bidaya"], ["⚖️", "قضايا الفرقان للناشئة", "البوصلة التي تضبط منهجك", "#/talaea/furqan"], ["📚", "قصص الأبطال", "سير الصحابة والتابعين", "#/talaea/qasas"], ["💬", "مقالات «شبابنا»", "مقالات صوت السلف للشباب", "#/articles?q=الشباب"]]})
     B = fixed_all(B, used, kw, rnd, AU, dawah, today)
+    fz = blk_faiz(IX)
+    if fz: B.append(fz)
+    B = order(B + blk_pools(used, hm, rnd))
     g = today.replace(day=1)
     no = len([x for x in IX["issues"] if not x.get("arc")]) + 1  # رقم العدد المعروض: الأعداد الشهرية وحدها (أعداد الأرشيف الورقي لا تُحسب)
     I = {"n": n, "no": no, "id": iid, "th": th, "st": "draft", "hm": "%s %sهـ" % (HM[hm - 1], AR(hy)), "gm": "%s %sم" % (GM[g.month - 1], AR(g.year)), "date": g.isoformat(),

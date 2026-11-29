@@ -35,14 +35,14 @@ const TMAG = (() => {
       <path d="M0 250 Q150 200 300 250 T600 240 V360 H0z" fill="#fff" opacity=".12"/><path d="M40 70l14 0M47 63l0 14M540 300l14 0M547 293l0 14M300 40l10 0M305 35l0 10" stroke="#fff" stroke-width="3" stroke-linecap="round" class="tw"/>
       <g class="flt"><rect x="470" y="200" width="34" height="34" rx="8" fill="${p[2]}" transform="rotate(20 487 217)"/><circle cx="130" cy="90" r="12" fill="${p[3]}"/><path d="M410 90l12-22 12 22z" fill="#fff" opacity=".7"/></g>
       <path d="M60 300 l20 -12 20 12 20 -12 20 12" stroke="#fff" stroke-width="4" fill="none" opacity=".5"/></svg>${I.img ? `<img class="tmphoto" src="${esc(I.img)}" alt="" loading="lazy">` : ""}
-      <div class="tmcv"><div class="tmmast"><img src="${LOGO}" alt="تحت العشرين" width="900" height="180"></div><small class="tmno">${I.arc ? "من أرشيف المجلة الورقية" : "العدد " + toAr(I.no || I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
+      <div class="tmcv"><div class="tmmast"><img src="${LOGO}" alt="تحت العشرين" width="900" height="180"></div><small class="tmno">${I.arc ? (I.pno ? "العدد " + esc(I.pno) + " من المجلة الورقية" : "من أرشيف المجلة الورقية") : "العدد " + toAr(I.no || I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
       <b class="tmtheme"><i aria-hidden="true">${I.ic || "✨"}</i> ${esc(I.theme || "")}</b>${I.sub ? `<span class="tmsub">${esc(I.sub)}</span>` : ""}${I.st !== "ok" ? '<em class="tag">مسودة</em>' : ""}</div></div>`;
   }
 
   async function view(q, ctx) {
     C = ctx; font(); await idx();
     if (q.n) return one(+q.n, q);
-    const L = pub(), last = L.find(x => x.st === "ok" && !x.arc) || L.find(x => !x.arc) || L[0], A = L.filter(x => x.arc && x !== last), M = L.filter(x => !x.arc && x !== last), kd = C.kid && C.kid(), young = kd && /^t[12]$/.test(kd.track);
+    const L = pub(), last = L.find(x => x.st === "ok" && !x.arc) || L.find(x => !x.arc) || L[0], A = L.filter(x => x.arc && x !== last).sort((a, b) => (b.date || "").localeCompare(a.date || "")), M = L.filter(x => !x.arc && x !== last), kd = C.kid && C.kid(), young = kd && /^t[12]$/.test(kd.track);
     C.view_(C.head("مجلة تحت العشرين", true) + `<div class="tmag"><section class="tmhub"><h2 class="talat">📰 مجلة «تحت العشرين»</h2>
       <p>مجلتك الشهرية يا بطل: توجيهات تربوية قصيرة من كلام مشايخ الدعوة السلفية في كتبهم ومقالاتهم ومنشوراتهم، ووصايا من كلام السلف، وحدث الشهر وتعليق عليه، وركن للفتيات وركن للشباب، ومسابقات وتحديات بالنجوم ⭐</p>
       ${young ? '<p class="note">هذه المجلة مكتوبة للمرحلتين ١٢–١٥ و١٥–٢٠، ويمكنك قراءتها مع والديك.</p>' : ""}
@@ -83,7 +83,7 @@ const TMAG = (() => {
       return `<div class="tmpc" data-k="${esc(k)}"><figure><img src="${esc(b.img)}" alt="" loading="lazy"></figure><p class="tmlead">📝 ${esc(b.q || "اكتب تعليقًا مناسبًا على هذه الصورة")}</p>
       ${b.best ? `<div class="tmbest"><b>🏆 أفضل تعليق</b><p>«${esc(b.best.txt)}»</p><small>— ${esc(b.best.by || "")}</small></div>` : ""}
       ${b.open === false ? '<p class="mut">انتهت المشاركة في هذه الصورة.</p>' : sent ? `<p class="tmscore">✓ وصل تعليقك: «${esc(sent)}». تختار الإدارة أفضل تعليق وتنشره هنا بإذن الله.</p>`
-        : typeof Auth !== "undefined" && Auth.user ? `<div class="tmpcf"><textarea maxlength="200" rows="2" placeholder="تعليقك في سطر أو سطرين (٢٠٠ حرف)"></textarea><button class="btn p" data-tm="pcsend">أرسل تعليقي</button></div><p class="mut">يظهر اسمك مع التعليق إن اختير، ولا تُعرض تعليقات الأعضاء الآخرين.</p>`
+        : typeof Auth !== "undefined" && Auth.user ? `<div class="tmpcf"><textarea maxlength="200" rows="2" placeholder="تعليقك في سطر أو سطرين (٢٠٠ حرف)"></textarea><input maxlength="60" placeholder="مدرستك أو معهدك (اختياري)"><button class="btn p" data-tm="pcsend">أرسل تعليقي</button></div><p class="mut">يظهر اسمك مع التعليق إن اختير، ولا تُعرض تعليقات الأعضاء الآخرين.</p>`
         : `<p><a class="btn" href="#/account?next=${encodeURIComponent(location.hash)}">سجّل الدخول لتشارك بتعليقك</a></p>`}
       ${staff() ? `<div class="tmadm"><button class="btn s" data-tm="pclist">🛡️ تعليقات الأعضاء واختيار الأفضل</button><div class="pcl"></div></div>` : ""}</div>`; },
     story: b => `${(b.legend || []).length ? `<p class="tmleg">${b.legend.map(([k, l]) => `<span class="m${k}">■ ${esc(l)}</span>`).join("")}</p>` : ""}<nav class="tmeps">${b.episodes.map(e => `<a href="#tm-ep${e.n}" data-tm="go" style="--e:${e.c}">${toAr(e.n)}</a>`).join("")}</nav>
@@ -95,7 +95,7 @@ const TMAG = (() => {
       ${b.dua ? `<p class="tmdua">🤲 ${esc(b.dua)}</p>` : ""}</div>`,
     poster: b => `<div class="tmposter"><span class="k">${esc(b.kicker || "")}</span><h4>${esc(b.h || "")}</h4>${b.paras.map(p => `<div class="pp">${mark(p)}</div>`).join("")}${b.quote ? `<blockquote>«${esc(b.quote)}»<small>${esc(b.qref || "")}</small></blockquote>` : ""}${b.foot ? `<p class="ft">${esc(b.foot)}</p>` : ""}</div>`,
     split: b => `<div class="tmsplit">${b.cols.map((c, i) => `<div class="c${i}"><h4>${esc(c.h)}</h4><i aria-hidden="true">${c.ic || ""}</i>${c.lines.map(l => `<p>${mark(l)}</p>`).join("")}</div>`).join("")}</div>`,
-    gallery: b => `<div class="tmgal">${b.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="صفحة ${toAr(i + 1)}" loading="lazy"><span>${toAr(i + 1)}</span></a>`).join("")}</div>`,
+    gallery: b => `<div class="tmgal${b.wide ? " wide" : ""}">${b.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="صفحة ${toAr(i + 1)}" loading="lazy"><span>${toAr(i + 1)}</span></a>`).join("")}</div>`,
     // الفقرات الثابتة في أعداد المجلة الورقية: «علمني شيخي» (نصائح المشايخ بنصهم)، بطاقات قصيرة، «قاعدة»، «حكاية صورة»، «Ask تحت العشرين»
     shaykh: b => `<div class="tmshk">${b.items.map(x => `<div class="row1"><span class="lbl"><span>علمني</span> <span>شيخي</span></span><div class="tx">${body(x.txt, 420)}<p class="by">${esc(x.by || "")}${x.date ? ` <small>${fmtD(x.date)}</small>` : ""}${x.u ? ` <a href="${esc(x.u)}">الأصل ←</a>` : ""}</p></div></div>`).join("")}</div>`,
     cards: b => `<div class="tmcards">${b.items.map(x => `<div class="tmcard2" style="--k:${esc(x.c || "#5b2ee5")}"><h4><i aria-hidden="true">${x.ic || ""}</i> ${esc(x.h)}</h4>${mpara(x.txt)}</div>`).join("")}</div>${b.more ? `<p class="tmsrc"><a href="${esc(b.more.u)}">${esc(b.more.l)} ←</a></p>` : ""}`,
@@ -103,6 +103,7 @@ const TMAG = (() => {
     photo: b => `<figure class="tmphoto2"><img src="${esc(b.img)}" alt="${esc(b.alt || "")}" loading="lazy"><figcaption>${mpara(b.cap)}</figcaption></figure>`,
     ask: b => `<div class="tmask2">${b.q ? `<div class="q"><b>Ask</b><span>${esc(b.q)}</span></div>` : ""}<ol>${b.items.map(x => typeof x === "string" ? `<li>${mark(x)}</li>` : `<li>${mark(x.t)}<ul>${(x.sub || []).map(([k, t]) => `<li><u>${esc(k)}</u>: ${mark(t)}</li>`).join("")}</ul></li>`).join("")}</ol>${b.after ? `<p class="tmlead">${esc(b.after)}</p>` : ""}</div>`,
     // «شخصية العدد»: بطاقة بالصورة والحقول، وتحيل إلى صفحة الشيخ في المكتبة
+    toc: b => `<div class="tmtoc2">${b.items.map(t => `<span>${esc(t)}</span>`).join("")}</div><p class="tmsrc"><a href="#tm-asl" data-tm="go">🗞️ اقرأها في صفحات العدد الورقي ←</a></p>`,
     profile: b => `<div class="tmprof"><a class="hd" href="${esc(b.u || "#/authors")}">${b.photo ? `<img src="${esc(b.photo)}" alt="" loading="lazy">` : ""}<b>${esc(b.name)}</b></a><div class="fl">${(b.fields || []).map(([k, v]) => `<div class="f${v.length > 140 ? " w" : ""}"><span>${esc(k)}</span>${para(v)}</div>`).join("")}</div>${b.u ? `<p class="tmsrc"><a href="${esc(b.u)}">كتبه ومقالاته في المكتبة ←</a></p>` : ""}</div>`,
     // «صحتك ثروتك»: الخطأ ظاهر، والصواب يُكشف بالضغط
     fix: b => `<div class="tmfix">${b.items.map(([w, r]) => `<div class="pr"><p class="w"><b>الخطأ:</b> ${esc(w)}</p><button class="btn s" data-tm="fix">✅ ما الصح؟</button><p class="r" hidden><b>الصح:</b> ${esc(r)}</p></div>`).join("")}</div>`,
@@ -131,13 +132,14 @@ const TMAG = (() => {
   // ---------- التفاعل ----------
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-tm]"); if (!el || !el.closest(".tmag")) return; const a = el.dataset.tm, root = el.closest(".tmag"), n = +root.dataset.n;
-    if (a === "pcsend") { const w = el.closest(".tmpc"), k = w.dataset.k, ta = w.querySelector("textarea"), t = (ta.value || "").trim(); if (t.length < 3) return ta.focus();
-      el.disabled = true; try { await Social.comment(k, t); const s = T(); s.pc = s.pc || {}; s.pc[k] = t; saveS(); const I = await issue(n), b = I.blocks.find(x => "tmag:" + n + ":" + x.id === k); w.outerHTML = R.photoc(b, I); }
+    if (a === "pcsend") { const w = el.closest(".tmpc"), k = w.dataset.k, ta = w.querySelector("textarea"), t = (ta.value || "").trim(), sc = ((w.querySelector(".tmpcf input") || {}).value || "").trim(); if (t.length < 3) return ta.focus();
+      el.disabled = true; try { await Social.comment(k, t + (sc ? "\n[المدرسة: " + sc + "]" : "")); const s = T(); s.pc = s.pc || {}; s.pc[k] = t; saveS(); const I = await issue(n), b = I.blocks.find(x => "tmag:" + n + ":" + x.id === k); w.outerHTML = R.photoc(b, I); }
       catch (x) { el.disabled = false; toast("تعذّر الإرسال: " + (x.message || x)); } return; }
     if (a === "pclist" && staff()) { const w = el.closest(".tmpc"), box2 = w.querySelector(".pcl"); box2.textContent = "جارٍ التحميل…";
-      try { const L = (await Social.comments(w.dataset.k)) || []; box2.innerHTML = L.length ? L.map(c => `<div class="pci"><p>«${esc(c.body)}»</p><small>${esc(c.user_name || "عضو")}</small> <button class="btn s" data-tm="pcbest" data-t="${esc(c.body)}" data-by="${esc(c.user_name || "")}">⭐ اختيار ونشر</button></div>`).join("") : '<p class="mut">لا تعليقات بعد.</p>'; }
+      try { const L = (await Social.comments(w.dataset.k)) || []; box2.innerHTML = L.length ? L.map(c => { const m = String(c.body || "").match(/^([\s\S]*?)(?:\n\[المدرسة: (.*)\])?$/), tx = m[1], sch = m[2] || "";
+        return `<div class="pci"><p>«${esc(tx)}»</p><small>${esc(c.user_name || "عضو")}${sch ? " — " + esc(sch) : ""}</small> <button class="btn s" data-tm="pcbest" data-t="${esc(tx)}" data-by="${esc(c.user_name || "")}" data-sc="${esc(sch)}">⭐ اختيار ونشر</button></div>`; }).join("") : '<p class="mut">لا تعليقات بعد.</p>'; }
       catch (x) { box2.textContent = "تعذّر: " + (x.message || x); } return; }
-    if (a === "pcbest" && staff()) { const w = el.closest(".tmpc"), id = w.dataset.k.split(":").pop(), by = prompt("الاسم الذي يُنشر مع التعليق (يُستحسن الاسم الأول فقط):", (el.dataset.by || "").split(/\s+/)[0]); if (by === null) return;
+    if (a === "pcbest" && staff()) { const w = el.closest(".tmpc"), id = w.dataset.k.split(":").pop(), by = prompt("الاسم الذي يُنشر مع التعليق (يُستحسن الاسم الأول فقط):", (el.dataset.by || "").split(/\s+/)[0] + (el.dataset.sc ? "، " + el.dataset.sc : "")); if (by === null) return;
       try { await GH.editJSON("data/tala-mag/" + n + ".json", o => { const b = (o.blocks || []).find(x => x.id === id); if (b) b.best = { txt: el.dataset.t, by, at: new Date().toISOString().slice(0, 10) }; return o; }, "مجلة تحت العشرين: أفضل تعليق في «صورة وتعليق» للعدد " + n);
         delete ISS[n]; toast("✓ نُشر أفضل تعليق"); route(); } catch (x) { toast("تعذّر: " + (x.message || x)); } return; }
     if (a === "fix") { const r = el.nextElementSibling; if (r) { r.hidden = false; el.remove(); try { if (typeof TSFX !== "undefined") TSFX.right(); } catch (x) { } } return; }
