@@ -151,7 +151,7 @@ def main():
     if not x: x, t = pick(isf)
     if x and "الجواب" in t:
         qq, aa = t.split("الجواب", 1); qq = re.sub(r"^\s*السؤال\s*:?", "", qq).strip(); aa = excerpt(aa.lstrip(":\n "), 700)
-        if len(qq) < 700: B.append({"t": "fatwa", "id": "fatwa", "title": "Ask تحت العشرين", "ic": "🙋", "q": qq, "a": aa, "by": AU.get(x["a"], {}).get("name", ""), "src": {"l": x["t"], "u": "#/book/" + x["id"]}})
+        if len(qq) < 700: B.append({"t": "fatwa", "id": "fatwa", "title": "فتاوى تحت العشرين", "ic": "🙋", "q": qq, "a": aa, "by": AU.get(x["a"], {}).get("name", ""), "src": {"l": x["t"], "u": "#/book/" + x["id"]}})
     # ٤) حدث وتعليق ومنشورات المشايخ: آخر ٤٥ يومًا من منشورات مشايخ الدعوة
     lim = (today - datetime.timedelta(days=45)).isoformat()
     P = [p for p in J(D("posts.json"))["items"] if p.get("authorId") in dawah and p.get("date", "") >= lim and 150 <= len(p.get("text", "")) <= 1300 and p["id"] not in used and not re.search(r"https?://|حزب|انتخاب|مرشح|سمير مصطفى|" + FIQH, p["text"]) and not re.search(NOAGE, p["text"]) and re.search(YW, p["text"])]
@@ -191,6 +191,15 @@ def main():
               "res": [[0, "🔋 البطارية تحتاج شحنًا", "البداية من هنا: اختر أمرًا واحدًا والتزمه هذا الأسبوع."], [5, "⚡ همة في الطريق", "عندك أساس طيب! ركّز على أضعف أمرين، واطلب من صديق صالح أن يتابعك."], [9, "🚀 همة عالية", "ما شاء الله! ثبتك الله، وكن قدوة لإخوانك."]]})
     B.append({"t": "challenge", "id": "tahaddi", "title": "تحدي الشهر", "ic": "🔥", "lead": "أربعة أسابيع، ومهمة كل أسبوع. علّم ما أنجزته، وتقدمك محفوظ على جهازك:", "items": TH["ch"]})
     pq = POLL.get(th, POLL_DEF); B.append({"t": "poll", "id": "raik", "title": "رأيك يهمنا", "ic": "🗳️", "q": pq[0], "o": pq[1]})
+    # «شخصية العدد»: فقرة ثابتة كما في المجلة الورقية، من بطاقات مشايخ الدعوة في المكتبة (النبذة والصورة وعدد الكتب والمقالات)، ولا يتكرر الشيخ
+    nart = {}
+    for x in J(D("articles", "index.json"))["items"]: nart[x.get("a")] = nart.get(x.get("a"), 0) + 1
+    SH = [a for a in cat["authors"] if a.get("col") == "dawah" and a.get("bio") and "author:" + a["id"] not in used]
+    SH.sort(key=lambda a: (-bool(a.get("photo")), -sum(1 for b in cat["books"] if b.get("authorId") == a["id"]), -nart.get(a["id"], 0)))
+    if SH:
+        a = SH[0]; used.add("author:" + a["id"]); nb = sum(1 for b in cat["books"] if b.get("authorId") == a["id"] and not b.get("hidden"))
+        F = [["نبذة", a["bio"]]] + ([["في المكتبة", "%s كتابًا و%s مقالًا وفتوى" % (AR(nb), AR(nart.get(a["id"], 0)))]] if nb or nart.get(a["id"]) else [])
+        B.append({"t": "profile", "id": "shakhsiya", "title": "شخصية العدد", "ic": "👤", "name": a["name"], "photo": a.get("photo", ""), "u": "#/author/" + a["id"], "fields": F})
     # ٧) كتاب الشهر: أنسب كتب الدعوة للموضوع لم يُرشَّح قبل
     bb = sorted([b for b in cat["books"] if b.get("col") == "dawah" and b.get("type") == "book" and not b.get("hidden") and "book:" + b["id"] not in used], key=lambda b: -(3 * len(re.findall(kw, b["title"])) + len(re.findall(r"ترب|همة|الشباب|الفتيان|السيرة|البداية", b["title"]))))
     if bb: used.add("book:" + bb[0]["id"]); B.append({"t": "book", "id": "kitab", "title": "كتاب الشهر", "ic": "📗", "b": bb[0]["id"], "why": "من كتب مشايخ الدعوة المناسبة لموضوع العدد. ابدأ بفصل واحد كل أسبوع، وسجّل فائدة من كل فصل."})

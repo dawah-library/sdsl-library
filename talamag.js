@@ -88,10 +88,14 @@ const TMAG = (() => {
     gallery: b => `<div class="tmgal">${b.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="صفحة ${toAr(i + 1)}" loading="lazy"><span>${toAr(i + 1)}</span></a>`).join("")}</div>`,
     // الفقرات الثابتة في أعداد المجلة الورقية: «علمني شيخي» (نصائح المشايخ بنصهم)، بطاقات قصيرة، «قاعدة»، «حكاية صورة»، «Ask تحت العشرين»
     shaykh: b => `<div class="tmshk">${b.items.map(x => `<div class="row1"><span class="lbl"><span>علمني</span> <span>شيخي</span></span><div class="tx">${body(x.txt, 420)}<p class="by">${esc(x.by || "")}${x.date ? ` <small>${fmtD(x.date)}</small>` : ""}${x.u ? ` <a href="${esc(x.u)}">الأصل ←</a>` : ""}</p></div></div>`).join("")}</div>`,
-    cards: b => `<div class="tmcards">${b.items.map(x => `<div class="tmcard2" style="--k:${esc(x.c || "#5b2ee5")}"><h4><i aria-hidden="true">${x.ic || ""}</i> ${esc(x.h)}</h4>${mpara(x.txt)}</div>`).join("")}</div>`,
+    cards: b => `<div class="tmcards">${b.items.map(x => `<div class="tmcard2" style="--k:${esc(x.c || "#5b2ee5")}"><h4><i aria-hidden="true">${x.ic || ""}</i> ${esc(x.h)}</h4>${mpara(x.txt)}</div>`).join("")}</div>${b.more ? `<p class="tmsrc"><a href="${esc(b.more.u)}">${esc(b.more.l)} ←</a></p>` : ""}`,
     rule: b => `<div class="tmrule"><span class="h">قاعدة</span><p>${mark(b.txt)}</p>${b.red ? `<p class="red">${esc(b.red)}</p>` : ""}</div>`,
     photo: b => `<figure class="tmphoto2"><img src="${esc(b.img)}" alt="${esc(b.alt || "")}" loading="lazy"><figcaption>${mpara(b.cap)}</figcaption></figure>`,
-    ask: b => `<div class="tmask2"><div class="q"><b>Ask</b><span>${esc(b.q)}</span></div><ol>${b.items.map(x => typeof x === "string" ? `<li>${mark(x)}</li>` : `<li>${mark(x.t)}<ul>${(x.sub || []).map(([k, t]) => `<li><u>${esc(k)}</u>: ${mark(t)}</li>`).join("")}</ul></li>`).join("")}</ol></div>`,
+    ask: b => `<div class="tmask2">${b.q ? `<div class="q"><b>Ask</b><span>${esc(b.q)}</span></div>` : ""}<ol>${b.items.map(x => typeof x === "string" ? `<li>${mark(x)}</li>` : `<li>${mark(x.t)}<ul>${(x.sub || []).map(([k, t]) => `<li><u>${esc(k)}</u>: ${mark(t)}</li>`).join("")}</ul></li>`).join("")}</ol>${b.after ? `<p class="tmlead">${esc(b.after)}</p>` : ""}</div>`,
+    // «شخصية العدد»: بطاقة بالصورة والحقول، وتحيل إلى صفحة الشيخ في المكتبة
+    profile: b => `<div class="tmprof"><a class="hd" href="${esc(b.u || "#/authors")}">${b.photo ? `<img src="${esc(b.photo)}" alt="" loading="lazy">` : ""}<b>${esc(b.name)}</b></a><div class="fl">${(b.fields || []).map(([k, v]) => `<div class="f${v.length > 140 ? " w" : ""}"><span>${esc(k)}</span>${para(v)}</div>`).join("")}</div>${b.u ? `<p class="tmsrc"><a href="${esc(b.u)}">كتبه ومقالاته في المكتبة ←</a></p>` : ""}</div>`,
+    // «صحتك ثروتك»: الخطأ ظاهر، والصواب يُكشف بالضغط
+    fix: b => `<div class="tmfix">${b.items.map(([w, r]) => `<div class="pr"><p class="w"><b>الخطأ:</b> ${esc(w)}</p><button class="btn s" data-tm="fix">✅ ما الصح؟</button><p class="r" hidden><b>الصح:</b> ${esc(r)}</p></div>`).join("")}</div>`,
     order: (b, I) => { const k = I.n + ":" + b.id, done = (T().a[k] || {}).o; const sh = done ? b.items.map((x, i) => i) : mix(b.items.map((x, i) => i));
       return `<div class="tmord" data-k="${esc(k)}" data-n="${b.items.length}"><ol class="seq">${done ? b.items.map(x => `<li class="ok">${esc(x)}</li>`).join("") : ""}</ol><div class="pool">${done ? "" : sh.map(i => `<button class="btn" data-tm="ord" data-i="${i}">${esc(b.items[i])}</button>`).join("")}</div><p class="tmscore" aria-live="polite">${done ? "🎉 رتّبت القصة كلها! أحسنت" : ""}</p></div>`; }
   });
@@ -117,6 +121,7 @@ const TMAG = (() => {
   // ---------- التفاعل ----------
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-tm]"); if (!el || !el.closest(".tmag")) return; const a = el.dataset.tm, root = el.closest(".tmag"), n = +root.dataset.n;
+    if (a === "fix") { const r = el.nextElementSibling; if (r) { r.hidden = false; el.remove(); try { if (typeof TSFX !== "undefined") TSFX.right(); } catch (x) { } } return; }
     if (a === "exp") { const m = el.previousElementSibling; if (m) { m.hidden = !m.hidden; el.textContent = m.hidden ? "أكمل القراءة ▾" : "طيّ ▴"; } return; }
     if (a === "go") { e.preventDefault(); const t = document.getElementById(el.getAttribute("href").slice(1)); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "print") return window.print();
