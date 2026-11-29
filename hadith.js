@@ -529,16 +529,27 @@ const HDS = (() => {
   };
   async function hdShare() {
     const o = window.__hdc; if (!o) return; if (!o.G) { try { const g = await kgrades(o.b); o.G = (g.g || {})[String(o.x[0])] || [] } catch (e) { o.G = [] } }
-    const hasI = !!(o.SPX && o.SPX.isnad);
-    openSheet("نسخ الحديث ومشاركته", `<div class="hdsh"><label class="inl"><input type="radio" name="hdsm" value="sah" checked> بالصحابي فقط</label> <label class="inl"><input type="radio" name="hdsm" value="isnad"${hasI ? "" : " disabled"}> بالإسناد كاملًا${hasI ? "" : " (لا إسناد مفصول لهذا الحديث في نسخة الكتاب)"}</label>
-      <textarea id="hdsx" rows="9" readonly style="width:100%;margin-top:8px;font-size:1.05rem;line-height:1.9"></textarea>
+    if (o.SH === undefined) { try { o.SH = await sharhOf(o.b, o.x[0]) } catch (e) { o.SH = null } }
+    const hasI = !!(o.SPX && o.SPX.isnad), S_ = (o.SH && o.SH.s) || {}, plain = t => clean(String(t || "").replace(/\[\[[^\]]*\]\]/g, "")).trim();
+    const fw = FW.map(([k, n]) => ((S_.fawaid || {})[k] || []).map(plain).filter(Boolean)).flat(), gh = (S_.gharib || []).filter(g => g.w && g.m), ij = plain([S_.murad, S_.ijmali].filter(Boolean).join(" "));
+    const EX = [["gh", "معاني الكلمات", gh.length], ["ij", "شرح موجز", !!ij], ["fw", "فوائد", fw.length]], hasX = EX.some(e => e[2]);
+    openSheet("نسخ الحديث ومشاركته", `<div class="hdsh"><label class="inl"><input type="radio" name="hdsm" value="sah" checked> بالصحابي فقط</label> <label class="inl"><input type="radio" name="hdsm" value="isnad"${hasI ? "" : " disabled"}> بالإسناد</label>
+      <div class="row" style="margin-top:6px"><b>مع الحديث:</b> ${hasX ? EX.map(([k, n, ok]) => `<label class="inl"><input type="checkbox" name="hdx" value="${k}"${ok ? "" : " disabled"}> ${n}</label>`).join(" ") : '<span class="mut">لا شرح لهذا الحديث بعد</span>'}</div>
+      <div class="row"><b>الصيغة:</b> <label class="inl"><input type="radio" name="hdf" value="plain" checked> نص</label> <label class="inl"><input type="radio" name="hdf" value="wa"> واتساب (خط عريض)</label></div>
+      <textarea id="hdsx" rows="10" readonly style="width:100%;margin-top:8px;font-size:1.05rem;line-height:1.9"></textarea>
       <div class="row"><button class="btn p" data-hds="copy">نسخ</button> <button class="btn" data-hds="share">مشاركة</button> <button class="btn" data-hds="img">بطاقة صورة</button></div>
-      <p class="mut">الحكم يظهر حين يوجد في بياناتنا (السنن الأربع فقط). والتخريج بحسب نسخة المكتبة.</p></div>`);
-    const box = $("#sheetB"), ta = box.querySelector("#hdsx"), mode = () => (box.querySelector("[name=hdsm]:checked") || {}).value || "sah", txt = () => hdText(o, mode());
-    const up = () => { ta.value = txt() }; up(); box.querySelectorAll("[name=hdsm]").forEach(r => r.onchange = up);
+      <p class="mut">الحكم يظهر حين يوجد في بياناتنا ومعه اسم المحدّث. والشرح والفوائد من شروح المكتبة، أُعدّت آليًّا وهي قيد المراجعة العلمية.</p></div>`);
+    const box = $("#sheetB"), ta = box.querySelector("#hdsx"), val = n => (box.querySelector(`[name=${n}]:checked`) || {}).value || "", mode = () => val("hdsm") || "sah";
+    const extra = () => { const ch = [...box.querySelectorAll("[name=hdx]:checked")].map(x => x.value), out = [];
+      if (ch.includes("gh")) out.push("معاني الكلمات:\n" + gh.map(g => "• " + g.w + ": " + plain(g.m)).join("\n"));
+      if (ch.includes("ij")) out.push("شرح موجز:\n" + ij);
+      if (ch.includes("fw")) out.push("فوائد:\n" + fw.map(x => "• " + x).join("\n"));
+      return out.length ? out.join("\n\n") + "\n(من شروح المكتبة، أُعدّت آليًّا وقيد المراجعة العلمية)" : "" };
+    const txt = () => { let t = hdText(o, mode(), extra()); if (val("hdf") === "wa") t = t.split("\n").map(l => /^(التخريج|الحكم|معاني الكلمات|شرح موجز|فوائد):?/.test(l) ? l.replace(/^([^:]+):/, "*$1:*") : /^«/.test(l) ? "*" + l + "*" : l).join("\n"); return t };
+    const up = () => { ta.value = txt() }; up(); box.querySelectorAll("[name=hdsm],[name=hdx],[name=hdf]").forEach(r => r.onchange = up);
     box.querySelector(".hdsh").onclick = async e => { const b = e.target.closest("[data-hds]"); if (!b) return; const t = txt() + "\n\n" + SITENAME, a = b.dataset.hds;
       if (a === "copy") { try { await navigator.clipboard.writeText(t); toast("نُسخ") } catch (x) { ta.select(); document.execCommand("copy"); toast("نُسخ") } }
-      else if (a === "share") { const d = { title: "حديث نبوي", text: t, url: location.href }; if (navigator.share) navigator.share(d).catch(() => { }); else { try { await navigator.clipboard.writeText(t + "\n" + location.href); toast("نُسخ مع الرابط") } catch (x) { } } }
+      else if (a === "share") { const d = { title: "حديث نبوي", text: t, url: location.href }; if (navigator.share) navigator.share(d).catch(() => { }); else { try { await navigator.clipboard.writeText(t + "\n" + location.href); toast("نُسخ مع الرابط") } catch (x) { toast("تعذّرت المشاركة") } } }
       else if (a === "img") hdCard(txt()); };
   }
   async function hdCard(t) {
