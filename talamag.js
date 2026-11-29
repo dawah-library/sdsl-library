@@ -1,0 +1,123 @@
+/* «مجلة تحت العشرين» (TMAG) — ركن في قسم الطلائع (طلب المدير، ٢٩ نوفمبر ٢٠٢٦)، على نهج مجلة لجنة الطلائع بالجمعية التي كانت توزع على الطلاب بمصر.
+   عدد شهري للمرحلتين العليين (رواد العلم ١٢–١٥ والناشئة ١٥–٢٠): فقرات تربوية وتوجيهية قصيرة بنص كلام مشايخ الدعوة السلفية من كتبهم ومقالاتهم ومنشوراتهم،
+   ووصايا السلف من موسوعة الآثار، وحدث وتعليق يواكب المستجدات، وركن للفتيات وركن للشباب، وفقرات تفاعلية (مسابقة بنجوم، أكمل الوصية، من القائل؟، اختبر نفسك،
+   تحدي الشهر، رأيك يهمنا)، وروابط إلى أقسام المكتبة. كل فقرة تحيل إلى موضعها (#/book، #/post، #/athar).
+   البيانات: data/tala-mag/index.json (الأعداد) و data/tala-mag/<n>.json (فقرات العدد). المسودات من tools/tala-mag.py (st=draft) لا تظهر حتى تعتمدها الإدارة.
+   التقدم (الإجابات والتحدي والتصويت) على هذا الجهاز في S.tmag. يُستدعى من tala.js (#/talaea/mag). */
+const TMAG = (() => {
+  let C = null, IDX = null; const ISS = {};
+  const RAW = p => "https://raw.githubusercontent.com/" + ((typeof CFG !== "undefined" && CFG.repo) || "dawah-library/sdsl-library") + "/main/data/tala-mag/" + p + "?t=" + Math.floor(Date.now() / 300e3);
+  const get = async p => { for (const u of [RAW(p), "data/tala-mag/" + p]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) { } } return null; };
+  const staff = () => (typeof isAdmin === "function" && isAdmin()) || (typeof can === "function" && can("tala")) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff());
+  const idx = async f => { if (!IDX || f) IDX = (await get("index.json")) || { issues: [] }; return IDX; };
+  const issue = async n => ISS[n] || (ISS[n] = await get(n + ".json"));
+  const pub = () => (IDX.issues || []).filter(x => x.st === "ok" || staff()).sort((a, b) => b.n - a.n);
+  const T = () => { const s = (S.tmag = S.tmag || {}); s.a = s.a || {}; s.ch = s.ch || {}; s.p = s.p || {}; s.sf = s.sf || {}; return s; };
+  const para = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).map(p => /\.\.\.\s/.test(p) && p.length < 120 ? `<p class="tmpoem">${esc(p).replace(/\s*\.\.\.\s*/, "<span>✦</span>")}</p>` : `<p>${esc(p)}</p>`).join("");
+  // نص طويل: يظهر أوله، والباقي بزر «أكمل القراءة» (لا يُختصر النص، يُطوى فقط)
+  const body = (t, lim = 520) => { const ps = String(t || "").split("\n").filter(x => x.trim()); let n = 0, i = 0; for (; i < ps.length; i++) { n += ps[i].length; if (n > lim && i) break; }
+    return i >= ps.length ? para(t) : para(ps.slice(0, i).join("\n")) + `<div class="tmmore" hidden>${para(ps.slice(i).join("\n"))}</div><button class="tmexp" data-tm="exp">أكمل القراءة ▾</button>`; };
+  const src = (s, by) => s ? `<p class="tmsrc">${by ? `<b>${esc(by)}</b> — ` : ""}<a href="${esc(s.u)}">${esc(s.l)} ←</a></p>` : (by ? `<p class="tmsrc"><b>${esc(by)}</b></p>` : "");
+  const fmtD = d => { try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return d; } };
+  const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const PAL = [["#5b2ee5", "#efe9ff"], ["#ff6b6b", "#fff0f0"], ["#0ea5a4", "#e3fbf8"], ["#f59e0b", "#fff6e0"], ["#3a86ff", "#e8f1ff"], ["#e0559b", "#ffeef6"], ["#16a34a", "#e8f8ee"], ["#7c3aed", "#f3ecff"], ["#ea580c", "#fff1e8"]];
+  const font = () => { if (document.getElementById("tmfont")) return; const l = document.createElement("link"); l.id = "tmfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Lalezar&display=swap"; document.head.appendChild(l); };
+
+  // الغلاف المرسوم: ألوان العدد (pal)، والرقم في دائرة «٢٠»، وأشكال هندسية متحركة
+  function cover(I, big) {
+    const p = I.pal || ["#5b2ee5", "#ff6b6b", "#ffd166", "#06d6a0"], g = "tmg" + I.n;
+    return `<div class="tmcover${big ? " big" : ""}" style="--c1:${p[0]};--c2:${p[1]};--c3:${p[2]};--c4:${p[3]}"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs>
+      <rect width="600" height="360" fill="url(#${g})"/><circle cx="520" cy="60" r="120" fill="${p[2]}" opacity=".35"/><circle cx="70" cy="330" r="110" fill="${p[3]}" opacity=".35"/>
+      <path d="M0 250 Q150 200 300 250 T600 240 V360 H0z" fill="#fff" opacity=".12"/><path d="M40 70l14 0M47 63l0 14M540 300l14 0M547 293l0 14M300 40l10 0M305 35l0 10" stroke="#fff" stroke-width="3" stroke-linecap="round" class="tw"/>
+      <g class="flt"><rect x="470" y="200" width="34" height="34" rx="8" fill="${p[2]}" transform="rotate(20 487 217)"/><circle cx="130" cy="90" r="12" fill="${p[3]}"/><path d="M410 90l12-22 12 22z" fill="#fff" opacity=".7"/></g>
+      <path d="M60 300 l20 -12 20 12 20 -12 20 12" stroke="#fff" stroke-width="4" fill="none" opacity=".5"/></svg>
+      <div class="tmcv"><div class="tmmast"><span class="tmunder">تحت</span><span class="tm20">٢٠</span></div><small class="tmno">العدد ${toAr(I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
+      <b class="tmtheme"><i aria-hidden="true">${I.ic || "✨"}</i> ${esc(I.theme || "")}</b>${I.sub ? `<span class="tmsub">${esc(I.sub)}</span>` : ""}${I.st !== "ok" ? '<em class="tag">مسودة</em>' : ""}</div></div>`;
+  }
+
+  async function view(q, ctx) {
+    C = ctx; font(); await idx();
+    if (q.n) return one(+q.n, q);
+    const L = pub(), last = L.find(x => x.st === "ok") || L[0], kd = C.kid && C.kid(), young = kd && /^t[12]$/.test(kd.track);
+    C.view_(C.head("مجلة تحت العشرين", true) + `<div class="tmag"><section class="tmhub"><h2 class="talat">📰 مجلة «تحت العشرين»</h2>
+      <p>مجلتك الشهرية يا بطل: توجيهات تربوية قصيرة من كلام مشايخ الدعوة السلفية في كتبهم ومقالاتهم ومنشوراتهم، ووصايا من كلام السلف، وحدث الشهر وتعليق عليه، وركن للفتيات وركن للشباب، ومسابقات وتحديات بالنجوم ⭐</p>
+      ${young ? '<p class="note">هذه المجلة مكتوبة للمرحلتين ١٢–١٥ و١٥–٢٠، ويمكنك قراءتها مع والديك.</p>' : ""}
+      ${last ? `<a class="tmlast" href="#/talaea/mag?n=${last.n}">${cover(last, true)}<span class="btn p">📖 اقرأ العدد ${toAr(last.n)}</span></a>` : '<p class="note">العدد الأول قيد الإعداد بإذن الله.</p>'}
+      ${L.length > 1 ? `<h3>📚 أرشيف الأعداد</h3><div class="tmarch">${L.filter(x => x !== last).map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
+      ${staff() ? `<div class="tmadm"><b>🛡️ لإدارة الطلائع:</b> الأعداد الجديدة تُجهَّز مسودةً آليًّا أول كل شهر من مصادر المكتبة (tools/tala-mag.py)، وتظهر هنا بوسم «مسودة» حتى تعتمدها من صفحة العدد.</div>` : ""}
+      <p class="mut">على نهج مجلة لجنة الطلائع بالجمعية التي كانت توزَّع أعدادها على الطلاب بمصر. كل فقرة منسوبة إلى قائلها ومرتبطة بموضعها في المكتبة.</p></section></div></div>`);
+  }
+
+  // ---------- الفقرات ----------
+  const sec = (b, i, inner, drf) => { const P = PAL[i % PAL.length]; return `<section class="tmpg tm-${b.t}" id="tm-${esc(b.id)}" style="--a:${P[0]};--bg:${P[1]}"><header><i aria-hidden="true">${b.ic || "✦"}</i><h3>${esc(b.title)}</h3>${b.g ? `<em class="tmgen">${b.g === "g" ? "🌸 للفتيات" : "🛡️ للشباب"}</em>` : ""}${drf ? `<button class="btn s tmdel" data-tm="del" data-id="${esc(b.id)}" title="حذف الفقرة من المسودة">🗑</button>` : ""}</header>${b.lead ? `<p class="tmlead">${esc(b.lead)}</p>` : ""}${inner}</section>`; };
+  const R = {
+    edit: b => `<blockquote class="tmedit">${body(b.txt, 700)}</blockquote>${src(b.src, b.by)}`,
+    hadith: b => `<div class="tmhad"><span class="q">«</span>${esc(b.txt)}<span class="q">»</span><small>${esc(b.ref || "")}</small></div>${b.note ? `<p class="mut">${esc(b.note)}</p>` : ""}${b.u ? `<p class="tmsrc"><a href="${esc(b.u)}">ابحث عنه في موسوعة الحديث ←</a></p>` : ""}`,
+    quotes: b => `<div class="tmqs">${b.items.map(x => `<figure class="tmq"><blockquote>${esc(x.q)}</blockquote><figcaption>${esc(x.w)}${x.src ? ` • <a href="${esc(x.src.u)}">${esc(x.src.l)}</a>` : ""}</figcaption></figure>`).join("")}</div>${b.more ? `<p class="tmsrc"><a href="${esc(b.more.u)}">${esc(b.more.l)} ←</a></p>` : ""}`,
+    art: b => `<div class="tmart">${body(b.txt)}</div>${src(b.src, b.by)}`,
+    event: b => `<div class="tmbrk"><span>عاجل للشباب</span></div><div class="tmart">${body(b.txt)}</div>${src(b.src, b.by + (b.date ? " (" + fmtD(b.date) + ")" : ""))}${b.ask ? `<div class="tmask">💬 ${esc(b.ask)}</div>` : ""}`,
+    season: b => `<div class="tmart">${body(b.txt)}</div>${src(b.src, b.by)}${b.note ? `<aside class="tmnote"><b>⚠️ ${esc(b.note.h)}</b>${para(b.note.txt)}${src(b.note.src, b.note.by)}</aside>` : ""}`,
+    posts: b => `<div class="tmposts">${b.items.map(x => `<article class="tmpost"><header><span class="av">${esc((x.by || "؟").replace(/^الشيخ\s+/, "").trim()[0] || "؟")}</span><b>${esc(x.by)}</b>${x.date ? `<small>${fmtD(x.date)}</small>` : ""}</header>${body(x.txt, 300)}${x.u ? `<a class="tmsrc" href="${esc(x.u)}">المنشور كاملًا ←</a>` : ""}</article>`).join("")}</div>`,
+    fatwa: b => `<div class="tmfq"><b>السؤال:</b>${para(b.q)}</div><div class="tmfa"><b>الجواب:</b>${para(b.a)}</div>${src(b.src, b.by)}`,
+    tips: b => `<ol class="tmtips">${b.items.map(x => `<li>${esc(x)}</li>`).join("")}</ol>${src(b.src)}`,
+    book: b => { const bk = typeof lib !== "undefined" && (lib.books || []).find(x => x.id === b.b); return `<div class="tmbook">${bk && typeof bookCard === "function" ? `<div class="tmbk">${bookCard(bk)}</div>` : `<a class="tmbk btn" href="#/book/${esc(b.b)}">📗 افتح الكتاب</a>`}<p>${esc(b.why)}</p></div>${(b.alt || []).length ? `<p class="mut">ومعه: ${b.alt.map(a => `<a href="#/book/${esc(a[0])}">${esc(a[1])}</a> (${esc(a[2])})`).join("، ")}</p>` : ""}`; },
+    links: b => `<div class="talag tgames">${b.items.map(([ic, t, d, u]) => `<a class="talac game" href="${esc(u)}"><i aria-hidden="true">${ic}</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>`,
+    quiz: (b, I) => { const A = T().a[I.n + ":" + b.id] || {}; return `<div class="tmquiz" data-k="${I.n}:${esc(b.id)}">${b.qs.map((x, i) => { const o = mix(x.slice(1)), done = A[i] != null; return `<div class="tmqq${done ? (A[i] ? " ok" : " no") : ""}" data-i="${i}"><p><b>${toAr(i + 1)}. ${esc(x[0])}</b></p><div class="row">${o.map(a => `<button class="btn tmo${done && a === x[1] ? " right" : ""}" data-tm="qa" data-v="${a === x[1] ? 1 : 0}"${done ? " disabled" : ""}>${esc(a)}</button>`).join("")}</div></div>`; }).join("")}<p class="tmscore" aria-live="polite">${score(b, A)}</p></div>`; },
+    cloze: (b, I) => R.who({ items: b.items.map(x => ({ q: x.q.replace("____", "<i class='blank'>____</i>"), a: x.a, o: x.o, w: x.w, raw: 1 })), id: b.id }, I, "cz"),
+    who: (b, I, kind) => { const A = T().a[I.n + ":" + b.id] || {}; return `<div class="tmquiz" data-k="${I.n}:${esc(b.id)}">${b.items.map((x, i) => { const done = A[i] != null; return `<div class="tmqq${done ? (A[i] ? " ok" : " no") : ""}" data-i="${i}"><p class="tmwq">${x.raw ? x.q.split("<i class='blank'>____</i>").map(esc).join("<i class='blank'>" + (done ? esc(x.a) : "____") + "</i>") : "«" + esc(x.q) + "»"}</p>${x.w && kind === "cz" ? `<small class="mut">— ${esc(x.w)}</small>` : ""}<div class="row">${mix(x.o).map(a => `<button class="btn tmo${done && a === x.a ? " right" : ""}" data-tm="qa" data-v="${a === x.a ? 1 : 0}"${done ? " disabled" : ""}>${esc(a)}</button>`).join("")}</div></div>`; }).join("")}<p class="tmscore" aria-live="polite">${score(b, A, (b.items || []).length)}</p></div>`; },
+    self: (b, I) => { const v = T().sf[I.n + ":" + b.id] || []; return `<div class="tmself" data-k="${I.n}:${esc(b.id)}">${b.qs.map((x, i) => `<div class="tmsq" data-i="${i}"><span>${esc(x)}</span><div class="seg">${[["دائمًا", 2], ["أحيانًا", 1], ["نادرًا", 0]].map(([l, s]) => `<button class="btn s${v[i] === s ? " on" : ""}" data-tm="sf" data-s="${s}">${l}</button>`).join("")}</div></div>`).join("")}<div class="tmres" aria-live="polite">${selfRes(b, v)}</div></div>`; },
+    challenge: (b, I) => { const v = T().ch[I.n + ":" + b.id] || [], n = v.filter(Boolean).length; return `<div class="tmch" data-k="${I.n}:${esc(b.id)}"><div class="bar"><i style="width:${Math.round(100 * n / b.items.length)}%"></i></div><ul>${b.items.map((x, i) => `<li><label><input type="checkbox" data-tm="ch" data-i="${i}"${v[i] ? " checked" : ""}> ${esc(x)}</label></li>`).join("")}</ul><p class="tmscore">${n === b.items.length ? "🎉 أتممت التحدي! بارك الله فيك" : `أنجزت ${toAr(n)} من ${toAr(b.items.length)}`}</p></div>`; },
+    poll: (b, I) => { const v = T().p[I.n + ":" + b.id]; return `<div class="tmpoll" data-k="${I.n}:${esc(b.id)}"><p><b>${esc(b.q)}</b></p><div class="tmpo">${b.o.map((x, i) => `<button class="btn${v === i ? " p" : ""}" data-tm="poll" data-i="${i}">${esc(x)}</button>`).join("")}</div>${v != null ? `<p class="tmscore">✓ اخترت: ${esc(b.o[v])}. ${esc(b.after || "")}</p>` : '<p class="mut">اختيارك محفوظ على جهازك وحده.</p>'}</div>`; }
+  };
+  const score = (b, A, n) => { const k = Object.keys(A), ok = k.filter(x => A[x]).length; n = n || (b.qs || []).length; return k.length ? (k.length === n ? `🏁 النتيجة: ${toAr(ok)} من ${toAr(n)} ${ok === n ? "— ممتاز! 🌟" : ""}` : `أجبت ${toAr(k.length)} من ${toAr(n)}`) : ""; };
+  const selfRes = (b, v) => { if (v.filter(x => x != null).length < b.qs.length) return '<p class="mut">أجب عن كل العبارات لتظهر النتيجة.</p>'; const s = v.reduce((a, x) => a + x, 0), r = b.res.slice().reverse().find(x => s >= x[0]) || b.res[0]; return `<b>${esc(r[1])}</b><p>${esc(r[2])}</p>`; };
+
+  async function one(n, q) {
+    const meta = (IDX.issues || []).find(x => x.n === n), I = await issue(n);
+    if (!I || !meta || (meta.st !== "ok" && !staff())) return C.view_(C.head("مجلة تحت العشرين", true) + '<p class="note">هذا العدد غير متاح.</p><p><a class="btn" href="#/talaea/mag">كل الأعداد</a></p></div>');
+    Object.assign(I, { st: meta.st }); const g = C.sx && C.sx(), BL = I.blocks.filter(b => !b.g || !g || b.g === g);
+    T().seen = Math.max(T().seen || 0, n); saveS();
+    const L = pub(), i = L.findIndex(x => x.n === n), prev = L[i + 1], next = L[i - 1];
+    C.view_(C.head("مجلة تحت العشرين: العدد " + toAr(n), false) + `<div class="tmag" data-n="${n}"><p class="mut"><a href="#/talaea">🌟 الطلائع</a> › <a href="#/talaea/mag">مجلة تحت العشرين</a> › العدد ${toAr(n)}</p>
+      ${cover(I, true)}${I.intro ? `<p class="tmintro">${esc(I.intro)}</p>` : ""}
+      <nav class="tmtoc" aria-label="فهرس العدد">${BL.map(b => `<a href="#tm-${esc(b.id)}" data-tm="go">${b.ic || ""} ${esc(b.title.split(":")[0])}</a>`).join("")}</nav>
+      <div class="row tmtools"><button class="btn s" data-tm="share">📤 شارك العدد</button><button class="btn s" data-tm="print">🖨️ طباعة / PDF</button>${staff() ? (I.st === "ok" ? `<button class="btn s" data-tm="st" data-v="draft">إخفاء العدد</button>` : `<button class="btn p" data-tm="st" data-v="ok">✓ اعتماد العدد ونشره</button>`) : ""}<span class="mut" id="tmst"></span></div>
+      ${BL.map((b, j) => sec(b, j, (R[b.t] || (() => ""))(b, I), staff() && I.st !== "ok")).join("")}
+      <footer class="tmfoot"><p>«تحت العشرين» مجلة شهرية من قسم الطلائع بمكتبة الدعوة السلفية. النصوص منقولة بألفاظ أصحابها، والعناوين والأسئلة من إعداد المجلة.</p>
+      <div class="row">${prev ? `<a class="btn s" href="#/talaea/mag?n=${prev.n}">→ العدد ${toAr(prev.n)}</a>` : ""}<a class="btn s" href="#/talaea/mag">كل الأعداد</a>${next ? `<a class="btn s" href="#/talaea/mag?n=${next.n}">العدد ${toAr(next.n)} ←</a>` : ""}</div></footer></div></div>`);
+  }
+
+  // ---------- التفاعل ----------
+  document.addEventListener("click", async e => {
+    const el = e.target.closest("[data-tm]"); if (!el || !el.closest(".tmag")) return; const a = el.dataset.tm, root = el.closest(".tmag"), n = +root.dataset.n;
+    if (a === "exp") { const m = el.previousElementSibling; if (m) { m.hidden = !m.hidden; el.textContent = m.hidden ? "أكمل القراءة ▾" : "طيّ ▴"; } return; }
+    if (a === "go") { e.preventDefault(); const t = document.getElementById(el.getAttribute("href").slice(1)); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (a === "print") return window.print();
+    if (a === "share") { const u = location.origin + location.pathname + "#/talaea/mag?n=" + n, t = "مجلة «تحت العشرين» — العدد " + toAr(n);
+      try { if (navigator.share) return await navigator.share({ title: t, url: u }); await navigator.clipboard.writeText(t + "\n" + u); $("#tmst").textContent = "✓ نُسخ الرابط"; } catch (x) { } return; }
+    if (a === "st" && staff()) { const st = $("#tmst"); st.textContent = "جارٍ الحفظ…";
+      try { await GH.editJSON("data/tala-mag/index.json", o => { o = o || { issues: [] }; (o.issues || []).forEach(x => { if (x.n === n) x.st = el.dataset.v; }); return o; }, "مجلة تحت العشرين: " + (el.dataset.v === "ok" ? "اعتماد" : "إخفاء") + " العدد " + n);
+        (IDX.issues.find(x => x.n === n) || {}).st = el.dataset.v; st.textContent = "✓ حُفظ"; route(); } catch (x) { st.textContent = "تعذّر: " + (x.message || x); } return; }
+    if (a === "del" && staff()) { if (!confirm("حذف هذه الفقرة من مسودة العدد؟")) return; const id = el.dataset.id, st = $("#tmst"); st.textContent = "جارٍ الحذف…";
+      try { await GH.editJSON("data/tala-mag/" + n + ".json", o => { o.blocks = (o.blocks || []).filter(b => b.id !== id); return o; }, "مجلة تحت العشرين: حذف فقرة من مسودة العدد " + n);
+        if (ISS[n]) ISS[n].blocks = ISS[n].blocks.filter(b => b.id !== id); el.closest(".tmpg").remove(); st.textContent = "✓ حُذفت"; } catch (x) { st.textContent = "تعذّر: " + (x.message || x); } return; }
+    const box = el.closest("[data-k]"); if (!box) return; const k = box.dataset.k, s = T();
+    if (a === "qa") { const qq = el.closest(".tmqq"), i = qq.dataset.i, A = (s.a[k] = s.a[k] || {}); if (A[i] != null) return; const ok = el.dataset.v === "1"; A[i] = ok ? 1 : 0;
+      qq.classList.add(ok ? "ok" : "no"); qq.querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.v === "1") b.classList.add("right"); }); if (!ok) el.classList.add("wrong");
+      const bl = qq.querySelector(".blank"); if (bl) bl.textContent = qq.querySelector("[data-v='1']").textContent;
+      try { if (typeof TSFX !== "undefined") TSFX[ok ? "right" : "wrong"](); } catch (x) { } if (ok && C && C.star) C.star(2); saveS();
+      const all = box.querySelectorAll(".tmqq").length, sc = box.querySelector(".tmscore"); if (sc) sc.innerHTML = score({ qs: { length: all } }, A, all); return; }
+    if (a === "sf") { const r = el.closest(".tmsq"), i = +r.dataset.i, v = (s.sf[k] = s.sf[k] || []); v[i] = +el.dataset.s; r.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); saveS();
+      const I = await issue(n), b = I.blocks.find(x => n + ":" + x.id === k); box.querySelector(".tmres").innerHTML = selfRes(b, v); return; }
+    if (a === "poll") { s.p[k] = +el.dataset.i; saveS(); const I = await issue(n), b = I.blocks.find(x => n + ":" + x.id === k); box.outerHTML = R.poll(b, I); return; }
+  });
+  document.addEventListener("change", async e => {
+    const el = e.target.closest("[data-tm=ch]"); if (!el) return; const box = el.closest("[data-k]"), k = box.dataset.k, s = T(), v = (s.ch[k] = s.ch[k] || []), was = v.filter(Boolean).length;
+    v[+el.dataset.i] = el.checked ? 1 : 0; saveS(); const n = +k.split(":")[0], I = await issue(n), b = I.blocks.find(x => n + ":" + x.id === k);
+    if (el.checked && C && C.star) C.star(3); const now = v.filter(Boolean).length; box.outerHTML = R.challenge(b, I);
+    if (now === b.items.length && was < now) { try { if (typeof TSFX !== "undefined") TSFX.done(); } catch (x) { } if (C && C.star) C.star(10); }
+  });
+  // للزر في الرئيسية: هل صدر عدد لم يقرأه الطفل؟
+  const fresh = async () => { try { await idx(); const L = pub().filter(x => x.st === "ok"); return L.length && L[0].n > (T().seen || 0); } catch (e) { return false; } };
+  return { view, fresh, cover };
+})();

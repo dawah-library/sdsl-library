@@ -1,0 +1,46 @@
+name: مجلة «تحت العشرين» للطلائع
+# مسودة العدد الشهري من مصادر المكتبة (tools/tala-mag.py): كلام مشايخ الدعوة من كتبهم ومقالاتهم ومنشوراتهم ووصايا السلف، بلا إعادة صياغة.
+# تُحفظ st=draft في data/tala-mag/ ولا تظهر للطلائع حتى تعتمدها الإدارة من صفحة العدد (#/talaea/mag?n=...). لا تستهلك مفاتيح Gemini.
+on:
+  schedule:
+    - cron: "23 6 1 * *"   # أول كل شهر ميلادي
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "موضوع بعينه (himma, ilm, suhba, birr, haya, hawiya, tawasul, ikhlas, rajab, shaban, ramadan, shawwal, hijja, muharram) — اختياري"
+        required: false
+        default: ""
+      force:
+        description: "مسودة جديدة ولو وُجد عدد لهذا الشهر (1)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: tala-mag
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: البوابة (مفتاح tala_mag)
+        id: g
+        run: |
+          on=$(python3 -c 'import json
+          try: s=(json.load(open("data/switches.json")) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get("tala_mag") is False else "true")')
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+      - name: تجهيز المسودة
+        if: steps.g.outputs.on == 'true'
+        env:
+          TH: ${{ github.event.inputs.theme }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          a=""; [ -n "$TH" ] && a="--theme $TH"; [ "$FORCE" = "1" ] && a="$a --force"
+          python3 tools/tala-mag.py $a
+      - name: الحفظ
+        if: steps.g.outputs.on == 'true'
+        run: bash tools/git-save.sh "مجلة تحت العشرين: مسودة عدد جديد" data/tala-mag

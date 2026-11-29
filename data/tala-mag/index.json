@@ -1,0 +1,44 @@
+{
+ "note": "مجلة «تحت العشرين» للطلائع (talamag.js): العدد في data/tala-mag/<n>.json؛ st=ok منشور، draft مسودة يولدها tools/tala-mag.py وتعتمدها الإدارة",
+ "issues": [
+  {
+   "n": 1,
+   "id": "1448-07",
+   "st": "ok",
+   "hm": "رجب ١٤٤٨هـ",
+   "gm": "ديسمبر ٢٠٢٦م",
+   "date": "2026-12-01",
+   "theme": "همّة لا تعرف المستحيل",
+   "sub": "الوقت، والمذاكرة بنية، واستقبال رجب",
+   "pal": [
+    "#5b2ee5",
+    "#ff6b6b",
+    "#ffd166",
+    "#06d6a0"
+   ],
+   "ic": "🚀",
+   "th": "himma"
+  }
+ ],
+ "used": [
+  "abdrazzaq-v11-125",
+  "book:uluwhimma",
+  "darimi-351",
+  "darimi-371",
+  "darimi-570",
+  "darimi-645",
+  "fbabwhatmlabdap29923970735090",
+  "fbmohamadalazhp26276459563914",
+  "fbragababomo3ap39778119009397",
+  "fbshryfth60083p83678815970270",
+  "fbyasserborhamp18265939665712",
+  "ibnabishayba-v07-94",
+  "sv1268",
+  "sv1957",
+  "sv25411",
+  "sv889",
+  "sv963",
+  "uluwhimma:410",
+  "uluwhimma:412"
+ ]
+}
