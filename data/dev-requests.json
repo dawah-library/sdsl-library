@@ -771,7 +771,7 @@
    "k": "feature",
    "p": 2,
    "del": 0,
-   "st": "pending",
+   "st": "doing",
    "at": "2026-11-23T15:24:59.452Z",
    "eng": "auto",
    "auto": 0,
@@ -788,10 +788,10 @@
      "m": "تعذر إكمال التنفيذ في هذه الجولة (المحركات المتاحة: Claude=0، مفاتيح Gemini=20). يُعاد تلقائيًا في الجولة القادمة."
     }
    ],
-   "t0": "2026-11-29T18:51:02Z",
+   "t0": "2026-11-29T21:44:15Z",
    "br": "agent/dev/dmwtf30zg",
-   "run": "https://github.com/dawah-library/sdsl-library/actions/runs/46297428295",
-   "u": "2026-11-29T18:54:13Z"
+   "run": "https://github.com/dawah-library/sdsl-library/actions/runs/46313682805",
+   "u": "2026-11-29T21:44:16Z"
   },
   {
    "id": "dmwvshzno",
