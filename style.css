@@ -2433,3 +2433,6 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 #welcard .welp{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#e8b94a;color:#1b2a26;font-size:1.3rem;cursor:pointer}
 #welcard .welx{position:absolute;top:4px;left:6px;border:0;background:transparent;color:#cfe;font-size:1rem;cursor:pointer;padding:6px}
 .welrow{padding:8px 0;border-bottom:1px dashed #cfe4dc}.welrb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}.welpg{display:flex;flex-wrap:wrap;gap:8px}
+
+.hdfl{display:grid;gap:8px}.hdfl label{display:flex;flex-direction:column;gap:3px;font-size:.9rem}.hdfl select,.hdfl input{padding:8px;border:1px solid #cfe4dc;border-radius:8px;font:inherit}
+.hdgb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
