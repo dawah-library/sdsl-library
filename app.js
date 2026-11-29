@@ -2146,7 +2146,7 @@ function toast(t){let el=$("#toast");if(!el){document.body.insertAdjacentHTML("b
 let POSTS=null;
 async function loadPosts(){if(POSTS)return POSTS;let items=[];if(window.__POSTS_FRESH__){items=window.__POSTS_FRESH__;window.__POSTS_FRESH__=null}else try{const r=await fetch("data/posts.json",{cache:"no-cache"});items=r.ok?(await r.json()).items||[]:[]}catch(e){items=window.__POSTS__||[]}
  // فوائد منتقاة من كتب المشايخ بنصها (data/fawaid.json): تامة المعنى، مدققة، مجدولة يومًا بيوم
- try{const r=await fetch("https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/data/fawaid.json?t="+Math.floor(Date.now()/600e3));if(r.ok){const F=await r.json(),td=today();(()=>{/* فوائد اليوم تُنشر متتابعة على مدار النهار (كل ساعتين من السادسة صباحًا بتوقيت القاهرة) لا دفعة واحدة */let h=new Date().getHours();try{h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"numeric",hourCycle:"h23"}).format(new Date())}catch(e){}let k=0;return(F.items||[]).filter(x=>{if(x.hide||(x.date||"")>td||!B(x.b))return false;if(x.date===td)return h>=6+2*(k++);return true})})().forEach(x=>{const b=B(x.b),k=x.k||(isArt(b)?(isFatwa(b)?"f":"a"):"b");items.push({id:"fw-"+x.id,authorId:b.authorId,date:x.date,text:x.text,fw:{b:x.b,p:x.p,t:x.t||"فائدة",id:x.id,k,q:x.q||""},src:k==="f"?"من فتاوى الدعوة السلفية - صوت السلف":k==="a"?"من مقال «"+b.title+"»":"من كتاب «"+(b.setTitle||b.title)+"»، "+(PL(b,x.p-1)||"ص "+x.p)})})}}catch(e){}
+ try{const r=await fetch("https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/data/fawaid.json?t="+Math.floor(Date.now()/600e3));if(r.ok){const F=await r.json(),td=today();(()=>{/* فوائد اليوم تُنشر متتابعة على مدار النهار (كل ساعتين من السادسة صباحًا بتوقيت القاهرة) لا دفعة واحدة */let h=new Date().getHours();try{h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"numeric",hourCycle:"h23"}).format(new Date())}catch(e){}let k=0;return(F.items||[]).filter(x=>{if(x.hide||(x.date||"")>td||!B(x.b))return false;if(x.date===td)return h>=6+2*(k++);return true})})().forEach(x=>{const b=B(x.b),k=x.k||(isArt(b)?(isFatwa(b)?"f":"a"):"b");items.push({id:"fw-"+x.id,authorId:b.authorId,date:x.date,text:x.text,fw:{b:x.b,p:x.p,t:x.t||"فائدة",id:x.id,k,q:x.q||""},src:k==="f"?"من فتاوى الدعوة السلفية - صوت السلف":k==="a"?"من مقال «"+b.title+"»":"من كتاب «"+(b.setTitle||b.title)+"»، "+(x.s?"باب «"+x.s+"»، ":"")+(PL(b,x.p-1)||"ص "+x.p)})})}}catch(e){}
  const del=new Set(ls.get("posts_hidden",[]));POSTS=items.concat(ls.get("posts_local",[]).map(x=>Object.assign({mine:1},x))).filter(x=>!del.has(x.id)&&(!x.hide||isAdmin()));POSTS.sort((x,y)=>(y.date||"").localeCompare(x.date||""));return POSTS}
 // أصناف المنشورات لأوضاع العرض (طلب المدير، ٢١ نوفمبر): المستخلصة من الكتب والفتاوى والمقالات (fw)، ومنشورات فيسبوك (fb)
 const isFbPost=x=>!!x&&!x.fw&&(x.src==="فيس بوك"||/^https?:\/\/(www\.|m\.|web\.)?(facebook|fb)\.com/i.test(x.url||""));
@@ -2389,8 +2389,18 @@ function actWhen(b){const iss=actIss(b),ad=b.added?String(b.added).slice(0,10):"
  return ad?"أُضيف إلى المكتبة "+ago(ad):""} // وغياب تاريخ الصدور تقوله شارة actBadge داخل البطاقة
 function actBadge(b){if(kindOf(b)==="book")return"";const iss=actIss(b);
  return iss?`<span class="pdate">📅 تاريخ ${({article:"المقال",fatwa:"الفتوى",statement:"البيان"})[kindOf(b)]||"الصدور"}: ${esc(fmtDate(iss))}</span>`:`<span class="pdate und">تاريخ صدوره الأصلي غير مثبت</span>`}
+/* مقتطف المادة في «منشورات» (طلب المدير ٢٩ نوفمبر): فقرات كاملة المعنى من صلبها، لا افتتاحيتها؛ يُحذف العنوان المكرر في أولها
+   والبسملة وخطبة الحاجة («الحمد لله… أما بعد»)، ثم تؤخذ فقرات تامة حتى نحو ٧٠٠ حرف، وإن طالت الأولى قُطعت عند آخر جملة تامة */
+function leadClean(t,title){t=String(t||"").trim();const nt=s=>String(s).replace(/[ً-ْـ«»"'():.،]/g,"").replace(/\s+/g," ").trim();
+ const first=t.split("\n")[0];if(title&&nt(first)&&nt(title).startsWith(nt(first).slice(0,60)))t=t.slice(first.length).trim();
+ const t0=t;t=t.replace(/^(?:بسم الله الرحمن الرحيم|بسم الله)\s*[.،]?\s*/,"");
+ t=t.replace(/^(?:إن\s+)?و?الحمد لله[\s\S]{0,500}?(?:أما بعد|وبعد)\s*[؛:،.]?\s*/,"");
+ if(t!==t0)t=t.replace(/^ف(?=[ء-ي]{2})/,"");return t.trim()}
+function wholeParas(t,max=700){const ps=String(t||"").split(/\n+/).map(x=>x.trim()).filter(x=>x.length>1);let out="";
+ for(const p of ps){if(!out){if(p.length<=max){out=p;continue}const cut=p.slice(0,max),m=cut.match(/^[\s\S]*[.؟!](?=\s|$)/);return(m&&m[0].length>200?m[0]:cut.replace(/\s+\S*$/,"")+"…")}
+  if(out.length>=300||out.length+p.length+1>max)break;out+="\n"+p}return out}
 function postText(x){if(!x.act)return x.text||"";const b=x.b;if(kindOf(b)==="book")return(b.card&&b.card.summary)||"";if(!b.pages)return"";
- const clean=t=>plain(t||"").replace(/-*\s*NO PAGE\s*NO\s*-*/gi," ").replace(/[ \t]+/g," ").trim();if(isArt(b))return clean(b.pages[0]);
+ const clean=t=>plain(t||"").replace(/-*\s*NO PAGE\s*NO\s*-*/gi," ").replace(/[ \t]+/g," ").trim();if(isArt(b))return wholeParas(leadClean(clean(b.pages[0]),b.title))||clean(b.pages[0]);
  return b.pages.slice(0,25).map(clean).find(t=>t.length>350&&!/(ت|هاتف|فاكس)\s*:\s*\d{5}|رقم الإيداع|الطبعة|حقوق الطبع/.test(t.slice(0,300)))||clean(b.pages[0])}
 // نوع مصدر المنشور (طلب المدير، ٢٧ نوفمبر): كتاب أو مقال أو فتوى أو بيان أو تفريغ أو منشور فيسبوك
 const PSRC={b:["📖","كتاب"],a:["📰","مقال"],f:["❓","فتوى"],s:["📜","بيان"],t:["🎙️","تفريغ"],fb:["ⓕ","منشور فيسبوك"],p:["✍️","منشور"]};
