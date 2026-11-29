@@ -35,6 +35,7 @@ const inList = ids => "(" + ids.map(x => '"' + String(x).replace(/"/g, "") + '"'
    مثل Gmail بكلمة مرور التطبيقات (smtp.gmail.com، 465). عنوان العضو من حسابه في Supabase. */
 let MAILER;
 async function mailTo(uid, title, body, url, pid, pr) {
+  if (process.env.MAIL_LIVE !== "1") return false; // مفتاح أمان: لا بريد لأعضاء حقيقيين قبل موافقة المدير (MAIL_LIVE=1)
   const resend = process.env.RESEND_API_KEY;
   if (!resend && (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS)) return false;
   if (resend) MAILER = { sendMail: async m => { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + resend, "Content-Type": "application/json" }, body: JSON.stringify(m) }); if (!r.ok) throw new Error("resend " + r.status + " " + (await r.text()).slice(0, 200)); } };
@@ -67,6 +68,7 @@ async function mailMsg(uid, title, body, url, btn) {
   return true;
 }
 mailTo.ready = async () => {
+  if (process.env.MAIL_LIVE !== "1") return false;
   const resend = process.env.RESEND_API_KEY;
   if (resend) { MAILER = { sendMail: async m => { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + resend, "Content-Type": "application/json" }, body: JSON.stringify(m) }); if (!r.ok) throw new Error("resend " + r.status); } }; return true; }
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
