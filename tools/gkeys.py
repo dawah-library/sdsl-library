@@ -6,7 +6,7 @@
 مفتاحًا (الافتراضي ٦ من ٢٠): لا تمسها المهام الكبيرة، وتبدأ بها خدمات الكتب ثم تنتقل إلى بقية المفاتيح.
 STUDY_KEYS=0 يلغي الحجز.
 """
-import hashlib, os, time
+import hashlib, os, sys, time
 
 NAMES = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]
 
@@ -136,10 +136,40 @@ def _install_usage_counter():
         except Exception:
             pass
 
+    # قاطع دائرة: بعد رفضين 429 متتاليين لنموذج بمفتاح معيّن يُوقَف هذا الزوج دقائق (لا طلب شبكة)، فلا تدور المهمة على نماذج مرفوضة
+    # (٨٥٪ من طلبات 29 نوفمبر رُفضت). لا يعمل في التحويل الضوئي (ocr-pdf) ولا مع BREAKER=0.
+    import io, hashlib as _h
+    brk = {}
+    on = os.environ.get("BREAKER", "1") != "0" and "ocr-pdf" not in (sys.argv[0] if sys.argv else "")
+    COOL = float(os.environ.get("BREAKER_MIN", "10")) * 60
+
+    def _bk(req):
+        try:
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            if "generativelanguage.googleapis.com" not in u or ":generateContent" not in u: return None
+            m = u.split("/models/")[-1].split(":")[0]
+            kk = ""
+            if hasattr(req, "headers"): kk = req.headers.get("X-goog-api-key") or req.headers.get("x-goog-api-key") or ""
+            if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
+            return m + "|" + _h.sha1(kk.encode()).hexdigest()[:8]
+        except Exception:
+            return None
+
     def wrapped(req, *a, **kw):
+        bk = _bk(req) if on else None
+        if bk:
+            st = brk.get(bk)
+            if st and st[0] >= 2 and time.time() < st[1]:
+                _count(req, "skipped429")
+                raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "circuit open", {}, io.BytesIO(b'{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"circuit open"}}'))
         try:
             r = orig(req, *a, **kw)
+            if bk: brk.pop(bk, None)
         except urllib.error.HTTPError as e:
+            if bk:
+                if e.code == 429:
+                    c = (brk.get(bk) or [0, 0])[0] + 1; brk[bk] = [c, time.time() + COOL]
+                else: brk.pop(bk, None)
             _count(req, e.code); raise
         except Exception:
             _count(req, "err"); raise
