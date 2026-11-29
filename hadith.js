@@ -481,10 +481,60 @@ const HDS = (() => {
       html += `<details class="hfold"${tot <= 30 ? " open" : ""}><summary>${esc(v.t)} <span class="mut">(${toAr(it.length)})</span></summary>${it.slice(0, 8).map(x => `<a class="hdc" href="#/hadith/k/${b}/${x[0]}"><span class="hds">${x[5] ? "عن " + esc(x[5]) : ""}</span><b>${esc(x[6])}…</b><span class="mut">${esc(v.t)} • ${toAr(x[0])}${x[4] ? " • " + esc(x[4].slice(0, 60)) : ""}</span></a>`).join("")}${it.length > 8 ? `<a class="all" href="#/hadith?t=kutub&kb=${b}&q=${encodeURIComponent(qq)}">كل النتائج في ${esc(v.t)} (${toAr(it.length)}) ←</a>` : ""}</details>`; });
     box.innerHTML = `<h3>في كتب السنة <span class="mut">(${toAr(tot)})</span></h3>` + (html || '<p class="mut">لا نتائج في كتب السنة.</p>');
   }
+
+  // ===== الصيغة الكلاسيكية للحديث (نص ومشاركة وبطاقة): الصحابي ثم «قال رسول الله ﷺ» ثم المتن ثم التخريج ثم الحكم =====
+  const plainT = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g, " ").trim(); };
+  const FEM = /^(?:أم|أمّ|عائشة|فاطمة|حفصة|زينب|أسماء|جويرية|صفية|ميمونة|خديجة|سودة|خولة|الرُّبَيِّع|الربيع|الرميصاء|امرأة|بنت|ابنة|سبيعة|برة|بريرة|فاطمة|أروى|حمنة|أميمة|الشفاء|الفريعة|ليلى|سهلة|خنساء|الخنساء|أسماء)/;
+  const DUAL = /^(?:عبد الله بن (?:عمر|عباس|الزبير|عمرو)|ابن (?:عمر|عباس|الزبير|عمرو)|عبد الله بن عمر)/;
+  const hon = n => { n = clean(n || "").replace(/^(?:عن|أبي|أبو)\s+(?=[^\s]+\s+[^\s]+)/, m => m); if (!n) return ""; if (/رضي الله/.test(n)) return ""; const bare = n.replace(/[\u064B-\u0652\u0670]/g, "").replace(/^(?:عن|عَنِ|عَنْ)\s+/, "");
+    return DUAL.test(bare) ? " رضي الله عنهما" : FEM.test(bare) ? " رضي الله عنها" : " رضي الله عنه"; };
+  const hdText = (o, mode, extra) => {  // o: {b, x, m, LD, SPX, D, G}
+    const x = o.x, SPX = o.SPX, matn = clean(SPX.matn || o.m).replace(/^[«"]\s*/, "").replace(/\s*[»"]\s*$/, "");
+    let head, body = "«" + matn + "»";
+    if (mode === "isnad" && SPX.isnad) head = clean(SPX.isnad).replace(/[\s،:]+$/, "") + ":";
+    else if (o.LD) {  // مطلع الحديث بلفظ الكتاب نفسه (الصحابي، وقد يلحقه «قال رسول الله ﷺ» إن كان في الكتاب)، ويُزاد الترضّي بعد اسم الصحابي
+      const L = clean(o.LD).trim(), i = L.indexOf("،"), nm = i < 0 ? L : L.slice(0, i), rest = i < 0 ? "" : L.slice(i + 1).trim(), pre = nm + (/رضي الله/.test(L) ? "" : hon(x[5] || nm)), R = rest.replace(/[\u064B-\u0652\u0670]/g, "");
+      const narr = /^(?:أن|أنه|أنها|كان|كانت|رأيت|رأى|سمعت|جاء|دخل|مر|خرج|نهى|أمر|صلى|قام|بينما|لما|أتى|أقبل|ذكر)(?:\s|$)/.test(matn.replace(/[\u064B-\u0652\u0670]/g, ""));
+      const say = !rest || /(?:قال|فقال|يقول|رسول الله ﷺ|النبي ﷺ)\s*$/.test(R) && /(?:قال|يقول)\s*$|رسول الله ﷺ\s*$|النبي ﷺ\s*$/.test(R);
+      head = pre + (rest ? "، " + rest : ""); if (/(?:قال|فقال|يقول)\s*$/.test(R) || !rest || /رسول الله ﷺ\s*$/.test(R)) { head += ":"; body = narr ? matn : "«" + matn + "»"; } else { head += " "; body = matn; }
+    } else head = x[5] ? "عن " + clean(x[5]).replace(/^عن\s+/, "") + hon(x[5]) + ":" : "";
+    const bab = x[4] ? "، " + clean(x[4]) : "", gr = o.G && o.G.length ? "الحكم: " + o.G.map(([w, g]) => w + ": " + g).join("؛ ") : "";
+    const out = [/\s$/.test(head || "") ? (head + body) : head ? head + "\n" + body : body, "", "التخريج: رواه " + (o.D.t || o.b) + bab + "، رقم " + x[0] + "."];
+    if (gr) out.push(gr); if (extra) out.push(extra);
+    return out.join("\n");
+  };
+  async function hdShare() {
+    const o = window.__hdc; if (!o) return; if (!o.G) { try { const g = await kgrades(o.b); o.G = (g.g || {})[String(o.x[0])] || [] } catch (e) { o.G = [] } }
+    const hasI = !!(o.SPX && o.SPX.isnad);
+    openSheet("نسخ الحديث ومشاركته", `<div class="hdsh"><label class="inl"><input type="radio" name="hdsm" value="sah" checked> بالصحابي فقط</label> <label class="inl"><input type="radio" name="hdsm" value="isnad"${hasI ? "" : " disabled"}> بالإسناد كاملًا${hasI ? "" : " (لا إسناد مفصول لهذا الحديث في نسخة الكتاب)"}</label>
+      <textarea id="hdsx" rows="9" readonly style="width:100%;margin-top:8px;font-size:1.05rem;line-height:1.9"></textarea>
+      <div class="row"><button class="btn p" data-hds="copy">نسخ</button> <button class="btn" data-hds="share">مشاركة</button> <button class="btn" data-hds="img">بطاقة صورة</button></div>
+      <p class="mut">الحكم يظهر حين يوجد في بياناتنا (السنن الأربع فقط). والتخريج بحسب نسخة المكتبة.</p></div>`);
+    const box = $("#sheetB"), ta = box.querySelector("#hdsx"), mode = () => (box.querySelector("[name=hdsm]:checked") || {}).value || "sah", txt = () => hdText(o, mode());
+    const up = () => { ta.value = txt() }; up(); box.querySelectorAll("[name=hdsm]").forEach(r => r.onchange = up);
+    box.querySelector(".hdsh").onclick = async e => { const b = e.target.closest("[data-hds]"); if (!b) return; const t = txt() + "\n\n" + SITENAME, a = b.dataset.hds;
+      if (a === "copy") { try { await navigator.clipboard.writeText(t); toast("نُسخ") } catch (x) { ta.select(); document.execCommand("copy"); toast("نُسخ") } }
+      else if (a === "share") { const d = { title: "حديث نبوي", text: t, url: location.href }; if (navigator.share) navigator.share(d).catch(() => { }); else { try { await navigator.clipboard.writeText(t + "\n" + location.href); toast("نُسخ مع الرابط") } catch (x) { } } }
+      else if (a === "img") hdCard(txt()); };
+  }
+  async function hdCard(t) {
+    try { await document.fonts.load('34px "Amiri"') } catch (e) { }
+    const W = 1080, P = 90, cv = document.createElement("canvas"), c = cv.getContext("2d"), L = t.split("\n");
+    const kind = (l, i) => i === 0 ? "s" : /^«/.test(l) ? "m" : /^(التخريج|الحكم)/.test(l) ? "r" : l === "" ? "gap" : "s";
+    const font = k => k === "m" ? '40px "Amiri"' : k === "s" ? '30px "Amiri"' : '27px "Amiri"', lh = k => k === "m" ? 76 : k === "gap" ? 26 : k === "s" ? 56 : 48;
+    const wr = (s, k) => { c.font = font(k); const ws = s.split(/\s+/), out = []; let ln = ""; ws.forEach(w => { const tt = ln ? ln + " " + w : w; if (c.measureText(tt).width > W - 2 * P && ln) { out.push(ln); ln = w } else ln = tt }); if (ln) out.push(ln); return out };
+    const lines = []; L.forEach((l, i) => { const k = kind(l, i); if (k === "gap") lines.push(["gap", ""]); else wr(l, k).forEach(z => lines.push([k, z])) });
+    cv.width = W; cv.height = Math.min(9000, P * 2 + 70 + lines.reduce((h, z) => h + lh(z[0]), 0));
+    c.fillStyle = "#fbf7ee"; c.fillRect(0, 0, W, cv.height); c.strokeStyle = "#b88a2e"; c.lineWidth = 5; c.strokeRect(28, 28, W - 56, cv.height - 56); c.lineWidth = 1.5; c.strokeRect(40, 40, W - 80, cv.height - 80);
+    c.direction = "rtl"; c.textAlign = "center"; let y = P;
+    lines.forEach(([k, s]) => { y += lh(k); if (k === "gap") return; c.font = font(k); c.fillStyle = k === "m" ? "#0f5c4d" : k === "r" ? "#6b5a3a" : "#333"; c.fillText(s, W / 2, y) });
+    c.font = '20px "Amiri"'; c.fillStyle = "#8a7a5a"; c.fillText(SITENAME, W / 2, cv.height - 52);
+    cv.toBlob(bl => dl("حديث.png", bl, "image/png"), "image/png");
+  }
   async function kone(b, n) {
     const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return view('<p class="note">الحديث غير موجود.</p>');
     await klist(); const x = D.items[k], M = await kmatn(b, Math.floor(k / 500)), LD = (await klead(b, Math.floor(k / 500)))[String(x[0])] || "", m = M[String(x[0])] || x[6], prev = D.items[k - 1], next = D.items[k + 1], SPX = splitMatn(m);
-    window.__hdIsn = { bk: x[1], p: x[2], m: SPX.matn, inl: SPX.isnad };
+    window.__hdIsn = { bk: x[1], p: x[2], m: SPX.matn, inl: SPX.isnad }; window.__hdc = { b, x, m, LD, SPX, D };
     view(`<p><a href="#/hadith?t=kutub&kb=${b}&at=${encodeURIComponent(x[0])}">← ${esc(D.t)} (موضعه في الكتاب)</a>${x[3] ? " › " + esc(x[3]) : ""}</p>
     <article class="hdone"><p class="hds"${LD ? " hidden" : ""}>${x[5] ? "عن " + esc(x[5]) : ""}</p><p class="hdm">${withLead(LD, SPX.matn, x[5])}</p>${isnMode() === "tools" ? "" : isnBox(x[1], x[2], SPX.matn, isnMode(), SPX.isnad)}<p class="hdt"><b>${esc(D.t)}</b> • ${(KL && KL[b] && KL[b].seq) ? "تسلسله في نسخة المكتبة" : "رقمه"} ${toAr(x[0])}${x[4] ? " • " + esc(x[4]) : ""}</p>
     <p class="mut"><a href="#/book/${esc(x[1])}/${x[2]}?h=${encodeURIComponent(x[6].split(" ").slice(0, 4).join(" "))}">اقرأ الحديث بإسناده في موضعه من الكتاب ←</a></p></article>
@@ -492,7 +542,7 @@ const HDS = (() => {
     <section class="stsec" id="hdlk"><p class="mut">…</p></section>
     <section class="stsec"><h3>شرح الحديث</h3><div id="hdds"><p class="mut">…</p></div></section>
     <section class="stsec"><h3>أحكام المحدثين وتخريجه</h3><div id="hddr"><button class="btn p s" data-act="hddorar" data-q="${esc(m.split(/\s+/).slice(0, 7).join(" "))}">اعرض أحكام المحدثين من الموسوعة الحديثية</button></div></section>
-    <div class="row">${txtBtn()}${typeof hadithSheet === "function" ? `<button class="btn" data-act="hksharh" data-m="${esc(m.slice(0, 400))}">شروح الحديث في المكتبة</button>` : ""}<button class="btn" data-act="hkcopy" data-t="${esc((x[5] ? "عن " + x[5] + ": " : "") + "«" + m + "» — " + D.t + " (" + x[0] + ")")}">نسخ</button><a class="btn" href="#/ask?m=hadith&q=${encodeURIComponent("خرّج حديث: «" + m.slice(0, 250) + "»")}">التخريج والفوائد (المساعد)</a><a class="btn" href="#/ask?m=balagha&q=${encodeURIComponent("اذكر الفوائد البلاغية في حديث: «" + m.slice(0, 250) + "»")}">فوائد بلاغية</a></div>
+    <div class="row">${txtBtn()}${typeof hadithSheet === "function" ? `<button class="btn" data-act="hksharh" data-m="${esc(m.slice(0, 400))}">شروح الحديث في المكتبة</button>` : ""}<button class="btn p" data-act="hdshare">نسخ ومشاركة</button><a class="btn" href="#/ask?m=hadith&q=${encodeURIComponent("خرّج حديث: «" + m.slice(0, 250) + "»")}">التخريج والفوائد (المساعد)</a><a class="btn" href="#/ask?m=balagha&q=${encodeURIComponent("اذكر الفوائد البلاغية في حديث: «" + m.slice(0, 250) + "»")}">فوائد بلاغية</a></div>
     <div class="mnav mnb">${next ? `<a class="btn s" href="#/hadith/k/${b}/${next[0]}">‹ التالي</a>` : "<span></span>"}${prev ? `<a class="btn s" href="#/hadith/k/${b}/${prev[0]}">السابق ›</a>` : ""}</div>`);
     linksBox(b, x[0]); gradesBox(b, x[0]); sharhInto($("#hdds"), b, x[0], true); isnOpenAll();
     swipeNav(document.querySelector("article.hdone"), prev ? "#/hadith/k/" + b + "/" + prev[0] : null, next ? "#/hadith/k/" + b + "/" + next[0] : null);
@@ -597,6 +647,7 @@ const HDS = (() => {
     else if (a === "hdbrief") brief(el.dataset.b, el.dataset.n);
     else if (a === "jwgo") { const n = el.dataset.n, c = document.getElementById("jw" + n); if (c) { c.scrollIntoView({ block: "start", behavior: "smooth" }); c.classList.add("hrhit"); setTimeout(() => c.classList.remove("hrhit"), 2500); } }
     else if (a === "jwcopy" || a === "jwshare") jwget().then(D => { const x = D.find(y => String(y.n) === el.dataset.n); if (!x) return; const t = jwTxt(x); if (a === "jwshare" && navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast("نُسخ")); });
+    else if (a === "hdshare") hdShare();
     else if (a === "hkcopy") navigator.clipboard.writeText(el.dataset.t + "\n" + SITENAME).then(() => toast("نُسخ"));
     else if (a === "hksharh") hadithSheet(el.dataset.m);
     else if (a === "hdexp") exp(el.dataset.id);
