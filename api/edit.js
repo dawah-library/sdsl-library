@@ -87,6 +87,32 @@ async function eleven(req, res, body) {
     return res.status(400).json({ error: "عملية غير معروفة" });
   } catch (e) { return res.status(502).json({ error: "تعذر الاتصال بـElevenLabs." }); }
 }
+// «استوديو تحت العشرين» (talamag.js): يصوغ فقرة بتصميم مختار وعنوان جاذب بأسلوب الشباب من نص يلصقه المشرف أو موضوع يكتبه.
+// النصوص الشرعية لا تُخترع: من النص المرفق وحده؛ وبلا نص يكتب توجيهًا تربويًا عامًا بلا آيات ولا أحاديث ولا أحكام.
+const TMAG_D = {
+  cards: '"items": [{"h": "عنوان بطاقة قصير", "txt": "نص البطاقة"}] (٢–٤ بطاقات)',
+  rule: '"txt": "القاعدة في جملة", "red": "سطر ختامي لافت"',
+  poster: '"kicker": "كلمة فوق العنوان", "h": "عنوان الملصق", "paras": ["فقرة", "فقرة"], "quote": "عبارة بارزة من النص إن وُجدت", "qref": "قائلها أو مصدرها كما في النص", "foot": "سطر ختامي"',
+  ask: '"q": "سؤال الشباب", "items": ["خطوة أو نقطة", "…"] (٣–٧ نقاط)',
+  tips: '"items": ["نصيحة قصيرة", "…"] (٤–٦)',
+  rukn: '"txt": "نص الفقرة في ٣–٦ أسطر"',
+  fix: '"items": [["الخطأ الشائع", "الصواب"]] (٣–٥)'
+};
+async function tmag(req, res, body) {
+  const user = await userFrom(req); if (!user) return res.status(401).json({ error: "سجّل الدخول لاستخدام الاستوديو." });
+  if (limited(user.id)) return res.status(429).json({ error: "بلغت حد الاستخدام في الساعة، حاول بعد قليل." });
+  const d = TMAG_D[body.design] ? body.design : "rukn", text = String(body.text || "").trim().slice(0, 6000), topic = String(body.topic || "").trim().slice(0, 300);
+  if (!text && !topic) return res.status(400).json({ error: "اكتب موضوعًا أو الصق نصًا." });
+  const prompt = `أنت محرر مبدع لمجلة «تحت العشرين» الإسلامية السلفية للشباب (١٢–٢٠ سنة). صغ فقرة بتصميم «${d}» بأسلوب شبابي مشوّق، فصيح أو قريب من الفصحى، جمل قصيرة، بلا مبالغة ولا عامية مبتذلة.
+${text ? "المادة (التزمها: لا تضف معلومة شرعية ليست فيها، وانقل الآيات والأحاديث وأقوال العلماء بلفظها كما وردت فيها، ولا تغيّر حكمًا):\n" + text : "الموضوع: " + topic + "\nلا يوجد نص مرفق: فاكتب توجيهًا تربويًا عمليًا عامًا، ولا تذكر أي آية ولا حديث ولا أثر ولا حكم شرعي ولا تنسب قولًا لأحد."}
+${topic && text ? "زاوية العرض المطلوبة: " + topic : ""}
+أخرج JSON فقط: {"title": "اسم الفقرة (مثل: قاعدة، كبسولة النجاح، حكاية صورة…)", "hl": "عنوان جاذب ٢–٦ كلمات", "hook": "جملة مدخل حتى ٢٥ كلمة", ${TMAG_D[d]}}`;
+  const models = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
+  let out; try { out = await gem(models, "أنت محرر أمين مبدع، تخرج JSON صحيحًا فقط.", prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
+  let r; try { r = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch (e) { return res.status(502).json({ error: "تعذر تنظيم النتيجة؛ أعد المحاولة." }); }
+  res.setHeader("cache-control", "no-store");
+  return res.status(200).json({ block: Object.assign({}, r, { t: d }) });
+}
 module.exports = async (req, res) => {
   if (req.method === "POST" && await require("../lib/switch").stopped("edit", res, "التنسيق وإعادة الصياغة")) return;
   if (req.method !== "POST") return res.status(405).json({ error: "POST فقط" });
@@ -94,6 +120,7 @@ module.exports = async (req, res) => {
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
   if (body.mode === "compare") return compare(req, res, body);
   if (body.mode === "eleven") return eleven(req, res, body);
+  if (body.mode === "tmag") return tmag(req, res, body);
   const mode = MODES[body.mode] || body.mode === "tashkeel" ? body.mode : "", text = String(body.text || "").trim();
   if (!mode) return res.status(400).json({ error: "اختر نوع الخدمة." });
   if (text.length < 20) return res.status(400).json({ error: "النص قصير جدًا." });

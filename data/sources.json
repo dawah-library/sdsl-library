@@ -3078,6 +3078,25 @@
    "lists": [],
    "base": "",
    "auto": true
+  },
+  {
+   "id": "fb-ta7tel20",
+   "type": "facebook",
+   "name": "مجلة تحت العشرين (لجنة الطلائع)",
+   "fb": "ta7tel20",
+   "url": "https://www.facebook.com/ta7tel20/",
+   "share": "https://www.facebook.com/share/1MjAfkX8To/",
+   "kind": "page",
+   "col": "dawah",
+   "lic": "",
+   "author": "مجلة تحت العشرين",
+   "on": true,
+   "to": "talamag",
+   "minChars": 40,
+   "perRun": 25,
+   "delayMs": 1000,
+   "auto": false,
+   "note": "بنك مجلة «تحت العشرين» فقط: tools/tala-mag.py يقرأ منشوراتها من fb-inbox.json إلى data/tala-mag/fb.json، ولا تُنشر في المنشورات (to=talamag). الاسم ta7tel20 من الأعداد الورقية (fb.me/ta7tel20)؛ ويُصحَّح إن فتح fb-resolve رابط المشاركة إلى غيره."
   }
  ]
 }
