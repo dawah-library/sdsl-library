@@ -12,6 +12,7 @@
   "/majpress/*",
   "/ocr-inbox/*",
   "/pdf/*",
+  "/prep-inbox/*",
   "/updates/*",
   "/vendor/*",
   "/vols/*",

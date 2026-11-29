@@ -1746,19 +1746,21 @@ function ghBox(){return GH.proxied?`<div class="ghbox on"><b>✓ الإدارة 
 async function ghLogin(f){const t=String(new FormData(f).get("t")).trim(),err=$("#gherr");err.textContent="جارٍ التحقق…";GH.token=t;
  try{await GH.verify();toast("تم الدخول. الإدارة المباشرة مفعّلة على هذا الجهاز.");S.admin=true;saveS();route()}catch(e){GH.token="";err.textContent=e.message}}
 // يرفع ملف PDF واحدًا إلى صندوق التحويل مع إعداداته (cfg): مخزن الموقع أولًا، وإلا أجزاء في المستودع. يستعمله رفع الكتب المصورة ورفع المجلدات
-async function pdfUpload(file,base,cfg,say){say=say||(()=>{});
-   await GH.put("ocr-inbox/"+base+".json",JSON.stringify(cfg,null,1),"إعدادات كتاب مصور: "+cfg.title);
+async function pdfUpload(file,base,cfg,say,dir){dir=dir||"ocr-inbox";say=say||(()=>{});
+   await GH.put(dir+"/"+base+".json",JSON.stringify(cfg,null,1),"إعدادات كتاب مصور: "+cfg.title);
    // الأسرع: رفع الملف كاملًا إلى مخزن الموقع (Supabase Storage) دفعة واحدة، ثم رابط تنزيل مؤقت يأخذه التحويل
    let viaStore=false;if(GH.proxied&&Cloud.on()&&file.size<=50*1048576){try{say(`جارٍ رفع ${cfg.title} (${toAr(Math.round(file.size/1048576))} ميجابايت)…`);
     const S_=Auth.sb.storage.from("inbox"),{error:ue}=await S_.upload(base+".pdf",file,{contentType:"application/pdf",upsert:true});if(ue)throw ue;
     // لا يُحفظ رابط موقَّع في المستودع العام: يُحفظ اسم الملف فقط، ويطلب التحويل رابطًا مؤقتًا من الخادم
-    await GH.put("ocr-inbox/"+base+".store",base+".pdf","ملف كتاب مصور: "+cfg.title,null);await GH.put("ocr-inbox/"+base+".ready","0","اكتمل رفع: "+cfg.title,null);viaStore=true}catch(e){console.warn("storage upload",e)}}
+    await GH.put(dir+"/"+base+".store",base+".pdf","ملف كتاب مصور: "+cfg.title,null);await GH.put(dir+"/"+base+".ready","0","اكتمل رفع: "+cfg.title,null);viaStore=true}catch(e){console.warn("storage upload",e)}}
    if(viaStore)return "store";
+   if(dir!=="ocr-inbox")throw new Error("تحضير النص يرفع عبر صندوق الموقع الخاص فقط (الملف حتى 50 ميجابايت وبحساب الإدارة). تعذر الرفع، أعد المحاولة.");
    const bytes=new Uint8Array(await file.arrayBuffer());
-   if(GH.proxied){const CH=2500000,n=Math.ceil(bytes.length/CH);for(let k=0;k<n;k++){say(`جارٍ رفع ${cfg.title}: الجزء ${toAr(k+1)} من ${toAr(n)}…`);await GH.put("ocr-inbox/"+base+".pdf.part"+String(k+1).padStart(3,"0"),bytes.subarray(k*CH,(k+1)*CH),"رفع كتاب مصور (جزء "+(k+1)+"): "+cfg.title,null)}
-    await GH.put("ocr-inbox/"+base+".ready",String(n),"اكتمل رفع: "+cfg.title,null)}
-   else await GH.put("ocr-inbox/"+base+".pdf",bytes,"رفع كتاب مصور: "+cfg.title);
+   if(GH.proxied){const CH=2500000,n=Math.ceil(bytes.length/CH);for(let k=0;k<n;k++){say(`جارٍ رفع ${cfg.title}: الجزء ${toAr(k+1)} من ${toAr(n)}…`);await GH.put(dir+"/"+base+".pdf.part"+String(k+1).padStart(3,"0"),bytes.subarray(k*CH,(k+1)*CH),"رفع كتاب مصور (جزء "+(k+1)+"): "+cfg.title,null)}
+    await GH.put(dir+"/"+base+".ready",String(n),"اكتمل رفع: "+cfg.title,null)}
+   else await GH.put(dir+"/"+base+".pdf",bytes,"رفع كتاب مصور: "+cfg.title);
    return "repo"}
+function cfg_dual_msg(fd){const t=fd.get("txtfile");return t&&t.size?"رُفع النص مع المصورة ككتاب واحد: يُنشأ خلال دقائق بلا تعرّف ضوئي، ثم يُدقَّق النص آليًا على صور الصفحات.":""}
 async function ghPdf(f){const fd=new FormData(f),files=fd.getAll("file").filter(x=>x&&x.size),st=$("#pdfst");if(!files.length)return;
  const ck=contKey(fd),v0=+fd.get("vol")||0,vN=x=>volSplit(x.name.replace(/\.pdf$/i,"").split(/\s+-\s+/)[0])[1]||0;if(ck&&files.length>1&&!v0)files.sort((a,b)=>vN(a)-vN(b));
  const big=files.filter(x=>x.size>45*1048576);if(big.length){st.textContent="ملفات أكبر من 45 ميجابايت: "+big.map(x=>x.name).join("، ")+". قسّمها أو ارفعها إلى مجلد ocr-inbox مباشرة.";return}
@@ -1769,9 +1771,11 @@ async function ghPdf(f){const fd=new FormData(f),files=fd.getAll("file").filter(
    st.textContent=`جارٍ رفع ${files.length>1?"الكتاب "+toAr(i+1)+" من "+toAr(files.length)+": ":""}${nm}…`;
    const base="up"+Date.now().toString(36)+i,cfg={title:(files.length===1&&String(fd.get("title")||"").trim())||parts[0],author:author0||parts[1]||undefined,topic:fd.get("tid"),col:fd.get("col"),offset:+fd.get("off")||0,ocr:link?!!fd.get("ocr"):true};
    if(tags.length)cfg.tags=tags;if(link)cfg.book=link;
+   const tf=fd.get("txtfile");if(files.length===1&&tf&&tf.size){cfg.dual=true;cfg.ocr=false;await GH.put("ocr-inbox/"+base+".txt",new Uint8Array(await tf.arrayBuffer()),"نص كتاب مرفوع مع مصورته: "+cfg.title)}
    if(ck&&!link){cfg.cont=ck;const vv=v0?v0+i:vN(file);if(vv)cfg.vol=vv;if(!String(fd.get("title")||"").trim()||files.length>1)cfg.title="";delete cfg.author}
-   await pdfUpload(file,base,cfg,t=>st.textContent=t);done.push(cfg.cont?(cfg.vol?"المجلد "+toAr(cfg.vol):"المجلد التالي")+" من «"+((contWorks().find(w=>w.k===cfg.cont)||{}).t||"")+"»":cfg.title)}
-  st.innerHTML=`✓ رُفع ${toAr(done.length)} ${done.length>1?"كتب":"كتاب"}: ${done.map(esc).join("، ")}.<br>${link&&!fd.get("ocr")?"سيُربط بالكتاب خلال دقيقة.":"بدأ التحويل إلى نص على خوادم GitHub (نحو دقيقة لكل 10–15 صفحة)، ثم تظهر الكتب في أقسامها تلقائيًا. تابع التقدم من تبويب Actions في المستودع."}`;f.reset()}
+   const prep=!!fd.get("prep");await pdfUpload(file,base,cfg,t=>st.textContent=t,prep?"prep-inbox":undefined);done.push(cfg.cont?(cfg.vol?"المجلد "+toAr(cfg.vol):"المجلد التالي")+" من «"+((contWorks().find(w=>w.k===cfg.cont)||{}).t||"")+"»":cfg.title)}
+  if(fd.get("prep")){st.innerHTML=`✓ رُفع ${toAr(done.length)} للتحضير فقط: ${done.map(esc).join("، ")}.<br>لا يُنشر شيء في المكتبة. يبدأ تحضير النص على خوادم GitHub، ويُسلَّم لك ملف النص (علامات [ص n]) وتقرير الكتاب.`;return}
+  st.innerHTML=`✓ رُفع ${toAr(done.length)} ${done.length>1?"كتب":"كتاب"}: ${done.map(esc).join("، ")}.<br>${link&&!fd.get("ocr")?"سيُربط بالكتاب خلال دقيقة.":cfg_dual_msg(fd)||"بدأ التحويل إلى نص على خوادم GitHub (نحو دقيقة لكل 10–15 صفحة)، ثم تظهر الكتب في أقسامها تلقائيًا. تابع التقدم من تبويب Actions في المستودع."}`;f.reset()}
  catch(e){st.textContent=(done.length?"رُفع: "+done.join("، ")+". ثم توقف: ":"")+e.message}finally{btn.disabled=false}}
 async function addPost(f){const fd=new FormData(f),st=$("#postst");const text=String(fd.get("text")||"").trim();if(!text)return;
  const dd=fd.get("date"),x={id:"po"+Date.now().toString(36),date:!dd||dd===today()?new Date().toISOString():dd,text};const aid=fd.get("aid");if(aid)x.authorId=aid;
@@ -1881,6 +1885,8 @@ function vAdmin(q){const tab=q.t||(Cloud.role==="admin"||GH.token?"health":"book
  else if(tab==="edition")body=GH.on&&typeof ED!=="undefined"?ED.panel(q):`<p class="note">رفع الطبعات يحتاج تفعيل الإدارة المباشرة (تسجيل الدخول بحساب المشرف).</p>`;
  else if(tab==="pdf")body=GH.on?`<p class="mut">ارفع ملف PDF لكتاب مصور، فيُحفظ في المكتبة وتُتاح نسخته المصورة في القارئ، ويُحوَّل إلى نص آليًا على خوادم GitHub. والنص الآلي يحتاج مراجعة، ويمكن تصحيحه من القارئ بزر «تعديل النص». والكتاب المصور المرفوع إلى المكتبة العامة يأخذ الخدمات كلها ككتب مكتبة الدعوة: المراجعة الدورية على الصور، وبطاقة التعريف والفهرس، والتشكيل، والصوت، وفحص الآيات، والاختبارات، وسؤال وجواب، ومتابعة الإنجاز.</p>
   <form data-form="ghpdf"><label>ملفات PDF (يمكن اختيار عدة كتب معًا، حتى 45 ميجابايت للملف)</label><input type="file" name="file" accept="application/pdf,.pdf" multiple required>
+  <details class="adv"><summary>خيارات متقدمة</summary>  <label class="inl"><input type="checkbox" name="prep" value="1"> تحضير نص فقط (لا يُنشر كتاب): يُحوَّل إلى نص مرقّم الصفحات ويُسلَّم لك ملفًا، بلا تغيير في المكتبة ولا استهلاك مفاتيح Gemini</label></details>
+  <label>ملف النص مع المصورة (اختياري، رفع مزدوج: كتاب واحد واحد من نص ومصورة)</label><input type="file" name="txtfile" accept=".txt,.md,text/plain"><p class="mut" style="font-size:.8rem">مع ملف PDF واحد فقط. يُقسَّم النص على الصفحات بعلامة «[ص 12]» أو سطر «--- 12 ---» أو فاصل صفحة، وإلا يُوزَّع على صفحات المصورة بالتناسب، ثم يُدقَّق آليًا على صور الصفحات. لا يُجرى تعرّف ضوئي على المصورة.</p>
   <label>العنوان</label><input name="title" placeholder="عند رفع عدة ملفات يُؤخذ عنوان كل كتاب من اسم ملفه">
   <p class="mut" style="font-size:.8rem">تسمية الملف «العنوان - المؤلف.pdf» تجعل المؤلف يُعرف تلقائيًا إن لم تختره.</p>
   <div class="row"><div><label>المؤلف</label><select name="author"><option value="">—</option>${opt(lib.authors)}<option value="__new">+ مؤلف جديد</option></select><input name="authornew" placeholder="اسم المؤلف الجديد" style="margin-top:4px"></div><div><label>القسم</label><select name="col"><option value="dawah">${COL.dawah}</option><option value="turath">${COL.turath}</option></select></div><div><label>الموضوع</label><select name="tid">${opt(lib.topics.filter(t=>t.for!=="articles"))}</select></div></div>
