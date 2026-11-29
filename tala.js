@@ -46,6 +46,21 @@ const TALA = (() => {
       ${(TL.styles || {}).t ? `<section class="card"><h3>أوصاف المربي</h3><p>${esc(TL.styles.t)}</p>${srcNote(TL.styles.ref)}</section>` : ""}
       <p class="mut axs">المصادر: ${(TL.sources || []).map(s => esc(s.title) + " — " + esc(s.author) + " (" + esc(s.type) + ")" + (s.relay ? ". " + esc(s.relay) : "")).join(" • ")}</p></div>`; };
   const axFilter = a => a ? `<div class="axf">${[["", "الكل"]].concat((TL.axes || []).map(x => [x.k, x.ic + " " + x.n])).map(([k, n]) => `<a class="axc${(k || "") === a.cur ? " on" : ""}" href="#/talaea/games${k ? "?ax=" + k : a.all ? "?all=1" : ""}">${n}</a>`).join("")}</div>` : "";
+  // ===== أنشطة الهواء الطلق (data/tala-outdoor.json) =====
+  let OD = null; const loadOD = async () => OD || (OD = await fetch("data/tala-outdoor.json").then(r => r.ok ? r.json() : null).catch(() => null) || { items: [], cats: {}, guard: {} });
+  const outdoorHtml = async q => { const O = await loadOD(), k0 = (kid() || {}).track, k = /^t[1-4]$/.test(q.k) ? q.k : (q.all ? "" : k0 || ""), c = O.cats[q.c] ? q.c : "";
+    const href = (kk, cc) => "#/talaea/outdoor" + (kk || cc || q.all ? "?" + [kk ? "k=" + kk : "", cc ? "c=" + cc : "", !kk && q.all ? "all=1" : ""].filter(Boolean).join("&") : "");
+    if (q.o) { const x = O.items.find(i => i.id === q.o); if (!x) return head("أنشطة الهواء الطلق", true) + '<p class="note">لم أجد هذا النشاط.</p></div>';
+      return head(x.t, true) + `<h2 class="talat">⛺ ${esc(x.t)}</h2><div class="card"><p><b>الهدف:</b> ${esc(x.g)}</p><p>${axChips(x.ax)} <span class="tag">${esc(O.cats[x.c])}</span> <span class="tag">${esc(trackName(x.k))}</span></p>
+        <p><b>الأعمار:</b> ${esc(x.age)} • <b>العدد:</b> ${esc(x.n)}</p><p><b>بنين وبنات:</b> ${esc(x.gb)}</p><p><b>المواد:</b> ${x.m.map(esc).join("، ")}</p>
+        <h3>الخطوات</h3><ol>${x.s.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        <div class="axb ax-waqaya"><b>🛡️ ضوابط السلامة والشرع</b><p>${esc(x.safe)}.</p><p>${esc(O.guard[x.c] || "")}</p></div>
+        <p><b>فردي:</b> ${esc(x.v.i.replace(/^فردي: /, ""))}<br><b>جماعي:</b> ${esc(x.v.g.replace(/^جماعي: /, ""))}</p></div><p><a class="btn" href="${href(x.k, "")}">← أنشطة ${esc(trackName(x.k))}</a></p></div>`; }
+    const L = O.items.filter(i => (!k || i.k === k) && (!c || i.c === c));
+    return head("أنشطة الهواء الطلق", true) + `<h2 class="talat">⛺ أنشطة الهواء الطلق</h2><p class="mut">أفكار للأهل والمربين والمشرفين والشباب: المسجد والحي والمخيم والزيارات ويوم الصديق. لكل فكرة هدفها وخطواتها وضوابطها. هذه أفكار منظمة بحسب المرحلة وليست بديلًا عن إذن الأهل وإشراف البالغين.</p>
+      <div class="axf">${[["", "كل المراحل"]].concat((D.tracks || []).map(t => [t[0], t[1]])).map(([kk, n]) => `<a class="axc${kk === k ? " on" : ""}" href="${href(kk, c) + (!kk && !c ? "?all=1" : "")}">${esc(n)}</a>`).join("")}</div>
+      <div class="axf">${[["", "كل الأنواع"]].concat(Object.entries(O.cats)).map(([cc, n]) => `<a class="axc${cc === c ? " on" : ""}" href="${href(k, cc) + (!k && !cc ? "?all=1" : "")}">${esc(n)}</a>`).join("")}</div>
+      <div class="talag">${L.map(x => `<a class="talac game" href="#/talaea/outdoor?o=${x.id}"><b>${esc(x.t)}</b><span>${esc(O.cats[x.c])} • ${esc(trackName(x.k))} • ${esc(x.age)} سنة</span><em class="axr">${axChips(x.ax)}</em></a>`).join("") || '<p class="mut">لا أنشطة بهذا التصفية.</p>'}</div></div>`; };
   const trackName = k => ((D.tracks || []).find(t => t[0] === k) || [])[1] || "";
   const kidChip = () => { const k = kid(); return k ? `<a class="tkid" href="#/talaea?all=1" title="الملف الحالي">${esc(k.av || "🙂")} ${esc(k.name)} • ${esc(trackName(k.track))}</a>` : `<a class="tkid guest" href="#/talaea?all=1" title="سجّل ملفًا">👤 زائر (تجربة)</a>`; };
   const gameInfo = g => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES), x = all.find(a => a[0] === g); if (!x) return view_(head("اللعبة", true) + '<p class="note">لم أجد هذه اللعبة.</p></div>');
@@ -83,6 +98,7 @@ const TALA = (() => {
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
     await load(); await loadBank(); await loadTL(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
     if (sub === "about") return view_(aboutHtml());
+    if (sub === "outdoor") return view_(await outdoorHtml(q));
     if (sub === "games" && q.g) return game(q.g, q);
     if (sub === "games" && q.info) return gameInfo(q.info);
     if (sub === "games") { const k = kid(), mine = k && !q.all ? STAGEG[k.track] : null, AXQ = TL.axes && TL.axes.some(a => a.k === q.ax) ? q.ax : "";
