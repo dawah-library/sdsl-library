@@ -31,9 +31,9 @@ for st, bs in BOOKS.items():
                     mm = re.match(r"^\(([^)]+)\)", mt.strip())
                     if not mm: continue
                     mt = mm.group(1).strip()
-                mt = mt.strip(); mw = set(nz(mt).split()); qw = nz(m.group(1)).split()
+                mt = re.sub(r"\s*⦗[^⦘]*⦘", "", mt).strip(); mw = set(nz(mt).split()); qw = nz(m.group(1)).split()
                 if not mw or sum(1 for x in qw if x in mw) / len(qw) < 0.75: continue   # لا نقبل إلا ما يغطي المتن اقتباس الكتاب
-                if len(mt.split()) > 60 or re.search(r"ذكره|فرجه|عورت|يعذب|تعذيب", nz(mt)): continue
+                if len(mt.split()) > 60 or re.search(r"ذكره|فرجه|عور|يعذب|تعذيب|الحمر", nz(mt)): continue
                 seen[key] = {"book": b, "page": pi + 1, "bk": bk, "id": r[0], "num": r[2], "who": r[5], "bab": r[4], "w": len(mt.split()), "m": mt, "q": m.group(1).strip()[:100]}
     out[st] = list(seen.values())
     print(st, len(out[st]), sorted(x["w"] for x in out[st]))
