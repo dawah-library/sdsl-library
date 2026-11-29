@@ -2413,3 +2413,9 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .tgh{margin:1.1rem 0 .4rem;font-size:1.05rem}
 .tkid{font-size:.85rem;padding:3px 10px;border-radius:14px;background:#fff;border:1px solid #cfe;text-decoration:none;color:#0f5c4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}.tkid.guest{opacity:.8}
 .talah .tkid,.tala .talah a.tkid{color:#0f5c4d!important;background:#fff!important;font-weight:700}
+
+.axc{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:12px;background:#eef;color:#334;margin:2px 2px 0 0;text-decoration:none;border:1px solid #dde}
+.axc.ax-bina{background:#e8f3ff;border-color:#bcd8f5;color:#144a80}.axc.ax-waqaya{background:#e9f8ee;border-color:#bfe6cb;color:#17603a}.axc.ax-ilaj{background:#fff1e6;border-color:#f3d3b6;color:#8a4310}
+.axc.on{outline:2px solid #5b2ee5;font-weight:700}.axf{display:flex;flex-wrap:wrap;gap:6px;margin:.6rem 0}.axf .axc{font-size:.9rem;padding:5px 12px}
+.axr{display:block;font-style:normal;margin-top:4px}.axb{border-right:4px solid #bcd8f5;padding:.2rem .7rem;margin:.6rem 0;background:#fafcff;border-radius:8px}.axb.ax-waqaya{border-color:#bfe6cb;background:#f8fdf9}.axb.ax-ilaj{border-color:#f3d3b6;background:#fffaf5}
+.axl{display:flex;flex-wrap:wrap;gap:6px;margin-top:.5rem}.axst{padding-inline-start:1.2rem}.axs{display:block;margin:.2rem 0 .6rem}
