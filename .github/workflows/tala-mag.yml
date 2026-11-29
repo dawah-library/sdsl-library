@@ -43,4 +43,5 @@ jobs:
           python3 tools/tala-mag.py $a
       - name: الحفظ
         if: steps.g.outputs.on == 'true'
-        run: bash tools/git-save.sh "مجلة تحت العشرين: مسودة عدد جديد" data/tala-mag
+        run: |
+          bash tools/git-save.sh "مجلة تحت العشرين: مسودة عدد جديد" data/tala-mag
