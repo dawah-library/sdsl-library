@@ -35,30 +35,32 @@
       const rng = (a, b) => ws.filter((w, k) => off[k] < b && off[k] + w.textContent.length > a);
       const mark = (g, cls, d) => { g.forEach(w => { w.classList.add(cls); Object.assign(w.dataset, d); }); g[g.length - 1].classList.add(cls + "end"); };
       const chip = (g, href, label, cls) => { const a = document.createElement("a"); a.className = cls; a.href = href; a.textContent = label; g[g.length - 1].after(a); };
+      // موضع التنبيه الهادئ: مرجع الآية (اسم السورة ورقمها) أو آخر كلمة، بلا كلمة «تفسير» مكتوبة
+      const refMark = (g, txt0, from, kind) => { const t = txt0.slice(from); const i = Math.max(t.lastIndexOf("("), t.lastIndexOf("[")); const w = i >= 0 ? rng(from + i, from + t.length) : [g[g.length - 1]]; (w.length ? w : [g[g.length - 1]]).forEach(x => x.classList.add(kind)); (w.length ? w : [g[g.length - 1]])[(w.length ? w : [g[g.length - 1]]).length - 1].classList.add(kind + "end"); };
       let m; VR.lastIndex = 0;
       while ((m = VR.exec(txt))) {
         const s = sid(m[2]), a = +dg(m[3]); if (!s) continue;
         const g = rng(m.index, m.index + m[0].length); if (g.length < 3) continue;
-        mark(g, "vcard", { vs: s, va: a });
+        mark(g, "vcard", { vs: s, va: a }); refMark(g, txt, m.index, "vref");
       }
       const V2 = /[﴿«]\s*([^﴾»]{8,}?)\s*[﴾»]\s*[\(\[]\s*(?:سورة\s+)?([^()\[\]:：\d٠-٩]{2,25}?)\s*[:：،,/]\s*(?:آية\s*)?([\d٠-٩]+)(?:\s*[-–]\s*[\d٠-٩]+)?\s*[\)\]]/g, V3 = /﴿\s*([^﴾]{12,}?)\s*﴾/g;
       V2.lastIndex = 0;
       while ((m = V2.exec(txt))) {
         const s = sid(m[2]), a = +dg(m[3]); if (!s) continue;
         const g = rng(m.index, m.index + m[0].length); if (g.length < 3 || g[0].classList.contains("vcard")) continue;
-        mark(g, "vcard", { vs: s, va: a });
+        mark(g, "vcard", { vs: s, va: a }); refMark(g, txt, m.index, "vref");
       }
       V3.lastIndex = 0;
       while ((m = V3.exec(txt))) {
         const g = rng(m.index, m.index + m[0].length); if (g.length < 3 || g[0].classList.contains("vcard")) continue;
-        const f = findVerse(m[1], I); if (f) mark(g, "vcard", { vs: f.s, va: f.a });
+        const f = findVerse(m[1], I); if (f) { mark(g, "vcard", { vs: f.s, va: f.a }); g[g.length - 1].classList.add("vref", "vrefend"); }
       }
       HQ.lastIndex = 0;
       while ((m = HQ.exec(txt))) {
         const q0 = m.index + m[0].indexOf(m[1]), g = rng(q0, q0 + m[1].length); if (g.length < 4) continue;
         
         const t = " " + qn(m[1]).split(" ").slice(0, 6).join(" ") + " ", h = H.find(x => x[1].includes(t));
-        if (h) mark(g, "hcard", { hid: h[0], hb: h[1] });
+        if (h) { mark(g, "hcard", { hid: h[0], hb: h[1] }); const e0 = q0 + m[1].length, tail = txt.slice(e0, e0 + 120), am = /^[\s»”"\)]*[\(\[]([^()\[\]]{3,90})[\)\]]/.exec(tail), ge = am ? rng(e0 + am[0].indexOf(am[1]) - 1, e0 + am[0].length) : []; (ge.length ? ge : [g[g.length - 1]]).forEach(x => x.classList.add("href2")); const le = (ge.length ? ge : [g[g.length - 1]]); le[le.length - 1].classList.add("href2end"); le.forEach(x => Object.assign(x.dataset, { hid: h[0], hb: h[1] })); }
       }
     });
   }
@@ -78,16 +80,16 @@
   async function openVerse(w) {
     const s = +w.dataset.vs, a = +w.dataset.va; await quranIdx(); const p = pnl();
     p.dataset.s = s; p.dataset.a = a; p.dataset.t = "v";
-    p.innerHTML = '<header><b>' + ESC(String(SNR[s - 1] || "").replace(/^سُورَةُ\s*/, "سورة ")) + " : " + a + '</b><button class="fmtx" aria-label="إغلاق">✕</button></header><nav><button data-fk="mokhtasar">المختصر في التفسير</button><button data-fk="siraj">السراج في غريب القرآن</button></nav><div class="fmtb"></div><div class="fmtf"><a class="btn s p" href="#/mushaf/' + s + "?a=" + a + '">فتح الآية في المصحف: مزيد من التفاسير</a></div>';
+    p.innerHTML = '<header><b>' + ESC(String(SNR[s - 1] || "").replace(/^سُورَةُ\s*/, "سورة ")) + " : " + a + '</b><button class="fmtx" aria-label="إغلاق">✕</button></header><nav><button data-fk="mokhtasar">المختصر في التفسير</button><button data-fk="siraj">السراج في غريب القرآن</button></nav><div class="fmtb"></div><p class="fmtn">قراءة مساندة تضيفها المكتبة للتيسير، وليست من كلام المؤلف.</p><div class="fmtf"><a class="btn s p" href="#/mushaf/' + s + "?a=" + a + '">فتح الآية في المصحف: مزيد من التفاسير</a></div>';
     p.classList.add("on"); verseTab(p, "mokhtasar");
   }
   async function openHadith(w) {
     const id = w.dataset.hid, b = w.dataset.hb, p = pnl(); p.dataset.t = "h"; p.dataset.s = ""; p.dataset.a = "";
-    p.innerHTML = '<header><b>شرح موجز للحديث</b><button class="fmtx" aria-label="إغلاق">✕</button></header><div class="fmtb">…</div><div class="fmtf"><a class="btn s p" href="#/hadith/x/' + ESC(id) + '">مزيد من شرحه ومعانيه وفوائده في قسم الحديث</a></div>';
+    p.innerHTML = '<header><b>شرح موجز للحديث</b><button class="fmtx" aria-label="إغلاق">✕</button></header><div class="fmtb">…</div><p class="fmtn">شرح مساند تضيفه المكتبة للتيسير، وليس من كلام المؤلف.</p><div class="fmtf"><a class="btn s p" href="#/hadith/x/' + ESC(id) + '">مزيد من شرحه ومعانيه وفوائده في قسم الحديث</a></div>';
     p.classList.add("on"); const box = p.querySelector(".fmtb");
     try { if (window.HSH) await window.HSH.into(box, b, id, false); else box.textContent = ""; } catch (e) { box.innerHTML = "<p class=mut>تعذّر تحميل الشرح.</p>"; }
   }
-  document.addEventListener("click", e => { const w = e.target.closest && e.target.closest(".rd .w.vcard,.rd .w.hcard"); if (!w) return; if (w.closest("a")) return; e.preventDefault(); e.stopPropagation(); (w.classList.contains("vcard") ? openVerse : openHadith)(w); }, true);
+  document.addEventListener("click", e => { const w = e.target.closest && e.target.closest(".rd .w.vcard,.rd .w.hcard,.rd .w.href2"); if (!w) return; if (w.closest("a")) return; e.preventDefault(); e.stopPropagation(); (w.classList.contains("vcard") ? openVerse : openHadith)(w); }, true);
   window.FMT = { enhance };
   const old = window.paintNotes;
 })();
