@@ -25,6 +25,14 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - id: p
         run: python3 tools/prep-text.py --plan
+      # تنزيل واحد من Supabase لكل كتاب في هذا التشغيل، وتأخذه الأجزاء من هنا (كان كل جزء ينزّل الملف كاملًا من Supabase فاستُهلكت حصة النقل)
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.p.outputs.any == '1' }}
+        with:
+          name: prep-pdfs
+          path: prep-inbox/*.pdf
+          retention-days: 1
+          if-no-files-found: ignore
   shard:
     needs: plan
     if: ${{ needs.plan.outputs.any == '1' }}
@@ -37,6 +45,11 @@ jobs:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: prep-pdfs
+          path: prep-inbox
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr poppler-utils
           mkdir -p tessdata && curl -sSL -o tessdata/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata
