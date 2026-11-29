@@ -544,7 +544,8 @@
     }
    },
    "wpCats": "9,2,14,21,10,7,778",
-   "auto": true
+   "auto": true,
+   "stype": "center"
   },
   {
    "id": "furqan",
@@ -705,7 +706,8 @@
      "errs": 0
     }
    },
-   "auto": true
+   "auto": true,
+   "stype": "org"
   },
   {
    "id": "usus",
@@ -714,7 +716,8 @@
    "lic": "link",
    "on": false,
    "lists": [],
-   "note": "usus.org.sa موقع آخر بلا مقالات؛ يلزم الرابط الصحيح لأكاديمية أسس من المالك"
+   "note": "usus.org.sa موقع آخر بلا مقالات؛ يلزم الرابط الصحيح لأكاديمية أسس من المالك",
+   "stype": "center"
   },
   {
    "id": "jusur",
@@ -723,7 +726,8 @@
    "lic": "link",
    "on": false,
    "lists": [],
-   "note": "مواده على فيسبوك: انظر الحلول في tools/facebook-sources.md"
+   "note": "مواده على فيسبوك: انظر الحلول في tools/facebook-sources.md",
+   "stype": "center"
   },
   {
    "col": "dawah",
@@ -2636,7 +2640,8 @@
      "skipped": 0,
      "errs": 0
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "alukah-sharia",
@@ -2670,7 +2675,8 @@
      "skipped": 0,
      "errs": 1
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "alukah-adab",
@@ -2703,7 +2709,8 @@
      "skipped": 0,
      "errs": 1
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "mdarek",
@@ -2869,7 +2876,8 @@
      "skipped": 0,
      "errs": 2
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "rwaq",
@@ -2901,7 +2909,8 @@
      "skipped": 0,
      "errs": 0
     }
-   }
+   },
+   "stype": "center"
   },
   {
    "id": "fb-saidabdelfattahkhairy",
@@ -3125,6 +3134,264 @@
      "errs": 0
     }
    }
+  },
+  {
+   "id": "e-binbaz",
+   "name": "موقع الإمام ابن باز",
+   "col": "ithra",
+   "on": true,
+   "lic": "link",
+   "base": "https://binbaz.org.sa",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-binothaimeen",
+   "name": "موقع الشيخ ابن عثيمين",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://binothaimeen.net",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alalbany",
+   "name": "موقع الشيخ الألباني",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://alalbany.net",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "note": "يحتاج فحص الاتصال قبل التفعيل",
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alabbad",
+   "name": "موقع الشيخ عبد المحسن العباد",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://al-abbaad.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-albarrak",
+   "name": "موقع الشيخ عبد الرحمن البراك",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://sh-albarrak.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alsheikh",
+   "name": "موقع الشيخ صالح آل الشيخ",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://saleh.af.org.sa",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-albadr",
+   "name": "موقع الشيخ عبد الرزاق البدر",
+   "col": "ithra",
+   "on": true,
+   "lic": "link",
+   "base": "https://al-badr.net",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alshathri",
+   "name": "موقع الشيخ سعد الشثري",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://alshathri.net",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alkhudheir",
+   "name": "موقع الشيخ عبد الله الخضير",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://shkhudheir.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alkhathlan",
+   "name": "موقع الشيخ سعد الخثلان",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://saadalkhathlan.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alosaimi",
+   "name": "موقع الشيخ صالح العصيمي",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://salehalosaimi.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "note": "يحتاج فحص الاتصال قبل التفعيل",
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-mashhoor",
+   "name": "موقع الشيخ مشهور حسن سلمان",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://mashhoor.net",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "note": "ترميز الصفحات غير UTF-8، يحتاج معالجة قبل التفعيل",
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alhalaby",
+   "name": "موقع الشيخ علي الحلبي",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://alhalaby.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-ferkous",
+   "name": "موقع الشيخ محمد علي فركوس",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://ferkous.com",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "note": "موقوف: حماية الموقع تحجب الزاحف الآلي (403)",
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-alheweny",
+   "name": "موقع الشيخ أبي إسحاق الحويني",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://alheweny.me",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "note": "موقوف: الموقع يرفض الطلبات الآلية (406)",
+   "stype": "sheikh"
+  },
+  {
+   "id": "e-islamqa",
+   "name": "الإسلام سؤال وجواب",
+   "col": "ithra",
+   "on": true,
+   "lic": "link",
+   "base": "https://islamqa.info/ar",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "org"
+  },
+  {
+   "id": "e-dorar",
+   "name": "الدرر السنية",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://dorar.net",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "note": "موقوف: robots.txt يمنع الزحف (Disallow: /)، يُكتفى بالرابط",
+   "stype": "org"
+  },
+  {
+   "id": "e-saaid",
+   "name": "صيد الفوائد",
+   "col": "ithra",
+   "on": false,
+   "lic": "link",
+   "base": "https://saaid.org",
+   "lists": [],
+   "perRun": 5,
+   "delayMs": 3000,
+   "enrich": true,
+   "robots": true,
+   "stype": "org"
   }
  ]
 }

@@ -2440,6 +2440,16 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 
 #welcard{left:auto;right:12px;bottom:84px;max-width:none;margin:0;padding:0;background:transparent;box-shadow:none;display:block}#welcard .welb{border:0;border-radius:999px;background:#0f4f43;color:#fff;font:inherit;font-size:.85rem;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;gap:6px;align-items:center}#welcard .welb .wi{color:#e8b94a}
 
+.ithban{border-inline-start:4px solid #b8860b;padding:10px 12px;margin:8px 0;background:#fffaf0;border-radius:8px}
+.ithmode{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}.ithmode .sep{margin-inline-start:10px;color:#666}.ithmode .chip.x{background:#6b5ca5;color:#fff;border-color:#6b5ca5}
+.ithsites,.ithgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ithty{margin:18px 0 6px;border-bottom:2px solid #6b5ca5;padding-bottom:4px}.ithty em,.ithg h3 em{font-style:normal;font-size:.75em;color:#666}
+.ithsite{border:1px solid #ddd;border-top:3px solid #6b5ca5;border-radius:10px;padding:10px 12px;background:#fff}.ithsite h4{margin:0 0 4px}.ithsite .disc{font-size:.78em;color:#777;margin:8px 0 4px}
+.ithmi{display:block;padding:6px 0;border-top:1px solid #eee;text-decoration:none;color:inherit}.ithmi b{display:block;font-size:.92em}.ithmi span{font-size:.78em;color:#777}
+.ithg{margin:16px 0}.ithg h3{margin:0 0 6px}.ithgrid .ithmi{border:1px solid #eee;border-radius:8px;padding:8px 10px;background:#fff}.more{display:inline-block;margin-top:6px;font-size:.85em}
+[data-theme="dark"] .ithban{background:#2b2618;color:#eadfc4;border-inline-start-color:#c9a24a}
+[data-theme="dark"] .ithsite,[data-theme="dark"] .ithgrid .ithmi{background:#1d2422;border-color:#34403c;color:#dfe7e3}[data-theme="dark"] .ithsite{border-top-color:#9c8fd4}
+[data-theme="dark"] .ithmi{border-top-color:#34403c}[data-theme="dark"] .ithmi span,[data-theme="dark"] .ithsite .disc,[data-theme="dark"] .ithmode .sep,[data-theme="dark"] .ithty em,[data-theme="dark"] .ithg h3 em{color:#a9b5b0}
+[data-theme="dark"] .ithty{border-bottom-color:#9c8fd4}
 .hdmh{border:1px solid #cfe4dc;border-radius:10px;padding:8px 10px;margin:8px 0}.hdmh legend{font-size:.85rem;padding:0 6px}.hdmh label.inl{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;white-space:nowrap}.hdagg{margin:0 0 8px}
 
 .hnar details{border:1px solid #cfe4dc;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}.hnar summary{cursor:pointer}.hnab mark{background:#ffe9a8;padding:0 2px;border-radius:3px}.hnab .hdm{margin:6px 0}

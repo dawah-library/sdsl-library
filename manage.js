@@ -515,8 +515,8 @@ const MG = (() => {
         ${st === "pending" ? `<span><button class="btn p s" name="go" value="ok">اعتماد ونشر</button><button class="btn s" name="go" value="no">رفض</button></span>` : ""}</form>`).join("") || '<p class="note">لا شيء هنا.</p>'}</div>
      <h3>المصادر (بترتيب الأولوية)</h3><p class="mut">حدّد رابط قائمة المقالات لكل مصدر ثم فعّله؛ يُراجَع يوميًا، ويُسجَّل وقت آخر مراجعة ونتيجتها. تعديل المصادر يشغّل الاستجلاب فورًا.</p>
      <form class="card" data-form="mgsrcadd" id="mgsrcadd"><b>إضافة موقع إلى «${esc(COL.ithra)}»</b><p class="mut">الصق رابط الموقع واضغط «إضافة»: يُكتشف اسمه وطريقة جلب مقالاته وأبحاثه آليًّا (ووردبريس، RSS، خريطة الموقع، روابط الرئيسية)، ويبدأ استجلابه فورًا بالتوازي مع غيره من المواقع المضافة، ثم يدخل الاستجلاب الدوري مع المصادر الإثرائية الأخرى. تُنشر مواده كاملة مع بيان المصدر ورابطه الأصلي.</p>
-      <div class="row"><input name="u" required dir="ltr" maxlength="300" placeholder="https://example.org" style="flex:1"><button class="btn p">إضافة</button></div><span id="mgsrcst" class="mut" role="status"></span></form>
-     <div class="mglist">${(SD.sources || []).map((x, i) => [x, i]).filter(([x]) => x.type !== "facebook").map(([x, i]) => `<form class="mgrow" data-form="mgsrc" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(COL[x.col] || x.col)}</em> ${x.lic === "link" ? '<em class="tag">ملخص ورابط</em>' : ""}<br>
+      <div class="row"><input name="u" required dir="ltr" maxlength="300" placeholder="https://example.org" style="flex:1"><select name="stype" style="width:auto" aria-label="نوع المصدر"><option value="">النوع (اختياري)</option><option value="org">مؤسسة</option><option value="center">مركز</option><option value="sheikh">موقع شيخ</option></select><button class="btn p">إضافة</button></div><span id="mgsrcst" class="mut" role="status"></span></form>
+     <div class="mglist">${(SD.sources || []).map((x, i) => [x, i]).filter(([x]) => x.type !== "facebook").map(([x, i]) => `<form class="mgrow" data-form="mgsrc" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(COL[x.col] || x.col)}</em> ${x.stype ? `<em class="tag">${esc(({ org: "مؤسسة", center: "مركز", sheikh: "موقع شيخ" })[x.stype] || x.stype)}</em> ` : ""}${x.lic === "link" ? '<em class="tag">ملخص ورابط</em>' : ""}<br>
        <span class="mut">${x.state && x.state.lastRun ? "آخر مراجعة " + new Date(x.state.lastRun).toLocaleString("ar-EG") + (x.state.last ? ` — جديد ${toAr(x.state.last.added)}، متخطى ${toAr(x.state.last.skipped)}، أخطاء ${toAr(x.state.last.errs)}` : "") : "لم يُراجَع بعد"}${x.note ? " • " + esc(x.note) : ""}</span>
        <input name="base" value="${esc(x.base || "")}" placeholder="رابط الموقع (يُكتشف آليًا: ووردبريس، RSS، خريطة الموقع، الرئيسية)"><input name="lists" value="${esc((x.lists || []).join(" "))}" placeholder="روابط قوائم مقالات إضافية (اختياري)">${x.state && x.state.mode ? `<span class="mut">طريقة الجلب: ${esc(x.state.mode)}</span>` : ""}</span>
        <span><label class="inl"><input type="checkbox" name="on"${x.on !== false && ((x.lists || []).length || x.base) ? " checked" : ""}${x.id === "salafvoice" ? " disabled" : ""}> مفعّل</label><button class="btn s" name="go" value="save">حفظ</button>${x.id === "salafvoice" ? "" : `<button class="btn s" name="go" value="del" title="يوقف الاستجلاب منه ويزيله من القائمة؛ ولا تُحذف المواد المنشورة منه">حذف الموقع</button>`}</span></form>`).join("")}</div>
@@ -564,6 +564,8 @@ const MG = (() => {
     } catch (e) { alert(e.message); }
   }
   // إضافة موقع بالرابط وحده: المعرّف من النطاق، والاسم يُكتشف عند أول استجلاب (autoName)؛ والدفع إلى data/sources.json يشغّل sources.yml للمواقع الجديدة فورًا
+  // القائمة العامة الصغيرة التي يقرؤها قسم «المصادر الإثرائية» (data/ithra-sources.json): تُحدَّث فور الإضافة والحذف، ويعيد الاستجلاب كتابتها كاملة بعد كل تشغيل
+  const ithraList = fn => GH.editJSON("data/ithra-sources.json", o => { o = o && o.sources ? o : { sources: [] }; fn(o); return o; }, "قائمة المصادر الإثرائية", true).catch(() => { });
   async function srcAdd(f) {
     const st = $("#mgsrcst"); let raw = f.u.value.trim(); if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
     let u; try { u = new URL(raw); } catch (e) { return toast("الرابط غير صحيح."); }
@@ -572,9 +574,11 @@ const MG = (() => {
     const same = (SD.sources || []).find(x => x.base && (() => { try { return new URL(x.base).hostname.replace(/^www\./, "").toLowerCase() === host; } catch (e) { return false; } })());
     if (same) return toast("الموقع مضاف من قبل: " + same.name);
     const id = ("s-" + host.replace(/[^a-z0-9]+/g, "-")).replace(/-+$/, "").slice(0, 40) || "s-" + Date.now().toString(36);
-    const src = { id, name: host, col: "ithra", lic: "", on: true, auto: true, base, lists: page ? [page] : [], autoName: true, perRun: 30, delayMs: 2000, added: today(), note: "أضافته الإدارة بالرابط من «إضافة موقع»" };
+    const src = { id, name: host, col: "ithra", lic: "", on: true, auto: true, base, lists: page ? [page] : [], autoName: true, robots: true, perRun: 30, delayMs: 2000, added: today(), note: "أضافته الإدارة بالرابط من «إضافة موقع»" };
+    if (f.stype.value) src.stype = f.stype.value;
     st.textContent = "جارٍ الإضافة…";
     try { await GH.editJSON(SP, o => { o.sources = o.sources || []; if (!o.sources.some(x => x.id === id)) o.sources.push(src); return o; }, "إضافة موقع إلى المصادر الإثرائية: " + host, false);
+      await ithraList(o => { if (!o.sources.some(x => x.id === id)) o.sources.push({ id, name: host, url: base, on: true, stype: src.stype || "" }); });
       await log({ op: "file", kind: "source", ids: [id], changes: [{ id, kind: "source", field: "create", from: null, to: base }], note: "إضافة موقع للاستجلاب: " + host });
       toast("أُضيف «" + host + "»، وبدأ استجلابه الآن؛ يظهر اسمه وما جُلب منه هنا بعد دقائق."); route(); } catch (e) { st.textContent = ""; alert(e.message); }
   }
@@ -582,6 +586,7 @@ const MG = (() => {
     const i = +f.dataset.i, x0 = SD.sources[i]; if (!x0) return;
     if (go === "del") { if (x0.id === "salafvoice" || !confirm("حذف «" + x0.name + "» من المواقع التي يُستجلب منها؟\nيتوقف الاستجلاب منه، ولا تُحذف المواد المنشورة منه.")) return;
       try { await GH.editJSON(SP, o => { const k = o.sources.findIndex(y => y.id === x0.id); if (k >= 0) o.sources.splice(k, 1); return o; }, "حذف موقع من الاستجلاب: " + x0.name, false);
+        if (x0.col === "ithra") await ithraList(o => { o.sources = o.sources.filter(x => x.id !== x0.id); });
         await log({ op: "file", kind: "source", ids: [x0.id], changes: [{ id: x0.id, kind: "source", field: "delete", from: x0.base || x0.name, to: null }], note: "حذف موقع من الاستجلاب: " + x0.name });
         toast("حُذف الموقع من الاستجلاب."); route(); } catch (e) { alert(e.message); } return; }
     const lists = f.lists.value.split(/\s+/).filter(u => /^https:\/\//.test(u)), base = /^https:\/\//.test(f.base.value.trim()) ? f.base.value.trim() : "", on = f.on.checked && (lists.length > 0 || !!base);
