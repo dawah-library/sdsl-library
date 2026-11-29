@@ -80,14 +80,24 @@ SYS = "أنت مشكّل عربي. أعد النص نفسه بحروفه تما�
 SYS2 = "أنت مدقّق تشكيل عربي. يُعطى نص ومقترح تشكيله. أعد النص المشكول الصحيح بحروفه نفسها دون أي شرح، وصحّح الخطأ إن وجد."
 
 
+def _clean(out, base):
+    """يزيل ما يضيفه النموذج خارج النص: أسوار الشيفرة والاقتباس وعلامة وقف أخيرة لم تكن في الأصل."""
+    o = (out or "").strip().strip("`").strip()
+    if len(o) > 1 and o[0] in "«\"" and o[-1] in "»\"": o = o[1:-1].strip()
+    if o and o[-1] in ".。" and not base.rstrip().endswith((".", "。")): o = o[:-1].rstrip()
+    return o
+
+
 def tashkeel_two_pass(text, chat=_chat):
     """يرجع dict: status ∈ {agree, flag, fail} مع المسودة. لا ينشر شيئًا."""
     base = strip(text)
     a, p1, m1 = call("tashkeel1", SYS, base, chat=chat)
+    a = _clean(a, base) if a else a
     if not a: return {"status": "fail", "why": "pass1"}
     if [b for b, _ in units(a)] != [b for b, _ in units(base)] and strip(a) != base:
         return {"status": "flag", "why": "letters-changed-pass1", "draft": None, "p1": p1}
     b, p2, m2 = call("tashkeel2", SYS2, "النص: %s\nالمقترح: %s" % (base, a), chat=chat, exclude=(p1,))
+    b = _clean(b, base) if b else b
     if not b: return {"status": "flag", "why": "no-independent-pass2", "draft": a, "p1": p1}
     if strip(b) != base: return {"status": "flag", "why": "letters-changed-pass2", "draft": a, "p1": p1, "p2": p2}
     same = units(a) == units(b)
