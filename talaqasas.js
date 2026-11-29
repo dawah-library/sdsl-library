@@ -43,7 +43,7 @@ const TQS = (() => {
       ${cats.filter(c => !cur || c === cur).map(c => { const fs = list.filter(f => f.c === c[0]); return fs.length ? `<h3>${c[2]} ${esc(c[1])}</h3><p class="mut">${esc(c[3])}</p>
         <div class="talag tgames">${fs.map(f => `<a class="talac tqsc${nDone(f.id) ? " on" : ""}" href="#/talaea/qasas?id=${f.id}"><i aria-hidden="true">${f.ic}</i><b>${esc(f.n)}${nDone(f.id) ? " ✅" : ""}</b><span>${esc(f.lq)}</span></a>`).join("")}</div>` : ""; }).join("")}
       ${adm() && pending().length ? `<p><a class="btn s p" href="#/talaea/qasas?g=rev">🛡️ قصص مقترحة من كتب الباشا ومصطفى دياب بانتظار المراجعة (${toAr(pending().length)})</a></p>` : ""}
-      <p class="mut">ومن مصادر هذه القصص: «صور من حياة الصحابة» و«صور من حياة الصحابيات» لعبد الرحمن رأفت الباشا، وسلاسل الشيخ مصطفى دياب القصصية.</p>
+      <p class="mut">ومن مصادر هذه القصص: «صور من حياة الصحابة» و«صور من حياة الصحابيات» والسلاسل القصصية للطلائع.</p>
       <p class="note">إلى الوالدين: القصص مقتصرة على الثابت في القرآن والسنة وكتب السير المعتمدة، بلا إسرائيليات ولا صور للأنبياء والصحابة. والمصدر مذكور تحت كل قصة.</p></div></div>`);
   }
 

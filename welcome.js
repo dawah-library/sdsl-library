@@ -24,14 +24,14 @@ const WEL = (() => {
     const m = (c.msgs || []).find(x => x.on && x.file && (x.pages || []).some(p => p === "*" || p === pk) && k[x.id] !== day());
     if (!m) return; cur = m.id;
     const box = document.createElement("div"); box.id = "welcard"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "ترحيب صوتي");
-    box.innerHTML = `<button class="welx" aria-label="إغلاق" data-wel="x">✕</button><button class="welp" data-wel="p" aria-label="تشغيل">▶</button><div class="welt"><b>🔊 ${esc_(m.title || "ترحيب")}</b><span>${esc_(m.show || m.text)}</span><a href="#" data-wel="off">لا أريد الترحيب الصوتي</a></div>`;
+    box.innerHTML = `<button class="welb" data-wel="p" aria-label="تشغيل الترحيب"><span class="wi">▶</span> <span class="wl">ترحيب</span></button>`;
     document.body.appendChild(box);
     audio = new Audio(m.file + "?v=" + (c.v || 1)); audio.setAttribute("data-wel", "1");
-    const setP = on => { const b = box.querySelector(".welp"); if (b) { b.textContent = on ? "⏸" : "▶"; b.setAttribute("aria-label", on ? "إيقاف مؤقت" : "تشغيل") } };
-    audio.onplay = () => setP(true); audio.onpause = () => setP(false); audio.onended = () => { setP(false); setTimeout(() => close(), 1500) };
+    const setP = on => { const b = box.querySelector(".welb"); if (b) { b.querySelector(".wi").textContent = on ? "⏹" : "▶"; b.querySelector(".wl").textContent = on ? "إيقاف الترحيب" : "ترحيب"; b.setAttribute("aria-label", on ? "إيقاف الترحيب" : "تشغيل الترحيب") } };
+    audio.onplay = () => setP(true); audio.onpause = () => setP(false); audio.onended = () => close();
     box.addEventListener("click", e => { const t = e.target.closest("[data-wel]"); if (!t) return; e.preventDefault(); const a = t.dataset.wel;
       if (a === "x") close(); else if (a === "off") { const kk = KEY(); kk._off = 1; SAVE(kk); close(false) }
-      else if (a === "p" && audio) { audio.paused ? audio.play().catch(() => { }) : audio.pause() } });
+      else if (a === "p" && audio) { if (audio.paused) audio.play().catch(() => { }); else close() } });
     const k2 = KEY(); k2[m.id] = day(); SAVE(k2);  // تُعدّ مُظهَرة اليوم: لا تتكرر مع كل زيارة
     if (!busy()) { try { const p = audio.play(); if (p && p.catch) p.catch(() => { }) } catch (e) { } }
   }
