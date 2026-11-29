@@ -206,6 +206,33 @@
    ],
    "auto": 1,
    "new": 1
+  },
+  {
+   "id": "pa496de20",
+   "do": [
+    "quiz",
+    "summ"
+   ],
+   "auto": 1,
+   "new": 1
+  },
+  {
+   "id": "p0c7e3833",
+   "do": [
+    "quiz",
+    "summ"
+   ],
+   "auto": 1,
+   "new": 1
+  },
+  {
+   "id": "p0889f01d",
+   "do": [
+    "quiz",
+    "summ"
+   ],
+   "auto": 1,
+   "new": 1
   }
  ]
 }
