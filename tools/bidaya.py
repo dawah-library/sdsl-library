@@ -308,6 +308,7 @@ def main():
         if made >= mx or time.time() - t0 > 60 * float(os.environ.get("BD_MINUTES", "40")): break
         pack = J(sp)["pack"]
         if not pack: rep.append("- %s: لا مصادر؛ تُراجع كلمات البحث في الخطة" % L["id"]); continue
+        import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "tala")  # حصة الأداة من المفاتيح
         import tashjir as T  # مفاتيح خدمات الكتب وبدائل النماذج
         prompt = PROMPT.format(fard=fard_block(L["id"]), t=L["t"], u=plan["units"][L["u"]][0], style=STYLE[L["u"]], part=pt["t"], age=pt["age"],
                                src="\n\n".join("[[%s]] (%s)\n%s" % (p["ref"], p["src"], p["text"]) for p in pack)[:60000])

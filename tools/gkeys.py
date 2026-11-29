@@ -65,6 +65,14 @@ def keys(role="bulk"):
     jaw = body[-j:] if j else []
     body = body[:-j] if j else body
     if role == "jawami": return _rot(jaw) if jaw else _rot(body)
+    # ---- حصص يومية متساوية (٢١ نوفمبر… ٢٩ نوفمبر ٢٠٢٦، بتفويض المستخدم): شرح السنة والطلائع لكل منهما نصف المحجوزة،
+    # والأعمال عند الطلب (كراسة وغيرها) على المفاتيح الاحتياطية (وفيها مفتاحا الموسوعات والمنشورات الخاملان لأنهما لا يستعملان Gemini).
+    # مفاتيح التعرف الضوئي (bulk) والوكيل التقني (dev) لا يتغير ترتيبها ولا عددها، فلا تتوقف عملية أساسية. لا مفتاح جديد ولا تفرّع.
+    if role in ("sharh", "tala", "request"):
+        h = len(res) // 2
+        own = {"sharh": res[:h] or res, "tala": res[h:] or res}.get(role)
+        if role == "request": return _rot(jaw) if jaw else _rot(res[-1:] or body[-1:])
+        return _rot(own) + _rot(jaw)  # حصته أولًا ثم الاحتياطي الذي لا تستعمله الأعمال عند الطلب في الغالب
     if not r:
         return _rot(body)
     if role == "study":

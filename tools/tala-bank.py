@@ -15,6 +15,7 @@ import datetime, hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE); D = os.path.join(ROOT, "data"); OUT = os.path.join(D, "tala-bank.json")
+import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "tala")  # حصة الأداة من المفاتيح
 import tashjir as T  # noqa: E402
 import time  # noqa: E402
 T0 = time.time(); MIN = float(os.environ.get("TB_MINUTES", "45"))

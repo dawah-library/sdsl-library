@@ -12,6 +12,7 @@ import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__f
 import json, math, os, re, sys, time, subprocess, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "request")  # حصة الأداة من المفاتيح
 import tashjir as T  # noqa: E402
 from frontmatter import content_range  # noqa: E402
 

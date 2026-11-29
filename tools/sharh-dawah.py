@@ -128,6 +128,7 @@ def main():
     res = link_all(); os.makedirs(OUT, exist_ok=True)
     AI = os.environ.get("DAWAH_AI", "1") != "0"; MAX = int(os.environ.get("DAWAH_MAX", "25")); T = None
     if AI:
+        import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
         import tashjir as T  # noqa: E402  مفاتيح Gemini المحجوزة لخدمات الكتب
         T.DEADLINE[0] = time.time() + 60 * float(os.environ.get("DAWAH_MINUTES", "40"))
         if not T.KEYS: AI = False
