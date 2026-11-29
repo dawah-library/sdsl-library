@@ -5,43 +5,43 @@
  },
  "quota": {
   "day": "20261129",
-  "ok": 758,
-  "rej": 3534,
-  "rej_pct": 82,
+  "ok": 840,
+  "rej": 4508,
+  "rej_pct": 84,
   "models": [
    {
     "n": "gemini-3-flash-preview",
-    "ok": 166,
-    "rej": 598
+    "ok": 177,
+    "rej": 756
    },
    {
     "n": "gemini-3.6-flash",
-    "ok": 89,
-    "rej": 592
+    "ok": 91,
+    "rej": 754
    },
    {
     "n": "gemini-3.5-flash",
-    "ok": 39,
-    "rej": 588
+    "ok": 41,
+    "rej": 753
    },
    {
     "n": "gemini-3.8-flash",
     "ok": 6,
-    "rej": 598
+    "rej": 764
    },
    {
     "n": "gemini-3.7-flash",
     "ok": 9,
-    "rej": 586
+    "rej": 749
    },
    {
     "n": "gemini-flash-latest",
     "ok": 31,
-    "rej": 564
+    "rej": 724
    },
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 416,
+    "ok": 483,
     "rej": 8
    },
    {
@@ -58,28 +58,28 @@
   "jobs": [
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 501,
-    "rej": 2106
+    "ok": 520,
+    "rej": 2712
    },
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 198,
-    "rej": 302
+    "ok": 259,
+    "rej": 398
    },
    {
     "n": "رحلة شرح السنة",
-    "ok": 2,
-    "rej": 373
+    "ok": 4,
+    "rej": 500
    },
    {
     "n": "مقاطع السور وأقسامها",
     "ok": 5,
-    "rej": 314
+    "rej": 404
    },
    {
     "n": "تشكيل أحاديث قسم الحديث",
     "ok": 14,
-    "rej": 211
+    "rej": 266
    },
    {
     "n": "تمارين الطلائع (إجابات مقترحة من الدروس)",
@@ -99,9 +99,9 @@
   ]
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:366760",
-  "gemini-3.1-flash-tts-preview": "ok:230400",
-  "gemini-2.5-flash-preview-tts": "ok:192704"
+  "gemini-3.8-flash-tts": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t",
+  "gemini-3.1-flash-tts-preview": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t",
+  "gemini-2.5-flash-preview-tts": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t"
  },
  "models": [
   "gemini-2.5-flash",
@@ -156,7 +156,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-11-29T16:06Z",
+ "at": "2026-11-29T18:44Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
