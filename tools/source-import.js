@@ -26,7 +26,19 @@ const T = t => norm(String(t || "").replace(/\(?من تراث الدعوة\)?/g,
 const decode = s => String(s).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 // ترويسات متصفح عادي (بعض الخوادم تقطع الاتصال مع وكلاء غير معروفين)، مع إعادة المحاولة عند الانقطاع المؤقت
 const UA = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7", "accept-language": "ar,en;q=0.8" };
+// احترام robots.txt للمصادر الإثرائية (robots:true): يُمنع ما يمنعه الموقع لكل الزواحف (User-agent: *)، ويُحترم Crawl-delay
+let CUR = null; const RB = {};
+async function robotsOk(u) {
+  const o = new URL(u); let r = RB[o.origin];
+  if (!r) { r = RB[o.origin] = { dis: [], allow: [], delay: 0 };
+    try { const t = await (await fetch(o.origin + "/robots.txt", { headers: UA, signal: AbortSignal.timeout(15000) })).text(); let on = false;
+      for (const l0 of t.split(/\r?\n/)) { const l = l0.replace(/#.*/, "").trim(), m = l.match(/^([\w-]+)\s*:\s*(.*)$/); if (!m) continue; const k = m[1].toLowerCase(), v = m[2].trim();
+        if (k === "user-agent") on = v === "*"; else if (on && k === "disallow" && v) r.dis.push(v); else if (on && k === "allow" && v) r.allow.push(v); else if (on && k === "crawl-delay") r.delay = Math.max(r.delay, +v || 0); } } catch (e) { } }
+  const pth = o.pathname + o.search, d = r.dis.filter(x => pth.startsWith(x.replace(/\*$/, ""))).sort((a, b) => b.length - a.length)[0], a = r.allow.filter(x => pth.startsWith(x)).sort((x, y) => y.length - x.length)[0];
+  return !d || (a && a.length >= d.length);
+}
 async function get(u, tries = 3) {
+  if (CUR && (CUR.robots || CUR.col === "ithra")) { if (!(await robotsOk(u))) throw new Error("HTTP 410 robots"); const dl = (RB[new URL(u).origin] || {}).delay; if (dl && (CUR.delayMs || 0) < dl * 1000) CUR.delayMs = dl * 1000; }
   for (let t = 1; ; t++) {
     try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 45000); const r = await fetch(u, { headers: UA, redirect: "follow", signal: ac.signal }); const body = await r.text(); clearTimeout(tm); if (!r.ok) throw new Error("HTTP " + r.status); return body; }
     catch (e) { if (t >= tries || /HTTP 4(03|04|10)/.test(e.message)) throw e; await sleep(3000 * t); }
@@ -112,6 +124,7 @@ async function siteName(s, L) {
 }
 
 async function runSource(s, ctx) {
+  CUR = s;
   const st = s.state || (s.state = {}), log = []; const L = m => { log.push(m); console.log(`[${s.id}] ${m}`); };
   if (s.autoName) await siteName(s, L);
   const seen = new Set(st.seen || []); let added = 0, skipped = 0, errs = 0;
@@ -181,5 +194,7 @@ async function runSource(s, ctx) {
     } catch (e) { ctx.errors.push({ src: it.src, url: it.u, err: "نص كامل: " + e.message }); } }
   if (up) fs.writeFileSync(IDX, JSON.stringify(ctx.idx));
   fs.writeFileSync(Q, JSON.stringify(ctx.q)); fs.writeFileSync(SRC, JSON.stringify(conf, null, 1));
+  // قائمة عامة صغيرة بأسماء المصادر الإثرائية وروابطها (يقرؤها قسم «المصادر الإثرائية» ليعرض المصادر المضافة من الإدارة)
+  fs.writeFileSync(path.join(DATA, "ithra-sources.json"), JSON.stringify({ sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false })) }));
   console.log(JSON.stringify(res));
 })();
