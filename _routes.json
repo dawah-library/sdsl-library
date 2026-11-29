@@ -88,8 +88,6 @@
   "/sw.js",
   "/tala.js",
   "/talahome.js",
-  "/track.js",
-  "/welcome.js",
   "/talamag.js",
   "/talaplay.js",
   "/talaqasas.js",
@@ -98,8 +96,10 @@
   "/tashjir.js",
   "/team.js",
   "/tr.js",
+  "/track.js",
   "/video.js",
   "/voice.js",
+  "/welcome.js",
   "/words.js",
   "/wsx.js"
  ]
