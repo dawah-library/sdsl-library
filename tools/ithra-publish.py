@@ -47,9 +47,19 @@ def split_pages(t):  # كما في الاعتماد اليدوي: صفحات ن�
         else: ps[-1] = (ps[-1] + '\n' + l) if ps[-1] else l
     return ps
 have = {x['id'] for x in idx['items']}; groups = {}; n = 0
+# التوازن بين المصادر (طلب المدير ٢٩ نوفمبر): بالتناوب مصدرًا مصدرًا، الأقدم فالأحدث في كل مصدر، وبحد لكل مصدر في كل تشغيل
+# (PER_SRC)؛ فلا يغمر موقع كثير المواد القسمَ، ويُنشر الباقي في التشغيلات التالية (مرتين يوميًّا مع sources.yml)
+PER_SRC = int(os.environ.get('ITHRA_PER_SRC', '10'))
+by = {}
 for x in Q['items']:
+    if auto.get(x.get('src')) and x.get('st') == 'pending' and x['id'] not in have and len(x.get('text', '')) >= 300:
+        by.setdefault(x['src'], []).append(x)
+order = []
+for i in range(PER_SRC):
+    for k in sorted(by):
+        if i < len(by[k]): order.append(by[k][i])
+for x in order:
     s = auto.get(x.get('src'))
-    if not s or x.get('st') != 'pending' or x['id'] in have: continue
     text = x.get('text', '')
     if len(text) < 300: continue
     aid = author(clean_author(x.get('author')) or s['name'])

@@ -2453,6 +2453,10 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .hdmh{border:1px solid #cfe4dc;border-radius:10px;padding:8px 10px;margin:8px 0}.hdmh legend{font-size:.85rem;padding:0 6px}.hdmh label.inl{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;white-space:nowrap}.hdagg{margin:0 0 8px}
 
 .hnar details{border:1px solid #cfe4dc;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}.hnar summary{cursor:pointer}.hnab mark{background:#ffe9a8;padding:0 2px;border-radius:3px}.hnab .hdm{margin:6px 0}
+.ithc{position:relative}.ithc>a{padding-inline-end:84px}.ithc.hid>a{opacity:.55}
+.ithdel{position:absolute;top:8px;inset-inline-end:8px;border:1px solid #d9b3b3;background:#fff5f5;color:#9b1c1c;border-radius:999px;padding:3px 10px;font:inherit;font-size:.78rem;cursor:pointer}.ithdel:hover{background:#fde8e8}
+.ithnd{margin-top:6px}.ithnd .ithdel{position:static}
+[data-theme="dark"] .ithdel{background:#3a1f1f;border-color:#6b3434;color:#f3c4c4}
 .tsm-on .tsw-gap{outline:2px dashed #f59e0b;outline-offset:1px;border-radius:4px;cursor:pointer}
 .tsm-live .tsmh b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;margin-inline-end:6px;animation:tswcur 1s infinite}
 .mtext .tsw{display:inline}

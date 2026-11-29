@@ -130,6 +130,15 @@ const MG = (() => {
     try { await apply(list, v ? "hide" : "restore", (v ? "إخفاء " : "استعادة ") + list.length + " مادة"); sel.clear(); toast("تم."); route(); } catch (e) { alert(e.message); }
   }
 
+  // حذف مقال واحد من بطاقته أو من داخله (طلب المدير ٢٩ نوفمبر، المصادر الإثرائية): يُحجب عن الزوار فورًا ويبقى في الفهرس
+  // مخفيًّا، فلا يعيد الاستجلاب الدوري جلبه (منع التكرار بالعنوان)، ويُستعاد من «سجل التعديلات» أو من قائمة البطاقة
+  async function del1(id) {
+    const it = raw().find(b => b.id === id); if (!it) return toast("المادة غير موجودة.");
+    if (!confirm("حذف «" + it.title + "» من الموقع؟\nيختفي عن الزوار فورًا ولا يُعاد استجلابه، ويمكن استعادته من «الإدارة ← سجل التعديلات».")) return;
+    try { await apply([{ id, field: "hidden", to: true }], "hide", "حذف «" + it.title.slice(0, 60) + "»");
+      toast("حُذف، ويختفي عند الزوار خلال دقيقة."); if (parse().p[0] === "book") go(it.col === "ithra" ? "#/ithra" : "#/"); else route(); } catch (e) { alert(e.message); }
+  }
+
   // ===== الحذف النهائي (للمدير): كتاب أو مجلد بعينه من عمل متعدد المجلدات =====
   // يُحذف من الفهرس ويُحذف ملف نصه؛ ويبقى النص قابلًا للاسترجاع من تاريخ المستودع، وتُحفظ بطاقته في data/removed/_log.json
   async function purge(ids) {
@@ -773,6 +782,7 @@ const MG = (() => {
     else if (a === "mghide") { if (!sel.size) return toast("حدّد مادة أولًا."); hide([...sel], el.dataset.v === "1"); }
     else if (a === "mgpurge") { if (!sel.size) return toast("حدّد كتابًا أو مجلدًا أولًا."); purge([...sel]); }
     else if (a === "mghide1") { closeSheet(); hide([el.dataset.id], el.dataset.v === "1"); }
+    else if (a === "mgdel1") { e.preventDefault(); e.stopPropagation(); del1(el.dataset.id); }
     else if (a === "mgre") { closeSheet(); redo(el.dataset.kind, el.dataset.id, el.dataset.do); }
     else if (a === "mgok") { closeSheet(); setOk(el.dataset.kind, el.dataset.id, el.dataset.v === "1"); }
     else if (a === "mgdel") { closeSheet(); delOne(el.dataset.kind, el.dataset.id, el.dataset.b); }
