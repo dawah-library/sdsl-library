@@ -69,6 +69,7 @@ const TMAG = (() => {
       ${M.length ? `<h3>📚 الأعداد السابقة</h3><div class="tmarch">${M.map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
       ${A.length ? `<h3>🗞️ من أرشيف المجلة الورقية</h3><p class="mut">أعداد طبعتها لجنة الطلائع ووُزّعت على الطلاب، بنصوصها وصفحاتها الأصلية.</p><div class="tmarch">${A.map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
       ${staff() ? `<div class="tmadm"><b>🛡️ غرفة تحرير المجلة</b><div class="row"><a class="btn" href="#/talaea/mag?plan=1">🗂️ خطة العدد القادم</a><a class="btn" href="#/talaea/mag?studio=1">🎨 استوديو الفقرات</a><a class="btn" href="#/talaea/mag?inbox=1">📨 مشاركات الأعضاء</a></div><p class="mut">تحدد في الخطة العناوين والموضوعات وشخصية العدد ومقولة الشيخ والسلاسل العلمية، ويستكمل الموقع الباقي في يوم التوليد؛ ثم تراجع المسودة فقرةً فقرة (✓ مناسبة، 🔄 بديل، 🗑 حذف) وتعتمدها.</p></div>` : ""}
+      ${await fbCorner()}
       ${subForm()}
       <p class="mut">على نهج مجلة لجنة الطلائع بالجمعية التي كانت توزَّع أعدادها على الطلاب بمصر. كل فقرة منسوبة إلى قائلها ومرتبطة بموضعها في المكتبة.</p></section></div></div>`);
   }
@@ -163,6 +164,14 @@ const TMAG = (() => {
   const drafts = () => (IDX.issues || []).filter(x => !x.arc).sort((a, b) => b.n - a.n);
   const issSel = (id) => `<select id="${id}">${drafts().map(x => `<option value="${x.n}">العدد ${toAr(x.no || x.n)} — ${esc(x.theme)}${x.st !== "ok" ? " (مسودة)" : ""}</option>`).join("")}</select>`;
   // مشاركة الأعضاء: تُحفظ في post_comments بالمعرّف tmag:sub، ولا يراها إلا المشرف
+  // ركن «من صفحة المجلة»: أحدث فقرات صفحة «تحت العشرين» على فيسبوك (data/tala-mag/fb.json؛ فقرات المجلة دون التذكيرات والإعلانات)، ومنشورها الكامل في قسم المنشورات
+  async function fbCorner() {
+    const F = (await getj("fb.json")) || { items: [] }, L = (F.items || []).filter(x => x.mag !== false).slice(0, 6);
+    if (!L.length) return "";
+    return `<section class="tmfbc"><h3>📘 من صفحة المجلة</h3><p class="mut">أحدث ما نشرته صفحة «تحت العشرين»، ويُجمع آليًّا هنا وفي قسم المنشورات.</p>
+      <div class="tmposts">${L.map(x => `<article class="tmpost"><header><span class="av">٢٠</span><b>${esc(x.sec || "تحت العشرين")}</b>${x.d ? `<small>${fmtD(x.d)}</small>` : ""}</header>${body(x.text, 320)}<a class="tmsrc" href="#/post/fbta7tel20${esc(x.k)}">في قسم المنشورات ←</a></article>`).join("")}</div>
+      <p><a class="btn s" href="#/posts?a=tm20">كل منشورات المجلة في قسم المنشورات</a></p></section>`;
+  }
   function subForm() {
     const sent = T().subs || 0;
     return `<section class="tmsubm"><h3>✍️ شارك في المجلة</h3><p>اكتب خاطرة أو أبياتًا أو سؤالًا أو فكرة فقرة، وقد تُنشر في «نبض القراء» باسمك ومدرستك.</p>

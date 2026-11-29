@@ -3093,12 +3093,13 @@
    "lic": "",
    "author": "مجلة تحت العشرين",
    "on": true,
-   "to": "talamag",
-   "minChars": 40,
+   "to": "posts",
+   "minChars": 60,
    "perRun": 25,
    "delayMs": 1000,
-   "auto": false,
-   "note": "بنك مجلة «تحت العشرين» فقط: tools/tala-mag.py يقرأ منشوراتها من fb-inbox.json إلى data/tala-mag/fb.json، ولا تُنشر في المنشورات (to=talamag). الاسم ta7tel20 من الأعداد الورقية (fb.me/ta7tel20)؛ ويُصحَّح إن فتح fb-resolve رابط المشاركة إلى غيره."
+   "auto": true,
+   "note": "صفحة مجلة «تحت العشرين» (طلب المدير ٢٩ نوفمبر): تُنشر منشوراتها في «المنشورات» (to=posts، auto)، ويجمعها tools/tala-mag.py أيضًا في data/tala-mag/fb.json لركن «من صفحة المجلة» في صفحة المجلة وبنك المحرر.",
+   "aid": "tm20"
   }
  ]
 }
