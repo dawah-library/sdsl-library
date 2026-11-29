@@ -47,7 +47,7 @@ const ITHRA = (() => {
     loadSrc();
     const grp = q.g === "topic" ? "topic" : q.g === "site" ? "site" : "", so = q.so === "type" ? "type" : "name", filtered = f.s || f.k || f.t || f.a || f.q;
     if (grp && !filtered) return overview(grp, so, all);
-    view(`<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note" style="border-inline-start:4px solid #b8860b;padding:10px 12px;margin:8px 0"><b>تنبيه:</b> ${esc(BANNER)}</div><p class="mut">مقالات وبحوث ودراسات علمية وشرعية من مراكز ومجلات خارج المصادر الأساسية للدعوة، مستقلة عن مكتبة الدعوة والمكتبة العامة، بمؤلفيها وتصنيفاتها، مع حفظ المصدر الأصلي ورابطه. ما لم يُؤذن بإعادة نشره كاملًا يُعرض ملخصه وبياناته ورابطه فقط.</p>
+    view(`<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note"><b>تنبيه:</b> ${esc(BANNER)}</div><p class="mut">مقالات وبحوث ودراسات علمية وشرعية من مراكز ومجلات خارج المصادر الأساسية للدعوة، مستقلة عن مكتبة الدعوة والمكتبة العامة، بمؤلفيها وتصنيفاتها، مع حفظ المصدر الأصلي ورابطه. ما لم يُؤذن بإعادة نشره كاملًا يُعرض ملخصه وبياناته ورابطه فقط.</p>
      ${modeBar(grp, so)}
      <nav class="chips ithsrc">${[["", "كل المصادر", all.length]].concat(SOURCES.filter(x => x[0] !== "other").concat(added(), SOURCES.filter(x => x[0] === "other")).map(([k, n]) => [k, n, cnt(k)])).filter(x => !x[0] || x[2]).map(([k, n, c]) => `<a class="chip${f.s === k ? " x" : ""}" href="${url({ s: k, pg: 1 })}">${esc(n)} (${toAr(c)})</a>`).join("")}</nav>
      <details class="ithdef"><summary>تعريف المصادر الإثرائية</summary>${SOURCES.filter(x => x[0] !== "other" && (cnt(x[0]) || EXTRA[x[0]])).map(([k, n]) => `<p><b>${esc(n)}</b>${EXTRA[k] && EXTRA[k].url ? ` (<a href="${esc(EXTRA[k].url)}" target="_blank" rel="noopener">الموقع</a>)` : ""}: ${esc(DISC)}</p>`).join("")}</details>

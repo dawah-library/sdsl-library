@@ -2446,3 +2446,7 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .ithsite{border:1px solid #ddd;border-top:3px solid #6b5ca5;border-radius:10px;padding:10px 12px;background:#fff}.ithsite h4{margin:0 0 4px}.ithsite .disc{font-size:.78em;color:#777;margin:8px 0 4px}
 .ithmi{display:block;padding:6px 0;border-top:1px solid #eee;text-decoration:none;color:inherit}.ithmi b{display:block;font-size:.92em}.ithmi span{font-size:.78em;color:#777}
 .ithg{margin:16px 0}.ithg h3{margin:0 0 6px}.ithgrid .ithmi{border:1px solid #eee;border-radius:8px;padding:8px 10px;background:#fff}.more{display:inline-block;margin-top:6px;font-size:.85em}
+[data-theme="dark"] .ithban{background:#2b2618;color:#eadfc4;border-inline-start-color:#c9a24a}
+[data-theme="dark"] .ithsite,[data-theme="dark"] .ithgrid .ithmi{background:#1d2422;border-color:#34403c;color:#dfe7e3}[data-theme="dark"] .ithsite{border-top-color:#9c8fd4}
+[data-theme="dark"] .ithmi{border-top-color:#34403c}[data-theme="dark"] .ithmi span,[data-theme="dark"] .ithsite .disc,[data-theme="dark"] .ithmode .sep,[data-theme="dark"] .ithty em,[data-theme="dark"] .ithg h3 em{color:#a9b5b0}
+[data-theme="dark"] .ithty{border-bottom-color:#9c8fd4}
