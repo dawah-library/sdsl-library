@@ -88,18 +88,40 @@ def _clean(out, base):
     return o
 
 
+def _isL(c): return unicodedata.category(c).startswith("L")
+
+
+def graft(base, out):
+    """يُسقط تشكيل مخرج النموذج على النص الأصلي حرفًا بحرف: لا يتغير حرف ولا علامة وقف ولا سطر من الأصل.
+    يرجع None إن اختلف تسلسل الحروف (التغيير الحقيقي)."""
+    ml = []  # (حرف، علامات) من المخرج، بلا علامات الوقف
+    for c in out:
+        if _isM(c):
+            if ml and c != "\u0670": ml[-1][1].append(c)
+        elif _isL(c): ml.append([c, []])
+    bl = [c for c in base if _isL(c)]
+    if [x for x, _ in ml] != bl: return None
+    i = 0; res = []
+    for c in base:
+        res.append(c)
+        if _isL(c):
+            res.append("".join(ml[i][1])); i += 1
+    return "".join(res)
+
+
 def tashkeel_two_pass(text, chat=_chat):
     """يرجع dict: status ∈ {agree, flag, fail} مع المسودة. لا ينشر شيئًا."""
     base = strip(text)
     a, p1, m1 = call("tashkeel1", SYS, base, chat=chat)
-    a = _clean(a, base) if a else a
-    if not a: return {"status": "fail", "why": "pass1"}
-    if [b for b, _ in units(a)] != [b for b, _ in units(base)] and strip(a) != base:
-        return {"status": "flag", "why": "letters-changed-pass1", "draft": None, "p1": p1}
+    raw = a
+    a = graft(base, a) if a else a
+    if not raw: return {"status": "fail", "why": "pass1"}
+    if not a: return {"status": "flag", "why": "letters-changed-pass1", "draft": None, "p1": p1}
     b, p2, m2 = call("tashkeel2", SYS2, "النص: %s\nالمقترح: %s" % (base, a), chat=chat, exclude=(p1,))
-    b = _clean(b, base) if b else b
+    rawb = b
+    b = graft(base, b) if b else b
+    if rawb and not b: return {"status": "flag", "why": "letters-changed-pass2", "draft": a, "p1": p1, "p2": p2}
     if not b: return {"status": "flag", "why": "no-independent-pass2", "draft": a, "p1": p1}
-    if strip(b) != base: return {"status": "flag", "why": "letters-changed-pass2", "draft": a, "p1": p1, "p2": p2}
     same = units(a) == units(b)
     return {"status": "agree" if same else "flag", "why": "" if same else "diacritics-differ", "draft": a, "alt": None if same else b, "p1": p1, "p2": p2, "m1": m1, "m2": m2}
 
