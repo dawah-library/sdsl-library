@@ -77,10 +77,69 @@ NOAGE = r"الزواج|زوج|الطلاق|الميراث|الوريث|الحي�
 def clean(t): return re.sub(r"[ \t]+", " ", re.sub(r"\(\d+\)", "", t or "")).strip()
 def score(t, kw): return len(re.findall(kw, t)) * 3 + len(re.findall(YOUTH, t))
 
+# ---------- الفقرات الثابتة في كل عدد (طلب المدير، ٢٩ نوفمبر): آية وهداية، تغريدات، صورة وتعليق، طرائف ----------
+FIXED = ["kalima", "ayah", "allamani", "manshurat", "tweets", "fatwa", "sura", "tarif"]  # ترتيبها في أول العدد، ثم فقرات الشهر المستجدة
+def blk_ayah(used, kw, rnd):
+    """آية وهداية: من هدايات القرآن (data/hidayat، بنص تفسير السعدي) ونص الآية من مصحف المكتبة."""
+    Q = J(D("quran", "quran-tash.json"))["suras"]; QN = J(D("quran", "quran.json"))["suras"]; C = []
+    for fn in glob.glob(D("hidayat", "[0-9]*.json")):
+        s_ = int(os.path.basename(fn)[:-5])
+        for a_, L in (J(fn, {}) or {}).get("a", {}).items():
+            for h in L:
+                k = "ayah:%d:%s" % (s_, a_)
+                if k in used or not h.get("t"): continue
+                C.append((2 * len(re.findall(kw, h["t"] + " " + h.get("q", ""))) + rnd.random(), s_, int(a_), h))
+    if not C: return None
+    _, s_, a_, h = max(C, key=lambda x: x[0]); used.add("ayah:%d:%d" % (s_, a_))
+    t = Q[s_ - 1]["ayat"][a_ - 1].replace("\ufeff", ""); su = QN[s_ - 1]
+    if a_ == 1 and s_ not in (1, 9): t = re.sub(r"^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*", "", t)
+    return {"t": "ayah", "id": "ayah", "title": "آية وهداية", "ic": "🌿", "txt": "﴿" + t.strip() + "﴾", "ref": "[%s: %s]" % (re.sub(r"^سورة\s+", "", re.sub(r"[\u064B-\u0652\u0670]", "", su["name"])), AR(a_)),
+            "hid": h["t"], "q": h.get("q", ""), "by": "تفسير السعدي" if h.get("s") == "saddi" else "", "src": {"l": "الآية وتفسيرها في مصحف المكتبة", "u": "#/mushaf/%d?a=%d" % (s_, a_)}}
+def blk_tweets(used, AU, dawah, today):
+    """تغريدات: كلمات قصيرة من منشورات مشايخ الدعوة (حتى ٣٠٠ حرف)، الأحدث أولًا."""
+    lim = (today - datetime.timedelta(days=90)).isoformat()
+    P = [p for p in J(D("posts.json"))["items"] if p.get("authorId") in dawah and p["id"] not in used and 60 <= len(p.get("text", "").strip()) <= 300 and p.get("date", "") >= lim
+         and not re.search(r"https?://|حزب|انتخاب|مرشح|سمير مصطفى|" + NOAGE + "|" + FIQH, p["text"])]
+    P.sort(key=lambda p: p["date"], reverse=True); out = []; seen = set()
+    for p in P:
+        if p["authorId"] in seen: continue
+        seen.add(p["authorId"]); out.append(p); used.add(p["id"])
+        if len(out) == 4: break
+    return {"t": "tweets", "id": "tweets", "title": "تغريدات", "ic": "🕊️", "lead": "كلمات قصيرة غرّد بها مشايخنا", "items": [{"txt": p["text"].strip(), "by": AU[p["authorId"]]["name"], "date": p["date"], "u": "#/post/" + p["id"]} for p in out]} if out else None
+def blk_photo(used, rnd):
+    """صورة وتعليق: صورة لم تُستعمل من data/tala-mag/photos.json، يعلّق عليها الأعضاء وتختار الإدارة أفضل تعليق."""
+    P = [x for x in (J(D("tala-mag", "photos.json"), {}) or {}).get("items", []) if not x.get("used") and "photo:" + x["id"] not in used]
+    if not P: P = [x for x in (J(D("tala-mag", "photos.json"), {}) or {}).get("items", [])]
+    if not P: return None
+    x = rnd.choice(P); used.add("photo:" + x["id"])
+    return {"t": "photoc", "id": "sura", "title": "صورة وتعليق", "ic": "📸", "img": x["src"], "q": x.get("q", ""), "open": True}
+def blk_tarif(used, rnd):
+    """طرائف: موقف منتقى من data/tala-mag/tarif.json (من «الأذكياء» لابن الجوزي بلفظه) لم يُستعمل. النص الكامل للكتاب لا تُنتقى منه آليًّا لأن مواقفه متصلة بلا تنقيط وفيها ما لا يناسب السن."""
+    P = [x for x in (J(D("tala-mag", "tarif.json"), {}) or {}).get("items", []) if not x.get("used") and "tarif:" + x["id"] not in used]
+    if not P: return None
+    x = rnd.choice(P); used.add("tarif:" + x["id"])
+    return {"t": "rukn", "id": "tarif", "title": "طرائف", "ic": "😄", "txt": x["txt"], "src": {"l": "الأذكياء لابن الجوزي، ص %s" % AR(x["p"]), "u": "#/book/adhkiya/%d" % x["p"]}}
+def order(B):
+    rank = {k: i for i, k in enumerate(FIXED)}
+    return sorted(B, key=lambda b: (rank.get(b["id"], len(FIXED)), B.index(b)))
+def fixed_all(B, used, kw, rnd, AU, dawah, today):
+    have = {b["id"] for b in B}
+    for k, fn in [("ayah", lambda: blk_ayah(used, kw, rnd)), ("tweets", lambda: blk_tweets(used, AU, dawah, today)), ("sura", lambda: blk_photo(used, rnd)), ("tarif", lambda: blk_tarif(used, rnd))]:
+        if k not in have:
+            b = fn()
+            if b: B.append(b)
+    return order(B)
+
 def main():
     a = sys.argv[1:]; force = "--force" in a; th = a[a.index("--theme") + 1] if "--theme" in a else None
     cat = J(D("catalog.json")); AU = {x["id"]: x for x in cat["authors"]}; dawah = {k for k, v in AU.items() if v.get("col") == "dawah"}
     IX = J(D("tala-mag", "index.json"), {"issues": []}); used = set(IX.get("used", []))
+    if "--fill" in a:  # يضيف الفقرات الثابتة الناقصة إلى عدد قائم ويرتبها (لا يمس غيرها)
+        nf = int(a[a.index("--fill") + 1]); fp = D("tala-mag", "%d.json" % nf); I = J(fp); T_ = THEMES.get(I.get("th"), THEMES["himma"])
+        I["blocks"] = fixed_all(I["blocks"], used, W(T_["kw"]), random.Random(I["id"]), AU, dawah, datetime.date.today())
+        json.dump(I, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); IX["used"] = sorted(used)
+        json.dump(IX, open(D("tala-mag", "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("العدد %d: %s" % (nf, "، ".join(b["title"] for b in I["blocks"]))); return
     today = datetime.date.today(); hy, hm, _ = hijri(today.replace(day=15)); iid = "%d-%02d" % (hy, hm)  # عدد شهري بالشهر الميلادي، ويُسمّى بالشهر الهجري الغالب عليه
     if any(x["id"] == iid for x in IX["issues"]) and not force: print("عدد الشهر موجود:", iid); return
     if not th: th = next((k for k, v in THEMES.items() if v.get("m") == hm), None)
@@ -204,6 +263,7 @@ def main():
     bb = sorted([b for b in cat["books"] if b.get("col") == "dawah" and b.get("type") == "book" and not b.get("hidden") and "book:" + b["id"] not in used], key=lambda b: -(3 * len(re.findall(kw, b["title"])) + len(re.findall(r"ترب|همة|الشباب|الفتيان|السيرة|البداية", b["title"]))))
     if bb: used.add("book:" + bb[0]["id"]); B.append({"t": "book", "id": "kitab", "title": "كتاب الشهر", "ic": "📗", "b": bb[0]["id"], "why": "من كتب مشايخ الدعوة المناسبة لموضوع العدد. ابدأ بفصل واحد كل أسبوع، وسجّل فائدة من كل فصل."})
     B.append({"t": "links", "id": "rihla", "title": "واصل رحلتك في المكتبة", "ic": "🧭", "items": [["📜", "موسوعة آثار السلف", "وصايا الصحابة والتابعين", "#/athar/t/" + TH["ath"][0]], ["📗", "منهج البداية", "دروس الناشئة ١٥–٢٠ بالترتيب", "#/talaea/bidaya"], ["⚖️", "قضايا الفرقان للناشئة", "البوصلة التي تضبط منهجك", "#/talaea/furqan"], ["📚", "قصص الأبطال", "سير الصحابة والتابعين", "#/talaea/qasas"], ["💬", "مقالات «شبابنا»", "مقالات صوت السلف للشباب", "#/articles?q=الشباب"]]})
+    B = fixed_all(B, used, kw, rnd, AU, dawah, today)
     g = today.replace(day=1)
     no = len([x for x in IX["issues"] if not x.get("arc")]) + 1  # رقم العدد المعروض: الأعداد الشهرية وحدها (أعداد الأرشيف الورقي لا تُحسب)
     I = {"n": n, "no": no, "id": iid, "th": th, "st": "draft", "hm": "%s %sهـ" % (HM[hm - 1], AR(hy)), "gm": "%s %sم" % (GM[g.month - 1], AR(g.year)), "date": g.isoformat(),

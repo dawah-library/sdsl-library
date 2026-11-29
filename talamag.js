@@ -75,7 +75,17 @@ const TMAG = (() => {
     poll: (b, I) => { const v = T().p[I.n + ":" + b.id]; return `<div class="tmpoll" data-k="${I.n}:${esc(b.id)}"><p><b>${esc(b.q)}</b></p><div class="tmpo">${b.o.map((x, i) => `<button class="btn${v === i ? " p" : ""}" data-tm="poll" data-i="${i}">${esc(x)}</button>`).join("")}</div>${v != null ? `<p class="tmscore">✓ اخترت: ${esc(b.o[v])}. ${esc(b.after || "")}</p>` : '<p class="mut">اختيارك محفوظ على جهازك وحده.</p>'}</div>`; }
   };
   Object.assign(R, {
-    rukn: b => `<div class="tmrukn">${mpara(b.txt)}</div>`,
+    rukn: b => `<div class="tmrukn">${mpara(b.txt)}</div>${src(b.src, b.by)}`,
+    // الفقرات الثابتة في كل عدد (طلب المدير): آية وهداية، تغريدات، صورة وتعليق
+    ayah: b => `<div class="tmayah2"><p class="ay">${esc(b.txt)}</p><small>${esc(b.ref || "")}</small></div>${b.hid ? `<div class="tmhid"><b>💡 الهداية:</b> ${esc(b.hid)}</div>` : ""}${b.q ? `<p class="tmq3">«${esc(b.q)}»</p>` : ""}${src(b.src, b.by)}`,
+    tweets: b => `<div class="tmtw">${b.items.map(x => `<article><header><span class="av">${esc((x.by || "؟").replace(/^(الشيخ|د\.)\s+/, "").trim()[0] || "؟")}</span><b>${esc(x.by)}</b>${x.date ? `<small>${fmtD(x.date)}</small>` : ""}<i aria-hidden="true">🕊️</i></header><p>${esc(x.txt)}</p>${x.u ? `<a href="${esc(x.u)}">الأصل ←</a>` : ""}</article>`).join("")}</div>`,
+    photoc: (b, I) => { const k = "tmag:" + I.n + ":" + b.id, sent = (T().pc || {})[k];
+      return `<div class="tmpc" data-k="${esc(k)}"><figure><img src="${esc(b.img)}" alt="" loading="lazy"></figure><p class="tmlead">📝 ${esc(b.q || "اكتب تعليقًا مناسبًا على هذه الصورة")}</p>
+      ${b.best ? `<div class="tmbest"><b>🏆 أفضل تعليق</b><p>«${esc(b.best.txt)}»</p><small>— ${esc(b.best.by || "")}</small></div>` : ""}
+      ${b.open === false ? '<p class="mut">انتهت المشاركة في هذه الصورة.</p>' : sent ? `<p class="tmscore">✓ وصل تعليقك: «${esc(sent)}». تختار الإدارة أفضل تعليق وتنشره هنا بإذن الله.</p>`
+        : typeof Auth !== "undefined" && Auth.user ? `<div class="tmpcf"><textarea maxlength="200" rows="2" placeholder="تعليقك في سطر أو سطرين (٢٠٠ حرف)"></textarea><button class="btn p" data-tm="pcsend">أرسل تعليقي</button></div><p class="mut">يظهر اسمك مع التعليق إن اختير، ولا تُعرض تعليقات الأعضاء الآخرين.</p>`
+        : `<p><a class="btn" href="#/account?next=${encodeURIComponent(location.hash)}">سجّل الدخول لتشارك بتعليقك</a></p>`}
+      ${staff() ? `<div class="tmadm"><button class="btn s" data-tm="pclist">🛡️ تعليقات الأعضاء واختيار الأفضل</button><div class="pcl"></div></div>` : ""}</div>`; },
     story: b => `${(b.legend || []).length ? `<p class="tmleg">${b.legend.map(([k, l]) => `<span class="m${k}">■ ${esc(l)}</span>`).join("")}</p>` : ""}<nav class="tmeps">${b.episodes.map(e => `<a href="#tm-ep${e.n}" data-tm="go" style="--e:${e.c}">${toAr(e.n)}</a>`).join("")}</nav>
       ${b.episodes.map(e => `<article class="tmep" id="tm-ep${e.n}" style="--e:${e.c}"><div class="tmban"><span class="no">${toAr(e.n)}</span><h4>${esc(e.t)}</h4><i aria-hidden="true">${e.ic || ""}</i></div>
         <div class="tmeptx">${mpara(e.txt)}${e.ref ? `<p class="tmref">[${esc(e.ref)}]</p>` : ""}</div>${box(e.box)}${e.pg ? `<a class="tmpgl" href="${esc(e.pg)}" target="_blank" rel="noopener">🗞️ الصفحة في العدد الورقي</a>` : ""}</article>`).join("")}`,
@@ -121,6 +131,15 @@ const TMAG = (() => {
   // ---------- التفاعل ----------
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-tm]"); if (!el || !el.closest(".tmag")) return; const a = el.dataset.tm, root = el.closest(".tmag"), n = +root.dataset.n;
+    if (a === "pcsend") { const w = el.closest(".tmpc"), k = w.dataset.k, ta = w.querySelector("textarea"), t = (ta.value || "").trim(); if (t.length < 3) return ta.focus();
+      el.disabled = true; try { await Social.comment(k, t); const s = T(); s.pc = s.pc || {}; s.pc[k] = t; saveS(); const I = await issue(n), b = I.blocks.find(x => "tmag:" + n + ":" + x.id === k); w.outerHTML = R.photoc(b, I); }
+      catch (x) { el.disabled = false; toast("تعذّر الإرسال: " + (x.message || x)); } return; }
+    if (a === "pclist" && staff()) { const w = el.closest(".tmpc"), box2 = w.querySelector(".pcl"); box2.textContent = "جارٍ التحميل…";
+      try { const L = (await Social.comments(w.dataset.k)) || []; box2.innerHTML = L.length ? L.map(c => `<div class="pci"><p>«${esc(c.body)}»</p><small>${esc(c.user_name || "عضو")}</small> <button class="btn s" data-tm="pcbest" data-t="${esc(c.body)}" data-by="${esc(c.user_name || "")}">⭐ اختيار ونشر</button></div>`).join("") : '<p class="mut">لا تعليقات بعد.</p>'; }
+      catch (x) { box2.textContent = "تعذّر: " + (x.message || x); } return; }
+    if (a === "pcbest" && staff()) { const w = el.closest(".tmpc"), id = w.dataset.k.split(":").pop(), by = prompt("الاسم الذي يُنشر مع التعليق (يُستحسن الاسم الأول فقط):", (el.dataset.by || "").split(/\s+/)[0]); if (by === null) return;
+      try { await GH.editJSON("data/tala-mag/" + n + ".json", o => { const b = (o.blocks || []).find(x => x.id === id); if (b) b.best = { txt: el.dataset.t, by, at: new Date().toISOString().slice(0, 10) }; return o; }, "مجلة تحت العشرين: أفضل تعليق في «صورة وتعليق» للعدد " + n);
+        delete ISS[n]; toast("✓ نُشر أفضل تعليق"); route(); } catch (x) { toast("تعذّر: " + (x.message || x)); } return; }
     if (a === "fix") { const r = el.nextElementSibling; if (r) { r.hidden = false; el.remove(); try { if (typeof TSFX !== "undefined") TSFX.right(); } catch (x) { } } return; }
     if (a === "exp") { const m = el.previousElementSibling; if (m) { m.hidden = !m.hidden; el.textContent = m.hidden ? "أكمل القراءة ▾" : "طيّ ▴"; } return; }
     if (a === "go") { e.preventDefault(); const t = document.getElementById(el.getAttribute("href").slice(1)); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
