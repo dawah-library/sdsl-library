@@ -25,17 +25,38 @@ const TALA = (() => {
   // الألعاب بحسب المرحلة (٢٩ نوفمبر، المرحلة ١): تُعرض لصاحب الملف ألعاب مرحلته وحدها، وتعمل داخل مرحلته وباسمه. القوائم قابلة للتعديل هنا.
   const STAGEG = { t1: ["quiz", "tf", "adhkar", "memory", "harakat", "ayah", "gharib"], t2: ["daily", "quiz", "tf", "ayah", "order", "tartib", "sura", "gharib", "word", "ws", "adhkar", "memory", "hadith", "lughz", "harakat"],
     t3: ["daily", "race", "quiz", "tf", "order", "tartib", "sura", "gharib", "haraka", "hadith", "rawi", "nazm", "jarr", "adhkar", "lughz", "exer", "ws"], t4: ["daily", "race", "quiz", "tf", "hadith", "rawi", "nazm", "haraka", "jarr", "lughz", "exer", "tartib", "order", "sura", "adhkar"] };
+  // ===== محاور التربية (بنائية/وقائية/علاجية) وصفحة التعريف: كلها من data/tala-landing.json =====
+  let TL = null; const loadTL = async () => TL || (TL = await fetch("data/tala-landing.json").then(r => r.ok ? r.json() : null).catch(() => null) || { axes: [], games: {}, kinds: {}, sources: [], about: {} });
+  const AXN = k => ((TL.axes || []).find(a => a.k === k) || {});
+  const axChips = L => (L || []).map(k => { const a = AXN(k); return a.n ? `<span class="axc ax-${k}" title="${esc(a.n)}">${a.ic} ${esc(a.n)}</span>` : ""; }).join("");
+  const srcOf = id => (TL.sources || []).find(s => s.id === id);
+  const srcNote = id => { const s = srcOf(id); return s ? `<small class="mut axs">المصدر: ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}، ${esc(s.author)} (${esc(s.type)})</small>` : ""; };
+  const aboutHtml = () => { const A = TL.about || {}, W = A.what || [], AX = TL.axes || [], KN = TL.kind_names || {};
+    return head("تعريف", true) + `<h2 class="talat">🌟 ${esc(A.title || "ما هي الطلائع؟")}</h2>
+      <section class="card"><h3>التعريف</h3>${W.map(x => `<p>${esc(x.t)}</p>${x.ref ? srcNote(x.ref) : ""}`).join("")}</section>
+      ${A.activities ? `<section class="card"><h3>أبرز الأنشطة</h3><p>${esc(A.activities.t)}</p>${srcNote(A.activities.ref)}<div class="axl">${(A.activities.onsite || []).map(([i, n, h]) => `<a class="btn s" href="${esc(h)}">${i} ${esc(n)}</a>`).join("")}</div></section>` : ""}
+      <section class="card"><h3>نظام الطلائع</h3>${(A.system || []).map(x => `<p><b>${esc(x.h)}:</b> ${esc(x.t)}</p>`).join("")}<ul class="axst">${(D.tracks || []).map(([k, n, a]) => `<li><b>${esc(n)}</b> <span class="mut">${esc(a)}</span></li>`).join("")}</ul></section>
+      ${A.assoc ? `<section class="card"><h3>الطلائع في الدعوة السلفية</h3><p>${esc(A.assoc.t)}</p>${srcNote(A.assoc.ref)}</section>` : ""}
+      ${AX.length ? `<section class="card axcard"><h3>${esc((TL.axes_intro || {}).t || "محاور التربية")}</h3><p>${esc((TL.axes_intro || {}).q || "")}</p>${srcNote((TL.axes_intro || {}).ref)}
+        ${AX.map(a => `<div class="axb ax-${a.k}"><b>${a.ic} ${esc(a.n)}</b><p>${esc(a.q)}</p></div>`).join("")}
+        <p class="mut">${esc((TL.axes_intro || {}).also || "")}</p>
+        <p><b>وسم الأنشطة:</b> ${Object.entries(TL.kinds || {}).map(([k, v]) => `${esc(KN[k] || k)}: ${axChips(v)}`).join(" &nbsp; ")}</p>
+        <p class="mut">${esc(TL.tags_note || "")}</p>
+        <p><a class="btn p" href="#/talaea/games?ax=bina">🧱 ألعاب بنائية</a> <a class="btn" href="#/talaea/games?ax=waqaya">🛡️ وقائية</a> <a class="btn" href="#/talaea/games?ax=ilaj">🩹 علاجية</a></p></section>` : ""}
+      ${(TL.styles || {}).t ? `<section class="card"><h3>أوصاف المربي</h3><p>${esc(TL.styles.t)}</p>${srcNote(TL.styles.ref)}</section>` : ""}
+      <p class="mut axs">المصادر: ${(TL.sources || []).map(s => esc(s.title) + " — " + esc(s.author) + " (" + esc(s.type) + ")" + (s.relay ? ". " + esc(s.relay) : "")).join(" • ")}</p></div>`; };
+  const axFilter = a => a ? `<div class="axf">${[["", "الكل"]].concat((TL.axes || []).map(x => [x.k, x.ic + " " + x.n])).map(([k, n]) => `<a class="axc${(k || "") === a.cur ? " on" : ""}" href="#/talaea/games${k ? "?ax=" + k : a.all ? "?all=1" : ""}">${n}</a>`).join("")}</div>` : "";
   const trackName = k => ((D.tracks || []).find(t => t[0] === k) || [])[1] || "";
   const kidChip = () => { const k = kid(); return k ? `<a class="tkid" href="#/talaea?all=1" title="الملف الحالي">${esc(k.av || "🙂")} ${esc(k.name)} • ${esc(trackName(k.track))}</a>` : `<a class="tkid guest" href="#/talaea?all=1" title="سجّل ملفًا">👤 زائر (تجربة)</a>`; };
   const gameInfo = g => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES), x = all.find(a => a[0] === g); if (!x) return view_(head("اللعبة", true) + '<p class="note">لم أجد هذه اللعبة.</p></div>');
     const k = kid(), tr = k ? k.track : "t2", ok = (STAGEG[tr] || []).includes(g), stages = Object.keys(STAGEG).filter(t => STAGEG[t].includes(g)).map(trackName).join("، ");
     const go = `#/talaea/games?g=${g}&k=${tr}`;
-    return view_(head(x[1], true) + `<h2 class="talat">${x[3]} ${x[1]}</h2><div class="card"><h3>فكرة النشاط</h3><p>${x[2]}</p><p class="mut">المراحل المناسبة: ${esc(stages || "كل المراحل")}</p></div>
+    return view_(head(x[1], true) + `<h2 class="talat">${x[3]} ${x[1]}</h2><div class="card"><h3>فكرة النشاط</h3><p>${x[2]}</p><p>${axChips((TL.games || {})[g])} <a class="lnk" href="#/talaea/about">ما هذه المحاور؟</a></p><p class="mut">المراحل المناسبة: ${esc(stages || "كل المراحل")}</p></div>
       ${k ? `<p>${ok ? "تُلعب هذه اللعبة داخل مرحلتك" : "هذه اللعبة ليست من ألعاب مرحلتك، لكن يمكنك تجربتها"} <b>${esc(trackName(tr))}</b> وتُسجَّل باسم <b>${esc(k.name)}</b>.</p><p><a class="btn p" href="${go}">▶ ابدأ باسم ${esc(k.name)}</a> <a class="btn" href="#/talaea/games">← ألعاب مرحلتي</a></p>`
       : `<p class="note">أنت زائر: التجربة متاحة بلا حفظ لتقدمك. لإضافة ملف باسمك أو باسم طفلك (فيُحفظ تقدمه ومرحلته) <a href="#/talaea?all=1">سجّل ملفًا</a>.</p><p><a class="btn p" href="${go}">▶ جرّب الآن (تجربة)</a> <a class="btn" href="#/talaea/games">← الألعاب</a></p>`}</div>`); };
   // مركز الألعاب (٢٩ نوفمبر): قائمة واحدة مرتبة في مجموعات بدل شبكة مسطحة من ٢٢ بطاقة متشابهة الأسماء
   const GGROUPS = [["🏁 مسابقات سريعة", ["daily", "race", "quiz", "tf"]], ["📖 القرآن الكريم", ["ayah", "order", "tartib", "sura", "gharib", "haraka", "word"]], ["📜 الحديث والأذكار والتجويد", ["hadith", "rawi", "adhkar", "nazm"]], ["🔤 اللغة العربية", ["harakat", "jarr"]], ["🧠 ذكاء وتسلية", ["lughz", "memory", "ws"]], ["✏️ من دروس المنهج", ["exer"]]];
-  const gamesHtml = (only) => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES).filter(x => !only || only.includes(x[0])), used = new Set(), card = ([g, n, d, ic]) => `<a class="talac game" href="#/talaea/games?info=${g}"><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span></a>`;
+  const gamesHtml = (only, ax) => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES).filter(x => (!only || only.includes(x[0])) && (!ax || ((TL.games || {})[x[0]] || []).includes(ax))), used = new Set(), card = ([g, n, d, ic]) => `<a class="talac game" href="#/talaea/games?info=${g}"><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span><em class="axr">${axChips((TL.games || {})[g])}</em></a>`;
     const secs = GGROUPS.map(([t, ids]) => { const L = ids.map(id => all.find(x => x[0] === id)).filter(Boolean); L.forEach(x => used.add(x[0])); return L.length ? `<h4 class="tgh">${t}</h4><div class="talag tgames">${L.map(card).join("")}</div>` : ""; }).join("");
     const rest = all.filter(x => !used.has(x[0])); return secs + (rest.length ? `<h4 class="tgh">🎲 ألعاب أخرى</h4><div class="talag tgames">${rest.map(card).join("")}</div>` : ""); };
   const GAMES = [["ayah", "أكمل الآية", "اختر الكلمة التي تُكمل الآية من سور جزء عمّ", "📖"], ["order", "رتّب آيات السورة", "اختر سورة ثم رتّب آياتها كما في المصحف", "🔢"], ["tf", "صح أم خطأ؟", "ميّز المعلومة الصحيحة من الخاطئة مع الشرح", "✅"], ["memory", "ذاكرة الحروف", "اقلب البطاقات وطابق الحروف المتشابهة", "🃏"], ["adhkar", "أذكار المسلم", "اختر الذكر المناسب لكل موقف من يومك", "🤲"], ["quiz", "مسابقة المعرفة", "أسئلة في العقيدة والسيرة والقرآن تناسب مرحلتك", "🏆"], ["ws", "البحث عن الكلمات", "ابحث عن كلمات مخبأة في شبكة الحروف", "🔍"], ["harakat", "حروف وحركات", "التأسيس اللغوي: اقرأ الحرف بحركته واختر الصحيح", "🔤"], ["word", "ركّب الكلمة", "رتّب حروف كلمة من القرآن الكريم", "🔡"]];
@@ -52,7 +73,7 @@ const TALA = (() => {
       <path d="M20 22c22-8 48-8 66 0M20 36c22-8 48-8 66 0M114 22c18-8 44-8 66 0M114 36c18-8 44-8 66 0" stroke="#c9a227" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
     <g class="flt"><circle cx="40" cy="180" r="14" fill="#ff6b6b" opacity=".85"/><rect x="740" y="150" width="24" height="24" rx="6" fill="#06d6a0" opacity=".85" transform="rotate(18 752 162)"/><path d="M230 170l10-18 10 18z" fill="#ffd166"/></g></svg>
     <div class="talahero-t"><b>أهلًا بك يا بطل!</b><span>تعلّم، والعب، وحلّ الألغاز، واجمع النجوم ⭐</span></div></div>`;
-  const head = (t, back) => `<div class="tala${((kid() || {}).track || "t2") !== "t4" ? " kids" : ""}${sx() ? " tala-" + sx() : ""}"><div class="talah"><a href="#/talaea" class="talab">🌟 الطلائع</a>${kidChip()}<span class="mut">${t || ""}</span><span class="tstar">⭐ <b id="tstars">${toAr(st().stars)}</b></span>${(typeof TSFX !== "undefined") ? TSFX.btn() : ""}</div>${back ? `<p><a href="#/talaea">← العودة إلى الطلائع</a></p>` : ""}`;
+  const head = (t, back) => `<div class="tala${((kid() || {}).track || "t2") !== "t4" ? " kids" : ""}${sx() ? " tala-" + sx() : ""}"><div class="talah"><a href="#/talaea" class="talab">🌟 الطلائع</a>${kidChip()}<a class="tkid" href="#/talaea/about">ما الطلائع؟</a><span class="mut">${t || ""}</span><span class="tstar">⭐ <b id="tstars">${toAr(st().stars)}</b></span>${(typeof TSFX !== "undefined") ? TSFX.btn() : ""}</div>${back ? `<p><a href="#/talaea">← العودة إلى الطلائع</a></p>` : ""}`;
   // التوجيه بالعمر: إذا اختير ملف طفل لا يظهر له إلا مستواه في المسارات التعليمية والتربوية، إلا إن فتح الوالد كل المستويات من «ركن الوالدين»
   const locked = () => !!(kid() && !st().allst);
   const vis = () => locked() ? D.tracks.filter(t => t[0] === kid().track) : D.tracks;
@@ -60,11 +81,12 @@ const TALA = (() => {
   async function show(q, sub) {
     if (signed() && KS.pulled !== Auth.user.id) kidsPull().then(ch => { if (ch && /^#\/talaea/.test(location.hash) && typeof route === "function") route(); });
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
-    await load(); await loadBank(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
+    await load(); await loadBank(); await loadTL(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
+    if (sub === "about") return view_(aboutHtml());
     if (sub === "games" && q.g) return game(q.g, q);
     if (sub === "games" && q.info) return gameInfo(q.info);
-    if (sub === "games") { const k = kid(), mine = k && !q.all ? STAGEG[k.track] : null;
-      return view_(head("الألعاب والمسابقات", true) + `<h2 class="talat">🎮 ${mine ? "ألعاب مرحلتك" : "الألعاب والمسابقات"}</h2>` + (mine ? `<p class="mut">ملف <b>${esc(k.name)}</b> • ${esc(trackName(k.track))}. اضغط لعبة لتعرف فكرتها ثم تبدأ داخل مرحلتك وباسمك. <a href="#/talaea/games?all=1">عرض كل الألعاب</a></p>` : k ? '<p class="mut"><a href="#/talaea/games">← ألعاب مرحلتي فقط</a></p>' : '<p class="mut">أنت زائر: اضغط لعبة لتعرف فكرتها وتجربها. <a href="#/talaea?all=1">سجّل ملفًا</a> لتُحفظ مرحلتك وتقدمك.</p>') + gamesHtml(mine) + "</div>"); }
+    if (sub === "games") { const k = kid(), mine = k && !q.all ? STAGEG[k.track] : null, AXQ = TL.axes && TL.axes.some(a => a.k === q.ax) ? q.ax : "";
+      return view_(head("الألعاب والمسابقات", true) + `<h2 class="talat">🎮 ${mine ? "ألعاب مرحلتك" : "الألعاب والمسابقات"}</h2>` + (mine ? `<p class="mut">ملف <b>${esc(k.name)}</b> • ${esc(trackName(k.track))}. اضغط لعبة لتعرف فكرتها ثم تبدأ داخل مرحلتك وباسمك. <a href="#/talaea/games?all=1">عرض كل الألعاب</a></p>` : k ? '<p class="mut"><a href="#/talaea/games">← ألعاب مرحلتي فقط</a></p>' : '<p class="mut">أنت زائر: اضغط لعبة لتعرف فكرتها وتجربها. <a href="#/talaea?all=1">سجّل ملفًا</a> لتُحفظ مرحلتك وتقدمك.</p>') + axFilter({ cur: AXQ, all: !!q.all }) + (AXQ ? `<p class="mut">${axChips([AXQ])}: ${esc(AXN(AXQ).q || "")} <a href="#/talaea/about">التفاصيل والمصدر</a></p>` : "") + gamesHtml(mine, AXQ) + "</div>"); }
     if (sub === "track") { PLc = await plan(); return track(own(q.k || (kid() || {}).track || "t1")); }
     if (sub === "ladder") return ladder(q.k || (kid() || {}).track || "t1", q);
     if (sub === "parents") return parents();
@@ -669,5 +691,5 @@ const TALA = (() => {
   async function mjLessons(bid) { const M = await mj(); if (!M) return []; let full = B(bid); try { full = await loadBook(bid); } catch (e) { } if (!full) return [];
     const toc = (full.toc || []).map(t => t.p).filter(Boolean).sort((a, b) => a - b), n = (full.pages || []).length || full.n || 9999;
     return lessons(M, full).map(x => { const nx = toc.find(p => p > x.p); return { t: x.t, p: x.p, z: Math.min(nx ? nx - 1 : n, x.p + 10), s: x.s[0], sn: x.s[1], si: x.s[2] }; }); }
-  return { view: show, admin, autoTala, mj, mjLessons };
+  return { view: show, admin, autoTala, mj, mjLessons, axk: k => TL ? axChips((TL.kinds || {})[k]) : "" };
 })();
