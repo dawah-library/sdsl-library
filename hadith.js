@@ -18,7 +18,7 @@ const HDS = (() => {
   const grCls = g => /موضوع|باطل|منكر|جدًا/.test(g) ? "gr-x" : /ضعيف|شاذ|معلول/.test(g) ? "gr-d" : /حسن/.test(g) && !/صحيح/.test(g) ? "gr-h" : /صحيح/.test(g) ? "gr-s" : "";
   async function gradesBox(b, n) { const el = $("#hdgr"); if (!el) return; const G = await kgrades(b), l = (G.g || {})[String(n)];
     if (!$("#hdgr")) return; if (!l) { el.remove(); return; }
-    el.innerHTML = `<h3>أحكام المحدثين المعاصرين</h3><ul class="hdgr">${l.map(([w, g]) => `<li><b>${esc(w)}</b>: <span class="grb ${grCls(g)}">${esc(g)}</span></li>`).join("")}</ul><p class="mut">حكم الألباني من «صحيح السنن» و«ضعيفها»، والأرناؤوط وأحمد شاكر وبشار عواد من تحقيقاتهم، بترقيم المصنف بعد مطابقة المتن؛ والمصدر مجموعة hadith-api المفتوحة. للتوسع: أحكام المحدثين من الموسوعة الحديثية أدناه.</p>`; }
+    const sm = selMh(), l2 = l.filter(([w]) => sm.includes(w)), AG = grAgg(l2); el.innerHTML = `<h3>أحكام المحدثين المعاصرين</h3>${AG ? `<p class="hdagg"><span class="grb gr-${AG.k === "a" ? "s" : AG.k === "r" ? "d" : AG.k === "m" ? "h" : AG.k}">${esc(AG.t)}</span> <span class="mut">من ${toAr(MHD.length)} محدثين، حكم ${toAr(l.length)}؛ المختارون في الخلاصة: ${esc(sm.join("، "))} (يُغيَّر الاختيار من «بحث بالحكم»)</span></p>` : ""}<ul class="hdgr">${l.map(([w, g]) => `<li><b>${esc(w)}</b>: <span class="grb ${grCls(g)}">${esc(g)}</span></li>`).join("")}</ul><p class="mut">حكم الألباني من «صحيح السنن» و«ضعيفها»، والأرناؤوط وأحمد شاكر وبشار عواد من تحقيقاتهم، بترقيم المصنف بعد مطابقة المتن؛ والمصدر مجموعة hadith-api المفتوحة. للتوسع: أحكام المحدثين من الموسوعة الحديثية أدناه.</p>`; }
   // مطلع الحديث بلفظ روايته في الكتاب («عن فلان قال: قال رسول الله ﷺ…»): tools/hadith-lead.py ← data/hadith/k/<كتاب>/l<i>.json
   const LC2 = {}, klead = (b, i) => LC2[b + i] || (LC2[b + i] = fetch(RAWK(b + "/l" + i + ".json")).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   const SAYV = /(?:قال|قالت|يقول|تقول|فقال|فقالت|يقول:|قال:)\s*[:،]?\s*$/;
@@ -321,22 +321,30 @@ const HDS = (() => {
   }
   // بحث بالحكم (المرحلة ١ من مقارنة الدرر): تصفية السنن الأربع بدرجة الحكم والمحدّث والصحابي والمتن معًا، من أحكام data/hadith/grades
   const FB = [["abudawud", "سنن أبي داود"], ["tirmidhi", "سنن الترمذي"], ["nasai", "سنن النسائي"], ["ibnmajah", "سنن ابن ماجه"]];
+  const MHD = ["الألباني", "شعيب الأرناؤوط", "أحمد شاكر", "بشار عواد معروف", "زبير علي زئي"];
+  // الخلاصة بين المحدثين المختارين: لا ترجيح منا؛ نعرض اتفاقهم أو اختلافهم بحسب أحكامهم المسجلة فقط
+  const grAgg = (l) => { const cs = l.map(([, g]) => grCls(g).slice(3)).filter(Boolean); if (!cs.length) return null; const u = [...new Set(cs)], acc = u.every(c => c === "s" || c === "h"), rej = u.every(c => c === "d" || c === "x"), L = { s: "صحيح", h: "حسن", d: "ضعيف", x: "ضعيف جدًا أو منكر" };
+    return u.length === 1 ? { k: u[0], t: "اتفقوا: " + L[u[0]] + " (" + toAr(cs.length) + ")" } : acc ? { k: "a", t: "اتفقوا على القبول: صحيح وحسن (" + toAr(cs.length) + ")" } : rej ? { k: "r", t: "اتفقوا على الرد: ضعيف (" + toAr(cs.length) + ")" } : { k: "m", t: "اختلفوا (" + toAr(cs.length) + ")" }; };
+  const selMh = () => { try { const v = JSON.parse(localStorage.getItem("sdsl:mhd") || "null"); return Array.isArray(v) && v.length ? v.filter(x => MHD.includes(x)) : MHD.slice() } catch (e) { return MHD.slice() } };
   async function filterView(q) {
-    const fb = FB.some(x => x[0] === q.fb) ? q.fb : "", fg = ["s", "h", "d", "x"].includes(q.fg) ? q.fg : "", fm = String(q.fm || ""), fs = norm(q.fs || ""), qq = norm(q.q || ""), pg = Math.max(1, +q.pg || 1);
-    const bs = fb ? [fb] : FB.map(x => x[0]), on = !!(fb || fg || fm || fs || qq || q.go);
-    const G = await Promise.all(bs.map(kgrades)), muh = new Set(); G.forEach(g => Object.values(g.g || {}).forEach(l => l.forEach(([w]) => muh.add(w))));
+    const fb = FB.some(x => x[0] === q.fb) ? q.fb : "", fg = ["s", "h", "d", "x", "a", "r", "m"].includes(q.fg) ? q.fg : "", fs = norm(q.fs || ""), qq = norm(q.q || ""), pg = Math.max(1, +q.pg || 1), all = q.all === "1";
+    const fm = String(q.fm || "").split(",").map(x => x.trim()).filter(x => MHD.includes(x)), M = fm.length ? fm : MHD.slice();
+    const bs = fb ? [fb] : FB.map(x => x[0]), on = !!(fb || fg || q.fm || fs || qq || q.go);
+    const G = await Promise.all(bs.map(kgrades));
     const sel = (n, v, l, cur) => `<label>${n}<select name="${v}">${l.map(([k, t]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
-    let html = `<form id="hdfl" class="card hdfl"><h3>بحث بالحكم في السنن الأربع</h3><p class="mut">اجمع بين الكتاب ودرجة الحديث والمحدّث والصحابي والمتن. الأحكام لـ ${toAr(17924)} حديثًا من أبي داود والترمذي والنسائي وابن ماجه فقط؛ وبقية الكتب بلا حكم مفصل بعد.</p>
-      ${sel("الكتاب", "fb", [["", "الأربعة"]].concat(FB), fb)}${sel("الدرجة", "fg", [["", "أي درجة"], ["s", "صحيح"], ["h", "حسن"], ["d", "ضعيف"], ["x", "منكر أو موضوع"]], fg)}${sel("المحدّث", "fm", [["", "أي محدّث"]].concat([...muh].sort().map(x => [x, x])), fm)}
-      <label>الصحابي <input name="fs" value="${esc(q.fs || "")}" placeholder="مثل: أبي هريرة"></label><label>كلمات من المتن أو الباب <input name="q" value="${esc(q.q || "")}"></label><button class="btn p">ابحث</button></form>`;
+    let html = `<form id="hdfl" class="card hdfl"><h3>بحث بالحكم في السنن الأربع</h3><p class="mut">اجمع بين الكتاب والمحدّثين ودرجة الحديث والصحابي والمتن. <b>التغطية:</b> أحكام خمسة محدثين معاصرين على ${toAr(17924)} حديثًا من أبي داود والترمذي والنسائي وابن ماجه فقط؛ وبقية الكتب بلا أحكام مفصلة بعد، وليس كل حديث حكم عليه الخمسة جميعًا. الخلاصة نعرضها من أحكامهم المسجلة بلا ترجيح منا.</p>
+      ${sel("الكتاب", "fb", [["", "الأربعة"]].concat(FB), fb)}
+      <fieldset class="hdmh"><legend>المحدّثون (اختر واحدًا أو أكثر؛ بلا اختيار = الخمسة)</legend>${MHD.map(m => `<label class="inl"><input type="checkbox" name="fmc" value="${esc(m)}"${fm.includes(m) ? " checked" : ""}> ${esc(m)}</label>`).join(" ")}<label class="inl"><input type="checkbox" name="all" value="1"${all ? " checked" : ""}> اشترط حكم كل المختارين</label></fieldset>
+      ${sel("حكم المجموعة", "fg", [["", "أي حكم"], ["s", "صحيح عند من حكم منهم"], ["h", "حسن عند من حكم منهم"], ["a", "مقبول (صحيح أو حسن)"], ["d", "ضعيف عند من حكم منهم"], ["r", "مردود (ضعيف أو أشد)"], ["x", "منكر أو موضوع"], ["m", "مختلف فيه بينهم"]], fg)}
+      <label>الصحابي <input name="fs" value="${esc(q.fs || "")}" placeholder="مثل: أبي هريرة"></label><label>كلمات من المتن أو الباب <input name="q" value="${esc(q.q || "")}"></label><input type="hidden" name="fm" value="${esc(fm.join(","))}"><button class="btn p">ابحث</button></form>`;
     if (!on) return html + '<p class="mut">اختر شرطًا واحدًا على الأقل ثم ابحث.</p>';
     const res = [];
     await Promise.all(bs.map(async (b, bi) => { const D = await kidx(b), g = G[bi].g || {}, w = qq.split(/\s+/).filter(Boolean);
-      (D.items || []).forEach(x => { const l = g[String(x[0])]; if (!l) return; const ml = fm ? l.filter(([m]) => m === fm) : l; if (!ml.length) return;
-        if (fg && !ml.some(([, gr]) => grCls(gr) === "gr-" + fg)) return; if (fs && !norm(x[5] || "").includes(fs)) return;
-        if (w.length) { const t = norm(x[6] + " " + x[4] + " " + x[3]); if (!w.every(k => t.includes(k))) return; } res.push({ b, x, l: ml }); }); }));
+      (D.items || []).forEach(x => { const l0 = g[String(x[0])]; if (!l0) return; const l = l0.filter(([m]) => M.includes(m)); if (!l.length) return; if (all && !M.every(m => l.some(([w2]) => w2 === m))) return;
+        const A = grAgg(l); if (!A) return; if (fg) { const ok = fg === "a" ? ["s", "h", "a"].includes(A.k) : fg === "r" ? ["d", "x", "r"].includes(A.k) : fg === "m" ? A.k === "m" : A.k === fg; if (!ok) return; }
+        if (fs && !norm(x[5] || "").includes(fs)) return; if (w.length) { const t = norm(x[6] + " " + x[4] + " " + x[3]); if (!w.every(k => t.includes(k))) return; } res.push({ b, x, l, A }); }); }));
     const PERF = 30, np = Math.max(1, Math.ceil(res.length / PERF)), u = o => "#/hadith?" + new URLSearchParams(Object.assign({}, q, { t: "filter", go: 1 }, o)).toString(), nm = Object.fromEntries(FB);
-    return html + `<p class="mut">${toAr(res.length)} حديثًا</p>` + res.slice((pg - 1) * PERF, pg * PERF).map(({ b, x, l }) => `<a class="hdc" href="#/hadith/k/${b}/${x[0]}"><span class="hds">${x[5] ? "عن " + esc(x[5]) : ""}</span><b>${esc(x[6])}…</b><span class="mut">${esc(nm[b])} • ${toAr(x[0])}${x[4] ? " • " + esc(x[4].slice(0, 50)) : ""}</span><span class="hdgb">${l.slice(0, 3).map(([m, gr]) => `<span class="grb ${grCls(gr)}">${esc(m)}: ${esc(gr)}</span>`).join(" ")}</span></a>`).join("") +
+    return html + `<p class="mut">${toAr(res.length)} حديثًا • المحدّثون: ${esc(M.join("، "))}</p>` + res.slice((pg - 1) * PERF, pg * PERF).map(({ b, x, l, A }) => `<a class="hdc" href="#/hadith/k/${b}/${x[0]}"><span class="hds">${x[5] ? "عن " + esc(x[5]) : ""}</span><b>${esc(x[6])}…</b><span class="mut">${esc(nm[b])} • ${toAr(x[0])}${x[4] ? " • " + esc(x[4].slice(0, 50)) : ""}</span><span class="hdgb"><span class="grb gr-${A.k === "a" ? "s" : A.k === "r" ? "d" : A.k === "m" ? "h" : A.k}">${esc(A.t)}</span> ${l.slice(0, 5).map(([m, gr]) => `<span class="grb ${grCls(gr)}">${esc(m)}: ${esc(gr)}</span>`).join(" ")}</span></a>`).join("") +
       (np > 1 ? `<div class="pgn">${pg > 1 ? `<a class="btn s" href="${u({ pg: pg - 1 })}">السابقة</a>` : ""}<span class="mut">${toAr(pg)} من ${toAr(np)}</span>${pg < np ? `<a class="btn s" href="${u({ pg: pg + 1 })}">التالية</a>` : ""}</div>` : "");
   }
   async function kutub(q) {
@@ -577,7 +585,7 @@ const HDS = (() => {
     $("#hdq").addEventListener("submit", e => { e.preventDefault(); location.hash = u({ q: e.target.q.value.trim() }); });
     if (qq && t !== "kutub") kutubSearch(qq);
     $("#hddq").addEventListener("submit", e => { e.preventDefault(); dorar(e.target.q.value.trim()); });
-    const ff = $("#hdfl"); if (ff) ff.addEventListener("submit", e => { e.preventDefault(); const p = { t: "filter", go: 1 }; new FormData(ff).forEach((v, k) => { if (String(v).trim()) p[k] = String(v).trim(); }); location.hash = "#/hadith?" + new URLSearchParams(p).toString(); });
+    const ff = $("#hdfl"); if (ff) ff.addEventListener("submit", e => { e.preventDefault(); const p = { t: "filter", go: 1 }; new FormData(ff).forEach((v, k) => { if (k !== "fmc" && k !== "fm" && String(v).trim()) p[k] = String(v).trim(); }); const mc = [...ff.querySelectorAll("[name=fmc]:checked")].map(x => x.value); if (mc.length) { p.fm = mc.join(","); try { localStorage.setItem("sdsl:mhd", JSON.stringify(mc)) } catch (e) { } } location.hash = "#/hadith?" + new URLSearchParams(p).toString(); });
     const hk = $("#hkq"); if (hk) hk.addEventListener("submit", e => { e.preventDefault(); location.hash = "#/hadith?" + new URLSearchParams({ t: "kutub", kb: q.kb, q: e.target.q.value.trim() }).toString(); });
     const AN = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim(), kr = n => "#/hadith?" + new URLSearchParams(Object.assign({ t: "kutub", kb: q.kb }, n)).toString();
     const toc = $("#hrtoc"); if (toc) toc.onchange = () => toc.value && (location.hash = kr({ pg: toc.value }));
