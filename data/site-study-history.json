@@ -855,7 +855,7 @@
 "reliab": 7.0,
 "arch": 5.2,
 "seo": 5.0,
-"perf": 8.6
+"perf": 8.5
 },
 "m": {
 "books": 1758,
@@ -874,8 +874,8 @@
 "prep_n": 60,
 "scripts": 12,
 "deferred": 0,
-"js_kb": 690,
-"app_kb": 570,
+"js_kb": 692,
+"app_kb": 572,
 "fonts": 6,
 "services": 122,
 "seo_internal": false,
@@ -890,7 +890,7 @@
 "server_search": false,
 "workflows": 103,
 "api": 14,
-"sw": "sdsl-v437",
+"sw": "sdsl-v438",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
