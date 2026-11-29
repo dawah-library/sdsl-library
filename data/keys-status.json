@@ -3,10 +3,105 @@
   "status": "ok",
   "voices": 21
  },
+ "quota": {
+  "day": "20261129",
+  "ok": 758,
+  "rej": 3534,
+  "rej_pct": 82,
+  "models": [
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 166,
+    "rej": 598
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 89,
+    "rej": 592
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 39,
+    "rej": 588
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 6,
+    "rej": 598
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 31,
+    "rej": 564
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 9,
+    "rej": 586
+   },
+   {
+    "n": "gemini-flash-lite-latest",
+    "ok": 416,
+    "rej": 8
+   },
+   {
+    "n": "gemini-3.5-flash-lite",
+    "ok": 1,
+    "rej": 0
+   },
+   {
+    "n": "gemini-3.1-flash-lite",
+    "ok": 1,
+    "rej": 0
+   }
+  ],
+  "jobs": [
+   {
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 501,
+    "rej": 2106
+   },
+   {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 198,
+    "rej": 302
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 2,
+    "rej": 373
+   },
+   {
+    "n": "مقاطع السور وأقسامها",
+    "ok": 5,
+    "rej": 314
+   },
+   {
+    "n": "تشكيل أحاديث قسم الحديث",
+    "ok": 14,
+    "rej": 211
+   },
+   {
+    "n": "تمارين الطلائع (إجابات مقترحة من الدروس)",
+    "ok": 32,
+    "rej": 90
+   },
+   {
+    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
+    "ok": 1,
+    "rej": 92
+   },
+   {
+    "n": "دمج شرح جوامع الكلم",
+    "ok": 5,
+    "rej": 46
+   }
+  ]
+ },
  "tts": {
-  "gemini-3.8-flash-tts": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t",
-  "gemini-3.1-flash-tts-preview": "ok:194560",
-  "gemini-2.5-flash-preview-tts": "ok:187584"
+  "gemini-3.8-flash-tts": "ok:326440",
+  "gemini-3.1-flash-tts-preview": "ok:225280",
+  "gemini-2.5-flash-preview-tts": "ok:215744"
  },
  "models": [
   "gemini-2.5-flash",
@@ -61,7 +156,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-11-29T15:27Z",
+ "at": "2026-11-29T15:52Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",

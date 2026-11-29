@@ -525,8 +525,8 @@ def grow(cap=25):
             if add: ids += add; boost.add(bid); print("  %s: %d مسألة جديدة من «%s»" % (e[0], len(add), BOOKS[bid].get("title", bid)))
         if ids:
             for B_ in tree["b"]:
-                for F in B_["f"]:
-                    for m in F["m"]:
+                for F_ in B_["f"]:
+                    for m in F_["m"]:
                         if m["id"] in ids: m.pop("skip", None)
             jw(tp, tree); Q["items"].append({"k": e[0], "do": "build", "n": len(ids), "ids": ids, "boost": sorted(boost), "grow": str(datetime.date.today())}); added += len(ids)
             print("  %s: %d مسألة تتعلق بالجديد (بعد التحقق بالمعنى)" % (e[0], len(ids)))
