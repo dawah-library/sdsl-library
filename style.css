@@ -2457,3 +2457,6 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .ithdel{position:absolute;top:8px;inset-inline-end:8px;border:1px solid #d9b3b3;background:#fff5f5;color:#9b1c1c;border-radius:999px;padding:3px 10px;font:inherit;font-size:.78rem;cursor:pointer}.ithdel:hover{background:#fde8e8}
 .ithnd{margin-top:6px}.ithnd .ithdel{position:static}
 [data-theme="dark"] .ithdel{background:#3a1f1f;border-color:#6b3434;color:#f3c4c4}
+.tsm-on .tsw-gap{outline:2px dashed #f59e0b;outline-offset:1px;border-radius:4px;cursor:pointer}
+.tsm-live .tsmh b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;margin-inline-end:6px;animation:tswcur 1s infinite}
+.mtext .tsw{display:inline}
