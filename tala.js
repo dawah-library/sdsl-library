@@ -107,6 +107,7 @@ const TALA = (() => {
     if (sub === "ladder") return ladder(q.k || (kid() || {}).track || "t1", q);
     if (sub === "parents") return parents();
     if (sub === "hifz" && typeof TLQ !== "undefined") return TLQ.view(q, { head, view_, star, kid });
+    if (sub === "hadith" && typeof TLHD !== "undefined") return TLHD.view(q, { head, view_, star, kid });
     if (sub === "bidaya" && typeof TLH !== "undefined") return TLH.bidaya(q, { head, view_ });
     if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || "t1");
     if (sub === "furqan") return furqan(q);
