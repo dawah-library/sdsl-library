@@ -30,6 +30,17 @@ SEC = {h["key"]: h["value"] for h in sec}
   "}\n", encoding="utf-8")
 dirs = sorted(p.name for p in R.iterdir() if p.is_dir() and not p.name.startswith((".", "_")) and p.name not in ("api", "functions", "lib", "node_modules", "tools", "supabase"))
 ex = ["/", "/index.html"] + [f"/{d}/*" for d in dirs] + [f"/{f}" for f in root]  # robots.txt ملف ثابت
+# حد Cloudflare: ١٠٠ قاعدة (include + exclude). كان تجاوزه يُفشل النشر كله (٢٩ نوفمبر بعد talahifz.js) فلا يصل أي تحديث للموقع.
+# الملف الثابت غير المستثنى يُخدم سليمًا عبر functions/[[path]].js (ctx.next()) بكلفة استدعاء دالة فقط، فعند التجاوز
+# يُقدَّم ما يُحمَّل في كل زيارة (المذكور في index.html) ثم البقية، ويُترك الفائض للدالة مع تنبيه بدل إفشال النشر.
+LIM = 99
+if len(ex) > LIM:
+    idx = (R / "index.html").read_text(encoding="utf-8")
+    head, files = ex[:2 + len(dirs)], ex[2 + len(dirs):]
+    files.sort(key=lambda x: 0 if x[1:] in idx else 1)  # ترتيب مستقر: المحمَّل دائمًا أولًا
+    keep = head + files[:LIM - len(head)]
+    print("تنبيه: قواعد الاستثناء %d تتجاوز حد Cloudflare؛ تُخدم عبر الدالة: %s" % (len(ex), " ".join(x for x in ex if x not in keep)))
+    ex = sorted(keep, key=ex.index)
 assert len(ex) + 1 <= 100, "Cloudflare: 100 rules max"
 (R / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/*"], "exclude": ex}, indent=1) + "\n", encoding="utf-8")
 print("headers:", len(out), "lines | routes exclude:", len(ex))
