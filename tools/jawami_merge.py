@@ -17,7 +17,8 @@ OUT = os.path.join(H, "jawami-merge.json")
 SEC = [("gh", "معاني الكلمات"), ("ij", "الشرح الإجمالي"), ("tf", "الشرح التفصيلي"), ("fw", "هدايات وفوائد")]
 OLD = ["ij", "fw", "ej", "sr", "dn", "bq"]  # مفاتيح طبقة الشواهد القديمة في jawami-sharh.json
 if "--offline" not in sys.argv:
-    T.KEYS[:] = gkeys.keys("jawami") + [k for k in gkeys.keys("bulk")[:int(os.environ.get("JM_BORROW", "0") or 0)] if k not in gkeys.keys("jawami")]; T.POOL = gkeys.Pool(T.KEYS); T.EXH.clear()
+    _n = int(os.environ.get("JM_KEYS_N", "1") or 1)  # مفتاح واحد معتمد فقط: حصة Gemini لكل مشروع لا لكل مفتاح، فلا نوزّع للالتفاف على 429
+    T.KEYS[:] = gkeys.keys("jawami")[:_n]; T.MODELS[:] = [T.MODEL]; T.POOL = gkeys.Pool(T.KEYS); T.EXH.clear()
     T.DEADLINE[0] = time.time() + 60 * float(os.environ.get("JM_MINUTES", "100"))
 
 
