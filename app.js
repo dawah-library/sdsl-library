@@ -2849,3 +2849,8 @@ document.addEventListener("click",async e=>{const el=e.target.closest('[data-act
 
 // تبديل كتلة الحواشي أسفل الشرح (يُحفظ الاختيار)
 document.addEventListener("click",e=>{const b=e.target.closest(".cftg");if(!b)return;S.citefoot=!S.citefoot;try{saveS();applyLook()}catch(x){}if(typeof Prefs!=="undefined"&&Prefs.push)try{Prefs.push()}catch(x){}});
+
+// كتلة الحواشي التلقائية: لكل نص فيه عزو (.cit) تُجمع مراجعه في قائمة أسفله، تظهر بخيار القارئ (S.citefoot). النصوص التي لا عزو فيها لا تُنشأ لها كتلة.
+(function(){let T=0;const run=()=>{const app=document.getElementById("app");if(!app)return;const g=new Map();app.querySelectorAll(".cit").forEach(c=>{if(c.closest(".cfwrap"))return;const r=c.closest(".rd,.jwt")||app;(g.get(r)||g.set(r,[]).get(r)).push(c)});g.forEach((cs,r)=>{if(r.querySelector(":scope .cfwrap, :scope > .cfauto"))return;const seen=new Set(),li=[];cs.forEach(c=>{const t=c.querySelector(".cbt");if(!t)return;const h=t.innerHTML.trim();if(!h||seen.has(h))return;seen.add(h);li.push(`<li>${h}</li>`)});if(!li.length)return;const w=document.createElement("div");w.className="cfwrap cfauto";w.innerHTML=`<button type="button" class="cftg" aria-label="إظهار أو طي الحواشي">الحواشي (${li.length})</button><ol class="cfoot">${li.join("")}</ol>`;r.appendChild(w)})};
+ const go=()=>{clearTimeout(T);T=setTimeout(run,350)};
+ const start=()=>{const a=document.getElementById("app");if(!a)return setTimeout(start,500);new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains("cfwrap")))))go()}).observe(a,{childList:true,subtree:true});go()};start()})();
