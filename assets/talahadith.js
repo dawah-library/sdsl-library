@@ -5,7 +5,8 @@
    - التقدم في S.talaK[معرّف الطفل].hd. */
 const TLHD = (() => {
   let P = null, CTX = {};
-  const load = async () => { if (!P) P = await fetch("data/tala-hadith.json").then(r => r.json()); };
+  const HZ = { "\uFD41": "رضي الله عنه", "\uFD42": "رضي الله عنها", "\uFD43": "رضي الله عنهم", "\uFD44": "رضي الله عنهما", "\uFD47": "عليه السلام", "\uFD48": "عليها السلام", "\uFD49": "عليهم السلام", "\uFD4A": "عليهما السلام", "\uFD4E": "عز وجل" }, hz = t => String(t || "").replace(/\s*[\uFD41-\uFD4A\uFD4E]/g, c => " " + (HZ[c.trim()] || ""));
+  const load = async () => { if (!P) { P = await fetch("data/tala-hadith.json").then(r => r.json()); Object.values(P.stages).forEach(l => l.forEach(u => { u.m = hz(u.m); })); } };
   const iso = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
   const kidId = () => (S.tala || {}).cur || (((S.tala || {}).kids || [])[0] || {}).id || "_";
   const st = () => { const K = (S.talaK = S.talaK || {}), id = kidId(); const k = (K[id] = K[id] || {}); const h = (k.hd = k.hd || { m: {}, log: [], streak: 0, last: "" }); h.m = h.m || {}; h.log = h.log || []; return h; };
