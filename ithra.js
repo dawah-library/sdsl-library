@@ -6,8 +6,10 @@
    - البحث والقراءة والتصدير خدمات مشتركة مع بقية الأقسام، مع بقاء هوية المصدر (ب3-10). */
 const ITHRA = (() => {
   const SOURCES = [["salaf", "مركز سلف للبحوث والدراسات"], ["furqan", "مجلة الفرقان الكويتية"], ["usus", "أكاديمية أسس للأبحاث والعلوم"], ["jusur", "مركز جسور للبحوث والدراسات"], ["islamweb", "إسلام ويب"], ["alukah-sharia", "الألوكة — آفاق الشريعة"], ["alukah-adab", "الألوكة — الأدب واللغة"], ["mdarek", "مجلة مدارك"], ["rwaq", "مركز رواق"], ["other", "مصادر أخرى"]];
-  const srcName = k => (SOURCES.find(s => s[0] === k) || [k, k || "مصدر غير محدد"])[1];
   const items = () => lib.books.filter(b => bc(b) === "ithra" && !VOL2(b));
+  // المواقع المضافة من «الإدارة ← إضافة موقع» ليست في القائمة الثابتة: اسمها من بيان المصدر المحفوظ في موادها (c)
+  const added = () => { const m = new Map(); items().forEach(b => { if (b.src && !SOURCES.some(s => s[0] === b.src) && !m.has(b.src)) m.set(b.src, b.c || b.src); }); return [...m]; };
+  const srcName = k => (SOURCES.find(s => s[0] === k) || added().find(s => s[0] === k) || [k, k || "مصدر غير محدد"])[1];
   const KINDS = { article: "مقال", research: "بحث ودراسة", book: "كتاب", report: "تقرير" };
   const kind = b => b.ik || (isArt(b) ? "article" : "book");
   const card = b => `<a class="bk ith" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}${b.lic === "link" ? ' <em class="tag">ملخص ورابط</em>' : ""}</b><span>${esc(A(b.authorId).name)} • ${esc(srcName(b.src))} • ${KINDS[kind(b)] || ""}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span>${b.sum ? `<p>${esc(b.sum.slice(0, 220))}</p>` : ""}</a>`;
@@ -20,7 +22,7 @@ const ITHRA = (() => {
     const cnt = k => all.filter(b => b.src === k).length, topics = lib.topics.filter(t => all.some(b => inTopic(b, t.id)));
     const authors = lib.authors.filter(a => all.some(b => b.authorId === a.id)).sort((x, y) => x.name.localeCompare(y.name, "ar"));
     view(`<h2>${esc(COL.ithra)}</h2><p class="mut">مقالات وبحوث ودراسات علمية وشرعية من مراكز ومجلات خارج المصادر الأساسية للدعوة، مستقلة عن مكتبة الدعوة والمكتبة العامة، بمؤلفيها وتصنيفاتها، مع حفظ المصدر الأصلي ورابطه. ما لم يُؤذن بإعادة نشره كاملًا يُعرض ملخصه وبياناته ورابطه فقط.</p>
-     <nav class="chips ithsrc">${[["", "كل المصادر", all.length]].concat(SOURCES.map(([k, n]) => [k, n, cnt(k)])).filter(x => !x[0] || x[2]).map(([k, n, c]) => `<a class="chip${f.s === k ? " x" : ""}" href="${url({ s: k, pg: 1 })}">${esc(n)} (${toAr(c)})</a>`).join("")}</nav>
+     <nav class="chips ithsrc">${[["", "كل المصادر", all.length]].concat(SOURCES.filter(x => x[0] !== "other").concat(added(), SOURCES.filter(x => x[0] === "other")).map(([k, n]) => [k, n, cnt(k)])).filter(x => !x[0] || x[2]).map(([k, n, c]) => `<a class="chip${f.s === k ? " x" : ""}" href="${url({ s: k, pg: 1 })}">${esc(n)} (${toAr(c)})</a>`).join("")}</nav>
      <form data-form="ithq" class="row ithf"><input name="q" type="search" value="${esc(f.q)}" placeholder="ابحث في العناوين والمؤلفين والملخصات">
       <select name="k"><option value="">كل الأنواع</option>${Object.entries(KINDS).map(([k, n]) => `<option value="${k}"${f.k === k ? " selected" : ""}>${n}</option>`).join("")}</select>
       <select name="t"><option value="">كل الموضوعات</option>${topics.map(t => `<option value="${t.id}"${f.t === t.id ? " selected" : ""}>${esc(topicLabel(t))}</option>`).join("")}</select>

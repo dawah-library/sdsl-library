@@ -1,6 +1,11 @@
 name: الاستجلاب الدوري من المصادر
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "معرّف مصدر أو عدة معرّفات بفواصل، أو fb، أو new (المواقع المضافة حديثًا)؛ فارغ = الكل"
+        required: false
+        default: ""
   schedule:
     - cron: "23 5 * * *"   # يوميًا: يضع الجديد في قائمة المراجعة (ومنشورات فيسبوك المفعّل نشرها تلقائيًا تُنشر)
     - cron: "47 16 * * *"  # جولة مسائية لمنشورات فيسبوك وغيرها
@@ -33,13 +38,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # أحدث main لا لقطة الدفع: حين تُضاف عدة مواقع متتابعة يرى التشغيل المنتظر حالة ما سبقه فلا يكرره
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/source-import.js
+      # الدفع بعد «إضافة موقع» من الإدارة: تُستجلب المواقع الجديدة (التي لم تُراجَع بعد) فورًا وبالتوازي؛ وإلا فالتشغيل المعتاد
+      - run: |
+          arg="$ONLY"
+          if [ "$EV" = "push" ] && node -e 'process.exit(require("./data/sources.json").sources.some(s=>s.on!==false&&s.type!=="facebook"&&!(s.state&&s.state.lastRun)&&(s.base||(s.lists||[]).length))?0:1)'; then arg=new; fi
+          echo "النطاق: ${arg:-الكل}"; node tools/source-import.js $arg
         env:
           FB_TOKENS: ${{ secrets.FB_TOKENS }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          EV: ${{ github.event_name }}
+          ONLY: ${{ inputs.only }}
       # المصادر الإثرائية المفعّل نشرها آليًّا (auto): ملخص ورابط، بلا نص كامل
       - run: python3 tools/ithra-publish.py
       - run: |
