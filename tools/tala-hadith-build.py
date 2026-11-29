@@ -10,7 +10,20 @@ for i in IDS:
     m = A["arbain-%d" % i]["m"].strip()
     units.append({"id": "h4-%d" % i, "n": i, "m": m, "w": len(m.split()), "src": "الأربعون النووية، حديث %d" % i})
 units.sort(key=lambda u: (u["w"], u["n"]))
-out = {"v": 1, "stages": {"t1": [], "t2": [], "t3": [], "t4": units},
-       "goal": {"t1": "أحاديث الأساس (قريبًا)", "t2": "أحاديث الأساس (قريبًا)", "t3": "أحاديث البنيان (قريبًا)", "t4": "جوامع الكلم من الأربعين"}}
+# t1–t3: المرشحون المستخرجون بـ tools/tala-hadith-extract.py (مطابقة بصحيحي البخاري ومسلم، والنص من بياناتنا بلفظه)
+C = json.load(open(os.path.join(R, "tala-hadith-cand.json"), encoding="utf-8"))
+def mk(x, k):
+    bn = "صحيح البخاري" if x["bk"] == "bukhari" else "صحيح مسلم"
+    bab = x["bab"].replace("باب:", "").replace("باب", "", 1).strip(" :.")
+    return {"id": "h%s-%s%s" % (k, x["bk"][0], x["id"]), "m": x["m"], "w": x["w"], "src": "من %s • %s" % (bn, bab) if bab and len(bab) <= 45 and "النبي" not in bab else "من " + bn, "t1src": x["book"]}
+st = {k: sorted((mk(x, k[1]) for x in C[k]), key=lambda u: (u["w"], u["id"])) for k in ("t1", "t2", "t3")}
+# الأساس ج١–٢ فيهما حديث واحد مطابق فقط؛ فيُكمَّل t1 بأقصر أحاديث الأساس ج٣–٦ (٧ كلمات فأقل) لأنها الأنسب للأصغر
+short = [x for x in st["t2"] if x["w"] <= 7]
+st["t1"] = sorted(st["t1"] + [dict(x, id=x["id"].replace("h2-", "h1-")) for x in short], key=lambda u: (u["w"], u["id"]))
+st["t2"] = [x for x in st["t2"] if x["w"] > 7]
+for k in st:
+    for u in st[k]: u.pop("t1src", None)
+out = {"v": 1, "stages": {"t1": st["t1"], "t2": st["t2"], "t3": st["t3"], "t4": units},
+       "goal": {"t1": "أقصر الأحاديث الواردة في منهج الأساس", "t2": "أحاديث منهج الأساس", "t3": "أحاديث منهج البنيان", "t4": "جوامع الكلم من الأربعين"}}
 json.dump(out, open(os.path.join(R, "tala-hadith.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(len(units), [u["w"] for u in units])
+print({k: len(v) for k, v in out["stages"].items()})
