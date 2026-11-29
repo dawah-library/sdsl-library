@@ -3301,7 +3301,8 @@
      "skipped": 18,
      "errs": 0
     }
-   }
+   },
+   "skipRx": "^/sub/"
   },
   {
    "id": "e-alshathri",
