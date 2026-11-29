@@ -10,13 +10,17 @@ const WEL = (() => {
   let CFG = null, cur = null, audio = null;
   const esc_ = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const load = async () => { if (CFG) return CFG; try { const r = await fetch("data/welcome.json?h=" + Math.floor(Date.now() / 3.6e6)); CFG = r.ok ? await r.json() : { msgs: [] } } catch (e) { CFG = { msgs: [] } } return CFG; };
-  const pageKey = () => { const h = (location.hash || "").replace(/^#\/?/, "").split(/[?\/]/)[0]; return h || "home"; };
+  const pageKey = () => { try { if (typeof parse === "function") return parse().p[0] || "home" } catch (e) { } const h = (location.hash || "").replace(/^#\/?/, "").split(/[?\/]/)[0]; return h || "home"; };
   const close = (mark) => { if (audio) { try { audio.pause() } catch (e) { } audio = null } const c = document.getElementById("welcard"); if (c) c.remove(); if (cur && mark !== false) { const k = KEY(); k[cur] = day(); SAVE(k) } cur = null; };
   const busy = () => { try { return (typeof TTS !== "undefined" && TTS.on) || !!document.querySelector("audio:not([data-wel])") && [...document.querySelectorAll("audio")].some(a => !a.paused) } catch (e) { return false } };
+  let showing = false;
   async function show() {
+    if (showing) return; showing = true; try { await show_() } finally { showing = false }
+  }
+  async function show_() {
     if (document.getElementById("welcard")) return;
     const k = KEY(); if (k._off) return;
-    const c = await load(), pk = pageKey();
+    const c = await load(), pk = pageKey(); if (document.getElementById("welcard")) return;
     const m = (c.msgs || []).find(x => x.on && x.file && (x.pages || []).some(p => p === "*" || p === pk) && k[x.id] !== day());
     if (!m) return; cur = m.id;
     const box = document.createElement("div"); box.id = "welcard"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "ترحيب صوتي");
@@ -32,7 +36,11 @@ const WEL = (() => {
     if (!busy()) { try { const p = audio.play(); if (p && p.catch) p.catch(() => { }) } catch (e) { } }
   }
   const kick = () => setTimeout(() => { try { show() } catch (e) { } }, 1200);
-  window.addEventListener("hashchange", () => { if (cur && !(CFG && (CFG.msgs.find(x => x.id === cur) || { pages: [] }).pages.some(p => p === "*" || p === pageKey()))) close(false); kick() });
+  let lastK = null;
+  const tick = () => { const pk = pageKey(); if (pk === lastK) return; lastK = pk;
+    if (cur && CFG && !((CFG.msgs.find(x => x.id === cur) || { pages: [] }).pages.some(p => p === "*" || p === pk))) close(false); kick() };
+  window.addEventListener("hashchange", () => setTimeout(tick, 300));
+  setInterval(tick, 2000);  // بعض التنقلات داخل التطبيق لا تُطلق hashchange
   if (document.readyState === "complete") kick(); else window.addEventListener("load", kick);
 
   // ===== الإدارة =====
