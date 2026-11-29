@@ -32,10 +32,12 @@ def status():
 def assemble(only=None):
     """ملفات صندوق الرفع الخاص: العلامتان <اسم>.store و<اسم>.ready في prep-inbox تبقيان في المستودع، والـPDF نفسه
     يُنزَّل من Supabase إلى الجهاز فقط ولا يُحفظ في المستودع (حجمه وحقوقه)."""
+    fin = status()  # لا يُنزَّل كتاب انتهت معالجته (كل تنزيل يُحسب من حصة نقل Supabase)
     for f in sorted(os.listdir(INBOX)) if os.path.isdir(INBOX) else []:
         if not f.endswith(".ready"): continue
         base = f[:-6]
         if only and base != only: continue
+        if not only and base in fin: continue
         dst, st = os.path.join(INBOX, base + ".pdf"), os.path.join(INBOX, base + ".store")
         if os.path.exists(dst) or not os.path.exists(st): continue
         try:
