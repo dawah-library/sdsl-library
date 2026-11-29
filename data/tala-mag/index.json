@@ -38,6 +38,26 @@
    ],
    "ic": "🕋",
    "img": "assets/tala-mag/2/cover.webp"
+  },
+  {
+   "n": 3,
+   "id": "arc-mudhakara",
+   "arc": 1,
+   "th": "himma",
+   "st": "ok",
+   "hm": "موسم الامتحانات",
+   "gm": "",
+   "date": "2026-01-01",
+   "theme": "حسن الظن بالله = قوة الإرادة",
+   "sub": "من أرشيف المجلة: عدد المذاكرة والامتحانات",
+   "pal": [
+    "#b5541c",
+    "#f4a261",
+    "#ffd166",
+    "#3a0ca3"
+   ],
+   "ic": "💪",
+   "img": "assets/tala-mag/3/cover.webp"
   }
  ],
  "used": [

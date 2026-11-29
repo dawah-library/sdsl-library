@@ -151,7 +151,7 @@ def main():
     if not x: x, t = pick(isf)
     if x and "الجواب" in t:
         qq, aa = t.split("الجواب", 1); qq = re.sub(r"^\s*السؤال\s*:?", "", qq).strip(); aa = excerpt(aa.lstrip(":\n "), 700)
-        if len(qq) < 700: B.append({"t": "fatwa", "id": "fatwa", "title": "سؤال يهمك", "ic": "❓", "q": qq, "a": aa, "by": AU.get(x["a"], {}).get("name", ""), "src": {"l": x["t"], "u": "#/book/" + x["id"]}})
+        if len(qq) < 700: B.append({"t": "fatwa", "id": "fatwa", "title": "Ask تحت العشرين", "ic": "🙋", "q": qq, "a": aa, "by": AU.get(x["a"], {}).get("name", ""), "src": {"l": x["t"], "u": "#/book/" + x["id"]}})
     # ٤) حدث وتعليق ومنشورات المشايخ: آخر ٤٥ يومًا من منشورات مشايخ الدعوة
     lim = (today - datetime.timedelta(days=45)).isoformat()
     P = [p for p in J(D("posts.json"))["items"] if p.get("authorId") in dawah and p.get("date", "") >= lim and 150 <= len(p.get("text", "")) <= 1300 and p["id"] not in used and not re.search(r"https?://|حزب|انتخاب|مرشح|سمير مصطفى|" + FIQH, p["text"]) and not re.search(NOAGE, p["text"]) and re.search(YW, p["text"])]
@@ -161,7 +161,9 @@ def main():
         B.append({"t": "event", "id": "hadath", "title": "حدث وتعليق", "ic": "🗞️", "lead": "من أحدث ما كتبه مشايخنا في شأن يهم الشباب:", "txt": e["text"].strip(), "by": AU[e["authorId"]]["name"], "date": e["date"], "src": {"l": "من منشورات الشيخ", "u": "#/post/" + e["id"]}, "ask": "ناقش مع أصدقائك: ما الذي تستطيع فعله أنت في هذا الأمر؟"})
     PS = P[:3]
     for p in PS: used.add(p["id"])
-    if PS: B.append({"t": "posts", "id": "manshurat", "title": "من منشورات المشايخ", "ic": "📱", "lead": "كلمات كتبها مشايخنا هذا الشهر، كأنها رسالة إليك", "items": [{"txt": p["text"].strip(), "by": AU[p["authorId"]]["name"], "date": p["date"], "u": "#/post/" + p["id"]} for p in PS]})
+    # «علمني شيخي»: فقرة ثابتة في كل عدد كما في المجلة الورقية، نصائح المشايخ بنصها من منشوراتهم (الأقصر أولًا)
+    PS.sort(key=lambda p: len(p["text"]))
+    if PS: B.append({"t": "shaykh", "id": "allamani", "title": "علمني شيخي", "ic": "🎓", "lead": "نصائح كتبها مشايخنا هذا الشهر، كأنها رسالة إليك", "items": [{"txt": p["text"].strip(), "by": AU[p["authorId"]]["name"], "date": p["date"], "u": "#/post/" + p["id"]} for p in PS]})
     # ٥) ركن الفتيات وركن الشباب
     x, t = pick(lambda x: x.get("tp") in ("at8", "at9", "at5") and not isf(x), W(GIRL))
     if x: B.append({"t": "art", "id": "fatayat", "title": "ركن الفتيات: " + x["t"], "ic": "🌸", "g": "g", "txt": excerpt(t, 800), "by": AU.get(x["a"], {}).get("name", ""), "src": {"l": x["t"], "u": "#/book/" + x["id"]}})
