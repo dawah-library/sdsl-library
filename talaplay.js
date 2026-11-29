@@ -60,11 +60,11 @@ const TPLAY = (() => {
     ["rawi", "راوي الحديث", "من الصحابي الذي روى هذا الحديث؟", "👤"],
     ["sura", "من أي سورة؟", "اقرأ الآية من جزء عمّ واعرف سورتها", "🕌"],
     ["nazm", "أكمل البيت", "من «تحفة الأطفال» في التجويد: اختر تكملة البيت", "🎵"],
-    ["exer", "تمارين الأساس والبنيان", "أسئلة دروس كتابي الأساس والبنيان مع إجاباتها المعتمدة", "📚"],
+    ["exer", "مسابقة دروس الأساس والبنيان", "أسئلة اختيار من دروس الأساس والبنيان بإجاباتها المعتمدة", "📚"],
     // ألعاب لغوية (ولمتعلمي العربية من غير الناطقين بها): إجاباتها من نصوص المكتبة نفسها
-    ["gharib", "معنى الكلمة", "كلمات من جزء عمّ ومعناها من «السراج في غريب القرآن»", "🔤"],
-    ["haraka", "الحركة الصحيحة", "اختر ضبط آخر الكلمة كما في المصحف", "ـَ"],
-    ["tartib", "رتّب الآية", "أيّ ترتيب للكلمات هو الآية كما في المصحف؟", "🧩"],
+    ["gharib", "معنى الكلمة", "كلمات من جزء عمّ ومعناها من «السراج في غريب القرآن»", "📘"],
+    ["haraka", "ضبط آخر الكلمة", "اختر حركة آخر الكلمة كما في المصحف", "ـَ"],
+    ["tartib", "رتّب كلمات الآية", "أيّ ترتيب للكلمات هو الآية كما في المصحف؟", "🧩"],
     ["jarr", "حرف الجر", "اعرف حرف الجر في جمل من مقالات مشايخ الدعوة", "🔗"],
     // ألغاز علمية وثقافية (طلب المدير، ٢١ نوفمبر): data/tala-riddles.json
     ["lughz", "ألغاز علمية وثقافية", "ألغاز ممتعة في العلوم والثقافة واللغة والمعرفة الإسلامية", "🧠"]];
@@ -215,7 +215,7 @@ const TPLAY = (() => {
     T.best = T.best || {}; const bk = G.g + G.k, best = T.best[bk] || 0, nb = sc > best; if (nb) T.best[bk] = sc; saveS();
     view(CTX.head(name(G.g), true) + `<div class="tpwin"><div class="tpbig">${r >= .9 || (G.end && sc >= 12) ? "🏆" : r >= .6 || (G.end && sc >= 6) ? "🥈" : "🌱"}</div><h2>${G.end ? "انتهى السباق!" : "انتهت الجولة!"}</h2>${stars ? `<p class="tpcongrats">${esc(TSFX.text("done"))}</p>` : ""}
       <p class="tpscore">${AR(sc)} ${G.end ? "إجابة صحيحة في دقيقة" : "من " + AR(n)}</p><p>${"⭐".repeat(stars) || "حاول مرة أخرى، ستنجح بإذن الله!"}</p>${nb && best ? `<p class="tpfire">🎊 رقم قياسي جديد! (السابق ${AR(best)})</p>` : best && !nb ? `<p class="mut">أفضل نتيجة لك: ${AR(best)}</p>` : ""}
-      <div class="row" style="justify-content:center">${G.g !== "daily" ? `<a class="btn p" href="#/talaea/games?g=${G.g}&k=${G.k}&r=${Date.now()}">🔁 مرة أخرى</a>` : ""}<a class="btn" href="#/talaea">🌟 كل الألعاب</a></div></div></div>`);
+      <div class="row" style="justify-content:center">${G.g !== "daily" ? `<a class="btn p" href="#/talaea/games?g=${G.g}&k=${G.k}&r=${Date.now()}">🔁 مرة أخرى</a>` : ""}<a class="btn" href="#/talaea/games">🌟 كل الألعاب</a></div></div></div>`);
   }
   document.addEventListener("click", e => { const el = e.target.closest("[data-act^=tp-]"); if (!el || !G) return; if (el.dataset.act === "tp-ans") answer(el); else if (el.dataset.act === "tp-next") { G.i++; draw(); } });
   return { GAMES, has, run, font };
