@@ -214,7 +214,13 @@
 /style.css
   Cache-Control: public, max-age=60, must-revalidate
 
+/support.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /tala.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/talahifz.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /talahome.js
