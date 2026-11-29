@@ -120,7 +120,7 @@ async function runSource(s, ctx) {
       // فيسبوك: لا يُنشر عنوان مقطع مرئي وحده؛ ويُقبل المقطع إن صحبه منشور يتحدث عنه أو يلخصه (قرار المدير ٢١ نوفمبر)
       const fbClean = s.type === "facebook" ? text.replace(/https?:\/\/\S+/g, " ").replace(/#[^\s#]+/g, " ").replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F*>_~]/gu, " ").replace(/\s+/g, " ").trim() : text;
       const vidTitle = s.type === "facebook" && ((en.video && fbClean.length < 120) || (/\s[|｜]\s/.test(fbClean) && fbClean.length < 250) || (/فيديو|مقطع|حلقة|محاضرة|خطبة|بث مباشر/.test(fbClean) && fbClean.length < 80) || (fbClean.length < 150 && (s.author || "").split(/\s+/).pop().length > 2 && new RegExp((s.author || "").split(/\s+/).pop() + "\\s*$").test(fbClean))); // عنوان يُختم باسم الشيخ
-      const reason = /^(تهنئة|تعزية)|بخالص العزاء/.test(title) ? "تهنئة/تعزية" : (s.skipRx && new RegExp(s.skipRx).test(title)) ? "خارج النطاق (خبر/مقطع)" : vidTitle ? "عنوان مقطع مرئي بلا منشور يصحبه" : fbClean.length < (s.minChars || 600) ? "بلا نص كافٍ (مقطع مرئي أو صوتي)" : "";
+      const reason = /^(تهنئة|تعزية)|بخالص العزاء/.test(title) ? "تهنئة/تعزية" : (s.skipRx && new RegExp(s.skipRx).test(title)) || (s.skipTextRx && new RegExp(s.skipTextRx, "i").test(text.slice(0, 1500))) ? "خارج النطاق (خبر/مقطع)" : vidTitle ? "عنوان مقطع مرئي بلا منشور يصحبه" : fbClean.length < (s.minChars || 600) ? "بلا نص كافٍ (مقطع مرئي أو صوتي)" : "";
       if (!reason && s.authorRx && !new RegExp(s.authorRx).test(author + " " + text.slice(0, 300))) { skipped++; continue; } // مصدر مخصوص بكتّاب بأعينهم (مثل مقالات الطلائع)
       if (reason) { skipped++; continue; }
       // التكرار: في الفهرس القائم (مصادر أخرى) أو في قائمة المراجعة

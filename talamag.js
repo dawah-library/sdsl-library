@@ -166,7 +166,7 @@ const TMAG = (() => {
   // مشاركة الأعضاء: تُحفظ في post_comments بالمعرّف tmag:sub، ولا يراها إلا المشرف
   // ركن «من صفحة المجلة»: أحدث فقرات صفحة «تحت العشرين» على فيسبوك (data/tala-mag/fb.json؛ فقرات المجلة دون التذكيرات والإعلانات)، ومنشورها الكامل في قسم المنشورات
   async function fbCorner() {
-    const F = (await getj("fb.json")) || { items: [] }, L = (F.items || []).filter(x => x.mag !== false).slice(0, 6);
+    const F = (await getj("fb.json")) || { items: [] }, L = (F.items || []).filter(x => x.mag === true).slice(0, 6);
     if (!L.length) return "";
     return `<section class="tmfbc"><h3>📘 من صفحة المجلة</h3><p class="mut">أحدث ما نشرته صفحة «تحت العشرين»، ويُجمع آليًّا هنا وفي قسم المنشورات.</p>
       <div class="tmposts">${L.map(x => `<article class="tmpost"><header><span class="av">٢٠</span><b>${esc(x.sec || "تحت العشرين")}</b>${x.d ? `<small>${fmtD(x.d)}</small>` : ""}</header>${body(x.text, 320)}<a class="tmsrc" href="#/post/fbta7tel20${esc(x.k)}">في قسم المنشورات ←</a></article>`).join("")}</div>

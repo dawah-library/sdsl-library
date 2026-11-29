@@ -456,8 +456,9 @@ def fbsync():
            "أخرج JSON فقط: {\"r\": {\"<k>\": {\"mag\": true|false, \"sec\": \"اسم الفقرة\", \"t\": \"عنوان قصير\"}}}\n\n" + "\n\n".join("[%s] %s" % (p["k"], p["text"][:800]) for p in new))
     rr = (r or {}).get("r", {}) if isinstance(r, dict) else {}
     for p in new:
-        c = rr.get(p["k"], {}); side = bool(re.search(r"ندوة|لقاء|محاضرة|يتشرف|ندعوكم|موعدنا|بث مباشر|تذكير|لا تنس", p["text"][:200]))
-        bank["items"].insert(0, {"k": p["k"], "u": p.get("u", ""), "t": c.get("t") or p["text"].split("\n")[0][:80], "sec": c.get("sec", ""), "mag": bool(c["mag"]) if "mag" in c else not side,
+        src = next((x for x in (J(D("sources.json"), {"sources": []}) or {"sources": []})["sources"] if x["id"] == FB_SRC), {})
+        c = rr.get(p["k"], {}); side = bool(re.search(src.get("skipTextRx") or r"ندوة|لقاء|محاضرة|يتشرف|ندعوكم|موعدنا|بث مباشر|تذكير|لا تنس", p["text"][:1500], re.I))
+        bank["items"].insert(0, {"k": p["k"], "u": p.get("u", ""), "t": c.get("t") or p["text"].split("\n")[0][:80], "sec": c.get("sec", ""), "mag": (bool(c["mag"]) if "mag" in c else True) and not side,  # الإعلانات والتذكيرات لا تُعد فقرات مجلة ولو صنّفها النموذج كذلك
                                  "d": datetime.datetime.fromtimestamp(p["t"], datetime.timezone.utc).date().isoformat() if p.get("t") else "", "text": p["text"][:4000]})
     jw(FBP, bank); return len(new)
 
