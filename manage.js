@@ -514,10 +514,12 @@ const MG = (() => {
          <input name="t" value="${esc(x.t)}"><input name="an" value="${esc(x.author || "")}" placeholder="اسم المؤلف الجديد">${x.to === "posts" ? `<label class="mut">📘 منشور فيسبوك — تاريخ نشره على صفحة الكاتب: <input name="d" type="datetime-local" value="${esc(String(x.d || "").length > 10 ? new Date(x.d).toISOString().slice(0, 16) : (x.d || "") + (x.d ? "T12:00" : ""))}"></label>${x.img ? `<img src="${esc(x.img)}" alt="" style="max-height:120px">` : ""}` : ""}` : `<em class="tag">${x.st === "approved" ? "اعتُمد: " + esc(x.aid || "") : "رُفض" + (x.why ? ": " + esc(x.why) : "")}</em>`}</span>
         ${st === "pending" ? `<span><button class="btn p s" name="go" value="ok">اعتماد ونشر</button><button class="btn s" name="go" value="no">رفض</button></span>` : ""}</form>`).join("") || '<p class="note">لا شيء هنا.</p>'}</div>
      <h3>المصادر (بترتيب الأولوية)</h3><p class="mut">حدّد رابط قائمة المقالات لكل مصدر ثم فعّله؛ يُراجَع يوميًا، ويُسجَّل وقت آخر مراجعة ونتيجتها. تعديل المصادر يشغّل الاستجلاب فورًا.</p>
-     <div class="mglist">${(SD.sources || []).map((x, i) => `<form class="mgrow" data-form="mgsrc" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(COL[x.col] || x.col)}</em> ${x.lic === "link" ? '<em class="tag">ملخص ورابط</em>' : ""}<br>
+     <form class="card" data-form="mgsrcadd" id="mgsrcadd"><b>إضافة موقع إلى «${esc(COL.ithra)}»</b><p class="mut">الصق رابط الموقع واضغط «إضافة»: يُكتشف اسمه وطريقة جلب مقالاته وأبحاثه آليًّا (ووردبريس، RSS، خريطة الموقع، روابط الرئيسية)، ويبدأ استجلابه فورًا بالتوازي مع غيره من المواقع المضافة، ثم يدخل الاستجلاب الدوري مع المصادر الإثرائية الأخرى. تُنشر مواده كاملة مع بيان المصدر ورابطه الأصلي.</p>
+      <div class="row"><input name="u" required dir="ltr" maxlength="300" placeholder="https://example.org" style="flex:1"><button class="btn p">إضافة</button></div><span id="mgsrcst" class="mut" role="status"></span></form>
+     <div class="mglist">${(SD.sources || []).map((x, i) => [x, i]).filter(([x]) => x.type !== "facebook").map(([x, i]) => `<form class="mgrow" data-form="mgsrc" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(COL[x.col] || x.col)}</em> ${x.lic === "link" ? '<em class="tag">ملخص ورابط</em>' : ""}<br>
        <span class="mut">${x.state && x.state.lastRun ? "آخر مراجعة " + new Date(x.state.lastRun).toLocaleString("ar-EG") + (x.state.last ? ` — جديد ${toAr(x.state.last.added)}، متخطى ${toAr(x.state.last.skipped)}، أخطاء ${toAr(x.state.last.errs)}` : "") : "لم يُراجَع بعد"}${x.note ? " • " + esc(x.note) : ""}</span>
        <input name="base" value="${esc(x.base || "")}" placeholder="رابط الموقع (يُكتشف آليًا: ووردبريس، RSS، خريطة الموقع، الرئيسية)"><input name="lists" value="${esc((x.lists || []).join(" "))}" placeholder="روابط قوائم مقالات إضافية (اختياري)">${x.state && x.state.mode ? `<span class="mut">طريقة الجلب: ${esc(x.state.mode)}</span>` : ""}</span>
-       <span><label class="inl"><input type="checkbox" name="on"${x.on !== false && ((x.lists || []).length || x.base) ? " checked" : ""}${x.id === "salafvoice" ? " disabled" : ""}> مفعّل</label><button class="btn s">حفظ</button></span></form>`).join("")}</div>
+       <span><label class="inl"><input type="checkbox" name="on"${x.on !== false && ((x.lists || []).length || x.base) ? " checked" : ""}${x.id === "salafvoice" ? " disabled" : ""}> مفعّل</label><button class="btn s" name="go" value="save">حفظ</button>${x.id === "salafvoice" ? "" : `<button class="btn s" name="go" value="del" title="يوقف الاستجلاب منه ويزيله من القائمة؛ ولا تُحذف المواد المنشورة منه">حذف الموقع</button>`}</span></form>`).join("")}</div>
      <h3>حسابات فيسبوك</h3><p class="mut">اختر الصفحات والحسابات التي تُستجلب منشوراتها، فتدخل هذه القائمة للمراجعة قبل النشر. يجري الجلب عبر واجهة فيسبوك الرسمية (Graph API) برمز من الصفحة يُحفظ سرًّا في GitHub باسم <code>FB_TOKENS</code> ({"معرّف الحساب": "الرمز"})، ولا يُستعمل الزحف على فيسبوك. الحسابات الشخصية والصفحات التي لم تمنح رمزًا تُضاف منشوراتها يدويًّا من النموذج الثاني.</p>
      <div class="mglist">${(SD.sources || []).map((x, i) => [x, i]).filter(([x]) => x.type === "facebook").map(([x, i]) => `<form class="mgrow" data-form="mgfb" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(({ page: "صفحة", person: "شخصية", group: "مجموعة" })[x.kind] || "صفحة")}</em> <em class="tag">${esc(COL[x.col] || x.col)}</em>${x.lic === "link" ? ' <em class="tag">ملخص ورابط</em>' : ""} <em class="tag">${(x.to || "posts") === "posts" ? "→ المنشورات" : "→ المقالات"}</em>${x.auto ? ' <em class="tag">نشر تلقائي</em>' : ""}<br><span class="mut">${esc(x.fb)}${x.author ? " • المؤلف: " + esc(x.author) : ""} • ${x.state && x.state.lastRun ? "آخر مراجعة " + new Date(x.state.lastRun).toLocaleString("ar-EG") + (x.state.last ? " — جديد " + toAr(x.state.last.added) : "") : "لم يُراجَع بعد"}${x.state && x.state.mode === "fb-notoken" ? " • ⚠️ لا رمز لهذا الحساب بعد" : ""}</span></span>
        <span><label class="inl"><input type="checkbox" name="on"${x.on !== false ? " checked" : ""}> مفعّل</label><button class="btn s" name="go" value="save">حفظ</button><button class="btn s" name="go" value="del">إزالة الحساب</button></span></form>`).join("") || '<p class="mut">لا حسابات بعد.</p>'}</div>
@@ -561,9 +563,29 @@ const MG = (() => {
       toast("نُشرت المادة."); route();
     } catch (e) { alert(e.message); }
   }
-  async function srcSave(f) {
-    const i = +f.dataset.i, lists = f.lists.value.split(/\s+/).filter(u => /^https:\/\//.test(u)), base = /^https:\/\//.test(f.base.value.trim()) ? f.base.value.trim() : "", on = f.on.checked && (lists.length > 0 || !!base);
-    try { await GH.editJSON(SP, o => { const x = o.sources[i]; x.lists = lists; x.base = base; x.on = on; return o; }, "مصادر الاستجلاب: " + (SD.sources[i] || {}).name, false); toast(on ? "حُفظ وفُعّل، ويبدأ الاستجلاب خلال دقائق." : "حُفظ."); route(); } catch (e) { alert(e.message); }
+  // إضافة موقع بالرابط وحده: المعرّف من النطاق، والاسم يُكتشف عند أول استجلاب (autoName)؛ والدفع إلى data/sources.json يشغّل sources.yml للمواقع الجديدة فورًا
+  async function srcAdd(f) {
+    const st = $("#mgsrcst"); let raw = f.u.value.trim(); if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+    let u; try { u = new URL(raw); } catch (e) { return toast("الرابط غير صحيح."); }
+    if (!/^https?:$/.test(u.protocol) || !/\./.test(u.hostname)) return toast("الرابط غير صحيح.");
+    const host = u.hostname.replace(/^www\./, "").toLowerCase(), base = u.origin, page = u.pathname.replace(/\/+$/, "") ? u.origin + u.pathname + u.search : "";
+    const same = (SD.sources || []).find(x => x.base && (() => { try { return new URL(x.base).hostname.replace(/^www\./, "").toLowerCase() === host; } catch (e) { return false; } })());
+    if (same) return toast("الموقع مضاف من قبل: " + same.name);
+    const id = ("s-" + host.replace(/[^a-z0-9]+/g, "-")).replace(/-+$/, "").slice(0, 40) || "s-" + Date.now().toString(36);
+    const src = { id, name: host, col: "ithra", lic: "", on: true, auto: true, base, lists: page ? [page] : [], autoName: true, perRun: 30, delayMs: 2000, added: today(), note: "أضافته الإدارة بالرابط من «إضافة موقع»" };
+    st.textContent = "جارٍ الإضافة…";
+    try { await GH.editJSON(SP, o => { o.sources = o.sources || []; if (!o.sources.some(x => x.id === id)) o.sources.push(src); return o; }, "إضافة موقع إلى المصادر الإثرائية: " + host, false);
+      await log({ op: "file", kind: "source", ids: [id], changes: [{ id, kind: "source", field: "create", from: null, to: base }], note: "إضافة موقع للاستجلاب: " + host });
+      toast("أُضيف «" + host + "»، وبدأ استجلابه الآن؛ يظهر اسمه وما جُلب منه هنا بعد دقائق."); route(); } catch (e) { st.textContent = ""; alert(e.message); }
+  }
+  async function srcSave(f, go) {
+    const i = +f.dataset.i, x0 = SD.sources[i]; if (!x0) return;
+    if (go === "del") { if (x0.id === "salafvoice" || !confirm("حذف «" + x0.name + "» من المواقع التي يُستجلب منها؟\nيتوقف الاستجلاب منه، ولا تُحذف المواد المنشورة منه.")) return;
+      try { await GH.editJSON(SP, o => { const k = o.sources.findIndex(y => y.id === x0.id); if (k >= 0) o.sources.splice(k, 1); return o; }, "حذف موقع من الاستجلاب: " + x0.name, false);
+        await log({ op: "file", kind: "source", ids: [x0.id], changes: [{ id: x0.id, kind: "source", field: "delete", from: x0.base || x0.name, to: null }], note: "حذف موقع من الاستجلاب: " + x0.name });
+        toast("حُذف الموقع من الاستجلاب."); route(); } catch (e) { alert(e.message); } return; }
+    const lists = f.lists.value.split(/\s+/).filter(u => /^https:\/\//.test(u)), base = /^https:\/\//.test(f.base.value.trim()) ? f.base.value.trim() : "", on = f.on.checked && (lists.length > 0 || !!base);
+    try { await GH.editJSON(SP, o => { const x = o.sources.find(y => y.id === x0.id); if (!x) return o; x.lists = lists; x.base = base; x.on = on; return o; }, "مصادر الاستجلاب: " + (SD.sources[i] || {}).name, false); toast(on ? "حُفظ وفُعّل، ويبدأ الاستجلاب خلال دقائق." : "حُفظ."); route(); } catch (e) { alert(e.message); }
   }
 
   // ===== حسابات فيسبوك (data/sources.json: type=facebook) يجلبها tools/source-import.js عبر Graph API برمز FB_TOKENS =====
@@ -767,7 +789,8 @@ const MG = (() => {
     else if (f.dataset.form === "mgvord") saveOrd(f);
     else if (f.dataset.form === "mgretry") retry(f);
     else if (f.dataset.form === "mgimp") impDecide(f, (e.submitter && e.submitter.value) || "ok");
-    else if (f.dataset.form === "mgsrc") srcSave(f);
+    else if (f.dataset.form === "mgsrc") srcSave(f, (e.submitter && e.submitter.value) || "save");
+    else if (f.dataset.form === "mgsrcadd") srcAdd(f);
     else if (f.dataset.form === "mgfbadd") fbAdd(f);
     else if (f.dataset.form === "mgfb") fbEdit(f, (e.submitter && e.submitter.value) || "save");
     else if (f.dataset.form === "mgfbpost") fbPost(f);

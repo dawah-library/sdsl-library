@@ -4,7 +4,7 @@
 // — يحفظ المصدر الأصلي ورابطه وتاريخ النشر (ب4-11)، ويمنع التكرار داخل المصدر وبين المصادر بالعنوان والنص (ب4-8، ب4-37، ب4-38)،
 //   ويتخطى التهاني والتعازي والأخبار والمقاطع المرئية بلا نص (ب4-9، ب4-10)، ويسجّل وقت المراجعة ونتائجها وأخطاءها (ب4-35، ب4-41، ب4-42).
 // المصادر وإعداداتها في data/sources.json (تُعدَّل من الإدارة)؛ المصدر الموقوف أو المحجوب (403) يُسجَّل ولا يوقف غيره.
-// الاستخدام: node tools/source-import.js [معرّف_المصدر | fb لحسابات فيسبوك وحدها]
+// الاستخدام: node tools/source-import.js [معرّف_المصدر | معرّفات,بفواصل | fb لحسابات فيسبوك وحدها | new للمواقع المضافة حديثًا]
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), DATA = path.join(ROOT, "data");
 const SRC = path.join(DATA, "sources.json"), Q = path.join(DATA, "import-review.json"), IDX = path.join(DATA, "articles", "index.json");
@@ -101,8 +101,19 @@ async function discover(s, ctx, L) {
   return out;
 }
 
+// اسم الموقع المضاف من «إضافة موقع» بالرابط وحده (autoName): من og:site_name أو واجهة ووردبريس أو عنوان الرئيسية، مرة واحدة
+async function siteName(s, L) {
+  const base = (s.base || "").replace(/\/$/, ""); if (!base) return;
+  let n = "";
+  try { const j = JSON.parse(await get(base + "/wp-json", 1)); n = decode(String(j.name || "")).trim(); } catch (e) { }
+  if (!n) try { const h = await get(base + "/", 1); n = meta(h, "og:site_name") || decode(((h.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "")).replace(/\s+/g, " ").trim().split(/\s+[|\-–—»:]\s+/)[0]; } catch (e) { }
+  n = n.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (n && /[\u0600-\u06FFA-Za-z]/.test(n)) { s.name = n; if (!s.siteSuffix) s.siteSuffix = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); L("اسم الموقع: " + n); delete s.autoName; } // وإن تعذر بقي الاسم النطاقَ وأُعيدت المحاولة في الاستجلاب التالي
+}
+
 async function runSource(s, ctx) {
   const st = s.state || (s.state = {}), log = []; const L = m => { log.push(m); console.log(`[${s.id}] ${m}`); };
+  if (s.autoName) await siteName(s, L);
   const seen = new Set(st.seen || []); let added = 0, skipped = 0, errs = 0;
   const ents = await discover(s, ctx, L), links = ents.map(e => e.u);
   st.mode = ents.mode || st.mode; if (ents.err) errs++;
@@ -146,7 +157,15 @@ async function runSource(s, ctx) {
   const res = [];
   // المصادر الإثرائية (col=ithra) تُجدَّد أسبوعيًا يوم الجمعة (UTC) بدل اليوم؛ ويبقى التشغيل اليدوي أو بمعرّف المصدر متاحًا في أي وقت
   const ev = process.env.GITHUB_EVENT_NAME || "", ithraDue = !!only || !ev || ev === "workflow_dispatch" || new Date().getUTCDay() === 5;
-  for (const s of conf.sources) { if (s.to === "talamag") continue; /* مصدر مخصوص لبنك المجلة وحده (to=talamag)؛ وصفحة «تحت العشرين» نفسها to=posts فتُنشر في المنشورات وتُجمع للمجلة معًا */ if (only && (only === "fb" ? s.type !== "facebook" : s.id !== only)) continue; if (s.col === "ithra" && !ithraDue) { res.push({ id: s.id, weekly: true }); continue; } if (s.on === false || !((s.lists || []).length || s.base || s.type === "facebook")) { res.push({ id: s.id, off: true }); continue; } res.push(await runSource(s, ctx)); }
+  // only: معرّف مصدر، أو عدة معرّفات بفواصل، أو fb (حسابات فيسبوك)، أو new (المصادر المضافة التي لم تُراجَع بعد — تعمل فور إضافتها)
+  const ids = only && !/^(fb|new)$/.test(only) ? new Set(only.split(",")) : null, isNew = s => s.type !== "facebook" && !(s.state && s.state.lastRun);
+  const run = [];
+  for (const s of conf.sources) { if (s.to === "talamag") continue; /* مصدر مخصوص لبنك المجلة وحده (to=talamag)؛ وصفحة «تحت العشرين» نفسها to=posts فتُنشر في المنشورات وتُجمع للمجلة معًا */ if (only && (only === "fb" ? s.type !== "facebook" : only === "new" ? !isNew(s) : !ids.has(s.id))) continue; if (s.col === "ithra" && !ithraDue) { res.push({ id: s.id, weekly: true }); continue; } if (s.on === false || !((s.lists || []).length || s.base || s.type === "facebook")) { res.push({ id: s.id, off: true }); continue; } run.push(s); }
+  // بالتوازي: كل موقع في مسار مستقل (بمهلته بين الطلبات)، حتى ٨ مواقع معًا؛ وحسابات فيسبوك في مسار واحد متتابع (حد واجهة فيسبوك)
+  const fb = run.filter(s => s.type === "facebook"), web = run.filter(s => s.type !== "facebook"), lanes = [async () => { for (const s of fb) res.push(await runSource(s, ctx)); }];
+  let k = 0; const POOL = Math.min(8, web.length);
+  for (let i = 0; i < POOL; i++) lanes.push(async () => { while (k < web.length) { const s = web[k++]; try { res.push(await runSource(s, ctx)); } catch (e) { ctx.errors.push({ src: s.id, url: s.base || "", err: e.message }); res.push({ id: s.id, err: e.message }); } } });
+  await Promise.all(lanes.map(f => f()));
   ctx.q.items = ctx.q.items.slice(-3000); ctx.q.errors = ctx.errors.slice(-200); ctx.q.lastRun = new Date().toISOString(); ctx.q.results = res;
   // ترقية المنشور ملخصًا إلى النص الكامل حين يصير مصدره «كاملًا» (lic فارغ): يُجلب نص كل مادة من رابطها مرة واحدة
   const full = new Map(conf.sources.filter(s => s.col === "ithra" && s.lic !== "link" && s.on !== false).map(s => [s.id, s])); let up = 0;
