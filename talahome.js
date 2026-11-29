@@ -67,12 +67,25 @@ const TLH = (() => {
     const qHtml = Q ? qCard(Q, k, SN) : '<p class="mut">تُضاف أسئلة مرحلتك قريبًا.</p>';
     ctx.view_(ctx.head(S0[1]) + `<section class="tlh"><div class="tlhtop"><div class="tlhav">${kd && kd.av ? esc(kd.av) : S0[3]}</div><div><b>أهلًا${kd && kd.name ? " يا " + esc(kd.name) : " بك"}</b><small>${S0[1]} • ${S0[2].split(" • ")[0]}</small></div>
         ${kd ? "" : `<button class="lnk" data-tlh="change">تغيير المرحلة</button>`}</div>
-      ${next}
+      ${next}${k === "t4" ? await weekCard() : ""}
       <div class="tlhgrid">${T.map(([i, n, h, dot]) => `<a class="tlhtile" href="${h}"><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`).join("")}</div>
       ${pathHtml}
       <h4 id="tlhq">سؤال اليوم</h4><div id="tlhqb">${qHtml}</div>
       <h4>تقدمك هذا الأسبوع</h4><p class="mut">${sts.n ? `${toAr(sts.n)} سؤالًا • ${toAr(sts.ok)} صحيحة${best ? ` • أقوى أبوابك «${esc(SN[best] || best)}»` : ""}${weak && weak !== best ? `، ونقترح أن تراجع «${esc(SN[weak] || weak)}»` : ""}.` : "أجب عن سؤال اليوم ليبدأ سجل تقدمك."}</p>
       </section></div>`);
+  }
+  /* «تحدي الأسبوع» للمرحلة الكبرى (طلب المدير بالتجديد المستمر للأنشطة، ٢٩ نوفمبر): يتجدد كل سبت تلقائيًّا لكل ابن على حدة، من نشاط دروس «البداية»
+     المعتمدة ومسائلها للنقاش (index.json: na/oq)، ومن بنود «ما لا يسع المسلم جهله» (fard.json)؛ ولا يعود ما أنجزه حتى ينجز الكل. */
+  async function weekCard() {
+    const idx = (await getB("index.json")) || { lessons: {} }, plan = await getB("plan.json"), F = await fardD(), s = st(), W = s.wk = s.wk || [];
+    const T = {}; ((plan && plan.parts) || []).forEach(p => p.lessons.forEach(l => T[l.id] = l.t));
+    const pool = Object.entries(idx.lessons).filter(([id, x]) => x.st === "ok" && (x.na || x.oq)).map(([id, x]) => ({ id: "l:" + id, t: T[id] || id, a: x.na, q: x.oq, h: "#/talaea/bidaya?l=" + id }))
+      .concat((F.items || []).map(x => ({ id: "f:" + x.id, t: x.t, a: "راجع هذا البند مما لا يسع المسلم جهله في دروسه، ثم اكتب في ورقة ما الذي يجب عليك فيه، وطبّق منه شيئًا هذا الأسبوع.", q: "قال " + (((F.basis || {})[x.b[0]] || {}).who || "") + ": «" + x.q + "» — ناقش مع والديك: كيف يظهر هذا في يومك؟", h: "#/talaea/bidaya?fard=1#" + x.id })));
+    if (!pool.length) return "";
+    const wk = Math.floor((Date.now() / 864e5 + 2) / 7), left = pool.filter(x => !W.includes(x.id)), P = left.length ? left : pool;
+    let x = s.wkc && s.wkc.w === wk && pool.find(y => y.id === s.wkc.id); if (!x) { x = P[hash(wk + ":" + ((S.tala || {}).cur || "")) % P.length]; s.wkc = { w: wk, id: x.id }; } const dn = W.includes(x.id);
+    return `<div class="tlhweek card"><small>🗓️ تحدي الأسبوع — يتجدد كل سبت</small><h3><a href="${x.h}">${esc(x.t)}</a></h3>${x.a ? `<p>🛠️ ${esc(x.a)}</p>` : ""}${x.q ? `<p class="mut">💬 ${esc(x.q)}</p>` : ""}
+      <div class="row">${dn ? '<span class="tag">✓ أنجزته — أحسنت</span>' : `<button class="btn p s" data-tlh="wkdone" data-id="${esc(x.id)}">✓ أنجزت التحدي</button>`}<span class="mut">أنجزت ${toAr(W.length)} تحديًا</span></div></div>`;
   }
   function qCard(Q, k, SN) {
     const a = answered(Q), opts = Q.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : (Q.o || []).map((o, i) => [String(i), o]);
@@ -143,6 +156,7 @@ const TLH = (() => {
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-tlh]"); if (!b) return; e.preventDefault(); const a = b.dataset.tlh, s = st();
     if (a === "stage") { s.stage = b.dataset.k; save(); location.hash = "#/talaea"; if (typeof route === "function") route(); return; }
+    if (a === "wkdone") { s.wk = s.wk || []; if (!s.wk.includes(b.dataset.id)) s.wk.push(b.dataset.id); const T = S.tala = S.tala || { stars: 0, done: {} }; T.stars = (T.stars || 0) + 3; save(); toast("⭐⭐⭐ أحسنت! يتجدد التحدي السبت القادم"); if (typeof route === "function") route(); return; }
     if (a === "change") { location.hash = "#/talaea?stage=1"; return; }
     if (a === "done") { const k = b.dataset.k; s.done[k] = s.done[k] || []; if (!s.done[k].includes(b.dataset.id)) s.done[k].push(b.dataset.id); save(); toast("أحسنت! انتقل إلى الدرس التالي ⭐"); if (typeof route === "function") route(); return; }
     if (a === "ans") { const box = b.closest(".tlhq"), k = box.dataset.k, D = await data(), Q = todayQ(D, k); if (!Q || answered(Q)) return;
