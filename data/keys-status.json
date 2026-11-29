@@ -30,14 +30,14 @@
     "rej": 598
    },
    {
-    "n": "gemini-flash-latest",
-    "ok": 31,
-    "rej": 564
-   },
-   {
     "n": "gemini-3.7-flash",
     "ok": 9,
     "rej": 586
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 31,
+    "rej": 564
    },
    {
     "n": "gemini-flash-lite-latest",
@@ -99,9 +99,9 @@
   ]
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:326440",
-  "gemini-3.1-flash-tts-preview": "ok:225280",
-  "gemini-2.5-flash-preview-tts": "ok:215744"
+  "gemini-3.8-flash-tts": "ok:331560",
+  "gemini-3.1-flash-tts-preview": "ok:209920",
+  "gemini-2.5-flash-preview-tts": "ok:182464"
  },
  "models": [
   "gemini-2.5-flash",
@@ -156,7 +156,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-11-29T15:52Z",
+ "at": "2026-11-29T15:56Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
