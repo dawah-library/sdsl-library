@@ -2476,3 +2476,4 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .hfblank{display:inline-block;min-width:60px;border-bottom:3px dashed #6b5ca5}.hfok{background:#c8f2d6!important}.hfno{background:#ffd9d9!important}
 .hflv .chip.x{background:var(--ac,#0b4f43);color:#fff;border-color:transparent}.hflv .chip{min-height:40px;display:flex;align-items:center;justify-content:center}
 .ithsite.lonly{opacity:.8;border-style:dashed}
+.hdbox{padding:14px 16px;border:1px solid #e3e0f0;border-radius:12px;background:#fffdf7;font-size:1.35em;line-height:2.3;margin:10px 0}.hdbox .mt{margin:0}.hdbox .tsw{display:inline}
