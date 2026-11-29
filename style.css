@@ -2427,3 +2427,9 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .trkgoal,.trknote{width:100%;box-sizing:border-box;padding:8px;border:1px solid #cfe4dc;border-radius:8px;margin:.3rem 0;font:inherit}.trknote{min-height:70px}
 .trkbars{display:flex;gap:2px;align-items:flex-end;height:120px}.trkbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;text-decoration:none;color:#5b6b66}.trkbar i{display:block;width:100%;background:#0f8a6d;border-radius:3px 3px 0 0;min-height:2px}.trkbar small{font-size:.55rem}
 .trklist{list-style:none;padding:0;margin:0}.trklist li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3ece8}
+
+#welcard{position:fixed;z-index:9000;left:10px;right:10px;bottom:76px;max-width:460px;margin:0 auto;background:#0f4f43;color:#fff;border-radius:16px;padding:12px 14px 12px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.3);direction:rtl}
+#welcard .welt{flex:1;display:flex;flex-direction:column;gap:4px;font-size:.92rem;line-height:1.6}#welcard .welt a{color:#bfe9dc;font-size:.75rem}
+#welcard .welp{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#e8b94a;color:#1b2a26;font-size:1.3rem;cursor:pointer}
+#welcard .welx{position:absolute;top:4px;left:6px;border:0;background:transparent;color:#cfe;font-size:1rem;cursor:pointer;padding:6px}
+.welrow{padding:8px 0;border-bottom:1px dashed #cfe4dc}.welrb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}.welpg{display:flex;flex-wrap:wrap;gap:8px}
