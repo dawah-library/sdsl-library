@@ -10,6 +10,7 @@ TQ_MAX: أقصى عدد شخصيات في التشغيل (الافتراضي ١�
 import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("tala_qasas")  # يدوي فقط
 import json, os, re, sys, time, datetime, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "tala")  # حصة الأداة من المفاتيح
 import tashjir as T  # noqa: E402  (gemini ومفاتيح خدمات الكتب)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

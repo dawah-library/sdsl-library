@@ -169,7 +169,7 @@ def ai(prompt):
     if not any(k.startswith("GEMINI_API_KEY") for k in os.environ): return None
     if _AI[0] is None:
         try:
-            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import tashjir; _AI[0] = tashjir.gemini
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "tala"); import tashjir; _AI[0] = tashjir.gemini
         except Exception as e:
             print("تعذر تحميل Gemini:", e); _AI[0] = False
     if not _AI[0]: return None

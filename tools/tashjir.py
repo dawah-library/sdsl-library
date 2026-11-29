@@ -14,7 +14,7 @@ from frontmatter import content_range  # noqa: E402  صفحات العنوان �
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "tashjir")
 from gkeys import keys as _gkeys, Pool as _Pool  # noqa: E402  خدمات الكتب تبدأ بالمفاتيح المحجوزة لها (tools/gkeys.py)
-KEYS = _gkeys("study")
+KEYS = _gkeys(_o.environ.get("TJ_KEY_ROLE", "study"))  # sharh/tala/request: حصة الأداة اليومية (tools/gkeys.py)
 POOL = _Pool(KEYS)
 MODEL = os.environ.get("TJ_MODEL", "gemini-flash-latest")
 DIAC = re.compile(r"[ً-ْٰـ]")
