@@ -84,6 +84,16 @@ async function eleven(req, res, body) {
       const buf = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
       res.setHeader("cache-control", "no-store"); return res.status(200).json({ audio: "data:audio/mpeg;base64," + btoa(bin), chars: text.length, model });
     }
+    if (op === "speak") {  // الترحيب الصوتي: تحويل نص قصير مرة واحدة بجودة كاملة (يحفظه المشرف ملفًا ثابتًا)
+      if (limited("elsp:" + u.id)) return res.status(429).json({ error: "بلغت حد التحويل في الساعة." });
+      const text = String(body.text || "").trim().slice(0, 400), vid = String(body.voice || "").replace(/[^\w]/g, ""); if (!text || !vid) return res.status(400).json({ error: "النص والصوت مطلوبان." });
+      const sr = await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: H }), sj = sr.ok ? await sr.json() : null;
+      if (sj && sj.character_count + text.length > Math.min(9000, sj.character_limit)) return res.status(402).json({ error: "يتجاوز السقف الشهري للأحرف المجانية." });
+      const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + vid + "?output_format=mp3_44100_128", { method: "POST", headers: H, body: JSON.stringify({ text, model_id: "eleven_multilingual_v2", language_code: "ar", voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.2 } }) });
+      if (!r.ok) return res.status(502).json({ error: "ElevenLabs: " + (await r.text()).slice(0, 200) });
+      const buf = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      res.setHeader("cache-control", "no-store"); return res.status(200).json({ audio: "data:audio/mpeg;base64," + btoa(bin), chars: text.length, model: "eleven_multilingual_v2" });
+    }
     return res.status(400).json({ error: "عملية غير معروفة" });
   } catch (e) { return res.status(502).json({ error: "تعذر الاتصال بـElevenLabs." }); }
 }
