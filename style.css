@@ -2127,7 +2127,7 @@ svg.pli{width:15px;height:15px;fill:currentColor;margin-inline-start:-2px;transf
 .rd .w.vcard,.rd .w.hcard{cursor:pointer}
 /* تمييز هادئ للآيات والأحاديث: لون النص فقط بلا خلفية لكل كلمة، والخدمة عند المرور أو اللمس ومن زر «تفسير» الصغير */
 .rd .w.vref,.rd .w.href2{text-decoration:underline dotted;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);cursor:pointer;padding-block:.35em}
-.rd .w.vrefend::after,.rd .w.href2end::after{content:"ⓘ";font-size:.85em;margin:0 .25em;opacity:.8;font-family:var(--hf,inherit);vertical-align:super;text-decoration:none;display:inline-block;min-width:1.4em;text-align:center}
+.rd .w.href2end::after{content:"ⓘ";font-size:.85em;margin:0 .25em;opacity:.8;font-family:var(--hf,inherit);vertical-align:super;text-decoration:none;display:inline-block;min-width:1.4em;text-align:center}
 #fmtp .fmtn{font-size:.78rem;opacity:.7;margin:0;padding:4px 14px;border-top:1px dashed var(--line,#ddd)}
 @media(hover:hover){.rd .w.vcard:hover,.rd .w.hcard:hover{text-decoration:underline dotted;text-underline-offset:5px}}
 .rd .w.vcard:active,.rd .w.hcard:active{background:color-mix(in srgb,currentColor 10%,transparent)}
