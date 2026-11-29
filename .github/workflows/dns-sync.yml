@@ -3,6 +3,9 @@ name: مزامنة سجلات DNS للبريد
 # سجلات مفتاح DKIM (resend._domainkey.*) تُستبدل بالجديد، وغيرها يُضاف إن لم يوجد بالمحتوى نفسه. لا يُحذف شيء آخر.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/dns-extra.json"]
 permissions:
   contents: read
 concurrency:
