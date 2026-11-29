@@ -301,7 +301,9 @@ def main():
             pack = extract(L); W(sp, {"id": L["id"], "sig": sig, "at": time.strftime("%Y-%m-%d"), "pack": pack})
         if "--extract" in args: continue
         lp = os.path.join(D, "l", L["id"] + ".json")
-        if os.path.exists(lp) and not only: continue
+        if os.path.exists(lp) and not only:
+            o = J(lp)  # المسودة غير المعتمدة التي سبقت قسمي «ما لا يسعك جهله» و«أثر الدرس في بناء الجيل» تُعاد صياغتها مرة؛ والمعتمد لا يُمس
+            if o.get("st") == "ok" or (("fard" in o or not fard_of(L["id"])) and "bina" in o): continue
         if L["id"] in dup and not only: continue  # يغطيه كتاب البداية الرسمي: لا تكرار
         if made >= mx or time.time() - t0 > 60 * float(os.environ.get("BD_MINUTES", "40")): break
         pack = J(sp)["pack"]
