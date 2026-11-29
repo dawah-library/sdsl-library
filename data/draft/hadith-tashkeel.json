@@ -1,0 +1,192 @@
+{
+ "items": {
+  "arbain-1": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-3": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-4": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-5": {
+   "status": "agree",
+   "why": "",
+   "draft": "قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَآلِهِ وَسَلَّمَ: مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ",
+   "alt": null,
+   "p1": "cf",
+   "p2": "groq",
+   "at": "2026-11-29"
+  },
+  "arbain-6": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-7": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-8": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-9": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-10": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-11": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-12": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-13": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-14": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-15": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-16": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-17": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-18": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-19": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  },
+  "arbain-20": {
+   "status": "flag",
+   "why": "diacritics-differ",
+   "draft": "قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَآلِهِ وَسَلَّمَ: إِنَّ مِمَّا أَدْرَكَ النَّاسَ مِنْ كَلَامِ النُّبُوَّةِ الْأُولَى: إِذَا لَمْ تَسْتَحِ فَاصْنَعْ مَا شِئْتَ",
+   "alt": "قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَآلِهِ وَسَلَّمَ: إِنَّ مِمَّا أَدْرَكَ النَّاسُ مِنْ كَلَامِ النُّبُوَّةِ الْأُولَى: إِذَا لَمْ تَسْتَحِ فَاصْنَعْ مَا شِئْتَ",
+   "p1": "cf",
+   "p2": "groq",
+   "at": "2026-11-29"
+  },
+  "arbain-21": {
+   "status": "flag",
+   "why": "letters-changed-pass1",
+   "draft": null,
+   "alt": null,
+   "p1": "cf",
+   "p2": null,
+   "at": "2026-11-29"
+  }
+ },
+ "stats": {
+  "flag": 19,
+  "agree": 1
+ },
+ "usage": {
+  "cf|@cf/google/gemma-4-26b-a4b-it|200": 20,
+  "groq|qwen/qwen3.8-27b|200": 2
+ }
+}
