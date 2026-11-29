@@ -2450,3 +2450,6 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 [data-theme="dark"] .ithsite,[data-theme="dark"] .ithgrid .ithmi{background:#1d2422;border-color:#34403c;color:#dfe7e3}[data-theme="dark"] .ithsite{border-top-color:#9c8fd4}
 [data-theme="dark"] .ithmi{border-top-color:#34403c}[data-theme="dark"] .ithmi span,[data-theme="dark"] .ithsite .disc,[data-theme="dark"] .ithmode .sep,[data-theme="dark"] .ithty em,[data-theme="dark"] .ithg h3 em{color:#a9b5b0}
 [data-theme="dark"] .ithty{border-bottom-color:#9c8fd4}
+.hdmh{border:1px solid #cfe4dc;border-radius:10px;padding:8px 10px;margin:8px 0}.hdmh legend{font-size:.85rem;padding:0 6px}.hdmh label.inl{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;white-space:nowrap}.hdagg{margin:0 0 8px}
+
+.hnar details{border:1px solid #cfe4dc;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}.hnar summary{cursor:pointer}.hnab mark{background:#ffe9a8;padding:0 2px;border-radius:3px}.hnab .hdm{margin:6px 0}
