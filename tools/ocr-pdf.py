@@ -1220,10 +1220,12 @@ def dual_pages(text, npdf, offset=0):
     (فاصل صفحة \\f أو سطر «[ص 12]» أو «--- 12 ---»)، وإلا بتوزيع الفقرات على الصفحات بالتناسب (تقريبي يُصحَّحه التدقيق).
     يعيد (صفحات، نوع المطابقة exact|approx)."""
     text = text.replace("\r\n", "\n").replace("\ufeff", "")
-    if "\f" in text:
+    nmark = sum(1 for ln in text.split("\n") if _PGMARK.match(ln))
+    if "\f" in text and nmark < 3:
         pg = [x.strip("\n") for x in text.split("\f")]
         while pg and not pg[-1].strip(): pg.pop()
         return pg, "exact"
+    text = text.replace("\f", "\n")
     L = text.split("\n"); pg, cur, seen = [], [], 0
     for ln in L:
         m = _PGMARK.match(ln)
