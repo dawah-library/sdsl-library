@@ -2439,3 +2439,7 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .hdgb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 
 #welcard{left:auto;right:12px;bottom:84px;max-width:none;margin:0;padding:0;background:transparent;box-shadow:none;display:block}#welcard .welb{border:0;border-radius:999px;background:#0f4f43;color:#fff;font:inherit;font-size:.85rem;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;gap:6px;align-items:center}#welcard .welb .wi{color:#e8b94a}
+
+.hdmh{border:1px solid #cfe4dc;border-radius:10px;padding:8px 10px;margin:8px 0}.hdmh legend{font-size:.85rem;padding:0 6px}.hdmh label.inl{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;white-space:nowrap}.hdagg{margin:0 0 8px}
+
+.hnar details{border:1px solid #cfe4dc;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}.hnar summary{cursor:pointer}.hnab mark{background:#ffe9a8;padding:0 2px;border-radius:3px}.hnab .hdm{margin:6px 0}
