@@ -1,0 +1,1318 @@
+{
+"1": {
+"title": "الأعمال بالنيات",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"2": {
+"title": "مراتب الدين: الإسلام والإيمان والإحسان",
+"refs": [],
+"sharh_done": []
+},
+"3": {
+"title": "أركانُ الإسلام",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"4": {
+"title": "مراحل خلق الإنسان، وتقديرُ رزقهِ وأجلهِ وعملهِ",
+"refs": [
+"bukhari:3153.01",
+"bukhari:7070",
+"muslim:6781"
+],
+"sharh_done": []
+},
+"5": {
+"title": "إنكارُ البدع المذمومة",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"6": {
+"title": "الابتعادُ عن الشبهات",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"7": {
+"title": "النصيحةُ عمادُ الدين",
+"refs": [
+"muslim:55"
+],
+"sharh_done": []
+},
+"8": {
+"title": "حُرمَة دم المسلم ومالهِ",
+"refs": [
+"bukhari:25",
+"muslim:21",
+"muslim:21.01",
+"muslim:21.02",
+"muslim:22"
+],
+"sharh_done": [
+"bukhari:25",
+"muslim:21.01",
+"muslim:22"
+]
+},
+"9": {
+"title": "النهيُ عن كثرة السُّؤالِ والتنطع",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"10": {
+"title": "الحلال سببٌ لإجابة الدُّعاء، وأكلُ الحرام يمنعها",
+"refs": [
+"bukhari:80",
+"bukhari:3149",
+"bukhari:3318",
+"bukhari:4521",
+"bukhari:6529",
+"bukhari:7047"
+],
+"sharh_done": [
+"bukhari:80"
+]
+},
+"11": {
+"title": "مِنَ الوَرَع توقِّي الشُّبَه",
+"refs": [
+"bukhari:120"
+],
+"sharh_done": [
+"bukhari:120"
+]
+},
+"12": {
+"title": "تَركُ ما لا يَعني، والاشتِغالُ بما يُفيد",
+"refs": [],
+"sharh_done": []
+},
+"13": {
+"title": "من علامات كمال الإيمان حُبُّك الخير للمُسلمين",
+"refs": [
+"bukhari:13",
+"muslim:44.01",
+"muslim:45"
+],
+"sharh_done": [
+"bukhari:13",
+"muslim:44.01",
+"muslim:45"
+]
+},
+"14": {
+"title": "حرمة دم المُسلم .. ومتى تهدر",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"15": {
+"title": "التكلم بالخير، وإكرام الجار الضيف",
+"refs": [
+"bukhari:4890",
+"bukhari:5784",
+"bukhari:5785",
+"bukhari:5787",
+"muslim:47",
+"muslim:47.01"
+],
+"sharh_done": []
+},
+"16": {
+"title": "النهيُ عن الغضب",
+"refs": [],
+"sharh_done": []
+},
+"17": {
+"title": "الأمر بالإحسانِ، والرِّفقُ بالحيَوان",
+"refs": [
+"bukhari:6126"
+],
+"sharh_done": []
+},
+"18": {
+"title": "حُسْنُ الخُلُق",
+"refs": [],
+"sharh_done": []
+},
+"19": {
+"title": "نصيحةٌ نبويةٌ لترسيخ العقيدة الإسلامية",
+"refs": [],
+"sharh_done": []
+},
+"20": {
+"title": "الحياءُ من الإيمان",
+"refs": [
+"bukhari:80",
+"bukhari:3149",
+"bukhari:3318",
+"bukhari:4521",
+"bukhari:6529",
+"bukhari:7047"
+],
+"sharh_done": [
+"bukhari:80"
+]
+},
+"21": {
+"title": "الاستقامة لُبُّ الإسلام",
+"refs": [
+"muslim:38",
+"muslim:42",
+"muslim:84",
+"muslim:123.03",
+"muslim:209.01",
+"muslim:214"
+],
+"sharh_done": [
+"muslim:42"
+]
+},
+"22": {
+"title": "دخولُ الجنّة بفعلِ المأموراتِ وتركِ المنهّيات",
+"refs": [],
+"sharh_done": []
+},
+"23": {
+"title": "مِن جوامع الخير",
+"refs": [
+"muslim:223"
+],
+"sharh_done": []
+},
+"24": {
+"title": "آلاءُ الله تعالى وفضلُه على عباده",
+"refs": [
+"muslim:2577"
+],
+"sharh_done": []
+},
+"25": {
+"title": "التنافسُ في الخير، وفضلُ الذِّكر",
+"refs": [],
+"sharh_done": []
+},
+"26": {
+"title": "كثرة طُرق الخير، وتعدُّد أنواع الصَّدقات",
+"refs": [
+"bukhari:2560",
+"bukhari:2827",
+"muslim:1009"
+],
+"sharh_done": []
+},
+"27": {
+"title": "تعريفُ البِرِّ والإثم",
+"refs": [
+"muslim:159.04",
+"muslim:346",
+"muslim:1333.09",
+"muslim:1420",
+"muslim:1929.02",
+"muslim:1929.03"
+],
+"sharh_done": []
+},
+"28": {
+"title": "السَّمعُ والطّاعة والالتزام بالسُّنَة",
+"refs": [],
+"sharh_done": []
+},
+"29": {
+"title": "طريقُ النّجاة",
+"refs": [
+"muslim:38",
+"muslim:42",
+"muslim:84",
+"muslim:123.03",
+"muslim:209.01",
+"muslim:214"
+],
+"sharh_done": [
+"muslim:42"
+]
+},
+"30": {
+"title": "الالتزامُ بحدود الشّرع",
+"refs": [],
+"sharh_done": []
+},
+"31": {
+"title": "الزُّهدُ في الدُّنيا، وثمرتُه",
+"refs": [
+"bukhari:1333",
+"muslim:13.02",
+"muslim:1032.01",
+"muslim:1111",
+"muslim:1148.01",
+"muslim:1180"
+],
+"sharh_done": []
+},
+"32": {
+"title": "لا ضَرَرَ وَلا ضِرَارَ",
+"refs": [],
+"sharh_done": []
+},
+"33": {
+"title": "مِن أسُسِ القضاء في الإسلام",
+"refs": [
+"muslim:1711"
+],
+"sharh_done": []
+},
+"34": {
+"title": "تغييرُ المنكَر، ومَراتبه",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"35": {
+"title": "أُخُوَّةُ الإسلام، وحقوقُ المسلِم",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"36": {
+"title": "قضاءُ حوائج المسلِمين، وفضلُ طلَبِ العِلْم",
+"refs": [
+"muslim:2699"
+],
+"sharh_done": []
+},
+"37": {
+"title": "عظيمُ لطفِ الله تعالى بعباده، وفضلُه عليهم",
+"refs": [
+"muslim:131"
+],
+"sharh_done": []
+},
+"38": {
+"title": "محبَّة اللهِ تعالى لأوليائِه، وبَيانُ طريقِ الولاية",
+"refs": [
+"bukhari:80",
+"bukhari:3149",
+"bukhari:3318",
+"bukhari:4521",
+"bukhari:6137",
+"bukhari:6529"
+],
+"sharh_done": [
+"bukhari:80"
+]
+},
+"39": {
+"title": "رَفعُ الحَرَجِ في الإسلام",
+"refs": [],
+"sharh_done": []
+},
+"40": {
+"title": "اغتنام الأوقات قبل الوفاة",
+"refs": [],
+"sharh_done": []
+},
+"41": {
+"title": "اتِّباع النّبي ﷺ",
+"refs": [
+"bukhari:13",
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413"
+],
+"sharh_done": [
+"bukhari:13",
+"bukhari:6886",
+"muslim:44.01",
+"muslim:45"
+]
+},
+"42": {
+"title": "سَعَةُ مغفرةِ اللهِ ﷿",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"43": {
+"title": "أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا",
+"refs": [
+"bukhari:6351",
+"bukhari:6354",
+"bukhari:6356",
+"bukhari:6365",
+"muslim:1615",
+"muslim:1615.01"
+],
+"sharh_done": []
+},
+"44": {
+"title": "الرَّضَاعَةُ تُحَرِّمُ مَا تُحَرِّمُ الْوِلَادَةُ",
+"refs": [],
+"sharh_done": []
+},
+"45": {
+"title": "إِنَّ اللَّهَ وَرَسُولَهُ حَرَّمَ بَيْعَ الْخَمْرِ وَالْمَيْتَةَ وَالْخِنْزِيرِ وَالْأَصْنَامِ",
+"refs": [],
+"sharh_done": []
+},
+"46": {
+"title": "كُلُّ مُسْكِرٍ حَرَامٌ",
+"refs": [],
+"sharh_done": []
+},
+"47": {
+"title": "مَا مَلَأَ آدَمِيٌّ وِعَاءً شَرًّا مِنْ بَطْنٍ",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"48": {
+"title": "أَرْبَعٌ مِنْ كُنْ فِيهِ كَانَ مُنَافِقًا",
+"refs": [
+"bukhari:34",
+"bukhari:2327",
+"muslim:58"
+],
+"sharh_done": [
+"bukhari:34",
+"bukhari:2327",
+"muslim:58"
+]
+},
+"49": {
+"title": "لَوْ أَنَّكُمْ تَوَكَّلُونَ عَلَى اللَّهِ حَقَّ تَوَكُّلِهِ لَرَزَقَكُمْ كَمَا يَرْزُقُ الطَّيْرَ",
+"refs": [],
+"sharh_done": []
+},
+"50": {
+"title": "لَا يَزَالُ لِسَانُكَ رَطْبًا مِنْ ذِكْرِ اللَّهِ ﷿",
+"refs": [
+"muslim:93",
+"muslim:1306.05"
+],
+"sharh_done": []
+},
+"104": {
+"title": "صفات أهل الجنة",
+"refs": [
+"bukhari:2649",
+"muslim:45.01",
+"muslim:54.01",
+"muslim:157.16",
+"muslim:2908.01"
+],
+"sharh_done": []
+},
+"106": {
+"title": "صفة المسلم",
+"refs": [
+"muslim:41"
+],
+"sharh_done": [
+"muslim:41"
+]
+},
+"108": {
+"title": "علاج الوسوسة في الْإِيمَانِ",
+"refs": [
+"muslim:134.01",
+"muslim:134.02"
+],
+"sharh_done": []
+},
+"109": {
+"title": "الإيمان بالقدر",
+"refs": [
+"bukhari:2560",
+"bukhari:2827"
+],
+"sharh_done": []
+},
+"110": {
+"title": "الدعوة إِلَى الْهُدَى",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"111": {
+"title": "فضل التفقّه في الدين",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:71",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:71",
+"bukhari:2948",
+"bukhari:6882"
+]
+},
+"112": {
+"title": "المؤمن الْقَوِيِّ",
+"refs": [
+"muslim:2664"
+],
+"sharh_done": []
+},
+"113": {
+"title": "المؤمن للمؤمن كالبنيان",
+"refs": [
+"bukhari:2314",
+"bukhari:5680",
+"muslim:2585"
+],
+"sharh_done": []
+},
+"114": {
+"title": "السعي في الخير بين الناس",
+"refs": [],
+"sharh_done": []
+},
+"115": {
+"title": "أَنْزِلُوا النَّاسَ مَنَازِلَهُمْ",
+"refs": [],
+"sharh_done": []
+},
+"116": {
+"title": "الْجَزَاءُ مِنْ جِنْسِ الْعَمَلِ",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"118": {
+"title": "الظلم ظلمات",
+"refs": [
+"bukhari:2315"
+],
+"sharh_done": []
+},
+"119": {
+"title": "شكر النعم",
+"refs": [],
+"sharh_done": []
+},
+"120": {
+"title": "شرط صحّة الصلاة",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"121": {
+"title": "عشر من الْفِطْرَةِ",
+"refs": [
+"muslim:261"
+],
+"sharh_done": []
+},
+"122": {
+"title": "الماء طهور",
+"refs": [],
+"sharh_done": []
+},
+"123": {
+"title": "سؤر الهرّة",
+"refs": [
+"bukhari:1197",
+"muslim:154.02",
+"muslim:529",
+"muslim:679",
+"muslim:2517"
+],
+"sharh_done": []
+},
+"124": {
+"title": "من مكفّرات الذنوب",
+"refs": [
+"muslim:233.01",
+"muslim:233.02"
+],
+"sharh_done": []
+},
+"125": {
+"title": "صفة الصلاة",
+"refs": [],
+"sharh_done": []
+},
+"126": {
+"title": "من خصائص النبيّ ﷺ",
+"refs": [
+"bukhari:328",
+"bukhari:427",
+"muslim:521"
+],
+"sharh_done": []
+},
+"127": {
+"title": "من وصايا النبيّ ﷺ",
+"refs": [
+"bukhari:1880"
+],
+"sharh_done": []
+},
+"128": {
+"title": "الدين يسر",
+"refs": [
+"bukhari:39",
+"bukhari:80",
+"bukhari:3149",
+"bukhari:3318",
+"bukhari:4521",
+"bukhari:6529"
+],
+"sharh_done": [
+"bukhari:39",
+"bukhari:80"
+]
+},
+"129": {
+"title": "حَقُّ الْمُسْلِمِ عَلَى الْمُسْلِمِ",
+"refs": [
+"bukhari:1183",
+"muslim:2162",
+"muslim:2162.02"
+],
+"sharh_done": []
+},
+"130": {
+"title": "أجر النيّة الصالحة",
+"refs": [
+"bukhari:42",
+"bukhari:144",
+"bukhari:152",
+"bukhari:531",
+"bukhari:558",
+"bukhari:611"
+],
+"sharh_done": [
+"bukhari:42",
+"bukhari:144"
+]
+},
+"131": {
+"title": "الحثّ على الإسراع بِالْجِنَازَةِ",
+"refs": [
+"bukhari:1252",
+"muslim:944"
+],
+"sharh_done": []
+},
+"132": {
+"title": "تحديد نصاب زكاة الحبوب والثمار",
+"refs": [
+"bukhari:1378.01",
+"bukhari:1390",
+"bukhari:7089",
+"muslim:979",
+"muslim:979.03",
+"muslim:979.04"
+],
+"sharh_done": []
+},
+"133": {
+"title": "فضل الصبر والعفّة",
+"refs": [],
+"sharh_done": []
+},
+"134": {
+"title": "ما نقصت صدقة من مال",
+"refs": [
+"bukhari:1293",
+"bukhari:1315",
+"bukhari:2195",
+"bukhari:4526",
+"bukhari:5213",
+"bukhari:5669"
+],
+"sharh_done": []
+},
+"135": {
+"title": "للصائم فرحتان",
+"refs": [
+"bukhari:2560",
+"bukhari:2827",
+"bukhari:5583",
+"muslim:1151.01",
+"muslim:1151.02",
+"muslim:1151.03"
+],
+"sharh_done": []
+},
+"137": {
+"title": "البيّعان بالخيار",
+"refs": [
+"bukhari:1976",
+"bukhari:2002",
+"bukhari:2004",
+"bukhari:2008",
+"muslim:1532"
+],
+"sharh_done": []
+},
+"138": {
+"title": "من البيوع المنهي عنها",
+"refs": [
+"bukhari:360",
+"bukhari:563",
+"bukhari:2070",
+"bukhari:2091",
+"bukhari:2093.01",
+"bukhari:2398"
+],
+"sharh_done": []
+},
+"139": {
+"title": "أنواع الصلح وشروطه",
+"refs": [],
+"sharh_done": []
+},
+"140": {
+"title": "المعاسرة في إعطاء الحقّ الواجب ظلم",
+"refs": [
+"bukhari:2270",
+"muslim:1564"
+],
+"sharh_done": []
+},
+"141": {
+"title": "على اليد ما أخذت حتّى تؤدّيه",
+"refs": [
+"bukhari:1781.01",
+"bukhari:6714"
+],
+"sharh_done": []
+},
+"142": {
+"title": "أَحْكَامُ الشُّفْعَةِ",
+"refs": [
+"bukhari:2138",
+"muslim:1608.01"
+],
+"sharh_done": []
+},
+"143": {
+"title": "فضل الشركات وبركتها",
+"refs": [],
+"sharh_done": []
+},
+"144": {
+"title": "ما ينفع العبد بعد وفاته",
+"refs": [
+"bukhari:42",
+"bukhari:144",
+"bukhari:152",
+"bukhari:531",
+"bukhari:558",
+"bukhari:611"
+],
+"sharh_done": [
+"bukhari:42",
+"bukhari:144"
+]
+},
+"145": {
+"title": "السبق في المباحات",
+"refs": [],
+"sharh_done": []
+},
+"147": {
+"title": "لَا وَصِيَّةَ لِوَارِثٍ",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"148": {
+"title": "ثلاث حقّ على الله عَوْنِهِمْ",
+"refs": [
+"bukhari:97",
+"bukhari:2527",
+"bukhari:6786"
+],
+"sharh_done": [
+"bukhari:97"
+]
+},
+"150": {
+"title": "حسن عشرة النساء",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"151": {
+"title": "ذمّ الحرص على الْإِمَارَةِ",
+"refs": [
+"bukhari:1508",
+"bukhari:3238",
+"bukhari:4792",
+"bukhari:4832",
+"bukhari:5061",
+"bukhari:6728"
+],
+"sharh_done": []
+},
+"152": {
+"title": "الوفاء بالنذر",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"153": {
+"title": "من صفات المسلمين",
+"refs": [],
+"sharh_done": []
+},
+"154": {
+"title": "من قوانين الطب في الإسلام",
+"refs": [],
+"sharh_done": []
+},
+"155": {
+"title": "درأ الْحُدُودِ بِالشُّبُهَاتِ",
+"refs": [],
+"sharh_done": []
+},
+"156": {
+"title": "لا طاعة إلاّ في المعروف",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"157": {
+"title": "أجر المجتهد",
+"refs": [
+"bukhari:6919",
+"muslim:1716"
+],
+"sharh_done": []
+},
+"159": {
+"title": "صفة الشاهد العدل",
+"refs": [],
+"sharh_done": []
+},
+"160": {
+"title": "من آداب الذبح في الإسلام",
+"refs": [
+"bukhari:2356",
+"bukhari:2910",
+"bukhari:5179",
+"bukhari:5184",
+"muslim:38",
+"muslim:42"
+],
+"sharh_done": [
+"muslim:42"
+]
+},
+"162": {
+"title": "المحرّمات من اللحوم",
+"refs": [],
+"sharh_done": []
+},
+"163": {
+"title": "ذمّ التشبّه بالنساء",
+"refs": [
+"bukhari:6414"
+],
+"sharh_done": []
+},
+"164": {
+"title": "لِكُلِّ داءٍ دَوَاءٌ",
+"refs": [
+"bukhari:1293",
+"bukhari:1315",
+"bukhari:2195",
+"bukhari:4526",
+"bukhari:5213",
+"bukhari:5354"
+],
+"sharh_done": []
+},
+"165": {
+"title": "آداب الرؤيا",
+"refs": [
+"bukhari:6585",
+"muslim:2261.05"
+],
+"sharh_done": []
+},
+"167": {
+"title": "تربية الأولاد وتأديبهم",
+"refs": [],
+"sharh_done": []
+},
+"168": {
+"title": "الجليس الصالح والجليس السوء",
+"refs": [
+"bukhari:1995",
+"bukhari:5111",
+"bukhari:5214",
+"bukhari:5320"
+],
+"sharh_done": []
+},
+"169": {
+"title": "احتراز المؤمن ويقظته",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"170": {
+"title": "وصيّة نافعة",
+"refs": [
+"bukhari:909",
+"bukhari:7050"
+],
+"sharh_done": []
+},
+"171": {
+"title": "ذمّ الْغَضَبِ",
+"refs": [],
+"sharh_done": []
+},
+"172": {
+"title": "ذمّ الْكِبْرِ",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"173": {
+"title": "القناعة",
+"refs": [
+"muslim:1054"
+],
+"sharh_done": []
+},
+"174": {
+"title": "وصيّة بليغة",
+"refs": [
+"muslim:13.02",
+"muslim:1032.01",
+"muslim:1111",
+"muslim:1148.01",
+"muslim:1180",
+"muslim:1424.01"
+],
+"sharh_done": []
+},
+"175": {
+"title": "من أسباب النصر",
+"refs": [],
+"sharh_done": []
+},
+"176": {
+"title": "كرم الله تعالى",
+"refs": [
+"bukhari:2671",
+"muslim:1890"
+],
+"sharh_done": []
+},
+"177": {
+"title": "النَّهْيُ عَنْ تَمَنِّي الْمَوْتِ",
+"refs": [
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413",
+"bukhari:4359"
+],
+"sharh_done": [
+"bukhari:6886"
+]
+},
+"178": {
+"title": "التحذير من فتنة الدنيا وفتنة النساء",
+"refs": [
+"bukhari:80",
+"bukhari:3149",
+"bukhari:3318",
+"bukhari:4521",
+"bukhari:6529",
+"bukhari:7047"
+],
+"sharh_done": [
+"bukhari:80"
+]
+},
+"179": {
+"title": "شُعَبُ الْإِيمَانِ",
+"refs": [
+"muslim:35.01"
+],
+"sharh_done": []
+},
+"180": {
+"title": "تكليم الله لعباده يوم القيامة",
+"refs": [
+"bukhari:1293",
+"bukhari:1315",
+"bukhari:2195",
+"bukhari:4526",
+"bukhari:5213",
+"bukhari:5669"
+],
+"sharh_done": []
+},
+"182": {
+"title": "فضل الرحمة والرحماء",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"183": {
+"title": "فضل صِلَةُ الرَّحِمِ",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"184": {
+"title": "المرء مع من أحبّ",
+"refs": [
+"bukhari:5816",
+"bukhari:5818.01"
+],
+"sharh_done": []
+},
+"185": {
+"title": "دُعَاءُ السَّفَرِ",
+"refs": [],
+"sharh_done": []
+},
+"186": {
+"title": "خذوا عنّي مناسككم",
+"refs": [],
+"sharh_done": []
+},
+"187": {
+"title": "من فضائل سُورَةِ الْإِخْلَاصِ",
+"refs": [],
+"sharh_done": []
+},
+"188": {
+"title": "لا حسد إلاّ في اثنين",
+"refs": [
+"bukhari:1343",
+"bukhari:2052",
+"bukhari:2631",
+"bukhari:3157",
+"bukhari:3201",
+"bukhari:3413"
+],
+"sharh_done": [
+"bukhari:1343",
+"bukhari:6886"
+]
+},
+"189": {
+"title": "من الأدعية الجامعة",
+"refs": [],
+"sharh_done": []
+},
+"190": {
+"title": "الإيمان بالله واليوم الآخر",
+"refs": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:384",
+"bukhari:868",
+"bukhari:1181",
+"bukhari:1344.01"
+],
+"sharh_done": [
+"bukhari:35",
+"bukhari:38",
+"bukhari:2948"
+]
+},
+"191": {
+"title": "من أوامر الله ونواهيه",
+"refs": [
+"bukhari:80",
+"bukhari:3149",
+"bukhari:3318",
+"bukhari:4521",
+"bukhari:6529",
+"bukhari:7047"
+],
+"sharh_done": [
+"bukhari:80"
+]
+},
+"192": {
+"title": "من آداب العشرة بين الزوجين",
+"refs": [
+"bukhari:6742",
+"muslim:1714"
+],
+"sharh_done": []
+},
+"193": {
+"title": "من آداب القضاء",
+"refs": [
+"muslim:1165.03",
+"muslim:1599",
+"muslim:2294",
+"muslim:2486"
+],
+"sharh_done": []
+},
+"194": {
+"title": "النهي عن الإسراف في المباحات",
+"refs": [
+"bukhari:2560",
+"bukhari:2827"
+],
+"sharh_done": []
+},
+"195": {
+"title": "بُشْرَى الْمُؤْمِنِ",
+"refs": [
+"bukhari:5637",
+"muslim:2378",
+"muslim:2649"
+],
+"sharh_done": []
+},
+"196": {
+"title": "فضل بِرِّ الْوَالِدَيْنِ",
+"refs": [],
+"sharh_done": []
+},
+"197": {
+"title": "فضل الإخلاص",
+"refs": [
+"bukhari:3718",
+"bukhari:6542"
+],
+"sharh_done": [
+"bukhari:6542"
+]
+},
+"198": {
+"title": "قلّة أهل الكمال والفضل",
+"refs": [
+"bukhari:6133"
+],
+"sharh_done": []
+},
+"199": {
+"title": "فضل التمسّك بالسنن في آخِرَ الزَّمَانِ",
+"refs": [
+"bukhari:1954",
+"bukhari:3399",
+"bukhari:3405",
+"bukhari:6130",
+"muslim:1381",
+"muslim:2532"
+],
+"sharh_done": []
+},
+"201": {
+"title": "حُفَّت الجنة بالمكاره",
+"refs": [
+"muslim:2823"
+],
+"sharh_done": []
+},
+"202": {
+"title": "كلمتان خفيفتان على اللسان",
+"refs": [
+"bukhari:6043",
+"bukhari:6304",
+"muslim:2694"
+],
+"sharh_done": []
+},
+"203": {
+"title": "من قاتل لتكون كلمة الله هي العليا",
+"refs": [
+"bukhari:2958"
+],
+"sharh_done": []
+},
+"204": {
+"title": "التشهد: التحيات لله",
+"refs": [],
+"sharh_done": []
+},
+"205": {
+"title": "كل شرط ليس في كتاب الله فهو باطل",
+"refs": [],
+"sharh_done": []
+},
+"206": {
+"title": "كل مسكر حرام",
+"refs": [
+"muslim:2003",
+"muslim:2003.01",
+"muslim:2003.03"
+],
+"sharh_done": []
+},
+"207": {
+"title": "لا عدوى... فمن أعدى الأول؟",
+"refs": [],
+"sharh_done": []
+}
+}
