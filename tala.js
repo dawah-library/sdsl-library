@@ -30,7 +30,7 @@ const TALA = (() => {
   const AXN = k => ((TL.axes || []).find(a => a.k === k) || {});
   const axChips = L => (L || []).map(k => { const a = AXN(k); return a.n ? `<span class="axc ax-${k}" title="${esc(a.n)}">${a.ic} ${esc(a.n)}</span>` : ""; }).join("");
   const srcOf = id => (TL.sources || []).find(s => s.id === id);
-  const srcNote = id => { const s = srcOf(id); return s ? `<small class="mut axs">المصدر: ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}، ${esc(s.author)} (${esc(s.type)})</small>` : ""; };
+  const srcNote = id => "";  // لا تُعرض أسماء المصادر ولا المؤلفين في ركن الطلائع (طلب المستخدم ٢٩ نوفمبر)؛ بياناتها محفوظة في data/tala-landing.json للسجل فقط
   const aboutHtml = () => { const A = TL.about || {}, W = A.what || [], AX = TL.axes || [], KN = TL.kind_names || {};
     return head("تعريف", true) + `<h2 class="talat">🌟 ${esc(A.title || "ما هي الطلائع؟")}</h2>
       <section class="card"><h3>التعريف</h3>${W.map(x => `<p>${esc(x.t)}</p>${x.ref ? srcNote(x.ref) : ""}`).join("")}</section>
@@ -238,7 +238,7 @@ const TALA = (() => {
     <p><b>الهدف:</b> «إعداد جيل سلفي رباني متميز يعمل على إصلاح عقيدة الشباب الناشئ وعبادتهم وأخلاقهم وسلوكهم ومعاملاتهم».</p>
     <div class="talask">${[["جيل", "لإصلاح كل الشباب الناشئ في كل مكان"], ["سلفي", "باتباع أثر النبي ﷺ وأصحابه الكرام، وذلك هو الهدى"], ["رباني", "«مَن أصلح ما بينه وبين ربه أصلح الله له ما بينه وبين خلقه»، يبتغي بعمله رضا الله"], ["متميز", "بالتفوق والإبداع والابتكار والتقدم في علوم الدين والدنيا، كما كان ابن عباس صغير السن كبير العقل"]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
     <p><b>وسائل الطلائع:</b> «اللقاء الشهري، ونشرة تحت العشرين، والمجلات، والصوتيات، والرحلات، والأيام الإسلامية، والمسابقات، ودراسة الكتب الشرعية المبسَّطة التي أُعدَّت خصيصًا لهذا القطاع… وغير ذلك من الأنشطة السلسة المرحة اللطيفة».</p>
-    <p class="mut" style="font-size:.85rem">الاقتباسات من مقال «طلائع الدعوة السلفية .. من نحن وماذا نريد؟» كتبه مصطفى دياب — <a href="${INTRO_URL}" target="_blank" rel="noopener">موقع أنا السلفي ↗</a></p></details>`;
+</details>`;
   const GEN = {
     b: { n: "طلائع البنين", ic: "🧑‍🎓", d: "قدوتنا الصحابة الشباب: قادة وعلماء ومعلمون وعبّاد وخدام لدين الله",
       m: [["أسامة بن زيد", "قاد جيش المسلمين وهو شاب في حياة النبي ﷺ"], ["عبد الله بن عباس", "حبر الأمة وترجمان القرآن، دعا له النبي ﷺ بالفقه في الدين"], ["عبد الله بن مسعود", "معلّم القرآن، أخذ من فيِّ النبي ﷺ بضعًا وسبعين سورة"], ["عبد الله بن عمر", "العابد المتبع لأثر النبي ﷺ"], ["أنس بن مالك", "خدم النبي ﷺ عشر سنين من صغره"], ["زيد بن ثابت", "كاتب الوحي، وجامع القرآن في عهد أبي بكر"], ["علي بن أبي طالب", "أول من أسلم من الصبيان"], ["معاذ بن جبل", "أعلم الأمة بالحلال والحرام"]],
@@ -690,9 +690,9 @@ const TALA = (() => {
       const listed = new Set(Object.values(M.support || {}).flat().flatMap(g => g[1]).concat(M.parents || []));
       const STG = { t1: ["at10"], t2: ["at10", "st7", "at6"], t3: ["at9", "at7", "at5", "st7"], t4: ["at9", "at7", "at5", "at1"] };
       const more = lib.books.filter(b => isArt(b) && !b.hidden && (M.authors || ["w5", "w107"]).includes(b.authorId) && !listed.has(b.id) && STG[k].some(tp => inTopic(b, tp)) && !(k === "t1" && (b.n || 0) > 3000));
-      if (more.length) sup.push(["مقالات أخرى للشيخ مصطفى دياب والأستاذ محمود عمارة", more.slice(-30).reverse().map(b => b.id)]);
+      if (more.length) sup.push(["مقالات أخرى للطلائع", more.slice(-30).reverse().map(b => b.id)]);
     }
-    body += sup.length ? `<h3>🌱 التدعيم التربوي: قصص وتوجيهات وأنشطة</h3><p class="mut">من مقالات الشيخ مصطفى دياب وكتبه، مع نشاط عملي لكل مجموعة.</p>${sup.map(([g, ids]) => { const it = ids.map(id => B(id)).filter(Boolean); if (!it.length) return ""; return `<div class="card mjgrp"><h4>${esc(g)}</h4><ol class="mjarts">${it.map(x => `<li><a href="#/book/${esc(x.id)}/1">${esc(x.title)}</a> <span class="tvl" data-tvl="${esc(x.id)}:1"></span>${done["a:" + x.id] ? " ✓" : ""}</li>`).join("")}</ol>
+    body += sup.length ? `<h3>🌱 التدعيم التربوي: قصص وتوجيهات وأنشطة</h3><p class="mut">من مقالات الطلائع وكتبها، مع نشاط عملي لكل مجموعة.</p>${sup.map(([g, ids]) => { const it = ids.map(id => B(id)).filter(Boolean); if (!it.length) return ""; return `<div class="card mjgrp"><h4>${esc(g)}</h4><ol class="mjarts">${it.map(x => `<li><a href="#/book/${esc(x.id)}/1">${esc(x.title)}</a> <span class="tvl" data-tvl="${esc(x.id)}:1"></span>${done["a:" + x.id] ? " ✓" : ""}</li>`).join("")}</ol>
       <div class="mjacts">${actsFor(g).map(([i, a]) => `<span>${i} ${esc(a)}</span>`).join("")}</div></div>`; }).join("")}` : "";
     const par = [...new Set((M.parents || []).concat(lib.books.filter(b => isArt(b) && !b.hidden && b.authorId === "w107" && inTopic(b, "at10")).map(b => b.id)))].map(id => B(id)).filter(Boolean);
     body += par.length ? `<details class="card"><summary><b>👪 للوالدين والمربين</b></summary><ul>${par.map(x => `<li><a href="#/book/${esc(x.id)}/1">${esc(x.title)}</a> <span class="mut">— ${esc(A(x.authorId).name)}</span></li>`).join("")}</ul></details>` : "";
