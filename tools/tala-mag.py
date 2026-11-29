@@ -194,12 +194,13 @@ def main():
     if bb: used.add("book:" + bb[0]["id"]); B.append({"t": "book", "id": "kitab", "title": "كتاب الشهر", "ic": "📗", "b": bb[0]["id"], "why": "من كتب مشايخ الدعوة المناسبة لموضوع العدد. ابدأ بفصل واحد كل أسبوع، وسجّل فائدة من كل فصل."})
     B.append({"t": "links", "id": "rihla", "title": "واصل رحلتك في المكتبة", "ic": "🧭", "items": [["📜", "موسوعة آثار السلف", "وصايا الصحابة والتابعين", "#/athar/t/" + TH["ath"][0]], ["📗", "منهج البداية", "دروس الناشئة ١٥–٢٠ بالترتيب", "#/talaea/bidaya"], ["⚖️", "قضايا الفرقان للناشئة", "البوصلة التي تضبط منهجك", "#/talaea/furqan"], ["📚", "قصص الأبطال", "سير الصحابة والتابعين", "#/talaea/qasas"], ["💬", "مقالات «شبابنا»", "مقالات صوت السلف للشباب", "#/articles?q=الشباب"]]})
     g = today.replace(day=1)
-    I = {"n": n, "id": iid, "th": th, "st": "draft", "hm": "%s %sهـ" % (HM[hm - 1], AR(hy)), "gm": "%s %sم" % (GM[g.month - 1], AR(g.year)), "date": g.isoformat(),
+    no = len([x for x in IX["issues"] if not x.get("arc")]) + 1  # رقم العدد المعروض: الأعداد الشهرية وحدها (أعداد الأرشيف الورقي لا تُحسب)
+    I = {"n": n, "no": no, "id": iid, "th": th, "st": "draft", "hm": "%s %sهـ" % (HM[hm - 1], AR(hy)), "gm": "%s %sم" % (GM[g.month - 1], AR(g.year)), "date": g.isoformat(),
          "theme": TH["theme"], "sub": TH["sub"], "pal": TH["pal"], "ic": TH["ic"],
-         "intro": "أهلًا بك في العدد %s من «تحت العشرين»: «%s». فيه كلام مشايخنا ووصايا السلف، وحدث الشهر، ومسابقة وتحدٍّ ونجوم ⭐" % (AR(n), TH["theme"]), "blocks": B}
+         "intro": "أهلًا بك في العدد %s من «تحت العشرين»: «%s». فيه كلام مشايخنا ووصايا السلف، وحدث الشهر، ومسابقة وتحدٍّ ونجوم ⭐" % (AR(no), TH["theme"]), "blocks": B}
     os.makedirs(D("tala-mag"), exist_ok=True)
     json.dump(I, open(D("tala-mag", "%d.json" % n), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    IX["issues"].append({k: I[k] for k in ("n", "id", "th", "st", "hm", "gm", "date", "theme", "sub", "pal", "ic")}); IX["used"] = sorted(used)
+    IX["issues"].append({k: I[k] for k in ("n", "no", "id", "th", "st", "hm", "gm", "date", "theme", "sub", "pal", "ic")}); IX["used"] = sorted(used)
     json.dump(IX, open(D("tala-mag", "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("مسودة العدد %d (%s، %s): %d فقرة" % (n, iid, th, len(B)))
 

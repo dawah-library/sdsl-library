@@ -21,29 +21,34 @@ const TMAG = (() => {
   const fmtD = d => { try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return d; } };
   const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   const PAL = [["#5b2ee5", "#efe9ff"], ["#ff6b6b", "#fff0f0"], ["#0ea5a4", "#e3fbf8"], ["#f59e0b", "#fff6e0"], ["#3a86ff", "#e8f1ff"], ["#e0559b", "#ffeef6"], ["#16a34a", "#e8f8ee"], ["#7c3aed", "#f3ecff"], ["#ea580c", "#fff1e8"]];
+  const LOGO = "assets/tala-mag/logo.png"; // شعار المجلة الورقية بخطه الأصلي (مقتطع من غلاف عدد «قصة الحج»)
+  // ترميز نصوص الأرشيف: [[كلام النبي ﷺ والآيات]] {{الحوار والرواية}} ((شرح)) !!سطر بارز!!
+  const mark = t => esc(t).replace(/\[\[([\s\S]*?)\]\]/g, '<span class="mr">$1</span>').replace(/\{\{([\s\S]*?)\}\}/g, '<span class="mb">$1</span>').replace(/\(\(([\s\S]*?)\)\)/g, '<span class="mn">($1)</span>').replace(/!!([\s\S]*?)!!/g, '<strong class="mh">$1</strong>');
+  const mpara = t => String(t || "").split("\n").filter(x => x.trim()).map(p => `<p>${mark(p)}</p>`).join("");
   const font = () => { if (document.getElementById("tmfont")) return; const l = document.createElement("link"); l.id = "tmfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Lalezar&display=swap"; document.head.appendChild(l); };
 
   // الغلاف المرسوم: ألوان العدد (pal)، والرقم في دائرة «٢٠»، وأشكال هندسية متحركة
   function cover(I, big) {
     const p = I.pal || ["#5b2ee5", "#ff6b6b", "#ffd166", "#06d6a0"], g = "tmg" + I.n;
-    return `<div class="tmcover${big ? " big" : ""}" style="--c1:${p[0]};--c2:${p[1]};--c3:${p[2]};--c4:${p[3]}"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs>
+    return `<div class="tmcover${big ? " big" : ""}${I.img ? " ph" : ""}" style="--c1:${p[0]};--c2:${p[1]};--c3:${p[2]};--c4:${p[3]}"><svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs>
       <rect width="600" height="360" fill="url(#${g})"/><circle cx="520" cy="60" r="120" fill="${p[2]}" opacity=".35"/><circle cx="70" cy="330" r="110" fill="${p[3]}" opacity=".35"/>
       <path d="M0 250 Q150 200 300 250 T600 240 V360 H0z" fill="#fff" opacity=".12"/><path d="M40 70l14 0M47 63l0 14M540 300l14 0M547 293l0 14M300 40l10 0M305 35l0 10" stroke="#fff" stroke-width="3" stroke-linecap="round" class="tw"/>
       <g class="flt"><rect x="470" y="200" width="34" height="34" rx="8" fill="${p[2]}" transform="rotate(20 487 217)"/><circle cx="130" cy="90" r="12" fill="${p[3]}"/><path d="M410 90l12-22 12 22z" fill="#fff" opacity=".7"/></g>
-      <path d="M60 300 l20 -12 20 12 20 -12 20 12" stroke="#fff" stroke-width="4" fill="none" opacity=".5"/></svg>
-      <div class="tmcv"><div class="tmmast"><span class="tmunder">تحت</span><span class="tm20">٢٠</span></div><small class="tmno">العدد ${toAr(I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
+      <path d="M60 300 l20 -12 20 12 20 -12 20 12" stroke="#fff" stroke-width="4" fill="none" opacity=".5"/></svg>${I.img ? `<img class="tmphoto" src="${esc(I.img)}" alt="" loading="lazy">` : ""}
+      <div class="tmcv"><div class="tmmast"><img src="${LOGO}" alt="تحت العشرين" width="900" height="180"></div><small class="tmno">${I.arc ? "من أرشيف المجلة الورقية" : "العدد " + toAr(I.no || I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
       <b class="tmtheme"><i aria-hidden="true">${I.ic || "✨"}</i> ${esc(I.theme || "")}</b>${I.sub ? `<span class="tmsub">${esc(I.sub)}</span>` : ""}${I.st !== "ok" ? '<em class="tag">مسودة</em>' : ""}</div></div>`;
   }
 
   async function view(q, ctx) {
     C = ctx; font(); await idx();
     if (q.n) return one(+q.n, q);
-    const L = pub(), last = L.find(x => x.st === "ok") || L[0], kd = C.kid && C.kid(), young = kd && /^t[12]$/.test(kd.track);
+    const L = pub(), last = L.find(x => x.st === "ok" && !x.arc) || L.find(x => !x.arc) || L[0], A = L.filter(x => x.arc && x !== last), M = L.filter(x => !x.arc && x !== last), kd = C.kid && C.kid(), young = kd && /^t[12]$/.test(kd.track);
     C.view_(C.head("مجلة تحت العشرين", true) + `<div class="tmag"><section class="tmhub"><h2 class="talat">📰 مجلة «تحت العشرين»</h2>
       <p>مجلتك الشهرية يا بطل: توجيهات تربوية قصيرة من كلام مشايخ الدعوة السلفية في كتبهم ومقالاتهم ومنشوراتهم، ووصايا من كلام السلف، وحدث الشهر وتعليق عليه، وركن للفتيات وركن للشباب، ومسابقات وتحديات بالنجوم ⭐</p>
       ${young ? '<p class="note">هذه المجلة مكتوبة للمرحلتين ١٢–١٥ و١٥–٢٠، ويمكنك قراءتها مع والديك.</p>' : ""}
-      ${last ? `<a class="tmlast" href="#/talaea/mag?n=${last.n}">${cover(last, true)}<span class="btn p">📖 اقرأ العدد ${toAr(last.n)}</span></a>` : '<p class="note">العدد الأول قيد الإعداد بإذن الله.</p>'}
-      ${L.length > 1 ? `<h3>📚 أرشيف الأعداد</h3><div class="tmarch">${L.filter(x => x !== last).map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
+      ${last ? `<a class="tmlast" href="#/talaea/mag?n=${last.n}">${cover(last, true)}<span class="btn p">📖 ${last.arc ? "اقرأ العدد" : "اقرأ العدد " + toAr(last.no || last.n)}</span></a>` : '<p class="note">العدد الأول قيد الإعداد بإذن الله.</p>'}
+      ${M.length ? `<h3>📚 الأعداد السابقة</h3><div class="tmarch">${M.map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
+      ${A.length ? `<h3>🗞️ من أرشيف المجلة الورقية</h3><p class="mut">أعداد طبعتها لجنة الطلائع ووُزّعت على الطلاب، بنصوصها وصفحاتها الأصلية.</p><div class="tmarch">${A.map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
       ${staff() ? `<div class="tmadm"><b>🛡️ لإدارة الطلائع:</b> الأعداد الجديدة تُجهَّز مسودةً آليًّا أول كل شهر من مصادر المكتبة (tools/tala-mag.py)، وتظهر هنا بوسم «مسودة» حتى تعتمدها من صفحة العدد.</div>` : ""}
       <p class="mut">على نهج مجلة لجنة الطلائع بالجمعية التي كانت توزَّع أعدادها على الطلاب بمصر. كل فقرة منسوبة إلى قائلها ومرتبطة بموضعها في المكتبة.</p></section></div></div>`);
   }
@@ -69,6 +74,22 @@ const TMAG = (() => {
     challenge: (b, I) => { const v = T().ch[I.n + ":" + b.id] || [], n = v.filter(Boolean).length; return `<div class="tmch" data-k="${I.n}:${esc(b.id)}"><div class="bar"><i style="width:${Math.round(100 * n / b.items.length)}%"></i></div><ul>${b.items.map((x, i) => `<li><label><input type="checkbox" data-tm="ch" data-i="${i}"${v[i] ? " checked" : ""}> ${esc(x)}</label></li>`).join("")}</ul><p class="tmscore">${n === b.items.length ? "🎉 أتممت التحدي! بارك الله فيك" : `أنجزت ${toAr(n)} من ${toAr(b.items.length)}`}</p></div>`; },
     poll: (b, I) => { const v = T().p[I.n + ":" + b.id]; return `<div class="tmpoll" data-k="${I.n}:${esc(b.id)}"><p><b>${esc(b.q)}</b></p><div class="tmpo">${b.o.map((x, i) => `<button class="btn${v === i ? " p" : ""}" data-tm="poll" data-i="${i}">${esc(x)}</button>`).join("")}</div>${v != null ? `<p class="tmscore">✓ اخترت: ${esc(b.o[v])}. ${esc(b.after || "")}</p>` : '<p class="mut">اختيارك محفوظ على جهازك وحده.</p>'}</div>`; }
   };
+  Object.assign(R, {
+    rukn: b => `<div class="tmrukn">${mpara(b.txt)}</div>`,
+    story: b => `${(b.legend || []).length ? `<p class="tmleg">${b.legend.map(([k, l]) => `<span class="m${k}">■ ${esc(l)}</span>`).join("")}</p>` : ""}<nav class="tmeps">${b.episodes.map(e => `<a href="#tm-ep${e.n}" data-tm="go" style="--e:${e.c}">${toAr(e.n)}</a>`).join("")}</nav>
+      ${b.episodes.map(e => `<article class="tmep" id="tm-ep${e.n}" style="--e:${e.c}"><div class="tmban"><span class="no">${toAr(e.n)}</span><h4>${esc(e.t)}</h4><i aria-hidden="true">${e.ic || ""}</i></div>
+        <div class="tmeptx">${mpara(e.txt)}${e.ref ? `<p class="tmref">[${esc(e.ref)}]</p>` : ""}</div>${box(e.box)}${e.pg ? `<a class="tmpgl" href="${esc(e.pg)}" target="_blank" rel="noopener">🗞️ الصفحة في العدد الورقي</a>` : ""}</article>`).join("")}`,
+    info: b => `<div class="tminfo"><p class="tmtag">${esc(b.tag || "")}</p>${b.ayah ? `<div class="tmayah"><span class="k">قال الله تعالى:</span><b>${esc(b.ayah)}</b><small>${esc(b.aref || "")}</small></div>` : ""}${b.note ? `<p class="tmlead">${esc(b.note)}</p>` : ""}
+      <h4 class="tmmid">من فضلها</h4><div class="tmvirt">${b.items.map(([ic, t, x, r]) => `<div><i aria-hidden="true">${ic}</i><b>${esc(t)}</b><p>${esc(x)}</p>${r ? `<small>(${esc(r)})</small>` : ""}</div>`).join("")}</div>
+      ${b.keep ? `<div class="tmkeep"><div class="l"><h4>${esc(b.keep.h)}</h4><ul>${b.keep.items.map(x => `<li>✔ ${esc(x)}</li>`).join("")}</ul></div>${b.side ? `<div class="r"><span>${esc(b.side[0])}</span><b>${esc(b.side[1])}</b><small>${esc(b.side[2])}</small></div>` : ""}</div>` : ""}
+      ${b.dua ? `<p class="tmdua">🤲 ${esc(b.dua)}</p>` : ""}</div>`,
+    poster: b => `<div class="tmposter"><span class="k">${esc(b.kicker || "")}</span><h4>${esc(b.h || "")}</h4>${b.paras.map(p => `<div class="pp">${mark(p)}</div>`).join("")}${b.quote ? `<blockquote>«${esc(b.quote)}»<small>${esc(b.qref || "")}</small></blockquote>` : ""}${b.foot ? `<p class="ft">${esc(b.foot)}</p>` : ""}</div>`,
+    split: b => `<div class="tmsplit">${b.cols.map((c, i) => `<div class="c${i}"><h4>${esc(c.h)}</h4><i aria-hidden="true">${c.ic || ""}</i>${c.lines.map(l => `<p>${mark(l)}</p>`).join("")}</div>`).join("")}</div>`,
+    gallery: b => `<div class="tmgal">${b.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="صفحة ${toAr(i + 1)}" loading="lazy"><span>${toAr(i + 1)}</span></a>`).join("")}</div>`,
+    order: (b, I) => { const k = I.n + ":" + b.id, done = (T().a[k] || {}).o; const sh = done ? b.items.map((x, i) => i) : mix(b.items.map((x, i) => i));
+      return `<div class="tmord" data-k="${esc(k)}" data-n="${b.items.length}"><ol class="seq">${done ? b.items.map(x => `<li class="ok">${esc(x)}</li>`).join("") : ""}</ol><div class="pool">${done ? "" : sh.map(i => `<button class="btn" data-tm="ord" data-i="${i}">${esc(b.items[i])}</button>`).join("")}</div><p class="tmscore" aria-live="polite">${done ? "🎉 رتّبت القصة كلها! أحسنت" : ""}</p></div>`; }
+  });
+  const box = x => !x ? "" : x.k === "w" ? `<div class="tmwq2"><h5>${esc(x.h)}</h5>${x.items.map(([a, t]) => `<p><u>${esc(a)}:</u> ${esc(t)}</p>`).join("")}</div>` : x.k === "t" ? `<div class="tmtam"><u>${esc(x.h || "تأمل..")}</u> ${esc(x.txt)}</div>` : `<div class="tmbbox">${esc(x.txt)}</div>`;
   const score = (b, A, n) => { const k = Object.keys(A), ok = k.filter(x => A[x]).length; n = n || (b.qs || []).length; return k.length ? (k.length === n ? `🏁 النتيجة: ${toAr(ok)} من ${toAr(n)} ${ok === n ? "— ممتاز! 🌟" : ""}` : `أجبت ${toAr(k.length)} من ${toAr(n)}`) : ""; };
   const selfRes = (b, v) => { if (v.filter(x => x != null).length < b.qs.length) return '<p class="mut">أجب عن كل العبارات لتظهر النتيجة.</p>'; const s = v.reduce((a, x) => a + x, 0), r = b.res.slice().reverse().find(x => s >= x[0]) || b.res[0]; return `<b>${esc(r[1])}</b><p>${esc(r[2])}</p>`; };
 
@@ -78,7 +99,7 @@ const TMAG = (() => {
     Object.assign(I, { st: meta.st }); const g = C.sx && C.sx(), BL = I.blocks.filter(b => !b.g || !g || b.g === g);
     T().seen = Math.max(T().seen || 0, n); saveS();
     const L = pub(), i = L.findIndex(x => x.n === n), prev = L[i + 1], next = L[i - 1];
-    C.view_(C.head("مجلة تحت العشرين: العدد " + toAr(n), false) + `<div class="tmag" data-n="${n}"><p class="mut"><a href="#/talaea">🌟 الطلائع</a> › <a href="#/talaea/mag">مجلة تحت العشرين</a> › العدد ${toAr(n)}</p>
+    C.view_(C.head("مجلة تحت العشرين: " + (I.arc ? I.theme : "العدد " + toAr(I.no || n)), false) + `<div class="tmag" data-n="${n}"><p class="mut"><a href="#/talaea">🌟 الطلائع</a> › <a href="#/talaea/mag">مجلة تحت العشرين</a> › ${I.arc ? esc(I.theme) : "العدد " + toAr(n)}</p>
       ${cover(I, true)}${I.intro ? `<p class="tmintro">${esc(I.intro)}</p>` : ""}
       <nav class="tmtoc" aria-label="فهرس العدد">${BL.map(b => `<a href="#tm-${esc(b.id)}" data-tm="go">${b.ic || ""} ${esc(b.title.split(":")[0])}</a>`).join("")}</nav>
       <div class="row tmtools"><button class="btn s" data-tm="share">📤 شارك العدد</button><button class="btn s" data-tm="print">🖨️ طباعة / PDF</button>${staff() ? (I.st === "ok" ? `<button class="btn s" data-tm="st" data-v="draft">إخفاء العدد</button>` : `<button class="btn p" data-tm="st" data-v="ok">✓ اعتماد العدد ونشره</button>`) : ""}<span class="mut" id="tmst"></span></div>
@@ -107,6 +128,11 @@ const TMAG = (() => {
       const bl = qq.querySelector(".blank"); if (bl) bl.textContent = qq.querySelector("[data-v='1']").textContent;
       try { if (typeof TSFX !== "undefined") TSFX[ok ? "right" : "wrong"](); } catch (x) { } if (ok && C && C.star) C.star(2); saveS();
       const all = box.querySelectorAll(".tmqq").length, sc = box.querySelector(".tmscore"); if (sc) sc.innerHTML = score({ qs: { length: all } }, A, all); return; }
+    if (a === "ord") { const seq = box.querySelector(".seq"), want = seq.children.length, i = +el.dataset.i;
+      if (i === want) { const li = document.createElement("li"); li.className = "ok"; li.textContent = el.textContent; seq.appendChild(li); el.remove(); try { if (typeof TSFX !== "undefined") TSFX.right(); } catch (x) { }
+        if (want + 1 === +box.dataset.n) { (s.a[k] = s.a[k] || {}).o = 1; saveS(); if (C && C.star) C.star(5); box.querySelector(".tmscore").textContent = "🎉 رتّبت القصة كلها! أحسنت"; try { if (typeof TSFX !== "undefined") TSFX.done(); } catch (x) { } } }
+      else { el.classList.add("wrong"); setTimeout(() => el.classList.remove("wrong"), 600); box.querySelector(".tmscore").textContent = "ليس هذا الحدث التالي، حاول مرة أخرى 🙂"; try { if (typeof TSFX !== "undefined") TSFX.wrong(); } catch (x) { } }
+      return; }
     if (a === "sf") { const r = el.closest(".tmsq"), i = +r.dataset.i, v = (s.sf[k] = s.sf[k] || []); v[i] = +el.dataset.s; r.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); saveS();
       const I = await issue(n), b = I.blocks.find(x => n + ":" + x.id === k); box.querySelector(".tmres").innerHTML = selfRes(b, v); return; }
     if (a === "poll") { s.p[k] = +el.dataset.i; saveS(); const I = await issue(n), b = I.blocks.find(x => n + ":" + x.id === k); box.outerHTML = R.poll(b, I); return; }
@@ -118,6 +144,6 @@ const TMAG = (() => {
     if (now === b.items.length && was < now) { try { if (typeof TSFX !== "undefined") TSFX.done(); } catch (x) { } if (C && C.star) C.star(10); }
   });
   // للزر في الرئيسية: هل صدر عدد لم يقرأه الطفل؟
-  const fresh = async () => { try { await idx(); const L = pub().filter(x => x.st === "ok"); return L.length && L[0].n > (T().seen || 0); } catch (e) { return false; } };
+  const fresh = async () => { try { await idx(); const L = pub().filter(x => x.st === "ok" && !x.arc); return L.length && L[0].n > (T().seen || 0); } catch (e) { return false; } };
   return { view, fresh, cover };
 })();
