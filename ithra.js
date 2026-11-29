@@ -20,9 +20,14 @@ const ITHRA = (() => {
   const srcName = k => (SOURCES.find(s => s[0] === k) || added().find(s => s[0] === k) || [k, k || "مصدر غير محدد"])[1];
   const KINDS = { article: "مقال", research: "بحث ودراسة", book: "كتاب", report: "تقرير" };
   const kind = b => b.ik || (isArt(b) ? "article" : "book");
-  const card = b => `<a class="bk ith" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}${b.lic === "link" ? ' <em class="tag">ملخص ورابط</em>' : ""}</b><span>${esc(A(b.authorId).name)} • ${esc(srcName(b.src))} • ${KINDS[kind(b)] || ""}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span>${b.sum ? `<p>${esc(b.sum.slice(0, 220))}</p>` : ""}</a>`;
+  const card0 = b => `<a class="bk ith" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}${b.lic === "link" ? ' <em class="tag">ملخص ورابط</em>' : ""}</b><span>${esc(A(b.authorId).name)} • ${esc(srcName(b.src))} • ${KINDS[kind(b)] || ""}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span>${b.sum ? `<p>${esc(b.sum.slice(0, 220))}</p>` : ""}</a>`;
   const modeBar = (g, so) => `<div class="ithmode"><span>عرض مرتّب:</span><a class="chip${g === "site" ? " x" : ""}" href="#/ithra?g=site&so=${so}">حسب الموقع</a><a class="chip${g === "topic" ? " x" : ""}" href="#/ithra?g=topic">حسب الموضوع</a><a class="chip${!g ? " x" : ""}" href="#/ithra">قائمة كاملة</a>${g === "site" ? `<span class="sep">الترتيب:</span><a class="chip${so === "name" ? " x" : ""}" href="#/ithra?g=site&so=name">أبجديًا</a><a class="chip${so === "type" ? " x" : ""}" href="#/ithra?g=site&so=type">حسب النوع</a>` : ""}</div>`;
-  const mini = b => `<a class="ithmi" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}</b><span>${esc(A(b.authorId).name || "")}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span></a>`;
+  const mini0 = b => `<a class="ithmi" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}</b><span>${esc(A(b.authorId).name || "")}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span></a>`;
+  // للمشرفين: زر حذف ظاهر على كل مادة (خارج الرابط فلا يفتحها الضغط)، وللمخفية «استعادة» (طلب المدير ٢٩ نوفمبر)
+  const canDel = () => typeof MG !== "undefined" && MG.cardMenu && MG.cardMenu();
+  const delBtn = b => !canDel() ? "" : b.hidden ? `<button class="ithdel" data-act="mghide1" data-id="${esc(b.id)}" data-v="0" title="إظهار المادة للزوار">↺ استعادة</button>` : `<button class="ithdel" data-act="mgdel1" data-id="${esc(b.id)}" title="حذف المادة من الموقع">🗑 حذف</button>`;
+  const wrap = (h, b) => canDel() ? `<div class="ithc${b.hidden ? " hid" : ""}">${h}${delBtn(b)}</div>` : h;
+  const card = b => wrap(card0(b), b), mini = b => wrap(mini0(b), b);
   const newest = l => l.slice().sort((x, y) => (y.date || y.added || "").localeCompare(x.date || x.added || ""));
   function overview(g, so, all) {
     const head = `<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note"><b>تنبيه:</b> ${esc(BANNER)}</div>${modeBar(g, so)}`;
@@ -62,8 +67,13 @@ const ITHRA = (() => {
      <div class="row" style="justify-content:center;gap:8px">${pg > 1 ? `<a class="btn" href="${url({ pg: pg - 1 })}">السابق</a>` : ""}${pg < np ? `<a class="btn" href="${url({ pg: pg + 1 })}">التالي</a>` : ""}</div>`);
   }
   // في صفحة القراءة: هوية المصدر والرابط الأصلي، وعند عدم الإذن الملخص والرابط فقط
-  const note = b => bc(b) !== "ithra" ? "" : `<div class="src-note ith">المصدر: ${esc(srcName(b.src))} (${esc(COL.ithra)})${b.url ? ` — <a href="${esc(b.url)}" target="_blank" rel="noopener">المصدر الأصلي</a>` : ""}<br>${esc(DISC)}${b.lic === "link" ? "<br>لم يُؤذن بإعادة نشر النص كاملًا؛ المعروض ملخص وبيانات المادة، والنص في مصدره." : ""}</div>`;
+  const note = b => bc(b) !== "ithra" ? "" : `<div class="src-note ith">المصدر: ${esc(srcName(b.src))} (${esc(COL.ithra)})${b.url ? ` — <a href="${esc(b.url)}" target="_blank" rel="noopener">المصدر الأصلي</a>` : ""}<br>${esc(DISC)}${b.lic === "link" ? "<br>لم يُؤذن بإعادة نشر النص كاملًا؛ المعروض ملخص وبيانات المادة، والنص في مصدره." : ""}${canDel() ? `<div class="ithnd">${delBtn(b)}</div>` : ""}</div>`;
   document.addEventListener("submit", e => { const f = e.target; if (!f.dataset || f.dataset.form !== "ithq") return; e.preventDefault(); e.stopImmediatePropagation();
     const p = new URLSearchParams(); new FormData(f).forEach((v, k) => v && !(k === "o" && v === "new") && p.set(k, v)); go("#/ithra?" + p); }, true);
+  // المادة المفتوحة مباشرة (رابط أو تحديث الصفحة) تُعرض قبل وصول هذه الوحدة (التحميل المؤجل في mods.js)، فيغيب عنها شريط
+  // المصدر وزر الحذف؛ يُضاف بعد وصول الوحدات إن لم يكن
+  const fixOpen = () => { try { const p = parse().p; if (p[0] !== "book" || !p[1]) return; const b = B(decodeURIComponent(p[1])); if (!b || bc(b) !== "ithra" || document.querySelector(".src-note.ith")) return;
+    const h = document.querySelector(".ahead,.rhead"); if (h) h.insertAdjacentHTML("beforeend", note(b)); } catch (e) { } };
+  if (typeof MODS !== "undefined" && MODS.ready) MODS.ready.then(fixOpen); else setTimeout(fixOpen, 0);
   return { view: view_, note, SOURCES, srcName, items };
 })();
