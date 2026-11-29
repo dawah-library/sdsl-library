@@ -8,7 +8,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), DATA = path.join(ROOT, "data");
 const SRC = path.join(DATA, "sources.json"), Q = path.join(DATA, "import-review.json"), IDX = path.join(DATA, "articles", "index.json");
-const FA = require("./fb-author.js"), CATP = path.join(DATA, "catalog.json"); let _cat = null;
+const FA = require("./fb-author.js"), PD = require("./page-date.js"), CATP = path.join(DATA, "catalog.json"); let _cat = null;
 // نسبة منشور فيسبوك إلى صاحبه: aid المصدر، وإلا مطابقة الاسم، وإلا مؤلف مقترح جديد (لا يُنشر باسم المكتبة)؛ لا يمس الجلب نفسه
 function fbAuthor(s) {
   if (s.aid) return s.aid;
@@ -142,7 +142,7 @@ async function runSource_(s, ctx) {
       const html = en.html || await get(u); if (!en.html) await sleep(s.delayMs || 1500);
       let title = en.title || meta(html, "og:title") || decode((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || ""); title = title.replace(new RegExp("\\s*[-|–]\\s*(" + (s.siteSuffix || "$^") + ").*$"), "").trim();
       let author = en.author || meta(html, "author") || meta(html, "article:author") || ((html.match(/(?:بقلم|كتبه|الكاتب)\s*[:：]\s*([^<\n]{3,40})/) || [])[1] || "").trim(); if (/^https?:|حزب النور|السلفي|^admin$/i.test(author)) author = ""; const am = title.match(/[.،]\s*(?:د\/|الشيخ\/|م\/|أ\/|د\.|الشيخ)\s*([^.()]+)$/); if (am) { author = am[1].trim(); title = title.slice(0, am.index).trim(); }
-      const text = en.html ? htmlText(en.html) : mainText(html, s.contentRx), date = (en.date || meta(html, "article:published_time") || (html.match(/\b(20\d\d-\d\d-\d\d)/) || [])[1] || "").slice(0, 10);
+      const text = en.html ? htmlText(en.html) : mainText(html, s.contentRx), date = (en.date || PD.pageDate(html, title) || "").slice(0, 10); // تاريخ الصدور الأصلي (tools/page-date.js)
       seen.add(key);
       // فيسبوك: لا يُنشر عنوان مقطع مرئي وحده؛ ويُقبل المقطع إن صحبه منشور يتحدث عنه أو يلخصه (قرار المدير ٢١ نوفمبر)
       const fbClean = s.type === "facebook" ? text.replace(/https?:\/\/\S+/g, " ").replace(/#[^\s#]+/g, " ").replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F*>_~]/gu, " ").replace(/\s+/g, " ").trim() : text;
