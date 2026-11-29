@@ -4,9 +4,9 @@
   "voices": 21
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:337960",
-  "gemini-3.1-flash-tts-preview": "ok:207360",
-  "gemini-2.5-flash-preview-tts": "ok:192704"
+  "gemini-3.8-flash-tts": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t",
+  "gemini-3.1-flash-tts-preview": "ok:194560",
+  "gemini-2.5-flash-preview-tts": "ok:187584"
  },
  "models": [
   "gemini-2.5-flash",
@@ -61,7 +61,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-11-29T08:16Z",
+ "at": "2026-11-29T15:27Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
