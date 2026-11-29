@@ -49,6 +49,22 @@ if ek:
         eleven = {"status": "no_voices_read" if "voices_read" in body else "http%d" % e.code, "voices": 0}
     except Exception as e: eleven = {"status": "err", "voices": 0}
 print("elevenlabs", eleven)
-res = {"eleven": eleven, "tts": tts, "models": [m for m in models if "gemini" in m], "at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "keys": out, "working": sum(1 for x in out if x["status"] in ("ok", "quota"))}
+# استهلاك الحصة اليوم من سجلات data/usage (بلا طلبات إضافية): «يعمل» في الفحص يعني أن المفتاح صالح ويجيب بالنموذج الخفيف،
+# لا أن حصة نماذج flash الكبيرة باقية؛ فيُعرض هنا ما قُبل وما رُفض (429) لكل نموذج ولكل مهمة، فيظهر سبب بطء الخدمات.
+def _quota_today():
+    import glob, collections
+    day = datetime.datetime.utcnow().strftime("%Y%m%d"); bym = collections.defaultdict(lambda: [0, 0]); byw = collections.defaultdict(lambda: [0, 0])
+    for f in glob.glob(os.path.join(R, "data", "usage", day + "*.json")):
+        try: d = json.load(open(f, encoding="utf-8"))
+        except Exception: continue
+        for k, v in (d.get("by_model_status") or {}).items():
+            m, _, s = k.rpartition("|"); i = 0 if s == "200" else 1 if s == "429" else None
+            if i is None: continue
+            bym[m][i] += v; byw[d.get("workflow", "?")][i] += v
+    ok = sum(v[0] for v in bym.values()); rej = sum(v[1] for v in bym.values())
+    top = lambda D: [{"n": k, "ok": v[0], "rej": v[1]} for k, v in sorted(D.items(), key=lambda x: -(x[1][0] + x[1][1]))[:12]]
+    return {"day": day, "ok": ok, "rej": rej, "rej_pct": round(100 * rej / (ok + rej)) if ok + rej else 0, "models": top(bym), "jobs": top(byw)}
+quota = _quota_today(); print("الحصة اليوم:", quota["ok"], "مقبول،", quota["rej"], "مرفوض (429)")
+res = {"eleven": eleven, "quota": quota, "tts": tts, "models": [m for m in models if "gemini" in m], "at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "keys": out, "working": sum(1 for x in out if x["status"] in ("ok", "quota"))}
 json.dump(res, open(os.path.join(R, "data", "keys-status.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("العاملة:", res["working"], "من", len(out))
