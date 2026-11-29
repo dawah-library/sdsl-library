@@ -2479,3 +2479,6 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .hdbox{padding:14px 16px;border:1px solid #e3e0f0;border-radius:12px;background:#fffdf7;font-size:1.35em;line-height:2.3;margin:10px 0}.hdbox .mt{margin:0}.hdbox .tsw{display:inline}
 .jwc .hon{font-size:.72em;white-space:nowrap;padding:.1em .4em;margin:0 .2em;border-radius:.5em}
 .hdcovt{width:100%;border-collapse:collapse;font-size:.85em;margin:.4em 0}.hdcovt th,.hdcovt td{border:1px solid var(--bd,#d8d2c0);padding:.3em .4em;text-align:right;vertical-align:top}
+
+/* شارة النص الآلي غير المراجَع في قارئ الكتاب */
+.ocrb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;text-align:center;margin:10px auto;padding:8px 12px;max-width:640px;border:1px solid color-mix(in srgb,#b88a2e 55%,transparent);background:color-mix(in srgb,#b88a2e 10%,transparent);border-radius:10px;font-size:.82rem}.ocrb.low{border-color:color-mix(in srgb,#b3412f 60%,transparent);background:color-mix(in srgb,#b3412f 10%,transparent)}.ocrb b{flex:1 0 100%}.ocrb span{flex:1 1 auto}
