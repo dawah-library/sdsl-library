@@ -15,14 +15,14 @@ for f in ("arbain", "bulugh"):
     d = json.load(open("data/hadith/%s.json" % f, encoding="utf-8"))
     for k, v in d.items():
         m = (v.get("m") or "").strip()
-        if m and (k not in items or (items[k].get("v", 1) < 2 and str(items[k].get("why","")).startswith("letters-changed"))) and 20 <= len(m) <= 700: todo.append((k, m))
+        if m and (k not in items or (items[k].get("v", 1) < 3 and str(items[k].get("why","")).startswith("letters-changed"))) and 20 <= len(m) <= 700: todo.append((k, m))
 done = 0
 t0 = time.time()
 for k, m in todo[:N]:
     if time.time() - t0 > 900: break
     r = aigw.tashkeel_two_pass(m)
     items[k] = {"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"),
-                "p1": r.get("p1"), "p2": r.get("p2"), "v": 2, "at": time.strftime("%Y-%m-%d", time.gmtime())}
+                "p1": r.get("p1"), "p2": r.get("p2"), "v": 3, "at": time.strftime("%Y-%m-%d", time.gmtime())}
     done += 1
 st = {}
 for v in items.values(): st[v["status"]] = st.get(v["status"], 0) + 1
