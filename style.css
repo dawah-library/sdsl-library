@@ -2090,7 +2090,7 @@ form:has(.gosug){position:relative}
 .bdu summary{cursor:pointer;font-weight:700;min-height:36px}.bdu ol{line-height:2}.bdq{margin:8px 0}.bdw{color:var(--mut);font-size:.9rem}
 /* «ما لا يسع المسلم جهله» في البداية (talahome.js) */
 .bdfard{border:2px solid #0f5c4d;border-radius:12px;padding:6px 14px 10px;margin:12px 0;background:color-mix(in srgb,#0f5c4d 6%,var(--sf))}.bdfard h3{margin:6px 0;color:#0f5c4d}.bdfard ul{line-height:2;margin:0;padding-inline-start:20px}
-.bdfi{position:relative;margin:8px 0;padding:10px 14px}.bdfi ol{line-height:2;margin:6px 0 0}.bdfi li.on{color:#0f5c4d}.bdfp{position:absolute;inset-inline-end:12px;top:10px;font-weight:700;color:#0f5c4d}.bdfc{margin:10px 0;display:flex}.bdbasis{margin:8px 0}
+.bdfi{position:relative;margin:8px 0;padding:10px 14px}.bdfi ol{line-height:2;margin:6px 0 0}.bdfi li.on{color:#0f5c4d}.bdfp{position:absolute;inset-inline-end:12px;top:10px;font-weight:700;color:#0f5c4d}.bdfc{margin:10px 0;display:flex}.bdbasis{margin:8px 0}.tlhweek{margin:10px 0;padding:10px 14px;border-inline-start:4px solid #b88a2e}.tlhweek h3{margin:4px 0}.tlhweek p{margin:4px 0}
 /* عرض المقالات والفتاوى (fmt.js): هوية مكتبة الدعوة */
 .rd.fmtd{border-inline-start:4px solid var(--gold,#b8892b);padding-inline-start:.9em;border-radius:6px;background-image:linear-gradient(to left,color-mix(in srgb,var(--gold,#b8892b) 6%,transparent),transparent 35%)}
 .rd.fmtd p{line-height:2.1;margin-bottom:.7em}

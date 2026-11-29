@@ -318,7 +318,7 @@ def main():
         if not fard_of(L["id"]): out.pop("fard", None)  # لا يوصف بـ«ما لا يسعك جهله» إلا درس في خريطة فرض العين
         rec = {"id": L["id"], "t": L["t"], "u": L["u"], "part": pi + 1, "src": [{"ref": p["ref"], "src": p["src"]} for p in pack], **out,
                "fardi": [x["id"] for x in fard_of(L["id"])], "warn": warn, "st": "draft", "at": time.strftime("%Y-%m-%d")}
-        W(lp, rec); idx["lessons"][L["id"]] = {"st": "draft", "at": rec["at"], "w": len(warn)}; made += 1
+        W(lp, rec); idx["lessons"][L["id"]] = {"st": "draft", "at": rec["at"], "w": len(warn), "na": (out.get("nashat") or "")[:400], "oq": next((x.get("q") for x in out.get("qs") or [] if x.get("k") == "open"), "")[:300]}; made += 1
         rep.append("- %s «%s»: %d مقاطع، %d سؤالًا%s" % (L["id"], L["t"], len(out.get("sharh") or []), len(out.get("qs") or []), "، %d تنبيهًا" % len(warn) if warn else ""))
         print(rep[-1], flush=True)
     if "--extract" not in args:

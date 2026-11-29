@@ -24,6 +24,56 @@
    "k": "aqeeda",
    "do": "build",
    "n": 20
+  },
+  {
+   "k": "tafsir",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "quran",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "fikr",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "dawa",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "lugha",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "tarikh",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "adab",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "tarbiya",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "usra",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "siyasa",
+   "do": "build",
+   "n": 40
   }
  ]
 }
