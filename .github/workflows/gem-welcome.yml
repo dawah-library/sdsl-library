@@ -1,0 +1,20 @@
+name: gem-welcome-sample
+# اختبار لمرة واحدة: عيّنات Gemini TTS لنصي الترحيب بمفتاح واحد (بلا توزيع على المفاتيح)، تُحفظ في فرع الاختبار فقط
+on:
+  push:
+    branches: [gem-welcome]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 .github/gem-welcome.py
+      - name: save
+        run: |
+          git config user.name github-actions; git config user.email a@x
+          git add gem-out; git commit -qm "gemini welcome samples" || exit 0; git push origin HEAD:gem-welcome
