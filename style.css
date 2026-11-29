@@ -2478,3 +2478,4 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .ithsite.lonly{opacity:.8;border-style:dashed}
 .hdbox{padding:14px 16px;border:1px solid #e3e0f0;border-radius:12px;background:#fffdf7;font-size:1.35em;line-height:2.3;margin:10px 0}.hdbox .mt{margin:0}.hdbox .tsw{display:inline}
 .jwc .hon{font-size:.72em;white-space:nowrap;padding:.1em .4em;margin:0 .2em;border-radius:.5em}
+.hdcovt{width:100%;border-collapse:collapse;font-size:.85em;margin:.4em 0}.hdcovt th,.hdcovt td{border:1px solid var(--bd,#d8d2c0);padding:.3em .4em;text-align:right;vertical-align:top}
