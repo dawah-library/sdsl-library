@@ -2465,3 +2465,12 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .sup blockquote{margin:10px 0;padding:10px 14px;border-inline-start:3px solid var(--ac,#2a7a5a);background:rgba(127,127,127,.07);border-radius:8px}.sup blockquote small{display:block;opacity:.75;margin-top:4px}.sup .supbox{margin:10px 0;padding:12px;border:1px solid rgba(127,127,127,.3);border-radius:10px}.sup dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.sup dt{opacity:.7}.sup dd{margin:0;word-break:break-all}
 #side a.sdsoon{opacity:.45;filter:grayscale(1)}#side a.sdsoon span::after{content:" • قريبًا";font-size:.8em}
 .sup .supbar{display:grid;grid-template-columns:7em 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.9em}.sup .supbar i{display:block;height:8px;border-radius:4px;background:var(--ac,#2a7a5a)}.sup .suplist{padding-inline-start:18px;margin:6px 0}.sup details{margin:6px 0}
+
+.hfcard{background:#fff;border:1px solid #e3e0f0;border-radius:14px;padding:12px 14px;margin:10px 0}.hfcard small{color:#6b5ca5;font-weight:700}
+.hfi{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #eee;border-radius:10px;margin:6px 0;text-decoration:none;color:inherit}.hfi.ok{background:#f0faf4;border-color:#bfe3cb}
+.hflist{max-height:320px;overflow:auto}.hfbar{height:10px;border-radius:9px;background:#ece8f7;overflow:hidden}.hfbar i{display:block;height:100%;background:linear-gradient(90deg,#6b5ca5,#14b8a6)}
+.hfctl{gap:8px;flex-wrap:wrap;margin:8px 0}.hfctl label{font-size:.82em;display:flex;flex-direction:column;gap:2px}.hfctl select{padding:5px}
+.hfboard{display:grid;gap:8px;margin:10px 0}.hfay{display:block;position:relative;padding:10px 40px 10px 12px;border:1px solid #e3e0f0;border-radius:12px;background:#fffdf7;font-size:1.35em;line-height:2.1}.hfay.on{background:#eefbf3;border-color:#14b8a6}
+.hfp{position:absolute;inset-inline-start:8px;top:8px;border:0;background:#6b5ca5;color:#fff;border-radius:50%;width:28px;height:28px;font-size:.7em;cursor:pointer}.hfn{color:#b8860b}
+.hfwords .hfh{color:transparent!important;background:repeating-linear-gradient(90deg,#d9d2ef 0 70%,transparent 70% 100%);border-radius:4px;cursor:pointer;-webkit-text-fill-color:transparent}
+.hfblank{display:inline-block;min-width:60px;border-bottom:3px dashed #6b5ca5}.hfok{background:#c8f2d6!important}.hfno{background:#ffd9d9!important}
