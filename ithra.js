@@ -14,10 +14,28 @@ const ITHRA = (() => {
   const BANNER = "المصادر الإثرائية مصادر تكميلية، غايتها الاستفادة مما فيها من العلم النافع. ووجود موادها في هذا الموقع لا يعني الموافقة على كل ما فيها من آراء وفتاوى ولا تبنّيَها، وما يُعرض منها منسوب إلى أصحابه ومصدره الأصلي، وهو مفصول عن محتوى المكتبة المحقَّق.";
   const EXTRA = {}; let loaded = false;
   const loadSrc = () => { if (loaded) return; loaded = true; fetch("data/ithra-sources.json", { cache: "no-cache" }).then(r => r.json()).then(j => { (j.sources || []).forEach(x => { if (!SOURCES.some(y => y[0] === x.id)) { SOURCES.push([x.id, x.name]); } EXTRA[x.id] = x; }); if (location.hash.startsWith("#/ithra")) route(); }).catch(() => { }); };
+  const STYPE = { org: "مؤسسة", center: "مركز", sheikh: "موقع شيخ" }, TORD = ["sheikh", "center", "org"];
+  const TMAP = {}; ["binbaz","binothaimeen","alalbany","alabbad","albarrak","alsheikh","albadr","alshathri","alkhudheir","alkhathlan","alosaimi","mashhoor","alhalaby","ferkous","alheweny"].forEach(k => TMAP["e-" + k] = "sheikh"); ["salaf","usus","jusur","rwaq"].forEach(k => TMAP[k] = "center"); ["furqan","islamweb","alukah-sharia","alukah-adab","mdarek","e-islamqa","e-dorar","e-saaid"].forEach(k => TMAP[k] = "org");
+  const stype = k => (EXTRA[k] && EXTRA[k].stype) || TMAP[k] || "";
   const srcName = k => (SOURCES.find(s => s[0] === k) || added().find(s => s[0] === k) || [k, k || "مصدر غير محدد"])[1];
   const KINDS = { article: "مقال", research: "بحث ودراسة", book: "كتاب", report: "تقرير" };
   const kind = b => b.ik || (isArt(b) ? "article" : "book");
   const card = b => `<a class="bk ith" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}${b.lic === "link" ? ' <em class="tag">ملخص ورابط</em>' : ""}</b><span>${esc(A(b.authorId).name)} • ${esc(srcName(b.src))} • ${KINDS[kind(b)] || ""}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span>${b.sum ? `<p>${esc(b.sum.slice(0, 220))}</p>` : ""}</a>`;
+  const modeBar = (g, so) => `<div class="ithmode"><span>عرض مرتّب:</span><a class="chip${g === "site" ? " x" : ""}" href="#/ithra?g=site&so=${so}">حسب الموقع</a><a class="chip${g === "topic" ? " x" : ""}" href="#/ithra?g=topic">حسب الموضوع</a><a class="chip${!g ? " x" : ""}" href="#/ithra">قائمة كاملة</a>${g === "site" ? `<span class="sep">الترتيب:</span><a class="chip${so === "name" ? " x" : ""}" href="#/ithra?g=site&so=name">أبجديًا</a><a class="chip${so === "type" ? " x" : ""}" href="#/ithra?g=site&so=type">حسب النوع</a>` : ""}</div>`;
+  const mini = b => `<a class="ithmi" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}</b><span>${esc(A(b.authorId).name || "")}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span></a>`;
+  const newest = l => l.slice().sort((x, y) => (y.date || y.added || "").localeCompare(x.date || x.added || ""));
+  function overview(g, so, all) {
+    const head = `<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note"><b>تنبيه:</b> ${esc(BANNER)}</div>${modeBar(g, so)}`;
+    if (g === "topic") {
+      const ts = lib.topics.map(t => [t, all.filter(b => inTopic(b, t.id))]).filter(x => x[1].length).sort((x, y) => topicLabel(x[0]).localeCompare(topicLabel(y[0]), "ar"));
+      return view(head + `<p class="mut">${toAr(all.length)} مادة في ${toAr(ts.length)} موضوعًا؛ الموضوع الذي اعتمده المشرف عند مراجعة المادة، بلا تصنيف آلي.</p>` + (ts.map(([t, l]) => `<section class="ithg"><h3>${esc(topicLabel(t))} <em>${toAr(l.length)}</em></h3><div class="ithgrid">${newest(l).slice(0, 4).map(mini).join("")}</div><a class="more" href="#/ithra?t=${encodeURIComponent(t.id)}">عرض كل مواد الموضوع</a></section>`).join("") || '<p class="note">لا مواد بعد.</p>'));
+    }
+    const all2 = SOURCES.filter(x => x[0] !== "other").concat(added()).map(([k, n]) => ({ k, n, l: all.filter(b => b.src === k), t: stype(k) })).filter(x => x.l.length || (EXTRA[x.k] && EXTRA[x.k].on));
+    const cardS = x => `<article class="ithsite"><h4>${esc(x.n)} ${x.t ? `<em class="tag">${STYPE[x.t]}</em>` : ""}</h4><p class="mut">${toAr(x.l.length)} مادة${EXTRA[x.k] && EXTRA[x.k].url ? ` • <a href="${esc(EXTRA[x.k].url)}" target="_blank" rel="noopener">الموقع الأصلي</a>` : ""}</p>${newest(x.l).slice(0, 3).map(mini).join("") || '<p class="mut">لم تُستورد مواد بعد.</p>'}<p class="disc">${esc(DISC)}</p>${x.l.length ? `<a class="more" href="#/ithra?s=${encodeURIComponent(x.k)}">عرض كل المواد</a>` : ""}</article>`;
+    const byName = (a, b) => a.n.localeCompare(b.n, "ar");
+    const body = so === "type" ? TORD.concat([""]).map(t => { const l = all2.filter(x => x.t === t).sort(byName); return l.length ? `<h3 class="ithty">${esc(STYPE[t] || "غير مصنَّف")} <em>${toAr(l.length)}</em></h3><div class="ithsites">${l.map(cardS).join("")}</div>` : ""; }).join("") : `<div class="ithsites">${all2.sort(byName).map(cardS).join("")}</div>`;
+    view(head + body);
+  }
   function view_(q) {
     const f = { s: q.s || "", k: q.k || "", t: q.t || "", a: q.a || "", q: (q.q || "").trim(), o: q.o || "new", pg: +q.pg || 1 }, PER = 20, all = items();
     let r = all.filter(b => (!f.s || b.src === f.s) && (!f.k || kind(b) === f.k) && (!f.t || inTopic(b, f.t)) && (!f.a || b.authorId === f.a));
@@ -27,7 +45,10 @@ const ITHRA = (() => {
     const cnt = k => all.filter(b => b.src === k).length, topics = lib.topics.filter(t => all.some(b => inTopic(b, t.id)));
     const authors = lib.authors.filter(a => all.some(b => b.authorId === a.id)).sort((x, y) => x.name.localeCompare(y.name, "ar"));
     loadSrc();
+    const grp = q.g === "topic" ? "topic" : q.g === "site" ? "site" : "", so = q.so === "type" ? "type" : "name", filtered = f.s || f.k || f.t || f.a || f.q;
+    if (grp && !filtered) return overview(grp, so, all);
     view(`<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note" style="border-inline-start:4px solid #b8860b;padding:10px 12px;margin:8px 0"><b>تنبيه:</b> ${esc(BANNER)}</div><p class="mut">مقالات وبحوث ودراسات علمية وشرعية من مراكز ومجلات خارج المصادر الأساسية للدعوة، مستقلة عن مكتبة الدعوة والمكتبة العامة، بمؤلفيها وتصنيفاتها، مع حفظ المصدر الأصلي ورابطه. ما لم يُؤذن بإعادة نشره كاملًا يُعرض ملخصه وبياناته ورابطه فقط.</p>
+     ${modeBar(grp, so)}
      <nav class="chips ithsrc">${[["", "كل المصادر", all.length]].concat(SOURCES.filter(x => x[0] !== "other").concat(added(), SOURCES.filter(x => x[0] === "other")).map(([k, n]) => [k, n, cnt(k)])).filter(x => !x[0] || x[2]).map(([k, n, c]) => `<a class="chip${f.s === k ? " x" : ""}" href="${url({ s: k, pg: 1 })}">${esc(n)} (${toAr(c)})</a>`).join("")}</nav>
      <details class="ithdef"><summary>تعريف المصادر الإثرائية</summary>${SOURCES.filter(x => x[0] !== "other" && (cnt(x[0]) || EXTRA[x[0]])).map(([k, n]) => `<p><b>${esc(n)}</b>${EXTRA[k] && EXTRA[k].url ? ` (<a href="${esc(EXTRA[k].url)}" target="_blank" rel="noopener">الموقع</a>)` : ""}: ${esc(DISC)}</p>`).join("")}</details>
      <form data-form="ithq" class="row ithf"><input name="q" type="search" value="${esc(f.q)}" placeholder="ابحث في العناوين والمؤلفين والملخصات">

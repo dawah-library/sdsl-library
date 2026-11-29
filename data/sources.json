@@ -544,7 +544,8 @@
     }
    },
    "wpCats": "9,2,14,21,10,7,778",
-   "auto": true
+   "auto": true,
+   "stype": "center"
   },
   {
    "id": "furqan",
@@ -705,7 +706,8 @@
      "errs": 0
     }
    },
-   "auto": true
+   "auto": true,
+   "stype": "org"
   },
   {
    "id": "usus",
@@ -714,7 +716,8 @@
    "lic": "link",
    "on": false,
    "lists": [],
-   "note": "usus.org.sa موقع آخر بلا مقالات؛ يلزم الرابط الصحيح لأكاديمية أسس من المالك"
+   "note": "usus.org.sa موقع آخر بلا مقالات؛ يلزم الرابط الصحيح لأكاديمية أسس من المالك",
+   "stype": "center"
   },
   {
    "id": "jusur",
@@ -723,7 +726,8 @@
    "lic": "link",
    "on": false,
    "lists": [],
-   "note": "مواده على فيسبوك: انظر الحلول في tools/facebook-sources.md"
+   "note": "مواده على فيسبوك: انظر الحلول في tools/facebook-sources.md",
+   "stype": "center"
   },
   {
    "col": "dawah",
@@ -2636,7 +2640,8 @@
      "skipped": 0,
      "errs": 0
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "alukah-sharia",
@@ -2670,7 +2675,8 @@
      "skipped": 0,
      "errs": 1
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "alukah-adab",
@@ -2703,7 +2709,8 @@
      "skipped": 0,
      "errs": 1
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "mdarek",
@@ -2869,7 +2876,8 @@
      "skipped": 0,
      "errs": 2
     }
-   }
+   },
+   "stype": "org"
   },
   {
    "id": "rwaq",
@@ -2901,7 +2909,8 @@
      "skipped": 0,
      "errs": 0
     }
-   }
+   },
+   "stype": "center"
   },
   {
    "id": "fb-saidabdelfattahkhairy",
@@ -3137,7 +3146,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-binothaimeen",
@@ -3150,7 +3160,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-alalbany",
@@ -3164,7 +3175,8 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "يحتاج فحص الاتصال قبل التفعيل"
+   "note": "يحتاج فحص الاتصال قبل التفعيل",
+   "stype": "sheikh"
   },
   {
    "id": "e-alabbad",
@@ -3177,7 +3189,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-albarrak",
@@ -3190,7 +3203,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-alsheikh",
@@ -3203,7 +3217,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-albadr",
@@ -3216,7 +3231,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-alshathri",
@@ -3229,7 +3245,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-alkhudheir",
@@ -3242,7 +3259,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-alkhathlan",
@@ -3255,7 +3273,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-alosaimi",
@@ -3269,7 +3288,8 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "يحتاج فحص الاتصال قبل التفعيل"
+   "note": "يحتاج فحص الاتصال قبل التفعيل",
+   "stype": "sheikh"
   },
   {
    "id": "e-mashhoor",
@@ -3283,7 +3303,8 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "ترميز الصفحات غير UTF-8، يحتاج معالجة قبل التفعيل"
+   "note": "ترميز الصفحات غير UTF-8، يحتاج معالجة قبل التفعيل",
+   "stype": "sheikh"
   },
   {
    "id": "e-alhalaby",
@@ -3296,7 +3317,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "sheikh"
   },
   {
    "id": "e-ferkous",
@@ -3310,7 +3332,8 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "موقوف: حماية الموقع تحجب الزاحف الآلي (403)"
+   "note": "موقوف: حماية الموقع تحجب الزاحف الآلي (403)",
+   "stype": "sheikh"
   },
   {
    "id": "e-alheweny",
@@ -3324,7 +3347,8 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "موقوف: الموقع يرفض الطلبات الآلية (406)"
+   "note": "موقوف: الموقع يرفض الطلبات الآلية (406)",
+   "stype": "sheikh"
   },
   {
    "id": "e-islamqa",
@@ -3337,7 +3361,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "org"
   },
   {
    "id": "e-dorar",
@@ -3351,7 +3376,8 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "موقوف: robots.txt يمنع الزحف (Disallow: /)، يُكتفى بالرابط"
+   "note": "موقوف: robots.txt يمنع الزحف (Disallow: /)، يُكتفى بالرابط",
+   "stype": "org"
   },
   {
    "id": "e-saaid",
@@ -3364,7 +3390,8 @@
    "perRun": 5,
    "delayMs": 3000,
    "enrich": true,
-   "robots": true
+   "robots": true,
+   "stype": "org"
   }
  ]
 }

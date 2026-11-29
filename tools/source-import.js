@@ -195,6 +195,6 @@ async function runSource(s, ctx) {
   if (up) fs.writeFileSync(IDX, JSON.stringify(ctx.idx));
   fs.writeFileSync(Q, JSON.stringify(ctx.q)); fs.writeFileSync(SRC, JSON.stringify(conf, null, 1));
   // قائمة عامة صغيرة بأسماء المصادر الإثرائية وروابطها (يقرؤها قسم «المصادر الإثرائية» ليعرض المصادر المضافة من الإدارة)
-  fs.writeFileSync(path.join(DATA, "ithra-sources.json"), JSON.stringify({ sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false })) }));
+  fs.writeFileSync(path.join(DATA, "ithra-sources.json"), JSON.stringify({ sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false, stype: x.stype || "" })) }));
   console.log(JSON.stringify(res));
 })();
