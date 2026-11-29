@@ -13,7 +13,7 @@
 - **لا تكتب سرًّا** (مفتاح، رمز، كلمة مرور) في ملف أو محادثة أو سجل. الأسرار في GitHub Secrets وCloudflare وVercel وSupabase فقط.
 - كل خدمة جديدة تُضاف إلى `about.js` (ABOUT_SECS وABOUT_MODULES) في الإيداع نفسه — يفحصه `tools/check-about.py`.
 - ملف واجهة جديد: يُضاف إلى `index.html` وإلى `CORE` في `sw.js`.
-- قبل كل رفع: `node --check` لكل JS عدّلته، و`python3 tools/check-about.py`، وتجربة بالمتصفح (`python3 -m http.server 8765` ثم Playwright).
+- قبل كل رفع: `node --check` لكل JS عدّلته، و`python3 tools/check-about.py`، وتجربة بالمتصفح (`python3 -m http.server 8765` ثم Playwright)، و`node tools/contrast-check.js "#/المسار"` لكل واجهة عدّلت ألوانها (تباين النص في الوضعين).
 - بعد كل بند: حدّث سطره في `tools/plan-status.md` وحالته في `tools/agents/BOARD.md`.
 
 ## ٢. المكوّنات والخدمات

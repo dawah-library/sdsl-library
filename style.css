@@ -1,7 +1,7 @@
-:root{--gold-t:#8a6410;--bg:#f2f5f1;--sf:#fff;--ink:#14231f;--mut:#5b6b66;--line:#d6dfda;--ac:#0f5c4d;--on:#fff;--gold:#b88a2e;--tr:#5a3f12;
+:root{--gold-t:#8a6410;--bg:#f2f5f1;--sf:#fff;--ink:#14231f;--mut:#46544f;--line:#d6dfda;--ac:#0f5c4d;--on:#fff;--gold:#b88a2e;--tr:#5a3f12;
  --rf:"Amiri",serif;--rs:1.3rem;--rl:2.1;--pg:#fbf7ee;--pgink:#2a241a;--pgline:rgba(0,0,0,.12);box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0e1714;--sf:#16231f;--ink:#e8efeb;--mut:#9bb0a8;--line:#27382f;--ac:#3fb59a;--on:#06130f;--gold:#d9ae55;--gold-t:#d9ae55;--tr:#3a2a0e}}
-:root[data-theme=dark]{--gold-t:#d9ae55;--bg:#0e1714;--sf:#16231f;--ink:#e8efeb;--mut:#9bb0a8;--line:#27382f;--ac:#3fb59a;--on:#06130f;--gold:#d9ae55;--tr:#3a2a0e}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0e1714;--sf:#16231f;--ink:#e8efeb;--mut:#adc0b8;--line:#27382f;--ac:#3fb59a;--on:#06130f;--gold:#d9ae55;--gold-t:#d9ae55;--tr:#3a2a0e}}
+:root[data-theme=dark]{--gold-t:#d9ae55;--bg:#0e1714;--sf:#16231f;--ink:#e8efeb;--mut:#adc0b8;--line:#27382f;--ac:#3fb59a;--on:#06130f;--gold:#d9ae55;--tr:#3a2a0e}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "IBM Plex Sans Arabic",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -1089,7 +1089,7 @@ body{background:radial-gradient(1200px 600px at 100% -10%,var(--g1),transparent 
 .card,.bk,.hs,.stsec,.tmq,.hdc,details.hfold,.skc,.arbl,.msuras a,.grday,.fbi{background:color-mix(in srgb,var(--sf) 72%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
  border-color:color-mix(in srgb,var(--line) 65%,rgba(255,255,255,.5));box-shadow:0 4px 18px rgba(0,0,0,.05),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--sf) 88%,transparent),color-mix(in srgb,var(--sf) 66%,transparent));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 60%,rgba(255,255,255,.6));box-shadow:0 2px 8px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.55);border-radius:14px}
-.btn.p{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac) 55%,color-mix(in srgb,var(--ac) 75%,#000));color:var(--on);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.p{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac) 55%,color-mix(in srgb,var(--ac) 88%,#000));color:var(--on);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
 .col{background-image:linear-gradient(150deg,rgba(255,255,255,.14),transparent 55%)!important;box-shadow:0 6px 22px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.25)}
 #dock,.rbar2{background:color-mix(in srgb,var(--sf) 70%,transparent)!important;backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
 .top .ic,.hsearch{background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22)}
@@ -1275,7 +1275,7 @@ a.card:hover,a.col:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(
 @media (max-width:600px){.majtext{font-size:1.08rem;line-height:1.95}.majitem{padding:12px 10px}.majbody{padding:0 10px}}
 /* نافذة دعوة الزائر إلى الدخول (loginNudge في app.js) */
 .lgnudge{position:fixed;z-index:90;inset-inline-start:16px;bottom:18px;max-width:min(330px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;padding:14px 16px 14px;border-radius:18px;
- background:color-mix(in srgb,var(--sf) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid color-mix(in srgb,#fff 35%,var(--line));
+ background:color-mix(in srgb,var(--sf) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid color-mix(in srgb,#fff 35%,var(--line));
  box-shadow:0 12px 34px rgba(0,0,0,.18);opacity:0;transform:translateY(16px) scale(.97);transition:opacity .35s,transform .35s}
 .lgnudge.on{opacity:1;transform:none}.lgnudge b{font-family:var(--hf,inherit);font-size:1.02rem;padding-inline-end:20px}.lgnudge span{font-size:.84rem;color:var(--mut);line-height:1.6}
 .lgnudge .btn{align-self:flex-start;margin-top:4px}.lgnudge .lgx{position:absolute;top:6px;inset-inline-end:8px;border:0;background:none;font-size:1.2rem;color:var(--mut);cursor:pointer;line-height:1}
@@ -2306,3 +2306,82 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .tmserrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f6f4ff;border-radius:12px;padding:6px;margin:4px 0}.tmserrow .sn{flex:1 1 160px}.tmserrow .sb{flex:2 1 220px;max-width:100%}.tmserrow .si{width:70px}
 .tmchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tmfb{background:#fff;border-radius:12px;padding:6px 12px;margin:6px 0}.tmfb summary{cursor:pointer;font-weight:700}
 .tmplan,.tmstudio,.tminbox{color:#1f1d36}
+/* ===== تحت العشرين والطلائع: تباين وتناسق (طلب المدير ٢٩ نوفمبر؛ الفحص tools/contrast-check.js — WCAG AA) ===== */
+/* ورقة المجلة: خلفية فاتحة خاصة بها فتبقى نصوصها مقروءة في الوضعين الفاتح والداكن */
+.tmag{background:#fffdf8;border-radius:24px;padding:14px 12px;box-shadow:0 1px 0 rgba(31,29,54,.06),0 8px 28px rgba(31,29,54,.06)}
+.tmag a{color:#3b2fb8}.tmag .mut,.tala:not(.kids) .tmag .mut{color:#57536e}.tmag .note{background:#fff7e6;color:#3d2c00;border-color:#f0c36d}
+.tmag .btn{background:#fff;color:#1f1d36;border:1.5px solid #d6d3e5}.tmag .btn:hover{border-color:#4f46e5}.tmag .btn.p,.tala.kids .tmag .btn.p{background:linear-gradient(180deg,#5b50f0,#4338ca);color:#fff;border:0;box-shadow:0 4px 0 #312e81}
+.tmag .chip{background:#f1effc;color:#312e81;border:0}
+/* الغلاف: خلفية متدرجة مضمونة تحت الرسم، ونصوص الغلاف على شريط داكن شفاف */
+.tmcover{background:linear-gradient(135deg,var(--c1),var(--c2))}.tmcover:not(.ph)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(15,12,40,.45),rgba(15,12,40,0) 60%)}
+.tmno,.tmsub{background:rgba(15,12,40,.55);color:#fff;border-radius:999px;padding:3px 12px;backdrop-filter:blur(2px)}.tmsub{font-weight:700}
+.tmtheme{color:var(--c1)}.tmtheme i{display:inline-grid;vertical-align:-5px}.tmtheme .ic-svg{stroke:var(--c1)}
+.tmcover.ph .tmno{background:var(--c1);color:#fff}.tmcover.ph .tmsub{background:rgba(255,255,255,.85);color:#14231f}
+/* أيقونات الفقرات: أيقونة بيضاء على دائرة اللون */
+.tmpg>header i{color:#fff}.tmpg>header i .ic-svg{width:24px;height:24px;stroke:#fff}
+.tmsrc,.tmq figcaption a{color:#57536e}.tmsrc a,.tmq figcaption{color:var(--a)}
+.tmexp{background:var(--a);color:#fff}
+.tmgen{background:var(--a);color:#fff}
+.tmbrk{background:#b91c1c}
+.tmshk .lbl{background:#a61b1b;color:#ffe08a}.tmshk .tx{background:#a61b1b}.tmshk .by{color:#ffe08a!important}.tmshk .by a,.tmshk .by small{color:#fff}.tmshk .tmexp{background:#ffe08a;color:#3d1500}
+.tmban{background:linear-gradient(100deg,var(--e),color-mix(in srgb,var(--e) 72%,#000))}
+.tmtam{background:#a61b1b}.tmtam u{color:#ffe08a}
+.tmposter{background:linear-gradient(170deg,#0b2350,#173f78 60%,#5b3a0c)}
+.tmayah2{background:linear-gradient(135deg,#0b4a2d,#11663f)}
+.tmsplit .c1 .mr{color:#ffb3b3}
+.tmprof .f>span{background:#b4234a}
+.tmask2 .q b{border-color:#b4234a;color:#b4234a}.tmask2 .q span{background:#b4234a}
+.tmrule .h{color:#ff8a80}
+.tmphoto2 figcaption{color:#9a3412}
+.tmfix .w{color:#a61b1b}.tmfix .r{color:#166534}
+.tmag .mr{color:#a61b1b}.tmag .mb{color:#1e3a8a}.tmag .mn{color:#8a3a0e}.tmag .mh{color:#a61b1b}
+.tmtoc a{background:#eef0ff;color:#312e81}
+/* أزرار الإجابات في الطلائع (كل الأقسام): تدرجات عميقة يقرأ عليها الأبيض بوضوح، والكهرماني بنص داكن */
+.tala.kids .tmo,.tala.kids .talaopt{background:linear-gradient(180deg,#4c6ef5,#3b5bdb);box-shadow:0 5px 0 #2b3fa8;color:#fff}
+.tala.kids .tmo:nth-child(4n+2),.tala.kids .talaopt:nth-child(4n+2){background:linear-gradient(180deg,#d6336c,#c2255c);box-shadow:0 5px 0 #8f1d45;color:#fff}
+.tala.kids .tmo:nth-child(4n+3),.tala.kids .talaopt:nth-child(4n+3){background:linear-gradient(180deg,#ffd43b,#fcc419);box-shadow:0 5px 0 #c08a00;color:#3d2c00}
+.tala.kids .tmo:nth-child(4n+4),.tala.kids .talaopt:nth-child(4n+4){background:linear-gradient(180deg,#0b8a5e,#087f5b);box-shadow:0 5px 0 #05593f;color:#fff}
+.tala.kids .tmo.right,.tala.kids .talaopt.right{background:linear-gradient(180deg,#0b8a5e,#066649)!important;color:#fff!important}
+.tala.kids .tmo.wrong,.tala.kids .talaopt.wrong{background:linear-gradient(180deg,#6b7280,#4b5563)!important;color:#fff!important}
+.tala .tmo.right{color:#0b3d2e}.tala .tmo.wrong{color:#5a0d0d}
+/* شريط الطلائع العلوي: تدرج عميق متناسق */
+.tala.kids .talah{background:linear-gradient(90deg,#5f3dc4,#1971c2)}
+.tala.tala-g .talah{background:linear-gradient(90deg,#a61e4d,#6741d9)!important}
+.tala.kids .tstar{color:#b8400b}
+.tala.kids .tmo:nth-child(4n+2),.tala.kids .talaopt:nth-child(4n+2){background:linear-gradient(180deg,#c2255c,#a61e4d)}
+.tala .blank,.tmag .blank{color:#b8400b}
+.tmag .talac span{color:#475569}.tmag label,.tmag .tmch li,.tmag .tmsq span{color:#1f1d36}
+.tmag .tmposter .mr{color:#ffc2b8}
+.tmag .qfixb{color:#57536e}
+.tmag .bk{background:#fff;color:#1f1d36}.tmag .bk span,.tmag .bk small{color:#57536e}
+.tala.kids>p a,.tala.kids .talab~a{color:#3b2fb8}
+.tmag .tmeps a,.tmag a.btn.p,.tmag .tmlast .btn.p{color:#fff}.tmag a.talac{color:#1f1d36}
+.tala.kids .tmo,.tala.kids .talaopt{background:linear-gradient(180deg,#3b5bdb,#364fc7)}
+.tmask2 .q{background:none;border:0;padding:0;margin:0 0 6px}
+.tala>p>a[href="#/talaea"]{display:inline-block;background:#fff;color:#3b2fb8;padding:2px 12px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lgnudge{color:var(--ink)}.lgnudge b{color:var(--ink)}
+/* الطلائع (المراحل ٥–١٥): خلفيتها فاتحة عمدًا، فلها ألوان نص الوضع الفاتح دائمًا حتى في الوضع الداكن للجهاز */
+.tala.kids{--ink:#2b2d42;--mut:#4a5560;--sf:#fff;--line:#e3e0f0;--bg:#fffaf0;--ac:#3b2fb8;--on:#fff;--gold:#b45309;--gold-t:#8a4b08;color:#2b2d42;color-scheme:light}
+.tala.kids .card,.tala.kids input,.tala.kids select,.tala.kids textarea{background:#fff;color:#2b2d42}
+.tala.kids a{color:#3b2fb8}.tala.kids .talac,.tala.kids a.talac{color:#2b2d42}.tala.kids .talah a,.tala.kids .talah .mut{color:#fff}
+.tala .talac span{color:#475569}
+.tala.kids .btn.p{background:linear-gradient(90deg,#c2255c,#c2410c);box-shadow:0 4px 0 #8f1d45;color:#fff}
+.tlhage b,.tlhage small{color:#fff}.tlhage small{opacity:1}
+.tlhage.a1{background:linear-gradient(135deg,#d9480f,#b8400b)}.tlhage.a2{background:linear-gradient(135deg,#0b7285,#1864ab)}.tlhage.a3{background:linear-gradient(135deg,#5f3dc4,#4c3bb3)}.tlhage.a4{background:linear-gradient(135deg,#0b7a6e,#2b7a3b)}
+/* الشرائح (chips): الأزرار لا ترث لون النص في المتصفحات، فكانت سوداء على الخلفية الداكنة */
+.chip{color:var(--ink)}.chip.on{color:var(--on)}
+.tlhage.a1{background:linear-gradient(135deg,#c2410c,#a8380b)}
+
+/* لافتة الأقسام (cmhero) في الوضع الداكن: لون التمييز فيه فاتح ليُقرأ نصًّا، فلا يصلح خلفية لنص أبيض؛ فتُعمَّق الخلفية من اللون نفسه */
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .cmhero{background:linear-gradient(135deg,#1d6a58,#0f3d33 60%,#3a3418)}:root:not([data-theme]) .cmhero .btn.p{color:#0f5c4d}}
+:root[data-theme=dark] .cmhero{background:linear-gradient(135deg,#1d6a58,#0f3d33 60%,#3a3418)}:root[data-theme=dark] .cmhero .btn.p{color:#0f5c4d}
+.hdscope .chip.on{color:#1b1405}.pmodes .chip.on,.pmodes .chip[aria-pressed="true"]{color:var(--on)}
+.tmag .tmshk .by a,.tmag .tmshk .by small{color:#fff}
+.mjcorner b{color:color-mix(in srgb,var(--crc,var(--ac)) 55%,var(--ink))}
+.khhero{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 68%,#000),#0b4136);color:#fff}.khhero .mut,.khhero a{color:#fff}
+.khcn{color:#1b1405!important}
+.tmag .tmeps a,.tmag .tmshk .by a,.tmag a.btn.p,.tmag .tmlast .btn.p{color:#fff!important}
+.msbhero h2,.msbh{color:var(--gold-t,var(--gold))}
+.khsub{color:color-mix(in srgb,var(--tr) 45%,var(--ink))}
+.mwview button[aria-pressed=true]{color:var(--on)}
+.cmhero .mut,.cmhero p.mut{color:#fff;opacity:.9}
