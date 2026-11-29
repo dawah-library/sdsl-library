@@ -102,7 +102,7 @@ async function discover(s, ctx, L) {
     try { const h = await get(lp);
       if (!s.linkRx) { // روابط المقالات من الصفحة: الموقع نفسه، وفي مسارها رقم، لا أقسام ولا وسوم ولا صفحات تالية
         for (const m of h.matchAll(/href=["']([^"'#]+)["']/g)) { let u; try { u = new URL(decode(m[1]), lp); } catch (e) { continue; }
-          if (u.host.replace(/^www\./, "") !== new URL(lp).host.replace(/^www\./, "") || !/\d{3,}/.test(u.pathname) || /\/(category|tag|page|author|search|wp-content|uploads)\//i.test(u.pathname) || /\.(jpg|png|pdf|mp3|mp4)$/i.test(u.pathname)) continue;
+          if (u.host.replace(/^www\./, "") !== new URL(lp).host.replace(/^www\./, "") || !/\d{3,}/.test(u.pathname) || /\/(category|tag|page|author|search|wp-content|uploads)\//i.test(u.pathname) || /\.(jpg|png|pdf|mp3|mp4)$/i.test(u.pathname) || (s.skipRx && new RegExp(s.skipRx).test(u.pathname))) continue;
           const v = u.origin + u.pathname; if (!out.some(e => e.u === v)) out.push({ u: v }); }
         await sleep(s.delayMs || 1500); continue; }
       let m; while ((m = rx.exec(h))) { const u = decode(m[0].startsWith("http") ? m[0] : new URL(m[0], lp).href); if (!out.some(e => e.u === u)) out.push({ u }); } }
