@@ -23,8 +23,8 @@ const HDS = (() => {
   const LC2 = {}, klead = (b, i) => LC2[b + i] || (LC2[b + i] = fetch(RAWK(b + "/l" + i + ".json")).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   const SAYV = /(?:قال|قالت|يقول|تقول|فقال|فقالت|يقول:|قال:)\s*[:،]?\s*$/;
   // رموز الترضي والترحم المركبة (U+FD40–FD4F) لا تعرضها أكثر الخطوط (تظهر مربعًا): تُكتب حروفًا
-  const HON = { "\uFD40": "رَحِمَهُ اللهُ", "\uFD41": "رَضِيَ اللهُ عَنْهُ", "\uFD42": "رَضِيَ اللهُ عَنْهَا", "\uFD43": "رَضِيَ اللهُ عَنْهُمْ", "\uFD44": "رَضِيَ اللهُ عَنْهُمَا", "\uFD45": "رَضِيَ اللهُ عَنْهُنَّ", "\uFD46": "صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", "\uFD47": "عَلَيْهِ السَّلَامُ", "\uFD48": "عَلَيْهَا السَّلَامُ", "\uFD49": "عَلَيْهِمُ السَّلَامُ", "\uFD4A": "عَلَيْهِمَا السَّلَامُ" };
-  const honor = t => String(t || "").replace(/[\uFD40-\uFD4A]/g, c => HON[c] || c);
+  const HON = { "\uFD40": "رَحِمَهُ اللهُ", "\uFD41": "رَضِيَ اللهُ عَنْهُ", "\uFD42": "رَضِيَ اللهُ عَنْهَا", "\uFD43": "رَضِيَ اللهُ عَنْهُمْ", "\uFD44": "رَضِيَ اللهُ عَنْهُمَا", "\uFD45": "رَضِيَ اللهُ عَنْهُنَّ", "\uFD46": "صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", "\uFD47": "عَلَيْهِ السَّلَامُ", "\uFD48": "عَلَيْهَا السَّلَامُ", "\uFD49": "عَلَيْهِمُ السَّلَامُ", "\uFD4A": "عَلَيْهِمَا السَّلَامُ", "\uFD4E": "عَزَّ وَجَلَّ" };
+  const honor = t => String(t || "").replace(/[\uFD40-\uFD4A\uFD4E]/g, c => HON[c] || c);
   const clean = t => { t = honor(t).replace(/⦗[^⦘]*⦘/g, "").replace(/\s+/g, " ").trim(); return (LSG("hd_txt", {}) || {}).d === 0 ? t.replace(/[\u064B-\u0652\u0670]/g, "") : t; };
   // المتن بمطلعه: إن انتهى المطلع بفعل قول جاء المتن بين علامتي تنصيص، وإلا اتصل به
   /* ===== رموز الترضي والسلام المرسومة (طلب المدير، ٢١ نوفمبر): كما تُرسم «ﷺ» يُرسم الترضي عن الصحابي والصحابية بصيغته الثابتة
@@ -291,7 +291,7 @@ const HDS = (() => {
   const RAWSAH = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/sahabi/" + p, SAHC = {}, saget = p => SAHC[p] || (SAHC[p] = fetch(RAWSAH(p)).then(r => r.json()).catch(() => null));
   // «جوامع الكلم»: الأحاديث الجامعة وكليات الشريعة (المرحلة الأولى: الأربعون النووية وتتمة ابن رجب) من data/hadith/jawami.json ← tools/jawami_build.py
   let JW = null; const jwget = () => JW || (JW = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-u.json").then(r => r.json()).then(j => { JWT = j.topics || []; return j.items || []; }).catch(() => [])); let JWT = [], JWNO = {};
-  const jwTxt = x => `${x.title}\n\n${x.matn}\n\n${x.rawi ? "الراوي: " + x.rawi + "\n" : ""}${x.tk}\n\n${SITENAME} • ${x.src || "الأربعون النووية"}، الحديث ${toAr(x.dn || x.n)}`;
+  const jwTxt = x => honor(`${x.title}\n\n${x.matn}\n\n${x.rawi ? "الراوي: " + x.rawi + "\n" : ""}${x.tk}`) + `\n\n${SITENAME} • ${x.src || "الأربعون النووية"}، الحديث ${toAr(x.dn || x.n)}`;
   let JS = null; const jsget = () => JS || (JS = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-sharh.json").then(r => r.json()).catch(() => ({})));
   let JM = null; const jmget = () => JM || (JM = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-merge.json").then(r => r.json()).catch(() => ({})));
   const JSEC = [["gh", "شرح غريب الكلمات"], ["ij", "الشرح الإجمالي"], ["tf", "الشرح التفصيلي"], ["fw", "الهدايات والفوائد"]];
@@ -306,6 +306,7 @@ const HDS = (() => {
     ${T.study ? `<h4>ما جاء في دراسة «الفوائد الخفية» (أحمد زايد مبروك، جامعة الأزهر)</h4><p class="mut">${esc(T.study.read)} <a href="${esc(T.study.u)}" target="_blank" rel="noopener">رابط الدراسة</a></p><p>${esc(T.study.lang)}</p><p><b>الأقوال في معناها:</b></p><ul>${T.study.views.map(v => `<li>${esc(v)}</li>`).join("")}</ul><p>${esc(T.study.types)}</p><p>${esc(T.study.notall)}</p><p><b>ضوابط معرفة أحاديثها:</b></p><ol>${T.study.dawabit.map(v => `<li>${esc(v)}</li>`).join("")}</ol><p class="mut">${esc(T.study.dabit_note)}</p><p>${esc(T.study.rules)}</p><p>${esc(T.study.extra)}</p><p>${esc(T.study.warn)}</p>` : ""}
     <h4>بحوث وكتب في الموضوع</h4><ul>${T.studies.map(s => `<li><a href="${esc(s.u)}"${s.u[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(s.t)}</a><br><span class="mut">${esc(s.n)}</span></li>`).join("")}</ul></div></details>`;
   const jwShr = (x, jb, bk, pg) => `${(x.sb || []).length ? `<div class="jwsb"><b>شرح موجز</b>${x.sb.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(jb || x.jbook)}، ${esc(z.p)})</span></p>`).join("")}</div>` : ""}${x.sn ? `<p class="mut">${esc(x.sn)}</p>` : ""}${(x.sd || []).length > 1 || (bk && (x.sd || []).length) ? `<details class="jwsd"><summary><b>شرح تفصيلي</b> <span class="mut">(${bk ? "من كلام السعدي" : "من كلام ابن رجب"}، بنصه)</span></summary>${x.sd.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(z.p)})</span></p>`).join("")}</details>` : ""}${bk ? `<p class="mut"><a href="#/book/${bk}/${pg}">اقرأ شرح السعدي كاملًا</a></p>` : x.jp ? `<p class="mut"><a href="#/book/jamiulum/${x.jp}">اقرأ شرح ابن رجب كاملًا (${esc(x.jbook)})</a></p>` : ""}`;
+  const hz = t => sym(esc(honor(t)));  // الترضي بصيغته الصحيحة لكل صحابي (من رمز النص نفسه) مرسومًا لا حرفًا مركبًا
   async function jawamiView(q) {
     const D = await jwget(), TT = await jtget(), SH = await jsget(), MG = await jmget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
     const grp = JWT.map((g, i) => [g, D.filter(x => x.tp === i + 1)]).filter(z => z[1].length); let c_ = 0; grp.forEach(z => z[1].forEach(x => { JWNO[x.n] = ++c_; }));
@@ -313,8 +314,8 @@ const HDS = (() => {
     ${jtHtml(TT)}
     <details class="hfold" open><summary>الفهرس بحسب الموضوعات</summary><div class="jwidx">${grp.map(([g, l]) => `<h4>${esc(g)} <span class="mut">(${toAr(l.length)})</span></h4><ol class="jwol">${l.map(x => `<li value="${JWNO[x.n]}"><a href="javascript:void 0" data-act="jwgo" data-n="${x.n}">${esc(x.title)}</a></li>`).join("")}</ol>`).join("")}</div></details>
     ${grp.map(([g, l]) => `<h3 class="jwg">${esc(g)}</h3>${l.map(x => `<article class="jwc" id="jw${x.n}"><header><span class="jwn">${toAr(JWNO[x.n])}</span><h4>${esc(x.title)}</h4></header>
-      <p class="hdm">${esc(x.matn)}</p>
-      <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${esc(x.rawi)} • ` : ""}<b>العزو:</b> ${esc(x.tk)}</p>
+      <p class="hdm">${hz(x.matn)}</p>
+      <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${hz(x.rawi)} • ` : ""}<b>العزو:</b> ${hz(x.tk)}</p>
       <p class="mut">المصدر: ${x.nolink ? esc(x.src) : `<a href="#/book/${x.bk || "arbain"}/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a>`}${x.alt ? ` • وعند السعدي: <a href="#/book/${x.alt.bk}/${x.alt.page}">${esc(x.alt.title)}</a>` : ""}</p>
       ${MG[x.n] ? jmHtml(MG[x.n]) : (SH[x.n] ? jsHtml(SH[x.n]) : "")}
       <div class="row"><button class="btn s" data-act="jwcopy" data-n="${x.n}">نسخ</button><button class="btn s" data-act="jwshare" data-n="${x.n}">مشاركة</button></div></article>`).join("")}`).join("")}`;
