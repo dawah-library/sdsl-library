@@ -10,8 +10,7 @@ const SIDE = (() => {
     ["استمع وشاهد", [["#/audio", "صوتيات المكتبة", "headphones"], ["#/radio", "راديو المكتبة", "radio"], ["#/video", "مراجعات الكتب بالفيديو", "clapperboard"]]],
     ["القراءة معًا", [["#/groups", "القراءة الجماعية", "users-round"], ["#/challenges", "تحدي القراءة", "trophy"], ["#/stats", "إحصاءات المكتبة", "chart-bar"], ["#/community", "مجتمع المكتبة", "users"]]],
     ["حسابي", [["#/account", "حسابي «مكتبتي»", "circle-user"], ["#/favs", "المفضلة", "heart"], ["#/offline", "المكتبة دون إنترنت والتطبيق", "download"]]],
-    ["عن المكتبة", [["#/about", "من نحن", "info"], ["#/dawah", "التعريف بالدعوة", "flag"], ["#/history", "تاريخ الدعوة", "scroll-text"], ["#/standards", "معايير التحرير", "ruler"], ["#/contact", "تواصل معنا", "mail"]]],
-    ["ادعم الموقع", [["#/support", "ادعم الموقع", "heart"]]],
+    ["عن المكتبة", [["#/about", "من نحن", "info"], ["#/dawah", "التعريف بالدعوة", "flag"], ["#/history", "تاريخ الدعوة", "scroll-text"], ["#/standards", "معايير التحرير", "ruler"], ["#/contact", "تواصل معنا", "mail"], ["#/support", "ادعم الموقع", "heart"]]],
   ];
   const ADM = [["#/admin", "الإدارة", "settings"], ["#/myteams", "أقسامي (فرق الأقسام)", "users-round"], ["#/perms", "صلاحيات التفويض", "key-round"], ["#/fbin", "جلب منشورات فيسبوك", "download"], ["#/dev", "المساعد التقني", "bot"], ["#/ops", "لوحة التشغيل", "activity"], ["#/proof", "تدقيق الكتب النصية", "pen-line"], ["#/sitestudy", "دراسة الموقع ومقارنته", "chart-bar"], ["#/story", "قصة الموقع (السجل التاريخي)", "scroll-text"]];
   // التكرار حُذف (طلب المدير): «مكتبة الدعوة السلفية» و«المكتبة العامة» داخل بوابتي القسمين؛ وتبقى أيقونة #/library لبطاقات الرئيسية
@@ -26,8 +25,12 @@ const SIDE = (() => {
       ${groups.map(([g, l], k) => `<section class="sdg${F[k] ? " fold" : ""}" data-k="${k}"><button class="sdgt" data-act="sdfold">${esc(g)}</button>${l.map(([h, t, i]) => `<a href="${h}" data-t="${esc(norm(t))}">${ic(i, 18)}<span>${esc(t)}</span></a>`).join("")}</section>`).join("")}
       <div class="sdf"><button data-act="skin">${ic("palette", 16)} قالب الواجهة</button><button data-act="gdshow">${ic("compass", 16)} دليل الموقع</button><button data-act="theme">◐ ليلي / نهاري</button><button data-act="uilang" data-noi18n>EN / ع</button><button data-act="shareSite">${ic("rss", 16)} مشاركة المكتبة</button><a class="sdfa" href="#/favs">${ic("heart", 16)} المفضلة</a></div>`;
     $("#sdq").oninput = e => { const w = norm(e.target.value).trim(); el.querySelectorAll("a[data-t]").forEach(a => a.hidden = !!w && !a.dataset.t.includes(w)); el.querySelectorAll(".sdg").forEach(s => { s.classList.toggle("q", !!w); }); };
-    mark();
+    soon(); mark();
   }
+  // «ادعم الموقع»: معتّم لغير المدير حتى تفتحه الإدارة من «الإدارة ← دعم الموقع»؛ والنقر عليه يعرض رسالة «قريبًا» بدل الصفحة
+  function soon() { const a = document.querySelector('#side a[href="#/support"]'); if (!a) return; const apply = () => { const ok = (typeof isAdmin === "function" && isAdmin()) || window.__supOpen; a.classList.toggle("sdsoon", !ok); a.title = ok ? "" : "قريبًا"; };
+    apply(); if (window.__supOpen === undefined) fetch("data/support.json", { cache: "no-cache" }).then(r => r.json()).then(d => { window.__supOpen = !!d.open; apply(); }).catch(() => { window.__supOpen = false; }); }
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#side a[href="#/support"]'); if (a && a.classList.contains("sdsoon")) { e.preventDefault(); e.stopPropagation(); if (typeof toast === "function") toast("🤲 ركن «ادعم الموقع» قريبًا بإذن الله"); } }, true);
   function mark() { const el = $("#side"); if (!el) return; const h = (location.hash && location.hash !== "#") ? location.hash : (location.pathname.length > 1 ? "#" + location.pathname : "#/"), p = h.split("?")[0];
     el.querySelectorAll("a[href]").forEach(a => { const ah = a.getAttribute("href"); a.classList.toggle("on", ah === h || (ah.split("?")[0] === p && p !== "#/" && !(ah.includes("?") && !h.includes(ah.split("?")[1])))); }); }
   const wide = () => matchMedia("(min-width:1100px)").matches;

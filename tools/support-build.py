@@ -25,6 +25,6 @@ p = os.path.join(R, "support.json")
 if os.path.exists(p): old = json.load(open(p, encoding="utf-8"))
 out = {"v": 1, "verses": verses, "hadiths": had,
        "entity": old.get("entity", ""), "gateway": old.get("gateway", ""), "bank": old.get("bank", {"show": False, "holder": "", "bank": "", "iban": "", "note": ""}),
-       "extra": old.get("extra", "")}
+       "extra": old.get("extra", ""), "open": old.get("open", False)}
 json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False)
 print(len(verses), len(had))
