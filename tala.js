@@ -4,7 +4,7 @@
    البيانات القابلة للتعديل: data/tala.json (المسارات، وأسئلة «صح أم خطأ» مع شرحها، وكتب كل مسار). نجوم الطفل على جهازه فقط. */
 const TALA = (() => {
   const P = "data/tala.json";
-  const DEF = { tracks: [["t1", "المستكشفون الصغار", "٥–٨ سنوات • الأساس (المستويان ١–٢)"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس (المستويات العليا)"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان (الإعدادية)"], ["t4", "الناشئة", "١٥–١٨ سنة فما فوق • البداية (الثانوية)"]], facts: [], books: {} };
+  const DEF = { tracks: [["t1", "المستكشفون الصغار", "٦–٨ سنوات • الأساس (المستويان ١–٢)"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس (المستويات العليا)"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان (الإعدادية)"], ["t4", "الناشئة", "١٥–١٨ سنة فما فوق • البداية (الثانوية)"]], facts: [], books: {} };
   let D = null, Q = null, BANK = null;
   // بنك الأسئلة المتجدد (tools/tala-bank.py ← data/tala-bank.json): أسئلة من مصادر الموقع الجديدة، تظهر للأطفال بعد اعتماد الإدارة (ok=1)
   const loadBank = async () => BANK || (BANK = await fetch("data/tala-bank.json").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })));
@@ -128,7 +128,7 @@ const TALA = (() => {
       ${await todayCard()}
       <h3>سُلّم القراءة</h3><p class="mut">كتب ومقالات مختارة من المكتبة لكل مرحلة، مرتبة مستويات من الأسهل إلى الأصعب، ولكل قراءة سؤال تأمل ونجوم.</p><div class="talag">${vis().map(([k, n, a]) => `<a class="talac tk-${k}" href="#/talaea/ladder?k=${k}"><i aria-hidden="true">📚</i><b>${esc(n)}</b><span>${esc(a)}</span></a>`).join("")}</div>
       <p><a class="btn" href="#/talaea/parents">👪 ركن الوالدين: المنهجية ومتابعة القراءة</a></p>
-      <h3>مكتبة الطلائع</h3><p class="mut">${vis().map(([k, n]) => `<a href="#/talaea/track?k=${k}${sq}">${esc(n)}: ${toAr(autoList(k, sg).length)} مادة</a>`).join(" • ")} — تُضاف تلقائيًّا كل مادة موجّهة لسن ٥–٢٠ من مكتبة الدعوة ومصادر المكتبة.</p>${kidBooks(locked() ? kid().track : "").map(bookCard).join("") || '<div class="note">تُضاف كتب الأطفال وقصصهم هنا قريبًا بإذن الله بعد اختيارها ومراجعتها.</div>'}
+      <h3>مكتبة الطلائع</h3><p class="mut">${vis().map(([k, n]) => `<a href="#/talaea/track?k=${k}${sq}">${esc(n)}: ${toAr(autoList(k, sg).length)} مادة</a>`).join(" • ")} — تُضاف تلقائيًّا كل مادة موجّهة لسن ٦–٢٠ من مكتبة الدعوة ومصادر المكتبة.</p>${kidBooks(locked() ? kid().track : "").map(bookCard).join("") || '<div class="note">تُضاف كتب الأطفال وقصصهم هنا قريبًا بإذن الله بعد اختيارها ومراجعتها.</div>'}
       <p class="note">إلى الوالدين: هذا القسم بلا إعلانات ولا روابط خارجية ولا تعليقات أو مراسلة، ونجوم الطفل تُحفظ على هذا الجهاز وحده. نص القرآن الكريم في الألعاب من مصحف المكتبة دون تغيير.</p></div>`);
   }
   // ---------- التسجيل بالاسم والجنس (طلب المدير، ٢١ نوفمبر): نموذج واضح بدل النوافذ المتتابعة، ويُميَّز به القسم واجهةً ومحتوًى وأنشطة ----------
@@ -137,7 +137,7 @@ const TALA = (() => {
   const regForm = (x = {}) => `<form class="talareg" data-form="talareg"><input type="hidden" name="id" value="${esc(x.id || "")}">
     <label>الاسم<input name="name" required maxlength="20" value="${esc(x.name || "")}" placeholder="اكتب اسمك" autocomplete="off"></label>
     <fieldset class="talasex"><legend>القسم</legend><label class="sx-b"><input type="radio" name="g" value="b"${x.g !== "g" ? " checked" : ""} required><i>🧑‍🎓</i><b>بنين</b></label><label class="sx-g"><input type="radio" name="g" value="g"${x.g === "g" ? " checked" : ""}><i>🌸</i><b>بنات</b></label></fieldset>
-    <label>العمر<select name="age">${Array.from({ length: 16 }, (_, i) => i + 5).map(a => `<option value="${a}"${(x.age || 8) === a ? " selected" : ""}>${toAr(a)} سنوات</option>`).join("")}</select></label>
+    <label>العمر<select name="age">${Array.from({ length: 15 }, (_, i) => i + 6).map(a => `<option value="${a}"${(x.age || 8) === a ? " selected" : ""}>${toAr(a)} سنوات</option>`).join("")}</select></label>
     <fieldset class="talaav"><legend>اختر صورتك</legend><div class="avs" data-avs>${AVS[x.g === "g" ? "g" : "b"].map((a, i) => `<label><input type="radio" name="av" value="${a}"${(x.av ? x.av === a : !i) ? " checked" : ""}><span>${a}</span></label>`).join("")}</div></fieldset>
     <button class="btn p">${x.id ? "حفظ" : "اشترك وابدأ ⭐"}</button></form>`;
   function regCard() { const k = kid();
@@ -254,7 +254,7 @@ const TALA = (() => {
   let SX_ = ""; const sx = () => SX_; // قسم البنين/الفتيات الحالي: من معامل الصفحة s، وإلا من ملف الطفل
   const models = s => GEN[s] ? `<h3>${GEN[s].ic} قدواتنا</h3><div class="talask">${GEN[s].m.map(([n, d]) => `<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div>` : "";
 
-  // ---------- الإلحاق التلقائي بالطلائع: كل كتاب أو مقال أو بحث يُرفع أو يُستورد ويناسب سن ٥–٢٠ يظهر في مرحلته فورًا ----------
+  // ---------- الإلحاق التلقائي بالطلائع: كل كتاب أو مقال أو بحث يُرفع أو يُستورد ويناسب سن ٦–٢٠ يظهر في مرحلته فورًا ----------
   // من مكتبة الدعوة ومصادر المكتبة الرئيسية؛ بالقسم («فتية الإسلام»، «شبابنا»…) أو كاتب الطلائع (مصطفى دياب) أو العنوان الموجّه للصغار والطلاب والفتيات،
   // أو بوسم الإدارة tala:tN عند الرفع. تُستبعد الفتاوى وما في قائمة الاستبعاد (D.planHide من «إدارة الطلائع»)، وما كُتب للآباء يبقى في ركن الوالدين.
   const KID_RX = /للأطفال|للصغار|يا صغيري|طفلي الصغير|حكاية|قصة للأطفال|قصص للأطفال/, TEEN_RX = /فتية|الفتيان|الناشئ|أعلام في زمن الصبا|(^|\s)(الطلاب|طلاب المدارس|الطالب|يا طالب)(\s|$|[.!؟،])|الامتحان|المذاكرة|الثانوية|الإجازة الصيفية|تحت العشرين|الطلائع|المراهق|يا بني|يا بنيّ/,
