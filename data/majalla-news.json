@@ -1,5 +1,5 @@
 {
-"updated": "2026-11-28T23:41:19Z",
+"updated": "2026-11-29T02:18:54Z",
 "sources": [
 {
 "name": "آخر الأنباء",
@@ -16,6 +16,17 @@
 ],
 "items": [
 {
+"title": "التأمين الصحي يستحدث 16 لجنة تخصصية بـ13 محافظة ومنطقة",
+"url": "https://akheralanbaa.com/ar/508788-%D8%A7%D9%84%D8%AA%D8%A3%D9%85%D9%8A%D9%86-%D8%A7%D9%84%D8%B5%D8%AD%D9%8A-%D9%8A%D8%B3%D8%AA%D8%AD%D8%AF%D8%AB-16-%D9%84%D8%AC%D9%86%D8%A9-%D8%AA%D8%AE%D8%B5%D8%B5%D9%8A%D8%A9-%D8%A813-%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9-%D9%88%D9%85%D9%86%D8%B7%D9%82%D8%A9",
+"date": "2026-11-28T23:04:07Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt",
+"nosum": 1,
+"top": 1
+},
+{
 "title": "قافلة سكانية شاملة بالمعاهد الأزهرية الثلاث في قرية \"سرنباي\" بالمحمودية تقدم خدمات طبية لـ1250 طالبًا وطالبة",
 "url": "https://fath-news.com/ar/582309-%D9%82%D8%A7%D9%81%D9%84%D8%A9-%D8%B3%D9%83%D8%A7%D9%86%D9%8A%D8%A9-%D8%B4%D8%A7%D9%85%D9%84%D8%A9-%D8%A8%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%87%D8%AF-%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB-%D9%81%D9%8A-%D9%82%D8%B1%D9%8A%D8%A9-%D8%B3%D8%B1%D9%86%D8%A8%D8%A7%D9%8A-%D8%A8%D8%A7%D9%84%D9%85%D8%AD%D9%85%D9%88%D8%AF%D9%8A%D8%A9-%D8%AA%D9%82%D8%AF%D9%85-%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%B7%D8%A8%D9%8A%D8%A9-%D9%841250-%D8%B7%D8%A7%D9%84%D8%A8%D8%A7-%D9%88%D8%B7%D8%A7%D9%84%D8%A8%D8%A9",
 "date": "2026-11-28T20:00:00Z",
@@ -23,8 +34,7 @@
 "src": "بوابة الفتح",
 "sid": "fath",
 "cat": "egypt",
-"nosum": 1,
-"top": 1
+"nosum": 1
 },
 {
 "title": "انتخاب السعودية لرئاسة شبكة السلامة والصحة المهنية بمنظمة التعاون الإسلامي",
@@ -48,6 +58,16 @@
 "nosum": 1
 },
 {
+"title": "\"التصديري للأدوية\": نستهدف إنشاء 4 مصانع أدوية في دول أفريقية لتعزيز نفاذ المنتجات المصرية للأسواق",
+"url": "https://fath-news.com/ar/582329-%D8%A7%D9%84%D8%AA%D8%B5%D8%AF%D9%8A%D8%B1%D9%8A-%D9%84%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D9%86%D8%B3%D8%AA%D9%87%D8%AF%D9%81-%D8%A5%D9%86%D8%B4%D8%A7%D8%A1-4-%D9%85%D8%B5%D8%A7%D9%86%D8%B9-%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D9%81%D9%8A-%D8%AF%D9%88%D9%84-%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A9-%D9%84%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D9%86%D9%81%D8%A7%D8%B0-%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82",
+"date": "2026-11-28T18:20:00Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "egypt",
+"nosum": 1
+},
+{
 "title": "غدا.. انطلاق امتحان شهر نوفمبر لصفوف النقل بالمدارس",
 "url": "https://fath-news.com/ar/582295-%D8%BA%D8%AF%D8%A7-%D8%A7%D9%86%D8%B7%D9%84%D8%A7%D9%82-%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86-%D8%B4%D9%87%D8%B1-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1-%D9%84%D8%B5%D9%81%D9%88%D9%81-%D8%A7%D9%84%D9%86%D9%82%D9%84-%D8%A8%D8%A7%D9%84%D9%85%D8%AF%D8%A7%D8%B1%D8%B3",
 "date": "2026-11-28T18:00:00Z",
@@ -61,6 +81,26 @@
 "title": "النائب عبد الحكيم مسعود يشارك في جولة رئيس الوزراء ببني سويف",
 "url": "https://fath-news.com/ar/582326-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85-%D9%85%D8%B3%D8%B9%D9%88%D8%AF-%D9%8A%D8%B4%D8%A7%D8%B1%D9%83-%D9%81%D9%8A-%D8%AC%D9%88%D9%84%D8%A9-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D8%A8%D8%A8%D9%86%D9%8A-%D8%B3%D9%88%D9%8A%D9%81",
 "date": "2026-11-28T15:54:20Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "egypt",
+"nosum": 1
+},
+{
+"title": "\"رشاد\" يتابع مع أهالي أبو كبارية الملفات الخدمية والصحية",
+"url": "https://fath-news.com/ar/582316-%D8%B1%D8%B4%D8%A7%D8%AF-%D9%8A%D8%AA%D8%A7%D8%A8%D8%B9-%D9%85%D8%B9-%D8%A3%D9%87%D8%A7%D9%84%D9%8A-%D8%A3%D8%A8%D9%88-%D9%83%D8%A8%D8%A7%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B5%D8%AD%D9%8A%D8%A9",
+"date": "2026-11-28T15:53:48Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "egypt",
+"nosum": 1
+},
+{
+"title": "رئيس الوزراء يتفقد مصنع \"ال هوا إيجيبت\" للمنسوجات بمنطقة كوم أبو راضي الصناعية",
+"url": "https://fath-news.com/ar/582289-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D9%8A%D8%AA%D9%81%D9%82%D8%AF-%D9%85%D8%B5%D9%86%D8%B9-%D8%A7%D9%84-%D9%87%D9%88%D8%A7-%D8%A5%D9%8A%D8%AC%D9%8A%D8%A8%D8%AA-%D9%84%D9%84%D9%85%D9%86%D8%B3%D9%88%D8%AC%D8%A7%D8%AA-%D8%A8%D9%85%D9%86%D8%B7%D9%82%D8%A9-%D9%83%D9%88%D9%85-%D8%A3%D8%A8%D9%88-%D8%B1%D8%A7%D8%B6%D9%8A-%D8%A7%D9%84%D8%B5%D9%86%D8%A7%D8%B9%D9%8A%D8%A9",
+"date": "2026-11-28T15:40:00Z",
 "sum": "",
 "src": "بوابة الفتح",
 "sid": "fath",
@@ -106,6 +146,17 @@
 "sid": "akher",
 "cat": "egypt",
 "nosum": 1
+},
+{
+"title": "وسائل إعلام تابعة لأنصار الله الحوثيين: 20 غارة وصاروخان على مديرية سحار بمحافظة صعدة شمالي اليمن",
+"url": "https://akheralanbaa.com/ar/508753-%D9%88%D8%B3%D8%A7%D8%A6%D9%84-%D8%A5%D8%B9%D9%84%D8%A7%D9%85-%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9-%D9%84%D8%A3%D9%86%D8%B5%D8%A7%D8%B1-%D8%A7%D9%84%D9%84%D9%87-%D8%A7%D9%84%D8%AD%D9%88%D8%AB%D9%8A%D9%8A%D9%86-20-%D8%BA%D8%A7%D8%B1%D8%A9-%D9%88%D8%B5%D8%A7%D8%B1%D9%88%D8%AE%D8%A7%D9%86-%D8%B9%D9%84%D9%89-%D9%85%D8%AF%D9%8A%D8%B1%D9%8A%D8%A9-%D8%B3%D8%AD%D8%A7%D8%B1-%D8%A8%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9-%D8%B5%D8%B9%D8%AF%D8%A9-%D8%B4%D9%85%D8%A7%D9%84%D9%8A-%D8%A7%D9%84%D9%8A%D9%85%D9%86",
+"date": "2026-11-28T09:01:05Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "region",
+"nosum": 1,
+"top": 1
 },
 {
 "title": "سكك حديد مصر تعلن حاجتها لتعيين 162 مهندسًا ثالثًا و593 مساعد قائد قطار و 2666 فني",
@@ -165,8 +216,7 @@
 "src": "بوابة الفتح",
 "sid": "fath",
 "cat": "region",
-"nosum": 1,
-"top": 1
+"nosum": 1
 },
 {
 "title": "قتيل و12 مصابًا في هجوم روسي على مقاطعة جيتومير شمال غربي أوكرانيا",
@@ -387,6 +437,16 @@
 "src": "آخر الأنباء",
 "sid": "akher",
 "cat": "region",
+"nosum": 1
+},
+{
+"title": "رئيس \"عليا النور\": حادث الوراق فاجعة إنسانية.. ولا شماتة في المصائب ولا متاجرة بأوجاع الناس",
+"url": "https://akheralanbaa.com/ar/508711-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%B9%D9%84%D9%8A%D8%A7-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D8%AD%D8%A7%D8%AF%D8%AB-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D9%81%D8%A7%D8%AC%D8%B9%D8%A9-%D8%A5%D9%86%D8%B3%D8%A7%D9%86%D9%8A%D8%A9-%D9%88%D9%84%D8%A7-%D8%B4%D9%85%D8%A7%D8%AA%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%B5%D8%A7%D8%A6%D8%A8-%D9%88%D9%84%D8%A7-%D9%85%D8%AA%D8%A7%D8%AC%D8%B1%D8%A9-%D8%A8%D8%A3%D9%88%D8%AC%D8%A7%D8%B9-%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+"date": "2026-11-27T06:33:45Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt",
 "nosum": 1
 },
 {
@@ -703,6 +763,16 @@
 "nosum": 1
 },
 {
+"title": "مدبولى: سيارات بديلة لمن احترقت سياراتهم بحريق دائرى الوراق",
+"url": "https://akheralanbaa.com/ar/508686-%D9%85%D8%AF%D8%A8%D9%88%D9%84%D9%89-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A8%D8%AF%D9%8A%D9%84%D8%A9-%D9%84%D9%85%D9%86-%D8%A7%D8%AD%D8%AA%D8%B1%D9%82%D8%AA-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA%D9%87%D9%85-%D8%A8%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82",
+"date": "2026-11-26T08:41:15Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt",
+"nosum": 1
+},
+{
 "title": "بينها الحوامل والرضع.. 4 فئات مهددة بمضاعفات خطيرة للإنفلونزا الموسمية",
 "url": "https://fath-news.com/ar/582124-%D8%A8%D9%8A%D9%86%D9%87%D8%A7-%D8%A7%D9%84%D8%AD%D9%88%D8%A7%D9%85%D9%84-%D9%88%D8%A7%D9%84%D8%B1%D8%B6%D8%B9-4-%D9%81%D8%A6%D8%A7%D8%AA-%D9%85%D9%87%D8%AF%D8%AF%D8%A9-%D8%A8%D9%85%D8%B6%D8%A7%D8%B9%D9%81%D8%A7%D8%AA-%D8%AE%D8%B7%D9%8A%D8%B1%D8%A9-%D9%84%D9%84%D8%A5%D9%86%D9%81%D9%84%D9%88%D9%86%D8%B2%D8%A7-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85%D9%8A%D8%A9",
 "date": "2026-11-26T08:21:22Z",
@@ -842,6 +912,16 @@
 "sum": "",
 "src": "بوابة الفتح",
 "sid": "fath",
+"cat": "egypt",
+"nosum": 1
+},
+{
+"title": "وزير الصحة يرفع درجة الاستعداد بالغرفة المركزية للأزمات بالوزارة، ويتابع تقديم الخدمات الإسعافية والطبية لمصابي حادث الوراق",
+"url": "https://akheralanbaa.com/ar/508677-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D9%8A%D8%B1%D9%81%D8%B9-%D8%AF%D8%B1%D8%AC%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D8%AF%D8%A7%D8%AF-%D8%A8%D8%A7%D9%84%D8%BA%D8%B1%D9%81%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A9-%D9%84%D9%84%D8%A3%D8%B2%D9%85%D8%A7%D8%AA-%D8%A8%D8%A7%D9%84%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D9%88%D9%8A%D8%AA%D8%A7%D8%A8%D8%B9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D8%A5%D8%B3%D8%B9%D8%A7%D9%81%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%A9-%D9%84%D9%85%D8%B5%D8%A7%D8%A8%D9%8A-%D8%AD%D8%A7%D8%AF%D8%AB-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82",
+"date": "2026-11-25T20:29:54Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
 "cat": "egypt",
 "nosum": 1
 },
@@ -1035,6 +1115,16 @@
 "title": "الرئيس السيسي: أهمية توطين الصناعة بمجالات إنتاج مستلزمات محطات التحلية",
 "url": "https://akheralanbaa.com/ar/508651-%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D8%A3%D9%87%D9%85%D9%8A%D8%A9-%D8%AA%D9%88%D8%B7%D9%8A%D9%86-%D8%A7%D9%84%D8%B5%D9%86%D8%A7%D8%B9%D8%A9-%D8%A8%D9%85%D8%AC%D8%A7%D9%84%D8%A7%D8%AA-%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D9%85%D8%B3%D8%AA%D9%84%D8%B2%D9%85%D8%A7%D8%AA-%D9%85%D8%AD%D8%B7%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9",
 "date": "2026-11-25T15:44:54Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt",
+"nosum": 1
+},
+{
+"title": "د. طلعت مرزوق يكتب| صناعة \"الاستبدال العظيم\"",
+"url": "https://akheralanbaa.com/ar/508649-%D8%AF-%D8%B7%D9%84%D8%B9%D8%AA-%D9%85%D8%B1%D8%B2%D9%88%D9%82-%D9%8A%D9%83%D8%AA%D8%A8%D8%B5%D9%86%D8%A7%D8%B9%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%A8%D8%AF%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85",
+"date": "2026-11-25T15:06:10Z",
 "sum": "",
 "src": "آخر الأنباء",
 "sid": "akher",
@@ -1529,6 +1619,16 @@
 "nosum": 1
 },
 {
+"title": "هيئة الدواء: حجب صفحات مروجي الأدوية المجهولة وإحالة المخالفات للنيابة العامة",
+"url": "https://akheralanbaa.com/ar/508595-%D9%87%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%A1-%D8%AD%D8%AC%D8%A8-%D8%B5%D9%81%D8%AD%D8%A7%D8%AA-%D9%85%D8%B1%D9%88%D8%AC%D9%8A-%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%AC%D9%87%D9%88%D9%84%D8%A9-%D9%88%D8%A5%D8%AD%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D9%84%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
+"date": "2026-11-24T11:43:03Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt",
+"nosum": 1
+},
+{
 "title": "وفد \"جهار\" المصرية يتفقد منشآت صحية بالعاصمة الليبية طرابلس تمهيدًا لتطبيق معايير الجودة الدولية وفتح مسار الاعتماد الدولي",
 "url": "https://akheralanbaa.com/ar/508590-%D9%88%D9%81%D8%AF-%D8%AC%D9%87%D8%A7%D8%B1-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D9%8A%D8%AA%D9%81%D9%82%D8%AF-%D9%85%D9%86%D8%B4%D8%A2%D8%AA-%D8%B5%D8%AD%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9-%D8%A7%D9%84%D9%84%D9%8A%D8%A8%D9%8A%D8%A9-%D8%B7%D8%B1%D8%A7%D8%A8%D9%84%D8%B3-%D8%AA%D9%85%D9%87%D9%8A%D8%AF%D8%A7-%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82-%D9%85%D8%B9%D8%A7%D9%8A%D9%8A%D8%B1-%D8%A7%D9%84%D8%AC%D9%88%D8%AF%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9-%D9%88%D9%81%D8%AA%D8%AD-%D9%85%D8%B3%D8%A7%D8%B1-%D8%A7%D9%84%D8%A7%D8%B9%D8%AA%D9%85%D8%A7%D8%AF-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A",
 "date": "2026-11-24T11:20:15Z",
@@ -1916,6 +2016,16 @@
 "nosum": 1
 },
 {
+"title": "إيران تبدأ تقنين الكهرباء اليوم انقطاع ساعتين كل يومين للمنازل والمتاجر بسبب نقص وقود المحطات",
+"url": "https://akheralanbaa.com/ar/508521-%D8%A5%D9%8A%D8%B1%D8%A7%D9%86-%D8%AA%D8%A8%D8%AF%D8%A3-%D8%AA%D9%82%D9%86%D9%8A%D9%86-%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%86%D9%82%D8%B7%D8%A7%D8%B9-%D8%B3%D8%A7%D8%B9%D8%AA%D9%8A%D9%86-%D9%83%D9%84-%D9%8A%D9%88%D9%85%D9%8A%D9%86-%D9%84%D9%84%D9%85%D9%86%D8%A7%D8%B2%D9%84-%D9%88%D8%A7%D9%84%D9%85%D8%AA%D8%A7%D8%AC%D8%B1-%D8%A8%D8%B3%D8%A8%D8%A8-%D9%86%D9%82%D8%B5-%D9%88%D9%82%D9%88%D8%AF-%D8%A7%D9%84%D9%85%D8%AD%D8%B7%D8%A7%D8%AA",
+"date": "2026-11-22T19:53:02Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "region",
+"nosum": 1
+},
+{
 "title": "نتنياهو يدرس مهاجمة إيران دون موافقة واشنطن وتحذيرات إسرائيلية من حرب متعددة الجبهات",
 "url": "https://news.google.com/rss/articles/CBMimwVBVV95cUxOMjhpdkRiWFhtcWVrTzhHU2xrYXl0M1A4MnJfclNOZUloQ2kxcWlGS0w4MDB1ZlVRUWIyZjdwLS04eFlfMFRwbkc2MTFsQWFET2RoeVpydDVfeHFvUnlmVl8tSjJITnp1X2VvcmZfb3VmMk1kU0FMcjNLMFlEaUpPeUp4ZzA1WUJBZW5BVm5KaFY1NWR6N2VyT2k2TDMyM2FOeU45T09ZaGVfU2lqamdOMDJNMGxWYnRNLU9pdTFzM0NiNk1uMU5vWG9MN2RnN29nVU85dWlzZEFlRVVwLWpkcVFIZWk1aldWUmlzVldKNkE3Rng2dTVqUUk5WS04MnFTeWVaQUFwckl4bDVRWG5EbWl4ZDlRaDFkYm9NSjRQdXg0VlhrUENKNDVnTWVKWXVtM1dObW5nN1gtSEprM2gzeHZUakVmMEtzdkJHQlJXb1hlNU16aXgxYS1peXZTN0phanB2Ql9sZ0ZFWUZHNldadVZJdGJ1YldjUTlOSjc0RzlWRmFCdTVQbmZxWWh0YjVxOGdNaEFzemVBc2lVazR1MnloWTQwc2tJeUEyNmxMZm8tdFFVQjdMX1QzcFh5dmN0U19RR1ZLWmpySjNxcDJuSnpnUnZLem5HZFhaS0ZoN1RkRDdURS1UdzFPMFY5cFhyT20xX3lvUE1BQWNOSlJyYkVuWGNQOE14NTNuaUlhNHBsUThPTFdIVUNhY2FrMzl2RmhlY3QxYmx4Q2VuLUtVQ0dNYUpUbDZaQTlGQllkZTloUkI5R2d4aER1Q1dhWVdQYTYwc2dBdnU5RzRfa05HVTlyRUlwVld0Vjh0SGF6WHdEVEJrU2M1NTNjV2ZGblNDNVRESkxCN1pxaUxzR2hudk10NkJhUWVCNFpJ?oc=5",
 "date": "2026-11-22T19:53:01Z",
@@ -1953,6 +2063,16 @@
 "src": "آخر الأنباء",
 "sid": "akher",
 "cat": "egypt",
+"nosum": 1
+},
+{
+"title": "السعودية: إصدار تأشيرات الحج والعمرة إلكترونيًا خلال 5 دقائق بدلًا من 14 يومًا",
+"url": "https://akheralanbaa.com/ar/508516-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%AC-%D9%88%D8%A7%D9%84%D8%B9%D9%85%D8%B1%D8%A9-%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A7-%D8%AE%D9%84%D8%A7%D9%84-5-%D8%AF%D9%82%D8%A7%D8%A6%D9%82-%D8%A8%D8%AF%D9%84%D8%A7-%D9%85%D9%86-14-%D9%8A%D9%88%D9%85%D8%A7",
+"date": "2026-11-22T19:09:45Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "muslims",
 "nosum": 1
 },
 {
@@ -2062,7 +2182,8 @@
 "sum": "",
 "src": "بوابة الفتح",
 "sid": "fath",
-"cat": "region"
+"cat": "region",
+"nosum": 1
 },
 {
 "title": "عدوان سافر.. فلسطين تدين إحراق 12 مركبة في هجوم للمستوطنين على 3 قرى بـ رام الله",
@@ -2954,126 +3075,6 @@
 "title": "الحرمين الشريفين يترجمان خطبة الجمعة إلى 11 لغة عالمية لنشر رسالتها حول العالم",
 "url": "https://fath-news.com/ar/581594-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86-%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81%D9%8A%D9%86-%D9%8A%D8%AA%D8%B1%D8%AC%D9%85%D8%A7%D9%86-%D8%AE%D8%B7%D8%A8%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9-%D8%A5%D9%84%D9%89-11-%D9%84%D8%BA%D8%A9-%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9-%D9%84%D9%86%D8%B4%D8%B1-%D8%B1%D8%B3%D8%A7%D9%84%D8%AA%D9%87%D8%A7-%D8%AD%D9%88%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-1",
 "date": "2026-11-19T15:34:00Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "\"رشاد\" يبحث مطالب الأهالي والخدمات خلال لقاء المواطنين بأبو حمص",
-"url": "https://fath-news.com/ar/581593-%D8%B1%D8%B4%D8%A7%D8%AF-%D9%8A%D8%A8%D8%AD%D8%AB-%D9%85%D8%B7%D8%A7%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D9%87%D8%A7%D9%84%D9%8A-%D9%88%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%AE%D9%84%D8%A7%D9%84-%D9%84%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86-%D8%A8%D8%A3%D8%A8%D9%88-%D8%AD%D9%85%D8%B5-1",
-"date": "2026-11-19T15:33:59Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "الصومال تطرد السفير الإماراتي وتستدعي سفيرها في أبو ظبي وتنهي جميع الإتفاقيات بين البلدين",
-"url": "https://fath-news.com/ar/581590-%D8%A7%D9%84%D8%B5%D9%88%D9%85%D8%A7%D9%84-%D8%AA%D8%B7%D8%B1%D8%AF-%D8%A7%D9%84%D8%B3%D9%81%D9%8A%D8%B1-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA%D9%8A-%D9%88%D8%AA%D8%B3%D8%AA%D8%AF%D8%B9%D9%8A-%D8%B3%D9%81%D9%8A%D8%B1%D9%87%D8%A7-%D9%81%D9%8A-%D8%A3%D8%A8%D9%88-%D8%B8%D8%A8%D9%8A-%D9%88%D8%AA%D9%86%D9%87%D9%8A-%D8%AC%D9%85%D9%8A%D8%B9-%D8%A7%D9%84%D8%A5%D8%AA%D9%81%D8%A7%D9%82%D9%8A%D8%A7%D8%AA-%D8%A8%D9%8A%D9%86-%D8%A7%D9%84%D8%A8%D9%84%D8%AF%D9%8A%D9%86",
-"date": "2026-11-19T14:06:50Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "region",
-"nosum": 1
-},
-{
-"title": "الرئيس السيسي وعبد الحميد الدبيبة يشهدان التوقيع على 9 اتفاقيات ومذكرات تفاهم",
-"url": "https://akheralanbaa.com/ar/508385-%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D9%88%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF-%D8%A7%D9%84%D8%AF%D8%A8%D9%8A%D8%A8%D8%A9-%D9%8A%D8%B4%D9%87%D8%AF%D8%A7%D9%86-%D8%A7%D9%84%D8%AA%D9%88%D9%82%D9%8A%D8%B9-%D8%B9%D9%84%D9%89-9-%D8%A7%D8%AA%D9%81%D8%A7%D9%82%D9%8A%D8%A7%D8%AA-%D9%88%D9%85%D8%B0%D9%83%D8%B1%D8%A7%D8%AA-%D8%AA%D9%81%D8%A7%D9%87%D9%85",
-"date": "2026-11-19T13:59:09Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "سعر الدولار يعود للارتفاع خلال تعاملات الخميس",
-"url": "https://fath-news.com/ar/581578-%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1-%D9%8A%D8%B9%D9%88%D8%AF-%D9%84%D9%84%D8%A7%D8%B1%D8%AA%D9%81%D8%A7%D8%B9-%D8%AE%D9%84%D8%A7%D9%84-%D8%AA%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3-1",
-"date": "2026-11-19T11:58:30Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "سعر الذهب اليوم في مصر منتصف تعاملات الخميس",
-"url": "https://fath-news.com/ar/581577-%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B0%D9%87%D8%A8-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D9%85%D9%86%D8%AA%D8%B5%D9%81-%D8%AA%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3-1",
-"date": "2026-11-19T11:52:31Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "وزير الدفاع السعودي يلتقي قائد القيادة المركزية الأمريكية",
-"url": "https://akheralanbaa.com/ar/508377-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%AF%D9%81%D8%A7%D8%B9-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A-%D9%8A%D9%84%D8%AA%D9%82%D9%8A-%D9%82%D8%A7%D8%A6%D8%AF-%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D9%85%D8%B1%D9%8A%D9%83%D9%8A%D8%A9",
-"date": "2026-11-19T11:49:47Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "world",
-"nosum": 1
-},
-{
-"title": "ترامب: المحكمة الجنائية الدولية خرجت عن السيطرة",
-"url": "https://akheralanbaa.com/ar/508378-%D8%AA%D8%B1%D8%A7%D9%85%D8%A8-%D8%A7%D9%84%D9%85%D8%AD%D9%83%D9%85%D8%A9-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A6%D9%8A%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9-%D8%AE%D8%B1%D8%AC%D8%AA-%D8%B9%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%B7%D8%B1%D8%A9",
-"date": "2026-11-19T11:49:44Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "world",
-"nosum": 1
-},
-{
-"title": "الرئيس السيسي يبحث مع الدبيبة تعزيز التعاون الثنائي وتسهيل الإجراءات القنصلية بين مصر وليبيا",
-"url": "https://akheralanbaa.com/ar/508379-%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D9%8A%D8%A8%D8%AD%D8%AB-%D9%85%D8%B9-%D8%A7%D9%84%D8%AF%D8%A8%D9%8A%D8%A8%D8%A9-%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%88%D9%86-%D8%A7%D9%84%D8%AB%D9%86%D8%A7%D8%A6%D9%8A-%D9%88%D8%AA%D8%B3%D9%87%D9%8A%D9%84-%D8%A7%D9%84%D8%A5%D8%AC%D8%B1%D8%A7%D8%A1%D8%A7%D8%AA-%D8%A7%D9%84%D9%82%D9%86%D8%B5%D9%84%D9%8A%D8%A9-%D8%A8%D9%8A%D9%86-%D9%85%D8%B5%D8%B1-%D9%88%D9%84%D9%8A%D8%A8%D9%8A%D8%A7",
-"date": "2026-11-19T11:49:44Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "region",
-"nosum": 1
-},
-{
-"title": "لا يمكن الانتصار في حرب نووية ويجب عدم خوضها وبذل كل الجهود لمنع اندلاعها",
-"url": "https://akheralanbaa.com/ar/508374-%D9%84%D8%A7-%D9%8A%D9%85%D9%83%D9%86-%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%B5%D8%A7%D8%B1-%D9%81%D9%8A-%D8%AD%D8%B1%D8%A8-%D9%86%D9%88%D9%88%D9%8A%D8%A9-%D9%88%D9%8A%D8%AC%D8%A8-%D8%B9%D8%AF%D9%85-%D8%AE%D9%88%D8%B6%D9%87%D8%A7-%D9%88%D8%A8%D8%B0%D9%84-%D9%83%D9%84-%D8%A7%D9%84%D8%AC%D9%87%D9%88%D8%AF-%D9%84%D9%85%D9%86%D8%B9-%D8%A7%D9%86%D8%AF%D9%84%D8%A7%D8%B9%D9%87%D8%A7",
-"date": "2026-11-19T11:49:43Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "أضرار في برج \"صندوق الاستثمارات العامة\" السعودي بالرياض إثر هجوم صاروخي",
-"url": "https://fath-news.com/ar/581572-%D8%A3%D8%B6%D8%B1%D8%A7%D8%B1-%D9%81%D9%8A-%D8%A8%D8%B1%D8%AC-%D8%B5%D9%86%D8%AF%D9%88%D9%82-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A-%D8%A8%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-%D8%A5%D8%AB%D8%B1-%D9%87%D8%AC%D9%88%D9%85-%D8%B5%D8%A7%D8%B1%D9%88%D8%AE%D9%8A-1",
-"date": "2026-11-19T11:10:27Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "region",
-"nosum": 1
-},
-{
-"title": "أسعار الدواجن والبيض اليوم الخميس 19 نوفمبر 2026",
-"url": "https://fath-news.com/ar/581575-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86-%D9%88%D8%A7%D9%84%D8%A8%D9%8A%D8%B6-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3-19-%D9%86%D9%88%D9%81%D9%85%D8%A8%D8%B1-2026-1",
-"date": "2026-11-19T10:42:16Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "وزير الزراعة يعتمد 301 مليون جنيه تمويلات جديدة لمشروع البتلو لصالح 243 مستفيدًا",
-"url": "https://fath-news.com/ar/581565-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9-%D9%8A%D8%B9%D8%AA%D9%85%D8%AF-301-%D9%85%D9%84%D9%8A%D9%88%D9%86-%D8%AC%D9%86%D9%8A%D9%87-%D8%AA%D9%85%D9%88%D9%8A%D9%84%D8%A7%D8%AA-%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9-%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D8%A8%D8%AA%D9%84%D9%88-%D9%84%D8%B5%D8%A7%D9%84%D8%AD-243-%D9%85%D8%B3%D8%AA%D9%81%D9%8A%D8%AF%D8%A7",
-"date": "2026-11-19T10:36:37Z",
 "sum": "",
 "src": "بوابة الفتح",
 "sid": "fath",
