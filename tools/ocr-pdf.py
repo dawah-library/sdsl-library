@@ -1045,6 +1045,7 @@ def plan():
             side = os.path.join(ROOT, f[:-4] + ".json")
             cfg = json.load(open(side, encoding="utf-8")) if f.startswith("ocr-inbox") and os.path.exists(side) else {}
             if f.startswith("ocr-inbox") and cfg.get("book") and not cfg.get("ocr"): continue  # ربط نسخة مصورة بلا تحويل
+            if f.startswith("ocr-inbox") and cfg.get("dual"): continue  # رفع مزدوج: النص مرفق فلا مسودات تعرّف
             n = pages_count(os.path.join(ROOT, f))
             if n: jobs.append((f, n))
         books = [f for f, _ in jobs]
@@ -1210,6 +1211,40 @@ def ref_compare(pages, ref):
     return hit
 
 
+_DG = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_PGMARK = re.compile(r"^\s*(?:[\[\(（]\s*)?(?:ص|صفحة|page)\s*[:：]?\s*([0-9٠-٩]{1,4})\s*(?:[\]\)）])?\s*$|^\s*[-=_*]{2,}\s*([0-9٠-٩]{1,4})\s*[-=_*]{2,}\s*$", re.I)
+
+
+def dual_pages(text, npdf, offset=0):
+    """تقسيم نص مرفوع مع الصورة إلى صفحات بعدد صفحات المصورة (الرفع المزدوج): بعلامات الصفحات إن وُجدت
+    (فاصل صفحة \\f أو سطر «[ص 12]» أو «--- 12 ---»)، وإلا بتوزيع الفقرات على الصفحات بالتناسب (تقريبي يُصحَّحه التدقيق).
+    يعيد (صفحات، نوع المطابقة exact|approx)."""
+    text = text.replace("\r\n", "\n").replace("\ufeff", "")
+    if "\f" in text:
+        pg = [x.strip("\n") for x in text.split("\f")]
+        while pg and not pg[-1].strip(): pg.pop()
+        return pg, "exact"
+    L = text.split("\n"); pg, cur, seen = [], [], 0
+    for ln in L:
+        m = _PGMARK.match(ln)
+        if m:
+            seen += 1
+            if cur or pg: pg.append("\n".join(cur).strip("\n"))
+            cur = []; continue
+        cur.append(ln)
+    if seen >= 3:
+        pg.append("\n".join(cur).strip("\n"))
+        return pg, "exact"
+    N = max(1, npdf - max(0, offset)); paras = [x for x in re.split(r"\n\s*\n|\n", text) if x.strip()]
+    tot = sum(len(x) for x in paras) or 1; pg, cur, acc = [], [], 0
+    for x in paras:
+        cur.append(x); acc += len(x)
+        if len(pg) < N - 1 and acc >= tot * (len(pg) + 1) / N: pg.append("\n".join(cur)); cur = []
+    pg.append("\n".join(cur))
+    while len(pg) < N: pg.append("")
+    return pg, "approx"
+
+
 def main():
     if ONLY.startswith("rereview:"): return rereview(ONLY.split(":", 1)[1])
     if not os.path.isdir(INBOX):
@@ -1259,6 +1294,8 @@ def main():
                 SR.cont(cat, cfg["cont"], entry, cfg.get("vol"))
         if not existing and entry.get("col") != "dawah": entry["upl"] = True  # كتاب مصور رفعته الإدارة للمكتبة العامة: يأخذ كل الخدمات (مراجعة وتشكيل وصوت وفهارس واختبارات)
         do_ocr = cfg.get("ocr", existing is None)
+        txtf = os.path.join(INBOX, base + ".txt"); dual = bool(cfg.get("dual")) and os.path.exists(txtf)
+        if dual: do_ocr = False
         if not existing and cfg.get("set"):
             # مجلد من عمل متعدد المجلدات (من «الإدارة ← كتاب متعدد المجلدات»): سجل لكل مجلد يجمعها set
             vol = int(cfg.get("vol") or 1)
@@ -1323,6 +1360,16 @@ def main():
                           "ocrEngine": ("gemini+pro" if STATS.get("pro") else "gemini") + "+tesseract" + ("+surya" if os.environ.get("OCR_SURYA", "1") == "1" else "") if STATS["gemini"] > STATS["tesseract"] else "tesseract",
                           "unc": sum(len(v) for v in UNCERTAIN.values()), "unrev": len(UNREVIEWED), "lite": len(LITE),
                           "pdfOffset": entry.get("pdfOffset", 0)})
+        if dual:  # رفع مزدوج: نص + مصورة كتاب واحد؛ النص مسودة تُدقَّق آليًا على صور الصفحات
+            raw = open(txtf, encoding="utf-8", errors="replace").read(); os.remove(txtf)
+            npdf = pages_count(dest); pages, how = dual_pages(raw, npdf, int(cfg.get("offset") or 0))
+            toc = make_toc(pages)
+            shard = {"id": bid, "pages": pages, "toc": toc, "pl": ["ص %d" % (i + 1) for i in range(len(pages))], "unrev": list(range(len(pages))), "dual": how}
+            sj = json.dumps(shard, ensure_ascii=False, separators=(",", ":"))
+            open(os.path.join(DATA, "books", bid + ".json"), "w", encoding="utf-8").write(sj)
+            entry.update({"n": len(pages), "size": len(sj.encode()), "ocr": True, "unrev": len(pages), "unc": 0, "lite": 0, "dual": how, "pdfOffset": entry.get("pdfOffset", 0),
+                          "source": " — ".join(x for x in [entry.get("source", ""), "نص مرفوع مع نسخته المصورة (يُدقَّق آليًا على صور الصفحات)"] if x)})
+            REPORT.append("## %s (%s) رفع مزدوج\n- صفحات النص: %d، صفحات المصورة: %d، المطابقة: %s" % (entry.get("title"), bid, len(pages), npdf, "بعلامات الصفحات" if how == "exact" else "تقريبية بالتوزيع (يصححها التدقيق)"))
         if not existing: cat["books"].append(entry)
         if entry.get("set"):  # عدد المجلدات في كل سجلات العمل
             vs = [x for x in cat["books"] if x.get("set") == entry["set"]]
