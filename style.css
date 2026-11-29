@@ -2411,3 +2411,5 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 @media (max-width:560px){.tmtbl table{min-width:0;font-size:.86em}.tmtbl th,.tmtbl td{padding:4px 5px}.tmtbl tbody th{white-space:normal}}
 
 .tgh{margin:1.1rem 0 .4rem;font-size:1.05rem}
+.tkid{font-size:.85rem;padding:3px 10px;border-radius:14px;background:#fff;border:1px solid #cfe;text-decoration:none;color:#0f5c4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}.tkid.guest{opacity:.8}
+.talah .tkid,.tala .talah a.tkid{color:#0f5c4d!important;background:#fff!important;font-weight:700}
