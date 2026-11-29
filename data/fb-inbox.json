@@ -2,6 +2,14 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-ta7tel20",
+   "k": "p05848491560245",
+   "u": "https://www.facebook.com/ta7tel20/posts/pfbid0HjLXc5jWRqU7nPfPenpZUtsVtPM8u9kBdi6Yx8UiVGu4bNMqx8QP3XWFA5TcCtZml",
+   "t": 1795943622,
+   "text": "التأخر عن الاستقامة والطاعة أمر شديد الخطورة، عظيم الضرر.\n\nيا شباب:\n\nنحن نعيش في عالم تدور حركته حول إشغال الناس، والشباب خصوصًا، بالشهوات والملذات؛ حتى يصبح الإنسان مخلوقًا لا صلة له بالله، ولا بالوحي المنزل من عند الله عز وجل.\n\nكم يحتاج المؤمن إلى يقظةٍ يقاوم بها الواقع وثقافته السائدة، ويمانع بها كل موارد الهلكة والشقاء!\n\nاللهم لا تحرمنا توفيقك\n\n#تحت_العشرين",
+   "at": "2026-11-29T13:35:59.817Z"
+  },
+  {
    "src": "fb-ahmdbdalslammady",
    "k": "p32727776975868",
    "u": "https://www.facebook.com/ahmd.bd.alslam.mady/posts/pfbid0SwNg5tkLKLzoGL6uKL5DFuYSVuKJGUp5RxiroMfmXCfdH9EVphPTmRxXen8zmoecl",
@@ -1483,10 +1491,10 @@
    "wn": 0
   },
   "fb-musabamingaber": {
-   "at": "2026-11-28T08:07:32.718Z",
+   "at": "2026-11-29T13:36:15.973Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 1
+   "wn": 0
   },
   "fb-saidabdelfattahkhairy": {
    "at": "2026-11-28T15:23:24.902Z",
@@ -1526,9 +1534,16 @@
    "n": 1,
    "lastNew": "2026-11-28T13:36:49.433Z",
    "lastSeen": "2026-11-28T13:36:49.433Z"
+  },
+  "fb-ta7tel20": {
+   "wn": 0,
+   "at": "2026-11-29T13:35:59.817Z",
+   "n": 1,
+   "lastNew": "2026-11-29T13:35:59.817Z",
+   "lastSeen": "2026-11-29T13:35:59.817Z"
   }
  },
- "wall": "2026-11-29T11:03:18.076Z",
+ "wall": "2026-11-29T13:36:15.973Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -1544,6 +1559,6 @@
   "fb-saidabdelfattahkhairy",
   "fb-khaldalrhym"
  ],
- "lastRun": "2026-11-29T11:03:18.141Z",
- "lastAdded": 2
+ "lastRun": "2026-11-29T13:36:16.032Z",
+ "lastAdded": 1
 }

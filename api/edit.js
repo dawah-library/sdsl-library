@@ -67,6 +67,25 @@ async function staff(req) {
   try { const r = await fetch(url + "/rest/v1/profiles?id=eq." + u.id + "&select=role,perms", { headers: { apikey: key, Authorization: "Bearer " + tok } }); const [p] = await r.json();
     return p && (["admin", "partner"].includes(p.role) || (p.role === "editor" && (p.perms || []).some(x => /audio|radio/.test(x)))) ? u : null; } catch (e) { return null; }
 }
+// Gemini TTS للترحيب الصوتي: مفتاح واحد من بيئة الخادم، للمشرفين وحدهم، بمعاينة تُحفظ كما هي (لا توليد ثانٍ)
+const GT_STYLE = { warm: "Read the following Arabic text aloud in a warm, welcoming and slow voice, with clear pauses. Do not read this instruction: ", enthusiastic: "Read the following Arabic text aloud in a warm, enthusiastic and slow voice, with clear pauses. Do not read this instruction: ", calm: "Read the following Arabic text aloud in a calm, composed and slow voice. Do not read this instruction: ", plain: "" };
+const GT_VOICES = ["Enceladus", "Charon", "Iapetus", "Kore", "Orus", "Puck", "Fenrir", "Aoede", "Zephyr", "Algieba"];
+async function gtts(req, res, body) {
+  const key = process.env.GEMINI_API_KEY; if (!key) return res.status(503).json({ error: "لم يُضبط مفتاح Gemini على الخادم." });
+  const u = await staff(req); if (!u) return res.status(403).json({ error: "لإدارة الصوتيات فقط." });
+  if (String(body.op || "") !== "speak") return res.status(400).json({ error: "عملية غير معروفة" });
+  if (limited("gt:" + u.id)) return res.status(429).json({ error: "بلغت حد التوليد في الساعة." });
+  const text = String(body.text || "").trim().slice(0, 400), voice = GT_VOICES.includes(body.voice) ? body.voice : "Enceladus", style = GT_STYLE[body.style] != null ? GT_STYLE[body.style] : GT_STYLE.warm; if (!text) return res.status(400).json({ error: "النص مطلوب." });
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ parts: [{ text: style + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }) });
+    if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? "نفدت حصة Gemini المجانية الآن؛ جرّب لاحقًا." : "Gemini: " + (await r.text()).slice(0, 160) });
+    const j = await r.json(), d = (((j.candidates || [])[0] || {}).content || {}).parts; const b64 = d && d[0] && d[0].inlineData && d[0].inlineData.data; if (!b64) return res.status(502).json({ error: "لم يرجع Gemini صوتًا." });
+    const pcm = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)), n = pcm.length, h = new Uint8Array(44), dv = new DataView(h.buffer), W = (o, s) => { for (let k = 0; k < s.length; k++) h[o + k] = s.charCodeAt(k) };
+    W(0, "RIFF"); dv.setUint32(4, 36 + n, true); W(8, "WAVE"); W(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 24000, true); dv.setUint32(28, 48000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); W(36, "data"); dv.setUint32(40, n, true);
+    const out = new Uint8Array(44 + n); out.set(h, 0); out.set(pcm, 44); let bin = ""; for (let k = 0; k < out.length; k += 0x8000) bin += String.fromCharCode.apply(null, out.subarray(k, k + 0x8000));
+    res.setHeader("cache-control", "no-store"); return res.status(200).json({ audio: "data:audio/wav;base64," + btoa(bin), chars: text.length, model: "gemini-2.5-flash-preview-tts" });
+  } catch (e) { return res.status(502).json({ error: "تعذر الاتصال بـGemini." }); }
+}
 async function eleven(req, res, body) {
   const key = process.env.ELEVENLABS_API_KEY; if (!key) return res.status(503).json({ error: "لم يُضبط مفتاح ElevenLabs على الخادم (ELEVENLABS_API_KEY)." });
   const u = await staff(req); if (!u) return res.status(403).json({ error: "لإدارة الصوتيات فقط." });
@@ -83,6 +102,16 @@ async function eleven(req, res, body) {
       if (!r.ok) return res.status(502).json({ error: "ElevenLabs: " + (await r.text()).slice(0, 200) });
       const buf = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
       res.setHeader("cache-control", "no-store"); return res.status(200).json({ audio: "data:audio/mpeg;base64," + btoa(bin), chars: text.length, model });
+    }
+    if (op === "speak") {  // الترحيب الصوتي: تحويل نص قصير مرة واحدة بجودة كاملة (يحفظه المشرف ملفًا ثابتًا)
+      if (limited("elsp:" + u.id)) return res.status(429).json({ error: "بلغت حد التحويل في الساعة." });
+      const text = String(body.text || "").trim().slice(0, 400), vid = String(body.voice || "").replace(/[^\w]/g, ""); if (!text || !vid) return res.status(400).json({ error: "النص والصوت مطلوبان." });
+      const sr = await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: H }), sj = sr.ok ? await sr.json() : null;
+      if (sj && sj.character_count + text.length > Math.min(9000, sj.character_limit)) return res.status(402).json({ error: "يتجاوز السقف الشهري للأحرف المجانية." });
+      const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + vid + "?output_format=mp3_44100_128", { method: "POST", headers: H, body: JSON.stringify({ text, model_id: "eleven_multilingual_v2", language_code: "ar", voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.2 } }) });
+      if (!r.ok) return res.status(502).json({ error: "ElevenLabs: " + (await r.text()).slice(0, 200) });
+      const buf = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      res.setHeader("cache-control", "no-store"); return res.status(200).json({ audio: "data:audio/mpeg;base64," + btoa(bin), chars: text.length, model: "eleven_multilingual_v2" });
     }
     return res.status(400).json({ error: "عملية غير معروفة" });
   } catch (e) { return res.status(502).json({ error: "تعذر الاتصال بـElevenLabs." }); }
@@ -119,6 +148,7 @@ module.exports = async (req, res) => {
   if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "لم يُضبط مفتاح الذكاء الاصطناعي على الخادم بعد." });
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
   if (body.mode === "compare") return compare(req, res, body);
+  if (body.mode === "gtts") return gtts(req, res, body);
   if (body.mode === "eleven") return eleven(req, res, body);
   if (body.mode === "tmag") return tmag(req, res, body);
   const mode = MODES[body.mode] || body.mode === "tashkeel" ? body.mode : "", text = String(body.text || "").trim();

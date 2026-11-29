@@ -244,10 +244,16 @@
 /tr.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/track.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /video.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /voice.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/welcome.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /words.js

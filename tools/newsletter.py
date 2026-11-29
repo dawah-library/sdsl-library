@@ -64,7 +64,7 @@ def main():
     idx = jl(os.path.join(D, "newsletter", "_index.json"), {"items": []}); idx["items"] = [x for x in idx["items"] if x != N["date"]] + [N["date"]]
     json.dump(idx, open(os.path.join(D, "newsletter", "_index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     key = os.environ.get("RESEND_API_KEY")
-    if not key or not os.environ.get("SUPABASE_URL") or os.environ.get("NL_DRY") == "1": print("بُني العدد ولم يُرسل (لا مفاتيح أو تجربة)"); return
+    if not key or not os.environ.get("SUPABASE_URL") or os.environ.get("NL_DRY") == "1" or os.environ.get("MAIL_LIVE") != "1": print("بُني العدد ولم يُرسل (لا مفاتيح أو تجربة)"); return
     subs = sb("subscribers?select=email,token&confirmed=eq.true&unsub_at=is.null&kinds=cs.%7Bnewsletter%7D&limit=5000")
     # من أوقف البريد أو النشرة من «حسابي ← الإشعارات والبريد» (member_prefs) لا تصله
     try:

@@ -4,7 +4,7 @@
    و«سؤال اليوم» من الأسئلة المعتمدة المصنفة بالسن والباب والصعوبة (tools/tala-audit.py ← data/tala-home.json)، وتقدم الأسبوع بأقوى الأبواب وأضعفها.
    لا يُحذف شيء: الصفحة الكاملة القديمة في «كل محتوى القسم» (#/talaea?all=1). التقدم في S.talaH ويُزامَن مع الحساب (Prefs). */
 const TLH = (() => {
-  const STG = [["t1", "المستكشفون الصغار", "٥–٨ سنوات • الأساس ١–٢", "🧸", "a1"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس ٣–٦", "🌱", "a2"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان", "🧭", "a3"], ["t4", "الناشئة", "١٥–٢٠ سنة • البداية", "🎓", "a4"]];
+  const STG = [["t1", "المستكشفون الصغار", "٦–٨ سنوات • الأساس ١–٢", "🧸", "a1"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس ٣–٦", "🌱", "a2"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان", "🧭", "a3"], ["t4", "الناشئة", "١٥–٢٠ سنة • البداية", "🎓", "a4"]];
   const SERIES = { asas: "الأساس", bunyan: "البنيان", bidaya: "البداية" };
   let H = null; const data = async () => H || (H = await fetch("data/tala-home.json").then(r => r.ok ? r.json() : null).catch(() => null) || { pool: {}, lessons: {}, sub: {} });
   // تقدم كل ابن على حدة (حسابات الأبناء، ٢٨ نوفمبر): S.talaK[معرّف الطفل] — يُزامَن مع جدول tala_kids في حساب الوالد (tala.js)، لا مع بيانات الدخول؛
@@ -60,7 +60,7 @@ const TLH = (() => {
         <div class="row"><a class="btn" href="#/book/${esc(nl.x.b)}/${nl.x.p}">▶ ادرس الدرس</a><button class="btn s" data-tlh="done" data-k="${k}" data-id="${esc(nl.x.b + ":" + nl.x.p)}">✓ أتممته</button></div></div>`
       : `<div class="tlhnext"><small>القادم لك</small><h3>${nl.L.length ? "أتممت منهج مرحلتك! 🎉" : "سُلّم القراءة لمرحلتك"}</h3><p>${nl.L.length ? "تابع القراءة من سُلّم مرحلتك، أو انتقل إلى المرحلة التالية." : "تمارين «البداية» قيد الإعداد؛ ابدأ بقراءات مرحلتك المختارة."}</p><a class="btn" href="#/talaea/ladder?k=${k}">📚 سُلّم القراءة</a></div>`;
     const magNew = typeof TMAG !== "undefined" && await TMAG.fresh();
-    const T = [["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""], ["📰", "مجلة تحت العشرين", "#/talaea/mag", magNew ? "جديد" : ""], ["📚", "قصص", "#/talaea/qasas"], ["🎮", "ألعاب", "#/talaea/games?g=quiz&k=" + k], ["🎬", "مقاطع", "#/talaea/video"], ["🧩", "ألغاز", "#/talaea/games?g=lughz&k=" + k],
+    const T = [["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""], ["📰", "مجلة تحت العشرين", "#/talaea/mag", magNew ? "جديد" : ""], ["📚", "قصص", "#/talaea/qasas"], ["🎮", "ألعاب", "#/talaea/games"], ["🎬", "مقاطع", "#/talaea/video"], ["🧩", "ألغاز", "#/talaea/games?g=lughz&k=" + k],
       ["✅", "صح أم خطأ", "#/talaea/games?g=tf"], ["📿", "أذكاري", "#/talaea/games?g=adhkar"], ["📚", "سُلّم القراءة", `#/talaea/ladder?k=${k}`], ["🛤️", "مساري", `#/talaea/track?k=${k}`], ["👨‍👩‍👧", "للوالدين", "#/talaea/parents"], ["🗂️", "كل محتوى القسم", "#/talaea?all=1"]];
     const path = (D.lessons || {})[k] || [], groups = [...new Map(path.map(x => [x.s + x.v, x])).values()], dn = st().done[k] || [];
     const pathHtml = groups.length ? `<h4>مساري في المنهج</h4><div class="tlhpath">${groups.map(g => { const L = path.filter(x => x.s === g.s && x.v === g.v), d = L.filter(x => dn.includes(x.b + ":" + x.p)).length, cur = nl.x && nl.x.s === g.s && nl.x.v === g.v;
@@ -91,7 +91,7 @@ const TLH = (() => {
   function qCard(Q, k, SN) {
     const a = answered(Q), opts = Q.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : (Q.o || []).map((o, i) => [String(i), o]);
     const right = Q.k === "tf" ? String(!!Q.a) : String(Q.a), DF = { 1: "سهل", 2: "متوسط", 3: "متقدم" };
-    return `<div class="tlhq" data-k="${k}"><span class="tag">${esc(SN[Q.s] || "")} • ${DF[Q.d] || ""}${Q.l ? " • " + esc(Q.l) : ""}</span><p>${esc(Q.q)}</p>
+    return `<div class="tlhq" data-k="${k}"><span class="tag">${esc(SN[Q.s] || "")} • ${DF[Q.d] || ""}${Q.l ? " • " + esc(Q.l) : ""}</span>${typeof TALA !== "undefined" && TALA.axk ? TALA.axk("test") : ""}<p>${esc(Q.q)}</p>
       ${opts.map(([v, t]) => `<button class="tlhopt${a ? (v === right ? " ok" : v === a.v ? " no" : "") : ""}" data-tlh="ans" data-v="${esc(v)}"${a ? " disabled" : ""}>${esc(t)}</button>`).join("")}
       ${a ? `<p class="${a.ok ? "okm" : "nom"}">${a.ok ? "أحسنت! ⭐" : "ليست هذه؛ والصواب ما ظُلِّل بالأخضر."}</p>${Q.w ? `<p class="mut">لماذا؟ ${esc(Q.w)}</p>` : ""}${Q.b ? `<a class="lnk" href="#/book/${esc(Q.b)}/${Q.p}">موضعه من الدرس ←</a>` : Q.src ? `<a class="lnk" href="${esc(Q.src)}">من «${esc(Q.st || "المصدر")}» ←</a>` : ""}` : ""}</div>`;
   }

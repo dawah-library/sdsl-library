@@ -82,5 +82,5 @@ ${qs.map((x, i) => `<div class="q"><p><b>${toAr(i + 1)}.</b> ${esc(x.q)}</p><p c
   window.addEventListener("hashchange", later);
   const mo = () => { const m = document.querySelector("main"); if (m) new MutationObserver(later).observe(m, { childList: true }); else setTimeout(mo, 500); }; mo(); later();
   document.addEventListener("click", e => { const b = e.target.closest("[data-prt]"); if (!b) return; e.preventDefault(); b.dataset.prt === "quiz" ? quizSheet(b.dataset.id) : pageSheet(); });
-  return { quizSheet, pageSheet };
+  return { quizSheet, pageSheet, shell, openW, sizeSel };
 })();

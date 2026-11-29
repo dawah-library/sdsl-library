@@ -319,6 +319,26 @@ const HDS = (() => {
     const nav = L.length > PG ? `<p class="hpg">${pg > 1 ? `<a class="btn s" href="#/hadith?t=sahabi&sh=${q.sh}&pg=${pg - 1}">السابق</a> ` : ""}صفحة ${toAr(pg)} من ${toAr(Math.ceil(L.length / PG))}${pg * PG < L.length ? ` <a class="btn s p" href="#/hadith?t=sahabi&sh=${q.sh}&pg=${pg + 1}">التالي</a>` : ""}</p>` : "";
     return `<p><a href="#/hadith?t=sahabi">← الصحابة</a></p><h3>مسند ${esc(me[0])}</h3><p class="mut">${toAr(me[1])} حديثًا في ${toAr(me[2])} كتابًا، بترتيب الكتب (الصحيحان فالسنن فالمسانيد)</p>${nav}${rows}${nav}`;
   }
+  // بحث بالحكم (المرحلة ١ من مقارنة الدرر): تصفية السنن الأربع بدرجة الحكم والمحدّث والصحابي والمتن معًا، من أحكام data/hadith/grades
+  const FB = [["abudawud", "سنن أبي داود"], ["tirmidhi", "سنن الترمذي"], ["nasai", "سنن النسائي"], ["ibnmajah", "سنن ابن ماجه"]];
+  async function filterView(q) {
+    const fb = FB.some(x => x[0] === q.fb) ? q.fb : "", fg = ["s", "h", "d", "x"].includes(q.fg) ? q.fg : "", fm = String(q.fm || ""), fs = norm(q.fs || ""), qq = norm(q.q || ""), pg = Math.max(1, +q.pg || 1);
+    const bs = fb ? [fb] : FB.map(x => x[0]), on = !!(fb || fg || fm || fs || qq || q.go);
+    const G = await Promise.all(bs.map(kgrades)), muh = new Set(); G.forEach(g => Object.values(g.g || {}).forEach(l => l.forEach(([w]) => muh.add(w))));
+    const sel = (n, v, l, cur) => `<label>${n}<select name="${v}">${l.map(([k, t]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    let html = `<form id="hdfl" class="card hdfl"><h3>بحث بالحكم في السنن الأربع</h3><p class="mut">اجمع بين الكتاب ودرجة الحديث والمحدّث والصحابي والمتن. الأحكام لـ ${toAr(17924)} حديثًا من أبي داود والترمذي والنسائي وابن ماجه فقط؛ وبقية الكتب بلا حكم مفصل بعد.</p>
+      ${sel("الكتاب", "fb", [["", "الأربعة"]].concat(FB), fb)}${sel("الدرجة", "fg", [["", "أي درجة"], ["s", "صحيح"], ["h", "حسن"], ["d", "ضعيف"], ["x", "منكر أو موضوع"]], fg)}${sel("المحدّث", "fm", [["", "أي محدّث"]].concat([...muh].sort().map(x => [x, x])), fm)}
+      <label>الصحابي <input name="fs" value="${esc(q.fs || "")}" placeholder="مثل: أبي هريرة"></label><label>كلمات من المتن أو الباب <input name="q" value="${esc(q.q || "")}"></label><button class="btn p">ابحث</button></form>`;
+    if (!on) return html + '<p class="mut">اختر شرطًا واحدًا على الأقل ثم ابحث.</p>';
+    const res = [];
+    await Promise.all(bs.map(async (b, bi) => { const D = await kidx(b), g = G[bi].g || {}, w = qq.split(/\s+/).filter(Boolean);
+      (D.items || []).forEach(x => { const l = g[String(x[0])]; if (!l) return; const ml = fm ? l.filter(([m]) => m === fm) : l; if (!ml.length) return;
+        if (fg && !ml.some(([, gr]) => grCls(gr) === "gr-" + fg)) return; if (fs && !norm(x[5] || "").includes(fs)) return;
+        if (w.length) { const t = norm(x[6] + " " + x[4] + " " + x[3]); if (!w.every(k => t.includes(k))) return; } res.push({ b, x, l: ml }); }); }));
+    const PERF = 30, np = Math.max(1, Math.ceil(res.length / PERF)), u = o => "#/hadith?" + new URLSearchParams(Object.assign({}, q, { t: "filter", go: 1 }, o)).toString(), nm = Object.fromEntries(FB);
+    return html + `<p class="mut">${toAr(res.length)} حديثًا</p>` + res.slice((pg - 1) * PERF, pg * PERF).map(({ b, x, l }) => `<a class="hdc" href="#/hadith/k/${b}/${x[0]}"><span class="hds">${x[5] ? "عن " + esc(x[5]) : ""}</span><b>${esc(x[6])}…</b><span class="mut">${esc(nm[b])} • ${toAr(x[0])}${x[4] ? " • " + esc(x[4].slice(0, 50)) : ""}</span><span class="hdgb">${l.slice(0, 3).map(([m, gr]) => `<span class="grb ${grCls(gr)}">${esc(m)}: ${esc(gr)}</span>`).join(" ")}</span></a>`).join("") +
+      (np > 1 ? `<div class="pgn">${pg > 1 ? `<a class="btn s" href="${u({ pg: pg - 1 })}">السابقة</a>` : ""}<span class="mut">${toAr(pg)} من ${toAr(np)}</span>${pg < np ? `<a class="btn s" href="${u({ pg: pg + 1 })}">التالية</a>` : ""}</div>` : "");
+  }
   async function kutub(q) {
     const L = await klist(), b = q.kb, qq = (q.q || "").trim(), pg = Math.max(1, +q.pg || 1), u = o => "#/hadith?" + new URLSearchParams(Object.assign({ t: "kutub" }, b ? { kb: b } : {}, o)).toString();
     let body = "";
@@ -491,6 +511,7 @@ const HDS = (() => {
       if (q.s) L = c[q.s] || []; else side = `<div class="hdgl">${Object.entries(c).sort((a, b) => b[1].length - a[1].length).slice(0, 300).map(([k, l]) => `<a href="${u({ s: k })}">${esc(k)} <span class="mut">${toAr(l.length)}</span></a>`).join("")}</div>`; }
     if (t === "jawami") { side = await jawamiView(q); L = []; }
     if (t === "kutub") { side = await kutub(q); L = []; }
+    if (t === "filter") { side = await filterView(q); L = []; }
     if (t === "fav") { side = HDX.favHtml(q.f); L = []; }
     const showList = qq || (t === "book" && q.b) || t === "atraf" || (t === "sahabi" && q.s), pg = Math.max(1, +q.pg || 1), np = Math.max(1, Math.ceil(L.length / PER));
     // التعريف بالقسم في واجهته وحدها؛ وعند قراءة كتاب يأتي نص الأحاديث أولًا والأدوات تحته (طلب المدير، ٢١ نوفمبر)
@@ -499,13 +520,14 @@ const HDS = (() => {
     <details class="hfold"><summary>🔎 ابحث عن أي حديث وحكمه في كتب السنة (الموسوعة الحديثية)</summary><div><form class="sbox" data-form="noop" id="hddq"><input name="q" type="search" placeholder="اكتب جزءًا من متن الحديث" aria-label="بحث في الموسوعة الحديثية"><button class="btn p">ابحث</button></form><div id="hddr"></div></div></details>
     <div class="row"><button class="btn s" data-act="hdoff">${offState("hadith", "قسم الحديث")}</button></div>
     <form class="sbox" data-form="noop" id="hdq"><input name="q" type="search" value="${esc(qq)}" placeholder="ابحث بطرف الحديث أو الصحابي أو الباب" aria-label="بحث في الأحاديث"><button class="btn p">بحث</button></form>
-    <div class="tabs" role="tablist">${[["kutub", "كتب السنة"], ["topic", "موضوعي"], ["atraf", "الأطراف (معجمي)"], ["sahabi", "بحسب الصحابي"], ["jawami", "جوامع الكلم"], ["fav", "⭐ مجلداتي"]].map(([k, n]) => `<a role="tab" aria-selected="${k === t}" href="#/hadith?t=${k}">${n}</a>`).join("")}</div>`;
+    <div class="tabs" role="tablist">${[["kutub", "كتب السنة"], ["topic", "موضوعي"], ["atraf", "الأطراف (معجمي)"], ["sahabi", "بحسب الصحابي"], ["jawami", "جوامع الكلم"], ["filter", "بحث بالحكم"], ["fav", "⭐ مجلداتي"]].map(([k, n]) => `<a role="tab" aria-selected="${k === t}" href="#/hadith?t=${k}">${n}</a>`).join("")}</div>`;
     view(HERO + (reading ? "" : TOOLS) + `
     ${((q.g && t !== "topic") || q.b || q.s) ? `<p><a href="#/hadith?t=${t === "book" ? "kutub" : t}">← ${t === "topic" ? "الأبواب" : t === "book" ? "كتب السنة" : "الصحابة"}</a> <b>${esc(q.g ? q.g.split(" › ").slice(-1)[0] : q.b ? BK[q.b] : q.s)}</b></p>` : ""}
     ${side}${reading ? `<section class="hdtoolsb"><h3 class="mut">أدوات قسم الحديث</h3>${TOOLS}</section>` : ""}${showList ? `<p class="mut">${toAr(L.length)} حديثًا</p>${L.slice((pg - 1) * PER, pg * PER).map(card).join("")}${np > 1 ? `<div class="pgn">${pg > 1 ? `<a class="btn s" href="${u(Object.assign({}, q, { pg: pg - 1 }))}">السابقة</a>` : ""}<span class="mut">${toAr(pg)} من ${toAr(np)}</span>${pg < np ? `<a class="btn s" href="${u(Object.assign({}, q, { pg: pg + 1 }))}">التالية</a>` : ""}</div>` : ""}` : ""}`);
     $("#hdq").addEventListener("submit", e => { e.preventDefault(); location.hash = u({ q: e.target.q.value.trim() }); });
     if (qq && t !== "kutub") kutubSearch(qq);
     $("#hddq").addEventListener("submit", e => { e.preventDefault(); dorar(e.target.q.value.trim()); });
+    const ff = $("#hdfl"); if (ff) ff.addEventListener("submit", e => { e.preventDefault(); const p = { t: "filter", go: 1 }; new FormData(ff).forEach((v, k) => { if (String(v).trim()) p[k] = String(v).trim(); }); location.hash = "#/hadith?" + new URLSearchParams(p).toString(); });
     const hk = $("#hkq"); if (hk) hk.addEventListener("submit", e => { e.preventDefault(); location.hash = "#/hadith?" + new URLSearchParams({ t: "kutub", kb: q.kb, q: e.target.q.value.trim() }).toString(); });
     const AN = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim(), kr = n => "#/hadith?" + new URLSearchParams(Object.assign({ t: "kutub", kb: q.kb }, n)).toString();
     const toc = $("#hrtoc"); if (toc) toc.onchange = () => toc.value && (location.hash = kr({ pg: toc.value }));
