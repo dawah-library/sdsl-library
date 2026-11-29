@@ -54,9 +54,16 @@ def plan():
         if not f.lower().endswith(".pdf"): continue
         base = f[:-4]
         if base in done: continue
+        sk = os.path.join(INBOX, "inflight.txt")  # كتب يعالجها تشغيل جارٍ: لا تُعاد جدولتها
+        if os.path.exists(sk) and base in open(sk).read().split(): continue
         n = pages_count(os.path.join(INBOX, f))
         if not n: continue
-        for a in range(1, n + 1, size): shards.append({"path": "prep-inbox/" + f, "first": a, "last": min(n, a + size - 1)})
+        rng = [(1, n)]
+        pf = os.path.join(INBOX, base + ".pages")  # معايرة: مقاطع محددة فقط «a-b,c-d» (لا تُنشر ولا تُكتب في الحالة)
+        if os.path.exists(pf):
+            rng = [(int(x.split("-")[0]), int(x.split("-")[-1])) for x in open(pf).read().replace("\n", ",").split(",") if x.strip()]
+        for lo, hi in rng:
+            for a in range(lo, hi + 1, size): shards.append({"path": "prep-inbox/" + f, "first": a, "last": min(hi, a + size - 1)})
         print("كتاب:", base, n, "صفحة")
     print("الأجزاء:", len(shards))
     if os.environ.get("GITHUB_OUTPUT"):
@@ -99,7 +106,7 @@ def shard(pdf, first, last):
             except Exception as e: print("تعذر Tesseract ص", p, e)
             qt = q.get(p, "")
             use, eng = (qt, "qari") if len(qt) > 40 else (t, "tesseract")
-            res[str(p)] = {"t": use, "e": eng, "a": agree(qt, t) if qt and t else None}
+            res[str(p)] = {"t": use, "e": eng, "a": agree(qt, t) if qt and t else None, "c": (qari.CONF.get(p) if q else None)}
     json.dump({"pdf": os.path.basename(pdf), "pages": res}, open(os.path.join(WORK, "%s~%05d.json" % (key, int(first))), "w", encoding="utf-8"), ensure_ascii=False)
     print("جزء %s-%s: qari %d، tesseract %d" % (first, last, sum(1 for v in res.values() if v["e"] == "qari"), sum(1 for v in res.values() if v["e"] != "qari")))
 
@@ -117,7 +124,7 @@ def merge():
         ag = [x["a"] for x in P if x["a"] is not None]; eng = {}
         for x in P: eng[x["e"]] = eng.get(x["e"], 0) + 1
         low = [i + 1 for i, x in enumerate(P) if x["a"] is not None and x["a"] < 0.6]; empty = [i + 1 for i, x in enumerate(P) if len(x["t"]) < 40]
-        rep = {"book": name, "pages": n, "engines": eng, "agreement_avg": round(sum(ag) / len(ag), 3) if ag else None, "agreement_note": "توافق كلمات بين Qari وTesseract: مؤشر جودة وليس نسبة خطأ حقيقية", "low_agreement_pages": low[:200], "empty_or_short_pages": empty[:200]}
+        rep = {"book": name, "pages": n, "engines": eng, "agreement_avg": round(sum(ag) / len(ag), 3) if ag else None, "agreement_note": "توافق كلمات بين Qari وTesseract: مؤشر جودة وليس نسبة خطأ حقيقية", "low_agreement_pages": low[:200], "empty_or_short_pages": empty[:200], "conf": {str(i + 1): x.get("c") for i, x in enumerate(P) if x.get("c")}}
         json.dump(rep, open(os.path.join(OUT, safe + ".report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         done[key] = {"book": name, "pages": n, "out": safe + ".txt", "engines": eng, "at": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
         print("كتاب", name, rep)

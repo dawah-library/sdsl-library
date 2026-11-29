@@ -11,7 +11,7 @@ env:
   SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
   OMP_THREAD_LIMIT: "1"
 concurrency:
-  group: prep-text
+  group: prep-text-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   plan:
