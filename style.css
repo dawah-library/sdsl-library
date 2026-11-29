@@ -2436,3 +2436,5 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 
 .hdfl{display:grid;gap:8px}.hdfl label{display:flex;flex-direction:column;gap:3px;font-size:.9rem}.hdfl select,.hdfl input{padding:8px;border:1px solid #cfe4dc;border-radius:8px;font:inherit}
 .hdgb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+
+#welcard{left:auto;right:12px;bottom:84px;max-width:none;margin:0;padding:0;background:transparent;box-shadow:none;display:block}#welcard .welb{border:0;border-radius:999px;background:#0f4f43;color:#fff;font:inherit;font-size:.85rem;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;gap:6px;align-items:center}#welcard .welb .wi{color:#e8b94a}
