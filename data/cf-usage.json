@@ -1,5 +1,5 @@
 {
- "at": "2026-11-28 14:17",
+ "at": "2026-11-29 08:15",
  "graphql_errors": [
   "not authorized for that account"
  ],
@@ -7,27 +7,27 @@
  "workers_per_day": {},
  "r2_storage": [],
  "r2_ops_7d": {},
- "deployments_total": 496,
+ "deployments_total": 529,
  "deploy_err": null,
  "last_deploys": [
   {
-   "at": "2026-11-28T14:15:20.524922Z",
+   "at": "2026-11-29T08:11:59.52887Z",
    "status": "success"
   },
   {
-   "at": "2026-11-28T14:08:08.443277Z",
+   "at": "2026-11-29T06:07:15.899082Z",
    "status": "success"
   },
   {
-   "at": "2026-11-28T13:36:39.212729Z",
+   "at": "2026-11-29T05:22:28.193654Z",
    "status": "success"
   },
   {
-   "at": "2026-11-28T13:27:07.412006Z",
+   "at": "2026-11-29T05:16:26.598857Z",
    "status": "success"
   },
   {
-   "at": "2026-11-28T13:20:44.453618Z",
+   "at": "2026-11-29T04:40:44.156049Z",
    "status": "success"
   }
  ],

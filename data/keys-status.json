@@ -1,12 +1,12 @@
 {
  "eleven": {
-  "status": "no_voices_read",
-  "voices": 0
+  "status": "ok",
+  "voices": 21
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:357800",
+  "gemini-3.8-flash-tts": "ok:337960",
   "gemini-3.1-flash-tts-preview": "ok:207360",
-  "gemini-2.5-flash-preview-tts": "ok:197824"
+  "gemini-2.5-flash-preview-tts": "ok:192704"
  },
  "models": [
   "gemini-2.5-flash",
@@ -61,7 +61,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-11-28T16:09Z",
+ "at": "2026-11-29T08:16Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",

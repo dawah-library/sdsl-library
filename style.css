@@ -2385,3 +2385,8 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .khsub{color:color-mix(in srgb,var(--tr) 45%,var(--ink))}
 .mwview button[aria-pressed=true]{color:var(--on)}
 .cmhero .mut,.cmhero p.mut{color:#fff;opacity:.9}
+
+.cfwrap{margin:.6em 0}.cftg{border:1px solid var(--bd,#d8c9a0);background:none;border-radius:99px;padding:.15em .8em;font:inherit;font-size:.8em;color:var(--mut,#7a7a7a);cursor:pointer}
+.cfoot{display:none;margin:.4em 0 0;padding-inline-start:1.4em;font-size:.82em;color:var(--mut,#6b6b6b)}body.citefoot .cfoot{display:block}
+
+.jwgh{margin:.2em 0;display:grid;grid-template-columns:auto 1fr;gap:.35em .8em}.jwgh dt{font-weight:700;color:var(--ac)}.jwgh dd{margin:0}

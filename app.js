@@ -57,7 +57,7 @@ function loadFont(f){if(FLOC.has(f)||loadedFonts.has(f))return Promise.resolve()
  return new Promise(ok=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f.replace(/ /g,"+")+":wght@400;700&display=swap";
   l.onload=ok;l.onerror=()=>{l.href="https://fonts.googleapis.com/css2?family="+f.replace(/ /g,"+")+"&display=swap";l.onerror=ok};document.head.appendChild(l)})}
 const PAGES=[["paper","ورقي","#fbf7ee","#2a241a"],["white","أبيض","#ffffff","#1a1a1a"],["ivory","عاجي","#f7f0dc","#2b2416"],["sand","رملي","#efe2c4","#3a2e18"],["sepia","سيبيا","#f1e4cc","#5b4636"],["mint","نعناعي","#e8f2ec","#1c2a22"],["sky","سماوي","#e8f0f6","#1b2633"],["gray","رمادي","#ececec","#222222"],["night","ليلي","#18231f","#d8e3dd"],["black","أسود","#000000","#cfcfcf"]];
-function applyLook(){document.body.classList.toggle("fmtp",S.fmt!=="plain");document.body.classList.toggle("citeplain",!!S.citeplain);const r=document.documentElement;if(S.skin&&S.skin!=="base")r.dataset.skin=S.skin;else r.removeAttribute("data-skin");r.dataset.hf=S.hf||"modern";{const h=hfOf(S.hf||"modern");if(h[0]==="modern")r.style.removeProperty("--hf");else{loadHF(h[0]);r.style.setProperty("--hf",`"${h[2]}","Readex Pro","IBM Plex Sans Arabic",sans-serif`)}};if(S.theme==="auto")r.removeAttribute("data-theme");else r.dataset.theme=S.theme;
+function applyLook(){document.body.classList.toggle("fmtp",S.fmt!=="plain");document.body.classList.toggle("citeplain",!!S.citeplain);document.body.classList.toggle("citefoot",!!S.citefoot);const r=document.documentElement;if(S.skin&&S.skin!=="base")r.dataset.skin=S.skin;else r.removeAttribute("data-skin");r.dataset.hf=S.hf||"modern";{const h=hfOf(S.hf||"modern");if(h[0]==="modern")r.style.removeProperty("--hf");else{loadHF(h[0]);r.style.setProperty("--hf",`"${h[2]}","Readex Pro","IBM Plex Sans Arabic",sans-serif`)}};if(S.theme==="auto")r.removeAttribute("data-theme");else r.dataset.theme=S.theme;
  const pg=PAGES.find(p=>p[0]===S.pg)||PAGES[0];loadFont(S.font);
  r.style.setProperty("--rf",`${ffam(S.font)},serif`);r.style.setProperty("--rs",S.size+"rem");r.style.setProperty("--rl",S.lh);
  const bg=S.bg||pg[2],ink=S.ink||pg[3],dark=lum(bg)<.4;
@@ -856,6 +856,7 @@ function lookHtml(){return`<div class="row"><div><label for="lf">نوع الخط
  <label class="inl"><input type="checkbox" id="lt"${S.tash?" checked":""}> إظهار التشكيل</label>
  <label class="inl"><input type="checkbox" id="lfn"${S.fn==="fold"?" checked":""}> طيّ الحواشي (تُفتح بالضغط)</label>
  <label class="inl"><input type="checkbox" data-k="citeplain" data-t="bool"${S.citeplain?" checked":""}> المراجع والعزو وأرقام الحواشي داخل النص بالأسلوب المعتاد (بدل الصندوق الصغير الذي يُفتح بجوار النص)</label>
+ <label class="inl"><input type="checkbox" data-k="citefoot" data-t="bool"${S.citefoot?" checked":""}> إظهار المراجع أيضًا في كتلة حواشٍ أسفل الشرح (تُطوى وتُظهر بالاختيار)</label>
  ${lookMore()}`}
 // الباب ٦: إعدادات العرض الإضافية؛ كل عنصر data-k يُحفظ في S بنوعه (data-t)
 function lookMore(){const o=(k,arr)=>arr.map(([v,t])=>`<option value="${v}"${String(S[k]??"")===String(v)?" selected":""}>${t}</option>`).join("");
@@ -2845,3 +2846,11 @@ document.addEventListener("click",async e=>{const el=e.target.closest('[data-act
  const tick=()=>{const b=document.getElementById("clk");if(!b)return;const k=cur();let t="";try{t=new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit",timeZone:Z[k][1]})}catch(e){t=new Date().toTimeString().slice(0,5)}b.innerHTML=`<span class="clkz">${Z[k][0]}</span> <b>${t}</b>`};
  document.addEventListener("click",e=>{if(e.target.closest('[data-act="clk"]')){e.preventDefault();ls.set("clkz",cur()==="mk"?"cr":"mk");tick();toast("الساعة بتوقيت "+(cur()==="mk"?"مكة المكرمة":"القاهرة"))}});
  tick();setInterval(tick,15000);document.addEventListener("visibilitychange",tick)})();
+
+// تبديل كتلة الحواشي أسفل الشرح (يُحفظ الاختيار)
+document.addEventListener("click",e=>{const b=e.target.closest(".cftg");if(!b)return;S.citefoot=!S.citefoot;try{saveS();applyLook()}catch(x){}if(typeof Prefs!=="undefined"&&Prefs.push)try{Prefs.push()}catch(x){}});
+
+// كتلة الحواشي التلقائية: لكل نص فيه عزو (.cit) تُجمع مراجعه في قائمة أسفله، تظهر بخيار القارئ (S.citefoot). النصوص التي لا عزو فيها لا تُنشأ لها كتلة.
+(function(){let T=0;const run=()=>{const app=document.getElementById("app");if(!app)return;const g=new Map();app.querySelectorAll(".cit").forEach(c=>{if(c.closest(".cfwrap"))return;const r=c.closest(".rd,.jwt,.shbox,.hdc,article")||app;(g.get(r)||g.set(r,[]).get(r)).push(c)});g.forEach((cs,r)=>{if(r.querySelector(":scope .cfwrap, :scope > .cfauto"))return;const seen=new Set(),li=[];cs.forEach(c=>{const t=c.querySelector(".cbt");if(!t)return;const h=t.innerHTML.trim();if(!h||seen.has(h))return;seen.add(h);li.push(`<li>${h}</li>`)});if(!li.length)return;const w=document.createElement("div");w.className="cfwrap cfauto";w.innerHTML=`<button type="button" class="cftg" aria-label="إظهار أو طي الحواشي">الحواشي (${li.length})</button><ol class="cfoot">${li.join("")}</ol>`;r.appendChild(w)})};
+ const go=()=>{clearTimeout(T);T=setTimeout(run,350)};
+ const start=()=>{const a=document.getElementById("app");if(!a)return setTimeout(start,500);new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains("cfwrap")))))go()}).observe(a,{childList:true,subtree:true});go()};start()})();
