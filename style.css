@@ -173,7 +173,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .askbox{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 
 footer{text-align:center;color:var(--mut);font-size:.82rem;padding:10px 16px 24px}
-footer .frow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}.cal{background:#efe3c8;border-radius:12px;width:auto;flex:none;padding:6px 12px}.cal img{width:auto;height:clamp(48px,15vw,78px);display:block}
+footer .frow{display:flex;align-items:center;justify-content:center;margin-bottom:10px}.cal{background:#efe3c8;border-radius:12px;width:auto;flex:none;padding:6px 10px;display:flex;align-items:center;gap:6px}.cal img{width:auto;height:clamp(42px,14.5vw,74px);display:block}
 @media print{.top,footer,.rbar,.turn,#selq,#ticker,.look,details.toc{display:none}.paper{box-shadow:none;border:0}}
 
 /* ===== شريط القراءة الثابت ===== */
@@ -233,7 +233,7 @@ body.sheet-open{overflow:hidden}
 .tj-s{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:6px 16px 10px;margin:10px 0}
 .tj-s h3{margin:6px 0;color:var(--ac)}.tj-s ul{margin:0;padding-inline-start:20px;line-height:1.9}
 
-footer .dawah-logo{height:calc(clamp(48px,15vw,78px) + 12px);width:auto;background:#fff;border-radius:10px;padding:4px 8px;display:block;flex:none;box-sizing:border-box}
+footer .dawah-logo{height:clamp(42px,14.5vw,74px)!important;width:auto;background:#fff;border-radius:8px;padding:3px 5px;display:block;flex:none;box-sizing:content-box}
 
 /* ===== الأقسام والصفحات التعريفية ===== */
 .cols{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
