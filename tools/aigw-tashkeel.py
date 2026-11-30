@@ -22,6 +22,7 @@ def book_batch():
     bk = db.setdefault("books", {})
     HAR = re.compile("[\u064B-\u0652]")
     done = 0
+    bad = 0
     for b in S:
         if done >= BOOKPAGES or time.time() - T00 > 1200: break
         bid = b["id"]
@@ -36,7 +37,9 @@ def book_batch():
         for i, t in enumerate(pages):
             if done >= BOOKPAGES or time.time() - T00 > 1200: break
             key = str(i + 1)
-            if key in have or key in bk.get(bid, {}) or not t or len(t) < 60: continue
+            old = bk.get(bid, {}).get(key)
+            if old and not any(c.get("why") in ("pass1", "no-independent-pass2") or c["status"] == "fail" for c in old["chunks"]): continue  # الصفحات التي فشل مرورها بسبب الحصة تُعاد
+            if key in have or not t or len(t) < 60: continue
             letters = len(re.findall("[\u0621-\u064A]", t))
             if letters < 40 or len(HAR.findall(t)) > letters * 0.3: continue
             chunks, cur = [], ""
@@ -50,6 +53,11 @@ def book_batch():
                 return {"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"), "src": c, "m": [r.get("m1"), r.get("m2")]}
             from concurrent.futures import ThreadPoolExecutor
             with ThreadPoolExecutor(3) as ex: res = list(ex.map(one, chunks))
+            if sum(1 for r in res if r.get("why") in ("pass1", "no-independent-pass2") or r["status"] == "fail") * 2 > len(res):
+                bad += 1
+                if bad >= 4: print("حصة المزوّدين منتهية، توقف"); break
+                continue
+            bad = 0
             sts = [r["status"] for r in res if r["status"] != "skip"]
             bk.setdefault(bid, {})[key] = {"chunks": res, "agree": sts.count("agree"), "of": len(sts), "at": time.strftime("%Y-%m-%d", time.gmtime())}
             done += 1
