@@ -133,7 +133,7 @@ async function runSource_(s, ctx) {
   const seen = new Set(st.seen || []); let added = 0, skipped = 0, errs = 0;
   const ents = await discover(s, ctx, L), links = ents.map(e => e.u);
   st.mode = ents.mode || st.mode; if (ents.err) errs++;
-  L(`روابط: ${links.length} (${ents.mode || "—"})`);
+  L(`روابط: ${links.length} (${ents.mode || "—"})`); st.links = links.length; // صفر روابط = الاستجلاب متعطل (يُخفى المصدر عن الزوار حتى يعمل)
   const keyOf = en => String(en.id || (s.key === "url" ? [require("crypto").createHash("md5").update(en.u).digest("hex").slice(0, 12)] : null) || (en.u.match(/\d{3,}/) || [require("crypto").createHash("md5").update(en.u).digest("hex").slice(0, 10)])[0]);
   // غير المرئي أولًا ثم الحد: كان الحد يُطبَّق على أول الروابط (الأحدث) فإن رُئيت كلها لم يُستورد شيء من بقية الأرشيف المكتشَف (٢٠ نوفمبر)
   for (const en of ents.filter(e => !seen.has(keyOf(e))).slice(0, s.perRun || 40)) {
@@ -167,6 +167,9 @@ async function runSource_(s, ctx) {
   return { id: s.id, added, skipped, errs };
 }
 
+// المصدر الإثرائي سليم الاستجلاب: مفعّل، وراجعه الاستجلاب، ووجد روابط في آخر مراجعة (أو له مواد مرئية من قبل)؛ وغير السليم
+// يُخفى عن الزوار والأعضاء في قسم «المصادر الإثرائية» حتى تُحل مشكلته (طلب المدير ٣٠ نوفمبر)، ويبقى ظاهرًا للإدارة بوسم «متعطل»
+const srcOk = x => { const st = x.state || {}; return x.on !== false && !!st.lastRun && (st.links != null ? st.links > 0 : (st.seen || []).length > 0); };
 (async () => {
   const conf = readJSON(SRC, { sources: [] }), only = process.argv[2];
   const ctx = { idx: readJSON(IDX, { items: [] }), q: readJSON(Q, { v: 1, items: [] }), errors: [] };
@@ -198,6 +201,6 @@ async function runSource_(s, ctx) {
   if (up) fs.writeFileSync(IDX, JSON.stringify(ctx.idx));
   fs.writeFileSync(Q, JSON.stringify(ctx.q)); fs.writeFileSync(SRC, JSON.stringify(conf, null, 1));
   // قائمة عامة صغيرة بأسماء المصادر الإثرائية وروابطها (يقرؤها قسم «المصادر الإثرائية» ليعرض المصادر المضافة من الإدارة)
-  fs.writeFileSync(path.join(DATA, "ithra-sources.json"), JSON.stringify({ sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false, stype: x.stype || "", blocked: !!(x.on === false && /موقوف/.test(x.note || "")) })) }));
+  fs.writeFileSync(path.join(DATA, "ithra-sources.json"), JSON.stringify({ sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false, stype: x.stype || "", blocked: !!(x.on === false && /موقوف/.test(x.note || "")), ok: srcOk(x) })) }));
   console.log(JSON.stringify(res));
 })();
