@@ -92,19 +92,20 @@
   document.addEventListener("click", e => { const w = e.target.closest && e.target.closest(".rd .w.vcard,.rd .w.hcard,.rd .w.href2"); if (!w) return; if (w.closest("a")) return; e.preventDefault(); e.stopPropagation(); (w.classList.contains("vcard") ? openVerse : openHadith)(w); }, true);
   /* رموز الترضي والسلام لكل نصوص المكتبة (طلب المالك ٣٠ نوفمبر): الصيغة المكتوبة في الكتاب تبقى نصًّا في الصفحة (مخفيًا بصريًا فقط) فلا يتغير النسخ ولا البحث ولا القراءة الصوتية ولا التصدير ولا مواضع التمييز؛
      ويُرسم بدلها حرف الترضي من يونيكود (FD40-FD4F) بحجم أصغر ولون مخفف بلا إطار. مفتاح المستخدم hd_txt.h=0 يوقفه. */
-  const HG = { "رضي الله عنهما": "\ufd44", "رضي الله عنهن": "\ufd45", "رضي الله عنهم": "\ufd43", "رضي الله عنها": "\ufd42", "رضي الله عنه": "\ufd41", "رحمه الله": "\ufd40", "عليه الصلاة والسلام": "\ufd4a", "عليهما السلام": "\ufd49", "عليهم السلام": "\ufd48", "عليها السلام": "\ufd4d", "عليه السلام": "\ufd47", "رحمهم الله": "\ufd4f" };
+  const HG = { "صلى الله عليه وسلم": "\ufdfa", "ﷺ": "\ufdfa",  "رضي الله عنهما": "\ufd44", "رضي الله عنهن": "\ufd45", "رضي الله عنهم": "\ufd43", "رضي الله عنها": "\ufd42", "رضي الله عنه": "\ufd41", "رحمه الله": "\ufd40", "عليه الصلاة والسلام": "\ufd4a", "عليهما السلام": "\ufd49", "عليهم السلام": "\ufd48", "عليها السلام": "\ufd4d", "عليه السلام": "\ufd47", "رحمهم الله": "\ufd4f" };
   const HD = "[\\u064B-\\u0652\\u0670]*", hrw = w => [...w].map(c => c === " " ? "\\s+" : c + HD).join("");
   const HRX = new RegExp("(?:[-–(]\\s*)?(?:" + Object.keys(HG).sort((a, b) => b.length - a.length).map(hrw).join("|") + ")(?![\\u0621-\\u064A\\u064B-\\u0652\\u0670])(?:\\s*[-–)])?", "g");
-  const HQ0 = /رضي|رحم|عليه|عليها|عليهم|عليهما/, hkey = m => m.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[^\u0621-\u064A ]/g, " ").replace(/\s+/g, " ").trim();
-  const HW = Object.keys(HG).map(k => k.split(" ")).sort((a, b) => b.length - a.length), hwk = s => s.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[^\u0621-\u064A]/g, "");
+  const HQ0 = /ﷺ|صلى|رضي|رحم|عليه|عليها|عليهم|عليهما/, hkey = m => m.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[^\u0621-\u064A\ufdfa ]/g, " ").replace(/\s+/g, " ").trim();
+  const HW = Object.keys(HG).map(k => k.split(" ")).sort((a, b) => b.length - a.length), hwk = s => s.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[^\u0621-\u064A\ufdfa]/g, "");
   function honWords(root) {
     const all = [...root.querySelectorAll("span.w")];
-    for (let i = 0; i < all.length; i++) { const f = all[i]; if (!f.isConnected || f.closest(".hon")) continue; const k0 = hwk(f.textContent);
+    for (let i = 0; i < all.length; i++) { const f = all[i]; if (!f.isConnected || f.closest(".hon")) continue; const k0 = hwk(f.textContent); if (f.textContent.indexOf("ﷺ") >= 0 && k0 === "\ufdfa") { const sp0 = document.createElement("span"); sp0.className = "hon g"; sp0.dataset.g = "\ufdfa"; sp0.title = "صلى الله عليه وسلم"; const x0 = document.createElement("span"); x0.className = "honx"; f.parentNode.insertBefore(sp0, f); sp0.appendChild(x0); x0.appendChild(f); continue; }
       for (const ph of HW) { if (k0 !== ph[0]) continue; const run = [f]; let cur = f, ok = true;
         for (let j = 1; j < ph.length; j++) { let n = cur.nextSibling; while (n && n.nodeType === 3 && !n.data.trim()) n = n.nextSibling; if (!n || n.nodeType !== 1 || !n.classList.contains("w") || hwk(n.textContent) !== ph[j]) { ok = false; break; } run.push(n); cur = n; }
         if (!ok) continue; const last = run[run.length - 1], nx = last.nextSibling; void nx;
         const key = ph.join(" "), sp = document.createElement("span"); sp.className = "hon g"; sp.dataset.g = HG[key]; sp.title = key; const x = document.createElement("span"); x.className = "honx";
-        f.parentNode.insertBefore(sp, f); sp.appendChild(x); let n = f; while (n) { const nn = n.nextSibling; x.appendChild(n); if (n === last) break; n = nn; } break; } }
+        f.parentNode.insertBefore(sp, f); sp.appendChild(x); let n = f; while (n) { const nn = n.nextSibling; x.appendChild(n); if (n === last) break; n = nn; }
+        const tp = last.textContent.match(/[-–)]?([،,.:;؛!؟?»"”]+)$/); if (tp) sp.parentNode.insertBefore(document.createTextNode(tp[1]), sp.nextSibling); break; } }
   }
   function honDom(root) {
     try { if ((JSON.parse(localStorage.getItem("hd_txt") || "null") || {}).h === 0) return; } catch (e) { }
