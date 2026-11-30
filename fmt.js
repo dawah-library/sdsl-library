@@ -90,6 +90,31 @@
     try { if (window.HSH) await window.HSH.into(box, b, id, false); else box.textContent = ""; } catch (e) { box.innerHTML = "<p class=mut>تعذّر تحميل الشرح.</p>"; }
   }
   document.addEventListener("click", e => { const w = e.target.closest && e.target.closest(".rd .w.vcard,.rd .w.hcard,.rd .w.href2"); if (!w) return; if (w.closest("a")) return; e.preventDefault(); e.stopPropagation(); (w.classList.contains("vcard") ? openVerse : openHadith)(w); }, true);
-  window.FMT = { enhance };
+  /* رموز الترضي والسلام لكل نصوص المكتبة (طلب المالك ٣٠ نوفمبر): الصيغة المكتوبة في الكتاب تبقى نصًّا في الصفحة (مخفيًا بصريًا فقط) فلا يتغير النسخ ولا البحث ولا القراءة الصوتية ولا التصدير ولا مواضع التمييز؛
+     ويُرسم بدلها حرف الترضي من يونيكود (FD40-FD4F) بحجم أصغر ولون مخفف بلا إطار. مفتاح المستخدم hd_txt.h=0 يوقفه. */
+  const HG = { "رضي الله عنهما": "\ufd44", "رضي الله عنهن": "\ufd45", "رضي الله عنهم": "\ufd43", "رضي الله عنها": "\ufd42", "رضي الله عنه": "\ufd41", "رحمه الله": "\ufd40", "عليه الصلاة والسلام": "\ufd4a", "عليهما السلام": "\ufd49", "عليهم السلام": "\ufd48", "عليها السلام": "\ufd4d", "عليه السلام": "\ufd47", "رحمهم الله": "\ufd4f" };
+  const HD = "[\\u064B-\\u0652\\u0670]*", hrw = w => [...w].map(c => c === " " ? "\\s+" : c + HD).join("");
+  const HRX = new RegExp("(?:[-–(]\\s*)?(?:" + Object.keys(HG).sort((a, b) => b.length - a.length).map(hrw).join("|") + ")(?![\\u0621-\\u064A\\u064B-\\u0652\\u0670])(?:\\s*[-–)])?", "g");
+  const HQ0 = /رضي|رحم|عليه|عليها|عليهم|عليهما/, hkey = m => m.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[^\u0621-\u064A ]/g, " ").replace(/\s+/g, " ").trim();
+  const HW = Object.keys(HG).map(k => k.split(" ")).sort((a, b) => b.length - a.length), hwk = s => s.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[^\u0621-\u064A]/g, "");
+  function honWords(root) {
+    const all = [...root.querySelectorAll("span.w")];
+    for (let i = 0; i < all.length; i++) { const f = all[i]; if (!f.isConnected || f.closest(".hon")) continue; const k0 = hwk(f.textContent);
+      for (const ph of HW) { if (k0 !== ph[0]) continue; const run = [f]; let cur = f, ok = true;
+        for (let j = 1; j < ph.length; j++) { let n = cur.nextSibling; while (n && n.nodeType === 3 && !n.data.trim()) n = n.nextSibling; if (!n || n.nodeType !== 1 || !n.classList.contains("w") || hwk(n.textContent) !== ph[j]) { ok = false; break; } run.push(n); cur = n; }
+        if (!ok) continue; const last = run[run.length - 1], nx = last.nextSibling; void nx;
+        const key = ph.join(" "), sp = document.createElement("span"); sp.className = "hon g"; sp.dataset.g = HG[key]; sp.title = key; const x = document.createElement("span"); x.className = "honx";
+        f.parentNode.insertBefore(sp, f); sp.appendChild(x); let n = f; while (n) { const nn = n.nextSibling; x.appendChild(n); if (n === last) break; n = nn; } break; } }
+  }
+  function honDom(root) {
+    try { if ((JSON.parse(localStorage.getItem("hd_txt") || "null") || {}).h === 0) return; } catch (e) { }
+    if (!root) return; honWords(root); const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) { if (!HQ0.test(n.data) || n.parentElement && n.parentElement.closest("a,button,input,textarea,select,script,style,.hon,[contenteditable=true],code,pre")) continue; L.push(n); }
+    L.forEach(n => { const s = n.data; HRX.lastIndex = 0; let m, last = 0, fr = null;
+      while ((m = HRX.exec(s))) { const g = HG[hkey(m[0])]; if (!g) continue; fr = fr || document.createDocumentFragment(); if (m.index > last) fr.appendChild(document.createTextNode(s.slice(last, m.index)));
+        const sp = document.createElement("span"); sp.className = "hon g"; sp.dataset.g = g; sp.title = hkey(m[0]); const x = document.createElement("span"); x.className = "honx"; x.textContent = m[0]; sp.appendChild(x); fr.appendChild(sp); last = m.index + m[0].length; }
+      if (fr) { if (last < s.length) fr.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(fr, n); } });
+  }
+  window.FMT = { enhance, honDom };
   const old = window.paintNotes;
 })();
