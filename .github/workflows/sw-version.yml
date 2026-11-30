@@ -8,10 +8,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write  # دفعات الروبوت لا تُطلق النشر تلقائيًا، فنطلقه يدويًا بعد رفع الإصدار
 concurrency: { group: sw-version, cancel-in-progress: false }
 jobs:
   bump:
     runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/sw-bump.py | tee /tmp/out
@@ -21,7 +23,7 @@ jobs:
           git config user.name "sdsl-bot"; git config user.email "bot@dawahlibrary.org"
           git add sw.js tools/sw-hash.txt
           git commit -m "رفع إصدار عامل الخدمة آليًا ($(cat /tmp/out))"
-          git push && exit 0
+          git push && { gh workflow run cf-deploy.yml --ref main; exit 0; }
           # تسابق مع إيداع آخر غيّر sw.js أو sw-hash.txt: نبدأ من main الأحدث ونعيد الحساب بدل حل التعارض
           for i in 1 2 3 4; do
             sleep $((i*5)); git rebase --abort 2>/dev/null || true
@@ -30,5 +32,5 @@ jobs:
             if git diff --quiet; then exit 0; fi
             git add sw.js tools/sw-hash.txt
             git commit -q -m "رفع إصدار عامل الخدمة آليًا ($(cat /tmp/out))"
-            git push && exit 0
+            git push && { gh workflow run cf-deploy.yml --ref main; exit 0; }
           done; exit 1

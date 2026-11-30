@@ -265,7 +265,7 @@ ${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></bo
       <button class="chip" data-act="qzout" data-k="all" data-f="pdf">📄 الأسئلة بإجاباتي PDF</button><button class="chip" data-act="qzout" data-k="all" data-f="png">🖼️ الأسئلة بإجاباتي صورًا</button></div></div>
       <a class="btn" href="#/quizzes/${esc(CUR.b)}?l=${CUR.l}&r=${Date.now()}">اختبار جديد</a> <a class="btn" href="#/quizzes">كل الاختبارات</a>`;
     Object.assign(CUR, { s, n, pc, fb, at: today() });
-    R().push({ b: CUR.b, l: CUR.l, s, n, at: today() }); if (S.qres.length > 100) S.qres = S.qres.slice(-100); saveS();
+    R().push({ b: CUR.b, l: CUR.l, s, n, at: today() }); if (S.qres.length > 100) S.qres = S.qres.slice(-100); saveS(); try { if (typeof CERT !== "undefined") CERT.quizDone(CUR); } catch (e) { }
     f.querySelector(".savebar").hidden = true; $("#qzres").scrollIntoView({ behavior: "smooth" });
   }
 
