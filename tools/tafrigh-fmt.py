@@ -68,6 +68,26 @@ def body(pg):
     return re.split(r"^\s*_{4,}\s*$", pg or "", flags=re.M)[0]
 
 
+_DI = re.compile(r"[ً-ْٰـ]")
+_PRE = re.compile(r"^(وال|بال|كال|فال|لل|ال|و|ف|ب|ل|ك)")
+
+
+def _stems(t):
+    t = _DI.sub("", t or "")
+    t = re.sub("[إأآٱ]", "ا", t).replace("ة", "ه").replace("ى", "ي")
+    return [_PRE.sub("", w) for w in re.findall(r"[ء-ي]{3,}", t)]
+
+
+def novelty(src, f):
+    """ضابط الأمانة: نسبة كلمات المضمون في المحرَّر التي لا أصل لها في التفريغ (بجذع مبسَّط). ما زاد على العتبة يُعلَّم ولا يُعرض بديلًا عن الأصل."""
+    S0 = set(_stems(src)); W = [w for w in _stems(re.sub(r"^#.*$", "", f or "", flags=re.M))]
+    if not W: return 0.0
+    def known(w):
+        return w in S0 or any(w[:-1] == x or w == x[:-1] for x in S0 if abs(len(x) - len(w)) <= 1 and (w[:-1] == x or w == x[:-1]))
+    new = sum(1 for w in W if not known(w))
+    return round(new / len(W), 3)
+
+
 def do_book(bid, cat, lst):
     global SH_EXTRA
     mn = S.matn_name(cat, next((x for x in cat["books"] if x["id"] == bid), None))
@@ -103,6 +123,8 @@ def do_book(bid, cat, lst):
                 continue
             if p in grp and (x.get("f") or x.get("r")):
                 d["pages"][str(p)] = {"f": str(x.get("f") or "").strip(), "r": str(x.get("r") or "").strip()}
+                src_t = body(pages[p - 1]); gf = novelty(src_t, d["pages"][str(p)]["f"]); gr = novelty(src_t, d["pages"][str(p)]["r"])
+                d["pages"][str(p)]["g"] = [gf, gr]  # ضابط الأمانة: العتبة ٠٫١٨ (ما فوقها «مسودة» لا تُعرض بديلًا عن الأصل)
         d.update({"t": title, "a": au, "n": len(pages), "built": str(datetime.date.today()), "model": T.MODEL})
         jsave(fp, d)
         print("  %s: %d/%d صفحة" % (title, len(d["pages"]), len(pages)), flush=True)
@@ -122,14 +144,14 @@ def main():
     todo = only or [x["id"] if isinstance(x, dict) else x for x in q.get("items", [])]
     if not only:
         tf = [b for b in cat["books"] if not b.get("notf") and ("tafrigh" in (b.get("tags") or []) or re.search(r"تفريغ|دروس صوتية", b.get("source") or "")) and not b.get("hidden") and not b.get("demo")
-              and not (b.get("unrev") or b.get("lite")) and not (lst.get(b["id"]) or {}).get("done")]
+              and not ((b.get("unrev") and not b.get("tfauto")) or b.get("lite")) and not (lst.get(b["id"]) or {}).get("done")]
         tf.sort(key=lambda b: b.get("n") or 999)
         todo += [b["id"] for b in tf if b["id"] not in todo]
     for bid in todo[: int(os.environ.get("TF_MAX", "8"))]:
         if time.time() > T.DEADLINE[0] or (T.KEYS and len(T.EXH) >= len(T.KEYS)):
             break
         b = next((x for x in cat["books"] if x["id"] == bid), {})
-        if b.get("unrev") or b.get("lite"):
+        if (b.get("unrev") and not b.get("tfauto")) or b.get("lite"):
             print("  لم تكتمل مراجعة تحويله بعد:", bid); continue
         print("تفريغ:", bid, b.get("title", ""), flush=True)
         try:
