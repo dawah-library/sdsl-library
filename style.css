@@ -2508,3 +2508,16 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .tmk summary{cursor:pointer;font-weight:700;padding:6px 0}
 .tmk .tmb{margin:8px 0;padding:6px 10px;border-inline-start:3px solid #2f7d5b}
 .tmk .tmq{opacity:.75;font-size:.9em}.tmk p{margin:6px 0}.tmk small{opacity:.7;display:block}
+/* تخصيص الرئيسية: إخفاء الأقسام */
+.hxw{position:relative}
+.hxb{position:absolute;top:6px;inset-inline-start:6px;z-index:6;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--mut);font-size:.78rem;line-height:1;opacity:0;transition:opacity .2s;cursor:pointer;padding:0}
+.hxw:hover>.hxb,.hxb:focus-visible{opacity:.95}
+@media (pointer:coarse){.hxb{opacity:.4}}
+.hxgrip{position:absolute;top:8px;inset-inline-end:6px;z-index:6;color:var(--mut);opacity:0;cursor:grab;touch-action:none;font-size:.78rem;letter-spacing:-2.5px;padding:4px 3px;border-radius:6px;user-select:none}
+@media (pointer:fine){.hxw:hover>.hxgrip,.hxgrip:focus-visible{opacity:.7}}
+@media (pointer:coarse){.hxgrip{opacity:.4}}
+.hxdrag{transition:none!important;z-index:7}
+.hxgo{transition:transform .25s ease,opacity .25s ease}
+#hxundo{position:fixed;bottom:76px;inset-inline:16px;z-index:95;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:0 8px 30px #0003;font-size:.9rem}
+#hxg{margin:4px auto 8px;display:block}
+.hxl{display:grid;gap:6px;margin:10px 0}

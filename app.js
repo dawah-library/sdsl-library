@@ -22,7 +22,7 @@ if(S.fontPick===undefined){S.fontPick=S.font!=="Amiri";saveS()}
 if(!S.lk2){S.mkq=true;S.mkh=true;S.mkt=true;S.lk2=1;saveS()}
 // إعدادات العرض الافتراضية (لزر «إعادة الإعدادات») ومفاتيح التفضيلات التي تتبع العضو في حسابه
 const LOOKDEF={theme:"auto",font:"Amiri",fontPick:false,size:1.3,lh:2.1,tash:true,pg:"paper",fmt:"print",fn:"show",fw:400,ink:"",bg:"",align:"",dir:"rtl",ps:.35,w:"m",qf:"",qs:1,qw:400,qc:"",qa:"",qm:.6,hs:1,hc:"",mkq:true,mkh:true,mkt:true,lead:true};
-const Prefs={keys:Object.keys(LOOKDEF).concat(["lk2","mode","shelves","shelfNames","rgoal","spread","mtn","mtnx","myradio","wsets","wsSig","wsTpl","prints","talaH"]),t:0,
+const Prefs={keys:Object.keys(LOOKDEF).concat(["lk2","mode","shelves","shelfNames","rgoal","spread","mtn","mtnx","myradio","wsets","wsSig","wsTpl","prints","talaH","hxhide"]),t:0,
  // حفظ في بيانات الحساب (Supabase Auth user_metadata) بعد ثانيتين من آخر تغيير، فتتبع العضو على أجهزته
  push(){clearTimeout(this.t);this.t=setTimeout(async()=>{try{if(!Auth.sb||!Auth.user)return;const v={};this.keys.forEach(k=>{if(S[k]!==undefined)v[k]=S[k]});S.prefsAt=Date.now();saveS();
   await Auth.sb.auth.updateUser({data:{prefs:{at:S.prefsAt,v}}})}catch(e){}},2000)},
@@ -266,6 +266,45 @@ const HLAY={D:null,NAMES:{start:"ابدأ من هنا",quote:"عبارات فض�
    ol.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const li=b.closest("li");if(b.dataset.m==="-1"&&li.previousElementSibling)li.previousElementSibling.before(li);else if(b.dataset.m==="1"&&li.nextElementSibling)li.nextElementSibling.after(li)};
    $("#hlsave").onclick=async()=>{const home=[...ol.children].map(li=>({k:li.dataset.k,show:li.querySelector('[data-f=show]').checked,fold:li.querySelector('[data-f=fold]').checked})),st=$("#hlst");st.textContent="جارٍ الحفظ…";
     try{await GH.editJSON("data/layout.json",o=>Object.assign(o||{},{home}),"ترتيب الرئيسية من الإدارة");this.D=Object.assign(this.D||{},{home});st.textContent="✓ حُفظ";closeSheet();vHome()}catch(e){st.textContent="تعذّر: "+(e.message||e)}}})}};
+/* ---------- تخصيص الرئيسية: إخفاء الأقسام (لكل عضو في حسابه، وللزائر على جهازه) ----------
+   آلية عامة قابلة لإعادة الاستخدام: سجّل أي قسم في DEF بمحدده واسمه فيُدار إخفاؤه من هنا.
+   طرق الإخفاء: زر ✕ على القسم (يظهر بالتحويم/التركيز، قابل للوحة المفاتيح)، ضغط مطوّل يفتح قائمة تأكيد، سحب القسم من مقبضه نحو الطرف، أو من شاشة «أقسام الرئيسية». */
+const HX={DEF:[
+ {k:"ticker",sel:"#ticker",t:"شريط جديد المكتبة",noBtn:1},
+ {k:"clk",sel:"#clk",t:"شريط الساعة",noBtn:1,noLP:1},
+ {k:"heroname",sel:".hero h1.callig",t:"قالب اسم المكتبة",noLP:1},
+ {k:"quote",sel:'[data-hs="quote"]',t:"بطاقة وصايا العلم والقراءة"},
+ {k:"wkhome",sel:"#wkhome",t:"بطاقة كتاب الأسبوع"},
+ {k:"study",sel:'[data-hs="study"]',t:"هدف اليوم"},
+ {k:"resume",sel:'[data-hs="resume"]',t:"أكمل القراءة"},
+ {k:"sugg",sel:'[data-hs="sugg"]',t:"مختارات اليوم"},
+ {k:"news",sel:'[data-hs="news"]',t:"قوائم جديد المكتبة"}],
+ hid(){return S.hxhide||{}},
+ isH(k){return !!this.hid()[k]},
+ set(k,v){S.hxhide=Object.assign({},S.hxhide);if(v)S.hxhide[k]=1;else delete S.hxhide[k];saveS();Prefs.push();const d=this.DEF.find(x=>x.k===k);$$(d.sel).forEach(el=>{el.hidden=v});if(v)this.undoBar(d)},
+ apply(){this.DEF.forEach(d=>$$(d.sel).forEach(el=>{el.hidden=this.isH(d.k);
+  if(el.hidden||d.noBtn||el.querySelector(":scope>.hxb"))return;
+  el.classList.add("hxw");
+  const b=document.createElement("button");b.type="button";b.className="hxb";b.title="إخفاء: "+d.t;b.setAttribute("aria-label","إخفاء قسم: "+d.t);b.textContent="✕";b.onclick=()=>this.set(d.k,true);el.prepend(b);
+  const g=document.createElement("span");g.className="hxgrip";g.dataset.noswipe="";g.title="اسحب من هنا لإخفاء القسم";g.setAttribute("aria-hidden","true");g.textContent="⋮⋮";this.wireGrip(g,el,d);el.prepend(g)}));
+  if(!$("#hxg")){const pm=document.querySelector(".pmore"),hero=document.querySelector(".hero"),host=pm||hero;if(host){const g=document.createElement("button");g.id="hxg";g.className="btn s";g.dataset.act="hxprefs";g.textContent="⚙ أقسام الرئيسية";if(pm)pm.before(g);else hero.appendChild(g)}}},
+ undoBar(d){const o=$("#hxundo");if(o)o.remove();const u=document.createElement("div");u.id="hxundo";u.setAttribute("role","status");u.innerHTML=`<span>أُخفي «${esc(d.t)}» — يظهر مجددًا من «أقسام الرئيسية»</span><button type="button" class="btn s">تراجع</button>`;document.body.appendChild(u);u.querySelector("button").onclick=()=>{this.set(d.k,false);u.remove()};setTimeout(()=>u.remove(),7000)},
+ wireGrip(g,el,d){let sx=0,dx=0,on=false;
+  g.addEventListener("pointerdown",e=>{on=true;sx=e.clientX;dx=0;g.setPointerCapture(e.pointerId);el.classList.add("hxdrag")});
+  g.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-sx;el.style.transform=`translate3d(${dx}px,0,0)`;el.style.opacity=1-Math.min(.7,Math.abs(dx)/220)});
+  const end=()=>{if(!on)return;on=false;el.classList.remove("hxdrag");if(Math.abs(dx)>90){const s=Math.sign(dx);el.classList.add("hxgo");el.style.transform=`translate3d(${s*140}px,0,0)`;el.style.opacity=0;setTimeout(()=>{el.style.transform=el.style.opacity="";el.classList.remove("hxgo");this.set(d.k,true)},240)}else{el.classList.add("hxgo");el.style.transform=el.style.opacity="";setTimeout(()=>el.classList.remove("hxgo"),260)}};
+  g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end)},
+ sheet(){openSheet("أقسام الرئيسية",`<p class="mut">اختر ما يظهر لك في الصفحة الرئيسية؛ يُحفظ اختيارك في حسابك إن سجّلت، وعلى جهازك إن لم تسجّل. ويمكنك أيضًا إخفاء أي قسم من زر ✕ عليه، أو بالضغط المطوّل عليه، أو بسحبه من مقبضه ⁝⁝ نحو الطرف.</p><div class="hxl">${this.DEF.map(d=>`<label class="inl hxrow"><input type="checkbox" data-hxk="${d.k}"${this.isH(d.k)?"":" checked"}> ${esc(d.t)}</label>`).join("")}</div><button type="button" class="btn s" id="hxall">إظهار الكل</button>`,()=>{const sb=$("#sheetB");
+  sb.addEventListener("change",e=>{const c=e.target.closest("[data-hxk]");if(c)this.set(c.dataset.hxk,!c.checked)});
+  $("#hxall").onclick=()=>{S.hxhide={};saveS();Prefs.push();closeSheet();this.apply();toast("تظهر كل الأقسام الآن")}})},
+ init(){document.addEventListener("click",e=>{const b=e.target.closest('[data-act="hxprefs"]');if(b)this.sheet()});
+  let lp=null;const find=t=>{for(const d of this.DEF){if(d.noLP)continue;const el=t&&t.closest?t.closest(d.sel):null;if(el&&!t.closest("a,button,input,select,textarea,summary,[role=tab],.hxb,.hxgrip"))return{d,el}}return null};
+  document.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const f=find(e.target);if(!f)return;lp=setTimeout(()=>{lp=null;openSheet("إخفاء قسم",`<p>إخفاء «${esc(f.d.t)}» من صفحتك الرئيسية؟ يمكنك إعادته في أي وقت من «أقسام الرئيسية».</p><button type="button" class="btn p" id="hxok">إخفاء</button> <button type="button" class="btn" onclick="closeSheet()">إلغاء</button>`,()=>{$("#hxok").onclick=()=>{closeSheet();this.set(f.d.k,true)}})},650)}, {passive:true});
+  const cancel=()=>{if(lp){clearTimeout(lp);lp=null}};
+  document.addEventListener("pointerup",cancel,{passive:true});document.addEventListener("pointercancel",cancel,{passive:true});
+  document.addEventListener("pointermove",e=>{if(lp&&(Math.abs(e.movementX)+Math.abs(e.movementY))>8)cancel()},{passive:true});
+  this.apply();setTimeout(()=>this.apply(),2500);
+  let t=0;const app=document.getElementById("app");if(app)new MutationObserver(()=>{const h=location.hash;if(h&&h!=="#/")return;clearTimeout(t);t=setTimeout(()=>this.apply(),400)}).observe(app,{childList:true,subtree:true})}}
 function vHome(){const arts=ARTS().sort((x,y)=>(y.date||"").localeCompare(x.date||""));
  view(`<section class="hero"><img class="emb" src="assets/logo-sdsl.png" alt="شعار المكتبة الرقمية للدعوة السلفية"><h1 class="callig" aria-label="مكتبة الدعوة السلفية الرقمية" title="اضغط مطولًا (أو انقر مرتين) للتعريف بالمكتبة">مَكْتَبَةُ الدَّعْوَةِ السَّلَفِيَّةِ الرَّقْمِيَّةُ</h1>
  <p class="ayah" lang="ar">﴿قُلْ هَٰذِهِۦ سَبِيلِىٓ أَدْعُوٓا۟ إِلَى ٱللَّهِ ۚ عَلَىٰ بَصِيرَةٍ أَنَا۠ وَمَنِ ٱتَّبَعَنِى ۖ وَسُبْحَـٰنَ ٱللَّهِ وَمَآ أَنَا۠ مِنَ <span style="white-space:nowrap">ٱلْمُشْرِكِينَ﴾ <span class="ayref">[يوسف: ١٠٨]</span></span></p>
@@ -289,7 +328,7 @@ function vHome(){const arts=ARTS().sort((x,y)=>(y.date||"").localeCompare(x.date
   return G.length?`<h2>جديد المكتبة</h2><div class="newt" role="tablist">${G.map(([t],i)=>`<button class="chip${i?"":" on"}" role="tab" data-act="newtab" data-i="${i}">${t.replace("أحدث ","")}</button>`).join("")}</div>${G.map(([t,h,l],i)=>`<section class="newc newp"${i?" hidden":""} data-i="${i}">${l.slice(0,5).map(it).join("")}<a class="all" href="${h}">عرض الكل (${toAr(l.length)}) ←</a></section>`).join("")}`:""})()}</div>
  <div data-hs="topics"> <h2>أقسام المكتبة</h2><div class="chips">${lib.topics.filter(t=>t.for!=="articles"&&BOOKS().some(b=>inTopic(b,t.id))).map(t=>`<a class="chip" href="#/library?t=${t.id}">${esc(t.name)}</a>`).join("")}</div></div>
 `);
- if(typeof PORTAL!=="undefined")PORTAL.wire();HLAY.apply();homeExtras();setTimeout(()=>{try{if(!localStorage.getItem("sdsl_tour"))TOUR.start()}catch(e){}},1500);
+ if(typeof PORTAL!=="undefined")PORTAL.wire();HLAY.apply();homeExtras();HX.apply();setTimeout(()=>HX.apply(),1500);setTimeout(()=>{try{if(!localStorage.getItem("sdsl_tour"))TOUR.start()}catch(e){}},1500);
  swx().then(s=>{const c=$("#askcta");if(c&&s.ask===false){c.classList.add("paused");c.querySelector("span").textContent="متوقف مؤقتًا، ويعود قريبًا بإذن الله."}});
  const seed=+today().replace(/-/g,"");suggest(3,seed,b=>(b.size||0)<1200000).then(s=>{SUG=s;const el=$("#sugg");if(el)el.innerHTML=s.map(qCard).join("")||'<p class="mut">لا توجد مقتطفات.</p>'})}
 
@@ -2635,7 +2674,7 @@ const Pager={idx:-1,dir:0,t:null,
 /* ---------- الشريط والتوجيه والأحداث ---------- */
 function renderTicker(){const t=$("#ticker"),key=b=>(b.added||"")+"|"+(b.date||""),top=l=>l.filter(b=>!b.demo).sort((x,y)=>key(y).localeCompare(key(x))),ta=top(lib.books.filter(b=>kindOf(b)!=="book")).slice(0,8),tb=top(BOOKS()).slice(0,8),n=[];
  for(let i=0;i<8;i++){if(ta[i])n.push(ta[i]);if(tb[i])n.push(tb[i])}if(!n.length){t.hidden=true;return}
- const one=n.slice().reverse().map(b=>`<a href="#/book/${b.id}/1" dir="rtl"><b>${esc(b.setTitle||b.title)}</b> <span>— ${isArt(b)?"مقال: ":""}${esc(A(b.authorId).name)}</span></a>`).join("");$("#tt").innerHTML=one+one;$("#tt").style.setProperty("--dur",(n.length*7)+"s");t.hidden=false}
+ const one=n.slice().reverse().map(b=>`<a href="#/book/${b.id}/1" dir="rtl"><b>${esc(b.setTitle||b.title)}</b> <span>— ${isArt(b)?"مقال: ":""}${esc(A(b.authorId).name)}</span></a>`).join("");$("#tt").innerHTML=one+one;$("#tt").style.setProperty("--dur",(n.length*7)+"s");t.hidden=false;if(typeof HX!=="undefined")HX.apply()}
 function parse(){const h=(location.hash.startsWith("#/")?location.hash.slice(1):"")||(location.pathname.replace(/^\/index\.html$/,"/")||"/")+location.search;const[p,qs]=h.split("?");return{p:p.split("/").filter(Boolean).map(decodeURIComponent).map((x,i)=>i?x:x.toLowerCase().replace(/\.html$/,"")),q:Object.fromEntries(new URLSearchParams(qs||""))}}
 (function(){const b=document.querySelector('[data-act="uilang"]');if(b)b.textContent=S.ui==="en"?"ع":"EN"})();
 function route(){const v0=parse().p[0]||"";if(window.MODS&&!MODS.done&&!MODS.core.has(v0)){MODS.start();const m=$("#app");if(m&&!m.querySelector("[data-modwait]"))m.innerHTML='<p class="mut" data-modwait style="padding:30px 0;text-align:center">جارٍ تحميل القسم…</p>';MODS.ready.then(()=>route());return}return routeNow()}
@@ -2905,6 +2944,9 @@ document.addEventListener("click",async e=>{const el=e.target.closest('[data-act
 
 // تبديل كتلة الحواشي أسفل الشرح (يُحفظ الاختيار)
 document.addEventListener("click",e=>{const b=e.target.closest(".cftg");if(!b)return;S.citefoot=!S.citefoot;try{saveS();applyLook()}catch(x){}if(typeof Prefs!=="undefined"&&Prefs.push)try{Prefs.push()}catch(x){}});
+
+// تخصيص الرئيسية: تفعيل آلية إخفاء الأقسام
+try{HX.init()}catch(e){console.warn("hx",e)}
 
 // كتلة الحواشي التلقائية: لكل نص فيه عزو (.cit) تُجمع مراجعه في قائمة أسفله، تظهر بخيار القارئ (S.citefoot). النصوص التي لا عزو فيها لا تُنشأ لها كتلة.
 (function(){let T=0;const run=()=>{const app=document.getElementById("app");if(!app)return;const g=new Map();app.querySelectorAll(".cit").forEach(c=>{if(c.closest(".cfwrap"))return;const r=c.closest(".rd,.jwt,.shbox,.hdc,article")||app;(g.get(r)||g.set(r,[]).get(r)).push(c)});g.forEach((cs,r)=>{if(r.querySelector(":scope .cfwrap, :scope > .cfauto"))return;const seen=new Set(),li=[];cs.forEach(c=>{const t=c.querySelector(".cbt");if(!t)return;const h=t.innerHTML.trim();if(!h||seen.has(h))return;seen.add(h);li.push(`<li>${h}</li>`)});if(!li.length)return;const w=document.createElement("div");w.className="cfwrap cfauto";w.innerHTML=`<button type="button" class="cftg" aria-label="إظهار أو طي الحواشي">الحواشي (${li.length})</button><ol class="cfoot">${li.join("")}</ol>`;r.appendChild(w)})};
