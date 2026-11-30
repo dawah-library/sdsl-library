@@ -2,140 +2,58 @@
  "runs": [
   {
    "at": "2026-11-30",
-   "tr_ok": 31,
-   "tr_flag": 9,
-   "tr_fail": 0,
+   "tr_ok": 26,
+   "tr_flag": 4,
+   "tr_fail": 10,
    "tf_checked": 3,
-   "tf_flag": 4,
+   "tf_flag": 1,
    "tf_fail": 0,
-   "tf_rejected_quote": 0,
-   "note": "tr_flag يشمل إنذارات كاذبة من معرّفات الكتب (صُحّحت الأداة)"
+   "tf_rejected_quote": 0
   }
  ],
  "queue": [
   {
    "kind": "tr",
    "src": "cat",
-   "ar": "sv24909",
-   "en": "Al-Din al-Ibrahimi bayna al-haqiqah wa al-dalal (194) Da'wat Ibrahim salla Allahu 'alayhi wa sallam abahu ila al-tawhid wa tark al-shirk (10)",
-   "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
+   "ar": "sv25124",
+   "en": "Halumma ila Manhaj al-Salaf (1)",
+   "why": "The English is a transliteration of a different title, not a translation of the placeholder/ID.",
    "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
+   "at": "2026-11-30"
   },
   {
    "kind": "tr",
    "src": "cat",
-   "ar": "ilam-v01",
-   "en": "I'lam al-Muwaqqi'in 'an Rabb al-'Alamin (Guidance for Those Who Sign on Behalf of the Lord of the Worlds) — Vol. 1",
-   "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
+   "ar": "sv93",
+   "en": "Hal takun al-ijazah al-sayfiyyah fursatan li-tashiH al-awda'?! (Is the Summer Vacation an Opportunity to Correct Conditions?!)",
+   "why": "The English is a transliteration of a different title, not a translation of the placeholder/ID.",
    "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
+   "at": "2026-11-30"
   },
   {
    "kind": "tr",
    "src": "cat",
-   "ar": "tuhfaahwadhi-v02",
-   "en": "Tuhfat al-Ahwadhi bi-Sharh Jami al-Tirmidhi — Vol. 2",
-   "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
+   "ar": "durarkamina-v03",
+   "en": "Al-Durar al-Kaminah fi A'yan al-Mi'ah al-Thaminah — Vol. 3",
+   "why": "The English is a transliteration of a different title, not a translation of the placeholder/ID.",
    "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
+   "at": "2026-11-30"
   },
   {
    "kind": "tr",
    "src": "cat",
-   "ar": "furqan0b65972879",
-   "en": "Min al-Qawaid al-Fiqhiyyah fi al-Aamal al-Khayriyyah.. Al-Infaq la Yahtamil al-Ta'khir: From the Jurisprudential Rules in Charitable Work.. Spending Does Not Tolerate Delay",
-   "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
-   "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
-  },
-  {
-   "kind": "tr",
-   "src": "cat",
-   "ar": "sv96",
-   "en": "Zahirat \"Ibn al-Shaykh\" (The \"Shaykh's Son\" Phenomenon)",
-   "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
-   "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
-  },
-  {
-   "kind": "tr",
-   "src": "cat",
-   "ar": "sv25019",
-   "en": "Ma'arik Hasimah fi Ramadan (2)",
-   "why": "The English translation is missing; only the transliteration is provided.",
-   "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
-  },
-  {
-   "kind": "tr",
-   "src": "cat",
-   "ar": "sv428",
-   "en": "Al-Shuyu'iyyah (Communism)",
-   "why": "Al-Shuyu'iyyah refers to Communism, but the transliteration is provided without the Arabic term being present in the source text provided (it's just the transliteration).",
-   "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
-  },
-  {
-   "kind": "tr",
-   "src": "cat",
-   "ar": "sv24963",
-   "en": "Qissat Wafa' Bayna Zawjayn",
-   "why": "The English translation is missing; only transliteration is provided.",
-   "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
-  },
-  {
-   "kind": "tr",
-   "src": "cat",
-   "ar": "sv25259",
-   "en": "Al-'Amal al-Da'wi bayna Lahzat al-Sadmah wa Qarar al-Nuhud",
-   "why": "The English translation is missing; only transliteration is provided.",
-   "by": "cf",
-   "at": "2026-11-30",
-   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
-  },
-  {
-   "kind": "tf",
-   "book": "trmwanw2x7",
-   "page": 1,
-   "q": "فيها منها",
-   "why": "تكرار غير مستساغ أو خطأ في صياغة السؤال (الأصح: هل يلزم أن يكون الإنسان على مذهب واحد منها؟)",
+   "ar": "ihkamhazm-v08",
+   "en": "Al-Ihkam fi Usul al-Ahkam — Vol. 8",
+   "why": "The English is a transliteration of a different title, not a translation of the placeholder/ID.",
    "by": "cf",
    "at": "2026-11-30"
   },
   {
    "kind": "tf",
    "book": "trmwanw2x7",
-   "page": 1,
-   "q": "أن يتزوج الحنفي شافعية",
-   "why": "خطأ في المطابقة الإعرابية أو التعبير (الأصح: أن يتزوج الحنفي شافعيًا)",
-   "by": "cf",
-   "at": "2026-11-30"
-  },
-  {
-   "kind": "tf",
-   "book": "trmwanw2x7",
-   "page": 5,
-   "q": "تمام المنة في التعليق على فقه السنة",
-   "why": "الاسم الصحيح للكتاب هو (تمام المنة في التعليق على فقه السنة) ولكن السياق يشير إلى كتاب الألباني (تمام المنة في التعليق على فقه السنة) وهو صحيح، إلا أن هناك خلطاً محتملاً في النطق بينه وبين كتب أخرى، ل",
-   "by": "cf",
-   "at": "2026-11-30"
-  },
-  {
-   "kind": "tf",
-   "book": "trmwanw2x7",
-   "page": 5,
-   "q": "ولم تكن رسالة الإ",
-   "why": "نص مقطوع وغير مكتمل في نهاية المقطع.",
+   "page": 3,
+   "q": "حتى ولو كا",
+   "why": "نص غير مكتمل (يبدو أنه انقطع أثناء الكلام أو التفريغ)",
    "by": "cf",
    "at": "2026-11-30"
   }
