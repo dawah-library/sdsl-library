@@ -279,6 +279,26 @@ def main():
         if web: meta["audio"] = web[0]
         cat["books"] = [b for b in cat["books"] if b["id"] != bid] + [meta]; cat["version"] = int(time.time() * 1000)
         js(os.path.join(D, "catalog.json"), cat)
+        # إدخال موحد للشروح (شاشة «درس أو شرح لكتاب قائم»): ربط الكتاب الجديد بمشروع الشرح وإدراجه في طابور المعالجة، دون نشر
+        sh = it.get("shp")
+        if isinstance(sh, dict) and re.fullmatch(r"[\w-]{1,40}", str(sh.get("pid") or "")):
+            try:
+                pf = os.path.join(D, "shp", sh["pid"] + ".json")
+                if os.path.exists(pf):
+                    PJ = json.load(open(pf, encoding="utf-8")); ws = PJ.setdefault("works", [])
+                    if not any(v.get("b") == bid for w in ws for v in (w.get("vols") or [])):
+                        tgt = None
+                        if sh.get("w"): tgt = next((w for w in ws if w.get("w") == sh["w"]), None)
+                        elif isinstance(sh.get("i"), int) and 0 <= sh["i"] < len(ws): tgt = ws[sh["i"]]
+                        if tgt is not None: tgt.setdefault("vols", []).append({"b": bid, "m": None})
+                        elif sh.get("kind") in ("sharh", "hashiya", "taliq", "tafrigh"):
+                            cols = ["#1f6f8b", "#a3462f", "#6b4fa3", "#3c7a3b", "#b88a2e", "#2f5e9e"]
+                            ws.append({"w": "w" + format(int(time.time() * 1000), "x"), "kind": sh["kind"], "t": (sh.get("wt") or it.get("t") or "")[:160], "a": it.get("a") or "", "col": cols[len(ws) % 6], "vols": [{"b": bid, "m": None}]})
+                        js(pf, PJ)
+                        sq = jl(os.path.join(D, "shp", "_queue.json"), {"items": []})
+                        if sh["pid"] not in sq["items"]: sq["items"].append(sh["pid"]); js(os.path.join(D, "shp", "_queue.json"), sq)
+                        print("  ربط بمشروع الشرح:", sh["pid"], flush=True)
+            except Exception as e: print("  تعذر ربط المشروع:", str(e)[:120], flush=True)
         tq = jl(os.path.join(D, "tfedit", "_queue.json"), {"items": []})
         if not any((x.get("id") if isinstance(x, dict) else x) == bid for x in tq["items"]): tq["items"].append({"id": bid}); js(os.path.join(D, "tfedit", "_queue.json"), tq)
         done.append(bid); q["items"] = [x for x in q["items"] if x["id"] != bid]; js(Q, q)
