@@ -272,7 +272,6 @@ const HLAY={D:null,NAMES:{start:"ابدأ من هنا",quote:"عبارات فض�
 const HX={DEF:[
  {k:"ticker",sel:"#ticker",t:"شريط جديد المكتبة",noBtn:1},
  {k:"clk",sel:"#clk",t:"شريط الساعة",noBtn:1,noLP:1},
- {k:"heroname",sel:".hero h1.callig",t:"قالب اسم المكتبة",noLP:1},
  {k:"quote",sel:'[data-hs="quote"]',t:"بطاقة وصايا العلم والقراءة"},
  {k:"wkhome",sel:"#wkhome",t:"بطاقة كتاب الأسبوع"},
  {k:"study",sel:'[data-hs="study"]',t:"هدف اليوم"},
@@ -282,7 +281,8 @@ const HX={DEF:[
  hid(){return S.hxhide||{}},
  isH(k){return !!this.hid()[k]},
  set(k,v){S.hxhide=Object.assign({},S.hxhide);if(v)S.hxhide[k]=1;else delete S.hxhide[k];saveS();Prefs.push();const d=this.DEF.find(x=>x.k===k);$$(d.sel).forEach(el=>{el.hidden=v});if(v)this.undoBar(d)},
- apply(){this.DEF.forEach(d=>$$(d.sel).forEach(el=>{el.hidden=this.isH(d.k);
+ apply(){const hh=S.hxhide;if(hh&&hh.heroname){delete hh.heroname;saveS();Prefs.push()}/* اسم المكتبة ثابت لا يُخفى: يُحذف أي إخفاء مخزّن ويُظهر دائمًا */$$(".hero h1.callig").forEach(el=>{el.hidden=false});
+  this.DEF.forEach(d=>$$(d.sel).forEach(el=>{el.hidden=this.isH(d.k);
   if(el.hidden||d.noBtn||el.querySelector(":scope>.hxb"))return;
   el.classList.add("hxw");
   const b=document.createElement("button");b.type="button";b.className="hxb";b.title="إخفاء: "+d.t;b.setAttribute("aria-label","إخفاء قسم: "+d.t);b.textContent="✕";b.onclick=()=>this.set(d.k,true);el.prepend(b);
