@@ -8,15 +8,16 @@
 import json, os, sys, time, unicodedata, urllib.request, urllib.error
 
 ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
-    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b")],
-    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
+    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")],
+    # المرور الثاني: نموذج مختلف عن الأول (الاستبعاد بالمزوّد+النموذج)، وتُضاف نماذج Cloudflare المجانية الأخرى كمزوّدين ثالث ورابع
+    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
     "summary": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b")],
     "review": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
     "translate": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
 }
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
 _use = {}
-COOL = 600
+COOL = 120  # 429 في Groq غالبًا حد الدقيقة؛ 10 دقائق كانت تعطّل المرور الثاني كله
 
 
 def _log(p, m, code):
@@ -38,7 +39,7 @@ def _chat(p, m, system, user, max_tokens):
         k = os.environ.get("CLOUDFLARE_AI_TOKEN", "").strip(); a = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
         if not (k and a): raise KeyError("no cf key")
         d = _post("https://api.cloudflare.com/client/v4/accounts/%s/ai/v1/chat/completions" % a, {"Authorization": "Bearer " + k},
-                  {"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens, "chat_template_kwargs": {"enable_thinking": False}})
+                  dict({"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens}, **({"chat_template_kwargs": {"enable_thinking": False}} if ("gemma" in m or "qwen" in m) else {})))
     else:
         raise KeyError("unknown provider")
     return (d["choices"][0]["message"].get("content") or "").strip()
@@ -47,7 +48,7 @@ def _chat(p, m, system, user, max_tokens):
 def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
     """يرجع (نص، مزوّد، نموذج) أو (None، None، None). exclude: مزوّدون لا يُستعملون (للمرور المستقل)."""
     for p, m in ROUTES[task]:
-        if p in exclude: continue
+        if p in exclude or ("%s|%s" % (p, m)) in exclude: continue
         if time.time() < _open.get((p, m), 0):
             _log(p, m, "skipped"); continue
         try:
@@ -118,7 +119,7 @@ def tashkeel_two_pass(text, chat=_chat):
     a = graft(base, a) if a else a
     if not raw: return {"status": "fail", "why": "pass1"}
     if not a: return {"status": "flag", "why": "letters-changed-pass1", "draft": None, "p1": p1}
-    b, p2, m2 = call("tashkeel2", SYS2, "النص: %s\nالمقترح: %s" % (base, a), chat=chat, exclude=(p1,))
+    b, p2, m2 = call("tashkeel2", SYS2, "النص: %s\nالمقترح: %s" % (base, a), chat=chat, exclude=("%s|%s" % (p1, m1),))
     rawb = b
     b = graft(base, b) if b else b
     if rawb and not b: return {"status": "flag", "why": "letters-changed-pass2", "draft": a, "p1": p1, "p2": p2}
