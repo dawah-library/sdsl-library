@@ -336,8 +336,9 @@ def redistribute(D, script, opts):
     return sc
 
 
-def render(scenes, theme, aspect, title, out, pages=False, bg=None, reveal=False):
+def render(scenes, theme, aspect, title, out, pages=False, bg=None, reveal=False, aigen=None):
     spec_ = {"scenes": scenes, "theme": theme, "aspect": aspect, "title": title, "out": out, "pages": 1 if pages else 0, "fps": FPS, "bg": bg or [], "reveal": 1 if reveal else 0,
+             "aigen": aigen or [],  # مشاهد خلفيتها مولَّدة بنموذج ذكاء اصطناعي: تُوسم على الشاشة (بوابة الأمانة)
              "icons": os.path.join(ROOT, "icons.js")}
     p = os.path.join(out, "spec.json"); json.dump(spec_, open(p, "w", encoding="utf-8"), ensure_ascii=False)
     subprocess.run(["node", os.path.join(ROOT, "tools", "video-slides.js"), p], check=True)
@@ -430,6 +431,75 @@ def sfx(tmp, dur):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=color=pink:amplitude=0.35:d=%.2f:r=24000" % dur,
                         "-af", "bandpass=f=2600:width_type=h:w=1800,tremolo=f=11:d=0.55,afade=t=in:d=0.04,afade=t=out:st=%.2f:d=0.2,volume=0.45" % max(0, dur - 0.2), pen], check=True)
     return flip, pen
+
+
+# ———— نوع «قراءة» (طلب المدير ٣٠ نوفمبر ٢٠٢٦): صفحات الكتاب تُقرأ حرفًا بتظليل الكلمة الجارية ————
+# عنصر الطابور: {"id": "<كتاب>", "read": [من صفحة, إلى صفحة] أو [أرقام صفحات], "voice", "aspects", "logo": 0, "cover": 0,
+#   "author_img": 1 (صورة المؤلف من الموقع إن وُجدت وإلا الغلاف), "bookinfo": 0, "fs": حجم الخط, "trans"}
+ASPSIZE = {"16:9": (1920, 1080), "9:16": (1080, 1920), "4:5": (1080, 1350), "1:1": (1080, 1080)}
+
+
+def read_paras(page_text):
+    """فقرات صفحة الكتاب لفيديو القراءة: عناوين #/@@ بصنف head، والآية المنفصلة ﴿…﴾ تُعرض ولا تُنطق."""
+    t = re.split(r"^\s*_{4,}\s*$", page_text or "", maxsplit=1, flags=re.M)[0]
+    out = []
+    for l in t.split("\n"):
+        l = l.strip()
+        if not l: continue
+        m = re.match(r"^(#{1,3}|@@|<<)\s*(.*)", l)
+        cls, l = (("head", m.group(2)) if m else ("", l))
+        if re.fullmatch(r"﴿[^﴾]+﴾[. ۝]*", l): cls, mute = "verse", True  # لا يُقرأ القرآن بصوت اصطناعي
+        elif re.search(r"﴿[^﴾]+﴾", l): cls, mute = "verse", False
+        else: mute = False
+        out.append({"t": l, "cls": cls, "mute": mute})
+    return out
+
+
+async def make_read(it, cat, L):
+    bid = it["id"]; src = T.source(bid, cat)
+    b = next((x for x in cat["books"] if x["id"] == bid), None)
+    if not src or not b: print("لا كتاب:", bid); return False
+    title, au, pages, sh = src
+    sel = it.get("read")
+    if isinstance(sel, list) and len(sel) == 2 and all(isinstance(x, int) for x in sel) and sel[1] > sel[0]: pgs = list(range(sel[0], sel[1] + 1))
+    elif isinstance(sel, list): pgs = [int(x) for x in sel]
+    else: pgs = [1]
+    pgs = [p for p in pgs if 1 <= p <= len(pages)][:10]
+    if not pgs: print("لا صفحات:", bid); return False
+    au_name = next((a["name"] for a in cat["authors"] if a["id"] == b.get("authorId")), au)
+    logo = os.path.join(ROOT, "assets", "logo-sdsl.png") if it.get("logo", 1) and os.path.exists(os.path.join(ROOT, "assets", "logo-sdsl.png")) else None
+    simg = None
+    if it.get("author_img"):  # صورة المؤلف من الموقع إن وجدت بحقوق سليمة، وإلا الغلاف (طلب المدير)
+        p = os.path.join(ROOT, "assets", "authors", str(b.get("authorId")) + ".jpg")
+        if os.path.exists(p): simg = p
+    if not simg and it.get("cover", 1):
+        p = os.path.join(ROOT, "assets", "covers", bid + ".jpg")
+        if os.path.exists(p): simg = p
+    voice = str(it.get("voice") or "gemini:Charon")
+    tag = "video-" + bid; ensure_release(tag, title); tmp = tempfile.mkdtemp(); made = False
+    try:
+        for a in [x for x in (it.get("aspects") or ["16:9"]) if x in ASPSIZE] or ["16:9"]:
+            w, h = ASPSIZE[a]; segs = []
+            for p in pgs:
+                lab = (sh.get("pl") or [None] * p)[p - 1] if isinstance(sh.get("pl"), list) and p <= len(sh["pl"]) and sh["pl"][p - 1] else "ص %d" % p
+                spec = {"title": title, "sub": au_name, "top": "قراءة الكتاب", "brand": "مكتبة الدعوة السلفية",
+                        "paras": read_paras(pages[p - 1]), "voice": voice, "w": w, "h": h,
+                        "fs": int(it.get("fs") or 42), "out": os.path.join(tmp, "r%d-%s.mp4" % (p, a.replace(":", "x")))}
+                if logo: spec["logo"] = logo
+                if simg or it.get("bookinfo", 1):
+                    spec["side"] = dict({"img": simg} if simg else {}, lines=[title, au_name, str(lab)])
+                sp = os.path.join(tmp, "rspec.json"); json.dump(spec, open(sp, "w", encoding="utf-8"), ensure_ascii=False)
+                subprocess.run([sys.executable, os.path.join(ROOT, "tools", "read-video.py"), sp], check=True)
+                segs.append(spec["out"])
+            fn = "%s-read-%s-%s.mp4" % (bid, a.replace(":", "x"), datetime.datetime.now().strftime("%m%d%H%M")); outp = os.path.join(tmp, fn)
+            join(segs, outp, it.get("trans") or "auto")
+            subprocess.run(["gh", "release", "upload", tag, "-R", REPO, "--clobber", outp], check=True)
+            L.setdefault(bid, []).append({"f": fn, "t": title, "style": "read", "aspect": a, "d": round(secs(outp)), "voice": voice, "pages": pgs,
+                                          "at": str(datetime.date.today()), "scenes": [], "ok": 0, "v420": 1})
+            print("✓ قراءة", title, fn); made = True
+        return made
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 # ———— الإنشاء ————
@@ -542,7 +612,8 @@ async def render_video(it, D, aspect, L, did, replace):
         f = os.path.join(tmp, "bg%02d.mp4" % i)
         os.environ["VG_IDX"] = str(i)
         bgs.append(f if engine != "none" and not (pages and s.get("page")) and VG.clip(engine, s.get("vis"), 8, aspect, f, spent, kids=bool(it.get("cartoon"))) else None)
-    render(sc, th, aspect, title, tmp, pages, [1 if b else 0 for b in bgs], reveal=bool(it.get("reveal", 1)))
+    render(sc, th, aspect, title, tmp, pages, [1 if b else 0 for b in bgs], reveal=bool(it.get("reveal", 1)),
+           aigen=[1 if (bgs[i] and not str(engine).startswith("local")) else 0 for i in range(len(sc))])  # local خلفيات إجرائية مجانية لا نموذجية
     lex = lexicon(); want_sfx = bool(it.get("sfx") and pages)
     segs = []
     for i, s in enumerate(sc):
@@ -645,7 +716,7 @@ async def main():
     fix_old(L); jw(LP, L)
     left = []
     for it in Q.get("items") or []:
-        try: ok = delete_video(it, L) if it.get("del") else await make(it, cat, L)
+        try: ok = delete_video(it, L) if it.get("del") else await make_read(it, cat, L) if it.get("read") else await make(it, cat, L)
         except Exception as e: print("✗", it.get("id"), str(e)[:200]); ok = False
         if not ok:
             it["err"] = (it.get("err") or 0) + 1
