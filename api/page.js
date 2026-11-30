@@ -83,6 +83,7 @@ async function build(p, q, base) {
   }
   if (v === "book" && seg[1]) {
     const it = await findItem(seg[1], base.replace(/\/$/, "")); if (!it) { r.noindex = true; r.title = "غير موجود — " + SITE; return r; }
+    if (it.b.id === "tamamminna") r.noindex = true; // تمام المنة: خارج الفهرسة حتى يُتحقق من أساس إعادة الاستخدام (37955322)؛ صفحاته تظهر للزائر دون فهرسة
     const b = it.b, a = author(b.authorId), art = b.type === "article", n = it.pages ? it.pages.length : (b.n || 1);
     const pg = Math.min(Math.max(1, parseInt(seg[2]) || 1), n), lbl = it.pl && it.pl[pg - 1] && !/^(?:ج\s*0\s*)?ص\s*0$/.test(String(it.pl[pg - 1]).trim()) ? it.pl[pg - 1] : (art ? "" : "ص " + pg);
     const name = b.setTitle ? b.title : b.title, txt = it.pages ? it.pages[pg - 1] : "";
