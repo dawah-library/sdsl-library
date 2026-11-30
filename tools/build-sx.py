@@ -112,10 +112,18 @@ def main():
         df = len(ds)
         if df > limit: continue
         tf = term_tf[t]
-        if df > CAP:  # اختيار أفضل CAP صفحة بتشبّع التكرار وتطبيع الطول (BM25) لا بالتكرار الخام، فلا تطغى صفحات الكتب الطويلة على الفتاوى القصيرة
+        if df > CAP:  # اختيار أفضل CAP صفحة بتشبّع التكرار وتطبيع الطول (BM25) لا بالتكرار الخام، مع مقعد مضمون لأفضل صفحة من كل كتاب فلا تسقط كتب قصيرة كاملة من قائمة الكلمة
             def sc(j):
                 pl = plen.get(ds[j], av); return -(tf[j] * 2.2 / (tf[j] + 1.2 * (0.25 + 0.75 * pl / av)))
-            idx = sorted(range(df), key=sc)[:CAP]
+            best = {}
+            for j in range(df):
+                bk = ds[j] >> 20
+                if bk not in best or sc(j) < sc(best[bk]): best[bk] = j
+            keep = set(best.values())
+            if len(keep) > CAP: idx = sorted(keep, key=sc)[:CAP]
+            else:
+                rest = sorted((j for j in range(df) if j not in keep), key=sc)
+                idx = list(keep) + rest[:CAP - len(keep)]
         else: idx = range(df)
         post = " ".join(f"{inv[ds[j] >> 20]}.{(ds[j] & 0xFFFFF) + 1}.{tf[j]}" for j in idx)
         shards[zlib.crc32(t.encode()) % SHARDS][t] = [df, post]
