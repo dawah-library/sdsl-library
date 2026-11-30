@@ -69,7 +69,7 @@ const TLH = (() => {
     ctx.view_(ctx.head(S0[1]) + `<section class="tlh"><div class="tlhtop"><div class="tlhav">${kd && kd.av ? esc(kd.av) : S0[3]}</div><div><b>أهلًا${kd && kd.name ? " يا " + esc(kd.name) : " بك"}</b><small>${S0[1]} • ${S0[2].split(" • ")[0]}</small></div>
         ${kd ? "" : `<button class="lnk" data-tlh="change">تغيير المرحلة</button>`}</div>
       ${next}${k === "t4" ? await weekCard() : ""}
-      <div class="tlhgrid">${T.map(([i, n, h, dot]) => `<a class="tlhtile" href="${h[0] === "#" && h[1] !== "/" ? "#/talaea" : h}"${h[0] === "#" && h[1] !== "/" ? ` data-tlh="goto" data-to="${h.slice(1)}"` : ""}><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`).join("")}</div>
+      <div class="tlhgrid">${T.map(([i, n, h, dot]) => `<a class="tlhtile" href="${h[0] === "#" && h[1] !== "/" ? "javascript:void 0" : h}"${h[0] === "#" && h[1] !== "/" ? ` data-tlh="goto" data-to="${h.slice(1)}"` : ""}><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`).join("")}</div>
       ${pathHtml}
       <h4 id="tlhq">سؤال اليوم</h4><div id="tlhqb">${qHtml}</div>
       <h4>تقدمك هذا الأسبوع</h4><p class="mut">${sts.n ? `${toAr(sts.n)} سؤالًا • ${toAr(sts.ok)} صحيحة${best ? ` • أقوى أبوابك «${esc(SN[best] || best)}»` : ""}${weak && weak !== best ? `، ونقترح أن تراجع «${esc(SN[weak] || weak)}»` : ""}.` : "أجب عن سؤال اليوم ليبدأ سجل تقدمك."}</p>
