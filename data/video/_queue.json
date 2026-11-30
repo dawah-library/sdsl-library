@@ -1,4 +1,6 @@
 {
  "note": "طابور فيديوهات الكتب (video.js ← tools/book-video.py)",
- "items": []
+ "items": [
+  {"id": "wasitiyya", "read": [2, 3], "voice": "gemini:Charon", "aspects": ["16:9"], "logo": 1, "cover": 1, "bookinfo": 1, "author_img": 1}
+ ]
 }
