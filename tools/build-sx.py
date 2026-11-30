@@ -135,6 +135,16 @@ def main():
     (OUT / "_docs.json").write_text(json.dumps({"k": docs, "n": npages, "shards": SHARDS, "osh": OSH}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
     print(f"sx: {len(docs)} مادة، {npages} صفحة، {len(term_doc)} كلمة، {size/1048576:.1f} م.ب، {time.time()-t0:.0f} ث")
+    # تصغير ملفات الواجهة قبل الرفع (في نشر Cloudflare فقط؛ محليًا تُبقى مقروءة للتطوير) — يوفر نحو 12% من حجم التحميل المضغوط
+    if os.environ.get("GITHUB_ACTIONS"):
+        try:
+            import subprocess
+            js = [f for f in os.listdir(R) if f.endswith(".js") and f not in ("sw.js", "config.js")]
+            for f in js:
+                subprocess.run(["npx", "--yes", "esbuild@0.24.2", f, "--minify", "--charset=utf8", f"--outfile={f}"], cwd=R, check=True, capture_output=True, timeout=120)
+            subprocess.run(["npx", "--yes", "esbuild@0.24.2", "style.css", "--minify", "--outfile=style.css"], cwd=R, check=True, capture_output=True, timeout=60)
+            print(f"minify: {len(js)+1} ملفًا")
+        except Exception as e: print("minify تعذر (يُنشر غير مُصغّر):", e)
     # قياس الاسترجاع بعد بناء الفهرس (المرحلة أ، tools/ask-eval.js): تُنشر النتيجة مع الموقع في data/eval/ask-eval.json. لا يُفشل البناء أبدًا.
     try:
         import subprocess
