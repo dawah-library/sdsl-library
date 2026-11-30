@@ -55,6 +55,9 @@
 /brain.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/certs.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /claims.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -110,6 +113,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /hifz.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/hijri.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /i18n.js
@@ -187,6 +193,9 @@
 /search.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/secdef.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /secteams.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -215,6 +224,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /support.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/takhrij.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /tala.js

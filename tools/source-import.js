@@ -47,6 +47,8 @@ async function get(u, tries = 3) {
     catch (e) { if (t >= tries || /HTTP 4(03|04|10)/.test(e.message)) throw e; await sleep(3000 * t); }
   }
 }
+// رابط مطلق مرمّز (URL يرمّز الحروف العربية في المسار) أو "" إن تعذر
+const encURL = (u, b) => { try { const x = new URL(u, b); return x.origin + x.pathname + x.search; } catch (e) { return ""; } };
 const shingles = s => { const w = norm(s).split(" "), o = new Set(); for (let i = 0; i + 3 <= w.length; i++) o.add(w.slice(i, i + 3).join(" ")); return o; };
 const jacc = (a, b) => { let c = 0; b.forEach(x => a.has(x) && c++); return c / Math.max(1, a.size + b.size - c); };
 
@@ -97,6 +99,17 @@ async function discover(s, ctx, L) {
         if (out.length) { out.mode = "rss"; out.forEach(e => { if (htmlText(e.html).length < 600) delete e.html; }); return out; } } catch (e) { if (/403/.test(e.message)) { fail(base + f, e); break; } }
     }
   }
+  // خلاصات RSS صريحة للمصدر (feeds): تُجرَّب أولًا أيًّا كان mode، وتُصفّى روابطها بـ linkRx إن وُجد — بديل حين تحجب صفحات الأقسام الزاحف (403) وتبقى الخلاصة متاحة
+  if ((s.feeds || []).length) {
+    const frx = s.linkRx ? new RegExp(s.linkRx) : null;
+    for (const f of s.feeds) {
+      try { const x = await get(f, 1); if (!/<(rss|feed)\b/i.test(x)) { L(`ليست خلاصة: ${f}`); continue; }
+        x.split(/<item\b|<entry\b/i).slice(1).forEach(it => { const u = decode(tag(it, "link") || ((it.match(/<link[^>]+href=["']([^"']+)/) || [])[1] || "")).trim(); if (!u || (frx && !frx.test(u) && !frx.test(encURL(u, f)))) return; if (out.some(e => e.u === u)) return;
+          const dt = tag(it, "pubDate") || tag(it, "updated") || tag(it, "published"); out.push({ u, title: decode(htmlText(tag(it, "title"))), date: Date.parse(dt) ? new Date(dt).toISOString().slice(0, 10) : "", html: tag(it, "content:encoded") || "" }); });
+      } catch (e) { fail(f, e); }
+    }
+    if (out.length) { out.mode = "rss"; out.forEach(e => { if (htmlText(e.html).length < 600) delete e.html; }); return out; }
+  }
   const lists = (s.lists && s.lists.length ? s.lists : base ? [base + "/"] : []), rx = new RegExp(s.linkRx || (base ? base.replace(/[.]/g, "\\.") + "/[^\"'\\s<>#?]*\\d{3,}[^\"'\\s<>#?]*" : "$^"), "g");
   for (const lp of lists) {
     try { const h = await get(lp);
@@ -105,7 +118,11 @@ async function discover(s, ctx, L) {
           if (u.host.replace(/^www\./, "") !== new URL(lp).host.replace(/^www\./, "") || !/\d{3,}/.test(u.pathname) || /\/(category|tag|page|author|search|wp-content|uploads)\//i.test(u.pathname) || /\.(jpg|png|pdf|mp3|mp4)$/i.test(u.pathname) || (s.skipRx && new RegExp(s.skipRx).test(u.pathname))) continue;
           const v = u.origin + u.pathname; if (!out.some(e => e.u === v)) out.push({ u: v }); }
         await sleep(s.delayMs || 1500); continue; }
-      let m; while ((m = rx.exec(h))) { const u = decode(m[0].startsWith("http") ? m[0] : new URL(m[0], lp).href); if (!out.some(e => e.u === u)) out.push({ u }); } }
+      let m; while ((m = rx.exec(h))) { const u = decode(m[0].startsWith("http") ? m[0] : new URL(m[0], lp).href); if (!out.some(e => e.u === u)) out.push({ u }); }
+      // روابط بحروف عربية غير مرمّزة في href (مثل رواق: /articles/اللوبي-…) لا يطابقها linkRx المكتوب على الصيغة المرمّزة %D8…: يُطابَق الرابط بعد ترميزه أيضًا
+      const rx1 = new RegExp(s.linkRx);
+      for (const hm of h.matchAll(/href=["']([^"'#]+)["']/g)) { const raw = decode(hm[1]), eu = encURL(raw, lp); if (!eu || rx1.test(raw)) continue; const mm = eu.match(rx1); if (!mm) continue;
+        const u = mm[0].startsWith("http") ? mm[0] : new URL(mm[0], lp).href; if (!out.some(e => e.u === u)) out.push({ u }); } }
     catch (e) { fail(lp, e); }
     await sleep(s.delayMs || 1500);
   }
