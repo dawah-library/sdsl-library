@@ -1400,10 +1400,11 @@ const Auth={mode:"local",sb:null,user:null,token:null,ready:false,
   paintAuth()},
  // يعرض أزرار Google وApple فقط إذا فُعّل مزوّدها في Supabase
  providers(){return this._pv||(this._pv=fetch(CFG.supabaseUrl+"/auth/v1/settings",{headers:{apikey:CFG.supabaseAnonKey}}).then(r=>r.ok?r.json():{}).then(j=>j.external||{}).catch(()=>({}))) },
- set(s){this.user=s&&s.user?{id:s.user.id,email:s.user.email,name:(s.user.user_metadata||{}).full_name||(s.user.user_metadata||{}).name||s.user.email}:null;this.token=s?s.access_token:null},
+ set(s){this.user=s&&s.user?{id:s.user.id,email:s.user.email,name:(s.user.user_metadata||{}).dname||(s.user.user_metadata||{}).full_name||(s.user.user_metadata||{}).name||s.user.email,certName:(s.user.user_metadata||{}).cert_name||""}:null;this.token=s?s.access_token:null},
  async oauth(provider,next){if(this.mode!=="cloud")throw new Error("الدخول بحساب "+(provider==="google"?"Google":"Apple")+" يعمل بعد ربط الموقع بقاعدة بيانات الحسابات.");
   ls.set("authNext",next||"#/ask");const {error}=await this.sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error},
  // الدخول بحساب Google عبر Google Identity Services من نطاقنا (يظهر اسم الموقع في نافذة Google بدل نطاق Supabase) ثم signInWithIdToken؛ يبقى زر OAuth القديم احتياطًا
+ certName(){return this.user?(this.user.certName||this.user.name||""):""},   // الاسم المطبوع على الشهادات (لميزة الشهادات المقبلة)
  gsiOn(){return /[?&]gsi=1/.test(location.search+location.hash)||(typeof CFG!=="undefined"&&CFG.gsi===true)},
  async gsi(box,next,onErr){
   if(this.mode!=="cloud"||!this.gsiOn()||!CFG.googleClientId||!box)return false;
@@ -1437,9 +1438,17 @@ const GICON=`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10"
 function vAccount(q){
  if(Auth.user&&q.m==="newpw"){view(`<h2>تعيين كلمة مرور جديدة</h2><form data-form="newpw"><label>كلمة المرور الجديدة</label><input name="pw" type="password" minlength="8" required dir="ltr" autocomplete="new-password"><label>تأكيدها</label><input name="pw2" type="password" minlength="8" required dir="ltr" autocomplete="new-password"><button class="btn p" style="margin-top:12px">حفظ</button></form><p id="aerr" role="alert"></p>`);return}
  if(Auth.user){if(typeof OUTR!=="undefined")setTimeout(()=>{OUTR.founderBadge($("#app .card"));OUTR.prefs($("#nprefs"));if(typeof TRK!=="undefined")TRK.card($("#ntrack"))},50);view(`<h2>حسابي</h2><div class="card"><b>${esc(Auth.user.name||"")}</b><span>${esc(Auth.user.email||"")}</span></div>
+  <form id="nmf" class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">اسمي</h3>
+   <label for="nm1">الاسم الظاهر في الموقع</label><input id="nm1" maxlength="60" value="${esc(Auth.user.name||"")}" autocomplete="off">
+   <label for="nm2" style="margin-top:8px">الاسم الذي يُكتب في الشهادات</label><input id="nm2" maxlength="80" placeholder="الاسم كما تريده على الشهادة" value="${esc(Auth.user.certName||"")}" autocomplete="off">
+   <p class="note" style="margin:6px 0">سيُطبع هذا الاسم على الشهادات الرقمية في المكتبة (اختبارات الكتب، وإتمام القراءات، والمشاركة والتشجيع). اكتبه كما تحب أن يظهر، وتستطيع تعديله في أي وقت؛ الشهادات التي صدرت قبل التعديل لا تتغير. إن تركته فارغًا استُعمل الاسم الظاهر.</p>
+   <button class="btn p" type="submit">حفظ الاسمين</button> <span id="nmm" class="mut" role="status"></span></form>
   ${Auth.mode==="local"?'<p class="note">وضع تجريبي: الحساب ومحادثاته محفوظة على هذا الجهاز فقط. بعد ربط الموقع بقاعدة البيانات تصبح الحسابات حقيقية ومتزامنة بين الأجهزة.</p>':""}
   <div class="row" style="margin:10px 0"><a class="btn p nf" href="#/ask">اسأل المكتبة</a><a class="btn nf" href="#/favs">المفضلة</a><a class="btn nf" href="#/mine">مكتبتي: العلامات والتعليقات</a><a class="btn nf" href="#/hifz">حفظ المتون</a><a class="btn nf" href="#/dm">الرسائل الخاصة</a><button class="btn nf" data-act="logout">تسجيل الخروج</button></div>
   <div id="ntrack"></div><div id="nprefs"></div><h2>محادثاتي</h2><div id="convs" class="mut">جارٍ التحميل…</div>`);
+  $("#nmf").onsubmit=async e=>{e.preventDefault();const m=$("#nmm"),dn=$("#nm1").value.trim().replace(/\s+/g," ").slice(0,60),cn=$("#nm2").value.trim().replace(/\s+/g," ").slice(0,80);if(!dn){m.textContent="اكتب الاسم الظاهر.";return}
+   try{if(Auth.mode==="cloud"){const {error}=await Auth.sb.auth.updateUser({data:{dname:dn,cert_name:cn,cert_name_at:new Date().toISOString()}});if(error)throw error}else{const a=ls.get("acct",{})||{};a.name=dn;a.certName=cn;ls.set("acct",a)}
+    Auth.user.name=dn;Auth.user.certName=cn;paintAuth();m.textContent="حُفظ.";const b=$("#app .card b");if(b)b.textContent=dn}catch(er){m.textContent="تعذّر الحفظ: "+authMsg(er)}};
   Chats.list().then(l=>{$("#convs").innerHTML=l.length?l.map(c=>`<a class="bk" href="#/ask?id=${encodeURIComponent(c.id)}"><b>${esc(c.title||"محادثة")}</b><span>${esc((c.updated_at||"").slice(0,10))}</span></a>`).join(""):"لا توجد محادثات بعد."}).catch(()=>{$("#convs").textContent="تعذر تحميل المحادثات."});return}
  if(!Auth.ready&&CFG.supabaseUrl){view(`<h2>تسجيل الدخول</h2><p class="mut">جارٍ تجهيز خدمة الحسابات…</p>`);const t=setInterval(()=>{if(Auth.ready){clearInterval(t);if(parse().p[0]==="account")route()}},200);return}
  const signup=q.m==="signup",back=q.next||"#/ask",cloud=Auth.mode==="cloud";
