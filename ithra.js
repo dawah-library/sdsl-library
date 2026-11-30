@@ -11,7 +11,6 @@ const ITHRA = (() => {
   const added = () => { const m = new Map(); items().forEach(b => { if (b.src && !SOURCES.some(s => s[0] === b.src) && !m.has(b.src)) m.set(b.src, b.c || b.src); }); return [...m]; };
   // المصادر المضافة من الإدارة أو الاستجلاب (data/ithra-sources.json) تُدمج بعد التحميل
   const DISC = "مصدر إثرائي علمي متنوع؛ ووجوده في المكتبة لا يعني أن المكتبة توافق على كل ما فيه من آراء وفتاوى أو تتبنّاه.";
-  const BANNER = "قسم إثرائي تكميلي يستفيد من مواقع علمية أخرى لتوسيع المدارك. وإيراد مادة هنا لا يعني الموافقة عليها ولا تبنّي ما فيها من آراء أو اختيارات فقهية أو فكرية أو فتاوى؛ وعلى القارئ الرجوع في ذلك إلى أهل العلم. وما يُعرض منسوب إلى أصحابه ومصدره الأصلي، ومفصول عن محتوى المكتبة المحقَّق.";
   const EXTRA = {}; let loaded = false;
   const loadSrc = () => { if (loaded) return; loaded = true; fetch("data/ithra-sources.json", { cache: "no-cache" }).then(r => r.json()).then(j => { (j.sources || []).forEach(x => { if (!SOURCES.some(y => y[0] === x.id)) { SOURCES.push([x.id, x.name]); } EXTRA[x.id] = x; }); if (location.hash.startsWith("#/ithra")) route(); }).catch(() => { }); };
   const STYPE = { org: "مؤسسة", center: "مركز", sheikh: "موقع شيخ" }, TORD = ["sheikh", "center", "org"];
@@ -37,7 +36,7 @@ const ITHRA = (() => {
   const card = b => wrap(card0(b), b), mini = b => wrap(mini0(b), b);
   const newest = l => l.slice().sort((x, y) => (y.date || y.added || "").localeCompare(x.date || x.added || ""));
   function overview(g, so, all) {
-    const head = `<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note"><b>تعريف القسم:</b> ${esc(BANNER)}</div>${modeBar(g, so)}`;
+    const head = `${SecDef.hero("ithra")}${modeBar(g, so)}`;
     if (g === "topic") {
       const ts = lib.topics.map(t => [t, all.filter(b => inTopic(b, t.id))]).filter(x => x[1].length).sort((x, y) => topicLabel(x[0]).localeCompare(topicLabel(y[0]), "ar"));
       return view(head + `<p class="mut">${toAr(all.length)} مادة في ${toAr(ts.length)} موضوعًا؛ الموضوع الذي اعتمده المشرف عند مراجعة المادة، بلا تصنيف آلي.</p>` + (ts.map(([t, l]) => `<section class="ithg"><h3>${esc(topicLabel(t))} <em>${toAr(l.length)}</em></h3><div class="ithgrid">${newest(l).slice(0, 4).map(mini).join("")}</div><a class="more" href="#/ithra?t=${encodeURIComponent(t.id)}">عرض كل مواد الموضوع</a></section>`).join("") || '<p class="note">لا مواد بعد.</p>'));
@@ -60,7 +59,7 @@ const ITHRA = (() => {
     loadSrc();
     const grp = q.g === "topic" ? "topic" : q.g === "site" ? "site" : "", so = q.so === "type" ? "type" : "name", filtered = f.s || f.k || f.t || f.a || f.q;
     if (grp && !filtered) return overview(grp, so, all);
-    view(`<h2>${esc(COL.ithra)}</h2><div class="note ithban" role="note"><b>تعريف القسم:</b> ${esc(BANNER)}</div><p class="mut">مقالات وبحوث ودراسات علمية وشرعية من مراكز ومجلات خارج المصادر الأساسية للدعوة، مستقلة عن مكتبة الدعوة والمكتبة العامة، بمؤلفيها وتصنيفاتها، مع حفظ المصدر الأصلي ورابطه. ما لم يُؤذن بإعادة نشره كاملًا يُعرض ملخصه وبياناته ورابطه فقط.</p>
+    view(`${SecDef.hero("ithra")}<p class="mut">مقالات وبحوث ودراسات علمية وشرعية من مراكز ومجلات خارج المصادر الأساسية للدعوة، مستقلة عن مكتبة الدعوة والمكتبة العامة، بمؤلفيها وتصنيفاتها، مع حفظ المصدر الأصلي ورابطه. ما لم يُؤذن بإعادة نشره كاملًا يُعرض ملخصه وبياناته ورابطه فقط.</p>
      ${modeBar(grp, so)}
      <nav class="chips ithsrc">${[["", "كل المصادر", all.length]].concat(SOURCES.filter(x => x[0] !== "other").concat(added(), SOURCES.filter(x => x[0] === "other")).map(([k, n]) => [k, n, cnt(k)])).filter(x => !x[0] || (x[2] && showSrc(x[0]))).map(([k, n, c]) => `<a class="chip${f.s === k ? " x" : ""}" href="${url({ s: k, pg: 1 })}">${esc(n)} (${toAr(c)})</a>`).join("")}</nav>
      <details class="ithdef"><summary>تعريف المصادر الإثرائية</summary>${SOURCES.filter(x => x[0] !== "other" && (cnt(x[0]) || EXTRA[x[0]]) && showSrc(x[0])).map(([k, n]) => `<p><b>${esc(n)}</b>${offTag(k)}${EXTRA[k] && EXTRA[k].url ? ` (<a href="${esc(EXTRA[k].url)}" target="_blank" rel="noopener">الموقع</a>)` : ""}: ${esc(DISC)}</p>`).join("")}</details>
