@@ -18,7 +18,16 @@ jobs:
       - id: c
         run: python3 tools/check-about.py
         continue-on-error: true
+      # تنبيه واحد لكل محتوى نقص مختلف: المفتاح بصمة النص، فإن وُجد في الذاكرة المؤقتة فقد أُرسل من قبل ولا يتكرر
       - if: steps.c.outcome == 'failure'
-        run: python3 tools/notify.py --file .about-missing.txt "📋 التعريف بالمكتبة يحتاج تحديثًا"
+        id: seen
+        uses: actions/cache@v4
+        with:
+          path: .about-notified
+          key: about-notified-${{ hashFiles('.about-missing.txt') }}
+      - if: steps.c.outcome == 'failure' && steps.seen.outputs.cache-hit != 'true'
+        run: |
+          python3 tools/notify.py --file .about-missing.txt "📋 التعريف بالمكتبة يحتاج تحديثًا"
+          echo sent > .about-notified
       - if: steps.c.outcome == 'failure'
         run: exit 1
