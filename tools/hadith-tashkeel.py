@@ -9,6 +9,9 @@
   («وحدثني… بمثله/بنحوه/بهذا الإسناد») يؤجَّل إلى ما بعد متون الكتب كلها (HT_ISNAD=1 يقدّمه)؛ والنص الذي لم يُقبل تشكيله مرتين
   لا يُعاد في كل جولة (كان يحبس المهمة في أجزاء مسلم نفسها فلا تبلغ بقية الكتب)؛ ومختارات القسم (الأربعون، رياض الصالحين،
   بلوغ المرام) تُشكَّل أولًا في الحقلين mv وfv (المتن والنص كما في الكتاب) فلا يُمس m وfull اللذان تعتمد عليهما أدوات أخرى.
+- (تعديل ٣٠ نوفمبر بطلب المدير: «التشكيل يجري على السند فقط») كان المطلع (الإسناد والراوي، l<i>) مشكولًا والمتن (m<i>) غير مشكول
+  في آلاف الأحاديث (البخاري ٣٦٨٣، مسلم ٧٨٠، أبو داود ٢١١…) لأن البخاري آخر الأولوية والحصة تنفد قبل بلوغه؛ فصارت المرحلة الأولى
+  متون هذه الأحاديث، الكتاب الأكثر منها أولًا (done_mis)، ويُرسل نص الحديث وحده بلا تعليق المحقق الملحق به (head_tail).
 الاستعمال: python3 tools/hadith-tashkeel.py [كتاب…]"""
 import datetime, json, os, re, sys, time, urllib.request, urllib.error
 
@@ -44,6 +47,16 @@ def isn_only(t):
 
 
 CAP = 1500  # أقصى ما يُرسل من النص الواحد (الباقي يُلحق كما هو)، فلا يطول الرد فيُقطع
+
+
+# تعليق المحقق وأرقام المواضع الملحقة بالمتن (« [٣٢، ٤٥]…» في نسخة البخاري) لا تُرسل للتشكيل: لا تُعرض في صفحة الحديث،
+# وتستهلك الحصة وتُفشل مطابقة الحروف؛ فيُشكَّل نص الحديث وحده ويُلحق الباقي كما هو
+NOTE = re.compile(r"\s\[[\d٠-٩،,\s]+\]")
+
+
+def head_tail(v):
+    m = NOTE.search(v or ""); cut = m.start() if m and re.search(r"[ء-ي]", (v or "")[:m.start()]) else len(v or ""); cut = min(cut, CAP)
+    return (v or "")[:cut], (v or "")[cut:]
 
 
 def ratio(t):
@@ -95,8 +108,8 @@ def run(todo, apply):
     while i < len(todo):
         part, size = [], 0
         while i < len(todo) and len(part) < 16 and size < 4500:  # دفعات أصغر: الرد المشكول نحو ضعف النص، والطويل كان يُقطع
-            part.append(todo[i]); size += min(len(todo[i][2]), CAP); i += 1
-        r = gemini(PROMPT.format(items="\n".join(json.dumps({(t + ":" + k): v[:CAP]}, ensure_ascii=False) for t, k, v in part)))
+            part.append(todo[i]); size += len(head_tail(todo[i][2])[0]); i += 1
+        r = gemini(PROMPT.format(items="\n".join(json.dumps({(t + ":" + k): head_tail(v)[0]}, ensure_ascii=False) for t, k, v in part)))
         if r is None: return None if not ok else (ok, bad, False)
         if isinstance(r, list):  # بعض النماذج تعيد قائمة كائنات بدل كائن واحد
             rr = {}
@@ -106,8 +119,9 @@ def run(todo, apply):
         if not isinstance(r, dict): r = {}
         for t, k, v in part:
             nv = r.get(t + ":" + k)
-            if isinstance(nv, str) and skel(nv) == skel(v[:CAP]) and ratio(nv) >= 0.3:
-                apply(t, k, nv + v[CAP:]); ok += 1
+            h, tail = head_tail(v)
+            if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
+                apply(t, k, nv + tail); ok += 1
             else: bad.append(t + ":" + k)
         apply(None, None, None)  # حفظ بعد كل دفعة
     return ok, bad, True
@@ -139,13 +153,20 @@ def curated(S):
     return True
 
 
-def chunk(b, c, S, isnad=False):
+def lead_voc_matn_bare(M, L, k, v):
+    """مطلع الحديث (الإسناد والراوي) مشكول ومتنه غير مشكول: هذا ما يراه القارئ «تشكيلًا للسند وحده» فيُقدَّم (طلب المدير ٣٠ نوفمبر)."""
+    return bool(v) and ratio(v) < 0.3 and not isn_only(v) and bool(L.get(k)) and ratio(L[k]) >= 0.3
+
+
+def chunk(b, c, S, isnad=False, mis=False):
     """يشكّل جزءًا واحدًا (٥٠٠ حديث) من كتاب: المتون (أو الأسانيد المفردة إن isnad)؛ True إن اكتمل، وNone إن نفدت الحصة."""
     mf, lf = os.path.join(K, b, "m%d.json" % c), os.path.join(K, b, "l%d.json" % c)
     M = json.load(open(mf, encoding="utf-8")); L = json.load(open(lf, encoding="utf-8")) if os.path.exists(lf) else {}
     T = tried(S, "%s/%d" % (b, c))
-    todo = [("m", k, v) for k, v in M.items() if v and ratio(v) < 0.3 and isn_only(v) == isnad and T.get("m:" + k, 0) < 2]
-    if not isnad: todo += [("l", k, v) for k, v in L.items() if v and ratio(v) < 0.3 and T.get("l:" + k, 0) < 2]
+    if mis: todo = [("m", k, v) for k, v in M.items() if lead_voc_matn_bare(M, L, k, v) and T.get("m:" + k, 0) < 2]
+    else:
+        todo = [("m", k, v) for k, v in M.items() if v and ratio(v) < 0.3 and isn_only(v) == isnad and T.get("m:" + k, 0) < 2]
+        if not isnad: todo += [("l", k, v) for k, v in L.items() if v and ratio(v) < 0.3 and T.get("l:" + k, 0) < 2]
     if not todo: return True
     def ap(t, k, nv):
         if t is None: save(mf, M, lf, L); return
@@ -155,7 +176,7 @@ def chunk(b, c, S, isnad=False):
     ok, bad, full = r
     for x in bad: T[x] = T.get(x, 0) + 1
     S["n"] = S.get("n", 0) + ok
-    print("  %s/m%d%s: شُكّل %d من %d" % (b, c, " (أسانيد)" if isnad else "", ok, len(todo)), flush=True)
+    print("  %s/m%d%s: شُكّل %d من %d" % (b, c, " (أسانيد)" if isnad else " (متون مطالعها مشكولة)" if mis else "", ok, len(todo)), flush=True)
     return None if not full else True  # المرفوض يُسجَّل في tries ولا يحبس الجزء؛ فلا تتكرر المحاولة على النص نفسه في كل جولة
 
 
@@ -176,15 +197,26 @@ def main():
     stop = False
     if not sys.argv[1:]:
         stop = not curated(S); save_state()
-    for phase in ([True, False] if ISNAD_FIRST else [False, True]):
+    # المرحلة الأولى (طلب المدير ٣٠ نوفمبر): متون الأحاديث التي شُكّل مطلعها (إسنادها وراويها) ولم يُشكَّل متنها، الكتاب الأكثر منها أولًا
+    def mis_count(b):
+        n = 0
+        for f in os.listdir(os.path.join(K, b)) if os.path.isdir(os.path.join(K, b)) else []:
+            if not re.match(r"m\d+\.json$", f): continue
+            M = json.load(open(os.path.join(K, b, f), encoding="utf-8")); lf = os.path.join(K, b, "l" + f[1:])
+            L = json.load(open(lf, encoding="utf-8")) if os.path.exists(lf) else {}
+            n += sum(1 for k, v in M.items() if lead_voc_matn_bare(M, L, k, v))
+        return n
+    mis_bs = [] if stop else sorted([(mis_count(b), b) for b in bs if b in LST], reverse=True)
+    print("متون مطالعها مشكولة وهي غير مشكولة:", "، ".join("%s %d" % (b, n) for n, b in mis_bs if n) or "لا شيء", flush=True)
+    for phase in (["mis"] + ([True, False] if ISNAD_FIRST else [False, True])):
         if stop: break
-        key = "done_isn" if phase else "done"; S.setdefault(key, {})
-        for b in bs:
+        key = "done_mis" if phase == "mis" else "done_isn" if phase else "done"; S.setdefault(key, {})
+        for b in ([b for n, b in mis_bs if n] if phase == "mis" else bs):
             if b not in LST: continue
             n = (LST[b].get("n", 0) + 499) // 500; done = set(S[key].get(b, []))
             for c in range(n):
                 if c in done or not os.path.exists(os.path.join(K, b, "m%d.json" % c)): continue
-                r = chunk(b, c, S, phase)
+                r = chunk(b, c, S, isnad=phase is True, mis=phase == "mis")
                 if r is None: stop = True; break
                 done.add(c); S[key][b] = sorted(done); save_state()
             save_state()
