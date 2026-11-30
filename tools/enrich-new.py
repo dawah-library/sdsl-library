@@ -102,10 +102,13 @@ def main():
         # المفاتيح: enrich يوقفها كلها، وenrich_tts يوقف الصوت وحده، وenrich_kurrasa الكراسة وحدها.
         if svc and not b.get("noauto"):
             bid = vs[0]["id"]
-            if addq(os.path.join(D, "tashjir", "_queue.json"), {"id": bid, "auto": 1, "new": 1}): did.append("التشجير")
-            if addq(os.path.join(D, "study-queue.json"), {"id": bid, "do": ["quiz", "summ"], "auto": 1, "new": 1}): did.append("الاختبارات والمختصر")
-            if col == "dawah" and sw.get("enrich_kurrasa") is not False and addq(os.path.join(D, "kurrasa", "_queue.json"), {"id": bid, "auto": 1, "new": 1}): did.append("الكراسة")
-            if col == "dawah" and sw.get("enrich_tts") is not False and addq(os.path.join(D, "audio", "_queue.json"), {"id": bid, "new": 1}): did.append("الصوت")
+            # طلبات المدير (١٦ و١٧ و٢٥ نوفمبر): لا يُقدَّم كتاب تلقائيًّا للتشجير ولا للاختبار والمختصر ولا للكراسة ولا للصوت؛
+            # الإضافة يدوية من الإدارة. يعيدها المفتاح auto_gen (موقوف افتراضيًّا: لا يعمل إلا إن كان true صراحة)
+            if sw.get("auto_gen") is True:
+                if addq(os.path.join(D, "tashjir", "_queue.json"), {"id": bid, "auto": 1, "new": 1}): did.append("التشجير")
+                if addq(os.path.join(D, "study-queue.json"), {"id": bid, "do": ["quiz", "summ"], "auto": 1, "new": 1}): did.append("الاختبارات والمختصر")
+                if col == "dawah" and sw.get("enrich_kurrasa") is not False and addq(os.path.join(D, "kurrasa", "_queue.json"), {"id": bid, "auto": 1, "new": 1}): did.append("الكراسة")
+                if col == "dawah" and sw.get("enrich_tts") is not False and addq(os.path.join(D, "audio", "_queue.json"), {"id": bid, "new": 1}): did.append("الصوت")
             if (b.get("sharh") or b.get("matn") or re.match(r"\s*(شرح|تعليق|التعليق)", t)) and addq(os.path.join(D, "sharh-mark", "_queue.json"), {"id": bid}): did.append("تمييز المتن من الشرح")
             if col == "dawah": did.append("الموسوعات (تُطابَق مسائلها بالكتاب في جولة mawsua.yml اليومية)")
         if col == "turath":

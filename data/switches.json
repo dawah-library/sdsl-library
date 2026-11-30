@@ -5,6 +5,7 @@
  "s": {
   "translate": false,
   "i18n": false,
-  "ask_review": false
+  "ask_review": false,
+  "auto_gen": false
  }
 }

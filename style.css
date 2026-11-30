@@ -2482,3 +2482,4 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 
 /* شارة النص الآلي غير المراجَع في قارئ الكتاب */
 .ocrb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;text-align:center;margin:10px auto;padding:8px 12px;max-width:640px;border:1px solid color-mix(in srgb,#b88a2e 55%,transparent);background:color-mix(in srgb,#b88a2e 10%,transparent);border-radius:10px;font-size:.82rem}.ocrb.low{border-color:color-mix(in srgb,#b3412f 60%,transparent);background:color-mix(in srgb,#b3412f 10%,transparent)}.ocrb b{flex:1 0 100%}.ocrb span{flex:1 1 auto}
+.tag.warn{background:#fff1e6;color:#8a3b00;border:1px solid #f0c9a6}[data-theme="dark"] .tag.warn{background:#3a2414;color:#f5c9a0;border-color:#6b4524}
