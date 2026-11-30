@@ -27,7 +27,9 @@ def jparse(t):
 
 def tr_items():
     it = [(a, b, "ui") for a, b in J("data/i18n-en.json").get("ui", {}).items()]
-    it += [(k, v, "cat") for k, v in J("data/i18n-cat-en.json").get("books", {}).items()]
+    T = {b["id"]: b.get("title", "") for b in J("data/catalog.json")["books"]}
+    ca = J("data/i18n-cat-en.json")  # المفاتيح معرّفات الكتب لا العناوين: نقابل العنوان العربي من الفهرس، وما بلا عنوان يُتجاوز
+    it += [(T[k], v, "cat") for k, v in ca.get("books", {}).items() if T.get(k)]
     return [x for x in it if isinstance(x[1], str) and x[1].strip()]
 
 

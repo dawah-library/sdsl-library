@@ -8,7 +8,8 @@
    "tf_checked": 3,
    "tf_flag": 4,
    "tf_fail": 0,
-   "tf_rejected_quote": 0
+   "tf_rejected_quote": 0,
+   "note": "tr_flag يشمل إنذارات كاذبة من معرّفات الكتب (صُحّحت الأداة)"
   }
  ],
  "queue": [
@@ -19,7 +20,8 @@
    "en": "Al-Din al-Ibrahimi bayna al-haqiqah wa al-dalal (194) Da'wat Ibrahim salla Allahu 'alayhi wa sallam abahu ila al-tawhid wa tark al-shirk (10)",
    "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -28,7 +30,8 @@
    "en": "I'lam al-Muwaqqi'in 'an Rabb al-'Alamin (Guidance for Those Who Sign on Behalf of the Lord of the Worlds) — Vol. 1",
    "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -37,7 +40,8 @@
    "en": "Tuhfat al-Ahwadhi bi-Sharh Jami al-Tirmidhi — Vol. 2",
    "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -46,7 +50,8 @@
    "en": "Min al-Qawaid al-Fiqhiyyah fi al-Aamal al-Khayriyyah.. Al-Infaq la Yahtamil al-Ta'khir: From the Jurisprudential Rules in Charitable Work.. Spending Does Not Tolerate Delay",
    "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -55,7 +60,8 @@
    "en": "Zahirat \"Ibn al-Shaykh\" (The \"Shaykh's Son\" Phenomenon)",
    "why": "The English translation is a specific book title that does not match the placeholder/ID provided in Arabic.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -64,7 +70,8 @@
    "en": "Ma'arik Hasimah fi Ramadan (2)",
    "why": "The English translation is missing; only the transliteration is provided.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -73,7 +80,8 @@
    "en": "Al-Shuyu'iyyah (Communism)",
    "why": "Al-Shuyu'iyyah refers to Communism, but the transliteration is provided without the Arabic term being present in the source text provided (it's just the transliteration).",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -82,7 +90,8 @@
    "en": "Qissat Wafa' Bayna Zawjayn",
    "why": "The English translation is missing; only transliteration is provided.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tr",
@@ -91,7 +100,8 @@
    "en": "Al-'Amal al-Da'wi bayna Lahzat al-Sadmah wa Qarar al-Nuhud",
    "why": "The English translation is missing; only transliteration is provided.",
    "by": "cf",
-   "at": "2026-11-30"
+   "at": "2026-11-30",
+   "void": "معرّف كتاب لا عنوان؛ خطأ في أول نسخة من الأداة"
   },
   {
    "kind": "tf",
