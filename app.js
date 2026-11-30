@@ -1403,6 +1403,16 @@ const Auth={mode:"local",sb:null,user:null,token:null,ready:false,
  set(s){this.user=s&&s.user?{id:s.user.id,email:s.user.email,name:(s.user.user_metadata||{}).full_name||(s.user.user_metadata||{}).name||s.user.email}:null;this.token=s?s.access_token:null},
  async oauth(provider,next){if(this.mode!=="cloud")throw new Error("الدخول بحساب "+(provider==="google"?"Google":"Apple")+" يعمل بعد ربط الموقع بقاعدة بيانات الحسابات.");
   ls.set("authNext",next||"#/ask");const {error}=await this.sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error},
+ // الدخول بحساب Google عبر Google Identity Services من نطاقنا (يظهر اسم الموقع في نافذة Google بدل نطاق Supabase) ثم signInWithIdToken؛ يبقى زر OAuth القديم احتياطًا
+ gsiOn(){return /[?&]gsi=1/.test(location.search+location.hash)||(typeof CFG!=="undefined"&&CFG.gsi===true)},
+ async gsi(box,next,onErr){
+  if(this.mode!=="cloud"||!this.gsiOn()||!CFG.googleClientId||!box)return false;
+  try{
+   if(!window.google||!google.accounts||!google.accounts.id)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=ok;s.onerror=()=>no(new Error("gsi"));document.head.appendChild(s)});
+   const raw=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))),h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)))).map(x=>x.toString(16).padStart(2,"0")).join("");
+   google.accounts.id.initialize({client_id:CFG.googleClientId,nonce:h,use_fedcm_for_prompt:true,callback:async r=>{try{ls.set("authNext",next||"#/ask");const {error}=await this.sb.auth.signInWithIdToken({provider:"google",token:r.credential,nonce:raw});if(error)throw error;const n=ls.get("authNext",null);if(n){ls.set("authNext",null);location.hash=n}}catch(e){onErr&&onErr(e)}}});
+   box.innerHTML="";google.accounts.id.renderButton(box,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",locale:"ar",width:Math.min(300,box.clientWidth||300)});return true
+  }catch(e){console.warn("gsi",e);return false}},
  async signUp(name,email,pw){
   await pwCheck(pw);
   if(this.mode==="cloud"){const {data,error}=await this.sb.auth.signUp({email,password:pw,options:{data:{name,full_name:name}}});if(error)throw error;if(data.session)this.set(data.session);return data.session?"ok":"confirm"}
@@ -1446,6 +1456,7 @@ function vAccount(q){
  ${cloud?"":'<p class="note">وضع تجريبي: لم تُربط قاعدة الحسابات بعد، فيُحفظ الحساب على هذا الجهاز فقط ودون كلمة مرور.</p>'}`);
  if(cloud)Auth.providers().then(p=>{const w=$("#oauthw");if(!w)return;
   w.innerHTML=`<div class="oauth"><button data-oauth="google"${p.google?"":' data-off="1"'}>${GICON} ${signup?"إنشاء حساب":"الدخول"} بحساب Gmail (Google) مباشرة</button>${p.apple?'<button class="apple" data-oauth="apple">المتابعة بحساب Apple</button>':""}${p.phone?'<button data-alt="phone">📱 الدخول برقم الهاتف</button>':""}<button data-alt="link">✉️ رابط دخول إلى بريدي (دون كلمة مرور)</button></div><div id="altw"></div><div class="or">أو ${signup?"أنشئ حسابًا":"ادخل"} بالبريد وكلمة المرور</div>`;
+  if(Auth.gsiOn()&&p.google){const gb=document.createElement("div");gb.id="gsib";gb.style.cssText="display:flex;justify-content:center;margin:0 0 8px";const og=w.querySelector('[data-oauth="google"]');if(og)og.parentNode.insertBefore(gb,og);Auth.gsi(gb,back,e=>{$("#aerr").textContent=authMsg(e)}).then(okk=>{if(okk&&og)og.style.display="none";else gb.remove()})}
   $$("[data-oauth]").forEach(b=>b.onclick=async()=>{if(b.dataset.off){$("#aerr").textContent="الدخول بحساب Gmail قيد التفعيل؛ استخدم البريد وكلمة المرور الآن، ويمكنك لاحقًا الدخول بـ Gmail بالبريد نفسه.";return}try{await Auth.oauth(b.dataset.oauth,back)}catch(e){$("#aerr").textContent=authMsg(e)}});
   $$("[data-alt]").forEach(b=>b.onclick=()=>altLogin(b.dataset.alt,back))})}
 // الدخول برقم الهاتف (رمز SMS) أو برابط يُرسل إلى البريد
