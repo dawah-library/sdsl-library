@@ -3,7 +3,6 @@
 User-agent: *
 Allow: /$
 Allow: /book/*/1$
-Disallow: /book/tamamminna
 Disallow: /book/*/
 Disallow: /api/
 Disallow: /au/
