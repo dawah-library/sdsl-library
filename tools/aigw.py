@@ -11,6 +11,7 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
     "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b")],
     "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
     "summary": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b")],
+    "review": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
     "translate": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
 }
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
