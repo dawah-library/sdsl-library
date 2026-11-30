@@ -26,6 +26,7 @@
   "/athar.js",
   "/audio.js",
   "/brain.js",
+  "/certs.js",
   "/claims.js",
   "/cmpai.js",
   "/community.js",
@@ -47,6 +48,7 @@
   "/hadith.js",
   "/health.js",
   "/hifz.js",
+  "/hijri.js",
   "/i18n.js",
   "/icons.js",
   "/ithra.js",
@@ -75,6 +77,7 @@
   "/saff.js",
   "/saffp.js",
   "/search.js",
+  "/secdef.js",
   "/secteams.js",
   "/setup-db.html",
   "/sharh.js",
@@ -87,6 +90,7 @@
   "/style.css",
   "/support.js",
   "/sw.js",
+  "/takhrij.js",
   "/tala.js",
   "/talahifz.js",
   "/talahome.js",
@@ -98,10 +102,6 @@
   "/tashjir.js",
   "/team.js",
   "/tr.js",
-  "/track.js",
-  "/video.js",
-  "/voice.js",
-  "/welcome.js",
-  "/words.js"
+  "/track.js"
  ]
 }

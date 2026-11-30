@@ -2724,7 +2724,7 @@
    "minChars": 800,
    "perRun": 30,
    "delayMs": 2500,
-   "note": "طلب المدير ١٣ نوفمبر: المقالات والدراسات الشرعية (العقيدة، الحديث، الفقه وأصوله، السيرة)",
+   "note": "طلب المدير ١٣ نوفمبر: المقالات والدراسات الشرعية (العقيدة، الحديث، الفقه وأصوله، السيرة) — ٣٠ نوفمبر: الموقع يحجب خوادم GitHub (403 للأقسام وخلاصات RSS معًا)؛ يعود وحده متى رُفع الحجب",
    "state": {
     "seen": [],
     "lastRun": "2026-11-29T08:17:30.724Z",
@@ -2758,7 +2758,7 @@
    "minChars": 600,
    "perRun": 30,
    "delayMs": 2500,
-   "note": "طلب المدير ١٣ نوفمبر: المقالات الأدبية واللغوية (اللغة والقلم، أدبنا، الدراسات النقدية، من روائع الماضي، فن الكتابة)",
+   "note": "طلب المدير ١٣ نوفمبر: المقالات الأدبية واللغوية (اللغة والقلم، أدبنا، الدراسات النقدية، من روائع الماضي، فن الكتابة) — ٣٠ نوفمبر: الموقع يحجب خوادم GitHub (403 للأقسام وخلاصات RSS معًا)؛ يعود وحده متى رُفع الحجب",
    "state": {
     "seen": [],
     "lastRun": "2026-11-29T08:17:43.415Z",
@@ -2958,7 +2958,7 @@
    "minChars": 900,
    "perRun": 30,
    "delayMs": 2000,
-   "note": "طلب المدير dmwb1xru8: الدراسات والرؤى والتقارير",
+   "note": "طلب المدير dmwb1xru8: الدراسات والرؤى والتقارير — ٣٠ نوفمبر: الموقع أُعيد بناؤه (Next.js) وصفحة /articles فيها مقالات قالب تجريبية فقط (Hello World)؛ يُعاد ضبطه متى نُشرت المواد",
    "state": {
     "seen": [],
     "lastRun": "2026-11-29T08:18:19.422Z",
@@ -3261,7 +3261,8 @@
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "note": "٣٠ نوفمبر: الواجهة تُبنى بالمتصفح (لا روابط في HTML)؛ خريطة الموقع ٣٥ ألف رابط أغلبها صوتيات — يحتاج ضبطًا خاصًا"
   },
   {
    "id": "e-alalbany",
@@ -3275,7 +3276,7 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "يحتاج فحص الاتصال قبل التفعيل",
+   "note": "٣٠ نوفمبر: تعذر الاتصال من خوادم GitHub (fetch failed)",
    "stype": "sheikh",
    "auto": true
   },
@@ -3283,31 +3284,43 @@
    "id": "e-alabbad",
    "name": "موقع الشيخ عبد المحسن العباد",
    "col": "ithra",
-   "on": false,
+   "on": true,
    "lic": "",
    "base": "https://al-abbaad.com",
-   "lists": [],
+   "lists": [
+    "https://al-abbaad.com/articles/"
+   ],
    "perRun": 20,
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "linkRx": "(?:https://al-abbaad\\.com)?/articles/\\d{4,}",
+   "minChars": 500,
+   "note": "فُعّل ٣٠ نوفمبر بعد الاستكشاف: المقالات /articles/N"
   },
   {
    "id": "e-albarrak",
    "name": "موقع الشيخ عبد الرحمن البراك",
    "col": "ithra",
-   "on": false,
+   "on": true,
    "lic": "",
    "base": "https://sh-albarrak.com",
-   "lists": [],
+   "lists": [
+    "https://sh-albarrak.com/articles",
+    "https://sh-albarrak.com/scientific-researches",
+    "https://sh-albarrak.com/fatwas"
+   ],
    "perRun": 20,
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "linkRx": "(?:https://sh-albarrak\\.com)?/(?:articles|scientific-researches|fatwas)/\\d{3,}",
+   "minChars": 300,
+   "note": "فُعّل ٣٠ نوفمبر: المقالات والمباحث العلمية والفتاوى (لا الدروس الصوتية والمرئيات)"
   },
   {
    "id": "e-alsheikh",
@@ -3322,7 +3335,8 @@
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "note": "٣٠ نوفمبر: لا قائمة مقالات واضحة في HTML (روابط /ar/node/N)"
   },
   {
    "id": "e-albadr",
@@ -3375,46 +3389,63 @@
    "id": "e-alshathri",
    "name": "موقع الشيخ سعد الشثري",
    "col": "ithra",
-   "on": false,
+   "on": true,
    "lic": "",
    "base": "https://alshathri.net",
-   "lists": [],
+   "lists": [
+    "https://alshathri.net/articles"
+   ],
    "perRun": 20,
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "key": "url",
+   "linkRx": "(?:https://alshathri\\.net)?/articles/%[^\"'\\s<>#?]{12,}",
+   "minChars": 600,
+   "note": "فُعّل ٣٠ نوفمبر: مقالات وبحوث (روابطها بعناوين عربية)"
   },
   {
    "id": "e-alkhudheir",
    "name": "موقع الشيخ عبد الله الخضير",
    "col": "ithra",
-   "on": false,
+   "on": true,
    "lic": "",
    "base": "https://shkhudheir.com",
-   "lists": [],
+   "lists": [
+    "https://shkhudheir.com/fatawa",
+    "https://shkhudheir.com/"
+   ],
    "perRun": 20,
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "linkRx": "(?:https://shkhudheir\\.com)?/(?:index\\.php/)?(?:fatwa|fatawa|pearls-of-benefits|faeda)/\\d{3,}",
+   "minChars": 300,
+   "note": "فُعّل ٣٠ نوفمبر: الفتاوى والفوائد"
   },
   {
    "id": "e-alkhathlan",
    "name": "موقع الشيخ سعد الخثلان",
    "col": "ithra",
-   "on": false,
+   "on": true,
    "lic": "",
    "base": "https://saadalkhathlan.com",
-   "lists": [],
+   "lists": [
+    "https://saadalkhathlan.com/fatwas"
+   ],
    "perRun": 20,
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "linkRx": "(?:https://saadalkhathlan\\.com)?/(?:fatwas|articles)/\\d{3,}",
+   "minChars": 300,
+   "note": "فُعّل ٣٠ نوفمبر: الفتاوى المكتوبة"
   },
   {
    "id": "e-alosaimi",
@@ -3428,7 +3459,7 @@
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
-   "note": "يحتاج فحص الاتصال قبل التفعيل",
+   "note": "٣٠ نوفمبر: تعذر الاتصال من خوادم GitHub (fetch failed)",
    "stype": "sheikh",
    "auto": true
   },
@@ -3461,7 +3492,8 @@
    "enrich": true,
    "robots": true,
    "stype": "sheikh",
-   "auto": true
+   "auto": true,
+   "note": "٣٠ نوفمبر: النطاق متوقف (صفحة lander)، يلزم الرابط الجديد"
   },
   {
    "id": "e-ferkous",
@@ -3560,16 +3592,23 @@
    "id": "e-saaid",
    "name": "صيد الفوائد",
    "col": "ithra",
-   "on": false,
+   "on": true,
    "lic": "",
    "base": "https://saaid.org",
-   "lists": [],
+   "lists": [
+    "https://saaid.org/arabic/",
+    "https://saaid.org/bahoth/"
+   ],
    "perRun": 20,
    "delayMs": 3000,
    "enrich": true,
    "robots": true,
    "stype": "org",
-   "auto": true
+   "auto": true,
+   "linkRx": "(?:https://saaid\\.org)?/(?:Doat/[A-Za-z]+|afkar)/\\d{2,}\\.htm",
+   "key": "url",
+   "minChars": 600,
+   "note": "فُعّل ٣٠ نوفمبر: مقالات الدعاة والبحوث (صفحات .htm؛ PDF مستبعد)"
   }
  ]
 }
