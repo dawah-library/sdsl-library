@@ -2504,3 +2504,7 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 @media (max-width:420px){.top .hsearch>button[aria-label="بحث"]{display:none}.top .hsearch input{padding:3px 10px}}
 @media (max-width:340px){.top .brand img{width:32px;height:32px}.top #acctbtn{max-width:56px;padding:4px 6px}.top .backb{padding:4px 6px}}
 .secdef .secdef-n{font-size:.85rem;opacity:.85}
+.tmk{margin:12px auto;max-width:640px;border:1px solid color-mix(in srgb,#2f7d5b 40%,transparent);border-radius:10px;padding:6px 12px;background:color-mix(in srgb,#2f7d5b 6%,transparent)}
+.tmk summary{cursor:pointer;font-weight:700;padding:6px 0}
+.tmk .tmb{margin:8px 0;padding:6px 10px;border-inline-start:3px solid #2f7d5b}
+.tmk .tmq{opacity:.75;font-size:.9em}.tmk p{margin:6px 0}.tmk small{opacity:.7;display:block}
