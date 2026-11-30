@@ -12,6 +12,9 @@ import edge_tts
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(sys.argv[1], encoding="utf-8")); W, H = int(S.get("w", 1920)), int(S.get("h", 1080)); TMP = tempfile.mkdtemp(); FPS = 25
 VOICE, RATE = S.get("voice", "gemini:Charon"), S.get("rate", "-5%")
+# صدى اختياري نظيف (aecho من ffmpeg): خفيف/متوسط/قوي، بلا إضافات خارجية، وبمستويات تحفظ وضوح الكلام
+REVERB = {"off": "", "light": "aecho=0.8:0.9:40:0.15", "medium": "aecho=0.8:0.85:50:0.25", "strong": "aecho=0.75:0.75:60|90:0.32|0.22"}
+REV = REVERB.get(S.get("reverb", "off"), "")
 MAX = float(S.get("max", 1e9)); GAP = 0.45
 spec = importlib.util.spec_from_file_location("tts", os.path.join(ROOT, "tools", "tts.py")); TTS = importlib.util.module_from_spec(spec)
 try: spec.loader.exec_module(TTS)
@@ -90,7 +93,7 @@ async def main():
     for n, p in enumerate(parts):
         lst.append(silence(p[1], "m%d" % n) if p[0] == "sil" else wav(p[1], n)); lst.append(silence(GAP, "g%d" % n))
     cl = os.path.join(TMP, "l.txt"); open(cl, "w").write("".join("file '%s'\n" % x for x in lst))
-    au = os.path.join(TMP, "a.m4a"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", cl, "-af", "aresample=24000,apad=pad_dur=2,afade=t=in:d=0.4,loudnorm=I=-18", "-t", str(total), "-c:a", "aac", "-b:a", "128k", au], check=True)
+    au = os.path.join(TMP, "a.m4a"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", cl, "-af", "aresample=24000,%sapad=pad_dur=2,afade=t=in:d=0.4,loudnorm=I=-18" % (REV + "," if REV else ""), "-t", str(total), "-c:a", "aac", "-b:a", "128k", au], check=True)
     # الصفحة: تخطيط أفقي (صفحة + جانب تعريفي) أو رأسي (شريط تعريفي أعلى الصفحة)
     ft = os.path.join(ROOT, "assets", "fonts")
     def datauri(p):
@@ -110,20 +113,20 @@ async def main():
 html,body{margin:0;width:%dpx;height:%dpx;background:radial-gradient(ellipse at 50%% 30%%,#1b5e4a,#0c2f27 70%%);font-family:K,serif;overflow:hidden}
 #top{position:absolute;top:26px;left:0;right:0;text-align:center;color:#e9d9a6;font-size:34px;letter-spacing:.5px}
 #logo{position:absolute;top:22px;left:26px;width:74px;height:74px;border-radius:14px;box-shadow:0 4px 14px #0006}
-#wrap{position:absolute;inset:0;display:flex;%s;align-items:center;justify-content:center;gap:36px;padding:0 40px}
+#wrap{position:absolute;inset:0;display:flex;%s;align-items:center;justify-content:center;gap:40px;padding:0 48px}
 #pg{direction:rtl;width:%dpx;padding:36px 54px;background:#fbf6e8;border-radius:14px;box-shadow:0 18px 60px #0008, inset 0 0 0 3px #d9c58a;color:#2a2418;font-size:%dpx;line-height:1.95;text-align:justify;position:relative}
 #pg h1{margin:0 0 8px;text-align:center;font-size:1.25em;color:#0f5a43}#pg h2{margin:0 0 14px;text-align:center;font-size:.8em;font-weight:400;color:#6b5a2a;border-bottom:2px solid #d9c58a;padding-bottom:10px}
 #pg p{margin:0 0 12px}#pg p.verse,#pg p.head{text-align:center;color:#0f5a43;font-weight:700}#pg p.sign{text-align:left}
 .w{position:relative;z-index:2;padding:0 2px;border-radius:6px;color:#2a2418}.w.cur{background:#f2c94c;color:#000;box-shadow:0 0 0 3px #f2c94c}
 #band{display:none;position:absolute;left:14px;right:14px;background:#f2c94c33;border-radius:8px;z-index:1}
-#side{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:%dpx}
+#side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;max-width:%dpx;height:100%%}
 #cv{width:%dpx;border-radius:12px;box-shadow:0 12px 40px #0009;border:3px solid #d9c58a}
-#inf{background:#fbf6e8;border-radius:12px;padding:16px 26px;box-shadow:0 8px 24px #0007;color:#2a2418;text-align:center}
+#inf{background:#fbf6e8;border-radius:12px;padding:16px 26px;box-shadow:0 8px 24px #0007;color:#2a2418;text-align:center;width:%dpx;box-sizing:border-box}
 #inf .sl{font-size:30px;line-height:1.7}#inf .sl:first-child{font-weight:700;color:#0f5a43;font-size:34px}
 #foot{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#cdbd86;font-size:26px}
 </style><div id=top>%s</div>%s<div id=wrap><div id=pg><h1>%s</h1><h2>%s</h2><div id=band></div>%s</div>%s</div><div id=foot>%s</div>""" % (
         ft, ft, W, H, "flex-direction:row" if land else "flex-direction:column;padding-top:100px", pw, S.get("fs", 34) if land else S.get("fs", 34) - 6,
-        int(W * 0.26) if land else W - 160, (300 if land else 150), html.escape(S.get("top", "")), logotag, html.escape(S["title"]), html.escape(S.get("sub", "")), inner, sidetags, html.escape(S.get("brand", "")))
+        int(W * 0.26) if land else W - 160, (300 if land else 150), (300 if land else 150), html.escape(S.get("top", "")), logotag, html.escape(S["title"]), html.escape(S.get("sub", "")), inner, sidetags, html.escape(S.get("brand", "")))
     # حالات الإطارات
     ev = [(0.0, -1)]
     for k, w in enumerate(words):

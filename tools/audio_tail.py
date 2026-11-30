@@ -43,3 +43,28 @@ def find_cut(x, sr=24000):
     if best is None:
         return None
     return (best + 5) * FR  # يُبقي ٠٫١ ث من الصمت بعد آخر كلمة
+
+
+def find_decay_cut(x, sr=24000):
+    """شكل ثانٍ من تشويش الختام: كلام ينتهي ← ذيل ضوضائي منخفض (أقل من -27dB تقريبًا) يتلاشى إلى صفر خلال < ٠٫٩ ث.
+    يعيد زمن القص أو None. الكلام الطبيعي لا يطابق: تلاشيه يبدأ من مستوى الكلام نفسه أو يمتد أطول."""
+    fr = _frames(x, sr)
+    n = len(fr)
+    if n < 60:
+        return None
+    last = -1
+    for i in range(n - 1, -1, -1):
+        if fr[i][0] > 0.05:
+            last = i
+            break
+    if last < 0 or n - 1 - last > 45:
+        return None
+    tail = fr[last + 1:]
+    if len(tail) < 3:
+        return None
+    peak = max(f[0] for f in tail)
+    if peak > 0.045 or peak < 0.004:
+        return None
+    if tail[-1][0] > 0.01:
+        return None
+    return (last + 1) * FR + 0.06

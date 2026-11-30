@@ -486,6 +486,7 @@ async def make_read(it, cat, L):
                         "paras": read_paras(pages[p - 1]), "voice": voice, "w": w, "h": h,
                         "fs": int(it.get("fs") or 42), "out": os.path.join(tmp, "r%d-%s.mp4" % (p, a.replace(":", "x")))}
                 if logo: spec["logo"] = logo
+                if it.get("reverb"): spec["reverb"] = it["reverb"]  # off|light|medium|strong
                 if simg or it.get("bookinfo", 1):
                     spec["side"] = dict({"img": simg} if simg else {}, lines=[title, au_name, str(lab)])
                 sp = os.path.join(tmp, "rspec.json"); json.dump(spec, open(sp, "w", encoding="utf-8"), ensure_ascii=False)
