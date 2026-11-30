@@ -28,12 +28,32 @@ def ocr_brief(t):
     return "\n".join(out)
 
 
-def send(text):
+# وجهة الضغط على الإشعار في الجرس: ما كان خبرًا جديدًا يفتح الجديد في مكانه من الموقع، ولا يذهب إلى الإدارة؛
+# وما يحتاج اعتمادًا أو تعثّرًا يبقى للإدارة (الافتراضي في الخادم). يمكن تمرير --url صريحًا.
+_ROUTES = [
+    (re.compile(r"تعثّر|تعثر"), None),
+    (re.compile(r"الركن الإخباري|مجلة المكتبة"), "#/majalla"),
+    (re.compile(r"استيراد مقالات صوت السلف|مقالات صوت السلف"), "#/articles?s=new"),
+]
+
+
+def route(text):
+    for rx, url in _ROUTES:
+        if rx.search(text or ""): return url
+    return None
+
+
+def book_ids(text):
+    return re.findall(r"\(([A-Za-z0-9_\-]{4,})\)", text or "")
+
+
+def send(text, url=None):
     try:
         u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
         tok = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}), timeout=20).read())["value"]
         run = "%s/%s/actions/runs/%s" % (os.environ.get("GITHUB_SERVER_URL", "https://github.com"), os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_RUN_ID", ""))
-        body = json.dumps({"text": text + '\n<a href="%s">التفاصيل</a>' % run}).encode()
+        url = url or route(text)
+        body = json.dumps({"text": text + '\n<a href="%s">التفاصيل</a>' % run, **({"url": url} if url else {})}).encode()
         r = urllib.request.Request(SITE + "/api/notify", data=body, method="POST", headers={"content-type": "application/json", "authorization": "Bearer " + tok, "x-auth": "oidc"})
         print("notify:", urllib.request.urlopen(r, timeout=20).read()[:120])
     except Exception as e:
@@ -46,7 +66,10 @@ if __name__ == "__main__":
         path, title = a[1], (a[2] if len(a) > 2 else "")
         t = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
         if os.path.basename(path) == "ocr-report.md":
-            send(("<b>" + esc(title) + "</b>\n" if title else "") + (ocr_brief(t) or "تم تحديث الكتب.")[:3300]); sys.exit(0)
+            ids = [m for m in re.findall(r"(?m)^## .*\(([A-Za-z0-9_]{5,})\)\s*$", t)]
+            # كتاب واحد: يفتح في القارئ؛ عدة كتب: أحدث الكتب
+            u = ("#/book/%s/1" % ids[0]) if len(ids) == 1 else ("#/library?s=new" if ids else None)
+            send(("<b>" + esc(title) + "</b>\n" if title else "") + (ocr_brief(t) or "تم تحديث الكتب.")[:3300], u); sys.exit(0)
         t = re.sub(r"^# .*\n", "", t).strip()
         t = re.sub(r"^## (.*)$", lambda m: "<b>📘 " + esc(m.group(1)) + "</b>", esc(t), flags=re.M)
         send(("<b>" + esc(title) + "</b>\n" if title else "") + t[:3300])

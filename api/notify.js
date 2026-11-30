@@ -62,10 +62,12 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return out(405, { ok: false });
   if (req.headers["x-sub"] === "1") return subs(req, res, out);
   const b = await body(req), tok = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  let text = "";
+  let text = ""; const opts = {};
   if (req.headers["x-auth"] === "oidc") {
     try { await verifyOidc(tok); } catch (e) { return out(403, { ok: false, reason: e.message }); }
     text = String(b.text || "").slice(0, 3800);
+    // وجهة الضغط في الجرس: مسار داخلي فقط (#/...) ولا روابط خارجية
+    if (typeof b.url === "string" && /^#\/[A-Za-z0-9_\-\/?=&%.]{0,200}$/.test(b.url)) opts.url = b.url;
   } else {
     const u = await userOf(req); if (!u) return out(401, { ok: false });
     const now = Date.now(), last = RATE.get(u.id) || 0; if (now - last < 20e3) return out(429, { ok: false }); RATE.set(u.id, now);
@@ -78,6 +80,6 @@ module.exports = async (req, res) => {
       : "";
     if (!text) return out(400, { ok: false });
   }
-  const r = await notify(text);
+  const r = await notify(text, opts);
   out(200, { ok: !!(r && r.ok), reason: r && r.reason });
 };
