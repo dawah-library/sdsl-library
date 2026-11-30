@@ -13,15 +13,15 @@ const SX = (() => {
     const D = await docs(); if (!D) return null;
     const ts = SS.terms(q); if (!ts.length) return [];
     const ok = id => { const b = B(id); return b && !b.hidden && !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (!o.bookId || b.id === o.bookId) && (!o.authorId || b.authorId === o.authorId) && (!o.type || (o.type === "article") === isArt(b)); };
-    const N = D.n || 1, score = new Map();
+    const N = D.n || 1, score = new Map(); let idfAll = 0;
     await Promise.all(ts.map(async (t, j) => {
       const e = (await shard(t)) || (P3.test(t) ? await shard(t.replace(P3, "")) : null); if (!e) return;
-      const idf = Math.log(1 + (N + 1) / (e[0] + .5));
-      e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set() }; v.s += idf * (1 + Math.log(+f || 1)); v.m.add(j); score.set(key, v); });
+      const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
+      e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set(), i: 0 }; v.s += idf * (1 + Math.log(+f || 1)); if (!v.m.has(j)) v.i += idf; v.m.add(j); score.set(key, v); });
     }));
-    // الصفحات التي تجمع كلمات السؤال كلها مقدَّمة بقوة؛ ثم تُرتَّب الكتب بمجموع أعلى ثلاث صفحات فيها
-    let cand = [...score].map(([k, v]) => [k, v.s * Math.pow(v.m.size / ts.length, 2), v.m.size]).filter(([k]) => ok(k.split(":")[0]));
-    const full = cand.filter(c => c[2] === ts.length); if (ts.length > 1 && full.length >= 4) cand = full;
+    // الصفحات التي تجمع كلمات السؤال كلها مقدَّمة بقوة؛ والتغطية موزونة بندرة الكلمة (idf) فمطابقة الكلمة النادرة أثقل من الشائعة (تحسين الاستعلام القصير، ٣٠ نوفمبر)
+    let cand = [...score].map(([k, v]) => [k, v.s * Math.pow(idfAll ? v.i / idfAll : 0, 2), idfAll ? v.i / idfAll : 0]).filter(([k]) => ok(k.split(":")[0]));
+    const full = cand.filter(c => c[2] >= 0.999); if (ts.length > 1 && full.length >= 4) cand = full;
     const byBook = new Map(); cand.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const id = k.split(":")[0], l = byBook.get(id) || []; if (l.length < 3) l.push(v); byBook.set(id, l); });
     const tfrac = id => { const bk = B(id); if (!bk) return 0; const tn = SS.norm((bk.setTitle || bk.title || "") + " " + (bk.title || "")); return ts.filter(t => tn.includes(t)).length / ts.length; };  // الكتاب الذي يحمل عنوانُه كلمات السؤال أولى من كتاب مرّ بها في متنه
     const books = [...byBook].map(([id, l]) => [id, (l.reduce((a, b) => a + b, 0) + l[0]) * (1 + 2 * tfrac(id))]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : 8).map(x => x[0]);

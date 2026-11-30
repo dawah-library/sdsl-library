@@ -1,24 +1,24 @@
 {
- "at": "2026-11-27T12:06:45.226Z",
+ "at": "2026-11-30T05:47:57.901Z",
  "n": 100,
- "pagesIndexed": 859756,
+ "pagesIndexed": 901107,
  "summary": {
   "full": {
-   "book_at8": 60,
-   "page_at10": 63,
-   "page_at30": 67,
+   "book_at8": 62,
+   "page_at10": 62,
+   "page_at30": 71,
    "missing": 11
   },
   "short": {
    "book_at8": 46,
-   "page_at10": 47,
-   "page_at30": 53,
-   "missing": 22
+   "page_at10": 45,
+   "page_at30": 59,
+   "missing": 23
   },
   "relaxed": {
-   "book_at8": 60,
-   "page_at10": 63,
-   "page_at30": 67,
+   "book_at8": 62,
+   "page_at10": 62,
+   "page_at30": 71,
    "missing": 11
   }
  },
@@ -49,8 +49,8 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 122,
-    "pageRank": 193
+    "bookRank": 104,
+    "pageRank": 113
    },
    "short": {
     "terms": 3,
@@ -59,8 +59,8 @@
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 122,
-    "pageRank": 193
+    "bookRank": 104,
+    "pageRank": 113
    }
   },
   {
@@ -69,18 +69,18 @@
    "page": 1,
    "full": {
     "terms": 15,
-    "bookRank": 313,
-    "pageRank": 92
+    "bookRank": 53,
+    "pageRank": 58
    },
    "short": {
     "terms": 3,
-    "bookRank": 75,
-    "pageRank": 57
+    "bookRank": 42,
+    "pageRank": 53
    },
    "relaxed": {
     "terms": 15,
-    "bookRank": 313,
-    "pageRank": 92
+    "bookRank": 53,
+    "pageRank": 58
    }
   },
   {
@@ -94,8 +94,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 17,
-    "pageRank": 6
+    "bookRank": 20,
+    "pageRank": 7
    },
    "relaxed": {
     "terms": 7,
@@ -114,8 +114,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 1,
-    "pageRank": 1
+    "bookRank": 159,
+    "pageRank": 164
    },
    "relaxed": {
     "terms": 11,
@@ -154,8 +154,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 82,
-    "pageRank": 44
+    "bookRank": 43,
+    "pageRank": 16
    },
    "relaxed": {
     "terms": 6,
@@ -189,8 +189,8 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 82,
-    "pageRank": 52
+    "bookRank": 67,
+    "pageRank": 59
    },
    "short": {
     "terms": 3,
@@ -199,8 +199,8 @@
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 82,
-    "pageRank": 52
+    "bookRank": 67,
+    "pageRank": 59
    }
   },
   {
@@ -229,18 +229,18 @@
    "page": 1,
    "full": {
     "terms": 4,
-    "bookRank": 140,
-    "pageRank": 135
+    "bookRank": 28,
+    "pageRank": 25
    },
    "short": {
     "terms": 3,
-    "bookRank": 79,
-    "pageRank": 47
+    "bookRank": 22,
+    "pageRank": 24
    },
    "relaxed": {
     "terms": 4,
-    "bookRank": 140,
-    "pageRank": 135
+    "bookRank": 28,
+    "pageRank": 25
    }
   },
   {
@@ -249,18 +249,18 @@
    "page": 1,
    "full": {
     "terms": 7,
-    "bookRank": 99,
-    "pageRank": 14
+    "bookRank": 11,
+    "pageRank": 5
    },
    "short": {
     "terms": 3,
-    "bookRank": 30,
-    "pageRank": 6
+    "bookRank": 8,
+    "pageRank": 4
    },
    "relaxed": {
     "terms": 7,
-    "bookRank": 99,
-    "pageRank": 14
+    "bookRank": 11,
+    "pageRank": 5
    }
   },
   {
@@ -269,8 +269,8 @@
    "page": 1,
    "full": {
     "terms": 9,
-    "bookRank": 304,
-    "pageRank": 229
+    "bookRank": 245,
+    "pageRank": 258
    },
    "short": {
     "terms": 3,
@@ -279,8 +279,8 @@
    },
    "relaxed": {
     "terms": 9,
-    "bookRank": 304,
-    "pageRank": 229
+    "bookRank": 245,
+    "pageRank": 258
    }
   },
   {
@@ -314,8 +314,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 6,
-    "pageRank": 6
+    "bookRank": 7,
+    "pageRank": 7
    },
    "relaxed": {
     "terms": 12,
@@ -374,8 +374,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 1,
-    "pageRank": 1
+    "bookRank": 118,
+    "pageRank": 239
    },
    "relaxed": {
     "terms": 6,
@@ -394,8 +394,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 97,
-    "pageRank": 106
+    "bookRank": 5,
+    "pageRank": 5
    },
    "relaxed": {
     "terms": 15,
@@ -509,18 +509,18 @@
    "page": 1,
    "full": {
     "terms": 6,
-    "bookRank": 3,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    },
    "short": {
     "terms": 3,
-    "bookRank": 200,
-    "pageRank": 283
+    "bookRank": 61,
+    "pageRank": 47
    },
    "relaxed": {
     "terms": 6,
-    "bookRank": 3,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    }
   },
   {
@@ -529,8 +529,8 @@
    "page": 1,
    "full": {
     "terms": 7,
-    "bookRank": 249,
-    "pageRank": 356
+    "bookRank": 301,
+    "pageRank": 557
    },
    "short": {
     "terms": 3,
@@ -539,8 +539,8 @@
    },
    "relaxed": {
     "terms": 7,
-    "bookRank": 249,
-    "pageRank": 356
+    "bookRank": 301,
+    "pageRank": 557
    }
   },
   {
@@ -569,8 +569,8 @@
    "page": 1,
    "full": {
     "terms": 12,
-    "bookRank": 768,
-    "pageRank": 1366
+    "bookRank": 346,
+    "pageRank": 435
    },
    "short": {
     "terms": 3,
@@ -579,8 +579,8 @@
    },
    "relaxed": {
     "terms": 12,
-    "bookRank": 768,
-    "pageRank": 1366
+    "bookRank": 346,
+    "pageRank": 435
    }
   },
   {
@@ -629,18 +629,18 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 219,
-    "pageRank": 511
+    "bookRank": 126,
+    "pageRank": 305
    },
    "short": {
     "terms": 3,
-    "bookRank": 123,
-    "pageRank": 302
+    "bookRank": 125,
+    "pageRank": 305
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 219,
-    "pageRank": 511
+    "bookRank": 126,
+    "pageRank": 305
    }
   },
   {
@@ -654,8 +654,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 182,
-    "pageRank": 238
+    "bookRank": 75,
+    "pageRank": 75
    },
    "relaxed": {
     "terms": 8,
@@ -689,18 +689,18 @@
    "page": 1,
    "full": {
     "terms": 6,
-    "bookRank": 267,
-    "pageRank": 347
+    "bookRank": 213,
+    "pageRank": 232
    },
    "short": {
     "terms": 3,
-    "bookRank": 159,
-    "pageRank": 199
+    "bookRank": 163,
+    "pageRank": 201
    },
    "relaxed": {
     "terms": 6,
-    "bookRank": 267,
-    "pageRank": 347
+    "bookRank": 213,
+    "pageRank": 232
    }
   },
   {
@@ -714,8 +714,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 4,
-    "pageRank": 4
+    "bookRank": 2,
+    "pageRank": 2
    },
    "relaxed": {
     "terms": 16,
@@ -729,18 +729,18 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 202,
-    "pageRank": 182
+    "bookRank": 154,
+    "pageRank": 189
    },
    "short": {
     "terms": 3,
-    "bookRank": 137,
-    "pageRank": 129
+    "bookRank": 138,
+    "pageRank": 185
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 202,
-    "pageRank": 182
+    "bookRank": 154,
+    "pageRank": 189
    }
   },
   {
@@ -789,18 +789,18 @@
    "page": 1,
    "full": {
     "terms": 19,
-    "bookRank": 16,
-    "pageRank": 18
+    "bookRank": 2,
+    "pageRank": 1
    },
    "short": {
     "terms": 3,
-    "bookRank": 123,
-    "pageRank": 203
+    "bookRank": 12,
+    "pageRank": 17
    },
    "relaxed": {
     "terms": 19,
-    "bookRank": 16,
-    "pageRank": 18
+    "bookRank": 2,
+    "pageRank": 1
    }
   },
   {
@@ -809,18 +809,18 @@
    "page": 1,
    "full": {
     "terms": 6,
-    "bookRank": 230,
-    "pageRank": 460
+    "bookRank": 36,
+    "pageRank": 43
    },
    "short": {
     "terms": 3,
-    "bookRank": 142,
-    "pageRank": 195
+    "bookRank": 27,
+    "pageRank": 27
    },
    "relaxed": {
     "terms": 6,
-    "bookRank": 230,
-    "pageRank": 460
+    "bookRank": 36,
+    "pageRank": 43
    }
   },
   {
@@ -849,8 +849,8 @@
    "page": 1,
    "full": {
     "terms": 9,
-    "bookRank": 548,
-    "pageRank": 1335
+    "bookRank": 484,
+    "pageRank": 1068
    },
    "short": {
     "terms": 3,
@@ -859,8 +859,8 @@
    },
    "relaxed": {
     "terms": 9,
-    "bookRank": 548,
-    "pageRank": 1335
+    "bookRank": 484,
+    "pageRank": 1068
    }
   },
   {
@@ -929,18 +929,18 @@
    "page": 1,
    "full": {
     "terms": 7,
-    "bookRank": 78,
-    "pageRank": 43
+    "bookRank": 40,
+    "pageRank": 21
    },
    "short": {
     "terms": 3,
-    "bookRank": 32,
+    "bookRank": 22,
     "pageRank": 18
    },
    "relaxed": {
     "terms": 7,
-    "bookRank": 78,
-    "pageRank": 43
+    "bookRank": 40,
+    "pageRank": 21
    }
   },
   {
@@ -954,8 +954,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 229,
-    "pageRank": 370
+    "bookRank": 146,
+    "pageRank": 172
    },
    "relaxed": {
     "terms": 14,
@@ -989,18 +989,18 @@
    "page": 1,
    "full": {
     "terms": 10,
-    "bookRank": 27,
-    "pageRank": 30
+    "bookRank": 21,
+    "pageRank": 18
    },
    "short": {
     "terms": 3,
-    "bookRank": 128,
-    "pageRank": 131
+    "bookRank": 30,
+    "pageRank": 27
    },
    "relaxed": {
     "terms": 10,
-    "bookRank": 27,
-    "pageRank": 30
+    "bookRank": 21,
+    "pageRank": 18
    }
   },
   {
@@ -1010,7 +1010,7 @@
    "full": {
     "terms": 6,
     "bookRank": 2,
-    "pageRank": 1
+    "pageRank": 2
    },
    "short": {
     "terms": 3,
@@ -1020,7 +1020,7 @@
    "relaxed": {
     "terms": 6,
     "bookRank": 2,
-    "pageRank": 1
+    "pageRank": 2
    }
   },
   {
@@ -1049,8 +1049,8 @@
    "page": 1,
    "full": {
     "terms": 18,
-    "bookRank": 11,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    },
    "short": {
     "terms": 3,
@@ -1059,8 +1059,8 @@
    },
    "relaxed": {
     "terms": 18,
-    "bookRank": 11,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    }
   },
   {
@@ -1074,8 +1074,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 264,
-    "pageRank": 320
+    "bookRank": 232,
+    "pageRank": 281
    },
    "relaxed": {
     "terms": 9,
@@ -1169,18 +1169,18 @@
    "page": 1,
    "full": {
     "terms": 12,
-    "bookRank": 6,
-    "pageRank": 2
+    "bookRank": 8,
+    "pageRank": 3
    },
    "short": {
     "terms": 3,
-    "bookRank": 65,
-    "pageRank": 22
+    "bookRank": 64,
+    "pageRank": 29
    },
    "relaxed": {
     "terms": 12,
-    "bookRank": 6,
-    "pageRank": 2
+    "bookRank": 8,
+    "pageRank": 3
    }
   },
   {
@@ -1189,18 +1189,18 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 302,
-    "pageRank": 452
+    "bookRank": 163,
+    "pageRank": 134
    },
    "short": {
     "terms": 3,
-    "bookRank": 176,
-    "pageRank": 252
+    "bookRank": 123,
+    "pageRank": 121
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 302,
-    "pageRank": 452
+    "bookRank": 163,
+    "pageRank": 134
    }
   },
   {
@@ -1249,7 +1249,7 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 2,
+    "bookRank": 1,
     "pageRank": 1
    },
    "short": {
@@ -1259,7 +1259,7 @@
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 2,
+    "bookRank": 1,
     "pageRank": 1
    }
   },
@@ -1269,8 +1269,8 @@
    "page": 1,
    "full": {
     "terms": 10,
-    "bookRank": 2,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    },
    "short": {
     "terms": 3,
@@ -1279,8 +1279,8 @@
    },
    "relaxed": {
     "terms": 10,
-    "bookRank": 2,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    }
   },
   {
@@ -1394,8 +1394,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 1,
-    "pageRank": 1
+    "bookRank": 2,
+    "pageRank": 2
    },
    "relaxed": {
     "terms": 14,
@@ -1449,17 +1449,17 @@
    "page": 1,
    "full": {
     "terms": 4,
-    "bookRank": 63,
+    "bookRank": 32,
     "pageRank": 36
    },
    "short": {
     "terms": 3,
-    "bookRank": 59,
-    "pageRank": 35
+    "bookRank": 31,
+    "pageRank": 36
    },
    "relaxed": {
     "terms": 4,
-    "bookRank": 63,
+    "bookRank": 32,
     "pageRank": 36
    }
   },
@@ -1489,18 +1489,18 @@
    "page": 1,
    "full": {
     "terms": 14,
-    "bookRank": 2,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    },
    "short": {
     "terms": 3,
-    "bookRank": 51,
-    "pageRank": 21
+    "bookRank": 27,
+    "pageRank": 19
    },
    "relaxed": {
     "terms": 14,
-    "bookRank": 2,
-    "pageRank": 2
+    "bookRank": 1,
+    "pageRank": 1
    }
   },
   {
@@ -1529,8 +1529,8 @@
    "page": 1,
    "full": {
     "terms": 12,
-    "bookRank": 12,
-    "pageRank": 8
+    "bookRank": 14,
+    "pageRank": 14
    },
    "short": {
     "terms": 3,
@@ -1539,8 +1539,8 @@
    },
    "relaxed": {
     "terms": 12,
-    "bookRank": 12,
-    "pageRank": 8
+    "bookRank": 14,
+    "pageRank": 14
    }
   },
   {
@@ -1574,8 +1574,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 66,
-    "pageRank": 48
+    "bookRank": 69,
+    "pageRank": 81
    },
    "relaxed": {
     "terms": 13,
@@ -1589,8 +1589,8 @@
    "page": 1,
    "full": {
     "terms": 12,
-    "bookRank": 11,
-    "pageRank": 3
+    "bookRank": 1,
+    "pageRank": 1
    },
    "short": {
     "terms": 3,
@@ -1599,8 +1599,8 @@
    },
    "relaxed": {
     "terms": 12,
-    "bookRank": 11,
-    "pageRank": 3
+    "bookRank": 1,
+    "pageRank": 1
    }
   },
   {
@@ -1609,18 +1609,18 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 1,
-    "pageRank": 1
+    "bookRank": 7,
+    "pageRank": 22
    },
    "short": {
     "terms": 3,
-    "bookRank": 1,
-    "pageRank": 1
+    "bookRank": 3,
+    "pageRank": 18
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 1,
-    "pageRank": 1
+    "bookRank": 7,
+    "pageRank": 22
    }
   },
   {
@@ -1669,7 +1669,7 @@
    "page": 1,
    "full": {
     "terms": 14,
-    "bookRank": 1,
+    "bookRank": 2,
     "pageRank": 1
    },
    "short": {
@@ -1679,7 +1679,7 @@
    },
    "relaxed": {
     "terms": 14,
-    "bookRank": 1,
+    "bookRank": 2,
     "pageRank": 1
    }
   },
@@ -1769,18 +1769,18 @@
    "page": 1,
    "full": {
     "terms": 7,
-    "bookRank": 265,
-    "pageRank": 400
+    "bookRank": 100,
+    "pageRank": 63
    },
    "short": {
     "terms": 3,
-    "bookRank": 134,
-    "pageRank": 228
+    "bookRank": 86,
+    "pageRank": 60
    },
    "relaxed": {
     "terms": 7,
-    "bookRank": 265,
-    "pageRank": 400
+    "bookRank": 100,
+    "pageRank": 63
    }
   },
   {
@@ -1789,18 +1789,18 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 153,
-    "pageRank": 74
+    "bookRank": 43,
+    "pageRank": 13
    },
    "short": {
     "terms": 3,
-    "bookRank": 89,
-    "pageRank": 35
+    "bookRank": 35,
+    "pageRank": 12
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 153,
-    "pageRank": 74
+    "bookRank": 43,
+    "pageRank": 13
    }
   },
   {
@@ -1834,8 +1834,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 20,
-    "pageRank": 26
+    "bookRank": 19,
+    "pageRank": 25
    },
    "relaxed": {
     "terms": 10,
@@ -1849,18 +1849,18 @@
    "page": 1,
    "full": {
     "terms": 6,
-    "bookRank": 289,
-    "pageRank": 438
+    "bookRank": 90,
+    "pageRank": 100
    },
    "short": {
     "terms": 3,
-    "bookRank": 181,
-    "pageRank": 268
+    "bookRank": 84,
+    "pageRank": 100
    },
    "relaxed": {
     "terms": 6,
-    "bookRank": 289,
-    "pageRank": 438
+    "bookRank": 90,
+    "pageRank": 100
    }
   },
   {
@@ -1869,18 +1869,18 @@
    "page": 1,
    "full": {
     "terms": 6,
-    "bookRank": 5,
-    "pageRank": 4
+    "bookRank": 7,
+    "pageRank": 8
    },
    "short": {
     "terms": 3,
-    "bookRank": 122,
-    "pageRank": 90
+    "bookRank": 67,
+    "pageRank": 57
    },
    "relaxed": {
     "terms": 6,
-    "bookRank": 5,
-    "pageRank": 4
+    "bookRank": 7,
+    "pageRank": 8
    }
   },
   {
@@ -1909,18 +1909,18 @@
    "page": 1,
    "full": {
     "terms": 11,
-    "bookRank": 3,
-    "pageRank": 3
+    "bookRank": 31,
+    "pageRank": 28
    },
    "short": {
     "terms": 3,
-    "bookRank": 149,
-    "pageRank": 214
+    "bookRank": null,
+    "pageRank": null
    },
    "relaxed": {
     "terms": 11,
-    "bookRank": 3,
-    "pageRank": 3
+    "bookRank": 31,
+    "pageRank": 28
    }
   },
   {
@@ -1929,18 +1929,18 @@
    "page": 1,
    "full": {
     "terms": 9,
-    "bookRank": 484,
-    "pageRank": 634
+    "bookRank": 131,
+    "pageRank": 100
    },
    "short": {
     "terms": 3,
-    "bookRank": 113,
-    "pageRank": 117
+    "bookRank": 83,
+    "pageRank": 96
    },
    "relaxed": {
     "terms": 9,
-    "bookRank": 484,
-    "pageRank": 634
+    "bookRank": 131,
+    "pageRank": 100
    }
   },
   {
@@ -1949,18 +1949,18 @@
    "page": 1,
    "full": {
     "terms": 5,
-    "bookRank": 312,
-    "pageRank": 551
+    "bookRank": 78,
+    "pageRank": 76
    },
    "short": {
     "terms": 3,
-    "bookRank": 210,
-    "pageRank": 346
+    "bookRank": 78,
+    "pageRank": 76
    },
    "relaxed": {
     "terms": 5,
-    "bookRank": 312,
-    "pageRank": 551
+    "bookRank": 78,
+    "pageRank": 76
    }
   },
   {
@@ -1989,18 +1989,18 @@
    "page": 1,
    "full": {
     "terms": 8,
-    "bookRank": 273,
-    "pageRank": 247
+    "bookRank": 29,
+    "pageRank": 21
    },
    "short": {
     "terms": 3,
-    "bookRank": 85,
-    "pageRank": 76
+    "bookRank": 23,
+    "pageRank": 19
    },
    "relaxed": {
     "terms": 8,
-    "bookRank": 273,
-    "pageRank": 247
+    "bookRank": 29,
+    "pageRank": 21
    }
   },
   {
@@ -2009,7 +2009,7 @@
    "page": 1,
    "full": {
     "terms": 8,
-    "bookRank": 84,
+    "bookRank": 64,
     "pageRank": 65
    },
    "short": {
@@ -2019,7 +2019,7 @@
    },
    "relaxed": {
     "terms": 8,
-    "bookRank": 84,
+    "bookRank": 64,
     "pageRank": 65
    }
   }
