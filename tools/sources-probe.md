@@ -1,181 +1,14 @@
-# استكشاف المصادر — 2026-11-13 18:10
-
-## https://www.islamweb.net/ar/articles/
-- الحالة: 200
-- العنوان: 
-- خلاصات: https://www.islamweb.net/rss.xml (23 عنصر)
-- أقسام محتملة:
-  - https://www.islamweb.net/ar/articles/ | مقالات
-  - https://www.islamweb.net/ar/articles/ | المقالات
-  - https://www.islamweb.net/ar/article/249029/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D8%B7%D8%A7%D9%8A%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D9%8A%D9%84%D9%8A-%D8%B1%D8%AD%D9%8A%D9%84-%D8%A7%D9%84%D8%AF%D8%A7%D8%B9%D9%8A%D8%A9-%D9%88%D8%A8%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1 | الشيخ طايس الجميلي.. رحيل الداعية وبقاء الأثر
-  - https://www.islamweb.net/ar/article/249029/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D8%B7%D8%A7%D9%8A%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D9%8A%D9%84%D9%8A-%D8%B1%D8%AD%D9%8A%D9%84-%D8%A7%D9%84%D8%AF%D8%A7%D8%B9%D9%8A%D8%A9-%D9%88%D8%A8%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1 | المزيد
-  - https://www.islamweb.net/ar/article/248645/%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8-%D9%88%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AA%D8%AD%D8%AF%D9%8A%D8%A7%D8%AA | الشباب ومواجهة التحديات
-  - https://www.islamweb.net/ar/article/248645/%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8-%D9%88%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AA%D8%AD%D8%AF%D9%8A%D8%A7%D8%AA | المزيد
-  - https://www.islamweb.net/ar/article/248473/%D8%A7%D9%84%D8%A5%D9%8A%D8%AB%D8%A7%D8%B1-%D8%AD%D9%8A%D9%86-%D9%8A%D9%87%D8%B2%D9%85-%D8%A7%D9%84%D8%A5%D9%86%D8%B3%D8%A7%D9%86-%D8%B4%D9%8F%D8%AD%D9%91%D9%8E-%D9%86%D9%81%D8%B3%D9%87 | الإيثار.. حين يهزم الإنسان شُحَّ نفسه
-  - https://www.islamweb.net/ar/article/248473/%D8%A7%D9%84%D8%A5%D9%8A%D8%AB%D8%A7%D8%B1-%D8%AD%D9%8A%D9%86-%D9%8A%D9%87%D8%B2%D9%85-%D8%A7%D9%84%D8%A5%D9%86%D8%B3%D8%A7%D9%86-%D8%B4%D9%8F%D8%AD%D9%91%D9%8E-%D9%86%D9%81%D8%B3%D9%87 | المزيد
-  - https://www.islamweb.net/ar/article/248482/%D8%A7%D9%84%D8%A3%D8%A8%D8%B1%D8%B5-%D9%88%D8%A7%D9%84%D8%A3%D9%82%D8%B1%D8%B9-%D9%88%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%84%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D9%86%D8%B9%D9%85 | الأبرص والأقرع.. والابتلاء بالنعم
-  - https://www.islamweb.net/ar/article/248482/%D8%A7%D9%84%D8%A3%D8%A8%D8%B1%D8%B5-%D9%88%D8%A7%D9%84%D8%A3%D9%82%D8%B1%D8%B9-%D9%88%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%84%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D9%86%D8%B9%D9%85 | المزيد
-  - https://www.islamweb.net/ar/article/247870/%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86-%D8%A7%D9%84%D9%82%D9%88%D9%8A-%D8%AE%D9%8A%D8%B1-%D9%88%D8%A3%D8%AD%D8%A8-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D9%84%D9%87 | المؤمن القوي خير وأحب إلى الله
-  - https://www.islamweb.net/ar/article/247870/%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86-%D8%A7%D9%84%D9%82%D9%88%D9%8A-%D8%AE%D9%8A%D8%B1-%D9%88%D8%A3%D8%AD%D8%A8-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D9%84%D9%87 | المزيد
-  - https://www.islamweb.net/ar/article/247972/%D8%A7%D9%84%D8%B3%D8%AA%D8%B1-%D8%A8%D9%8A%D9%86-%D9%86%D8%AF%D8%A7%D8%A1-%D8%A7%D9%84%D9%81%D8%B7%D8%B1%D8%A9-%D9%88%D8%B6%D8%AC%D9%8A%D8%AC-%D8%A7%D9%84%D8%B9%D8%B5%D8%B1 | الستر بين نداء الفطرة وضجيج العصر
-  - https://www.islamweb.net/ar/article/247972/%D8%A7%D9%84%D8%B3%D8%AA%D8%B1-%D8%A8%D9%8A%D9%86-%D9%86%D8%AF%D8%A7%D8%A1-%D8%A7%D9%84%D9%81%D8%B7%D8%B1%D8%A9-%D9%88%D8%B6%D8%AC%D9%8A%D8%AC-%D8%A7%D9%84%D8%B9%D8%B5%D8%B1 | المزيد
-  - https://www.islamweb.net/ar/articles/209/%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86-%D8%A7%D9%84%D8%AC%D8%B1%D8%AD-%D8%A7%D9%84%D9%86%D8%A7%D8%B2%D9%81 | فلسطين .. الجرح النازف
-  - https://www.islamweb.net/ar/articles/579/%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D9%87%D8%AF%D8%A7%D8%A9 | الرحمة المهداة
-  - https://www.islamweb.net/ar/articles/69/%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9 | الأسرة
-  - https://www.islamweb.net/ar/articles/34/%D8%AF%D8%B9%D9%88%D8%A9-%D9%88%D8%A5%D8%B9%D9%84%D8%A7%D9%85 | دعوة وإعلام
-  - https://www.islamweb.net/ar/articles/19/%D9%84%D9%84%D8%B4%D8%A8%D8%A7%D8%A8-%D9%81%D9%82%D8%B7 | للشباب فقط
-  - https://www.islamweb.net/ar/articles/18/%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE-%D9%88-%D8%AD%D8%B6%D8%A7%D8%B1%D8%A9 | تاريخ و حضارة
-  - https://www.islamweb.net/ar/articles/46/%D8%A3%D8%AE%D9%84%D8%A7%D9%82-%D9%88%D8%AA%D8%B2%D9%83%D9%8A%D8%A9 | أخلاق وتزكية
-  - https://www.islamweb.net/ar/articles/4/%D8%A7%D9%82%D8%B1%D8%A3-%D9%81%D9%8A-%D8%A5%D8%B3%D9%84%D8%A7%D9%85-%D9%88%D9%8A%D8%A8 | اقرأ في إسلام ويب
-  - https://www.islamweb.net/ar/articles/138/%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9 | السيرة النبوية
-  - https://www.islamweb.net/ar/articles/174/%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%AF%D8%A9-%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D9%8A%D8%A9 | العقيدة الإسلامية
-  - https://www.islamweb.net/ar/articles/172/%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81 | الحديث الشريف
-- أنماط الروابط الأكثر:
-  - /ar/article/N/SLUG (35)
-  - /ar/articles/N/SLUG (8)
-  - /ar/ (3)
-  - /ar/index.php?… (3)
-  - /ar/articles/ (2)
-  - /ar/fatwa/ (2)
-  - /ar/consult/ (2)
-  - /ar/deaf/ (2)
-  - /ar/article/N/ (2)
-  - /ver3/ar/ (2)
-- عينة روابط:
-  - https://www.islamweb.net/ar/article/249029/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D8%B7%D8%A7%D9%8A%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D9%8A%D9%84%D9%8A-%D8%B1%D8%AD%D9%8A%D9%84-%D8%A7%D9%84%D8%AF%D8%A7%D8%B9%D9%8A%D8%A9-%D9%88%D8%A8%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1 | الشيخ طايس الجميلي.. رحيل الداعية وبقاء الأثر
-  - https://www.islamweb.net/ar/article/249029/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D8%B7%D8%A7%D9%8A%D8%B3-%D8%A7%D9%84%D8%AC%D9%85%D9%8A%D9%84%D9%8A-%D8%B1%D8%AD%D9%8A%D9%84-%D8%A7%D9%84%D8%AF%D8%A7%D8%B9%D9%8A%D8%A9-%D9%88%D8%A8%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1 | المزيد
-  - https://www.islamweb.net/ar/article/248645/%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8-%D9%88%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AA%D8%AD%D8%AF%D9%8A%D8%A7%D8%AA | الشباب ومواجهة التحديات
-  - https://www.islamweb.net/ar/article/248645/%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8-%D9%88%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%AA%D8%AD%D8%AF%D9%8A%D8%A7%D8%AA | المزيد
-  - https://www.islamweb.net/ar/article/248473/%D8%A7%D9%84%D8%A5%D9%8A%D8%AB%D8%A7%D8%B1-%D8%AD%D9%8A%D9%86-%D9%8A%D9%87%D8%B2%D9%85-%D8%A7%D9%84%D8%A5%D9%86%D8%B3%D8%A7%D9%86-%D8%B4%D9%8F%D8%AD%D9%91%D9%8E-%D9%86%D9%81%D8%B3%D9%87 | الإيثار.. حين يهزم الإنسان شُحَّ نفسه
-  - https://www.islamweb.net/ar/article/248473/%D8%A7%D9%84%D8%A5%D9%8A%D8%AB%D8%A7%D8%B1-%D8%AD%D9%8A%D9%86-%D9%8A%D9%87%D8%B2%D9%85-%D8%A7%D9%84%D8%A5%D9%86%D8%B3%D8%A7%D9%86-%D8%B4%D9%8F%D8%AD%D9%91%D9%8E-%D9%86%D9%81%D8%B3%D9%87 | المزيد
-  - https://www.islamweb.net/ar/article/248482/%D8%A7%D9%84%D8%A3%D8%A8%D8%B1%D8%B5-%D9%88%D8%A7%D9%84%D8%A3%D9%82%D8%B1%D8%B9-%D9%88%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%84%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D9%86%D8%B9%D9%85 | الأبرص والأقرع.. والابتلاء بالنعم
-  - https://www.islamweb.net/ar/article/248482/%D8%A7%D9%84%D8%A3%D8%A8%D8%B1%D8%B5-%D9%88%D8%A7%D9%84%D8%A3%D9%82%D8%B1%D8%B9-%D9%88%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%84%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D9%86%D8%B9%D9%85 | المزيد
+# استكشاف المصادر — 2026-11-30 06:19
 
 ## https://www.alukah.net/sharia/
-- الحالة: 200
-- العنوان: شبكة الألوكة - موقع آفاق الشريعة
-- خلاصات: /RSS/Rss-Feeds.aspx ، /RSS/Rss-Feeds.aspx?t=Sharia ، /RSS/Rss-Feeds.aspx?t=Culture ، /RSS/Rss-Feeds.aspx?t=Social ، /RSS/Rss-Feeds.aspx?t=Fatawa_Counsels ، /RSS/Rss-Feeds.aspx?t=Literature_Language ، /RSS/Rss-Feeds.aspx?t=World_Muslims ، /RSS/Rss-Feeds.aspx?t=Library ، /RSS/Rss-Feeds.aspx?t=Personal_Pages ، /RSS/Rss-Feeds.aspx?t=Publications_Competitions ، /RSS/Rss-Feeds.aspx?t=Translations ، /RSS/Rss-Feeds.aspx?t=Audio_Books
-- أقسام محتملة:
-  - https://www.alukah.net/sharia/1001/ | مقالات شرعية
-  - https://www.alukah.net/sharia/1002/ | دراسات شرعية
-  - https://www.alukah.net/sharia/0/185985/%D8%B3%D9%84%D8%B3%D9%84%D8%A9-%D8%A7%D9%84%D9%81%D8%AA%D8%A7%D9%88%D9%89-3-%D8%A3%D9%86%D9%88%D8%A7%D8%B9-%D8%A7%D9%84%D9%81%D8%AA%D9%88%D9%89/ | سلسلة الفتاوى (3) أنواع الفتوى
-  - https://www.alukah.net/sharia/1044/ | دراسات في العقيدة والتوحيد
-  - https://www.alukah.net/sharia/0/184852/%D9%85%D8%B3%D9%84%D9%85-%D9%8A%D8%A8%D8%AD%D8%AB-%D8%B9%D9%86-%D8%A7%D9%84%D9%8A%D9%82%D9%8A%D9%86-PDF/ | مسلم يبحث عن اليقين (PDF)
-  - https://www.alukah.net/sharia/1046/ | دراسات في الحديث
-  - https://www.alukah.net/sharia/0/183179/%D9%85%D8%B5%D8%B7%D9%84%D8%AD-%D9%84%D8%A7-%D9%8A%D8%AA%D8%B1%D9%83-%D8%B9%D9%86%D8%AF-%D8%A3%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%AF-%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%A6%D9%8A%D8%A9-%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%D9%8A%D8%A9-PDF/ | مصطلح لا يترك عند أئمة النقد: دراسة استقرائية تطبي
-  - https://www.alukah.net/sharia/1048/ | دراسات في الفقه وأصوله
-  - https://www.alukah.net/sharia/0/185933/%D8%A3%D8%AD%D9%83%D8%A7%D9%85-%D8%A7%D9%84%D8%AA%D9%85%D9%88%D9%84-%D9%88%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%B6-%D8%B9%D9%86-%D8%A7%D9%84%D8%BA%D9%8A%D8%B1-%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D9%81%D9%82%D9%87%D9%8A%D8%A9-%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A9-PDF/ | أحكام التمول والاقتراض عن الغير: دراسة فقهية مقارن
-  - https://www.alukah.net/sharia/0/184588/%D8%B6%D8%A7%D8%A8%D8%B7-%D8%A7%D9%84%D9%8A%D8%B3%D9%8A%D8%B1-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D9%81%D9%82%D9%87%D8%A7%D8%A1-%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%A6%D9%8A%D8%A9-%D8%AA%D8%A3%D8%B5%D9%8A%D9%84%D9%8A%D8%A9-WORD/ | ضابط اليسير عند الفقهاء: دراسة استقرائية تأصيلية (
-  - https://www.alukah.net/sharia/1047/ | دراسات في السيرة النبوية
-  - https://www.alukah.net/sharia/0/164630/%D8%AA%D8%AE%D8%B1%D9%8A%D8%AC-%D9%88%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%AD%D8%AF%D9%8A%D8%AB-%D8%AB%D9%84%D8%A7%D8%AB%D8%A9-%D9%8A%D8%AF%D8%B9%D9%88%D9%86-%D9%81%D9%84%D8%A7-%D9%8A%D8%B3%D8%AA%D8%AC%D8%A7%D8%A8-%D9%84%D9%87%D9%85-%D9%85%D9%86%D9%87%D9%85-%D8%B1%D8%AC%D9%84-%D8%B9%D9%86%D8%AF%D9%87-%D8%A7%D9%85%D8%B1%D8%A3%D8%A9-%D8%B3%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D8%AE%D9%84%D9%82-%D9%81%D9%84%D9%85-%D9%8A%D8%B7%D9%84%D9%82%D9%87%D8%A7/ | تخريج ودراسة حديث: "ثلاثة يدعون فلا يستجاب لهم: من
-  - https://www.alukah.net/world_muslims/0/185973/%D9%86%D8%AF%D9%88%D8%A9-%D8%B9%D9%84%D9%85%D9%8A%D8%A9-%D8%AA%D8%A8%D8%AD%D8%AB-%D8%AA%D8%A3%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85-%D8%A7%D9%84%D8%B1%D9%82%D9%85%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%87%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D8%AF%D9%8A%D9%86%D9%8A%D8%A9-%D9%84%D9%84%D8%B4%D8%A8%D8%A7%D8%A8/ | ندوة علمية تبحث تأثير الإعلام الرقمي في الهوية الد
-- أنماط الروابط الأكثر:
-  - /sharia/N/ (30)
-  - /LinkClick.aspx?… (7)
-  - / (3)
-  - /sharia/0/N/%D8%A7%D9%84%D8%B3%D9%84%D8%B3%D9%84%D8%A9-%D8%A7%D9%84%D8%B0%D9%87%D8%A8%D9%8A%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9-5-%D9%86%D8%B2%D9%88%D9%84-%D8%A7%D9%84%D9%88%D8%AD%D9%8A-%D8%AE%D8%B7%D8%A8%D8%A9/ (2)
-  - /sharia/0/N/%D8%AD%D8%AF%D9%8A%D8%AB-%D8%BA%D8%B3%D9%84-%D8%A7%D9%84%D9%81%D8%B1%D8%AC-%D9%84%D9%84%D8%AC%D9%86%D8%A8%D8%8C-%D9%88%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D8%A5%D8%B0%D8%A7-%D8%A3%D8%B1%D8%A7%D8%AF-%D8%A7%D9%84%D9%86%D9%88%D9%85-%D9%88%D9%83%D8%B3%D9%84-%D8%B9%D9%86-%D8%A7%D9%84%D8%A7%D8%BA%D8%AA%D8%B3%D8%A7%D9%84/ (2)
-  - /Register.aspx (2)
-  - /sitemap.aspx (1)
-  - /pages/RSS.aspx (1)
-  - /Guestbook.aspx (1)
-  - /pages/terms_paper.aspx (1)
-- عينة روابط:
-  - https://www.alukah.net/sharia/1001/ | مقالات شرعية
-  - https://www.alukah.net/sharia/1002/ | دراسات شرعية
-  - https://www.alukah.net/sharia/10331/ | نوازل وشبهات
-  - https://www.alukah.net/sharia/1067/ | منبر الجمعة
-  - https://www.alukah.net/sharia/1051/ | روافد
-  - https://www.alukah.net/sharia/10334/ | من ثمرات المواقع
-  - https://www.alukah.net/sharia/0/186021/%D8%A7%D9%84%D8%B3%D9%84%D8%B3%D9%84%D8%A9-%D8%A7%D9%84%D8%B0%D9%87%D8%A8%D9%8A%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9-5-%D9%86%D8%B2%D9%88%D9%84-%D8%A7%D9%84%D9%88%D8%AD%D9%8A-%D8%AE%D8%B7%D8%A8%D8%A9/ | السلسلة الذهبية في السيرة النبوية (5) نزول الوحي .
-  - https://www.alukah.net/authors/view/sharia/15567/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87-%D9%85%D8%AD%D9%85%D8%AF-%D8%A7%D9%84%D8%B7%D9%88%D8%A7%D9%84%D8%A9/ | الشيخ عبدالله محمد الطوالة
+- الحالة: 403
 
-## https://www.alukah.net/literature_language/
-- الحالة: 200
-- العنوان: شبكة الألوكة - موقع حضارة الكلمة
-- خلاصات: /RSS/Rss-Feeds.aspx ، /RSS/Rss-Feeds.aspx?t=Sharia ، /RSS/Rss-Feeds.aspx?t=Culture ، /RSS/Rss-Feeds.aspx?t=Social ، /RSS/Rss-Feeds.aspx?t=Fatawa_Counsels ، /RSS/Rss-Feeds.aspx?t=Literature_Language ، /RSS/Rss-Feeds.aspx?t=World_Muslims ، /RSS/Rss-Feeds.aspx?t=Library ، /RSS/Rss-Feeds.aspx?t=Personal_Pages ، /RSS/Rss-Feeds.aspx?t=Publications_Competitions ، /RSS/Rss-Feeds.aspx?t=Translations ، /RSS/Rss-Feeds.aspx?t=Audio_Books
-- أقسام محتملة:
-  - https://www.alukah.net/literature_language/1180/ | فن الكتابة
-  - https://www.alukah.net/literature_language/0/185613/%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1-%D9%85%D9%88%D8%B6%D9%88%D8%B9-%D8%A8%D8%AD%D8%AB/ | اختيار موضوع بحث
-  - https://www.alukah.net/literature_language/1184/ | دراسات ومقالات نقدية وحوارات أدبية
-  - https://www.alukah.net/literature_language/0/169438/%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%D8%A7%D8%AA-%D9%85%D9%86-%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D9%84%D8%BA%D8%A9-%D9%88%D8%A7%D9%84%D8%A3%D8%AF%D8%A8-%D9%84%D9%84%D9%85%D8%A8%D8%B1%D8%AF/ | مختارات من كتاب الكامل في اللغة والأدب للمبرد
-  - https://www.alukah.net/world_muslims/0/185973/%D9%86%D8%AF%D9%88%D8%A9-%D8%B9%D9%84%D9%85%D9%8A%D8%A9-%D8%AA%D8%A8%D8%AD%D8%AB-%D8%AA%D8%A3%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85-%D8%A7%D9%84%D8%B1%D9%82%D9%85%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%87%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D8%AF%D9%8A%D9%86%D9%8A%D8%A9-%D9%84%D9%84%D8%B4%D8%A8%D8%A7%D8%A8/ | ندوة علمية تبحث تأثير الإعلام الرقمي في الهوية الد
-- أنماط الروابط الأكثر:
-  - /literature_language/N/ (24)
-  - /LinkClick.aspx?… (6)
-  - / (3)
-  - /literature_language/0/N/%D8%AA%D8%AC%D9%84%D9%8A%D8%A7%D8%AA-%D8%B8%D8%A7%D9%87%D8%B1%D8%A9-%D8%A7%D9%84%D9%86%D8%AD%D8%AA-%D9%81%D9%8A-%D8%A7%D9%84%D9%84%D9%87%D8%AC%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B5%D8%B1%D8%A9-%D8%A7%D9%84%D9%84%D9%87%D8%AC%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D9%86%D9%85%D9%88%D8%B0%D8%AC%D8%A7/ (2)
-  - /Register.aspx (2)
-  - /sitemap.aspx (1)
-  - /pages/RSS.aspx (1)
-  - /Guestbook.aspx (1)
-  - /pages/terms_paper.aspx (1)
-  - /contactus.aspx (1)
-- عينة روابط:
-  - https://www.alukah.net/literature_language/1175/ | اللغة .. والقلم
-  - https://www.alukah.net/literature_language/1176/ | أدبنا
-  - https://www.alukah.net/literature_language/1187/ | من روائع الماضي
-  - https://www.alukah.net/literature_language/12279/ | روافد
-  - https://www.alukah.net/literature_language/0/185996/%D8%A3%D8%B3%D9%84%D9%88%D8%A8-%D8%A7%D9%84%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%AA/ | أسلوب الالتفات
-  - https://www.alukah.net/authors/view/literature_language/16415/%D8%A7%D9%84%D8%AF%D9%83%D8%AA%D9%88%D8%B1-%D8%A3%D8%A8%D9%88-%D8%A7%D9%84%D8%AD%D8%B3%D9%86-%D8%B9%D9%84%D9%8A-%D8%A8%D9%86-%D9%85%D8%AD%D9%85%D8%AF-%D8%A7%D9%84%D9%85%D8%B7%D8%B1%D9%8A/ | الدكتور أبو الحسن علي بن محمد المطري
-  - https://www.alukah.net/literature_language/0/185977/-%D9%83%D9%8A-%D8%A7%D9%84%D9%86%D8%A7%D8%B5%D8%A8%D8%A9/ | (كي) الناصبة
-  - https://www.alukah.net/authors/view/literature_language/8598/%D8%AF.-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AC%D8%A8%D8%A7%D8%B1-%D9%81%D8%AA%D8%AD%D9%8A-%D8%B2%D9%8A%D8%AF%D8%A7%D9%86/ | د. عبدالجبار فتحي زيدان
+## https://www.alukah.net/RSS/Rss-Feeds.aspx?t=Sharia
+- الحالة: 403
 
-## https://www.mdarek.net/
-- الحالة: 200
-- العنوان: مجلة مدارك — مجلة شهرية علمية متخصصة في بيان حقيقة الصوفية
-- sitemap.xml: متاح (225 رابط) — https://www.mdarek.net ، https://www.mdarek.net/issues ، https://www.mdarek.net/browse ، https://www.mdarek.net/writers
-- خلاصات: لا توجد
-- أقسام محتملة:
-  - https://www.mdarek.net/writers | الباحثون
-  - https://www.mdarek.net/articles/241 | اقرأ الافتتاحية كاملة
-  - https://www.mdarek.net/articles/253 | مقالات ماهية التصوف وعقائده الأقوال التي وردت في ت
-  - https://www.mdarek.net/articles/250 | مقالات منزلة الإحسان مقدِّمة إنَّ منازلَ الدِّين ث
-  - https://www.mdarek.net/articles/247 | خزانة الوثائق بين الكرامة وخصائص الربوبية: وقفات م
-  - https://www.mdarek.net/articles/248 | محطات تاريخية من الباقلاني إلى المستشرقين في القرن
-  - https://www.mdarek.net/articles/242 | قاموس المصطلحات الأبدال والأوتاد والنجباء والنقباء
-  - https://www.mdarek.net/articles/243 | شخصيات صوفية موقف المودودي من التَّصَوف يقسِّمُ أب
-  - https://www.mdarek.net/articles/244 | إحصائيات وتحليلات مجمع كفتارو وتوظيف عمائم التصوف 
-  - https://www.mdarek.net/articles/245 | الصوفية حول العالم شيخ الأزهر يفعّل نفوذ الأزهر في
-  - https://www.mdarek.net/articles/246 | شبهات تحت المجهر حكم إحداث عبادات لا دليل عليها كث
-  - https://www.mdarek.net/articles/250 | من نصوص العدد « ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا لِ
-  - https://www.mdarek.net/sections/opening | افتتاحية العدد
-  - https://www.mdarek.net/sections/news | الصوفية حول العالم
-  - https://www.mdarek.net/sections/stats | إحصائيات وتحليلات
-  - https://www.mdarek.net/sections/profiles | شخصيات صوفية
-  - https://www.mdarek.net/sections/glossary | قاموس المصطلحات
-  - https://www.mdarek.net/sections/articles | مقالات
-  - https://www.mdarek.net/sections/library | عصارة الكتب
-  - https://www.mdarek.net/sections/archive | خزانة الوثائق
-  - https://www.mdarek.net/sections/refutations | شبهات تحت المجهر
-  - https://www.mdarek.net/sections/history | محطات تاريخية
-  - https://www.mdarek.net/articles/162 | مقالات التَّصوُّف ومحيي الدِّين ابن عربي يوسف سمري
-  - https://www.mdarek.net/articles/185 | مقالات آداب تسلُّط وتعصُّب! يوسف سمرين · العدد 10 
-  - https://www.mdarek.net/articles/163 | مقالات ذمّ أئمة المذاهب لابن عربي شريف طه · العدد 
-- أنماط الروابط الأكثر:
-  - /articles/N (14)
-  - / (2)
-  - /issues/12 (2)
-  - /browse (2)
-  - /writers (2)
-  - /dossiers (2)
-  - /search (2)
-  - /issues (2)
-  - /contact (2)
-  - /topics (1)
-- عينة روابط:
-  - https://www.mdarek.net/articles/241 | اقرأ الافتتاحية كاملة
-  - https://www.mdarek.net/articles/253 | مقالات ماهية التصوف وعقائده الأقوال التي وردت في ت
-  - https://www.mdarek.net/articles/250 | مقالات منزلة الإحسان مقدِّمة إنَّ منازلَ الدِّين ث
-  - https://www.mdarek.net/articles/247 | خزانة الوثائق بين الكرامة وخصائص الربوبية: وقفات م
-  - https://www.mdarek.net/articles/248 | محطات تاريخية من الباقلاني إلى المستشرقين في القرن
-  - https://www.mdarek.net/articles/242 | قاموس المصطلحات الأبدال والأوتاد والنجباء والنقباء
-  - https://www.mdarek.net/articles/243 | شخصيات صوفية موقف المودودي من التَّصَوف يقسِّمُ أب
-  - https://www.mdarek.net/articles/244 | إحصائيات وتحليلات مجمع كفتارو وتوظيف عمائم التصوف 
-
-## https://rwaqcenter.net/
-- الحالة: 200
-- العنوان: مركز رواق
+## https://rwaqcenter.net/articles
+- الحالة: 200 ← https://rwaqcenter.net/articles/
+- العنوان: Blog - Rwaq Center | مركز رواق
 - sitemap.xml: متاح (16 رابط) — https://rwaqcenter.net ، https://rwaqcenter.net/articles ، https://rwaqcenter.net/category ، https://rwaqcenter.net/author
 - خلاصات: لا توجد
 - أقسام محتملة:
@@ -194,32 +27,295 @@
   - https://rwaqcenter.net/category/%D8%A8%D8%AD%D9%88%D8%AB/ | بحوث ودراسات
   - https://rwaqcenter.net/category/%D8%A7%D9%84%D8%B1%D8%A3%D9%8A/ | مقالات الرأي
   - https://rwaqcenter.net/category/%D9%85%D9%81%D8%A7%D9%87%D9%8A%D9%85/ | مفاهيم وأيدلوجيات
-  - https://rwaqcenter.net/articles/%D8%A7%D9%84%D9%84%D9%88%D8%A8%D9%8A-%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A-%D9%88%D9%85%D8%B1%D8%A7%D9%83%D8%B2-%D8%B5%D9%86%D8%B9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%B1-%D9%81%D9%8A-%D9%88%D8%A7%D8%B4%D9%86%D8%B7%D9%86/ | دولية بين التطابق والخلاف.. كيف يسيطر اللوبي الصهي
-  - https://rwaqcenter.net/articles/%D8%A7%D9%84%D8%B5%D9%8A%D9%86-%D9%88%D8%A3%D8%B2%D9%85%D8%A9-%D8%B3%D8%AF-%D8%A7%D9%84%D9%86%D9%87%D8%B6%D8%A9-%D9%88%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%B5%D8%B1%D8%A7%D8%B9-%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D9%8A/ | ملفات خارجية الصين وأزمة مياه النيل.. حدود الدور ا
-  - https://rwaqcenter.net/articles/%D8%AA%D8%AD%D8%A7%D9%84%D9%81-%D9%85%D9%83%D8%A9-%D9%88%D8%A5%D8%B9%D8%A7%D8%AF%D8%A9-%D8%AA%D8%B4%D9%83%D9%8A%D9%84-%D8%A7%D9%84%D8%AA%D8%AD%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9-%D9%88%D8%AD%D8%AF%D9%88%D8%AF-%D8%AA%D8%A3%D8%AB%D9%8A%D8%B1%D9%87-%D8%A7%D9%84%D8%AC%D9%8A%D9%88-%D8%A5%D8%B3%D8%AA%D8%B1%D8%A7%D8%AA%D9%8A%D8%AC%D9%8A/ | إقليمية التحالفات الدولية الجديدة وإعادة تشكيل الن
-  - https://rwaqcenter.net/articles/%D8%A7%D9%84%D8%AC%D8%BA%D8%B1%D8%A7%D9%81%D9%8A%D8%A7-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B3%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A-%D9%88%D8%AA%D9%86%D8%A7%D9%81%D8%B3-%D8%A7%D9%84%D9%82%D9%88%D9%89-%D8%A7%D9%84%D8%B9%D8%B8%D9%85%D9%89/ | دولية (اقتصادية) الجغرافيا السياسية الجديدة للاقتص
-  - https://rwaqcenter.net/articles/%D8%A7%D9%84%D8%B3%D8%AF%D9%88%D8%AF-%D8%A7%D9%84%D8%A5%D8%AB%D9%8A%D9%88%D8%A8%D9%8A%D8%A9-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9-%D9%88%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%A3%D9%85%D9%86-%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D9%8A-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D9%88%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86/ | ملفات خارجية السدود الإثيوبية على النيل الأزرق وتأ
-  - https://rwaqcenter.net/articles/%D8%BA%D8%B2%D8%A9-%D9%85%D8%A7-%D8%A8%D8%B9%D8%AF-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8-%D9%88%D9%85%D8%B9%D8%A7%D8%AF%D9%84%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B3%D9%8A%D8%B7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A%D8%A9/ | 
-  - https://rwaqcenter.net/articles/%D8%BA%D8%B2%D8%A9-%D9%85%D8%A7-%D8%A8%D8%B9%D8%AF-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8-%D9%88%D9%85%D8%B9%D8%A7%D8%AF%D9%84%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B3%D9%8A%D8%B7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A%D8%A9/ | غزة ما بعد الحرب بين إدارة خدمية بلا سيادة وتثبيت 
-  - https://rwaqcenter.net/articles/%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D9%83%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D8%B5%D9%8A%D9%86%D9%8A%D8%A9-%D9%88%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A/ | 
-  - https://rwaqcenter.net/articles/%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D9%83%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D8%B5%D9%8A%D9%86%D9%8A%D8%A9-%D9%88%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A/ | الشراكة الإستراتيجية المصرية الصينية ومستقبلها في 
-  - https://rwaqcenter.net/articles/%D9%82%D9%85%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D9%83%D8%B3-2026-%D9%88%D9%85%D8%AB%D9%84%D8%AB-%D8%B1%D9%88%D8%B3%D9%8A%D8%A7-%D9%88%D8%A7%D9%84%D8%B5%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D9%87%D9%86%D8%AF-%D9%81%D9%8A-%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%BA%D8%B1%D8%A8%D9%8A%D8%A9/ | 
+  - https://rwaqcenter.net/articles/hello-world/ | Hello World
+  - https://rwaqcenter.net/articles/hello-world/ | اقرأ المزيد ←
+  - https://rwaqcenter.net/articles/getting-started-with-nextjs/ | Getting Started with Next.js
+  - https://rwaqcenter.net/articles/getting-started-with-nextjs/ | اقرأ المزيد ←
+  - https://rwaqcenter.net/articles/migrating-from-wordpress/ | Migrating from WordPress
+  - https://rwaqcenter.net/articles/migrating-from-wordpress/ | اقرأ المزيد ←
 - أنماط الروابط الأكثر:
-  - /category/%D9%85%D8%B5%D8%B1%D9%8A%D8%A9/ (3)
-  - /category/%D8%A5%D9%82%D9%84%D9%8A%D9%85%D9%8A-%D8%AF%D9%88%D9%84%D9%8A/ (3)
-  - /category/%D8%B4%D8%A6%D9%88%D9%86-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A%D8%A9/ (3)
-  - /category/%D8%A2%D8%B1%D8%A7%D8%A1/ (3)
-  - /articles/%D8%A7%D9%84%D9%84%D9%88%D8%A8%D9%8A-%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A-%D9%88%D9%85%D8%B1%D8%A7%D9%83%D8%B2-%D8%B5%D9%86%D8%B9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%B1-%D9%81%D9%8A-%D9%88%D8%A7%D8%B4%D9%86%D8%B7%D9%86/ (3)
-  - /articles/%D8%A7%D9%84%D8%B5%D9%8A%D9%86-%D9%88%D8%A3%D8%B2%D9%85%D8%A9-%D8%B3%D8%AF-%D8%A7%D9%84%D9%86%D9%87%D8%B6%D8%A9-%D9%88%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%B5%D8%B1%D8%A7%D8%B9-%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D9%8A/ (3)
-  - /articles/%D8%AA%D8%AD%D8%A7%D9%84%D9%81-%D9%85%D9%83%D8%A9-%D9%88%D8%A5%D8%B9%D8%A7%D8%AF%D8%A9-%D8%AA%D8%B4%D9%83%D9%8A%D9%84-%D8%A7%D9%84%D8%AA%D8%AD%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9-%D9%88%D8%AD%D8%AF%D9%88%D8%AF-%D8%AA%D8%A3%D8%AB%D9%8A%D8%B1%D9%87-%D8%A7%D9%84%D8%AC%D9%8A%D9%88-%D8%A5%D8%B3%D8%AA%D8%B1%D8%A7%D8%AA%D9%8A%D8%AC%D9%8A/ (3)
-  - /articles/%D8%A7%D9%84%D8%AC%D8%BA%D8%B1%D8%A7%D9%81%D9%8A%D8%A7-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B3%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A-%D9%88%D8%AA%D9%86%D8%A7%D9%81%D8%B3-%D8%A7%D9%84%D9%82%D9%88%D9%89-%D8%A7%D9%84%D8%B9%D8%B8%D9%85%D9%89/ (3)
-  - /articles/%D8%A7%D9%84%D8%B3%D8%AF%D9%88%D8%AF-%D8%A7%D9%84%D8%A5%D8%AB%D9%8A%D9%88%D8%A8%D9%8A%D8%A9-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9-%D9%88%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%A3%D9%85%D9%86-%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D9%8A-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D9%88%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86/ (3)
   - / (2)
+  - /articles/hello-world/ (2)
+  - /articles/getting-started-with-nextjs/ (2)
+  - /articles/migrating-from-wordpress/ (2)
+  - /category/%D9%85%D8%B5%D8%B1%D9%8A%D8%A9/ (1)
+  - /category/%D9%85%D8%AD%D9%84%D9%8A%D8%A9/ (1)
+  - /category/%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9/ (1)
+  - /category/%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9/ (1)
+  - /category/%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8/ (1)
+  - /category/%D8%A5%D9%82%D9%84%D9%8A%D9%85%D9%8A-%D8%AF%D9%88%D9%84%D9%8A/ (1)
 - عينة روابط:
-  - https://rwaqcenter.net/articles/%D9%82%D9%85%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D9%83%D8%B3-2026-%D9%88%D9%85%D8%AB%D9%84%D8%AB-%D8%B1%D9%88%D8%B3%D9%8A%D8%A7-%D9%88%D8%A7%D9%84%D8%B5%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D9%87%D9%86%D8%AF-%D9%81%D9%8A-%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%BA%D8%B1%D8%A8%D9%8A%D8%A9/ | 
-  - https://rwaqcenter.net/articles/%D9%82%D9%85%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D9%83%D8%B3-2026-%D9%88%D9%85%D8%AB%D9%84%D8%AB-%D8%B1%D9%88%D8%B3%D9%8A%D8%A7-%D9%88%D8%A7%D9%84%D8%B5%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D9%87%D9%86%D8%AF-%D9%81%D9%8A-%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%BA%D8%B1%D8%A8%D9%8A%D8%A9/ | قمة البريكس 2026 ومشهد تنامي العلاقات بين دول التك
-  - https://rwaqcenter.net/articles/%D9%85%D8%B3%D9%84%D9%85%D9%88-%D8%A7%D9%84%D9%87%D9%86%D8%AF-%D8%A8%D9%8A%D9%86-%D8%A3%D8%B2%D9%85%D8%A9-%D8%A7%D9%84%D9%87%D9%88%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%AD%D9%82%D9%88%D9%82-%D9%88%D9%85%D8%AE%D8%A7%D8%B7%D8%B1-%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D9%87%D8%A7%D8%AF/ | بلا وطن أو هوية.. 200 مليون مسلم في الهند على حافة
-  - https://rwaqcenter.net/category/%D9%85%D8%B5%D8%B1%D9%8A%D8%A9/ | شئون مصرية 103 مقال
-  - https://rwaqcenter.net/category/%D8%A5%D9%82%D9%84%D9%8A%D9%85%D9%8A-%D8%AF%D9%88%D9%84%D9%8A/ | شئون إقليمية ودولية 679 مقال
-  - https://rwaqcenter.net/category/%D8%B4%D8%A6%D9%88%D9%86-%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A%D8%A9/ | شئون اقتصادية 133 مقال
-  - https://rwaqcenter.net/category/%D8%A2%D8%B1%D8%A7%D8%A1/ | تقارير وآراء 160 مقال
+
+## https://binothaimeen.net
+- الحالة: 200 ← https://binothaimeen.net/
+- العنوان: الموقع الرسمي لفضيلة الشيخ / محمد بن صالح بن عثيمين رحمة الله تعالى
+- sitemap.xml: متاح (35184 رابط) — https://binothaimeen.net/ar/voice_library/lessonDetails/%D9%88%D8%AC%D9%88%D8%A8%20%D8%A7%D9%84%D8%B5%D9%88%D9%85%20%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B0%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D8%A8%D9%8A%D8%AD%D8%A9%20%D9%84%D9%84%D9%81%D8%B7%D8%B1/%D8%AD%D9%83%D9%85%20%D8%B5%D9%88%D9%85%20%D9%85%D9%86%20%D9%84%D8%A7%20%D9%8A%D8%B5%D9%84%D9%8A%20/000083d0-a741-476c-8c36-953fe93fa1eb ، https://binothaimeen.net/ar/voice_library/lessonDetails/%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D8%B7%20%D8%B1%D9%82%D9%85%20%5B26%5D/%D8%AD%D9%83%D9%85%20%D8%B5%D9%88%D9%85%20%D9%85%D9%86%20%D9%84%D8%A7%20%D9%8A%D8%B5%D9%84%D9%8A%20/000083d0-a741-476c-8c36-953fe93fa1eb ، https://binothaimeen.net/ar/voice_library/lessonDetails/%D9%83%D8%AA%D8%A7%D8%A8%20%D9%81%D8%B6%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86/%D9%83%D8%AA%D8%A7%D8%A8%20%D9%81%D8%B6%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20-%202/0001b520-b38a-4487-ab30-21550189b582 ، https://binothaimeen.net/ar/voice_library/lessonDetails/%D8%B5%D9%84%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D9%81%D8%B1%20%D9%88%D8%A3%D8%AD%D9%83%D8%A7%D9%85%20%D8%A7%D9%84%D8%B3%D9%81%D8%B1/%D9%8A%D8%B9%D9%85%D9%84%20%D9%81%D9%8A%20%D9%82%D8%B1%D9%8A%D8%A9%20%D8%A8%D8%B9%D9%8A%D8%AF%D8%A9%20%D8%B9%D9%86%20%D8%A3%D9%87%D9%84%D9%87%20%D9%88%D9%8A%D8%B1%D8%AC%D8%B9%20%D8%A5%D9%84%D9%8A%D9%87%D9%85%20%D9%86%D9%87%D8%A7%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%20%D9%81%D9%87%D9%84%20%D9%8A%D9%82%D8%B5%D8%B1/00024e18-7290-470a-879a-2cd5e2012aee
+- خلاصات: لا توجد
+- أقسام محتملة:
+- أنماط الروابط الأكثر:
+- عينة روابط:
+
+## https://al-abbaad.com
+- الحالة: 200 ← https://al-abbaad.com/
+- العنوان: الموقع الرسمي عبد المحسن بن حمد العباد
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://al-abbaad.com/articles/ | المقالات
+  - https://al-abbaad.com/articles/607420 | من ذكرياتي عن الشيخ أبي بكر الجزائري رحمه الله
+  - https://al-abbaad.com/articles/607420 | اقرأ المزيد
+  - https://al-abbaad.com/articles/657055 | أدعية من الكتاب والسنة يُقترح الدعاء بها في قنوت ا
+  - https://al-abbaad.com/articles/036962 | وصايا نفيسة أخاطب بها ذريتي نفعهم الله وغيرهم بها
+  - https://al-abbaad.com/articles/767602 | من ذكرياتي عن حجتي الأولى عام 1370هـ
+  - https://al-abbaad.com/articles/667975 | تنبيه على خطأ في تسجيل
+  - https://al-abbaad.com/articles/667737 | لا يرد الحديث الصحيح بالعقل يا شيخ صالح المغامسي
+- أنماط الروابط الأكثر:
+  - /articles/N (7)
+  - /lecture/aqedah/kitab-attauhid?… (5)
+  - /streaming (2)
+  - / (1)
+  - /lecture/hadith (1)
+  - /lecture/feqh (1)
+  - /lecture/aqedah (1)
+  - /lecture/adab-wa-akhlaq (1)
+  - /lecture/durus-ammah (1)
+  - /speeches (1)
+- عينة روابط:
+  - https://al-abbaad.com/articles/607420 | من ذكرياتي عن الشيخ أبي بكر الجزائري رحمه الله
+  - https://al-abbaad.com/articles/607420 | اقرأ المزيد
+  - https://al-abbaad.com/articles/657055 | أدعية من الكتاب والسنة يُقترح الدعاء بها في قنوت ا
+  - https://al-abbaad.com/articles/036962 | وصايا نفيسة أخاطب بها ذريتي نفعهم الله وغيرهم بها
+  - https://al-abbaad.com/articles/767602 | من ذكرياتي عن حجتي الأولى عام 1370هـ
+  - https://al-abbaad.com/articles/667975 | تنبيه على خطأ في تسجيل
+  - https://al-abbaad.com/articles/667737 | لا يرد الحديث الصحيح بالعقل يا شيخ صالح المغامسي
+  - https://al-abbaad.com/lecture/aqedah/kitab-attauhid?type=files | 06 باب من حقّق التوحيـد دخل الجنـّة بغير حسـاب 144
+
+## https://sh-albarrak.com
+- الحالة: 200 ← https://sh-albarrak.com/
+- العنوان: الشيخ عبدالرحمن البراك
+- sitemap.xml: متاح (16 رابط) — https://sh-albarrak.com/sitemap-0.xml ، https://sh-albarrak.com/sitemaps/fatwas ، https://sh-albarrak.com/sitemaps/books ، https://sh-albarrak.com/sitemaps/articles
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://sh-albarrak.com/fatwas | الفتاوى
+  - https://sh-albarrak.com/categories/all | التصنيفات
+  - https://sh-albarrak.com/scientific-researches | مباحث علمية
+  - https://sh-albarrak.com/articles | المقالات
+  - https://sh-albarrak.com/fatwas?postTypeCategory=1 | المزيد
+  - https://sh-albarrak.com/fatwas/37120 | اسم كتاب الشيخ محمد بن صالح العثيمين في الفرائض
+  - https://sh-albarrak.com/fatwas?postTypeCategory=2 | المزيد
+  - https://sh-albarrak.com/fatwas?postTypeCategory=686 | المزيد
+  - https://sh-albarrak.com/daily-lessons?category=148 | متفرقات
+- أنماط الروابط الأكثر:
+  - /fatwas/N (12)
+  - /books-explanations/indexes/N (6)
+  - /books-explanations/lessons/N (6)
+  - /books/N (6)
+  - /fatwas?… (3)
+  - /daily-lessons/N (3)
+  - /selected-videos/N (3)
+  - /books-explanations (2)
+  - /fatwas (2)
+  - /daily-lessons (2)
+- عينة روابط:
+  - https://sh-albarrak.com/fatwas/38528 | حكم تحري بعض الأيام الفاضلة لرواية الأحاديث المسلس
+  - https://sh-albarrak.com/fatwas/38527 | هل يجوز تخصيص أحد الأبناء بالقرض لأنه ليس له وظيفة
+  - https://sh-albarrak.com/fatwas/38526 | حكم إنتاج الرسوم المتحركة والأنمي لأغراض دعوية وتر
+  - https://sh-albarrak.com/fatwas/37879 | معنى عبارة: "على نيَّاتكم تُرزقون"
+  - https://sh-albarrak.com/fatwas/37903 | حكم الانتساب إلى الشيعة والرافضة مُزاحا
+  - https://sh-albarrak.com/fatwas/37120 | اسم كتاب الشيخ محمد بن صالح العثيمين في الفرائض
+  - https://sh-albarrak.com/fatwas/28654 | لماذا كان بعض السلف يتهم نفسه إن لم يمرض
+  - https://sh-albarrak.com/fatwas/28626 | إذا نزل الإمام للسجود هل ينتظر المأموم سجوده أم يك
+
+## https://saleh.af.org.sa
+- الحالة: 200 ← https://saleh.af.org.sa/
+- العنوان: الرئيسية | صالح آل الشيخ
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://saleh.af.org.sa/ar/ftawa | الفتاوى
+- أنماط الروابط الأكثر:
+  - /ar (2)
+  - /ar/node/N (1)
+  - /ar/ftawa (1)
+  - /ar/mohadrat (1)
+  - /ar/khotab (1)
+  - /ar/news (1)
+  - /droos (1)
+  - /ar/books (1)
+  - /ar/contact (1)
+- عينة روابط:
+  - https://saleh.af.org.sa/ar/node/132 | عن الشيخ
+
+## https://alshathri.net
+- الحالة: 200 ← https://alshathri.net/
+- العنوان: الموقع الرسمي لفضيلة الشيخ الدكتور سعد بن ناصر الشثرى | الصفحة الرئيسية
+- sitemap.xml: متاح (500 رابط) — https://alshathri.net/ ، https://alshathri.net/site/page?slug=%D8%B3%D9%8A%D8%B1%D8%A9-%D8%A7%D9%84%D8%B4%D9%8A%D8%AE ، https://alshathri.net/news ، https://alshathri.net/media/drous
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://alshathri.net/fatawa/questions-answers | الفتاوى
+  - https://alshathri.net/articles | مقالات وبحوث
+  - https://alshathri.net/news?id=3&slug=%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%82-%D8%B9%D9%84%D9%89-%D9%83%D8%AA%D8%A7%D8%A8-%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%87%D8%AF-%D9%88%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%82%D8%AA%D8%B5%D8%AF | التعليق على كتاب بداية المجتهد ونهاية المقتصد
+  - https://alshathri.net/articles/view?id=44&slug=%D8%A7%D8%B3%D8%AA%D8%A6%D9%86%D8%A7%D9%81-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%D9%8A | 
+  - https://alshathri.net/articles/view?id=44&slug=%D8%A7%D8%B3%D8%AA%D8%A6%D9%86%D8%A7%D9%81-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%D9%8A | استئناف الدرس الأسبوعي
+  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | 
+  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | دروس الحرم - 1442
+  - https://alshathri.net/articles/view?id=40&slug=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD-%D9%83%D8%AA%D8%A7%D8%A8-%D9%8A%D8%B4%D8%B1%D8%AD-%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA | 
+  - https://alshathri.net/articles/view?id=40&slug=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD-%D9%83%D8%AA%D8%A7%D8%A8-%D9%8A%D8%B4%D8%B1%D8%AD-%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA | اقتراح كتاب يشرح يوم السبت
+  - https://alshathri.net/articles/view?id=39&slug=%D8%B4%D8%B1%D8%AD-%D9%85%D9%86%D8%B3%D9%83-%D8%A7%D9%84%D8%AD%D8%AC-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8 | 
+  - https://alshathri.net/articles/view?id=39&slug=%D8%B4%D8%B1%D8%AD-%D9%85%D9%86%D8%B3%D9%83-%D8%A7%D9%84%D8%AD%D8%AC-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8 | شرح منسك الحج للإمام محمد بن عبد الوهاب
+  - https://alshathri.net/media/view?id=10234&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C-%D9%85%D9%86-%D9%82%D9%88%D9%84%D9%87%3A--%28%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%A3%D9%88%D9%84%3A-%D9%81%D9%8A-%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8-%D9%88%D9%85%D8%A8%D8%A7%D8%AD%D8%AB-%D8%A7%D9%84%D8%A3%D9%82%D9%88%D8%A7%D9%84---%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D9%82%D8%A7%D9%82%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%283%29 | شرح لب الأصول | من قوله: (الكتاب الأول: في الكتاب 
+  - https://alshathri.net/media/view?id=10232&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C-%D9%85%D9%86-%D9%85%D9%82%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8--%D9%82%D9%88%D9%84%D9%87%3A-%28%D9%88%D8%A7%D9%84%D8%A5%D8%B9%D8%A7%D8%AF%D8%A9%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%281%29 | شرح لب الأصول | من مقدمة الكتاب- قوله: (والإعادة) 
+- أنماط الروابط الأكثر:
+  - /media/SLUG (17)
+  - /articles/SLUG (8)
+  - /site/SLUG (4)
+  - /SLUG (4)
+  - / (3)
+  - /news (2)
+  - /media/drous (2)
+  - /media/sounds (2)
+  - /site/contact (2)
+  - /fatawa/questions-answers (1)
+- عينة روابط:
+  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | 
+  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | دروس الحرم - 1442
+  - https://alshathri.net/media/view?id=10238&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C--%28%D8%A7%D9%84%D8%AA%D8%AE%D8%B5%D9%8A%D8%B5-%D8%8C-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%82-%D9%88%D8%A7%D9%84%D9%85%D9%82%D9%8A%D8%AF-%D8%8C-%D8%A7%D9%84%D8%B8%D8%A7%D9%87%D8%B1-%D9%88%D8%A7%D9%84%D9%85%D8%A4%D9%88%D9%84%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%287%29 | شرح لب الأصول | (التخصيص ، المطلق والمقيد ، الظاهر
+  - https://alshathri.net/media/view?id=10238&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C--%28%D8%A7%D9%84%D8%AA%D8%AE%D8%B5%D9%8A%D8%B5-%D8%8C-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%82-%D9%88%D8%A7%D9%84%D9%85%D9%82%D9%8A%D8%AF-%D8%8C-%D8%A7%D9%84%D8%B8%D8%A7%D9%87%D8%B1-%D9%88%D8%A7%D9%84%D9%85%D8%A4%D9%88%D9%84%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%287%29 | 
+  - https://alshathri.net/media/view?id=10237&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C-%28%D8%A7%D9%84%D9%86%D9%87%D9%8A-%D8%8C-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%286%29 | شرح لب الأصول | (النهي ، العام) | الدرس (6)
+  - https://alshathri.net/media/view?id=10237&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C-%28%D8%A7%D9%84%D9%86%D9%87%D9%8A-%D8%8C-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%286%29 | 
+  - https://alshathri.net/media/view?id=10236&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C-%D9%85%D9%86-%D9%82%D9%88%D9%84%D9%87%3A-%28-%D8%AA%D8%B7%D8%A8%D9%8A%D9%82-%D8%B9%D9%84%D9%89-%D8%AD%D8%B1%D9%88%D9%81-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%86%D9%8A---%D9%85%D8%B3%D8%A3%D9%84%D8%A9%3A-%D8%A7%D9%84%D8%A3%D9%85%D8%B1%D8%A7%D9%86-%D8%A5%D9%86-%D9%84%D9%85-%D9%8A%D8%AA%D8%B9%D8%A7%D9%82%D8%A8%D8%A7-%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%285%29 | شرح لب الأصول | من قوله: ( تطبيق على حروف المعاني 
+  - https://alshathri.net/media/view?id=10236&slug=%D8%B4%D8%B1%D8%AD-%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D8%B5%D9%88%D9%84-%7C-%D9%85%D9%86-%D9%82%D9%88%D9%84%D9%87%3A-%28-%D8%AA%D8%B7%D8%A8%D9%8A%D9%82-%D8%B9%D9%84%D9%89-%D8%AD%D8%B1%D9%88%D9%81-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%86%D9%8A---%D9%85%D8%B3%D8%A3%D9%84%D8%A9%3A-%D8%A7%D9%84%D8%A3%D9%85%D8%B1%D8%A7%D9%86-%D8%A5%D9%86-%D9%84%D9%85-%D9%8A%D8%AA%D8%B9%D8%A7%D9%82%D8%A8%D8%A7-%29-%7C-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%285%29 | 
+
+## https://shkhudheir.com
+- الحالة: 200 ← https://shkhudheir.com/
+- العنوان: | الموقع الرسمي لمعالي الشيخ عبد الكريم بن عبد الله الخضير - حفظه الله تعالى -
+- sitemap.xml: متاح (22192 رابط) — https://shkhudheir.com/ ، https://shkhudheir.com/1555412150 ، https://shkhudheir.com/1586325503 ، https://shkhudheir.com/168481343
+- خلاصات: /rss.xml
+- أقسام محتملة:
+  - https://shkhudheir.com/index.php/node/19737 | شرح كتاب التجريد الصريح لأحاديث الجامع الصحيح - ال
+  - https://shkhudheir.com/index.php/node/19737 | Read more about شرح كتاب التجريد الصريح لأحاديث ال
+  - https://shkhudheir.com/index.php/scientific-lesson/1146083069 | شرح كتاب الإيمان من صحيح مسلم (03)
+  - https://shkhudheir.com/index.php/scientific-lesson/794765309 | شرح كتاب الإيمان من صحيح مسلم (06)
+  - https://shkhudheir.com/index.php/scientific-lesson/1184671476 | شرح كتاب الإيمان من صحيح مسلم (07)
+  - https://shkhudheir.com/index.php/scientific-lesson/587444734 | شرح كتاب الإيمان من صحيح مسلم (08)
+  - https://shkhudheir.com/index.php/fatawa/section?id=569 | البدع
+  - https://shkhudheir.com/index.php/fatawa/section?id=381 | الأدعية
+  - https://shkhudheir.com/index.php/fatawa/section?id=316 | التفسير
+  - https://shkhudheir.com/index.php/fatawa/section?id=348 | مصطلح الحديث
+  - https://shkhudheir.com/index.php/fatawa/section?id=485 | سجود السهو
+  - https://shkhudheir.com/fatawa | صفحة الفتاوى
+  - https://shkhudheir.com/pearls/section?id=582 | الحديث وعلومه
+  - https://shkhudheir.com/faeda/21893 | اختصار (صلى الله عليه وسلم) في النطق والكتابة
+- أنماط الروابط الأكثر:
+  - /?… (10)
+  - /index.php/content/N (8)
+  - /series/N (8)
+  - /index.php/scientific-lesson/N (6)
+  - /index.php/series/N (5)
+  - /index.php/fatawa/N (5)
+  - /index.php/fatawa/section?… (5)
+  - /index.php/node/N (4)
+  - /index.php/publication/N (4)
+  - /index.php/fatwa/N (4)
+- عينة روابط:
+  - https://shkhudheir.com/1586325503 | عن الشيخ
+  - https://shkhudheir.com/1555412150 | عن الموقع
+  - https://shkhudheir.com/publication/25591/download | 
+  - https://shkhudheir.com/index.php/pearls-of-benefits/1752945835 | خطر الركون إلى الأمل وترك العمل
+  - https://shkhudheir.com/index.php/pearls-of-benefits/1752945835 | Read more about خطر الركون إلى الأمل وترك العمل
+  - https://shkhudheir.com/index.php/series/1775116188 | التعليق على الموافقات
+  - https://shkhudheir.com/index.php/series/1775116188 | Read more about التعليق على الموافقات
+  - https://shkhudheir.com/index.php/node/22623 | منصور بن يونس البهوتي (ت: ١٠٥١ هـ)
+
+## https://saadalkhathlan.com
+- الحالة: 200 ← https://saadalkhathlan.com/
+- العنوان: الصفحة الرئيسية - موقع الشيخ  أ.د سعد بن تركي الخثلان
+- sitemap.xml: متاح (11 رابط) — https://saadalkhathlan.com/sitemap-0.xml ، https://saadalkhathlan.com/sitemaps/fatwas ، https://saadalkhathlan.com/sitemaps/scientific-series-lessons ، https://saadalkhathlan.com/sitemaps/lectures
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://saadalkhathlan.com/fatwas | فتاوى
+  - https://saadalkhathlan.com/categories/all | تصنيفات
+  - https://saadalkhathlan.com/categories/all | categories التصنيفات
+  - https://saadalkhathlan.com/fatwas?topicCategory=204 | النوازل المعاصرة
+  - https://saadalkhathlan.com/fatwas?fiqhiCategory=140 | الربا والصرف
+  - https://saadalkhathlan.com/fatwas?topicCategory=7 | القرآن وعلومه
+  - https://saadalkhathlan.com/fatwas?topicCategory=238 | الأدعية والأذكار
+  - https://saadalkhathlan.com/fatwas/47591 | أفضل كتاب في أذكار النوم
+  - https://saadalkhathlan.com/fatwas?fiqhiCategory=161 | الوقف
+  - https://saadalkhathlan.com/scientific-series/indexes/47137 | شرح كتاب الأدب من صحيح البخاري
+  - https://saadalkhathlan.com/scientific-series/lessons/47136 | (1) كتاب الأدب- من قوله: "باب: قول الله تعالى: {وَ
+  - https://saadalkhathlan.com/scientific-series/indexes/25 | التعليق على كتاب السلسبيل في شرح الدليل
+  - https://saadalkhathlan.com/scientific-series/lessons/47037 | (96) كتاب الشهادات- من قوله: "ومتى وجد الشرط بأن ب
+  - https://saadalkhathlan.com/fatwas?fiqhiCategory=66 | سجود السهو
+  - https://saadalkhathlan.com/speeches?topicCategory=200 | الرقائق
+  - https://saadalkhathlan.com/speeches?topicCategory=208 | العلم والدعوة
+  - https://saadalkhathlan.com/lectures?topicCategory=218 | الفضائل
+  - https://saadalkhathlan.com/videos?topicCategory=200 | الرقائق
+  - https://saadalkhathlan.com/videos?fiqhiCategory=68 | صلاة التطوع
+  - https://saadalkhathlan.com/videos?topicCategory=238 | الأدعية والأذكار
+- أنماط الروابط الأكثر:
+  - /fatwas/N (17)
+  - /fatwas?… (6)
+  - /videos/N (6)
+  - /speeches/N (4)
+  - /lectures/N (4)
+  - /wakf-manarat-alhuda (3)
+  - /scientific-series/lessons/N (3)
+  - /videos?… (3)
+  - /quotations/N (3)
+  - /categories/all (2)
+- عينة روابط:
+  - https://saadalkhathlan.com/fatwas/47485 | ما المخرج الشرعي لشراء الذهب إلكترونيًّا؛ لضمان ال
+  - https://saadalkhathlan.com/fatwas?topicCategory=204 | النوازل المعاصرة
+  - https://saadalkhathlan.com/fatwas?fiqhiCategory=140 | الربا والصرف
+  - https://saadalkhathlan.com/fatwas/48739 | 
+  - https://saadalkhathlan.com/fatwas/48739 | أهمية الورد القرآني اليومي للمسلم
+  - https://saadalkhathlan.com/fatwas/47462 | 
+  - https://saadalkhathlan.com/fatwas/47462 | أفضل وقتٍ لقراءة آخر آيتين من سورة البقرة
+  - https://saadalkhathlan.com/fatwas?topicCategory=238 | الأدعية والأذكار
+
+## https://alhalaby.com
+- الحالة: 200 ← https://alhalaby.com/
+- العنوان: 
+- sitemap.xml: متاح (1 رابط) — https://alhalaby.com/lander
+- خلاصات: لا توجد
+- أقسام محتملة:
+- أنماط الروابط الأكثر:
+- عينة روابط:
+
+## https://saaid.org
+- الحالة: 200 ← https://saaid.org/
+- العنوان: صيد الفوائد - الصفحة الرئيسية
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://saaid.org/arabic/ | مقالات
+  - https://saaid.org/bahoth/ | بحوث علمية
+  - https://saaid.org/arabic/index.htm | مقالات
+  - https://saaid.org/Doat/aldgithr/246.htm | مكانة كتاب الأدب المفرد للبخاري
+  - https://saaid.org/Doat/aldgithr/d249.pdf | المستندات الكتابية وقوتها في الإثبات
+  - https://saaid.org/aldawah/index5.htm | رسائل ومقالات دعوية
+  - https://saaid.org/bahoth/index.htm | بحوث علمية
+- أنماط الروابط الأكثر:
+  - /Doat/aldgithr/dN.pdf (7)
+  - /Doat/alshwairek/N.htm (5)
+  - /Doat/aldgithr/N.htm (4)
+  - /afkar/N.htm (4)
+  - / (2)
+  - /fawaed/index.htm (2)
+  - /alminbar/index.htm (2)
+  - /mktarat/alalm/index.htm (2)
+  - /Doat/ahmadotibi/N.htm (2)
+  - /mohamed/ (1)
+- عينة روابط:
+  - https://saaid.org/Doat/aldgithr/246.htm | مكانة كتاب الأدب المفرد للبخاري
+  - https://saaid.org/Doat/alshwairek/666.htm | أبرياء أظهرُ الله براءتهم
+  - https://saaid.org/Doat/alshwairek/641.htm | الصدقة على النفس كل يوم
+  - https://saaid.org/Doat/aldgithr/245.htm | «هل تنشط العلاقة الزوجية الذهن؟ من تجارب العلماء إ
+  - https://saaid.org/Doat/alshwairek/665.htm | من أقوال السلف في إثبات عذاب القبر ونعيمه
+  - https://saaid.org/Doat/alshwairek/664.htm | من أقوال السلف في السحر
+  - https://saaid.org/Doat/alshwairek/663.htm | معاني أسماء الله الحسنى من أقوال العلامة ابن القيم
+  - https://saaid.org/Doat/aldgithr/d264.pdf | عن والدي (سعد بن صالح ابن دغيثر ) أحدثكم
+
+## https://alalbany.net
+- الحالة: تعذر (fetch failed)
+
+## https://salehalosaimi.com
+- الحالة: تعذر (fetch failed)
