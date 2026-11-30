@@ -1964,6 +1964,7 @@ function vAdmin(q){const tab=q.t||(Cloud.role==="admin"||GH.token?"health":"book
  ${admGrid(T_,tab,!q.t)}<div style="margin-top:10px">${body}</div>
  <p class="note">${GH.on?"أنت في وضع الإدارة المباشرة: احذر، فالتعديلات تُنشر للجميع.":"بدون مفتاح المشرف لا يستطيع أحد تغيير المكتبة المنشورة من هذه الصفحة؛ ما يُضاف يبقى على هذا الجهاز حتى يُرفع ملف التحديث."}</p>`);
  $("#adm").onchange=e=>{S.admin=e.target.checked;saveS()};
+ if(tab==="tafrigh"&&(q.cont||q.sharh||q.aid)){const F=document.querySelector('[data-form="addtfg"]');if(F){["cont","aid","sharh"].forEach(k=>{if(q[k]&&F.elements[k]&&[...F.elements[k].options||[]].some(o=>o.value===q[k]))F.elements[k].value=q[k]});const n=document.createElement("p");n.className="note";n.textContent="مُعبَّأ من مشروع الشرح: الكتاب المشروح"+(q.cont?" وتكملة السلسلة":"")+(q.aid?" والشيخ":"")+"؛ ارفع التفريغ أو الصقه ثم احفظ.";F.prepend(n)}}
  const impf=$("#impf");if(impf)impf.onchange=async e=>{try{await applyUpdate(JSON.parse(await e.target.files[0].text()));alert("تم الاستيراد");route()}catch(x){alert("ملف غير صالح")}};
  const ig=$("#impgo");if(ig)ig.onclick=importArticles;if(tab==="corr"&&Cloud.staff())corrList();if(tab==="notify"&&Cloud.staff())bcList();if(tab==="struct")wireStruct()}
 async function newAuthor(fd,key,col){let aid=fd.get(key);if(aid!=="__new")return aid;const n=String(fd.get(key+"new")||"").trim();if(!n)throw new Error("اكتب اسم المؤلف الجديد");
