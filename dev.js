@@ -65,7 +65,7 @@ const DEV = (() => {
   // لوحة التشغيل (#/ops): حالة كل مهمة آلية (آخر تشغيل من GitHub Actions)، والمفاتيح، وطابور التحويل والتدقيق، والنشر
   async function ops() {
     if (!(Cloud.role === "admin" || GH.token)) return view('<div class="note">لوحة التشغيل للمدير.</div>');
-    view(`<div class="cmhero"><div><h2>لوحة التشغيل</h2><p>حالة المهام الآلية والمفاتيح وطابور الكتب في مكان واحد. تُحدَّث عند فتح الصفحة.</p></div></div>
+    view(`<div class="cmhero"><div>${SecDef.head("dev")}</div></div>
       <div class="row"><a class="btn s" href="#/admin">الخدمات والمفاتيح (الإيقاف والتشغيل)</a><a class="btn s" href="https://github.com/${esc(CFG.repo || "dawah-library/sdsl-library")}/actions" target="_blank" rel="noopener">صفحة المهام في GitHub</a><a class="btn s" href="#/sitestudy">دراسة الموقع ومقارنته</a><button class="btn s" data-act="opsre">تحديث</button></div>
       <div class="stgrid" id="opsk"><p class="mut">…</p></div><h3>المهام الآلية</h3><div id="opsw" class="mut">جارٍ التحميل…</div>`);
     const J = u => fetch(u + (u.includes("?") ? "&" : "?") + "fresh=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null), repo = CFG.repo || "dawah-library/sdsl-library", ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 60 ? toAr(m) + " د" : m < 2880 ? toAr(Math.round(m / 60)) + " س" : toAr(Math.round(m / 1440)) + " يوم"; };

@@ -39,7 +39,7 @@ const VIDX = (() => {
     const adm = may(), [L, DX] = await Promise.all([list(true), adm ? getj("data/video/drafts/_index.json", {}) : {}]), bid = q.b;
     if (q.d && adm) return montage(q.d, q.r);
     const vids = Object.entries(L).flatMap(([id, l]) => l.map((v, k) => Object.assign({ id, k }, v))).filter(v => (v.ok || adm) && (!bid || v.id === bid) && !GONE.has(v.f)).reverse();
-    view(`<div class="cmhero"><div><h2>🎬 مراجعات الكتب بالفيديو</h2><p>استعراض الكتب في فيديوهات تعليمية: ملخصها، ومراجعتها، ومميزاتها ومنهجها، وقراءة نقدية منصفة لها، والحديث عن بعض أبوابها؛ تعدّها إدارة المكتبة ومن تفوّضه، للمشاهدة والتنزيل والمشاركة.</p></div></div>
+    view(`<div class="cmhero"><div>${SecDef.head("video")}</div></div>
       ${adm ? `<details class="card"${bid ? " open" : ""}><summary><b>＋ إعداد فيديو جديد</b></summary><form id="vidf" data-form="noop" class="vidform">
         <label>أو اختر درسًا من سلاسل الطلائع (الأساس والبنيان) <small class="mut">— فهرس الدروس: data/video/lessons.json</small></label><div class="row" id="vidles"><select id="vls" style="flex:1"><option value="">…جارٍ تحميل فهرس الدروس</option></select><select id="vll" style="flex:2" disabled><option value="">اختر السلسلة أولًا</option></select></div><div id="vlinfo" class="mut"></div>
         <label>الكتاب أو المقال</label><input name="t" autocomplete="off" value="${esc(bid && B(bid) ? (B(bid).setTitle || B(bid).title) : "")}" placeholder="اكتب جزءًا من اسم الكتاب أو المقال ثم اختره" required><div id="vidsug" class="vidsug" hidden></div>

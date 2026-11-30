@@ -21,7 +21,7 @@ const qcol = bid => { const b = B(bid); return !b ? "" : b.type === "fatwa" || b
 
 async function vQA(q, bid) {
   const f = q.c || "", s = q.q || "";
-  view(`<div class="cmhero qa"><div><h2>سؤال وجواب من الكتب</h2><p>أسئلة وأجوبتها بنصها كما وردت في كتب المكتبة وفتاواها: «س… ج…»، و«فإن قيل… قيل»، و«سُئل… فأجاب»، والأبواب المعنونة بسؤال. كل جواب منقول بلفظه مع موضعه في الكتاب، والجواب دائمًا بنص المصدر لا بصياغة الذكاء الاصطناعي؛ وما صيغ سؤاله آليًا من كتب الدعوة ومقالاتها يُعلَّم بذلك.</p></div>
+  view(`<div class="cmhero qa"><div>${SecDef.head("qa")}</div>
   <div class="row"><button class="btn" data-act="qaexp">⇩ تصدير المختار (<span id="qasel">${toAr(QA.sel.size)}</span>)</button></div></div>
   <form class="stepper" data-form="qasearch"><input name="q" type="search" value="${esc(s)}" placeholder="ابحث في الأسئلة: الصلاة، التوبة، البدعة…" aria-label="ابحث في الأسئلة"><button class="btn p">بحث</button></form>
   <div class="tabs" role="tablist">${[["", "الكل"], ["dawah", "كتب الدعوة"], ["fatwa", "الفتاوى"], ["turath", "المكتبة العامة"]].concat(isAdmin() ? [["flag", "🚩 علّمها التدقيق"]] : []).map(([v, l]) => `<a role="tab" aria-selected="${f === v}" href="#/qa${v || s ? "?" + new URLSearchParams(Object.assign(v ? { c: v } : {}, s ? { q: s } : {})) : ""}">${l}</a>`).join("")}</div>
