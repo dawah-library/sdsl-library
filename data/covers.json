@@ -1,7 +1,10 @@
 {
 "note": "يولّده tools/covers.py (covers.yml)",
 "ids": [
+"adabkatib",
 "adabmufrad",
+"ajurriakhlaq",
+"ajurrisharia",
 "alfiyya",
 "arbain",
 "barbahari",
@@ -36,11 +39,13 @@
 "p2bbce0f0",
 "p2d64fddf",
 "p32658dc3",
+"p39243190",
 "p3b398246",
 "p3d940679",
 "p3f8e091b",
 "p4289f23d",
 "p472490cc",
+"p4fcc8ab9",
 "p51d75bb3",
 "p58ad4ba3",
 "p59c75278",
@@ -74,11 +79,16 @@
 "peb296fa1",
 "pf2a3a079",
 "rafmalam",
+"rawdmurbi",
+"risala",
 "riyad",
+"sharhtahawiyya",
+"shudhur",
 "siyasa",
 "tawhid",
 "ubudiyya",
 "umda",
+"umdafiqh",
 "wabil",
 "waraqat",
 "wasitiyya"
@@ -86,11 +96,13 @@
 "page": {},
 "skip": [],
 "bw": [
-"furqanawliya",
-"jamibayan",
-"jawabkafi",
-"p0889f01d",
-"wabil"
+"adabkatib",
+"ajurriakhlaq",
+"ajurrisharia",
+"rawdmurbi",
+"sharhtahawiyya",
+"shudhur",
+"umdafiqh"
 ],
 "manual": [],
 "v": {
@@ -174,6 +186,16 @@
 "wabil": "6b0451ef",
 "jamibayan": "6b0451f0",
 "p233d2641": "6b0451f3",
-"p0889f01d": "6b0451f4"
+"p0889f01d": "6b0451f4",
+"ajurrisharia": "6b0d97a3",
+"ajurriakhlaq": "6b0d97a5",
+"sharhtahawiyya": "6b0d97a6",
+"umdafiqh": "6b0d97a8",
+"risala": "6b0d97a9",
+"rawdmurbi": "6b0d97ab",
+"adabkatib": "6b0d97ad",
+"shudhur": "6b0d97ae",
+"p4fcc8ab9": "6b0d97b0",
+"p39243190": "6b0d97b1"
 }
 }
