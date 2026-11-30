@@ -293,6 +293,11 @@ const HDS = (() => {
   let JW = null; const jwget = () => JW || (JW = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-u.json").then(r => r.json()).then(j => { JWT = j.topics || []; return j.items || []; }).catch(() => [])); let JWT = [], JWNO = {};
   const jwTxt = x => honor(`${x.title}\n\n${x.matn}\n\n${x.rawi ? "الراوي: " + x.rawi + "\n" : ""}${x.tk}`) + `\n\n${SITENAME} • ${x.src || "الأربعون النووية"}، الحديث ${toAr(x.dn || x.n)}`;
   let JS = null; const jsget = () => JS || (JS = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-sharh.json").then(r => r.json()).catch(() => ({})));
+  // الثبوت وسبب الإدراج من القائمة الواحدة (jawami-list.json): لا درجة بلا مصدر مسمّى، وما لم يُتحقق منه يُوسم بذلك صراحة
+  let JL = null; const jlget = () => JL || (JL = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-list.json").then(r => r.json()).then(j => { const m = {}; (j.items || []).forEach(x => { m[x.n] = x; }); return m; }).catch(() => ({})));
+  const jlHtml = x => { if (!x || !x.basis) return ""; const b = x.basis, gr = (b.grades || []).map(g => `${esc(g.by)}: ${esc(g.g)} (${esc(g.book)}${g.no ? "، " + toAr(g.no) : ""})`).join("؛ ");
+    const th = b.k === "unverified" ? "لم يُتحقق من درجته عندنا بعد" : esc(b.t || "") + (gr ? " — " + gr : "");
+    return `<p class="mut jwb"><b>الثبوت:</b> ${th}${x.source_choice ? ` • <b>سبب الإدراج:</b> ${esc(x.source_choice)}` : ""}</p>`; };
   let JM = null; const jmget = () => JM || (JM = fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/jawami-merge.json").then(r => r.json()).catch(() => ({})));
   const JSEC = [["gh", "شرح غريب الكلمات"], ["ij", "الشرح الإجمالي"], ["tf", "الشرح التفصيلي"], ["fw", "الهدايات والفوائد"]];
   const zcite = z => { const h = `<b>${esc(z.w)}</b>، <a class="cite" href="#/book/${z.id}/${z.pg}">${esc(z.bk)}، ${esc(z.loc)}</a>`; return typeof citeBox === "function" ? citeBox(h) : ` <small>(${h})</small>`; };
@@ -308,7 +313,7 @@ const HDS = (() => {
   const jwShr = (x, jb, bk, pg) => `${(x.sb || []).length ? `<div class="jwsb"><b>شرح موجز</b>${x.sb.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(jb || x.jbook)}، ${esc(z.p)})</span></p>`).join("")}</div>` : ""}${x.sn ? `<p class="mut">${esc(x.sn)}</p>` : ""}${(x.sd || []).length > 1 || (bk && (x.sd || []).length) ? `<details class="jwsd"><summary><b>شرح تفصيلي</b> <span class="mut">(${bk ? "من كلام السعدي" : "من كلام ابن رجب"}، بنصه)</span></summary>${x.sd.map(z => `<p>${esc(z.t)} <span class="mut">(${esc(z.p)})</span></p>`).join("")}</details>` : ""}${bk ? `<p class="mut"><a href="#/book/${bk}/${pg}">اقرأ شرح السعدي كاملًا</a></p>` : x.jp ? `<p class="mut"><a href="#/book/jamiulum/${x.jp}">اقرأ شرح ابن رجب كاملًا (${esc(x.jbook)})</a></p>` : ""}`;
   const hz = t => sym(esc(honor(t)));  // الترضي بصيغته الصحيحة لكل صحابي (من رمز النص نفسه) مرسومًا لا حرفًا مركبًا
   async function jawamiView(q) {
-    const D = await jwget(), TT = await jtget(), SH = await jsget(), MG = await jmget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
+    const D = await jwget(), TT = await jtget(), SH = await jsget(), MG = await jmget(), JLM = await jlget(); if (!D.length) return '<p class="mut">تعذّر تحميل جوامع الكلم.</p>';
     const grp = JWT.map((g, i) => [g, D.filter(x => x.tp === i + 1)]).filter(z => z[1].length); let c_ = 0; grp.forEach(z => z[1].forEach(x => { JWNO[x.n] = ++c_; }));
     return `<section class="jwhero"><h2>جوامع الكلم</h2><p>الأحاديث القليلة اللفظ الكثيرة المعنى، وكليات الشريعة التي تدور عليها الأحكام. جُمعت من الأربعين النووية وتتمة ابن رجب وجوامع الأخبار للسعدي في قسم واحد مرتّب بحسب الموضوعات، ولا يتكرر فيه حديث.</p><p class="mut">${toAr(D.length)} حديثًا في ${toAr(grp.length)} موضوعًا. لكل حديث: عنوان، الراوي، العزو المختصر، المصدر، وشرح العلماء بنصه.</p></section>
     ${jtHtml(TT)}
@@ -317,6 +322,7 @@ const HDS = (() => {
       <p class="hdm">${hz(x.matn)}</p>
       <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${hz(x.rawi)} • ` : ""}<b>العزو:</b> ${hz(x.tk)}</p>
       <p class="mut">المصدر: ${x.nolink ? esc(x.src) : `<a href="#/book/${x.bk || "arbain"}/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a>`}${x.alt ? ` • وعند السعدي: <a href="#/book/${x.alt.bk}/${x.alt.page}">${esc(x.alt.title)}</a>` : ""}</p>
+      ${jlHtml(JLM[x.n])}
       ${MG[x.n] ? jmHtml(MG[x.n]) : (SH[x.n] ? jsHtml(SH[x.n]) : "")}
       <div class="row"><button class="btn s" data-act="jwcopy" data-n="${x.n}">نسخ</button><button class="btn s" data-act="jwshare" data-n="${x.n}">مشاركة</button></div></article>`).join("")}`).join("")}`;
   }
