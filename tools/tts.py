@@ -360,16 +360,21 @@ def speak_gemini(text, voice, path, style=""):
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", data=body, headers={"content-type": "application/json", "x-goog-api-key": k})
             j = _j.load(urllib.request.urlopen(req, timeout=300))
             pcm = base64.b64decode(j["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-            try:  # يقص دفقة التشويش «تش» التي يضيفها Gemini في آخر المقطع (tools/audio_tail.py)
-                import struct as _st; from audio_tail import find_cut
+            try:  # يقص تشويش الختام الذي يضيفه Gemini في آخر المقطع: دفقة «تش» أو ذيل ضوضائي متلاشٍ (tools/audio_tail.py)
+                import struct as _st; from audio_tail import find_cut, find_decay_cut
                 _x = _st.unpack("<%dh" % (len(pcm) // 2), pcm[:len(pcm) // 2 * 2]); _x = [v / 32768 for v in _x[-24000 * 10:]]
-                _t = find_cut(_x, 24000)
-                if _t is not None: pcm = pcm[:2 * (len(pcm) // 2 - len(_x) + int(_t * 24000))]
+                _cuts = [t for t in (find_cut(_x, 24000), find_decay_cut(_x, 24000)) if t is not None]
+                if _cuts: pcm = pcm[:2 * (len(pcm) // 2 - len(_x) + int(min(_cuts) * 24000))]
             except Exception: pass
             with tempfile.NamedTemporaryFile(suffix=".pcm", delete=False) as f: f.write(pcm)
             af = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.4,areverse,loudnorm=I=-18:TP=-1.5:LRA=9"
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", f.name, "-af", af, "-ar", "24000", "-b:a", "48k", path], check=True)
             os.unlink(f.name)
+            _d = mp3_secs(path)
+            if _d and _d > 1.0:  # تلاشٍ ناعم في آخر المقطع يستر أي بقية حافة ويمنع القطع الفجائي
+                _f2 = path + ".fade.mp3"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-af", "afade=t=out:st=%.3f:d=0.25" % max(0, _d - 0.25), "-b:a", "48k", _f2], check=True)
+                os.replace(_f2, path)
             secs, want = mp3_secs(path) or 0, len(text) * SECS_PER_CHAR
             if want > 20 and (secs > want * 1.9 + 8 or secs < want * 0.35):  # زيادة كلام أو تكرار أو قطع: يُعاد بالنموذج التالي
                 err = RuntimeError("طول المقطع %.0f ث غير متناسب مع نصه (المتوقع نحو %.0f ث)" % (secs, want)); continue
