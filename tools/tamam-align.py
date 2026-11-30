@@ -52,3 +52,28 @@ for pi, qi, q in ents:
 os.makedirs("data/takhrij", exist_ok=True)
 json.dump({"entries": out, "stats": dict(st, total=len(ents))}, open("data/takhrij/albani-tamam.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(dict(st), len(ents))
+
+# ——— دروس الشرح الصوتية: صفحة الدرس ← صفحات فقه السنة التي يقرؤها الشيخ (بالمنقول بين «» أو بعد «قال») ———
+cat = json.load(open("data/catalog.json", encoding="utf-8"))["books"]
+SH = {}
+for b in cat:
+    if not (b.get("tfauto") and b.get("matn") == "فقه السنة"): continue
+    pages = json.load(open("data/books/%s.json" % b["id"], encoding="utf-8"))["pages"]; M = {}
+    for i, t in enumerate(pages):
+        got = []
+        for q in re.findall(r"«([^»]{40,})»", t.replace("%%", " ")):
+            G = grams(nz(q)[:50])
+            if len(G) < 4: continue
+            c = collections.Counter()
+            for x in G:
+                for k in inv.get(x, ()): c[k] += 1
+            top = c.most_common(2)
+            if not top: continue
+            k, s1 = top[0]; s2 = top[1][1] if len(top) > 1 else 0
+            if s1 / len(G) >= 0.6 and not (s2 and s1 - s2 < max(2, 0.15 * s1)): got.append([P[k][0], P[k][1]])
+        if got: M[str(i + 1)] = sorted({tuple(g) for g in got})
+        M = {k: [list(x) for x in v] for k, v in M.items()}
+    SH[b["id"]] = M
+o = json.load(open("data/takhrij/albani-tamam.json", encoding="utf-8")); o["sharh"] = SH
+json.dump(o, open("data/takhrij/albani-tamam.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print({k: len(v) for k, v in SH.items()})
