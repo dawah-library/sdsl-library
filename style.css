@@ -2485,3 +2485,21 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .tag.warn{background:#fff1e6;color:#8a3b00;border:1px solid #f0c9a6}[data-theme="dark"] .tag.warn{background:#3a2414;color:#f5c9a0;border-color:#6b4524}
 
 .hjl{font-size:.78rem;color:var(--mut);margin:2px 0 6px;opacity:.85;cursor:help}.hjl:empty{display:none}
+
+/* رأس مضغوط (٣٠ نوفمبر ٢٠٢٦): الساعة والتاريخ في سطر واحد، والبحث بجوار الشعار واسم العضو */
+.hjb{font-size:.74rem;padding:4px 8px;white-space:nowrap;line-height:1.1;cursor:pointer}
+.top #acctbtn{order:3;flex:0 0 auto;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:560px){
+ .top{gap:5px 6px;padding:5px 8px;flex-wrap:wrap;align-items:center}
+ .top .backb{order:0}.top .brand{order:1;flex:0 0 auto;min-width:0}.top .brand img{width:36px;height:36px}
+ .top .hsearch{order:2;flex:1 1 0!important;min-width:0;max-width:none;margin:0!important;height:34px;padding:0 2px;align-items:center}
+ .top .hsearch input{padding:3px 8px;font-size:.84rem;min-width:0}.top .hsearch button.ic{padding:3px 6px;border:0;background:transparent}
+ .top #acctbtn{order:3;max-width:84px;padding:5px 8px;font-size:.78rem}
+ .top .tools{order:4;flex:1 1 100%;min-width:0;justify-content:flex-start;gap:4px}
+ .top .tools .clk .clkz{display:inline}.top .tools .clk,.top .tools .hjb{max-width:none;overflow:visible;text-overflow:clip}
+ body.phome .top .hsearch{display:none!important}
+}
+@media (max-width:380px){.top #acctbtn{max-width:64px}.top .tools .clk .clkz{display:none}.hjb{font-size:.7rem;padding:4px 6px}}
+@media (max-width:560px){.top .tools .hjb{flex:1 1 auto;text-align:center}.top .tools{justify-content:space-between}}
+@media (max-width:420px){.top .hsearch>button[aria-label="بحث"]{display:none}.top .hsearch input{padding:3px 10px}}
+@media (max-width:340px){.top .brand img{width:32px;height:32px}.top #acctbtn{max-width:56px;padding:4px 6px}.top .backb{padding:4px 6px}}
