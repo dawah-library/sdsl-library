@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import aigw
 
 OUT = "data/draft/hadith-tashkeel.json"
-BOOKPAGES = int(os.environ.get("BOOKPAGES", "20"))  # دفعة قياس لكتب الدعوة السلفية الممسوحة (OCR) فقط؛ تُحفظ مع المسودات تحت المفتاح books
+BOOKPAGES = int(os.environ.get("BOOKPAGES", "60"))  # دفعة قياس لكتب الدعوة السلفية الممسوحة (OCR) فقط؛ تُحفظ مع المسودات تحت المفتاح books
 N = int(os.environ.get("BATCH", "40"))
 os.makedirs("data/draft", exist_ok=True)
 db = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"items": {}}
@@ -23,7 +23,7 @@ def book_batch():
     HAR = re.compile("[\u064B-\u0652]")
     done = 0
     for b in S:
-        if done >= BOOKPAGES or time.time() - T00 > 420: break
+        if done >= BOOKPAGES or time.time() - T00 > 1200: break
         bid = b["id"]
         try: pages = json.load(open("data/books/%s.json" % bid, encoding="utf-8"))["pages"]
         except Exception: continue
@@ -34,7 +34,7 @@ def book_batch():
                 try: have |= set(json.load(open(os.path.join(d, fn), encoding="utf-8")).keys())
                 except Exception: pass
         for i, t in enumerate(pages):
-            if done >= BOOKPAGES or time.time() - T00 > 420: break
+            if done >= BOOKPAGES or time.time() - T00 > 1200: break
             key = str(i + 1)
             if key in have or key in bk.get(bid, {}) or not t or len(t) < 60: continue
             letters = len(re.findall("[\u0621-\u064A]", t))
@@ -44,11 +44,12 @@ def book_batch():
                 if len(cur) + len(ln) > 600 and cur: chunks.append(cur); cur = ""
                 cur += ("\n" if cur else "") + ln
             if cur: chunks.append(cur)
-            res = []
-            for c in chunks:
-                if len(c.strip()) < 12: res.append({"status": "skip", "src": c}); continue
+            def one(c):
+                if len(c.strip()) < 12: return {"status": "skip", "src": c}
                 r = aigw.tashkeel_two_pass(c)
-                res.append({"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"), "src": c})
+                return {"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"), "src": c, "m": [r.get("m1"), r.get("m2")]}
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(3) as ex: res = list(ex.map(one, chunks))
             sts = [r["status"] for r in res if r["status"] != "skip"]
             bk.setdefault(bid, {})[key] = {"chunks": res, "agree": sts.count("agree"), "of": len(sts), "at": time.strftime("%Y-%m-%d", time.gmtime())}
             done += 1
