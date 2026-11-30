@@ -139,11 +139,22 @@ def main():
     if os.environ.get("GITHUB_ACTIONS"):
         try:
             import subprocess
-            js = [f for f in os.listdir(R) if f.endswith(".js") and f not in ("sw.js", "config.js")]
+            js = sorted(f for f in os.listdir(R) if f.endswith(".js") and f not in ("sw.js", "config.js"))
+            ok = bad = 0
+            def mini(f, extra):
+                # esbuild يرفض الكتابة فوق ملف الإدخال نفسه: يُكتب في ملف مؤقت ثم يحلّ محله؛ وفشل ملف واحد لا يوقف البقية (يبقى كما هو)
+                tmp = os.path.join(R, f + ".min.tmp")
+                r = subprocess.run(["npx", "--yes", "esbuild@0.24.2", f, "--minify", f"--outfile={f}.min.tmp"] + extra, cwd=R, capture_output=True, timeout=120)
+                if r.returncode == 0 and os.path.getsize(tmp) > 0: os.replace(tmp, os.path.join(R, f)); return True
+                if os.path.exists(tmp): os.remove(tmp)
+                print("minify فشل:", f, (r.stderr or b"").decode("utf-8", "ignore")[:160].replace("\n", " "))
+                return False
             for f in js:
-                subprocess.run(["npx", "--yes", "esbuild@0.24.2", f, "--minify", "--charset=utf8", f"--outfile={f}"], cwd=R, check=True, capture_output=True, timeout=120)
-            subprocess.run(["npx", "--yes", "esbuild@0.24.2", "style.css", "--minify", "--outfile=style.css"], cwd=R, check=True, capture_output=True, timeout=60)
-            print(f"minify: {len(js)+1} ملفًا")
+                if mini(f, ["--charset=utf8"]): ok += 1
+                else: bad += 1
+            if mini("style.css", []): ok += 1
+            else: bad += 1
+            print(f"minify: {ok} ملفًا، فشل {bad}")
         except Exception as e: print("minify تعذر (يُنشر غير مُصغّر):", e)
     # قياس الاسترجاع بعد بناء الفهرس (المرحلة أ، tools/ask-eval.js): تُنشر النتيجة مع الموقع في data/eval/ask-eval.json. لا يُفشل البناء أبدًا.
     try:
