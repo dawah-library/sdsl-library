@@ -2524,3 +2524,5 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 #hxundo{position:fixed;bottom:76px;inset-inline:16px;z-index:95;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:0 8px 30px #0003;font-size:.9rem}
 #hxg{margin:4px auto 8px;display:block}
 .hxl{display:grid;gap:6px;margin:10px 0}
+
+.tlh .tlhflash{animation:tlhfl 1.4s ease}@keyframes tlhfl{0%,60%{background:rgba(255,200,60,.35);border-radius:10px}100%{background:transparent}}
