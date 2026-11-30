@@ -19,7 +19,7 @@ const GRP = (() => {
 
   // ———— القراءة الجماعية ————
   async function list(q) {
-    view(`<div class="cmhero"><div><h2>القراءة الجماعية</h2><p>اقرؤوا كتابًا واحدًا معًا في مدة محددة: وِرد يومي، وتسجيل حضور، وخط إنجاز مشترك.</p></div></div>
+    view(`<div class="cmhero"><div>${SecDef.head("groups")}</div></div>
     <div class="row" style="margin:10px 0"><button class="btn p" data-act="grnew">＋ ابدأ قراءة جماعية</button><button class="btn" data-act="grnew" data-req="1">اطلب من الإدارة إعلان قراءة</button></div><div id="grl" class="mut">جارٍ التحميل…</div>`);
     if (!sb()) { $("#grl").textContent = "يتطلب الاتصال بحسابات المكتبة."; return; }
     const { data, error } = await sb().from("group_reads").select("*").in("status", isAdmin() ? ["active", "requested", "done"] : ["active", "done"]).order("official", { ascending: false }).order("start_date", { ascending: false }).limit(100);
@@ -111,7 +111,7 @@ const GRP = (() => {
     (b.pages || []).forEach((p, i) => { const t = plain(p || ""), lines = t.split("\n").filter(x => x.trim()), toc = lines.filter(x => TL.test(x)).length;
       if (strip(t).replace(/\s/g, "").length < 40) return; if (lines.length > 4 && toc / lines.length > 0.4) return; out.push(i + 1); }); return out; }
   async function chList() {
-    view(`<div class="cmhero"><div><h2>تحدي القراءة</h2><p>تنافس على إتمام كتاب في مدة محددة: افتح كل صفحة واقرأها ثم علّمها ✓، والأسبق إلى الإتمام أولًا.</p></div></div>${isAdmin() ? '<button class="btn p" data-act="chnew">＋ تحدٍّ جديد</button>' : ""}<div id="chl" class="mut">جارٍ التحميل…</div>`);
+    view(`<div class="cmhero"><div>${SecDef.head("groups_2")}</div></div>${isAdmin() ? '<button class="btn p" data-act="chnew">＋ تحدٍّ جديد</button>' : ""}<div id="chl" class="mut">جارٍ التحميل…</div>`);
     if (!sb()) return;
     const { data, error } = await sb().from("challenges").select("*").order("starts_at", { ascending: false }).limit(50);
     if (error) { $("#chl").textContent = "تعذّر الاتصال بالخادم الآن؛ أعد المحاولة بعد قليل."; return; }

@@ -31,7 +31,7 @@ async function vCommunity(q) {
   if (!Members.on()) return view(`<h2>مجتمع المكتبة</h2><p class="note">مجتمع المكتبة يحتاج تفعيل قاعدة الحسابات.</p>`);
   const tabs = [["", "الأحدث"], ["top", "الأكثر تفاعلًا"], ["follow", "متابَعاتي"], ["saved", "محفوظاتي"], ["mine", "منشوراتي"], ["rules", "معايير المجتمع"]].concat(staff ? [["admin", "🛡 المراقبة"], ["reports", "🚩 البلاغات"], ["bans", "⛔ الموقوفون"]] : []);
   const set = await CM.settings(), ban = await CM.myBan();
-  view(`<div class="cmhero"><div><h2>مجتمع المكتبة</h2><p>مختارات الأعضاء من كتب المكتبة: تفاعل وعلّق وشارك واحفظ وصدّر فوائدك. النشر مقصور على نصوص الكتب بتوثيقها.</p></div>
+  view(`<div class="cmhero"><div>${SecDef.head("community")}</div>
   <div class="row">${Auth.user ? `${set.closed && !staff ? "" : `<button class="btn p" data-act="compose">✍️ انشر مختارة</button>`}<a class="btn" href="#/member/${Auth.user.id}">صفحتي</a><button class="btn" data-act="cmexport">⇩ تصدير</button><a class="btn" href="#/messages">مراسلة الإدارة</a>` : `<a class="btn p" href="#/account?m=signup&next=%23%2Fcommunity">انضم إلى المجتمع</a><a class="btn" href="#/account?next=%23%2Fcommunity">لدي حساب</a>`}</div></div>
   ${ban ? `<p class="note warnbox">⛔ أوقفت إدارة المكتبة ${ban.scope === "all" ? "مشاركتك (النشر والتعليق)" : "النشر من حسابك"}${ban.until ? " حتى " + esc(fmtDT(ban.until)) : ""}${ban.reason ? ": " + esc(ban.reason) : "."} يمكنك <a href="#/messages">مراسلة الإدارة</a>.</p>` : ""}
   ${set.closed ? `<p class="note">النشر في المجتمع متوقف مؤقتًا بقرار الإدارة، والتصفح والتفاعل متاحان.</p>` : set.premod && !staff ? `<p class="mut">تُراجع الإدارة المنشورات الجديدة قبل ظهورها للجميع.</p>` : ""}

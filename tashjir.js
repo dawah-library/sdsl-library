@@ -77,7 +77,7 @@ async function vTashjir(q, id) {
     window.__tj = { m: tree, tree, id, lvl: 3 }; tjZoom(); return;
   }
   if (!id) {
-    view(`<div class="cmhero tj"><div><h2>تشجير الكتب</h2><p>خرائط ذهنية لكتب مشايخ الدعوة توضّح بناء الكتاب وأفكاره: تشجير عام للكتاب، ومتوسط للفصول والأبواب، وتفصيلي للموضوعات ونقاطها، وكل غصن مربوط بصفحته.</p></div></div>
+    view(`<div class="cmhero tj"><div>${SecDef.head("tashjir")}</div></div>
      <h3>تشجير الكتب</h3><div id="tjbox" class="mut">جارٍ التحميل…</div>
      <details class="tjsci"><summary>خرائط العلوم من محتوى المكتبة (فهارس الكتب وتصنيف المقالات)</summary><div class="agrid">${TJ_SCI.map(([k, n]) => `<a class="acard2" href="#/tashjir/m:${k}"><span class="acov" style="${avHue(k)}"><i>🗺️</i><em>${esc(n)}</em></span><b>${esc(n)}</b><small class="mut">الكتب والمتون والمقالات</small></a>`).join("")}</div></details>`);
     const L = await TSJ.index(), staff = can("tashjir"), ids = Object.keys(L).filter(k => L[k].ok || staff);

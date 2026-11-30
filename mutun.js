@@ -86,7 +86,7 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
     const tab = q.t || (Object.keys(P()).length ? "mine" : "ladder"), l = typeof HZ !== "undefined" ? HZ.all() : [], due = typeof HZ !== "undefined" ? HZ.due(l) : [];
     const mine = d.items.filter(x => P()[x.id]);
     const tabs = `<div class="tabs" role="tablist">${[["ladder", "سلّم المتون"], ["mine", "محفوظاتي وورد اليوم"], ["add", "➕ متن من المكتبة"], ["cards", "بطاقات المراجعة"]].concat(isAdmin() ? [["admin", "إضافة متن وتصنيفه"]] : []).map(([k, t]) => `<a role="tab" aria-selected="${tab === k}" href="#/hifz?t=${k}">${t}</a>`).join("")}</div>`;
-    const head = `<div class="cmhero hz"><div><h2>حفظ المتون</h2><p>سلّم موضوعي متدرج للمتون العلمية: اختر المتن المناسب لمرحلتك، وحدّد وردك اليومي، واحفظ بطرق متنوعة (التكرار المسموع، والإخفاء التدريجي، والربط، واختبار الحفظ)، ثم ثبّته بالمراجعة القريبة والمتباعدة.</p></div>
+    const head = `<div class="cmhero hz"><div>${SecDef.head("mutun")}</div>
       <div class="row">${due.length ? `<button class="btn p" data-act="hzgo">▶ مراجعة اليوم (${toAr(due.length)})</button>` : ""}<a class="btn" href="#/hifz?t=mine">ورد اليوم</a></div></div>`;
     let body = "";
     if (tab === "ladder") {

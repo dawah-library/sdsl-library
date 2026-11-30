@@ -56,7 +56,7 @@ const FBIN = (() => {
     if (!isAdmin()) return view('<div class="note">هذه الصفحة للإدارة.</div>');
     take(); if (!SRC) { try { SRC = (await GH.get("data/sources.json")).text; SRC = JSON.parse(SRC).sources || []; } catch (e) { SRC = []; } }
     const fbs = SRC.filter(x => x.type === "facebook").sort((x, y) => x.name.localeCompare(y.name, "ar"));
-    view(`<div class="cmhero"><div><h2>جلب منشورات فيسبوك</h2><p>من صفحات المشايخ التي حددتها الإدارة، بتصفحك أنت لفيسبوك بحسابك، ثم المراجعة والنشر بالعزو ورابط المنشور.</p></div></div>
+    view(`<div class="cmhero"><div>${SecDef.head("fbin")}</div></div>
     <details class="hfold"${DATA ? "" : " open"}><summary>الطريقة الأولى: زر الجلب (على الحاسوب)</summary><div>
       <ol><li>اسحب هذا الزر إلى شريط الإشارات المرجعية في متصفحك: <a class="btn p fbbm" href="${esc(BM)}" draggable="true">⬇ جلب إلى المكتبة</a></li>
       <li>افتح صفحة الشيخ في فيسبوك وأنت داخل بحسابك، ومرّر الصفحة حتى تظهر المنشورات التي تريدها.</li><li>اضغط «جلب إلى المكتبة» من شريط الإشارات، فتُفتح هذه الصفحة بالمنشورات.</li></ol>

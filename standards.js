@@ -64,7 +64,7 @@ function stdLevels() {
   <p class="mut">ينتقل الكتاب من «نص آلي» إلى «مراجَع آليًا» تلقائيًا حين يُنهي المدقق الآلي كل صفحاته؛ و«مراجَع» و«معتمد» تضبطهما الإدارة من «إدارة المواد ← تعديل ← مستوى الاعتماد»، ويُسجَّل تاريخ الاعتماد في بطاقة الكتاب.</p>`;
 }
 function vStandards() {
-  view(`<div class="page dw"><div class="cmhero"><div><h2>دليل معايير التحرير والتوثيق</h2><p>المنهج المعتمد في مكتبة الدعوة السلفية الرقمية لتحويل الكتب ونصوصها وضبطها ومراجعتها وتوثيقها.</p></div></div>
+  view(`<div class="page dw"><div class="cmhero"><div>${SecDef.head("standards")}</div></div>
   <nav class="chips dwnav">${STD_SECS.map(([t], i) => `<a class="chip" href="javascript:void 0" data-dw="std-${i}">${esc(t)}</a>`).join("")}</nav>
   ${STD_SECS.map(([t, l], i) => `<h3 class="dwera" id="std-${i}">${toAr(i + 1)}. ${esc(t)}</h3><ol class="stdl">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`).join("")}
   ${stdLevels()}
