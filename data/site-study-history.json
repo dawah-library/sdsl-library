@@ -911,7 +911,7 @@
 "reliab": 7.0,
 "arch": 5.2,
 "seo": 5.0,
-"perf": 8.4
+"perf": 8.3
 },
 "m": {
 "books": 1759,
@@ -928,9 +928,9 @@
 "prep_avg": 65.5,
 "prep_done": 0,
 "prep_n": 60,
-"scripts": 14,
+"scripts": 15,
 "deferred": 0,
-"js_kb": 717,
+"js_kb": 718,
 "app_kb": 579,
 "fonts": 6,
 "services": 124,
@@ -944,7 +944,7 @@
 "cite": true,
 "doors": true,
 "server_search": false,
-"workflows": 106,
+"workflows": 107,
 "api": 14,
 "sw": "sdsl-v454",
 "plan_done": 5,
