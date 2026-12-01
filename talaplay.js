@@ -50,7 +50,15 @@ const TSFX = (() => {
   const toggle = () => { const m = !muted(); try { localStorage.setItem("tsfx_off", m ? "1" : "0"); } catch (e) { } return !m; };
   const btn = () => `<button class="tsfxb" data-act="tsfx" title="الأصوات" aria-label="تشغيل الأصوات أو كتمها">${muted() ? "🔇" : "🔊"}</button>` + rateBtn();
   document.addEventListener("click", e => { const el = e.target.closest("[data-act=tsfx]"); if (!el) return; const on = toggle(); document.querySelectorAll(".tsfxb").forEach(b => b.textContent = on ? "🔊" : "🔇"); if (on) bubble(); });
-  return { bubble, chime, right, wrong, done, say, text, sex, btn, muted, speak, rate };
+  // نقرات الأزرار والانتقالات (مرحة وقصيرة وخافتة): للمراحل الصغيرة (t1/t2) نغمة أعلى وأمرح. تعمل داخل ركن الطلائع فقط، وتتبع زر الكتم نفسه.
+  const young = () => { try { const T = (typeof S !== "undefined" && S.tala) || {}, k = (T.kids || []).find(x => x.id === T.cur) || (T.kids || [])[0], tr = (k && k.track) || "t2"; return tr === "t1" || tr === "t2"; } catch (e) { return true; } };
+  const tap = () => { if (muted()) return; const y = young(); tone(y ? 620 : 480, y ? 980 : 640, 0, .07, "sine", .07); if (y) tone(980, 1240, .05, .07, "triangle", .05); };
+  const nav = () => { if (muted()) return; const y = young(); [y ? 392 : 330, y ? 523 : 440, y ? 659 : 523].forEach((f, i) => tone(f, f * 1.02, i * .06, .1, "triangle", .07)); };
+  const inTala = () => /^#\/talaea/.test(location.hash);
+  let lastNav = 0;
+  document.addEventListener("click", e => { if (!inTala()) return; const el = e.target.closest("button,a,[role=button]"); if (!el || el.closest("[data-tqa],[data-tqo],[data-tqw],[data-act=tsfx],[data-act=tsrate]")) return; if (el.matches("a[href^='#/talaea']")) { lastNav = Date.now(); nav(); } else tap(); }, true);
+  window.addEventListener("hashchange", () => { if (inTala() && Date.now() - lastNav > 600) { lastNav = Date.now(); nav(); } });
+  return { bubble, chime, right, wrong, done, say, text, sex, btn, muted, speak, rate, tap, nav };
 })();
 
 const TPLAY = (() => {
