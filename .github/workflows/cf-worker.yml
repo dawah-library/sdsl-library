@@ -40,3 +40,8 @@ jobs:
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
           echo "عنوان الفحص الحي: https://dawah-uptime.$sub.workers.dev/"
           curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/dawah-uptime/schedules" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -c '.result.schedules'
+      - name: تنفيذات المشغّل المجدول (تحليلات Cloudflare)
+        run: |
+          since=$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%SZ); until=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          q=$(jq -n --arg a "$CLOUDFLARE_ACCOUNT_ID" --arg s "$since" --arg u "$until" '{query:"query($a:String!,$s:Time!,$u:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:50,filter:{scriptName:\"dawah-uptime\",datetime_geq:$s,datetime_leq:$u},orderBy:[datetime_DESC]){dimensions{datetime status eventType}sum{requests errors}}}}}",variables:{a:$a,s:$s,u:$u}}')
+          curl -s https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" -d "$q" | jq -c '(.errors // empty), [.data.viewer.accounts[0].workersInvocationsAdaptive[]?|{t:.dimensions.datetime,s:.dimensions.status,e:.dimensions.eventType,n:.sum.requests}]' | head -c 1500
