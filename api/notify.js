@@ -22,7 +22,7 @@ async function subs(req, res, out) {
   const page = (t, m) => { res.statusCode = 200; res.setHeader("content-type", "text/html; charset=utf-8"); res.end(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${t}</title><body style="font-family:Tahoma,Arial;max-width:520px;margin:60px auto;padding:20px;text-align:center;line-height:2"><h2 style="color:#0f5c4d">${t}</h2><p>${m}</p><p><a href="${SITE_}">مكتبة الدعوة السلفية الرقمية</a></p></body></html>`); };
   if (req.method === "GET") {
     const tk = String(q.confirm || q.unsub || "").replace(/[^0-9a-f-]/gi, ""); if (!tk) return out(400, { ok: false });
-    const r = await fetch(base + "?token=eq." + tk + "&select=id,kinds", { headers: sbH() }), [row] = await r.json().catch(() => []); if (!row) return page("الرابط غير صالح", "لم نجد هذا الاشتراك.");
+    const r = await fetch(base + "?token=eq." + tk + "&select=id,kinds", { headers: sbH() }), j = await r.json().catch(() => []), row = Array.isArray(j) ? j[0] : null; if (!row) return page("الرابط غير صالح", "لم نجد هذا الاشتراك.");
     if (q.confirm) { await fetch(base + "?id=eq." + row.id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ confirmed: true }) }); return page("تم التأكيد ✓", "جزاك الله خيرًا؛ تأكد اشتراكك."); }
     const kinds = q.k ? (row.kinds || []).filter(k => k !== q.k) : [];
     await fetch(base + "?id=eq." + row.id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ kinds, unsub_at: kinds.length ? null : new Date().toISOString() }) });
