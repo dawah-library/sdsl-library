@@ -1,4 +1,56 @@
 {
  "note": "طابور تفريغ الصوتيات والمرئيات (tools/transcribe.py)",
- "items": []
+ "items": [
+  {
+   "id": "tfqab0fs",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/002-2013-3-26.mp3"
+   ],
+   "fn": [
+    "002-2013-3-26.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqab1fs",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/003-2013-4-2.mp3"
+   ],
+   "fn": [
+    "003-2013-4-2.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqab2fs",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/004-2013-4-9.mp3"
+   ],
+   "fn": [
+    "004-2013-4-9.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  }
+ ]
 }
