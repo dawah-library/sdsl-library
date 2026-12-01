@@ -3,7 +3,7 @@
 | الخدمة | المسار | الملفات | النموذج | التكلفة والحدود |
 |---|---|---|---|---|
 | (أ) المختصر مع التشجير | `#/summary?b=<id>&r=25&tj=1` | learn.js، docx.js، tools/study-ai.py | Gemini (مولّد study-ai؛ التوليد التلقائي موقوف بقرار المدير ويُطلب يدويًّا) | مجاني ضمن حصة Gemini؛ التصدير في المتصفح بلا تكلفة |
-| (ه) التشكيل الدقيق | `#/tahrir` ← «التشكيل الدقيق» (كامل/جزئي) | api/edit.js (mode=tashkeel)، lib/harakat.js، kurrasa.js | GEMINI_MODEL ثم gemini-flash-latest: جولة ضبط + جولة تدقيق | مجاني ضمن الحصة؛ SDSL_EDIT_HOURLY (٢٠/ساعة للعضو)؛ ١٢٠٠٠ حرف في المرة |
+| (ه) التشكيل الدقيق | `#/tahrir` ← «التشكيل الدقيق» (كامل/جزئي) | api/edit.js (mode=tashkeel)، lib/harakat.js، kurrasa.js | GEMINI_MODEL ثم gemini-flash-latest؛ جولة ضبط + جولة تدقيق؛ وعند تعذر Gemini يُكمل Groq ثم Cloudflare AI | مجاني ضمن الحصص؛ SDSL_EDIT_HOURLY (٢٠/ساعة للعضو)؛ ١٢٠٠٠ حرف في المرة |
 | (و) النسخة المحررة للتفريغات | `#/tfbook/<id>` و`#/saff/<id>` | kurrasa.js، saff.js، data/tfedit | قائمة سابقًا (حرفية + منسقة + بأسلوب كتابي، تصدير Word/PDF) | — |
 | (ج) المقارنة العلمية | `#/compare?ai=1`، المنشورة `?pub=1`، المراجعة `?rev=1` | cmpai.js، api/edit.js (mode=compare)، جدول public.comparisons | GEMINI_COMPARE_MODEL ثم gemini-pro-latest ثم flash | مجاني ضمن الحصة؛ ٢–٦ كتب، ٦٠ ألف حرف مادة؛ الحد نفسه لكل عضو |
 
@@ -17,3 +17,4 @@
 
 ## تبديل النماذج
 - النماذج من متغيرات البيئة (GEMINI_MODEL، GEMINI_COMPARE_MODEL) مع قائمة احتياط؛ ودالة `gem()` في api/edit.js هي نقطة التبديل الوحيدة لمزوّد آخر.
+- بدائل مجانية مدمجة في `gem()`: عند فشل نماذج Gemini كلها (نفاد حصة أو عطل) تُكمل الخدمة على Groq (المفاتيح GROQ_API_KEY وGROQ_API_KEY_2… والنماذج من GROQ_EDIT_MODELS أو GROQ_MODELS) ثم Cloudflare Workers AI على عامل Pages (CF_AI_MODEL). ضمانات التشكيل (lib/harakat.js) والمقارنة (حذف الإحالات غير الواردة) تعمل على مخرجات أي مزود.

@@ -21,7 +21,22 @@ const MODES = {
 // التشكيل الدقيق (المرحلة ٣-ه): جولة تشكيل ثم جولة تدقيق مستقلة، ولا يُقبل من النموذج إلا الحركات (lib/harakat.js)
 const TK1 = "أنت عالم بالعربية متقن للنحو والصرف والدلالة. شكّل النص الآتي تشكيلًا تامًّا صحيحًا: اضبط أواخر الكلمات بحسب إعرابها في سياقها، وبنية الكلمات بحسب معناها في الجملة (ميّز ما يختلف ضبطه باختلاف المعنى، والمبني للمعلوم من المبني للمجهول)، وضع الشدة والتنوين، وهمزات الوصل بلا حركة، والأعلام بضبطها المشهور. لا تغيّر أي حرف ولا كلمة ولا علامة ترقيم ولا ترتيبًا، ولا تضف ولا تحذف، ولا تصحح الإملاء، وما كان مشكولًا في الأصل (الآيات والأحاديث المضبوطة) اتركه بضبطه. أعد النص المشكول وحده بلا شرح.\n\nالنص:\n";
 const TK2 = "أنت مدقق نحوي وصرفي خبير. فيما يلي نص مشكول آليًّا: راجع تشكيله كلمةً كلمة وصحح كل خطأ في الإعراب أو ضبط البنية أو الشدة والتنوين بحسب السياق والمعنى. لا تغيّر حرفًا ولا كلمة ولا علامة ترقيم، ولا تضف ولا تحذف. أعد النص كاملًا مشكولًا بلا شرح.\n\nالنص:\n";
+// بدائل مجانية عند تعذر Gemini (إضافة مزودين لا حسابات): Groq بمفاتيح متعددة، ثم Cloudflare AI على عامل Pages
+const GROQ_KEYS = () => [process.env.GROQ_API_KEY, ...Array.from({ length: 4 }, (_, i) => process.env["GROQ_API_KEY_" + (i + 2)])].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
+const GROQ_EDIT_MODELS = () => (process.env.GROQ_EDIT_MODELS || process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",").map(x => x.trim()).filter(Boolean);
+async function groqFallback(sys, prompt) {
+  for (const key of GROQ_KEYS()) for (const model of GROQ_EDIT_MODELS()) {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + key }, body: JSON.stringify({ model, messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.1, max_tokens: 16000 }) }).catch(() => null);
+    if (r && r.ok) { const j = await r.json(), t = String((((j.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return t; }
+  }
+  return null;
+}
+async function cfFallback(sys, prompt) {
+  const AI = globalThis.__CF_AI; if (!AI) return null;
+  try { const r = await AI.run(process.env.CF_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], max_tokens: 8000 }); return String((r && r.response) || "").trim() || null; } catch (e) { return null; }
+}
 async function gem(models, sys, prompt) {
+  let status = 502, err = "تعذر الاتصال بالخدمة الآن.";
   for (let k = 0; k < models.length; k++) {
     let r; try {
       r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[k]) + ":generateContent", {
@@ -29,10 +44,14 @@ async function gem(models, sys, prompt) {
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 16000 } })
       });
     } catch (e) { r = null; }
-    if (!r || !r.ok) { if (k < models.length - 1) continue; const e = new Error(r && r.status === 429 ? "نفدت الحصة المجانية مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بالخدمة الآن."); e.status = r && r.status === 429 ? 429 : 502; throw e; }
-    const j = await r.json(), out = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
-    if (out) return out; if (k === models.length - 1) { const e = new Error("لم يرجع النموذج نصًا."); e.status = 502; throw e; }
+    if (r && r.ok) {
+      const j = await r.json(), out = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
+      if (out) return out;
+    } else if (r && r.status === 429) { status = 429; err = "نفدت الحصة المجانية مؤقتًا. جرّب بعد قليل."; }
   }
+  const alt = (await groqFallback(sys, prompt)) || (await cfFallback(sys, prompt));
+  if (alt) return alt;
+  const e = new Error(err); e.status = status; throw e;
 }
 // المقارنة العلمية بين الكتب (المرحلة ٣-ج): المادة يجمعها المتصفح من نصوص الكتب بوسوم [كتاب:صفحة]، والإحالات تُقبل منها وحدها
 const CMP = `أنت باحث شرعي محقق يقارن بين كتب بدقة وأمانة. أمامك مادة من {n} كتب، وكل مقطع يبدأ بوسم موضعه [المعرف:الصفحة].
@@ -169,17 +188,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({ text: body.part ? H.partial(fin.text, text) : fin.text, mode, cover: Math.round(fin.cover * 100) });
     } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
   }
-  for (let k = 0; k < models.length; k++) {
-    let r; try {
-      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[k]) + ":generateContent", {
-        method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: "أنت محرر لغوي متقن للنصوص الشرعية العربية. " + RULES } ] }, contents: [{ role: "user", parts: [{ text: MODES[mode] + "\n\nالنص:\n" + text }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 12000 } })
-      });
-    } catch (e) { r = null; }
-    if (!r || !r.ok) { if (k < models.length - 1) continue; return res.status(r && r.status === 429 ? 429 : 502).json({ error: r && r.status === 429 ? "نفدت الحصة المجانية مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بالخدمة الآن." }); }
-    const j = await r.json(), out = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
-    if (!out) { if (k < models.length - 1) continue; return res.status(502).json({ error: "لم يرجع النموذج نصًا." }); }
+  try { const out = await gem(models, "أنت محرر لغوي متقن للنصوص الشرعية العربية. " + RULES, MODES[mode] + "\n\nالنص:\n" + text);
     res.setHeader("cache-control", "no-store");
     return res.status(200).json({ text: out, mode });
-  }
+  } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
 };
