@@ -26,7 +26,12 @@ jobs:
           echo "$r" | jq -c '{success, errors: [.errors[]?.message]}'
           [ "$(echo "$r" | jq -r .success)" = true ] || { echo "::error::مفتاح Cloudflare بلا صلاحية Workers Scripts"; exit 1; }
       - name: نشر الـWorker
-        run: cd worker && npm install --no-save --no-audit --no-fund wrangler@4 >/dev/null 2>&1 && npx wrangler deploy 2>&1 | tail -15
+        run: |
+          cd worker && npm install --no-save --no-audit --no-fund wrangler@4 >/dev/null 2>&1
+          rc=0; npx wrangler deploy > /tmp/d.log 2>&1 || rc=$?
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/d.log | tail -12
+          cat ~/.config/.wrangler/logs/*.log 2>/dev/null | grep -iE '"code"|message|Authentication|permission|status' | cut -c1-300 | tail -8
+          exit $rc
       - name: سر التشغيل
         env: { GH_WRITE_TOKEN: "${{ secrets.GH_WRITE_TOKEN }}" }
         run: cd worker && printf '%s' "$GH_WRITE_TOKEN" | npx wrangler secret put GH_TOKEN 2>&1 | tail -3
