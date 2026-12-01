@@ -1050,8 +1050,8 @@ def assemble():
             st = os.path.join(INBOX, base + ".store")
             if os.path.exists(st):  # رُفع الملف إلى صندوق الرفع الخاص: نطلب رابطًا مؤقتًا من الموقع برمز OIDC
                 try:
-                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from storeurl import direct_url
-                    url = direct_url(base + ".pdf")
+                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from storeurl import direct_url, r2_url
+                    url = r2_url(base + ".pdf") or direct_url(base + ".pdf")
                     if url:
                         with urllib.request.urlopen(url, timeout=600) as r, open(os.path.join(INBOX, base + ".pdf"), "wb") as out: shutil.copyfileobj(r, out, 1 << 20)
                         os.remove(st); os.remove(os.path.join(INBOX, f)); print("نُزّل من صندوق الرفع:", base); continue

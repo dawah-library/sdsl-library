@@ -56,13 +56,31 @@ def _http_err(e):
     return "%s %s" % (getattr(e, "code", ""), (e.read()[:200].decode("utf-8", "ignore") if hasattr(e, "read") else e))
 
 
+_PUSH = None
+
 def store_get(name, dest):
     """تنزيل ملف من صندوق الرفع الخاص: رابط مؤقت من الموقع (OIDC)، وإن تعذّر فمباشرة من Supabase Storage بالمفتاح السري للمهمة.
     (١٣ نوفمبر: ظل «شرح فقه السنة» عالقًا منذ ١٠ نوفمبر بخطأ 403 لا يُعرف مصدره، فصار الخطأ يُسجَّل بتفصيله وتُجرَّب الطريق الثانية.)"""
     errs = []
     try:
+        from storeurl import r2_url, r2_push
+        u2 = r2_url(name)
+        if u2:
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u2, headers=UA), timeout=900) as r, open(dest, "wb") as o: shutil.copyfileobj(r, o, 1 << 20)
+                print("  نُزّل من أرشيف R2 (بلا رسوم نقل):", name, flush=True); return
+            except Exception as e:
+                errs.append("R2: " + _http_err(e))
+        global _PUSH
+        _PUSH = (r2_push, name, dest)
+    except Exception:
+        pass
+    try:
         u = oidc_url(name)
         with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=900) as r, open(dest, "wb") as o: shutil.copyfileobj(r, o, 1 << 20)
+        try:
+            _PUSH[0](_PUSH[1], _PUSH[2])
+        except Exception: pass
         return
     except Exception as e:
         errs.append("الرابط المؤقت: " + _http_err(e))
@@ -74,7 +92,11 @@ def store_get(name, dest):
             try:
                 with urllib.request.urlopen(urllib.request.Request(SB_URL + "/storage/v1/object/inbox/" + name, headers=h), timeout=900) as r, open(dest, "wb") as o:
                     shutil.copyfileobj(r, o, 1 << 20)
-                print("  نُزّل مباشرة من Supabase Storage:", name, flush=True); return
+                print("  نُزّل مباشرة من Supabase Storage:", name, flush=True)
+                try:
+                    _PUSH[0](_PUSH[1], _PUSH[2])
+                except Exception: pass
+                return
             except Exception as e:
                 errs.append("Supabase مباشرة: " + _http_err(e))
     raise RuntimeError(" | ".join(errs))

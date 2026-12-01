@@ -41,11 +41,15 @@ def assemble(only=None):
         dst, st = os.path.join(INBOX, base + ".pdf"), os.path.join(INBOX, base + ".store")
         if os.path.exists(dst) or not os.path.exists(st): continue
         try:
-            sys.path.insert(0, os.path.join(ROOT, "tools")); from storeurl import direct_url
-            url = direct_url(open(st).read().strip() or base + ".pdf")
+            sys.path.insert(0, os.path.join(ROOT, "tools")); from storeurl import direct_url, r2_url, r2_push
+            nm = open(st).read().strip() or base + ".pdf"
+            url = r2_url(nm)
+            frm = "R2"
+            if not url: url, frm = direct_url(nm), "Supabase"
             if not url: print("تعذر رابط", base); continue
             with urllib.request.urlopen(url, timeout=600) as r, open(dst, "wb") as o: shutil.copyfileobj(r, o, 1 << 20)
-            print("نُزّل:", base)
+            print("نُزّل:", base, "(%s)" % frm)
+            if frm == "Supabase": r2_push(nm, dst)
         except Exception as e: print("تعذر تنزيل", base, e)
 
 
