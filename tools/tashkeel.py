@@ -33,6 +33,7 @@ LOCK = threading.Lock()
 EXH = set()  # (محرك، مفتاح) نفدت حصته اليوم
 STATS = {"gemini": 0, "review": 0, "pages": 0, "fail": 0}
 REPORT = []
+FAILED = []
 ERRS = []
 
 
@@ -338,8 +339,8 @@ def main():
 
         def work(job):
             n, i = job
-            if left() < 240:
-                return i, None
+            if left() < 240 or (GKEYS and len(EXH) >= len(GKEYS) + (1 if GHM else 0)):
+                return i, None  # نفدت حصص كل المحركات: لا نضيّع الوقت بطلبات مرفوضة
             return i, tashkeel_page(pages[i], n)  # الحواشي تُشكَّل مع الصفحة
 
         workers = max(1, min(8, len(GKEYS) * 2 + (2 if GHM else 0)))
@@ -366,9 +367,17 @@ def main():
         lst[bid] = {"n": have, "of": n_all, "rev": revd, "upd": time.strftime("%Y-%m-%d"), "ok": (lst.get(bid) or {}).get("ok", 0)}
         jsave(os.path.join(OUT, "_list.json"), lst)
         budget -= done
-        REPORT.append("«%s»: شُكّلت %d صفحة (مجموعها %d من %d، ودُقق منها %d)" % (b.get("setTitle") or b["title"], done, have, n_all, revd))
+        if done:
+            REPORT.append("«%s»: شُكّلت %d صفحة (مجموعها %d من %d، ودُقق منها %d)" % (b.get("setTitle") or b["title"], done, have, n_all, revd))
+        else:
+            FAILED.append("«%s»: لم تُشكَّل أي صفحة من %d" % (b.get("setTitle") or b["title"], len(todo)))
     rep = "✍️ <b>تشكيل الكتب</b>\n" + "\n".join(REPORT[:20]) + "\nصفحات: %d • دُققت بمحرك ثانٍ: %d • تعذّر: %d" % (STATS["pages"], STATS["review"], STATS["fail"])
-    open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if REPORT else "")
+    if FAILED and not REPORT:  # فشل كامل: لا نرسل أصفارًا، بل سببًا مفهومًا (الحصة اليومية للمحركات المجانية) وسنعيد المحاولة تلقائيًا
+        rep = "⚠️ <b>تشكيل الكتب تأجّل</b>\n" + "\n".join(FAILED[:10]) + "\nالسبب: نفدت الحصة اليومية المجانية لمحركات التشكيل؛ سيُستأنف تلقائيًا عند تجدد الحصة، ولم يضع شيء."
+        # مرة واحدة يوميًا فقط (حول ٩ مساء بتوقيت الكويت) كي لا يتكرر الإشعار كل تشغيل
+        open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if time.gmtime().tm_hour == 18 else "")
+    else:
+        open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if REPORT else "")
     log(rep)
     from collections import Counter
     for e, n in Counter(ERRS).most_common(8):
