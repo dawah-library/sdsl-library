@@ -132,7 +132,7 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
     view('<p class="mut" style="padding:30px;text-align:center">جارٍ تجهيز المتن…</p>');
     let ss; try { ss = await segs(x); } catch (e) { return view(`<p class="note">${esc(e.message)}</p>`); }
     const b = B(x.b), s = d.sci.find(z => z[0] === x.sci) || ["", "", ""], lv = d.lv.find(z => z[0] === x.lv) || [0, ""], p = P()[x.id];
-    const sh = BOOKS().filter(y => (y.sharh && (y.sharh === b.id || y.sharh === b.set)) || (/شرح|حاشية|تعليق/.test(y.title) && norm(y.title).includes(norm(x.t).split(" ").slice(-2).join(" ")) && y.id !== b.id)).slice(0, 8);
+    const sh = shOf(x, b);
     if (p) { p.n = ss.length; push(); }
     view(`<p><a href="#/hifz?t=ladder&s=${esc(x.sci)}">← سلّم المتون</a></p><div class="mhead"><span class="mic big">${sico(s[0], s[2])}</span><div><h2>${esc(x.t)}</h2><p class="mut">${[A(b.authorId).name, x.own ? "📌 متن أضفته من المكتبة" : s[1], lv[1]].filter(Boolean).map(esc).join(" • ")} • ${x.kind === "nazm" ? "منظوم" : "منثور"} • ${toAr(ss.length)} وردًا</p></div></div>
       ${p ? `<div class="card"><b>خطتك:</b> ${toAr(p.pd || 1)} ورد في اليوم • حفظت ${toAr(p.d || 0)} من ${toAr(ss.length)} <span class="mbar"><i style="width:${Math.round(100 * (p.d || 0) / ss.length)}%"></i></span>
@@ -143,6 +143,7 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
       <h3>الأوراد</h3><ol class="mlist">${ss.map((g, i) => `<li class="${p && i < (p.d || 0) ? "done" : p && i === (p.d || 0) ? "now" : ""}"><a href="#/hifz/m/${esc(x.id)}/${i}">${g.h && (i === 0 || ss[i - 1].h !== g.h) ? `<b class="mh">${esc(g.h)}</b><br>` : ""}${esc(strip(g.u[0].t).split(/\s+/).slice(0, 9).join(" "))} …</a> ${p && i < (p.d || 0) ? "✓" : ""}</li>`).join("")}</ol>`);
   }
 
+  const shOf = (x, b) => BOOKS().filter(y => (y.sharh && (y.sharh === b.id || y.sharh === b.set)) || (/شرح|حاشية|تعليق/.test(y.title) && norm(y.title).includes(norm(x.t).split(" ").slice(-2).join(" ")) && y.id !== b.id)).slice(0, 8);
   /* ---------- جلسة الورد: طرق الحفظ والتثبيت ---------- */
   const MODES = [["read", "١. اقرأ واستمع"], ["hide", "٢. الإخفاء التدريجي"], ["first", "٣. الحروف الأولى"], ["link", "٤. الربط بما قبله"], ["test", "٥. اختبر حفظك"]];
   let SES = null;
@@ -160,8 +161,8 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
       <div class="row mrep"><button class="btn p" data-mt="sayall">▶ استمع للورد كاملًا</button><button class="btn" data-mt="stop">■ إيقاف</button><button class="btn" data-mt="rep">تكرار: <b id="mrc">٠</b> / ١٠</button><button class="btn" data-mt="rec">🎙 سجّل تلاوتك</button><audio id="mrecp" controls hidden></audio></div>`;
     else if (m === "hide" || m === "first") { const lv = SES.lvl;
       inner = `<p class="mut">${m === "hide" ? "تُخفى كلمات أكثر في كل مستوى؛ استحضر المخفي من حفظك ثم اضغط الكلمة لتراها." : "تظهر الحروف الأولى من كل كلمة؛ استرجع الكلمة كاملة، واضغطها لتظهر."}</p>
-      ${m === "hide" ? `<div class="seg">${[1, 2, 3, 4].map(n => `<a href="#/hifz/m/${esc(id)}/${k}?m=hide&lv=${n}" class="${n === lv ? "on" : ""}">${["", "ربع", "نصف", "ثلاثة أرباع", "الكل"][n]}</a>`).join("")}</div>` : ""}
-      <div class="mtext">${units.map((t, i) => `<p>${t.split(/(\s+)/).map((w, j) => /\s/.test(w) || w === "..." ? (w === "..." ? '<span class="sep">۝</span>' : w) : (m === "first" || hid(i, j, lv)) ? `<button class="mw" data-w="${esc(w)}">${m === "first" ? esc(firstOf(w)) + "…" : "▁▁▁"}</button>` : esc(w)).join("")}</p>`).join("")}</div>`; }
+      ${m === "hide" ? `<div class="seg">${[1, 2, 3, 4].map(n => `<a href="#/hifz/m/${esc(id)}/${k}?m=hide&lv=${n}" class="${n === lv && !q.dg ? "on" : ""}">${["", "ربع", "نصف", "ثلاثة أرباع", "الكل"][n]}</a>`).join("")}<a href="#/hifz/m/${esc(id)}/${k}?m=hide&dg=half" class="${q.dg === "half" ? "on" : ""}">${nazm ? "الشطر الثاني" : "النصف الثاني"}</a><a href="#/hifz/m/${esc(id)}/${k}?m=hide&dg=key" class="${q.dg === "key" ? "on" : ""}">الكلمات المفتاحية</a></div>` : ""}
+      <div class="mtext">${units.map((t, i) => `<p>${t.split(/(\s+)/).map((w, j) => /\s/.test(w) || w === "..." ? (w === "..." ? '<span class="sep">۝</span>' : w) : (m === "first" || (m === "hide" && q.dg ? hidDg(t, j, q.dg) : hid(i, j, lv))) ? `<button class="mw" data-w="${esc(w)}">${m === "first" ? esc(firstOf(w)) + "…" : "▁▁▁"}</button>` : esc(w)).join("")}</p>`).join("")}</div>`; }
     else if (m === "link") { const prev = k ? ss[k - 1] : null;
       inner = `<p class="mut">الربط يمنع انقطاع الحفظ بين الأوراد: اقرأ آخر ما سبق ثم أول هذا الورد مرارًا حتى يتصلا.</p>${prev ? `<div class="mtext prev"><p>${show(S.tash ? prev.u[prev.u.length - 1].t : strip(prev.u[prev.u.length - 1].t))}</p></div><div class="mlinkarrow">⬇</div>` : '<p class="note">هذا أول ورد في المتن.</p>'}<div class="mtext"><p>${show(units[0])}</p>${units[1] ? `<p>${show(units[1])}</p>` : ""}</div>`; }
     else { const keys = units.map(t => { const ws = t.split(/\s+/).filter(w => w !== "..." && strip(w).replace(/[^ء-ي]/g, "").length >= 3); return ws.length ? ws[Math.floor(ws.length / 2)] : null; });
@@ -170,9 +171,11 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
         : (q.tt === "ord") ? `<p class="mut">رتّب ${nazm ? "الأبيات" : "الجمل"} كما في المتن: اضغطها بالترتيب.</p><div class="mord" id="mord">${[...units.keys()].sort(() => Math.random() - .5).map(i => `<button class="btn mo" data-mt="ord" data-i="${i}">${show(units[i])}</button>`).join("")}</div><ol id="mordout" class="mtext"></ol><span id="mres"></span>`
         : `<form data-form="mfull"><p class="mut">اكتب الورد من حفظك (لا يُشترط التشكيل)، ثم قارن.</p><textarea name="t" style="min-height:160px" dir="rtl"></textarea><button class="btn p">قارن</button></form><div id="mres"></div>`); }
     view(`<p><a href="#/hifz/m/${esc(id)}">← ${esc(x.t)}</a></p><h2>الورد ${toAr(k + 1)} من ${toAr(ss.length)}${g.h ? ` <small class="mut">— ${esc(g.h)}</small>` : ""}</h2>
-      <nav class="tabs mmodes">${MODES.map(([z, n]) => `<a href="#/hifz/m/${esc(id)}/${k}?m=${z}" aria-selected="${z === m}">${n}</a>`).join("")}</nav>${inner}
+      <nav class="tabs mmodes">${MODES.map(([z, n]) => `<a href="#/hifz/m/${esc(id)}/${k}?m=${z}" aria-selected="${z === m}">${n}</a>`).join("")}</nav>${m === "read" || m === "link" ? `<div class="row mhelp" style="gap:6px;margin:6px 0"><button class="btn s" data-mt="wm" aria-pressed="${SES.wm ? "true" : "false"}">💡 معاني الكلمات</button><button class="btn s" data-mt="sj">📖 شرح إجمالي</button></div>` : ""}${inner}
       <div class="savebar">${k ? `<a class="btn" href="#/hifz/m/${esc(id)}/${k - 1}?m=${m}">→ السابق</a>` : ""}<button class="btn p" data-mt="done">✓ حفظت هذا الورد</button>${k < ss.length - 1 ? `<a class="btn" href="#/hifz/m/${esc(id)}/${k + 1}">التالي ←</a>` : ""}<a class="btn s" href="#/book/${esc(x.b)}/${g.p}">موضعه في الكتاب</a></div>`);
   }
+  // درجات الإخفاء: «الشطر الثاني» (أو النصف الثاني للمنثور) تُخفى كلماته، و«الكلمات المفتاحية» تُخفى فيها الكلمات الطويلة (٥ حروف فأكثر دون التشكيل)
+  const hidDg = (t, j, dg) => { const toks = t.split(/(\s+)/); if (dg === "key") return strip(toks[j] || "").replace(/[^ء-ي]/g, "").length >= 5; const si = toks.indexOf("..."); return j > (si >= 0 ? si : Math.floor(toks.length / 2)); };
   const hid = (i, j, lv) => ((i * 7 + j * 13) % 8) < lv * 2;
   const firstOf = w => { const m = strip(w).match(/[ء-ي]/); return m ? m[0] : w.slice(0, 1); };
   /* مظهر الورد (يحفظه القارئ على جهازه): حجم الخط، تباعد الأسطر، التشكيل، سرعة القراءة الصوتية */
@@ -192,11 +195,16 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
   const chunks = us => { const out = []; let cur = null; us.forEach((u, i) => { const t = strip(u.t).replace(/\.\.\./g, "،"); if (!cur || cur.t.length + t.length > 450) { cur = { t: "", ix: [] }; out.push(cur); } cur.t += (cur.t ? " " : "") + t; cur.ix.push(i); }); return out; };
   const markMany = ix => { document.querySelectorAll(".mtext p.mu.sp").forEach(p => p.classList.remove("sp")); ix.forEach((i, k) => { const p = document.querySelector('.mtext p.mu[data-u="' + i + '"]'); if (p) { p.classList.add("sp"); if (!k) p.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }); };
   const sayAll = () => { const my = ++SAYQ, cs = chunks(SES.g.u); const go = i => { if (my !== SAYQ || i >= cs.length) { mark(null); if (my === SAYQ) { SES.rep++; const c = $("#mrc"); if (c) c.textContent = toAr(SES.rep); } return; } say(cs[i].t, () => markMany(cs[i].ix), () => setTimeout(() => go(i + 1), 200)); }; go(0); };
+  // الكلمة تحت موضع النقر (حدودها المسافات)
+  const wordAtPoint = e => { try { const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : (() => { const c = document.caretPositionFromPoint(e.clientX, e.clientY); const rr = document.createRange(); rr.setStart(c.offsetNode, c.offset); return rr; })(); const n = r.startContainer; if (!n || n.nodeType !== 3) return ""; const t = n.textContent; let i = r.startOffset, a = i, z = i; while (a > 0 && !/\s/.test(t[a - 1])) a--; while (z < t.length && !/\s/.test(t[z])) z++; const w = t.slice(a, z).replace(/[^؀-ۿ]/g, ""); return w.length > 1 ? w : ""; } catch (x) { return ""; } };
   let REC = null;
   document.addEventListener("change", e => { const r = e.target.closest && e.target.closest('select[data-mt="rate"]'); if (r) setLook({ rate: +r.value }); const v = e.target.closest && e.target.closest('select[data-mt="voice"]'); if (v) setLook({ voice: v.value }); });
   document.addEventListener("click", async e => {
+    if (SES && SES.wm && e.target.closest(".mtext") && !e.target.closest("button")) { const wd = wordAtPoint(e); if (wd) { e.preventDefault(); if (typeof wordSheet === "function") wordSheet(wd, strip(SES.g.u.map(u => u.t).join(" ")), "lug", SES.x.b, SES.g.p); return; } }
     const w = e.target.closest(".mw"); if (w) { w.outerHTML = `<b class="mrev">${esc(w.dataset.w)}</b>`; return; }
     const el = e.target.closest("[data-mt]"); if (!el) return; e.preventDefault(); const a = el.dataset.mt;
+    if (a === "wm" && SES) { SES.wm = !SES.wm; el.setAttribute("aria-pressed", SES.wm ? "true" : "false"); el.classList.toggle("p", SES.wm); document.querySelectorAll(".mtext").forEach(t => t.classList.toggle("wmon", SES.wm)); if (SES.wm) toast("اضغط أي كلمة في النص لترى معناها من معاجم المكتبة"); return; }
+    if (a === "sj" && SES) { const b = B(SES.x.b), sh = b ? shOf(SES.x, b) : []; openSheet("شرح إجمالي لـ" + SES.x.t, `<div class="wsheet"><p class="mut">الشرح الإجمالي يؤخذ من كتب الشرح في المكتبة نفسها بمصدره، ولا يُؤلَّف شرحٌ من عندنا.</p>${sh.length ? `<p><b>شروح هذا المتن:</b></p><p>${sh.slice().sort((p, q) => (q.id === b.sugg) - (p.id === b.sugg)).map(y => `<a class="chip" href="#/book/${esc(y.id)}/1">${esc(y.setTitle || y.title)}${y.id === b.sugg ? " ⭐" : ""}</a>`).join(" ")}</p><p class="mut">افتح الشرح المقترح (⭐) وابحث فيه عن موضع هذا الورد. لا شرح موثق مربوطٌ بهذا الورد بعينه بعد.</p>` : `<p class="note">لا شرح موثق لهذا المتن في المكتبة بعد.</p>`}</div>`); return; }
     if (a === "say" && SES) { SAYQ++; sayOne(+el.dataset.u); }
     else if (a === "stop") { SAYQ++; try { speechSynthesis.cancel(); } catch (e) { } mark(null); }
     else if (a === "look") { const l = look(), k = el.dataset.k; if (k === "tash") setLook({ tash: !l.tash }); else setLook({ [k]: Math.max(k === "fs" ? 1 : 1.6, Math.min(k === "fs" ? 2.2 : 3.2, +(l[k] + +el.dataset.d).toFixed(2))) }); dispatchEvent(new HashChangeEvent("hashchange")); }
