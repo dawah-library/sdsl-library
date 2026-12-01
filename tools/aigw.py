@@ -67,8 +67,8 @@ def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
                 globals()["STOP"] = True
         except KeyError:
             _log(p, m, "nokey")
-        except Exception:
-            _log(p, m, "err")
+        except Exception as e:
+            _log(p, m, "err:" + type(e).__name__)
     return None, None, None
 
 
