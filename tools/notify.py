@@ -47,7 +47,13 @@ def book_ids(text):
     return re.findall(r"\(([A-Za-z0-9_\-]{4,})\)", text or "")
 
 
+# سياسة المالك (43306697/43307643): إشعار واحد نهائي عند اكتمال خدمة على كتاب، لا إشعارات «بدء» ولا تقدم وسيط ولا تفاصيل أداء. التعثر الحقيقي يبقى.
+_SKIP = re.compile(r"^\s*(⏳|<b>بدأ|بدأ)|بدأ التحويل|تعذّر: \d+")
+
+
 def send(text, url=None):
+    if _SKIP.search(text or "") and not re.search(r"تعثّر|تعثر", text or ""):
+        print("notify skipped by policy (not a final completion)"); return
     try:
         u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
         tok = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}), timeout=20).read())["value"]

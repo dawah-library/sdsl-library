@@ -71,7 +71,6 @@ jobs:
           OCR_REREVIEW: ${{ (github.event_name == 'schedule' || github.event.inputs.rereview == '1') && '1' || '0' }}
         run: |
           python3 tools/ocr-pdf.py --plan
-          N=$(grep -oP '^nbooks=\K\d+' "$GITHUB_OUTPUT" | tail -1); [ "${N:-0}" -gt 0 ] && python3 tools/notify.py "⏳ <b>بدأ التحويل</b>: ${N} كتاب" || true
 
   drafts:
     needs: plan
