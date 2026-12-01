@@ -35,7 +35,13 @@ _opener = urllib.request.build_opener(_NoRedirect)
 def _post(url, headers, body, redirects=1):
     r = urllib.request.Request(url, json.dumps(body).encode(), dict(headers, **{"Content-Type": "application/json", "User-Agent": "curl/8"}))
     try:
-        return json.loads(_opener.open(r, timeout=90).read())
+        raw = _opener.open(r, timeout=90).read()
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            import re as _re
+            snip = _re.sub(r"[^0-9A-Za-z .:/_-]+", " ", raw.decode("utf-8", "replace"))[:70].strip()
+            raise RuntimeError("badjson:" + (snip or "empty"))
     except urllib.error.HTTPError as e:
         loc = e.headers.get("Location", "") if e.code in (301, 302, 307, 308) else ""
         if loc and redirects > 0 and loc.startswith("https://"):
@@ -83,7 +89,7 @@ def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
         except KeyError:
             _log(p, m, "nokey")
         except Exception as e:
-            _log(p, m, "err:" + type(e).__name__)
+            _log(p, m, "err:" + type(e).__name__ + (":" + str(e)[:74] if isinstance(e, RuntimeError) else ""))
     return None, None, None
 
 
