@@ -103,7 +103,7 @@ async function batch(req, res, who) {
       const t = await gh("/git/trees", "POST", { base_tree: base.tree.sha, tree });
       const c = await gh("/git/commits", "POST", { message, tree: t.sha, parents: [ref.object.sha] });
       await gh("/git/refs/heads/" + branch, "PATCH", { sha: c.sha, force: false });
-      try { await require("../lib/tg").notify("🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(String(b.message || "").split("\n")[0]) + " (" + files.length + " ملفات)\n" + require("../lib/tg").escH(who.email || ""), { quiet: true }); } catch (e) { }
+      try { const _m = String(b.message || "").split("\n")[0]; await require("../lib/nrouter").event("admin-save", _m, "🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(_m) + " (" + files.length + " ملفات)", null, "routine"); } catch (e) { }
       res.setHeader("cache-control", "no-store");
       return res.status(200).json({ ok: true, commit: c.sha, files: files.length });
     } catch (e) {
@@ -145,7 +145,7 @@ const handler = async (req, res) => {
     if ((req.method === "PUT" || req.method === "DELETE") && r.ok) {  // إشعار تليجرام بحفظ الإدارة (عدا أجزاء الملفات)
       const msg = String((JSON.parse(body).message || "")).split("\n")[0];
       if (!/\(جزء \d+\)|^رابط كتاب|^إعدادات كتاب/.test(msg) && !/^\/contents\/(assets\/authors\/|data\/author-photos\.json$)/.test(path)) { // صورة المؤلف: إشعار واحد من إيداع الفهرس فقط، لا لكل ملف
-        try { await require("../lib/tg").notify("🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(msg) + "\n" + require("../lib/tg").escH(who.email || ""), { quiet: true }); } catch (e) { }
+        try { await require("../lib/nrouter").event("admin-save", msg, "🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(msg), null, "routine"); } catch (e) { }
       }
     }
     res.setHeader("content-type", r.headers.get("content-type") || "application/json");
