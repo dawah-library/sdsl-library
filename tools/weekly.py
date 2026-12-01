@@ -40,7 +40,7 @@ def complete(t):
     if not (110 <= len(bare) <= 430): return False
     if not re.search(r"[.؟!»﴾)]$", bare) or re.search(r"[:،؛\-]$", bare): return False
     if re.search(r"\(\s*[\d٠-٩]+\s*\)|\[[^\]]*\]|\.{3,}|…|_{3,}|https?:|ص\s*\d", bare) and not re.search(r"﴿", bare): return False
-    if re.match(CONN, bare) or re.match(r"^(و|ف|لأن|لان|كما\b|بينما|مما|إذ\b|إذا|وهاك|هاك|﴿)", bare): return False
+    if re.match(CONN, bare) or re.match(r"^(و|ف|[-–•*]|أولا|ثانيا|ثالثا|رابعا|خامسا|سادسا|إحداها|والثاني|الثاني|الأول|الثالث|لأن|لان|كما\b|بينما|مما|إذ\b|إذا|وهاك|هاك|﴿)", bare): return False
     if t.count("﴿") != t.count("﴾") or t.count("«") != t.count("»") or t.count("(") != t.count(")") or t.count('"') % 2: return False
     return len(re.findall(r"[.؟!]", bare)) >= 1 and len(bare.split()) >= 18
 
