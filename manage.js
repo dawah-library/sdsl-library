@@ -199,7 +199,13 @@ const MG = (() => {
     let sf = {}; try { sf = JSON.parse((await GH.get("data/site-font.json")).text) || {}; } catch (e) { sf = {}; }
     const FL = [["خطوط تراثية", [["Amiri", "أميري"], ["Kitab", "كتاب (نسخ الكتب)"], ["Scheherazade New", "شهرزاد"], ["Noto Naskh Arabic", "نوتو نسخ"], ["Markazi Text", "المركزي"], ["Lateef", "لطيف"]]], ["خطوط حديثة", [["Cairo", "القاهرة"], ["Tajawal", "تجوال"], ["Almarai", "المراعي"], ["IBM Plex Sans Arabic", "بلكس"], ["Noto Kufi Arabic", "نوتو كوفي"], ["Readex Pro", "ريدكس"], ["El Messiri", "المسيري"], ["Changa", "تشانغا"], ["Reem Kufi", "ريم كوفي"], ["Harmattan", "هرمتان"]]]];
     const fontCard = `<form data-form="mgfont" class="card"><b>🔤 الخط الافتراضي لنصوص الكتب والمقالات</b><p class="mut">يسري على كل من لم يختر خطًا بنفسه من «المظهر»؛ واختيار القارئ مقدَّم عليه، ويرى «افتراضي الموقع» في قائمة الخطوط. الخطوط التراثية مستضافة ذاتيًا برخصة OFL. الحالي: <b>${esc(sf.font || "Amiri")}</b></p><select name="font">${FL.map(([g, l]) => `<optgroup label="${g}">${l.map(([k, n]) => `<option value="${k}"${(sf.font || "Amiri") === k ? " selected" : ""}>${n}</option>`).join("")}</optgroup>`).join("")}</select> <button class="btn p">حفظ الخط الافتراضي</button> <span id="fontst" class="mut" role="status"></span></form>`;
-    box.innerHTML = fontCard + `<p class="mut">أوقف أي خدمة أو مهمة آلية مؤقتًا وأعد تشغيلها متى شئت. يسري التغيير خلال دقائق دون إعادة نشر. المهمة الموقوفة تُتخطى في كل تشغيل (المجدول واليدوي) حتى تعيد تفعيلها هنا. ${o.at ? "آخر تعديل: " + new Date(o.at).toLocaleString("ar-EG") : ""}</p>
+    let ai = {}; try { ai = JSON.parse((await GH.get("data/ai-models.json")).text) || {}; } catch (e) { }
+    const aiCard = `<form data-form="mgai" class="card"><b>🤖 نماذج خدمات النص بالذكاء الاصطناعي</b><p class="mut">تسري خلال دقائق على التشكيل الدقيق والمقارنة العلمية والتدقيق والتنسيق وإعادة الصياغة، بلا إعادة نشر ولا تعديل كود. اترك الحقل فارغًا ليعمل الافتراضي، ومتغيرات بيئة الاستضافة مقدَّمة على هذه القيم.</p>
+     <div class="row"><div><label>نموذج Gemini الرئيس</label><input name="gemini_model" dir="ltr" value="${esc(ai.gemini_model || "")}" placeholder="gemini-flash-latest"></div><div><label>نموذج المقارنة العلمية</label><input name="gemini_compare" dir="ltr" value="${esc(ai.gemini_compare || "")}" placeholder="gemini-pro-latest"></div></div>
+     <label>نماذج Groq البديلة (تُجرب بالترتيب، افصل بينها بفاصلة)</label><input name="groq_edit_models" dir="ltr" value="${esc((Array.isArray(ai.groq_edit_models) ? ai.groq_edit_models : []).join(", "))}" placeholder="openai/gpt-oss-120b, qwen/qwen3-32b">
+     <label>نموذج Cloudflare AI</label><input name="cf_ai_model" dir="ltr" value="${esc(ai.cf_ai_model || "")}" placeholder="@cf/meta/llama-3.3-70b-instruct-fp8-fast">
+     <div class="savebar"><button class="btn p">حفظ النماذج</button> <span id="aist" class="mut" role="status"></span></div></form>`;
+    box.innerHTML = fontCard + aiCard + `<p class="mut">أوقف أي خدمة أو مهمة آلية مؤقتًا وأعد تشغيلها متى شئت. يسري التغيير خلال دقائق دون إعادة نشر. المهمة الموقوفة تُتخطى في كل تشغيل (المجدول واليدوي) حتى تعيد تفعيلها هنا. ${o.at ? "آخر تعديل: " + new Date(o.at).toLocaleString("ar-EG") : ""}</p>
      ${(() => { const on = s.translate !== false || s.i18n !== false; /* زر واحد لخدمة الترجمة كلها (طلب المدير ١٤ نوفمبر: موقوفة مؤقتًا حتى تكتمل أقسام الموقع) */
        return `<div class="card trsw"><b>🌐 خدمة الترجمة</b> <em class="tag ${on ? "on" : "off"}">${on ? "تعمل" : "موقوفة"}</em><p class="mut">الترجمة السياقية وترجمة الصفحات والأسماء والعناوين. تستهلك من حصة Gemini التي يحتاجها تدقيق الكتب.</p><button type="button" class="btn ${on ? "" : "p"}" data-act="mgtrsw" data-on="${on ? 0 : 1}">${on ? "إيقاف خدمة الترجمة" : "تفعيل خدمة الترجمة"}</button></div>`; })()}
      <form data-form="mgsw">${SWITCHES.map(([g, l]) => `<h3>${g}</h3>${l.map(([k, n]) => `<label class="swrow"><input type="checkbox" name="${k}"${s[k] === false ? "" : " checked"}> <span>${esc(n)}</span> <em class="tag ${s[k] === false ? "off" : "on"}">${s[k] === false ? "موقوفة" : "تعمل"}</em></label>`).join("")}`).join("")}
@@ -213,6 +219,17 @@ const MG = (() => {
       let before = ""; await GH.editJSON("data/site-font.json", o => { before = (o && o.font) || "Amiri"; return { v: 1, font: v, at: new Date().toISOString(), by: who().role }; }, "الخط الافتراضي للموقع: " + v);
       await log({ op: "switch", kind: "settings", ids: ["site_font"], changes: [{ id: "site_font", kind: "settings", field: "font", from: before, to: v }], note: "الخط الافتراضي للموقع" });
       toast("حُفظ الخط الافتراضي: يسري خلال دقائق."); swBody();
+    } catch (e) { st.textContent = e.message; }
+  }
+  async function aiSave(f) {
+    const st = $("#aist"); if (!GH.on) { st.textContent = "يحتاج حساب مشرف."; return; }
+    const v = { gemini_model: f.gemini_model.value.trim(), gemini_compare: f.gemini_compare.value.trim(), groq_edit_models: f.groq_edit_models.value.split(",").map(x => x.trim()).filter(Boolean), cf_ai_model: f.cf_ai_model.value.trim() };
+    Object.keys(v).forEach(k => { if ((Array.isArray(v[k]) && !v[k].length) || v[k] === "") delete v[k]; });
+    st.textContent = "جارٍ الحفظ…";
+    try {
+      let before = {}; await GH.editJSON("data/ai-models.json", o => { before = o || {}; return Object.assign({ v: 1, at: new Date().toISOString(), by: who().role }, v); }, "نماذج خدمات النص بالذكاء الاصطناعي", false);
+      await log({ op: "switch", kind: "settings", ids: ["ai_models"], changes: [{ id: "ai_models", kind: "settings", field: "models", from: before, to: v }], note: "ضبط نماذج خدمات النص" });
+      toast("حُفظت النماذج: تسري خلال دقائق."); swBody();
     } catch (e) { st.textContent = e.message; }
   }
   async function swSave(f) {
@@ -801,6 +818,7 @@ const MG = (() => {
     if (f.dataset.form === "mgfilter") { const p = new URLSearchParams({ t: "items" }); new FormData(f).forEach((v, k) => v && p.set(k, v)); location.hash = "#/admin?" + p; }
     else if (f.dataset.form === "mgsave") saveForm(f);
     else if (f.dataset.form === "mgsw") swSave(f);
+    else if (f.dataset.form === "mgai") aiSave(f);
     else if (f.dataset.form === "mgfont") fontSave(f);
     else if (f.dataset.form === "mgvnew") newWork(f);
     else if (f.dataset.form === "mgvadd") addVol(f);
