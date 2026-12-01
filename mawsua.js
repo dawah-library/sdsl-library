@@ -8,7 +8,8 @@ const MAWS = (() => {
   const R = "data/mawsua/", TR = {}, EN = {};
   // أيقونات معيارية (Lucide، icons.js) لكل موسوعة بدل الصور المصغرة والرموز التعبيرية، ولون مميز لكل منها
   const MWI = MW_ICONS, MWH = k => MW_HUE[k] == null ? 160 : MW_HUE[k];
-  const getJ = async p => { try { const r = await fetch(p + "?t=" + Math.floor(Date.now() / 120e3)); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const TZX = { k: "tazkiya", n: "موسوعة التزكية وأعمال القلوب", d: "حقيقة التزكية ومنهج أهل السنة فيها، وأعمال القلوب (الإخلاص والمحبة والخوف والرجاء والتوكل والصبر والشكر والرضا)، وأمراض القلوب وعلاجها، ومحاسبة النفس، والتوبة، وأثر العبادات، والرقائق، وتزكية الواقع والدعوة", ic: "💚", bab: 12, m: 139, e: 0, ok: 0, rev: 0 };
+  const getJ = async p => { try { const r = await fetch(p + "?t=" + Math.floor(Date.now() / 120e3)); const j = r.ok ? await r.json() : null; if (j && Array.isArray(j.items) && /_index\.json$/.test(p) && !j.items.some(x => x.k === "tazkiya")) j.items.push(TZX); return j; } catch (e) { return null; } };
   const adm = () => isAdmin() || (typeof can === "function" && can("edit"));
   const tree = async k => TR[k] || (TR[k] = await getJ(R + k + "/_tree.json"));
   const entry = async (k, id) => EN[id] || (EN[id] = await getJ(R + k + "/e/" + id + ".json"));
@@ -112,7 +113,7 @@ const MAWS = (() => {
     if (!t) { setTimeout(() => typeof MSB !== "undefined" && MSB.encBlock($("#msbenc"), k), 0); return view(crumbs([x.n]) + `<h2>${esc(x.n)}</h2><p class="mut">${esc(x.d)}</p><div class="note">يُعد مخطط هذه الموسوعة الآن (الأبواب والفصول والمسائل)، ثم تُحرر مسائلها تباعًا.</div><div id="msbenc"></div>${adm() ? admBar(k, null) : ""}`); }
     const L = flat(t), done = L.filter(vis).length, LKm = (await links(k)).m || {};
     view(crumbs([x.n]) + `<section class="mwhead" style="--h:${MWH(k)}"><span class="mwai">${ic(MWI[k] || "book-marked", 30)}</span><div><h2>${esc(x.n)}</h2><p class="mut">${esc(x.d)}</p><p class="mut">${toAr(t.b.length)} بابًا • ${toAr(L.length)} مسألة • ${toAr(done)} مادة ${adm() ? "محررة" : "منشورة"}${t.ok ? "" : adm() ? ' • <em class="tag">المخطط مسودة</em>' : ""}</p>${typeof prBtn==="function"?prBtn("موسوعة"):""}</div></section>
-      <div id="msbenc"></div>${adm() ? admBar(k, t) + revList(k, L) : ""}${k === "fiqh" ? fiqhMethod(I, false) : discMethod(I, k)}
+      <div id="msbenc"></div>${adm() && k !== "tazkiya" ? admBar(k, t) + revList(k, L) : ""}${k === "fiqh" ? fiqhMethod(I, false) : discMethod(I, k)}
       <div class="mwtree">${t.b.map((b, i) => `<details${i === 0 || q.b == i + 1 ? " open" : ""}><summary><b>الباب ${ord(i + 1)}:</b> ${esc(b.t)} <small class="mut">${toAr(b.f.reduce((a, f) => a + f.m.filter(vis).length, 0))}/${toAr(b.f.reduce((a, f) => a + f.m.length, 0))}</small></summary>
         ${b.f.map((f, j) => `<div class="mwf"><h4>الفصل ${ord(j + 1)}: ${esc(f.t)}</h4><ol>${f.m.map(m => `<li>${vis(m) ? `<a href="#/mawsua/${k}/${m.id}">${esc(m.t)}</a>${m.ok ? "" : ' <em class="tag">مسودة</em>'}${m.rev && adm() ? ' <em class="tag">تحديث مقترح</em>' : ""}` : (LKm[m.id] || []).length ? `<a class="mwpend" href="#/mawsua/${k}/${m.id}">${esc(m.t)}</a> <em class="tag">مصادر جديدة</em>` : `<span class="mwpend">${esc(m.t)}</span>${adm() && m.skip ? ` <small class="mut">(${esc(m.skip)})</small>` : ""}`}</li>`).join("")}</ol></div>`).join("")}</details>`).join("")}</div>`);
     if (typeof MSB !== "undefined") MSB.encBlock($("#msbenc"), k);
