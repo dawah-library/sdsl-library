@@ -18,7 +18,7 @@ const CM = {
     return (this.set = o);
   },
   async saveSetting(key, value) { const { error } = await Auth.sb.from("app_settings").upsert({ key, value, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); this.set = null; },
-  async myBan() { if (!Auth.user || !Members.on()) return null; const { data } = await Auth.sb.from("community_bans").select("*").eq("user_id", Auth.user.id).maybeSingle(); return data && (!data.until || Date.parse(data.until) > Date.now()) ? data : null; },
+  async myBan() { if (!Auth.user || !Members.on()) return null; const { data } = await Auth.sb.from("community_bans").select("until,reason,scope").eq("user_id", Auth.user.id).maybeSingle(); return data && (!data.until || Date.parse(data.until) > Date.now()) ? data : null; },
   async byIds(ids) { ids = ids.filter(x => /^m\d+$/.test(x)); if (!ids.length) return []; const { data } = await Auth.sb.from("member_posts").select("id,user_id,user_name,body,quote,created_at,hidden,pinned,hidden_reason").in("id", ids.map(x => +x.slice(1))); const m = new Map((data || []).map(r => ["m" + r.id, Members.toPost(r)])); return ids.map(i => m.get(i)).filter(Boolean); },
   async update(x, patch) { const { error } = await Auth.sb.from("member_posts").update(patch).eq("id", x.mid); if (error) throw new Error(error.message); Object.assign(x, { hidden: patch.hidden != null ? patch.hidden : x.hidden, pinned: patch.pinned != null ? patch.pinned : x.pinned }); },
   async notifyUser(uid, title, body, url) { try { await Auth.sb.from("notifications").insert({ user_id: uid, title, body: body || null, url: url || "#/community" }); } catch (e) { } }
@@ -84,7 +84,7 @@ async function cmRules(top, set, staff) {
 }
 
 async function cmReports(top) {
-  const { data, error } = await Auth.sb.from("post_reports").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await Auth.sb.from("post_reports").select("id,post_id,reason,status,created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100);
   if (error) { top.innerHTML = `<p class="note">${esc(error.message)}</p>`; return; }
   const posts = await CM.byIds([...new Set((data || []).map(r => r.post_id))]), pm = new Map(posts.map(p => [p.id, p]));
   // منشورات قسم «المنشورات» (المستجلبة من فيسبوك وغيرها) ليست من منشورات الأعضاء: تُعرض بنصها ويحذفها المشرف من قائمة المنشور
@@ -95,7 +95,7 @@ async function cmReports(top) {
 }
 
 async function cmBans(top) {
-  const { data, error } = await Auth.sb.from("community_bans").select("*").order("created_at", { ascending: false });
+  const { data, error } = await Auth.sb.from("community_bans").select("user_id,user_name,scope,until,reason,created_at").order("created_at", { ascending: false });
   if (error) { top.innerHTML = `<p class="note">${esc(error.message)}</p>`; return; }
   top.innerHTML = `<p class="mut">لإيقاف عضو: افتح قائمة أي منشور له (⋯) أو تبويب «المراقبة»، واضغط «إيقاف العضو».</p>` + ((data || []).map(b => { const live = !b.until || Date.parse(b.until) > Date.now(); return `<div class="card cmban"><b><a href="#/member/${b.user_id}">${esc(b.user_name || "عضو")}</a></b> <span class="mut">${b.scope === "all" ? "موقوف عن النشر والتعليق" : "موقوف عن النشر"} • ${b.until ? (live ? "حتى " : "انتهى في ") + esc(fmtDT(b.until)) : "دائم"}</span>${b.reason ? `<p>${esc(b.reason)}</p>` : ""}<div class="row"><button class="btn s p" data-act="cmunban" data-uid="${b.user_id}">رفع الإيقاف</button><button class="btn s" data-act="cmban" data-uid="${b.user_id}" data-name="${esc(b.user_name || "")}">تعديل</button></div></div>`; }).join("") || '<p class="mut">لا يوجد أعضاء موقوفون.</p>');
 }
