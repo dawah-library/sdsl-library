@@ -51,7 +51,7 @@ const TMAG = (() => {
       <path d="M0 250 Q150 200 300 250 T600 240 V360 H0z" fill="#fff" opacity=".12"/><path d="M40 70l14 0M47 63l0 14M540 300l14 0M547 293l0 14M300 40l10 0M305 35l0 10" stroke="#fff" stroke-width="3" stroke-linecap="round" class="tw"/>
       <g class="flt"><rect x="470" y="200" width="34" height="34" rx="8" fill="${p[2]}" transform="rotate(20 487 217)"/><circle cx="130" cy="90" r="12" fill="${p[3]}"/><path d="M410 90l12-22 12 22z" fill="#fff" opacity=".7"/></g>
       <path d="M60 300 l20 -12 20 12 20 -12 20 12" stroke="#fff" stroke-width="4" fill="none" opacity=".5"/></svg>${I.img ? `<img class="tmphoto" src="${esc(I.img)}" alt="" loading="lazy">` : ""}
-      <div class="tmcv"><div class="tmmast"><img src="${LOGO}" alt="تحت العشرين" width="900" height="180"></div><small class="tmno">${I.arc ? (I.pno ? "العدد " + esc(I.pno) + " من المجلة الورقية" : "من أرشيف المجلة الورقية") : "العدد " + toAr(I.no || I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
+      <div class="tmcv"><div class="tmmast"><img src="${LOGO}" alt="تحت العشرين" width="600" height="600"></div><small class="tmno">${I.arc ? (I.pno ? "العدد " + esc(I.pno) + " من المجلة الورقية" : "من أرشيف المجلة الورقية") : "العدد " + toAr(I.no || I.n)}<span class="sep">/</span>${esc(I.hm || "")}${I.gm ? `<span class="sep">/</span>${esc(I.gm)}` : ""}</small>
       <b class="tmtheme"><i aria-hidden="true">${icoH(EMO[I.ic] || "sparkles", I.ic, 26)}</i> ${esc(I.theme || "")}</b>${I.sub ? `<span class="tmsub">${esc(I.sub)}</span>` : ""}${I.st !== "ok" ? '<em class="tag">مسودة</em>' : ""}</div></div>`;
   }
 
@@ -65,7 +65,7 @@ const TMAG = (() => {
     C.view_(C.head("مجلة تحت العشرين", true) + `<div class="tmag"><section class="tmhub"><h2 class="talat">📰 مجلة «تحت العشرين»</h2>
       <p>مجلتك الشهرية يا بطل: توجيهات تربوية قصيرة من كلام مشايخ الدعوة السلفية في كتبهم ومقالاتهم ومنشوراتهم، ووصايا من كلام السلف، وحدث الشهر وتعليق عليه، وركن للفتيات وركن للشباب، ومسابقات وتحديات بالنجوم ⭐</p>
       ${young ? '<p class="note">هذه المجلة مكتوبة للمرحلتين ١٢–١٥ و١٥–٢٠، ويمكنك قراءتها مع والديك.</p>' : ""}
-      ${last ? `<a class="tmlast" href="#/talaea/mag?n=${last.n}">${cover(last, true)}<span class="btn p">📖 ${last.arc ? "اقرأ العدد" : "اقرأ العدد " + toAr(last.no || last.n)}</span></a>` : '<p class="note">العدد الأول قيد الإعداد بإذن الله.</p>'}
+      ${last ? `<a class="tmlast" href="#/talaea/mag?n=${last.n}">${cover(last, true)}<span class="btn p">📖 ${last.arc ? "اقرأ العدد" : "اقرأ العدد " + toAr(last.no || last.n)}</span></a>` : '<p class="note">العدد الأول بالموقع قيد الإعداد بإذن الله.</p>'}
       ${M.length ? `<h3>📚 الأعداد السابقة</h3><div class="tmarch">${M.map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
       ${A.length ? `<h3>🗞️ من أرشيف المجلة الورقية</h3><p class="mut">أعداد طبعتها لجنة الطلائع ووُزّعت على الطلاب، بنصوصها وصفحاتها الأصلية.</p><div class="tmarch">${A.map(x => `<a href="#/talaea/mag?n=${x.n}">${cover(x)}</a>`).join("")}</div>` : ""}
       ${staff() ? `<div class="tmadm"><b>🛡️ غرفة تحرير المجلة</b><div class="row"><a class="btn" href="#/talaea/mag?plan=1">🗂️ خطة العدد القادم</a><a class="btn" href="#/talaea/mag?studio=1">🎨 استوديو الفقرات</a><a class="btn" href="#/talaea/mag?inbox=1">📨 مشاركات الأعضاء</a></div><p class="mut">تحدد في الخطة العناوين والموضوعات وشخصية العدد ومقولة الشيخ والسلاسل العلمية، ويستكمل الموقع الباقي في يوم التوليد؛ ثم تراجع المسودة فقرةً فقرة (✓ مناسبة، 🔄 بديل، 🗑 حذف) وتعتمدها.</p></div>` : ""}
