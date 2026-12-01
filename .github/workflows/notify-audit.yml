@@ -1,0 +1,26 @@
+name: فحص إشعارات Cloudflare البريدية
+# يدوي: يسرد سياسات التنبيه البريدية ووجهاتها في حساب Cloudflare (لتقليل بريد المالك)، ويعطّل غير الحرج عند تمرير disable_ids.
+on:
+  workflow_dispatch:
+    inputs:
+      disable_ids: { description: "معرفات سياسات تُعطّل مفصولة بفواصل (اتركه فارغًا للسرد فقط)", required: false, default: "" }
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: e54869c38d968d8f54d1a011d6cacca4
+    steps:
+      - run: |
+          CF=https://api.cloudflare.com/client/v4; H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          echo "== destinations =="
+          curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/alerting/v3/destinations" -H "$H" | jq -c '.result | {emails: (.emails // [] | length), pagers: (.pagerduty // [] | length), webhooks: (.webhooks // [] | map(.name))}'
+          echo "== policies =="
+          curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/alerting/v3/policies" -H "$H" | jq -r '.result[]? | [.id, .enabled, .alert_type, .name] | @tsv'
+          IFS=',' read -ra IDS <<< "${{ inputs.disable_ids }}"
+          for id in "${IDS[@]}"; do id=$(echo "$id" | xargs); [ -n "$id" ] || continue
+            curl -s -X PUT "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/alerting/v3/policies/$id" -H "$H" -H 'content-type: application/json' -d '{"enabled":false}' | jq -r --arg id "$id" '"disable \($id): \(.success) \(.errors[0].message // "")"'
+          done
