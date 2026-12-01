@@ -13,5 +13,6 @@ jobs:
       - run: |
           pip install torch==1.11.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu
           pip install "numpy<1.24" sentencepiece==0.1.99 protobuf==3.20.3 camel-tools==1.4.1 "git+https://github.com/balhafni/arabic-gec.git@bc21aaca789f1a366c05e8b5e111632944886393#egg=transformers"
+      - run: pip install "cachetools<5"
       - run: camel_data -i disambig-bert-unfactored-all
       - run: python tools/bench/gec.py
