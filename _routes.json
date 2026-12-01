@@ -73,6 +73,7 @@
   "/qfix.js",
   "/related.js",
   "/releases.js",
+  "/reviews.js",
   "/robots.txt",
   "/saff.js",
   "/saffp.js",
@@ -101,7 +102,6 @@
   "/tamarin.js",
   "/tashjir.js",
   "/team.js",
-  "/tr.js",
-  "/track.js"
+  "/tr.js"
  ]
 }
