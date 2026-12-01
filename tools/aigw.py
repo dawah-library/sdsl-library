@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """بوابة الذكاء الاصطناعي الداخلية (لاستعمال المكتبة وحدها): توجّه المهمة بين مزوّدين مجانيين مع انتقال تلقائي عند 429.
 
-المزوّدون: groq (GROQ_API_KEY)، cf (CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID)، gemini (مفاتيح gkeys بدور request، لا مجموعة التعرف الضوئي).
+المزوّدون: groq (GROQ_API_KEY)، cf (CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID)، gh (نماذج GitHub المجانية بـ GITHUB_TOKEN)، gemini (مفاتيح gkeys بدور request، لا مجموعة التعرف الضوئي).
 لا تُستعمل في ocr-pdf ولا تمسّ مجموعة مفاتيح OCR. لا نشر: المخرجات مسودات تُكتب في data/draft/ وتحتاج مراجعة بشرية.
 التشكيل مرحلتان: مرور أول بمزوّد، ومرور ثانٍ مستقل بمزوّد آخر؛ أي حرف أصلي تغيّر أو اختلاف بين المرورين ← علامة مراجعة.
 """
 import json, os, sys, time, unicodedata, urllib.request, urllib.error
 
 ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
-    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")],
+    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("gh", "openai/gpt-4o-mini")],
     # المرور الثاني: نموذج مختلف عن الأول (الاستبعاد بالمزوّد+النموذج)، وتُضاف نماذج Cloudflare المجانية الأخرى كمزوّدين ثالث ورابع
-    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
+    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("gh", "openai/gpt-4o-mini")],
     "summary": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b")],
     "review": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
     "translate": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
@@ -18,6 +18,7 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
 _use = {}
 COOL = 120  # 429 في Groq غالبًا حد الدقيقة؛ 10 دقائق كانت تعطّل المرور الثاني كله
+STOP = False  # يُضبط عند أول 429: توقف كامل عن ضغط الحصص (توجيه المستخدم: توقف عند أول 429)
 
 
 def _log(p, m, code):
@@ -40,6 +41,10 @@ def _chat(p, m, system, user, max_tokens):
         if not (k and a): raise KeyError("no cf key")
         d = _post("https://api.cloudflare.com/client/v4/accounts/%s/ai/v1/chat/completions" % a, {"Authorization": "Bearer " + k},
                   dict({"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens}, **({"chat_template_kwargs": {"enable_thinking": False}} if ("gemma" in m or "qwen" in m) else {})))
+    elif p == "gh":
+        k = os.environ.get("GH_TOKEN", "").strip() or os.environ.get("GITHUB_TOKEN", "").strip()
+        if not k: raise KeyError("no gh key")
+        d = _post("https://models.github.ai/inference/chat/completions", {"Authorization": "Bearer " + k}, {"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens})
     else:
         raise KeyError("unknown provider")
     return (d["choices"][0]["message"].get("content") or "").strip()
@@ -57,7 +62,9 @@ def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
             if out: return out, p, m
         except urllib.error.HTTPError as e:
             _log(p, m, e.code)
-            if e.code == 429: _open[(p, m)] = time.time() + COOL
+            if e.code == 429:
+                _open[(p, m)] = time.time() + COOL
+                globals()["STOP"] = True
         except KeyError:
             _log(p, m, "nokey")
         except Exception:
