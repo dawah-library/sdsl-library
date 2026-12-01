@@ -973,7 +973,7 @@
 "books": 1761,
 "dawah": 62,
 "turath": 1699,
-"authors": 458,
+"authors": 460,
 "topics": 123,
 "pdf": 91,
 "card": 61,
@@ -1002,7 +1002,7 @@
 "server_search": false,
 "workflows": 107,
 "api": 14,
-"sw": "sdsl-v486",
+"sw": "sdsl-v487",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
