@@ -124,7 +124,8 @@ def fetch_audio(url, tmp, n):
         if not files: raise RuntimeError("تعذّر التنزيل: " + (r.stderr or "")[-300:])
         src = files[0]
     else:
-        src = out + ".bin"; urllib.request.urlretrieve(url, src)
+        src = out + ".bin"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) dawahlibrary-transcribe/1.0"}), timeout=900) as r, open(src, "wb") as o: shutil.copyfileobj(r, o, 1 << 20)  # المواقع تحجب وكيل urllib الافتراضي بـ403
     if not os.path.exists(src) or os.path.getsize(src) < 1000: raise RuntimeError("الملف فارغ أو لم يُنزَّل")
     mono = os.path.join(tmp, "a%d.ogg" % n)
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "24k", mono)
