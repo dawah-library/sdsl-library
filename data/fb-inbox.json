@@ -86,6 +86,15 @@
    "at": "2026-11-30T23:11:07.046Z"
   },
   {
+   "src": "fb-ehabalsharef",
+   "k": "p63085485422649",
+   "u": "https://www.facebook.com/ehab.alsharef/videos/1763085485422649/",
+   "t": 1796058931,
+   "text": "#شرح_رياض_الصالحين\n153- #باب_جواز_البكاء على الميت بغير ندب ولا نياحة",
+   "video": true,
+   "at": "2026-12-01T19:41:52.737Z"
+  },
+  {
    "src": "fb-khaldalrhym",
    "k": "p59102787083819",
    "u": "https://www.facebook.com/khald.alrhym/posts/pfbid02uxkxNJN2CidNta9LHrJ2KyNpP9uidbA8sisdx11hC7EcVT3miCsQvkycfz9QVb9wl",
@@ -1585,12 +1594,11 @@
    "wn": 0
   },
   "fb-ehabalsharef": {
-   "at": "2026-11-30T06:23:56.592Z",
-   "n": 0,
-   "lastNew": "2026-11-27T20:55:43.211Z",
-   "lastSeen": "2026-11-27T20:55:43.211Z",
-   "wn": 0,
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "at": "2026-12-01T19:41:52.737Z",
+   "n": 1,
+   "lastNew": "2026-12-01T19:41:52.737Z",
+   "lastSeen": "2026-12-01T19:41:52.737Z",
+   "wn": 0
   },
   "fb-ragababomo3awya": {
    "at": "2026-11-30T11:56:54.395Z",
@@ -1675,10 +1683,10 @@
    "wn": 0
   },
   "fb-waellramadan": {
-   "at": "2026-11-30T10:07:15.312Z",
+   "at": "2026-12-01T19:42:08.798Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 1
+   "wn": 0
   },
   "fb-ahmdalshryf927085": {
    "at": "2026-11-30T11:52:33.758Z",
@@ -1783,7 +1791,7 @@
    "lastSeen": "2026-11-30T23:11:07.046Z"
   }
  },
- "wall": "2026-12-01T09:19:04.735Z",
+ "wall": "2026-12-01T19:42:08.798Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -1797,6 +1805,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-01T17:56:34.123Z",
- "lastAdded": 4
+ "lastRun": "2026-12-01T19:42:08.874Z",
+ "lastAdded": 1
 }
