@@ -51,7 +51,7 @@ async function groqChat(body, ms) {
   try {
     for (const model of GROQ_MODELS()) {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", signal: ac.signal, headers: { "content-type": "application/json", authorization: "Bearer " + process.env.GROQ_API_KEY, "user-agent": "dawahlibrary-ask/1.0 (+https://dawahlibrary.org)", accept: "application/json" }, body: JSON.stringify(Object.assign({ model }, body)) }).catch(() => null);
-      if (r && r.ok) { const j = await r.json(); return (j.choices || [])[0] || null; }
+      if (r && r.ok) { const j = await r.json(); const ch = (j.choices || [])[0] || null; if (ch) ch.model = j.model || model; return ch; }
       if (r) console.error("groq", model, r.status, (await r.text().catch(() => "")).slice(0, 160));
     }
   } finally { clearTimeout(t); }
@@ -72,18 +72,18 @@ function toOpenAI(system, contents) {
   });
   return msgs;
 }
-async function viaGroq(system, contents, body, deep, send) {
+async function viaGroq(system, contents, body, deep, send, meta) {
   const ch = await groqChat({ messages: toOpenAI(system, contents), tools: body.last ? undefined : CL_TOOLS().map(t => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } })), max_tokens: deep ? 8000 : 4000, temperature: 0.3 }, 90000);
   const m = ch && ch.message; if (!m) return false;
   if (m.content) send({ t: "text", v: m.content.replace(/<think>[\s\S]*?<\/think>/g, "").trim() });
   const tc = (m.tool_calls || []).map(x => { let a = {}; try { a = JSON.parse(x.function.arguments || "{}"); } catch (e) { } return { name: x.function.name, args: a }; });
   if (tc.length) send({ t: "calls", calls: tc, parts: (m.content ? [{ text: m.content }] : []).concat(tc.map(c => ({ functionCall: c }))) });
-  send({ t: "done", engine: "groq" }); return true;
+  send({ t: "done", engine: "groq", model: ch.model || "" }); if (meta) send({ t: "meta", ms: Date.now() - meta.t0 }); return true;
 }
 // المراجعة اللغوية للجواب النهائي: تحسين الفصاحة والترقيم والتنسيق وحده؛ وتُرفض إن غيّرت نقلًا «…» أو رابطًا [[…]]
 async function review(text) {
   if (!process.env.GROQ_API_KEY || text.length < 250 || !(await require("../lib/switch").on("ask_review"))) return null;
-  const ch = await groqChat({ messages: [{ role: "system", content: "أنت مدقق لغوي عربي. حسّن لغة النص التالي: الفصاحة، وسلامة النحو والإملاء، وعلامات الترقيم، وتنسيق Markdown (العناوين والقوائم). لا تغيّر المعنى ولا الأحكام ولا الترتيب، ولا تحذف شيئًا ولا تضف معلومة. انقل كل ما بين «» وكل [[...]] وكل آية وحديث بلفظه حرفًا بحرف. أخرج النص المحسَّن وحده بلا مقدمة." }, { role: "user", content: text }], max_tokens: 6000, temperature: 0.1 }, 30000);
+  const ch = await groqChat({ messages: [{ role: "system", content: "أنت مدقق لغوي عربي. حسّن لغة النص التالي: الفصاحة، وسلامة النحو والإملاء، وعلامات الترقيم، وتنسيق Markdown (العناوين والقوائم). لا تغيّر المعنى ولا الأحكام ولا الترتيب، ولا تحذف شيئًا ولا تضف معلومة. انقل كل ما بين «» وكل [[...]] وكل آية وحديث بلفظه حرفًا بحرف. أخرج النص المحسَّن وحده بلا مقدمة." }, { role: "user", content: text }], max_tokens: 6000, temperature: 0.1 }, 15000);
   let out = ch && ch.message && ch.message.content; if (!out) return null;
   out = out.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   const keep = s => (s.match(/«[^»]{3,}»|\[\[[^\]]+\]\]|﴿[^﴾]+﴾/g) || []);
@@ -123,7 +123,7 @@ function toClaude(contents) {
 let AnthropicCtor = null;
 function claudeClient() { if (!AnthropicCtor) { const m = require("@anthropic-ai/sdk"); AnthropicCtor = m.default || m.Anthropic || m; } return new AnthropicCtor({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 1 }); }
 // يعيد true إن أجاب (أو أنهى الجولة)، وfalse إن تعذر قبل أي نص فيُجرَّب Gemini
-async function viaClaude(system, contents, body, deep, send) {
+async function viaClaude(system, contents, body, deep, send, meta) {
   let sent = false;
   try {
     const stream = claudeClient().beta.messages.stream({
@@ -147,7 +147,7 @@ async function viaClaude(system, contents, body, deep, send) {
       const parts = (text ? [{ text }] : []).concat(uses.map(b => ({ functionCall: { name: b.name, args: b.input || {} } })), [{ cl: msg.content }]);
       send({ t: "calls", calls: uses.map(b => ({ name: b.name, args: b.input || {} })), parts });
     }
-    send({ t: "done", engine: "claude" });
+    send({ t: "done", engine: "claude", model: process.env.ASK_CLAUDE_MODEL || "claude-opus-5-5" }); if (meta) send({ t: "meta", ms: Date.now() - meta.t0 });
     return true;
   } catch (e) {
     console.error("claude", e && (e.status || "") , e && e.message);
@@ -229,8 +229,12 @@ module.exports = async (req, res) => {
     if (body.vote !== undefined) row.vote = Math.max(-1, Math.min(1, parseInt(body.vote, 10) || 0));
     if (typeof body.note === "string") row.note = body.note.slice(0, 1000);
     if (!row.q && row.vote === undefined && row.note === undefined) return res.status(400).json({ error: "لا شيء" });
-    try { const r = await fetch(url + "/rest/v1/ask_learn" + (row.q ? "" : "?id=eq." + encodeURIComponent(id)), { method: row.q ? "POST" : "PATCH", headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", prefer: row.q ? "resolution=merge-duplicates,return=minimal" : "return=minimal" }, body: JSON.stringify(row) });
-      return res.status(r.ok ? 200 : 502).json({ ok: r.ok }); } catch (e) { return res.status(502).json({ ok: false }); }
+    try { if (typeof body.mdl === "string") row.mdl = body.mdl.slice(0, 80);
+    if (+body.ms_total > 0) row.ms_total = Math.min(+body.ms_total | 0, 6e5);
+    const ins = rw => fetch(url + "/rest/v1/ask_learn" + (rw.q ? "" : "?id=eq." + encodeURIComponent(id)), { method: rw.q ? "POST" : "PATCH", headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", prefer: rw.q ? "resolution=merge-duplicates,return=minimal" : "return=minimal" }, body: JSON.stringify(rw) });
+    let r = await ins(row);
+    if (!r.ok && (row.mdl !== undefined || row.ms_total !== undefined)) { delete row.mdl; delete row.ms_total; r = await ins(row); }  // قبل تطبيق هجرة العمودين
+    return res.status(r.ok ? 200 : 502).json({ ok: r.ok }); } catch (e) { return res.status(502).json({ ok: false }); }
   }
   const contents = sanitize(body.contents);
   if (!contents) return res.status(400).json({ error: "محادثة غير صالحة أو طويلة جدًا؛ ابدأ محادثة جديدة." });
@@ -242,6 +246,7 @@ module.exports = async (req, res) => {
   if (!visOk) contents.forEach(c => { const n = c.parts.length; c.parts = c.parts.filter(p => !p.inlineData); if (c.parts.length < n) dropped = true; if (!c.parts.length) c.parts.push({ text: "(مرفق)" }); });
   const lim = (cfg.limits || {})[STAFF(prof.role) ? "staff" : (prof.perms || []).some(x => /^ask_/.test(x)) ? "perm" : "member"];
   if (limited(user.id, !body.round, lim)) return res.status(429).json({ error: "بلغت حد الأسئلة في الساعة، حاول بعد قليل." });
+  const t0 = Date.now();
   const ENG = cfg.engines || {}, engine = allowed(cfg, "models", prof, "ask_models") && ["claude", "gemini", "groq"].includes(body.engine) && ENG[body.engine] !== false ? body.engine : (ENG[cfg.defaultEngine] !== false && cfg.defaultEngine !== "auto" ? cfg.defaultEngine : "auto");
   const mode = S.MODES[body.mode] ? body.mode : "ask", col = String(body.col || "").split(",").filter(c => ["dawah", "turath", "ithra"].includes(c)).join(","), bookId = typeof body.bookId === "string" ? body.bookId.slice(0, 80) : "";
   const deep = ["research", "compare", "gather", "summarize", "plan", "quiz"].includes(mode);
@@ -254,6 +259,8 @@ module.exports = async (req, res) => {
   // دروس «العقل المتعلّم» المستخلصة من تقييم الأعضاء (data/brain/lessons.json، وللإدارة إيقاف أي درس)
   try { const LS = await SW().json("data/brain/lessons.json", null), ls = ((LS || {}).items || []).filter(l => l && l.on !== false && l.t).slice(-25); if (ls.length) system += "\nدروس مستفادة من مراجعة محادثات سابقة مع الأعضاء (التزمها):\n" + ls.map(l => "- " + String(l.t).slice(0, 260)).join("\n"); } catch (e) { }
   if (contents.some(c => c.parts.some(p => p.inlineData))) system += "\nفي المحادثة مرفقات (صور أو ملفات أو صوت) من العضو: اقرأها وحلّلها بحسب سؤاله، وإن كانت نصًّا مصوّرًا فانقل نصه بدقة قبل التعليق عليه.";
+  // قاعدة ملزمة (توجيه الإدارة ٢٠٢٦-١٢-٠١): مكتبة الدعوة السلفية أولًا في كل جواب، ثم سواها مع التصريح
+  system += "\n\nقاعدة مقدَّمة على كل ما سبق: ابدأ كل بحث من مكتبة الدعوة السلفية في هذا الموقع (فتاوى مشايخ الدعوة السلفية بمصر ومقالاتهم وكتبهم؛ الأدوات بـ collection=dawah)، وخذ منها المواقف العلمية والمنهجية والفكرية والفقهية والعقدية والسياسية أولًا قبل أي مصدر آخر، فهي أصل الموقع ومرجعه الأول. ولا تنتقل إلى المكتبة العامة أو المصادر الإثرائية أو المواقع الخارجية إلا بعد استيفاء البحث فيها، وإن استندت إلى شيء منها فصرّح بذلك في سطر مستقل (مثل: «ومن خارج مكتبة الدعوة: …»). وإن لم تجد في المصادر المسترجعة ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، ولا تملأ الفراغ من ذاكرتك.";
   if (!body.round) { const lastQ = (contents[contents.length - 1].parts.find(x => x.text) || {}).text; system += await expand(lastQ);
     if (body.web && allowed(cfg, "web", prof, "ask_web")) system += await webContext(lastQ, body.web, cfg); }
   // لكل نموذج في كل مفتاح حصة يومية مستقلة: نجرّب نماذج كثيرة (والمفاتيح الإضافية إن ضُبطت) ونتذكر النافد مؤقتًا فلا يُعاد
@@ -263,9 +270,10 @@ module.exports = async (req, res) => {
   // نبضة كل ٨ ثوانٍ: تفكير النماذج في الأسئلة الثقيلة قد يطول فيقطع الوسيط الاتصال الصامت (نحو ١٠٠ ثانية) قبل أول نص
   const hb = setInterval(() => { try { send({ t: "ping" }); } catch (e) { } }, 8000), _end = res.end.bind(res); res.end = (...a) => { clearInterval(hb); return _end(...a); };
   if (dropped) send({ t: "status", v: "تحليل المرفقات غير مفعّل لحسابك؛ أُرسل السؤال بلا مرفقات." });
-  if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, contents, body, deep, send)) return res.end(); }
+  const META = { t0 };
+  if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
   if (engine !== "gemini" && engine !== "groq" && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude")) {
-    if (await viaClaude(system, contents, body, deep, send)) return res.end();
+    if (await viaClaude(system, contents, body, deep, send, META)) return res.end();
     if (!process.env.GEMINI_API_KEY) { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); }
     send({ t: "status", v: "يجرّب نموذجًا بديلًا…" });
   }
@@ -276,7 +284,7 @@ module.exports = async (req, res) => {
     let r; const [mdl, gk] = tries[k];
     try {
       r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(mdl) + ":streamGenerateContent?alt=sse", {
-        method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": gk },
+        method: "POST", signal: AbortSignal.timeout(150000), headers: { "content-type": "application/json", "x-goog-api-key": gk },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: gcontents, tools: body.last ? undefined : TOOLS(), generationConfig: { maxOutputTokens: deep ? 8000 : 3500, temperature: deep ? 0.35 : 0.25 }  /* أدنى للدقة في النقل والإحالة */ })
       });
     } catch (e) { r = null; }
@@ -284,7 +292,7 @@ module.exports = async (req, res) => {
       const st = r ? r.status : 0, t = r ? await r.text().catch(() => "") : "";
       if (st === 429) DEAD.set(mdl + "|" + gk, Date.now() + 15 * 60e3); else if (st === 404) DEAD.set(mdl, Date.now() + 6 * 3600e3);
       if (k < tries.length - 1 && (st === 429 || st >= 500 || st === 404 || !r)) { if (k < 2) send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
-      if (process.env.GROQ_API_KEY && await require("../lib/switch").on("ask_groq")) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); if (await viaGroq(system, contents, body, deep, send)) return res.end(); }
+      if (process.env.GROQ_API_KEY && await require("../lib/switch").on("ask_groq")) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
       let gm = ""; try { const e = JSON.parse(t).error || {}; gm = (e.status || "") + " " + String(e.message || "").slice(0, 160); } catch (x) { gm = String(t).slice(0, 160); }
       send({ t: "error", code: st === 429 ? "quota" : "server", detail: "Gemini " + st + " " + gm.trim(), v: st === 429 ? "نفدت الحصة المجانية للمساعد مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بنموذج الذكاء الاصطناعي." });
       return res.end();
@@ -305,7 +313,7 @@ module.exports = async (req, res) => {
     if (broke && !parts.length) { send({ t: "error", code: "server", v: "انقطع بث النموذج قبل أي نص. أعد المحاولة." }); return res.end(); }
     if (calls.length) send({ t: "calls", calls, parts: parts.filter(p => !p.thought || p.functionCall) });
     else { const full = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""), rv = await review(full).catch(() => null); if (rv) send({ t: "replace", v: rv }); }
-    send({ t: "done" });
+    send({ t: "done", engine: "gemini", model: mdl }); send({ t: "meta", ms: Date.now() - t0 });
     return res.end();
   }
   res.end();
