@@ -16,6 +16,7 @@ import json, os, re, sys, zlib, array, collections, pathlib, time
 R = pathlib.Path(__file__).resolve().parent.parent
 OUT = R / "data" / "sx"
 SHARDS, CAP = 2048, 160          # عدد الملفات، وأقصى عدد صفحات محفوظ لكل كلمة (الأعلى تكرارًا)
+ART_SEATS = 96  # مقاعد إضافية مضمونة لأفضل صفحة من كل مقال/فتوى حين تزاحم الكتب على قائمة الكلمة
 TASH = re.compile("[ً-ٰٟۖ-ۭـ]")
 NONW = re.compile("[^ء-ي0-9a-z\\s]")
 STOP = set("في من على عن الى إلى ما ماذا هل كيف لماذا متى اين أين هو هي هم ذلك هذا هذه التي الذي الذين كان كانت ان أن إن او أو ثم مع عند كل بين قد لا لم لن حتى اذا إذا يا".split())
@@ -72,10 +73,12 @@ def main():
         docs[k] = i; codes.setdefault(k, len(codes)); return codes[k]
     term_doc, term_tf = collections.defaultdict(lambda: array.array("Q")), collections.defaultdict(lambda: array.array("B"))
     npages = 0; offs = [dict() for _ in range(OSH)]; plen = {}  # طول كل صفحة بالكلمات (لاختيار أفضل الصفحات لكل كلمة بتطبيع الطول)
-    def index(i, pages):
+    art_docs = set()  # أرقام مواد المقالات والفتاوى (تُفهرس بعد الكتب): لها مقاعد مضمونة في قوائم الكلمات المزدحمة
+    def index(i, pages, art=False):
         nonlocal npages
         d = add_doc(i)
         if d is None: return
+        if art: art_docs.add(d)
         for p, txt in enumerate(pages):
             body = re.split(r"^\s*_{4,}\s*$", txt or "", maxsplit=1, flags=re.M)[0]
             st_ = stems(body); c = collections.Counter(st_)
@@ -107,7 +110,7 @@ def main():
                     pages = data[i].get("pages") or []
                     t = tmap.get(i) or ""
                     if t and pages: pages = [t + "\n" + (pages[0] or "")] + pages[1:]  # العنوان يُفهرس مع نص الصفحة الأولى (أسئلة الأعضاء كثيرًا ما تكون بصيغة العنوان)
-                    index(i, pages)
+                    index(i, pages, True)
     except FileNotFoundError: pass
     inv = {v: k for k, v in codes.items()}
     shards = [dict() for _ in range(SHARDS)]
@@ -125,7 +128,12 @@ def main():
                 bk = ds[j] >> 20
                 if bk not in best or sc(j) < sc(best[bk]): best[bk] = j
             keep = set(best.values())
-            if len(keep) > CAP: idx = sorted(keep, key=sc)[:CAP]
+            if len(keep) > CAP:
+                # المقالات والفتاوى صفحاتها قصيرة وتكرارها قليل فكنّا نُقصيها جميعًا من الكلمات المزدحمة (أسئلة الأعضاء لا تجد فتاواها):
+                # مقاعد مضمونة لأفضل صفحة من كل مقال، ثم يُكمل الباقي بالأعلى ترتيبًا (قياس: tools/ask-eval.js يرتفع من 86 إلى 98)
+                arts = sorted((j for j in keep if (ds[j] >> 20) in art_docs), key=sc)
+                chosen = arts[:ART_SEATS]; cs = set(chosen)
+                idx = chosen + sorted((j for j in keep if j not in cs), key=sc)[:CAP - len(chosen)]
             else:
                 rest = sorted((j for j in range(df) if j not in keep), key=sc)
                 idx = list(keep) + rest[:CAP - len(keep)]
