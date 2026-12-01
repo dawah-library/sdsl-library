@@ -5,6 +5,16 @@ const AREPO = () => (typeof CFG !== "undefined" && CFG.repo) || "dawah-library/s
 const RAW = p => "https://raw.githubusercontent.com/" + AREPO() + "/main/" + p;
 const fmtT = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; const d = n => String(n).padStart(2, "0"); return toAr(h ? `${h}:${d(m)}:${d(x)}` : `${m}:${d(x)}`); };
 const fmtDur = s => { s = Math.round(s || 0); if (s < 60) return toAr(s) + " ثانية"; const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return (h ? toAr(h) + " س " : "") + (m ? toAr(m) + " د" : ""); };
+// إعدادات الراديو من app_settings مع تخزين محلي ١٠ دقائق تخفيفًا لضغط قاعدة البيانات (خفض egress)
+async function aset(key) {
+  const ck = "aset:" + key; let c = null;
+  try { c = JSON.parse(localStorage.getItem(ck) || "null"); } catch (e) { }
+  if (c && Date.now() - c.t < 600e3) return c.v;
+  let v = null, ok = false;
+  try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", key).maybeSingle(); v = data && data.value; ok = true; } catch (e) { }
+  if (ok) { try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), v })); } catch (e) { } }
+  return ok ? v : (c ? c.v : null);
+}
 const AUDIO = {
   list: null, at: 0, man: new Map(),
   async load(force) {
@@ -169,7 +179,7 @@ async function radioChannels() {
     return { id, n, d, ids, mix: !!mix, items, T: items.reduce((s, x) => s + x.d, 0) }; };
   const all = ready.map(([id]) => id), byC = c => ready.filter(([id, x]) => (x.c || (B(id) || {}).col) === c).map(([id]) => id);
   const ch = [mk("mix", "مختارات المكتبة", "مقاطع متنوعة من كل الكتب المسموعة، تتجدد كل يوم", all, true), mk("dawah", "إذاعة الدعوة السلفية", "كتب مشايخ الدعوة السلفية كاملة متتابعة", byC("dawah")), mk("turath", "إذاعة التراث", "متون التراث وكتبه كاملة متتابعة", byC("turath"))];
-  try { if (typeof Members !== "undefined" && Members.on()) { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_channels").maybeSingle(); ((data && data.value && data.value.list) || []).forEach(c => { const ids = (c.books || []).filter(id => L[id] && AUDIO.ready(L[id])); if (ids.length) ch.push(mk("c-" + c.id, c.n, c.d || "قناة من إعداد الإدارة", ids, !!c.mix)); }); } } catch (e) { }
+  try { if (typeof Members !== "undefined" && Members.on()) { const rcv = await aset("radio_channels"); ((rcv && rcv.list) || []).forEach(c => { const ids = (c.books || []).filter(id => L[id] && AUDIO.ready(L[id])); if (ids.length) ch.push(mk("c-" + c.id, c.n, c.d || "قناة من إعداد الإدارة", ids, !!c.mix)); }); } } catch (e) { }
   // البث المتواصل ٢٤ ساعة (ب12-33 … ب12-44): شبكة يومية متجددة بالساعات، ثلاثة أرباعها من مكتبة الدعوة وربعها من كتب المكتبة العامة
   // التي تختارها الإدارة (radio_auto.turath)، وكل ساعة لها موضوع، ويتقدم كل كتاب يومًا بعد يوم فلا يتكرر المسموع.
   try { const g = await radioGrid(L, ready); if (g) ch.unshift(g); } catch (e) { }
@@ -184,7 +194,7 @@ const RTHEME = [[/أذكار|آداب|تزكية|رقائق/, "الأذكار و
 const RHOURS = [0, 0, 0, 0, 0, 0, 1, 1, 1, 4, 4, 2, 2, 2, 3, 3, 3, 5, 5, 6, 6, 1, 4, 0];
 let RAUTO = null;
 async function radioGrid(L, ready) {
-  if (RAUTO === null) { try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_auto").maybeSingle(); RAUTO = (data && data.value) || {}; } catch (e) { RAUTO = {}; } }
+  if (RAUTO === null) { RAUTO = (await aset("radio_auto")) || {}; }
   const ok = ready.map(([id]) => id).filter(id => B(id)), dawah = ok.filter(id => (B(id).col || "dawah") === "dawah"), tur = ok.filter(id => (RAUTO.turath || []).includes(id));
   if (!dawah.length && !tur.length) return null;
   const cai = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" })), day = Math.floor((Date.UTC(cai.getFullYear(), cai.getMonth(), cai.getDate()) - R_EPOCH) / 864e5);
@@ -212,7 +222,7 @@ function radioGridHtml() {
 let RPROG = null;
 async function radioPrograms() {
   if (RPROG) return RPROG;
-  try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_programs").maybeSingle(); RPROG = (data && data.value && data.value.list) || []; } catch (e) { RPROG = []; }
+  RPROG = ((await aset("radio_programs")) || {}).list || [];
   setTimeout(() => RPROG = null, 300e3); return RPROG;
 }
 // هل البرنامج على الهواء الآن؟ (بتوقيت مصر: المواعيد تُكتب بتوقيت القاهرة)
