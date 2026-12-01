@@ -236,13 +236,18 @@ const MAWS = (() => {
       const txt = `${E.t}\n\n${E.lead || ""}\n\n` + E.s.map(s => s.h + "\n" + s.p.map(p => p.t + " " + p.c.map(c => "[" + n[c] + "]").join("")).join("\n")).join("\n\n") + "\n\nالمصادر:\n" + tg.map(g => `[${n[g]}] ${E.src[g].t}${E.src[g].a ? "، " + E.src[g].a : ""}، ص ${E.src[g].p}`).join("\n") + "\n" + location.href;
       return navigator.clipboard && navigator.clipboard.writeText(txt).then(() => toast("نُسخت المادة بمصادرها")); }
     if (typeof GH === "undefined" || !GH.on) return st.textContent = "فعّل الإدارة المباشرة أولًا";
+    if (el.dataset.busy) return; // ضغطة ثانية أثناء التنفيذ كانت تُشغّل المسار مرتين فتتعارض الكتابات وتُفقد النسخة السابقة
+    el.dataset.busy = "1"; const wasDis = el.disabled; el.disabled = true; el.setAttribute("aria-busy", "true");
+    const btns = [...el.parentNode.querySelectorAll("button[data-mw]")].filter(x => x !== el); btns.forEach(x => x.disabled = true);
+    st.textContent = "⏳ جارٍ التنفيذ… قد يستغرق عشر ثوانٍ أو أكثر، لا تضغط مرة أخرى"; st.style && (st.style.fontWeight = "700");
     const tp = R + k + "/_tree.json", each = (o, f) => (o.b || []).forEach(b => b.f.forEach(x => x.m.forEach(f)));
     try {
       if (a === "q" || a === "plan") { await GH.editJSON(R + "_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(x => x.k !== k || x.do !== a.replace("q", "build")); o.items.push(a === "plan" ? { k, do: "plan", force: 1 } : { k, do: "build", n: +el.dataset.n }); return o; }, "الموسوعات: طابور " + k, true); st.textContent = "✓ أُضيف إلى طابور التحرير؛ يبدأ خلال دقائق"; }
       else if (a === "tok") { await GH.editJSON(tp, o => Object.assign(o, { ok: 1 }), "الموسوعات: اعتماد مخطط " + k); TR[k] = null; st.textContent = "✓ اعتُمد المخطط"; }
       else if (a === "rev" || a === "norev") { const id = el.dataset.id, np = R + k + "/e/" + id + ".new.json";
+        if (!(await GH.sha(np))) { st.textContent = "ℹ️ هذا التحديث اعتُمد أو رُفض من قبل؛ حدّث الصفحة لرؤية الحالة."; return; }
         if (a === "rev") { const N = JSON.parse((await GH.get(np)).text), ep = R + k + "/e/" + id + ".json"; let P = null; try { P = JSON.parse((await GH.get(ep)).text); } catch (x) { }
-          if (P) await GH.editJSON(R + k + "/e/" + id + ".prev.json", () => P, "الموسوعات: حفظ النسخة السابقة قبل اعتماد التحديث"); // التاريخ التحريري: السابق محفوظ
+          if (P && JSON.stringify(P) !== JSON.stringify(N)) await GH.editJSON(R + k + "/e/" + id + ".prev.json", () => P, "الموسوعات: حفظ النسخة السابقة قبل اعتماد التحديث"); // التاريخ التحريري: السابق محفوظ
           await GH.editJSON(ep, () => Object.assign(N, { ok: 1, okAt: today() }), "الموسوعات: اعتماد تحديث مادة"); }
         await GH.del(np, "الموسوعات: " + (a === "rev" ? "اعتماد" : "رفض") + " تحديث مقترح");
         await GH.editJSON(tp, o => { each(o, m => { if (m.id === id) { delete m.rev; if (a === "rev") m.v = (window.__mwNE || {}).v || m.v; else m.upr = today(); } }); return o; }, "الموسوعات: تحديث مسألة");
@@ -256,7 +261,8 @@ const MAWS = (() => {
         await GH.editJSON(tp, o => { each(o, m => { if (m.id === id) { if (a === "ok") m.ok = 1; else { delete m.skip; if (!m.ok) delete m.e; } } }); return o; }, "الموسوعات: " + (a === "ok" ? "اعتماد" : "إعادة تحرير") + " مسألة");
         if (a === "redo") await GH.editJSON(R + "_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).concat([{ k, do: "build", n: 1, ids: [id] }]); return o; }, "الموسوعات: إعادة تحرير", true);
         TR[k] = null; EN[id] = null; st.textContent = a === "ok" ? "✓ اعتُمدت ونُشرت" : "✓ أُعيدت إلى طابور التحرير"; }
-    } catch (x) { st.textContent = x.message; }
+    } catch (x) { st.textContent = "✗ تعذّر: " + x.message; if (typeof toast === "function") toast("تعذّر التنفيذ: " + x.message); }
+    finally { delete el.dataset.busy; el.removeAttribute("aria-busy"); if (!/^✓/.test(st.textContent)) { el.disabled = wasDis; btns.forEach(x => x.disabled = false); } else if (typeof toast === "function") toast(st.textContent); }
   });
   return { show };
 })();
