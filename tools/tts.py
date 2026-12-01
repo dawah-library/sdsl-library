@@ -20,7 +20,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "dawah-library/sdsl-library")
 T0 = time.time()
 MAXMIN = float(os.environ.get("TTS_MAX_MIN", "300"))
 CONC = int(os.environ.get("TTS_CONC", "6"))
-VOICE = os.environ.get("TTS_VOICE", "gemini:Charon")  # الافتراضي: أصوات Gemini الأحدث، وعند نفاد الحصة Edge
+VOICE = os.environ.get("TTS_VOICE", "ar-SA-HamedNeural")  # الافتراضي مجاني بلا حصة: Edge العصبية (٢ ديسمبر)؛ Gemini يُختار صراحةً "gemini:Charon" من إعدادات الإدارة
 EDGE_FALLBACK = os.environ.get("TTS_EDGE_FALLBACK", "ar-SA-HamedNeural")
 VOICES = {"ar-SA-HamedNeural": "حامد (سعودي)", "ar-EG-ShakirNeural": "شاكر (مصري)", "ar-SA-ZariyahNeural": "زارية", "ar-EG-SalmaNeural": "سلمى",
           "ar-AE-HamdanNeural": "حمدان", "ar-KW-FahedNeural": "فهد (كويتي)", "ar-QA-MoazNeural": "معاذ", "ar-JO-TaimNeural": "تيم"}
@@ -743,6 +743,7 @@ async def main():
         return await samples()
     global VOICE
     VOICE = jload(os.path.join(AUD, "_settings.json"), {}).get("voice") or VOICE  # الصوت الافتراضي الذي تختاره الإدارة
+    if os.environ.get("TTS_FORCE_EDGE", "1") == "1" and str(VOICE).startswith(("gemini:", "eleven:")): VOICE = EDGE_FALLBACK  # مجاني: الصوت الافتراضي للتشغيل الآلي Edge (٢ ديسمبر)؛ الأصوات المحددة لكتاب بعينه تبقى، وTTS_FORCE_EDGE=0 يعيد اختيار الإدارة
     ELS.update(jload(os.path.join(AUD, "_settings.json"), {}).get("eleven") or {})
     global LEX
     SKIP_AUD.update(jload(os.path.join(AUD, "_settings.json"), {}).get("omit") or {})  # من الإدارة: {"<كتاب>": {"front": 4, "back": 6, "pages": [9]}}
