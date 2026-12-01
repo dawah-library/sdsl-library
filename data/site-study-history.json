@@ -954,7 +954,7 @@
 },
 {
 "d": "2026-12-01",
-"o": 7.0,
+"o": 7.1,
 "s": {
 "tools": 9.0,
 "security": 8.5,
@@ -967,7 +967,7 @@
 "reliab": 7.1,
 "arch": 5.2,
 "seo": 5.0,
-"perf": 8.3
+"perf": 8.6
 },
 "m": {
 "books": 1761,
@@ -980,12 +980,12 @@
 "tash": 14,
 "lite": 17,
 "unrev": 24,
-"pending": 1347,
-"prep_avg": 66.4,
+"pending": 1248,
+"prep_avg": 66.5,
 "prep_done": 0,
 "prep_n": 60,
 "scripts": 15,
-"deferred": 0,
+"deferred": 14,
 "js_kb": 744,
 "app_kb": 598,
 "fonts": 6,
@@ -1002,7 +1002,7 @@
 "server_search": false,
 "workflows": 109,
 "api": 14,
-"sw": "sdsl-v490",
+"sw": "sdsl-v491",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
