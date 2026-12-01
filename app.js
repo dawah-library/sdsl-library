@@ -490,6 +490,15 @@ function relNav(b,full){if(typeof RELB==="undefined"||isArt(b))return"";let G;tr
  const li=x=>`<a class="chip" href="#/book/${encodeURIComponent(x.id)}/1" title="${esc(A(x.authorId).name)}">${esc(x.setTitle||x.title)}</a>`;
  const top=G.filter(g=>g.k!=="au"),au=G.find(g=>g.k==="au");
  return`<nav class="relnav" aria-label="كتب متصلة">${top.map(g=>`<div><b>${g.t}</b><div class="chips">${g.items.map(li).join("")}</div></div>`).join("")}${au?`<details${full||!top.length?" open":""}><summary><b>${au.t}</b> <span class="mut">(${toAr(au.items.length)})</span></summary><div class="chips">${au.items.map(li).join("")}<a class="chip" href="#/author/${b.authorId}">كل كتبه ←</a></div></details>`:""}</nav>`}
+function nextUpHtml(b){
+ const seen=new Set([b.id]),l=[],push=(x,why)=>{if(x&&!seen.has(x.id)&&!x.hidden){seen.add(x.id);l.push({x,why})}};
+ if(b.sugg&&B(b.sugg))push(B(b.sugg),"الشرح المقترح");
+ lib.books.filter(y=>y.sharh===b.id&&!y.hidden).slice(0,2).forEach(y=>push(y,"شرح هذا المتن"));
+ if(b.sharh&&B(b.sharh))push(B(b.sharh),"متن هذا الشرح");
+ lib.books.filter(y=>y.authorId===b.authorId&&!y.set&&y.id!==b.id&&(y.type||"book")==="book").slice(0,4).forEach(y=>push(y,"للمؤلف نفسه"));
+ if(l.length<3)lib.books.filter(y=>y.topicId===b.topicId&&!y.set&&(y.type||"book")==="book").sort((x,y)=>(y.added||"").localeCompare(x.added||"")).slice(0,6).forEach(y=>push(y,"من القسم نفسه"));
+ if(!l.length)return"";
+ return`<div class="foot nextup"><b>تمّ الكتاب بحمد الله. ماذا تقرأ بعد؟</b><div class="row" style="flex-wrap:wrap;gap:6px">${l.slice(0,3).map(o=>`<a class="chip" href="#/book/${o.x.id}/1">«${esc(toAr(o.x.setTitle||o.x.title))}» <small class="mut">${o.why}</small></a>`).join("")}<button class="chip" data-act="finq">🎉 شارك إنجازك</button></div></div>`}
 function shuruhNote(b){const sh=lib.books.filter(x=>x.sharh===b.id&&!x.hidden),s=b.sugg&&B(b.sugg);if(!sh.length&&!s)return"";return`<p class="shnote">📚 ${sh.length?`شروح هذا المتن في المكتبة: ${sh.map(x=>`<a href="#/book/${x.id}">«${esc(x.setTitle||x.title)}»</a>${x.id===b.sugg?' <em class="tag">الشرح المقترح</em>':""}`).join(" • ")}`:""}${!sh.length&&s?`الشرح المقترح: <a href="#/book/${s.id}">«${esc(s.setTitle||s.title)}»</a>`:""}</p>`}
 function sharhNote(b){const m=b.sharh&&B(b.sharh);if(!m&&!b.matn)return"";return`<p class="shnote">📖 شرح لكتاب ${m?`<a href="#/book/${esc(b.sharh)}">«${esc(m.setTitle||m.title)}»</a>`:`«${esc(b.matn)}»${b.matnA?" لـ"+esc(b.matnA):""}`}. <span class="mut">${b.basl?`وهو شرحٌ على «${esc(String(b.baslSrc||"").replace(/^المنهاج شرح صحيح مسلم بن الحجاج\s*\(?|\)$/g,"")||"الأصل")}»: المتن بالخط الغامق، والأصل المشروح بلون هادئ، وكلام الشارح بشريط جانبي، وأسانيد المتن في الحاشية منفصلة عن تعليقه (تمييز آلي بمطابقة نص الأصل في المكتبة).`:S.shm==="fn"?"المتن في الصفحة، والشرح تحته بأرقامه.":"المتن بالخط الغامق، وما سواه كلام الشارح."}</span> <span class="shmode">عرض الشرح: <button class="linkbtn" data-act="shm" data-v="mix" aria-pressed="${S.shm!=="fn"}">ممزوجًا بالمتن</button> | <button class="linkbtn" data-act="shm" data-v="fn" aria-pressed="${S.shm==="fn"}">في الحاشية</button></span></p>`}
 function serList(){const m=new Map();(CAT.books||lib.books||[]).filter(b=>(b.tags||[]).includes("tafrigh")||b.sharh||b.matn).forEach(b=>{const k=b.set||b.id;if(!m.has(k))m.set(k,{k,t:b.setTitle||b.title,a:b.authorId,n:0});const x=m.get(k);x.n=Math.max(x.n,b.vol||1)});return[...m.values()].sort((x,y)=>x.t.localeCompare(y.t,"ar"))}
@@ -642,14 +651,14 @@ function vFavs(){const l=lib.books.filter(b=>S.favs.includes(b.id)),mj=S.favs.so
 
 /* ---------- البحث ---------- */
 async function vSearch(q){
- const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||""};
+ const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:""};
  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
  const so=(v,l,c)=>`<option value="${v}"${c===v?" selected":""}>${l}</option>`;
  view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة" aria-label="كلمات البحث">
  <div class="row"><div><label>نوع البحث</label><select name="mode">${so("all","كل الكلمات",f.mode)}${so("any","أي كلمة",f.mode)}${so("phrase","عبارة كاملة",f.mode)}</select></div>
  <div><label>النطاق</label><select name="scope">${so("all","العناوين والنصوص",f.scope)}${so("meta","العناوين والمؤلفون فقط",f.scope)}${so("author","اسم المؤلف",f.scope)}${so("text","النصوص فقط",f.scope)}</select></div>
  <div><label>الصيغة</label><select name="mo">${so("","الكلمة كما هي",f.mo)}${so("stem","الكلمة ومشتقاتها",f.mo)}${so("root","الجذر",f.mo)}</select></div>
- <div><label>النوع</label><select name="k">${so("","كتب ومقالات",f.k)}${so("book","كتب فقط",f.k)}${so("article","مقالات فقط",f.k)}</select></div></div>
+ <div><label>النوع</label><select name="k">${so("","كتب ومقالات",f.k)}${so("book","كتب فقط",f.k)}${so("article","مقالات فقط",f.k)}</select></div><div><label>نوع الكتاب</label><select name="kd">${so("","كل الأنواع",f.kd)}${Object.entries(KINDS).map(([v,l])=>so(v,l,f.kd)).join("")}</select></div></div>
  <div class="row"><div><label>القسم</label><select name="c">${so("","الكل",f.c)}${so("dawah",COL.dawah,f.c)}${so("turath",COL.turath,f.c)}${so("ithra",COL.ithra,f.c)}</select></div><div><label>المؤلف</label><select name="a">${opt(lib.authors,f.a,"كل المؤلفين")}</select></div><div><label>الموضوع</label><select name="t">${opt(lib.topics,f.t,"كل الموضوعات")}</select></div><div><label>القرن (هجري)</label><select name="cy">${so("","كل القرون",f.cy)}${[...Array(15)].map((_,i)=>so(String(i+1),i===14?"المعاصرون (١٥)":"القرن "+toAr(i+1),f.cy)).join("")}</select></div></div>
  <label class="inl"><input type="checkbox" name="ex" value="1"${f.ex==="1"?" checked":""}> مطابقة التشكيل والهمزات حرفيًا</label><br>${lib.books.some(b=>b.big)?`<label class="inl"><input type="checkbox" name="big" value="1"${f.big==="1"?" checked":""}> البحث في الموسوعات الكبيرة متعددة المجلدات أيضًا (أبطأ؛ أو اختر المؤلف)</label><br>`:""}
  <button class="btn p" style="margin-top:10px">ابحث</button></form><div id="sres"></div>`,true);
@@ -657,7 +666,7 @@ async function vSearch(q){
  const out=$("#sres"),n=f.ex==="1"?f.q.trim():norm(f.q).trim(),w=n.split(/\s+/).filter(Boolean),P=f.ex==="1"?(s=>s):(s=>norm(s));
  const MM=f.mo&&typeof ARMORPH!=="undefined"&&f.mode!=="phrase"?ARMORPH.matcher(f.q,f.mo=="root"?"root":"stem"):null;
  const m=t=>{const x=P(t);if(MM){const h=MM(x,f.mode!=="any");return!!h}return f.mode==="phrase"?x.includes(n):f.mode==="any"?w.some(k=>x.includes(k)):w.every(k=>x.includes(k))};
- const books=lib.books.filter(b=>(!f.c||bc(b)===f.c)&&(!f.a||b.authorId===f.a)&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!b.big||f.a||f.big==="1")&&(!f.cy||typeof ARMORPH==="undefined"||ARMORPH.century(A(b.authorId).died)===+f.cy));
+ const books=lib.books.filter(b=>(!f.c||bc(b)===f.c)&&(!f.a||b.authorId===f.a)&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!b.big||f.a||f.big==="1")&&(!f.cy||typeof ARMORPH==="undefined"||ARMORPH.century(A(b.authorId).died)===+f.cy));
  const an=a=>norm((a.name||"")+" "+(a.aliases||[]).join(" ")),wa=norm(f.q).trim().split(/\s+/).filter(Boolean);
  const aus=f.scope==="text"?[]:lib.authors.filter(a=>wa.length&&wa.every(k=>an(a).includes(k))&&(!f.c||(a.col||"dawah")===f.c)&&lib.books.some(b=>b.authorId===a.id&&!b.demo)).slice(0,24);
  const auHtml=aus.length?`<h3>المؤلفون (${toAr(aus.length)})</h3><div class="grid">${aus.map(a=>`<a class="card acard" href="#/author/${a.id}" data-author="${a.id}">${avatar(a)}<div><b>${esc(a.name)}</b><span>${a.died?`ت ${a.died}هـ • `:""}${countLine(a.id)}</span></div></a>`).join("")}</div>`:"";
@@ -1076,7 +1085,7 @@ async function vBook(id,p,h){
   ${b.ocr&&pv!=="pdf"&&!scroll&&pgBad(b.pages[p-1])?`<p class="note pgbad">⚠️ نص هذه الصفحة لم يكتمل تدقيقه على صورتها بعد، وفيه تشويه من القراءة الآلية، وهو في طابور إعادة القراءة. ${Auth.user?'<button class="lnk" data-act="pv" data-pv="pdf">اقرأها من المصورة</button>':'سجّل الدخول لقراءتها من المصورة.'}</p>`:""}
   ${b.tfauto&&!b.ocr?`<div class="ocrb" role="note"><b>⚠ آلي يراجع</b><span>تفريغ آلي من تسجيل صوتي، تُراجع عيّنات منه آليًّا كل أسبوع (مراجعة نصية لا تسمع الصوت)؛ قد تقع فيه أخطاء سماع، فراجع التسجيل أو المصدر عند النقل. نصه الأصلي محفوظ كما فُرّغ.</span><button class="btn s" data-act="corr">أبلغ عن خطأ في هذه الصفحة</button></div>`:""}
   ${b.ocr&&!["rev","ok"].includes(lvlOf(b))?`<div class="ocrb${b.ocrEngine==="tesseract"?" low":""}" role="note"><b>⚠ ${b.ocrEngine==="tesseract"?"نص آلي أولي لم تُراجَع صفحاته":"نص آلي لم تكتمل مراجعته"}</b><span>${b.ocrEngine==="tesseract"?"حُوِّل بمحرك أولي وقد تكثر فيه الأخطاء":"حُوِّل آليًا من النسخة المصورة"}${lvlOf(b)==="chk"&&b.ocrEngine!=="tesseract"?" وقد دُقِّق آليًا على صورها":""}؛ قارنه بالمصورة عند النقل. <a href="#/standards">مستوى الاعتماد: ${LVL[lvlOf(b)][0]}</a></span><button class="btn s" data-act="corr">أبلغ عن خطأ في هذه الصفحة</button></div>`:""}
-  ${scroll?`<div class="foot" id="scend"${p+2>=n?"":" hidden"}>— تمّ الكتاب —</div>`:n>1||!art?`<div class="foot">— ${toAr(p)} —${label?`<small>${esc(label)}${b.pl?(b.refEd&&b.refEd.ok?" في الطبعة المرجعية"+(b.refEd.ed?" ("+esc(b.refEd.ed)+")":""):" في المطبوع"):""}</small>`:""}</div>`:""}
+  ${!art&&p>=n?nextUpHtml(b):""}${scroll?`<div class="foot" id="scend"${p+2>=n?"":" hidden"}>— تمّ الكتاب —</div>`:n>1||!art?`<div class="foot">— ${toAr(p)} —${label?`<small>${esc(label)}${b.pl?(b.refEd&&b.refEd.ok?" في الطبعة المرجعية"+(b.refEd.ed?" ("+esc(b.refEd.ed)+")":""):" في المطبوع"):""}</small>`:""}</div>`:""}
  </article></div>
  <p class="mut hint">${scroll?"مرّر لأسفل لتتابع الصفحات • ":n>1?"اسحب الصفحة للتقليب • ":""}اضغط أي كلمة لمعناها • حدّد نصًا لتجعله قبسة</p>
  <nav class="rbar2" id="rbar" aria-label="أدوات القراءة">
@@ -2730,7 +2739,7 @@ function renderTicker(){const t=$("#ticker"),key=b=>(b.added||"")+"|"+(b.date||"
  for(let i=0;i<8;i++){if(ta[i])n.push(ta[i]);if(tb[i])n.push(tb[i])}if(!n.length){t.hidden=true;return}
  const one=n.slice().reverse().map(b=>`<a href="#/book/${b.id}/1" dir="rtl"><b>${esc(b.setTitle||b.title)}</b> <span>— ${isArt(b)?"مقال: ":""}${esc(A(b.authorId).name)}</span></a>`).join("");$("#tt").innerHTML=one+one;$("#tt").style.setProperty("--dur",(n.length*7)+"s");t.hidden=false;if(typeof HX!=="undefined")HX.apply()}
 function parse(){const h=(location.hash.startsWith("#/")?location.hash.slice(1):"")||(location.pathname.replace(/^\/index\.html$/,"/")||"/")+location.search;const[p,qs]=h.split("?");return{p:p.split("/").filter(Boolean).map(decodeURIComponent).map((x,i)=>i?x:x.toLowerCase().replace(/\.html$/,"")),q:Object.fromEntries(new URLSearchParams(qs||""))}}
-(function(){const b=document.querySelector('[data-act="uilang"]');if(b)b.textContent=S.ui==="en"?"ع":"EN"})();
+(function(){const b=document.querySelector('[data-act="uilang"]');if(b)b.textContent=S.ui==="en"?"ع":"إنجليزي"})();
 function route(){const v0=parse().p[0]||"";if(window.MODS&&!MODS.done&&!MODS.core.has(v0)){MODS.start();const m=$("#app");if(m&&!m.querySelector("[data-modwait]"))m.innerHTML='<p class="mut" data-modwait style="padding:30px 0;text-align:center">جارٍ تحميل القسم…</p>';MODS.ready.then(()=>route());return}return routeNow()}
 function routeNow(){const{p,q}=parse(),v=p[0];if(v!=="book"){const cb=$("#chbar");if(cb)cb.remove()}setTimeout(()=>IBS.bar(),250);if(typeof NAV!=="undefined")NAV.ui();if(v!=="book"&&TTS.on)TTS.stop();Pager.onRoute();applyLabels();$("#selq").hidden=true;closeSheet();document.body.classList.toggle("reading",v==="book");if(v!=="book")document.body.classList.remove("reading-full");
  if(!v)return vHome();if(v==="myteams"&&typeof SECTEAMS!=="undefined"&&SECTEAMS.view)return SECTEAMS.view(q);if(v==="brain"&&typeof BRAIN!=="undefined")return BRAIN.view(q);if(v==="hub"&&typeof PORTAL!=="undefined")return PORTAL.view(p[1]);if(v==="saff"&&typeof SAFF!=="undefined")return SAFF.view(q,p[1]);if(v==="library")return vLibrary(q);if(v==="articles")return vList("article",q);if(v==="fatawa")return vList("fatwa",q);if(v==="bayanat")return vList("statement",q);
@@ -2844,6 +2853,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("[data-act
  else if(a==="pdfoff"){const c=cur();if(c){c.b.pdfOffset=(+c.b.pdfOffset||0)+(+el.dataset.d);renderPdf(c.b,c.p)}}
  else if(a==="pdfoffsave"){const c=cur();if(c)savePdfOffset(c.b,el)}
  else if(a==="card")cardSheet();
+ else if(a==="finq"){const rb=$("#rb"),bb=rb&&B(rb.dataset.id);if(!bb)return;pendingQ={t:"الحمد لله، أتممت قراءة «"+(bb.setTitle||bb.title)+"» كاملًا في مكتبة الدعوة السلفية الرقمية.",src:bb.setTitle||bb.title,ref:{b:bb.id,p:1}};location.hash="#/qabasat"}
  else if(a==="qhint"){closeSheet();alert("حدّد بإصبعك أو بالماوس العبارة التي تريدها من الصفحة، ثم اضغط زر «اجعل المحدد قبسة».")}
  else if(a==="citefmt"){closeSheet();const c=cur();CITE.open(c.b,c.p)}
  else if(a==="share"){const c=cur(),u=siteLink(`#/book/${c.b.id}/${c.p}`)||location.href;try{if(navigator.share)await navigator.share({title:c.b.title,url:u});else{await navigator.clipboard.writeText(u);el.textContent="نُسخ الرابط"}}catch(x){}}
