@@ -47,5 +47,5 @@ async function run(env) {
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(run(env).then(x => console.log(JSON.stringify({ at: x.at, down: x.down, bad: x.bad, dispatched: x.dispatched })))); },
-  async fetch() { const p = await probe(); return new Response(JSON.stringify({ worker: "dawah-uptime", cron: "*/5", ...p }, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }); },
+  async fetch(req, env) { const p = await probe(); let gh_access = "no-token"; if (env.GH_TOKEN) { const r = await gh(env, "/actions/workflows/uptime.yml/runs?per_page=1"); gh_access = r.ok ? "ok" : "http-" + r.status; } return new Response(JSON.stringify({ worker: "dawah-uptime", cron: "*/5", gh_access, ...p }, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }); },
 };
