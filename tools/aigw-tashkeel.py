@@ -24,7 +24,7 @@ def book_batch():
     done = 0
     bad = 0
     for b in S:
-        if done >= BOOKPAGES or time.time() - T00 > 1200: break
+        if done >= BOOKPAGES or time.time() - T00 > 1200 or aigw.STOP: break
         bid = b["id"]
         try: pages = json.load(open("data/books/%s.json" % bid, encoding="utf-8"))["pages"]
         except Exception: continue
@@ -48,11 +48,12 @@ def book_batch():
                 cur += ("\n" if cur else "") + ln
             if cur: chunks.append(cur)
             def one(c):
-                if len(c.strip()) < 12: return {"status": "skip", "src": c}
+                if aigw.STOP or len(c.strip()) < 12: return {"status": "skip", "src": c}
                 r = aigw.tashkeel_two_pass(c)
                 return {"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"), "src": c, "m": [r.get("m1"), r.get("m2")]}
             from concurrent.futures import ThreadPoolExecutor
             with ThreadPoolExecutor(3) as ex: res = list(ex.map(one, chunks))
+            if aigw.STOP: print("توقف عند أول 429 حفاظًا على الحصص"); break
             if sum(1 for r in res if r.get("why") in ("pass1", "no-independent-pass2") or r["status"] == "fail") * 2 > len(res):
                 bad += 1
                 if bad >= 4: print("حصة المزوّدين منتهية، توقف"); break
@@ -76,7 +77,9 @@ for f in ("arbain", "bulugh"):
 done = 0
 t0 = time.time()
 for k, m in todo[:N]:
-    if time.time() - T00 > 900: break
+    if time.time() - T00 > 900 or aigw.STOP:
+        if aigw.STOP: print("توقف عند أول 429 حفاظًا على الحصص")
+        break
     r = aigw.tashkeel_two_pass(m)
     items[k] = {"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"),
                 "p1": r.get("p1"), "p2": r.get("p2"), "v": 3, "at": time.strftime("%Y-%m-%d", time.gmtime())}
