@@ -2527,3 +2527,7 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 
 .tlh .tlhflash{animation:tlhfl 1.4s ease}@keyframes tlhfl{0%,60%{background:rgba(255,200,60,.35);border-radius:10px}100%{background:transparent}}
 .tlh #tlhq{scroll-margin-top:170px}
+
+/* حفظ المتون: وضع «معاني الكلمات» (اضغط الكلمة) */
+.mtext.wmon{outline:2px dashed var(--g,#0f5c4d);outline-offset:4px;border-radius:10px;cursor:help}
+.mhelp .btn[aria-pressed=true]{box-shadow:0 0 0 2px var(--g,#0f5c4d) inset}
