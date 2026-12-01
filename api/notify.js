@@ -59,6 +59,7 @@ module.exports = async (req, res) => {
       return out(200, { ok: true, subscribers: subs_, active: subsOk, unsubscribed: unsub, members_with_prefs: prefs, push_off: pushOff, mail_off: mailOff, push_devices: pushSubs, hifz_active: hifz, comparisons_pending: comps });
     } catch (e) { return out(500, { ok: false }); }
   }
+  if (req.method === "GET" && /[?&]digest=(3h|daily)/.test(req.url || "")) { if (require("../lib/rate").limited(req, "digest", 6, 10 * 60e3)) return out(429, { ok: false }); const k = /digest=daily/.test(req.url) ? "daily" : "3h"; try { return out(200, { ok: true, sent: await require("../lib/nrouter").digest(k) }); } catch (e) { return out(500, { ok: false }); } }
   if (req.method === "GET" && /[?&](confirm|unsub)=/.test(req.url || "")) return subs(req, res, out);
   if (req.method !== "POST") return out(405, { ok: false });
   if (req.headers["x-sub"] === "1") return subs(req, res, out);

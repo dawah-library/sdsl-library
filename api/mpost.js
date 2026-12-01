@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
     try { const pg = await sb("member_pages?select=name&user_id=eq." + user.id); if (pg && pg[0] && isSh) nm = pg[0].name; if (isSh && prof.author_id && CAT0()) { const a = CAT0().authors.find(x => x.id === prof.author_id); if (a) nm = a.name; } } catch (e) { }
     try {
       const r = await sb("member_posts", { method: "POST", body: JSON.stringify({ user_id: user.id, user_name: nm, body: text, quote: null, sheikh: isSh, author_id: prof.author_id || null }) });
-      try { const { notify, escH } = require("../lib/tg"); await notify(`🕌 <b>منشور جديد من ${isSh ? "حساب شيخ" : "عضو مميز"}</b>: ${escH(nm)}\n${escH(text.slice(0, 300))}`, { url: "#/posts?k=posts" }); } catch (e) { }
+      try { const { notify, escH } = require("../lib/tg"); await require("../lib/nrouter").event("community-post", nm + "|" + text.slice(0, 60), `🕌 <b>منشور جديد من ${isSh ? "حساب شيخ" : "عضو مميز"}</b>: ${escH(nm)}\n${escH(text.slice(0, 300))}`, "#/posts?k=posts", "important"); } catch (e) { }
       return out(res, 200, { post: r[0] });
     } catch (e) { console.error("mpost free", e.message); return out(res, 500, { message: "تعذر النشر الآن." }); }
   }
@@ -80,7 +80,7 @@ module.exports = async (req, res) => {
   if (cset.premod && !staff) { row.hidden = true; row.hidden_reason = "بانتظار مراجعة الإدارة"; }
   try {
     const r = await sb("member_posts", { method: "POST", body: JSON.stringify(row) });
-    try { const { notify, escH } = require("../lib/tg"); await notify(`📖 <b>منشور جديد في مجتمع المكتبة</b> من ${escH(name)}\n«${escH(t.slice(0, 200))}${t.length > 200 ? "…" : ""}»\n— ${escH(row.quote.title)}\n<a href="https://dawahlibrary.org/community?k=admin">مراقبة المجتمع</a>`, { url: "#/community?k=admin" }); } catch (e) { }
+    try { const { notify, escH } = require("../lib/tg"); await require("../lib/nrouter").event("community-post", name + "|" + t.slice(0, 60), `📖 <b>منشور جديد في مجتمع المكتبة</b> من ${escH(name)}\n«${escH(t.slice(0, 200))}${t.length > 200 ? "…" : ""}»\n— ${escH(row.quote.title)}\n<a href="https://dawahlibrary.org/community?k=admin">مراقبة المجتمع</a>`, "#/community?k=admin", "important"); } catch (e) { }
     return out(res, 200, { post: r[0], pending: !!row.hidden });
   }
   catch (e) { console.error("mpost", e.message); return out(res, 500, { message: "تعذر النشر الآن." }); }
