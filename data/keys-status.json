@@ -4,119 +4,79 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261130",
-  "ok": 440,
-  "rej": 3762,
-  "rej_pct": 90,
+  "day": "20261201",
+  "ok": 108,
+  "rej": 1550,
+  "rej_pct": 93,
   "models": [
    {
     "n": "gemini-3-flash-preview",
-    "ok": 140,
-    "rej": 634
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 28,
-    "rej": 609
+    "ok": 19,
+    "rej": 268
    },
    {
     "n": "gemini-3.6-flash",
-    "ok": 17,
-    "rej": 616
+    "ok": 7,
+    "rej": 270
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 7,
+    "rej": 252
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 1,
+    "rej": 256
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 0,
+    "rej": 255
    },
    {
     "n": "gemini-3.8-flash",
     "ok": 0,
-    "rej": 623
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 2,
-    "rej": 609
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 1,
-    "rej": 606
+    "rej": 249
    },
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 200,
-    "rej": 0
-   },
-   {
-    "n": "gemini-3.8-flash-tts",
-    "ok": 20,
-    "rej": 49
-   },
-   {
-    "n": "gemini-3.1-flash-tts-preview",
-    "ok": 24,
-    "rej": 16
-   },
-   {
-    "n": "gemini-2.5-flash-preview-tts",
-    "ok": 8,
+    "ok": 74,
     "rej": 0
    }
   ],
   "jobs": [
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 142,
-    "rej": 2082
+    "ok": 44,
+    "rej": 884
+   },
+   {
+    "n": "مقاطع السور وأقسامها",
+    "ok": 3,
+    "rej": 278
    },
    {
     "n": "الموسوعات العلمية المتخصصة",
     "ok": 0,
-    "rej": 558
+    "rej": 182
    },
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 215,
-    "rej": 294
-   },
-   {
-    "n": "مقاطع السور وأقسامها",
-    "ok": 13,
-    "rej": 257
+    "ok": 60,
+    "rej": 96
    },
    {
     "n": "تشكيل أحاديث قسم الحديث",
-    "ok": 16,
-    "rej": 208
-   },
-   {
-    "n": "رحلة شرح السنة",
-    "ok": 0,
-    "rej": 167
-   },
-   {
-    "n": "فيديوهات ملخصات الكتب ومراجعتها",
-    "ok": 52,
-    "rej": 65
-   },
-   {
-    "n": "العقل المتعلم للمساعد العلمي",
     "ok": 1,
-    "rej": 90
-   },
-   {
-    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
-    "ok": 0,
-    "rej": 37
-   },
-   {
-    "n": "دمج شرح جوامع الكلم",
-    "ok": 1,
-    "rej": 4
+    "rej": 110
    }
   ]
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:361640",
-  "gemini-3.1-flash-tts-preview": "ok:202240",
-  "gemini-2.5-flash-preview-tts": "ok:177344"
+  "gemini-3.8-flash-tts": "ok:403880",
+  "gemini-3.1-flash-tts-preview": "ok:235520",
+  "gemini-2.5-flash-preview-tts": "ok:192704"
  },
  "models": [
   "gemini-2.5-flash",
@@ -171,7 +131,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-11-30T19:00Z",
+ "at": "2026-12-01T07:33Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
