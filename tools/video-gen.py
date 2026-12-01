@@ -141,6 +141,7 @@ def clip(engine, vis, secs, aspect, path, spent, kids=False):
     if prov == "local":  # مجاني بلا سقف
         try: return local(model, vis, max(8, int(secs)), os.environ.get("VG_ASPECT", ""), path)
         except Exception as e: print("  الخلفية المحلية تعذرت:", str(e)[:160]); return None
+    if os.environ.get("VG_LOCAL_ONLY", "1") == "1": return None  # مجاني فقط: لا veo ولا fal (مدفوعان) إلا بتعطيل صريح VG_LOCAL_ONLY=0
     if not vis: return None
     cap = float(os.environ.get("VIDEO_GEN_MAX_SECONDS", "48") or 0); s = 5 if secs <= 6 else 10
     if sum(spent) + s > cap: return None
