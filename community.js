@@ -118,7 +118,7 @@ function cmReportDlg(id) {
 function cmExportDlg(list, label) {
   window.__cmExp = { list, label };
   openDlg(`<h3>تصدير ${esc(label)}</h3><p class="mut">${toAr(list.length)} منشور، بنصوصها وتوثيقها (الكتاب والمؤلف والصفحة) واسم ناشرها وتاريخه.</p><div class="tools-grid">
-  <button data-act="cmexpf" data-f="doc">ملف Word</button><button data-act="cmexpf" data-f="pdf">PDF (طباعة)</button><button data-act="cmexpf" data-f="txt">نص عادي</button><button data-act="cmexpf" data-f="md">Markdown</button><button data-act="cmexpf" data-f="json">JSON (بيانات)</button><button data-act="cmexpf" data-f="csv">جدول CSV</button></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="cmtash" ${S.tash ? "checked" : ""}> بالتشكيل (إن وُجد في النص)</label>`);
+  <button data-act="cmexpf" data-f="doc">ملف وورد</button><button data-act="cmexpf" data-f="pdf">بي دي إف (طباعة)</button><button data-act="cmexpf" data-f="txt">نص عادي</button><button data-act="cmexpf" data-f="md">ماركداون</button><button data-act="cmexpf" data-f="json">جيسون (بيانات)</button><button data-act="cmexpf" data-f="csv">جدول (سي إس في)</button></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="cmtash" ${S.tash ? "checked" : ""}> بالتشكيل (إن وُجد في النص)</label>`);
 }
 function cmRef(q) { return q ? `${q.title || ""}${q.au ? "، " + q.au : ""}${q.pl ? "، " + q.pl : q.p ? "، ص " + q.p : ""}` : ""; }
 function cmLink(x) { return (typeof siteLink === "function" && siteLink("#/post/" + x.id)) || location.origin + "/post/" + x.id; }

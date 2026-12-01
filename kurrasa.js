@@ -268,7 +268,7 @@ const KUR = (() => {
     view(`<h2>التنسيق وإعادة الصياغة</h2><p class="mut">خدمة للأعضاء: الصق نصًّا (تفريغ درس، أو مقالًا، أو فقرة من كتاب) واختر الخدمة. الأمانة شرط: لا تُضاف معلومة ولا رأي، ولا يُحذف شيء من المضمون، والآيات والأحاديث بلفظها. الحد ١٢٠٠٠ حرف في المرة. تعمل الخدمة بأكثر من محرك مجاني، فإن نفدت حصة أحدها انتقلت تلقائيًا إلى غيره.</p>
       <form data-form="tahrir"><div class="tabs" role="radiogroup">${EM.map(([k, t], i) => `<label class="chip"><input type="radio" name="m" value="${k}"${i === 0 ? " checked" : ""}> ${t}</label>`).join("")}</div>
       <p class="mut" id="tahd">${EM[0][2]}</p><label class="inl" id="tahpart" hidden><input type="checkbox" name="part" value="1"> تشكيل جزئي (أواخر الكلمات والشدة فقط)</label><textarea name="t" style="min-height:220px" maxlength="12000" required placeholder="الصق النص هنا">${esc(pre)}</textarea><div class="savebar"><button class="btn p">نفّذ</button> <span id="tahs" class="mut"></span></div></form>
-      <div id="tahr" hidden><h3>النتيجة</h3><div class="note">النتيجة من إعداد آلي بالذكاء الاصطناعي؛ راجعها قبل النشر، وانسب الكلام إلى قائله، ونبّه على أن الصياغة بتصرف إن أعدت صياغته.</div><article class="tahout" id="tahout"></article><div class="row"><button class="btn s" data-tah="copy">نسخ</button><button class="btn s" data-tah="doc">Word</button></div></div>`);
+      <div id="tahr" hidden><h3>النتيجة</h3><div class="note">النتيجة من إعداد آلي بالذكاء الاصطناعي؛ راجعها قبل النشر، وانسب الكلام إلى قائله، ونبّه على أن الصياغة بتصرف إن أعدت صياغته.</div><article class="tahout" id="tahout"></article><div class="row"><button class="btn s" data-tah="copy">نسخ</button><button class="btn s" data-tah="doc">وورد</button></div></div>`);
     document.querySelectorAll("[name=m]").forEach(r => r.onchange = () => { $("#tahd").textContent = (EM.find(x => x[0] === r.value) || [])[2] || ""; $("#tahpart").hidden = r.value !== "tashkeel"; });
   }
   document.addEventListener("submit", async e => {
@@ -324,7 +324,7 @@ const KUR = (() => {
     const u = o => "#/tfbook/" + encodeURIComponent(id) + "?" + new URLSearchParams(Object.assign({ v, ref: refs ? "1" : "" }, o)).toString().replace(/&?ref=(&|$)/, "$1");
     view(`<p><a href="#/tafrighat">← التفريغات</a></p>
       <div class="row tfbtools"><div class="seg" role="radiogroup"><a role="radio" aria-checked="false" href="#/book/${esc(id)}/1">كما رُفع</a><a role="radio" aria-checked="${v === "f"}" href="${u({ v: "f" })}">منسَّق ومدقَّق</a><a role="radio" aria-checked="${v === "r"}" href="${u({ v: "r" })}">بأسلوب كتابي</a></div>
-       <a class="btn s" href="${u({ ref: refs ? "" : "1" })}">${refs ? "إخفاء" : "إظهار"} صفحات الأصل</a><a class="btn p s" href="#/saff/${esc(id)}">صف للطباعة (كتاب)</a><button class="btn s" data-tfb="pdf">طباعة سريعة</button><button class="btn s" data-tfb="doc">Word</button>${b.pdf ? `<a class="btn s" href="#/book/${esc(id)}/1">المصورة كما رُفعت</a>` : ""}</div>
+       <a class="btn s" href="${u({ ref: refs ? "" : "1" })}">${refs ? "إخفاء" : "إظهار"} صفحات الأصل</a><a class="btn p s" href="#/saff/${esc(id)}">صف للطباعة (كتاب)</a><button class="btn s" data-tfb="pdf">طباعة سريعة</button><button class="btn s" data-tfb="doc">وورد</button>${b.pdf ? `<a class="btn s" href="#/book/${esc(id)}/1">المصورة كما رُفعت</a>` : ""}</div>
       <article class="tfbook" id="tfbook">${html}</article>`);
     window.__tfb = { html, title, v };
   }
