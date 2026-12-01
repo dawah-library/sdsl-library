@@ -6,7 +6,8 @@ window.SDSL_CONFIG = {
   gsi: true,   // true بعد أن يضيف المدير https://dawahlibrary.org في «Authorized JavaScript origins» في Google Cloud (جرّبه قبلها بإضافة ?gsi=1 إلى الرابط)
   supabaseAnonKey: "sb_publishable_ymAoBjctO_eEeVPJPSuS_Q_jjHOLaHy",                    // المفتاح العام anon (آمن للمتصفح)
   askEndpoint: "api/ask",
-  importEndpoint: "api/import"
+  importEndpoint: "api/import",
+  apiMirror: "https://sdsl-library.pages.dev",   // نطاق بديل لنداءات /api عند تعذر النطاق الرئيس (نفس الكود على Cloudflare Pages)
 };
 
 /* توقيت مكة المكرمة (UTC+3) في كل ساعات الموقع وتواريخه وسجلاته (طلب المدير): كل تنسيق تاريخ أو وقت بلا منطقة صريحة

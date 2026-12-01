@@ -10,7 +10,12 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open("sdsl",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  async get(k){try{const d=await this.open();return await new Promise(r=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)})}catch(e){return ls.get("db_"+k)}},
  async set(k,v){try{const d=await this.open();await new Promise((r,j)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=r;t.onerror=j})}catch(e){ls.set("db_"+k,v)}}};
-const CFG=Object.assign({supabaseUrl:"",supabaseAnonKey:"",askEndpoint:"api/ask",importEndpoint:"api/import",siteUrl:""},window.SDSL_CONFIG||{});
+const CFG=Object.assign({supabaseUrl:"",supabaseAnonKey:"",askEndpoint:"api/ask",importEndpoint:"api/import",siteUrl:"",apiMirror:""},window.SDSL_CONFIG||{});
+// نداء /api مع انتقال تلقائي إلى النطاق البديل (الكود نفسه على مضيف ونطاق آخر) عند انقطاع الشبكة أو استجابة ٥xx من الخادم الأول
+async function apiFetch(path,opt){opt=opt||{};const mirror=CFG.apiMirror&&!/^https?:/i.test(path)?CFG.apiMirror.replace(/\/+$/,"")+"/"+String(path).replace(/^\/+/,""):"";
+ let r=null,err=null;try{r=await fetch(path,opt)}catch(e){if(e&&e.name==="AbortError")throw e;err=e}
+ if(mirror&&(err||(r&&!r.ok&&r.status>=500))){try{const r2=await fetch(mirror,opt);if(r2.ok||r2.status<500||!r)return r2}catch(e2){if(e2&&e2.name==="AbortError")throw e2}}
+ if(err)throw err;return r}
 const SITENAME="المكتبة الرقمية للدعوة السلفية بمصر";
 const siteLink=(h)=>{const base=(CFG.siteUrl||location.origin+"/").replace(/\/?$/,"/");return base+String(h||"").replace(/^#?\/?/,"")};
 const HERE=()=>"#"+(location.pathname.replace(/^\/index\.html$/,"/")||"/")+location.search;

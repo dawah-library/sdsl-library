@@ -53,7 +53,7 @@ const CMPAI = (() => {
       st.textContent = "جارٍ جمع المادة من الكتب…"; const cap = Math.floor(BUDGET / pick.length), books = [];
       for (const b of pick) books.push({ id: b.id, title: title(b), author: A(b.authorId).name, died: A(b.authorId).died || "", text: await material(b, topic, cap) });
       st.textContent = "جارٍ التحليل والمقارنة… قد يستغرق دقيقة أو اثنتين";
-      const r = await fetch("/api/edit", { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + (Auth.token || "") }, body: JSON.stringify({ mode: "compare", books, axes: axes.map(k => (AXES.find(x => x[0] === k) || [k, k === "general" ? "مقارنة عامة شاملة" : k])[1]), topic }) });
+      const r = await apiFetch("/api/edit", { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + (Auth.token || "") }, body: JSON.stringify({ mode: "compare", books, axes: axes.map(k => (AXES.find(x => x[0] === k) || [k, k === "general" ? "مقارنة عامة شاملة" : k])[1]), topic }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "تعذر التنفيذ");
       window.__cmp = { books: pick.map(b => b.id), axes, topic, result: j.result, title: (topic ? "«" + topic + "» في: " : "مقارنة بين: ") + pick.map(title).join("، ") };
       out.innerHTML = render(window.__cmp) + `<div class="row" style="margin-top:12px"><button class="btn" data-cmpsave="private">💾 حفظ في مقارناتي</button><button class="btn p" data-cmpsave="pending">📤 إرسال للنشر (بعد اعتماد الإدارة)</button><button class="btn" data-cmpcopy>نسخ</button> <span id="cmpsv" class="mut"></span></div>`;
