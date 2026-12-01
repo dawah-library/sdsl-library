@@ -372,10 +372,8 @@ def main():
         else:
             FAILED.append("«%s»: لم تُشكَّل أي صفحة من %d" % (b.get("setTitle") or b["title"], len(todo)))
     rep = "✍️ <b>تشكيل الكتب</b>\n" + "\n".join(REPORT[:20]) + "\nصفحات: %d • دُققت بمحرك ثانٍ: %d • تعذّر: %d" % (STATS["pages"], STATS["review"], STATS["fail"])
-    if FAILED and not REPORT:  # فشل كامل: لا نرسل أصفارًا، بل سببًا مفهومًا (الحصة اليومية للمحركات المجانية) وسنعيد المحاولة تلقائيًا
-        rep = "⚠️ <b>تشكيل الكتب تأجّل</b>\n" + "\n".join(FAILED[:10]) + "\nالسبب: نفدت الحصة اليومية المجانية لمحركات التشكيل؛ سيُستأنف تلقائيًا عند تجدد الحصة، ولم يضع شيء."
-        # مرة واحدة يوميًا فقط (حول ٩ مساء بتوقيت الكويت) كي لا يتكرر الإشعار كل تشغيل
-        open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if time.gmtime().tm_hour == 18 else "")
+    if FAILED and not REPORT:  # لم يُنجَز شيء (نفاد الحصة مثلًا): لا إشعار إطلاقًا، يتوقف بهدوء ويستأنف تلقائيًا (طلب المالك)
+        open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write("")
     else:
         open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if REPORT else "")
     log(rep)
