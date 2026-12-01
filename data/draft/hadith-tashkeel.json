@@ -3297,23 +3297,45 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-01"
+  },
+  "bulugh-303": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-01"
+  },
+  "bulugh-304": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-01"
+  },
+  "bulugh-305": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-01"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 80
+  "fail": 83
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
-  "groq|qwen/qwen3.8-27b|429": 1,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
-  "gh|openai/gpt-4o-mini|err:JSONDecodeError": 3,
-  "groq|qwen/qwen3.8-27b|200": 2,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 2,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 2,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1
+  "gh|openai/gpt-4o-mini|err:JSONDecodeError": 101
  },
  "books": {
   "p6c9b38fc": {
