@@ -7,7 +7,8 @@
 المراحل:
  ١) التنزيل: yt-dlp (يوتيوب وفيسبوك وغيرهما) أو الرابط المباشر، ثم ffmpeg إلى صوت أحادي مضغوط، ويُقسَّم مقاطع (٢٠ دقيقة).
  ٢) التفريغ الحرفي: Gemini يستمع لكل مقطع ويكتب كلام الشيخ بلفظه (بالعربية الفصحى كما نطق، مع ضبط الآيات والأحاديث)،
-    دون زيادة ولا حذف إلا التكرار اللفظي العارض؛ وما لم يتبين يُكتب [غير واضح]. وعند عدم توفر Gemini: faster-whisper محليًا.
+    دون زيادة ولا حذف إلا التكرار اللفظي العارض؛ وما لم يتبين يُكتب [غير واضح]. وعند عدم توفر Gemini: Groq Whisper
+    بمفتاحه المجاني الموجود (٨ ساعات صوت يوميًّا)، ثم faster-whisper محليًّا آخر بديل.
  ٣) الكتاب: يُحفظ التفريغ كتابًا في data/books/<id>.json (صفحات بنحو ٢٥٠٠ حرف، وكل جزء من السلسلة باب) مع بطاقة في الفهرس
     موسومة «tafrigh» وروابط الأصل، ثم يُضاف إلى طابور «النسخة المحررة» (data/tfedit/_queue.json) فتُبنى منه نسخة مرتبة
     بعناوين وفقرات (وبأسلوب كتابي عند الطلب) — على منهج دليل معايير التحرير (#/standards).
@@ -18,6 +19,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.
 from gkeys import keys as _gkeys  # noqa: E402  (tools/gkeys.py)
 KEYS = _gkeys("study")  # التفريغ خدمة كتب: يبدأ بالمفاتيح المحجوزة
 MODELS = [m for m in os.environ.get("TR_MODELS", "gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3.8-flash,gemini-flash-latest").split(",") if m]
+# محرك احتياطي مجاني بلا مفتاح جديد: Groq Whisper (السر GROQ_API_KEY الموجود أصلًا في أسرار المستودع؛
+# طبقته المجانية ٢٨٨٠٠ ثانية صوت يوميًّا ≈ ٨ ساعات، و٢٠ طلبًا في الدقيقة — console.groq.com/docs/rate-limits)
+GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+TR_GROQ = os.environ.get("TR_GROQ_MODEL", "whisper-large-v3")  # الأدق للعربية؛ whisper-large-v3-turbo أسرع وأدنى دقة
+TR_GROQ_CHAT = os.environ.get("TR_GROQ_CHAT", "qwen/qwen3.8-27b,openai/gpt-oss-120b")  # لجولة التصحيح عند نفاد حصة Gemini
 SEG = int(os.environ.get("TR_SEG_MIN", "10")) * 60  # مقاطع أقصر أدق (كانت ٢٠ دقيقة)
 WAIT_DAYS = float(os.environ.get("TR_WAIT_DAYS", "3"))  # لا يُلجأ إلى Whisper إلا إذا تعذّر Gemini هذه المدة
 class Defer(Exception): pass  # تعذّر Gemini اليوم: يُستكمل في التشغيل القادم بدل التفريغ الضعيف
@@ -188,7 +194,9 @@ def correct(text, ctx):
     if cur.strip(): chunks.append(cur)
     for c in chunks:
         try: r = gemini_call([{"text": CORRECT + "\n" + ctx + "\n\nالنص:\n" + c}], timeout=300)
-        except Defer: return None
+        except Defer:
+            r = groq_correct(c, ctx)  # بديل مجاني فوري بمفتاح Groq الموجود؛ None يؤجّل كما كان
+            if r is None: return None
         r = (r or "").strip()
         out.append(r if r and 0.75 * len(c) <= len(r) <= 1.3 * len(c) else c.strip())
     return "\n\n".join(out)
@@ -225,6 +233,77 @@ def whisper(path):
     if cur.strip(): paras.append(cur.strip())
     return "\n\n".join(paras)
 
+def _multipart(fields, filefield, path, ctype):
+    """بناء طلب multipart/form-data بلا مكتبات خارجية."""
+    bnd = "----sdslgroq%x" % int(time.time() * 1000)
+    buf = []
+    for k, v in fields:
+        buf.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (bnd, k, v)).encode())
+    buf.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\nContent-Type: %s\r\n\r\n"
+                % (bnd, filefield, os.path.basename(path), ctype)).encode())
+    buf.append(open(path, "rb").read())
+    buf.append(("\r\n--%s--\r\n" % bnd).encode())
+    return b"".join(buf), bnd
+
+
+WHISPER_PROMPT = "درس علمي شرعي باللغة العربية الفصحى: بسم الله الرحمن الرحيم، الحمد لله، قال الله تعالى، قال رسول الله صلى الله عليه وسلم، رضي الله عنه، رحمه الله."
+
+
+def _segs_to_paras(segs):
+    """تجميع مقاطع Whisper الزمنية فقرات عند الوقفات الطويلة أو كل نحو ٦٠٠ حرف (نفس أسلوب whisper المحلي)."""
+    paras, cur, last = [], "", 0.0
+    for sg in segs:
+        t = (sg.get("text") or "").strip()
+        if not t: continue
+        s0, e0 = float(sg.get("start") or 0), float(sg.get("end") or 0)
+        if cur and (s0 - last > 2.0 or len(cur) > 600): paras.append(cur.strip()); cur = ""
+        cur += " " + t; last = e0
+    if cur.strip(): paras.append(cur.strip())
+    return "\n\n".join(paras)
+
+
+def groq_whisper(path):
+    """تفريغ المقطع بـ Groq Whisper (verbose_json لاستخراج المقاطع الزمنية ثم تجميعها فقرات).
+    المقاطع هنا عشر دقائق ogg/opus مضغوطة (نحو ٢ م.ب) فهي دون حد الملف المجاني (٢٥ م.ب) بكثير."""
+    if not GROQ_KEY: raise RuntimeError("لا مفتاح Groq")
+    body, bnd = _multipart([("model", TR_GROQ), ("language", "ar"), ("response_format", "verbose_json"),
+                            ("temperature", "0"), ("prompt", WHISPER_PROMPT)], "file", path, "audio/ogg")
+    err = None
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request("https://api.groq.com/openai/v1/audio/transcriptions", data=body,
+                                         headers={"content-type": "multipart/form-data; boundary=%s" % bnd, "authorization": "Bearer " + GROQ_KEY,
+                                                  "user-agent": "dawahlibrary-transcribe/1.0 (+https://dawahlibrary.org)"})
+            j = json.load(urllib.request.urlopen(req, timeout=600))
+            txt = _segs_to_paras(j.get("segments") or []) or (j.get("text") or "").strip()
+            if not txt: raise RuntimeError("تفريغ فارغ")
+            return txt
+        except urllib.error.HTTPError as e:
+            err = "HTTP %d" % e.code
+            if e.code == 429 and attempt == 0: time.sleep(20); continue  # حد الدقيقة غالبًا؛ إعادة واحدة ثم يُسلَّم للبديل
+            raise RuntimeError("Groq Whisper: %s" % err)
+        except Exception as e:
+            raise RuntimeError("Groq Whisper: %s" % str(e)[:150])
+
+
+def groq_correct(c, ctx):
+    """جولة التصحيح النصية عبر نماذج Groq المجانية حين تتعذر Gemini؛ ترجع None عند التعذر."""
+    if not GROQ_KEY: return None
+    for m in [x for x in TR_GROQ_CHAT.split(",") if x]:
+        try:
+            body = json.dumps({"model": m, "temperature": 0.1, "max_tokens": 8000,
+                               "messages": [{"role": "user", "content": CORRECT + "\n" + ctx + "\n\nالنص:\n" + c}]}).encode()
+            req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=body,
+                                         headers={"content-type": "application/json", "authorization": "Bearer " + GROQ_KEY,
+                                                  "user-agent": "dawahlibrary-transcribe/1.0 (+https://dawahlibrary.org)"})
+            j = json.load(urllib.request.urlopen(req, timeout=300))
+            r = (j["choices"][0]["message"].get("content") or "").strip()
+            if r: return r
+        except Exception:
+            continue
+    return None
+
+
 def paginate(chunks):
     pages = []
     for title, text in chunks:
@@ -251,10 +330,19 @@ def main():
                     parts, dur = fetch_audio(url, tmp, n); texts = []; eng = "gemini"
                     for p in parts:
                         if time.time() > DEADLINE: raise TimeoutError()
-                        try: texts.append(gemini_audio(p, ctx, texts[-1] if texts else "") if KEYS else whisper(p))
+                        try:
+                            if KEYS: texts.append(gemini_audio(p, ctx, texts[-1] if texts else ""))
+                            elif GROQ_KEY: texts.append(groq_whisper(p)); eng = "groq-whisper"
+                            else: texts.append(whisper(p)); eng = "whisper"
                         except Defer as e:
-                            if not allow_whisper: raise
-                            print("  Gemini:", e, "← faster-whisper (large)", flush=True); texts.append(whisper(p)); eng = "whisper"
+                            if GROQ_KEY:
+                                try:
+                                    print("  Gemini:", e, "← Groq Whisper (مجاني، ٨ ساعات صوت يوميًّا)", flush=True)
+                                    texts.append(groq_whisper(p)); eng = "groq-whisper"; continue
+                                except Exception as ge:
+                                    print("  Groq Whisper:", str(ge)[:150], flush=True)
+                            if not allow_whisper: raise Defer("تعذّر Gemini وGroq معًا" if GROQ_KEY else "تعذّر Gemini")
+                            print("  ← faster-whisper (large)", flush=True); texts.append(whisper(p)); eng = "whisper"
                     W["parts"][str(n)] = {"u": url, "d": round(dur), "t": "\n\n".join(texts), "e": eng}; js(work, W)
                     print("  الجزء %d: %d دقيقة (%s)" % (n + 1, dur // 60, eng), flush=True)
                 except TimeoutError:

@@ -8,12 +8,12 @@
 import json, os, sys, time, unicodedata, urllib.request, urllib.error
 
 ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
-    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("gh", "openai/gpt-4o-mini")],
+    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b"), ("gh", "openai/gpt-4o-mini")],
     # المرور الثاني: نموذج مختلف عن الأول (الاستبعاد بالمزوّد+النموذج)، وتُضاف نماذج Cloudflare المجانية الأخرى كمزوّدين ثالث ورابع
-    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("gh", "openai/gpt-4o-mini")],
-    "summary": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b")],
-    "review": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
-    "translate": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it")],
+    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b"), ("gh", "openai/gpt-4o-mini")],
+    "summary": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
+    "review": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
+    "translate": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
 }
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
 _use = {}
