@@ -30,6 +30,8 @@ const SIDE = (() => {
   // «ادعم الموقع»: معتّم لغير المدير حتى تفتحه الإدارة من «الإدارة ← دعم الموقع»؛ والنقر عليه يعرض رسالة «قريبًا» بدل الصفحة
   function soon() { const a = document.querySelector('#side a[href="#/support"]'); if (!a) return; const apply = () => { const ok = (typeof isAdmin === "function" && isAdmin()) || window.__supOpen; a.classList.toggle("sdsoon", !ok); a.title = ok ? "" : "قريبًا"; };
     apply(); if (window.__supOpen === undefined) fetch("data/support.json", { cache: "no-cache" }).then(r => r.json()).then(d => { window.__supOpen = !!d.open; apply(); }).catch(() => { window.__supOpen = false; }); }
+  // إغلاق القائمة تلقائيًّا عند اختيار أي بند منها (التنقل بالمسارات pushState لا يطلق hashchange)
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#side a[href]'); if (a && !wide()) close(); }, true);
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#side a[href="#/support"]'); if (a && a.classList.contains("sdsoon")) { e.preventDefault(); e.stopPropagation(); if (typeof toast === "function") toast("🤲 ركن «ادعم الموقع» قريبًا بإذن الله"); } }, true);
   function mark() { const el = $("#side"); if (!el) return; const h = (location.hash && location.hash !== "#") ? location.hash : (location.pathname.length > 1 ? "#" + location.pathname : "#/"), p = h.split("?")[0];
     el.querySelectorAll("a[href]").forEach(a => { const ah = a.getAttribute("href"); a.classList.toggle("on", ah === h || (ah.split("?")[0] === p && p !== "#/" && !(ah.includes("?") && !h.includes(ah.split("?")[1])))); }); }

@@ -31,7 +31,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
   e.respondWith(caches.open(DATA).then(async c=>{
    const fresh=u.searchParams.has("fresh"),m=fresh?null:await c.match(r);
    if(m){const at=+m.headers.get("x-sw-at")||0;if(pinned||Date.now()-at<(TTL[p]||TTL_DEF))return m}
-   try{const x=await fetch(r,r.cache==="no-cache"&&!m?{cache:"default"}:undefined);if(x.ok){const s=await stamp(x);c.put(r,s.clone());return s}return m||x}
+   try{const x=await fetch(r,r.cache==="no-cache"&&!m?{cache:"default"}:undefined);if(x.ok){const s=await stamp(x);c.put(r,s.clone());if(p==="/data/catalog.json")c.keys().then(ks=>ks.forEach(k=>{if(new URL(k.url).pathname===p&&k.url!==r.url)c.delete(k)}));return s}return m||x}
    catch(err){if(m)return m;throw err}}));return}
  // أقسام الحديث من المستودع: الشبكة أولًا مع الرجوع إلى المحفوظ دون اتصال (للحفظ دون إنترنت)
  if(u.hostname==="raw.githubusercontent.com"&&u.pathname.includes("/data/hadith/")){e.respondWith(caches.open(DATA).then(c=>fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>c.match(r).then(m=>m||Promise.reject(new Error("offline"))))));return}
