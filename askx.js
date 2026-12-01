@@ -153,15 +153,21 @@ function quoteCheck(ans, pool) {
   return bad.length ? "\n\n> تنبيه توثيق: لم تُطابَق حرفيًّا في النصوص المسترجعة " + (bad.length === 1 ? "العبارة" : "العبارات") + ": " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ". تحقق منها في الكتاب قبل الاعتماد عليها." : "";
 }
 AI.viaServer = async function (o) {
-  const scope = { col: o.col, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
+  let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const XO = typeof ASKX !== "undefined" ? ASKX.take() : { att: [], body: {} };  // مرفقات السؤال الأخير وخيارات النموذج والمصادر والأسلوب
+  XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL;  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
   if (XO.att.length) contents[contents.length - 1].parts = XO.att.map(a => ({ inlineData: { mimeType: a.mime, data: a.data } })).concat(contents[contents.length - 1].parts);
   const label = (n, a) => n === "recall_knowledge" ? "يراجع ذاكرته العلمية عن: «" + (a.query || "") + "»" : n === "quran_ayah" ? "يراجع نص الآية في المصحف" : n === "find_ayah" ? "يحدد موضع الآية في المصحف" : n === "hadith_lookup" ? "يبحث عن الحديث في كتب السنة" : n === "word_meaning" ? "يراجع معنى «" + (a.word || "") + "» في المعاجم" : n === "person_bio" ? "يراجع ترجمة «" + (a.name || "") + "»" : n === "search_library" ? "يبحث في المكتبة عن: «" + (a.query || "") + "»" : n === "get_page" ? "يقرأ " + (a.ref || "") : n === "book_outline" ? "يطالع فهرس الكتاب" : "يراجع قائمة " + (n === "list_authors" ? "المؤلفين" : "الكتب");
-  let acc = "", retries = 0, POOL = "";
+  let acc = "", retries = 0, POOL = "", gotSrc = false, meta = null;
+  const KNOW = ["ask", "research", "compare", "gather", "summarize", "plan", "quiz"];
+  const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
+  const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)); } catch (e) { return null; } })();
+  if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
+  const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
-    try { r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal, headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents, mode: o.mode, col: o.col, bookId: o.bookId, round, last: round === maxR - 1 }, XO.body)) }); }
+    try { r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal, headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents, mode: o.mode, col: XCOL, bookId: o.bookId, round, last: round === maxR - 1 }, XO.body)) }); }
     catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } throw { code: "offline", message: "تعذر الوصول إلى خادم المساعد. تأكد من الاتصال بالإنترنت." }; }
     if (!r.ok || !/ndjson/.test(r.headers.get("content-type") || "")) { let j = {}; try { j = await r.json(); } catch (e) { }
       if (j.code === "no_key") throw { code: "nokey" };
@@ -169,13 +175,13 @@ AI.viaServer = async function (o) {
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", calls = null, parts = null, err = null; acc = "";
     try { for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let nl;
       while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line) continue; let ev; try { ev = JSON.parse(line); } catch (e) { continue; }
-        if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v);
+        if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v); else if (ev.t === "done" && (ev.engine || ev.model)) meta = Object.assign(meta || {}, { engine: ev.engine || "", model: ev.model || "" }); else if (ev.t === "meta") meta = Object.assign(meta || {}, { ms: ev.ms || 0 });
         else if (ev.t === "error") { err = ev; } } } }
     catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } if (acc) throw { text: acc };
       if (retries < 2) { retries++; o.onStatus("انقطع الاتصال، يعيد المحاولة تلقائيًا (" + toAr(retries) + ")…"); round--; continue; }
       throw { code: "offline", message: "انقطع الاتصال أثناء الإجابة بعد محاولتين. جرّب سؤالًا أضيق أو أعد المحاولة." }; }
     if (err) { if (acc) throw { text: acc }; throw { code: err.code === "quota" ? "quota" : "fallback", reason: err.v + (err.detail ? " (" + err.detail + ")" : "") }; }
-    if (!calls || !calls.length) { o.searches = used; return acc + quoteCheck(acc, POOL); }
+    if (!calls || !calls.length) { o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL); }
     if (acc.trim()) o.onStatus(acc.trim().split("\n").pop().slice(0, 140));
     o.onText("");
     contents.push({ role: "model", parts });
@@ -187,13 +193,13 @@ AI.viaServer = async function (o) {
     for (let i = 0; i < runs.length; i++) {
       let { c, result } = runs[i]; o.onStatus(label(c.name, c.args || {}));
       if (c.name === "search_library") used.push(String((c.args || {}).query || ""));
-      let txt = JSON.stringify(result); POOL += " " + txt; if (txt.length > 24000) result = { truncated: txt.slice(0, 24000) };
+      let txt = JSON.stringify(result); if (!result.error && txt.length > 60) gotSrc = true; POOL += " " + txt; if (txt.length > 24000) result = { truncated: txt.slice(0, 24000) };
       resp.push({ functionResponse: Object.assign({ name: c.name, response: { result } }, c.id ? { id: c.id } : {}) });
     }
     contents.push({ role: "user", parts: resp });
     o.onStatus("يحلل ما وجده (" + toAr(used.length) + " بحثًا حتى الآن)…");
   }
-  o.searches = used; return acc || "تعذر إكمال الإجابة، جرّب سؤالًا أضيق.";
+  o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) || "تعذر إكمال الإجابة، جرّب سؤالًا أضيق.";
 };
 /* البحث المحلي الاحتياطي (عند نفاد حصة الذكاء الاصطناعي): من الفهرس بدل تحميل المكتبة كلها */
 AI.ensure = async function (o) { const ids = new Set(); if (o.bookId) ids.add(o.bookId); const last = (o.turns || []).slice(-1)[0]; if (last) { const r = await SX.search(last.content, { col: o.col, bookId: o.bookId, k: 10 }).catch(() => null); if (r) r.forEach(h => ids.add(h.ref.split(":")[0])); else { const need = lib.books.filter(b => !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (o.bookId ? b.id === o.bookId : !b.big)); return loadMany(need, (i, n) => o.onStatus(`يحمّل نصوص المكتبة للبحث (${toAr(i)} من ${toAr(n)})`)); } } await Promise.all([...ids].map(id => loadBook(id).catch(() => {}))); };
@@ -203,11 +209,11 @@ AI.ensure = async function (o) { const ids = new Set(); if (o.bookId) ids.add(o.
    ولوحة «إعدادات المساعد» للمدير (data/ask-config.json): الخدمات المتاحة لكل فئة، والنماذج، والمواقع المأذونة، وحدود الاستخدام. */
 const ASKX = (() => {
   let ATT = [], CFG_ = null; const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("askx_" + k) || "null"); localStorage.setItem("askx_" + k, JSON.stringify(v)); } catch (e) { return null; } };
-  const O = () => Object.assign({ engine: "auto", basis: "mix", form: "generated", sites: "", urls: "" }, ls("o") || {});
+  const O = () => Object.assign({ engine: "auto", basis: "mix", form: "generated", sites: "", urls: "", src: "auto" }, ls("o") || {});
   const cfg = async () => { if (CFG_) return CFG_; for (const u of [RAWGH + "data/ask-config.json?t=" + Math.floor(Date.now() / 120e3), "data/ask-config.json"]) { try { const r = await fetch(u); if (r.ok) return (CFG_ = await r.json()); } catch (e) { } } return (CFG_ = { features: {} }); };
   const perms = () => (typeof Cloud !== "undefined" && Cloud.perms) || [];
   const may = (c, f, p) => { const v = (c.features || {})[f] || "perm"; if (v === "off") return false; if (isAdmin()) return true; if (v === "all") return !!Auth.user; if (v === "staff") return false; return perms().includes(p); };
-  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form } }; const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
+  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form } }; if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src;  // اختيار العضو لمصادر الإجابة const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
     if (sites.length || urls.length) body.web = { sites, urls }; const att = ATT; ATT = []; paint(); return { att, body }; }
   const paint = () => { const b = document.getElementById("axatt"); if (b) b.innerHTML = ATT.map((a, i) => `<span class="axchip">${/^image/.test(a.mime) ? `<img src="data:${a.mime};base64,${a.data}" alt="">` : "📄"} ${esc(a.name)} <button type="button" data-act="axrm" data-i="${i}" aria-label="إزالة">×</button></span>`).join(""); };
   const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
@@ -232,6 +238,7 @@ const ASKX = (() => {
       ${vis ? `<label class="btn s" title="إرفاق صورة أو ملف PDF أو نص أو صوت">📎 إرفاق<input type="file" id="axf" multiple accept="image/*,application/pdf,text/plain,.md,audio/*" hidden></label>` : `<label class="btn s" title="إرفاق ملف صوتي يُفرَّغ إلى نص">🎙 ملف صوتي<input type="file" id="axf" accept="audio/*" hidden></label>`}
       <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
+        <label>مصادر الإجابة</label><select data-o="src">${so("auto", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}${so("all", "كل المكتبة بلا تقديم", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
         <label>الصياغة</label><select data-o="form">${so("generated", "مولّدة بأسلوب علمي", o.form)}${so("composed", "مركّبة من النقول منسّقة", o.form)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
@@ -291,7 +298,7 @@ const ASKL = (() => {
   function log(m, q, o) {
     if (!m || !q || !m.content || m.content.length < 30) return; m.lid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     const refs = [...new Set([...m.content.matchAll(/\[\[([^\]\s]+?:\d+)\]\]/g)].map(x => x[1]))];
-    post({ id: m.lid, q: String(q).slice(0, 2000), a: m.content.slice(0, 6000), mode: (o && o.mode) || "", refs, searches: (o && o.searches) || [] });
+    post({ id: m.lid, q: String(q).slice(0, 2000), a: m.content.slice(0, 6000), mode: (o && o.mode) || "", eng: (o && o.meta && o.meta.engine) || "", mdl: (o && o.meta && o.meta.model) || "", ms_total: (o && o.meta && o.meta.ms) || 0, refs, searches: (o && o.searches) || [] });
   }
   function bar(m) {
     const w = document.createElement("span"); w.className = "askl"; if (!m || !m.lid) return w;
