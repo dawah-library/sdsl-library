@@ -16,6 +16,7 @@ async function handle(ctx) {
   if (u.hostname === "www.dawahlibrary.org" || u.hostname.endsWith(".pages.dev") && ctx.env.CANONICAL_REDIRECT === "1")
     return Response.redirect("https://dawahlibrary.org" + p + u.search, 301);
   for (const [rx, to, c] of REDIR) if (rx.test(p)) return Response.redirect(new URL(to, u).href, c);
+  if (p === "/googlec47f7da6c5ab49dc.html") return new Response("google-site-verification: googlec47f7da6c5ab49dc.html", { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } }); // تحقق ملكية Search Console: يُخدَم من الدالة لأن Pages يحوّل ملف .html الثابت بـ 308
   if (SCAN.test(p)) { const r = await ctx.env.ASSETS.fetch(new URL("/404.html", u)); return new Response(r.body, { status: 404, headers: r.headers }); }
   if (p === "/sitemap.xml") return run(sitemap, ctx, { url: "/api/sitemap", preload: ["data/catalog.json"], retry: true });
   if (/\.[a-z0-9]{2,5}$/i.test(p)) return ctx.next(); // ملف ثابت غير مستثنى صراحة
