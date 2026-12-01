@@ -661,8 +661,8 @@ def rec_book(item, lst):
     os.makedirs(WORK, exist_ok=True)
     tmp = os.path.join(WORK, "rec" + ext)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from storeurl import direct_url
-    url = direct_url(r["f"]) or oidc_get("/api/r2put?f=" + r["f"])["url"]
+    from storeurl import direct_url, r2_url, r2_push
+    url = r2_url(r["f"]) or direct_url(r["f"]) or oidc_get("/api/r2put?f=" + r["f"])["url"]
     with urllib.request.urlopen(url, timeout=900) as s, open(tmp, "wb") as o:
         o.write(s.read())
     tag = "audio-" + bid

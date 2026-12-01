@@ -32,6 +32,11 @@ module.exports = async (req, res) => {
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(bk)) return out(400, { message: "bad id" });
       return out(200, { url: presignGet("books/" + bk + "/book.pdf", 900) });
     }
+    const rf = new URL(req.url, "http://x").searchParams.get("rf") || "";
+    if (rf) {  // نسخة الملف المؤرشفة في R2 (inbox-archive/<الاسم>): تنزيل بلا رسوم نقل، للمهام أولًا
+      if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg))$/.test(rf)) return out(400, { message: "bad name" });
+      return out(200, { url: presignGet("inbox-archive/" + rf, 900) });
+    }
     const name = new URL(req.url, "http://x").searchParams.get("f") || "";
     if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg))$/.test(name)) return out(400, { message: "bad name" });
     const key = E("SUPABASE_SECRET_KEY") || E("SUPABASE_SERVICE_ROLE_KEY");
