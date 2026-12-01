@@ -174,8 +174,8 @@ const sico=(k,fb)=>SCI_SVG[k||"all"]?`<svg class="sci" viewBox="0 0 24 24" aria-
       <nav class="tabs mmodes">${MODES.map(([z, n]) => `<a href="#/hifz/m/${esc(id)}/${k}?m=${z}" aria-selected="${z === m}">${n}</a>`).join("")}</nav>${m === "read" || m === "link" ? `<div class="row mhelp" style="gap:6px;margin:6px 0"><button class="btn s" data-mt="wm" aria-pressed="${SES.wm ? "true" : "false"}">💡 معاني الكلمات</button><button class="btn s" data-mt="sj">📖 شرح إجمالي</button></div>` : ""}${inner}
       <div class="savebar">${k ? `<a class="btn" href="#/hifz/m/${esc(id)}/${k - 1}?m=${m}">→ السابق</a>` : ""}<button class="btn p" data-mt="done">✓ حفظت هذا الورد</button>${k < ss.length - 1 ? `<a class="btn" href="#/hifz/m/${esc(id)}/${k + 1}">التالي ←</a>` : ""}<a class="btn s" href="#/book/${esc(x.b)}/${g.p}">موضعه في الكتاب</a></div>`);
   }
-  // درجات الإخفاء: «الشطر الثاني» (أو النصف الثاني للمنثور) تُخفى كلماته، و«الكلمات المفتاحية» تُخفى فيها الكلمات الطويلة (٥ حروف فأكثر دون التشكيل)
-  const hidDg = (t, j, dg) => { const toks = t.split(/(\s+)/); if (dg === "key") return strip(toks[j] || "").replace(/[^ء-ي]/g, "").length >= 5; const si = toks.indexOf("..."); return j > (si >= 0 ? si : Math.floor(toks.length / 2)); };
+  // درجات الإخفاء: «الشطر الثاني» (أو النصف الثاني للمنثور) تُخفى كلماته، و«الكلمات المفتاحية» تُخفى فيها الكلمات الطويلة (٤ حروف فأكثر دون التشكيل)
+  const hidDg = (t, j, dg) => { const toks = t.split(/(\s+)/); if (dg === "key") return strip(toks[j] || "").replace(/[^ء-ي]/g, "").length >= 4; const si = toks.indexOf("..."); return j > (si >= 0 ? si : Math.floor(toks.length / 2)); };
   const hid = (i, j, lv) => ((i * 7 + j * 13) % 8) < lv * 2;
   const firstOf = w => { const m = strip(w).match(/[ء-ي]/); return m ? m[0] : w.slice(0, 1); };
   /* مظهر الورد (يحفظه القارئ على جهازه): حجم الخط، تباعد الأسطر، التشكيل، سرعة القراءة الصوتية */
