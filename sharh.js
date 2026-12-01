@@ -8,7 +8,7 @@ const SHRH = (() => {
   const getJ = async p => { for (const u of [RAW(p), "data/shp/" + p]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) { } } return null; };
   const KINDS = { sharh: "شرح", hashiya: "حاشية", taliq: "تعليق", tafrigh: "شرح صوتي مفرَّغ" };
   const COLORS = ["#1f6f8b", "#a3462f", "#6b4fa3", "#3c7a3b", "#b88a2e", "#2f5e9e"];
-  const MODES = [["auto", "تلقائي (المختصر حاشية والمطوّل منسدل)"], ["mix", "ممزوج بالمتن"], ["foot", "حواشٍ سفلية مرقمة"], ["drop", "حواشٍ منسدلة"], ["side", "لوحة جانبية متزامنة"]];
+  const MODES = [["foot", "الشرح في الحاشية"], ["mix", "الشرح ممزوجًا بالمتن"]];
   const body = pg => String(pg || "").split(/^\s*_{4,}\s*$/m)[0];
   // مطابقة تمامًا لـunits_of وparas_of في tools/sharh-align.py
   function unitsOf(pages) { const out = []; pages.forEach((pg, i) => { let k = 0; body(pg).split("\n").map(l => l.trim()).filter(Boolean).forEach(para => { (para.length <= 420 ? [para] : para.split(/(?<=[.؟!:])\s+/).map(x => x.trim()).filter(Boolean)).forEach(t => { out.push([(i + 1) + "." + k, t.replace(/^#+\s*/, "")]); k++; }); }); }); return out; }
@@ -102,7 +102,7 @@ const SHRH = (() => {
     AN.delete(id + "/" + w);
   }
   /* ---------- القارئ: عرض الشروح في الأصل ---------- */
-  const PREF = () => Object.assign({ mode: "auto", off: [] }, S.shx || {});
+  const PREF = () => { const p = Object.assign({ mode: "foot", off: [] }, S.shx || {}); p.mode = p.mode === "mix" ? "mix" : "foot"; return p; };
   async function reader(b, p) {
     const rb = $("#rb"); if (!rb || !b) return; const L = await list(); const ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).includes(b.id)); if (!ent) return;
     const [pid] = ent, P = await proj(pid); if (!P) return; const pf = PREF(), on = P.works.filter(w => !pf.off.includes(w.w));
@@ -128,7 +128,7 @@ const SHRH = (() => {
           const rest = nd.splitText(i), span = document.createElement("span"); span.innerHTML = html; rest.parentNode.insertBefore(span, rest); return; } } }
       el.insertAdjacentHTML("beforeend", html); };
     const mode = pf.mode, fn = []; let n = 0;
-    const html = (it) => `<div class="shx" style="--c:${esc(it.w.col)}"><b class="shxn">${esc(it.w.t)}</b>${it.s.st === "review" ? ' <em class="tag">موضع غير مؤكد</em>' : ""}${it.text.split("\n").map(shLine).join("")}</div>`;
+    const html = (it) => `<div class="shx" style="--c:${esc(it.w.col)}"><b class="shxn">${esc(it.w.t)}</b>${it.s.st === "review" ? ' <em class="tag">موضع غير مؤكد</em>' : it.s.st === "auto" ? ' <em class="tag">آلي يراجع</em>' : ""}${it.text.split("\n").map(shLine).join("")}</div>`;
     if (mode === "side") {
       document.body.classList.add("shside"); let side = document.getElementById("shxside"); if (!side) { document.body.insertAdjacentHTML("beforeend", '<aside id="shxside" class="shxside" aria-label="الشروح"></aside>'); side = document.getElementById("shxside"); }
       side.innerHTML = `<h3>الشروح على ص ${toAr(p)}</h3>` + items.map(it => `<section data-u="${esc(it.u)}">${html(it)}</section>`).join("");
@@ -136,7 +136,7 @@ const SHRH = (() => {
       return;
     }
     document.body.classList.remove("shside");
-    items.forEach(it => { const el = where(it.u); if (!el) return; const long = it.text.length > 500, m = mode === "auto" ? (long ? "drop" : "foot") : mode; n++;
+    items.forEach(it => { const el = where(it.u); if (!el) return; const long = it.text.length > 500, m = mode; n++;
       if (m === "mix") put(el, it.u, html(it).replace('class="shx"', 'class="shx shmix"'));
       else if (m === "drop") put(el, it.u, ` <details class="shdrop" style="--c:${esc(it.w.col)}"><summary><sup>${toAr(n)}</sup></summary>${html(it)}</details>`);
       else { put(el, it.u, `<sup class="shfn" style="--c:${esc(it.w.col)}"><a href="#shf${n}" data-shfn="${n}">${toAr(n)}</a></sup>`); fn.push(`<li id="shf${n}" style="--c:${esc(it.w.col)}">${html(it)}</li>`); } });
