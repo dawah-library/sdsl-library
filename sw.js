@@ -14,7 +14,9 @@ const stamp=async(x)=>{const h=new Headers(x.headers);h.set("x-sw-at",String(Dat
 // ثبات التثبيت (١ ديسمبر ٢٠٢٦): الصفحة والنمط وapp.js شرط لنجاح التثبيت؛ إن تعذر أحدها فشل التثبيت وبقي العامل القديم وكاشه يخدمان الزائر (لا كاش ناقص يُسقط الموقع).
 const MUST=["index.html","style.css","app.js"];
 const OFF=()=>new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مكتبة الدعوة السلفية الرقمية</title><body style="font-family:sans-serif;text-align:center;padding:48px 20px;color:#134e3a"><h1 style="font-size:1.3em">تعذر الاتصال بالمكتبة الآن</h1><p>انقطاع عابر في الشبكة. لم يضع شيء من بياناتك.</p><p><button onclick="location.reload()" style="font-size:1.1em;padding:10px 24px;border-radius:10px;border:0;background:#134e3a;color:#fff">إعادة المحاولة</button></p></body></html>',{status:503,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
-self.addEventListener("install",e=>{const got=(c,u)=>fetch(u,{cache:"no-cache"}).then(x=>{if(x.ok)return c.put(u,x);if(MUST.includes(u))throw new Error("shell "+u)}).catch(er=>{if(MUST.includes(u))throw er});
+self.addEventListener("install",e=>{// سبب ERR_FAILED المؤكد (١ ديسمبر ٢٠٢٦، تكرر في متصفح نظيف): /index.html يحوّل ٣٠٨ إلى /، فتُخزَّن الاستجابة بعلامة redirected، وChrome يرفض أن يردّ العامل على طلب تنقل باستجابة محوَّلة فيعرض ERR_FAILED عند أول تنقل بعد كل تثبيت. الحل: تُجلب الصفحة من "./" (بلا تحويل) وتُنظَّف أي استجابة محوَّلة قبل الرد.
+const CLEAN=async x=>x&&x.redirected?new Response(await x.blob(),{status:x.status,statusText:x.statusText,headers:x.headers}):x;
+const got=(c,u)=>fetch(u==="index.html"?"./":u,{cache:"no-cache"}).then(async x=>{if(x.ok)return c.put(u,await CLEAN(x));if(MUST.includes(u))throw new Error("shell "+u)}).catch(er=>{if(MUST.includes(u))throw er});
  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>got(c,u)))));self.skipWaiting()});
 self.addEventListener("activate",e=>e.waitUntil(caches.open(V).then(c=>c.match("index.html")).then(ok=>ok?caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==DATA).map(x=>caches.delete(x)))):0).then(()=>clients.claim())));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
@@ -25,7 +27,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
   if(r.mode==="navigate"){e.respondWith((async()=>{const c=await caches.open(V);let m=await c.match("index.html",{ignoreSearch:true});
    if(!m){for(const k of await caches.keys()){m=await (await caches.open(k)).match("index.html",{ignoreSearch:true});if(m)break}}
    const net=fetch(r).then(x=>{if(x.ok&&(p==="/"||p==="/index.html")){const y=x.clone();c.put("index.html",y)}return x});
-   if(m){net.catch(()=>{});return m}
+   if(m){net.catch(()=>{});return CLEAN(m)}
    try{return await net}catch(err){return OFF()}})());return}
   if(isCore(p)){const sh=p==="/"||p==="/index.html"||SHELL.includes(p.slice(1));
    // القشرة: من الجهاز حتى يُرفع V. الوحدات الأخرى: من الجهاز فورًا مع تجديدها في الخلفية بالتحقق الشرطي (ETag)
