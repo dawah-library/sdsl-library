@@ -65,6 +65,13 @@ def main():
     json.dump(idx, open(os.path.join(D, "newsletter", "_index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     key = os.environ.get("RESEND_API_KEY")
     if not key or not os.environ.get("SUPABASE_URL") or os.environ.get("NL_DRY") == "1" or os.environ.get("MAIL_LIVE") != "1": print("بُني العدد ولم يُرسل (لا مفاتيح أو تجربة)"); return
+    # حارس ذاتي: لا إرسال إلا ونطاق المرسل موثق في Resend (وإلا ترفض الخدمة من noreply@dawahlibrary.org)
+    try:
+        doms = json.load(urllib.request.urlopen(urllib.request.Request("https://api.resend.com/domains", headers={"Authorization": "Bearer " + key}), timeout=30))
+        dom = next((d for d in doms.get("data", []) if d.get("name") == "dawahlibrary.org"), None)
+        if not dom: print("بُني العدد ولم يُرسل: النطاق dawahlibrary.org غير مضاف في Resend بعد"); return
+        if dom.get("status") != "verified": print("بُني العدد ولم يُرسل: تحقق النطاق في Resend =", dom.get("status")); return
+    except Exception as e: print("بُني العدد ولم يُرسل: تعذر فحص النطاق في Resend:", str(e)[:100]); return
     subs = sb("subscribers?select=email,token&confirmed=eq.true&unsub_at=is.null&kinds=cs.%7Bnewsletter%7D&limit=5000")
     # من أوقف البريد أو النشرة من «حسابي ← الإشعارات والبريد» (member_prefs) لا تصله
     try:
