@@ -95,6 +95,7 @@ def main():
     try:
         items = json.loads((R / "data" / "articles" / "index.json").read_text(encoding="utf-8"))["items"]
         groups = collections.defaultdict(list)
+        tmap = {x["id"]: x.get("t") or "" for x in items}
         for x in items:
             if not x.get("h"): groups[x["f"]].append(x["id"])
         for g, ids in groups.items():
@@ -102,7 +103,11 @@ def main():
             if not gf.exists(): continue
             data = json.loads(gf.read_text(encoding="utf-8"))
             for i in ids:
-                if i in data: index(i, data[i].get("pages") or [])
+                if i in data:
+                    pages = data[i].get("pages") or []
+                    t = tmap.get(i) or ""
+                    if t and pages: pages = [t + "\n" + (pages[0] or "")] + pages[1:]  # العنوان يُفهرس مع نص الصفحة الأولى (أسئلة الأعضاء كثيرًا ما تكون بصيغة العنوان)
+                    index(i, pages)
     except FileNotFoundError: pass
     inv = {v: k for k, v in codes.items()}
     shards = [dict() for _ in range(SHARDS)]
