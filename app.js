@@ -2734,7 +2734,7 @@ const Pager={idx:-1,dir:0,t:null,
  document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
 
 /* ---------- الشريط والتوجيه والأحداث ---------- */
-function renderTicker(){const t=$("#ticker"),key=b=>(b.added||"")+"|"+(b.date||""),top=l=>l.filter(b=>!b.demo).sort((x,y)=>key(y).localeCompare(key(x))),ta=top(lib.books.filter(b=>kindOf(b)!=="book")).slice(0,8),tb=top(BOOKS()).slice(0,8),n=[];
+function renderTicker(){const t=$("#ticker");if(t){t.hidden=true;return}const key=b=>(b.added||"")+"|"+(b.date||""),top=l=>l.filter(b=>!b.demo).sort((x,y)=>key(y).localeCompare(key(x))),ta=top(lib.books.filter(b=>kindOf(b)!=="book")).slice(0,8),tb=top(BOOKS()).slice(0,8),n=[];
  for(let i=0;i<8;i++){if(ta[i])n.push(ta[i]);if(tb[i])n.push(tb[i])}if(!n.length){t.hidden=true;return}
  const one=n.slice().reverse().map(b=>`<a href="#/book/${b.id}/1" dir="rtl"><b>${esc(b.setTitle||b.title)}</b> <span>— ${isArt(b)?"مقال: ":""}${esc(A(b.authorId).name)}</span></a>`).join("");$("#tt").innerHTML=one+one;$("#tt").style.setProperty("--dur",(n.length*7)+"s");t.hidden=false;if(typeof HX!=="undefined")HX.apply()}
 function parse(){const h=(location.hash.startsWith("#/")?location.hash.slice(1):"")||(location.pathname.replace(/^\/index\.html$/,"/")||"/")+location.search;const[p,qs]=h.split("?");return{p:p.split("/").filter(Boolean).map(decodeURIComponent).map((x,i)=>i?x:x.toLowerCase().replace(/\.html$/,"")),q:Object.fromEntries(new URLSearchParams(qs||""))}}
@@ -2929,12 +2929,12 @@ async function boot(){if(location.hash.startsWith("#/"))history.replaceState(nul
  if(homeH){idxLate=true;ai.then(j=>{ARTS_IDX=(j.items||[]).map(artFromIdx);merge();const h=location.hash;if(!h||/^#\/?(home)?$/.test(h))route()})}else ARTS_IDX=((await ai).items||[]).map(artFromIdx);
  try{const r=await fetch("data/tarajim.json",{cache:"no-cache"});if(r.ok)TJ=await r.json()}catch(e){}
  merge();
- if(S.seen&&CAT.version&&S.seen!==CAT.version){const b=$("#banner");b.hidden=false;b.textContent="تم تحديث المكتبة بمحتوى جديد."}
+ // شريط «تم تحديث المكتبة بمحتوى جديد» أُلغي بطلب المالك (46200777): يكرر الإشعارات (الجرس)
  S.seen=CAT.version;saveS();
  if("serviceWorker"in navigator&&/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.host)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;SWU.hit()}});navigator.serviceWorker.register("sw.js").then(r=>{r.update&&r.update();
   // التطبيق المثبت على الهاتف يعود من الخلفية دون إعادة تحميل: يُفحص وجود إصدار جديد عند كل عودة (مرة كل ١٠ دقائق على الأكثر)
   let last=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>600e3){last=Date.now();try{r.update()}catch(e){}}})}).catch(()=>{})}
- renderTicker();await Auth.init();route();if(window.MODS)setTimeout(MODS.start,300);setTimeout(loginNudge,2500)}
+ /* شريط «جديد المكتبة» مخفي بطلب المالك (46200777: يكرر الإشعارات)؛ الدالة باقية: renderTicker() */ await Auth.init();route();if(window.MODS)setTimeout(MODS.start,300);setTimeout(loginNudge,2500)}
 /* نافذة زجاجية صغيرة تدعو الزائر غير المسجل إلى الدخول (مرة في كل جلسة تصفح، وتختفي بعد ثلاث ثوانٍ) */
 function loginNudge(n){n=n||0;if(Auth.user)return;if(document.getElementById("tour")||document.querySelector("dialog[open]")){if(n<120)setTimeout(()=>loginNudge(n+1),1500);return}  // بعد انتهاء الجولة التعريفية أو إغلاق النافذة المفتوحة
  try{if(sessionStorage.getItem("nudged")||/^#\/(account|login)/.test(location.hash))return;sessionStorage.setItem("nudged","1")}catch(e){return}
