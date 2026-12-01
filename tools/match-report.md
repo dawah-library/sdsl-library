@@ -1,28 +1,6 @@
-# مطابقة النسخ المصورة بالنصية — 2026-12-01 05:40
+# مطابقة النسخ المصورة بالنصية — 2026-12-01 07:15
 
-## أخلاق العلماء
-- تعذر: max() iterable argument is empty
-
-## عمدة الفقه
-- تعذر: max() iterable argument is empty
-
-## صحيح البخاري
-- تعذر: max() iterable argument is empty
-
-## رياض الصالحين
-- تعذر: max() iterable argument is empty
-
-## بلوغ المرام من أدلة الأحكام
-- تعذر: max() iterable argument is empty
-
-## ألفية ابن مالك
-- تعذر: max() iterable argument is empty
-
-## الأدب المفرد
-- تعذر: max() iterable argument is empty
-
-## سنن ابن ماجه
-- تعذر: max() iterable argument is empty
-
-## جامع بيان العلم وفضله
-- تعذر: max() iterable argument is empty
+## أخلاق حملة القرآن (ajurrihamala)
+- صفحات النص 123، المصورة 207، متوسط التطابق 4٪، إزاحة غالبة +8
+- صفحات لا تشبه صورتها: 92
+- التصحيح: خريطة صفحات (76 صفحة خارج الترتيب البسيط)؛ 92 صفحة لا تشبه صورتها ← إعادة القراءة
