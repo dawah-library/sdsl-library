@@ -31,50 +31,66 @@ async function sbUp(table, row) {
 }
 const inList = ids => "(" + ids.map(x => '"' + String(x).replace(/"/g, "") + '"').join(",") + ")";
 
-/* البريد: يعمل متى ضُبط في Vercel RESEND_API_KEY (يرسل من noreply@dawahlibrary.org)، أو متغيرات SMTP_HOST وSMTP_USER وSMTP_PASS (واختياريًا SMTP_PORT وSMTP_FROM)،
-   مثل Gmail بكلمة مرور التطبيقات (smtp.gmail.com، 465). عنوان العضو من حسابه في Supabase. */
-let MAILER;
-async function mailTo(uid, title, body, url, pid, pr) {
-  if (process.env.MAIL_LIVE !== "1") return false; // مفتاح أمان: لا بريد لأعضاء حقيقيين قبل موافقة المدير (MAIL_LIVE=1)
+/* البريد: يعمل متى ضُبط RESEND_API_KEY (يرسل من noreply@dawahlibrary.org بعد توثيق النطاق في Resend)، أو متغيرات SMTP_HOST وSMTP_USER وSMTP_PASS.
+   ضوابط بريد الأعضاء (اعتماد المدير، ديسمبر ٢٠٢٦): رسالة واحدة يوميًّا للعضو كحد أقصى مهما تعددت الأسباب (member_prefs.last_mail)،
+   ومن ألغى نوع «member» من رابط الإلغاء لا يصله بريد الأعضاء، وكل رسالة فيها رابط إلغاء بضغطة وترويسة List-Unsubscribe، والقالب بهوية الموقع. */
+let MAILER, MAILDOM;
+const escH_ = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const MAIL_HEAD = t => `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e5e1d8;border-radius:14px;background:#fffdf8;color:#222;line-height:1.9">
+<p style="text-align:center;margin:0 0 4px"><img src="https://dawahlibrary.org/assets/logo-sdsl-128.png" width="72" height="72" alt="" style="border-radius:50%"></p>
+<h2 style="color:#0f5c4d;margin:0 0 8px;text-align:center;font-family:Amiri,'Traditional Arabic',serif;font-size:22px">مكتبة الدعوة السلفية الرقمية</h2><h3 style="margin:0 0 10px;color:#7a6a4a">${escH_(t)}</h3>`;
+const MAIL_FOOT = inner => `<p style="font-size:12px;color:#999">«من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة». ${inner}</p></div>`;
+async function mailer() {
   const resend = process.env.RESEND_API_KEY;
-  if (!resend && (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS)) return false;
-  if (resend) MAILER = { sendMail: async m => { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + resend, "Content-Type": "application/json" }, body: JSON.stringify(m) }); if (!r.ok) throw new Error("resend " + r.status + " " + (await r.text()).slice(0, 200)); } };
-  else if (MAILER === undefined) { try { const nm = require(process.env.SDSL_MAILER_MODULE || "nodemailer"), port = +(process.env.SMTP_PORT || 465); MAILER = nm.createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }); } catch (e) { MAILER = null; } }
-  if (!MAILER) return false;
-  const key = sbKey(), h = { apikey: key }; if (!/^sb_/.test(key)) h.Authorization = "Bearer " + key;
-  const u = await (await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users/" + uid, { headers: h })).json();
-  if (!u || !u.email) return false;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const pct = pr.total ? Math.round(pr.read / pr.total * 100) : 0, link = SITE + "#" + url, edit = SITE + "#/paths/" + encodeURIComponent(pid);
-  const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e5e1d8;border-radius:14px;background:#fffdf8;color:#222;line-height:1.9">
-<h2 style="color:#0f5c4d;margin:0 0 8px">مكتبة الدعوة السلفية الرقمية</h2><h3 style="margin:0 0 10px">${esc(title)}</h3><p>${esc(body)}.</p>
-<div style="background:#eee;border-radius:8px;height:10px;overflow:hidden"><div style="background:#0f5c4d;height:10px;width:${pct}%"></div></div><p style="font-size:13px;color:#666">قرأت ${pct}٪ من المسار، وبقي ${pr.left} صفحة.</p>
-<p style="text-align:center;margin:22px 0"><a href="${link}" style="background:#0f5c4d;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:bold">ابدأ وردك الآن</a></p>
-<p style="font-size:12px;color:#999">«من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة». لإيقاف التذكير بالبريد أو تغيير وقته: <a href="${edit}">خطة المسار</a>.</p></div>`;
-  await MAILER.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_FROM || (resend ? "مكتبة الدعوة السلفية الرقمية <noreply@dawahlibrary.org>" : `"مكتبة الدعوة السلفية الرقمية" <${process.env.SMTP_USER}>`), to: u.email, subject: title, text: body + "\n" + link, html });
-  return true;
-}
-/* بريد عام للعضو (طلب المدير، ٢٠ نوفمبر ٢٠٢٦): تذكير القراءة الجماعية، والحث على مواصلة القراءة؛ مع رابط إدارة التفضيلات */
-async function mailMsg(uid, title, body, url, btn) {
-  if (!(await mailTo.ready())) return false;
-  const key = sbKey(), h = { apikey: key }; if (!/^sb_/.test(key)) h.Authorization = "Bearer " + key;
-  const u = await (await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users/" + uid, { headers: h })).json(); if (!u || !u.email) return false;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), link = SITE + "#" + String(url).replace(/^#/, "");
-  const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e5e1d8;border-radius:14px;background:#fffdf8;color:#222;line-height:1.9">
-<h2 style="color:#0f5c4d;margin:0 0 8px">مكتبة الدعوة السلفية الرقمية</h2><h3 style="margin:0 0 10px">${esc(title)}</h3><p>${esc(body)}</p>
-<p style="text-align:center;margin:22px 0"><a href="${link}" style="background:#0f5c4d;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:bold">${esc(btn || "افتح المكتبة")}</a></p>
-<p style="font-size:12px;color:#999">«من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة». لإيقاف هذا النوع من الرسائل أو تغييره: <a href="${SITE}#/account">حسابي ← الإشعارات والبريد</a>.</p></div>`;
-  await MAILER.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_FROM || "مكتبة الدعوة السلفية الرقمية <noreply@dawahlibrary.org>", to: u.email, subject: title, text: body + "\n" + link, html });
-  return true;
-}
-mailTo.ready = async () => {
-  if (process.env.MAIL_LIVE !== "1") return false;
-  const resend = process.env.RESEND_API_KEY;
-  if (resend) { MAILER = { sendMail: async m => { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + resend, "Content-Type": "application/json" }, body: JSON.stringify(m) }); if (!r.ok) throw new Error("resend " + r.status); } }; return true; }
+  if (resend) {
+    MAILER = { sendMail: async m => { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + resend, "Content-Type": "application/json" }, body: JSON.stringify(m) }); if (!r.ok) throw new Error("resend " + r.status + " " + (await r.text()).slice(0, 200)); } };
+    const today = new Date().toISOString().slice(0, 10); // لا إرسال قبل توثيق النطاق (يفحص مرة في اليوم داخل التشغيلة)
+    if (MAILDOM && MAILDOM.d === today) return MAILDOM.ok;
+    let ok = false;
+    try { const r = await fetch("https://api.resend.com/domains", { headers: { Authorization: "Bearer " + resend } }); if (r.ok) { const j = await r.json(); ok = ((j && j.data) || []).some(d => d.name === (process.env.MAIL_DOMAIN || "dawahlibrary.org") && d.status === "verified"); } } catch (e) {}
+    MAILDOM = { d: today, ok }; return ok;
+  }
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
   if (MAILER === undefined) { try { const nm = require(process.env.SDSL_MAILER_MODULE || "nodemailer"), port = +(process.env.SMTP_PORT || 465); MAILER = nm.createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }); } catch (e) { MAILER = null; } }
   return !!MAILER;
-};
+}
+const mailFrom = () => process.env.MAIL_FROM || process.env.SMTP_FROM || (process.env.RESEND_API_KEY ? "مكتبة الدعوة السلفية الرقمية <noreply@dawahlibrary.org>" : `"مكتبة الدعوة السلفية الرقمية" <${process.env.SMTP_USER}>`);
+/* بوابة العضو: بريده موجود، وتفضيلاته تسمح (mail !== false)، ولم يُرسل له اليوم، واشتراك «member» قائم غير ملغى */
+async function mailGate(uid) {
+  const key = sbKey(), h = { apikey: key }; if (!/^sb_/.test(key)) h.Authorization = "Bearer " + key;
+  const u = await (await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users/" + uid, { headers: h })).json();
+  if (!u || !u.email) return { ok: false };
+  const today = new Date().toISOString().slice(0, 10);
+  try { const r = (await sb("member_prefs?select=mail,last_mail&user_id=eq." + uid)) || []; const p = r[0]; if (p && (p.mail === false || p.last_mail === today)) return { ok: false }; } catch (e) {}
+  let token = null;
+  try { const r = (await sb("subscribers?select=token,kinds,unsub_at&email=eq." + encodeURIComponent(String(u.email).toLowerCase()))) || []; const s = r[0]; if (s) { if (s.unsub_at || !(s.kinds || []).includes("member")) return { ok: false }; token = s.token; } } catch (e) {}
+  return { ok: true, email: u.email, token };
+}
+const mailHeaders = token => token ? { "List-Unsubscribe": "<" + SITE + "api/notify?unsub=" + token + "&k=member>" } : undefined;
+async function markMail(uid) { try { await sbUp("member_prefs", { user_id: uid, last_mail: new Date().toISOString().slice(0, 10) }); } catch (e) {} }
+async function mailTo(uid, title, body, url, pid, pr) {
+  if (!(await mailer())) return false;
+  const g = await mailGate(uid); if (!g.ok) return false;
+  const pct = pr.total ? Math.round(pr.read / pr.total * 100) : 0, link = SITE + "#" + url, edit = SITE + "#/paths/" + encodeURIComponent(pid);
+  const unsub = g.token ? `<a href="${SITE}api/notify?unsub=${g.token}&k=member">إلغاء البريد بضغطة</a> • ` : "";
+  const html = MAIL_HEAD(title) + `<p>${escH_(body)}.</p>
+<div style="background:#eee;border-radius:8px;height:10px;overflow:hidden"><div style="background:#0f5c4d;height:10px;width:${pct}%"></div></div><p style="font-size:13px;color:#666">قرأت ${pct}٪ من المسار، وبقي ${pr.left} صفحة.</p>
+<p style="text-align:center;margin:22px 0"><a href="${link}" style="background:#0f5c4d;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:bold">ابدأ وردك الآن</a></p>` + MAIL_FOOT(unsub + `لإيقاف التذكير بالبريد أو تغيير وقته: <a href="${edit}">خطة المسار</a>، وتتحكم في كل الأنواع من <a href="${SITE}#/account">حسابي</a>.`);
+  await MAILER.sendMail({ from: mailFrom(), to: g.email, subject: title, text: body + "\n" + link, html, headers: mailHeaders(g.token) });
+  await markMail(uid); return true;
+}
+/* بريد عام للعضو: تذكير القراءة الجماعية، والحث على المواصلة، والتحفيز الأسبوعي */
+async function mailMsg(uid, title, body, url, btn) {
+  if (!(await mailer())) return false;
+  const g = await mailGate(uid); if (!g.ok) return false;
+  const link = SITE + "#" + String(url).replace(/^#/, "");
+  const unsub = g.token ? `<a href="${SITE}api/notify?unsub=${g.token}&k=member">إلغاء البريد بضغطة</a> • ` : "";
+  const html = MAIL_HEAD(title) + `<p>${escH_(body)}</p>
+<p style="text-align:center;margin:22px 0"><a href="${link}" style="background:#0f5c4d;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:bold">${escH_(btn || "افتح المكتبة")}</a></p>` + MAIL_FOOT(unsub + `لإيقاف هذا النوع أو تغييره: <a href="${SITE}#/account">حسابي ← الإشعارات والبريد</a>.`);
+  await MAILER.sendMail({ from: mailFrom(), to: g.email, subject: title, text: body + "\n" + link, html, headers: mailHeaders(g.token) });
+  await markMail(uid); return true;
+}
+mailTo.ready = mailer;
 // وقت القاهرة (مواعيد القراءة الجماعية بتوقيتها)
 function cairo(d) {
   const P = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false }).formatToParts(d).map(x => [x.type, x.value]));
@@ -236,16 +252,38 @@ module.exports = async (req, res) => {
       }
     } catch (e) { console.error("new", e.message); }
     // رسائل تحفيزية: السبت والاثنين والأربعاء الساعة ٨ صباحًا بتوقيت القاهرة، بالتناوب بين رسائل ثابتة ووصايا العلم من كتب المكتبة
+    let motivMsg = null;
     if ((C.hour === 8 && [6, 1, 3].includes(C.wd)) || q.force === "motiv") try {
       const st = (await state("motiv")) || { i: 0 };
       if (st.d !== C.date) {
         let t, b, u = "/";
         if (st.i % 2 === 0) [t, b] = MOTIV[(st.i / 2) % MOTIV.length];
         else { const Q = ((await getSite("data/quotes.json")) || {}).items || [], x = Q.length ? Q[((st.i - 1) / 2) % Q.length] : null; if (x) { t = "✦ من وصايا العلم والقراءة"; b = "«" + x.t.slice(0, 220) + "» — " + (x.title || "") + "، ص " + x.p; u = "/book/" + x.b + "/" + x.p; } else [t, b] = MOTIV[0]; }
+        motivMsg = { t, b, u };
         await sb("broadcasts", { method: "POST", body: JSON.stringify({ kind: "motiv", title: t, body: b, url: "#" + u }) });
         await setState("motiv", { i: st.i + 1, d: C.date }); log.motiv = 1;
       }
     } catch (e) { console.error("motiv", e.message); }
+    // التحفيز البريدي: الاثنين ٨ صباحًا كحد أقصى أسبوعيًّا (ضمن حد الرسالة اليومية للعضو)؛ إن تجاوزت قاعدة الأعضاء الحصة اليومية بقي داخل التطبيق
+    if ((C.wd === 1 && C.hour === 8) || q.force === "motivmail") try {
+      const stm = (await state("motivmail")) || {};
+      if (stm.d !== C.date || q.force === "motivmail") {
+        let cnt = null;
+        try { const hh = { apikey: sbKey(), Prefer: "count=exact", Range: "0-0" }; if (!/^sb_/.test(sbKey())) hh.Authorization = "Bearer " + sbKey();
+          const r = await fetch(process.env.SUPABASE_URL + "/rest/v1/member_prefs?select=user_id", { method: "HEAD", headers: hh }); const m = /\/(\d+)$/.exec(r.headers.get("content-range") || ""); cnt = m ? +m[1] : null; } catch (e) {}
+        if (cnt !== null && cnt <= 85) {
+          const mm = motivMsg || { t: MOTIV[0][0], b: MOTIV[0][1], u: "/" };
+          const h2 = { apikey: sbKey() }; if (!/^sb_/.test(sbKey())) h2.Authorization = "Bearer " + sbKey();
+          const us = await (await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users?per_page=1000&page=1", { headers: h2 })).json();
+          const list = (Array.isArray(us) ? us : (us && us.users) || []).filter(x => x.email && x.email_confirmed_at).map(x => x.id);
+          const Pm = await prefsOf(list); let nm = 0;
+          for (const mu of list) { if (MAILN >= MAILCAP) break; if (!allow(Pm[mu], "motiv", "mail")) continue;
+            try { if (await mailMsg(mu, mm.t, mm.b, mm.u, "افتح المكتبة")) { MAILN++; nm++; log.emailed = (log.emailed || 0) + 1; } } catch (e) { console.error("mail", e.message); } }
+          log.motivmail = nm;
+        } else log.motivmail = "تخطّي: قاعدة الأعضاء أكبر من حصة اليوم، بقي التحفيز داخل التطبيق";
+        await setState("motivmail", { d: C.date });
+      }
+    } catch (e) { console.error("motivmail", e.message); }
     // الحث على مواصلة القراءة: من انقطع أسبوعًا (آخر قراءة بين ٧ و٩٠ يومًا)، مرة في الأسبوع على الأكثر، الساعة ١٩ بتوقيت القاهرة
     if (C.hour === 19 || q.force === "nudge") try {
       const from = new Date(now - 90 * 864e5).toISOString(), to = new Date(now - 7 * 864e5).toISOString();
