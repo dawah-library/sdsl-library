@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/dns-extra.json"]
+    paths: ["tools/dns-extra.json", "tools/dns-delete.json"]
 permissions:
   contents: read
 concurrency:
