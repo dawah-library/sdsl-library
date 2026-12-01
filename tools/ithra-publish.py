@@ -8,24 +8,10 @@ ROOT = os.path.join(os.path.dirname(__file__), '..'); D = lambda *p: os.path.joi
 load = lambda p, d=None: json.load(open(p)) if os.path.exists(p) else d
 src = load(D('sources.json')); Q = load(D('import-review.json')); idx = load(D('articles', 'index.json')); cat = load(D('catalog.json'))
 auto = {s['id']: s for s in src['sources'] if s.get('auto') and s.get('col') == 'ithra'}
-# التصنيف الموضوعي لأقسام المقالات (at/st) بالكلمات المفتاحية؛ الافتراضي «مذاهب فكرية في الميزان»
-TOP = [('st71', r'التصوف|الصوفي|الطرق الصوفية|ابن عربي|الكرامات|الأولياء|الأضرحة'),
-       ('st9', r'البلاغة|النحو|الصرف|الشعر|القصيدة|الأدب|الأديب|اللغة العربية|الفصحى|العامية|النقد الأدبي|القصة|الرواية|المقامة|البيان|الالتفات|الإعراب|المعجم|الكتابة'),
-       ('at16', r'الاقتصاد|البرلمان|الانتخابات|السياسة الخارجية|العلاقات الدولية|الصين|روسيا|أمريكا|الاحتلال|غزة|فلسطين|السودان|إثيوبيا|الحزب'),
-       ('st57', r'البيوع|الفقه|فقه|كتاب البيوع|المزارعة|الزكاة|الصيام|الصلاة|الطلاق|النكاح|الربا|القواعد الفقهية|مسائل لا تصح'),
-       ('st85', r'صحيح مسلم|صحيح البخاري|حديث|السنة النبوية|الرواية'),
-       ('st8', r'عقيد|التوحيد|الأشاعرة|الأشعري|علم الكلام|الصفات|القرآن الكريم|عذاب القبر|المعجزة|الإيمان|الشرك|البدع|القبور'),
-       ('st71', r'الصوفية|الزيدية|الحوثي|الشيعة|الرافضة|الفرق|المذاهب الإسلامية|النوحية|اليهود'),
-       ('st4', r'الملاحدة|الإلحاد|العلمان|الليبرال|النسوية|التنوير|الحداثة|الوعي'),
-       ('st84', r'تاريخ|التاريخ|ابن تيمية|محمد بن عبد الوهاب|الوهابية|صلاح الدين|الفاتح|أبي حنيفة|علي بن أبي طالب|الحنابلة|ترجمة|أعلام'),
-       ('at8', r'الزوج|الأسرة|المرأة|الأبناء|الأولاد|الوفاء'),
-       ('st55', r'الأخلاق|التربية|السلوك|القلب|الإنجاز|معلم')]
-DEF = {'alukah-adab': 'st9', 'rwaq': 'at16', 'mdarek': 'st71', 'islamweb': 'st55', 'alukah-sharia': 'st57'}
-def topic(t, src=''):
-    if src == 'alukah-adab' and not re.search(r'عقيد|حديث|فقه', t[:200]): return 'st9'
-    for k, rx in TOP:
-        if re.search(rx, t): return k
-    return DEF.get(src, 'st4')
+# التصنيف الموضوعي بقواعد مشتركة (tools/ithra_topics.py): حدود كلمة للألفاظ العامة، والافتراضي «منوعات»
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(__file__))
+from ithra_topics import topic, is_junk
 def kind(x):
     t = x['t']
     if re.search(r'تعريف بكتاب|عرض وتعريف|كتاب:|نقد كتاب|قراءة في كتاب', t): return 'book'
@@ -51,7 +37,9 @@ have = {x['id'] for x in idx['items']}; groups = {}; n = 0
 # (PER_SRC)؛ فلا يغمر موقع كثير المواد القسمَ، ويُنشر الباقي في التشغيلات التالية (مرتين يوميًّا مع sources.yml)
 PER_SRC = int(os.environ.get('ITHRA_PER_SRC', '10'))
 by = {}
+rej = 0
 for x in Q['items']:
+    if x.get('st') == 'pending' and is_junk(x.get('t')): x['st'] = 'rejected'; x['why'] = 'صفحة ملاحية/قانونية لا مادة علمية'; rej += 1; continue
     if auto.get(x.get('src')) and x.get('st') == 'pending' and x['id'] not in have and len(x.get('text', '')) >= 300:
         by.setdefault(x['src'], []).append(x)
 order = []
@@ -76,6 +64,7 @@ for x in order:
 for g, o in groups.items(): json.dump(o, open(D('articles', g + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 if n:
     json.dump(idx, open(D('articles', 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    json.dump(Q, open(D('import-review.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     json.dump(cat, open(D('catalog.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+if n or rej:
+    json.dump(Q, open(D('import-review.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('نُشر', n, 'مادة إثرائية')
