@@ -65,7 +65,9 @@ def _chat(p, m, system, user, max_tokens):
 
 def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
     """يرجع (نص، مزوّد، نموذج) أو (None، None، None). exclude: مزوّدون لا يُستعملون (للمرور المستقل)."""
+    only = os.environ.get("AIGW_ONLY", "").strip()
     for p, m in ROUTES[task]:
+        if only and p != only: continue
         if p in exclude or ("%s|%s" % (p, m)) in exclude: continue
         if time.time() < _open.get((p, m), 0):
             _log(p, m, "skipped"); continue
