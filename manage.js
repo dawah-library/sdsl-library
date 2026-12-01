@@ -303,7 +303,8 @@ const MG = (() => {
       const a = $('[data-pend="add"]'), o = $('[data-pend="ord"]');
       if (a) { a.innerHTML = ps.map(x => `<option value="pend:${esc(x.id)}">${esc(x.title)} (${toAr(x.vols.length)} قيد التحويل: ج ${x.vols.map(v => toAr(v.vol)).join("، ")})</option>`).join(""); if (!ps.length) a.remove(); }
       if (o) { o.innerHTML = ps.map(x => `<option value="${esc(x.id)}">${esc(x.title)} (قيد التحويل)</option>`).join(""); if (!ps.length) o.remove(); }
-      if (q && q.s) { const sel = $("#mgvord"); if (sel && [...sel.options].some(op => op.value === q.s)) { sel.value = q.s; $("#mgvd3").open = true; ordBox(q.s); $("#mgvd3").scrollIntoView({ block: "start" }); } }
+      if (q && q.s) { const sel = $("#mgvord"); if (sel && [...sel.options].some(op => op.value === q.s)) { sel.value = q.s; $("#mgvd3").open = true; ordBox(q.s); $("#mgvd3").scrollIntoView({ block: "start" }); }
+        else { const f2 = $('form[data-form="mgvadd"]'); if (f2 && f2.set) { const op = [...f2.set.options].find(o2 => o2.value === "book:" + q.s || o2.value === "set:" + q.s); if (op) { f2.set.value = op.value; const dd = f2.closest("details"); if (dd) { dd.open = true; dd.scrollIntoView({ block: "start" }); } } } } }
     });
     f.files.onchange = () => {
       const fs = [...f.files.files].map((x, i) => ({ x, v: volFromName(x.name) })); let next = 1;
