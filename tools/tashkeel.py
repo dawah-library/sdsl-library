@@ -33,6 +33,8 @@ LOCK = threading.Lock()
 EXH = set()  # (محرك، مفتاح) نفدت حصته اليوم
 STATS = {"gemini": 0, "review": 0, "pages": 0, "fail": 0}
 REPORT = []
+FAILED = []
+PARTIAL = []
 ERRS = []
 
 
@@ -338,8 +340,8 @@ def main():
 
         def work(job):
             n, i = job
-            if left() < 240:
-                return i, None
+            if left() < 240 or (GKEYS and len(EXH) >= len(GKEYS) + (1 if GHM else 0)):
+                return i, None  # نفدت حصص كل المحركات: لا نضيّع الوقت بطلبات مرفوضة
             return i, tashkeel_page(pages[i], n)  # الحواشي تُشكَّل مع الصفحة
 
         workers = max(1, min(8, len(GKEYS) * 2 + (2 if GHM else 0)))
@@ -366,10 +368,16 @@ def main():
         lst[bid] = {"n": have, "of": n_all, "rev": revd, "upd": time.strftime("%Y-%m-%d"), "ok": (lst.get(bid) or {}).get("ok", 0)}
         jsave(os.path.join(OUT, "_list.json"), lst)
         budget -= done
-        REPORT.append("«%s»: شُكّلت %d صفحة (مجموعها %d من %d، ودُقق منها %d)" % (b.get("setTitle") or b["title"], done, have, n_all, revd))
-    rep = "✍️ <b>تشكيل الكتب</b>\n" + "\n".join(REPORT[:20]) + "\nصفحات: %d • دُققت بمحرك ثانٍ: %d • تعذّر: %d" % (STATS["pages"], STATS["review"], STATS["fail"])
+        if done and have >= n_all:  # إشعار واحد نهائي عند اكتمال تشكيل الكتاب كله فقط (طلب المالك 43306697/43307643)
+            REPORT.append("✅ اكتمل تشكيل كتاب «%s»" % (b.get("setTitle") or b["title"]))
+        elif done:
+            PARTIAL.append(b.get("title"))
+        else:
+            FAILED.append("«%s»: لم تُشكَّل أي صفحة من %d" % (b.get("setTitle") or b["title"], len(todo)))
+    rep = "\n".join(REPORT[:20])
+    # لا إشعار إلا لكتاب اكتمل تشكيله؛ وما عداه (جزئي أو توقف بنفاد الحصة) صامت ويُستأنف تلقائيًا
     open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if REPORT else "")
-    log(rep)
+    log(rep or "لا كتاب اكتمل في هذه الجولة؛ جزئي: %d، متعذر: %d" % (len(PARTIAL), STATS["fail"]))
     from collections import Counter
     for e, n in Counter(ERRS).most_common(8):
         print("::warning::%s × %d" % (e, n), flush=True)
