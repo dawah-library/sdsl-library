@@ -275,7 +275,7 @@ const KUR = (() => {
     const f = e.target.closest("[data-form=tahrir]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation(); const st = $("#tahs"), bt = f.querySelector("button");
     if (typeof Auth === "undefined" || !Auth.user) return toast("سجّل الدخول لاستخدام الخدمة");
     bt.disabled = true; st.textContent = "جارٍ التنفيذ… قد يستغرق دقيقة";
-    try { const r = await fetch("/api/edit", { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + (Auth.token || "") }, body: JSON.stringify({ mode: f.m.value, text: f.t.value, part: f.m.value === "tashkeel" && f.part && f.part.checked ? 1 : 0 }) }), j = await r.json().catch(() => ({}));
+    try { const r = await apiFetch("/api/edit", { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + (Auth.token || "") }, body: JSON.stringify({ mode: f.m.value, text: f.t.value, part: f.m.value === "tashkeel" && f.part && f.part.checked ? 1 : 0 }) }), j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || j.message || "تعذر التنفيذ"); $("#tahr").hidden = false; $("#tahout").innerHTML = String(j.text).split(/\n+/).filter(Boolean).map(l => /^#\s/.test(l) ? `<h4>${esc(l.replace(/^#\s*/, ""))}</h4>` : `<p>${esc(l)}</p>`).join(""); window.__tah = j.text; st.textContent = j.cover != null ? "ضُبط " + toAr(j.cover) + "٪ من الكلمات؛ وما لم يُضبط بقي كما في الأصل" : ""; $("#tahr").scrollIntoView({ behavior: "smooth" }); }
     catch (x) { st.textContent = x.message; } finally { bt.disabled = false; }
   }, true);
