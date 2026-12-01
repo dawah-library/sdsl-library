@@ -1,2 +1,2 @@
 /* يبدأ تنزيل الكتالوج مع تحميل الصفحة نفسها لا بعد تنفيذ app.js (الأداء، ٢٨ نوفمبر ٢٠٢٦): يستعمله boot() في app.js */
-window.__P={cat:fetch("data/catalog.json",{cache:"no-cache"}).catch(function(){return null})};
+window.__P={cat:fetch("data/catalog-v.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){return fetch("data/catalog.json"+(j&&j.v?"?v="+j.v:""),j&&j.v?undefined:{cache:"no-cache"})}).catch(function(){return fetch("data/catalog.json",{cache:"no-cache"}).catch(function(){return null})})};
