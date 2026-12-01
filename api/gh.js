@@ -144,7 +144,7 @@ const handler = async (req, res) => {
     const text = await r.text();
     if ((req.method === "PUT" || req.method === "DELETE") && r.ok) {  // إشعار تليجرام بحفظ الإدارة (عدا أجزاء الملفات)
       const msg = String((JSON.parse(body).message || "")).split("\n")[0];
-      if (!/\(جزء \d+\)|^رابط كتاب|^إعدادات كتاب/.test(msg)) {
+      if (!/\(جزء \d+\)|^رابط كتاب|^إعدادات كتاب/.test(msg) && !/^\/contents\/(assets\/authors\/|data\/author-photos\.json$)/.test(path)) { // صورة المؤلف: إشعار واحد من إيداع الفهرس فقط، لا لكل ملف
         try { await require("../lib/tg").notify("🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(msg) + "\n" + require("../lib/tg").escH(who.email || ""), { quiet: true }); } catch (e) { }
       }
     }
