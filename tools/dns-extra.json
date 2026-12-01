@@ -1,1 +1,17 @@
-[]
+[
+ {
+  "name": "resend._domainkey",
+  "type": "TXT",
+  "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDOlH0uPqN0j+L0bKxWUUJRClFWD+J5v0P8nZnE6jQhmoJRf2YT4wQJtLqIm63bjwlCCJkDygXLe2lTfvTV7ObP3bjVMJNWVpaRCtGQ1cpctTxfPj7sfPfraK1eWq3saWpiC79o7ZY4Q/40fHPXp3H4MvxAztv7FliFnAV+mGsUowIDAQAB"
+ },
+ {
+  "name": "rsend",
+  "type": "CNAME",
+  "content": "rsend-apne1.forge.rmta.net"
+ },
+ {
+  "name": "send",
+  "type": "CNAME",
+  "content": "send.forge.rmta.net"
+ }
+]
