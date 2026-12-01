@@ -3327,15 +3327,35 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-01"
+  },
+  "bulugh-306": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-01"
+  },
+  "bulugh-307": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-01"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 83
+  "fail": 85
  },
  "usage": {
-  "gh|openai/gpt-4o-mini|err:JSONDecodeError": 101
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 100
  },
  "books": {
   "p6c9b38fc": {
