@@ -24,8 +24,13 @@ const TK2 = "أنت مدقق نحوي وصرفي خبير. فيما يلي نص 
 // بدائل مجانية عند تعذر Gemini (إضافة مزودين لا حسابات): Groq بمفاتيح متعددة، ثم Cloudflare AI على عامل Pages
 const GROQ_KEYS = () => [process.env.GROQ_API_KEY, ...Array.from({ length: 4 }, (_, i) => process.env["GROQ_API_KEY_" + (i + 2)])].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
 const GROQ_EDIT_MODELS = () => (process.env.GROQ_EDIT_MODELS || process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",").map(x => x.trim()).filter(Boolean);
+// إعدادات النماذج من المستودع (data/ai-models.json): يضبطها المدير من «الإدارة ← الخدمات والمفاتيح» فتسري خلال دقائق بلا إعادة نشر ولا تعديل كود؛ ومتغيرات البيئة مقدَّمة عليها
+async function aiCfg() { try { return (await require("../lib/switch").json("data/ai-models.json", {})) || {}; } catch (e) { return {}; } }
+const cfgList = v => Array.isArray(v) ? v : String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+async function editModels(extra) { const c = await aiCfg(); return [process.env.GEMINI_MODEL, c.gemini_model, ...(extra || []), "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i); }
 async function groqFallback(sys, prompt) {
-  for (const key of GROQ_KEYS()) for (const model of GROQ_EDIT_MODELS()) {
+  const c = await aiCfg(), models = cfgList(c.groq_edit_models).concat(GROQ_EDIT_MODELS()).filter((m, i, a) => a.indexOf(m) === i);
+  for (const key of GROQ_KEYS()) for (const model of models) {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + key }, body: JSON.stringify({ model, messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.1, max_tokens: 16000 }) }).catch(() => null);
     if (r && r.ok) { const j = await r.json(), t = String((((j.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return t; }
   }
@@ -33,7 +38,7 @@ async function groqFallback(sys, prompt) {
 }
 async function cfFallback(sys, prompt) {
   const AI = globalThis.__CF_AI; if (!AI) return null;
-  try { const r = await AI.run(process.env.CF_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], max_tokens: 8000 }); return String((r && r.response) || "").trim() || null; } catch (e) { return null; }
+  try { const r = await AI.run((await aiCfg()).cf_ai_model || process.env.CF_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], max_tokens: 8000 }); return String((r && r.response) || "").trim() || null; } catch (e) { return null; }
 }
 async function gem(models, sys, prompt) {
   let status = 502, err = "تعذر الاتصال بالخدمة الآن.";
@@ -69,7 +74,7 @@ async function compare(req, res, body) {
   const axes = (Array.isArray(body.axes) ? body.axes : []).map(x => String(x).slice(0, 80)).slice(0, 8), topic = String(body.topic || "").slice(0, 200);
   const prompt = CMP.replace("{n}", books.length).replace("{axes}", axes.join("، ") || "مقارنة عامة شاملة").replace("{topic}", topic ? `\nالمسألة المتتبَّعة: «${topic}» — قارن معالجة كل كتاب لها وفق المحاور.` : "")
     .replace("{books}", books.map(b => `=== الكتاب ${b.id}: «${b.title}» — ${b.author}${b.died ? " (ت " + b.died + "هـ)" : ""} ===\n${b.text}`).join("\n\n"));
-  const models = [process.env.GEMINI_COMPARE_MODEL, "gemini-pro-latest", process.env.GEMINI_MODEL, "gemini-flash-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
+  const models = [process.env.GEMINI_COMPARE_MODEL, (await aiCfg()).gemini_compare, "gemini-pro-latest", process.env.GEMINI_MODEL, "gemini-flash-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
   let out; try { out = await gem(models, "أنت باحث علمي أمين، تخرج JSON صحيحًا فقط.", prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
   let r; try { r = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch (e) { return res.status(502).json({ error: "تعذر تنظيم النتيجة؛ أعد المحاولة." }); }
   const ok = new Set(), ids = new Set(books.map(b => b.id)); books.forEach(b => (b.text.match(/\[[^\]:\s]+:\d+\]/g) || []).forEach(t => ok.add(t.slice(1, -1))));
@@ -155,7 +160,7 @@ async function tmag(req, res, body) {
 ${text ? "المادة (التزمها: لا تضف معلومة شرعية ليست فيها، وانقل الآيات والأحاديث وأقوال العلماء بلفظها كما وردت فيها، ولا تغيّر حكمًا):\n" + text : "الموضوع: " + topic + "\nلا يوجد نص مرفق: فاكتب توجيهًا تربويًا عمليًا عامًا، ولا تذكر أي آية ولا حديث ولا أثر ولا حكم شرعي ولا تنسب قولًا لأحد."}
 ${topic && text ? "زاوية العرض المطلوبة: " + topic : ""}
 أخرج JSON فقط: {"title": "اسم الفقرة (مثل: قاعدة، كبسولة النجاح، حكاية صورة…)", "hl": "عنوان جاذب ٢–٦ كلمات", "hook": "جملة مدخل حتى ٢٥ كلمة", ${TMAG_D[d]}}`;
-  const models = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
+  const models = await editModels();
   let out; try { out = await gem(models, "أنت محرر أمين مبدع، تخرج JSON صحيحًا فقط.", prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
   let r; try { r = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch (e) { return res.status(502).json({ error: "تعذر تنظيم النتيجة؛ أعد المحاولة." }); }
   res.setHeader("cache-control", "no-store");
@@ -177,7 +182,7 @@ module.exports = async (req, res) => {
   const user = await userFrom(req);
   if (!user) return res.status(401).json({ error: "سجّل الدخول لاستخدام الخدمة." });
   if (limited(user.id)) return res.status(429).json({ error: "بلغت حد الاستخدام في الساعة، حاول بعد قليل." });
-  const models = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
+  const models = await editModels();
   if (mode === "tashkeel") {
     const H = require("../lib/harakat");
     try {
