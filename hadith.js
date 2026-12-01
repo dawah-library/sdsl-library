@@ -432,7 +432,7 @@ const HDS = (() => {
     document.documentElement.classList.toggle("hd-nodia", !t.d); }
   // تغيير الإعداد يُعيد رسم الصفحة المفتوحة (لإظهار التشكيل أو إخفائه)
   addEventListener("change", e => { if (e.target.closest("input[type=checkbox][data-hdt]") && typeof route === "function") setTimeout(route, 50); });
-  const txtBtn = () => `<button class="btn s" data-act="hdtxt" title="الخط والحجم واللون">Aa خدمات النص</button>`;
+  const txtBtn = () => `<button class="btn s" data-act="hdtxt" title="الخط والحجم واللون">خدمات النص</button>`;
   function txtPanel() { const t = txtSet();
     openSheet("خدمات النص في قسم الحديث", `<div class="hdtxtp" data-noswipe><label>الخط<select data-hdt="f"><option value="">الافتراضي (Amiri)</option>${HFONTS.map(f => `<option value="${f}"${t.f === f ? " selected" : ""} style="font-family:'${f}'">${f}</option>`).join("")}</select></label>
       <label>الحجم <b id="hdzv">${toAr(t.z)}٪</b><input type="range" min="80" max="200" step="10" value="${t.z}" data-hdt="z"></label>
@@ -647,7 +647,7 @@ const HDS = (() => {
     const r = IX.find(x => x[0] === id), x = F(r), d = (await det(x.b))[id] || {};
     openSheet("تصدير الحديث", `<form id="hdx" data-form="noop"><fieldset><legend>ما يظهر</legend>${[["sah", "الراوي (الصحابي)", 1], ["m", "المتن", 1], ["t", "التخريج والعزو", 1], ["h", "الحكم", 1], ["sh", "الشرح الموجز", 0], ["src", "المصدر والصفحة", 1]].map(([k, n, c]) => `<label class="inl"><input type="checkbox" name="${k}"${c ? " checked" : ""}> ${n}</label>`).join(" ")}</fieldset>
      <label class="inl"><input type="checkbox" name="tash"> إزالة التشكيل</label>
-     <div class="row"><div><label>القالب</label><select name="tpl"><option value="id">هوية المكتبة</option><option value="cl">كلاسيكي</option><option value="mn">بسيط</option></select></div><div><label>الخط</label><select name="ff"><option>Amiri</option><option>Aref Ruqaa</option><option value="IBM Plex Sans Arabic">بلكس</option><option>Traditional Arabic</option></select></div><div><label>الحجم</label><input type="number" name="fs" value="30" min="16" max="60"></div><div><label>الصيغة</label><select name="f"><option value="png">صورة</option><option value="doc">Word</option><option value="txt">نص</option></select></div></div>
+     <div class="row"><div><label>القالب</label><select name="tpl"><option value="id">هوية المكتبة</option><option value="cl">كلاسيكي</option><option value="mn">بسيط</option></select></div><div><label>الخط</label><select name="ff"><option value="Amiri">أميري</option><option value="Aref Ruqaa">رقعة عارف</option><option value="IBM Plex Sans Arabic">بلكس</option><option value="Traditional Arabic">عربي تقليدي</option></select></div><div><label>الحجم</label><input type="number" name="fs" value="30" min="16" max="60"></div><div><label>الصيغة</label><select name="f"><option value="png">صورة</option><option value="doc">Word</option><option value="txt">نص</option></select></div></div>
      <button class="btn p">تصدير</button></form>`, () => { $("#hdx").addEventListener("submit", e => { e.preventDefault(); run(e.target, x, d); }); });
   }
   async function run(f, x, d) {
