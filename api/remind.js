@@ -32,7 +32,7 @@ async function sbUp(table, row) {
 const inList = ids => "(" + ids.map(x => '"' + String(x).replace(/"/g, "") + '"').join(",") + ")";
 
 /* البريد: يعمل متى ضُبط RESEND_API_KEY (يرسل من noreply@dawahlibrary.org بعد توثيق النطاق في Resend)، أو متغيرات SMTP_HOST وSMTP_USER وSMTP_PASS.
-   ضوابط بريد الأعضاء (اعتماد المدير، ديسمبر ٢٠٢٦): رسالة واحدة يوميًّا للعضو كحد أقصى مهما تعددت الأسباب (member_prefs.last_mail)،
+   ضوابط بريد الأعضاء (اعتماد المدير، ديسمبر ٢٠٢٦): رسالة واحدة يوميًّا للعضو كحد أقصى مهما تعددت الأسباب (علامة notify_state «mail:UID»)،
    ومن ألغى نوع «member» من رابط الإلغاء لا يصله بريد الأعضاء، وكل رسالة فيها رابط إلغاء بضغطة وترويسة List-Unsubscribe، والقالب بهوية الموقع. */
 let MAILER, MAILDOM;
 const escH_ = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -61,13 +61,14 @@ async function mailGate(uid) {
   const u = await (await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users/" + uid, { headers: h })).json();
   if (!u || !u.email) return { ok: false };
   const today = new Date().toISOString().slice(0, 10);
-  try { const r = (await sb("member_prefs?select=mail,last_mail&user_id=eq." + uid)) || []; const p = r[0]; if (p && (p.mail === false || p.last_mail === today)) return { ok: false }; } catch (e) {}
+  try { const r = (await sb("member_prefs?select=mail&user_id=eq." + uid)) || []; const p = r[0]; if (p && p.mail === false) return { ok: false }; } catch (e) {}
+  try { const r = (await sb("notify_state?k=eq.mail:" + uid + "&select=v")) || []; if (r[0] && r[0].v && r[0].v.d === today) return { ok: false }; } catch (e) {}
   let token = null;
   try { const r = (await sb("subscribers?select=token,kinds,unsub_at&email=eq." + encodeURIComponent(String(u.email).toLowerCase()))) || []; const s = r[0]; if (s) { if (s.unsub_at || !(s.kinds || []).includes("member")) return { ok: false }; token = s.token; } } catch (e) {}
   return { ok: true, email: u.email, token };
 }
 const mailHeaders = token => token ? { "List-Unsubscribe": "<" + SITE + "api/notify?unsub=" + token + "&k=member>" } : undefined;
-async function markMail(uid) { try { await sbUp("member_prefs", { user_id: uid, last_mail: new Date().toISOString().slice(0, 10) }); } catch (e) {} }
+async function markMail(uid) { try { await sbUp("notify_state", { k: "mail:" + uid, v: { d: new Date().toISOString().slice(0, 10) }, at: new Date().toISOString() }); } catch (e) {} }
 async function mailTo(uid, title, body, url, pid, pr) {
   if (!(await mailer())) return false;
   const g = await mailGate(uid); if (!g.ok) return false;
