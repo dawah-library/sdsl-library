@@ -25,9 +25,22 @@ def _log(p, m, code):
     k = "%s|%s|%s" % (p, m, code); _use[k] = _use.get(k, 0) + 1
 
 
-def _post(url, headers, body):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **kw): return None  # اجعل التحويل HTTPError مرئيًا في usage بدل ابتلاعه
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
+
+
+def _post(url, headers, body, redirects=1):
     r = urllib.request.Request(url, json.dumps(body).encode(), dict(headers, **{"Content-Type": "application/json", "User-Agent": "curl/8"}))
-    return json.loads(urllib.request.urlopen(r, timeout=90).read())
+    try:
+        return json.loads(_opener.open(r, timeout=90).read())
+    except urllib.error.HTTPError as e:
+        loc = e.headers.get("Location", "") if e.code in (301, 302, 307, 308) else ""
+        if loc and redirects > 0 and loc.startswith("https://"):
+            return _post(loc, headers, body, redirects - 1)
+        raise
 
 
 def _chat(p, m, system, user, max_tokens):
