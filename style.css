@@ -2531,3 +2531,11 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 /* حفظ المتون: وضع «معاني الكلمات» (اضغط الكلمة) */
 .mtext.wmon{outline:2px dashed var(--g,#0f5c4d);outline-offset:4px;border-radius:10px;cursor:help}
 .mhelp .btn[aria-pressed=true]{box-shadow:0 0 0 2px var(--g,#0f5c4d) inset}
+
+/* الرئيسية: الأعداد في مكان واحد. البطاقات بلا أعداد، و«المكتبة بالأرقام» شريط رفيع قابل للسحب (اعتماد المالك 43223875) */
+.hstats h2{font-size:1rem;margin-bottom:6px}
+.hsg{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 0 12px;padding:2px 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hsg::-webkit-scrollbar{display:none}
+.hs{flex:0 0 auto;flex-direction:row;align-items:baseline;gap:6px;padding:8px 14px;border-radius:999px;scroll-snap-align:start;white-space:nowrap}
+.hs b{font-size:1.1rem;line-height:1.2}
+.hs span{font-size:.8rem}
