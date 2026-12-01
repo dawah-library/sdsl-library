@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/dns-extra.json", "tools/dns-delete.json"]
+    paths: ["tools/dns-extra.json", "tools/dns-delete.json", ".github/workflows/dns-sync.yml"]
 permissions:
   contents: read
 concurrency:
@@ -26,7 +26,7 @@ jobs:
           if [ -f tools/dns-delete.json ]; then
             jq -c '.[]' tools/dns-delete.json | while read -r rec; do
               nm=$(echo "$rec" | jq -r .name); ty=$(echo "$rec" | jq -r .type); ct=$(echo "$rec" | jq -r .content)
-              cur=$(curl -s "$CF/zones/$z/dns_records?name=$nm&type=$ty" -H "$H")
+              cur=$(curl -s "$CF/zones/$z/dns_records?name=$nm.dawahlibrary.org&type=$ty" -H "$H")
               for id in $(echo "$cur" | jq -r --arg c "$ct" '.result[]|select((.content|gsub("^\"|\"$";""))==$c)|.id'); do
                 curl -s -X DELETE "$CF/zones/$z/dns_records/$id" -H "$H" | jq -r --arg n "$nm" '"::notice::حذف مصرّح \($n): \(.success)"'
               done
@@ -34,7 +34,7 @@ jobs:
           fi
           jq -c '.[]' tools/dns-extra.json | while read -r rec; do
             nm=$(echo "$rec" | jq -r .name); ty=$(echo "$rec" | jq -r .type); ct=$(echo "$rec" | jq -r .content)
-            cur=$(curl -s "$CF/zones/$z/dns_records?name=$nm&type=$ty" -H "$H")
+            cur=$(curl -s "$CF/zones/$z/dns_records?name=$nm.dawahlibrary.org&type=$ty" -H "$H")
             same=$(echo "$cur" | jq --arg c "$ct" '[.result[]|select((.content|gsub("^\"|\"$";""))==$c)]|length')
             if [ "$same" = 0 ]; then
               case "$nm" in resend._domainkey.*) for id in $(echo "$cur" | jq -r '.result[].id'); do curl -s -X DELETE "$CF/zones/$z/dns_records/$id" -H "$H" | jq -r '"::notice::حذف القديم: \(.success)"'; done;; esac
