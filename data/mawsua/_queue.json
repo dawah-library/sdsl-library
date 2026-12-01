@@ -148,6 +148,69 @@
     "pc64ccc07"
    ],
    "grow": "2026-12-01"
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 28,
+   "ids": [
+    "aqeeda-1-1-2",
+    "aqeeda-3-3-5",
+    "aqeeda-3-1-2",
+    "aqeeda-7-2-1",
+    "aqeeda-7-2-2",
+    "aqeeda-8-2-1",
+    "aqeeda-k1-2-3",
+    "aqeeda-k1-3-3",
+    "aqeeda-k3-3-2",
+    "aqeeda-k4-3-1",
+    "aqeeda-k4-3-3",
+    "aqeeda-k6-3-2",
+    "aqeeda-k7-1-2",
+    "aqeeda-k7-1-3",
+    "aqeeda-k7-3-3",
+    "aqeeda-k9-1-1",
+    "aqeeda-k10-1-2",
+    "aqeeda-k10-3-2",
+    "aqeeda-k11-3-2",
+    "aqeeda-k11-4-1",
+    "aqeeda-k11-4-2",
+    "aqeeda-k12-1-2",
+    "aqeeda-k13-1-2",
+    "aqeeda-k14-1-1",
+    "aqeeda-k15-1-1",
+    "aqeeda-1-1-8",
+    "aqeeda-1-1-9",
+    "aqeeda-3-3-6"
+   ],
+   "boost": [
+    "as117436",
+    "p0c7e3833",
+    "sv25785",
+    "sv25790",
+    "sv25791",
+    "trmwanw2x7"
+   ],
+   "grow": "2026-12-01"
+  },
+  {
+   "k": "fiqh",
+   "do": "build",
+   "n": 6,
+   "ids": [
+    "fiqh-6-2-1",
+    "fiqh-8-1-2",
+    "fiqh-k1-5-2",
+    "fiqh-k2-2-1",
+    "fiqh-k2-9-1",
+    "fiqh-k2-11-1"
+   ],
+   "boost": [
+    "as47710",
+    "as88588",
+    "p0c7e3833"
+   ],
+   "grow": "2026-12-01"
   }
  ]
 }
