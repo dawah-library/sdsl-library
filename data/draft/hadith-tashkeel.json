@@ -3306,14 +3306,14 @@
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
-  "groq|qwen/qwen3.8-27b|429": 1,
+  "groq|qwen/qwen3.8-27b|200": 3,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
-  "groq|qwen/qwen3.8-27b|200": 2,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 137,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 137,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 97,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 2,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 98,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
-  "groq|qwen/qwen3.8-27b|skipped": 135
+  "groq|qwen/qwen3.8-27b|429": 3,
+  "groq|qwen/qwen3.8-27b|skipped": 92
  },
  "books": {
   "p6c9b38fc": {
