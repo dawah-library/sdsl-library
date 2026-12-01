@@ -47,6 +47,16 @@ def pages_of(bid):
         vid = os.path.basename(f)[:-5]
         for i, p in enumerate(json.load(open(f, encoding="utf-8")).get("pages") or []): out.append((vid, i + 1, p if isinstance(p, str) else ""))
     return out
+PAGEMARK = re.compile(r"\s*⦗[^⦘]*⦘\s*")
+REFBLK = re.compile(r"\s*\[(?:ر:|انظر|وانظر)?\s*[٠-٩\d][^\]]*\]")
+TAKHRIJ = re.compile(r"\s*أخرجه (?:مسلم|أبو داود|الترمذي|النسائي|ابن ماجه|أحمد|مالك)\b")
+def clean_bugha(m):
+    """نسخة البخاري (تحقيق مصطفى البغا): بعد المتن تأتي كتلة أرقام الأطراف [٥٤، …] ثم «أخرجه مسلم…» ثم شرح الغريب
+    (غير مشكول) فيلتصق ذلك بالمتن؛ يُقطع عند أول كتلة أرقام أو «أخرجه» (البند ٦-د من وثيقة التطوير)، وتُزال علامات الصفحات ⦗ ⦘."""
+    m = PAGEMARK.sub(" ", m)
+    k = [x.start() for x in (REFBLK.search(m), TAKHRIJ.search(m)) if x]
+    if k and min(k) > 0: m = m[:min(k)]
+    return re.sub(r"\s+", " ", m).strip()
 NUMD = [0]
 def parse(bid):
     NUMD[0] = 0
@@ -56,7 +66,9 @@ def parse(bid):
         if cur:
             t = re.sub(r"\s+", " ", " ".join(cur["l"])).strip(); t0 = DIA.sub("", t); m = matn(t)
             if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = matn(t0)  # النص المشكول: صيغ البحث تعمل على المجرد
-            if len(nz(m)) >= 12: items.append([cur["n"], cur["v"], cur["p"], kitab, bab, sahabi(t0), " ".join(nz(m).split()[:7]), m])
+            ok = len(nz(m)) >= 12  # الشرط على النص قبل التنقية: الجواب القصير («نعم.») متن صحيح بعد القطع فلا يسقط الحديث
+            if bid == "bukhari": m = clean_bugha(m) or m
+            if ok and len(nz(m)) >= (2 if bid == "bukhari" else 12): items.append([cur["n"], cur["v"], cur["p"], kitab, bab, sahabi(t0), " ".join(nz(m).split()[:7]), m])
         cur = None
     for vid, p, pg in pages_of(bid):
         for line in re.sub(r"<[^>]+>", "", pg.split("______")[0]).split("\n"):
