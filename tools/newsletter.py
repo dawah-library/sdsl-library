@@ -38,7 +38,8 @@ def build(today):
 def html_of(N, unsub):
     li = lambda xs: "".join("<li>%s</li>" % x for x in xs)
     h = ['<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:600px;margin:auto;padding:22px;border:1px solid #e5e1d8;border-radius:14px;background:#fffdf8;color:#222;line-height:1.9">',
-         '<h2 style="color:#0f5c4d;margin:0">مكتبة الدعوة السلفية الرقمية</h2><p style="color:#7a6a4a;margin:0 0 14px">النشرة الأسبوعية — %s</p>' % E(N["date"])]
+         '<p style="text-align:center;margin:0 0 4px"><img src="%s/assets/logo-sdsl-128.png" width="72" height="72" alt="" style="border-radius:50%%"></p>' % SITE,
+         '<h2 style="color:#0f5c4d;margin:0;text-align:center;font-family:Amiri,\'Traditional Arabic\',serif">مكتبة الدعوة السلفية الرقمية</h2><p style="color:#7a6a4a;margin:0 0 14px;text-align:center">النشرة الأسبوعية — %s</p>' % E(N["date"])]
     if N.get("week"): w = N["week"]; h.append('<h3 style="color:#0f5c4d">📖 كتاب الأسبوع: %s</h3><p>%s</p><blockquote style="border-right:4px solid #b88a2e;margin:0;padding:6px 12px;background:#f7f1e3">«%s» <small>(ص %s)</small></blockquote><p><a href="%s/book/%s/1">اقرأ الكتاب</a></p>' % (E(w["t"]), E(w["a"]), E(w["sn"]["t"]), w["sn"]["p"], SITE, E(w["b"])))
     if N["new"]: h.append('<h3 style="color:#0f5c4d">🆕 جديد الكتب</h3><ul>%s</ul>' % li('<a href="%s/book/%s/1">%s</a> — %s' % (SITE, E(b["id"]), E(b["t"]), E(b["a"])) for b in N["new"]))
     if N.get("audio"): h.append('<h3 style="color:#0f5c4d">🎧 جديد الصوتيات والإذاعة</h3><ul>%s</ul>' % li('<a href="%s/audio/%s">%s</a>' % (SITE, E(x["id"]), E(x["t"])) for x in N["audio"]))

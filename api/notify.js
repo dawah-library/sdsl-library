@@ -26,7 +26,7 @@ async function subs(req, res, out) {
     if (q.confirm) { await fetch(base + "?id=eq." + row.id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ confirmed: true }) }); return page("تم التأكيد ✓", "جزاك الله خيرًا؛ تأكد اشتراكك."); }
     const kinds = q.k ? (row.kinds || []).filter(k => k !== q.k) : [];
     await fetch(base + "?id=eq." + row.id, { method: "PATCH", headers: sbH(), body: JSON.stringify({ kinds, unsub_at: kinds.length ? null : new Date().toISOString() }) });
-    return page("أُلغي الاشتراك", q.k === "newsletter" ? "لن تصلك النشرة الأسبوعية بعد الآن." : "أُزيل بريدك من قوائمنا.");
+    return page("أُلغي الاشتراك", q.k === "newsletter" ? "لن تصلك النشرة الأسبوعية بعد الآن." : q.k === "member" ? "لن تصلك رسائل التذكير والتحفيز بعد الآن؛ وتبقى النشرة الأسبوعية إن كنت مشتركًا فيها." : "أُزيل بريدك من قوائمنا.");
   }
   const b = await body(req), email = String(b.email || "").trim().toLowerCase(), kind = b.sub === "newsletter" ? "newsletter" : "waitlist";
   if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(email)) return out(400, { ok: false, message: "بريد غير صالح." });
@@ -39,7 +39,8 @@ async function subs(req, res, out) {
     const c = SITE_ + "/api/notify?confirm=" + row.token, u = SITE_ + "/api/notify?unsub=" + row.token;
     await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ from: process.env.MAIL_FROM || "مكتبة الدعوة السلفية الرقمية <noreply@dawahlibrary.org>", to: email,
       subject: kind === "waitlist" ? "تأكيد التسجيل في «كن من الأوائل»" : "تأكيد الاشتراك في النشرة الأسبوعية",
-      html: `<div dir="rtl" style="font-family:Tahoma,Arial;max-width:520px;margin:auto;line-height:2"><h2 style="color:#0f5c4d">مكتبة الدعوة السلفية الرقمية</h2><p>${kind === "waitlist" ? "سجّلت في قائمة «كن من الأوائل»؛ وتحصل على شارة «عضو مؤسس» في ملفك عند الإطلاق إن شاء الله." : "اشتركت في النشرة الأسبوعية: جديد الكتب، والتطويرات، وفائدة علمية، وكتاب الأسبوع."}</p><p><a href="${c}" style="background:#0f5c4d;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none">تأكيد البريد</a></p><p style="font-size:12px;color:#888">لم تطلب هذا؟ <a href="${u}">ألغِ الاشتراك</a>.</p></div>` }) }).catch(() => { });
+      html: `<div dir="rtl" style="font-family:Tahoma,Arial;max-width:520px;margin:auto;line-height:2;padding:24px;border:1px solid #e5e1d8;border-radius:14px;background:#fffdf8"><p style="text-align:center;margin:0 0 4px"><img src="${SITE_}/assets/logo-sdsl-128.png" width="72" height="72" alt="" style="border-radius:50%"></p><h2 style="color:#0f5c4d;text-align:center;font-family:Amiri,'Traditional Arabic',serif">مكتبة الدعوة السلفية الرقمية</h2><p>${kind === "waitlist" ? "سجّلت في قائمة «كن من الأوائل»؛ وتحصل على شارة «عضو مؤسس» في ملفك عند الإطلاق إن شاء الله." : "اشتركت في النشرة الأسبوعية: جديد الكتب، والتطويرات، وفائدة علمية، وكتاب الأسبوع."}</p><p style="text-align:center"><a href="${c}" style="background:#0f5c4d;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none">تأكيد البريد</a></p><p style="font-size:12px;color:#888">لم تطلب هذا؟ <a href="${u}">ألغِ الاشتراك</a>.</p></div>`,
+      headers: { "List-Unsubscribe": "<" + u + ">" } }) }).catch(() => { });
   }
   return out(200, { ok: true, message: process.env.RESEND_API_KEY ? "✓ سُجّل؛ أرسلنا إليك رسالة تأكيد." : "✓ سُجّل بريدك." });
 }
