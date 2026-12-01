@@ -209,11 +209,29 @@ const ED = (() => {
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act^=ed]"); if (!el) return; const a = el.dataset.act;
     if (a === "eds" || a === "edup") { e.preventDefault(); if (typeof closeSheet === "function") closeSheet(); open(el.dataset.id || (parse().p[1]), a === "edup"); }
+    else if (a === "edgo") { const d = typeof dlg === "function" && dlg(); if (d && d.open) d.close(); }
+    else if (a === "edadd") { e.preventDefault(); addDlg(el.dataset.id); }
     else if (a === "edmain") setMain(el.dataset.w, el.dataset.u);
     else if (a === "edlink") { const id = el.dataset.sel ? ($("#edother") || {}).value : el.dataset.id; if (id) link(el.dataset.w, id); }
   });
   document.addEventListener("submit", e => { const f = e.target; if (!f.dataset || !/^ed/.test(f.dataset.form || "")) return; e.preventDefault();
     if (f.dataset.form === "edmeta") saveMeta(f); else if (f.dataset.form === "ednew") upload(f); }, true);
 
-  return { strip, secondary, units, workOf, label, view: vEditions, open, panel, diff, classify, bestPage, toks };
+  // ===== «أضف إلى هذا الكتاب» (للإدارة وفريق رفع الكتب والملفات فقط): مدخل واحد لطبعة أخرى أو مجلد جديد أو تفريغ =====
+  const staff = () => typeof can === "function" && (can("upload") || can("convert") || can("tafrigh_upload"));
+  const addBtn = b => staff() ? `<p class="addto"><button class="btn s" data-act="edadd" data-id="${esc(b.id)}">＋ أضف إلى هذا الكتاب</button></p>` : "";
+  const isTf = b => (b.tags || []).includes("tafrigh") || !!b.sharh || !!b.matn;
+  // تفريغات مربوطة بالكتاب (مخفية أو منشورة): للإدارة فقط ليراجعها المشرف
+  const trStrip = b => { if (!staff()) return ""; const k = b.set || b.id, L = lib.books.filter(x => x.id !== b.id && (x.sharh === b.id || x.sharh === k) && (x.set || x.id) !== k);
+    const u = new Map(); L.forEach(x => { const s = x.set || x.id; if (!u.has(s)) u.set(s, x); });
+    if (!u.size) return ""; return `<nav class="edstrip trstrip" aria-label="تفريغات مربوطة بالكتاب"><b>تفريغات على هذا الكتاب (${toAr(u.size)}) • للإدارة</b><div class="chips">${[...u.values()].map(x => `<a class="chip" href="#/book/${encodeURIComponent(x.id)}/1">${esc(x.setTitle || x.title)}${x.hidden ? " (مسودة)" : ""}</a>`).join("")}</div></nav>`; };
+  const upStaff = () => staff() && ((typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff()) || can("upload"));
+  function addDlg(id) { const b = B(id); if (!b || !staff()) return; const k = encodeURIComponent(b.set || b.id), i = encodeURIComponent(b.id), tf = can("convert") || can("tafrigh_upload"), up = upStaff();
+    const row = (t, d, h) => `<a class="card" href="${h}" data-act="edgo" style="display:block;margin:8px 0;padding:12px"><b>${t}</b><br><span class="mut">${d}</span></a>`;
+    openDlg(`<h3>إضافة إلى «${esc(b.setTitle || b.title)}»</h3><p class="mut">كل ما تضيفه يبقى مسودة مخفية حتى تعتمده الإدارة. المعالجة بالحصص المجانية فقط.</p>
+      ${up ? `<a class="card" href="#" data-act="edup" data-id="${esc(b.id)}" style="display:block;margin:8px 0;padding:12px"><b>طبعة أخرى</b><br><span class="mut">نص أو نسخة مصورة؛ تبقى الطبعتان ويراهما القارئ معًا بالخدمات نفسها</span></a>` : ""}
+      ${up ? row("مجلد جديد", "يُضاف إلى مجلدات العمل ويُعرض معها بالترتيب", "#/admin?t=vols&s=" + k) : ""}
+      ${tf ? row("تفريغ نصي أو ملف مصور", "docx أو txt أو srt أو PDF مصور أو لصق نص؛ يُربط بهذا الكتاب" + (isTf(b) ? " ويكمل السلسلة" : ""), "#/admin?t=tafrigh&sharh=" + i + (isTf(b) ? "&cont=" + k : "")) : ""}
+      ${tf ? row("تفريغ صوتي أو مرئي", "ملف من جهازك أو رابط (يوتيوب وغيره)؛ يلتحق بسلسلة قائمة إن اخترتها", "#/tafrighat?add=" + i + (isTf(b) ? "&ser=" + k : "")) : ""}`); }
+  return { addBtn, trStrip, addDlg, strip, secondary, units, workOf, label, view: vEditions, open, panel, diff, classify, bestPage, toks };
 })();
