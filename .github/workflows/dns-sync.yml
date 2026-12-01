@@ -29,6 +29,7 @@ jobs:
             same=$(echo "$cur" | jq --arg c "$ct" '[.result[]|select((.content|gsub("^\"|\"$";""))==$c)]|length')
             if [ "$same" = 0 ]; then
               case "$nm" in resend._domainkey.*) for id in $(echo "$cur" | jq -r '.result[].id'); do curl -s -X DELETE "$CF/zones/$z/dns_records/$id" -H "$H" | jq -r '"::notice::حذف القديم: \(.success)"'; done;; esac
-              curl -s -X POST "$CF/zones/$z/dns_records" -H "$H" -H "content-type: application/json" -d "$rec" | jq -r --arg n "$nm" '"::notice::\($n): \(.success) \(.errors[0].message // "")"'
+              body=$(echo "$rec" | jq -c '{name,type,content} + (if .priority then {priority} else {} end)')
+              curl -s -X POST "$CF/zones/$z/dns_records" -H "$H" -H "content-type: application/json" -d "$body" | jq -r --arg n "$nm" '"::notice::\($n): \(.success) \(.errors[0].message // "")"'
             else echo "::notice::$nm $ty موجود"; fi
           done

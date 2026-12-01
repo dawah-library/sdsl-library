@@ -13,5 +13,26 @@
   "name": "send",
   "type": "CNAME",
   "content": "send.forge.rmta.net"
+ },
+ {
+  "name": "resend._domainkey.mail",
+  "type": "TXT",
+  "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDSDieLlI7nUbhKFNER6M0w9xZjhDA939nqnI6OzjnqkvPQ/Rrd4TwttCABxsSNLUso1XZXldMy82Lb16wEmWUnZyxxrCyakSiE3+3suT3u590XF3myXNwt8/QaehdL1jt7pR74TsKs4E/XolEi1Srz+zZNUo01gmdhOd8Q8XWX/wIDAQAB"
+ },
+ {
+  "name": "send.mail",
+  "type": "MX",
+  "content": "feedback-smtp.ap-northeast-1.amazonses.com",
+  "priority": 10
+ },
+ {
+  "name": "send.mail",
+  "type": "TXT",
+  "content": "v=spf1 include:amazonses.com ~all"
+ },
+ {
+  "name": "rsend.mail",
+  "type": "CNAME",
+  "content": "send.forge.rmta.net"
  }
 ]
