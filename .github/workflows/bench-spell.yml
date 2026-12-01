@@ -1,0 +1,13 @@
+name: bench-spell
+on:
+  push:
+    branches: [bench-spell]
+jobs:
+  spell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-ar
+      - run: hunspell -D </dev/null 2>&1 | grep -i " ar" | head -3
+      - run: python3 tools/bench/spell.py
