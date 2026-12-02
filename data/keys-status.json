@@ -5,16 +5,103 @@
  },
  "quota": {
   "day": "20261202",
-  "ok": 0,
-  "rej": 0,
-  "rej_pct": 0,
-  "models": [],
-  "jobs": []
+  "ok": 149,
+  "rej": 1684,
+  "rej_pct": 92,
+  "models": [
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 1,
+    "rej": 287
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 0,
+    "rej": 286
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 3,
+    "rej": 282
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 0,
+    "rej": 283
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 2,
+    "rej": 281
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 9,
+    "rej": 265
+   },
+   {
+    "n": "gemini-flash-lite-latest",
+    "ok": 134,
+    "rej": 0
+   }
+  ],
+  "jobs": [
+   {
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 19,
+    "rej": 758
+   },
+   {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 123,
+    "rej": 192
+   },
+   {
+    "n": "مقاطع السور وأقسامها",
+    "ok": 3,
+    "rej": 199
+   },
+   {
+    "n": "الموسوعات العلمية المتخصصة",
+    "ok": 0,
+    "rej": 181
+   },
+   {
+    "n": "تشكيل أحاديث قسم الحديث",
+    "ok": 0,
+    "rej": 108
+   },
+   {
+    "n": "العقل المتعلم للمساعد العلمي",
+    "ok": 2,
+    "rej": 90
+   },
+   {
+    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
+    "ok": 1,
+    "rej": 75
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 0,
+    "rej": 54
+   },
+   {
+    "n": "مجلة «تحت العشرين» للطلائع",
+    "ok": 1,
+    "rej": 25
+   },
+   {
+    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
+    "ok": 0,
+    "rej": 2
+   }
+  ]
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:377000",
-  "gemini-3.1-flash-tts-preview": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t",
-  "gemini-2.5-flash-preview-tts": "ok:167104"
+  "gemini-3.8-flash-tts": "ok:427628",
+  "gemini-3.1-flash-tts-preview": "ok:222720",
+  "gemini-2.5-flash-preview-tts": "ok:200384"
  },
  "models": [
   "gemini-2.5-flash-preview-tts",
@@ -69,7 +156,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-12-02T02:04Z",
+ "at": "2026-12-02T08:31Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
