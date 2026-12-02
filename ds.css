@@ -209,3 +209,8 @@ body.reading #nightfab{bottom:90px}
 .tpic{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.92);padding:2px;position:absolute;top:8px;inset-inline-start:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 :root[data-ds="0"] .tpic{position:static;width:18px;height:18px;padding:0;background:none;box-shadow:none;vertical-align:-4px;margin-inline-end:6px}
 :root:not([data-ds="0"]) .newsec .card.hl[href="#/summary"] .cic,:root:not([data-ds="0"]) .newsec .card.hl[href="#/releases"] .cic,:root:not([data-ds="0"]) .newsec .card.hl[href="#/majalla"] .cic,:root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"] .cic,:root:not([data-ds="0"]) .grid .card[href="#/posts"] .cic,:root:not([data-ds="0"]) .grid .card[href="#/radio"] .cic,:root:not([data-ds="0"]) .col.ar .cic,:root:not([data-ds="0"]) .col.fw .cic{display:none}
+/* أيقونات الموسوعات ثلاثية الأبعاد (50096120): تعلو رقعة اللون وتغطي الأيقونة الاحتياطية عند تحميلها */
+.mwai{position:relative;display:inline-grid;place-items:center}
+.mwai .mwaimg{position:absolute;inset:-22%;width:144%;height:144%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(15,35,28,.22));z-index:1}
+.mwai.hasimg .ic-svg{visibility:hidden}
+.mwapp .mwai .mwaimg{inset:-30%;width:160%;height:160%}
