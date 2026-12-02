@@ -34,5 +34,10 @@
   "name": "rsend.mail",
   "type": "CNAME",
   "content": "send.forge.rmta.net"
+ },
+ {
+  "name": "@",
+  "type": "TXT",
+  "content": "resend-domain-verification=18e9ad226cc24f6ae3ba9f52176df090"
  }
 ]
