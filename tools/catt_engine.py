@@ -21,17 +21,41 @@ def _model():
         return _M[0]
 
 
+MAXC = int(os.environ.get("CATT_MAX_CHARS", "180"))  # النموذج يفشل على الأسطر الطويلة (خطأ ONNX)، فتُقطَّع عند حدود الكلمات
+
+
+def _split(line):
+    parts, cur = [], ""
+    for w in line.split(" "):
+        if cur and len(cur) + 1 + len(w) > MAXC:
+            parts.append(cur); cur = w
+        else:
+            cur = (cur + " " + w) if cur else w
+    parts.append(cur)
+    return parts
+
+
 def diacritize_lines(lines):
     """قائمة أسطر -> قائمة أسطر مشكولة (أو None)."""
     m = _model()
     if m is None or not lines:
         return None
+    segs, owner = [], []
+    for i, l in enumerate(lines):
+        for p in _split(l):
+            segs.append(p); owner.append(i)
     try:
         with _LOCK:
-            return m.do_tashkeel_batch(list(lines), batch_size=8, verbose=False)
+            out = m.do_tashkeel_batch(segs, batch_size=8, verbose=False)
     except Exception as e:
         print("  خطأ CATT:", str(e)[:100], flush=True)
         return None
+    if len(out) != len(segs):
+        return None
+    res = [[] for _ in lines]
+    for o, t in zip(owner, out):
+        res[o].append(t)
+    return [" ".join(r) for r in res]
 
 
 def diacritize_text(text):
