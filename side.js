@@ -16,7 +16,7 @@ const SIDE = (() => {
   // التكرار حُذف (طلب المدير): «مكتبة الدعوة السلفية» و«المكتبة العامة» داخل بوابتي القسمين؛ وتبقى أيقونة #/library لبطاقات الرئيسية
   const MAP = { "#/library": "book-open", "#/mushaf": "book-marked", "#/hadith": "scroll" };
   // أيقونات مرسومة (الدفعة هـ) لبنود الدرج وبطاقات الرئيسية بدل أيقونات Lucide حيث وُجدت
-  const AICON = { "#/mawsua": "mawsua", "#/khutab": "khutab", "#/articles": "articles", "#/releases": "releases", "#/majalla": "majalla", "#/posts": "sheikhs", "#/radio": "radio", "#/quizzes": "quizzes", "#/summary": "summary" }; G.forEach(([, l]) => l.forEach(([h, , i]) => MAP[h.split("?")[0]] = MAP[h.split("?")[0]] || i));
+  const AICON = { "#/fatawa": "fatawa", "#/mawsua": "mawsua", "#/khutab": "khutab", "#/articles": "articles", "#/releases": "releases", "#/majalla": "majalla", "#/posts": "sheikhs", "#/radio": "radio", "#/quizzes": "quizzes", "#/summary": "summary" }; G.forEach(([, l]) => l.forEach(([h, , i]) => MAP[h.split("?")[0]] = MAP[h.split("?")[0]] || i));
   const fold = () => { try { return JSON.parse(localStorage.getItem("side_fold") || "{}"); } catch (e) { return {}; } };
   function render() {
     let el = $("#side"); const adm = isAdmin() || (Cloud.perms || []).length, F = fold();
