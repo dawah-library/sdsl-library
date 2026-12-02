@@ -57,24 +57,38 @@ except Exception:
 _gx = set()  # مفاتيح Gemini المستنفدة في هذا التشغيل
 
 
+class QuotaStop(Exception):
+    """المحرك استنفد حصته في هذه الجولة: يُنهى اختباره بلا إعادة ضغط (وكيل القدرات)."""
+
+
+_dead = set()  # محركات نفدت حصتها في هذا التشغيل
+
+
 def chat(p, m, system, user, max_tokens=1400):
-    """نداء واحد لمحاولة واحدة؛ لـ Gemini يدوّر المفاتيح عند 429 حتى نفادها."""
+    """نداء واحد لمحاولة واحدة؛ لـ Gemini يدوّر المفاتيح عند 429 حتى نفادها، ونفاد الحصة يُنهي المحرك لهذه الجولة."""
     if time.time() - T0 > BUDGET_MIN * 60: raise TimeoutError("bench budget")
+    if (p, m) in _dead: raise QuotaStop(p + "/" + m)
     if p != "gemini":
-        return aigw._chat(p, m, system, user, max_tokens)
+        try:
+            return aigw._chat(p, m, system, user, max_tokens)
+        except urllib.error.HTTPError as e:
+            if e.code == 429: _dead.add((p, m)); raise QuotaStop(p + "/" + m)
+            raise
     if _POOL is None or not _POOL.ks: raise KeyError("no gemini key")
     last = None
-    for k in _POOL.order(_gx):
-        if not _POOL.ready(k): continue
+    for i in _POOL.order(_gx):  # order يعيد فهارس المفاتيح لا المفاتيح نفسها
+        k = _POOL.ks[i]
+        if not _POOL.ready(i): continue
         os.environ["GEMINI_API_KEY"] = k
-        _POOL.pace(k)
+        _POOL.pace(i)
         try:
             return aigw._chat(p, m, system, user, max_tokens)
         except urllib.error.HTTPError as e:
             last = e
             if e.code == 429:
-                _gx.add(k); _POOL.cool(k, 45); continue
-            _POOL.cool(k, 15); raise
+                _gx.add(i); _POOL.cool(i, 45); continue
+            _POOL.cool(i, 15); raise
+    if last is not None and last.code == 429: _dead.add((p, m)); raise QuotaStop(p + "/" + m)
     raise last if last else KeyError("no gemini key")
 
 
@@ -131,8 +145,9 @@ SYS_JUDGE = "أنت محكم لغوي. قيّم جودة التلخيص التا
 
 def _why(e):
     """429 = حصة مستنفدة (انقطاع لا ضعف جودة): تُسجَّل «quota» وتُستثنى من الدرجة، فلا يُحكم على نموذج من انقطاع حصته."""
-    if isinstance(e, urllib.error.HTTPError) and e.code == 429: return "quota"
+    if isinstance(e, QuotaStop) or (isinstance(e, urllib.error.HTTPError) and e.code == 429): return "quota"
     if isinstance(e, TimeoutError): return "budget"
+    if isinstance(e, urllib.error.HTTPError): return "http%d" % e.code  # يُظهر رمز الخطأ الحقيقي (400 نموذج/معامل، 404...) لا الاسم العام
     return type(e).__name__
 
 
@@ -354,7 +369,7 @@ def agg(rows):
     ms = sorted(r["ms"] for r in ok if "ms" in r)
     meas = len(ok) + len(real)
     unmeasured = len(q) * 2 > len(rows) or meas == 0  # أغلب العناصر انقطعت: لا حكم
-    return {"n": len(rows), "ok": len(ok), "fail": len(real), "quota": len(q), "unmeasured": unmeasured,
+    return {"n": len(rows), "ok": len(ok), "fail": len(real), "untested": len(q), "unmeasured": unmeasured,
             "score": (round(sum(r["score"] for r in ok) / meas, 4) if meas and not unmeasured else None),
             "p50_ms": ms[len(ms) // 2] if ms else None}
 
@@ -394,11 +409,11 @@ def main():
     lines = ["# قياس المحركات المجانية مقابل Gemini — %s" % day, "",
              "العينة ثابتة (بذرة %d). الدرجة في ai-bench.json نسبة إلى مرجع gemini-flash-latest (=1)؛ القبول عند البوابة ≥ 0.8." % SEED, ""]
     for t in tasks:
-        lines += ["## %s" % t, "", "| المحرك | نجح/المجموع | حصة مستنفدة | الدرجة الخام | النسبة للمرجع | p50 (مللي ث) |", "|---|---|---|---|---|---|"]
+        lines += ["## %s" % t, "", "| المحرك | نجح/المجموع | غير مختبَر (حصة) | الدرجة الخام | النسبة للمرجع | p50 (مللي ث) |", "|---|---|---|---|---|---|"]
         relmap = {("%s/%s" % (p, m)): s for p, m, s in gate.get(t, [])}
         for key, d in res["engines"].items():
             g = d.get(t, {}).get("agg") or {}
-            lines.append("| %s | %s/%s | %s | %s | %s | %s |" % (key, g.get("ok", "-"), g.get("n", "-"), ("غير مقيس" if g.get("unmeasured") else g.get("quota", 0)), g.get("score", "-"), relmap.get(key, "-"), g.get("p50_ms", "-")))
+            lines.append("| %s | %s/%s | %s | %s | %s | %s |" % (key, g.get("ok", "-"), g.get("n", "-"), ("غير مقيس" if g.get("unmeasured") else g.get("untested", 0)), g.get("score", "-"), relmap.get(key, "-"), g.get("p50_ms", "-")))
         lines.append("")
     mp = "tools/aigw-state/ai-bench-%s.md" % day
     open(mp, "w").write("\n".join(lines))
