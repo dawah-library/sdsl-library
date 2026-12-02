@@ -2557,3 +2557,14 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .stp.stb p.basl{color:inherit;border:0;padding:0}
 .stp.stb p.bshk{border-inline-start:3px solid var(--gold,#c8a45a);padding-inline-start:.7em;margin-inline-start:.2em}
 .stp.stb.stm p:not(.mtn):not(.bshk){border:0;padding-right:0}
+
+/* مبدّل المظهر في الرأس (٢ ديسمبر): نهاري/ليلي وألوان الموقع بنقرة واحدة؛ يظهر على الجوال أيضًا */
+.top .modeb{display:inline-flex!important;align-items:center;justify-content:center}
+.mdrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.mdb{display:flex;flex-direction:column;gap:2px;align-items:center;padding:10px 6px;border:2px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:inherit;cursor:pointer}
+.mdb.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--sf))}.mdb small{color:var(--mut);font-size:.75rem}
+.mdh{margin:16px 0 8px}
+:root[data-skin=navy]:not([data-theme=dark]){--bg:#eef1f6;--sf:#fff;--ink:#121c2e;--mut:#475468;--line:#d3dae6;--ac:#1d3557;--gold:#b88a2e;--gold-t:#8a6410}
+:root[data-skin=navy][data-theme=dark]{--ac:#8fb0e0}
+:root[data-skin=wine]:not([data-theme=dark]){--bg:#f7f3ea;--sf:#fffdf8;--ink:#231f18;--mut:#5a5140;--line:#e5dcc8;--ac:#6e2c3a;--gold:#a8741a;--gold-t:#7d5510}
+:root[data-skin=wine][data-theme=dark]{--ac:#d98a98}
