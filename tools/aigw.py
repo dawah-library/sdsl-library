@@ -19,7 +19,7 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
 _use = {}
 COOL = 120  # 429 في Groq غالبًا حد الدقيقة؛ 10 دقائق كانت تعطّل المرور الثاني كله
-STOP = False  # قديمًا: توقف كامل عند أول 429. صار ثابتًا False (حسم المنسق ٢ ديسمبر استنادًا إلى توجيه المستخدم 47594305: إيقاف المزود/النموذج المرفوض وحده مؤقتًا والانتقال للتالي)؛ يبقى المتغير لأن aigw-tashkeel يقرؤه
+STOP = False  # ثابت: لا إيقاف كليًّا عند 429؛ يُجمَّد المزوّد/النموذج المرفوض وحده COOL ثانية ويُنتقل للتالي (يبقى المتغير لأن aigw-tashkeel يقرؤه)
 
 
 def _log(p, m, code):
@@ -65,6 +65,12 @@ def _chat(p, m, system, user, max_tokens):
         k = os.environ.get("OPENROUTER_API_KEY", "").strip()
         if not k: raise KeyError("no openrouter key")
         d = _post("https://openrouter.ai/api/v1/chat/completions", {"Authorization": "Bearer " + k}, {"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens})
+    elif p == "gemini":
+        k = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not k: raise KeyError("no gemini key")
+        d = _post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % m, {"x-goog-api-key": k},
+                  {"contents": [{"role": "user", "parts": [{"text": system + "\n\n" + user}]}], "generationConfig": {"temperature": 0, "maxOutputTokens": max_tokens}})
+        return "".join(x.get("text", "") for x in d["candidates"][0]["content"]["parts"] if not x.get("thought")).strip()
     elif p == "gh":
         k = os.environ.get("GH_TOKEN", "").strip() or os.environ.get("GITHUB_TOKEN", "").strip()
         if not k: raise KeyError("no gh key")
