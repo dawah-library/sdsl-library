@@ -1,0 +1,1183 @@
+{
+ "seed": 20261202,
+ "at": "2026-12-02",
+ "engines": {
+  "gemini/gemini-flash-latest": {
+   "tashkeel": {
+    "rows": [
+     {
+      "id": "riyad-1354",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-1043",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-116",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-761",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-520",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-802",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-990",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-1175",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "ocrfix": {
+    "rows": [
+     {
+      "id": "riyad-1053",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-453",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-381",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-214",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-531",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-1388",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-251",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "p274f1526/25",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "summary": {
+    "rows": [
+     {
+      "id": "riyad-190",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-789",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-1439",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-1168",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-209",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-574",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "p2d64fddf/22",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-1041",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "classify": {
+    "rows": [
+     {
+      "id": "cl0",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl1",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl2",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl3",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl4",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl5",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl6",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "cl7",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "audit": {
+    "rows": [
+     {
+      "id": "riyad-1528",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "p24c16cf5/20",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "pd1dfedcc/17",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-855",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-615",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-381",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-1098",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-137",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "check": {
+    "rows": [
+     {
+      "id": "ck0",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck1",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck2",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck3",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck4",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck5",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck6",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "ck7",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "index": {
+    "rows": [
+     {
+      "id": "riyad-785",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-524",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-717",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-1442",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-937",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-554",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "riyad-908",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "bulugh-318",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "testdata": {
+    "rows": [
+     {
+      "id": "td0",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "td1",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "td2",
+      "ok": 0,
+      "why": "TypeError"
+     },
+     {
+      "id": "td3",
+      "ok": 0,
+      "why": "TypeError"
+     }
+    ],
+    "agg": {
+     "n": 4,
+     "ok": 0,
+     "fail": 4,
+     "score": null,
+     "p50_ms": null
+    }
+   }
+  },
+  "groq/openai/gpt-oss-120b": {
+   "tashkeel": {
+    "rows": [
+     {
+      "id": "riyad-1354",
+      "ok": 1,
+      "score": 0.42955326460481097,
+      "ms": 2452
+     },
+     {
+      "id": "bulugh-1043",
+      "ok": 1,
+      "score": 0.40522875816993464,
+      "ms": 1963
+     },
+     {
+      "id": "bulugh-116",
+      "ok": 0,
+      "why": "empty"
+     },
+     {
+      "id": "riyad-761",
+      "ok": 1,
+      "score": 0.37339055793991416,
+      "ms": 2328
+     },
+     {
+      "id": "riyad-520",
+      "ok": 1,
+      "score": 0.40458015267175573,
+      "ms": 1858
+     },
+     {
+      "id": "riyad-802",
+      "ok": 0,
+      "why": "empty"
+     },
+     {
+      "id": "riyad-990",
+      "ok": 0,
+      "why": "letters-changed"
+     },
+     {
+      "id": "riyad-1175",
+      "ok": 1,
+      "score": 0.4892086330935252,
+      "ms": 1241
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 5,
+     "fail": 3,
+     "score": 0.4204,
+     "p50_ms": 1963
+    }
+   },
+   "ocrfix": {
+    "rows": [
+     {
+      "id": "riyad-1053",
+      "ok": 1,
+      "score": 0.9273182957393483,
+      "ms": 1898
+     },
+     {
+      "id": "bulugh-453",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-381",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-214",
+      "ok": 1,
+      "score": 0.795483061480552,
+      "ms": 2312
+     },
+     {
+      "id": "riyad-531",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1388",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-251",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "p274f1526/25",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 2,
+     "fail": 6,
+     "score": 0.8614,
+     "p50_ms": 2312
+    }
+   },
+   "summary": {
+    "rows": [
+     {
+      "id": "riyad-190",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-789",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1439",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1168",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-209",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-574",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "p2d64fddf/22",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-1041",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "classify": {
+    "rows": [
+     {
+      "id": "cl0",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl1",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl2",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl3",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl4",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl5",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl6",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl7",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "audit": {
+    "rows": [
+     {
+      "id": "riyad-1528",
+      "ok": 0,
+      "why": "bad-format"
+     },
+     {
+      "id": "p24c16cf5/20",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "pd1dfedcc/17",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-855",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-615",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-381",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-1098",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-137",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "check": {
+    "rows": [
+     {
+      "id": "ck0",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck1",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck2",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck3",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck4",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck5",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck6",
+      "ok": 0,
+      "why": "bad-format"
+     },
+     {
+      "id": "ck7",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "index": {
+    "rows": [
+     {
+      "id": "riyad-785",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-524",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-717",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1442",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-937",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-554",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-908",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-318",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "testdata": {
+    "rows": [
+     {
+      "id": "td0",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "td1",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "td2",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "td3",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 4,
+     "ok": 0,
+     "fail": 4,
+     "score": null,
+     "p50_ms": null
+    }
+   }
+  },
+  "cf/@cf/qwen/qwen3.8-27b": {
+   "tashkeel": {
+    "rows": [
+     {
+      "id": "riyad-1354",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-1043",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-116",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-761",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-520",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-802",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-990",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1175",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "ocrfix": {
+    "rows": [
+     {
+      "id": "riyad-1053",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-453",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-381",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-214",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-531",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1388",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-251",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "p274f1526/25",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "summary": {
+    "rows": [
+     {
+      "id": "riyad-190",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-789",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1439",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1168",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-209",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-574",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "p2d64fddf/22",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-1041",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "classify": {
+    "rows": [
+     {
+      "id": "cl0",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl1",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl2",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl3",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl4",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl5",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl6",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "cl7",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "audit": {
+    "rows": [
+     {
+      "id": "riyad-1528",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "p24c16cf5/20",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "pd1dfedcc/17",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-855",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-615",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-381",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-1098",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-137",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "check": {
+    "rows": [
+     {
+      "id": "ck0",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck1",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck2",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck3",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck4",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck5",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck6",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "ck7",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "index": {
+    "rows": [
+     {
+      "id": "riyad-785",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-524",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-717",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-1442",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-937",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-554",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "riyad-908",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "bulugh-318",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 8,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "testdata": {
+    "rows": [
+     {
+      "id": "td0",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "td1",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "td2",
+      "ok": 0,
+      "why": "HTTPError"
+     },
+     {
+      "id": "td3",
+      "ok": 0,
+      "why": "HTTPError"
+     }
+    ],
+    "agg": {
+     "n": 4,
+     "ok": 0,
+     "fail": 4,
+     "score": null,
+     "p50_ms": null
+    }
+   }
+  }
+ }
+}
