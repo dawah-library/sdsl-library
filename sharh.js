@@ -110,7 +110,7 @@ const SHRH = (() => {
     bar.innerHTML = `<b>📖 الشروح:</b> ${P.works.map(w => `<label class="chip shchip" style="--c:${esc(w.col)}"><input type="checkbox" data-shw="${esc(w.w)}"${pf.off.includes(w.w) ? "" : " checked"}> ${esc(w.t)}</label>`).join("")}
       <select data-shmode aria-label="طريقة العرض">${MODES.map(([k, t]) => `<option value="${k}"${pf.mode === k ? " selected" : ""}>${t}</option>`).join("")}</select><button class="btn s" data-shexp>تصدير النسخة المشروحة</button>${P.st !== "published" ? ' <em class="tag">مسودة للمشرفين</em>' : ""}`;
     const items = []; // [{w, unit, text, n}]
-    for (const w of on) { const A_ = await anchors(pid, w.w); if (!A_) continue;
+    for (const w of on) { const A_ = await anchors(pid, w.w); if (!A_ || A_.fn) continue;
       for (const [cv, d] of Object.entries(A_.vols || {})) { const segs = d.segs.filter(s => s.m === b.id && s.u && +s.u.split(".")[0] === p && (s.st === "ok" || s.st === "moved" || s.st === "auto" || admin())); if (!segs.length) continue;
         let cb; try { cb = await loadBook(cv); } catch (e) { continue; } const pr = parasOf(cb.pages);
         segs.forEach(s => items.push({ w, s, u: s.u, text: segText(cb, pr, s), cv })); } }
@@ -147,7 +147,7 @@ const SHRH = (() => {
     const L = await list(), ent = Object.entries(L).find(([, v]) => (v.matn || []).includes(b.id)); if (!ent) return; const pid = ent[0], P = await proj(pid), pf = PREF();
     const ws = P.works.filter(w => !pf.off.includes(w.w)); toast("جارٍ إعداد النسخة المشروحة…");
     const by = {}; // matnVol|unit → [{w,text}]
-    for (const w of ws) { const A_ = await anchors(pid, w.w); if (!A_) continue; for (const [cv, d] of Object.entries(A_.vols || {})) { let cb; try { cb = await loadBook(cv); } catch (e) { continue; } const pr = parasOf(cb.pages);
+    for (const w of ws) { const A_ = await anchors(pid, w.w); if (!A_ || A_.fn) continue; for (const [cv, d] of Object.entries(A_.vols || {})) { let cb; try { cb = await loadBook(cv); } catch (e) { continue; } const pr = parasOf(cb.pages);
       d.segs.filter(s => s.u && (s.st === "ok" || s.st === "moved" || s.st === "auto")).forEach(s => (by[s.m + "|" + s.u] = by[s.m + "|" + s.u] || []).push({ w, text: segText(cb, pr, s) })); } }
     const vols = []; for (const v of P.matn) { try { const mb = await loadBook(v); vols.push({ v, b: mb, units: unitsOf(mb.pages) }); } catch (e) { } }
     const name = P.t + " — مع " + ws.map(w => w.t).join(" و"), legend = ws.map(w => `${w.t} (${KINDS[w.kind] || ""})`).join("، ");
