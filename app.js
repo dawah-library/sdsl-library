@@ -150,17 +150,29 @@ const anyCard=b=>isArt(b)?artCard(b):bookCard(b);
 const progress=(el,i,n,label)=>{el.innerHTML=`<p class="mut">${label} (${toAr(i)} من ${toAr(n)})</p><div class="prog"><i style="width:${Math.round(i/n*100)}%"></i></div>`};
 
 /* ---------- المقتطفات المقترحة ---------- */
-function sentences(b,i){return plain(b.pages[i]).split("\n").flatMap(par=>par.split(/(?<=[.؟!])\s+/)).map(s=>s.trim()).filter(s=>{const n=strip(s).length;return n>=50&&n<=230&&!/^\d|^[(«"]?\s*\d|حدثنا|أخبرنا/.test(s)})}
+function sentences(b,i){
+ const raw=plain(b.pages[i]).split(/\n\s*_{4,}/)[0]; // دون الحواشي أسفل خط الفصل
+ return raw.split("\n").flatMap(par=>par.split(/(?<=[.؟!…])\s+/)).map(s=>s.trim()).filter(s=>{
+  const n=strip(s).length;if(n<60||n>200)return false;
+  if(!/^[ء-ي﴿«"(]/.test(s))return false; // بداية جملة سليمة لا كسرة سطر
+  if(!/[.؟!…]$/.test(s.replace(/[»"﴾)\s]+$/,"")))return false; // نهاية تامة لا مقطوعة بحد الصفحة
+  if(/^(قال|وقال|فيقول|ثم|وثم|حتى|أن |أنه |عنه|عن )/.test(s)&&n<90)return false; // كسرة متابعة لا فائدة مستقلة
+  if(/حدثنا|أخبرنا|أنبأنا|سمعت |باب |\[ص[: ]/.test(s.slice(0,60)))return false; // أسانيد وعناوين أبواب وإحالات
+  if(/[A-Za-z0-9]/.test(s))return false; // بلا أرقام لاتينية ولا كلمات أجنبية
+  const op=(s.match(/[(«{﴿]/g)||[]).length,cl=(s.match(/[)»}﴾]/g)||[]).length;if(op!==cl)return false; // أقواس متوازنة: لا اقتطاع من وسط قوس
+  if(strip(s).split(/\s+/).length<8)return false;
+  return true})}
 async function suggest(n,seed,filter){
  // الأولوية للفوائد المنتقاة التامة المعنى (منشورات المشايخ)، ثم المقتطفات الآلية
  try{await loadPosts();const fw=(POSTS||[]).filter(x=>x.fw&&B(x.fw.b)&&(!filter||filter(B(x.fw.b))));if(fw.length>=n){let y=(seed||Date.now())%233280;const r2=()=>{y=(y*9301+49297)%233280;return y/233280};const pick=fw.slice().sort(()=>r2()-.5).slice(0,n);return pick.map(x=>({t:x.text,b:B(x.fw.b),i:x.fw.p-1}))}}catch(e){}
- let pool=lib.books.filter(b=>!b.demo&&(!filter||filter(b))&&(b.pages||(b.size||0)<1500000));
+ let pool=lib.books.filter(b=>!b.demo&&!b.hidden&&(!filter||filter(b))&&(b.pages||(b.size||0)<1500000));
+ try{pool=pool.concat(ARTS().filter(a=>!a.hidden&&!a.demo&&(!filter||filter(a))))}catch(e){} // المقالات كتب أيضًا في الاقتباس
  if(!pool.length)pool=lib.books.filter(b=>!filter||filter(b));
  let x=(seed||Date.now())%233280;const rnd=()=>{x=(x*9301+49297)%233280;return x/233280};
  const picks=[...pool].sort(()=>rnd()-.5).slice(0,Math.min(pool.length,n+2));
  await loadMany(picks);const out=[];
  for(let k=0;k<n*12&&out.length<n;k++){const b=picks[Math.floor(rnd()*picks.length)];if(!b||!b.pages)continue;const i=Math.floor(rnd()*b.pages.length),ss=sentences(b,i);if(!ss.length)continue;
-  const t=ss[Math.floor(rnd()*ss.length)];if(!out.some(o=>o.t===t))out.push({t,b,i})}
+  const t=ss[Math.floor(rnd()*ss.length)];const tk=strip(t).slice(0,40);if(!out.some(o=>strip(o.t).slice(0,40)===tk))out.push({t,b,i})}
  return out}
 let SUG=[];
 const qCard=(q,i)=>`<div class="q"><p>${esc(q.t)}</p><span class="mut">${esc(A(q.b.authorId).name)} — ${esc(q.b.title)}${PL(q.b,q.i)?"، "+esc(PL(q.b,q.i)):""}</span><div class="row" style="margin-top:6px"><button class="btn s nf" data-act="mkq" data-i="${i}">صمّم الاقتباس</button><a class="btn s nf" href="#/book/${q.b.id}/${q.i+1}">افتح الصفحة</a></div></div>`;
