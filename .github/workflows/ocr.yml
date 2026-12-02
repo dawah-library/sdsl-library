@@ -215,8 +215,13 @@ jobs:
           bash tools/git-save.sh "تحويل كتب مصورة إلى نص" data ocr-inbox tools/ocr-report.md $KEEP
       - name: إشعار تليجرام
         if: success()
-        run: python3 tools/notify.py --file tools/ocr-report.md "✅ اكتمل التحويل"
+        env:
+          RR: ${{ (github.event_name == 'schedule' || github.event.inputs.rereview == '1') && '1' || '0' }}
+        run: |
+          # التسمية بحسب ما جرى فعلًا: «التحويل» لاتجاه مصور إلى نص فقط، وإعادة قراءة كتاب نصي تدقيق لا تحويل (جدول التسميات المعتمد 47798442)
+          if [ "$RR" = 1 ]; then T="✅ اكتمل تدقيق النص: إعادة قراءة صفحات كتب نصية (ليس تحويلًا)"; else T="✅ اكتمل التحويل: من مصور إلى نص"; fi
+          python3 tools/notify.py --file tools/ocr-report.md "$T"
       - name: إشعار عند التعثر
         if: failure()
         run: |
-          python3 tools/notify.py "⚠️ <b>تعثّر التحويل</b>: ${{ matrix.book }}"
+          python3 tools/notify.py "⚠️ <b>تعثّر تحويل الكتب المصورة أو تدقيقها</b>: ${{ matrix.book }}"
