@@ -10,7 +10,8 @@ git diff --cached --quiet && { echo "لا تغييرات"; exit 0; }
 git commit -q -m "$msg"
 for i in 1 2 3 4 5 6; do
   git fetch -q origin main
-  if git rebase -q origin/main; then git push -q origin HEAD:main && { echo "حُفظ"; exit 0; }; sleep 3; continue; fi
+  # --autostash: تغييرات غير مُدرجة خارج المسارات المحفوظة (ملفات تشغيل) كانت تُفشل rebase فيضيع ناتج التشغيل كله (٢ ديسمبر: تفريغ ٥٥ دقيقة)
+  if git rebase -q --autostash origin/main; then git push -q origin HEAD:main && { echo "حُفظ"; exit 0; }; sleep 3; continue; fi
   # أسماء الملفات العربية تُطبع مقتبسة بأرقام ثمانية ما لم يُعطَّل quotepath، فكانت git add تفشل ودارت الحلقة بلا نهاية (٢٨ نوفمبر ٢٠٢٦)؛ لذا -z وquotepath=off وسقف للمحاولات
   n=0
   while git status | grep -q "rebase in progress"; do
