@@ -1007,6 +1007,62 @@
 "plan_n": 27,
 "search_console": false
 }
+},
+{
+"d": "2026-12-02",
+"o": 7.1,
+"s": {
+"tools": 9.0,
+"security": 8.5,
+"reader": 8.2,
+"auto": 8.0,
+"design": 7.2,
+"community": 6.5,
+"search": 6.0,
+"content": 5.6,
+"reliab": 7.1,
+"arch": 5.2,
+"seo": 5.0,
+"perf": 8.6
+},
+"m": {
+"books": 1761,
+"dawah": 62,
+"turath": 1699,
+"authors": 460,
+"topics": 123,
+"pdf": 93,
+"card": 61,
+"tash": 14,
+"lite": 19,
+"unrev": 25,
+"pending": 1077,
+"prep_avg": 66.7,
+"prep_done": 0,
+"prep_n": 60,
+"scripts": 15,
+"deferred": 14,
+"js_kb": 745,
+"app_kb": 598,
+"fonts": 6,
+"services": 124,
+"seo_internal": false,
+"ai_bots_blocked": true,
+"opensearch": true,
+"hreflang": false,
+"jsonld": true,
+"sitemap": true,
+"terms": false,
+"cite": true,
+"doors": true,
+"server_search": false,
+"workflows": 113,
+"api": 14,
+"sw": "sdsl-v500",
+"plan_done": 5,
+"plan_n": 27,
+"search_console": false
+}
 }
 ]
 }
