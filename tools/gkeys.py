@@ -26,7 +26,7 @@ def _reserved_n(total):
 def _dev_n(total):
     """أول DEV_KEYS مفتاحًا (الافتراضي ٢) محجوزة للمساعد التقني (الوكيل البرمجي): لا تمسها المهام الكبيرة ولا خدمات الكتب،
     فلا يتعطل الوكيل لنفاد الحصة اليومية التي تستنفدها المهام الأخرى."""
-    try: n = int(os.environ.get("DEV_KEYS", "2") or 0)
+    try: n = int(os.environ.get("DEV_KEYS", "0") or 0)  # أُجّلت مفاتيح المساعد التقني (توجيه المستخدم 50903435)
     except ValueError: n = 2
     return max(0, min(n, total - 2)) if total > 3 else 0
 
@@ -44,7 +44,7 @@ def _rot(a):
 
 def _jaw_n(total):
     """مفاتيح محجوزة لإعادة شرح جوامع الكلم (JAWAMI_KEYS، الافتراضي ٣): لا تمسها المهام الكبيرة ولا خدمات الكتب."""
-    try: n = int(os.environ.get("JAWAMI_KEYS", "3") or 0)
+    try: n = int(os.environ.get("JAWAMI_KEYS", "0") or 0)  # أُجّلت جوامع الكلم والمتون (50903435)
     except ValueError: n = 3
     return max(0, min(n, total - 2)) if total > 3 else 0
 
@@ -52,7 +52,7 @@ def _jaw_n(total):
 def _rev_n(total):
     """مفاتيح محجوزة للتدقيق والمراجعة (REVIEW_KEYS، الافتراضي ٢): أولوية التدقيق على النماذج الأدق
     ولا يوقفه استنفاد المهام الكبيرة للحصة (توجيه المستخدم ٥٠٨٨٤٦٥٢، ٢ ديسمبر ٢٠٢٦)."""
-    try: n = int(os.environ.get("REVIEW_KEYS", "2") or 0)
+    try: n = int(os.environ.get("REVIEW_KEYS", "4") or 0)  # التدقيق أولوية أولى (50903435)
     except ValueError: n = 2
     return max(0, min(n, total - 2)) if total > 4 else 0
 
