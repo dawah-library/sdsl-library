@@ -18,7 +18,7 @@
 الاستعمال: python3 tools/ai-bench.py [--task all|tashkeel|ocrfix|summary] [--n 8] [--engines groq/openai/gpt-oss-120b,...]
 مفاتيح البيئة: GROQ_API_KEY، CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID، OPENROUTER_API_KEY، GEMINI_API_KEY..GEMINI_API_KEY_20.
 """
-import argparse, difflib, glob, json, os, random, sys, time, urllib.error
+import argparse, difflib, glob, json, os, random, re, sys, time, urllib.error, zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aigw
@@ -35,6 +35,8 @@ ENGINES = [
     ("cf", "@cf/qwen/qwen3.8-27b"),
     ("or", "nvidia/nemotron-3-ultra-550b-a55b:free"),
     ("or", "google/gemma-4-31b-it:free"),
+    ("or", "baidu/ernie-5.5-flash-preview:free"),
+    ("or", "nvidia/nemotron-3.5-super-vl:free"),
     ("cf", "@cf/deepseek-ai/deepseek-v4-flash"),
 ]
 # محكما التلخيص من عائلتين مختلفتين (بعيدًا عن Gemini حفاظًا على حصته اليومية)
@@ -103,7 +105,7 @@ def gold_pages():
 
 def sample(task, n):
     pages = gold_pages()
-    rnd = random.Random(SEED + hash(task) % 1000)
+    rnd = random.Random(SEED + zlib.crc32(task.encode()) % 1000)  # crc32 لا hash(): hash يتغير بين التشغيلات فتتبدل العينة
     idx = list(range(len(pages))); rnd.shuffle(idx)
     return [pages[i] for i in idx[:n]]
 
@@ -195,7 +197,134 @@ def run_summary(eng, items):
     return rows
 
 
-TASKS = {"tashkeel": run_tashkeel, "ocrfix": run_ocrfix, "summary": run_summary}
+# ---------- المهام التقنية (لا نصية للقارئ): كل عنصر له حقيقة معروفة بالبناء، فلا يلزم حكم نموذج ----------
+
+def _books_by_topic(k=6, per=2):
+    """(نص صفحة، معرّف الموضوع) لأكثر k مواضيع كتبًا، per صفحات لكل موضوع، بذرة ثابتة."""
+    try:
+        cat = json.load(open("data/catalog.json", encoding="utf-8"))
+    except Exception:
+        return [], {}
+    tn = {t["id"]: t["name"] for t in cat.get("topics", []) if t.get("for") == "books"}
+    cnt = {}
+    for b in cat.get("books", []):
+        if b.get("topicId") in tn and not b.get("img"): cnt.setdefault(b["topicId"], []).append(b["id"])
+    top = sorted(cnt, key=lambda t: (-len(cnt[t]), t))[:k]
+    rnd = random.Random(SEED + 7); out = []
+    for t in top:
+        ids = sorted(cnt[t]); rnd.shuffle(ids); got = 0
+        for bid in ids:
+            try: pages = json.load(open("data/books/%s.json" % bid, encoding="utf-8")).get("pages") or []
+            except Exception: continue
+            cand = [x for x in pages if isinstance(x, str) and 300 <= len(x) <= 1500]
+            if cand:
+                out.append((cand[rnd.randrange(len(cand))], t)); got += 1
+            if got >= per: break
+    return out, {t: tn[t] for t in top}
+
+
+def run_classify(eng, items):
+    """جرد وتصنيف المحتوى الخام إلى موضوع من قائمة ثابتة؛ الدرجة = دقة التصنيف مقابل موضوع الكتاب في الفهرس."""
+    p, m = eng; rows = []
+    data, names = _books_by_topic()
+    opts = "\n".join("%d) %s" % (i + 1, n) for i, n in enumerate(names.values()))
+    ids = list(names)
+    for i, (txt, tid) in enumerate(data[:max(len(items), 6)]):
+        t0 = time.time()
+        try:
+            out = chat(p, m, "صنّف النص إلى موضوع واحد من القائمة. أجب برقم الموضوع وحده بلا أي شرح.\n" + opts, txt, max_tokens=40)
+            mm = re.search(r"\d+", out or "")
+            if not mm: rows.append({"id": "cl%d" % i, "ok": 0, "why": "no-number"}); continue
+            k = int(mm.group(0)) - 1
+            rows.append({"id": "cl%d" % i, "ok": 1, "score": 1.0 if 0 <= k < len(ids) and ids[k] == tid else 0.0, "ms": int((time.time() - t0) * 1000)})
+        except Exception as e:
+            rows.append({"id": "cl%d" % i, "ok": 0, "why": type(e).__name__})
+    return rows
+
+
+def run_audit(eng, items):
+    """تدقيق داخلي: نص مشكول ونسخة منه، نصفها بحرف أصلي مغيَّر؛ يُجاب SAME أو DIFF. الدرجة = دقة الحكم."""
+    p, m = eng; rows = []
+    rnd = random.Random(SEED + 11)
+    for i, (gid, gold) in enumerate(items):
+        base = gold[:500]; other = base; changed = i % 2 == 1
+        if changed:
+            pos = [k for k, ch in enumerate(base) if ch in "اتبنيمرسل"]
+            k = pos[rnd.randrange(len(pos))]; other = base[:k] + ("ث" if base[k] != "ث" else "ت") + base[k + 1:]
+        t0 = time.time()
+        try:
+            out = chat(p, m, "قارن النصين الحرفين (الحركات لا تُعدّ فرقًا). إن اختلف أي حرف أصلي فأجب DIFF وإلا SAME. كلمة واحدة فقط.", "النص الأول:\n%s\n\nالنص الثاني:\n%s" % (base, other), max_tokens=20)
+            w = (out or "").upper()
+            if "DIFF" not in w and "SAME" not in w: rows.append({"id": gid, "ok": 0, "why": "bad-format"}); continue
+            rows.append({"id": gid, "ok": 1, "score": 1.0 if (("DIFF" in w) == changed) else 0.0, "ms": int((time.time() - t0) * 1000)})
+        except Exception as e:
+            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+    return rows
+
+
+def run_check(eng, items):
+    """فحص آلي بمخرج مقيّد: سجل JSON من الفهرس سليم أو معطوب (حقل مفقود أو نوع خاطئ)؛ VALID/INVALID."""
+    p, m = eng; rows = []
+    try: books = json.load(open("data/catalog.json", encoding="utf-8")).get("books", [])
+    except Exception: books = []
+    rnd = random.Random(SEED + 13); recs = [b for b in books if b.get("title") and b.get("id")]; rnd.shuffle(recs)
+    for i, b in enumerate(recs[:max(len(items), 8)]):
+        r = {k: b[k] for k in ("id", "title", "type", "col", "topicId", "added") if k in b}; bad = i % 2 == 1
+        if bad:
+            c = rnd.choice(["drop", "type"])
+            if c == "drop": r.pop("title", None)
+            else: r["added"] = 12345
+        t0 = time.time()
+        try:
+            out = chat(p, m, "المخطط: id وtitle نصّان غير فارغين، وadded نص بصيغة YYYY-MM-DD. هل السجل يطابق المخطط؟ أجب VALID أو INVALID فقط.", json.dumps(r, ensure_ascii=False), max_tokens=20)
+            w = (out or "").upper()
+            if "VALID" not in w: rows.append({"id": "ck%d" % i, "ok": 0, "why": "bad-format"}); continue
+            pred_bad = "INVALID" in w
+            rows.append({"id": "ck%d" % i, "ok": 1, "score": 1.0 if pred_bad == bad else 0.0, "ms": int((time.time() - t0) * 1000)})
+        except Exception as e:
+            rows.append({"id": "ck%d" % i, "ok": 0, "why": type(e).__name__})
+    return rows
+
+
+def run_index(eng, items):
+    """فهرسة تقنية: استخراج كل الأرقام (معرّفات) من نص إلى قائمة JSON؛ الدرجة = F1 مقابل ما يستخرجه التعبير النمطي."""
+    p, m = eng; rows = []
+    for gid, gold in items:
+        txt = aigw.strip(gold)[:700]
+        txt = txt[:300] + " (رواه البخاري برقم ٣٤١٢ وفي الباب ١٢٠ و٧) " + txt[300:]
+        truth = set(re.findall(r"[0-9٠-٩]+", txt))
+        t0 = time.time()
+        try:
+            out = chat(p, m, "استخرج كل الأرقام الواردة في النص كما هي. أجب بمصفوفة JSON من النصوص فقط بلا شرح.", txt, max_tokens=200)
+            mm = re.search(r"\[.*?\]", out or "", re.S)
+            got = set(str(x) for x in json.loads(mm.group(0))) if mm else None
+            if got is None: rows.append({"id": gid, "ok": 0, "why": "bad-json"}); continue
+            tp = len(got & truth); pr = tp / len(got) if got else 0; rc = tp / len(truth) if truth else 1
+            rows.append({"id": gid, "ok": 1, "score": (2 * pr * rc / (pr + rc)) if pr + rc else 0.0, "ms": int((time.time() - t0) * 1000)})
+        except Exception as e:
+            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+    return rows
+
+
+def run_testdata(eng, items):
+    """توليد بيانات اختبار: ٥ أزواج (نص سليم، نص بأخطاء OCR) بصيغة JSON صالحة وبشروط ثابتة. الدرجة = نسبة الشروط المحققة."""
+    p, m = eng; rows = []
+    for i in range(max(2, len(items) // 2)):
+        t0 = time.time()
+        try:
+            out = chat(p, m, "ولّد ٥ جمل عربية قصيرة مختلفة (٦-١٢ كلمة) عن موضوع متنوع، وأمامها نسخة فسدت بخطأ تعرف ضوئي واحد على الأقل (همزة أو ة/ه أو ى/ي). أجب بمصفوفة JSON من كائنات {\"ok\":..,\"bad\":..} فقط بلا شرح. المحاولة %d." % (i + 1), "ابدأ", max_tokens=700)
+            mm = re.search(r"\[.*\]", out or "", re.S); arr = json.loads(mm.group(0)) if mm else None
+            if not isinstance(arr, list): rows.append({"id": "td%d" % i, "ok": 0, "why": "bad-json"}); continue
+            good = 0
+            for x in arr[:5]:
+                if isinstance(x, dict) and isinstance(x.get("ok"), str) and isinstance(x.get("bad"), str) and x["ok"] != x["bad"] and 6 <= len(x["ok"].split()) <= 12: good += 1
+            rows.append({"id": "td%d" % i, "ok": 1, "score": min(good, 5) / 5 * (1.0 if len(arr) == 5 else 0.6), "ms": int((time.time() - t0) * 1000)})
+        except Exception as e:
+            rows.append({"id": "td%d" % i, "ok": 0, "why": type(e).__name__})
+    return rows
+
+
+TASKS = {"tashkeel": run_tashkeel, "ocrfix": run_ocrfix, "summary": run_summary, "classify": run_classify, "audit": run_audit, "check": run_check, "index": run_index, "testdata": run_testdata}
 
 
 def rel_score(task, per_engine):

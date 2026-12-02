@@ -5,7 +5,7 @@ name: قياس المحركات المجانية مقابل Gemini
 on:
   workflow_dispatch:
     inputs:
-      task: { description: "all أو tashkeel أو ocrfix أو summary", required: false, default: "all" }
+      task: { description: "all أو tashkeel أو ocrfix أو summary أو classify أو audit أو check أو index أو testdata", required: false, default: "all" }
       n: { description: "عدد عناصر العينة لكل مهمة", required: false, default: "8" }
       engines: { description: "اختياري: provider:model مفصولة بفواصل لتجاوز القائمة", required: false, default: "" }
 permissions:
