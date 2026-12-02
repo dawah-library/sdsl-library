@@ -178,3 +178,19 @@ body.reading #nightfab{bottom:90px}
 :root:not([data-ds="0"]) .mwhero h2,:root:not([data-ds="0"]) .mwhero p,:root:not([data-ds="0"]) .mwhero .mut{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 :root:not([data-ds="0"]) .khhero{background:linear-gradient(rgba(8,32,27,.42),rgba(8,32,27,.68)),url(art/pages/cover-khutab.webp) center/cover;color:#fff}
 :root:not([data-ds="0"]) .khhero h2,:root:not([data-ds="0"]) .khhero p{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+:root:not([data-ds="0"]) .pghead[data-k=summary]{background-image:url(art/heads/head-summary.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=releases]{background-image:url(art/heads/head-releases.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=majalla]{background-image:url(art/heads/head-majalla.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=sheikhs]{background-image:url(art/heads/head-sheikhs.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=radio]{background-image:url(art/heads/head-radio.webp)}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/summary"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-summary.webp) center/cover}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/releases"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-releases.webp) center/cover}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/majalla"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-majalla.webp) center/cover}
+:root:not([data-ds="0"]) .grid .card[href="#/posts"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-sheikhs.webp) center/cover}
+:root:not([data-ds="0"]) .grid .card[href="#/radio"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-radio.webp) center/cover}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/summary"] b,:root:not([data-ds="0"]) .newsec .card.hl[href="#/summary"] span,
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/releases"] b,:root:not([data-ds="0"]) .newsec .card.hl[href="#/releases"] span,
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/majalla"] b,:root:not([data-ds="0"]) .newsec .card.hl[href="#/majalla"] span,
+:root:not([data-ds="0"]) .grid .card[href="#/posts"] b,:root:not([data-ds="0"]) .grid .card[href="#/posts"] span,
+:root:not([data-ds="0"]) .grid .card[href="#/radio"] b,:root:not([data-ds="0"]) .grid .card[href="#/radio"] span{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/summary"],:root:not([data-ds="0"]) .newsec .card.hl[href="#/releases"],:root:not([data-ds="0"]) .newsec .card.hl[href="#/majalla"],:root:not([data-ds="0"]) .grid .card[href="#/posts"],:root:not([data-ds="0"]) .grid .card[href="#/radio"]{border-color:var(--ds-gold-500)}

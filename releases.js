@@ -36,7 +36,7 @@ const REL = (() => {
     r.sort((a, b) => (b.featured - a.featured) || (b.date || "").localeCompare(a.date || ""));
     const u = o => { const n = Object.assign({}, f, o), p = new URLSearchParams(); ["c", "t", "q", "m"].forEach(k => { if (n[k] && !(k === "m" && n[k] === "grid")) p.set(k, n[k]); }); return "#/releases" + (p.toString() ? "?" + p : ""); };
     const used = CATS.filter(c => all.some(x => x.cat === c[0])), feat = all.filter(x => x.featured).slice(0, 4), picks = all.filter(x => x.pick).slice(0, 4);
-    view_(`<h2>جديد الإصدارات <span class="mut">(${toAr(r.length)})</span></h2>
+    view_(`${pgHead("releases")}<h2>جديد الإصدارات <span class="mut">(${toAr(r.length)})</span></h2>
      <p class="mut">جديد كتب مشايخ الدعوة السلفية بمصر وإصدارات دور النشر والمكتبات. الإعلانات المدفوعة موسومة بوضوح، ولا يُنشر إصدار إلا بعد مراجعة الإدارة.</p>
      ${all.length ? `<div class="tabs sub" role="tablist">${[["", "الكل"], ["dawah", "كتب مشايخ الدعوة"], ["pub", "دور النشر والمكتبات"]].map(([v, l]) => `<a role="tab" aria-selected="${f.t === v}" href="${u({ t: v })}">${l}</a>`).join("")}</div>
      ${used.length ? `<div class="chips">${[["", "كل التصنيفات"], ...used].map(([v, l]) => `<a class="chip${f.c === v ? " x" : ""}" href="${u({ c: v })}">${esc(l)}</a>`).join("")}</div>` : ""}

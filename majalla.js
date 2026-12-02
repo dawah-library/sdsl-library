@@ -76,7 +76,7 @@ const MAJ = (() => {
     if (id === "c") return corner(sub_, q || {});
     if (id) return issue(id, q || {});
     const L = visible(), sq = String((q && q.q) || "").trim();
-    view(`<div class="majhead"><h2>${esc(D.name || NAME)}</h2><p class="mut">مجلة دورية تجمع في كل عدد موضوعًا علميًا أو دعويًا من كتب المكتبة ومقالاتها وفتاواها، مرتبةً في أبواب، مع روابط القراءة في مصادرها الأصلية. العناوين والمقدمات التحريرية من إعداد المجلة، والنصوص كما هي في مصادرها.</p>
+    view(`${pgHead("majalla")}<div class="majhead"><h2>${esc(D.name || NAME)}</h2><p class="mut">مجلة دورية تجمع في كل عدد موضوعًا علميًا أو دعويًا من كتب المكتبة ومقالاتها وفتاواها، مرتبةً في أبواب، مع روابط القراءة في مصادرها الأصلية. العناوين والمقدمات التحريرية من إعداد المجلة، والنصوص كما هي في مصادرها.</p>
       <form class="sbox" data-form="majq" style="max-width:none"><input name="q" type="search" value="${esc(sq)}" placeholder="ابحث في أعداد المجلة: العناوين والكتّاب والنصوص" aria-label="بحث في المجلة"><button class="btn">بحث</button></form></div>
      ${staff() ? `<p><a class="btn s" href="#/admin?t=majalla">إدارة أعداد المجلة</a></p>` : ""}
      ${(() => { const up = upcoming(); return up && up.status === "open" ? `<details class="note mjcall"><summary><b>شارك في العدد القادم:</b> «${esc(up.theme || up.title || "")}» — يصدر ${esc(fmtDate(up.pub))}</summary>

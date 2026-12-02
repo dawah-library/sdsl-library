@@ -308,7 +308,7 @@ document.addEventListener("submit", e => { const f = e.target.closest('[data-for
   saveS(); try { Prefs.push(); } catch (x) { } location.hash = "#/radio/st-my"; route(); }, true);
 document.addEventListener("click", e => { if (!e.target.closest('[data-act="myrdoff"]')) return; S.myradio = Object.assign({}, S.myradio, { on: 0 }); saveS(); try { Prefs.push(); } catch (x) { } location.hash = "#/radio"; route(); });
 async function vRadio(q, cid) {
-  view(`<div class="radio"><div class="rdhead"><h2>📻 راديو المكتبة</h2><p>بث متواصل من كتب المكتبة المسموعة، يسمعه كل المستمعين في اللحظة نفسها كالإذاعة. يعمل في خلفية جهازك ولو أغلقت الشاشة.</p></div><div id="rdbox"><p class="mut">جارٍ ضبط الموجات…</p></div></div>`);
+  view(`${pgHead("radio")}<div class="radio"><div class="rdhead"><h2>📻 راديو المكتبة</h2><p>بث متواصل من كتب المكتبة المسموعة، يسمعه كل المستمعين في اللحظة نفسها كالإذاعة. يعمل في خلفية جهازك ولو أغلقت الشاشة.</p></div><div id="rdbox"><p class="mut">جارٍ ضبط الموجات…</p></div></div>`);
   const ch = await radioChannels(), box = $("#rdbox"); if (!box) return;
   const sched = (await RSTATION.todayHtml().catch(() => "")) + await radioScheduleHtml() + radioGridHtml();
   if (!ch.length) { box.innerHTML = AUDIO_SOON + sched; return; }
