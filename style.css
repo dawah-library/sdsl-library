@@ -2542,3 +2542,9 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 
 /* كسرة «المِسبار» في خط الرقعة تقع على الميم وتفسد رسمها؛ تُرسم موضعةً خاصة تحت الميم. */
 .msbhero h2 .ks{position:relative}.msbhero h2 .ks::after{content:"";position:absolute;left:50%;bottom:-.02em;width:.2em;height:.05em;margin-left:-.02em;background:currentColor;border-radius:.05em;transform:rotate(-25deg)}
+
+/* تجريبي (kashida.js، يُفعَّل بـ?kash=1 فقط): التطويل يُرسم ولا يدخل في النص المخزَّن */
+.ks2::after{content:attr(data-k)}
+/* نمط الأبيات بسطر واحد بفاصل واسع (يُفعَّل بإضافة الصنف baytline على body) */
+body.baytline .rd p.bayt{flex-wrap:nowrap;flex-direction:row;gap:0 3.2em}
+body.baytline .rd p.bayt .s1,body.baytline .rd p.bayt .s2{min-width:0;flex:0 1 auto}
