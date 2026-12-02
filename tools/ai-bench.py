@@ -41,9 +41,18 @@ ENGINES = [
 JUDGES = [("groq", "openai/gpt-oss-120b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")]
 JUDGE_ALT = ("cf", "@cf/google/gemma-4-26b-a4b-it")
 
-GKEYS = [os.environ.get(n, "").strip() for n in ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]]
-GKEYS = [k for k in GKEYS if k]
-_gx = []  # مفاتيح Gemini المستنفدة في هذا التشغيل
+# مرجع Gemini يسحب من المفاتيح المحجوزة لخدمات الكتب وحدها (آخر STUDY_KEYS مفتاحًا، ١٥-٢٠ بالإعداد الافتراضي)، لا من مجموعة
+# التعرف الضوئي والتشكيل (role="bulk" = ٣-١١) ولا من محجوزات الوكيل التقني (١-٢) ولا جوامع الكلم (١٢-١٤): قاعدة ألا يمسّ القياس مفاتيح OCR.
+# الاختيار هنا، لا في سير العمل (الذي يمرّر المفاتيح العشرين). إن تعذّر gkeys أو لم يوجد حجز لا نسحب شيئًا (المهمة تسقط بدل أن تمسّ OCR).
+try:
+    import gkeys as _g
+    _all = [v for _, v in _g._all()]
+    _ks = _all[_g._dev_n(len(_all)):]
+    _r = _g._reserved_n(len(_ks))
+    _POOL = _g.Pool(_ks[-_r:]) if _r else None
+except Exception:
+    _POOL = None
+_gx = set()  # مفاتيح Gemini المستنفدة في هذا التشغيل
 
 
 def chat(p, m, system, user, max_tokens=1400):
@@ -51,18 +60,19 @@ def chat(p, m, system, user, max_tokens=1400):
     if time.time() - T0 > BUDGET_MIN * 60: raise TimeoutError("bench budget")
     if p != "gemini":
         return aigw._chat(p, m, system, user, max_tokens)
-    if not GKEYS: raise KeyError("no gemini key")
+    if _POOL is None or not _POOL.ks: raise KeyError("no gemini key")
     last = None
-    for k in GKEYS:
-        if k in _gx: continue
+    for k in _POOL.order(_gx):
+        if not _POOL.ready(k): continue
         os.environ["GEMINI_API_KEY"] = k
+        _POOL.pace(k)
         try:
             return aigw._chat(p, m, system, user, max_tokens)
         except urllib.error.HTTPError as e:
             last = e
             if e.code == 429:
-                _gx.append(k); continue
-            raise
+                _gx.add(k); _POOL.cool(k, 45); continue
+            _POOL.cool(k, 15); raise
     raise last if last else KeyError("no gemini key")
 
 
