@@ -1,9 +1,1 @@
-{
- "items": [
-  {
-   "id": "p0d9227b8",
-   "voice": "gemini:Sadaltager",
-   "rate": "-5%"
-  }
- ]
-}
+{"items":[{"id":"p0d9227b8","voice":"gemini:Sadaltager","rate":"-5%"}]}
