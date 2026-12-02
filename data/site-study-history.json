@@ -1020,7 +1020,7 @@
 "community": 6.5,
 "search": 6.0,
 "content": 5.8,
-"reliab": 7.1,
+"reliab": 7.2,
 "arch": 5.2,
 "seo": 5.0,
 "perf": 8.6
@@ -1037,7 +1037,7 @@
 "lite": 17,
 "unrev": 26,
 "pending": 1671,
-"prep_avg": 67.2,
+"prep_avg": 68.1,
 "prep_done": 0,
 "prep_n": 62,
 "scripts": 16,
@@ -1058,7 +1058,7 @@
 "server_search": false,
 "workflows": 116,
 "api": 14,
-"sw": "sdsl-v513",
+"sw": "sdsl-v514",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
