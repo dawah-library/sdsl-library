@@ -1342,6 +1342,7 @@ def main():
                              "topicId": cfg.get("topic", "t1"), "added": datetime.date.today().isoformat()}
         if not entry.get("img"): entry["pdf"] = f"pdf/{bid}.pdf"  # إن كان في مخزن R2 يبقى رابطه
         if "offset" in cfg: entry["pdfOffset"] = int(cfg["offset"])
+        if cfg.get("hidden") and not existing: entry["hidden"] = True  # كتاب مخفي عن الزوار حتى يعتمده فحص الجودة
         if cfg.get("tags"): entry["tags"] = sorted(set(entry.get("tags", []) + cfg["tags"]))
         if not existing:
             for k in ("source", "audio", "sharh", "matn"):
