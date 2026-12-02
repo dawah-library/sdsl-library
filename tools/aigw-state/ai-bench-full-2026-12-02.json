@@ -2,7 +2,7 @@
  "seed": 20261202,
  "at": "2026-12-02",
  "engines": {
-  "or/ernie-5.5-flash-preview:free": {
+  "or/nvidia/nemotron-3-ultra-550b-a55b:free": {
    "tashkeel": {
     "rows": [
      {
@@ -408,57 +408,57 @@
     }
    }
   },
-  "or/nemotron-3.5-super-vl:free": {
+  "or/google/gemma-4-31b-it:free": {
    "tashkeel": {
     "rows": [
      {
       "id": "riyad-1354",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "bulugh-1043",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "bulugh-116",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-761",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-520",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-802",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-990",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-1175",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      }
     ],
     "agg": {
      "n": 8,
      "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
+     "fail": 0,
+     "untested": 8,
+     "unmeasured": true,
+     "score": null,
      "p50_ms": null
     }
    },
@@ -467,53 +467,52 @@
      {
       "id": "riyad-1053",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "bulugh-453",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "bulugh-381",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-214",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "riyad-531",
-      "ok": 1,
-      "score": 1.0,
-      "ms": 7201
+      "ok": 0,
+      "why": "quota"
      },
      {
       "id": "riyad-1388",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "bulugh-251",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      },
      {
       "id": "p274f1526/25",
       "ok": 0,
-      "why": "empty"
+      "why": "quota"
      }
     ],
     "agg": {
      "n": 8,
-     "ok": 1,
-     "fail": 7,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.125,
-     "p50_ms": 7201
+     "ok": 0,
+     "fail": 0,
+     "untested": 8,
+     "unmeasured": true,
+     "score": null,
+     "p50_ms": null
     }
    },
    "summary": {
@@ -521,51 +520,51 @@
      {
       "id": "riyad-190",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      },
      {
       "id": "bulugh-789",
       "ok": 0,
-      "why": "http502"
+      "why": "quota"
      },
      {
       "id": "riyad-1439",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      },
      {
       "id": "riyad-1168",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      },
      {
       "id": "riyad-209",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      },
      {
       "id": "riyad-574",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      },
      {
       "id": "p2d64fddf/22",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      },
      {
       "id": "bulugh-1041",
       "ok": 0,
-      "why": "no-judge"
+      "why": "quota"
      }
     ],
     "agg": {
      "n": 8,
      "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
+     "fail": 0,
+     "untested": 8,
+     "unmeasured": true,
+     "score": null,
      "p50_ms": null
     }
    },
@@ -574,7 +573,7 @@
      {
       "id": "cl0",
       "ok": 0,
-      "why": "no-number"
+      "why": "quota"
      },
      {
       "id": "cl1",
@@ -615,8 +614,8 @@
     "agg": {
      "n": 8,
      "ok": 0,
-     "fail": 1,
-     "untested": 7,
+     "fail": 0,
+     "untested": 8,
      "unmeasured": true,
      "score": null,
      "p50_ms": null
@@ -811,818 +810,6 @@
      "untested": 4,
      "unmeasured": true,
      "score": null,
-     "p50_ms": null
-    }
-   }
-  },
-  "or/nemotron-3-ultra-550b:free": {
-   "tashkeel": {
-    "rows": [
-     {
-      "id": "riyad-1354",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-1043",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-116",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-761",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-520",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-802",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-990",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1175",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "ocrfix": {
-    "rows": [
-     {
-      "id": "riyad-1053",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-453",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-381",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-214",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-531",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1388",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-251",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "p274f1526/25",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "summary": {
-    "rows": [
-     {
-      "id": "riyad-190",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-789",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1439",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1168",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-209",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-574",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "p2d64fddf/22",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-1041",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "classify": {
-    "rows": [
-     {
-      "id": "cl0",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl1",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl2",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl6",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl7",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "audit": {
-    "rows": [
-     {
-      "id": "riyad-1528",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "p24c16cf5/20",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "pd1dfedcc/17",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-855",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-615",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-381",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-1098",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-137",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "check": {
-    "rows": [
-     {
-      "id": "ck0",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck1",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck2",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck3",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck4",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck5",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck6",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck7",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "index": {
-    "rows": [
-     {
-      "id": "riyad-785",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-524",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-717",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1442",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-937",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-554",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-908",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-318",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "testdata": {
-    "rows": [
-     {
-      "id": "td0",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "td1",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "td2",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "td3",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 4,
-     "ok": 0,
-     "fail": 4,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   }
-  },
-  "or/gemma-4-31b:free": {
-   "tashkeel": {
-    "rows": [
-     {
-      "id": "riyad-1354",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-1043",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-116",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-761",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-520",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-802",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-990",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1175",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "ocrfix": {
-    "rows": [
-     {
-      "id": "riyad-1053",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-453",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-381",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-214",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-531",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1388",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-251",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "p274f1526/25",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "summary": {
-    "rows": [
-     {
-      "id": "riyad-190",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-789",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1439",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1168",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-209",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-574",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "p2d64fddf/22",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-1041",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "classify": {
-    "rows": [
-     {
-      "id": "cl0",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl1",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl2",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl6",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "cl7",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "audit": {
-    "rows": [
-     {
-      "id": "riyad-1528",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "p24c16cf5/20",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "pd1dfedcc/17",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-855",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-615",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-381",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-1098",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-137",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "check": {
-    "rows": [
-     {
-      "id": "ck0",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck1",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck2",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck3",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck4",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck5",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck6",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "ck7",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "index": {
-    "rows": [
-     {
-      "id": "riyad-785",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-524",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-717",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-1442",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-937",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-554",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "riyad-908",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "bulugh-318",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "testdata": {
-    "rows": [
-     {
-      "id": "td0",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "td1",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "td2",
-      "ok": 0,
-      "why": "http400"
-     },
-     {
-      "id": "td3",
-      "ok": 0,
-      "why": "http400"
-     }
-    ],
-    "agg": {
-     "n": 4,
-     "ok": 0,
-     "fail": 4,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
      "p50_ms": null
     }
    }
