@@ -2574,3 +2574,4 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 :root[data-skin=wine][data-theme=dark]{--ac:#d98a98}
 :root[data-skin=sage]:not([data-theme=dark]){--bg:#e6eee6;--sf:#f3f7f2;--ink:#1c2a22;--mut:#4d5f54;--line:#c9d6cb;--ac:#3c6e57;--gold:#a88a45;--gold-t:#8a6f2f;--pg:#eef3ec;--pgink:#1c2a22}
 :root[data-skin=sage][data-theme=dark]{--ac:#7fae94}
+.talastreak{background:#ffedd5;color:#c2410c;border-radius:999px;padding:4px 14px;display:inline-block;font-weight:700;margin:4px 0}
