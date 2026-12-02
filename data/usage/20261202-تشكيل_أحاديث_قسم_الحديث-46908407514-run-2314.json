@@ -1,0 +1,1 @@
+{"workflow": "تشكيل أحاديث قسم الحديث", "run": "46908407514", "at": "2026-12-02T15:03Z", "total": 55, "ok": 0, "by_model_status": {"gemini-3-flash-preview|429": 9, "gemini-flash-latest|429": 9, "gemini-3.5-flash|429": 9, "gemini-3.8-flash|429": 9, "gemini-3.7-flash|429": 9, "gemini-3.6-flash|429": 9, "gemini-3-flash-preview|503": 1}}
