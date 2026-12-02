@@ -275,12 +275,15 @@ def tashkeel_page(src, slot):
         return None
     # التدقيق بمحرك مستقل عن الأول
     rev, m2 = None, ""
+    if STATS.get("revfail", 0) >= 3 and m1 == "CATT-EO":  # حصة Gemini نفدت: لا نضيّع ساعة في مراجعات مرفوضة (قياس ٢ ديسمبر: ٣٨ دقيقة لـ٤٠ صفحة)
+        return d1, m1, ""
     if GHM and m1 != GHM_MODEL and len(d1) < 6000:
         rev, m2 = call("ghm", P2 + d1), GHM_MODEL
     if rev is None and GKEYS:
         rev, m2 = call("pro", P2 + d1, slot), PRO
     if rev is None and GKEYS:  # مراجعة ثانية مستقلة بالنموذج نفسه بتعليمات المدقق
         rev, m2 = call("g", P2 + d1, slot + 1), GMODEL + "/مراجعة"
+    STATS["revfail"] = 0 if rev else STATS.get("revfail", 0) + 1
     if rev:
         d2, r2 = transfer(src, clean_out(rev))
         if r2 >= max(0.8, r1 - 0.05) and diac_ratio(d2) >= diac_ratio(d1) * 0.85:
