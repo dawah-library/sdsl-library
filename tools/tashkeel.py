@@ -273,6 +273,19 @@ def tashkeel_page(src, slot):
         log("  تطابق ضعيف بعد التشكيل (%.0f%%)" % (r1 * 100))
         ERRS.append("تطابق ضعيف %.0f%%: %s" % (r1 * 100, clean_out(first)[:120].replace("\n", " ")))
         return None
+    if m1 == "CATT-EO":  # مدقق ثانٍ مجاني بلا حصة: Tashkeel-v3؛ الأدق قياسًا فنعتمد مخرجه حيث ثبتت الحروف، ونسجّل نسبة اتفاقه مع CATT
+        try:
+            v = catt_engine.v3_text(src)
+        except Exception:
+            v = None
+        if v is not None:
+            dv, rv = transfer(src, clean_out(v))
+            if rv >= max(0.8, r1 - 0.05) and diac_ratio(dv) >= diac_ratio(d1) * 0.85:
+                a, b = d1.split(), dv.split()
+                agree = sum(1 for x, y in zip(a, b) if x == y) / max(1, min(len(a), len(b)))
+                STATS["v3"] = STATS.get("v3", 0) + 1
+                STATS["agree_sum"] = STATS.get("agree_sum", 0) + agree
+                return dv, m1, "Tashkeel-v3 (اتفاق %d%%)" % round(agree * 100)
     # التدقيق بمحرك مستقل عن الأول
     rev, m2 = None, ""
     if GHM and m1 != GHM_MODEL and len(d1) < 6000:
