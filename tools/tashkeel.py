@@ -236,6 +236,14 @@ P2 = """أنت مدقق لغوي خبير في النحو والصرف. فيما
 """
 
 
+def _catt_on():
+    try:
+        import catt_engine
+        return catt_engine.enabled()
+    except ImportError:
+        return False
+
+
 def clean_out(t):
     t = re.sub(r"^```[a-z]*\s*|\s*```$", "", t.strip())
     return t
@@ -243,8 +251,18 @@ def clean_out(t):
 
 def tashkeel_page(src, slot):
     """يشكّل صفحة ويدققها؛ يعيد (النص المشكول، المحرك، المدقق) أو None."""
-    first = call("g", P1 + src, slot) if GKEYS else None
-    m1 = GMODEL
+    first, m1 = None, GMODEL
+    try:
+        import catt_engine  # CATT-EO أولًا (مجاني بلا حصة)؛ Gemini احتياط إن غاب أو فشل
+        if catt_engine.enabled():
+            first = catt_engine.diacritize_text(src)
+            if first is not None:
+                m1 = "CATT-EO"
+                STATS["catt"] = STATS.get("catt", 0) + 1
+    except ImportError:
+        pass
+    if first is None and GKEYS:
+        first, m1 = call("g", P1 + src, slot), GMODEL
     if first is None and GHM:
         first, m1 = call("ghm", P1 + src), GHM_MODEL
     if first is None:
@@ -308,7 +326,7 @@ def main():
         return
     budget = MAX_PAGES
     for bid in order:
-        if budget <= 0 or left() < 300 or (len(EXH) >= len(GKEYS) + (1 if GHM else 0) and GKEYS):
+        if budget <= 0 or left() < 300 or (len(EXH) >= len(GKEYS) + (1 if GHM else 0) and GKEYS and not _catt_on()):
             break
         sh = shard(bid)
         if not sh or not sh.get("pages"):
@@ -340,11 +358,11 @@ def main():
 
         def work(job):
             n, i = job
-            if left() < 240 or (GKEYS and len(EXH) >= len(GKEYS) + (1 if GHM else 0)):
+            if left() < 240 or (GKEYS and len(EXH) >= len(GKEYS) + (1 if GHM else 0) and not _catt_on()):
                 return i, None  # نفدت حصص كل المحركات: لا نضيّع الوقت بطلبات مرفوضة
             return i, tashkeel_page(pages[i], n)  # الحواشي تُشكَّل مع الصفحة
 
-        workers = max(1, min(8, len(GKEYS) * 2 + (2 if GHM else 0)))
+        workers = max(1, min(8, len(GKEYS) * 2 + (2 if GHM else 0))) if not _catt_on() else 4
         with cf.ThreadPoolExecutor(workers) as ex:
             for i, r in ex.map(work, list(enumerate(todo))):
                 if not r:
