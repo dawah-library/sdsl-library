@@ -1043,7 +1043,7 @@
 "scripts": 16,
 "deferred": 15,
 "js_kb": 753,
-"app_kb": 603,
+"app_kb": 604,
 "fonts": 6,
 "services": 124,
 "seo_internal": false,
@@ -1058,7 +1058,7 @@
 "server_search": false,
 "workflows": 116,
 "api": 14,
-"sw": "sdsl-v514",
+"sw": "sdsl-v515",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
