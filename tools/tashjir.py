@@ -82,9 +82,38 @@ GHM_MODELS = [m for m in os.environ.get("GHM_MODELS", "openai/gpt-4.1,openai/gpt
 GHM_EXH = set()
 
 
+AIGW_FB = os.environ.get("AIGW_FALLBACK", "0") == "1"  # اختياري لكل مهمة؛ مغلق افتراضيًا (mawsua وغيرها لا تتأثر)
+AIGW_STAT = {"ok": 0, "bad": 0}
+
+
+def aigw_fallback(prompt):
+    """بديل مجاني عند نفاد Gemini: بوابة aigw (Groq وCloudflare Workers AI). المخرج JSON مسودة، وتبقى بوابات التحقق في المستدعي (اقتباس حرفي، صحة الصفحات...).
+    حدودها المجانية لها سقف يومي ودقيقي أيضًا؛ وعند أول 429 تتوقف البوابة عن ضغط الحصة (aigw.STOP)."""
+    if not AIGW_FB:
+        return None
+    try:
+        import aigw
+    except Exception:
+        return None
+    if getattr(aigw, "STOP", False):
+        return None
+    p = prompt if len(prompt) <= 24000 else prompt[:23000] + "\n…"
+    out, prov, model = aigw.call("general", "أنت مساعد دقيق. أخرج JSON صالحًا فقط بلا شرح ولا أسوار شيفرة.", p, max_tokens=6000)
+    if not out:
+        return None
+    try:
+        r = json.loads(re.sub(r"^```json|```$", "", out.strip()))
+    except ValueError:
+        AIGW_STAT["bad"] += 1
+        return None
+    AIGW_STAT["ok"] += 1
+    print("  بديل aigw:", prov, model, flush=True)
+    return r
+
+
 def ghm(prompt):
     if not GHM_TOKEN:
-        return None
+        return aigw_fallback(prompt)
     p = prompt if len(prompt) <= 14000 else prompt[:13000] + "\n…"
     for m in GHM_MODELS:
         if m in GHM_EXH:

@@ -45,7 +45,7 @@ def main():
         fp = os.path.join(OUT, "%d.json" % s)
         if os.path.exists(fp) and not only: continue
         if made >= MAX or time.time() > T.DEADLINE[0]: break
-        if len(T.EXH) >= max(1, len(T.KEYS) // 2): print("ضاقت الحصة؛ يُستكمل غدًا"); break
+        if len(T.EXH) >= max(1, len(T.KEYS) // 2) and not T.AIGW_FB: print("ضاقت الحصة؛ يُستكمل غدًا"); break
         ay = [a.replace("\ufeff", "") for a in sura["ayat"]]; n = len(ay)
         tf = jl(os.path.join(Q, "tafsir", "saddi", "%d.json" % s), None)
         tt = ""
