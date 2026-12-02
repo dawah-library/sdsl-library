@@ -56,7 +56,7 @@ const OUTR = (() => {
   async function products(w, b) {
     const id = b.id, has = (o, k) => o && Object.prototype.hasOwnProperty.call(o, k), head = async u => { try { return (await fetch(u, { method: "HEAD" })).ok; } catch (e) { return false; } };
     const [su, ku, tj, vi, tr, qa, qz, au] = await Promise.all([getJ("data/summ/_list.json"), getJ("data/kurrasa/_list.json"), getJ("data/tashjir/_list.json"), getJ("data/video/_list.json"), getJ("data/tr/index.json"),
-      head("data/qa/" + id + ".json"), w.quiz ? true : head("data/quizzes/" + id + ".json"), typeof AUDIO !== "undefined" ? AUDIO.load().catch(() => ({})) : {}]);
+      head(typeof QA !== "undefined" ? QA.raw(id + ".json") : "data/qa/" + id + ".json"), w.quiz ? true : head("data/quizzes/" + id + ".json"), typeof AUDIO !== "undefined" ? AUDIO.load().catch(() => ({})) : {}]);
     const L = [["📖", "اقرأ الكتاب", "النص الكامل بفهرسه وترقيم المطبوع", "#/book/" + id + "/1", 1]];
     if (typeof AUDIO !== "undefined" && AUDIO.ready(au[id])) L.push(["🎧", "الكتاب المسموع", au[id].d ? "نحو " + toAr(Math.round(au[id].d / 60)) + " دقيقة استماع" : "استمع إليه كاملًا", "#/audio/" + id]);
     if (has(su, id)) L.push(["🧾", "خلاصة الكتاب", "اختصار فصوله بمستويات متعددة", "#/summary?b=" + encodeURIComponent(id) + "&r=20"]);
