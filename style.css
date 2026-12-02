@@ -2539,3 +2539,6 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .hs{flex:0 0 auto;flex-direction:row;align-items:baseline;gap:6px;padding:8px 14px;border-radius:999px;scroll-snap-align:start;white-space:nowrap}
 .hs b{font-size:1.1rem;line-height:1.2}
 .hs span{font-size:.8rem}
+
+/* كسرة «المِسبار» في خط الرقعة تقع على الميم وتفسد رسمها؛ تُرسم موضعةً خاصة تحت الميم. */
+.msbhero h2 .ks{position:relative}.msbhero h2 .ks::after{content:"";position:absolute;left:50%;bottom:-.02em;width:.2em;height:.05em;margin-left:-.02em;background:currentColor;border-radius:.05em;transform:rotate(-25deg)}
