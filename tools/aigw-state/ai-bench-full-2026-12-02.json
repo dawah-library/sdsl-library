@@ -2,97 +2,96 @@
  "seed": 20261202,
  "at": "2026-12-02",
  "engines": {
-  "gemini/gemini-flash-latest": {
-   "classify": {
+  "or/baidu/ernie-5.5-flash-preview:free": {
+   "tashkeel": {
     "rows": [
      {
-      "id": "cl0",
-      "ok": 0,
-      "why": "quota"
+      "id": "riyad-1354",
+      "ok": 1,
+      "score": 0.422680412371134,
+      "ms": 4355
      },
      {
-      "id": "cl1",
-      "ok": 0,
-      "why": "quota"
+      "id": "bulugh-1043",
+      "ok": 1,
+      "score": 0.39215686274509803,
+      "ms": 8274
      },
      {
-      "id": "cl2",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "quota"
+      "id": "bulugh-116",
+      "ok": 1,
+      "score": 0.4105960264900662,
+      "ms": 6497
      }
     ],
     "agg": {
-     "n": 6,
-     "ok": 0,
+     "n": 3,
+     "ok": 3,
      "fail": 0,
-     "untested": 6,
-     "unmeasured": true,
-     "score": null,
-     "p50_ms": null
+     "untested": 0,
+     "unmeasured": false,
+     "score": 0.4085,
+     "p50_ms": 6497
     }
-   }
-  },
-  "groq/openai/gpt-oss-120b": {
-   "classify": {
+   },
+   "ocrfix": {
     "rows": [
      {
-      "id": "cl0",
+      "id": "riyad-1053",
       "ok": 0,
-      "why": "no-number"
+      "why": "empty"
      },
      {
-      "id": "cl1",
-      "ok": 0,
-      "why": "quota"
+      "id": "bulugh-453",
+      "ok": 1,
+      "score": 0.8528138528138528,
+      "ms": 2972
      },
      {
-      "id": "cl2",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "quota"
+      "id": "bulugh-381",
+      "ok": 1,
+      "score": 0.9863945578231292,
+      "ms": 7495
      }
     ],
     "agg": {
-     "n": 6,
-     "ok": 0,
+     "n": 3,
+     "ok": 2,
      "fail": 1,
-     "untested": 5,
+     "untested": 0,
+     "unmeasured": false,
+     "score": 0.6131,
+     "p50_ms": 7495
+    }
+   },
+   "summary": {
+    "rows": [
+     {
+      "id": "riyad-190",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "bulugh-789",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "riyad-1439",
+      "ok": 0,
+      "why": "quota"
+     }
+    ],
+    "agg": {
+     "n": 3,
+     "ok": 0,
+     "fail": 0,
+     "untested": 3,
      "unmeasured": true,
      "score": null,
      "p50_ms": null
     }
-   }
-  },
-  "cf/@cf/qwen/qwen3.8-27b": {
+   },
    "classify": {
     "rows": [
      {
@@ -131,6 +130,138 @@
      "ok": 0,
      "fail": 0,
      "untested": 6,
+     "unmeasured": true,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "audit": {
+    "rows": [
+     {
+      "id": "riyad-1528",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "p24c16cf5/20",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "pd1dfedcc/17",
+      "ok": 0,
+      "why": "quota"
+     }
+    ],
+    "agg": {
+     "n": 3,
+     "ok": 0,
+     "fail": 0,
+     "untested": 3,
+     "unmeasured": true,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "check": {
+    "rows": [
+     {
+      "id": "ck0",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck1",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck2",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck3",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck4",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck5",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck6",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ck7",
+      "ok": 0,
+      "why": "quota"
+     }
+    ],
+    "agg": {
+     "n": 8,
+     "ok": 0,
+     "fail": 0,
+     "untested": 8,
+     "unmeasured": true,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "index": {
+    "rows": [
+     {
+      "id": "riyad-785",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "bulugh-524",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "bulugh-717",
+      "ok": 0,
+      "why": "quota"
+     }
+    ],
+    "agg": {
+     "n": 3,
+     "ok": 0,
+     "fail": 0,
+     "untested": 3,
+     "unmeasured": true,
+     "score": null,
+     "p50_ms": null
+    }
+   },
+   "testdata": {
+    "rows": [
+     {
+      "id": "td0",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "td1",
+      "ok": 0,
+      "why": "quota"
+     }
+    ],
+    "agg": {
+     "n": 2,
+     "ok": 0,
+     "fail": 0,
+     "untested": 2,
      "unmeasured": true,
      "score": null,
      "p50_ms": null
