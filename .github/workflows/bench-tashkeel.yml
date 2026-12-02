@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        eng: [v3, catt_eo, catt_ed]
+        eng: [v3, t50m]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

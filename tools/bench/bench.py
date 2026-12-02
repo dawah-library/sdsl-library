@@ -52,9 +52,26 @@ if __name__ == "__main__":
         import torch
         from transformers import AutoModel, AutoTokenizer
         torch.set_num_threads(4)
-        mid = "ahmedsamirtarjama/Tashkeel-v3"
+        mid = "gyoom-sa/Tashkeel-v3"  # نسخة غير مقيَّدة (Apache-2.0) من الأصل المقيَّد
         tk = AutoTokenizer.from_pretrained(mid, trust_remote_code=True); m = AutoModel.from_pretrained(mid, trust_remote_code=True).eval()
         run("Tashkeel-v3", lambda xs: m.diacritize(xs, tokenizer=tk, device=torch.device("cpu"), batch_size=16))
+    elif which == "t50m":
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        torch.set_num_threads(4)
+        mid = "ahmedsamirtarjama/Tashkeel-50M"
+        tk = AutoTokenizer.from_pretrained(mid); tk.padding_side = "left"
+        if tk.pad_token is None: tk.pad_token = tk.eos_token
+        m = AutoModelForCausalLM.from_pretrained(mid, torch_dtype=torch.float32).eval()
+        def f(xs):
+            res = []
+            for x in xs:
+                inp = tk("قم بتشكيل هذة الجمله : %s\n" % x, return_tensors="pt")
+                with torch.inference_mode():
+                    o = m.generate(**inp, max_new_tokens=min(512, len(x) * 3 + 20), do_sample=False, pad_token_id=tk.pad_token_id)
+                res.append(tk.decode(o[0][inp["input_ids"].shape[1]:], skip_special_tokens=True).strip())
+            return res
+        run("Tashkeel-50M", f)
     elif which in ("catt_eo", "catt_ed"):
         from catt_tashkeel import CATTEncoderOnly, CATTEncoderDecoder
         m = CATTEncoderOnly() if which == "catt_eo" else CATTEncoderDecoder()
