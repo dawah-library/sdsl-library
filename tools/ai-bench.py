@@ -129,6 +129,13 @@ SYS_SUM = "أنت ملخص علمي. لخّص النص التالي في فقر�
 SYS_JUDGE = "أنت محكم لغوي. قيّم جودة التلخيص التالي للنص الأصلي من 1 إلى 5 (الأمانة للمعنى، الإيجاز، سلامة اللغة). أجب بصيغة JSON فقط: {\"score\": N, \"why\": \"سبب موجز\"}."
 
 
+def _why(e):
+    """429 = حصة مستنفدة (انقطاع لا ضعف جودة): تُسجَّل «quota» وتُستثنى من الدرجة، فلا يُحكم على نموذج من انقطاع حصته."""
+    if isinstance(e, urllib.error.HTTPError) and e.code == 429: return "quota"
+    if isinstance(e, TimeoutError): return "budget"
+    return type(e).__name__
+
+
 def run_tashkeel(eng, items):
     p, m = eng; rows = []
     for gid, gold in items:
@@ -149,7 +156,7 @@ def run_tashkeel(eng, items):
             n = min(len(gu), len(ou)); same = sum(1 for i in range(n) if gu[i] == ou[i])
             rows.append({"id": gid, "ok": 1, "score": same / n if n else 0, "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": gid, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -167,7 +174,7 @@ def run_ocrfix(eng, items):
             score = difflib.SequenceMatcher(None, base, out.strip()).ratio()
             rows.append({"id": gid, "ok": 1, "score": score, "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": gid, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -193,7 +200,7 @@ def run_summary(eng, items):
                 rows.append({"id": gid, "ok": 0, "why": "no-judge"}); continue
             rows.append({"id": gid, "ok": 1, "score": sum(scores) / len(scores), "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": gid, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -238,7 +245,7 @@ def run_classify(eng, items):
             k = int(mm.group(0)) - 1
             rows.append({"id": "cl%d" % i, "ok": 1, "score": 1.0 if 0 <= k < len(ids) and ids[k] == tid else 0.0, "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": "cl%d" % i, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": "cl%d" % i, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -258,7 +265,7 @@ def run_audit(eng, items):
             if "DIFF" not in w and "SAME" not in w: rows.append({"id": gid, "ok": 0, "why": "bad-format"}); continue
             rows.append({"id": gid, "ok": 1, "score": 1.0 if (("DIFF" in w) == changed) else 0.0, "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": gid, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -282,7 +289,7 @@ def run_check(eng, items):
             pred_bad = "INVALID" in w
             rows.append({"id": "ck%d" % i, "ok": 1, "score": 1.0 if pred_bad == bad else 0.0, "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": "ck%d" % i, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": "ck%d" % i, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -302,7 +309,7 @@ def run_index(eng, items):
             tp = len(got & truth); pr = tp / len(got) if got else 0; rc = tp / len(truth) if truth else 1
             rows.append({"id": gid, "ok": 1, "score": (2 * pr * rc / (pr + rc)) if pr + rc else 0.0, "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": gid, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": gid, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -320,7 +327,7 @@ def run_testdata(eng, items):
                 if isinstance(x, dict) and isinstance(x.get("ok"), str) and isinstance(x.get("bad"), str) and x["ok"] != x["bad"] and 6 <= len(x["ok"].split()) <= 12: good += 1
             rows.append({"id": "td%d" % i, "ok": 1, "score": min(good, 5) / 5 * (1.0 if len(arr) == 5 else 0.6), "ms": int((time.time() - t0) * 1000)})
         except Exception as e:
-            rows.append({"id": "td%d" % i, "ok": 0, "why": type(e).__name__})
+            rows.append({"id": "td%d" % i, "ok": 0, "why": _why(e)})
     return rows
 
 
@@ -342,9 +349,13 @@ def rel_score(task, per_engine):
 
 def agg(rows):
     ok = [r for r in rows if r.get("ok")]
+    q = [r for r in rows if r.get("why") in ("quota", "budget")]  # غير مقيس: حصة مستنفدة أو انتهت ميزانية التشغيل
+    real = [r for r in rows if not r.get("ok") and r.get("why") not in ("quota", "budget")]  # فشل جودة حقيقي
     ms = sorted(r["ms"] for r in ok if "ms" in r)
-    return {"n": len(rows), "ok": len(ok), "fail": len(rows) - len(ok),
-            "score": round(sum(r["score"] for r in ok) / len(ok), 4) if ok else None,
+    meas = len(ok) + len(real)
+    unmeasured = len(q) * 2 > len(rows) or meas == 0  # أغلب العناصر انقطعت: لا حكم
+    return {"n": len(rows), "ok": len(ok), "fail": len(real), "quota": len(q), "unmeasured": unmeasured,
+            "score": (round(sum(r["score"] for r in ok) / meas, 4) if meas and not unmeasured else None),
             "p50_ms": ms[len(ms) // 2] if ms else None}
 
 
@@ -383,11 +394,11 @@ def main():
     lines = ["# قياس المحركات المجانية مقابل Gemini — %s" % day, "",
              "العينة ثابتة (بذرة %d). الدرجة في ai-bench.json نسبة إلى مرجع gemini-flash-latest (=1)؛ القبول عند البوابة ≥ 0.8." % SEED, ""]
     for t in tasks:
-        lines += ["## %s" % t, "", "| المحرك | نجح/المجموع | الدرجة الخام | النسبة للمرجع | p50 (مللي ث) |", "|---|---|---|---|---|"]
+        lines += ["## %s" % t, "", "| المحرك | نجح/المجموع | حصة مستنفدة | الدرجة الخام | النسبة للمرجع | p50 (مللي ث) |", "|---|---|---|---|---|---|"]
         relmap = {("%s/%s" % (p, m)): s for p, m, s in gate.get(t, [])}
         for key, d in res["engines"].items():
             g = d.get(t, {}).get("agg") or {}
-            lines.append("| %s | %s/%s | %s | %s | %s |" % (key, g.get("ok", "-"), g.get("n", "-"), g.get("score", "-"), relmap.get(key, "-"), g.get("p50_ms", "-")))
+            lines.append("| %s | %s/%s | %s | %s | %s | %s |" % (key, g.get("ok", "-"), g.get("n", "-"), ("غير مقيس" if g.get("unmeasured") else g.get("quota", 0)), g.get("score", "-"), relmap.get(key, "-"), g.get("p50_ms", "-")))
         lines.append("")
     mp = "tools/aigw-state/ai-bench-%s.md" % day
     open(mp, "w").write("\n".join(lines))
