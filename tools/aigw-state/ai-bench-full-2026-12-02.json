@@ -53,7 +53,7 @@
      {
       "id": "cl0",
       "ok": 0,
-      "why": "quota"
+      "why": "no-number"
      },
      {
       "id": "cl1",
@@ -84,8 +84,8 @@
     "agg": {
      "n": 6,
      "ok": 0,
-     "fail": 0,
-     "untested": 6,
+     "fail": 1,
+     "untested": 5,
      "unmeasured": true,
      "score": null,
      "p50_ms": null
