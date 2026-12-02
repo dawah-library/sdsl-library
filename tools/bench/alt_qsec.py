@@ -6,7 +6,7 @@ os.environ["AIGW_FALLBACK"] = "1"
 sp = importlib.util.spec_from_file_location("qs", os.path.join(ROOT, "tools", "quran-sections.py")); qs = importlib.util.module_from_spec(sp); sp.loader.exec_module(qs)
 import tashjir as T, aigw
 qs_ = json.load(open(os.path.join(ROOT, "data", "quran", "uthmani.json"), encoding="utf-8"))["suras"]
-S = [int(x) for x in os.environ.get("ALT_SURAS", "67,78,87,93,103,108,112,113").split(",")]
+S = [int(x) for x in os.environ.get("ALT_SURAS", "13,14,30,31,32,34,35,41,42,44").split(",")]
 tot = ok = 0; P = R = 0; nb = 0; ng = 0; secs = 0
 for s in S:
     g = qs.jl(os.path.join(qs.OUT, "%d.json" % s))
