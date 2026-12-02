@@ -1,28 +1,6 @@
-# مطابقة النسخ المصورة بالنصية — 2026-12-02 05:05
+# مطابقة النسخ المصورة بالنصية — 2026-12-02 08:48
 
-## أخلاق العلماء
-- تعذر: max() iterable argument is empty
-
-## عمدة الفقه
-- تعذر: max() iterable argument is empty
-
-## صحيح البخاري
-- تعذر: max() iterable argument is empty
-
-## رياض الصالحين
-- تعذر: max() iterable argument is empty
-
-## بلوغ المرام من أدلة الأحكام
-- تعذر: max() iterable argument is empty
-
-## ألفية ابن مالك
-- تعذر: max() iterable argument is empty
-
-## الأدب المفرد
-- تعذر: max() iterable argument is empty
-
-## سنن ابن ماجه
-- تعذر: max() iterable argument is empty
-
-## جامع بيان العلم وفضله
-- تعذر: max() iterable argument is empty
+## المفردات في غريب القرآن (mufradat)
+- صفحات النص 882، المصورة 1008، متوسط التطابق 8٪، إزاحة غالبة -9
+- صفحات لا تشبه صورتها: 820
+- التصحيح: خريطة صفحات (722 صفحة خارج الترتيب البسيط)؛ 820 صفحة لا تشبه صورتها ← إعادة القراءة
