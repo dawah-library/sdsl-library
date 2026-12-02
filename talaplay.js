@@ -68,6 +68,7 @@ const TPLAY = (() => {
     ["rawi", "راوي الحديث", "من الصحابي الذي روى هذا الحديث؟", "👤"],
     ["sura", "من أي سورة؟", "اقرأ الآية من جزء عمّ واعرف سورتها", "🕌"],
     ["nazm", "أكمل البيت", "من «تحفة الأطفال» في التجويد: اختر تكملة البيت", "🎵"],
+    ["suracount", "عدّ الآيات", "كم آية في هذه السورة من جزء عمّ؟", "🧮"],
     ["exer", "مسابقة دروس الأساس والبنيان", "أسئلة اختيار من دروس الأساس والبنيان بإجاباتها المعتمدة", "📚"],
     // ألعاب لغوية (ولمتعلمي العربية من غير الناطقين بها): إجاباتها من نصوص المكتبة نفسها
     ["gharib", "معنى الكلمة", "كلمات من جزء عمّ ومعناها من «السراج في غريب القرآن»", "📘"],
@@ -164,11 +165,33 @@ const TPLAY = (() => {
     const L = (((await getj("data/tala-riddles.json")) || {}).items || []).filter(x => x.q && x.a && (x.w || []).length >= 2 && (!(x.k || []).length || x.k.includes(k)));
     return mix(L).slice(0, n).map(x => mk(x.q, x.a, x.w.slice(0, 3), { sub: (LZC[x.c] || "🧠 لغز") + " — فكّر جيدًا:", why: x.why || "", tag: "🧠" }));
   }
-  const GEN = { lughz: genLughz, hadith: genHadith, rawi: genRawi, sura: genSura, nazm: genNazm, exer: genExer, gharib: genGharib, haraka: genHaraka, tartib: genTartib, jarr: genJarr };
+  async function genSuraCount(k, n) {
+    const Q = (await getj("data/quran/quran.json")) || { suras: [] }, am = Q.suras.filter(s => s.n >= (k === "t1" ? 100 : 78));
+    if (am.length < 4) return []; const out = [];
+    const nm = x => { const w = String(x.name).trim().split(/\s+/); return /^سو?رة$/.test(w[0].replace(/[\u064B-\u0652]/g, "")) ? w.slice(1).join(" ") : x.name; };
+    for (const s of mix(am)) { const c = s.ayat.length, ds = [...new Set([c - 2, c - 1, c + 1, c + 2].filter(d => d > 0 && d !== c))];
+      const wr = mix(ds).slice(0, 3).map(d => AR(d) + (d >= 3 && d <= 10 ? " آيات" : " آية"));
+      out.push(mk("سورة " + nm(s), AR(c) + (c >= 3 && c <= 10 ? " آيات" : " آية"), wr, { sub: "كم عدد آيات هذه السورة كما في المصحف؟", why: "سورة " + nm(s) + " آياتها " + AR(c) + "، وهي السورة " + AR(s.n) + " في ترتيب المصحف.", link: "#/mushaf/" + s.n, tag: "🧮" }));
+      if (out.length >= n) break; }
+    return out;
+  }
+  const GEN = { lughz: genLughz, hadith: genHadith, rawi: genRawi, sura: genSura, nazm: genNazm, exer: genExer, gharib: genGharib, haraka: genHaraka, tartib: genTartib, jarr: genJarr, suracount: genSuraCount };
   async function mixed(k, n, ctx) {
     const parts = await Promise.all([genHadith(k, 3), genSura(k, 3), genRawi(k, 2), genNazm(k, k === "t1" ? 0 : 2), genExer(k, 2), genGharib(k, 2), genHaraka(k, k === "t1" ? 0 : 1), genJarr(k, k === "t1" ? 0 : 1), genLughz(k, 2)]);
     return mix(parts.flat().concat(fromQZ(ctx.qz, 3))).slice(0, n);
   }
+
+  // سلسلة أيام مسابقة اليوم المتتالية (تشجيع الاستمرار): تُحسب من سجل daily بصيغة "YYYY-MM-DDtN"
+  function dayStreak() {
+    const D = (S.tala && S.tala.daily) || {}; if (!Object.keys(D).length) return 0;
+    const days = new Set(Object.keys(D).map(x => x.slice(0, 10)));
+    const d = new Date(); let n = 0;
+    const key = t => t.toISOString().slice(0, 10);
+    if (!days.has(key(d))) d.setUTCDate(d.getUTCDate() - 1); // لم يلعب اليوم بعد: تُحسب السلسلة حتى أمس
+    while (days.has(key(d))) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+    return n;
+  }
+  const MILE = { 3: 2, 7: 4, 14: 7, 30: 15 };
 
   // ---------- المحرّك ----------
   let G = null, CTX = null, TM = null;
@@ -219,12 +242,13 @@ const TPLAY = (() => {
   function finish() {
     clearInterval(TM); const n = G.end ? G.i : G.L.length, sc = G.s, r = n ? sc / n : 0, stars = G.end ? Math.min(5, Math.floor(sc / 3)) : r >= .9 ? 3 : r >= .6 ? 2 : sc ? 1 : 0;
     if (stars) CTX.star(stars); TSFX.done(stars > 0);
-    const T = S.tala = S.tala || { stars: 0, done: {} }; if (G.g === "daily") { T.daily = T.daily || {}; T.daily[G.day + G.k] = sc; }
+    const T = S.tala = S.tala || { stars: 0, done: {} }; let mileN = 0, mileB = 0;
+    if (G.g === "daily") { T.daily = T.daily || {}; T.daily[G.day + G.k] = sc; mileN = dayStreak(); mileB = MILE[mileN] || 0; if (mileB) CTX.star(mileB); }
     T.best = T.best || {}; const bk = G.g + G.k, best = T.best[bk] || 0, nb = sc > best; if (nb) T.best[bk] = sc; saveS();
     view(CTX.head(name(G.g), true) + `<div class="tpwin"><div class="tpbig">${r >= .9 || (G.end && sc >= 12) ? "🏆" : r >= .6 || (G.end && sc >= 6) ? "🥈" : "🌱"}</div><h2>${G.end ? "انتهى السباق!" : "انتهت الجولة!"}</h2>${stars ? `<p class="tpcongrats">${esc(TSFX.text("done"))}</p>` : ""}
-      <p class="tpscore">${AR(sc)} ${G.end ? "إجابة صحيحة في دقيقة" : "من " + AR(n)}</p><p>${"⭐".repeat(stars) || "حاول مرة أخرى، ستنجح بإذن الله!"}</p>${nb && best ? `<p class="tpfire">🎊 رقم قياسي جديد! (السابق ${AR(best)})</p>` : best && !nb ? `<p class="mut">أفضل نتيجة لك: ${AR(best)}</p>` : ""}
+      <p class="tpscore">${AR(sc)} ${G.end ? "إجابة صحيحة في دقيقة" : "من " + AR(n)}</p><p>${"⭐".repeat(stars) || "حاول مرة أخرى، ستنجح بإذن الله!"}</p>${G.g === "daily" && mileN >= 2 ? `<p class="tpfire">🔥 ${AR(mileN)} ${mileN === 2 ? "يومين" : mileN >= 11 ? "يومًا" : "أيام"} متتالية!${mileB ? ` مكافأة السلسلة: ${"⭐".repeat(Math.min(5, mileB))}` : ""}</p>` : ""}${nb && best ? `<p class="tpfire">🎊 رقم قياسي جديد! (السابق ${AR(best)})</p>` : best && !nb ? `<p class="mut">أفضل نتيجة لك: ${AR(best)}</p>` : ""}
       <div class="row" style="justify-content:center">${G.g !== "daily" ? `<a class="btn p" href="#/talaea/games?g=${G.g}&k=${G.k}&r=${Date.now()}">🔁 مرة أخرى</a>` : ""}<a class="btn" href="#/talaea/games">🌟 كل الألعاب</a></div></div></div>`);
   }
   document.addEventListener("click", e => { const el = e.target.closest("[data-act^=tp-]"); if (!el || !G) return; if (el.dataset.act === "tp-ans") answer(el); else if (el.dataset.act === "tp-next") { G.i++; draw(); } });
-  return { GAMES, has, run, font };
+  return { GAMES, has, run, font, streak: dayStreak };
 })();
