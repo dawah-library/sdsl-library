@@ -38,6 +38,14 @@ jobs:
     timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: تثبيت CATT-EO (مجاني، معالج فقط)
+        continue-on-error: true
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers sentencepiece onnxruntime numpy tqdm
+          pip install catt-tashkeel --no-deps
       - name: التشكيل
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

@@ -109,6 +109,23 @@ def run(todo, apply):
         part, size = [], 0
         while i < len(todo) and len(part) < 16 and size < 4500:  # دفعات أصغر: الرد المشكول نحو ضعف النص، والطويل كان يُقطع
             part.append(todo[i]); size += len(head_tail(todo[i][2])[0]); i += 1
+        try:
+            import catt_engine  # CATT-EO أولًا (مجاني)؛ ما رُفض حرفيًّا أو تعذّر يمضي إلى Gemini
+            if catt_engine.enabled():
+                hs = [head_tail(v)[0] for _, _, v in part]
+                co = catt_engine.diacritize_lines(hs)
+                if co is not None and len(co) == len(part):
+                    rest = []
+                    for (t, k, v), h, nv in zip(part, hs, co):
+                        tail = head_tail(v)[1]
+                        if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
+                            apply(t, k, nv + tail); ok += 1; STAT["catt"] = STAT.get("catt", 0) + 1
+                        else: rest.append((t, k, v))
+                    part = rest
+                    if not part:
+                        apply(None, None, None); continue
+        except ImportError:
+            pass
         r = gemini(PROMPT.format(items="\n".join(json.dumps({(t + ":" + k): head_tail(v)[0]}, ensure_ascii=False) for t, k, v in part)))
         if r is None: return None if not ok else (ok, bad, False)
         if isinstance(r, list):  # بعض النماذج تعيد قائمة كائنات بدل كائن واحد
