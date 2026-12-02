@@ -211,6 +211,36 @@
     "p0c7e3833"
    ],
    "grow": "2026-12-01"
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 13,
+   "ids": [
+    "aqeeda-2-2-4",
+    "aqeeda-3-3-4",
+    "aqeeda-6-1-5",
+    "aqeeda-1-1-2",
+    "aqeeda-1-1-6",
+    "aqeeda-1-1-9",
+    "aqeeda-1-1-3",
+    "aqeeda-1-2-3",
+    "aqeeda-2-1-1",
+    "aqeeda-2-1-3",
+    "aqeeda-2-2-1",
+    "aqeeda-2-2-3",
+    "aqeeda-2-3-4"
+   ],
+   "boost": [
+    "p0889f01d",
+    "p0c7e3833",
+    "p233d2641",
+    "p39243190",
+    "pa481e050",
+    "pa496de20",
+    "sv25785"
+   ],
+   "grow": "2026-12-02"
   }
  ]
 }
