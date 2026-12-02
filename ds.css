@@ -160,3 +160,21 @@ body.reading #nightfab{bottom:90px}
 :root[data-ds="0"] .tpc b{font-weight:inherit;font-size:inherit}
 :root[data-ds="0"] .tpc span{color:var(--mut);font-size:.85rem}
 :root[data-ds="0"] .tphead,:root[data-ds="0"] .pghead{display:none}
+
+/* صفحات خاصة: شرائط رؤوس وأغلفة (دفعة الأصول ج١) — كلها تحت مفتاح النموذج الحديث */
+:root:not([data-ds="0"]) .pghead{height:110px;margin:0 0 14px;border-radius:var(--ds-r-md);border-bottom:2px solid var(--ds-gold-500);background-position:center;background-size:cover;box-shadow:var(--ds-sh-1)}
+:root:not([data-ds="0"]) .pghead[data-k=articles]{background-image:url(art/heads/head-articles.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=fatawa]{background-image:url(art/heads/head-fatawa.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=khutab]{background-image:url(art/heads/head-khutab.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=mawsua]{background-image:url(art/heads/head-mawsua.webp)}
+:root:not([data-ds="0"]) .pghead[data-k=quizzes]{background-image:url(art/heads/head-quizzes.webp)}
+/* الأغلفة: بطاقات الرئيسية المؤدية لهذه الصفحات، وبطاقتا مقدمتي الموسوعات والخطب */
+:root:not([data-ds="0"]) .col.ar{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.62)),url(art/pages/cover-articles.webp) center/cover}
+:root:not([data-ds="0"]) .col.fw{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.62)),url(art/pages/cover-fatawa.webp) center/cover}
+:root:not([data-ds="0"]) .col.ar b,:root:not([data-ds="0"]) .col.ar span,:root:not([data-ds="0"]) .col.fw b,:root:not([data-ds="0"]) .col.fw span{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-quizzes.webp) center/cover;color:#fff;border-color:var(--ds-gold-500)}
+:root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"] b,:root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"] span{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+:root:not([data-ds="0"]) .mwhero{background:linear-gradient(rgba(8,32,27,.42),rgba(8,32,27,.68)),url(art/pages/cover-mawsua.webp) center/cover;color:#fff}
+:root:not([data-ds="0"]) .mwhero h2,:root:not([data-ds="0"]) .mwhero p,:root:not([data-ds="0"]) .mwhero .mut{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+:root:not([data-ds="0"]) .khhero{background:linear-gradient(rgba(8,32,27,.42),rgba(8,32,27,.68)),url(art/pages/cover-khutab.webp) center/cover;color:#fff}
+:root:not([data-ds="0"]) .khhero h2,:root:not([data-ds="0"]) .khhero p{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
