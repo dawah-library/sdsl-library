@@ -199,8 +199,10 @@ body.reading #nightfab{bottom:90px}
 
 /* أيقونات مرسومة (الدفعة هـ): درج الأقسام وقوائم المكتبة وبطاقات الأقسام وأبواب الطلائع */
 /* أيقونات الأقسام المرسومة (ملاحظة المالك 50010378): تكبير وإبراز التفاصيل — تكبير داخلي يقتصّ الهامش الكحلي الغامق، وخلفية فاتحة، في الفاتح والليلي */
-.sdic,.slic{width:26px;height:26px;border-radius:8px;flex:none;vertical-align:-7px;margin-inline-end:6px;background-color:#f2ebd9;background-image:var(--ic);background-size:155%;background-position:center;box-shadow:inset 0 0 0 1px rgba(23,42,36,.14),0 1px 3px rgba(23,42,36,.18)}
-[data-theme=dark] .sdic,[data-theme=dark] .slic,:root[data-skin=night] .sdic,:root[data-skin=night] .slic{background-color:#e8e0cb}
+.sdic,.slic{width:26px;height:26px;border-radius:8px;flex:none;display:inline-grid;place-items:center;vertical-align:-7px;margin-inline-end:6px;background:color-mix(in srgb,var(--ac,#175c4a) 9%,#f7f3e8);color:var(--ac,#175c4a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac,#175c4a) 22%,transparent)}
+.sdic .ic-svg,.slic .ic-svg{width:16px;height:16px}
+[data-theme=dark] .sdic,[data-theme=dark] .slic,:root[data-skin=night] .sdic,:root[data-skin=night] .slic{background:color-mix(in srgb,var(--ac,#63c7ae) 16%,#142420);color:var(--ac,#63c7ae);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac,#63c7ae) 30%,transparent)}
+.fl.on .slic{background:rgba(255,255,255,.16);color:var(--on,#fff);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .talic{width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-inline-end:4px}
 .talic.sm{width:16px;height:16px;vertical-align:-3px}
 .cicimg{width:22px;height:22px;border-radius:6px;display:block}
