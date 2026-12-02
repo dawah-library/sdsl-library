@@ -1,6 +1,6 @@
 """محرك التشكيل الأول: CATT-EO (مجاني، يعمل على المعالج بلا مفتاح ولا حصة).
 يعيد None إن لم تُثبَّت الحزمة، فيعمل Gemini احتياطًا كما كان. لا يُنشر مخرجه إلا بعد تحقق الحروف (transfer/skel) في المستدعي."""
-import os, threading
+import os, re, threading
 
 _M, _LOCK, _FAILED = [None], threading.Lock(), [False]
 
@@ -44,14 +44,18 @@ def diacritize_lines(lines):
     for i, l in enumerate(lines):
         for p in _split(l):
             segs.append(p); owner.append(i)
+    send = [j for j, t in enumerate(segs) if re.search(r"[ء-ي]", t)]  # ما بلا حروف عربية يبقى كما هو
     try:
         with _LOCK:
-            out = m.do_tashkeel_batch(segs, batch_size=8, verbose=False)
+            got = m.do_tashkeel_batch([segs[j] for j in send], batch_size=8, verbose=False) if send else []
     except Exception as e:
         print("  خطأ CATT:", str(e)[:100], flush=True)
         return None
-    if len(out) != len(segs):
+    if len(got) != len(send):
         return None
+    out = list(segs)
+    for j, t in zip(send, got):
+        out[j] = t
     res = [[] for _ in lines]
     for o, t in zip(owner, out):
         res[o].append(t)
