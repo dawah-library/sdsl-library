@@ -57,6 +57,18 @@ except Exception:
 _gx = set()  # مفاتيح Gemini المستنفدة في هذا التشغيل
 
 
+_seen = set()
+
+
+def _diag(p, m, e):
+    """يطبع أول خطأ HTTP لكل محرك (رمز + مقتطف من الرد، بلا مفاتيح) ليتميّز سبب الفشل في السجل."""
+    if (p, m) in _seen: return
+    _seen.add((p, m))
+    try: body = e.read().decode("utf-8", "replace")[:300].replace("\n", " ")
+    except Exception: body = ""
+    print("   !! %s/%s HTTP %s %s" % (p, m, getattr(e, "code", "?"), body), flush=True)
+
+
 class QuotaStop(Exception):
     """المحرك استنفد حصته في هذه الجولة: يُنهى اختباره بلا إعادة ضغط (وكيل القدرات)."""
 
@@ -72,6 +84,7 @@ def chat(p, m, system, user, max_tokens=1400):
         try:
             return aigw._chat(p, m, system, user, max_tokens)
         except urllib.error.HTTPError as e:
+            _diag(p, m, e)
             if e.code == 429: _dead.add((p, m)); raise QuotaStop(p + "/" + m)
             raise
     if _POOL is None or not _POOL.ks: raise KeyError("no gemini key")
@@ -84,6 +97,7 @@ def chat(p, m, system, user, max_tokens=1400):
         try:
             return aigw._chat(p, m, system, user, max_tokens)
         except urllib.error.HTTPError as e:
+            _diag(p, m, e)
             last = e
             if e.code == 429:
                 _gx.add(i); _POOL.cool(i, 45); continue
