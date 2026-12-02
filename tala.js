@@ -638,6 +638,8 @@ const TALA = (() => {
   /* ---------- المنهج العلمي والتربوي (data/tala-manhaj.json): «الأساس» ثم «البنيان» ثم «البداية» للشيخ مصطفى دياب،
      ودروس كل مستوى من فهرس الكتاب مصنفة بموادها، ثم التدعيم التربوي من مقالات الشيخ والأستاذ محمود عمارة بأنشطة ---------- */
   let MJ = null;
+  // أيقونات أبواب المنهج المرسومة (الدفعة هـ): مفتاح الباب ← ملف art/tala/tala-<name>.webp
+  const TALAI = { quran: "kalam", hadith: "hadith", aqida: "aqidah", fiqh: "fiqh", sira: "sira", adab: "adab", adhkar: "adhkar", lugha: "lugha", kawn: "kawn", riddle: "lughaz", other: "mutanawwi" };
   const mj = async () => MJ || (MJ = await fetch("data/tala-manhaj.json").then(r => r.ok ? r.json() : null).catch(() => null));
   const EXW = /^(\d+\s*)?(الأهداف|الاهداف|الزهداف|المناقشة|صل |اختر|ضع علامة|أكمل|اكمل|ظلل|مع معلمك|التفسير الإجمالي|هداية الآيات|من هداية|المقدمة|الأساس|منهج علمي|كلام رب)/;
   function lessons(M, b) {
@@ -671,7 +673,7 @@ const TALA = (() => {
         body += `<div class="card mjlv"><h3>📗 ${esc(s.t)} — ${esc(l.t)} <small class="mut">${esc(l.age)}</small></h3>
           <p class="mut">${toAr(ls.length)} درسًا • أتممت ${toAr(nDone)} <span class="mbar"><i style="width:${ls.length ? Math.round(100 * nDone / ls.length) : 0}%"></i></span></p>
           ${rev ? '<p class="note">هذا المستوى في مرحلة التدقيق على الصور؛ وتقسيم دروسه يكتمل ويتحسن بعد اكتمال التدقيق.</p>' : ""}
-          ${Object.values(by).map(g => `<details class="mjsub"><summary>${g.s[2]} <b>${esc(g.s[1])}</b> <span class="mut">(${toAr(g.l.length)})</span></summary><ol>${g.l.map(x => { const id = b.id + ":" + x.p; return `<li><a href="#/book/${esc(b.id)}/${x.p}">${esc(x.t)}</a> <span class="tvl" data-tvl="${esc(id)}"></span> <button class="lnk mjdone${done[id] ? " on" : ""}" data-mjd="${esc(id)}" aria-pressed="${!!done[id]}">${done[id] ? "✓ أتممته" : "أتممت الدرس ⭐"}</button></li>`; }).join("")}</ol></details>`).join("") || `<p><a class="btn" href="#/book/${esc(b.id)}/1">افتح الكتاب</a></p>`}
+          ${Object.values(by).map(g => `<details class="mjsub"><summary>${TALAI[g.s[0]] ? `<img class="talic" src="art/tala/tala-${TALAI[g.s[0]]}.webp" alt="">` : g.s[2] + " "} <b>${esc(g.s[1])}</b> <span class="mut">(${toAr(g.l.length)})</span></summary><ol>${g.l.map(x => { const id = b.id + ":" + x.p; return `<li><a href="#/book/${esc(b.id)}/${x.p}">${esc(x.t)}</a> <span class="tvl" data-tvl="${esc(id)}"></span> <button class="lnk mjdone${done[id] ? " on" : ""}" data-mjd="${esc(id)}" aria-pressed="${!!done[id]}">${done[id] ? "✓ أتممته" : "أتممت الدرس ⭐"}</button></li>`; }).join("")}</ol></details>`).join("") || `<p><a class="btn" href="#/book/${esc(b.id)}/1">افتح الكتاب</a></p>`}
           <p><a class="btn s" href="#/book/${esc(b.id)}/1">📖 قراءة المستوى كاملًا</a> <a class="btn s" href="#/quizzes/${esc(b.id)}?l=easy">✅ اختبار المستوى</a></p></div>`;
       }
     }

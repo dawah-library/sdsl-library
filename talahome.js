@@ -6,6 +6,7 @@
 const TLH = (() => {
   const STG = [["t1", "المستكشفون الصغار", "٦–٨ سنوات • الأساس ١–٢", "🧸", "a1"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس ٣–٦", "🌱", "a2"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان", "🧭", "a3"], ["t4", "الناشئة", "١٥–٢٠ سنة • البداية", "🎓", "a4"]];
   const SERIES = { asas: "الأساس", bunyan: "البنيان", bidaya: "البداية" };
+  const TALAI = { quran: "kalam", hadith: "hadith", aqida: "aqidah", fiqh: "fiqh", sira: "sira", adab: "adab", adhkar: "adhkar", lugha: "lugha", kawn: "kawn", riddle: "lughaz", other: "mutanawwi" };
   let H = null; const data = async () => H || (H = await fetch("data/tala-home.json").then(r => r.ok ? r.json() : null).catch(() => null) || { pool: {}, lessons: {}, sub: {} });
   // تقدم كل ابن على حدة (حسابات الأبناء، ٢٨ نوفمبر): S.talaK[معرّف الطفل] — يُزامَن مع جدول tala_kids في حساب الوالد (tala.js)، لا مع بيانات الدخول؛
   // ويُنقل التقدم القديم المشترك (S.talaH) إلى أول طفل مرة واحدة؛ وبلا ملف طفل يبقى المشترك ويتبع الحساب كما كان (Prefs)
@@ -91,7 +92,7 @@ const TLH = (() => {
   function qCard(Q, k, SN) {
     const a = answered(Q), opts = Q.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : (Q.o || []).map((o, i) => [String(i), o]);
     const right = Q.k === "tf" ? String(!!Q.a) : String(Q.a), DF = { 1: "سهل", 2: "متوسط", 3: "متقدم" };
-    return `<div class="tlhq" data-k="${k}" data-s="${esc(Q.s||"")}"><span class="tag">${esc(SN[Q.s] || "")} • ${DF[Q.d] || ""}${Q.l ? " • " + esc(Q.l) : ""}</span>${typeof TALA !== "undefined" && TALA.axk ? TALA.axk("test") : ""}<p>${esc(Q.q)}</p>
+    return `<div class="tlhq" data-k="${k}" data-s="${esc(Q.s||"")}"><span class="tag">${TALAI[Q.s] ? `<img class="talic sm" src="art/tala/tala-${TALAI[Q.s]}.webp" alt="">` : ""}${esc(SN[Q.s] || "")} • ${DF[Q.d] || ""}${Q.l ? " • " + esc(Q.l) : ""}</span>${typeof TALA !== "undefined" && TALA.axk ? TALA.axk("test") : ""}<p>${esc(Q.q)}</p>
       ${opts.map(([v, t]) => `<button class="tlhopt${a ? (v === right ? " ok" : v === a.v ? " no" : "") : ""}" data-tlh="ans" data-v="${esc(v)}"${a ? " disabled" : ""}>${esc(t)}</button>`).join("")}
       ${a ? `<p class="${a.ok ? "okm" : "nom"}">${a.ok ? "أحسنت! ⭐" : "ليست هذه؛ والصواب ما ظُلِّل بالأخضر."}</p>${Q.w ? `<p class="mut">لماذا؟ ${esc(Q.w)}</p>` : ""}${Q.b ? `<a class="lnk" href="#/book/${esc(Q.b)}/${Q.p}">موضعه من الدرس ←</a>` : Q.src ? `<a class="lnk" href="${esc(Q.src)}">من «${esc(Q.st || "المصدر")}» ←</a>` : ""}` : ""}</div>`;
   }
