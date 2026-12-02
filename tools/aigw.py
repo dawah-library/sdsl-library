@@ -75,7 +75,7 @@ def _chat(p, m, system, user, max_tokens):
 
 
 def _rank_routes(task):
-    """ترتيب المحركات من نتائج القياس (data/ai-bench.json: {"task": [["مزوّد","نموذج",درجة]...]}) إن وُجدت، وإلا الترتيب الثابت.
+    """ترتيب المحركات من نتائج القياس (tools/aigw-state/ai-bench.json: {"task": [["مزوّد","نموذج",درجة]...]}) إن وُجدت، وإلا الترتيب الثابت.
     لا يدخل الترتيب إلا ما هو في ROUTES أو ما اجتاز القياس (درجة ≥ الحد)."""
     base = list(ROUTES.get(task) or ROUTES["general"])
     try:
@@ -138,7 +138,7 @@ SHADOW_P = float(os.environ.get("AIGW_SHADOW_P", "0.2"))
 
 
 def _shadow(task, system, user, max_tokens, chat, out, p1, m1):
-    """وضع الظل: بعد نجاح المحرك الأساسي، تُجرَّب المحركات الجديدة على بعض الطلبات ويُسجَّل تشابه مخرجها مع الأساسي في data/aigw-shadow.jsonl؛ لا يُعاد مخرجها ولا يؤثر في المهمة."""
+    """وضع الظل: بعد نجاح المحرك الأساسي، تُجرَّب المحركات الجديدة على بعض الطلبات ويُسجَّل تشابه مخرجها مع الأساسي في tools/aigw-state/aigw-shadow.jsonl؛ لا يُعاد مخرجها ولا يؤثر في المهمة."""
     if not SHADOW or os.environ.get("AIGW_NO_SHADOW") == "1": return
     import random, difflib
     for sp, sm in SHADOW:
@@ -157,8 +157,8 @@ def _shadow(task, system, user, max_tokens, chat, out, p1, m1):
         except Exception: pass
 
 
-# عدّاد الاستهلاك اليومي الدائم (لكل مزوّد/نموذج) وجدول تجدد الحصص؛ يُكتب في data/aigw-usage.json عند نهاية العملية ويُدمج مع ما سبق في اليوم نفسه.
-HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(os.path.dirname(HERE), "data")
+# عدّاد الاستهلاك اليومي الدائم (لكل مزوّد/نموذج) وجدول تجدد الحصص؛ يُكتب في tools/aigw-state/aigw-usage.json عند نهاية العملية ويُدمج مع ما سبق في اليوم نفسه.
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, "aigw-state")  # تحت tools/ كي لا تُطلق الحفظات نشر Cloudflare Pages (مسار tools/** لا ينشر)
 BENCH = os.path.join(DATA, "ai-bench.json"); BENCH_MIN = float(os.environ.get("AIGW_BENCH_MIN", "0.8"))
 USAGE_FILE = os.path.join(DATA, "aigw-usage.json"); SHADOW_LOG = os.path.join(DATA, "aigw-shadow.jsonl")
 RESET = {  # جدول تجدد الحصص المجانية (توثيق المزودين؛ يُراجَع عند تغيّرها)
@@ -171,7 +171,7 @@ _day = {}
 
 
 def flush_usage():
-    """يدمج عدّاد هذه العملية في data/aigw-usage.json (يحتفظ بـ٣٠ يومًا)."""
+    """يدمج عدّاد هذه العملية في tools/aigw-state/aigw-usage.json (يحتفظ بـ٣٠ يومًا)."""
     if not _day: return
     try:
         cur = json.load(open(USAGE_FILE, encoding="utf-8"))
