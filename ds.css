@@ -80,10 +80,10 @@
 body.reading #nightfab{bottom:90px}
 
 /* ركن الطلائع: أغلفة المراحل ورؤوس الأقسام (دفعة الأصول د)؛ الإيموجي يُخفى لوقار الواجهة */
-:root:not([data-ds="0"]) .tlhage.a1{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-explorers.webp) center/cover}
-:root:not([data-ds="0"]) .tlhage.a2{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-baraem.webp) center/cover}
-:root:not([data-ds="0"]) .tlhage.a3{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-ruwwad.webp) center/cover}
-:root:not([data-ds="0"]) .tlhage.a4{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-nashia.webp) center/cover}
+:root:not([data-ds="0"]) .tlhage.a1{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-explorers.webp) center/cover,#0b2634}
+:root:not([data-ds="0"]) .tlhage.a2{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-baraem.webp) center/cover,#0b2634}
+:root:not([data-ds="0"]) .tlhage.a3{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-ruwwad.webp) center/cover,#0b2634}
+:root:not([data-ds="0"]) .tlhage.a4{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-nashia.webp) center/cover,#0b2634}
 :root:not([data-ds="0"]) .tlhage{border:1.5px solid var(--ds-gold-500);min-height:150px;font-size:1.2rem}:root:not([data-ds="0"]) .tlhage i{display:none}:root:not([data-ds="0"]) .tlhage b{font-size:1.2rem;text-shadow:0 1px 6px rgba(0,0,0,.45)}:root:not([data-ds="0"]) .tlhage small{font-size:.95rem}
 :root:not([data-ds="0"]) .tlhq[data-s]{overflow:hidden}:root:not([data-ds="0"]) .tlhq[data-s]::before{content:"";display:block;height:84px;margin:-14px -14px 12px;background:var(--hd,none) center/cover;border-bottom:2px solid var(--ds-gold-500)}
 :root:not([data-ds="0"]) .tlhq[data-s=quran]{--hd:url(art/talaea/head-kalam.webp)}
@@ -152,6 +152,7 @@ body.reading #nightfab{bottom:90px}
   :root:not([data-ds="0"]) .tlhage b{font-size:1.1rem;overflow-wrap:anywhere}
   :root:not([data-ds="0"]) .tpc b{font-size:1.05rem;overflow-wrap:anywhere}
   :root:not([data-ds="0"]) .ds-hero h1{font-size:clamp(1.7rem,8vw,2.2rem);overflow-wrap:anywhere}
+  .sdic,.slic{width:30px;height:30px;border-radius:9px;vertical-align:-8px}
 }
 
 /* نموذجا العرض (توجيه المالك 49536237 و49539653 و49540415): الحديث افتراضي، والكلاسيكي data-ds="0" — المحتوى نفسه في النموذجين ولا يتغير، والاختلاف تصميمي فقط */
@@ -169,8 +170,9 @@ body.reading #nightfab{bottom:90px}
 :root:not([data-ds="0"]) .pghead[data-k=mawsua]{background-image:url(art/heads/head-mawsua.webp)}
 :root:not([data-ds="0"]) .pghead[data-k=quizzes]{background-image:url(art/heads/head-quizzes.webp)}
 /* الأغلفة: بطاقات الرئيسية المؤدية لهذه الصفحات، وبطاقتا مقدمتي الموسوعات والخطب */
-:root:not([data-ds="0"]) .col.ar{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.62)),url(art/pages/cover-articles.webp) center/cover}
-:root:not([data-ds="0"]) .col.fw{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.62)),url(art/pages/cover-fatawa.webp) center/cover}
+/* !important لازم: style.css يضبط background-image للبطاقة بـ !important فيسقط الغلاف دونه — ولون قاعدة غامق تحت الغلاف ليبقى النص مقروءًا قبل تحميل الصورة أو عند تعذرها */
+:root:not([data-ds="0"]) .col.ar{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.62)),url(art/pages/cover-articles.webp) center/cover,#0e2a24 !important}
+:root:not([data-ds="0"]) .col.fw{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.62)),url(art/pages/cover-fatawa.webp) center/cover,#0e2a24 !important}
 :root:not([data-ds="0"]) .col.ar b,:root:not([data-ds="0"]) .col.ar span,:root:not([data-ds="0"]) .col.fw b,:root:not([data-ds="0"]) .col.fw span{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 :root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"]{background:linear-gradient(rgba(8,32,27,.30),rgba(8,32,27,.66)),url(art/pages/cover-quizzes.webp) center/cover;color:#fff;border-color:var(--ds-gold-500)}
 :root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"] b,:root:not([data-ds="0"]) .newsec .card.hl[href="#/quizzes"] span{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
@@ -196,8 +198,9 @@ body.reading #nightfab{bottom:90px}
 :root:not([data-ds="0"]) .newsec .card.hl[href="#/summary"],:root:not([data-ds="0"]) .newsec .card.hl[href="#/releases"],:root:not([data-ds="0"]) .newsec .card.hl[href="#/majalla"],:root:not([data-ds="0"]) .grid .card[href="#/posts"],:root:not([data-ds="0"]) .grid .card[href="#/radio"]{border-color:var(--ds-gold-500)}
 
 /* أيقونات مرسومة (الدفعة هـ): درج الأقسام وقوائم المكتبة وبطاقات الأقسام وأبواب الطلائع */
-.sdic{width:18px;height:18px;border-radius:5px;flex:none}
-.slic{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-inline-end:5px}
+/* أيقونات الأقسام المرسومة (ملاحظة المالك 50010378): تكبير وإبراز التفاصيل — تكبير داخلي يقتصّ الهامش الكحلي الغامق، وخلفية فاتحة، في الفاتح والليلي */
+.sdic,.slic{width:26px;height:26px;border-radius:8px;flex:none;vertical-align:-7px;margin-inline-end:6px;background-color:#f2ebd9;background-image:var(--ic);background-size:155%;background-position:center;box-shadow:inset 0 0 0 1px rgba(23,42,36,.14),0 1px 3px rgba(23,42,36,.18)}
+[data-theme=dark] .sdic,[data-theme=dark] .slic,:root[data-skin=night] .sdic,:root[data-skin=night] .slic{background-color:#e8e0cb}
 .talic{width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-inline-end:4px}
 .talic.sm{width:16px;height:16px;vertical-align:-3px}
 .cicimg{width:22px;height:22px;border-radius:6px;display:block}
