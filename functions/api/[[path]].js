@@ -20,6 +20,21 @@ import fbr from "../../api/fbr.js";
 const H = { gh, import: imp, mpost, notify, page, pages, r2put, remind, sitemap, tglink, translate, ask, edit, fbr };
 const DATA = { page: ["index.html", "data/catalog.json"], sitemap: ["data/catalog.json"], translate: ["data/catalog.json"], mpost: ["data/catalog.json"] };
 
+// تحديد معدل عام لكل عنوان IP (بذاكرة العملية: أفضل جهد لا حصر دقيق). سقف سخي لا يمس الزائر العادي؛ محركات البحث الكبرى مستثناة.
+// ما عدا ذلك لكل واجهة حدودها الخاصة بالمستخدم (ask/edit...).
+const RL = new Map();
+const BOT = /googlebot|bingbot|duckduckbot|yandex|applebot|baiduspider|facebookexternalhit|twitterbot|whatsapp|telegrambot|slackbot|linkedinbot/i;
+function over(ip, name, ua) {
+  if (BOT.test(ua || "")) return 0;
+  const now = Date.now(), W = 60e3, cap = /^(page|pages|sitemap)$/.test(name) ? 300 : 120;
+  if (RL.size > 5000) for (const [k, v] of RL) if (now - v.t > W) RL.delete(k);
+  const k = ip + "|" + (cap === 300 ? "p" : "o");
+  let e = RL.get(k);
+  if (!e || now - e.t > W) { e = { t: now, n: 0 }; RL.set(k, e); }
+  e.n++;
+  return e.n > cap ? Math.max(1, Math.ceil((e.t + W - now) / 1000)) : 0;
+}
+
 export async function onRequest(ctx) {
   // CORS للنطاق الرئيس فقط: تنداء /api من dawahlibrary.org إلى هذا النطاق البديل عند تعذر الأول (بلا كوكيز، التفويض برمز Bearer من الصفحة نفسها)
   const origin = (ctx.env && ctx.env.API_CORS_ORIGIN) || "https://dawahlibrary.org";
@@ -27,6 +42,8 @@ export async function onRequest(ctx) {
   if (ctx.request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const name = String((ctx.params.path || [])[0] || "").replace(/\.js$/, "");
   const h = H[name];
+  const wait = h ? over(ctx.request.headers.get("cf-connecting-ip") || "-", name, ctx.request.headers.get("user-agent")) : 0;
+  if (wait) return new Response(JSON.stringify({ message: "كثرت الطلبات، أعد المحاولة بعد قليل." }), { status: 429, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "retry-after": String(wait), "x-robots-tag": "noindex" }, CORS, SEC) });
   if (!h) return new Response(JSON.stringify({ message: "غير موجود" }), { status: 404, headers: Object.assign({ "content-type": "application/json; charset=utf-8" }, CORS) });
   const res = await run(h, ctx, { preload: DATA[name] || [], retry: name === "page" || name === "sitemap" });
   res.headers.set("x-robots-tag", "noindex");
