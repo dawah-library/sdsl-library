@@ -2552,3 +2552,8 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 .stp.stm p.mtn{background:color-mix(in srgb,var(--gold,#c8a45a) 16%,transparent);border-right:4px solid var(--gold,#c8a45a);border-radius:6px;padding:.5em .9em;margin:.7em 0 .3em;color:var(--ac,#1a4268);font-weight:700}
 .stp.stm p.mtn::before{content:"المتن";display:inline-block;background:var(--ac,#1a4268);color:#f3dfa6;font-size:.62em;font-weight:400;border-radius:10px;padding:0 .8em;margin-inline-end:.6em;vertical-align:middle;line-height:1.7}
 .stp.stm p:not(.mtn){padding-right:.8em;border-right:1px dotted var(--gold,#c8a45a)}
+
+/* كتب الراية st المبنية على شرح فوق شرح (stb): المتن مسلم، ونص النووي مع الأصل بلا تلوين، وكلام الشيخ بشريط ذهبي */
+.stp.stb p.basl{color:inherit;border:0;padding:0}
+.stp.stb p.bshk{border-inline-start:3px solid var(--gold,#c8a45a);padding-inline-start:.7em;margin-inline-start:.2em}
+.stp.stb.stm p:not(.mtn):not(.bshk){border:0;padding-right:0}
