@@ -4,13 +4,13 @@ const QA = {
   idx: null, files: new Map(), rev: null,
   raw: p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/qa/" + p,
   // الفهرس (≈٢ م.ب) يُحفظ على الجهاز (IndexedDB) فيُعرض فورًا، ويُجدَّد في الخلفية كل ٦ ساعات
-  async index() { if (!this.idx) { const net = () => fetch("data/qa/_index.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.items) { DB.set("qa_idx", { at: Date.now(), items: j.items }); return j.items; } return null; }).catch(() => null);
+  async index() { if (!this.idx) { const net = async () => { let j = null; try { const r = await fetch(this.raw("_index.json?t=" + Math.floor(Date.now() / (6 * 36e5)))); j = r.ok ? await r.json() : null; } catch (e) {} if (!j) j = await fetch("data/qa/_index.json").then(r => r.ok ? r.json() : null).catch(() => null); if (j && j.items) { DB.set("qa_idx", { at: Date.now(), items: j.items }); return j.items; } return null; };
       const c = await DB.get("qa_idx").catch(() => null);
       if (c && c.items && c.items.length) { this.idx = c.items; if (Date.now() - (c.at || 0) > 6 * 36e5) net().then(l => { if (l) this.idx = l; }); }
       else this.idx = (await net()) || []; } await this.review(); return this.idx.filter(r => !(this.rev[r[0]] && this.rev[r[0]].s === "hide")); },
   async review() { if (this.rev) return this.rev; try { const r = await fetch(this.raw("_review.json") + "?t=" + Math.floor(Date.now() / 300e3)); this.rev = r.ok ? await r.json() : {}; } catch (e) { this.rev = {}; } return this.rev; },
   async item(bid, id) {
-    if (!this.files.has(bid)) this.files.set(bid, fetch("data/qa/" + encodeURIComponent(bid) + ".json").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })));
+    if (!this.files.has(bid)) this.files.set(bid, fetch(this.raw(encodeURIComponent(bid) + ".json")).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })));
     const it = ((await this.files.get(bid)).items || []).find(x => x.id === id); if (!it) return null;
     const r = (await this.review())[id] || {}; return Object.assign({}, it, r.q ? { q: r.q } : {}, r.a ? { a: r.a } : {}, r.s === "ok" ? { ok: 1 } : {});
   },

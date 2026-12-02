@@ -74,8 +74,9 @@ jobs:
           # حد ٢٠ ألف ملف: ملفات التشغيل (سجلات الاستعمال والأدوات والوثائق) لا يقرؤها الموقع من النشر (manage.js يقرؤها من المستودع)، فتُخرج مؤقتًا ثم تُعاد
           # حماية: وثائق التشغيل الداخلية وإعدادات المنصة لا تُخدَّم للعموم (كانت HANDOFF.md وDECISIONS.md وAGENTS.md وvercel.json تُقرأ من الموقع)
           mkdir -p /tmp/aside-f; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "$f" ] && mv "$f" "/tmp/aside-f/$f"; done
-          mkdir -p /tmp/aside; for d in data/usage tools docs supabase prep-inbox; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
-          restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage tools docs supabase prep-inbox; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
+          mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
+          restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
+          echo "::notice::ملفات النشر: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l)"
           npx wrangler pages deploy . --project-name "$P" --branch main --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
           restore
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
