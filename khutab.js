@@ -225,7 +225,7 @@ const KHT = (() => {
     const grid = (arr, k) => `<div class="khcats">${arr.map(c => `<a href="#/khutab?${k}=${E(c.id)}" class="${cnt(c.id) ? "" : "zero"}"><span class="khci">${IC(c.ic, 22)}</span><b>${E(c.t)}</b>${cnt(c.id) ? `<small class="khcn">${A2(cnt(c.id))}</small>` : ""}</a>`).join("")}</div>`;
     const sv = (typeof lib !== "undefined" ? lib.books.filter(b => b.topicId === "st15" && !b.hidden) : []).slice(-8).reverse();
     const sug = (WATCH.sug || []).filter(s => s.kind !== "season").slice(0, 8);
-    view(`${hero}${form}${cal}${seas}${mine}
+    view(`${pgHead("khutab")}${hero}${form}${cal}${seas}${mine}
       ${feat.length ? `<section><h3>${IC("star")} خطب مختارة</h3><div class="khgrid">${feat.map(x => card(x)).join("")}</div></section>` : ""}
       <section><h3>${IC("layout-grid")} التصنيف الموضوعي</h3>${grid(CATS.topics, "c")}</section><section><h3>${IC("calendar-heart")} التصنيف الموسمي</h3>${grid(CATS.seasons, "s")}</section>
       ${latest.length ? `<section><h3>${IC("badge-plus")} أحدث الموضوعات</h3><div class="khgrid">${latest.map(x => card(x)).join("")}</div></section>` : ""}
