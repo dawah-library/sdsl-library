@@ -1,0 +1,27 @@
+[
+ {
+  "file": "art/pattern/star8-tile.svg",
+  "alt": "نقش نجوم ثمانية ذهبية خفيف قابل للتكرار بخلفية شفافة يصلح للنمطين الفاتح والداكن",
+  "kind": "pattern"
+ },
+ {
+  "file": "art/pattern/star8-tile.webp",
+  "alt": "نسخة WebP من نقش النجوم الثمانية القابل للتكرار بخلفية شفافة",
+  "kind": "pattern"
+ },
+ {
+  "file": "art/heads/lib-head-main.webp",
+  "alt": "رأس صفحة هادئ 1200×300 بنقش نجوم ثمانية ذهبية يتلاشى نحو المنتصف، بخلفية شفافة يصلح للنمطين",
+  "kind": "head"
+ },
+ {
+  "file": "art/pattern/card-frame.svg",
+  "alt": "إطار بطاقة ذهبي رفيع مزدوج بزوايا مستديرة ووسط شفاف",
+  "kind": "frame"
+ },
+ {
+  "file": "art/pattern/card-frame.webp",
+  "alt": "نسخة WebP من إطار البطاقة الذهبي الرفيع",
+  "kind": "frame"
+ }
+]
