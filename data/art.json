@@ -98,5 +98,221 @@
   "file": "art/talaea/head-mutanawwi.webp",
   "alt": "رأس قسم متنوع: صندوق مزخرف مفتوح فيه كتاب ونجمة وجوهرة وعدسة مكبرة",
   "kind": "talaea-head"
+ },
+ {
+  "file": "art/sections/cover-aqida.webp",
+  "alt": "غلاف قسم العقيدة والتوحيد: نجمة ثمانية ذهبية مشعة فوق غيوم هادئة",
+  "kind": "section-cover",
+  "section": "العقيدة والتوحيد"
+ },
+ {
+  "file": "art/heads/head-aqida.webp",
+  "alt": "رأس قسم العقيدة والتوحيد: نجمة ثمانية ذهبية مشعة فوق غيوم هادئة",
+  "kind": "section-head",
+  "section": "العقيدة والتوحيد"
+ },
+ {
+  "file": "art/sections/cover-tafsir.webp",
+  "alt": "غلاف قسم التفسير: كتاب مفتوح تصعد منه أشعة نور وفانوس صغير",
+  "kind": "section-cover",
+  "section": "التفسير"
+ },
+ {
+  "file": "art/heads/head-tafsir.webp",
+  "alt": "رأس قسم التفسير: كتاب مفتوح تصعد منه أشعة نور وفانوس صغير",
+  "kind": "section-head",
+  "section": "التفسير"
+ },
+ {
+  "file": "art/sections/cover-ulum-quran.webp",
+  "alt": "غلاف قسم علوم القرآن: كتاب محكم بغلاف ذهبي مزخرف على حامل خشبي منحوت",
+  "kind": "section-cover",
+  "section": "علوم القرآن"
+ },
+ {
+  "file": "art/heads/head-ulum-quran.webp",
+  "alt": "رأس قسم علوم القرآن: كتاب محكم بغلاف ذهبي مزخرف على حامل خشبي منحوت",
+  "kind": "section-head",
+  "section": "علوم القرآن"
+ },
+ {
+  "file": "art/sections/cover-hadith.webp",
+  "alt": "غلاف قسم الحديث: كتاب مفتوح فارغ وقصبة ريش ذهبية",
+  "kind": "section-cover",
+  "section": "الحديث"
+ },
+ {
+  "file": "art/heads/head-hadith.webp",
+  "alt": "رأس قسم الحديث: كتاب مفتوح فارغ وقصبة ريش ذهبية",
+  "kind": "section-head",
+  "section": "الحديث"
+ },
+ {
+  "file": "art/sections/cover-ulum-hadith.webp",
+  "alt": "غلاف قسم علوم الحديث: سلسلة حلقات ذهبية مترابطة فوق كتاب مفتوح",
+  "kind": "section-cover",
+  "section": "علوم الحديث"
+ },
+ {
+  "file": "art/heads/head-ulum-hadith.webp",
+  "alt": "رأس قسم علوم الحديث: سلسلة حلقات ذهبية مترابطة فوق كتاب مفتوح",
+  "kind": "section-head",
+  "section": "علوم الحديث"
+ },
+ {
+  "file": "art/sections/cover-fiqh.webp",
+  "alt": "غلاف قسم الفقه: ميزان ذهبي متزن بجانب كتاب مفتوح",
+  "kind": "section-cover",
+  "section": "الفقه"
+ },
+ {
+  "file": "art/heads/head-fiqh.webp",
+  "alt": "رأس قسم الفقه: ميزان ذهبي متزن بجانب كتاب مفتوح",
+  "kind": "section-head",
+  "section": "الفقه"
+ },
+ {
+  "file": "art/sections/cover-usul-fiqh.webp",
+  "alt": "غلاف قسم أصول الفقه: شجرة ذهبية صغيرة بجذور مستديرة نابتة من كتاب",
+  "kind": "section-cover",
+  "section": "أصول الفقه"
+ },
+ {
+  "file": "art/heads/head-usul-fiqh.webp",
+  "alt": "رأس قسم أصول الفقه: شجرة ذهبية صغيرة بجذور مستديرة نابتة من كتاب",
+  "kind": "section-head",
+  "section": "أصول الفقه"
+ },
+ {
+  "file": "art/sections/cover-sira.webp",
+  "alt": "غلاف قسم السيرة: طريق تضيئه فوانيس في كثبان ليلية تحت بدر",
+  "kind": "section-cover",
+  "section": "السيرة"
+ },
+ {
+  "file": "art/heads/head-sira.webp",
+  "alt": "رأس قسم السيرة: طريق تضيئه فوانيس في كثبان ليلية تحت بدر",
+  "kind": "section-head",
+  "section": "السيرة"
+ },
+ {
+  "file": "art/sections/cover-tarikh.webp",
+  "alt": "غلاف قسم التاريخ والتراجم: رقع ورقية مرتبة وساعة رملية ذهبية",
+  "kind": "section-cover",
+  "section": "التاريخ والتراجم"
+ },
+ {
+  "file": "art/heads/head-tarikh.webp",
+  "alt": "رأس قسم التاريخ والتراجم: رقع ورقية مرتبة وساعة رملية ذهبية",
+  "kind": "section-head",
+  "section": "التاريخ والتراجم"
+ },
+ {
+  "file": "art/sections/cover-tazkiya.webp",
+  "alt": "غلاف قسم التزكية والرقائق: فانوس ذهبي متوهج هادئ",
+  "kind": "section-cover",
+  "section": "التزكية والرقائق"
+ },
+ {
+  "file": "art/heads/head-tazkiya.webp",
+  "alt": "رأس قسم التزكية والرقائق: فانوس ذهبي متوهج هادئ",
+  "kind": "section-head",
+  "section": "التزكية والرقائق"
+ },
+ {
+  "file": "art/sections/cover-adhkar.webp",
+  "alt": "غلاف قسم الأذكار والآداب: مسبحة ملتفة دائريًا وزهرة سداسية البتلات",
+  "kind": "section-cover",
+  "section": "الأذكار والآداب"
+ },
+ {
+  "file": "art/heads/head-adhkar.webp",
+  "alt": "رأس قسم الأذكار والآداب: مسبحة ملتفة دائريًا وزهرة سداسية البتلات",
+  "kind": "section-head",
+  "section": "الأذكار والآداب"
+ },
+ {
+  "file": "art/sections/cover-adab.webp",
+  "alt": "غلاف قسم الأدب: محبرة مزخرفة وقلم خط وأوراق فارغة وكتب",
+  "kind": "section-cover",
+  "section": "الأدب"
+ },
+ {
+  "file": "art/heads/head-adab.webp",
+  "alt": "رأس قسم الأدب: محبرة مزخرفة وقلم خط وأوراق فارغة وكتب",
+  "kind": "section-head",
+  "section": "الأدب"
+ },
+ {
+  "file": "art/sections/cover-lugha.webp",
+  "alt": "غلاف قسم اللغة والنحو: شجرة عقد ذهبية مستديرة نابتة من كتاب",
+  "kind": "section-cover",
+  "section": "اللغة والنحو"
+ },
+ {
+  "file": "art/heads/head-lugha.webp",
+  "alt": "رأس قسم اللغة والنحو: شجرة عقد ذهبية مستديرة نابتة من كتاب",
+  "kind": "section-head",
+  "section": "اللغة والنحو"
+ },
+ {
+  "file": "art/sections/cover-maajim.webp",
+  "alt": "غلاف قسم المعاجم: معجم سميك بألسنة فهرس وعدسة مكبرة ذهبية",
+  "kind": "section-cover",
+  "section": "المعاجم"
+ },
+ {
+  "file": "art/heads/head-maajim.webp",
+  "alt": "رأس قسم المعاجم: معجم سميك بألسنة فهرس وعدسة مكبرة ذهبية",
+  "kind": "section-head",
+  "section": "المعاجم"
+ },
+ {
+  "file": "art/sections/cover-siyasa.webp",
+  "alt": "غلاف قسم السياسة الشرعية: ميزان ذهبي متزن بجانب عمود رخامي كلاسيكي",
+  "kind": "section-cover",
+  "section": "السياسة الشرعية"
+ },
+ {
+  "file": "art/heads/head-siyasa.webp",
+  "alt": "رأس قسم السياسة الشرعية: ميزان ذهبي متزن بجانب عمود رخامي كلاسيكي",
+  "kind": "section-head",
+  "section": "السياسة الشرعية"
+ },
+ {
+  "file": "art/sections/cover-tarbiya.webp",
+  "alt": "غلاف قسم التربية والأسرة: بيت صغير دافئ بنافذة مقوسة متوهجة بلا فواصل وشجرة",
+  "kind": "section-cover",
+  "section": "التربية والأسرة"
+ },
+ {
+  "file": "art/heads/head-tarbiya.webp",
+  "alt": "رأس قسم التربية والأسرة: بيت صغير دافئ بنافذة مقوسة متوهجة بلا فواصل وشجرة",
+  "kind": "section-head",
+  "section": "التربية والأسرة"
+ },
+ {
+  "file": "art/sections/cover-fikr.webp",
+  "alt": "غلاف قسم الفكر والمنهج: مصباح فكرة ذهبي متوهج فوق كتاب مفتوح",
+  "kind": "section-cover",
+  "section": "الفكر والمنهج"
+ },
+ {
+  "file": "art/heads/head-fikr.webp",
+  "alt": "رأس قسم الفكر والمنهج: مصباح فكرة ذهبي متوهج فوق كتاب مفتوح",
+  "kind": "section-head",
+  "section": "الفكر والمنهج"
+ },
+ {
+  "file": "art/sections/cover-dawa.webp",
+  "alt": "غلاف قسم الدعوة وأصولها: كتاب مفتوح تصعد منه أشعة نور كمنارة",
+  "kind": "section-cover",
+  "section": "الدعوة وأصولها"
+ },
+ {
+  "file": "art/heads/head-dawa.webp",
+  "alt": "رأس قسم الدعوة وأصولها: كتاب مفتوح تصعد منه أشعة نور كمنارة",
+  "kind": "section-head",
+  "section": "الدعوة وأصولها"
  }
 ]

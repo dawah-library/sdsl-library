@@ -97,3 +97,49 @@ body.reading #nightfab{bottom:90px}
 :root:not([data-ds="0"]) .tlhq[data-s=kawn]{--hd:url(art/talaea/head-kawn.webp)}
 :root:not([data-ds="0"]) .tlhq[data-s=riddle]{--hd:url(art/talaea/head-lughaz.webp)}
 :root:not([data-ds="0"]) .tlhq[data-s=other]{--hd:url(art/talaea/head-mutanawwi.webp)}
+
+/* أقسام المكتبة: أغلفة الأقسام في الرئيسية وشرائط رؤوسها في صفحاتها (دفعة الأصول ب) */
+:root:not([data-ds="0"]) .tpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+:root:not([data-ds="0"]) .tpc{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:120px;padding:14px;border-radius:var(--ds-r-md);border:1.5px solid var(--ds-gold-500);background-color:#0e2a24;background-position:center;background-size:cover;color:#fff;text-decoration:none;box-shadow:var(--ds-sh-1);transition:transform .15s,box-shadow .15s}
+:root:not([data-ds="0"]) .tpc:hover{transform:translateY(-2px);box-shadow:var(--ds-sh-2)}
+:root:not([data-ds="0"]) .tpc::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,32,27,.18),rgba(8,32,27,.66));pointer-events:none}
+:root:not([data-ds="0"]) .tpc>*{position:relative}
+:root:not([data-ds="0"]) .tpc b{font-size:1.15rem;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+:root:not([data-ds="0"]) .tpc span{font-size:.9rem;opacity:.92;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+:root:not([data-ds="0"]) .tpc[data-k=aqida]{background-image:url(art/sections/cover-aqida.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=fikr]{background-image:url(art/sections/cover-fikr.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=dawa]{background-image:url(art/sections/cover-dawa.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=tafsir]{background-image:url(art/sections/cover-tafsir.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=ulum-quran]{background-image:url(art/sections/cover-ulum-quran.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=hadith]{background-image:url(art/sections/cover-hadith.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=ulum-hadith]{background-image:url(art/sections/cover-ulum-hadith.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=fiqh]{background-image:url(art/sections/cover-fiqh.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=usul-fiqh]{background-image:url(art/sections/cover-usul-fiqh.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=sira]{background-image:url(art/sections/cover-sira.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=tarikh]{background-image:url(art/sections/cover-tarikh.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=tazkiya]{background-image:url(art/sections/cover-tazkiya.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=adhkar]{background-image:url(art/sections/cover-adhkar.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=adab]{background-image:url(art/sections/cover-adab.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=lugha]{background-image:url(art/sections/cover-lugha.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=maajim]{background-image:url(art/sections/cover-maajim.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=siyasa]{background-image:url(art/sections/cover-siyasa.webp)}
+:root:not([data-ds="0"]) .tpc[data-k=tarbiya]{background-image:url(art/sections/cover-tarbiya.webp)}
+:root:not([data-ds="0"]) .tphead{height:110px;margin:0 0 14px;border-radius:var(--ds-r-md);border-bottom:2px solid var(--ds-gold-500);background-position:center;background-size:cover;box-shadow:var(--ds-sh-1)}
+:root:not([data-ds="0"]) .tphead[data-k=aqida]{background-image:url(art/heads/head-aqida.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=fikr]{background-image:url(art/heads/head-fikr.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=dawa]{background-image:url(art/heads/head-dawa.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=tafsir]{background-image:url(art/heads/head-tafsir.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=ulum-quran]{background-image:url(art/heads/head-ulum-quran.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=hadith]{background-image:url(art/heads/head-hadith.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=ulum-hadith]{background-image:url(art/heads/head-ulum-hadith.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=fiqh]{background-image:url(art/heads/head-fiqh.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=usul-fiqh]{background-image:url(art/heads/head-usul-fiqh.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=sira]{background-image:url(art/heads/head-sira.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=tarikh]{background-image:url(art/heads/head-tarikh.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=tazkiya]{background-image:url(art/heads/head-tazkiya.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=adhkar]{background-image:url(art/heads/head-adhkar.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=adab]{background-image:url(art/heads/head-adab.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=lugha]{background-image:url(art/heads/head-lugha.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=maajim]{background-image:url(art/heads/head-maajim.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=siyasa]{background-image:url(art/heads/head-siyasa.webp)}
+:root:not([data-ds="0"]) .tphead[data-k=tarbiya]{background-image:url(art/heads/head-tarbiya.webp)}
