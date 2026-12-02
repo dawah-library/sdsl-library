@@ -14,7 +14,9 @@ const SIDE = (() => {
   ];
   const ADM = [["#/admin", "الإدارة", "settings"], ["#/myteams", "أقسامي (فرق الأقسام)", "users-round"], ["#/perms", "صلاحيات التفويض", "key-round"], ["#/fbin", "جلب منشورات فيسبوك", "download"], ["#/dev", "المساعد التقني", "bot"], ["#/ops", "لوحة التشغيل", "activity"], ["#/proof", "تدقيق الكتب النصية", "pen-line"], ["#/sitestudy", "دراسة الموقع ومقارنته", "chart-bar"], ["#/story", "قصة الموقع (السجل التاريخي)", "scroll-text"]];
   // التكرار حُذف (طلب المدير): «مكتبة الدعوة السلفية» و«المكتبة العامة» داخل بوابتي القسمين؛ وتبقى أيقونة #/library لبطاقات الرئيسية
-  const MAP = { "#/library": "book-open", "#/mushaf": "book-marked", "#/hadith": "scroll" }; G.forEach(([, l]) => l.forEach(([h, , i]) => MAP[h.split("?")[0]] = MAP[h.split("?")[0]] || i));
+  const MAP = { "#/library": "book-open", "#/mushaf": "book-marked", "#/hadith": "scroll" };
+  // أيقونات مرسومة (الدفعة هـ) لبنود الدرج وبطاقات الرئيسية بدل أيقونات Lucide حيث وُجدت
+  const AICON = { "#/mawsua": "mawsua", "#/khutab": "khutab", "#/articles": "articles", "#/releases": "releases", "#/majalla": "majalla", "#/posts": "sheikhs", "#/radio": "radio", "#/quizzes": "quizzes", "#/summary": "summary" }; G.forEach(([, l]) => l.forEach(([h, , i]) => MAP[h.split("?")[0]] = MAP[h.split("?")[0]] || i));
   const fold = () => { try { return JSON.parse(localStorage.getItem("side_fold") || "{}"); } catch (e) { return {}; } };
   function render() {
     let el = $("#side"); const adm = isAdmin() || (Cloud.perms || []).length, F = fold();
@@ -22,7 +24,7 @@ const SIDE = (() => {
       const bg = document.createElement("div"); bg.id = "sidebg"; bg.hidden = true; bg.onclick = close; document.body.appendChild(bg); }
     const groups = G.concat(adm ? [["الإدارة", ADM.filter(x => isAdmin() || x[0] === "#/admin" || (x[0] === "#/myteams" && typeof SECTEAMS !== "undefined" && SECTEAMS.teamsOf(Cloud.perms || []).length) || (x[0] === "#/proof" && can("edit")) || (x[0] === "#/sitestudy" && can("site_study")))]] : []);
     el.innerHTML = `<div class="sdh"><b>الأقسام</b><button class="sdx" data-act="sdclose" aria-label="إغلاق">${ic("x", 18)}</button></div><input id="sdq" type="search" placeholder="ابحث عن قسم" aria-label="ابحث عن قسم" autocomplete="off">
-      ${groups.map(([g, l], k) => `<section class="sdg${F[k] ? " fold" : ""}" data-k="${k}"><button class="sdgt" data-act="sdfold">${esc(g)}</button>${l.map(([h, t, i]) => `<a href="${h}" data-t="${esc(norm(t))}">${ic(i, 18)}<span>${esc(t)}</span></a>`).join("")}</section>`).join("")}
+      ${groups.map(([g, l], k) => `<section class="sdg${F[k] ? " fold" : ""}" data-k="${k}"><button class="sdgt" data-act="sdfold">${esc(g)}</button>${l.map(([h, t, i]) => `<a href="${h}" data-t="${esc(norm(t))}">${AICON[h.split("?")[0]] ? `<img class="sdic" src="art/icons/${AICON[h.split("?")[0]]}.webp" alt="">` : ic(i, 18)}<span>${esc(t)}</span></a>`).join("")}</section>`).join("")}
       <div class="sdf"><button data-act="skin">${ic("palette", 16)} قالب الواجهة</button><button data-act="gdshow">${ic("compass", 16)} دليل الموقع</button><button data-act="theme">◐ ليلي / نهاري</button><button data-act="uilang" data-noi18n>${(typeof S!=="undefined"&&S.ui==="en")?"ع":"إنجليزي"}</button><button data-act="shareSite">${ic("rss", 16)} مشاركة المكتبة</button><a class="sdfa" href="#/favs">${ic("heart", 16)} المفضلة</a></div>`;
     $("#sdq").oninput = e => { const w = norm(e.target.value).trim(); el.querySelectorAll("a[data-t]").forEach(a => a.hidden = !!w && !a.dataset.t.includes(w)); el.querySelectorAll(".sdg").forEach(s => { s.classList.toggle("q", !!w); }); };
     soon(); mark();
@@ -39,7 +41,7 @@ const SIDE = (() => {
   function open() { render(); document.body.classList.add("sdopen"); $("#sidebg").hidden = wide(); setTimeout(() => { const q = $("#sdq"); if (q && !wide()) q.focus(); }, 50); }
   function close() { document.body.classList.remove("sdopen"); const b = $("#sidebg"); if (b) b.hidden = true; }
   // تزيين بطاقات الرئيسية والأقسام بأيقوناتها
-  function deco(root) { (root || document).querySelectorAll("a.card[href],a.col[href],.cols a[href]").forEach(a => { if (a.querySelector(".ic-svg")) return; const i = MAP[(a.getAttribute("href") || "").split("?")[0]]; if (i) a.insertAdjacentHTML("afterbegin", `<span class="cic">${ic(i, 22)}</span>`); }); }
+  function deco(root) { (root || document).querySelectorAll("a.card[href],a.col[href],.cols a[href]").forEach(a => { if (a.querySelector(".cic")) return; const hk = (a.getAttribute("href") || "").split("?")[0]; const ak = AICON[hk]; const i = MAP[hk]; if (ak) a.insertAdjacentHTML("afterbegin", `<span class="cic"><img class="cicimg" src="art/icons/${ak}.webp" alt=""></span>`); else if (i) a.insertAdjacentHTML("afterbegin", `<span class="cic">${ic(i, 22)}</span>`); }); }
   function init() {
     document.body.classList.add("has-side"); render();
     const top = document.querySelector("header.top"); if (top && !$("#sdbtn")) { const b = document.createElement("button"); b.id = "sdbtn"; b.className = "ic"; b.setAttribute("aria-label", "الأقسام"); b.dataset.act = "sdtoggle"; b.innerHTML = ic("menu", 20); top.prepend(b); }
