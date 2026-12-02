@@ -4,88 +4,26 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261201",
-  "ok": 108,
-  "rej": 1550,
-  "rej_pct": 93,
-  "models": [
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 19,
-    "rej": 268
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 7,
-    "rej": 270
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 7,
-    "rej": 252
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 1,
-    "rej": 256
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 0,
-    "rej": 255
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 0,
-    "rej": 249
-   },
-   {
-    "n": "gemini-flash-lite-latest",
-    "ok": 74,
-    "rej": 0
-   }
-  ],
-  "jobs": [
-   {
-    "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 44,
-    "rej": 884
-   },
-   {
-    "n": "مقاطع السور وأقسامها",
-    "ok": 3,
-    "rej": 278
-   },
-   {
-    "n": "الموسوعات العلمية المتخصصة",
-    "ok": 0,
-    "rej": 182
-   },
-   {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 60,
-    "rej": 96
-   },
-   {
-    "n": "تشكيل أحاديث قسم الحديث",
-    "ok": 1,
-    "rej": 110
-   }
-  ]
+  "day": "20261202",
+  "ok": 0,
+  "rej": 0,
+  "rej_pct": 0,
+  "models": [],
+  "jobs": []
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:403880",
-  "gemini-3.1-flash-tts-preview": "ok:235520",
-  "gemini-2.5-flash-preview-tts": "ok:192704"
+  "gemini-3.8-flash-tts": "ok:377000",
+  "gemini-3.1-flash-tts-preview": "http429 {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on t",
+  "gemini-2.5-flash-preview-tts": "ok:167104"
  },
  "models": [
-  "gemini-2.5-flash",
-  "gemini-2.5-pro",
   "gemini-2.5-flash-preview-tts",
   "gemini-2.5-pro-preview-tts",
   "gemini-flash-latest",
   "gemini-flash-lite-latest",
   "gemini-pro-latest",
+  "gemini-2.5-pro",
+  "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
   "gemini-2.5-flash-image",
   "gemini-3-flash-preview",
@@ -131,7 +69,7 @@
   "gemini-3.5-live-translate-preview",
   "gemini-decision-1"
  ],
- "at": "2026-12-01T07:33Z",
+ "at": "2026-12-02T02:04Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
