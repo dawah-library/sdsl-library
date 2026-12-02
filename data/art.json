@@ -23,5 +23,80 @@
   "file": "art/pattern/card-frame.webp",
   "alt": "نسخة WebP من إطار البطاقة الذهبي الرفيع",
   "kind": "frame"
+ },
+ {
+  "file": "art/talaea/cover-explorers.webp",
+  "alt": "غلاف مرحلة المستكشفون الصغار: بوصلة ذهبية وحقيبة صغيرة على خريطة فارغة",
+  "kind": "talaea-cover"
+ },
+ {
+  "file": "art/talaea/cover-baraem.webp",
+  "alt": "غلاف مرحلة براعم المعرفة: برعم أخضر ينبت من كتاب مفتوح",
+  "kind": "talaea-cover"
+ },
+ {
+  "file": "art/talaea/cover-ruwwad.webp",
+  "alt": "غلاف مرحلة رواد العلم: صاروخ ذهبي صغير ينطلق من كتاب مفتوح",
+  "kind": "talaea-cover"
+ },
+ {
+  "file": "art/talaea/cover-nashia.webp",
+  "alt": "غلاف مرحلة الناشئة: منارة متوهجة من كتب مرتبة تحت بدر ونجوم",
+  "kind": "talaea-cover"
+ },
+ {
+  "file": "art/talaea/head-kalam.webp",
+  "alt": "رأس قسم كلام ربي: كتاب محكم بغلاف ذهبي مزخرف على وسادة مطرزة",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-hadith.webp",
+  "alt": "رأس قسم حديث نبيي: كتاب مفتوح فارغ وقصبة ريش ذهبية ووهج دافئ",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-aqidah.webp",
+  "alt": "رأس قسم عقيدتي: نجمة ثمانية ذهبية مشعة فوق غيوم هادئة",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-fiqh.webp",
+  "alt": "رأس قسم فقهي: ميزان ذهبي صغير بجانب كتاب مفتوح",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-sira.webp",
+  "alt": "رأس قسم سيرة وقصص: طريق تضيئه فوانيس فوق كثبان ليلية تحت بدر",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-adab.webp",
+  "alt": "رأس قسم آدابي وأخلاقي: زهرة سداسية البتلات في مزهرية ذهبية",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-adhkar.webp",
+  "alt": "رأس قسم أذكاري: مسبحة ملتفة في دائرة تامة بوهج ذهبي",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-lugha.webp",
+  "alt": "رأس قسم لغتي: قلم خط ومحبرة مزخرفة وورق فارغ",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-kawn.webp",
+  "alt": "رأس قسم آيات الله في الكون: سماء ليلية بنجوم وكواكب وجبال وبدر",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-lughaz.webp",
+  "alt": "رأس قسم ألغاز: قطع بازل ذهبية ومفتاح مزخرف",
+  "kind": "talaea-head"
+ },
+ {
+  "file": "art/talaea/head-mutanawwi.webp",
+  "alt": "رأس قسم متنوع: صندوق مزخرف مفتوح فيه كتاب ونجمة وجوهرة وعدسة مكبرة",
+  "kind": "talaea-head"
  }
 ]

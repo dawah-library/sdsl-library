@@ -78,3 +78,22 @@
 #nightfab[hidden]{display:none}
 #nightfab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 body.reading #nightfab{bottom:90px}
+
+/* ركن الطلائع: أغلفة المراحل ورؤوس الأقسام (دفعة الأصول د)؛ الإيموجي يُخفى لوقار الواجهة */
+:root:not([data-ds="0"]) .tlhage.a1{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-explorers.webp) center/cover}
+:root:not([data-ds="0"]) .tlhage.a2{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-baraem.webp) center/cover}
+:root:not([data-ds="0"]) .tlhage.a3{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-ruwwad.webp) center/cover}
+:root:not([data-ds="0"]) .tlhage.a4{background:linear-gradient(rgba(6,28,36,.30),rgba(6,28,36,.62)),url(art/talaea/cover-nashia.webp) center/cover}
+:root:not([data-ds="0"]) .tlhage{border:1.5px solid var(--ds-gold-500);min-height:150px;font-size:1.2rem}:root:not([data-ds="0"]) .tlhage i{display:none}:root:not([data-ds="0"]) .tlhage b{font-size:1.2rem;text-shadow:0 1px 6px rgba(0,0,0,.45)}:root:not([data-ds="0"]) .tlhage small{font-size:.95rem}
+:root:not([data-ds="0"]) .tlhq[data-s]{overflow:hidden}:root:not([data-ds="0"]) .tlhq[data-s]::before{content:"";display:block;height:84px;margin:-14px -14px 12px;background:var(--hd,none) center/cover;border-bottom:2px solid var(--ds-gold-500)}
+:root:not([data-ds="0"]) .tlhq[data-s=quran]{--hd:url(art/talaea/head-kalam.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=hadith]{--hd:url(art/talaea/head-hadith.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=aqida]{--hd:url(art/talaea/head-aqidah.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=fiqh]{--hd:url(art/talaea/head-fiqh.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=sira]{--hd:url(art/talaea/head-sira.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=adab]{--hd:url(art/talaea/head-adab.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=adhkar]{--hd:url(art/talaea/head-adhkar.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=lugha]{--hd:url(art/talaea/head-lugha.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=kawn]{--hd:url(art/talaea/head-kawn.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=riddle]{--hd:url(art/talaea/head-lughaz.webp)}
+:root:not([data-ds="0"]) .tlhq[data-s=other]{--hd:url(art/talaea/head-mutanawwi.webp)}
