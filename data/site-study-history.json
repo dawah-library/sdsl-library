@@ -1026,8 +1026,8 @@
 "perf": 8.6
 },
 "m": {
-"books": 1858,
-"dawah": 62,
+"books": 1859,
+"dawah": 63,
 "turath": 1796,
 "authors": 496,
 "topics": 123,
@@ -1035,9 +1035,9 @@
 "card": 61,
 "tash": 14,
 "lite": 19,
-"unrev": 25,
-"pending": 1070,
-"prep_avg": 66.7,
+"unrev": 26,
+"pending": 1071,
+"prep_avg": 66.8,
 "prep_done": 0,
 "prep_n": 60,
 "scripts": 15,
@@ -1058,7 +1058,7 @@
 "server_search": false,
 "workflows": 116,
 "api": 14,
-"sw": "sdsl-v501",
+"sw": "sdsl-v502",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
