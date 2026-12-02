@@ -2,6 +2,8 @@ name: catt-sample
 # عيّنة 50 صفحة بتشكيل CATT-EO للفحص البشري قبل النشر؛ تُرفع ملفًا ولا تُكتب في المستودع.
 on:
   workflow_dispatch:
+  push:
+    branches: [catt-engine]
 permissions:
   contents: read
 jobs:
