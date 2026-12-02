@@ -316,8 +316,10 @@ def paginate(chunks):
 
 def main():
     q = jl(Q, {"items": []}); cat = jl(os.path.join(D, "catalog.json"), {"books": []}); done = []
+    open_n = 0  # دروس بدأت ولم تكتمل في هذه الجولة؛ قرار المالك (٢ ديسمبر): درسًا بعد درس، ويبدأ التالي حين يبلغ السابق ٥٠٪ من تجهيزه (نصف الخطوات: تفريغ كل جزء ثم تصحيحه)
     for it in list(q.get("items", [])):
         if time.time() > DEADLINE: break
+        if open_n >= 2: print("حدّ الدروس المفتوحة معًا ٢: يُستكمل التالي بعد اكتمال السابق", flush=True); break
         bid = it["id"]; work = os.path.join(D, "transcribe", "_work", bid + ".json"); W = jl(work, {"parts": {}})
         print("تفريغ:", it.get("t"), flush=True)
         ctx = context(it, cat); W.setdefault("since", time.time())
@@ -358,8 +360,12 @@ def main():
                 if r is None: print("  التصحيح: تعذّر Gemini؛ يُستكمل لاحقًا", flush=True); break
                 P["raw"] = P["t"]; P["t"] = r; P["fix"] = 1; js(work, W); print("  صُحّح الجزء", int(n) + 1, flush=True)
         srcs = it.get("src") or []
-        if not all(str(n) in W["parts"] for n in range(len(srcs))): continue  # يُستكمل في الجولة القادمة
-        if not all(W["parts"][str(n)].get("fix") for n in range(len(srcs))) and (time.time() - W["since"]) < WAIT_DAYS * 86400: continue  # ينتظر التصحيح
+        steps = 2 * max(1, len(srcs)); got = sum(1 for n in range(len(srcs)) if str(n) in W["parts"]) + sum(1 for P in W["parts"].values() if P.get("fix"))
+        prog = got / steps
+        if not all(str(n) in W["parts"] for n in range(len(srcs))) or (not all(W["parts"][str(n)].get("fix") for n in range(len(srcs))) and (time.time() - W["since"]) < WAIT_DAYS * 86400):
+            print("  تقدم الدرس %d%%" % round(prog * 100), flush=True)
+            if prog < 0.5: break  # لا يُبدأ درس آخر قبل أن يبلغ هذا ٥٠٪
+            open_n += 1; continue  # يُستكمل في الجولة القادمة
         multi = len(srcs) > 1
         pages = paginate([(("المجلس %d" % (n + 1)) if multi else "", W["parts"][str(n)]["t"]) for n in range(len(srcs))])
         toc = []; acc = 0
