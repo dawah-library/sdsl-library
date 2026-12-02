@@ -1,6 +1,28 @@
-# مطابقة النسخ المصورة بالنصية — 2026-12-02 00:19
+# مطابقة النسخ المصورة بالنصية — 2026-12-02 05:05
 
-## متن الآجرومية (ajurrumiyya)
-- صفحات النص 31، المصورة 51، متوسط التطابق 15٪، إزاحة غالبة +3
-- صفحات لا تشبه صورتها: 2
-- التصحيح: خريطة صفحات (25 صفحة خارج الترتيب البسيط)؛ 2 صفحة لا تشبه صورتها ← إعادة القراءة
+## أخلاق العلماء
+- تعذر: max() iterable argument is empty
+
+## عمدة الفقه
+- تعذر: max() iterable argument is empty
+
+## صحيح البخاري
+- تعذر: max() iterable argument is empty
+
+## رياض الصالحين
+- تعذر: max() iterable argument is empty
+
+## بلوغ المرام من أدلة الأحكام
+- تعذر: max() iterable argument is empty
+
+## ألفية ابن مالك
+- تعذر: max() iterable argument is empty
+
+## الأدب المفرد
+- تعذر: max() iterable argument is empty
+
+## سنن ابن ماجه
+- تعذر: max() iterable argument is empty
+
+## جامع بيان العلم وفضله
+- تعذر: max() iterable argument is empty
