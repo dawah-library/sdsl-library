@@ -49,10 +49,19 @@ def _jaw_n(total):
     return max(0, min(n, total - 2)) if total > 3 else 0
 
 
+def _rev_n(total):
+    """مفاتيح محجوزة للتدقيق والمراجعة (REVIEW_KEYS، الافتراضي ٢): أولوية التدقيق على النماذج الأدق
+    ولا يوقفه استنفاد المهام الكبيرة للحصة (توجيه المستخدم ٥٠٨٨٤٦٥٢، ٢ ديسمبر ٢٠٢٦)."""
+    try: n = int(os.environ.get("REVIEW_KEYS", "2") or 0)
+    except ValueError: n = 2
+    return max(0, min(n, total - 2)) if total > 4 else 0
+
+
 def keys(role="bulk"):
     """role="bulk": التحويل والتشكيل ونحوهما — بلا المفاتيح المحجوزة.
     role="study": خدمات الكتب (ومنها شرح السنة العام) — المحجوزة أولًا ثم البقية.
     role="jawami": مفاتيح جوامع الكلم وحدها.
+    role="review": التدقيق والمراجعة — حصته المحجوزة أولًا ثم محجوزة خدمات الكتب ثم البقية.
     كل مجموعة تُدار بإزاحة خاصة بالمهمة (_rot) مع بقاء الحجز كما هو."""
     ks = [v for _, v in _all()]
     d = _dev_n(len(ks))
@@ -61,9 +70,13 @@ def keys(role="bulk"):
     r = _reserved_n(len(ks))
     body = ks[:-r] if r else ks
     res = ks[-r:] if r else []
+    rv = _rev_n(len(body))
+    rev = body[:rv] if rv else []
+    body = body[rv:] if rv else body
     j = _jaw_n(len(body))
     jaw = body[-j:] if j else []
     body = body[:-j] if j else body
+    if role == "review": return _rot(rev) + _rot(res) + _rot(body)  # بلا مفاتيح جوامع: جولتها اليومية ١٢:٠٠ تتزامن مع جولة تدقيق ١٢:٣٥
     if role == "jawami": return _rot(jaw) if jaw else _rot(body)
     # ---- حصص يومية متساوية (٢١ نوفمبر… ٢٩ نوفمبر ٢٠٢٦، بتفويض المستخدم): شرح السنة والطلائع لكل منهما نصف المحجوزة،
     # والأعمال عند الطلب (كراسة وغيرها) على المفاتيح الاحتياطية (وفيها مفتاحا الموسوعات والمنشورات الخاملان لأنهما لا يستعملان Gemini).
