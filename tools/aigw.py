@@ -19,7 +19,7 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
 _use = {}
 COOL = 120  # 429 في Groq غالبًا حد الدقيقة؛ 10 دقائق كانت تعطّل المرور الثاني كله
-STOP = False  # يُضبط عند أول 429: توقف كامل عن ضغط الحصص (توجيه المستخدم: توقف عند أول 429)
+STOP = False  # قديمًا: توقف كامل عند أول 429. صار ثابتًا False (حسم المنسق ٢ ديسمبر استنادًا إلى توجيه المستخدم 47594305: إيقاف المزود/النموذج المرفوض وحده مؤقتًا والانتقال للتالي)؛ يبقى المتغير لأن aigw-tashkeel يقرؤه
 
 
 def _log(p, m, code):
@@ -61,6 +61,10 @@ def _chat(p, m, system, user, max_tokens):
         if not (k and a): raise KeyError("no cf key")
         d = _post("https://api.cloudflare.com/client/v4/accounts/%s/ai/v1/chat/completions" % a, {"Authorization": "Bearer " + k},
                   dict({"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens}, **({"chat_template_kwargs": {"enable_thinking": False}} if ("gemma" in m or "qwen" in m) else {})))
+    elif p == "or":
+        k = os.environ.get("OPENROUTER_API_KEY", "").strip()
+        if not k: raise KeyError("no openrouter key")
+        d = _post("https://openrouter.ai/api/v1/chat/completions", {"Authorization": "Bearer " + k}, {"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens})
     elif p == "gh":
         k = os.environ.get("GH_TOKEN", "").strip() or os.environ.get("GITHUB_TOKEN", "").strip()
         if not k: raise KeyError("no gh key")
@@ -70,28 +74,124 @@ def _chat(p, m, system, user, max_tokens):
     return (d["choices"][0]["message"].get("content") or "").strip()
 
 
+def _rank_routes(task):
+    """ترتيب المحركات من نتائج القياس (data/ai-bench.json: {"task": [["مزوّد","نموذج",درجة]...]}) إن وُجدت، وإلا الترتيب الثابت.
+    لا يدخل الترتيب إلا ما هو في ROUTES أو ما اجتاز القياس (درجة ≥ الحد)."""
+    base = list(ROUTES.get(task) or ROUTES["general"])
+    try:
+        b = json.load(open(BENCH, encoding="utf-8")).get(task)
+    except Exception:
+        b = None
+    if not b: return base
+    ok = [(float(x[2]), x[0], x[1]) for x in b if len(x) >= 3 and float(x[2]) >= BENCH_MIN]
+    ok.sort(reverse=True)
+    top = [(p, m) for _, p, m in ok]
+    return top + [x for x in base if x not in top]
+
+
+def _daily_exhausted(code, body):
+    """رفض 429 بسبب الحصة اليومية لا حد الدقيقة: يُغلق النموذج حتى منتصف الليل UTC."""
+    import re as _re
+    return code == 429 and bool(_re.search(r"per day|PerDay|daily|quota|neurons|free-models-per-day", body or "", _re.I)) and not _re.search(r"per minute|PerMinute|per-minute", body or "", _re.I)
+
+
+def _next_utc_midnight():
+    t = time.time(); return t - (t % 86400) + 86400
+
+
+def _bump(p, m, code):
+    d = time.strftime("%Y-%m-%d", time.gmtime()); k = "%s|%s" % (p, m)
+    row = _day.setdefault(d, {}).setdefault(k, {"ok": 0, "429": 0, "err": 0, "skip": 0})
+    row["ok" if code == 200 else "429" if code == 429 else "skip" if code == "skipped" else "err"] += 1
+
+
 def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
-    """يرجع (نص، مزوّد، نموذج) أو (None، None، None). exclude: مزوّدون لا يُستعملون (للمرور المستقل)."""
+    """يرجع (نص، مزوّد، نموذج) أو (None، None، None). exclude: مزوّدون لا يُستعملون (للمرور المستقل).
+    عند 429 يُغلق المزوّد/النموذج المرفوض وحده (دقيقة، أو حتى منتصف الليل UTC إن كانت الحصة اليومية) وينتقل للتالي."""
     only = os.environ.get("AIGW_ONLY", "").strip()
-    for p, m in ROUTES[task]:
+    for p, m in _rank_routes(task):
         if only and p != only: continue
         if p in exclude or ("%s|%s" % (p, m)) in exclude: continue
         if time.time() < _open.get((p, m), 0):
-            _log(p, m, "skipped"); continue
+            _log(p, m, "skipped"); _bump(p, m, "skipped"); continue
         try:
             out = chat(p, m, system, user, max_tokens)
-            _log(p, m, 200)
-            if out: return out, p, m
+            _log(p, m, 200); _bump(p, m, 200)
+            if out:
+                _shadow(task, system, user, max_tokens, chat, out, p, m)
+                return out, p, m
         except urllib.error.HTTPError as e:
-            _log(p, m, e.code)
+            _log(p, m, e.code); _bump(p, m, e.code)
             if e.code == 429:
-                _open[(p, m)] = time.time() + COOL
-                globals()["STOP"] = True
+                try: body = e.read()[:600].decode("utf-8", "ignore")
+                except Exception: body = ""
+                _open[(p, m)] = _next_utc_midnight() if _daily_exhausted(429, body) else time.time() + COOL
         except KeyError:
             _log(p, m, "nokey")
         except Exception as e:
-            _log(p, m, "err:" + type(e).__name__ + (":" + str(e)[:74] if isinstance(e, RuntimeError) else ""))
+            _log(p, m, "err:" + type(e).__name__ + (":" + str(e)[:74] if isinstance(e, RuntimeError) else "")); _bump(p, m, "err")
     return None, None, None
+
+
+SHADOW = [x.split("|", 1) for x in os.environ.get("AIGW_SHADOW", "").split(",") if "|" in x]  # محركات جديدة تُجرَّب بالظل: يُسجَّل مخرجها ولا يُعاد
+SHADOW_P = float(os.environ.get("AIGW_SHADOW_P", "0.2"))
+
+
+def _shadow(task, system, user, max_tokens, chat, out, p1, m1):
+    """وضع الظل: بعد نجاح المحرك الأساسي، تُجرَّب المحركات الجديدة على بعض الطلبات ويُسجَّل تشابه مخرجها مع الأساسي في data/aigw-shadow.jsonl؛ لا يُعاد مخرجها ولا يؤثر في المهمة."""
+    if not SHADOW or os.environ.get("AIGW_NO_SHADOW") == "1": return
+    import random, difflib
+    for sp, sm in SHADOW:
+        if (sp, sm) == (p1, m1) or random.random() > SHADOW_P or time.time() < _open.get((sp, sm), 0): continue
+        try:
+            o = chat(sp, sm, system, user, max_tokens)
+            rec = {"t": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "task": task, "shadow": "%s|%s" % (sp, sm), "primary": "%s|%s" % (p1, m1), "len": [len(out), len(o or "")], "sim": round(difflib.SequenceMatcher(None, out[:3000], (o or "")[:3000]).ratio(), 3)}
+            _bump(sp, sm, 200)
+        except urllib.error.HTTPError as e:
+            rec = {"t": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "task": task, "shadow": "%s|%s" % (sp, sm), "err": e.code}; _bump(sp, sm, e.code)
+            if e.code == 429: _open[(sp, sm)] = time.time() + COOL
+        except Exception as e:
+            rec = {"task": task, "shadow": "%s|%s" % (sp, sm), "err": type(e).__name__}
+        try:
+            with open(SHADOW_LOG, "a", encoding="utf-8") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception: pass
+
+
+# عدّاد الاستهلاك اليومي الدائم (لكل مزوّد/نموذج) وجدول تجدد الحصص؛ يُكتب في data/aigw-usage.json عند نهاية العملية ويُدمج مع ما سبق في اليوم نفسه.
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(os.path.dirname(HERE), "data")
+BENCH = os.path.join(DATA, "ai-bench.json"); BENCH_MIN = float(os.environ.get("AIGW_BENCH_MIN", "0.8"))
+USAGE_FILE = os.path.join(DATA, "aigw-usage.json"); SHADOW_LOG = os.path.join(DATA, "aigw-shadow.jsonl")
+RESET = {  # جدول تجدد الحصص المجانية (توثيق المزودين؛ يُراجَع عند تغيّرها)
+    "groq": "يومي عند 00:00 UTC (حدود طلبات/رموز لكل نموذج، ودقيقي)",
+    "cf": "يومي عند 00:00 UTC (10 آلاف neuron مجانًا يوميًا لحساب Workers AI)",
+    "or": "يومي عند 00:00 UTC (النماذج :free حدّها اليومي ودقيقي، ويزيد برصيد الحساب)",
+    "gh": "يومي (GitHub Models؛ أوقفته المنصة وفق ملاحظات tashjir)",
+}
+_day = {}
+
+
+def flush_usage():
+    """يدمج عدّاد هذه العملية في data/aigw-usage.json (يحتفظ بـ٣٠ يومًا)."""
+    if not _day: return
+    try:
+        cur = json.load(open(USAGE_FILE, encoding="utf-8"))
+    except Exception:
+        cur = {"reset": RESET, "days": {}}
+    days = cur.setdefault("days", {})
+    for d, rows in _day.items():
+        for k, r in rows.items():
+            t = days.setdefault(d, {}).setdefault(k, {"ok": 0, "429": 0, "err": 0, "skip": 0})
+            for f in r: t[f] = t.get(f, 0) + r[f]
+    for d in sorted(days)[:-30]: days.pop(d)
+    cur["reset"] = RESET
+    try:
+        os.makedirs(DATA, exist_ok=True)
+        json.dump(cur, open(USAGE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception: pass
+    _day.clear()
+
+
+import atexit; atexit.register(flush_usage)
 
 
 def _isM(c): return unicodedata.category(c) == "Mn"
