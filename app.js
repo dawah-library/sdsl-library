@@ -766,7 +766,7 @@ function pageHtmlX(text,h,uw,bk){const t0=String(text||"");if(bk&&bk.st&&bk.basl
 /* أسانيد «الأصل» (tools/fn-asl.py → bk.fna) تُدمج في موضعها من المتن كما هي في صحيح مسلم نفسه، ولا تُخصَّص لها حاشية (طلب المدير، ٢٨ نوفمبر):
    الإسناد يحلّ محلّ رقم حاشيته في سطر المتن «%% » (ويتبعه سطر التتمة بلا رقم)، وإن لم يوجد الرقم في المتن صار سطر متن في آخر الصلب؛ وتبقى حواشي الشارح وحدها */
 function aslMerge(t,bk){if(!bk||!bk.fna)return t;const cut=t.search(/^\s*_{4,}\s*$/m);if(cut<0)return t;
- const z=bk._fnaM||(bk._fnaM=(()=>{const S=new Set([].concat(...Object.values(bk.fna)).map(k=>strip(k).trim()).filter(Boolean));return{S,L:[...new Set([...S].map(k=>k.length))]}})()),isA=l=>{const x=strip(l.trim());return z.L.some(n=>z.S.has(x.slice(0,n)))};
+ const z=bk._fnaM||(bk._fnaM=(()=>{const S=new Set([].concat(...Object.values(bk.fna)).map(k=>DEMK(k).trim()).filter(Boolean));return{S,L:[...new Set([...S].map(k=>k.length))]}})()),isA=l=>{const x=DEMK(l.trim());return z.L.some(n=>z.S.has(x.slice(0,n)))};
  const body=t.slice(0,cut).replace(/\s+$/,"").split("\n"),keep=[],E=[];let last=null;
  t.slice(cut).replace(/^\s*_{4,}\s*\n?/,"").split("\n").forEach(l=>{if(!l.trim())return keep.push(l);if(!isA(l)){last=null;return keep.push(l)}
   const m=/^\s*(?:\(\s*([\d٠-٩]+)\s*\)|([\d٠-٩]+)\s*\(\s*\))\s*/.exec(l);if(m||!last){last={k:m?arD(m[1]||m[2]):null,t:l.slice(m?m[0].length:0).trim()};E.push(last)}else last.t+=" "+l.trim()});
@@ -777,7 +777,8 @@ function aslMerge(t,bk){if(!bk||!bk.fna)return t;const cut=t.search(/^\s*_{4,}\s
  const rest=keep.join("\n").trim();return body.join("\n")+(rest?"\n______\n"+rest:"")}
 /* شرحٌ على شرح (bk.basl): المتن (صحيح مسلم) ممزوجًا بشرح النووي في مواضعه كبعض طبعات الكتاب، وكلام الشيخ في الدرس حاشيةً مرقّمة
    عند آخر ما علّق عليه من المتن أو الشرح (طلب المدير، ٢٨ نوفمبر)؛ والمطابقة بلا حركات لتصح مع التشكيل وبدونه */
-function baslHas(bk,l){const z=bk._basZ||(bk._basZ=(()=>{const S=new Set([].concat(...Object.values(bk.basl||{})).map(k=>strip(k).trim()).filter(Boolean));return{S,L:[...new Set([...S].map(k=>k.length))]}})()),x=strip(String(l).trim());return z.L.some(n=>z.S.has(x.slice(0,n)))}
+const DEMK=t=>strip(t).replace(/\(\s*[\d٠-٩]+\s*\)/g,"").replace(/\s+/g," "); // بلا علامات الحواشي (١): تُزرع في المتن فلا تكسر مطابقة السوابق
+function baslHas(bk,l){const z=bk._basZ||(bk._basZ=(()=>{const S=new Set([].concat(...Object.values(bk.basl||{})).map(k=>DEMK(k).trim()).filter(Boolean));return{S,L:[...new Set([...S].map(k=>k.length))]}})()),x=DEMK(String(l).trim());return z.L.some(n=>z.S.has(x.slice(0,n)))}
 function shkMove(t,bk){if(!bk||!bk.basl||stFn(bk))return t;const cut=t.search(/^\s*_{4,}\s*$/m),body=(cut>=0?t.slice(0,cut):t).replace(/\s+$/,"").split("\n"),fn=cut>=0?t.slice(cut).replace(/^\s*_{4,}\s*\n?/,"").trim():"";
  const isS=l=>{const x=l.trim();return!!x&&!/^(#|%% |@@ |<< |\|)/.test(x)&&!baslHas(bk,x)};
  if(!body.some(isS))return t;let mx=0;fn.split("\n").forEach(l=>{const m=/^\s*\(?\s*([\d٠-٩]{1,3})\s*[)\-–.]/.exec(l);if(m)mx=Math.max(mx,arD(m[1]))});
