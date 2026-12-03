@@ -112,8 +112,34 @@ def main():
         if missing: rep["fixed"].setdefault(bid, []).append("لصائق صفرية أُزيلت: %d" % missing) if not FIX else None
         if issues: rep["review"][bid] = issues
         if not fixes and not issues: rep["clean"] += 1
+    # سجل الضابط الموثق لكل كتاب (52410593): لا كتاب بلا حال مبيَّن — مثبت اللصائق / جزئي / مؤجل بعلم وسبب ومسار
+    iw_shared = set()
+    try:
+        iwl = json.load(open(os.path.join(ROOT, "tools", "islamweb-list.json"), encoding="utf-8"))
+        iw_shared = set(iwl.get("shared_sets") or [])
+    except Exception: pass
+    anchor = {"at": rep["at"], "note": "حال ضابط النص والصفحات لكل كتاب مستجلَب (52410593): anchored=لصائق طبعة مثبتة، partial=ناقصة، deferred=مؤجل بعلم وسبب", "books": {}}
+    for b in auto:
+        bid = b["id"]; p = book_path(bid)
+        if not p: continue
+        d = json.load(open(p, encoding="utf-8"))
+        pl = d.get("pl") or []; n = len(d.get("pages") or [])
+        real = sum(1 for x in pl if x and not x.startswith("ج0 ص0"))
+        st = "anchored" if n and real / n >= 0.95 else ("partial" if real else "deferred")
+        ent = {"st": st, "real": real, "n": n}
+        if st != "anchored":
+            sid = b.get("set") or bid
+            if sid in iw_shared or bid in iw_shared: ent["path"] = "اعتماد/تصحيح من إسلام ويب (مسار أ/ب)"
+            else: ent["path"] = "ينتظر مرجع طبعة (مصورة مطابقة أو مصدر دقيق الترقيم)"
+            ent["why"] = "لصائق %d من %d صفحة" % (real, n)
+        if bid in rep["review"]: ent["review"] = rep["review"][bid]
+        anchor["books"][bid] = ent
+    anchor["summary"] = {"anchored": sum(1 for v in anchor["books"].values() if v["st"] == "anchored"),
+                         "partial": sum(1 for v in anchor["books"].values() if v["st"] == "partial"),
+                         "deferred": sum(1 for v in anchor["books"].values() if v["st"] == "deferred")}
     os.makedirs(os.path.join(DATA, "qa"), exist_ok=True)
     json.dump(rep, open(os.path.join(DATA, "qa", "pagelabels.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(anchor, open(os.path.join(DATA, "qa", "pageanchor.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("الكتب:", rep["books"], "| سليم:", rep["clean"], "| أُصلح آليًّا:", len(rep["fixed"]),
           "| للمراجعة:", len(rep["review"]), "| فجوات أصلية (تُركت):", rep["gaps_faithful"])
 
