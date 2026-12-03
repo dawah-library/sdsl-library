@@ -307,7 +307,9 @@ def run(pid, redo=False):
             if not sh: REPORT.append("%s/%s: مجلد الشرح %s غير موجود بعد" % (pid, w["w"], b)); continue
             mv = [v for v in (cv.get("m") or matn) if v in mu_all]
             units = [(v, uid, t) for v in mv for uid, t in mu_all[v]]
-            paras = paras_of(sh["pages"]); segs = segments(paras)
+            paras = paras_of(sh["pages"])
+            if not paras: REPORT.append("%s/%s: مجلد الشرح %s بلا نص بعد (ينتظر التفريغ) — يُؤجَّل" % (pid, w["w"], b)); continue
+            segs = segments(paras)
             res = align(units, segs, paras)
             if old:  # ما اعتمده المراجع أو نقله لا يُمس
                 keep = {(x["a"], x["z"]): x for x in old.get("segs", []) if x.get("st") in ("ok", "moved")}
