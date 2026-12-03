@@ -2186,6 +2186,9 @@ svg.pli{width:15px;height:15px;fill:currentColor;margin-inline-start:-2px;transf
 .fnb p.fna{font-weight:600;color:var(--ink,inherit);border-inline-start:3px solid var(--ac,#2e7d5b);padding-inline-start:.5em}
 .fnasl .cbn,.fnasl .fnr{opacity:.75}
 .shx p.shasl{opacity:.72;font-size:.94em}.shx p.shasl .tag{font-size:.75em;margin-inline-end:.3em}
+.shx p.shmt{background:color-mix(in srgb,var(--gold,#c8a45a) 16%,transparent);border-right:4px solid var(--gold,#c8a45a);border-radius:6px;padding:.4em .8em;margin:.5em 0 .2em;color:var(--ac,#1a4268);font-weight:700}
+.shx p.shdc{opacity:.7;font-size:.9em;text-align:center}
+.shx p.shh2{font-weight:700;color:var(--ac,#1a4268);margin:.6em 0 .2em}
 /* شرحٌ على شرح (tools/fn-asl.py → basl): الأصل المشروح بلون هادئ، وكلام الشارح في الدرس بشريط جانبي */
 .rd p.basl{color:var(--mut,#555)}
 .rd p.bshk{border-inline-start:3px solid var(--gold,#b8892b);padding-inline-start:.55em}
