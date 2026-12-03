@@ -44,6 +44,7 @@ jobs:
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
           TR_MINUTES: "300"
+          TR_PUBLISH_RAW: "1"
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # محرك احتياطي مجاني للتفريغ والتصحيح عند نفاد حصة Gemini (لا مفتاح جديد)
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python3 tools/transcribe.py

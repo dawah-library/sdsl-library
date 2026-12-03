@@ -26,6 +26,7 @@ TR_GROQ = os.environ.get("TR_GROQ_MODEL", "whisper-large-v3")  # الأدق لل
 TR_GROQ_CHAT = os.environ.get("TR_GROQ_CHAT", "qwen/qwen3.8-27b,openai/gpt-oss-120b")  # لجولة التصحيح عند نفاد حصة Gemini
 SEG = int(os.environ.get("TR_SEG_MIN", "10")) * 60  # مقاطع أقصر أدق (كانت ٢٠ دقيقة)
 WAIT_DAYS = float(os.environ.get("TR_WAIT_DAYS", "3"))  # لا يُلجأ إلى Whisper إلا إذا تعذّر Gemini هذه المدة
+PUBLISH_RAW = os.environ.get("TR_PUBLISH_RAW", "") == "1"  # توجيه المالك 55177638: يُنشر التفريغ الخام فورًا بشارة «آلي يراجع»، والتصحيح لاحقًا عبر طابور النسخة المحررة
 class Defer(Exception): pass  # تعذّر Gemini اليوم: يُستكمل في التشغيل القادم بدل التفريغ الضعيف
 DEADLINE = time.time() + 60 * float(os.environ.get("TR_MINUTES", "300"))
 PROMPT = ("فرّغ هذا التسجيل الصوتي لدرس شرعي تفريغًا حرفيًا أمينًا بالعربية: اكتب كلام المتكلم بلفظه كما قاله، "
@@ -362,7 +363,7 @@ def main():
         srcs = it.get("src") or []
         steps = 2 * max(1, len(srcs)); got = sum(1 for n in range(len(srcs)) if str(n) in W["parts"]) + sum(1 for P in W["parts"].values() if P.get("fix"))
         prog = got / steps
-        if not all(str(n) in W["parts"] for n in range(len(srcs))) or (not all(W["parts"][str(n)].get("fix") for n in range(len(srcs))) and (time.time() - W["since"]) < WAIT_DAYS * 86400):
+        if not all(str(n) in W["parts"] for n in range(len(srcs))) or (not PUBLISH_RAW and not all(W["parts"][str(n)].get("fix") for n in range(len(srcs))) and (time.time() - W["since"]) < WAIT_DAYS * 86400):
             print("  تقدم الدرس %d%%" % round(prog * 100), flush=True)
             if prog < 0.5: break  # لا يُبدأ درس آخر قبل أن يبلغ هذا ٥٠٪
             open_n += 1; continue  # يُستكمل في الجولة القادمة
@@ -384,7 +385,7 @@ def main():
         js(os.path.join(D, "books", bid + ".json"), {"id": bid, "pages": pages, "toc": toc})
         meta = {"id": bid, "title": it.get("t") or bid, "authorId": it.get("a") or "", "topicId": it.get("tp") or "", "col": "dawah", "type": "book", "n": len(pages),
                 "added": str(datetime.date.today()), "size": sum(len(p) for p in pages), "tags": ["tafrigh"], "source": "تفريغ آلي لدروس صوتية: " + (" ، ".join((it.get("fn") or [])[:3]) or " ، ".join(x for x in srcs[:3] if x.startswith("http"))) + (" …" if len(srcs) > 3 else ""),
-                "hidden": True, "unrev": len(pages), "tfauto": 1, "trsrc": srcs, "treng": sorted({W["parts"][str(n)].get("e", "gemini") for n in range(len(srcs))})}
+                "unrev": len(pages), **({} if PUBLISH_RAW else {"hidden": True}), "tfauto": 1, "trsrc": srcs, "treng": sorted({W["parts"][str(n)].get("e", "gemini") for n in range(len(srcs))})}
         # الكتاب المشروح وسلسلة الشرح (تُكمَّل بدروس لاحقة): it.ser سلسلة قائمة، it.ctx الكتاب المشروح
         import series as SR
         if it.get("ser"): SR.cont(cat, it["ser"], meta, unit="الدرس")
@@ -422,7 +423,7 @@ def main():
         for x in [y for u in srcs for y in part_files(u)] + [work]:  # أجزاء الملفات المرفوعة لم تعد لازمة بعد اكتمال الكتاب
             try: os.remove(x)
             except Exception: pass
-        print("  ✓ كتاب «%s»: %d صفحة (مخفي حتى المراجعة)، وأُضيف إلى طابور النسخة المحررة" % (meta["title"], len(pages)), flush=True)
+        print("  ✓ كتاب «%s»: %d صفحة (%s)، وأُضيف إلى طابور النسخة المحررة" % (meta["title"], len(pages), "منشور بشارة آلي يراجع" if PUBLISH_RAW else "مخفي حتى المراجعة"), flush=True)
     open(os.path.join(ROOT, ".tr-report.txt"), "w", encoding="utf-8").write(("🎙️ <b>تفريغ الصوتيات</b>: " + "، ".join(done)) if done else "")
 
 if __name__ == "__main__":
