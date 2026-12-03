@@ -9,7 +9,29 @@ import sitemap from "../api/sitemap.js";
 const SCAN = /(?:\.(?:php|asp|aspx|jsp|cgi|env|ini|bak|sql)$|^\/(?:wp-|\.git|\.env|cgi-bin|xmlrpc))/i;
 const REDIR = [[/^\/author\/w73\/?$/, "/author/w53", 301], [/^\/book\/umda(?:\/.*)?$/, "/book/umdafiqh/1", 302]];
 
-export async function onRequest(ctx) { return secure(await handle(ctx)); }
+// عدّاد استدعاءات الدالة (الحد المجاني ١٠٠ ألف يوميًا بتوقيت UTC): يتجمّع في الذاكرة ويُرسل دفعات إلى جدول notify_state (k=fn:اليوم:عشوائي)؛
+// القراءة المجمّعة من /__fnstat. هو حدّ أدنى (قد تضيع دفعة عند انتهاء العملية)، ويُقارَن بلوحة Cloudflare عند توفرها.
+let CN = 0, CI = 0, CT = Date.now();
+function count(ctx, p) {
+  CN++; if (/^\/book\/[^/]+\/(?!1$)\d+/.test(p)) CI++;
+  const e = ctx.env || {}, key = e.SUPABASE_SECRET_KEY, url = e.SUPABASE_URL;
+  if (!key || !url || (CN < 10 && Date.now() - CT < 60000)) return;
+  const n = CN, i = CI; CN = 0; CI = 0; CT = Date.now();
+  const k = "fn:" + new Date().toISOString().slice(0, 10) + ":" + Math.random().toString(36).slice(2, 10);
+  ctx.waitUntil(fetch(url + "/rest/v1/notify_state", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ k, v: { n, i } }) }).catch(() => { }));
+}
+async function fnstat(ctx) {
+  const e = ctx.env || {}, key = e.SUPABASE_SECRET_KEY, url = e.SUPABASE_URL;
+  if (!key || !url) return new Response(JSON.stringify({ ok: false, why: "no-key" }), { status: 503, headers: { "content-type": "application/json" } });
+  const out = { ok: true, note: "حدّ أدنى للاستدعاءات (UTC)", days: {} };
+  for (const d of [0, 1]) {
+    const day = new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+    const r = await fetch(url + "/rest/v1/notify_state?select=v&k=like." + encodeURIComponent("fn:" + day + ":%") + "&limit=10000", { headers: { apikey: key, Authorization: "Bearer " + key } });
+    const rows = r.ok ? await r.json() : []; out.days[day] = { n: rows.reduce((a, x) => a + ((x.v || {}).n || 0), 0), inner_book: rows.reduce((a, x) => a + ((x.v || {}).i || 0), 0), flushes: rows.length };
+  }
+  return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "public, max-age=0, s-maxage=60", "x-robots-tag": "noindex" } });
+}
+export async function onRequest(ctx) { const p = new URL(ctx.request.url).pathname; count(ctx, p); if (p === "/__fnstat") return secure(await fnstat(ctx)); const r = await handle(ctx), h = new Headers(r.headers); h.set("x-fn", "1"); return secure(new Response(r.body, { status: r.status, statusText: r.statusText, headers: h })); }
 
 async function handle(ctx) {
   const u = new URL(ctx.request.url), p = u.pathname;
