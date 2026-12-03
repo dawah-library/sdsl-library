@@ -6,7 +6,7 @@ name: منشورات فيسبوك (الزائر بلا حساب، جولة كل 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "7 2,10,18 * * *"   # ٣ مرات يوميًا (توجيه المالك 52165530): ٠٥:٠٧ و١٣:٠٧ و٢١:٠٧ الكويت
   push:
     paths: ["tools/fb-harvest.js", ".github/workflows/fb-harvest.yml"]
 permissions:
