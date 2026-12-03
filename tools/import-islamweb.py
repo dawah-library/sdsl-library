@@ -15,6 +15,7 @@
            LIMIT=10 python3 tools/import-islamweb.py   (تقييد الصفحات للتجربة)
 """
 import json, os, re, sys, time, datetime, urllib.request, urllib.error, urllib.parse, html as htmllib
+from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -68,11 +69,26 @@ def bookslist():
     return out
 
 
+class _Txt(HTMLParser):
+    """نص الصفحة فقط: <script>/<style> تُهمل، وقيم الخصائص لا تُقرأ نصًّا — tooltip التفسير في onclick يحوي
+    سلسلة حرفية فيها <IFRAME ...> فكان strip بالتعبير النمطي <[^>]+> يقطع الوسم من داخل الخاصية ويُبقي بقايا
+    (', WIDTH, 280, TITLE ... نصًا مرئيًّا (اكتُشف في تجربة ٣ ديسمبر، كتاب 63 ص100)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip = 0; self.out = []
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"): self.skip += 1
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self.skip: self.skip -= 1
+    def handle_data(self, d):
+        if not self.skip: self.out.append(d)
+
+
 def pagebody(t):
     m = re.search(r'<div class="bookcontent-dic" id=.pagebody.[^>]*>(.*?)<div class="bookcontent-dic" id=.pagebody_thaskeel', t, re.S)
     seg = m.group(1) if m else ""
-    seg = re.sub(r"<script.*?</script>|<style.*?</style>", "", seg, flags=re.S)
-    txt = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", seg))).strip()
+    p = _Txt(); p.feed(seg)
+    txt = re.sub(r"\s+", " ", " ".join(p.out)).strip()
     txt = re.sub(r"nindex\.php\?\S+", "", txt)          # بقايا روابط آلية داخل النص
     txt = re.sub(r"^\s*\d+\s*-\s*", "", txt)             # تسمية صفحة الموقع في أول المقطع
     return re.sub(r"\s+", " ", txt).strip()
