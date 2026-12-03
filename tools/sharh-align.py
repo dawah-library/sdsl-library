@@ -24,7 +24,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 DI = re.compile(r"[ً-ْٰـ]")
 LEM = re.compile(r"^\s*(?:#+\s*)?(?:\(?\d+\)?\s*[-–.]?\s*)?(قوله|وقوله|قال المصنف|قال المؤلف|قال الناظم|قال الماتن|قال الشيخ|قال الطحاوي|قال رحمه الله|قال -رحمه الله-)(?:\s*(?:ﷺ|صلى الله عليه وسلم|-صلى الله عليه وسلم-|تعالى|رحمه الله|-رحمه الله-))?\s*[:،]?\s*(.*)$")
+HNUM = re.compile(r"^\s*[\d٠-٩]+\s*[-–]\s*\(([\d٠-٩]+)\)")
+ARN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 REPORT = []
+
+
+def unit_nums(mu_all):
+    """المرساة القانونية لكل وحدة متن: رقم الحديث/الترقيم الداخلي «٢٤٠ - (١٥٣)» الأقرب قبلها — مستقلة عن صفحات طبعة الأصل وعن صفحات الشرح،
+    فتُعرض طبقة الشرح على أي طبعة للمتن بلا مطابقة صفحة بصفحة. ما قبل أول رقم (مقدمات) بلا مرساة رقمية."""
+    H = {}
+    for v, us in mu_all.items():
+        d = {}; last = None
+        for u, t in us:
+            m = HNUM.match(t)
+            if m: last = m.group(1).translate(ARN)
+            if last: d[u] = last
+        H[v] = d
+    return H
 
 
 def jl(p, d=None):
@@ -302,7 +318,15 @@ def run(pid, redo=False):
         ap = os.path.join(SHP, pid, w["w"] + ".json"); A = jl(ap, {"w": w["w"], "vols": {}})
         for cv in w.get("vols", []):
             b = cv["b"]; old = A["vols"].get(b)
-            if old and old.get("done") and not redo: continue
+            if old and old.get("done") and not redo:
+                miss = [x for x in old.get("segs", []) if x.get("u") and x.get("m") in mu_all and "h" not in x]
+                if miss:
+                    H = unit_nums(mu_all)
+                    for x in miss:
+                        h = H.get(x["m"], {}).get(x["u"])
+                        if h: x["h"] = h
+                    js(ap, A); REPORT.append("%s/%s: %s — أُضيفت المراسي القانونية لـ %d مقطعًا قائمًا" % (pid, w["w"], b, len(miss)))
+                continue
             sh = shard(b)
             if not sh: REPORT.append("%s/%s: مجلد الشرح %s غير موجود بعد" % (pid, w["w"], b)); continue
             mv = [v for v in (cv.get("m") or matn) if v in mu_all]
@@ -311,6 +335,10 @@ def run(pid, redo=False):
             if not paras: REPORT.append("%s/%s: مجلد الشرح %s بلا نص بعد (ينتظر التفريغ) — يُؤجَّل" % (pid, w["w"], b)); continue
             segs = segments(paras)
             res = align(units, segs, paras)
+            H = unit_nums(mu_all)
+            for x in res:
+                h = x.get("u") and H.get(x.get("m"), {}).get(x["u"])
+                if h: x["h"] = h
             if old:  # ما اعتمده المراجع أو نقله لا يُمس
                 keep = {(x["a"], x["z"]): x for x in old.get("segs", []) if x.get("st") in ("ok", "moved")}
                 res = [keep.get((x["a"], x["z"]), x) for x in res]

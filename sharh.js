@@ -104,14 +104,19 @@ const SHRH = (() => {
   /* ---------- القارئ: عرض الشروح في الأصل ---------- */
   const PREF = () => { const p = Object.assign({ mode: "foot", off: [] }, S.shx || {}); p.mode = p.mode === "mix" ? "mix" : "foot"; return p; };
   async function reader(b, p) {
-    const rb = $("#rb"); if (!rb || !b) return; const L = await list(); const ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).includes(b.id)); if (!ent) return;
+    const rb = $("#rb"); if (!rb || !b) return; const L = await list(); let ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).includes(b.id)); let edMode = false;
+    if (!ent && b.ed && b.ed.w) {  // طبعة أخرى لعملٍ عليه شرح: الطبقة تُعرض بالمرساة القانونية (s.h: رقم الحديث/الترقيم الداخلي) لا بمطابقة صفحات الطبعتين
+      const wed = b.ed.w; ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).some(mv => { const mb = B(mv) || {}; return mb.ed && mb.ed.w === wed; }));
+      if (ent) edMode = true;
+    }
+    if (!ent) return;
     const [pid] = ent, P = await proj(pid); if (!P) return; const pf = PREF(), on = P.works.filter(w => !pf.off.includes(w.w));
     const bar = document.getElementById("shxbar") || (rb.insertAdjacentHTML("beforebegin", `<div id="shxbar" class="shxbar"></div>`), document.getElementById("shxbar"));
     bar.innerHTML = `<b>📖 الشروح:</b> ${P.works.map(w => `<label class="chip shchip" style="--c:${esc(w.col)}"><input type="checkbox" data-shw="${esc(w.w)}"${pf.off.includes(w.w) ? "" : " checked"}> ${esc(w.t)}</label>`).join("")}
       <select data-shmode aria-label="طريقة العرض">${MODES.map(([k, t]) => `<option value="${k}"${pf.mode === k ? " selected" : ""}>${t}</option>`).join("")}</select><button class="btn s" data-shexp>تصدير النسخة المشروحة</button>${P.st !== "published" ? ' <em class="tag">مسودة للمشرفين</em>' : ""}`;
-    const items = []; // [{w, unit, text, n}]
+    const items = []; // [{w, unit|h, text, n}]
     for (const w of on) { const A_ = await anchors(pid, w.w); if (!A_ || A_.fn) continue;
-      for (const [cv, d] of Object.entries(A_.vols || {})) { const segs = d.segs.filter(s => s.m === b.id && s.u && +s.u.split(".")[0] === p && (s.st === "ok" || s.st === "moved" || s.st === "auto" || admin())); if (!segs.length) continue;
+      for (const [cv, d] of Object.entries(A_.vols || {})) { const segs = edMode ? d.segs.filter(s => s.h && (s.st === "ok" || s.st === "moved" || s.st === "auto")) : d.segs.filter(s => s.m === b.id && s.u && +s.u.split(".")[0] === p && (s.st === "ok" || s.st === "moved" || s.st === "auto" || admin())); if (!segs.length) continue;
         let cb; try { cb = await loadBook(cv); } catch (e) { continue; } const pr = parasOf(cb.pages);
         segs.forEach(s => items.push({ w, s, u: s.u, text: segText(cb, pr, s), cv })); } }
     if (!items.length || document.getElementById("rb") !== rb) return;
@@ -129,6 +134,14 @@ const SHRH = (() => {
       el.insertAdjacentHTML("beforeend", html); };
     const mode = pf.mode, fn = []; let n = 0;
     const html = (it) => `<div class="shx" style="--c:${esc(it.w.col)}"><b class="shxn">${esc(it.w.t)}</b>${it.s.st === "review" ? ' <em class="tag">موضع غير مؤكد</em>' : it.s.st === "auto" ? ' <em class="tag">آلي يراجع</em>' : ""}${it.text.split("\n").map(shLine).join("")}</div>`;
+    if (edMode) {  // العرض على طبعة أخرى: بعد كتلة رقم الحديث، ولا يُفترض تطابق الصفحات
+      const HN = /^\s*[\d٠-٩]+\s*[-–]\s*\(([\d٠-٩]+)\)/, AR9 = x => x.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const byH = {}; items.forEach(it => (byH[it.s.h] = byH[it.s.h] || []).push(it));
+      [...rb.querySelectorAll("p,h1,h2,h3,h4,li,blockquote,div.verse")].forEach(el => { const m = HN.exec(el.textContent.trim()); if (!m) return; const its = byH[AR9(m[1])]; if (!its) return;
+        its.forEach(it => el.insertAdjacentHTML("afterend", `<details class="shdrop" style="--c:${esc(it.w.col)}"><summary>${esc(it.w.t)}${it.s.st === "auto" ? ' <em class="tag">آلي يراجع</em>' : ""}</summary>${html(it)}</details>`)); });
+      bar.insertAdjacentHTML("beforeend", ' <span class="mut">مواضع التعليقات بحسب ترقيم المتن الداخلي، لا بصفحات هذه الطبعة.</span>');
+      return;
+    }
     if (mode === "side") {
       document.body.classList.add("shside"); let side = document.getElementById("shxside"); if (!side) { document.body.insertAdjacentHTML("beforeend", '<aside id="shxside" class="shxside" aria-label="الشروح"></aside>'); side = document.getElementById("shxside"); }
       side.innerHTML = `<h3>الشروح على ص ${toAr(p)}</h3>` + items.map(it => `<section data-u="${esc(it.u)}">${html(it)}</section>`).join("");
