@@ -2651,3 +2651,5 @@ body.rf-ui #rfx,#rfx:hover,#rfx:focus{opacity:1}
 body.reading #app{will-change:auto}
 
 .shxbar .shxhd{position:sticky;top:-14px;z-index:3;flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-14px -14px 4px;padding:10px 14px;background:var(--sf);border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:16px 16px 0 0;touch-action:pan-y}.shxbar .shxhd [data-shxclose]{margin:0;min-width:44px;min-height:36px;font-size:1rem}body.shxopen{padding-bottom:calc(45dvh + 96px)}
+
+.shfoot{list-style:none;padding:0;margin:14px 0}.shfoot li{margin:8px 0}.shfoot .shlab{color:var(--c);margin-inline-end:.3em}.shback{display:inline-block;margin-top:2px;font-size:.8rem;opacity:.8}.shflash{animation:shfl 1.6s ease-out}@keyframes shfl{0%{background:color-mix(in srgb,var(--gold,#c8a45a) 45%,transparent)}100%{background:transparent}}sup.shfn a{display:inline-block;min-width:1.4em;text-align:center;padding:0 .2em;text-decoration:none}
