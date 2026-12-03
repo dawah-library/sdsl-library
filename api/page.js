@@ -3,6 +3,7 @@
 // ونص الصفحة مكتوبًا داخلها ليقرأه محرك البحث، ثم يكمل الموقع عمله عاديًا في المتصفح.
 const fs = require("../lib/fs"), path = require("path");
 const REL = require("../related.js");
+const OGX = ["nawawimuslim"]; // بطاقات معاينة مخصصة في assets/og/<المجموعة>.jpg (لا يمسّها مولّد الأغلفة)
 const ROOT = process.cwd(), SITE = "مكتبة الدعوة السلفية الرقمية";
 let TPL = null, CAT = null, AIDX = null;
 const read = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
@@ -87,8 +88,13 @@ async function build(p, q, base) {
     const pg = Math.min(Math.max(1, parseInt(seg[2]) || 1), n), lbl = it.pl && it.pl[pg - 1] && !/^(?:ج\s*0\s*)?ص\s*0$/.test(String(it.pl[pg - 1]).trim()) ? it.pl[pg - 1] : (art ? "" : "ص " + pg);
     const name = b.setTitle ? b.title : b.title, txt = it.pages ? it.pages[pg - 1] : "";
     r.title = name + (lbl && n > 1 ? " — " + lbl : "") + (a.name ? " | " + a.name : "");
-    r.desc = (pg === 1 && b.card && b.card.summary ? cut(b.card.summary, 180) : cut(txt, 180)) || [name, a.name, b.source].filter(Boolean).join(" — ");
+    r.desc = (pg === 1 && b.card && b.card.summary ? cut(b.card.summary, 180) : (plain(txt).length > 25 ? cut(txt, 180) : "")) || [b.setTitle || name, a.name, b.source].filter(Boolean).join(" — ");
     r.type = art ? "article" : "book";
+    try { // صورة المعاينة: غلاف هذا الكتاب (أو بطاقة og المخصصة)، لا شعار الموقع
+      let cv = {}; try { cv = read("data/covers.json"); } catch (e) { } const ver = k => (cv.v && cv.v[k]) ? "?v=" + cv.v[k] : "";
+      const ko = [b.id, b.set].find(x => x && (OGX.includes(x) || (cv.og || []).includes(x))), kc = [b.id, b.set].find(x => x && (cv.ids || []).includes(x));
+      if (ko) r.image = base + "assets/og/" + ko + ".jpg" + ver(ko); else if (kc) r.image = base + "assets/covers/" + kc + ".jpg" + ver(kc);
+    } catch (e) { }
     r.ld = art ? { "@context": "https://schema.org", "@type": "Article", headline: b.title, author: { "@type": "Person", name: a.name }, datePublished: b.date || undefined, inLanguage: "ar", isPartOf: { "@type": "WebSite", name: SITE } }
       : { "@context": "https://schema.org", "@type": "Book", name: b.setTitle || b.title, author: { "@type": "Person", name: a.name }, inLanguage: "ar", genre: topic(b.topicId).name, publisher: b.source || undefined };
     const nav = `<p>${pg > 1 ? `<a rel="nofollow" href="/book/${b.id}/${pg - 1}">الصفحة السابقة</a> ` : ""}${pg < n ? `<a rel="nofollow" href="/book/${b.id}/${pg + 1}">الصفحة التالية</a>` : ""}</p>`;
