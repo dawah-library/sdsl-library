@@ -123,11 +123,15 @@ def main():
         sh("git", "-c", "user.name=sdsl-bot", "-c", "user.email=bot@dawahlibrary.org", "commit", "-qm", "مرئيات: أغلفة مصغّرة لـ %d مقطعًا" % made, cwd=ROOT)
         okp = False
         for _ in range(3):
-            r = sh("git", "pull", "--rebase", "-X", "theirs", "origin", "main", cwd=ROOT, ok=False)
+            r = sh("git", "-c", "user.name=sdsl-bot", "-c", "user.email=bot@dawahlibrary.org", "pull", "--rebase", "-X", "theirs", "origin", "main", cwd=ROOT, ok=False)
             print("pull:", (r.stderr or r.stdout)[-300:])
             r = sh("git", "push", "origin", "HEAD:main", cwd=ROOT, ok=False)
             print("push:", (r.stderr or r.stdout)[-300:])
-            if r.returncode == 0: okp = True; break
+            sh("git", "fetch", "-q", "origin", "main", cwd=ROOT, ok=False)
+            remote = sh("git", "rev-parse", "origin/main", cwd=ROOT).stdout.strip()
+            local = sh("git", "rev-parse", "HEAD", cwd=ROOT).stdout.strip()
+            if r.returncode == 0 and remote == local: okp = True; break
+            print("لم يصل الالتزام بعد:", local[:8], "!=", remote[:8])
         if not okp: raise RuntimeError("دفع السجل إلى main تعذّر بعد ٣ محاولات")
     print("الأغلفة الجديدة:", made)
 

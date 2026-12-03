@@ -30,4 +30,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           THUMBS_ONLY: ${{ github.event.inputs.only }}
           THUMBS_FORCE: ${{ github.event.inputs.force }}
-        run: python3 tools/video-thumbs.py
+        run: |
+          git config --global user.name sdsl-bot && git config --global user.email bot@dawahlibrary.org
+          python3 tools/video-thumbs.py
