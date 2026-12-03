@@ -390,7 +390,7 @@ async def speak(text, voice, path, tag):
     elif voice.startswith("eleven:"):  # ElevenLabs (المرحلة ٥)
         try: TTS.ELS.update(jl(os.path.join(ROOT, "data", "audio", "_settings.json"), {}).get("eleven") or {}); TTS.speak_eleven(text, voice.split(":", 1)[1], path); done = True
         except Exception as e: print("  ElevenLabs تعذر:", str(e)[:120])
-    if not done: await TTS.speak(text, "ar-SA-HamedNeural", "-5%", path); return  # البديل لا يُخزَّن حتى يُعاد بالصوت المختار لاحقًا
+    if not done: raise RuntimeError("لا صوت معتمد متاح لهذا المشهد (حصة Gemini نافدة غالبًا)؛ أصوات Edge أُزيلت ولا تُستخدم بديلًا (قرار المستخدم ٣ ديسمبر ٢٠٢٦) — يُعاد التصيير في الجولة التالية")
     c = os.path.join(os.path.dirname(path), name); shutil.copy(path, c)
     if subprocess.run(["gh", "release", "upload", tag, "-R", REPO, "--clobber", c], capture_output=True).returncode == 0: have.add(name)
 

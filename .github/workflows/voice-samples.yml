@@ -22,7 +22,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: الأدوات
         run: |
-          pip install -q "edge-tts>=7"
           which ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: العينات
         env:

@@ -8,7 +8,6 @@ spec.json: {"title","sub","brand","top","paras":[{"t":"النص","mute":false,"c
 فنولّد قراءة مرجعية بـ edge-tts للنص نفسه ثم ننقل توقيتات كلماتها إلى زمن الصوت الفعلي جملةً جملة (نفس النص ونفس الترتيب).
 فقرة mute (آية): تُعرض ولا تُنطق (لا نقرأ القرآن بصوت اصطناعي)، وتبقى ثانيتين."""
 import asyncio, html, importlib.util, json, os, re, subprocess, sys, tempfile
-import edge_tts
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(sys.argv[1], encoding="utf-8")); W, H = int(S.get("w", 1920)), int(S.get("h", 1080)); TMP = tempfile.mkdtemp(); FPS = 25
 VOICE, RATE = S.get("voice", "gemini:Charon"), S.get("rate", "-5%")
@@ -24,7 +23,7 @@ def spoken(t): return re.sub(r"[﴿﴾«»\[\]#*]", " ", t).replace("ﷺ", "صل
 def need(w): return len(spoken(w).split()) if letters(spoken(w)) else 0
 def dur(f): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).decode())
 async def edge_events(text, mp3):
-    c = edge_tts.Communicate(spoken(text), "ar-SA-HamedNeural", rate=RATE, boundary="WordBoundary"); ev = []; f = open(mp3, "wb")
+    raise RuntimeError("مسار توقيت الكلمات كان يعتمد على قراءة مرجعية بصوت Edge؛ أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦) — مسار read-video متوقف حتى اعتماد بديل")
     async for ch in c.stream():
         if ch["type"] == "audio": f.write(ch["data"])
         elif ch["type"] == "WordBoundary": ev.append((ch["offset"] / 1e7, (ch["offset"] + ch["duration"]) / 1e7, ch["text"]))

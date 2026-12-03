@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""صوتيات المكتبة: تحويل نصوص الكتب إلى صوت مجانًا (أصوات Edge العصبية عبر edge-tts) وحفظها في «إصدارات» GitHub.
+"""صوتيات المكتبة: تحويل نصوص الكتب إلى صوت بالأصوات المعتمدة (Gemini، وElevenLabs عند توفره) وحفظها في «إصدارات» GitHub. أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦).
 
 لكل كتاب إصدار باسم audio-<المعرف>، وفيه ملف صوتي لكل صفحة pNNNN.mp3، وملف بيان data/audio/<المعرف>.json
 فيه مدة كل صفحة وتوقيت جملها (لإظهار النص متزامنًا أثناء الاستماع)، وبصمة نصها (تُعاد الصفحة إذا تغيّر نصها بعد التدقيق).
 الطابور data/audio/_queue.json:
-  {"items": [{"id": "<كتاب>", "voice": "ar-SA-HamedNeural", "rate": "-5%"},   # "pages": [3, 7] لإعادة صفحات بعينها، "refresh": 1 لإعادة ما تغيّر نصه أو تشكيله (derived-sync)
+  {"items": [{"id": "<كتاب>", "voice": "gemini:Charon", "rate": "-5%"},   # "pages": [3, 7] لإعادة صفحات بعينها، "refresh": 1 لإعادة ما تغيّر نصه أو تشكيله (derived-sync)
              {"id": "<كتاب>", "rec": {"f": "au....mp3", "t": "عنوان التسجيل", "p": 1}}]}
 المتغيرات: TTS_MAX_MIN (حد دقائق التشغيل)، TTS_CONC (التوازي)، TTS_ONLY (كتب بعينها)، TTS_REFRESH=1 (إعادة الصفحات التي تغيّر نصها)
 """
@@ -20,10 +20,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "dawah-library/sdsl-library")
 T0 = time.time()
 MAXMIN = float(os.environ.get("TTS_MAX_MIN", "300"))
 CONC = int(os.environ.get("TTS_CONC", "6"))
-VOICE = os.environ.get("TTS_VOICE", "ar-SA-HamedNeural")  # الافتراضي مجاني بلا حصة: Edge العصبية (٢ ديسمبر)؛ Gemini يُختار صراحةً "gemini:Charon" من إعدادات الإدارة
-EDGE_FALLBACK = os.environ.get("TTS_EDGE_FALLBACK", "ar-SA-HamedNeural")
-VOICES = {"ar-SA-HamedNeural": "حامد (سعودي)", "ar-EG-ShakirNeural": "شاكر (مصري)", "ar-SA-ZariyahNeural": "زارية", "ar-EG-SalmaNeural": "سلمى",
-          "ar-AE-HamdanNeural": "حمدان", "ar-KW-FahedNeural": "فهد (كويتي)", "ar-QA-MoazNeural": "معاذ", "ar-JO-TaimNeural": "تيم"}
+VOICE = os.environ.get("TTS_VOICE", "gemini:Charon")  # الافتراضي صوت Gemini معتمد؛ أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦)
+VOICES = {}  # أصوات Edge الثمانية أُزيلت ولا تُعتمد (قرار المستخدم ٣ ديسمبر ٢٠٢٦)
 WORK = os.path.join(ROOT, ".tts-work")
 REPORT = []
 
@@ -452,22 +450,7 @@ async def speak(text, voice, rate, path):
         # لا يُكمَل الكتاب بصوت آخر عند نفاد الحصة: يتوقف ويكمل في الجولة التالية بالصوت نفسه
         try: return speak_gemini(text, voice.split(":", 1)[1], path)
         except Exception as e: raise QuotaOut(str(e)[:160])
-    import edge_tts
-    buf, words, sents = bytearray(), [], []
-    try:
-        comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
-    except TypeError:
-        comm = edge_tts.Communicate(text, voice, rate=rate)
-    async for ch in comm.stream():
-        if ch["type"] == "audio":
-            buf.extend(ch["data"])
-        elif ch["type"] == "WordBoundary":
-            words.append([int(ch["offset"] / 10000), ch["text"]])
-        elif ch["type"] == "SentenceBoundary":
-            sents.append([int(ch["offset"] / 10000), ch["text"]])
-    if not buf:
-        raise RuntimeError("لا صوت")
-    open(path, "wb").write(bytes(buf))
+    raise RuntimeError("أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦)؛ لا توليد بهذا الصوت: " + str(voice))
     return phrases(text, words) or sents
 
 
@@ -687,9 +670,9 @@ SAMPLE = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم�
 
 
 async def samples():
-    """عينات الأصوات للاختيار في «إدارة الصوتيات»: إصدار audio-voices، ملف لكل صوت (gemini-Charon.mp3، ar-SA-HamedNeural.mp3…)."""
+    """عينات الأصوات للاختيار في «إدارة الصوتيات»: إصدار audio-voices، ملف لكل صوت معتمد (gemini-Charon.mp3…)."""
     V = jload(os.path.join(AUD, "_voices.json"), {})
-    names = ["gemini:" + v[0] for v in V.get("gemini", [])] + [v[0] for v in V.get("edge", [])]
+    names = ["gemini:" + v[0] for v in V.get("gemini", [])]  # الأصوات المعتمدة فقط؛ أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦)
     have = set()
     r = gh("release", "view", "audio-voices", "-R", REPO, "--json", "assets", check=False)
     if r.returncode == 0:
@@ -743,7 +726,6 @@ async def main():
         return await samples()
     global VOICE
     VOICE = jload(os.path.join(AUD, "_settings.json"), {}).get("voice") or VOICE  # الصوت الافتراضي الذي تختاره الإدارة
-    if os.environ.get("TTS_FORCE_EDGE", "1") == "1" and str(VOICE).startswith(("gemini:", "eleven:")): VOICE = EDGE_FALLBACK  # مجاني: الصوت الافتراضي للتشغيل الآلي Edge (٢ ديسمبر)؛ الأصوات المحددة لكتاب بعينه تبقى، وTTS_FORCE_EDGE=0 يعيد اختيار الإدارة
     ELS.update(jload(os.path.join(AUD, "_settings.json"), {}).get("eleven") or {})
     global LEX
     SKIP_AUD.update(jload(os.path.join(AUD, "_settings.json"), {}).get("omit") or {})  # من الإدارة: {"<كتاب>": {"front": 4, "back": 6, "pages": [9]}}
