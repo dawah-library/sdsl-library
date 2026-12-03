@@ -12,9 +12,10 @@ const VIDS = (() => {
   const adm = () => (typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff()) || (typeof can === "function" && (can("tala") || can("video")));
   const kidG = () => { const T = (typeof S !== "undefined" && S.tala) || {}; const k = (T.kids || []).find(x => x.id === T.cur) || (T.kids || [])[0]; return (k && k.g) || ""; };
   let cssd = false;
-  const css = () => { if (cssd) return; cssd = true; const st = document.createElement("style"); st.textContent = ".vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.vcard{display:block;background:var(--cd,#fff);border:1px solid var(--ln,#e5e0d5);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block}.vcard.wide video{aspect-ratio:16/9}.vcinf{padding:8px 10px}.vcinf b{display:block;font-size:.9rem}.vcinf .mut{font-size:.75rem;display:block}.vordbtn.active{background:var(--ac,#0f3d33);color:#fff}"; document.head.appendChild(st); };
+  const css = () => { if (cssd) return; cssd = true; const st = document.createElement("style"); st.textContent = ".vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.vcard{display:block;background:var(--cd,#fff);border:1px solid var(--ln,#e5e0d5);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block}.vcard.wide video{aspect-ratio:16/9}.vcinf{padding:8px 10px}.vcinf b{display:block;font-size:.9rem}.vcinf .mut{font-size:.75rem;display:block}.vordbtn.active{background:var(--ac,#0f3d33);color:#fff}.vshelf{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}.vshelf .vcard{flex:0 0 150px}.vfeedwrap{position:fixed;inset:0;background:#000;z-index:90}.vftools{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;z-index:91}.vfeed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}.vfslide{height:100dvh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;position:relative}.vfslide video{height:100dvh;max-width:100vw;object-fit:contain}.vfslide video.wide{width:100vw;height:auto}.vfmeta{position:absolute;bottom:16px;right:12px;left:12px;color:#fff;text-shadow:0 1px 5px #000;display:grid;gap:6px;justify-items:start}.vfmeta .row{display:flex;gap:8px}.vplrow{display:flex;align-items:center;gap:10px;background:var(--cd,#fff);border:1px solid var(--ln,#e5e0d5);border-radius:12px;padding:8px 10px;text-decoration:none;color:inherit}.vplrow video{width:64px;aspect-ratio:9/16;background:#000;border-radius:8px;object-fit:cover}"; document.head.appendChild(st); };
   const NAME = "مرئيات الموقع"; // الاسم باختيار المالك (٣ ديسمبر ٢٠٢٦)
   // التصنيف المعتمد من المالك (٣ ديسمبر ٢٠٢٦): التسميات النهائية تُعرض عليه في أول لقطة للركن قبل التعميم
+  addEventListener("hashchange", () => document.querySelectorAll(".vfeed video").forEach(v => { try { v.pause(); } catch (e) { } }));
   const SECS = [["qabasat", "قبسات من كتب"], ["aqwal", "أقوال السلف"], ["tarif", "تعريف بكتاب"], ["durus", "دروس"], ["cartoon", "أفلام كرتون"], ["siyar", "سير وتراجم"], ["shuruh", "شروح صوتية مرئية"], ["muna", "مناسبات"], ["bookvids", "فيديوهات الكتب"]];
   const secOf = (bid, v) => v.sec || (bid.startsWith("tala-") ? "cartoon" : "bookvids");
   const serOf = (bid, v) => v.ser || (bid.startsWith("tala-") ? "مقاطع الطلائع" : "فيديوهات الكتب");
@@ -27,22 +28,68 @@ const VIDS = (() => {
     <figcaption class="vcinf"><b>${esc(v.t || "")}</b><span class="mut">${esc(secN(v.sec))} • ${esc(v.ser)}${v.ep ? " • حلقة " + toAr(v.ep) : ""} • ${toAr(Math.round((v.d || 0) / 60) || 1)} د${v.ok ? "" : ' • <em class="tag">بانتظار الاعتماد</em>'}</span>
     ${v.src && v.src.book ? `<span class="mut">📖 ${esc(v.src.book)}${v.src.pl ? " " + esc(v.src.pl) : ""}</span>` : ""}
     <span class="row" style="margin-top:4px"><button class="btn s" data-act="vshare" data-u="${esc(url(v.bid, v.f))}" data-t="${esc(v.t || "")}">⤴ مشاركة</button><a class="btn s" href="#/videos/${esc(v.bid)}">رابط المقطع</a></span></figcaption></figure>`;
-  async function view(q, one) {
+  const feedHref = (sec, ser, bid) => "#/videos/feed" + (bid ? "/" + encodeURIComponent(bid) : "") + (sec || ser ? "?" + new URLSearchParams(Object.assign({}, sec ? { sec } : {}, ser ? { ser } : {})) : "");
+  // (٢) قوائم التشغيل: السلاسل الحالية أساسها — تجميع sec+ser بعدد المقاطع
+  const plists = L2 => { const m = new Map(); L2.forEach(v => { const k = v.sec + "|" + v.ser; const o = m.get(k) || { sec: v.sec, ser: v.ser, n: 0, last: v }; o.n++; o.last = v; m.set(k, o); }); return [...m.values()]; };
+  const plCards = L2 => plists(L2).map(p => `<a class="vplrow" href="#/videos?sec=${p.sec}&ser=${encodeURIComponent(p.ser)}"><span style="font-size:1.4rem">📼</span><span style="flex:1"><b>${esc(p.ser)}</b><br><span class="mut">${esc(secN(p.sec))} • ${toAr(p.n)} مقطعًا</span></span><span class="btn s">▶ تشغيل الكل</span></a>`).join("");
+  async function view(q, one, two) {
     css();
     if (one === "studio") return studioView(q);
+    if (one === "feed") return feedView(q, two);
     const L = await all();
-    if (one) { const v = L.find(x => x.bid === one) || L.find(x => x.bid === one.replace(/^v-/, "")); if (v) { view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div style="max-width:360px;margin:auto">${card(v)}</div><p><a href="#/videos">" + "← كل " + NAME + "</a></p>`); return; } }
+    // (٣) الصفحة المنفردة لكل فيديو: مشغل كبير وبياناته وما يليه
+    if (one) { const v = L.find(x => x.bid === one) || L.find(x => x.bid === one.replace(/^v-/, ""));
+      if (v) { const nxt = L.filter(x => x.bid !== v.bid && x.ser === v.ser).sort((a, b) => (a.ep || 0) - (b.ep || 0)).find(x => (x.ep || 0) > (v.ep || 0)) || L.filter(x => x.bid !== v.bid && x.sec === v.sec)[0];
+        const rel = L.filter(x => x.bid !== v.bid && (x.ser === v.ser || x.sec === v.sec)).slice(0, 8);
+        view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div style="max-width:380px;margin:auto">${card(v)}</div>
+        <p class="mut" style="text-align:center">${esc(secN(v.sec))} • <a href="#/videos?sec=${v.sec}&ser=${encodeURIComponent(v.ser)}">${esc(v.ser)}</a>${v.ep ? " • الحلقة " + toAr(v.ep) : ""}${v.src && v.src.book ? ` • 📖 ${esc(v.src.book)}${v.src.pl ? " " + esc(v.src.pl) : ""}` : ""}</p>
+        <p style="text-align:center"><a class="btn p" href="${feedHref(v.sec, v.ser, v.bid)}">▶ عرض مستمر من هنا</a>${nxt ? ` <a class="btn" href="#/videos/${esc(nxt.bid)}">التالي: ${esc(nxt.t || "").slice(0, 30)}</a>` : ""} <a class="btn" href="#/videos">← كل " + NAME + "</a></p>
+        ${rel.length ? `<h3>من القسم نفسه</h3><div class="vshelf">${rel.map(card).join("")}</div>` : ""}`); return; } }
     const sec = q.sec || "", ser = q.ser || "", ord = q.ord || "new";
     const inSec = L.filter(v => !sec || v.sec === sec);
     const sers = [...new Set(inSec.map(v => v.ser))];
     let out = inSec.filter(v => !ser || v.ser === ser);
-    if (ord === "asc") out = out.slice().sort((a, b) => (a.ep || 0) - (b.ep || 0) || String(a.at || "").localeCompare(String(b.at || "")));
+    if (ord === "asc" || ser) out = out.slice().sort((a, b) => (a.ep || 0) - (b.ep || 0) || String(a.at || "").localeCompare(String(b.at || "")));
     else out = out.slice().reverse();
-    view(`<h2>🎬 " + NAME + "</h2>
-    <nav class="chips">${[["", "الكل"]].concat(SECS).map(([k, n]) => `<a class="chip${k === sec ? " on" : ""}" href="#/videos${k ? "?sec=" + k : ""}">${n} (${toAr(L.filter(v => !k || v.sec === k).length)})</a>`).join("")}</nav>
+    const chips = `<nav class="chips">${[["", "الكل"]].concat(SECS).map(([k, n]) => `<a class="chip${k === sec ? " on" : ""}" href="#/videos${k ? "?sec=" + k : ""}">${n} (${toAr(L.filter(v => !k || v.sec === k).length)})</a>`).join("")}</nav>`;
+    // (١) الشاشة العامة الرئيسية بروح يوتيوب: أرفف أقسام + أحدث + قوائم التشغيل
+    if (!sec && !ser) {
+      const latest = L.slice(-10).reverse();
+      view(`<h2>🎬 " + NAME + "</h2>${chips}
+      <p class="mut"><a class="btn p s" href="${feedHref()}">▶ العرض المستمر</a>${adm() ? ' <a class="btn s" href="#/videos/studio">🎛 استوديو الموقع</a>' : ""}</p>
+      ${latest.length ? `<h3>أحدث المقاطع</h3><div class="vshelf">${latest.map(card).join("")}</div>` : '<p class="note">لا مقاطع بعد؛ تُضاف تباعًا بإذن الله.</p>'}
+      ${SECS.map(([k, n]) => { const it = L.filter(v => v.sec === k); return it.length ? `<h3><a href="#/videos?sec=${k}">${n}</a> <span class="mut">(${toAr(it.length)})</span></h3><div class="vshelf">${it.slice(-8).reverse().map(card).join("")}</div>` : ""; }).join("")}
+      ${L.length ? `<h3>📼 قوائم التشغيل</h3><div class="vplist">${plCards(L)}</div>` : ""}`);
+      return;
+    }
+    // التصفح بالقسم/السلسلة؛ واختيار سلسلة يفتح صفحة قائمة التشغيل مرتبة من أول حلقة
+    view(`<h2>🎬 " + NAME + "</h2>${chips}
     ${sec && sers.length ? `<nav class="chips">${["", ...sers].map(sr => `<a class="chip${sr === ser ? " on" : ""}" href="#/videos?sec=${sec}${sr ? "&ser=" + encodeURIComponent(sr) : ""}">${sr ? esc(sr) : "كل السلاسل"}</a>`).join("")}</nav>` : ""}
-    <p class="mut"><a class="btn s vordbtn${ord === "new" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "new" }))}">الأحدث</a> <a class="btn s vordbtn${ord === "asc" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "asc" }))}">من أول حلقة</a>${adm() ? ' <a class="btn s" href="#/videos/studio">🎛 استوديو الموقع</a> <a class="btn s" href="#/video">صفحة الفيديوهات (المراجعة)</a>' : ""}</p>
+    ${ser ? `<div class="card"><b>📼 ${esc(ser)}</b> <span class="mut">— قائمة تشغيل: ${toAr(out.length)} مقطعًا، مرتبة من أول حلقة</span><div class="row" style="margin-top:6px"><a class="btn p" href="${feedHref(sec, ser)}">▶ تشغيل الكل (عرض مستمر)</a></div></div>` : `<p class="mut"><a class="btn p s" href="${feedHref(sec, ser)}">▶ عرض مستمر من هنا</a> <a class="btn s vordbtn${ord === "new" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "new" }))}">الأحدث</a> <a class="btn s vordbtn${ord === "asc" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "asc" }))}">من أول حلقة</a></p>`}
     <div class="vgrid">${out.map(card).join("") || '<p class="note">لا مقاطع هنا بعد؛ تُضاف تباعًا بإذن الله.</p>'}</div>`);
+  }
+  // (٤) العرض المستمر العمودي (بروح شورتس): مقطع بملء الشاشة ينتقل للتالي تلقائيًّا عند انتهائه،
+  // ويُخيَّر العضو بين إيقاف الانتقال التلقائي أو الإبقاء، ويُحفظ تفضيله على جهازه. بوابة الاعتماد وضوابط البنات مطبقة في all() قبل هذا.
+  async function feedView(q, start) {
+    let L = await all();
+    if (q.sec) L = L.filter(v => v.sec === q.sec);
+    if (q.ser) L = L.filter(v => v.ser === q.ser);
+    L = q.ser ? L.slice().sort((a, b) => (a.ep || 0) - (b.ep || 0) || String(a.at || "").localeCompare(String(b.at || ""))) : L.slice().reverse();
+    if (!L.length) { view('<p class="note">لا مقاطع هنا بعد.</p><p><a href="#/videos">← " + NAME + "</a></p>'); return; }
+    if (start) { const i = L.findIndex(v => v.bid === start); if (i > 0) L = L.slice(i).concat(L.slice(0, i)); }
+    view(`<div class="vfeedwrap"><div class="vftools"><a class="btn s" href="#/videos${q.sec ? "?sec=" + q.sec : ""}">✕ خروج</a><button class="btn s" id="vfauto"></button></div>
+    <div class="vfeed" id="vfeed">${L.map((v, i) => `<section class="vfslide" data-i="${i}"><video src="${esc(url(v.bid, v.f))}" playsinline preload="${i < 2 ? "auto" : "none"}"${v.aspect === "16:9" ? ' class="wide"' : ""}></video>
+      <div class="vfmeta"><b>${esc(v.t || "")}</b><span>${esc(secN(v.sec))} • ${esc(v.ser)}${v.ep ? " • حلقة " + toAr(v.ep) : ""}</span><span class="row"><button class="btn s" data-act="vshare" data-u="${esc(url(v.bid, v.f))}" data-t="${esc(v.t || "")}">⤴ مشاركة</button><a class="btn s" href="#/videos/${esc(v.bid)}">صفحة المقطع</a></span></div></section>`).join("")}</div></div>`);
+    const feed = document.getElementById("vfeed"), slides = [...feed.children], vids = slides.map(x => x.querySelector("video")), autoBtn = document.getElementById("vfauto");
+    let auto = localStorage.getItem("vfauto") !== "0";
+    const paint = () => { autoBtn.textContent = auto ? "⏭ الانتقال التلقائي: يعمل" : "⏸ الانتقال التلقائي: متوقف"; };
+    autoBtn.onclick = () => { auto = !auto; localStorage.setItem("vfauto", auto ? "1" : "0"); paint(); toast(auto ? "سيُنتقل إلى المقطع التالي تلقائيًّا." : "توقف الانتقال التلقائي؛ مرّر بنفسك."); };
+    paint();
+    const playAt = i => vids.forEach((vd, j) => { if (j === i) vd.play().catch(() => { }); else { vd.pause(); } });
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && en.intersectionRatio >= 0.6) playAt(+en.target.dataset.i); }), { root: feed, threshold: [0.6] });
+    slides.forEach(x => io.observe(x));
+    vids.forEach((vd, i) => { vd.onended = () => { if (auto && slides[i + 1]) slides[i + 1].scrollIntoView({ behavior: "smooth" }); }; });
+    playAt(0);
   }
   // ===== الاستوديو: طبقات مزامَنة مع مواصفة قالب الموشن (studio.py) الموثقة من كوده — لا خانة لما لا يدعمه القالب =====
   // الحدود المصرَّح بها من خط الموشن: الانتقال تلاشٍ واحد فقط (بالثواني)، لا نبرات ولا إيقاعات، الخلفية «حسب المعنى» تبديل ثابت، وبلا حصة صوت يخرج المقطع صامتًا بحالة needs_audio.
