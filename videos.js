@@ -15,7 +15,7 @@ const VIDS = (() => {
   const css = () => { if (cssd) return; cssd = true; const st = document.createElement("style"); st.textContent = ".vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.vcard{display:block;background:var(--cd,#fff);border:1px solid var(--ln,#e5e0d5);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block}.vcard.wide video{aspect-ratio:16/9}.vcinf{padding:8px 10px}.vcinf b{display:block;font-size:.9rem}.vcinf .mut{font-size:.75rem;display:block}.vordbtn.active{background:var(--ac,#0f3d33);color:#fff}"; document.head.appendChild(st); };
   const NAME = "مرئيات الموقع"; // الاسم باختيار المالك (٣ ديسمبر ٢٠٢٦)
   // التصنيف المعتمد من المالك (٣ ديسمبر ٢٠٢٦): التسميات النهائية تُعرض عليه في أول لقطة للركن قبل التعميم
-  const SECS = [["qabasat", "قبسات من كتب"], ["aqwal", "أقوال السلف"], ["tarif", "تعريف بكتاب"], ["durus", "دروس"], ["cartoon", "أفلام كرتون"], ["siyar", "سير وتراجم"], ["shuruh", "شروح صوتية مرئية"], ["arabic", "دروس العربية"], ["muna", "مناسبات"], ["bookvids", "فيديوهات الكتب"]];
+  const SECS = [["qabasat", "قبسات من كتب"], ["aqwal", "أقوال السلف"], ["tarif", "تعريف بكتاب"], ["durus", "دروس"], ["cartoon", "أفلام كرتون"], ["siyar", "سير وتراجم"], ["shuruh", "شروح صوتية مرئية"], ["muna", "مناسبات"], ["bookvids", "فيديوهات الكتب"]];
   const secOf = (bid, v) => v.sec || (bid.startsWith("tala-") ? "cartoon" : "bookvids");
   const serOf = (bid, v) => v.ser || (bid.startsWith("tala-") ? "مقاطع الطلائع" : "فيديوهات الكتب");
   const secN = k => ((SECS.find(s => s[0] === k) || [])[1]) || k;
