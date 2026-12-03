@@ -1,5 +1,5 @@
-# ملف ثابت (لا يمر بدوال Cloudflare): صفحات الكتب الداخلية كثيرة جدًّا (أكثر من نصف مليون)، والفتح بالتدريج في دفعات مقيسة.
-# سياسة روبوتات الذكاء الاصطناعي: مسموحة على الصفحات المفتوحة فقط؛ المقفل للأعضاء (/api/ ومصورات الصفحات) والإدارة والحسابات ممنوعة للجميع.
+# ملف ثابت (لا يمر بدوال Cloudflare): صفحات الكتب الداخلية كثيرة جدًّا (أكثر من نصف مليون)، والفتح لمحركات البحث العادية بالتدريج في دفعات مقيسة.
+# روبوتات الذكاء الاصطناعي وجامعو البيانات ممنوعون من كل المحتوى (قرار قيد المراجعة؛ لم يُفتح لهم شيء).
 User-agent: *
 Allow: /$
 Allow: /book/*/1$
@@ -41,32 +41,6 @@ User-agent: Applebot-Extended
 User-agent: CCBot
 User-agent: Amazonbot
 User-agent: meta-externalagent
-Allow: /$
-Allow: /book/*/1$
-# OPEN-BATCHES (تُوسَّع بالتدريج بعد قياس /__fnstat؛ المصدر data/seo/open-batches.json)
-Allow: /book/trmwanw2x7/
-Allow: /book/tfqab0fs/
-Allow: /book/tfqab1fs/
-Allow: /book/tfqab2fs/
-Allow: /book/tfqfsth01/
-Allow: /book/tfqfsth02/
-Allow: /book/tfqfsth03/
-Allow: /book/tfqfsth04/
-Allow: /book/tfqfsth05/
-Allow: /book/tfqfsth06/
-Allow: /book/tfqfsth07/
-Allow: /book/tfqfsth08/
-Allow: /book/tfqfsth09/
-Allow: /book/tfqfsth10/
-Allow: /book/tfqfsth11/
-Allow: /book/tfqfsth12/
-Disallow: /book/*/
-Disallow: /api/
-Disallow: /au/
-Disallow: /admin
-Disallow: /account
-Disallow: /favs
-
 User-agent: Bytespider
 User-agent: AhrefsBot
 User-agent: SemrushBot
