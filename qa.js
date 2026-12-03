@@ -7,11 +7,12 @@ const QA = {
   async index() { if (!this.idx) { const net = async () => { let j = null; try { const r = await fetch(this.raw("_index.json?t=" + Math.floor(Date.now() / (6 * 36e5)))); j = r.ok ? await r.json() : null; } catch (e) {} if (!j) j = await fetch("data/qa/_index.json").then(r => r.ok ? r.json() : null).catch(() => null); if (j && j.items) { DB.set("qa_idx", { at: Date.now(), items: j.items }); return j.items; } return null; };
       const c = await DB.get("qa_idx").catch(() => null);
       if (c && c.items && c.items.length) { this.idx = c.items; if (Date.now() - (c.at || 0) > 6 * 36e5) net().then(l => { if (l) this.idx = l; }); }
-      else this.idx = (await net()) || []; } await this.review(); return this.idx.filter(r => !(this.rev[r[0]] && this.rev[r[0]].s === "hide")); },
+      else { const l = await net(); if (!l) return null; this.idx = l; } } await this.review(); return this.idx.filter(r => !(this.rev[r[0]] && this.rev[r[0]].s === "hide")); },
   async review() { if (this.rev) return this.rev; try { const r = await fetch(this.raw("_review.json") + "?t=" + Math.floor(Date.now() / 300e3)); this.rev = r.ok ? await r.json() : {}; } catch (e) { this.rev = {}; } return this.rev; },
   async item(bid, id) {
-    if (!this.files.has(bid)) this.files.set(bid, fetch(this.raw(encodeURIComponent(bid) + ".json")).then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })));
-    const it = ((await this.files.get(bid)).items || []).find(x => x.id === id); if (!it) return null;
+    if (!this.files.has(bid)) this.files.set(bid, (async () => { for (const u of [this.raw(encodeURIComponent(bid) + ".json"), "data/qa/" + encodeURIComponent(bid) + ".json"]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {} } return null; })());
+    const f = await this.files.get(bid); if (!f) { this.files.delete(bid); return undefined; }
+    const it = (f.items || []).find(x => x.id === id); if (!it) return null;
     const r = (await this.review())[id] || {}; return Object.assign({}, it, r.q ? { q: r.q } : {}, r.a ? { a: r.a } : {}, r.s === "ok" ? { ok: 1 } : {});
   },
   sel: new Set(ls.get("qa_sel", []))
@@ -26,7 +27,9 @@ async function vQA(q, bid) {
   <form class="stepper" data-form="qasearch"><input name="q" type="search" value="${esc(s)}" placeholder="ابحث في الأسئلة: الصلاة، التوبة، البدعة…" aria-label="ابحث في الأسئلة"><button class="btn p">بحث</button></form>
   <div class="tabs" role="tablist">${[["", "الكل"], ["dawah", "كتب الدعوة"], ["fatwa", "الفتاوى"], ["turath", "المكتبة العامة"]].concat(isAdmin() ? [["flag", "🚩 علّمها التدقيق"]] : []).map(([v, l]) => `<a role="tab" aria-selected="${f === v}" href="#/qa${v || s ? "?" + new URLSearchParams(Object.assign(v ? { c: v } : {}, s ? { q: s } : {})) : ""}">${l}</a>`).join("")}</div>
   <div id="qalist" class="qalist"><p class="mut">جارٍ التحميل…</p></div><div id="qamore"></div>`);
+  window.__qaQ = q; window.__qaB = bid;
   let L = await QA.index();
+  if (!L) { $("#qalist").innerHTML = '<p class="warn">تعذّر تحميل الأسئلة من المستودع. <button class="btn s" data-act="qareload">أعد المحاولة</button></p>'; return; }
   if (bid) L = L.filter(r => r[2] === bid || r[2].startsWith(bid + "-v"));
   if (f === "flag") L = L.filter(r => (QA.rev[r[0]] || {}).s === "flag"); else if (f) L = L.filter(r => qcol(r[2]) === f);
   if (s) { const ws = norm(s).split(/\s+/).filter(Boolean); QA.nz = QA.nz || new Map(); L = L.filter(r => { let n = QA.nz.get(r[0]); if (n === undefined) { n = norm(r[1]); QA.nz.set(r[0], n); } return ws.every(w => n.includes(w)); }); }
@@ -50,7 +53,9 @@ function qaPage(k) {
 }
 async function qaOpen(card) {
   const box = card.querySelector(".qaa"); if (!box.hidden) { box.hidden = true; return; } box.hidden = false; box.innerHTML = '<p class="mut">…</p>';
-  const it = await QA.item(card.dataset.b, card.dataset.id); if (!it) { box.textContent = "تعذر التحميل."; return; }
+  const it = await QA.item(card.dataset.b, card.dataset.id);
+  if (it === undefined) { box.innerHTML = '<p class="warn">تعذّر تحميل الجواب. <button class="btn s" data-act="qaretry">أعد المحاولة</button></p>'; return; }
+  if (!it) { box.textContent = "تعذّر العثور على الجواب."; return; }
   const b = B(card.dataset.b), staff = isAdmin();
   box.innerHTML = `<div class="qaans"><span class="qs a">ج</span><div>${esc(it.a).replace(/\n/g, "<br>")}${it.more ? ` <a class="more-t" href="#/book/${esc(card.dataset.b)}/${it.p}">… تتمة الجواب في الكتاب ←</a>` : ""}</div></div>
   <div class="row qaact"><a class="btn s nf" href="#/book/${esc(card.dataset.b)}/${it.p}">📖 افتح الموضع</a><button class="btn s" data-act="qacopy">نسخ</button><button class="btn s" data-act="qashare">مشاركة</button><button class="btn s" data-act="qaimg">صمّم الاقتباس</button>${staff ? `<button class="btn s" data-act="qarev" data-s="ok">✓ اعتماد</button><button class="btn s" data-act="qaedit">تعديل</button><button class="btn s danger" data-act="qarev" data-s="hide">إخفاء</button>` : ""}</div>`;
@@ -75,6 +80,8 @@ document.addEventListener("click", async e => {
   if (a !== "qasel") e.preventDefault();
   try {
     if (a === "qaopen") qaOpen(card);
+    else if (a === "qaretry") { const bx = card.querySelector(".qaa"); bx.hidden = true; qaOpen(card); }
+    else if (a === "qareload") vQA(window.__qaQ || {}, window.__qaB);
     else if (a === "qanext") { el.remove(); qaPage(+el.dataset.k); }
     else if (a === "qasel") { const k = card.dataset.b + "|" + card.dataset.id; el.checked ? QA.sel.add(k) : QA.sel.delete(k); ls.set("qa_sel", [...QA.sel]); const n = $("#qasel"); if (n) n.textContent = toAr(QA.sel.size); }
     else if (a === "qacopy") { await navigator.clipboard.writeText(qaText(card._it, card.dataset.b)); toast("نُسخ السؤال والجواب مع المرجع"); }
