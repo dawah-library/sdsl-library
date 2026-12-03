@@ -1075,15 +1075,15 @@
 "design": 7.2,
 "community": 6.5,
 "search": 6.0,
-"content": 6.5,
+"content": 6.6,
 "reliab": 6.9,
 "arch": 5.2,
 "seo": 5.0,
 "perf": 8.6
 },
 "m": {
-"books": 1884,
-"dawah": 88,
+"books": 1886,
+"dawah": 90,
 "turath": 1796,
 "authors": 496,
 "topics": 123,
@@ -1114,7 +1114,7 @@
 "server_search": false,
 "workflows": 116,
 "api": 14,
-"sw": "sdsl-v526",
+"sw": "sdsl-v528",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
