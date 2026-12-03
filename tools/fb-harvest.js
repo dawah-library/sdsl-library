@@ -27,8 +27,8 @@ function walk(o, acc, ctx) {
   const m = o.message && typeof o.message.text === "string" ? o.message.text : "", k = m.slice(0, 100);
   if (m.length > 15 && !acc.has(k)) acc.set(k, { text: m });
   const r = { ks: m.length > 15 ? [k] : [], v: isVid(o) };
-  for (const v of Object.values(o)) { const y = walk(v, acc, c); r.ks.push(...y.ks); r.v = r.v || y.v; }
-  if (m.length > 15) { const a = acc.get(k); a.t = a.t || c.t; a.u = a.u || c.u; a.id = a.id || c.id; }
+  for (const [kk, v] of Object.entries(o)) { const cc = /^(attached_story|attachedStory|original_post|share)$/i.test(kk) ? { ...c, shared: true } : c; const y = walk(v, acc, cc); r.ks.push(...y.ks); r.v = r.v || y.v; }
+  if (m.length > 15) { const a = acc.get(k); a.t = a.t || c.t; a.u = a.u || c.u; a.id = a.id || c.id; if (c.shared) a.shared = true; }
   if (r.v && r.ks.length && (typeof o.creation_time === "number" || o.post_id)) for (const kk of r.ks) acc.get(kk).video = true;
   return r;
 }
@@ -52,7 +52,7 @@ async function harvest(br, s) {
     }
     for (const t of await p.$$eval('script[type="application/json"]', es => es.map(e => e.textContent))) { try { blobs.push(JSON.parse(t)); } catch (e) { } }
     const acc = new Map(); blobs.forEach(b => walk(b, acc, {}));
-    res.posts = [...acc.values()].filter(x => x.t && Date.now() - x.t * 1000 < MAX_AGE).map(x => ({ src: s.id, k: keyOf(x), u: x.u || url, t: x.t, text: x.text, video: !!(x.video || /\/(reel|videos)\//.test(x.u || "")) || undefined }));
+    res.posts = [...acc.values()].filter(x => x.t && Date.now() - x.t * 1000 < MAX_AGE).map(x => ({ src: s.id, k: keyOf(x), u: x.u || url, t: x.t, text: x.text, video: !!(x.video || /\/(reel|videos)\//.test(x.u || "")) || undefined, shared: x.shared || (() => { const m = (x.u || "").match(/facebook\.com\/([^/?]+)\//); return m && m[1] !== s.fb && m[1] !== "profile.php" && !x.u.includes("profile.php?id=" + s.fb); })() || undefined }));
     res.n = res.posts.length;
   } catch (e) { res.err = e.message.slice(0, 160); }
   await ctx.close();
