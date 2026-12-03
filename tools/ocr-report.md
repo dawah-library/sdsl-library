@@ -1,9 +1,9 @@
-# تقرير آخر تحويل — 2026-12-03 08:49 UTC
+# تقرير آخر تحويل — 2026-12-03 10:23 UTC
 
-- صفحات إلكترونية استُخرج نصها مباشرة: 265 من 332
-- بطاقة التعريف: ✓
-- أخطاء Gemini: gemini-flash-lite-latest رد فارغ (RECITATION) ×46، خطأ اتصال ×46، gemini-flash-latest 429 ×13، gemini-3.8-flash 429 (الحصة اليومية) ×11، gemini-3.5-flash 429 (الحصة اليومية) ×11، gemini-flash-lite-latest 429 ×11
-- منها إلكترونية: 265
-- طلبات Gemini الناجحة في هذا التشغيل: 62 (gemini-3-flash-preview 14، gemini-3.5-flash-lite 1، gemini-flash-lite-latest 47)
-## شرح المنهاج شرح صحيح مسلم — كتاب الصلاة (pff8b77a2)
-- الصفحات: 332، راجعها Gemini: 331، دون مراجعة: 1، مواضع شك: 0
+- صفحات إلكترونية استُخرج نصها مباشرة: 75 من 362
+- ترقيم الطبعة الورقية: قُرئ في 252 صفحة
+- أخطاء Gemini: خطأ اتصال ×741، gemini-3.1-flash-lite رد فارغ (RECITATION) ×438، gemini-flash-lite-latest رد فارغ (RECITATION) ×275، gemini-3.5-flash-lite رد فارغ (RECITATION) ×17، gemini-flash-latest 503 ×13، gemini-3.7-flash 429 (الحصة اليومية) ×11
+- منها إلكترونية: 75
+- طلبات Gemini الناجحة في هذا التشغيل: 162 (gemini-3-flash-preview 7، gemini-3.1-flash-lite 50، gemini-3.5-flash-lite 2، gemini-flash-lite-latest 103)
+## شرح المنهاج شرح صحيح مسلم — كتاب المساجد (p74e3b604)
+- الصفحات: 362، راجعها Gemini: 329، دون مراجعة: 33، مواضع شك: 7
