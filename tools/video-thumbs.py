@@ -28,8 +28,7 @@ def frame(vid, at, out):
 
 def compose(img, out, title, secs, aspect):
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
-    import arabic_reshaper
-    from bidi.algorithm import get_display
+    RAQM = ImageFont.Layout.RAQM  # المحرك يشكّل ويُبدّل الاتجاه بنفسه: يُمرَّر النص المنطقي كما هو
     W, H = {"16:9": (1280, 720), "1:1": (1080, 1080)}.get(aspect, (720, 1280))
     im = Image.open(img).convert("RGB")
     sc = max(W / im.width, H / im.height)
@@ -56,29 +55,28 @@ def compose(img, out, title, secs, aspect):
         im.alpha_composite(lg, (px, py)); d = ImageDraw.Draw(im)
     # شارة المدة أسفل اليسار
     fs = int(H * 0.038)
-    fd = ImageFont.truetype(FONT, fs)
+    fd = ImageFont.truetype(FONT, fs, layout_engine=RAQM)
     dt = dur(secs); tw = d.textlength(dt, font=fd)
     bx, by = int(W * 0.03), H - int(H * 0.035) - int(fs * 1.9)
     d.rounded_rectangle([bx, by, bx + tw + fs, by + int(fs * 1.9)], radius=int(fs * 0.5), fill=(8, 18, 15, 200))
     d.text((bx + fs * 0.5, by + fs * 0.12), dt, font=fd, fill=(255, 255, 255, 255))
     # العنوان بخط أميري، يكفّ عن سطرين، مع خط ذهبي فوقه
-    t = get_display(arabic_reshaper.reshape(title or ""))
+    t = (title or "").strip()
     size = int(H * 0.075); wrapped = []
     while size > int(H * 0.04):
-        f = ImageFont.truetype(FONT, size); words = t.split(); lines, cur = [], ""
+        f = ImageFont.truetype(FONT, size, layout_engine=RAQM); words = t.split(); lines, cur = [], ""
         for w in words:
             if d.textlength((cur + " " + w).strip(), font=f) > W * 0.88 and cur: lines.append(cur); cur = w
             else: cur = (cur + " " + w).strip()
         lines.append(cur)
         if len(lines) <= 2: wrapped = lines; break
         size -= int(H * 0.006)
-    f = ImageFont.truetype(FONT, size)
+    f = ImageFont.truetype(FONT, size, layout_engine=RAQM)
     wrapped = wrapped[:2]
     ty = H - int(H * 0.045) - len(wrapped) * int(size * 1.35)
     d.rounded_rectangle([W - int(W * 0.03) - int(W * 0.14), ty - int(size * 0.28), W - int(W * 0.03), ty - int(size * 0.28) + max(4, int(H * 0.008))], radius=3, fill=GOLD)
     for ln in wrapped:
-        lw = d.textlength(ln, font=f)
-        d.text((W - int(W * 0.03) - lw, ty), ln, font=f, fill=(255, 255, 255, 255), stroke_width=max(1, size // 28), stroke_fill=(8, 18, 15, 220))
+        d.text((W - int(W * 0.03), ty), ln, font=f, fill=(255, 255, 255, 255), anchor="ra", stroke_width=max(1, size // 28), stroke_fill=(8, 18, 15, 220))
         ty += int(size * 1.35)
     im.convert("RGB").save(out, "JPEG", quality=86)
 
