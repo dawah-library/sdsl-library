@@ -1,3 +1,7 @@
+"use strict";window.__up=1;
+/* =========================================================
+   مكتبة الدعوة السلفية الرقمية — الواجهة
+   ========================================================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SS=window.SDSLSearch,strip=SS.strip,norm=SS.norm,plain=SS.plain;
