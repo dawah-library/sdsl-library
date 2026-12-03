@@ -73,7 +73,8 @@ const TPLAY = (() => {
     // ألعاب لغوية (ولمتعلمي العربية من غير الناطقين بها): إجاباتها من نصوص المكتبة نفسها
     ["gharib", "معنى الكلمة", "كلمات من جزء عمّ ومعناها من «السراج في غريب القرآن»", "📘"],
     ["haraka", "ضبط آخر الكلمة", "اختر حركة آخر الكلمة كما في المصحف", "ـَ"],
-    ["tartib", "رتّب كلمات الآية", "أيّ ترتيب للكلمات هو الآية كما في المصحف؟", "🧩"],
+    ["tartib", "رتّب كلمات الآية", "اسحب الكلمات ورتّبها لتصحّ الآية كما في المصحف", "🧩"],
+    ["match", "وصّل الصواب", "وصّل كل بطاقة بما يناسبها: معاني الغريب، والسور، والرواة", "🧲"],
     ["jarr", "حرف الجر", "اعرف حرف الجر في جمل من مقالات مشايخ الدعوة", "🔗"],
     // ألغاز علمية وثقافية (طلب المدير، ٢١ نوفمبر): data/tala-riddles.json
     ["lughz", "ألغاز علمية وثقافية", "ألغاز ممتعة في العلوم والثقافة واللغة والمعرفة الإسلامية", "🧠"]];
@@ -150,9 +151,33 @@ const TPLAY = (() => {
   async function genTartib(k, n) {
     const out = [];
     for (const s of mix(await amma(k))) { const L = s.ayat.map((a, i) => [String(a).replace(/^﻿?بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/, ""), i + 1]).filter(([a]) => { const n_ = a.split(/\s+/).length; return n_ >= 3 && n_ <= 6; }); if (!L.length) continue;
-      const [a, i] = L[Math.floor(rnd() * L.length)], w = a.split(/\s+/), wr = new Set(); for (let t = 0; t < 20 && wr.size < 2; t++) { const x = mix(w).join(" "); if (x !== a) wr.add(x); } if (wr.size < 2) continue;
-      out.push(mk("", a, [...wr], { sub: "أيّ هذه هي الآية بترتيبها الصحيح؟", why: "سورة " + s.n + "، الآية " + AR(i) + ".", link: "#/mushaf/" + s.n + "?a=" + i, tag: "🧩", ocls: "ayq" })); if (out.length >= n) break; }
+      const [a, i] = L[Math.floor(rnd() * L.length)], w = a.split(/\s+/); if (new Set(w).size !== w.length) continue;
+      out.push({ mode: "order", q: "", items: w, sub: "اسحب الكلمات ورتّبها لتصحّ الآية كما في المصحف:", why: "سورة " + s.n + "، الآية " + AR(i) + ".", link: "#/mushaf/" + s.n + "?a=" + i, tag: "🧩", ocls: "ayq" }); if (out.length >= n) break; }
     return out;
+  }
+  /* توصيل أزواج (توجيه المالك 51971164): أزواج من مصدر واحد في الشاشة الواحدة — معاني الغريب (كلمة↔معنى)،
+     والآية↔سورتها، والحديث↔راويه؛ وصلة بلمسة على البطاقة ثم لمسة على مقابلها (أثبت للمس من السحب). */
+  async function genMatch(k, n) {
+    const out = [];
+    // ١) غريب القرآن
+    const ss = mix(Array.from({ length: 114 - (k === "t1" ? 92 : 77) }, (_, i) => (k === "t1" ? 93 : 78) + i)).slice(0, 10), gp = [];
+    for (const sn of ss) { const d = (await getj("data/quran/tafsir/siraj/" + sn + ".json")) || {}; for (const [a, L] of Object.entries(d)) (L || []).forEach(([w, m]) => { if (w && m && bare(w).length >= 3 && m.length <= 55) gp.push(["﴿" + w + "﴾", m.replace(/\.$/, ""), sn, a]); }); }
+    const seen = new Set(), g1 = [];
+    for (const x of mix(gp)) { if (seen.has(bare(x[0])) || g1.length >= 12) continue; seen.add(bare(x[0])); g1.push(x); }
+    for (let i = 0; i + 4 <= g1.length && out.length < Math.ceil(n / 3); i += 4)
+      out.push({ mode: "match", q: "", pairs: g1.slice(i, i + 4).map(x => [x[0], x[1]]), sub: "وصّل كل كلمة بمعناها من «السراج في غريب القرآن»:", why: "المعاني من «السراج في غريب القرآن».", link: g1[i][2] ? "#/mushaf/" + g1[i][2] + "?a=" + g1[i][3] : "", tag: "🔤" });
+    // ٢) الآية ↔ سورتها
+    const Q = (await getj("data/quran/quran.json")) || { suras: [] }, am = Q.suras.filter(x => x.n >= (k === "t1" ? 93 : 78));
+    const nm = x => { const w = String(x.name).trim().split(/\s+/); return /^سو?رة$/.test(w[0].replace(/[\u064B-\u0652]/g, "")) ? w.slice(1).join(" ") : x.name; };
+    const cards = [];
+    for (const s of mix(am)) { const ay = s.ayat.map((a, i) => [String(a).replace(/^﻿?بسم الله الرحمن الرحيم\s*/, ""), i + 1]).filter(([a]) => W(a).length >= 3 && W(a).length <= 9); if (ay.length) cards.push(["﴿" + ay[Math.floor(rnd() * ay.length)][0] + "﴾", "سورة " + nm(s), s.n, ay[0][1]]); }
+    for (let i = 0; i + 4 <= cards.length && out.length < Math.ceil(2 * n / 3); i += 4)
+      out.push({ mode: "match", q: "", pairs: cards.slice(i, i + 4).map(x => [x[0], x[1]]), sub: "وصّل كل آية بسورتها:", why: "كل الآيات من جزء عمّ.", link: "#/mushaf/" + cards[i][2], tag: "🕌" });
+    // ٣) الحديث ↔ راويه
+    if (k !== "t1") { const P = (await hadithPool(k)).filter(x => x.sah && x.sah.length < 45), hd = mix(P).slice(0, 12);
+      for (let i = 0; i + 4 <= hd.length && out.length < n; i += 4) { const g4 = hd.slice(i, i + 4); if (new Set(g4.map(x => x.sah)).size < 4) continue;
+        out.push({ mode: "match", q: "", pairs: g4.map(x => ["«" + x.w.slice(0, 7).join(" ") + " …»", x.sah]), sub: "وصّل كل حديث براويه من الصحابة:", why: "الرواة رضي الله عنهم.", link: "#/hadith/x/" + g4[0].id, tag: "👤" }); } }
+    return mix(out).slice(0, n);
   }
   async function genJarr(k, n) {
     const S = ((await getj("data/arabic-mid.json")) || {}).s || [], J_ = new Set(["في", "إلى", "على", "عن"]), P = new Set(["من", "ما", "لا", "إن", "أن", "ثم", "أو", "قد", "لم", "لن", "هل", "بل", "إذا", "حتى", "كما", "مع", "منذ"]), out = [];
@@ -175,7 +200,7 @@ const TPLAY = (() => {
       if (out.length >= n) break; }
     return out;
   }
-  const GEN = { lughz: genLughz, hadith: genHadith, rawi: genRawi, sura: genSura, nazm: genNazm, exer: genExer, gharib: genGharib, haraka: genHaraka, tartib: genTartib, jarr: genJarr, suracount: genSuraCount };
+  const GEN = { lughz: genLughz, hadith: genHadith, rawi: genRawi, sura: genSura, nazm: genNazm, exer: genExer, gharib: genGharib, haraka: genHaraka, tartib: genTartib, jarr: genJarr, suracount: genSuraCount, match: genMatch };
   async function mixed(k, n, ctx) {
     const parts = await Promise.all([genHadith(k, 3), genSura(k, 3), genRawi(k, 2), genNazm(k, k === "t1" ? 0 : 2), genExer(k, 2), genGharib(k, 2), genHaraka(k, k === "t1" ? 0 : 1), genJarr(k, k === "t1" ? 0 : 1), genLughz(k, 2)]);
     return mix(parts.flat().concat(fromQZ(ctx.qz, 3))).slice(0, n);
@@ -194,16 +219,20 @@ const TPLAY = (() => {
   const MILE = { 3: 2, 7: 4, 14: 7, 30: 15 };
 
   // ---------- المحرّك ----------
-  let G = null, CTX = null, TM = null;
+  let G = null, CTX = null, TM = null, TMQ = null;
+  // مؤقت السؤال (توجيه المالك 51971164): للفئات المناسبة فقط — t1 (٦–٨ سنوات) بلا مؤقت إطلاقًا بمنطق غراس؛
+  // انتهاء الوقت دون إجابة يُحتسب خطأ وينتقل السؤال تلقائيًا.
+  const TSECS = { t2: 45, t3: 30, t4: 20 };
+  const tsec = () => (!G || G.end) ? 0 : (TSECS[G.k] || 0);
   const name = g => g === "mine" ? "أسئلة اليوم" : (GAMES.find(x => x[0] === g) || [])[1] || "";
   function font() { if (document.getElementById("kidfont")) return; const l = document.createElement("link"); l.id = "kidfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap"; document.head.appendChild(l); }
   async function run(g, q, ctx) {
-    font(); CTX = ctx; clearInterval(TM); const k = q.k || ctx.k || "t2", day = new Date().toISOString().slice(0, 10);
+    font(); CTX = ctx; clearInterval(TM); clearInterval(TMQ); const k = q.k || ctx.k || "t2", day = new Date().toISOString().slice(0, 10);
     rnd = g === "daily" ? seeded(day + k) : Math.random;
     view(ctx.head(name(g), true) + '<div class="tpload">🎈 جارٍ تجهيز الأسئلة…</div></div>');
     // الأسئلة التي سبق أن أجابها الطفل (لكل ملف طفل) تؤخَّر، فيجد جديدًا في كل لعبة وكل زيارة
     const kidId = (ctx.kid && ctx.kid.id) || "x", T0 = S.tala = S.tala || { stars: 0, done: {} }, QS = (T0.qseen = T0.qseen || {})[kidId] = T0.qseen[kidId] || [];
-    const hq = x => { let h = 0; const t = String(x.q || "") + "|" + String(x.o[x.a] || ""); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h.toString(36); };
+    const hq = x => { let h = 0; const t = String(x.q || "") + "|" + (x.mode === "match" ? x.pairs.map(p => p[0]).join(",") : x.mode === "order" ? x.items.join(" ") : String((x.o || [])[x.a] || "")); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h.toString(36); };
     const unseen = a => { const n = a.filter(x => !QS.includes(hq(x))); return n.length >= Math.min(5, a.length) ? n.concat(a.filter(x => QS.includes(hq(x)))) : a; };
     if (g === "mine") { rnd = seeded(day + k + kidId + ":" + (((T0.dn || {})[kidId + new Date().getFullYear() + "-" + (new Date().getMonth() + 1) + "-" + new Date().getDate()]) || 0)); const big = await mixed(k, 40, ctx); rnd = Math.random; G0 = { hq, QS }; return start(g, k, day, unseen(big).slice(0, 5), ctx); }
     let L = g === "daily" ? await mixed(k, 10, ctx) : g === "race" ? await mixed(k, 40, ctx).then(async a => a.length < 30 ? a.concat(await genSura(k, 15), await genHadith(k, 10)) : a) : await GEN[g](k, 40);  // مجموعة أكبر يُختار منها ما لم يره الطفل (عدم التكرار)
@@ -222,16 +251,84 @@ const TPLAY = (() => {
     if (G.end) TM = setInterval(() => { const el = document.getElementById("tptime"); if (!el) return clearInterval(TM); const r = Math.max(0, Math.ceil((G.end - Date.now()) / 1000)); el.textContent = AR(r); el.parentElement.style.setProperty("--p", (r / 60 * 100) + "%"); if (r <= 0) { clearInterval(TM); finish(); } }, 250);
     draw();
   }
+  function top() { return G.end ? `<div class="tptimer" style="--p:100%">⏱️ <b id="tptime">٦٠</b> ثانية • ✔ ${AR(G.s)}</div>` : `<div class="tpbar"><i style="width:${G.i / G.L.length * 100}%"></i></div><p class="tpn">السؤال ${AR(G.i + 1)} من ${AR(G.L.length)} ${G.streak >= 3 ? `<span class="tpfire">🔥 ${AR(G.streak)} متتالية!</span>` : ""}</p>`; }
+  const WATCH = '<svg class="tpwr" viewBox="0 0 40 40"><circle class="tpwbg" cx="20" cy="20" r="16"/><circle class="tpwp" cx="20" cy="20" r="16"/></svg>';
   function draw() {
-    const x = G.L[G.i]; if (!x) return finish();
-    const top = G.end ? `<div class="tptimer" style="--p:100%">⏱️ <b id="tptime">٦٠</b> ثانية • ✔ ${AR(G.s)}</div>` : `<div class="tpbar"><i style="width:${G.i / G.L.length * 100}%"></i></div><p class="tpn">السؤال ${AR(G.i + 1)} من ${AR(G.L.length)} ${G.streak >= 3 ? `<span class="tpfire">🔥 ${AR(G.streak)} متتالية!</span>` : ""}</p>`;
-    view(CTX.head(name(G.g), true) + `<div class="tplay">${top}<div class="tpq"><span class="tptag">${x.tag || "⭐"}</span>${x.sub ? `<p class="tpsub">${esc(x.sub)}</p>` : ""}<p class="tpqt ${x.qcls || ""}">${esc(x.q)}</p></div>
+    clearInterval(TMQ); const x = G.L[G.i]; if (!x) return finish();
+    const w = tsec(), watch = w ? `<div class="tpwatch" id="tpwatch" style="--p:100%">${WATCH}<b>${AR(w)}</b></div>` : "";
+    if (x.mode === "match") return drawMatch(x, "");   // التوصيل والترتيب بلا مؤقت (تفكير ومهارة يد، لا استرجاع سريع)
+    if (x.mode === "order") return drawOrder(x, "");
+    view(CTX.head(name(G.g), true) + `<div class="tplay">${top()}<div class="tpq">${watch}<span class="tptag">${x.tag || "⭐"}</span>${x.sub ? `<p class="tpsub">${esc(x.sub)}</p>` : ""}<p class="tpqt ${x.qcls || ""}">${esc(x.q)}</p></div>
       <div class="tpo">${x.o.map((o, i) => `<button class="tpbtn c${i % 4}" data-act="tp-ans" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="tpfb" class="tpfb" hidden></div></div></div>`);
+    if (w) { const end = Date.now() + w * 1000, C = 100.53;
+      TMQ = setInterval(() => { const el = document.getElementById("tpwatch"); if (!el) return clearInterval(TMQ);
+        const left = Math.max(0, (end - Date.now()) / 1000); el.style.setProperty("--p", (left / w * 100) + "%"); el.querySelector("b").textContent = AR(Math.ceil(left)); el.classList.toggle("low", left <= 5.4);
+        if (left <= 0) { clearInterval(TMQ); toAnswer(); } }, 200); }
+  }
+  // انتهى الوقت دون إجابة: خطأ، يُظهر الصحيح لحظة ثم ينتقل
+  function toAnswer() {
+    const x = G.L[G.i]; if (!x || x.mode) return; G.streak = 0; TSFX.wrong();
+    if (G0) { const h = G0.hq(x); if (!G0.QS.includes(h)) G0.QS.push(h); }
+    document.querySelectorAll(".tpbtn").forEach(b => { b.disabled = true; if (+b.dataset.i === x.a) b.classList.add("right"); });
+    const fb = document.getElementById("tpfb"); if (fb) { fb.hidden = false; fb.className = "tpfb no"; fb.innerHTML = `<b>انتهى الوقت! ⌛ الصحيح مظلل بالأخضر</b>${x.why ? `<p>${esc(x.why)}</p>` : ""}`; }
+    setTimeout(() => { G.i++; if (G.i >= G.L.length) finish(); else draw(); }, 1400);
+  }
+  // توصيل: لمسة على بطاقة من كل عمود؛ الصواب يُقفل أخضر والخطأ يهتز
+  function drawMatch(x, watch) {
+    if (!x._r) { x._r = mix(x.pairs.map((p, i) => [p[1], i])); x._done = new Set(); x._sel = null; x._err = 0; }
+    view(CTX.head(name(G.g), true) + `<div class="tplay">${top()}<div class="tpq">${watch}<span class="tptag">${x.tag || "🧲"}</span><p class="tpsub">${esc(x.sub)}</p></div>
+      <div class="tpmcols"><div class="tpmcol">${x.pairs.map((p, i) => `<button class="tpmc${x._done.has(i) ? " done" : ""}${x._sel === "l" + i ? " sel" : ""}" data-act="tp-ml" data-i="${i}" ${x._done.has(i) ? "disabled" : ""}>${esc(p[0])}</button>`).join("")}</div>
+      <div class="tpmcol">${x._r.map(([t, j], ri) => `<button class="tpmc${x._done.has(j) ? " done" : ""}${x._sel === "r" + j ? " sel" : ""}" data-act="tp-mr" data-i="${j}" ${x._done.has(j) ? "disabled" : ""}>${esc(t)}</button>`).join("")}</div></div>
+      <div id="tpfb" class="tpfb" hidden></div></div></div>`);
+  }
+  function matchTap(el) {
+    const x = G.L[G.i], side = el.dataset.act === "tp-ml" ? "l" : "r", i = +el.dataset.i;
+    if (x._done.has(i) && side === "l") return; if (side === "r" && x._done.has(i)) return;
+    if (!x._sel) { x._sel = side + i; el.classList.add("sel"); return; }
+    if (x._sel === side + i) { x._sel = null; el.classList.remove("sel"); return; }
+    const ps = x._sel[0], pi = +x._sel.slice(1);
+    if (ps === side) { document.querySelectorAll(".tpmc.sel").forEach(b => b.classList.remove("sel")); x._sel = side + i; el.classList.add("sel"); return; }
+    const li = ps === "l" ? pi : i, ri = ps === "l" ? i : pi;
+    document.querySelectorAll(".tpmc.sel").forEach(b => b.classList.remove("sel")); x._sel = null;
+    if (li === ri) { x._done.add(li); TSFX.right(); document.querySelectorAll(`[data-act="tp-ml"][data-i="${li}"],[data-act="tp-mr"][data-i="${ri}"]`).forEach(b => { b.classList.add("done"); b.disabled = true; });
+      if (x._done.size === x.pairs.length) { const ok = x._err === 0; if (ok) { G.s++; G.streak++; } else G.streak = 0;
+        if (G0) { const h = G0.hq(x); if (!G0.QS.includes(h)) G0.QS.push(h); }
+        const fb = document.getElementById("tpfb"); fb.hidden = false; fb.className = "tpfb " + (ok ? "ok" : "no");
+        fb.innerHTML = `<b>${ok ? TSFX.text("ok") + " 🎉" : "أتممت التوصيل مع " + AR(x._err) + (x._err > 2 ? " أخطاء" : x._err === 2 ? " خطأين" : " خطأ") + " 💪"}</b>${x.why ? `<p>${esc(x.why)}</p>` : ""}<div class="row">${x.link ? `<a class="btn s" href="${x.link}">📖 من المكتبة</a>` : ""}<button class="btn p" data-act="tp-next">التالي ←</button></div>`;
+        if (ok) TSFX.done(true); } }
+    else { x._err++; TSFX.wrong(); [el, document.querySelector(`[data-act="tp-${ps === "l" ? "ml" : "mr"}"][data-i="${pi}"]`)].forEach(b => { if (!b) return; b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 500); }); }
+  }
+  // ترتيب بسحب وإفلات حقيقي (Pointer Events للمس والفأرة)، مع زر تحقق
+  function drawOrder(x, watch) {
+    if (!x._ord) x._ord = mix(x.items.map((w, i) => [w, i]));
+    view(CTX.head(name(G.g), true) + `<div class="tplay">${top()}<div class="tpq">${watch}<span class="tptag">${x.tag || "🧩"}</span><p class="tpsub">${esc(x.sub)}</p></div>
+      <div class="tpord" id="tpord">${x._ord.map(([w, i], p) => `<div class="tpchip" data-p="${p}"><span class="tpgrip">⠿</span><span class="${x.ocls || ""}">${esc(w)}</span></div>`).join("")}</div>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn p" data-act="tp-chk">✔ تحقق من الترتيب</button></div>
+      <div id="tpfb" class="tpfb" hidden></div></div></div>`);
+    bindOrder(x);
+  }
+  function bindOrder(x) {
+    const box = document.getElementById("tpord"); if (!box) return; let dr = null, oy = 0;
+    box.addEventListener("pointerdown", e => { const c = e.target.closest(".tpchip"); if (!c || c.classList.contains("lock")) return; dr = c; oy = e.clientY; c.setPointerCapture(e.pointerId); c.classList.add("drag"); TSFX.tap && TSFX.tap(); e.preventDefault(); });
+    box.addEventListener("pointermove", e => { if (!dr) return; const dy = e.clientY - oy; dr.style.transform = `translateY(${dy}px)`;
+      const sib = [...box.querySelectorAll(".tpchip:not(.drag)")]; for (const b of sib) { const r = b.getBoundingClientRect(), m = r.top + r.height / 2, rel = dr.compareDocumentPosition(b);
+        if (dy > 0 && e.clientY > m && rel & Node.DOCUMENT_POSITION_FOLLOWING) { box.insertBefore(b, dr); oy = e.clientY; dr.style.transform = ""; break; }
+        if (dy < 0 && e.clientY < m && rel & Node.DOCUMENT_POSITION_PRECEDING) { box.insertBefore(dr, b); oy = e.clientY; dr.style.transform = ""; break; } } });
+    box.addEventListener("pointerup", () => { if (!dr) return; dr.classList.remove("drag"); dr.style.transform = ""; x._ord = [...box.querySelectorAll(".tpchip")].map(c => x._ord[+c.dataset.p]); [...box.querySelectorAll(".tpchip")].forEach((c, p) => c.dataset.p = p); dr = null; });
+  }
+  function orderCheck() {
+    const x = G.L[G.i]; if (!x || x.mode !== "order") return;
+    const ok = x._ord.every(([, i], p) => i === p);
+    if (G0) { const h = G0.hq(x); if (!G0.QS.includes(h)) G0.QS.push(h); }
+    document.querySelectorAll(".tpchip").forEach(c => c.classList.add("lock"));
+    const fb = document.getElementById("tpfb"); fb.hidden = false; fb.className = "tpfb " + (ok ? "ok" : "no");
+    if (ok) { G.s++; G.streak++; TSFX.right(); burst(document.getElementById("tpord")); } else { G.streak = 0; TSFX.wrong(); }
+    fb.innerHTML = `<b>${ok ? TSFX.text("ok") + " 🎉" : "الترتيب الصحيح:"}</b>${ok ? "" : `<p class="ayq">${esc(x.items.join(" "))}</p>`}${x.why ? `<p>${esc(x.why)}</p>` : ""}<div class="row">${x.link ? `<a class="btn s" href="${x.link}">📖 من المكتبة</a>` : ""}<button class="btn p" data-act="tp-next">التالي ←</button></div>`;
   }
   function burst(el) { const r = el.getBoundingClientRect(), box = document.createElement("div"); box.className = "tpburst"; box.style.left = (r.left + r.width / 2) + "px"; box.style.top = (r.top + r.height / 2) + "px";
     box.innerHTML = ["⭐", "🎉", "✨", "🌟", "🎈", "💚"].map((e, i) => `<i style="--a:${i * 60}deg">${e}</i>`).join(""); document.body.appendChild(box); setTimeout(() => box.remove(), 900); }
   function answer(el) {
-    const x = G.L[G.i], i = +el.dataset.i, ok = i === x.a;
+    clearInterval(TMQ); const x = G.L[G.i], i = +el.dataset.i, ok = i === x.a;
     if (G0) { const h = G0.hq(x); if (!G0.QS.includes(h)) { G0.QS.push(h); if (G0.QS.length > 3000) G0.QS.splice(0, 500); } }
     document.querySelectorAll(".tpbtn").forEach(b => { b.disabled = true; if (+b.dataset.i === x.a) b.classList.add("right"); });
     if (ok) { G.s++; G.streak++; burst(el); TSFX.right(); } else { el.classList.add("wrong"); G.streak = 0; TSFX.wrong(); }
@@ -240,7 +337,7 @@ const TPLAY = (() => {
     fb.innerHTML = `<b>${ok ? TSFX.text("ok") + " " + ["⭐", "🌟", "🎉", "💚"][Math.floor(Math.random() * 4)] : "لا بأس، الصحيح مظلل بالأخضر 💪"}</b>${x.why ? `<p>${esc(x.why)}</p>` : ""}<div class="row">${x.link ? `<a class="btn s" href="${x.link}">📖 من المكتبة</a>` : ""}<button class="btn p" data-act="tp-next">التالي ←</button></div>`;
   }
   function finish() {
-    clearInterval(TM); const n = G.end ? G.i : G.L.length, sc = G.s, r = n ? sc / n : 0, stars = G.end ? Math.min(5, Math.floor(sc / 3)) : r >= .9 ? 3 : r >= .6 ? 2 : sc ? 1 : 0;
+    clearInterval(TM); clearInterval(TMQ); const n = G.end ? G.i : G.L.length, sc = G.s, r = n ? sc / n : 0, stars = G.end ? Math.min(5, Math.floor(sc / 3)) : r >= .9 ? 3 : r >= .6 ? 2 : sc ? 1 : 0;
     if (stars) CTX.star(stars); TSFX.done(stars > 0);
     const T = S.tala = S.tala || { stars: 0, done: {} }; let mileN = 0, mileB = 0;
     if (G.g === "daily") { T.daily = T.daily || {}; T.daily[G.day + G.k] = sc; mileN = dayStreak(); mileB = MILE[mileN] || 0; if (mileB) CTX.star(mileB); }
@@ -249,6 +346,6 @@ const TPLAY = (() => {
       <p class="tpscore">${AR(sc)} ${G.end ? "إجابة صحيحة في دقيقة" : "من " + AR(n)}</p><p>${"⭐".repeat(stars) || "حاول مرة أخرى، ستنجح بإذن الله!"}</p>${G.g === "daily" && mileN >= 2 ? `<p class="tpfire">🔥 ${AR(mileN)} ${mileN === 2 ? "يومين" : mileN >= 11 ? "يومًا" : "أيام"} متتالية!${mileB ? ` مكافأة السلسلة: ${"⭐".repeat(Math.min(5, mileB))}` : ""}</p>` : ""}${nb && best ? `<p class="tpfire">🎊 رقم قياسي جديد! (السابق ${AR(best)})</p>` : best && !nb ? `<p class="mut">أفضل نتيجة لك: ${AR(best)}</p>` : ""}
       <div class="row" style="justify-content:center">${G.g !== "daily" ? `<a class="btn p" href="#/talaea/games?g=${G.g}&k=${G.k}&r=${Date.now()}">🔁 مرة أخرى</a>` : ""}<a class="btn" href="#/talaea/games">🌟 كل الألعاب</a></div></div></div>`);
   }
-  document.addEventListener("click", e => { const el = e.target.closest("[data-act^=tp-]"); if (!el || !G) return; if (el.dataset.act === "tp-ans") answer(el); else if (el.dataset.act === "tp-next") { G.i++; draw(); } });
+  document.addEventListener("click", e => { const el = e.target.closest("[data-act^=tp-]"); if (!el || !G) return; if (el.dataset.act === "tp-ans") answer(el); else if (el.dataset.act === "tp-next") { G.i++; draw(); } else if (el.dataset.act === "tp-ml" || el.dataset.act === "tp-mr") matchTap(el); else if (el.dataset.act === "tp-chk") orderCheck(); });
   return { GAMES, has, run, font, streak: dayStreak };
 })();
