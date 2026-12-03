@@ -1,0 +1,1 @@
+{"workflow": "تفريغ الصوتيات والمرئيات إلى كتب", "run": "47173882289", "at": "2026-12-03T18:45Z", "total": 64, "ok": 0, "by_model_status": {"gemini-3.7-flash|429": 12, "gemini-3.6-flash|429": 12, "gemini-3.6-flash|503": 1, "gemini-3.5-flash|429": 12, "gemini-3.8-flash|429": 12, "gemini-3.8-flash|503": 3, "gemini-flash-latest|429": 12}}
