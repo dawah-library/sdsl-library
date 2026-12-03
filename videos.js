@@ -1,0 +1,114 @@
+/* ركن الفيديوهات القصيرة (#/videos) واستوديو الفيديو (#/videos/studio) — توحيد لا مسار موازٍ:
+   يقرأ السجل القائم data/video/_list.json نفسه (تكتبه video.yml ومقاطع الطلائع) ويصنفه بلا نسخ:
+   كل مقطع يأخذ sec (قسم) وser (سلسلة) وep (حلقة) في السجل، والقديم بلا هذه الحقول يقع في «فيديوهات الكتب».
+   مقاطع «طلائع بنات» (g:"g") لا تظهر إلا لجهاز عليه ملف بنت وللإدارة — فلترة قسم الطلائع نفسها.
+   الاستوديو: مصدره «بنك القبسات الموثقة» (data/video/quotes-bank.json، نصوص مستخرجة حرفيًّا من صفحات موثقة اللصائق)،
+   وأوامر الإنشاء تُدفع إلى data/video/_orders.json لخط الموشن (لا إلى _queue.json حتى لا يشتغل محرك الكتب عليها). */
+const VIDS = (() => {
+  const RAW = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/" + p;
+  const getj = async (p, d) => { try { const r = await fetch(RAW(p) + "?t=" + Math.floor(Date.now() / 60e3)); return r.ok ? await r.json() : d; } catch (e) { try { const r = await fetch(p); return r.ok ? await r.json() : d; } catch (x) { return d; } } };
+  const PROXY = () => /dawahlibrary\.org$|\.pages\.dev$/.test(location.hostname);
+  const url = (bid, f) => PROXY() ? location.origin + "/au/v/" + bid + "/" + f : "https://github.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/releases/download/video-" + bid + "/" + f;
+  const adm = () => (typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff()) || (typeof can === "function" && (can("tala") || can("video")));
+  const kidG = () => { const T = (typeof S !== "undefined" && S.tala) || {}; const k = (T.kids || []).find(x => x.id === T.cur) || (T.kids || [])[0]; return (k && k.g) || ""; };
+  let cssd = false;
+  const css = () => { if (cssd) return; cssd = true; const st = document.createElement("style"); st.textContent = ".vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.vcard{display:block;background:var(--cd,#fff);border:1px solid var(--ln,#e5e0d5);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block}.vcard.wide video{aspect-ratio:16/9}.vcinf{padding:8px 10px}.vcinf b{display:block;font-size:.9rem}.vcinf .mut{font-size:.75rem;display:block}.vordbtn.active{background:var(--ac,#0f3d33);color:#fff}"; document.head.appendChild(st); };
+  const NAME = "الفيديوهات القصيرة"; // مسمى مؤقت بانتظار الاسم العربي المختصر الذي يختاره المالك
+  const SECS = [["wasaya", "وصايا وقبسات"], ["tala", "الطلائع"], ["bookvids", "فيديوهات الكتب"], ["reviews", "مراجعة كتاب"]];
+  const secOf = (bid, v) => v.sec || (bid.startsWith("tala-") ? "tala" : "bookvids");
+  const serOf = (bid, v) => v.ser || (bid.startsWith("tala-") ? "مقاطع الطلائع" : "فيديوهات الكتب");
+  const secN = k => ((SECS.find(s => s[0] === k) || [])[1]) || k;
+  let LIST = null;
+  const list = async f => (LIST && !f) ? LIST : (LIST = await getj("data/video/_list.json", {}));
+  const all = async () => Object.entries(await list()).flatMap(([bid, l]) => (l || []).map(v => Object.assign({ bid, sec: secOf(bid, v), ser: serOf(bid, v) }, v)))
+    .filter(v => (v.ok || adm()) && !v.hide && !v.del && (v.g !== "g" || kidG() === "g" || adm()));
+  const card = v => `<figure class="vcard${v.aspect === "16:9" ? " wide" : ""}" style="margin:0"><video controls preload="none" playsinline src="${esc(url(v.bid, v.f))}"></video>
+    <figcaption class="vcinf"><b>${esc(v.t || "")}</b><span class="mut">${esc(secN(v.sec))} • ${esc(v.ser)}${v.ep ? " • حلقة " + toAr(v.ep) : ""} • ${toAr(Math.round((v.d || 0) / 60) || 1)} د${v.ok ? "" : ' • <em class="tag">بانتظار الاعتماد</em>'}</span>
+    ${v.src && v.src.book ? `<span class="mut">📖 ${esc(v.src.book)}${v.src.pl ? " " + esc(v.src.pl) : ""}</span>` : ""}
+    <span class="row" style="margin-top:4px"><button class="btn s" data-act="vshare" data-u="${esc(url(v.bid, v.f))}" data-t="${esc(v.t || "")}">⤴ مشاركة</button><a class="btn s" href="#/videos/${esc(v.bid)}">رابط المقطع</a></span></figcaption></figure>`;
+  async function view(q, one) {
+    css();
+    if (one === "studio") return studioView();
+    const L = await all();
+    if (one) { const v = L.find(x => x.bid === one) || L.find(x => x.bid === one.replace(/^v-/, "")); if (v) { view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div style="max-width:360px;margin:auto">${card(v)}</div><p><a href="#/videos">" + "← كل " + NAME + "</a></p>`); return; } }
+    const sec = q.sec || "", ser = q.ser || "", ord = q.ord || "new";
+    const inSec = L.filter(v => !sec || v.sec === sec);
+    const sers = [...new Set(inSec.map(v => v.ser))];
+    let out = inSec.filter(v => !ser || v.ser === ser);
+    if (ord === "asc") out = out.slice().sort((a, b) => (a.ep || 0) - (b.ep || 0) || String(a.at || "").localeCompare(String(b.at || "")));
+    else out = out.slice().reverse();
+    view(`<h2>🎬 " + NAME + "</h2>
+    <nav class="chips">${[["", "الكل"]].concat(SECS).map(([k, n]) => `<a class="chip${k === sec ? " on" : ""}" href="#/videos${k ? "?sec=" + k : ""}">${n} (${toAr(L.filter(v => !k || v.sec === k).length)})</a>`).join("")}</nav>
+    ${sec && sers.length ? `<nav class="chips">${["", ...sers].map(sr => `<a class="chip${sr === ser ? " on" : ""}" href="#/videos?sec=${sec}${sr ? "&ser=" + encodeURIComponent(sr) : ""}">${sr ? esc(sr) : "كل السلاسل"}</a>`).join("")}</nav>` : ""}
+    <p class="mut"><a class="btn s vordbtn${ord === "new" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "new" }))}">الأحدث</a> <a class="btn s vordbtn${ord === "asc" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "asc" }))}">من أول حلقة</a>${adm() ? ' <a class="btn s" href="#/videos/studio">🎛 استوديو الموقع</a> <a class="btn s" href="#/video">صفحة الفيديوهات (المراجعة)</a>' : ""}</p>
+    <div class="vgrid">${out.map(card).join("") || '<p class="note">لا مقاطع هنا بعد؛ تُضاف تباعًا بإذن الله.</p>'}</div>`);
+  }
+  // ===== الاستوديو: ١٤ طبقة بخانات اختيار + «حسب إبداع الموقع» =====
+  const LAYERS = [
+    ["character", "الشخصية", ["بدون شخصية", "فتاة ١", "فتاة ٢", "فتاة ٣", "قارئ", "قارئة"]],
+    ["background", "الخلفية", ["رف كتب", "مكتبة", "تلة خضراء", "سماء وغيوم", "عمارة إسلامية", "خلفية بسيطة"]],
+    ["cardStyle", "نمط البطاقة", ["تراثية", "كلاسيكية", "حديثة"]],
+    ["ending", "الختام", ["بطاقة العزو", "دعوة للمتابعة", "سكون هادئ"]],
+    ["aspect", "المقاس", ["9:16", "1:1", "16:9", "الكل"], "9:16"],
+    ["transitions", "الانتقالات", ["هادئة", "تلاشي", "انزلاق خفيف"]],
+    ["effects", "المؤثرات", ["بدون", "حركة كاميرا خفيفة", "إضاءة ناعمة"]],
+    ["pace", "الإيقاع", ["هادئ", "متوسط", "سريع"]],
+    ["voice", "الصوت", ["راوٍ هادئ", "راوية هادئة", "طفلة"]],
+    ["tone", "نبرة الإلقاء", ["وقورة", "دافئة", "تعليمية"]],
+    ["audience", "الجمهور", ["عام", "بنين", "بنات", "طلاب العلم"]]];
+  let QB = null;
+  const qbank = async () => QB || (QB = await getj("data/video/quotes-bank.json", { items: [] }));
+  async function studioView() {
+    css();
+    if (!adm()) { view('<p class="note">استوديو الفيديو للإدارة وفريقها.</p>'); return; }
+    const qb = (await qbank()).items || [];
+    const orders = (await getj("data/video/_orders.json", { items: [] })).items || [];
+    view(`<h2>🎛 استوديو الموقع</h2><p class="mut">تبويب مركزي يصنع مواد الموقع ويصدرها للأقسام المناسبة. القسم الأول: <b>مقاطع الفيديو</b> — أصدر أمر إنشاء مقطع قصير لخط الموشن: اختر قبسًا موثقًا من البنك (أو نصًّا حرًّا) ثم اضبط الطبقات بالاختيار، أو اتركها «تلقائي» ليختار الموقع. الناتج يُوزَّع حسب القسم المختار إلى ركن الفيديوهات أو الطلائع وغيرها.</p>
+    <form data-form="vorder"><div class="card"><b>١) النص</b>
+     <label>من بنك القبسات الموثقة</label><select name="quote"><option value="">— نص حر —</option>${qb.map((x, i) => `<option value="${i}">${esc((x["النص"] || "").slice(0, 60))}… — ${esc(x["القائل"] || "")} (${esc(x["الكتاب"] || "")} ${esc(x["الصفحة"] || "")})</option>`).join("")}</select>
+     <div id="vqinfo" class="mut" style="margin:6px 0"></div>
+     <label>أو نص حر (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3"></textarea></div>
+    <div class="card"><b>٢) الطبقات</b> <button type="button" class="btn s" data-act="vauto">✨ حسب إبداع الموقع</button>
+     ${LAYERS.map(([k, n, opts, def]) => `<label>${n}</label><select name="${k}">${["<option value=''>تلقائي</option>"].concat(opts.map(o => `<option${o === def ? " selected" : ""}>${o}</option>`)).join("")}</select>`).join("")}
+     <div class="row"><div><label>القسم</label><select name="sec"><option value="wasaya">وصايا وقبسات</option><option value="tala">الطلائع</option><option value="reviews">مراجعة كتاب</option></select></div><div><label>السلسلة</label><input name="ser" placeholder="مثل: من صيد الخاطر"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div></div>
+    <div class="card"><b>٣) المواصفة</b><pre id="vspec" class="mgreport" style="max-height:200px;overflow:auto">اختر قبسًا أو اكتب نصًّا…</pre>
+     <div class="savebar"><button class="btn p">إصدار أمر إنشاء</button> <span id="vst" class="mut" role="status"></span></div></div></form>
+    <h3>الأوامر السابقة</h3><div class="mglist">${orders.slice(-30).reverse().map(o => `<div class="mgrow"><span class="mgt"><b>${esc((o.spec && o.spec.title) || o.id)}</b><br><span class="mut">${new Date(o.at).toLocaleString("ar-EG")} • ${esc(o.by || "")} • ${({ issued: "صادر", producing: "قيد الإنتاج", review: "جاهز للمراجعة", approved: "معتمد" })[o.st] || esc(o.st || "")}</span></span></div>`).join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
+    <p><a href="#/videos">← ركن الفيديوهات القصيرة</a></p>`);
+  }
+  const specOf = f => {
+    const fd = new FormData(f), qi = fd.get("quote"), qb2 = (QB && QB.items) || [], qz = qi !== "" ? qb2[+qi] : null;
+    const spec = { title: qz ? (qz["القائل"] + " — " + qz["الكتاب"]) : String(fd.get("freetext") || "").slice(0, 40), quote: qz || null, freetext: qz ? "" : String(fd.get("freetext") || "").trim(), sec: fd.get("sec"), ser: String(fd.get("ser") || "").trim(), ep: +fd.get("ep") || null, layers: {} };
+    LAYERS.forEach(([k]) => { const v = fd.get(k); if (v) spec.layers[k] = v; });
+    return spec;
+  };
+  document.addEventListener("change", e => {
+    const f = e.target.closest && e.target.closest("[data-form=vorder]"); if (!f) return;
+    if (e.target.name === "quote") { const qb2 = (QB && QB.items) || [], x = qb2[+e.target.value], inf = document.getElementById("vqinfo");
+      if (inf) inf.innerHTML = x ? `القائل: <b>${esc(x["القائل"])}</b> • ${esc(x["الكتاب"])}، ${esc(x["المؤلف"])}${x["المحقق"] ? "، تحقيق " + esc(x["المحقق"]) : ""}، ${esc(x["الدار والطبعة"])}، ${esc(x["الصفحة"])} <a href="${esc(x["رابط الصفحة في المكتبة"] || "#")}">الصفحة</a>` : ""; }
+    const sp = document.getElementById("vspec"); if (sp) sp.textContent = JSON.stringify(specOf(f), null, 1);
+  });
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest("[data-act]"); if (!el) return;
+    if (el.dataset.act === "vshare") { const u = el.dataset.u, t = el.dataset.t || "مقطع من مكتبة الدعوة"; if (navigator.share) navigator.share({ title: t, url: u }).catch(() => { }); else navigator.clipboard && navigator.clipboard.writeText(u).then(() => toast("نُسخ رابط المقطع.")); }
+    if (el.dataset.act === "vauto") { const f = el.closest("[data-form=vorder]"); if (!f) return; const s = specOf(f);
+      const g = (s.quote && /بنات|فتيات|صحابيات/.test((s.ser || "") + (s.quote["الكتاب"] || ""))) || s.layers.audience === "بنات";
+      const put = (k, v) => { if (!f.elements[k].value) f.elements[k].value = v; };
+      put("pace", "هادئ"); put("transitions", "تلاشي"); put("tone", "وقورة"); put("effects", "إضاءة ناعمة"); put("ending", "بطاقة العزو");
+      if (g) { put("character", "فتاة ٢"); put("voice", "طفلة"); put("background", "تلة خضراء"); } else { put("character", "بدون شخصية"); put("voice", "راوٍ هادئ"); put("background", "رف كتب"); }
+      f.dispatchEvent(new Event("change", { bubbles: true })); toast("مُلئت الطبقات تلقائيًّا؛ راجعها ثم أصدر الأمر."); }
+  });
+  document.addEventListener("submit", async e => {
+    const f = e.target.closest && e.target.closest("[data-form=vorder]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
+    const st = document.getElementById("vst"); if (!GH.on) { st.textContent = "يحتاج مفتاح الإدارة المباشرة."; return; }
+    const spec = specOf(f);
+    if (!spec.quote && !spec.freetext) { st.textContent = "اختر قبسًا أو اكتب نصًّا."; return; }
+    const id = "ord" + Date.now().toString(36);
+    st.textContent = "جارٍ الإصدار…";
+    try {
+      await GH.editJSON("data/video/_orders.json", o => { o = o && o.items ? o : { items: [] }; o.items.push({ id, at: new Date().toISOString(), by: (typeof who === "function" ? who() : {}).role || "", st: "issued", spec }); return o; }, "استوديو الفيديو: أمر إنشاء " + (spec.title || id).slice(0, 60));
+      st.textContent = "✓ صدر الأمر " + id + "؛ يلتقطه خط الموشن."; toast("صدر أمر الإنشاء."); studioView();
+    } catch (err) { st.textContent = "تعذر: " + (err.message || err); }
+  }, true);
+  return { view };
+})();
