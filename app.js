@@ -1126,7 +1126,7 @@ async function vBook(id,p,h){
  paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);if(typeof READLOG!=="undefined")READLOG.track(B(id),p);if(typeof RDASH!=="undefined")RDASH.page(B(id),p);if(typeof GRP!=="undefined")GRP.onPage(B(id),p);
  if(TTS.cont){TTS.cont=false;setTimeout(()=>TTS.next(),400)}else if(TTS.on&&!same)TTS.stop();
  if(same){const pp=$("#paper");if(pp){const y=pp.getBoundingClientRect().top+window.scrollY-(S.full?8:110);if(window.scrollY>y)window.scrollTo(0,y)}}
- if(typeof STUDY!=="undefined"&&STUDY.reader)STUDY.reader(b,p,h,{scroll,pv,art});if(typeof TAKHRIJ!=="undefined")TAKHRIJ.page(b,p);if(typeof REV!=="undefined")REV.mount(b,p,n,{scroll,art});
+ if(typeof STUDY!=="undefined"&&STUDY.reader)STUDY.reader(b,p,h,{scroll,pv,art});else if(!art&&typeof MODS!=="undefined"&&MODS.ready)MODS.ready.then(()=>{const rb=$("#rb");if(rb&&rb.dataset.id===b.id&&typeof SHRH!=="undefined")SHRH.reader(B(rb.dataset.id),+rb.dataset.p)});if(typeof TAKHRIJ!=="undefined")TAKHRIJ.page(b,p);if(typeof REV!=="undefined")REV.mount(b,p,n,{scroll,art});
  const pp=$("#paper");let sx=0,sy=0;pp.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  pp.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!String(getSelection()))turn(dx>0?1:-1)},{passive:true})}
 /* ---------- القارئ الصوتي (صوت الجهاز، مجاني) ---------- */
