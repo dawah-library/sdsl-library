@@ -4,7 +4,7 @@
 ضابطا الجودة قبل التوليد: فحص التشكيل بمرورين مستقلين متفقين (tools/aigw.py tashkeel_two_pass؛ لا توليد إلا بحالة agree)
 ثم قاموس النطق (pron.speakable). ما فشل الفحص أو تعذّر يُرحَّل للجولة التالية ولا يُنشر. أصوات Edge غير معتمدة ولا تُستعمل إطلاقًا (قرار المستخدم ٣ ديسمبر ٢٠٢٦).
 يعيد التسجيل فقط ما تغيّر نصه أو قاموسه أو صوته (بصمات في index.json)، ولا يُشغَّل تسجيل إلا ببصمة مطابقة وok=1 (talaqasas.js)."""
-import asyncio, importlib.util, json, os, subprocess, sys
+import asyncio, importlib.util, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -41,8 +41,16 @@ if CHECK:
     except Exception as e: print("تعذر تحميل فاحص التشكيل؛ لا توليد بلا فحص:", e, flush=True)
 
 
-def vocalized(txt):
-    """النص المولَّد منه: مشكّل بمرورين متفقين فقط، وإلا None فلا توليد."""
+OVRP = os.path.join(ROOT, "data", "tqs-tashkeel.json")
+OVR = json.load(open(OVRP, encoding="utf-8")) if os.path.exists(OVRP) else {}
+
+
+def vocalized(k, txt):
+    """النص المولَّد منه: تجاوز مراجع يدويًا (data/tqs-tashkeel.json) أو مشكّل بمرورين متفقين فقط، وإلا None فلا توليد."""
+    o = OVR.get(k)
+    if o:
+        assert re.sub(r"[\u064B-\u0652\u0670\uFE0F]", "", o) == re.sub(r"[\u064B-\u0652\u0670\uFE0F]", "", txt), "تجاوز %s لا يطابق حروف المصدر" % k
+        return o
     if not CHECK or AIGW is None: return None
     try:
         r = AIGW.tashkeel_two_pass(txt)
@@ -55,7 +63,7 @@ def vocalized(txt):
 
 async def one(sem, k, lv, txt, h):
     async with sem:
-        v = await asyncio.to_thread(vocalized, txt)
+        v = await asyncio.to_thread(vocalized, k, txt)
         if v is None:
             print("رُحّل (فحص):", k, flush=True); return
         sp = pron.speakable("\n".join(p for p in v.split("\n")), L)
