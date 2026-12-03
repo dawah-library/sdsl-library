@@ -839,7 +839,7 @@ if(!window.pdfjsLib){await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions
   // الملف الأكبر من حد النشر (٢٥ م.ب) لا يُرفع مع الموقع: يُقرأ من المستودع مباشرة
   d=window.pdfjsLib.getDocument(url).promise.catch(e=>{if(!raw)throw e;return window.pdfjsLib.getDocument(raw).promise});PDFDOCS.set(url,d)}return d}
 // النسخ المصورة المحفوظة في المستودع (غير r2) مفتوحة للجميع؛ نسخ r2 الخاصة للأعضاء
-const pvOpen=b=>!!(Auth.user||(b&&b.pdf&&b.pdf!=="r2"));
+const pvOpen=b=>!!Auth.user; // المصورة لأعضاء المكتبة المسجلين فقط (قرار المالك: تشجيعًا على التسجيل)
 function pdfPageFor(b,p){const off=+b.pdfOffset||0;if(b.pmap&&b.pmap[p-1])return b.pmap[p-1]+off;const m=b.pdfByLabel&&b.pl&&/(\d+)\s*$/.exec(b.pl[p-1]||"");return(m?+m[1]:p)+off}
 /* صفحة النص المقابلة لصفحة مصورة (عكس pdfPageFor) */
 function textPageFor(b,n){const N=b.pages?b.pages.length:(b.n||1);let best=1,bd=1e9;for(let p=1;p<=N;p++){const d=Math.abs(pdfPageFor(b,p)-n);if(d<bd){bd=d;best=p;if(!d)break}}return best}
