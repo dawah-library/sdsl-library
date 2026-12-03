@@ -15,7 +15,7 @@ for v in VOICES:
     if only and v not in only: continue
     body = json.dumps({"model": MODEL, "voice": v, "input": TEXT, "response_format": "wav"}).encode()
     req = urllib.request.Request("https://api.groq.com/openai/v1/audio/speech", data=body,
-                                 headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
+                                 headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json", "User-Agent": "curl/8"})
     for a in range(4):
         try:
             data = urllib.request.urlopen(req, timeout=120).read()

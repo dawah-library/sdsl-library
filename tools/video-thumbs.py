@@ -83,8 +83,8 @@ def compose(img, out, title, secs, aspect):
     im.convert("RGB").save(out, "JPEG", quality=86)
 
 
-def sh(*a, ok=True):
-    r = subprocess.run(a, capture_output=True, text=True)
+def sh(*a, ok=True, **kw):
+    r = subprocess.run(a, capture_output=True, text=True, **kw)
     if ok and r.returncode != 0: raise RuntimeError(" ".join(a[:3]) + ": " + r.stderr[-200:])
     return r
 

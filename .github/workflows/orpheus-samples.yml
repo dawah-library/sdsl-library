@@ -26,4 +26,4 @@ jobs:
           python3 tools/orpheus-samples.py
           ls -la .orpheus/
           gh release view audio-voices -R ${{ github.repository }} >/dev/null 2>&1 || gh release create audio-voices -R ${{ github.repository }} --title "عينات أصوات الصوتيات" --notes "عينات الأصوات للاختيار والاعتماد"
-          cd .orpheus && for f in *.wav; do gh release upload audio-voices "$f" -R ${{ github.repository }} --clobber; done
+          cd .orpheus && for f in *.wav; do [ -e "$f" ] || continue; gh release upload audio-voices "$f" -R ${{ github.repository }} --clobber; done
