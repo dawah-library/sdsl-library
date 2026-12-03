@@ -2630,8 +2630,9 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 @media(max-width:430px){.tpmem{grid-template-columns:repeat(4,1fr);gap:7px}.tpmm .f{font-size:.8rem}}
 
 /* أيقونات الموسوعات الرسمية (53272976): بلاطة خضراء هادئة بلا مؤثرات، أيقونة خطية بلون الموقع */
-.mwai.mwv2{--c:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 7%,var(--sf));border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);border-radius:12px;box-shadow:none}
+.mwai.mwv2{--c:var(--ac);color:var(--ac);background:linear-gradient(135deg,color-mix(in srgb,var(--sf) 72%,transparent),color-mix(in srgb,var(--ac) 10%,transparent));backdrop-filter:blur(8px) saturate(1.25);-webkit-backdrop-filter:blur(8px) saturate(1.25);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:12px;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--ac) 38%,transparent),inset 0 1px 0 color-mix(in srgb,var(--sf) 70%,transparent)}
+:root[data-theme=dark] .mwai.mwv2{background:linear-gradient(135deg,color-mix(in srgb,var(--sf) 55%,transparent),color-mix(in srgb,var(--ac) 14%,transparent));box-shadow:0 8px 20px -8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
 .mwai.mwv2 svg{width:62%;height:62%}
-.mwapp .mwai.mwv2{width:66px;height:66px;border-radius:14px;box-shadow:none}
+.mwapp .mwai.mwv2{width:66px;height:66px;border-radius:14px}
 .mwapp b{font-size:.9rem;font-weight:700}
 @media (max-width:600px){.mwapp .mwai.mwv2{width:58px;height:58px;border-radius:12px}.mwapp b{font-size:.78rem}}
