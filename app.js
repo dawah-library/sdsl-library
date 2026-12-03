@@ -1128,7 +1128,7 @@ async function vBook(id,p,h){
   <button data-act="goto" class="pgb"${n>1?"":" disabled"}><b>${toAr(p)}</b><span>من ${toAr(n)}</span></button>
   ${B_("next","next","التالية",p>=n)}
   ${B_("look","look","المظهر")}
-  ${b.pdf?B_("pview","pdf",pv==="text"?"المصورة":"النص"):""}${b.nomatch?' <em class="tag" title="النسخة المصورة من طبعة أخرى، وتُتصفح مستقلة بلا مقابلة صفحات">بلا مقابلة صفحات</em>':""}
+  ${b.pdf?B_("pview","pdf",pv==="text"?"المصورة":"النص"):""}
   ${B_("more","more","المزيد")}
   ${B_("full",S.full?"exit":"full",S.full?"خروج":"ملء الشاشة")}
  </nav><button class="pgnb ibsb" data-act="ibs" aria-label="البحث داخل ${art?"المقال":"الكتاب"}" title="البحث داخل ${art?"المقال":"الكتاب"}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="pgnb" data-act="pgnote" aria-label="مفكرة الصفحة" title="مفكرة الصفحة: اكتب ملاحظاتك وفوائدك"><span aria-hidden="true">✎</span></button>`,same);
