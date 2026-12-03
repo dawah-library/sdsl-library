@@ -231,6 +231,7 @@ const STORY = (() => {
     return `<div class="page sty">
   <header class="sty-hero"><small>مكتبة الدعوة السلفية الرقمية</small><h2>قصة الموقع</h2><p class="sub">النشأة والتطور والسجل التاريخي</p><div class="orn">✦ ✦ ✦</div>
     ${STORY_PUBLIC ? "" : `<span class="sty-draft">مسودة للإدارة — لا تظهر للزوار</span>`}</header>
+  <div id="wsy"></div>
   <nav class="chips dwnav">${[["st-intro", "النشأة"], ["st-found", "بداية التنفيذ"], ["st-tl", "الخط الزمني"], ["st-st", "المحطات"], ["st-gift", "المساهمات"], ["st-cost", "المصاريف"], ["st-num", "بالأرقام"], ["st-ba", "من فكرة إلى أثر"], ["st-fu", "رؤية المستقبل"]].map(([i, t]) => `<a class="chip" href="javascript:void 0" data-dw="${i}">${t}</a>`).join("")}</nav>
 
   <h3 id="st-intro">النشأة: أمنية تبحث عن طريق</h3>${intro}
@@ -293,13 +294,33 @@ const STORY = (() => {
   ${(STORY_PUBLIC || (typeof isAdmin === "function" && isAdmin())) ? `<p><a class="btn s" href="#/story">قصة الموقع كاملة: النشأة والتطور والسجل التاريخي${STORY_PUBLIC ? "" : " (للإدارة)"}</a></p>` : ""}`;
   }
 
+  /* الوثائق المقيّدة (الوصية وملحقها وجرد الأصول؛ اعتماد المدير 52663928، ٣ ديسمبر ٢٠٢٦): تُجلب من site_docs
+     بسياسة RLS — لا يراها إلا فريق الإدارة ومن فوّضهم المدير بالحساب؛ وغيرهم لا يظهر له منها شيء. */
+  async function wsyLoad() {
+    const box = document.getElementById("wsy"); if (!box) return;
+    try {
+      if (typeof Auth === "undefined" || !Auth.user || Auth.mode !== "cloud") return;
+      const { data, error } = await Auth.sb.from("site_docs").select("key,title,body,updated_at").in("key", ["wasiyya", "ilhaq", "assets"]);
+      if (error || !data || !data.length) return;
+      const docs = Object.fromEntries(data.map(d => [d.key, d]));
+      box.innerHTML = `<div class="card" style="margin:14px 0;border-color:#c9a227"><h3 style="margin:0 0 6px">وثائق مقيّدة — لفريق الإدارة والمفوَّضين المسمّين فقط</h3>
+      <div class="row">${docs.wasiyya ? '<button class="btn s" data-wsy="wasiyya">وصية موثقة بشأن الموقع</button>' : ""}${docs.ilhaq ? '<button class="btn s" data-wsy="ilhaq">الملحق: آلية نقل الملكية التقنية</button>' : ""}${docs.assets ? '<button class="btn s" data-wsy="assets">جرد الأصول</button>' : ""}</div>
+      <div id="wsyb" style="margin-top:8px"></div></div>`;
+      const open = k => { const d = docs[k]; if (!d) return; document.getElementById("wsyb").innerHTML = `<h4 style="margin:10px 0 4px">${esc(d.title)}</h4><div class="mut" style="font-size:.85em">آخر تحديث: ${esc((d.updated_at || "").slice(0, 10))}</div><div style="white-space:pre-wrap;margin-top:6px">${esc(d.body)}</div>`; };
+      box.querySelectorAll("[data-wsy]").forEach(b => b.onclick = () => open(b.dataset.wsy));
+      if (docs.wasiyya) open("wasiyya");
+    } catch (e) { }
+  }
   function show() {
     style();
-    if (!STORY_PUBLIC && !(typeof isAdmin === "function" && isAdmin()))
-      return view(`<div class="page sty"><header class="sty-hero"><small>مكتبة الدعوة السلفية الرقمية</small><h2>قصة الموقع</h2><p class="sub">قيد الإعداد والمراجعة</p></header>
-        ${brief()}<p><a class="btn" href="#/about">التعريف بالمكتبة</a></p></div>`);
+    if (!STORY_PUBLIC && !(typeof isAdmin === "function" && isAdmin())) {
+      view(`<div class="page sty"><header class="sty-hero"><small>مكتبة الدعوة السلفية الرقمية</small><h2>قصة الموقع</h2><p class="sub">قيد الإعداد والمراجعة</p></header>
+        ${brief()}<p><a class="btn" href="#/about">التعريف بالمكتبة</a></p><div id="wsy"></div></div>`);
+      wsyLoad(); return;
+    }
     view(page());
     document.title = "قصة الموقع | النشأة والتطور والسجل التاريخي — مكتبة الدعوة السلفية";
+    wsyLoad();
   }
   // الطباعة/الحفظ PDF: تُفتح المحطات المطوية أولًا (المحتوى المطوي لا يُطبع)، ثم تُعاد كما كانت
   function print() {
