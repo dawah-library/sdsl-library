@@ -136,6 +136,8 @@ const SHRH = (() => {
           const rest = nd.splitText(i), span = document.createElement("span"); span.innerHTML = html; rest.parentNode.insertBefore(span, rest); return; } } }
       el.insertAdjacentHTML("beforeend", html); };
     const mode = pf.mode, fn = []; let n = 0;
+    const lastBy = {}, put0 = put;  // عدة تعليقات على وحدة واحدة تُرتَّب كما وردت: كل تالٍ بعد سابقه لا قبله
+    const put2 = (el, u, h) => { const hh = h.replace(/^(\s*<\w+)/, `$1 data-shi="${n}"`), last = lastBy[u]; if (last && last.isConnected) last.insertAdjacentHTML("afterend", hh); else put0(el, u, hh); lastBy[u] = rb.querySelector(`[data-shi="${n}"]`) || last; };
     const html = (it) => `<div class="shx" style="--c:${esc(it.w.col)}"><b class="shxn">${esc(it.w.t)}</b> <a class="shsrc" href="#/book/${esc(it.cv)}/${it.s.p}" title="موضع هذا التعليق في نسخته — بلا افتراض تطابق طبعات">المصدر ص ${toAr(it.s.p)}</a>${it.s.st === "review" ? ' <em class="tag">موضع غير مؤكد</em>' : it.s.st === "auto" ? ' <em class="tag">آلي يراجع</em>' : ""}${it.text.split("\n").map(shLine).join("")}</div>`;
     if (edMode) {  // العرض على طبعة أخرى: بعد كتلة رقم الحديث، ولا يُفترض تطابق الصفحات
       const HN = /^\s*[\d٠-٩]+\s*[-–]\s*\(([\d٠-٩]+)\)/, AR9 = x => x.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -153,9 +155,9 @@ const SHRH = (() => {
     }
     document.body.classList.remove("shside");
     items.forEach(it => { const el = where(it.u); if (!el) return; const long = it.text.length > 500, m = mode; n++;
-      if (m === "mix") put(el, it.u, html(it).replace('class="shx"', 'class="shx shmix"'));
-      else if (m === "drop") put(el, it.u, ` <details class="shdrop" style="--c:${esc(it.w.col)}"><summary><sup>${toAr(n)}</sup></summary>${html(it)}</details>`);
-      else { put(el, it.u, `<sup class="shfn" style="--c:${esc(it.w.col)}"><a href="#shf${n}" data-shfn="${n}">${toAr(n)}</a></sup>`); fn.push(`<li id="shf${n}" style="--c:${esc(it.w.col)}">${html(it)}</li>`); } });
+      if (m === "mix") put2(el, it.u, html(it).replace('class="shx"', 'class="shx shmix"'));
+      else if (m === "drop") put2(el, it.u, ` <details class="shdrop" style="--c:${esc(it.w.col)}"><summary><sup>${toAr(n)}</sup></summary>${html(it)}</details>`);
+      else { put2(el, it.u, `<sup class="shfn" style="--c:${esc(it.w.col)}"><a href="#shf${n}" data-shfn="${n}">${toAr(n)}</a></sup>`); fn.push(`<li id="shf${n}" style="--c:${esc(it.w.col)}">${html(it)}</li>`); } });
     // فروق ألفاظ الشارح عن المتن (52131870): حاشية منسوبة عند الحديث — لا يُعرض إلا المعتمد (st=auto)، والمشكوك (st=review) يبقى للمراجعة
     try {
       const fr = await fetch("data/farq/" + pid + ".json").then(r => r.ok ? r.json() : null).catch(() => null);
