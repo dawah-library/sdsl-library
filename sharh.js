@@ -103,14 +103,15 @@ const SHRH = (() => {
   }
   /* ---------- القارئ: عرض الشروح في الأصل ---------- */
   const PREF = () => { const p = Object.assign({ mode: "foot", off: [] }, S.shx || {}); p.mode = p.mode === "mix" ? "mix" : "foot"; return p; };
-  async function reader(b, p) {
-    const rb = $("#rb"); if (!rb || !b) return; const L = await list(); let ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).includes(b.id)); let edMode = false;
+  async function reader(b, p, retry) {
+    if (!b) return; const rb = $("#rb"); if (!rb) { if ((retry || 0) < 12) setTimeout(() => reader(b, p, (retry || 0) + 1), 700); return; }  // التحميل المباشر: يُستدعى قبل بناء صناديق الصفحة
+    const L = await list(); let ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).includes(b.id)); let edMode = false;
     if (!ent && b.ed && b.ed.w) {  // طبعة أخرى لعملٍ عليه شرح: الطبقة تُعرض بالمرساة القانونية (s.h: رقم الحديث/الترقيم الداخلي) لا بمطابقة صفحات الطبعتين
       const wed = b.ed.w; ent = Object.entries(L).find(([, v]) => (v.st === "published" || admin()) && (v.matn || []).some(mv => { const mb = B(mv) || {}; return mb.ed && mb.ed.w === wed; }));
       if (ent) edMode = true;
     }
     if (!ent) return;
-    const [pid] = ent, P = await proj(pid); if (!P) return; const pf = PREF(), on = P.works.filter(w => !pf.off.includes(w.w));
+    const [pid] = ent, P = await proj(pid); if (!P || document.getElementById("rb") !== rb) return; const pf = PREF(), on = P.works.filter(w => !pf.off.includes(w.w));
     const bar = document.getElementById("shxbar") || (rb.insertAdjacentHTML("beforebegin", `<div id="shxbar" class="shxbar"></div>`), document.getElementById("shxbar"));
     bar.innerHTML = `<b>📖 الشروح:</b> ${P.works.map(w => `<label class="chip shchip" style="--c:${esc(w.col)}"><input type="checkbox" data-shw="${esc(w.w)}"${pf.off.includes(w.w) ? "" : " checked"}> ${esc(w.t)}</label>`).join("")}
       <select data-shmode aria-label="طريقة العرض">${MODES.map(([k, t]) => `<option value="${k}"${pf.mode === k ? " selected" : ""}>${t}</option>`).join("")}</select><button class="btn s" data-shexp>تصدير النسخة المشروحة</button>${P.st !== "published" ? ' <em class="tag">مسودة للمشرفين</em>' : ""}`;
