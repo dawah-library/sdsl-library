@@ -2,7 +2,7 @@
 """مقاطع صوتية قصيرة للموقع: عبارات تشجيع الطلائع (بنين/بنات) وفواصل الإذاعة («والآن مع كتاب…»، «ونستكمل…»، الأذان…).
 المواصفة: data/clips.json {"items": {"<معرّف>": {"t": "النص المشكول", "v": "gemini:Charon" | "edge:ar-SA-ZariyahNeural", "s": "أسلوب الأداء"}}}
 الناتج: assets/clips/<معرّف>.mp3، والبصمات في data/clips-state.json (لا يُعاد المقطع ما لم يتغير نصه أو صوته).
-بلا مفتاح Gemini أو عند نفاد الحصة: يتراجع إلى صوت Edge المناسب للجنس (حامد للذكر، زارية للأنثى).
+عند تعذّر Gemini يُرحَّل المقطع للجولة التالية؛ لا بديل Edge — أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦).
 تُضاف فواصل الإذاعة آليًّا من data/radio.json (لكل كتاب في البث): tools/voice-clips.py يولّد مواصفاتها قبل التسجيل."""
 import asyncio, hashlib, importlib.util, json, os, sys
 
@@ -47,8 +47,9 @@ async def make(cid, it, st):
     os.makedirs(OUT, exist_ok=True)
     if v.startswith("gemini:"):
         try: TTS.speak_gemini(t, v.split(":", 1)[1], p); st[cid] = h; return True  # بلا تعليمات أداء: كان الصوت يقرؤها مع النص
-        except Exception as e: print("Gemini تعذر لـ", cid, str(e)[:120]); v = "edge:" + ("ar-SA-ZariyahNeural" if v.split(":", 1)[1] in FEMALE else "ar-SA-HamedNeural")
-    await TTS.speak(t, v.split(":", 1)[1] if v.startswith("edge:") else v, "-5%", p); st[cid] = h; return True
+        except Exception as e: print("Gemini تعذر لـ", cid, str(e)[:120], "— يُرحَّل للجولة التالية؛ لا بديل Edge (غير معتمد، قرار المستخدم ٣ ديسمبر ٢٠٢٦)"); return False
+    if v.startswith("edge:"): print("تخطّي", cid, ":", R); return False
+    await TTS.speak(t, v, "-5%", p); st[cid] = h; return True
 
 
 async def main():

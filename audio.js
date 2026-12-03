@@ -374,7 +374,7 @@ const ARev = {
     if (!ps.length) return toast("لا ملاحظات لإعادة تسجيلها");
     if (!GH.on) throw new Error("فعّل الإدارة المباشرة أولًا.");
     if (!confirm(`إعادة تسجيل ${toAr(ps.length)} صفحة: ${ps.map(toAr).join("، ")}.\nصحّح نص هذه الصفحات أو تشكيلها أولًا من «📖»، وإلا أعيد تسجيلها بالخطأ نفسه. متابعة؟`)) return;
-    await GH.editJSON("data/audio/_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(i => i.id !== bid || i.rec); o.items.push({ id: bid, voice: x.v || "ar-SA-HamedNeural", pages: ps }); return o; }, "صوتيات: إعادة تسجيل صفحات من «" + ((B(bid) || {}).title || bid) + "»");
+    await GH.editJSON("data/audio/_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(i => i.id !== bid || i.rec); o.items.push({ id: bid, voice: x.v || AS.voice || "gemini:Charon", pages: ps }); return o; }, "صوتيات: إعادة تسجيل صفحات من «" + ((B(bid) || {}).title || bid) + "»");
     await this.save(bid).catch(() => { });
     toast("أضيفت الصفحات إلى طابور التحويل؛ تُسجَّل عند تشغيل التحويل الصوتي، ثم تظهر هنا «أعيد تسجيلها» لتسمعها من جديد");
   },
@@ -430,8 +430,8 @@ async function vAudioAdmin() {
   let AS = {}; try { const r = await fetch(RAW("data/audio/_settings.json") + "?t=" + Date.now()); if (r.ok) AS = await r.json(); } catch (e) { }
   let LEX = []; try { const r = await fetch(RAW("data/audio/_lexicon.json") + "?t=" + Date.now()); if (r.ok) LEX = (await r.json()).words || []; } catch (e) { }
   const defV = AS.voice || "gemini:Charon";
-  const vOpts = sel => `<optgroup label="أصوات Gemini الأحدث (طبيعية)">${VV.gemini.map(([n, d]) => `<option value="gemini:${n}"${sel === "gemini:" + n ? " selected" : ""}>${n} — ${esc(d)}</option>`).join("")}</optgroup><optgroup label="أصوات Microsoft (مجانية دائمًا)">${VV.edge.map(([n, d]) => `<option value="${n}"${sel === n ? " selected" : ""}>${esc(d)}</option>`).join("")}</optgroup>` + (typeof ELV !== "undefined" ? ELV.optgroup(AS, sel) : "");
-  const voices = VV.gemini.map(v => ["gemini:" + v[0], v[0] + " — " + v[1]]).concat(VV.edge.map(v => [v[0], v[1]]));
+  const vOpts = sel => `<optgroup label="أصوات Gemini الأحدث (طبيعية)">${VV.gemini.map(([n, d]) => `<option value="gemini:${n}"${sel === "gemini:" + n ? " selected" : ""}>${n} — ${esc(d)}</option>`).join("")}</optgroup>` + (typeof ELV !== "undefined" ? ELV.optgroup(AS, sel) : "");
+  const voices = VV.gemini.map(v => ["gemini:" + v[0], v[0] + " — " + v[1]]);  // الأصوات المعتمدة فقط؛ أصوات Edge أُزيلت (قرار المستخدم ٣ ديسمبر ٢٠٢٦)
   $("#aadm").className = ""; $("#aadm").innerHTML = `<div class="card"><h3>الصوت الافتراضي للتحويل التلقائي</h3><p class="mut">يُسجَّل به كل كتاب جديد يدخل التحويل التلقائي، والكتاب الذي بدأ بصوت يكمل به. استمع إلى العينة قبل الاختيار. إذا نفدت حصة مفاتيح Gemini في يوم أكمل التحويل بصوت «حامد» المجاني.</p>
   <form data-form="audset" class="row"><select name="v" id="audd">${vOpts(defV)}</select><button type="button" class="btn s" data-act="vsample" data-for="audd">▶ عينة</button><button class="btn p">حفظ</button> <span id="audss" class="mut"></span></form></div>
   <div class="card"><h3>تحويل كتاب إلى صوت (مجانًا)</h3><p class="note">▶ التحويل إلى صوت يعمل تلقائيًا مرتين يوميًا: كتب مكتبة الدعوة أولًا (الأقصر فالأطول)، ثم كتب المكتبة العامة المختارة للبث، بالنص المشكول المدقق متى توفر، وتُعاد الصفحة إذا تغيّر نصها أو تشكيلها. الطلبات هنا تُقدَّم على التلقائي.</p><p class="mut">يُحوَّل الكتاب صفحةً صفحة بأصوات عصبية عربية، وتُحفظ الملفات في إصدارات المستودع على GitHub دون تكلفة، ويظهر الكتاب في «صوتيات المكتبة» و«الراديو» تباعًا. الصفحات التي يتغير نصها بعد التدقيق يُعاد تسجيلها تلقائيًا كل ليلة.</p>

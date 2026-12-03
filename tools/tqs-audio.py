@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""تسجيل مسبق مجاني لقصص ركن الطلائع (Edge العصبي، صوت حامد) إلى assets/tqs/<معرف>-<مرحلة>.mp3 وفهرس assets/tqs/index.json.
-الفهرس: {"voice":..., "items": {"adam-t1": {"h": بصمة نص المرحلة كما في القصة, "d": مدة بالثواني}}}. يُعاد التسجيل إذا تغيّر النص (البصمة) أو القاموس.
-يحتاج: pip install edge-tts ffmpeg(ffprobe). مجاني بلا مفاتيح ولا مال. TQS_ONLY=adam,nuh لمعرفات بعينها."""
-import asyncio, json, os, subprocess, sys
+"""تسجيل مسبق لقصص ركن الطلائع إلى assets/tqs/<معرف>-<مرحلة>.mp3 وفهرس assets/tqs/index.json.
+معطَّل: كان يولّد بصوت Edge (حامد)، وأصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦)؛ لا إعادة تسجيل حتى اعتماد صوت بديل. الملفات المنشورة القائمة تبقى كما هي بانتظار قرار الاستبدال."""
+import sys
+sys.exit("معطَّل: أصوات Edge غير معتمدة وأُزيلت من الموقع (قرار المستخدم ٣ ديسمبر ٢٠٢٦)؛ لا يُعاد تسجيل قصص الطلائع حتى اعتماد صوت بديل")
+import asyncio, json, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pron
 import edge_tts
