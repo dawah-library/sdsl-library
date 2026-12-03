@@ -838,6 +838,8 @@ if(!window.pdfjsLib){await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions
  let d=PDFDOCS.get(url);if(!d){const raw=/\/pdf\/[^/]+\.pdf$/.test(new URL(url).pathname)&&new URL(url).origin===location.origin?"https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main"+new URL(url).pathname:null;
   // الملف الأكبر من حد النشر (٢٥ م.ب) لا يُرفع مع الموقع: يُقرأ من المستودع مباشرة
   d=window.pdfjsLib.getDocument(url).promise.catch(e=>{if(!raw)throw e;return window.pdfjsLib.getDocument(raw).promise});PDFDOCS.set(url,d)}return d}
+// النسخ المصورة المحفوظة في المستودع (غير r2) مفتوحة للجميع؛ نسخ r2 الخاصة للأعضاء
+const pvOpen=b=>!!(Auth.user||(b&&b.pdf&&b.pdf!=="r2"));
 function pdfPageFor(b,p){const off=+b.pdfOffset||0;if(b.pmap&&b.pmap[p-1])return b.pmap[p-1]+off;const m=b.pdfByLabel&&b.pl&&/(\d+)\s*$/.exec(b.pl[p-1]||"");return(m?+m[1]:p)+off}
 /* صفحة النص المقابلة لصفحة مصورة (عكس pdfPageFor) */
 function textPageFor(b,n){const N=b.pages?b.pages.length:(b.n||1);let best=1,bd=1e9;for(let p=1;p<=N;p++){const d=Math.abs(pdfPageFor(b,p)-n);if(d<bd){bd=d;best=p;if(!d)break}}return best}
@@ -1103,7 +1105,7 @@ async function vBook(id,p,h){
  let b;try{b=await loadBook(id)}catch(e){return view(`<p class="note">${esc(e.message)}. تحقق من الاتصال وأعد المحاولة.</p>`)}
  if(parse().p[1]!==id)return;
  const n=b.pages.length;p=Math.max(1,Math.min(n,p||(S.lastBy&&S.lastBy[id])||1));const art=isArt(b);
- let pv=b.pdf&&Auth.user?(S.pv||"text"):"text";
+ let pv=b.pdf&&pvOpen(b)?(S.pv||"text"):"text";
  const scroll=S.mode==="scroll"&&pv==="text"&&!art&&n>1;
  const same=LASTREAD&&LASTREAD.id===id,dir=same?(p>LASTREAD.p?"slide-l":p<LASTREAD.p?"slide-r":""):"";LASTREAD={id,p};S.last={id,p};S.lastBy=Object.assign({},S.lastBy||{});delete S.lastBy[id];S.lastBy[id]=p;{const ks=Object.keys(S.lastBy);if(ks.length>40)delete S.lastBy[ks[0]]}saveS();try{typeof TRK!=="undefined"&&TRK.page(id,p)}catch(e){}
  const a=A(b.authorId),label=PL(b,p-1),chap=chapterOf(b,p),fatwa=b.fa||/^(أسئلة|الاستفتاء|من فقه الواقع)/.test(b.c||"");
@@ -1113,7 +1115,7 @@ async function vBook(id,p,h){
  view(`${head}
  <form class="ibsin" role="search" aria-label="البحث داخل ${art?"المقال":"الكتاب"}"><input type="search" name="q" value="${esc(IBS.bid===b.id?IBS.q:"")}" placeholder="🔍 ابحث داخل ${art?"المقال":"الكتاب"}" aria-label="كلمات البحث داخل ${art?"المقال":"الكتاب"}" autocomplete="off"><button type="submit" class="btn p">بحث</button></form>
  <div class="desk"><article class="paper${art?" art":""}${scroll?" scroll":""} ${scroll?"":dir}" id="paper" aria-label="صفحة ${p}">
-  ${b.pdf?`<div class="seg pvseg" role="radiogroup" aria-label="طريقة العرض">${[["text","النص"],["pdf",Auth.user?"المصورة":"المصورة 🔒"],["both",Auth.user?"معًا":"معًا 🔒"]].map(([k,t])=>`<button type="button" role="radio" data-act="pv" data-pv="${k}" aria-checked="${pv===k}">${t}</button>`).join("")}</div>`:""}
+  ${b.pdf?`<div class="seg pvseg" role="radiogroup" aria-label="طريقة العرض">${[["text","النص"],["pdf",pvOpen(b)?"المصورة":"المصورة 🔒"],["both",pvOpen(b)?"معًا":"معًا 🔒"]].map(([k,t])=>`<button type="button" role="radio" data-act="pv" data-pv="${k}" aria-checked="${pv===k}">${t}</button>`).join("")}</div>`:""}
   <button class="ribbon" id="ribbon" data-act="mark" aria-label="علامة الصفحة" title="ضع علامة على هذه الصفحة"></button>
   ${art?ahead:`<div class="run"><span>${esc(toAr(b.title))}</span><span>${esc(chap)}</span></div>${blgdHtml(b)}`}<a class="markgo" id="markgo" hidden></a>
   ${scroll?`${p>1?`<button class="btn s scrup" id="scrup" data-act="scrup">↑ الصفحة السابقة</button>`:""}<div id="scr">${(()=>{let x="";for(let k=p;k<=Math.min(n,p+2);k++)x+=spgHtml(b,k,h);return x})().replace('class="rd"','class="rd" id="rb"')}</div><div id="scrs" class="mut scrs"${p+2>=n?" hidden":""}>جارٍ تحميل الصفحات التالية…</div>`:pv==="text"?`<div class="rd" id="rb" data-id="${id}" data-p="${p}">${pageHtml(b.pages[p-1],h,uncOf(b,p-1),b)}</div><div class="trv" id="trv" hidden></div>`:`<div class="pbody ${pv}"><div class="rd" id="rb" data-id="${id}" data-p="${p}"${pv==="pdf"?" hidden":""}>${pageHtml(b.pages[p-1],h,uncOf(b,p-1),b)}</div><div class="pdfv" id="pdfv"></div></div><div class="trv" id="trv" hidden></div>`}
@@ -2879,7 +2881,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("[data-act
  else if(a==="aiex"||a==="aifollow"){const ta=$("[name=m]");if(!ta)return;ta.value=el.textContent;if(a==="aiex"){const m=/^اجمع/.test(ta.value)?"gather":/^قارن/.test(ta.value)?"compare":/منهج/.test(ta.value)?"plan":/^لخ/.test(ta.value)?"summarize":/كيف أنظ/.test(ta.value)?"solve":"ask";CONV.mode=m;$("#am").value=m}ta.form.requestSubmit()}
  else if(a==="aipick"){closeSheet();setBookScope(el.dataset.id);const ta=$("[name=m]");if(ta){const b=B(el.dataset.id);if(/^(لخّص كتاب|اختبرني في)\s*:?\s*$/.test(ta.value.trim())||!ta.value.trim())ta.value=(CONV.mode==="quiz"?"اختبرني في كتاب «":CONV.mode==="summarize"?"لخّص كتاب «":"«")+b.title+"»";ta.focus()}}else if(a==="corr")corrDlg();else if(a==="corrok"||a==="corrno")corrDecide(el);
  else if(a==="ghout"){GH.token="";toast("خرجت من وضع الإدارة المباشرة.");route()}
- else if((a==="pview"||a==="pv")&&!Auth.user&&(a==="pview"||el.dataset.pv!=="text")){needLogin("عرض النسخة المصورة بجوار النص متاح لأعضاء المكتبة المسجلين، والتسجيل مجاني.")}
+ else if((a==="pview"||a==="pv")&&!Auth.user&&!(cur()&&pvOpen(cur().b))&&(a==="pview"||el.dataset.pv!=="text")){needLogin("عرض النسخة المصورة بجوار النص متاح لأعضاء المكتبة المسجلين، والتسجيل مجاني.")}
  else if(a==="pview"){S.pv=(S.pv&&S.pv!=="text")?"text":"pdf";saveS();LASTREAD=null;route()}
  else if(a==="aphoto"){photoDlg(el.dataset.id)}else if(a==="aedit"){authorEditDlg(el.dataset.id)}else if(a==="tjadm-e"){const sel=document.getElementById("tjadm-s");if(sel)authorEditDlg(sel.value)}
  else if(a==="nbexp"){nbExport(el.dataset.f)}
