@@ -121,9 +121,14 @@ def main():
         json.dump(L, open(LIST, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         sh("git", "add", "data/video/_list.json", cwd=ROOT)
         sh("git", "-c", "user.name=sdsl-bot", "-c", "user.email=bot@dawahlibrary.org", "commit", "-qm", "مرئيات: أغلفة مصغّرة لـ %d مقطعًا" % made, cwd=ROOT)
+        okp = False
         for _ in range(3):
-            sh("git", "pull", "-q", "--rebase", "-X", "theirs", "origin", "main", cwd=ROOT, ok=False)
-            if sh("git", "push", "-q", "origin", "HEAD:main", cwd=ROOT, ok=False).returncode == 0: break
+            r = sh("git", "pull", "--rebase", "-X", "theirs", "origin", "main", cwd=ROOT, ok=False)
+            print("pull:", (r.stderr or r.stdout)[-300:])
+            r = sh("git", "push", "origin", "HEAD:main", cwd=ROOT, ok=False)
+            print("push:", (r.stderr or r.stdout)[-300:])
+            if r.returncode == 0: okp = True; break
+        if not okp: raise RuntimeError("دفع السجل إلى main تعذّر بعد ٣ محاولات")
     print("الأغلفة الجديدة:", made)
 
 
