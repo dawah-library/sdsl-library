@@ -118,7 +118,10 @@ def main():
     if made:
         json.dump(L, open(LIST, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         sh("git", "add", "data/video/_list.json", cwd=ROOT)
-        sh("git", "-c", "user.name=sdsl-bot", "-c", "user.email=bot@dawahlibrary.org", "commit", "-qm", "مرئيات: أغلفة مصغّرة لـ %d مقطعًا" % made, cwd=ROOT)
+        if sh("git", "diff", "--cached", "--quiet", cwd=ROOT, ok=False).returncode != 0:
+            sh("git", "-c", "user.name=sdsl-bot", "-c", "user.email=bot@dawahlibrary.org", "commit", "-qm", "مرئيات: أغلفة مصغّرة لـ %d مقطعًا" % made, cwd=ROOT)
+        else:
+            print("السجل محدث أصلًا؛ لا التزام")
         okp = False
         for _ in range(3):
             r = sh("git", "-c", "user.name=sdsl-bot", "-c", "user.email=bot@dawahlibrary.org", "pull", "--rebase", "-X", "theirs", "origin", "main", cwd=ROOT, ok=False)
