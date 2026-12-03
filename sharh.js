@@ -134,7 +134,7 @@ const SHRH = (() => {
           const rest = nd.splitText(i), span = document.createElement("span"); span.innerHTML = html; rest.parentNode.insertBefore(span, rest); return; } } }
       el.insertAdjacentHTML("beforeend", html); };
     const mode = pf.mode, fn = []; let n = 0;
-    const html = (it) => `<div class="shx" style="--c:${esc(it.w.col)}"><b class="shxn">${esc(it.w.t)}</b>${it.s.st === "review" ? ' <em class="tag">موضع غير مؤكد</em>' : it.s.st === "auto" ? ' <em class="tag">آلي يراجع</em>' : ""}${it.text.split("\n").map(shLine).join("")}</div>`;
+    const html = (it) => `<div class="shx" style="--c:${esc(it.w.col)}"><b class="shxn">${esc(it.w.t)}</b> <a class="shsrc" href="#/book/${esc(it.cv)}/${it.s.p}" title="موضع هذا التعليق في نسخته — بلا افتراض تطابق طبعات">المصدر ص ${toAr(it.s.p)}</a>${it.s.st === "review" ? ' <em class="tag">موضع غير مؤكد</em>' : it.s.st === "auto" ? ' <em class="tag">آلي يراجع</em>' : ""}${it.text.split("\n").map(shLine).join("")}</div>`;
     if (edMode) {  // العرض على طبعة أخرى: بعد كتلة رقم الحديث، ولا يُفترض تطابق الصفحات
       const HN = /^\s*[\d٠-٩]+\s*[-–]\s*\(([\d٠-٩]+)\)/, AR9 = x => x.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
       const byH = {}; items.forEach(it => (byH[it.s.h] = byH[it.s.h] || []).push(it));
