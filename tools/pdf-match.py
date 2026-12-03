@@ -122,6 +122,10 @@ def main():
             if FULL:
                 info = {'t': b['title'], 'textPages': len(pages), 'pdfPages': N, 'offset': off}
                 info.update(full_match(b, sh, pdf, N, tmp, apply))
+                # 52147793: اللامتطابق كليًّا (طبعة أخرى) يُعلّم «بلا مقابلة صفحات» ويُدرج في التقرير للإصلاح، لا يُتجاوز
+                if apply and not b.get('nomatch') and (info.get('avg') or 0) < 0.3:
+                    b['nomatch'] = 1; cat['version'] = int(time.time() * 1000)
+                    fixed.append('عُلّم «بلا مقابلة صفحات» (متوسط التطابق %d٪) — يُراجع ويُصلح ولا يُتجاوز' % round((info.get('avg') or 0) * 100))
                 if apply: json.dump(sh, open(shp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
                 rep['books'][bid] = info; fixed = info['fixed']
                 md.append('## %s (%s)\n- صفحات النص %d، المصورة %d، متوسط التطابق %d٪، %s\n- صفحات لا تشبه صورتها: %d%s\n' % (
