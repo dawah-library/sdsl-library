@@ -189,7 +189,7 @@ module.exports = async (req, res) => {
       log.groups = 0;
       for (const g of G || []) {
         if (g.remind_on === C.date || !/^\d{1,2}:\d{2}/.test(g.read_time || "")) continue;
-        const [hh, mm] = g.read_time.split(":").map(Number), diff = hh * 60 + mm - C.min; if (!(diff > 0 && diff <= 180)) continue;
+        const [tpart, lpart] = String(g.read_time).split("|"), lead = Math.min(Math.max(+lpart || 180, 15), 2880), [hh, mm] = tpart.split(":").map(Number), diff = hh * 60 + mm - C.min; if (!(diff > 0 && diff <= lead)) continue;
         const d0 = Date.parse(g.start_date + "T00:00:00Z"), dt = Date.parse(C.date + "T00:00:00Z"); if (dt < d0) continue;
         const wd = (g.week_days || []).filter(x => x >= 0 && x <= 6); let k;
         if (wd.length && wd.length < 7) { if (!wd.includes(C.wd)) continue; k = 0; for (let t = d0; t <= dt; t += 864e5) if (wd.includes(new Date(t).getUTCDay())) k++; }
@@ -197,7 +197,7 @@ module.exports = async (req, res) => {
         if (k < 1 || k > g.days) continue;
         const mem = (await sb(`group_members?select=user_id&group_id=eq.${g.id}&status=eq.joined`) || []).map(x => x.user_id).concat([g.owner]);
         await sb("group_reads?id=eq." + g.id, { method: "PATCH", body: JSON.stringify({ remind_on: C.date }) });
-        await tell(mem, "group", "⏰ القراءة الجماعية بعد ثلاث ساعات: «" + g.title + "»", "موعد ورد اليوم (" + k + " من " + g.days + ") الساعة " + g.read_time + " بتوقيت القاهرة. استعد وشارك إخوانك.", "/group/" + g.id, "افتح المجموعة", "grp-" + g.id);
+        await tell(mem, "group", "⏰ القراءة الجماعية بعد قليل: «" + g.title + "»", "موعد ورد اليوم (" + k + " من " + g.days + ") الساعة " + tpart + " بتوقيت القاهرة. استعد وشارك إخوانك.", "/group/" + g.id, "افتح المجموعة", "grp-" + g.id);
         log.groups++;
       }
     } catch (e) { if (!/remind_on|group_reads/.test(e.message)) console.error("groups", e.message); log.groups = "غير مفعّل: " + String(e.message).slice(0, 80); }
