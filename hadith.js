@@ -713,6 +713,20 @@ const HDREV = (() => { const C = new Map(); let last = "";
   return { paint };
 })();
 
+/* متن الحديث من صحيح مسلم في أعلى صفحة شرح المنهاج: نسخة الشاملة تحمل الشرح وحده، فنعرض متن الحديث المطابَق بالتسلسل (tools/hadith-align.py:
+   مطابقة رباعيات الكلمات + أطول سلسلة غير متناقصة) في إطار مميّز، ولا يظهر إلا حيث الثقة عالية؛ ما لم يُطابَق لا يُخمَّن. */
+const NMBLK = (() => { const C = new Map(); let last = "";
+  const get = f => C.get(f) || (C.set(f, fetch("data/hadith/nm/" + f + ".json").then(r => r.ok ? r.json() : null).catch(() => null)), C.get(f));
+  async function paint() { const m = location.pathname.match(/^\/book\/nawawimuslim-(v\d+)\/(\d+)/); const old = document.getElementById("nmblk"); if (!m) { last = ""; if (old) old.remove(); return; }
+    const key = m[1] + ":" + m[2]; if (key === last && old) return; last = key;
+    const d = await get(m[1]); if (old) old.remove(); if (!d || !d[m[2]]) return;
+    const host = document.querySelector("#rb") || document.querySelector(".rd"); if (!host) return;
+    host.insertAdjacentHTML("beforebegin", `<div id="nmblk" class="nmblk"><b class="nmt">متن الحديث من صحيح مسلم</b>${d[m[2]].map(([k, t]) => `<p class="nmh">${esc(t)}<small class="mut"> (مسلم ${esc(k.replace(/\.0*/, " مكرر "))})</small></p>`).join("")}</div>`); }
+  addEventListener("popstate", () => setTimeout(paint, 300)); addEventListener("hashchange", () => setTimeout(paint, 300));
+  new MutationObserver(() => { if (document.querySelector("#rb") && !document.getElementById("nmblk")) { last = ""; paint(); } }).observe(document.documentElement, { childList: true, subtree: true });
+  return { paint };
+})();
+
 /* قسم الحديث — تحسينات مستفادة من تطبيقات الحديث المتخصصة (طلب المدير):
    نطاق البحث (الصحيحان، السنن الأربع، الكتب الستة، المسانيد والمصنفات، الكل) وسجل البحث بتاريخه؛ وفي صفحة الحديث: سطر البيانات (الرقم والكتاب والباب)،
    وتلوين الإسناد (الرواة بالأزرق والصحابي بالأحمر)، وتبويب ما تحته (تخريج • حكم • رواة • شرح • ملاحظات)، وزر عائم لأدوات الحديث
