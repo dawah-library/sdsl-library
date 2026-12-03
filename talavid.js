@@ -117,5 +117,5 @@ const TVID = (() => {
   new MutationObserver(async () => { const els = [...document.querySelectorAll("[data-tvl]:not([data-f])")]; if (!els.length) return; els.forEach(e => e.dataset.f = 1);
     const L = await list(), m = new Map(); Object.entries(L).filter(([id]) => id.startsWith("tala-")).forEach(([, l]) => l.forEach(v => (v.ok || adm()) && (v.ls || []).forEach(r => m.set(r, v))));
     els.forEach(e => { const v = m.get(e.dataset.tvl); if (v) e.innerHTML = `<a class="tag" href="#/talaea/video?l=${encodeURIComponent(e.dataset.tvl)}" title="شاهد الدرس مرئيًّا">🎬 مرئي${v.ok ? "" : " (مسودة)"}</a>`; }); }).observe(document.documentElement, { childList: true, subtree: true });
-  return { view, storyBlock, rules };
+  return { view, storyBlock, rules, reqForm: async el => { el.innerHTML = await form(); } };
 })();

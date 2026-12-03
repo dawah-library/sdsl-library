@@ -28,7 +28,7 @@ const VIDS = (() => {
     <span class="row" style="margin-top:4px"><button class="btn s" data-act="vshare" data-u="${esc(url(v.bid, v.f))}" data-t="${esc(v.t || "")}">⤴ مشاركة</button><a class="btn s" href="#/videos/${esc(v.bid)}">رابط المقطع</a></span></figcaption></figure>`;
   async function view(q, one) {
     css();
-    if (one === "studio") return studioView();
+    if (one === "studio") return studioView(q);
     const L = await all();
     if (one) { const v = L.find(x => x.bid === one) || L.find(x => x.bid === one.replace(/^v-/, "")); if (v) { view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div style="max-width:360px;margin:auto">${card(v)}</div><p><a href="#/videos">" + "← كل " + NAME + "</a></p>`); return; } }
     const sec = q.sec || "", ser = q.ser || "", ord = q.ord || "new";
@@ -58,12 +58,22 @@ const VIDS = (() => {
     ["audience", "الجمهور", ["عام", "بنين", "بنات", "طلاب العلم"]]];
   let QB = null;
   const qbank = async () => QB || (QB = await getj("data/video/quotes-bank.json", { items: [] }));
-  async function studioView() {
+  const STTABS = [["motion", "القبسات والريل"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["approve", "الاعتماد والنشر"]];
+  async function studioView(q) {
     css();
-    if (!adm()) { view('<p class="note">استوديو الفيديو للإدارة وفريقها.</p>'); return; }
+    if (!adm()) { view('<p class="note">استوديو الموقع للإدارة وفريقها.</p>'); return; }
+    const st = (q && q.st) || "motion";
+    const head = `<h2>🎛 استوديو الموقع</h2><p class="mut">الواجهة الموحدة لكل مسارات إنتاج الفيديو في الموقع: القبسات والريل (خط الموشن)، وفيديوهات الكتب، ومقاطع الطلائع — إنتاجًا وإدارةً واعتمادًا من مكان واحد، والمحركات القائمة تعمل تحته بلا تكرار ولا مسار موازٍ.</p><nav class="chips">${STTABS.map(([k, n]) => `<a class="chip${k === st ? " on" : ""}" href="#/videos/studio?st=${k}">${n}</a>`).join("")}</nav>`;
+    if (st === "books") { view(head + '<div id="stvb" class="mut">جارٍ التحميل…</div>'); const el = document.getElementById("stvb"); try { if (typeof VIDX === "undefined") await loadScript("video.js"); await VIDX.view({}, el); el.className = ""; } catch (e) { el.textContent = "تعذر تحميل مسار فيديوهات الكتب."; } return; }
+    if (st === "tala") { view(head + '<div id="stvt" class="mut">جارٍ التحميل…</div>'); const el = document.getElementById("stvt"); try { if (typeof TVID === "undefined") await loadScript("talavid.js"); await TVID.reqForm(el); el.className = ""; } catch (e) { el.textContent = "تعذر تحميل مسار الطلائع."; } return; }
+    if (st === "approve") {
+      const L2 = await list(true), pend = Object.entries(L2).flatMap(([id, l]) => (l || []).map((v, k) => Object.assign({ id, k }, v))).filter(v => !v.ok && !v.hide && !v.del).reverse();
+      view(head + `<p class="mut">كل ما أنتجته المسارات الثلاثة وينتظر الاعتماد، من سجل الفيديو الموحد نفسه. الاعتماد والحذف هنا هما إجراءا صفحة الفيديوهات نفسهما.</p>` + (pend.length ? '<div class="vgrid">' + pend.map(v => `<figure class="vcard${v.aspect === "16:9" ? " wide" : ""}" style="margin:0"><video controls preload="none" playsinline src="${esc(url(v.id, v.f))}"></video><figcaption class="vcinf"><b>${esc(v.t || "")}</b><span class="mut">${esc(secN(secOf(v.id, v)))} • ${esc(v.ser || serOf(v.id, v))}${v.ep ? " • حلقة " + toAr(v.ep) : ""}</span><span class="row" style="margin-top:4px"><button class="btn s p" data-act="vidok" data-b="${esc(v.id)}" data-k="${v.k}">اعتماد ونشر</button><button class="btn s danger" data-act="viddel" data-b="${esc(v.id)}" data-f="${esc(v.f)}">🗑 حذف</button>${v.draft ? `<a class="btn s" href="#/video?d=${encodeURIComponent(v.draft)}">✂ مونتاج</a>` : ""}</span></figcaption></figure>`).join("") + '</div>' : '<p class="note">لا مقاطع بانتظار الاعتماد.</p>'));
+      return;
+    }
     const qb = (await qbank()).items || [];
     const orders = (await getj("data/video/_orders.json", { items: [] })).items || [];
-    view(`<h2>🎛 استوديو الموقع</h2><p class="mut">تبويب مركزي يصنع مواد الموقع ويصدرها للأقسام المناسبة. القسم الأول: <b>مقاطع الفيديو</b> — أصدر أمر إنشاء مقطع قصير لخط الموشن: اختر قبسًا موثقًا من البنك (أو نصًّا حرًّا) ثم اضبط الطبقات بالاختيار، أو اتركها «تلقائي» ليختار الموقع. الناتج يُوزَّع حسب القسم المختار إلى ركن الفيديوهات أو الطلائع وغيرها.</p>
+    view(head + `<p class="mut">أصدر أمر إنشاء مقطع قصير لخط الموشن: اختر قبسًا موثقًا من البنك (أو نصًّا حرًّا) ثم اضبط الطبقات بالاختيار، أو اتركها «تلقائي» ليختار الموقع. الناتج يُوزَّع حسب القسم المختار إلى ركن المرئيات أو الطلائع وغيرها، ويُعتمد من قسم «الاعتماد والنشر».</p>
     <form data-form="vorder"><div class="card"><b>١) النص</b>
      <label>من بنك القبسات الموثقة</label><select name="quote"><option value="">— نص حر —</option>${qb.map((x, i) => `<option value="${i}">${esc((x["النص"] || "").slice(0, 60))}… — ${esc(x["القائل"] || "")} (${esc(x["الكتاب"] || "")} ${esc(x["الصفحة"] || "")})</option>`).join("")}</select>
      <div id="vqinfo" class="mut" style="margin:6px 0"></div>
