@@ -49,6 +49,15 @@ def _jaw_n(total):
     return max(0, min(n, total - 2)) if total > 3 else 0
 
 
+def _sharh_n(total):
+    """مفاتيح محجوزة لرحلة شرح السنة (SHARH_KEYS، الافتراضي ٤): تدهورت الرحلة إلى حديث واحد يوميًّا
+    لأن حصتها (نصف محجوزة خدمات الكتب = ٣ مفاتيح) تُزاحمها بقية الخدمات على نفس مفاتيحها، فحُجز لها
+    نصيب خالص من جسم المفاتيح لا تمسه المهام الكبيرة ولا خدمات الكتب ولا التدقيق (توجيه المستخدم 53329621، ٣ ديسمبر ٢٠٢٦)."""
+    try: n = int(os.environ.get("SHARH_KEYS", "4") or 0)
+    except ValueError: n = 4
+    return max(0, min(n, total - 2)) if total > 4 else 0
+
+
 def _rev_n(total):
     """مفاتيح محجوزة للتدقيق والمراجعة (REVIEW_KEYS، الافتراضي ٢): أولوية التدقيق على النماذج الأدق
     ولا يوقفه استنفاد المهام الكبيرة للحصة (توجيه المستخدم ٥٠٨٨٤٦٥٢، ٢ ديسمبر ٢٠٢٦)."""
@@ -76,6 +85,9 @@ def keys(role="bulk"):
     j = _jaw_n(len(body))
     jaw = body[-j:] if j else []
     body = body[:-j] if j else body
+    sh = _sharh_n(len(body))
+    shk = body[:sh] if sh else []
+    body = body[sh:] if sh else body
     if role == "review": return _rot(rev) + _rot(res) + _rot(body)  # بلا مفاتيح جوامع: جولتها اليومية ١٢:٠٠ تتزامن مع جولة تدقيق ١٢:٣٥
     if role == "jawami": return _rot(jaw) if jaw else _rot(body)
     # ---- حصص يومية متساوية (٢١ نوفمبر… ٢٩ نوفمبر ٢٠٢٦، بتفويض المستخدم): شرح السنة والطلائع لكل منهما نصف المحجوزة،
@@ -85,7 +97,7 @@ def keys(role="bulk"):
         h = len(res) // 2
         own = {"sharh": res[:h] or res, "tala": res[h:] or res}.get(role)
         if role == "request": return _rot(jaw) if jaw else _rot(res[-1:] or body[-1:])
-        return _rot(own) + _rot(jaw)  # حصته أولًا ثم الاحتياطي الذي لا تستعمله الأعمال عند الطلب في الغالب
+        return _rot(shk) + _rot(own) + _rot(jaw)  # محجوزتها الخالصة أولًا، ثم حصتها من المحجوزة، ثم الاحتياطي
     if not r:
         return _rot(body)
     if role == "study":
