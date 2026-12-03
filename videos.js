@@ -83,7 +83,9 @@ const VIDS = (() => {
     <form data-form="vorder"><div class="card"><b>١) النص</b>
      <label>من بنك القبسات الموثقة</label><select name="quote"><option value="">— نص حر —</option>${qb.map((x, i) => `<option value="${i}">${esc((x["النص"] || "").slice(0, 60))}… — ${esc(x["القائل"] || "")} (${esc(x["الكتاب"] || "")} ${esc(x["الصفحة"] || "")})</option>`).join("")}</select>
      <div id="vqinfo" class="mut" style="margin:6px 0"></div>
-     <label>أو نص حر (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3"></textarea></div>
+     <label>أو نص حر (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3"></textarea>
+     <div class="row"><div><label>عزو النص الحر: الكتاب *</label><input name="sbook"></div><div><label>المؤلف *</label><input name="sauthor"></div><div><label>المحقق</label><input name="seditor"></div><div><label>الدار والطبعة</label><input name="spub"></div><div><label>الصفحة *</label><input name="spage" placeholder="ج2 ص109"></div></div>
+     <p class="mut">النص الحر بلا عزو كامل (كتاب ومؤلف وصفحة) يُرفض إنتاجه عند خط الموشن — الحرفية والعزو شرط.</p></div>
     <div class="card"><b>٢) الطبقات</b> <button type="button" class="btn s" data-act="vauto">✨ حسب إبداع الموقع</button>
      ${LAYERS.map(([k, n, opts]) => `<label>${n}</label><select name="${k}"><option value="">تلقائي</option>${opts.map(([v2, l2]) => `<option value="${v2}">${l2}</option>`).join("")}</select>`).join("")}
      <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser" placeholder="مثل: من صيد الخاطر"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div></div>
@@ -96,6 +98,7 @@ const VIDS = (() => {
   const specOf = f => {
     const fd = new FormData(f), qi = fd.get("quote"), qb2 = (QB && QB.items) || [], qz = qi !== "" ? qb2[+qi] : null, v = k => String(fd.get(k) || "");
     const cmd = { kind: qz ? "quote" : "free", mode: "auto", title: qz ? (qz["القائل"] + " — " + qz["الكتاب"]) : v("freetext").slice(0, 40), quote: qz ? { "النص": qz["النص"], "القائل": qz["القائل"], "الكتاب": qz["الكتاب"], "المؤلف": qz["المؤلف"], "المحقق": qz["المحقق"], "الدار والطبعة": qz["الدار والطبعة"], "الصفحة": qz["الصفحة"], book_id: qz.book_id } : null, freetext: qz ? "" : v("freetext").trim(), sizes: SIZES[v("sizes") || "both"], char: v("char") ? v("char") + "-" + (v("charpose") || "stand") : null, sec: v("sec"), ser: v("ser").trim(), ep: +v("ep") || null };
+    if (!qz) { cmd.text = cmd.freetext; cmd.source = { "الكتاب": v("sbook").trim(), "المؤلف": v("sauthor").trim(), "المحقق": v("seditor").trim(), "الدار والطبعة": v("spub").trim(), "الصفحة": v("spage").trim() }; delete cmd.freetext; }
     if (v("voice")) cmd.voice = v("voice");
     if (v("tts_mode")) cmd.tts_mode = v("tts_mode");
     if (v("sfx")) cmd.sfx = v("sfx") === "true";
@@ -126,7 +129,8 @@ const VIDS = (() => {
     const f = e.target.closest && e.target.closest("[data-form=vorder]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
     const st = document.getElementById("vst"); if (!GH.on) { st.textContent = "يحتاج مفتاح الإدارة المباشرة."; return; }
     const cmd = specOf(f);
-    if (!cmd.quote && !cmd.freetext) { st.textContent = "اختر قبسًا أو اكتب نصًّا."; return; }
+    if (!cmd.quote && !cmd.text) { st.textContent = "اختر قبسًا أو اكتب نصًّا."; return; }
+    if (cmd.kind === "free" && !(cmd.source["الكتاب"] && cmd.source["المؤلف"] && cmd.source["الصفحة"])) { st.textContent = "النص الحر يحتاج عزوًا كاملًا: الكتاب والمؤلف والصفحة (يُرفض بلاها عند خط الموشن)."; return; }
     const id = "ord" + Date.now().toString(36), at = new Date().toISOString(), by = (typeof who === "function" ? who() : {}).role || "";
     cmd.id = id; cmd.at = at; cmd.by = by;
     st.textContent = "جارٍ الإصدار…";
