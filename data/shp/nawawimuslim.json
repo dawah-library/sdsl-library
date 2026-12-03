@@ -1,1 +1,158 @@
-{"id":"nawawimuslim","t":"شرح كتاب المنهاج للنووي على صحيح مسلم — مع تعليقات الشيخ ياسر برهامي","matn":["nawawimuslim-v00","nawawimuslim-v01","nawawimuslim-v02","nawawimuslim-v03","nawawimuslim-v04","nawawimuslim-v05","nawawimuslim-v06","nawawimuslim-v07","nawawimuslim-v08","nawawimuslim-v09","nawawimuslim-v10","nawawimuslim-v11","nawawimuslim-v12","nawawimuslim-v13","nawawimuslim-v14","nawawimuslim-v15","nawawimuslim-v16","nawawimuslim-v17","nawawimuslim-v18"],"st":"published","created":"2026-12-03","rev":6,"prog":0,"note":"نص النووي بترتيب طبعته، وتُعرض عليه تعليقات الشيخ ياسر برهامي (شرح كتاب المنهاج) من موضع بدايتها: ممزوجة أو في حاشية.","works":[{"w":"burhami","kind":"tafrigh","t":"شرح كتاب المنهاج للنووي على صحيح مسلم — الشيخ ياسر برهامي","a":"a2","col":"#a3462f","vols":[{"b":"minhajmuslim-v01","m":null},{"b":"p69369cf8","m":null},{"b":"p7d7be28c","m":null},{"b":"p8eb73902","m":null},{"b":"p015f44bc","m":null},{"b":"p79fed76f","m":null},{"b":"p62abd85b","m":null},{"b":"pc7ccd2a5","m":null},{"b":"p54be7fca","m":null},{"b":"p0c50b1a6","m":null},{"b":"p770dc172","m":null},{"b":"p24b0c45f","m":null},{"b":"pa6ecf74a","m":null},{"b":"pf4545de7","m":null},{"b":"pc565e3ed","m":null},{"b":"pd7c20261","m":null},{"b":"p2ed81f54","m":null},{"b":"pbfb165a7","m":null},{"b":"pc8f08516","m":null},{"b":"pc535b970","m":null},{"b":"p1c08fdc1","m":null},{"b":"p32862651","m":null},{"b":"p31149803","m":null}],"log":{"up":23,"done":2,"segs":2050,"ok":0,"auto":1676,"rev":6,"none":368}}],"at":"2026-12-03","pubAt":"2026-12-03","start":{"vol":"nawawimuslim-v01","page":144,"before":"نص الإمام النووي كما في طبعته. بدأ الشيخ ياسر برهامي تعليقه من «كتاب الإيمان» (ج١ ص١٤٤)؛ وما قبله، ومنه مقدمة الإمام مسلم، لم يعلّق عليه الشيخ فيظهر هنا نص النووي بلا تعليق.","legend":"في كتاب الإيمان (المفرَّغ كاملًا): غياب التعليق عند موضع يعني أن الشيخ ياسر برهامي لم يعلّق عليه. أما الكتب التي لم تُفرَّغ بعد فلا يدل غياب التعليق فيها على شيء. تعليقات الشيخ هنا هي حواشيه على طبعة المنهاج، مربوطة بمواضعها بنص الصفحة المطابق، وتحمل وسم «آلي يراجع»."}}
+{
+ "id": "nawawimuslim",
+ "t": "شرح كتاب المنهاج للنووي على صحيح مسلم — مع تعليقات الشيخ ياسر برهامي",
+ "matn": [
+  "nawawimuslim-v00",
+  "nawawimuslim-v01",
+  "nawawimuslim-v02",
+  "nawawimuslim-v03",
+  "nawawimuslim-v04",
+  "nawawimuslim-v05",
+  "nawawimuslim-v06",
+  "nawawimuslim-v07",
+  "nawawimuslim-v08",
+  "nawawimuslim-v09",
+  "nawawimuslim-v10",
+  "nawawimuslim-v11",
+  "nawawimuslim-v12",
+  "nawawimuslim-v13",
+  "nawawimuslim-v14",
+  "nawawimuslim-v15",
+  "nawawimuslim-v16",
+  "nawawimuslim-v17",
+  "nawawimuslim-v18"
+ ],
+ "st": "published",
+ "created": "2026-12-03",
+ "rev": 6,
+ "prog": 0,
+ "note": "نص النووي بترتيب طبعته، وتُعرض عليه تعليقات الشيخ ياسر برهامي (شرح كتاب المنهاج) من موضع بدايتها: ممزوجة أو في حاشية.",
+ "works": [
+  {
+   "w": "burhami",
+   "kind": "tafrigh",
+   "t": "شرح كتاب المنهاج للنووي على صحيح مسلم — الشيخ ياسر برهامي",
+   "a": "a2",
+   "col": "#a3462f",
+   "vols": [
+    {
+     "b": "minhajmuslim-v01",
+     "m": null
+    },
+    {
+     "b": "p69369cf8",
+     "m": null
+    },
+    {
+     "b": "p7d7be28c",
+     "m": null
+    },
+    {
+     "b": "p8eb73902",
+     "m": null
+    },
+    {
+     "b": "p015f44bc",
+     "m": null
+    },
+    {
+     "b": "p79fed76f",
+     "m": null
+    },
+    {
+     "b": "p62abd85b",
+     "m": null
+    },
+    {
+     "b": "pc7ccd2a5",
+     "m": null
+    },
+    {
+     "b": "p54be7fca",
+     "m": null
+    },
+    {
+     "b": "p0c50b1a6",
+     "m": null
+    },
+    {
+     "b": "p770dc172",
+     "m": null
+    },
+    {
+     "b": "p24b0c45f",
+     "m": null
+    },
+    {
+     "b": "pa6ecf74a",
+     "m": null
+    },
+    {
+     "b": "pf4545de7",
+     "m": null
+    },
+    {
+     "b": "pc565e3ed",
+     "m": null
+    },
+    {
+     "b": "pd7c20261",
+     "m": null
+    },
+    {
+     "b": "p2ed81f54",
+     "m": null
+    },
+    {
+     "b": "pbfb165a7",
+     "m": null
+    },
+    {
+     "b": "pc8f08516",
+     "m": null
+    },
+    {
+     "b": "pc535b970",
+     "m": null
+    },
+    {
+     "b": "p1c08fdc1",
+     "m": null
+    },
+    {
+     "b": "p32862651",
+     "m": null
+    },
+    {
+     "b": "p31149803",
+     "m": null
+    },
+    {
+     "b": "pff8b77a2",
+     "m": null
+    },
+    {
+     "b": "p74e3b604",
+     "m": null
+    }
+   ],
+   "log": {
+    "up": 23,
+    "done": 2,
+    "segs": 2050,
+    "ok": 0,
+    "auto": 1676,
+    "rev": 6,
+    "none": 368
+   }
+  }
+ ],
+ "at": "2026-12-03",
+ "pubAt": "2026-12-03",
+ "start": {
+  "vol": "nawawimuslim-v01",
+  "page": 144,
+  "before": "نص الإمام النووي كما في طبعته. بدأ الشيخ ياسر برهامي تعليقه من «كتاب الإيمان» (ج١ ص١٤٤)؛ وما قبله، ومنه مقدمة الإمام مسلم، لم يعلّق عليه الشيخ فيظهر هنا نص النووي بلا تعليق.",
+  "legend": "في كتاب الإيمان (المفرَّغ كاملًا): غياب التعليق عند موضع يعني أن الشيخ ياسر برهامي لم يعلّق عليه. أما الكتب التي لم تُفرَّغ بعد فلا يدل غياب التعليق فيها على شيء. تعليقات الشيخ هنا هي حواشيه على طبعة المنهاج، مربوطة بمواضعها بنص الصفحة المطابق، وتحمل وسم «آلي يراجع»."
+ }
+}
