@@ -6,14 +6,14 @@ import json, os, sys, time, urllib.request, urllib.error
 KEY = os.environ.get("GROQ_API_KEY", "").strip()
 if not KEY: sys.exit("لا مفتاح Groq (GROQ_API_KEY)")
 MODEL = "canopylabs/orpheus-arabic-saudi"
-VOICES = ["عبدالله", "فهد", "سلطان", "لولوة", "نورة", "عائشة"]
+VOICES = [("عبدالله", "abdullah"), ("فهد", "fahad"), ("سلطان", "sultan"), ("لولوة", "lulwa"), ("نورة", "noura"), ("عائشة", "aisha")]  # (الاسم للعرض، معرف Groq)
 TEXT = "قَالَ مَالِكُ بْنُ دِينَارٍ رَحِمَهُ اللَّهُ: إِنَّ العَالِمَ إِذَا لَمْ يَعْمَلْ زَلَّتْ مَوْعِظَتُهُ عَنِ القُلُوبِ، كَمَا يَزِلُّ القَطْرُ عَنِ الصَّفَا. وَقَالَتْ حُورٌ: بِسْمِ اللَّهِ، نَبْدَأُ دَرْسَنَا بِإِذْنِ اللَّهِ."
 only = [x for x in os.environ.get("ORPHEUS_ONLY", "").split(",") if x]
 out = ".orpheus"; os.makedirs(out, exist_ok=True)
 done = []
-for v in VOICES:
-    if only and v not in only: continue
-    body = json.dumps({"model": MODEL, "voice": v, "input": TEXT, "response_format": "wav"}).encode()
+for v, vid in VOICES:
+    if only and v not in only and vid not in only: continue
+    body = json.dumps({"model": MODEL, "voice": vid, "input": TEXT, "response_format": "wav"}).encode()
     req = urllib.request.Request("https://api.groq.com/openai/v1/audio/speech", data=body,
                                  headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json", "User-Agent": "curl/8"})
     for a in range(4):
