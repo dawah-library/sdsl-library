@@ -3,7 +3,6 @@
 // ونص الصفحة مكتوبًا داخلها ليقرأه محرك البحث، ثم يكمل الموقع عمله عاديًا في المتصفح.
 const fs = require("../lib/fs"), path = require("path");
 const REL = require("../related.js");
-const OGX = ["nawawimuslim"]; // بطاقات معاينة مخصصة في assets/og/<المجموعة>.jpg (لا يمسّها مولّد الأغلفة)
 const ROOT = process.cwd(), SITE = "مكتبة الدعوة السلفية الرقمية";
 let TPL = null, CAT = null, AIDX = null;
 const read = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
@@ -90,10 +89,9 @@ async function build(p, q, base) {
     r.title = name + (lbl && n > 1 ? " — " + lbl : "") + (a.name ? " | " + a.name : "");
     r.desc = (pg === 1 && b.card && b.card.summary ? cut(b.card.summary, 180) : (plain(txt).length > 25 ? cut(txt, 180) : "")) || [b.setTitle || name, a.name, b.source].filter(Boolean).join(" — ");
     r.type = art ? "article" : "book";
-    try { // صورة المعاينة: غلاف هذا الكتاب (أو بطاقة og المخصصة)، لا شعار الموقع
-      let cv = {}; try { cv = read("data/covers.json"); } catch (e) { } const ver = k => (cv.v && cv.v[k]) ? "?v=" + cv.v[k] : "";
-      const ko = [b.id, b.set].find(x => x && (OGX.includes(x) || (cv.og || []).includes(x))), kc = [b.id, b.set].find(x => x && (cv.ids || []).includes(x));
-      if (ko) r.image = base + "assets/og/" + ko + ".jpg" + ver(ko); else if (kc) r.image = base + "assets/covers/" + kc + ".jpg" + ver(kc);
+    try { // صورة المعاينة: بطاقة (غلاف هذا الكتاب + شعار الموقع واسمه) من tools/og_cards.py
+      const ids = read("data/og-ids.json"), k = [b.id, b.set].find(x => x && ids.includes(x));
+      if (k) r.image = base + "assets/og/" + k + ".jpg?v=2";
     } catch (e) { }
     r.ld = art ? { "@context": "https://schema.org", "@type": "Article", headline: b.title, author: { "@type": "Person", name: a.name }, datePublished: b.date || undefined, inLanguage: "ar", isPartOf: { "@type": "WebSite", name: SITE } }
       : { "@context": "https://schema.org", "@type": "Book", name: b.setTitle || b.title, author: { "@type": "Person", name: a.name }, inLanguage: "ar", genre: topic(b.topicId).name, publisher: b.source || undefined };
@@ -134,7 +132,7 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Bool
     let a = author(seg[1]); if (a.mergedInto) { a = author(a.mergedInto); r.canon = "author/" + a.id; } if (!a.name) { r.noindex = true; return r; } // المدموج يعرض المؤلف الموحَّد برابطه المعتمد
     const books = cat().books.filter(b => b.authorId === a.id && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))), arts = aidx().filter(x => x.a === a.id || (x.co || []).includes(a.id));
     r.title = a.name + " — " + SITE; r.desc = cut(a.bio || `كتب ${a.name} ومقالاته في ${SITE}: ${books.length} كتابًا و${arts.length} مقالًا وفتوى.`, 180); r.type = "profile";
-    const ph = a.photo ? base + String(a.photo).replace(/^\//, "") : undefined; if (ph) r.image = ph;
+    const ph = a.photo ? base + String(a.photo).replace(/^\//, "") : undefined; if (ph) r.image = ph; try { if (ph && read("data/og-ids.json").includes("a-" + a.id)) r.image = base + "assets/og/a-" + a.id + ".jpg?v=2"; } catch (e) { }
     r.ld = { "@context": "https://schema.org", "@type": "Person", name: a.name, description: a.bio || undefined, image: ph };
     r.body = `<h1>${esc(a.name)}</h1>${a.bio ? `<p>${esc(a.bio)}</p>` : ""}<h2>الكتب</h2><ul>${books.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a></li>`).join("")}</ul><h2>المقالات والفتاوى</h2><ul>${arts.slice(0, 200).map(x => `<li><a href="/book/${x.id}/1">${esc(x.t)}</a></li>`).join("")}</ul>`;
     return r;
@@ -158,11 +156,12 @@ module.exports = async (req, res) => {
     const r = await build(p, q, base), canon = base + (r.canon || p.replace(/^\//, "")) + (qs && !/^\/book\//.test(p) ? "?" + qs : "");
     r.desc = r.desc || "المكتبة الرقمية للدعوة السلفية بمصر: كتب المشايخ ومقالاتهم وفتاواهم، والمكتبة العامة لكتب التراث، والمصادر الإثرائية، مع البحث والقراءة والتشجير والأعلام والمساعد العلمي وقسم الطلائع.";
     const img = r.image || base + "assets/og.jpg";
+    const ogT = r.title.includes(SITE) ? r.title : r.title + " | " + SITE; // اسم الموقع في عنوان المعاينة دائمًا
     const head = `<link rel="canonical" href="${esc(canon)}">
 <meta property="og:site_name" content="${esc(SITE)}"><meta property="og:locale" content="ar_AR"><meta property="og:type" content="${r.type}">
-<meta property="og:title" content="${esc(r.title)}"><meta property="og:description" content="${esc(r.desc)}"><meta property="og:url" content="${esc(canon)}">
+<meta property="og:title" content="${esc(ogT)}"><meta property="og:description" content="${esc(r.desc)}"><meta property="og:url" content="${esc(canon)}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(r.title)}"><meta name="twitter:description" content="${esc(r.desc)}"><meta name="twitter:image" content="${esc(img)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(ogT)}"><meta name="twitter:description" content="${esc(r.desc)}"><meta name="twitter:image" content="${esc(img)}">
 ${r.noindex ? '<meta name="robots" content="noindex">' : ""}${r.ld ? `<script type="application/ld+json">${JSON.stringify(r.ld).replace(/</g, "\\u003c")}</script>` : ""}`;
     let html = await template(origin);
     html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(r.title)}</title>`)
