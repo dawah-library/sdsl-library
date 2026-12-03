@@ -3,7 +3,7 @@
    والكتابة كلها عبر دوال الخادم (gr_*، ch_*) التي تتحقق من الصلاحية وترسل الإشعارات.
    تحدي القراءة: وقت فتح الصفحة يُسجَّل على الخادم (ch_seen)، ولا تُقبل ✓ (ch_mark) إلا بعد البقاء عليها min_dwell ثانية. */
 const GRP = (() => {
-  const sb = () => Auth.sb, need = () => { if (!Auth.user || !sb()) { view(`<div class="note">سجّل الدخول لتشارك. <a href="#/account">الدخول</a></div>`); return true; } return false; };
+  const sb = () => Auth.sb, need = () => { if (!Auth.user || !sb()) { ls.set("authNext", location.hash); view(`<div class="note">سجّل الدخول، أو أنشئ حسابًا مجانيًا، لتنضم إلى القراءة الجماعية. ستعود إلى هذه الصفحة تلقائيًا بعد الدخول. <br><a class="btn p" href="#/account">الدخول / إنشاء حساب</a></div>`); return true; } return false; };
   const rpc = async (f, a) => { const { data, error } = await sb().rpc(f, a || {}); if (error) throw new Error(error.message); return data; };
   const T = b => b ? (b.setTitle || b.title) : "", D = s => s ? new Date(s).toLocaleDateString("ar-EG", { month: "short", day: "numeric" }) : "";
   // الجدول الأسبوعي (week_days: 0 الأحد … 6 السبت): الوِرد في الأيام المختارة فقط، والمواعيد بتوقيت مكة
@@ -14,8 +14,10 @@ const GRP = (() => {
     let n = 0; for (let k = 1; k <= g.days; k++) { if (MKT.day(sessDate(g, k)) <= t) n = k; else break; } return n; };
   const isToday = (g, k) => MKT.day(sessDate(g, k)) === MKT.day();
   const range = (g, k) => { const n = g.end_page - g.start_page + 1, per = Math.ceil(n / g.days), a = g.start_page + (k - 1) * per; return [Math.min(a, g.end_page), Math.min(a + per - 1, g.end_page)]; };
+  const ndays = f => { const d = +f.d.value || 14, en = f.en && f.en.value; if (!en || !f.s.value) return d; const w = [...f.querySelectorAll("[name=wd]:checked")].map(x => +x.value), t0 = Date.parse(f.s.value + "T12:00:00Z"), t1 = Date.parse(en + "T12:00:00Z"); if (!(t1 >= t0)) return d; let n = 0; for (let t = t0; t <= t1; t += 864e5) if (!w.length || w.includes(new Date(t).getUTCDay())) n++; return Math.min(Math.max(n, 1), 365); };
+  const rtime = g => String(g.read_time || "").split("|")[0];
   const err = e => toast(e.message || String(e));
-  const bookOpts = sel => BOOKS().filter(b => !b.demo && !b.hidden && !VOL2(b)).sort((x, y) => T(x).localeCompare(T(y), "ar")).map(b => `<option value="${b.id}"${b.id === sel ? " selected" : ""}>${esc(T(b))} — ${esc(A(b.authorId).name)}</option>`).join("");
+  const bookOpts = sel => lib.books.filter(b => kindOf(b) === "book" && !b.demo && !b.hidden && (!VOL2(b) || (b.set && b.vol))).sort((x, y) => T(x).localeCompare(T(y), "ar")).map(b => `<option value="${b.id}"${b.id === sel ? " selected" : ""}>${esc(T(b))}${b.set && b.vol ? " — المجلد " + toAr(b.vol) : ""} — ${esc(A(b.authorId).name)}</option>`).join("");
 
   // ———— القراءة الجماعية ————
   async function list(q) {
@@ -24,7 +26,7 @@ const GRP = (() => {
     if (!sb()) { $("#grl").textContent = "يتطلب الاتصال بحسابات المكتبة."; return; }
     const { data, error } = await sb().from("group_reads").select("*").in("status", isAdmin() ? ["active", "requested", "done"] : ["active", "done"]).order("official", { ascending: false }).order("start_date", { ascending: false }).limit(100);
     if (error) { $("#grl").textContent = "تعذّر الاتصال بالخادم الآن؛ أعد المحاولة بعد قليل."; return; }
-    const card = g => { const b = B(g.book_id), d = dayOf(g); return `<a class="bk hasc" href="#/group/${g.id}">${b ? coverOf(b) : ""}<b>${esc(g.title)} ${g.official ? '<em class="tag">من الإدارة</em>' : ""}${g.status === "requested" ? '<em class="tag">طلب ينتظر الاعتماد</em>' : ""}${g.status === "done" ? '<em class="tag">انتهت</em>' : ""}</b><span>${esc(T(b))} • ${d < 1 ? "تبدأ " + D(g.start_date) : d > g.days ? "انتهت مدتها" : "اليوم " + toAr(d) + " من " + toAr(g.days)} • الموعد ${esc(g.read_time || "")}${g.visibility === "invite" ? " • بالدعوة" : ""}</span></a>`; };
+    const card = g => { const b = B(g.book_id), d = dayOf(g); return `<a class="bk hasc" href="#/group/${g.id}">${b ? coverOf(b) : ""}<b>${esc(g.title)} ${g.official ? '<em class="tag">من الإدارة</em>' : ""}${g.status === "requested" ? '<em class="tag">طلب ينتظر الاعتماد</em>' : ""}${g.status === "done" ? '<em class="tag">انتهت</em>' : ""}</b><span>${esc(T(b))} • ${d < 1 ? "تبدأ " + D(g.start_date) : d > g.days ? "انتهت مدتها" : "اليوم " + toAr(d) + " من " + toAr(g.days)} • الموعد ${esc(rtime(g) || "")}${g.visibility === "invite" ? " • بالدعوة" : ""}</span></a>`; };
     const l = data || [];
     $("#grl").innerHTML = l.length ? l.map(card).join("") : "<p>لا قراءات جماعية بعد. ابدأ أول قراءة وادعُ إخوانك.</p>";
   }
@@ -34,21 +36,21 @@ const GRP = (() => {
     openSheet(req ? "طلب قراءة جماعية من الإدارة" : "قراءة جماعية جديدة", `<form id="grf" data-form="noop" class="grform">
       <label>الكتاب</label><select name="b">${bookOpts(b0 && b0.id)}</select>
       <label>عنوان القراءة</label><input name="t" required maxlength="120" value="${b0 ? esc("قراءة جماعية: " + T(b0)) : ""}">
-      <div class="row"><div><label>تبدأ</label><input type="date" name="s" value="${today()}"></div><div><label>عدد الأوراد (الجلسات)</label><input type="number" name="d" min="1" max="365" value="14"></div><div><label>الموعد (بتوقيت مكة)</label><input type="time" name="tm" value="21:00"></div></div><label>أيام القراءة في الأسبوع</label><div class="chips grwd">${WD.map((n, i) => `<label class="chip"><input type="checkbox" name="wd" value="${i}" checked> ${n}</label>`).join("")}</div><p class="mut" style="font-size:.8rem">ألغِ اختيار الأيام التي لا قراءة فيها، فتُوزَّع الأوراد على الأيام المختارة وحدها، ويُذكَّر المشاركون في موعدها.</p>
-      <div class="row"><div><label>من صفحة</label><input type="number" name="f" min="1" value="1"></div><div><label>إلى صفحة</label><input type="number" name="to" min="1" placeholder="آخر الكتاب"></div></div>
+      <div class="row"><div><label>تبدأ</label><input type="date" name="s" value="${today()}"></div><div><label>عدد الجلسات</label><input type="number" name="d" min="1" max="365" value="14"></div><div><label>أو تنتهي في (اختياري)</label><input type="date" name="en"></div></div><div class="row"><div><label>وقت الجلسة (بتوقيت مكة)</label><input type="time" name="tm" value="21:00"></div><div><label>التذكير قبل الجلسة بـ</label><select name="lead"><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option><option value="180" selected>٣ ساعات</option><option value="720">١٢ ساعة</option><option value="1440">يوم</option></select></div></div><p class="mut" style="font-size:.8rem">إن حدّدت تاريخ الانتهاء حُسب عدد الجلسات من الأيام المختارة بين البداية والنهاية. يصل التذكير إلى كل المشاركين داخل الموقع وعلى الجهاز وبالبريد.</p><label>أيام القراءة في الأسبوع</label><div class="chips grwd">${WD.map((n, i) => `<label class="chip"><input type="checkbox" name="wd" value="${i}" checked> ${n}</label>`).join("")}</div><p class="mut" style="font-size:.8rem">ألغِ اختيار الأيام التي لا قراءة فيها، فتُوزَّع الأوراد على الأيام المختارة وحدها، ويُذكَّر المشاركون في موعدها.</p>
+      <div class="row"><div><label>تبدأ القراءة من صفحة (في المجلد المختار)</label><input type="number" name="f" min="1" value="1"></div><div><label>إلى صفحة</label><input type="number" name="to" min="1" placeholder="آخر الكتاب"></div></div>
       ${req ? "" : `<label>المشاركة</label><select name="v"><option value="public">عامة: يراها الأعضاء وينضمون</option><option value="invite">بالدعوة فقط</option></select>
       <label>ادعُ أعضاء (اكتب جزءًا من الاسم)</label><input id="grinv" autocomplete="off" placeholder="ابحث عن عضو"><div id="grsug" class="chips"></div><div id="grsel" class="chips"></div>`}
       <label>ملاحظة</label><textarea name="n" rows="2" maxlength="600" placeholder="منهج القراءة، أو مجلس المدارسة…"></textarea>
-      <button class="btn p" style="margin-top:10px">${req ? "أرسل الطلب" : "ابدأ"}</button> <span class="mut" id="grst"></span></form>`, () => {
+      <button class="btn p" style="margin-top:10px">${isAdmin() ? "ابدأ" : "أرسل للاعتماد"}</button>${isAdmin() ? "" : '<p class="mut" style="font-size:.8rem">قراءة العضو تُعلَن بعد اعتماد الإدارة، وقراءة المدير تُعلَن مباشرة.</p>'} <span class="mut" id="grst"></span></form>`, () => {
       const f = $("#grf"), sel = new Map(), inp = $("#grinv");
       f.b.onchange = () => { const b = B(f.b.value); if (b) f.t.value = "قراءة جماعية: " + T(b); };
       if (inp) { let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(async () => { const q = inp.value.trim(); if (q.length < 2) { $("#grsug").innerHTML = ""; return; } try { const l = await rpc("member_search", { q }); $("#grsug").innerHTML = l.filter(x => x.id !== Auth.user.id).map(x => `<button type="button" class="chip" data-u="${x.id}" data-n="${esc(x.name || "")}">＋ ${esc(x.name || "")}</button>`).join("") || '<span class="mut">لا نتائج</span>'; } catch (e) { } }, 300); };
         $("#grsug").onclick = e => { const x = e.target.closest("[data-u]"); if (!x) return; sel.set(x.dataset.u, x.dataset.n); $("#grsel").innerHTML = [...sel].map(([u, n]) => `<button type="button" class="chip on" data-x="${u}">${esc(n)} ✕</button>`).join(""); };
         $("#grsel").onclick = e => { const x = e.target.closest("[data-x]"); if (!x) return; sel.delete(x.dataset.x); x.remove(); }; }
       f.addEventListener("submit", async e => { e.preventDefault(); const b = B(f.b.value); if (!b) return; const st = $("#grst"); st.textContent = "جارٍ…";
-        try { const id = await rpc("gr_create", { p_book: b.id, p_title: f.t.value.trim(), p_note: f.n.value.trim() || null, p_start: f.s.value || today(), p_days: +f.d.value || 14, p_from: +f.f.value || 1, p_to: +f.to.value || b.n || 1, p_time: f.tm.value, p_vis: f.v ? f.v.value : "public", p_invite: [...sel.keys()], p_official: !!req || isAdmin() });
+        try { const id = await rpc("gr_create", { p_book: b.id, p_title: f.t.value.trim(), p_note: f.n.value.trim() || null, p_start: f.s.value || today(), p_days: ndays(f), p_from: +f.f.value || 1, p_to: +f.to.value || b.n || 1, p_time: (f.tm.value || "21:00") + "|" + (f.lead ? f.lead.value : "180"), p_vis: f.v ? f.v.value : "public", p_invite: [...sel.keys()], p_official: true });
           const wds = [...f.querySelectorAll("[name=wd]:checked")].map(x => +x.value); if (wds.length && wds.length < 7) { try { await rpc("gr_set_days", { g: id, wd: wds }); } catch (e3) { toast("تعذّر حفظ أيام الأسبوع: " + e3.message); } }
-          closeSheet(); toast(req ? "أُرسل الطلب إلى الإدارة" : "بدأت القراءة الجماعية"); location.hash = "#/group/" + id; } catch (e2) { st.textContent = e2.message; } });
+          closeSheet(); toast(isAdmin() ? "بدأت القراءة الجماعية" : "أُرسل الطلب إلى الإدارة، وتُعلَن القراءة بعد اعتمادها"); location.hash = "#/group/" + id; } catch (e2) { st.textContent = e2.message; } });
     });
   }
   async function one(id) {
@@ -61,7 +63,7 @@ const GRP = (() => {
     const members = (board || []).filter(x => x.status === "joined"), allDays = members.length * g.days, tot = members.reduce((s, x) => s + +x.days_done, 0);
     const days = Array.from({ length: g.days }, (_, i) => i + 1);
     view(`<div class="cmhero"><div><h2>${esc(g.title)}</h2><p>${esc(T(b))} — ${esc(A(b && b.authorId).name || "")}</p></div></div>
-    <p>${g.official ? '<em class="tag">من الإدارة</em> ' : ""}من ${D(g.start_date)}${wk(g) ? ` • ${toAr(g.days)} وِردًا في أيام: ${wk(g).map(x => WD[x]).join("، ")} (حتى ${D(MKT.day(sessDate(g, g.days)))})` : ` لمدة ${toAr(g.days)} يومًا`} • الصفحات ${toAr(g.start_page)}–${toAr(g.end_page)} • الورد نحو ${toAr(Math.ceil((g.end_page - g.start_page + 1) / g.days))} صفحة ${wk(g) ? "في كل جلسة" : "يوميًا"} • الموعد ${esc(g.read_time || "")}</p>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}
+    <p>${g.official ? '<em class="tag">من الإدارة</em> ' : ""}من ${D(g.start_date)}${wk(g) ? ` • ${toAr(g.days)} وِردًا في أيام: ${wk(g).map(x => WD[x]).join("، ")} (حتى ${D(MKT.day(sessDate(g, g.days)))})` : ` لمدة ${toAr(g.days)} يومًا`} • الصفحات ${toAr(g.start_page)}–${toAr(g.end_page)} • الورد نحو ${toAr(Math.ceil((g.end_page - g.start_page + 1) / g.days))} صفحة ${wk(g) ? "في كل جلسة" : "يوميًا"} • الموعد ${esc(rtime(g) || "")}</p>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}
     <div class="row">${joined ? `<a class="btn p" href="#/book/${g.book_id}/${range(g, Math.min(Math.max(d, 1), g.days))[0]}">اقرأ ورد اليوم</a><button class="btn" data-act="grleave" data-g="${g.id}">مغادرة</button>` : g.status === "active" ? `<button class="btn p" data-act="grjoin" data-g="${g.id}">انضم إلى القراءة</button>` : ""}
     ${(owner || adm) ? `<button class="btn" data-act="grinvite" data-g="${g.id}">دعوة أعضاء</button>${g.status !== "done" ? `<button class="btn" data-act="grst" data-g="${g.id}" data-s="done">إنهاء</button>` : ""}` : ""}
     ${adm && g.status === "requested" ? `<button class="btn p" data-act="grst" data-g="${g.id}" data-s="active" data-o="1">اعتماد وإعلان من الإدارة</button>` : ""}<button class="btn" data-act="grshare" data-g="${g.id}">مشاركة</button></div>
