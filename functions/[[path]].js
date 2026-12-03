@@ -21,7 +21,7 @@ async function handle(ctx) {
   if (p === "/sitemap.xml") return run(sitemap, ctx, { url: "/api/sitemap", preload: ["data/catalog.json"], retry: true });
   if (/\.[a-z0-9]{2,5}$/i.test(p)) return ctx.next(); // ملف ثابت غير مستثنى صراحة
   const sub = p.replace(/^\/+/, "/");
-  const r = await run(page, ctx, { url: "/api/page?__p=" + encodeURIComponent(sub) + (u.search ? "&" + u.search.slice(1) : ""), preload: ["index.html", "data/catalog.json"], retry: true });
+  const r = await run(page, ctx, { url: "/api/page?__p=" + encodeURIComponent(sub) + (u.search ? "&" + u.search.slice(1) : ""), preload: ["index.html", "data/catalog.json", "data/covers.json"], retry: true });
   if (u.hostname.endsWith(".pages.dev")) { // النسخة على نطاق Cloudflare الفرعي لا تُفهرس: المعتمد dawahlibrary.org وحده
     const h = new Headers(r.headers); h.set("X-Robots-Tag", "noindex"); return new Response(r.body, { status: r.status, headers: h }); }
   return r;
