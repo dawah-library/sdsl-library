@@ -111,7 +111,7 @@ const TPLAY = (() => {
     const out = [];
     for (const s of mix(am)) { const ay = s.ayat.map((a, i) => [String(a).replace(/^﻿?بسم الله الرحمن الرحيم\s*/, ""), i + 1]).filter(([a]) => W(a).length >= 3 && W(a).length <= 14);
       if (!ay.length) continue; const [t, i] = ay[Math.floor(rnd() * ay.length)], nm = x => { const w = String(x.name).trim().split(/\s+/); return /^سو?رة$/.test(w[0].replace(/[\u064B-\u0652]/g, "")) ? w.slice(1).join(" ") : x.name; };
-      out.push(mk("﴿" + t + "﴾", nm(s), pick(am, 2, s).map(nm), { sub: "من أي سورة هذه الآية؟", why: "سورة " + nm(s) + "، الآية " + AR(i) + ".", link: "#/mushaf/" + s.n + "?a=" + i, tag: "🕌", qcls: "ayq" })); if (out.length >= n) break; }
+      out.push(mk("﴿" + t + "﴾", UIM(nm(s)), pick(am, 2, s).map(x => UIM(nm(x))), { sub: "من أي سورة هذه الآية؟", why: "سورة " + UIM(nm(s)) + "، الآية " + AR(i) + ".", link: "#/mushaf/" + s.n + "?a=" + i, tag: "🕌", qcls: "ayq" })); if (out.length >= n) break; }
     return out;
   }
   async function genNazm(k, n) {
@@ -132,6 +132,9 @@ const TPLAY = (() => {
   // ---------- الألعاب اللغوية ----------
   const amma = async k => { const Q = (await getj("data/quran/quran-tash.json")) || { suras: [] }; return Q.suras.map((x, i) => ({ n: i + 1, ayat: x.ayat })).filter(x => x.n >= (k === "t1" ? 93 : 78)); };
   const DIAC = /[\u064B-\u0652\u0670]/g, bare = w => String(w).replace(DIAC, "");
+  /* علامات الوقف القرآنية (ۖ ۗ ۘ ۙ ۚ ۛ ۜ ۞ ۩) والسكتة ۡ لا تغطيها خطوط واجهة الألعاب (Baloo Bhaijaan) فتظهر مربعات على الهواتف:
+     للنصوص خارج خط أميري (الأزرار وبطاقات التوصيل) تُحذف علامات الوقف وتُستبدل ۡ بسكون عادي — النص الآياتي الكامل داخل .ayq يبقى بخط أميري بلا مساس. */
+  const UIM = s => String(s).replace(/[\u06D6-\u06DC\u06DE\u06E9]/g, "").replace(/\u06E1/g, "\u0652").replace(/\u0671/g, "\u0627");
   async function genGharib(k, n) {
     const ss = mix(Array.from({ length: 114 - (k === "t1" ? 92 : 77) }, (_, i) => (k === "t1" ? 93 : 78) + i)).slice(0, 8), pool = [];
     for (const sn of ss) { const d = (await getj("data/quran/tafsir/siraj/" + sn + ".json")) || {}; for (const [a, L] of Object.entries(d)) (L || []).forEach(([w, m]) => { if (w && m && bare(w).length >= 3 && m.length <= 90) pool.push({ w, m: m.replace(/\.$/, ""), sn, a }); }); }
@@ -144,8 +147,8 @@ const TPLAY = (() => {
     const out = [], H = ["\u064E", "\u0650", "\u064F"], NM = { "\u064E": "فتحة", "\u0650": "كسرة", "\u064F": "ضمة" };
     for (const s of mix(await amma(k))) { const ay = s.ayat[Math.floor(rnd() * s.ayat.length)] || "", ws = String(ay).replace(/^﻿?بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/, "").split(/\s+/);
       const c = mix(ws.map((w, i) => [w, i]).filter(([w]) => bare(w).length >= 3 && /[\u064E\u0650\u064F]$/.test(w) && !/[\u0651\u064B-\u064D]$/.test(w.slice(0, -1))))[0]; if (!c) continue;
-      const [w, i] = c, last = w.slice(-1), base = w.slice(0, -1), ctx = ws.map((x, j) => j === i ? "⟨" + base + "؟⟩" : x).join(" ");
-      out.push(mk(ctx, base + last, H.filter(h => h !== last).map(h => base + h), { sub: "اختر ضبط آخر الكلمة بين القوسين كما في المصحف", why: "آخرها " + NM[last] + " في المصحف.", link: "#/mushaf/" + s.n, tag: "ـَ", qcls: "ayq" })); if (out.length >= n) break; }
+      const [w, i] = c, last = w.slice(-1), base = w.slice(0, -1), ctx = ws.map((x, j) => j === i ? "⟨" + UIM(base) + "؟⟩" : UIM(x)).join(" ");
+      out.push(mk(ctx, UIM(base) + last, H.filter(h => h !== last).map(h => UIM(base) + h), { sub: "اختر ضبط آخر الكلمة بين القوسين كما في المصحف", why: "آخرها " + NM[last] + " في المصحف.", link: "#/mushaf/" + s.n, tag: "ـَ", qcls: "ayq" })); if (out.length >= n) break; }
     return out;
   }
   async function genTartib(k, n) {
@@ -165,18 +168,18 @@ const TPLAY = (() => {
     const seen = new Set(), g1 = [];
     for (const x of mix(gp)) { if (seen.has(bare(x[0])) || g1.length >= 12) continue; seen.add(bare(x[0])); g1.push(x); }
     for (let i = 0; i + 4 <= g1.length && out.length < Math.ceil(n / 3); i += 4)
-      out.push({ mode: "match", q: "", pairs: g1.slice(i, i + 4).map(x => [x[0], x[1]]), sub: "وصّل كل كلمة بمعناها من «السراج في غريب القرآن»:", why: "المعاني من «السراج في غريب القرآن».", link: g1[i][2] ? "#/mushaf/" + g1[i][2] + "?a=" + g1[i][3] : "", tag: "🔤" });
+      out.push({ mode: "match", q: "", pairs: g1.slice(i, i + 4).map(x => [UIM(x[0]), UIM(x[1])]), sub: "وصّل كل كلمة بمعناها من «السراج في غريب القرآن»:", why: "المعاني من «السراج في غريب القرآن».", link: g1[i][2] ? "#/mushaf/" + g1[i][2] + "?a=" + g1[i][3] : "", tag: "🔤" });
     // ٢) الآية ↔ سورتها
     const Q = (await getj("data/quran/quran.json")) || { suras: [] }, am = Q.suras.filter(x => x.n >= (k === "t1" ? 93 : 78));
     const nm = x => { const w = String(x.name).trim().split(/\s+/); return /^سو?رة$/.test(w[0].replace(/[\u064B-\u0652]/g, "")) ? w.slice(1).join(" ") : x.name; };
     const cards = [];
     for (const s of mix(am)) { const ay = s.ayat.map((a, i) => [String(a).replace(/^﻿?بسم الله الرحمن الرحيم\s*/, ""), i + 1]).filter(([a]) => W(a).length >= 3 && W(a).length <= 9); if (ay.length) cards.push(["﴿" + ay[Math.floor(rnd() * ay.length)][0] + "﴾", "سورة " + nm(s), s.n, ay[0][1]]); }
     for (let i = 0; i + 4 <= cards.length && out.length < Math.ceil(2 * n / 3); i += 4)
-      out.push({ mode: "match", q: "", pairs: cards.slice(i, i + 4).map(x => [x[0], x[1]]), sub: "وصّل كل آية بسورتها:", why: "كل الآيات من جزء عمّ.", link: "#/mushaf/" + cards[i][2], tag: "🕌" });
+      out.push({ mode: "match", q: "", pairs: cards.slice(i, i + 4).map(x => [UIM(x[0]), UIM(x[1])]), sub: "وصّل كل آية بسورتها:", why: "كل الآيات من جزء عمّ.", link: "#/mushaf/" + cards[i][2], tag: "🕌" });
     // ٣) الحديث ↔ راويه
     if (k !== "t1") { const P = (await hadithPool(k)).filter(x => x.sah && x.sah.length < 45), hd = mix(P).slice(0, 12);
       for (let i = 0; i + 4 <= hd.length && out.length < n; i += 4) { const g4 = hd.slice(i, i + 4); if (new Set(g4.map(x => x.sah)).size < 4) continue;
-        out.push({ mode: "match", q: "", pairs: g4.map(x => ["«" + x.w.slice(0, 7).join(" ") + " …»", x.sah]), sub: "وصّل كل حديث براويه من الصحابة:", why: "الرواة رضي الله عنهم.", link: "#/hadith/x/" + g4[0].id, tag: "👤" }); } }
+        out.push({ mode: "match", q: "", pairs: g4.map(x => [UIM("«" + x.w.slice(0, 7).join(" ") + " …»"), UIM(x.sah)]), sub: "وصّل كل حديث براويه من الصحابة:", why: "الرواة رضي الله عنهم.", link: "#/hadith/x/" + g4[0].id, tag: "👤" }); } }
     return mix(out).slice(0, n);
   }
   async function genJarr(k, n) {
@@ -196,7 +199,7 @@ const TPLAY = (() => {
     const nm = x => { const w = String(x.name).trim().split(/\s+/); return /^سو?رة$/.test(w[0].replace(/[\u064B-\u0652]/g, "")) ? w.slice(1).join(" ") : x.name; };
     for (const s of mix(am)) { const c = s.ayat.length, ds = [...new Set([c - 2, c - 1, c + 1, c + 2].filter(d => d > 0 && d !== c))];
       const wr = mix(ds).slice(0, 3).map(d => AR(d) + (d >= 3 && d <= 10 ? " آيات" : " آية"));
-      out.push(mk("سورة " + nm(s), AR(c) + (c >= 3 && c <= 10 ? " آيات" : " آية"), wr, { sub: "كم عدد آيات هذه السورة كما في المصحف؟", why: "سورة " + nm(s) + " آياتها " + AR(c) + "، وهي السورة " + AR(s.n) + " في ترتيب المصحف.", link: "#/mushaf/" + s.n, tag: "🧮" }));
+      out.push(mk("سورة " + UIM(nm(s)), AR(c) + (c >= 3 && c <= 10 ? " آيات" : " آية"), wr, { sub: "كم عدد آيات هذه السورة كما في المصحف؟", why: "سورة " + UIM(nm(s)) + " آياتها " + AR(c) + "، وهي السورة " + AR(s.n) + " في ترتيب المصحف.", link: "#/mushaf/" + s.n, tag: "🧮" }));
       if (out.length >= n) break; }
     return out;
   }
