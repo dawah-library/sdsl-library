@@ -33,5 +33,34 @@
   "prog": 3,
   "rev": 272,
   "at": "2026-12-03"
+ },
+ "nawawimuslim": {
+  "t": "شرح كتاب المنهاج للنووي على صحيح مسلم — مع تعليقات الشيخ ياسر برهامي",
+  "matn": [
+   "nawawimuslim-v00",
+   "nawawimuslim-v01",
+   "nawawimuslim-v02",
+   "nawawimuslim-v03",
+   "nawawimuslim-v04",
+   "nawawimuslim-v05",
+   "nawawimuslim-v06",
+   "nawawimuslim-v07",
+   "nawawimuslim-v08",
+   "nawawimuslim-v09",
+   "nawawimuslim-v10",
+   "nawawimuslim-v11",
+   "nawawimuslim-v12",
+   "nawawimuslim-v13",
+   "nawawimuslim-v14",
+   "nawawimuslim-v15",
+   "nawawimuslim-v16",
+   "nawawimuslim-v17",
+   "nawawimuslim-v18"
+  ],
+  "st": "published",
+  "works": 1,
+  "prog": 0,
+  "rev": 733,
+  "at": "2026-12-03"
  }
 }
