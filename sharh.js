@@ -120,17 +120,19 @@ const SHRH = (() => {
     for (const w of on) { const A_ = await anchors(pid, w.w); if (!A_ || A_.fn) continue;
       for (const [cv, d] of Object.entries(A_.vols || {})) { const segs = edMode ? d.segs.filter(s => s.h && (s.st === "ok" || s.st === "moved" || s.st === "auto")) : d.segs.filter(s => s.m === b.id && s.u && +s.u.split(".")[0] === p && (s.st === "ok" || s.st === "moved" || s.st === "auto" || admin())); if (!segs.length) continue;
         let cb; try { cb = await loadBook(cv); } catch (e) { continue; } const pr = parasOf(cb.pages);
-        segs.forEach(s => items.push({ w, s, u: s.u, text: segText(cb, pr, s), cv })); } }
+        segs.forEach(s => items.push({ w, s, u: s.u, text: segText(cb, pr, s), cv, src: (cb.pages || [])[s.p - 1] })); } }
     if (!items.length || document.getElementById("rb") !== rb) return;
     { const key = pf.mode + "|" + on.map(w => w.w).join(",") + "|" + items.length; if (rb.dataset.shk === key && rb.querySelector(".shx,.shfn,.shdrop")) return; rb.dataset.shk = key; }  // منع التكرار إذا استُدعي العارض مرتين على الصفحة نفسها
     const units = unitsOf(b.pages).filter(([u]) => +u.split(".")[0] === p), nz = t => norm(t).replace(/\s+/g, "");
     const blocks = [...rb.querySelectorAll("p,h1,h2,h3,h4,li,blockquote,div.verse")];
     const where = u => { const t = (units.find(x => x[0] === u) || [])[1]; if (!t) return null; const k = nz(t).slice(0, 24); return blocks.find(el => nz(el.textContent).includes(k)) || null; };
     // الموضع الدقيق داخل الفقرة (المتون القصيرة تُعرض فقرات مدمجة): بعد آخر كلمات الوحدة، وإلا في آخر الفقرة
-    const put = (el, u, html) => { const t = (units.find(x => x[0] === u) || [])[1] || "", ws = t.replace(/[\u064B-\u0652\u0670\u0640]/g, "").split(/\s+/).filter(Boolean), tail = ws.slice(-2).join(" ");
-      const W = [...el.querySelectorAll(".w")].filter(x => !x.closest(".shx,.shfn,.shdrop")), dz = x => x.replace(/[\u064B-\u0652\u0670\u0640]/g, "").trim(), tw2 = ws.slice(-Math.min(6, ws.length));
+    const put = (el, u, html, wsO, strict) => { const t = (units.find(x => x[0] === u) || [])[1] || "", ws = wsO || t.replace(/[\u064B-\u0652\u0670\u0640]/g, "").split(/\s+/).filter(Boolean), tail = ws.slice(-2).join(" ");
+      const W = [...el.querySelectorAll(".w")].filter(x => !x.closest(".shx,.shfn,.shdrop")), dz = wsO ? (x => x.replace(/[^\u0621-\u064A]/g, "")) : (x => x.replace(/[\u064B-\u0652\u0670\u0640]/g, "").trim()), tw2 = ws.slice(-Math.min(6, ws.length));
+      if (strict && !el.textContent.replace(/[^\u0621-\u064A]/g, "").includes(ws.join(""))) return false;
       if (W.length && tw2.length) { const start = ws.length > 2 ? ws.slice(0, 2) : null;
-        for (let i = tw2.length - 1; i < W.length; i++) if (tw2.every((w, j) => dz(W[i - tw2.length + 1 + j].textContent) === w) && (!start || W.slice(Math.max(0, i - ws.length - 2), i).some((x, j, a) => dz(x.textContent) === start[0]))) { W[i].insertAdjacentHTML("afterend", html); return; } }
+        for (let i = tw2.length - 1; i < W.length; i++) if (tw2.every((w, j) => dz(W[i - tw2.length + 1 + j].textContent) === w) && (!start || W.slice(Math.max(0, i - ws.length - 2), i).some((x, j, a) => dz(x.textContent) === start[0]))) { W[i].insertAdjacentHTML("afterend", html); return true; } }
+      if (strict && W.length) return false;
       if (tail.length >= 3) { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { if (nd.parentElement.closest(".shx,.shfn,.shdrop")) continue; const raw = nd.nodeValue.replace(/[\u064B-\u0652\u0670\u0640]/g, ""); const k = raw.indexOf(tail);
         if (k >= 0) { let i = 0, c = 0; while (i < nd.nodeValue.length && c < k + tail.length) { if (!/[\u064B-\u0652\u0670\u0640]/.test(nd.nodeValue[i])) c++; i++; } while (i < nd.nodeValue.length && /[\u064B-\u0652\u0670\u0640]/.test(nd.nodeValue[i])) i++;
           const rest = nd.splitText(i), span = document.createElement("span"); span.innerHTML = html; rest.parentNode.insertBefore(span, rest); return; } } }
@@ -154,10 +156,17 @@ const SHRH = (() => {
       return;
     }
     document.body.classList.remove("shside");
-    items.forEach(it => { const el = where(it.u); if (!el) return; const long = it.text.length > 500, m = mode; n++;
-      if (m === "mix") put2(el, it.u, html(it).replace('class="shx"', 'class="shx shmix"'));
-      else if (m === "drop") put2(el, it.u, ` <details class="shdrop" style="--c:${esc(it.w.col)}"><summary><sup>${toAr(n)}</sup></summary>${html(it)}</details>`);
-      else { put2(el, it.u, `<sup class="shfn" style="--c:${esc(it.w.col)}"><a href="#shf${n}" data-shfn="${n}">${toAr(n)}</a></sup>`); fn.push(`<li id="shf${n}" style="--c:${esc(it.w.col)}">${html(it)}</li>`); } });
+    // الموضع الدقيق (٥٤٧٤٥٤١٨): في تفريغ الشيخ رقم الحاشية (N) داخل متن الفقرة بعد كلمات بعينها؛ نضع العلامة بعد تلك الكلمات نفسها في صفحة المتن، ورقمها رقم الشيخ لا ترتيبنا
+    const numOf = it => { const m = /^\s*\(([٠-٩0-9]+)\)/.exec(it.text); return m ? m[1] : null; };
+    const exactWords = it => { const N = numOf(it); if (!N || !it.src) return null; const pg = String(it.src), cut = pg.search(/^\s*_{4,}\s*$/m), body = cut > 0 ? pg.slice(0, cut) : pg, i = body.indexOf("(" + N + ")"); if (i < 0) return null;
+      const w = body.slice(0, i).replace(/\([٠-٩0-9]+\)/g, " ").replace(/[\u064B-\u0652\u0670\u0640]/g, "").split(/[^\u0621-\u064A]+/).filter(Boolean).slice(-4); return w.length >= 2 ? w : null; };
+    let minB = 0; const placeExact = (it, h) => { const ws = exactWords(it); if (!ws) return false; for (let i = minB; i < blocks.length; i++) { const el = blocks[i]; if (!el.closest(".shx,.shfn,.shdrop") && put(el, it.u, h, ws, true)) { minB = i; return true; } } return false; };  // الأرقام تتزايد بحسب القراءة: لا يُبحث قبل موضع الحاشية السابقة (كي لا تقع على عنوان الباب)
+    items.sort((a, b) => (+(numOf(a) || 0).toString().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)) || 99) - (+(numOf(b) || 0).toString().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)) || 99));
+    items.forEach(it => { const body = it.text.replace(/^\s*\([٠-٩0-9]+\)/, "").replace(/^§ /gm, "").trim(); if (!body) return;  // حاشية فارغة: أصل الحديث المشروح (سند مسلم) لا تعليق الشيخ
+      const el = where(it.u); if (!el) return; const long = it.text.length > 500, m = mode; n++; const lab = numOf(it) || toAr(n);
+      if (m === "mix") { const h = html(it).replace('class="shx"', 'class="shx shmix"'); if (!placeExact(it, h)) put2(el, it.u, h); }
+      else if (m === "drop") put2(el, it.u, ` <details class="shdrop" style="--c:${esc(it.w.col)}"><summary><sup>${lab}</sup></summary>${html(it)}</details>`);
+      else { const sup = `<sup class="shfn" id="shr${n}" style="--c:${esc(it.w.col)}"><a href="#" role="button" data-shfn="${n}" aria-label="الحاشية ${lab}">${lab}</a></sup>`; if (!placeExact(it, sup)) put2(el, it.u, sup); fn.push(`<li id="shf${n}" style="--c:${esc(it.w.col)}">${numOf(it) ? "" : `<b class="shlab">${lab}.</b> `}${html(it)}<a href="#" class="shback" role="button" data-shback="${n}" aria-label="العودة إلى موضع الحاشية">↩ إلى موضع الحاشية</a></li>`); } });
     // فروق ألفاظ الشارح عن المتن (52131870): حاشية منسوبة عند الحديث — لا يُعرض إلا المعتمد (st=auto)، والمشكوك (st=review) يبقى للمراجعة
     try {
       const fr = await fetch("data/farq/" + pid + ".json").then(r => r.ok ? r.json() : null).catch(() => null);
@@ -197,6 +206,9 @@ const SHRH = (() => {
   }
   const shxEl = () => document.getElementById("shxbar"), shxIsOpen = () => { const x = shxEl(); return !!(x && x.classList.contains("open")); };
   function shxClose(fromPop) { const x = shxEl(); if (x) x.classList.remove("open"); document.body.classList.remove("shxopen"); if (!fromPop && history.state && history.state.shx) { try { history.back(); } catch (e) { } } }
+  // نقر رقم الحاشية: تمرير داخل الصفحة نفسها بلا تغيير المسار (كان #shfN يُخرج من الكتاب إلى الرئيسية)
+  document.addEventListener("click", e => { const a = e.target.closest("[data-shfn],[data-shback]"); if (!a) return; e.preventDefault(); e.stopImmediatePropagation();
+    const id = a.dataset.shfn ? "shf" + a.dataset.shfn : "shr" + a.dataset.shback, t = document.getElementById(id); if (!t) return; t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("shflash"); setTimeout(() => t.classList.remove("shflash"), 1600); }, true);
   document.addEventListener("click", e => { if (e.target.closest("[data-shxclose],[data-shexp]")) shxClose(); else if (shxIsOpen() && !e.target.closest("#shxbar,[data-act=shxpanel],.sheet,#sheet")) shxClose(); }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && shxIsOpen()) shxClose(); });
   addEventListener("popstate", () => { if (shxIsOpen() && !(history.state && history.state.shx)) shxClose(true); });
