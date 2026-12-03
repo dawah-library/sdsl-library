@@ -2600,3 +2600,28 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 :root[data-skin=sage]:not([data-theme=dark]){--bg:#e6eee6;--sf:#f3f7f2;--ink:#1c2a22;--mut:#4d5f54;--line:#c9d6cb;--ac:#3c6e57;--gold:#a88a45;--gold-t:#8a6f2f;--pg:#eef3ec;--pgink:#1c2a22}
 :root[data-skin=sage][data-theme=dark]{--ac:#7fae94}
 .talastreak{background:#ffedd5;color:#c2410c;border-radius:999px;padding:4px 14px;display:inline-block;font-weight:700;margin:4px 0}
+/* ألعاب الطلائع — المرحلة ٢ (توجيه المالك 51971164/52014936): طريق الصواب، أكمل بالسحب، ذاكرة المعاني، اكتب الإجابة */
+.tpscene{position:relative;background:linear-gradient(180deg,#b8e6ff,#d8f3dc);border-radius:22px;padding:44px 14px 14px;margin:10px 0;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.tpcar{position:absolute;top:8px;inset-inline-start:44%;font-size:2rem;transition:all .8s cubic-bezier(.4,1.4,.6,1);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.tpcar.go{transform:rotate(0) scale(1.15)}.tpcar.hit{animation:tpbump .45s}
+.tpgoal{position:absolute;top:6px;inset-inline-start:8%;font-size:1.7rem}.tpgoal.win{animation:tppop .6s}
+@keyframes tpbump{0%,100%{transform:translateX(0)}30%{transform:translateX(-8px) rotate(-6deg)}60%{transform:translateX(6px) rotate(4deg)}}
+@keyframes tppop{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+.tplane{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;text-align:start}
+.tplane .tproad{flex:none;width:34px;height:34px;border-radius:50%;background:repeating-linear-gradient(45deg,#6c757d 0 6px,#495057 6px 12px);border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.tplane.bump{animation:tpbump .45s}
+.tpslot{display:inline-block;min-width:2.2em;padding:0 .35em;border:3px dashed #9b5de5;border-radius:12px;background:#f3e8ff;color:#6a1fb5;text-align:center;font-weight:700}
+.tpslot.ok{border-style:solid;border-color:#06d6a0;background:#d8f5ec;color:#0a7d5c}.tpslot.no{border-style:solid;border-color:#ef476f;background:#ffe3ea;color:#b3224a}
+.tpclz{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.tpzc{cursor:grab;touch-action:none;user-select:none}.tpzc.drag{z-index:30;box-shadow:0 10px 18px rgba(0,0,0,.25);opacity:.95}.tpzc.lock{pointer-events:none;opacity:.55}.tpzc.right{outline:3px solid #06d6a0;opacity:1}
+.tpmem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.tpmm{position:relative;aspect-ratio:3/4;border:0;border-radius:16px;cursor:pointer;background:#4cc9f0;box-shadow:0 4px 0 rgba(0,0,0,.12);font:inherit;transition:transform .18s;overflow:hidden}
+.tpmm .b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.9rem;transition:opacity .18s}
+.tpmm .f{position:absolute;inset:4px;display:grid;place-items:center;background:#fff;color:#2b2d42;border-radius:12px;font-size:.98rem;font-weight:700;line-height:1.5;padding:4px;opacity:0;transition:opacity .18s}
+.tpmm.up .b,.tpmm.done .b{opacity:0}.tpmm.up .f,.tpmm.done .f{opacity:1}
+.tpmm.done{background:#06d6a0;cursor:default}.tpmm.done .f{background:#e7fbf3;color:#0a7d5c}
+.tpty{display:flex;gap:10px;margin:14px 0}
+.tpin{flex:1;font:inherit;font-size:1.15rem;padding:12px 16px;border:3px solid #4cc9f0;border-radius:16px;background:#fff;color:#2b2d42}
+.tpin:focus{outline:0;border-color:#9b5de5;box-shadow:0 0 0 4px #9b5de522}
+.tpin.no{border-color:#ef476f;background:#ffe3ea}
+@media(max-width:430px){.tpmem{grid-template-columns:repeat(4,1fr);gap:7px}.tpmm .f{font-size:.8rem}}
