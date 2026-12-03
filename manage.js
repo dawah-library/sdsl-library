@@ -533,7 +533,10 @@ const MG = (() => {
     const st = q.st || "pending", items = (QD.items || []).filter(x => x.st === st).slice(-200).reverse();
     const authorsFor = col => lib.authors.filter(a => (a.col || "dawah") === col).sort((x, y) => x.name.localeCompare(y.name, "ar"));
     const guess = x => { const n = norm(String(x.author || "").replace(/^(الشيخ|د|م|أ)\.?\/?\s*/, "")); if (!n) return ""; const a = lib.authors.find(a => (a.col || "dawah") === x.col && [a.name].concat(a.aliases || []).some(m => norm(m).includes(n) || n.includes(norm(m).replace(/^الشيخ\s*/, "")))); return a ? a.id : ""; };
-    box.innerHTML = `<p class="mut">الاستجلاب الدوري يضع المواد الجديدة هنا ولا ينشر شيئًا قبل اعتمادك؛ راجع العنوان والمؤلف والقسم والموضوع. آخر تشغيل: ${QD.lastRun ? new Date(QD.lastRun).toLocaleString("ar-EG") : "لم يعمل بعد"}.</p>
+    box.innerHTML = `<details class="card"><summary><b>١) جلب مقالات صوت السلف بالروابط</b></summary><p class="mut">ضع روابط المقالات، رابطًا في كل سطر: يجلب الخادم نص كل مقال ويدخله قائمة «بانتظار المراجعة» أدناه، فتعتمدها من هنا بعد مراجعتها (جلب ← مراجعة ← نشر).</p>
+     <textarea id="mgimpurls" style="min-height:100px" dir="ltr" placeholder="https://salafvoice.com/article.aspx?a=…"></textarea>
+     <div class="savebar"><button type="button" class="btn p" data-act="mgfetch">جلب إلى المراجعة</button> <span id="mgfetchst" class="mut" role="status"></span></div></details>
+     <p class="mut">٢) المراجعة والنشر: الاستجلاب الدوري يضع المواد الجديدة هنا ولا ينشر شيئًا قبل اعتمادك؛ راجع العنوان والمؤلف والقسم والموضوع. آخر تشغيل: ${QD.lastRun ? new Date(QD.lastRun).toLocaleString("ar-EG") : "لم يعمل بعد"}.</p>
      <nav class="chips">${[["pending", "بانتظار المراجعة"], ["approved", "المعتمد"], ["rejected", "المرفوض"]].map(([k, l]) => `<a class="chip${st === k ? " x" : ""}" href="#/admin?t=imports&st=${k}">${l} (${toAr((QD.items || []).filter(x => x.st === k).length)})</a>`).join("")}</nav>
      <div class="mglist">${items.map(x => `<form class="mgrow imprev" data-form="mgimp" data-id="${esc(x.id)}"><span class="mgt"><b>${esc(x.t)}</b><br><span class="mut">${esc(x.srcName || x.src)} • ${esc(x.d || "بلا تاريخ")} • ${toAr((x.text || "").length)} حرفًا • <a href="${esc(x.u)}" target="_blank" rel="noopener">الأصل</a>${x.author ? " • في المصدر: " + esc(x.author) : ""}</span>
         <details><summary>النص</summary><div class="mgreport">${esc((x.text || "").slice(0, 3000))}</div></details>
@@ -793,6 +796,27 @@ const MG = (() => {
   // ===== الأفعال =====
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act^=mg]"); if (!el) return; const a = el.dataset.act;
+  async function fetchUrls(btn) {
+    const ta = $("#mgimpurls"), st = $("#mgfetchst"); if (!ta || !st) return;
+    const urls = ta.value.split(/\s+/).filter(u => /^https?:\/\//.test(u));
+    if (!urls.length) { st.textContent = "ضع رابطًا واحدًا على الأقل."; return; }
+    btn.disabled = true; let ok = 0, skip = 0, fail = 0;
+    for (let i = 0; i < urls.length; i++) {
+      const u = urls[i]; st.textContent = "يجلب " + toAr(i + 1) + " من " + toAr(urls.length) + "…";
+      if (lib.books.some(b => b.url === u) || (QD.items || []).some(x => x.u === u)) { skip++; continue; }
+      try {
+        const r = await fetch(CFG.importEndpoint + "?url=" + encodeURIComponent(u), { headers: { Authorization: "Bearer " + (Auth.token || "") } });
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || (r.status === 404 ? "خدمة الجلب غير متاحة من هذا النشر." : "تعذر الجلب")); }
+        const a2 = await r.json();
+        const id = "sv" + ((u.match(/a=(\d+)/) || [])[1] || Date.now().toString(36) + i);
+        await GH.editJSON(QP, o => { o = o && o.items ? o : { items: [] }; if (!o.items.some(x => x.id === id || x.u === u)) o.items.push({ id, st: "pending", t: a2.title || u, text: a2.text || "", u, d: a2.date || "", col: "dawah", src: "salafvoice-manual", srcName: "صوت السلف (جلب يدوي بالروابط)", author: a2.author || "" }); return o; }, "جلب يدوي بالروابط: " + (a2.title || u).slice(0, 60), true);
+        ok++;
+      } catch (e) { fail++; if (/غير متاحة/.test(e.message)) { st.textContent = e.message; break; } }
+    }
+    st.textContent = "أُدخل " + toAr(ok) + " إلى المراجعة" + (skip ? "، وتخطي " + toAr(skip) + " موجودًا" : "") + (fail ? "، وتعذر " + toAr(fail) : "") + ".";
+    btn.disabled = false; if (ok) { QD = null; impBody({}); }
+  }
+    if (a === "mgfetch") { fetchUrls(el); return; }
     if (a === "mgtrsw") { const f = $('[data-form="mgsw"]'); if (!f) return; const on = el.dataset.on === "1"; ["translate", "i18n"].forEach(k => { if (f[k]) f[k].checked = on; }); swSave(f); return; }
     if (a === "mgedit") { e.preventDefault(); closeSheet(); editDlg([el.dataset.id]); }
     else if (a === "mgselpage") { $$("[data-mgid]").forEach(c => { c.checked = true; sel.add(c.dataset.mgid); }); count(); }
