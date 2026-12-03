@@ -113,7 +113,7 @@ const SHRH = (() => {
     if (!ent) return;
     const [pid] = ent, P = await proj(pid); if (!P || document.getElementById("rb") !== rb) return; const pf = PREF(), on = P.works.filter(w => !pf.off.includes(w.w));
     const bar = document.getElementById("shxbar") || (rb.insertAdjacentHTML("beforebegin", `<div id="shxbar" class="shxbar"></div>`), document.getElementById("shxbar"));
-    bar.classList.remove("open"); bar.innerHTML = `<button type="button" class="btn s" data-shxclose aria-label="إغلاق">✕ إغلاق</button> <b>📖 الشروح:</b> ${P.works.map(w => `<label class="chip shchip" style="--c:${esc(w.col)}"><input type="checkbox" data-shw="${esc(w.w)}"${pf.off.includes(w.w) ? "" : " checked"}> ${esc(w.t)}</label>`).join("")}
+    if (!window.__shxKeep) bar.classList.remove("open"); window.__shxKeep = false; bar.innerHTML = `<button type="button" class="btn s" data-shxclose aria-label="إغلاق">✕ إغلاق</button> <b>📖 الشروح:</b> ${P.works.map(w => `<label class="chip shchip" style="--c:${esc(w.col)}"><input type="checkbox" data-shw="${esc(w.w)}"${pf.off.includes(w.w) ? "" : " checked"}> ${esc(w.t)}</label>`).join("")}
       <select data-shmode aria-label="طريقة العرض">${MODES.map(([k, t]) => `<option value="${k}"${pf.mode === k ? " selected" : ""}>${t}</option>`).join("")}</select><button class="btn s" data-shexp>تصدير النسخة المشروحة</button>${P.st !== "published" ? ' <em class="tag">مسودة للمشرفين</em>' : ""}`;
     if (P.start) { const mi = (P.matn || []).indexOf(b.id), si = (P.matn || []).indexOf(P.start.vol), before = mi >= 0 && (mi < si || (mi === si && p < P.start.page)); bar.insertAdjacentHTML("beforeend", `<div class="shnote" style="flex-basis:100%;margin-top:6px;font-size:.85em;opacity:.9">ℹ️ ${esc(before ? P.start.before : P.start.legend)}${before ? ` <a href="#/book/${esc(P.start.vol)}/${P.start.page}">انتقل إلى بداية تعليق الشيخ ←</a>` : ""}</div>`); }
     const items = []; // [{w, unit|h, text, n}]
@@ -196,9 +196,10 @@ const SHRH = (() => {
     else dl(name.slice(0, 80) + ".html", doc + "</body></html>", "text/html");
   }
   document.addEventListener("click", e => { if (e.target.closest("[data-shxclose],[data-shexp]")) { const x = document.getElementById("shxbar"); if (x) x.classList.remove("open"); } });
+  function shxRe() { const c = cur(); if (!c) return; const rb = document.getElementById("rb"); if (rb) delete rb.dataset.shk; window.__shxKeep = true; reader(c.b, c.p); }
   document.addEventListener("change", e => {
-    const t = e.target; if (t.matches("[data-shw]")) { const pf = PREF(); pf.off = t.checked ? pf.off.filter(x => x !== t.dataset.shw) : pf.off.concat(t.dataset.shw); S.shx = pf; saveS(); refreshPage(); }
-    else if (t.matches("[data-shmode]")) { const pf = PREF(); pf.mode = t.value; S.shx = pf; saveS(); if (t.value !== "side") { document.body.classList.remove("shside"); const s = document.getElementById("shxside"); if (s) s.remove(); } refreshPage(); }
+    const t = e.target; if (t.matches("[data-shw]")) { const pf = PREF(); pf.off = t.checked ? pf.off.filter(x => x !== t.dataset.shw) : pf.off.concat(t.dataset.shw); S.shx = pf; saveS(); refreshPage(); shxRe(); }
+    else if (t.matches("[data-shmode]")) { const pf = PREF(); pf.mode = t.value; S.shx = pf; saveS(); if (t.value !== "side") { document.body.classList.remove("shside"); const s = document.getElementById("shxside"); if (s) s.remove(); } refreshPage(); shxRe(); }
     else if (t.matches("[data-shmove]") && t.value) { const a = t.closest("[data-cv]"); let v = t.value;
       if (v === "__pick") { const all = Object.entries(window.__shr.U).flatMap(([m, us]) => Object.entries(us).map(([u, x]) => [m, u, x])); const s = prompt("اكتب كلمات من موضع الأصل الصحيح:"); if (!s) return; const w = norm(s); const hit = all.find(([, , x]) => norm(x).includes(w)); if (!hit) return toast("لم يوجد"); v = hit[0] + "|" + hit[1]; }
       const [m, u] = v.split("|"); setSeg(a.dataset.cv, +a.dataset.i, { m, u, st: "moved", c: 1 }).then(() => { a.remove(); toast("نُقل واعتُمد"); }).catch(x => toast(x.message)); }
