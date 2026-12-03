@@ -149,7 +149,10 @@ const VIDX = (() => {
   }
   document.addEventListener("click", async e => { const el = e.target.closest("[data-act^=vid]"); if (!el) return; e.preventDefault();
     if (el.dataset.act === "vidshare") { const d = { title: el.dataset.t, text: el.dataset.t + " — فيديو من المكتبة الرقمية للدعوة السلفية", url: el.dataset.u }; if (navigator.share) navigator.share(d).catch(() => { }); else { navigator.clipboard.writeText(d.url); toast("نُسخ رابط الفيديو"); } }
-    else if (el.dataset.act === "vidok") { const b = el.dataset.b, k = +el.dataset.k; await GH.editJSON("data/video/_list.json", o => { if (o[b] && o[b][k]) o[b][k].ok = o[b][k].ok ? 0 : 1; return o; }, "فيديو: اعتماد"); LIST = null; route(); }
+    else if (el.dataset.act === "vidok") { const b = el.dataset.b, k = +el.dataset.k;
+      // ضابط 52498708: لا نشر بلا صوتيات معتمدة — المقطع الموسوم silent/needsAudio (خرج صامتًا بحالة needs_audio) لا يُعتمد حتى تصل حصته الصوتية
+      try { const curL = LIST || await list(); const cur = curL[b] && curL[b][k]; if (cur && (cur.silent || cur.needsAudio) && !cur.ok) { toast("🔇 هذا المقطع بانتظار الصوت المعتمد؛ لا يُنشر أي فيديو بلا صوتيات معتمدة."); return; } } catch (e) { }
+      await GH.editJSON("data/video/_list.json", o => { if (o[b] && o[b][k]) o[b][k].ok = o[b][k].ok ? 0 : 1; return o; }, "فيديو: اعتماد"); LIST = null; route(); }
     // حذف فيديو غير معتمد: يُزال من القائمة فورًا، ويُحذف ملفه من إصدار GitHub في المهمة (طلب del في الطابور)
     else if (el.dataset.act === "viddel") { const b = el.dataset.b, f = el.dataset.f; if (!confirm("حذف هذا الفيديو نهائيًّا؟ لا يمكن استرجاعه، ويبقى نص مسودته للمونتاج إن أردت إخراجه من جديد.")) return;
       el.disabled = true; el.textContent = "جارٍ الحذف…";
