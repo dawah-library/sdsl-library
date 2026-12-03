@@ -117,8 +117,8 @@ def author_id(name, cat):
 
 def main():
     only = set(x for x in os.environ.get("ONLY", "").split(",") if x)
-    batch = int(os.environ.get("BATCH", "5"))
-    limit = int(os.environ.get("LIMIT", "0"))
+    batch = int(os.environ.get("BATCH") or 5)
+    limit = int(os.environ.get("LIMIT") or 0)
     st_path = os.path.join(ROOT, "tools", "islamweb-state.json")
     st = json.load(open(st_path, encoding="utf-8")) if os.path.exists(st_path) else {"done": {}, "failed": {}, "skip": {}}
     cat_path = os.path.join(DATA, "catalog.json")
