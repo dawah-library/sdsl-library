@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "note": "إعداد وحدة «تفعيل الوصية» (52742919): الأشخاص بحساباتهم في الموقع؛ البريد يُجلَب وقت التنفيذ من auth (لا تُخزَّن العناوين في المستودع العام). github: اسم المستخدم على GitHub إن سجّله الشخص — فارغًا تُرسل خطواته اليدوية في البريد. first: يُراسَل أولًا (الشريك المؤسس).",
+  "repo": "dawah-library/sdsl-library",
+  "site": "https://dawahlibrary.org",
+  "people": [
+    { "id": "f80dc895-ee2b-4a95-a951-1819135ac35c", "name": "أحمد حسن", "first": true, "github": "", "invite": ["github", "cloudflare", "domain"] },
+    { "id": "5a718691-8da1-4943-9117-919001972a5f", "name": "أميرة ناصف", "github": "", "invite": ["github"] },
+    { "id": "57f383a5-0d34-483d-9882-9f67e009e1e1", "name": "عبد اللطيف", "github": "", "invite": ["github"] }
+  ]
+}
