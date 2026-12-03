@@ -44,19 +44,21 @@ const VIDS = (() => {
     <p class="mut"><a class="btn s vordbtn${ord === "new" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "new" }))}">الأحدث</a> <a class="btn s vordbtn${ord === "asc" ? " active" : ""}" href="#/videos?${new URLSearchParams(Object.assign({}, q, { ord: "asc" }))}">من أول حلقة</a>${adm() ? ' <a class="btn s" href="#/videos/studio">🎛 استوديو الموقع</a> <a class="btn s" href="#/video">صفحة الفيديوهات (المراجعة)</a>' : ""}</p>
     <div class="vgrid">${out.map(card).join("") || '<p class="note">لا مقاطع هنا بعد؛ تُضاف تباعًا بإذن الله.</p>'}</div>`);
   }
-  // ===== الاستوديو: ١٤ طبقة بخانات اختيار + «حسب إبداع الموقع» =====
+  // ===== الاستوديو: طبقات مزامَنة مع مواصفة قالب الموشن (studio.py) الموثقة من كوده — لا خانة لما لا يدعمه القالب =====
+  // الحدود المصرَّح بها من خط الموشن: الانتقال تلاشٍ واحد فقط (بالثواني)، لا نبرات ولا إيقاعات، الخلفية «حسب المعنى» تبديل ثابت، وبلا حصة صوت يخرج المقطع صامتًا بحالة needs_audio.
   const LAYERS = [
-    ["character", "الشخصية", ["بدون شخصية", "فتاة ١", "فتاة ٢", "فتاة ٣", "قارئ", "قارئة"]],
-    ["background", "الخلفية", ["رف كتب", "مكتبة", "تلة خضراء", "سماء وغيوم", "عمارة إسلامية", "خلفية بسيطة"]],
-    ["cardStyle", "نمط البطاقة", ["تراثية", "كلاسيكية", "حديثة"]],
-    ["ending", "الختام", ["بطاقة العزو", "دعوة للمتابعة", "سكون هادئ"]],
-    ["aspect", "المقاس", ["9:16", "1:1", "16:9", "الكل"], "9:16"],
-    ["transitions", "الانتقالات", ["هادئة", "تلاشي", "انزلاق خفيف"]],
-    ["effects", "المؤثرات", ["بدون", "حركة كاميرا خفيفة", "إضاءة ناعمة"]],
-    ["pace", "الإيقاع", ["هادئ", "متوسط", "سريع"]],
-    ["voice", "الصوت", ["راوٍ هادئ", "راوية هادئة", "طفلة"]],
-    ["tone", "نبرة الإلقاء", ["وقورة", "دافئة", "تعليمية"]],
-    ["audience", "الجمهور", ["عام", "بنين", "بنات", "طلاب العلم"]]];
+    ["voice", "الصوت", [["Sadaltager", "Sadaltager — الرئيسي والطلائع"], ["Leda", "Leda"], ["Despina", "Despina — مبين الأطفال"]]],
+    ["tts_mode", "نمط التوليد الصوتي", [["scene", "طلب واحد لكل مشهد (الافتراضي)"], ["line", "سطرًا سطرًا"]]],
+    ["sfx", "المؤثر الصوتي (ورق خفيف عند الجمل — بلا موسيقى إطلاقًا)", [["true", "تشغيل"], ["false", "إيقاف"]]],
+    ["transition", "الانتقال بين المشاهد (تلاشٍ فقط حاليًا، بالثواني)", [["0.35", "٠٫٣٥ (الافتراضي)"], ["0.25", "٠٫٢٥"], ["0.5", "٠٫٥"], ["0.8", "٠٫٨"]]],
+    ["sizes", "المقاسات (من المواصفة نفسها)", [["both", "عمودي ٩:١٦ + أفقي ١٦:٩ (الافتراضي)"], ["9:16", "عمودي ٩:١٦ فقط"], ["16:9", "أفقي ١٦:٩ فقط"], ["1:1", "مربع ١:١ فقط"], ["all", "المقاسات الثلاثة"]]],
+    ["theme", "السمة", [["reel", "reel"], ["kids", "kids"], ["classic", "classic"], ["midnight", "midnight"], ["paper", "paper"], ["bold", "bold"], ["minimal", "minimal"]]],
+    ["brand", "العلامة", [["dawah", "dawah — الموقع"], ["mubeen", "mubeen"], ["reel", "reel — بلا تذييل"], ["gift", "gift — بلا شعار"]]],
+    ["bg", "الخلفية", [["auto", "تلقائي حسب موضع المشهد (الافتراضي)"], ["shelf", "رف الكتب"], ["hill", "التلة"], ["reader", "القارئ"]]],
+    ["char", "الشخصية (للطلائع فقط؛ الصحابيات والكتب بلا شخصية — راوية فقط)", [["girl1", "فتاة ١"], ["girl2", "فتاة ٢"], ["girl3", "فتاة ٣"]]],
+    ["charpose", "وضعية الشخصية", [["stand", "وقوف"], ["point", "إشارة"], ["joy", "ابتهاج"]]]];
+  const SIZES = { both: ["1080x1920", "1920x1080"], "9:16": ["1080x1920"], "16:9": ["1920x1080"], "1:1": ["1080x1080"], all: ["1080x1920", "1080x1080", "1920x1080"] };
+  const ORDSTAT = { queued: "قيد الانتظار", rendering: "قيد التصيير", needs_audio: "بانتظار حصة الصوت (سيخرج صامتًا)", done: "اكتمل التصيير", failed: "تعذّر" };
   let QB = null;
   const qbank = async () => QB || (QB = await getj("data/video/quotes-bank.json", { items: [] }));
   const STTABS = [["motion", "القبسات والريل"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["approve", "الاعتماد والنشر"]];
@@ -76,24 +78,32 @@ const VIDS = (() => {
     }
     const qb = (await qbank()).items || [];
     const orders = (await getj("data/video/_orders.json", { items: [] })).items || [];
-    view(head + `<p class="mut">أصدر أمر إنشاء مقطع قصير لخط الموشن: اختر قبسًا موثقًا من البنك (أو نصًّا حرًّا) ثم اضبط الطبقات بالاختيار، أو اتركها «تلقائي» ليختار الموقع. الناتج يُوزَّع حسب القسم المختار إلى ركن المرئيات أو الطلائع وغيرها، ويُعتمد من قسم «الاعتماد والنشر».</p>
+    const orows = await Promise.all(orders.slice(-30).reverse().map(async o => { const s2 = await getj("data/video-orders/" + o.id + ".status.json", null); const stt = (s2 && s2.status) || o.st || "queued"; const files = s2 && s2.files ? ` • <code class="mut">${esc(typeof s2.files === "string" ? s2.files : JSON.stringify(s2.files))}</code>` : ""; return `<div class="mgrow"><span class="mgt"><b>${esc((o.spec && o.spec.title) || o.id)}</b><br><span class="mut">${new Date(o.at).toLocaleString("ar-EG")} • ${esc(o.by || "")} • ${ORDSTAT[stt] || esc(stt)}${files}</span></span></div>`; }));
+    view(head + `<p class="mut">أصدر أمر إنشاء مقطع قصير لخط الموشن: اختر قبسًا موثقًا من البنك (أو نصًّا حرًّا) ثم اضبط الطبقات بالاختيار، أو اتركها «تلقائي» فيقرر القالب من نص القبس (قصّ الأسطر، المشاهد، الخلفيات، بطاقة المصدر). الأمر يُودَع في <code>data/video-orders/</code> ويلتقطه الخط، وحالته تظهر في «الأوامر السابقة». الناتج يُوزَّع حسب القسم المختار ويُعتمد من «الاعتماد والنشر».</p>
     <form data-form="vorder"><div class="card"><b>١) النص</b>
      <label>من بنك القبسات الموثقة</label><select name="quote"><option value="">— نص حر —</option>${qb.map((x, i) => `<option value="${i}">${esc((x["النص"] || "").slice(0, 60))}… — ${esc(x["القائل"] || "")} (${esc(x["الكتاب"] || "")} ${esc(x["الصفحة"] || "")})</option>`).join("")}</select>
      <div id="vqinfo" class="mut" style="margin:6px 0"></div>
      <label>أو نص حر (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3"></textarea></div>
     <div class="card"><b>٢) الطبقات</b> <button type="button" class="btn s" data-act="vauto">✨ حسب إبداع الموقع</button>
-     ${LAYERS.map(([k, n, opts, def]) => `<label>${n}</label><select name="${k}">${["<option value=''>تلقائي</option>"].concat(opts.map(o => `<option${o === def ? " selected" : ""}>${o}</option>`)).join("")}</select>`).join("")}
+     ${LAYERS.map(([k, n, opts]) => `<label>${n}</label><select name="${k}"><option value="">تلقائي</option>${opts.map(([v2, l2]) => `<option value="${v2}">${l2}</option>`).join("")}</select>`).join("")}
      <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser" placeholder="مثل: من صيد الخاطر"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div></div>
     <div class="card"><b>٣) المواصفة</b><pre id="vspec" class="mgreport" style="max-height:200px;overflow:auto">اختر قبسًا أو اكتب نصًّا…</pre>
      <div class="savebar"><button class="btn p">إصدار أمر إنشاء</button> <span id="vst" class="mut" role="status"></span></div></div></form>
-    <h3>الأوامر السابقة</h3><div class="mglist">${orders.slice(-30).reverse().map(o => `<div class="mgrow"><span class="mgt"><b>${esc((o.spec && o.spec.title) || o.id)}</b><br><span class="mut">${new Date(o.at).toLocaleString("ar-EG")} • ${esc(o.by || "")} • ${({ issued: "صادر", producing: "قيد الإنتاج", review: "جاهز للمراجعة", approved: "معتمد" })[o.st] || esc(o.st || "")}</span></span></div>`).join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
+    <h3>الأوامر السابقة</h3><div class="mglist">${orows.join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
     <p><a href="#/videos">← ركن الفيديوهات القصيرة</a></p>`);
   }
+  // صيغة الأمر المتفق عليها مع خط الموشن: data/video-orders/<id>.json — {"id","kind":"quote","quote":{…},"sizes","voice","bg","mode","char","sfx"} (+ theme/brand/tts_mode/transition تمريرات اختيارية)
   const specOf = f => {
-    const fd = new FormData(f), qi = fd.get("quote"), qb2 = (QB && QB.items) || [], qz = qi !== "" ? qb2[+qi] : null;
-    const spec = { title: qz ? (qz["القائل"] + " — " + qz["الكتاب"]) : String(fd.get("freetext") || "").slice(0, 40), quote: qz || null, freetext: qz ? "" : String(fd.get("freetext") || "").trim(), sec: fd.get("sec"), ser: String(fd.get("ser") || "").trim(), ep: +fd.get("ep") || null, layers: {} };
-    LAYERS.forEach(([k]) => { const v = fd.get(k); if (v) spec.layers[k] = v; });
-    return spec;
+    const fd = new FormData(f), qi = fd.get("quote"), qb2 = (QB && QB.items) || [], qz = qi !== "" ? qb2[+qi] : null, v = k => String(fd.get(k) || "");
+    const cmd = { kind: qz ? "quote" : "free", mode: "auto", title: qz ? (qz["القائل"] + " — " + qz["الكتاب"]) : v("freetext").slice(0, 40), quote: qz ? { "النص": qz["النص"], "القائل": qz["القائل"], "الكتاب": qz["الكتاب"], "المؤلف": qz["المؤلف"], "المحقق": qz["المحقق"], "الدار والطبعة": qz["الدار والطبعة"], "الصفحة": qz["الصفحة"], book_id: qz.book_id } : null, freetext: qz ? "" : v("freetext").trim(), sizes: SIZES[v("sizes") || "both"], char: v("char") ? v("char") + "-" + (v("charpose") || "stand") : null, sec: v("sec"), ser: v("ser").trim(), ep: +v("ep") || null };
+    if (v("voice")) cmd.voice = v("voice");
+    if (v("tts_mode")) cmd.tts_mode = v("tts_mode");
+    if (v("sfx")) cmd.sfx = v("sfx") === "true";
+    if (v("transition")) cmd.transition = +v("transition");
+    if (v("theme")) cmd.theme = v("theme");
+    if (v("brand")) cmd.brand = v("brand");
+    if (v("bg")) cmd.bg = v("bg");
+    return cmd;
   };
   document.addEventListener("change", e => {
     const f = e.target.closest && e.target.closest("[data-form=vorder]"); if (!f) return;
@@ -108,23 +118,22 @@ const VIDS = (() => {
       GH.editJSON("data/video/_list.json", o => { const v = o[el.dataset.b] && o[el.dataset.b][+el.dataset.k]; if (v) { v.plat = 1; v.platWhy = why.trim(); v.platAt = new Date().toISOString(); v.platBy = (typeof who === "function" ? who() : {}).role || ""; } return o; }, "فيديو: ترشيح للمنصات").then(() => { LIST = null; route(); }).catch(x => { el.disabled = false; toast("تعذّر: " + (x.message || x)); }); }
     if (el.dataset.act === "vunplat") { el.disabled = true;
       GH.editJSON("data/video/_list.json", o => { const v = o[el.dataset.b] && o[el.dataset.b][+el.dataset.k]; if (v) { delete v.plat; delete v.platWhy; delete v.platAt; delete v.platBy; } return o; }, "فيديو: إلغاء ترشيح المنصات").then(() => { LIST = null; route(); }).catch(x => { el.disabled = false; toast("تعذّر: " + (x.message || x)); }); }
-    if (el.dataset.act === "vauto") { const f = el.closest("[data-form=vorder]"); if (!f) return; const s = specOf(f);
-      const g = (s.quote && /بنات|فتيات|صحابيات/.test((s.ser || "") + (s.quote["الكتاب"] || ""))) || s.layers.audience === "بنات";
-      const put = (k, v) => { if (!f.elements[k].value) f.elements[k].value = v; };
-      put("pace", "هادئ"); put("transitions", "تلاشي"); put("tone", "وقورة"); put("effects", "إضاءة ناعمة"); put("ending", "بطاقة العزو");
-      if (g) { put("character", "فتاة ٢"); put("voice", "طفلة"); put("background", "تلة خضراء"); } else { put("character", "بدون شخصية"); put("voice", "راوٍ هادئ"); put("background", "رف كتب"); }
-      f.dispatchEvent(new Event("change", { bubbles: true })); toast("مُلئت الطبقات تلقائيًّا؛ راجعها ثم أصدر الأمر."); }
+    if (el.dataset.act === "vauto") { const f = el.closest("[data-form=vorder]"); if (!f) return;
+      LAYERS.forEach(([k]) => { if (f.elements[k]) f.elements[k].value = ""; });
+      f.dispatchEvent(new Event("change", { bubbles: true })); toast("كل الطبقات على «تلقائي»: قالب الموشن يقرر من نص القبس (قص الأسطر، المشاهد، الخلفيات، بطاقة المصدر)."); }
   });
   document.addEventListener("submit", async e => {
     const f = e.target.closest && e.target.closest("[data-form=vorder]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
     const st = document.getElementById("vst"); if (!GH.on) { st.textContent = "يحتاج مفتاح الإدارة المباشرة."; return; }
-    const spec = specOf(f);
-    if (!spec.quote && !spec.freetext) { st.textContent = "اختر قبسًا أو اكتب نصًّا."; return; }
-    const id = "ord" + Date.now().toString(36);
+    const cmd = specOf(f);
+    if (!cmd.quote && !cmd.freetext) { st.textContent = "اختر قبسًا أو اكتب نصًّا."; return; }
+    const id = "ord" + Date.now().toString(36), at = new Date().toISOString(), by = (typeof who === "function" ? who() : {}).role || "";
+    cmd.id = id; cmd.at = at; cmd.by = by;
     st.textContent = "جارٍ الإصدار…";
     try {
-      await GH.editJSON("data/video/_orders.json", o => { o = o && o.items ? o : { items: [] }; o.items.push({ id, at: new Date().toISOString(), by: (typeof who === "function" ? who() : {}).role || "", st: "issued", spec }); return o; }, "استوديو الفيديو: أمر إنشاء " + (spec.title || id).slice(0, 60));
-      st.textContent = "✓ صدر الأمر " + id + "؛ يلتقطه خط الموشن."; toast("صدر أمر الإنشاء."); studioView();
+      await GH.put("data/video-orders/" + id + ".json", JSON.stringify(cmd, null, 1), "استوديو الموقع: أمر موشن " + (cmd.title || id).slice(0, 60));
+      await GH.editJSON("data/video/_orders.json", o => { o = o && o.items ? o : { items: [] }; o.items.push({ id, at, by, st: "queued", file: "data/video-orders/" + id + ".json", spec: { title: cmd.title, sec: cmd.sec, ser: cmd.ser, ep: cmd.ep } }); return o; }, "استوديو الموقع: قيد أمر " + id);
+      st.textContent = "✓ صدر الأمر " + id + " إلى data/video-orders/؛ يلتقطه خط الموشن وتظهر حالته هنا."; toast("صدر أمر الإنشاء."); studioView();
     } catch (err) { st.textContent = "تعذر: " + (err.message || err); }
   }, true);
   return { view };
