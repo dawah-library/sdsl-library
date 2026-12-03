@@ -20,7 +20,7 @@ for v, vid in VOICES:
         try:
             data = urllib.request.urlopen(req, timeout=120).read()
             if len(data) < 2000: raise RuntimeError("صوت قصير: %d بايت" % len(data))
-            open(os.path.join(out, "orpheus-%s.wav" % v), "wb").write(data)
+            open(os.path.join(out, "orpheus-%s.wav" % vid), "wb").write(data)  # اسم لاتيني: gh يلغي العربية من أسماء الملفات
             done.append(v); print("ok", v, len(data), flush=True); break
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:300]
