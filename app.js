@@ -1869,7 +1869,16 @@ function photoDlg(id){const a=A(id);if(!GH.on)return alert("سجّل الدخو�
  const save=async photo=>{const st=$("#phst");st.textContent="جارٍ الحفظ…";
   const apply=x=>{const y=x.authors.find(q=>q.id===id);if(!y)throw new Error("المؤلف غير موجود في الفهرس المنشور.");if(photo)y.photo=photo;else delete y.photo;x.version=Date.now();return x};
   await GH.editJSON("data/catalog.json",apply,(photo?"صورة المؤلف: ":"إزالة صورة المؤلف: ")+a.name,true);try{await GH.editJSON("data/author-photos.json",o=>{o=o||{};if(photo)o[id]=photo;else delete o[id];return o},"صور المؤلفين الحديثة: "+a.name,true)}catch(e){}try{apply(CAT)}catch(e){}merge();dlg().close();toast("حُفظت الصورة، وتظهر للجميع خلال دقيقة.");route()};
- $("#phsave").onclick=async()=>{const b=$("#phsave");b.disabled=true;try{const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86));const bytes=new Uint8Array(await blob.arrayBuffer()),path="assets/authors/"+id+".jpg";$("#phst").textContent="جارٍ رفع الصورة…";await GH.put(path,bytes,"صورة المؤلف: "+a.name);$("#phst").textContent="جارٍ تحديث بيانات المؤلف…";await save(path+"?v="+Date.now().toString(36));try{const u=URL.createObjectURL(blob);[CAT.authors,lib.authors].forEach(L=>{const y=(L||[]).find(q=>q.id===id);if(y)y.photo=u});route()}catch(e){}}catch(e){$("#phst").textContent=e.message;b.disabled=false}};
+ $("#phsave").onclick=async()=>{const b=$("#phsave");b.disabled=true;const st=$("#phst");let done=0;const prog=t=>{const p=[10,55,85][Math.min(done,2)]||10;st.innerHTML=esc(t)+` <progress value="${p}" max="100" style="width:110px;vertical-align:middle;margin-inline-start:6px"></progress>`};try{
+  prog("جارٍ تجهيز الصورة…");const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86)),bytes=new Uint8Array(await blob.arrayBuffer()),path="assets/authors/"+id+".jpg",photo=path+"?v="+Date.now().toString(36);
+  const apply=x=>{const y=x.authors.find(q=>q.id===id);if(!y)throw new Error("المؤلف غير موجود في الفهرس المنشور.");y.photo=photo;x.version=Date.now();return x};
+  prog("جارٍ رفع الصورة وتحديث الفهرس معًا…");
+  const ops=[GH.put(path,bytes,"صورة المؤلف: "+a.name).then(()=>{done++;prog("رُفعت الصورة، جارٍ تحديث الفهرس…")}),
+   GH.editJSON("data/catalog.json",apply,"صورة المؤلف: "+a.name,true).then(()=>{done++;prog("حُدّث الفهرس، جارٍ إتمام الحفظ…")}),
+   GH.editJSON("data/author-photos.json",o=>{o=o||{};o[id]=photo;return o},"صور المؤلفين الحديثة: "+a.name,true).catch(()=>{})];
+  await Promise.all(ops);done=3;st.textContent="✓ حُفظت";
+  try{apply(CAT)}catch(e){}merge();dlg().close();toast("حُفظت الصورة، وتظهر للجميع خلال دقيقة.");route();
+  try{const u=URL.createObjectURL(blob);[CAT.authors,lib.authors].forEach(L=>{const y=(L||[]).find(q=>q.id===id);if(y)y.photo=u});route()}catch(e){}}catch(e){st.textContent=e.message;b.disabled=false}};
  if($("#phdel"))$("#phdel").onclick=async()=>{if(confirm("إزالة صورة "+a.name+" من الموقع؟"))try{await save("")}catch(e){$("#phst").textContent=e.message}}}
 /* دفتر البحث: تصدير المختارات والتعليقات الخاصة بحثًا موثقًا (حواشٍ بالمصادر وثبت مراجع) */
 async function nbExport(f){const l=(await Mine.allNotes()).map(n=>n.kind==="pg"?Object.assign({},n,{quote:"(مفكرة الصفحة)"}):n);if(!l.length)return toast("لا توجد تعليقات بعد.");const g={};l.forEach(n=>(g[n.book_id]=g[n.book_id]||[]).push(n));
