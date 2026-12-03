@@ -5,6 +5,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUT = re.compile(r"\s(?=(?:\[\d+\]\s|و?قوله\s*(?:صلى الله عليه وسلم\s*)?\(|فصل\s|\(?باب\s))")
 SOFT = re.compile(r"\s(?=(?:وأما|قال القاضي|وقال القاضي|قال العلماء|قال الخطابي|وقال الخطابي|قال الإمام|قلت|فرع|فائدة|وفي هذا الحديث|وفي هذه الأحاديث|وفي الحديث)\s)")
+SOFT2 = re.compile(r"\s(?=(?:وقال|قال|وروينا|ورويناه|وقيل|وقد|ثم|فإن|وإن|وهذا|فهذا)\s)")
 def split(line):
     if len(line) < 700 or line.startswith("#"): return [line]
     parts = CUT.split(line)
@@ -15,7 +16,7 @@ def split(line):
     fin = []
     for p in out:
         while len(p) > 1500:
-            m = next((m for m in SOFT.finditer(p) if m.start() > 500), None)
+            m = next((m for m in SOFT.finditer(p) if m.start() > 500), None) or next((m for m in SOFT2.finditer(p) if m.start() > 700), None)
             if not m: break
             fin.append(p[:m.start()]); p = p[m.end():]
         fin.append(p)
