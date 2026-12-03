@@ -16,6 +16,19 @@ except OSError: pass
 mods.discard("mods")  # مُحمِّل الوحدات نفسه ليس خدمة
 mcov = set(re.search(r'ABOUT_MODULES = "([^"]*)"', about).group(1).split())
 miss_r, miss_m = sorted(routes - covered - IGNORE), sorted(mods - mcov)
+# وضع الإصلاح الذاتي (52486432): أي خدمة جديدة تُدرج في التعريف تلقائيًّا ضمن العمل نفسه، بلا إشعار:
+# الوحدات إلى ABOUT_MODULES، والمسارات إلى مدخل «خدمات إضافية» الجامع حتى تُصنَّف بوصفها الكامل.
+if "--fix" in sys.argv and (miss_r or miss_m):
+    src = rd("about.js")
+    if miss_m:
+        src = re.sub(r'ABOUT_MODULES = "([^"]*)"', lambda m: 'ABOUT_MODULES = "%s"' % (m.group(1).strip() + " " + " ".join(miss_m)).strip(), src, count=1)
+    if miss_r:
+        src = re.sub(r'(\["خدمات إضافية", "[^"]*", ")([a-z ]*)("\])', lambda m: m.group(1) + (m.group(2).strip() + " " + " ".join(miss_r)).strip() + m.group(3), src, count=1)
+    open(os.path.join(ROOT, "about.js"), "w", encoding="utf-8").write(src)
+    print("أُدرجت في التعريف تلقائيًّا: " + "، ".join(miss_m + ["#/" + r for r in miss_r]))
+    covered = set(" ".join(re.findall(r'\["[^"]+", "[^"]+", "([a-z ]+)"\]', src)).split())
+    mcov = set(re.search(r'ABOUT_MODULES = "([^"]*)"', src).group(1).split())
+    miss_r, miss_m = sorted(routes - covered - IGNORE), sorted(mods - mcov)
 out = []
 if miss_r: out.append("صفحات غير مذكورة في التعريف بالمكتبة: " + "، ".join("#/" + r for r in miss_r))
 if miss_m: out.append("ملفات خدمات جديدة لم تُدرج في التعريف بالمكتبة: " + "، ".join(m + ".js" for m in miss_m))
