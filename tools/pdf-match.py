@@ -123,7 +123,8 @@ def main():
                 info = {'t': b['title'], 'textPages': len(pages), 'pdfPages': N, 'offset': off}
                 info.update(full_match(b, sh, pdf, N, tmp, apply))
                 # 52147793: اللامتطابق كليًّا (طبعة أخرى) يُعلّم «بلا مقابلة صفحات» ويُدرج في التقرير للإصلاح، لا يُتجاوز
-                if apply and not b.get('nomatch') and (info.get('avg') or 0) < 0.3:
+                hastext = sum(1 for t in pages[::max(1, len(pages) // 20)] if len((t or '').strip()) > 200) >= 3  # كتاب فارغ النص (ينتظر OCR) ليس طبعة مخالفة
+                if apply and hastext and not b.get('nomatch') and (info.get('avg') or 0) < 0.3:
                     b['nomatch'] = 1; cat['version'] = int(time.time() * 1000)
                     fixed.append('عُلّم «بلا مقابلة صفحات» (متوسط التطابق %d٪) — يُراجع ويُصلح ولا يُتجاوز' % round((info.get('avg') or 0) * 100))
                 if apply: json.dump(sh, open(shp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
