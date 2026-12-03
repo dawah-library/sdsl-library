@@ -1,9 +1,10 @@
 {
- "status": "awaiting_voice_approval",
- "reason": "تُعاد التسجيلات بصوت معتمد فور اعتماد البنك الصوتي (فئة طلائع/بنات: Leda أو Alice)",
+ "status": "ready",
+ "reason": "كامل قائمة Gemini الطبيعية معتمدة بسماع المدير المباشر (52604021-52605315)؛ تُعاد الـ84 (28 قصة × 3 مراحل) بصوت نسائي معتمد — قاعدة 52591520: نسائي غالبًا — مع ضابطي التشكيل بمرورين وقاموس النطق (tools/tqs-audio.py عبر tqs-audio.yml)",
  "voice_candidates": [
+  "Laomedeia",
   "Leda",
-  "Alice"
+  "Aoede"
  ],
  "items": [
   "abubakr-t1",
@@ -90,5 +91,7 @@
   "yusuf-t1",
   "yusuf-t2",
   "yusuf-t3"
- ]
+ ],
+ "voice": "Laomedeia",
+ "ready_at": "2026-12-03"
 }

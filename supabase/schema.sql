@@ -9,6 +9,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users on delete cascade,
   name text,
   role text not null default 'member' check (role in ('member','editor','admin')),
+  g text check (g in ('b','g')),                 -- جنس العضو يختاره لنفسه من «حسابي» (52591520)، وتُسنَد الأصوات على أساسه
   created_at timestamptz not null default now()
 );
 alter table public.profiles enable row level security;
@@ -26,6 +27,9 @@ drop policy if exists "profiles read" on public.profiles;
 create policy "profiles read" on public.profiles for select using (id = (select auth.uid()) or public.is_staff());
 drop policy if exists "profiles admin update" on public.profiles;
 create policy "profiles admin update" on public.profiles for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "profiles own gender" on public.profiles;
+create policy "profiles own gender" on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+grant update (g) on public.profiles to authenticated;
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
