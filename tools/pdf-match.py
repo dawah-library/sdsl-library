@@ -111,9 +111,10 @@ def main():
     if FULL and not only:
         books = [b for b in books if not (old.get(b['id']) or {}).get('full') or (old.get(b['id']) or {}).get('textPages') != b.get('n')]
         books.sort(key=lambda b: b.get('added') or '', reverse=True)
-    for b in books:
+    for b0 in books:
         if time.time() > deadline: print('انتهى الوقت المخصص؛ البقية في الجولة القادمة'); break
-        bid = b['id']; tmp = tempfile.mkdtemp()
+        bid = b0['id']; tmp = tempfile.mkdtemp()
+        b = next((x for x in cat['books'] if x['id'] == bid), b0)  # أعد حل الإدخال من النسخة الحالية بعد كل حفظ
         try:
             shp = os.path.join(D, 'books', bid + '.json')
             if not os.path.exists(shp): shp = os.path.join(ROOT, 'vols', bid + '.json')  # مجلدات الكتب الكبيرة (المربوطة بمصورات طبعاتها: tools/edition-attach.py)
@@ -161,14 +162,10 @@ def main():
             json.dump(cat, open(os.path.join(D, 'catalog.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
             os.makedirs(os.path.join(D, 'match'), exist_ok=True); json.dump(rep, open(rp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             if os.environ.get('MATCH_COMMIT') == '1':
-                run = lambda *a: subprocess.run(list(a), cwd=ROOT)
-                run('git', 'add', 'data/match', 'data/catalog.json', 'data/books', 'vols')
-                if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=ROOT).returncode:
-                    run('git', 'commit', '-qm', 'مطابقة المصورة بالنص: ' + b['title'])
-                    for _ in range(4):
-                        run('git', 'pull', '-q', '--rebase', '-X', 'theirs', 'origin', 'main')
-                        if subprocess.run(['git', 'push', '-q', 'origin', 'HEAD:main'], cwd=ROOT).returncode == 0: break
-                        time.sleep(5)
+                # الحفظ عبر git-save.sh (دمج JSON ثلاثي بـ merge-json.py) بدل pull --rebase -X theirs الذي كان يجعل نسخة المهمة القديمة
+                # من catalog.json (سطر واحد = تعارض ملف كامل) تغلب تعديلات الآخرين — أعاد إخفاء كتاب الحياة ٣ ديسمبر (إيداع 70ce4baa9)
+                subprocess.run(['bash', 'tools/git-save.sh', 'مطابقة المصورة بالنص: ' + b['title'], 'data/match', 'data/catalog.json', 'data/books', 'vols'], cwd=ROOT)
+                cat = json.load(open(os.path.join(D, 'catalog.json'), encoding='utf-8'))  # النسخة المدموجة بعد الحفظ: لا يُعاد كتابة حالة قديمة في الحفظ التالي
     os.makedirs(os.path.join(D, 'match'), exist_ok=True)
     json.dump(rep, open(rp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(os.path.join(ROOT, 'tools', 'match-report.md'), 'w', encoding='utf-8').write('\n'.join(md))
