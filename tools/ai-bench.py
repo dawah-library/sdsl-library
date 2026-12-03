@@ -37,7 +37,6 @@ ENGINES = [
     ("or", "google/gemma-4-31b-it:free"),
     ("or", "baidu/ernie-5.5-flash-preview:free"),
     ("or", "nvidia/nemotron-3.5-super-vl:free"),
-    ("cf", "@cf/deepseek-ai/deepseek-v4-flash"),
 ]
 # محكما التلخيص من عائلتين مختلفتين (بعيدًا عن Gemini حفاظًا على حصته اليومية)
 JUDGES = [("groq", "openai/gpt-oss-120b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")]
