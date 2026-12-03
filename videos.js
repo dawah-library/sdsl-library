@@ -14,8 +14,9 @@ const VIDS = (() => {
   let cssd = false;
   const css = () => { if (cssd) return; cssd = true; const st = document.createElement("style"); st.textContent = ".vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.vcard{display:block;background:var(--cd,#fff);border:1px solid var(--ln,#e5e0d5);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block}.vcard.wide video{aspect-ratio:16/9}.vcinf{padding:8px 10px}.vcinf b{display:block;font-size:.9rem}.vcinf .mut{font-size:.75rem;display:block}.vordbtn.active{background:var(--ac,#0f3d33);color:#fff}"; document.head.appendChild(st); };
   const NAME = "مرئيات الموقع"; // الاسم باختيار المالك (٣ ديسمبر ٢٠٢٦)
-  const SECS = [["wasaya", "وصايا وقبسات"], ["tala", "الطلائع"], ["bookvids", "فيديوهات الكتب"], ["reviews", "مراجعة كتاب"]];
-  const secOf = (bid, v) => v.sec || (bid.startsWith("tala-") ? "tala" : "bookvids");
+  // التصنيف المعتمد من المالك (٣ ديسمبر ٢٠٢٦): التسميات النهائية تُعرض عليه في أول لقطة للركن قبل التعميم
+  const SECS = [["qabasat", "قبسات من كتب"], ["aqwal", "أقوال السلف"], ["tarif", "تعريف بكتاب"], ["durus", "دروس"], ["cartoon", "أفلام كرتون"], ["siyar", "سير وتراجم"], ["shuruh", "شروح صوتية مرئية"], ["arabic", "دروس العربية"], ["muna", "مناسبات"], ["bookvids", "فيديوهات الكتب"]];
+  const secOf = (bid, v) => v.sec || (bid.startsWith("tala-") ? "cartoon" : "bookvids");
   const serOf = (bid, v) => v.ser || (bid.startsWith("tala-") ? "مقاطع الطلائع" : "فيديوهات الكتب");
   const secN = k => ((SECS.find(s => s[0] === k) || [])[1]) || k;
   let LIST = null;
@@ -80,7 +81,7 @@ const VIDS = (() => {
      <label>أو نص حر (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3"></textarea></div>
     <div class="card"><b>٢) الطبقات</b> <button type="button" class="btn s" data-act="vauto">✨ حسب إبداع الموقع</button>
      ${LAYERS.map(([k, n, opts, def]) => `<label>${n}</label><select name="${k}">${["<option value=''>تلقائي</option>"].concat(opts.map(o => `<option${o === def ? " selected" : ""}>${o}</option>`)).join("")}</select>`).join("")}
-     <div class="row"><div><label>القسم</label><select name="sec"><option value="wasaya">وصايا وقبسات</option><option value="tala">الطلائع</option><option value="reviews">مراجعة كتاب</option></select></div><div><label>السلسلة</label><input name="ser" placeholder="مثل: من صيد الخاطر"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div></div>
+     <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser" placeholder="مثل: من صيد الخاطر"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div></div>
     <div class="card"><b>٣) المواصفة</b><pre id="vspec" class="mgreport" style="max-height:200px;overflow:auto">اختر قبسًا أو اكتب نصًّا…</pre>
      <div class="savebar"><button class="btn p">إصدار أمر إنشاء</button> <span id="vst" class="mut" role="status"></span></div></div></form>
     <h3>الأوامر السابقة</h3><div class="mglist">${orders.slice(-30).reverse().map(o => `<div class="mgrow"><span class="mgt"><b>${esc((o.spec && o.spec.title) || o.id)}</b><br><span class="mut">${new Date(o.at).toLocaleString("ar-EG")} • ${esc(o.by || "")} • ${({ issued: "صادر", producing: "قيد الإنتاج", review: "جاهز للمراجعة", approved: "معتمد" })[o.st] || esc(o.st || "")}</span></span></div>`).join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
