@@ -886,6 +886,16 @@ function pFull(b,n0){const N=+b.imgN||0;if(!N)return;let z=1,curN=n0;const ov=do
  try{if(ov.requestFullscreen&&matchMedia("(pointer:coarse)").matches)ov.requestFullscreen().catch(()=>{})}catch(e){}
  ov.addEventListener("fullscreenchange",()=>{})}
 async function renderPdf(b,p){const box=$("#pdfv");if(!box)return;box.innerHTML='<p class="mut" style="text-align:center;padding:30px 0">جارٍ تحميل الصفحة المصورة…</p>';
+ if(b.nomatch&&b.img){ // نسخة مصورة من طبعة أخرى لا تطابق النص: تُتصفح استقلالًا بترتيبها الأصلي، وتُلغى المقابلة صفحةً بصفحة (52119256)
+  const N=+b.imgN||0;window.__nm=window.__nm||{};const st=window.__nm[b.id]=window.__nm[b.id]||{n:1};if(N&&st.n>N)st.n=N;
+  const draw=async()=>{box.innerHTML='<p class="mut" style="text-align:center;padding:30px 0">جارٍ تحميل الصفحة المصورة…</p>';
+   if(!Auth.user){box.innerHTML='<p class="note">النسخة المصورة لأعضاء المكتبة. <a href="#/account">سجّل الدخول</a>.</p>';return}
+   const im=new Image();im.alt="الصفحة المصورة "+st.n;im.decoding="async";im.className="pimg";
+   im.onload=()=>{if(!$("#pdfv"))return;box.innerHTML="";box.appendChild(im);box.insertAdjacentHTML("beforeend",`<div class="pfcap"><p class="note">نسخة مصورة مستقلة (من طبعة أخرى)، تُتصفح بترتيبها الأصلي — بلا مقابلة صفحة بصفحة مع النص.</p><div class="row" style="justify-content:center;align-items:center"><button class="btn s" data-nm="-1"${st.n<=1?" disabled":""}>‹ السابقة</button><b>${toAr(st.n)} من ${toAr(N||st.n)}</b><button class="btn s" data-nm="1"${N&&st.n>=N?" disabled":""}>التالية ›</button></div></div>`);zoomify(box)};
+   im.onerror=()=>{const el=$("#pdfv");if(el)el.innerHTML='<p class="note">تعذر تحميل الصفحة المصورة. تحقق من الاتصال.</p>'};
+   try{im.src=await pimgUrl(b,st.n)}catch(e){box.innerHTML='<p class="note">'+esc(e.message)+'</p>'}};
+  if(!box.dataset.nmw){box.dataset.nmw="1";box.addEventListener("click",e=>{const g=(e.target.closest("[data-nm]")||{}).dataset;if(!g||!g.nm)return;st.n=Math.max(1,Math.min(N||1e9,st.n+(+g.nm)));draw()})}
+  return draw()}
  if(b.img){// صور الصفحات من مخزن المكتبة: صفحة واحدة خفيفة بدل الملف كله
   const n=pdfPageFor(b,p),N=+b.imgN||0;if(n<1||(N&&n>N)){box.innerHTML='<p class="note">لا توجد صفحة مصورة مقابلة لهذه الصفحة.</p>';return}
   const im=new Image();im.alt="الصفحة المصورة "+n;im.decoding="async";im.className="pimg";
@@ -1116,7 +1126,7 @@ async function vBook(id,p,h){
   <button data-act="goto" class="pgb"${n>1?"":" disabled"}><b>${toAr(p)}</b><span>من ${toAr(n)}</span></button>
   ${B_("next","next","التالية",p>=n)}
   ${B_("look","look","المظهر")}
-  ${b.pdf?B_("pview","pdf",pv==="text"?"المصورة":"النص"):""}
+  ${b.pdf?B_("pview","pdf",pv==="text"?"المصورة":"النص"):""}${b.nomatch?' <em class="tag" title="النسخة المصورة من طبعة أخرى، وتُتصفح مستقلة بلا مقابلة صفحات">بلا مقابلة صفحات</em>':""}
   ${B_("more","more","المزيد")}
   ${B_("full",S.full?"exit":"full",S.full?"خروج":"ملء الشاشة")}
  </nav><button class="pgnb ibsb" data-act="ibs" aria-label="البحث داخل ${art?"المقال":"الكتاب"}" title="البحث داخل ${art?"المقال":"الكتاب"}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="pgnb" data-act="pgnote" aria-label="مفكرة الصفحة" title="مفكرة الصفحة: اكتب ملاحظاتك وفوائدك"><span aria-hidden="true">✎</span></button>`,same);
