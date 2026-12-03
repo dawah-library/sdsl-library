@@ -98,7 +98,7 @@ const TQS = (() => {
     const fallback = async () => { const lt = await lexed(t); if (typeof TSFX !== "undefined" && TSFX.speak) return TSFX.speak(lt, { force: 1 });
       try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(lt); u.lang = "ar-SA"; u.rate = .9; speechSynthesis.speak(u); } catch (e) { } };
     try { const ix = await tqidx(), e = ix.items && ix.items[id + "-" + L], it = DATA && DATA.items.find(x => x.id === id);
-      if (e && it && it.s && it.s[L] && e.h === fnv(it.s[L])) { try { speechSynthesis.cancel(); } catch (x) { }
+      if (e && e.ok === 1 && it && it.s && it.s[L] && e.h === fnv(it.s[L])) { try { speechSynthesis.cancel(); } catch (x) { }  // ok: لا يُشغَّل تسجيل إلا بصوت معتمد (٣ ديسمبر ٢٠٢٦)؛ تسجيلات Edge الـ84 رُدّت إلى قائمة الاعتماد بلا حذف
         const a = new Audio("assets/tqs/" + id + "-" + L + ".mp3"); TQA = a; const btn = document.querySelector("[data-act=tqsay]"); if (btn) btn.textContent = "⏹ إيقاف";
         a.onended = a.onerror = () => { if (TQA === a) { const bad = a.error; stopAud(); if (bad) fallback(); } };
         await a.play(); return; } } catch (e) { stopAud(); }
