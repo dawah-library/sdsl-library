@@ -481,7 +481,7 @@ const MG = (() => {
       const done = items.length ? await apply(items.map(b => ({ id: b.id, field: "author", to: keepId })), "move", "دمج المؤلف «" + drop.name + "» في «" + keep.name + "»", true) : [];
       await GH.editJSON("data/catalog.json", c => { const k = c.authors.find(a => a.id === keepId), d = c.authors.find(a => a.id === dropId); if (!k || !d) return c;
         k.aliases = [...new Set((k.aliases || []).concat([d.name], d.aliases || []).filter(n => n !== k.name))];
-        if (!k.photo && d.photo) k.photo = d.photo; if (!k.bio && d.bio) k.bio = d.bio; if (!k.died && d.died) k.died = d.died;
+        if (!k.photo && d.photo) k.photo = d.photo; if (!k.pin && !k.bio && d.bio) k.bio = d.bio; if (!k.died && d.died) k.died = d.died;
         d.mergedInto = keepId; d.mergedAt = today(); c.version = Date.now(); return c; }, "دمج المؤلف «" + drop.name + "» في «" + keep.name + "»", true);
       keep.aliases = [...new Set((keep.aliases || []).concat([drop.name]))]; drop.mergedInto = keepId; merge();
       await log({ op: "amerge", kind: "author", ids: [dropId, keepId], changes: [{ id: dropId, kind: "author", field: "mergedInto", from: null, to: keepId }].concat(done), note: "دمج المؤلف «" + drop.name + "» في «" + keep.name + "»" });
