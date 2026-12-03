@@ -305,10 +305,43 @@ const STORY = (() => {
       const docs = Object.fromEntries(data.map(d => [d.key, d]));
       box.innerHTML = `<div class="card" style="margin:14px 0;border-color:#c9a227"><h3 style="margin:0 0 6px">وثائق مقيّدة — لفريق الإدارة والمفوَّضين المسمّين فقط</h3>
       <div class="row">${docs.wasiyya ? '<button class="btn s" data-wsy="wasiyya">وصية موثقة بشأن الموقع</button>' : ""}${docs.ilhaq ? '<button class="btn s" data-wsy="ilhaq">الملحق: آلية نقل الملكية التقنية</button>' : ""}${docs.assets ? '<button class="btn s" data-wsy="assets">جرد الأصول</button>' : ""}</div>
-      <div id="wsyb" style="margin-top:8px"></div></div>`;
+      <div id="wsyb" style="margin-top:8px"></div></div><div id="wsyx"></div>`;
       const open = k => { const d = docs[k]; if (!d) return; document.getElementById("wsyb").innerHTML = `<h4 style="margin:10px 0 4px">${esc(d.title)}</h4><div class="mut" style="font-size:.85em">آخر تحديث: ${esc((d.updated_at || "").slice(0, 10))}</div><div style="white-space:pre-wrap;margin-top:6px">${esc(d.body)}</div>`; };
       box.querySelectorAll("[data-wsy]").forEach(b => b.onclick = () => open(b.dataset.wsy));
       if (docs.wasiyya) open("wasiyya");
+      wsyExec();
+    } catch (e) { }
+  }
+  /* وحدة «تفعيل الوصية» (اعتماد المدير 52742919، ٣ ديسمبر ٢٠٢٦): توثيق وجه الثبوت ثم التفعيل الآلي —
+     لفريق الإدارة فقط؛ القيد الملزم سياسة RLS على wasiyya_exec (قراءة وكتابة للإدارة فقط). */
+  async function wsyExec() {
+    try {
+      if (!(typeof isAdmin === "function" && isAdmin())) return;
+      const host = document.getElementById("wsyx"); if (!host) return;
+      const { data, error } = await Auth.sb.from("wasiyya_exec").select("*").eq("id", 1).maybeSingle();
+      if (error || !data) return;
+      const PT = { witnesses: "شهادة شهود أعضاء", news: "خبر مواقع إخبارية", document: "مستند مصور" };
+      const ST = { pending: "بانتظار توثيق الثبوت", activated: "مفعّلة — التنفيذ الآلي جارٍ", done: "مكتملة التنفيذ" };
+      const logs = (data.log || []).slice().reverse().map(l => `<div style="font-size:.85em" class="mut">${esc((l.at || "").slice(0, 16).replace("T", " "))} — ${esc(l.step || "")}: ${l.ok ? "✓" : "✗"} ${esc(l.detail || "")}</div>`).join("");
+      host.innerHTML = `<div class="card" style="margin:14px 0;border-color:#8a1f1f"><h3 style="margin:0 0 6px">تفعيل الوصية — لفريق الإدارة فقط</h3>
+      <div>الحالة: <b>${ST[data.status] || esc(data.status)}</b>${data.proof_at ? ` — وُثّق (${esc(PT[data.proof_type] || data.proof_type || "")}) بمعرفة ${esc(data.proof_by_name || "")} بتاريخ ${esc((data.proof_at || "").slice(0, 10))}` : ""}</div>
+      ${data.status === "pending" ? `<div style="margin-top:8px"><select id="wsyxp">${Object.entries(PT).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <input id="wsyxn" placeholder="اسم الموثِّق" style="max-width:160px">
+        <div style="margin-top:6px"><textarea id="wsyxt" rows="2" style="width:100%" placeholder="بيان التوثيق: أسماء الشهود، أو رابط الخبر، أو وصف المستند المصور"></textarea></div>
+        <button class="btn" id="wsyxb" style="background:#8a1f1f;border-color:#8a1f1f">توثيق الثبوت وتفعيل الوصية</button>
+        <div class="mut" style="font-size:.8em;margin-top:4px">لا رجوع عن التفعيل: يبدأ التنفيذ الآلي (مراسلة المفوَّضين ودعوات الوصول) خلال ساعة.</div></div>` : ""}
+      ${logs ? `<div style="margin-top:8px"><b>سجل التنفيذ</b>${logs}</div>` : ""}</div>`;
+      const btn = document.getElementById("wsyxb");
+      if (btn) btn.onclick = async () => {
+        const nm = document.getElementById("wsyxn").value.trim(), nt = document.getElementById("wsyxt").value.trim(), tp = document.getElementById("wsyxp").value;
+        if (!nm || !nt) { alert("أدخل اسم الموثِّق وبيان التوثيق"); return; }
+        if (!confirm("تأكيد: توثيق ثبوت الوفاة وتفعيل الوصية؟ يبدأ التنفيذ الآلي ولا رجوع عنه.")) return;
+        if (!confirm("تأكيد ثانٍ: أُوثّق أن الثبوت تحقق فعلًا بالوجه المذكور؟")) return;
+        const now = new Date().toISOString();
+        const { error: e2 } = await Auth.sb.from("wasiyya_exec").upsert({ id: 1, status: "activated", proof_type: tp, proof_note: nt, proof_by: Auth.user.id, proof_by_name: nm, proof_at: now, activated_at: now, updated_at: now });
+        if (e2) { alert("تعذر الحفظ: " + (e2.message || "")); return; }
+        wsyExec();
+      };
     } catch (e) { }
   }
   function show() {
