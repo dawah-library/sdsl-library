@@ -35,11 +35,12 @@ const VIDX = (() => {
     ["fal:fal-ai/kling-video/v2.1/standard/text-to-video", "Kling 2.1 (عبر fal.ai) — حركة سينمائية بتكلفة منخفضة", 0.05], ["fal:fal-ai/minimax/hailuo-02/standard/text-to-video", "Hailuo 02 (عبر fal.ai) — الأرخص", 0.045],
     ["fal:fal-ai/wan/v2.2-a14b/text-to-video", "Wan 2.2 (عبر fal.ai) — مفتوح المصدر", 0.08], ["fal:fal-ai/luma-dream-machine/ray-2-flash", "Luma Ray 2 Flash (عبر fal.ai)", 0.08]];
   const radios = (n, d) => `<div class="vchips">${OPT[n].map(([v, t]) => `<label class="chip"><input type="radio" name="${n}" value="${v}"${v === d ? " checked" : ""}> ${t}</label>`).join("")}</div>`;
-  async function page(q) {
+  async function page(q, el) {
+    const out = h => { if (el) el.innerHTML = h; else view(h); };
     const adm = may(), [L, DX] = await Promise.all([list(true), adm ? getj("data/video/drafts/_index.json", {}) : {}]), bid = q.b;
     if (q.d && adm) return montage(q.d, q.r);
     const vids = Object.entries(L).flatMap(([id, l]) => l.map((v, k) => Object.assign({ id, k }, v))).filter(v => (v.ok || adm) && (!bid || v.id === bid) && !GONE.has(v.f)).reverse();
-    view(`<div class="cmhero"><div>${SecDef.head("video")}</div></div>
+    out(`<div class="cmhero"><div>${SecDef.head("video")}</div></div>
       ${adm ? `<details class="card"${bid ? " open" : ""}><summary><b>＋ إعداد فيديو جديد</b></summary><form id="vidf" data-form="noop" class="vidform">
         <label>أو اختر درسًا من سلاسل الطلائع (الأساس والبنيان) <small class="mut">— فهرس الدروس: data/video/lessons.json</small></label><div class="row" id="vidles"><select id="vls" style="flex:1"><option value="">…جارٍ تحميل فهرس الدروس</option></select><select id="vll" style="flex:2" disabled><option value="">اختر السلسلة أولًا</option></select></div><div id="vlinfo" class="mut"></div>
         <label>الكتاب أو المقال</label><input name="t" autocomplete="off" value="${esc(bid && B(bid) ? (B(bid).setTitle || B(bid).title) : "")}" placeholder="اكتب جزءًا من اسم الكتاب أو المقال ثم اختره" required><div id="vidsug" class="vidsug" hidden></div>
