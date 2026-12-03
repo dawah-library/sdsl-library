@@ -42,7 +42,7 @@ jobs:
           python-version: "3.12"
       - name: التنفيذ
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://nqxkkdexpodjjwfdkxoq.supabase.co' }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           GH_TOKEN: ${{ secrets.GH_WRITE_TOKEN }}
