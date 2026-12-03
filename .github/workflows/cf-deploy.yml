@@ -11,6 +11,7 @@ on:
     inputs:
       setup: { description: "تهيئة المشروع والمفاتيح", type: boolean, default: false }
       domain: { description: "ربط النطاق dawahlibrary.org بعد نجاح الفحص", type: boolean, default: false }
+      preview: { description: "نشر تجريبي على فرع معاينة بهذا الاسم (لا يمس الإنتاج ولا يبلّغ محركات البحث)", type: string, default: "" }
 concurrency: { group: cf-deploy, cancel-in-progress: false }  # لا يُلغى النشر الجاري: كثرة الإيداعات كانت تلغي كل نشر فلا يكتمل أي منها؛ ويبقى في الانتظار أحدثها فقط
 env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -77,7 +78,7 @@ jobs:
           mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
           restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
           echo "::notice::ملفات النشر: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l)"
-          npx wrangler pages deploy . --project-name "$P" --branch main --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
+          npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
           restore
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
           echo "::notice::https://$sub"; echo "sub=$sub" >> $GITHUB_OUTPUT
@@ -134,7 +135,7 @@ jobs:
             curl -s -X DELETE "$CF/zones/$z/dns_records/$x" -H "$H" | jq -r '"::notice::dns *.dawahlibrary.org removed: \(.success)"' || true
           done
       - name: "إشعار محركات البحث بالتحديث (IndexNow — Bing وYandex وغيرهما)"
-        if: steps.tok.outputs.ok == '1'
+        if: steps.tok.outputs.ok == '1' && inputs.preview == ''
         continue-on-error: true
         run: |
           K=d06f43ca0750d05af67a7238db81496c
