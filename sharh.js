@@ -154,6 +154,18 @@ const SHRH = (() => {
       if (m === "mix") put(el, it.u, html(it).replace('class="shx"', 'class="shx shmix"'));
       else if (m === "drop") put(el, it.u, ` <details class="shdrop" style="--c:${esc(it.w.col)}"><summary><sup>${toAr(n)}</sup></summary>${html(it)}</details>`);
       else { put(el, it.u, `<sup class="shfn" style="--c:${esc(it.w.col)}"><a href="#shf${n}" data-shfn="${n}">${toAr(n)}</a></sup>`); fn.push(`<li id="shf${n}" style="--c:${esc(it.w.col)}">${html(it)}</li>`); } });
+    // فروق ألفاظ الشارح عن المتن (52131870): حاشية منسوبة عند الحديث — لا يُعرض إلا المعتمد (st=auto)، والمشكوك (st=review) يبقى للمراجعة
+    try {
+      const fr = await fetch("data/farq/" + pid + ".json").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (fr) { const hs = {};
+        items.forEach(it => { if (it.s && it.s.h && !hs[it.s.h]) hs[it.s.h] = it; });
+        for (const [h, arr] of Object.entries(fr)) { const it0 = hs[h]; if (!it0) continue;
+          for (const f of arr) { if (f.st !== "auto") continue;
+            const wl = P.works.find(x => x.w === f.w), wn = wl ? wl.t : f.w, el = where(it0.u); if (!el) continue; n++;
+            const diffs = (f.diffs || []).filter((d, i, a2) => a2.findIndex(x => x[0] === d[0] && x[1] === d[1]) === i).map(d => `«${esc(d[0])}» مكان «${esc(d[1])}»`).join("، ");
+            put(el, it0.u, `<sup class="shfn" style="--c:#7a5c00"><a href="#shf${n}" data-shfn="${n}">${toAr(n)}</a></sup>`);
+            fn.push(`<li id="shf${n}" style="--c:#7a5c00"><b>فرق لفظ</b> في اقتباس ${esc(wn)}: ${diffs} — والمتن بنصه المعتمد لم يُغيَّر. <span class="mut">ثقة المطابقة ${toAr(Math.round((f.c || 0) * 100))}٪ — <a href="#/book/${esc(f.sb || "")}/${f.p || 1}">موضع الاقتباس ص ${toAr(f.p || 0)}</a></span></li>`); } } }
+    } catch (e) {}
     if (fn.length) rb.insertAdjacentHTML("beforeend", `<ol class="shfoot">${fn.join("")}</ol>`);
   }
   /* ---------- التصدير: PDF وWord ونص منسق ونسخة تفاعلية — بتمييز المؤلف عن الشارح وأرقام الحواشي وترتيب المجلدات ---------- */
