@@ -866,7 +866,7 @@ function zoomify(box){const el=box.querySelector("img.pimg,canvas");if(!el)retur
 /* عارض المصورة بملء الشاشة داخل الموقع: كل صفحات الكتاب متتابعة (تمرير رأسي)، والسحب الأفقي ينقل صفحة،
    وتكبير بالأزرار أو بالقرص، والإغلاق يعيد القارئ إلى صفحة النص المقابلة لآخر صورة. */
 function pFull(b,n0){const N=+b.imgN||0;if(!N)return;let z=1,curN=n0;const ov=document.createElement("div");ov.id="pfull";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","النسخة المصورة بملء الشاشة");ov.dataset.noswipe="1";
- ov.innerHTML=`<div class="pfbar"><button data-f="x" aria-label="إغلاق">✕</button><span class="pfn"></span><span class="sp"></span><button data-f="-" aria-label="تصغير">−</button><button data-f="+" aria-label="تكبير">+</button><button data-f="p" aria-label="الصفحة السابقة">→</button><button data-f="n" aria-label="الصفحة التالية">←</button></div><div class="pfs"><div class="pfin">${Array.from({length:N},(_,i)=>`<div class="pfp" data-n="${i+1}"><span class="pfl">${toAr(i+1)}</span></div>`).join("")}</div></div>`;
+ ov.innerHTML=`<div class="pfbar"><button data-f="x" aria-label="إغلاق">✕</button><button data-f="t" aria-label="عرض النص" title="العودة إلى النص">النص</button><span class="pfn"></span><span class="sp"></span><button data-f="-" aria-label="تصغير">−</button><button data-f="+" aria-label="تكبير">+</button><button data-f="p" aria-label="الصفحة السابقة">→</button><button data-f="n" aria-label="الصفحة التالية">←</button></div><div class="pfs"><div class="pfin">${Array.from({length:N},(_,i)=>`<div class="pfp" data-n="${i+1}"><span class="pfl">${toAr(i+1)}</span></div>`).join("")}</div></div>`;
  document.body.appendChild(ov);document.body.classList.add("pfopen");const sc=ov.querySelector(".pfs"),inn=ov.querySelector(".pfin"),lab=ov.querySelector(".pfn");
  const show=k=>{curN=k;lab.textContent=`صفحة ${toAr(k)} من ${toAr(N)}`};show(n0);
  const load=el=>{if(el.dataset.l)return;el.dataset.l=1;const k=+el.dataset.n;pimgUrl(b,k).then(u=>{const im=new Image();im.alt="الصفحة "+k;im.decoding="async";im.onload=()=>{el.classList.add("ok");el.style.aspectRatio=im.naturalWidth+"/"+im.naturalHeight};im.src=u;el.appendChild(im)}).catch(()=>{el.dataset.l="";el.classList.add("err")})};
@@ -879,11 +879,11 @@ function pFull(b,n0){const N=+b.imgN||0;if(!N)return;let z=1,curN=n0;const ov=do
  const close=()=>{io.disconnect();vis.disconnect();ov.remove();document.body.classList.remove("pfopen");document.removeEventListener("keydown",key,true);try{if(document.fullscreenElement===ov)document.exitFullscreen()}catch(e){}
   const c=cur();if(c&&c.b.id===b.id){const p=textPageFor(b,curN);if(p!==c.p)window.go("#/book/"+b.id+"/"+p,true)}};
  const key=e=>{if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="ArrowLeft"||e.key==="PageDown"){e.preventDefault();go(curN+1)}else if(e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();go(curN-1)}};document.addEventListener("keydown",key,true);
- ov.querySelector(".pfbar").addEventListener("click",e=>{const f=(e.target.closest("[data-f]")||{}).dataset;if(!f||!f.f)return;({x:close,"+":()=>zoom(z+.5),"-":()=>zoom(z-.5),n:()=>go(curN+1),p:()=>go(curN-1)})[f.f]()});
+ ov.querySelector(".pfbar").addEventListener("click",e=>{const f=(e.target.closest("[data-f]")||{}).dataset;if(!f||!f.f)return;({x:close,t:()=>{close();S.pv="text";saveS();LASTREAD=null;route();setTimeout(()=>setFull(true),50)},"+":()=>zoom(z+.5),"-":()=>zoom(z-.5),n:()=>go(curN+1),p:()=>go(curN-1)})[f.f]()});
  let t0=null;sc.addEventListener("touchstart",e=>{t0=e.touches.length===1&&z===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
  sc.addEventListener("touchend",e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0.t<800)go(curN+(dx>0?1:-1));t0=null},{passive:true});
  let last=0;sc.addEventListener("click",e=>{const t=Date.now();if(t-last<320){zoom(z>1?1:2);last=0}else last=t});
- try{if(ov.requestFullscreen&&matchMedia("(pointer:coarse)").matches)ov.requestFullscreen().catch(()=>{})}catch(e){}
+ try{if(ov.requestFullscreen)ov.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch(e){}
  ov.addEventListener("fullscreenchange",()=>{})}
 async function renderPdf(b,p){const box=$("#pdfv");if(!box)return;box.innerHTML='<p class="mut" style="text-align:center;padding:30px 0">جارٍ تحميل الصفحة المصورة…</p>';
  if(b.nomatch&&b.img){ // نسخة مصورة من طبعة أخرى لا تطابق النص: تُتصفح استقلالًا بترتيبها الأصلي، وتُلغى المقابلة صفحةً بصفحة (52119256)
@@ -1092,7 +1092,9 @@ function moreSheet(){const c=cur();if(!c)return;const b=c.b,art=isArt(b),fav=S.f
  <p class="mut" style="margin-top:12px">${esc(b.title)} — ${esc(A(b.authorId).name)}${b.source?"<br>"+esc(b.source):""}${b.license?"<br>"+esc(b.license):""}</p>`)}
 function setFull(on){S.full=on;saveS();document.body.classList.toggle("reading-full",on&&document.body.classList.contains("reading"));
  const fb=$("[data-act=full]");if(fb){fb.innerHTML=svg(on?"exit":"full")+`<span>${on?"خروج":"ملء الشاشة"}</span>`;fb.setAttribute("aria-pressed",on)}
- try{const d=document,el=d.documentElement;if(on&&!d.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(()=>{})}catch(e){}}
+ rfUi();try{const d=document,el=d.documentElement;if(on&&!d.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:"hide"}).catch(()=>{});if(!on&&d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(()=>{})}catch(e){}}
+function rfUi(){let x=document.getElementById("rfx");if(document.body.classList.contains("reading-full")){if(!x){x=document.createElement("button");x.id="rfx";x.type="button";x.setAttribute("aria-label","خروج من ملء الشاشة");x.textContent="✕";x.onclick=()=>setFull(false);document.body.appendChild(x)}}else if(x)x.remove()}
+let rfT=0;document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("reading-full"))return;if(e.clientY>innerHeight-110||e.clientY<70){document.body.classList.add("rf-ui");clearTimeout(rfT);rfT=setTimeout(()=>document.body.classList.remove("rf-ui"),3500)}},{passive:true});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&S.full&&document.body.classList.contains("reading")){S.full=false;saveS();document.body.classList.remove("reading-full");const fb=$("[data-act=full]");if(fb)fb.innerHTML=svg("full")+"<span>ملء الشاشة</span>"}});
 async function vBook(id,p,h){
  const b0=B(id);if(!b0)return view('<p class="note">الكتاب غير موجود.</p>');
@@ -1130,7 +1132,7 @@ async function vBook(id,p,h){
   ${B_("more","more","المزيد")}
   ${B_("full",S.full?"exit":"full",S.full?"خروج":"ملء الشاشة")}
  </nav><button class="pgnb ibsb" data-act="ibs" aria-label="البحث داخل ${art?"المقال":"الكتاب"}" title="البحث داخل ${art?"المقال":"الكتاب"}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="pgnb" data-act="pgnote" aria-label="مفكرة الصفحة" title="مفكرة الصفحة: اكتب ملاحظاتك وفوائدك"><span aria-hidden="true">✎</span></button>`,same);
- document.body.classList.toggle("reading-full",!!S.full);setProg(b,p);
+ document.body.classList.toggle("reading-full",!!S.full);rfUi();setProg(b,p);
  if(scroll){scrWire(b);if(p>1&&!same){const s0=$(`.spg[data-p="${p}"]`);if(s0){const y=s0.getBoundingClientRect().top+scrollY-(S.full?8:96);scrollTo(0,y)}}}
  if(pv!=="text")renderPdf(b,p);if(S.tr)renderTr(b,p);
  paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);if(typeof READLOG!=="undefined")READLOG.track(B(id),p);if(typeof RDASH!=="undefined")RDASH.page(B(id),p);if(typeof GRP!=="undefined")GRP.onPage(B(id),p);
