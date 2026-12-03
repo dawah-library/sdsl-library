@@ -60,4 +60,5 @@ jobs:
           S="$(git log -1 --format='%an|%s')"; case "$S" in sdsl-bot*) python3 tools/notify.py "✅ <b>${{ github.workflow }}</b>: ${S#*|}";; *) echo "لا جديد";; esac
       - name: إشعار عند التعثر
         if: failure()
-        run: python3 tools/notify.py "⚠️ <b>تعثّر: ${{ github.workflow }}</b>"
+        run: |
+          python3 tools/notify.py "⚠️ <b>تعثّر: ${{ github.workflow }}</b>"
