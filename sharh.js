@@ -122,12 +122,13 @@ const SHRH = (() => {
         let cb; try { cb = await loadBook(cv); } catch (e) { continue; } const pr = parasOf(cb.pages);
         segs.forEach(s => items.push({ w, s, u: s.u, text: segText(cb, pr, s), cv })); } }
     if (!items.length || document.getElementById("rb") !== rb) return;
+    { const key = pf.mode + "|" + on.map(w => w.w).join(",") + "|" + items.length; if (rb.dataset.shk === key && rb.querySelector(".shx,.shfn,.shdrop")) return; rb.dataset.shk = key; }  // منع التكرار إذا استُدعي العارض مرتين على الصفحة نفسها
     const units = unitsOf(b.pages).filter(([u]) => +u.split(".")[0] === p), nz = t => norm(t).replace(/\s+/g, "");
     const blocks = [...rb.querySelectorAll("p,h1,h2,h3,h4,li,blockquote,div.verse")];
     const where = u => { const t = (units.find(x => x[0] === u) || [])[1]; if (!t) return null; const k = nz(t).slice(0, 24); return blocks.find(el => nz(el.textContent).includes(k)) || null; };
     // الموضع الدقيق داخل الفقرة (المتون القصيرة تُعرض فقرات مدمجة): بعد آخر كلمات الوحدة، وإلا في آخر الفقرة
     const put = (el, u, html) => { const t = (units.find(x => x[0] === u) || [])[1] || "", ws = t.replace(/[\u064B-\u0652\u0670\u0640]/g, "").split(/\s+/).filter(Boolean), tail = ws.slice(-2).join(" ");
-      const W = [...el.querySelectorAll(".w")].filter(x => !x.closest(".shx,.shfn,.shdrop")), dz = x => x.replace(/[\u064B-\u0652\u0670\u0640]/g, "").trim(), tw2 = ws.slice(-2);
+      const W = [...el.querySelectorAll(".w")].filter(x => !x.closest(".shx,.shfn,.shdrop")), dz = x => x.replace(/[\u064B-\u0652\u0670\u0640]/g, "").trim(), tw2 = ws.slice(-Math.min(6, ws.length));
       if (W.length && tw2.length) { const start = ws.length > 2 ? ws.slice(0, 2) : null;
         for (let i = tw2.length - 1; i < W.length; i++) if (tw2.every((w, j) => dz(W[i - tw2.length + 1 + j].textContent) === w) && (!start || W.slice(Math.max(0, i - ws.length - 2), i).some((x, j, a) => dz(x.textContent) === start[0]))) { W[i].insertAdjacentHTML("afterend", html); return; } }
       if (tail.length >= 3) { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { if (nd.parentElement.closest(".shx,.shfn,.shdrop")) continue; const raw = nd.nodeValue.replace(/[\u064B-\u0652\u0670\u0640]/g, ""); const k = raw.indexOf(tail);
