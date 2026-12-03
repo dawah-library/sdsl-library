@@ -1,1 +1,14 @@
-{"items":[{"id":"p0d9227b8","voice":"gemini:Sadaltager","rate":"-5%"}]}
+{
+ "items": [
+  {
+   "id": "pc64ccc07",
+   "refresh": 1,
+   "voice": "gemini:Iapetus"
+  },
+  {
+   "id": "p0d9227b8",
+   "voice": "gemini:Sadaltager",
+   "rate": "-5%"
+  }
+ ]
+}
