@@ -13,3 +13,4 @@ package-lock.json
 .sharh-report.txt
 .maj-report.txt
 prep-inbox/*.pdf
+_t*.html
