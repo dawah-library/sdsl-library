@@ -32,7 +32,7 @@ async function findItem(id, origin) {
   if (!x) return null;
   let pages = null;
   try { const g = read("data/articles/" + x.f + ".json"); pages = g[id] && g[id].pages; } catch (e) { }
-  return { b: { id, title: x.t, authorId: x.a, topicId: x.tp, date: x.d, type: "article", col: x.col || "dawah", url: x.u }, pages };
+  return { b: { id, title: x.t, authorId: x.a, topicId: x.tp, date: x.d, type: "article", col: x.col || "dawah", url: x.u, fa: x.fa }, pages };
 }
 const SECTIONS = {
   library: ["المكتبة", "كتب مشايخ الدعوة السلفية بمصر، والمكتبة العامة: كتب التراث الإسلامي والمراجع وكتب العلماء والباحثين من خارج الدعوة، للقراءة والبحث."],
@@ -100,6 +100,8 @@ async function build(p, q, base) {
     r.body = `<article><h1>${esc(b.setTitle ? b.title : b.title)}</h1><p><a href="/author/${esc(b.authorId)}">${esc(a.name || "")}</a>${topic(b.topicId).name ? " • " + esc(topic(b.topicId).name) : ""}${lbl ? " • " + esc(lbl) : ""}</p>
 ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Boolean).map(l => `<p>${esc(l)}</p>`).join("\n")}${nav}${toc && pg === 1 ? `<h2>الفهرس</h2><ul>${toc}</ul>` : ""}${art ? "" : relHtml(b)}</article>`;
     r.ld = [r.ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: SITE, item: base }, ...(a.name ? [{ "@type": "ListItem", position: 2, name: a.name, item: base + "author/" + b.authorId }] : []), { "@type": "ListItem", position: a.name ? 3 : 2, name: b.setTitle || b.title, item: base + "book/" + b.id + "/1" }] }];
+    if (art && b.fa && txt) r.ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: { "@type": "Question", name: b.title, acceptedAnswer: { "@type": "Answer", text: cut(txt, 2000), inLanguage: "ar" }, inLanguage: "ar" } });
+    if (!art && b.set && (b.tags || []).includes("tafrigh")) r.ld.push({ "@context": "https://schema.org", "@type": "Course", name: b.setTitle || b.title, description: r.desc, inLanguage: "ar", isAccessibleForFree: true, provider: { "@type": "Organization", name: SITE, url: base }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "online" } });
     return r;
   }
   // المصحف: صفحة لكل سورة بنصها وبياناتها المنظمة (Chapter من كتاب «القرآن الكريم»)
