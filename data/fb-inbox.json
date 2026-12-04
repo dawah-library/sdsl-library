@@ -2037,10 +2037,10 @@
    "wn": 0
   },
   "fb-saidabdelfattahkhairy": {
-   "at": "2026-12-02T15:56:30.839Z",
+   "at": "2026-12-04T13:09:06.896Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 1
+   "wn": 0
   },
   "fb-salemaboghaliy": {
    "wn": 0,
@@ -2085,7 +2085,7 @@
    "lastSeen": "2026-12-04T03:35:41.558Z"
   }
  },
- "wall": "2026-12-04T11:23:59.095Z",
+ "wall": "2026-12-04T13:09:06.896Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2098,6 +2098,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-04T11:23:59.319Z",
- "lastAdded": 1
+ "lastRun": "2026-12-04T13:09:06.967Z",
+ "lastAdded": 0
 }
