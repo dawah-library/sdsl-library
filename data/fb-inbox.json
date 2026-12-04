@@ -2,6 +2,16 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-dashrfalshryf",
+   "k": "p40514142920028",
+   "u": "https://www.facebook.com/d.ashrf.alshryf",
+   "t": 1796373788,
+   "text": "هل يوجد في القررآن الكريم آية واحدة تجيز الإستغاثة بالأموات ؟ د أشرف الشريف\n#قناة_الرحمة #الفضائية_الإسلامية #برامج_إسلامية #دروس_دينية #تلاوات_خاشعة #العلم_الشرعي",
+   "video": true,
+   "shared": true,
+   "at": "2026-12-04T08:57:55.489Z"
+  },
+  {
    "src": "fb-rsaa2l",
    "k": "p57132203254072",
    "u": "https://www.facebook.com/Rsaa2l/posts/pfbid0MckSKoLwcuqnumXxmAGbEgZff2TWoE1ybjHBNQ3Gh3Le9J4Zymn7H8URCFRVdB6vl",
@@ -1790,10 +1800,10 @@
    "wn": 0
   },
   "fb-dashrfalshryf": {
-   "at": "2026-12-02T10:19:04.573Z",
+   "at": "2026-12-04T08:57:55.489Z",
    "n": 1,
-   "lastNew": "2026-12-01T04:33:16.594Z",
-   "lastSeen": "2026-12-02T10:19:04.573Z",
+   "lastNew": "2026-12-04T08:57:55.489Z",
+   "lastSeen": "2026-12-04T08:57:55.489Z",
    "wn": 0
   },
   "fb-dlarmdan": {
@@ -1801,7 +1811,8 @@
    "n": 2,
    "lastNew": "2026-11-29T23:12:35.862Z",
    "lastSeen": "2026-12-02T10:19:21.562Z",
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-zeinkamel101000": {
    "at": "2026-12-02T12:04:38.584Z",
@@ -2054,10 +2065,10 @@
   },
   "fb-mohamedismailabugamil": {
    "wn": 0,
-   "at": "2026-12-02T10:18:38.276Z",
+   "at": "2026-12-04T08:57:38.429Z",
    "n": 1,
    "lastNew": "2026-12-02T10:18:38.276Z",
-   "lastSeen": "2026-12-02T10:18:38.276Z"
+   "lastSeen": "2026-12-04T08:57:38.429Z"
   },
   "fb-ta7tel20": {
    "wn": 0,
@@ -2067,7 +2078,7 @@
    "lastSeen": "2026-12-04T03:35:41.558Z"
   }
  },
- "wall": "2026-12-04T05:21:05.553Z",
+ "wall": "2026-12-04T08:58:11.696Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2080,6 +2091,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-04T07:12:18.845Z",
- "lastAdded": 3
+ "lastRun": "2026-12-04T08:58:11.784Z",
+ "lastAdded": 1
 }
