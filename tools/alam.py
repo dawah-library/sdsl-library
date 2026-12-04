@@ -50,6 +50,7 @@ def norm(s):
 
 def shard_of(key):
     t = key.split()
+    if not t: return "__"
     w = t[1] if len(t) > 1 and t[0] in ("ابو", "ابن", "ام", "بنت") else t[0]
     w = w[2:] if w.startswith("ال") and len(w) > 3 else w
     return (w[:2] if len(w) > 1 else w + "_") if w else "__"
