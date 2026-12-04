@@ -14,7 +14,7 @@ concurrency:
 jobs:
   pts:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 175
     steps:
       - uses: actions/checkout@v4
       - name: بناء التشجير مع النقاط (النموذج يختار أرقام جمل من نص الكتاب فقط، فكل نقطة حرفية)
@@ -23,8 +23,10 @@ jobs:
           TJ_PTS_CACHE: data/tashjir/_pts-cache.json
           BOOK: ${{ inputs.book }}
         run: |
-          set -e
-          python3 tools/tashjir-det.py "$BOOK" --points --out "data/tashjir/$BOOK.json"
+          rc=0
+          timeout 150m python3 tools/tashjir-det.py "$BOOK" --points --out "data/tashjir/$BOOK.json" || rc=$?
+          echo "rc=$rc"
+          if [ "$rc" != "0" ]; then echo "جزئي: يُحفظ الكاش ويُعاد التشغيل ليكمل"; exit 0; fi
           python3 - <<'PY'
           import json,os,datetime
           b=os.environ["BOOK"]; d=json.load(open(f"data/tashjir/{b}.json"))
