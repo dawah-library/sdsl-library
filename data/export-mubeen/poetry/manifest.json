@@ -1,0 +1,313 @@
+{
+ "generated": "2026-12-04",
+ "note": "حزمة استيراد لوكيل مبين. الكتب باقية في مكتبة الدعوة بلا تغيير. النص من turath.io/Shamela للمجلدات tio*، ومن PDF بالـOCR الآلي للكتب p*. tio10860 في الطابور ولم يظهر بعد.",
+ "books": [
+  {
+   "id": "tio26183-v01",
+   "title": "الموازنة بين شعر أبي تمام والبحتري — ج 1",
+   "set": "tio26183",
+   "setTitle": "الموازنة بين شعر أبي تمام والبحتري",
+   "vol": 1,
+   "author": "أبو القاسم الآمدي",
+   "authorDied": null,
+   "pages": 564,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 26183)",
+   "pdfSrc": {
+    "tio": 26183,
+    "root": "الأدب والبلاغة/الموازنة بين شعر أبي تمام والبحتري - الآمدي - ط المعارف 1-3",
+    "files": [
+     "00_mwshabbu.pdf|الغلاف",
+     "01_mwshabbu.pdf",
+     "02_mwshabbu.pdf",
+     "03_mwshabbu.pdf"
+    ],
+    "vol": "1"
+   },
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio26183-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio26183-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio26183-v01/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio26183-v02",
+   "title": "الموازنة بين شعر أبي تمام والبحتري — ج 2",
+   "set": "tio26183",
+   "setTitle": "الموازنة بين شعر أبي تمام والبحتري",
+   "vol": 2,
+   "author": "أبو القاسم الآمدي",
+   "authorDied": null,
+   "pages": 367,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 26183)",
+   "pdfSrc": {
+    "tio": 26183,
+    "root": "الأدب والبلاغة/الموازنة بين شعر أبي تمام والبحتري - الآمدي - ط المعارف 1-3",
+    "files": [
+     "00_mwshabbu.pdf|الغلاف",
+     "01_mwshabbu.pdf",
+     "02_mwshabbu.pdf",
+     "03_mwshabbu.pdf"
+    ],
+    "vol": "2"
+   },
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio26183-v02.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio26183-v02.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio26183-v02/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio26183-v03",
+   "title": "الموازنة بين شعر أبي تمام والبحتري — ج 3",
+   "set": "tio26183",
+   "setTitle": "الموازنة بين شعر أبي تمام والبحتري",
+   "vol": 3,
+   "author": "أبو القاسم الآمدي",
+   "authorDied": null,
+   "pages": 705,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 26183)",
+   "pdfSrc": {
+    "tio": 26183,
+    "root": "الأدب والبلاغة/الموازنة بين شعر أبي تمام والبحتري - الآمدي - ط المعارف 1-3",
+    "files": [
+     "00_mwshabbu.pdf|الغلاف",
+     "01_mwshabbu.pdf",
+     "02_mwshabbu.pdf",
+     "03_mwshabbu.pdf"
+    ],
+    "vol": "3"
+   },
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio26183-v03.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio26183-v03.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio26183-v03/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio489-v01",
+   "title": "الوساطة بين المتنبي وخصومه ونقد شعره — ج 1",
+   "set": "tio489",
+   "setTitle": "الوساطة بين المتنبي وخصومه ونقد شعره",
+   "vol": 1,
+   "author": "القاضي علي بن عبد العزيز الجرجاني",
+   "authorDied": null,
+   "pages": 477,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 489)",
+   "pdfSrc": {
+    "tio": 489,
+    "root": "الأدب والبلاغة/الوساطة بين المتنبي وخصومه - الجرجاني - ت إبراهيم والبجاوي - ط الحلبي",
+    "files": [
+     "wsmtkh.pdf"
+    ],
+    "vol": "1"
+   },
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio489-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio489-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio489-v01/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio23785-v01",
+   "title": "الشعر والشعراء — ج 1",
+   "set": "tio23785",
+   "setTitle": "الشعر والشعراء",
+   "vol": 1,
+   "author": "ابن قتيبة",
+   "authorDied": 276,
+   "pages": 529,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 23785)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio23785-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio23785-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio23785-v01/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio23785-v02",
+   "title": "الشعر والشعراء — ج 2",
+   "set": "tio23785",
+   "setTitle": "الشعر والشعراء",
+   "vol": 2,
+   "author": "ابن قتيبة",
+   "authorDied": 276,
+   "pages": 479,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 23785)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio23785-v02.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio23785-v02.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio23785-v02/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio6738-v01",
+   "title": "طبقات فحول الشعراء — ج 1",
+   "set": "tio6738",
+   "setTitle": "طبقات فحول الشعراء",
+   "vol": 1,
+   "author": "ابن سلام الجمحي",
+   "authorDied": null,
+   "pages": 288,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 6738)",
+   "pdfSrc": {
+    "tio": 6738,
+    "root": "التراجم والطبقات/طبقات فحول الشعراء - ابن سلام - ت شاكر  1-2",
+    "files": [
+     "82388.pdf"
+    ],
+    "vol": "1"
+   },
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio6738-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio6738-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio6738-v01/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "tio6738-v02",
+   "title": "طبقات فحول الشعراء — ج 2",
+   "set": "tio6738",
+   "setTitle": "طبقات فحول الشعراء",
+   "vol": 2,
+   "author": "ابن سلام الجمحي",
+   "authorDied": null,
+   "pages": 484,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "poetry"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 6738)",
+   "pdfSrc": {
+    "tio": 6738,
+    "root": "التراجم والطبقات/طبقات فحول الشعراء - ابن سلام - ت شاكر  1-2",
+    "files": [
+     "82388.pdf"
+    ],
+    "vol": "2"
+   },
+   "pdfOnR2": false,
+   "status": "نص المكتبة الشاملة عبر turath.io",
+   "textPath": "vols/tio6738-v02.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio6738-v02.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio6738-v02/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "p172e4efa",
+   "title": "ميزان الذهب في صناعة شعر العرب",
+   "set": null,
+   "setTitle": null,
+   "vol": null,
+   "author": "أحمد الهاشمي",
+   "authorDied": null,
+   "pages": 154,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "arud-course",
+    "poetry"
+   ],
+   "source": "نص محوَّل بالذكاء الاصطناعي من نسخة مصورة، يُرجى الإبلاغ عن أي خطأ",
+   "pdfSrc": null,
+   "pdfOnR2": true,
+   "status": "نص آلي",
+   "textPath": "data/books/p172e4efa.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/data/books/p172e4efa.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/p172e4efa/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "pfa9403b7",
+   "title": "كن شاعرًا: طريقة جديدة وميسرة لتعلم أوزان الشعر العربي",
+   "set": null,
+   "setTitle": null,
+   "vol": null,
+   "author": "سليمان بن ناصر العبودي وعثمان بن عبد الله العمودي",
+   "authorDied": null,
+   "pages": 195,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "arud-course",
+    "poetry"
+   ],
+   "source": "نص محوَّل بالذكاء الاصطناعي من نسخة مصورة، يُرجى الإبلاغ عن أي خطأ",
+   "pdfSrc": null,
+   "pdfOnR2": true,
+   "status": "نص آلي",
+   "textPath": "data/books/pfa9403b7.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/data/books/pfa9403b7.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/pfa9403b7/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "p8c82c625",
+   "title": "قلادة الأديب: مختارات شعرية من العصور الأولى",
+   "set": null,
+   "setTitle": null,
+   "vol": null,
+   "author": "سليمان بن ناصر العبودي وعثمان بن عبد الله العمودي",
+   "authorDied": null,
+   "pages": 196,
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "arud-course",
+    "poetry"
+   ],
+   "source": "نص محوَّل آليًا من نسخة مصورة، يحتاج مراجعة",
+   "pdfSrc": null,
+   "pdfOnR2": true,
+   "status": "نص آلي",
+   "textPath": "data/books/p8c82c625.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/data/books/p8c82c625.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/p8c82c625/1",
+   "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  }
+ ]
+}
