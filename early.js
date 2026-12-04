@@ -9,12 +9,10 @@ rs.then(function(){return window.caches?caches.keys().then(function(k){return Pr
 
 /* زر «تحديث الموقع» في التذييل (٤ ديسمبر ٢٠٢٦، أمر المالك 59741617): يمسح كاش قشرة الواجهة (sdsl-v*) ويلغي عامل الخدمة ثم يعيد التحميل لأحدث نسخة.
    لا يمس تسجيل الدخول (localStorage) ولا التقدم ولا كتب «دون إنترنت» (sdsl-data وكاشات الكتب) */
-(function(){function ver(){var els=[document.getElementById("fupv"),document.getElementById("fupv2")];if(!window.caches)return;caches.keys().then(function(k){var v=k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).sort(function(a,b){return a.slice(6)-b.slice(6)}).pop();els.forEach(function(el){if(el)el.textContent=v?v.replace("sdsl-",""):""})}).catch(function(){})}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#fupd,#fupd2");if(!b)return;b.disabled=true;b.textContent="يجري التحديث…";
+(function(){function ver(){var els=[document.getElementById("fupv"),document.getElementById("fupv2"),document.getElementById("fupv3")];if(!window.caches)return;caches.keys().then(function(k){var v=k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).sort(function(a,b){return a.slice(6)-b.slice(6)}).pop();var set=function(t){els.forEach(function(el){if(el)el.textContent=t})};if(v)set(v.replace("sdsl-",""));else fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/sdsl-(v\d+)/.exec(t);set(m?m[1]:"")}).catch(function(){})}).catch(function(){})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#fupd,#fupd2,#fupd3");if(!b)return;b.disabled=true;if(b.id!=="fupd3")b.textContent="يجري التحديث…";else b.style.opacity=".5";
 var go=function(){var u=new URL(location.href);u.searchParams.set("_r",Date.now());location.replace(u.pathname+u.search+u.hash)};
 var rs=navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):Promise.resolve();
 rs.catch(function(){}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).map(function(x){return caches.delete(x)}))}):0}).catch(function(){}).then(go)});
-ver();setInterval(ver,15000)})();
+ver();document.addEventListener("DOMContentLoaded",ver);window.addEventListener("load",ver);setInterval(ver,15000)})();
 
-/* شريط التحديث أعلى الرئيسة فقط (59809826) */
-(function(){function t(){var b=document.getElementById("updbar");if(b)b.hidden=!(location.pathname==="/"||location.pathname==="/index.html")}setInterval(t,600);document.addEventListener("DOMContentLoaded",t)})();
