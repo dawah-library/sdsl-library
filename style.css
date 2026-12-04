@@ -2686,3 +2686,4 @@ footer .fupd{margin:8px 0}footer .fupd .btn{font-size:.85em;padding:4px 12px}foo
  body.reading #ibsbar{bottom:calc(92px + env(safe-area-inset-bottom))}
  body.reading #app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 }
+#updbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 8px;background:var(--bg);border-bottom:1px solid var(--line)}#updbar[hidden]{display:none}#updbar .btn{font-size:.82rem;padding:3px 12px}#updbar small{font-size:.7rem;opacity:.7}
