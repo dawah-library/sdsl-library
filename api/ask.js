@@ -175,6 +175,17 @@ async function sttGemini(b64, mime, hint) {
   }
   return "";
 }
+// البحث الصوتي أولًا عبر Groq Whisper (turbo: حصة نموذج مستقلة عن whisper-large-v3 المخصص لتفريغ الدروس)، بسقف صغير: مقطع قصير فقط
+// (≈٣٠ ث: حدّ حجم) وميزانية يومية تقريبية لكل عامل؛ ما زاد أو فشل يرجع إلى Gemini. الحد لكل زائر في الساعة يطبّقه limited().
+const STT_GROQ_MAX_B64 = 640e3, STT_DAY = { d: "", n: 0 };
+async function sttGroq(b64, mime) {
+  const keys = [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2].map(x => String(x || "").trim()).filter(Boolean); if (!keys.length || b64.length > STT_GROQ_MAX_B64) return "";
+  const day = new Date().toISOString().slice(0, 10); if (STT_DAY.d !== day) { STT_DAY.d = day; STT_DAY.n = 0; } if (STT_DAY.n >= +(process.env.STT_GROQ_DAY || 400)) return "";
+  STT_DAY.n++;
+  const ext = /mp4|m4a|aac/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : /wav/.test(mime) ? "wav" : /mpeg|mp3/.test(mime) ? "mp3" : "webm";
+  const fd = new FormData(); fd.append("file", new Blob([Buffer.from(b64, "base64")], { type: mime }), "a." + ext); fd.append("model", process.env.STT_GROQ_MODEL || "whisper-large-v3-turbo"); fd.append("language", "ar"); fd.append("response_format", "json"); fd.append("temperature", "0");
+  try { const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { authorization: "Bearer " + keys[0] }, body: fd, signal: AbortSignal.timeout(20000) }); if (!r.ok) return ""; const j = await r.json(); return String(j.text || "").trim(); } catch (e) { return ""; }
+}
 // المصادر الخارجية: بحث Google المؤسَّس وقراءة الروابط (Gemini) مقصورًا على المواقع التي اختارها العضو أو أذنت بها الإدارة
 async function webContext(q, web, cfg) {
   if (!process.env.GEMINI_API_KEY || !q) return "";
@@ -212,10 +223,10 @@ module.exports = async (req, res) => {
   if (body.op === "stt") {  // البحث الصوتي وأسئلة المساعد المسجلة
     const u0 = await userFrom(req), p0 = await profileOf(req, u0), ip = String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || "ip").split(",")[0];
     if (!allowed(cfg, "stt", p0, "ask_vision")) return res.status(403).json({ error: "التفريغ الصوتي غير متاح." });
-    if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "لم يُضبط مفتاح التفريغ." });
+    if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) return res.status(503).json({ error: "لم يُضبط مفتاح التفريغ." });
     if (typeof body.audio !== "string" || body.audio.length > 14e6 || !/^audio\/|^video\/webm/.test(String(body.mime))) return res.status(400).json({ error: "ملف صوتي غير صالح (الحد نحو ١٠ ميجابايت)." });
     if (limited("stt:" + (u0 ? u0.id : ip), true)) return res.status(429).json({ error: "كثرت الطلبات، حاول بعد قليل." });
-    const text = await sttGemini(body.audio, body.mime, body.hint).catch(() => "");
+    const text = (await sttGroq(body.audio, String(body.mime)).catch(() => "")) || (process.env.GEMINI_API_KEY ? await sttGemini(body.audio, body.mime, body.hint).catch(() => "") : "");
     return res.status(text ? 200 : 502).json(text ? { text } : { error: "تعذّر التفريغ" });
   }
   if (body.op === "learn") {  // العقل المتعلّم: السؤال والجواب والتقييم بلا هوية العضو (tools/brain.py يتعلم منها)
