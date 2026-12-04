@@ -2,6 +2,23 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-rsaa2l",
+   "k": "p57132203254072",
+   "u": "https://www.facebook.com/Rsaa2l/posts/pfbid0MckSKoLwcuqnumXxmAGbEgZff2TWoE1ybjHBNQ3Gh3Le9J4Zymn7H8URCFRVdB6vl",
+   "t": 1796358400,
+   "text": "ورد اليوم الجمعة\nولا تنسوا قراءة سورة الكهف وكثرة الصلاة على النبي صلى الله عليه وسلم 🤍",
+   "at": "2026-12-04T07:08:10.126Z"
+  },
+  {
+   "src": "fb-samhmhmdbsywny",
+   "k": "p88583280785520",
+   "u": "https://www.facebook.com/samh.mhmd.bsywny",
+   "t": 1796337882,
+   "text": "ما فيش دعوة بتضيع | م. سامح بسيوني\n#بصائر\n#إذاعة_هداية\n#سامح_بسيوني",
+   "video": true,
+   "at": "2026-12-04T07:07:26.982Z"
+  },
+  {
    "src": "fb-ta7tel20",
    "k": "p10801751064919",
    "u": "https://www.facebook.com/ta7tel20/posts/pfbid0Ty7eXQ4m1X695mSKei1uTk43TQ5itNKqSHkJBbTEMojTmVDMNVttCqrBFahd44RGl",
@@ -17,6 +34,15 @@
    "text": "#الرفق_أسلوب_حياة٢",
    "video": true,
    "at": "2026-12-03T21:12:01.429Z"
+  },
+  {
+   "src": "fb-yasserborhamy",
+   "k": "p30889461736693",
+   "u": "https://www.facebook.com/yasserborhamy",
+   "t": 1796297414,
+   "text": "حقيقة نصرة الإسلام والعمل له | د. ياسر برهامي",
+   "video": true,
+   "at": "2026-12-04T07:06:44.101Z"
   },
   {
    "src": "fb-abdalrahmansoliman568",
@@ -1733,33 +1759,33 @@
  ],
  "st": {
   "fb-salafiacall": {
-   "at": "2026-12-02T08:31:25.190Z",
+   "at": "2026-12-04T07:06:27.061Z",
    "n": 1,
    "lastNew": "2026-11-26T10:14:36.161Z",
-   "lastSeen": "2026-12-02T08:31:25.190Z",
+   "lastSeen": "2026-12-04T07:06:27.061Z",
    "wn": 0
   },
   "fb-yasserborhamy": {
-   "at": "2026-12-02T08:31:42.511Z",
-   "n": 4,
-   "lastNew": "2026-12-02T08:31:42.511Z",
-   "lastSeen": "2026-12-02T08:31:42.511Z",
+   "at": "2026-12-04T07:06:44.101Z",
+   "n": 1,
+   "lastNew": "2026-12-04T07:06:44.101Z",
+   "lastSeen": "2026-12-04T07:06:44.101Z",
    "wn": 0
   },
   "fb-100010404454280": {
-   "at": "2026-12-02T08:32:07.535Z",
+   "at": "2026-12-04T07:07:09.317Z",
    "n": 0,
    "wn": 0
   },
   "fb-samhmhmdbsywny": {
-   "at": "2026-12-02T08:32:24.733Z",
+   "at": "2026-12-04T07:07:26.982Z",
    "n": 1,
-   "lastNew": "2026-12-02T08:32:24.733Z",
-   "lastSeen": "2026-12-02T08:32:24.733Z",
+   "lastNew": "2026-12-04T07:07:26.982Z",
+   "lastSeen": "2026-12-04T07:07:26.982Z",
    "wn": 0
   },
   "fb-ywnsmkhywn152345": {
-   "at": "2026-12-02T08:32:50.474Z",
+   "at": "2026-12-04T07:07:53.028Z",
    "n": 0,
    "wn": 0
   },
@@ -2021,10 +2047,10 @@
   },
   "fb-rsaa2l": {
    "wn": 0,
-   "at": "2026-12-02T08:33:07.468Z",
+   "at": "2026-12-04T07:08:10.126Z",
    "n": 1,
-   "lastNew": "2026-12-02T08:33:07.468Z",
-   "lastSeen": "2026-12-02T08:33:07.468Z"
+   "lastNew": "2026-12-04T07:08:10.126Z",
+   "lastSeen": "2026-12-04T07:08:10.126Z"
   },
   "fb-mohamedismailabugamil": {
    "wn": 0,
@@ -2054,6 +2080,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-04T05:21:05.622Z",
- "lastAdded": 0
+ "lastRun": "2026-12-04T07:08:22.193Z",
+ "lastAdded": 3
 }
