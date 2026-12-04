@@ -1675,7 +1675,7 @@ details.qh summary{cursor:pointer;color:var(--gold,#b88a2e)}details.qh p{margin:
 /* صانع الفيديو: النص الكامل في خانة واحدة (المرحلة ٦) */
 .vscript{width:100%;min-height:50vh;line-height:2;font-size:1.02rem;font-family:Amiri,"Traditional Arabic",serif}
 /* المرحلة ٧ (إكمال): الشاشة الأولى لا يظهر فيها إلا الاسم والشعار والدخول واللغة والرئيسية والبطاقات */
-body.phome #ticker,body.phome .top .megab,body.phome .top a[href="#/favs"],body.phome .top .hq,body.phome .top .shareb,body.phome .top [data-act=theme],body.phome #side{display:none!important}
+body.phome #ticker,body.phome .top .megab,body.phome .top a[href="#/favs"],body.phome .top .hq,body.phome .top .shareb,body.phome .top [data-act=theme],body.phome .nonexist{display:none!important}@media(min-width:1100px){body.phome #side{display:none!important}}
 body.phome .top .backb{display:none!important}
 .popts{display:flex;justify-content:center;gap:6px;margin-top:8px}.popts .btn{min-width:auto}
 /* مكتبة الدعوة السلفية الأبرز: أكبر وبإطار ذهبي */
