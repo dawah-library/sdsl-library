@@ -76,8 +76,8 @@ def keys(role="bulk"):
     # المفتاح الأول (GEMINI_API_KEY) محجوز للموقع الحي (دردشة الزوار عبر Pages) ولا يدخل أي دور Actions —
     # كانت مهام الكتب تصله فتستنفد حصته على دردشة الزوار (توجيه المالك ٤ ديسمبر ٢٠٢٦، تنفيذًا لقياس تزاحم المفاتيح).
     # SITE_KEYS=0 يلغي الحجز.
-    try: _site = int(os.environ.get("SITE_KEYS", "1") or 0)
-    except ValueError: _site = 1
+    try: _site = int(os.environ.get("SITE_KEYS", "0") or 0)  # ٤ ديسمبر ٢٠٢٦ (56783006): الدردشة مؤجلة حتى الإعلان فالمفتاح الأول يدخل الأدوار؛ أعد 1 مع data/switches.json ask=true قبل الإعلان
+    except ValueError: _site = 0
     if _site and len(ks) > 5: ks = ks[_site:]
     d = _dev_n(len(ks))
     if role == "dev": return ks[:d] + _rot(ks[d:])
