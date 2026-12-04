@@ -110,7 +110,7 @@ def run(todo, apply):
         while i < len(todo) and len(part) < 16 and size < 4500:  # دفعات أصغر: الرد المشكول نحو ضعف النص، والطويل كان يُقطع
             part.append(todo[i]); size += len(head_tail(todo[i][2])[0]); i += 1
         try:
-            import catt_engine  # CATT-EO أولًا (مجاني)؛ ما رُفض حرفيًّا أو تعذّر يمضي إلى Gemini
+            import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني، توجيه المالك 56775911)؛ ما رُفض حرفيًّا أو تعذّر يُدرج في المرفوضات ولا يمضي إلى Gemini
             if catt_engine.enabled():
                 hs = [head_tail(v)[0] for _, _, v in part]
                 co = catt_engine.diacritize_lines(hs)
@@ -126,20 +126,9 @@ def run(todo, apply):
                         apply(None, None, None); continue
         except ImportError:
             pass
-        r = gemini(PROMPT.format(items="\n".join(json.dumps({(t + ":" + k): head_tail(v)[0]}, ensure_ascii=False) for t, k, v in part)))
-        if r is None: return None if not ok else (ok, bad, False)
-        if isinstance(r, list):  # بعض النماذج تعيد قائمة كائنات بدل كائن واحد
-            rr = {}
-            for o in r:
-                if isinstance(o, dict): rr.update(o)
-            r = rr
-        if not isinstance(r, dict): r = {}
+        # لا إنتاج عبر Gemini (توجيه المالك 56775911، ٤ ديسمبر ٢٠٢٦): ما لم يقبله CATT يُدرج في المرفوضات للمراجعة البشرية
         for t, k, v in part:
-            nv = r.get(t + ":" + k)
-            h, tail = head_tail(v)
-            if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
-                apply(t, k, nv + tail); ok += 1
-            else: bad.append(t + ":" + k)
+            bad.append(t + ":" + k)
         apply(None, None, None)  # حفظ بعد كل دفعة
     return ok, bad, True
 

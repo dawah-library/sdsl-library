@@ -19,7 +19,7 @@ CH = 50
 T0 = time.time()
 MAXMIN = float(os.environ.get("TK_MAX_MIN", "300"))
 from gkeys import keys as _gkeys  # noqa: E402  (tools/gkeys.py)
-GKEYS = _gkeys("bulk")
+GKEYS = _gkeys("review")  # دور Gemini الوحيد هنا صار مراجعة صحة التشكيل (توجيه المالك 56775911، ٤ ديسمبر ٢٠٢٦) فتأخذ حصة التدقيق المحجوزة
 GMODEL = os.environ.get("TK_GEMINI_MODEL", "gemini-flash-latest")
 PRO = os.environ.get("TK_PRO_MODEL", "gemini-pro-latest")
 G2 = os.environ.get("TK_GEMINI_FALLBACK", "gemini-3.8-flash")  # بديل بحصة مستقلة إذا نفدت حصة النموذج الأساسي في كل المفاتيح
@@ -253,7 +253,7 @@ def tashkeel_page(src, slot):
     """يشكّل صفحة ويدققها؛ يعيد (النص المشكول، المحرك، المدقق) أو None."""
     first, m1 = None, GMODEL
     try:
-        import catt_engine  # CATT-EO أولًا (مجاني بلا حصة)؛ Gemini احتياط إن غاب أو فشل
+        import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني بلا حصة، توجيه المالك 56775911)؛ وGemini للمراجعة فقط
         if catt_engine.enabled():
             first = catt_engine.diacritize_text(src)
             if first is not None:
@@ -261,13 +261,11 @@ def tashkeel_page(src, slot):
                 STATS["catt"] = STATS.get("catt", 0) + 1
     except ImportError:
         pass
-    if first is None and GKEYS:
-        first, m1 = call("g", P1 + src, slot), GMODEL
-    if first is None and GHM:
+    if first is None and GHM:  # لا إنتاج عبر Gemini (56775911): الإنتاج لـ CATT-EO وحده؛ وGemini للمراجعة فقط
         first, m1 = call("ghm", P1 + src), GHM_MODEL
     if first is None:
         return None
-    STATS["gemini"] += 1
+    if m1 != "CATT-EO": STATS["gemini"] += 1
     d1, r1 = transfer(src, clean_out(first))
     if r1 < 0.8:
         log("  تطابق ضعيف بعد التشكيل (%.0f%%)" % (r1 * 100))
