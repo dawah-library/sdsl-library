@@ -9,17 +9,91 @@
 المخرج: vols/nawawiburhami-vNN.json (١٩ مجلدًا) وسجلاتها في data/catalog.json. يُعاد تشغيله بعد كل `minhaj-audit.py --fix` (مجلد تفريغ جديد).
 الاستعمال: python3 tools/minhaj-book.py
 """
-import contextlib, datetime, importlib.util, io, json, os, re, sys, collections
+import bisect, contextlib, datetime, importlib.util, io, json, os, re, sys, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
 sp = importlib.util.spec_from_file_location("ma", os.path.join(ROOT, "tools", "minhaj-audit.py"))
 ma = importlib.util.module_from_spec(sp); sp.loader.exec_module(ma)
 SET = "nawawiburhami"
-SETTITLE = "شرح كتاب المنهاج للنووي على صحيح مسلم — بتعليقات الشيخ ياسر برهامي"
+SETTITLE = "شرح المنهاج"
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 NUM = re.compile(r"^\s*(?:[\(\[]?\s*[0-9٠-٩]{1,3}\s*[\)\]]|[0-9٠-٩]{1,3}\s*\(\))\s*[-–:]?\s*")
 SPK = re.compile(r"^\[(?:المحقّ?ق|الشارح|الشرح|المصنف|المؤلف|المشار إليه|تعليق)\]\s*:\s*")
+
+
+STOP = set("صلي الله عليه وسلم رضي عنه عنها عنهما تعالي عز وجل سبحانه".split())
+HEADB = re.compile(r"^\s*#+\s*\(?\s*((?:باب|كتاب).*?)\)?\s*$")
+MBAB = re.compile(r"^\s*#\s*\[?\s*(بَ?ا?بٌ?.*?)\]?\s*$")
+
+
+def nw(t):
+    return ["بن" if w == "ابن" else w for w in ma.norm_words(t) if w not in STOP]
+
+
+def mclean(p):  # صفحة من صحيح مسلم (حديث واحد) بلا حواشي طبعتها
+    return re.sub(r"\s*\(\^[\d٠-٩]+\)", "", re.split(r"^\s*_{4,}\s*$", p or "", flags=re.M)[0]).strip()
+
+
+def align_muslim(W, M, heads):
+    """موضع كل حديث من صحيح مسلم في سيل كلمات النووي.
+    المراسي: (أ) «قوله …» في شرح النووي وكلماتها الثلاث المتتالية في حديث بعينه (نادرة: في ٤٠ حديثًا فأقل)،
+    (ب) عناوين أبواب النووي «# (باب …)» وما يطابقها من أبواب صحيح مسلم (وزنها أكبر).
+    ثم أثقل سلسلة متزايدة في الاتجاهين (شجرة فنويك)، ويوضع كل حديث قبل أول مرساة لحديثه أو لما بعده."""
+    MW = [nw(mclean(p)) for p in M]
+    G = collections.defaultdict(set)
+    for h, ws in enumerate(MW):
+        for k in range(len(ws) - 2): G[(ws[k], ws[k + 1], ws[k + 2])].add(h)
+    pairs = []
+    for i, w in enumerate(W):
+        if w not in ("قوله", "وقوله"): continue
+        lem = [x for x in W[i + 1:i + 14] if x not in STOP][:6]
+        cand = set()
+        for o in range(4):
+            g = tuple(lem[o:o + 3])
+            if len(g) == 3 and 0 < len(G.get(g, ())) <= 40: cand |= G[g]
+        pairs += [(i, h, 1) for h in cand]
+    MB = [(h, set(nw(l.lstrip("# ["))[:12])) for h, p in enumerate(M) for l in p.split("\n") if l.startswith("#")]
+    for i, tw in heads:
+        s = set(tw[:12])
+        for h, t2 in MB:
+            if s and len(s & t2) / len(s | t2) >= 0.6: pairs.append((i, h, 6))
+    pairs.sort()
+    N = len(M) + 1; T = [(0, -1)] * (N + 1); best = [0] * len(pairs); prev = [-1] * len(pairs)
+    def q(h):
+        r = (0, -1); h += 1
+        while h > 0: r = max(r, T[h]); h -= h & -h
+        return r
+    def upd(h, v):
+        h += 1
+        while h <= N: T[h] = max(T[h], v); h += h & -h
+    j = 0
+    while j < len(pairs):  # المراسي في موضع واحد تُحسب قبل التحديث (لا يُختار منها اثنان)
+        k = j
+        while k < len(pairs) and pairs[k][0] == pairs[j][0]: k += 1
+        for t in range(j, k):
+            b, pr = q(pairs[t][1]); best[t] = b + pairs[t][2]; prev[t] = pr
+        for t in range(j, k): upd(pairs[t][1], (best[t], t))
+        j = k
+    t = max(range(len(pairs)), key=lambda x: best[x]) if pairs else -1
+    ch = []
+    while t >= 0: ch.append(pairs[t]); t = prev[t]
+    ch.reverse()
+    return ch
+
+
+def hblock(p):
+    """حديث من صحيح مسلم: العناوين عناوين (كتاب/باب)، والنص سطور متن «%% »، ورقمه بين معقوفين لئلا يلتبس برقم الحاشية."""
+    out = []
+    for l in mclean(p).split("\n"):
+        l = l.strip()
+        if not l: continue
+        if l.startswith("#"):
+            t = l.lstrip("# ").strip()
+            out.append(("# " if re.match(r"^كِ?تَ?ا?بُ?", t) and not MBAB.match(l) else "## ") + t)
+        else:
+            out.append("%% " + re.sub(r"\(\s*([\d٠-٩]+)\s*\)", r"[\1]", l))
+    return "\n".join(out)
 
 
 def clean(t):
@@ -34,15 +108,17 @@ def main():
     sys.argv = argv
     W, POS, idx, P = ma.nawawi_stream()
     # سيل الكلمات نفسه بمواضعه في النص الخام: (مجلد، صفحة، سطر، نهاية الكلمة)
-    RAW, BOOKS = [], {}
+    RAW, BOOKS, heads = [], {}, []
     for v in P["matn"]:
         f = os.path.join(ROOT, "vols", v + ".json")
         bk = json.load(open(f, encoding="utf-8")); BOOKS[v] = bk
         for pi, pg in enumerate(bk["pages"]):
             body = ma.body_of(pg)
             for li, line in enumerate(body.split("\n")):
+                hm = HEADB.match(line)
+                if hm and ma.norm_words(line): heads.append((len(RAW), nw(hm.group(1))))
                 for m in re.finditer(r"\S+", line):
-                    for _ in ma.norm_words(m.group()): RAW.append((v, pi, li, m.end()))
+                    for _ in ma.norm_words(m.group()): RAW.append((v, pi, li, m.end(), m.start()))
     assert len(RAW) == len(W), (len(RAW), len(W))
     uend = {}
     for i, pu in enumerate(POS): uend[pu] = i
@@ -72,33 +148,78 @@ def main():
     notes.sort(key=lambda x: x[0])
     perpage = collections.defaultdict(list)
     for pos, txt, vb in notes: perpage[RAW[pos][:2]].append((pos, txt))
+    # أحاديث صحيح مسلم بأسانيدها في مواضعها من شرح النووي
+    M = json.load(open(os.path.join(D, "books", "muslim.json"), encoding="utf-8"))["pages"]
+    ch = align_muslim(W, M, heads)
+    hpos = {i for i, _, wt in ch if wt > 1}
+    ins_i = [c[0] for c in ch]; ins_h = [c[1] for c in ch]
+    hins = collections.defaultdict(list)  # (مجلد، صفحة، سطر) ← [(الإزاحة، الحديث، يحذف العنوان)]
+    last = None
+    for h in range(len(M)):
+        if not mclean(M[h]): continue
+        k = bisect.bisect_left(ins_h, h)
+        if k < len(ins_i):
+            i = ins_i[k]; v, pi, li, _e, st = RAW[i]
+            if i in hpos: hins[(v, pi, li)].append((0, h, True))
+            else: hins[(v, pi, li)].append((st, h, False))
+        else: hins["end"].append((None, h, False))
+    json.dump({"note": "موضع كل حديث من صحيح مسلم (رقم صفحته في data/books/muslim.json) في نص النووي: المجلد والصفحة — tools/minhaj-book.py",
+               "map": [[h + 1, v, pi + 1] for (v, pi, li), xs in sorted((k, x) for k, x in hins.items() if k != "end") for _, h, _d in xs]},
+              open(os.path.join(D, "shp", "nawawimuslim", "muslim-map.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     cat = json.load(open(os.path.join(D, "catalog.json"), encoding="utf-8"))
     src = {b["id"]: b for b in cat["books"] if b.get("set") == "nawawimuslim"}
     stats = {}; new = []
     vols = [v for v in P["matn"] if sum(len(x or "") for x in BOOKS[v]["pages"]) >= 50]  # «المقدمة» في نسخة المكتبة صفحة فارغة: لا تُنسخ
+    hpages = {(v, pi) for k in hins if k != "end" for v, pi, _ in [k]}
     for v in vols:
-        bk = BOOKS[v]; pages = list(bk["pages"]); cnt = 0
+        bk = BOOKS[v]; pages = list(bk["pages"]); cnt = 0; toc = []
+        endv = v == vols[-1]
         for pi in range(len(pages)):
-            L = perpage.get((v, pi))
-            if not L: continue
-            lines = pages[pi].split("\n"); fns = []
-            ins = collections.defaultdict(list)
+            L = perpage.get((v, pi), [])
+            HL = {li: xs for (vv, pp, li), xs in hins.items() if vv == v and pp == pi} if (v, pi) in hpages else {}
+            if endv and pi == len(pages) - 1 and hins.get("end"): HL = dict(HL); HL[10 ** 6] = hins["end"]
+            if not L and not HL: continue
+            body = ma.body_of(pages[pi]).rstrip("\n")
+            lines = body.split("\n"); fns = []
+            ed = collections.defaultdict(list)  # السطر ← [(الإزاحة، الترتيب، النوع، الحمولة)]
             for n, (pos, txt) in enumerate(L, 1):
-                _, _, li, end = RAW[pos]; ins[li].append((end, n)); fns.append("(%s) %s" % (str(n).translate(AR), txt))
-            for li, xs in ins.items():
-                ln = lines[li]
-                for end, n in sorted(xs, reverse=True): ln = ln[:end] + " (%s)" % str(n).translate(AR) + ln[end:]
+                _, _, li, end, _s = RAW[pos]; ed[li].append((end, 1, "fn", n)); fns.append("(%s) %s" % (str(n).translate(AR), txt))
+            for li, xs in HL.items():
+                for off, h, drop in xs:
+                    li2 = min(li, len(lines) - 1)
+                    ed[li2].append((len(lines[li2]) if off is None else off, 0, "drop" if drop else "h", h))
+            for li, xs in ed.items():
+                ln = lines[li]; xs.sort(key=lambda x: (x[0], x[1]))
+                if any(x[2] == "fn" for x in xs): xs = [(o, r, "h" if k == "drop" else k, val) for o, r, k, val in xs]  # على العنوان رقم تعليق: يبقى العنوان
+                # تجمع الأحاديث في الموضع الواحد بترتيبها
+                groups = []
+                for off, o, kind, val in xs:
+                    if groups and groups[-1][0] == off and groups[-1][1] in ("h", "drop") and kind in ("h", "drop"): groups[-1][2].append(val); groups[-1][3] |= kind == "drop"
+                    else: groups.append([off, kind, [val], kind == "drop"])
+                for off, kind, vals, drop in reversed(groups):
+                    if kind == "fn": ln = ln[:off] + " (%s)" % str(vals[0]).translate(AR) + ln[off:]; continue
+                    blk = "\n".join(hblock(M[h]) for h in vals)
+                    if drop: ln = blk; continue  # عنوان باب النووي يحل محله عنوان الباب من صحيح مسلم (النص نفسه)
+                    a, b2 = ln[:off].rstrip(), ln[off:].lstrip()
+                    ln = (a + "\n" if a else "") + blk + ("\n" + b2 if b2 else "")
                 lines[li] = ln
-            pages[pi] = "\n".join(lines).rstrip("\n") + "\n______\n" + "\n".join(fns); cnt += len(fns)
+            body = "\n".join(lines)
+            pages[pi] = body + ("\n______\n" + "\n".join(fns) if fns else ""); cnt += len(fns)
+        for pi, pg in enumerate(pages):
+            for l in ma.body_of(pg).split("\n"):
+                m = re.match(r"^(#{1,2}) (.+)$", l)
+                if m and l.startswith(("# كِتَاب", "## ")): toc.append({"t": m.group(2).strip("[] ."), "p": pi + 1, "l": len(m.group(1))})
+        toc += [t for t in (bk.get("toc") or []) if not re.match(r"^\(?\s*باب", t.get("t", ""))]
+        toc.sort(key=lambda t: t["p"])
         nid = v.replace("nawawimuslim", SET)
-        out = {"id": nid, "toc": bk.get("toc") or [], "pl": bk.get("pl") or [], "pages": pages}
+        out = {"id": nid, "toc": toc, "pl": bk.get("pl") or [], "pages": pages}
         p = os.path.join(ROOT, "vols", nid + ".json")
         json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         s = src[v]; vol = s.get("vol")
         e = {"id": nid, "title": SETTITLE + (" — المقدمة" if vol == 0 else " — ج %s" % str(vol).translate(AR)), "set": SET, "setTitle": SETTITLE,
-             "vol": vol, "vols": len(vols), "notf": 1, "vf": 1, "big": 1, "authorId": "a2", "sharh": "nawawimuslim-v01", "st": 1, "topicId": s.get("topicId", "t3"), "col": "dawah", "type": "book",
-             "kind": "taliq", "fnLabel": "تعليق الشيخ ياسر برهامي", "n": len(pages), "size": os.path.getsize(p),
-             "source": "نص «المنهاج شرح صحيح مسلم بن الحجاج» للإمام النووي كما في نسخة المكتبة (دار إحياء التراث العربي)، وتعليقات الشيخ ياسر برهامي حواشيَ في مواضعها مأخوذة من تفريغات شرحه لكتاب المنهاج — الوضع آلي بأرقام الحواشي في التفريغ، يُرجى الإبلاغ عن أي خطأ",
+             "vol": vol, "vols": len(vols), "notf": 1, "vf": 1, "big": 1, "authorId": "a2", "sharh": "nawawimuslim-v01", "topicId": s.get("topicId", "t3"), "col": "dawah", "type": "book",
+             "kind": "taliq", "shNote": "أحاديث صحيح مسلم بأسانيدها بالخط الغامق في مواضعها، ويليها شرح الإمام النووي، وتعليقات الشيخ ياسر برهامي في الحاشية.", "fnLabel": "تعليق الشيخ ياسر برهامي", "n": len(pages), "size": os.path.getsize(p),
+             "source": "شرح الشيخ ياسر برهامي لكتاب «المنهاج شرح صحيح مسلم بن الحجاج» للإمام النووي: أحاديث صحيح مسلم بأسانيدها (طبعة محمد فؤاد عبد الباقي) في مواضعها من شرح النووي، ونص النووي كاملًا كما في نسخة المكتبة (دار إحياء التراث العربي)، وتعليقات الشيخ ياسر برهامي حواشيَ في مواضعها مأخوذة من تفريغات دروسه في شرح المنهاج (٢٥ مجلدًا) دون أسانيد مسلم التي في حواشيها — الوضع آلي، يُرجى الإبلاغ عن أي خطأ",
              "license": s.get("license"), "added": datetime.date.today().isoformat(), "fnCount": cnt}
         new.append(e); stats[nid] = cnt
     keep = [b for b in cat["books"] if b.get("set") != SET]
