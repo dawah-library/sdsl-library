@@ -106,17 +106,18 @@ async function vTashjir(q, id) {
   view('<p class="mut">جارٍ تحميل التشجير…</p>');
   const m = await TSJ.map(id); if (!m) return view('<p class="note">التشجير غير متاح.</p>');
   const lvl = Math.min(3, Math.max(1, +q.lvl || 2)), a = +q.from || 0, z = +q.to || 0, b = B(id);
-  const tree = tjPrep(tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, lvl + 1, a, z));
+  let tree = tjPrep(tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, lvl + 1, a, z));
+  const full = tjPrep(tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, 4, a, z)), br = +q.branch || 0; if (br && tree.c && tree.c[br - 1]) tree = Object.assign({}, tree, { c: [tree.c[br - 1]] });
   const url = o => "#/tashjir/" + id + "?" + new URLSearchParams(Object.assign({ lvl, ...(a ? { from: a } : {}), ...(z ? { to: z } : {}) }, o));
   view(`<p><a href="#/tashjir">← تشجير الكتب</a></p><div class="tjhead"><h2>${esc(m.t)}</h2><p class="mut">${esc(m.a || "")}${inf.ok ? "" : " • معاينة للإدارة — غير منشور"}</p></div>
-  <div class="seg tjlvl">${[[1, "عام"], [2, "متوسط"], [3, "تفصيلي"]].map(([v, l]) => `<a href="${url({ lvl: v })}" class="${v === lvl ? "on" : ""}">${l}</a>`).join("")}</div>
+  ${br ? `<p class="note">تعرض هذه الصفحة الفرع رقم ${toAr(br)} فقط. <a href="#/tashjir/${id}?lvl=${lvl}">عرض الكتاب كله ←</a></p>` : ""}<div class="seg tjlvl">${[[1, "عام"], [2, "متوسط"], [3, "تفصيلي"]].map(([v, l]) => `<a href="${url({ lvl: v })}" class="${v === lvl ? "on" : ""}">${l}</a>`).join("")}</div>
   <form class="row tjrange" data-form="tjrange" data-id="${id}" data-lvl="${lvl}"><label>من صفحة <input name="a" type="number" min="1" value="${a || ""}"></label><label>إلى صفحة <input name="z" type="number" min="1" value="${z || ""}"></label><button class="btn s">عرض النطاق</button>${a || z ? `<a class="btn s" href="${url({ from: "", to: "" }).replace(/&?(from|to)=(&|$)/g, "")}">الكتاب كله</a>` : ""}</form>
   <div class="row tjtools"><span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjmm" aria-pressed="false">خريطة ذهنية</button><button data-act="tjls" aria-pressed="false">قائمة</button><button data-act="tjrd" aria-pressed="false">شعاعية</button></span><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjpdf">PDF (طباعة)</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}<button class="btn s" data-act="tjall">طيّ/فتح الكل</button>${can("tashjir") ? `<button class="btn s" data-act="tjok" data-id="${id}" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد العرض للأعضاء"}</button><button class="btn s" data-act="tjre" data-id="${id}">إعادة التشجير</button>` : ""}</div>
   <details class="card tjprintbox"><summary><b>🖨️ طباعة وشرائح للتدريس</b></summary><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label>المقاس <select id="tjpsz"><option value="A4">A4</option><option value="A5">A5</option><option value="A3">A3</option><option value="S">شرائح للشاشة (١٦:٩)</option></select></label><label>النمط <select id="tjpmd"><option value="ls">قائمة ملونة بالمستويات</option><option value="rad">خرائط شعاعية متتابعة</option></select></label><button class="btn" data-act="tjprint">افتح للطباعة / حفظ PDF</button></div><p class="mut tjnote">تبدأ بخريطة عامة للكتاب، ثم صفحة أو أكثر لكل باب. في الشرائح: شريحة لكل فصل.</p></details>
   ${m.meta && m.meta.method ? '<p class="mut tjnote">تشجير آلي حتمي (بلا نموذج ذكاء اصطناعي): العقد هي عناوين الكتاب الفعلية بلفظها وترتيبها، والعبارة المنقولة أول كلام القسم من الصفحة نفسها، والأدلة (الآيات بمراجعها وعدد الأحاديث) محسوبة من نص القسم؛ لا إضافة من خارج الكتاب. المرجع نص الكتاب بالضغط على رقم الصفحة.</p>' : '<p class="mut tjnote">التشجير مساعد على الفهم والمراجعة، وهو من إعداد آلي راجعته جولة تدقيق ثانية؛ والمرجع نص الكتاب بالضغط على رقم الصفحة. علامة «؟» تعني عبارة لم تطابق نص الصفحة بعد.</p>'}
   ${tjBar(m)}
   <div class="tjwrap" id="tjwrap"><ul class="tj">${tjNode(tree, 0, 0, id)}</ul></div>${tjTerms(m, id)}`);
-  window.__tj = { m, tree, id, lvl, a, z }; tjZoom();
+  window.__tj = { m, tree, full, id, lvl, a, z }; tjZoom();
 }
 function tjAdminForm(L) {
   const ok = b => kindOf(b) === "book" && !b.demo && !VOL2(b) && (b.col || "dawah") !== "ithra", bs = lib.books.filter(b => ok(b) && bc(b) === "dawah"), bt = lib.books.filter(b => ok(b) && bc(b) === "turath").sort((x, y) => (y.upl ? 1 : 0) - (x.upl ? 1 : 0));
@@ -290,8 +291,9 @@ function tjMapSvg(c, kids, colr, subs) {
   ctl.forEach((t, j) => s += `<text x="${W / 2}" y="${cy - ch / 2 + 38 + j * 34}" text-anchor="middle" fill="#fff" font-size="27" font-weight="700">${esc(t)}</text>`);
   return s + "</svg>";
 }
-function tjPrintDoc(T, size, mode) {
-  const Z = TJP.sizes[size] || TJP.sizes.A4, slides = size === "S", tree = T.tree, roots = tree.c || [], pal = i => TJC[i % TJC.length];
+function tjPrintDoc(T, size, mode, noprint) {
+  const Z = TJP.sizes[size] || TJP.sizes.A4, slides = size === "S", tree = T.full || T.tree, roots = tree.c || [], pal = i => TJC[i % TJC.length], code = i => "ف" + toAr(i + 1), bu = i => location.origin + "/tashjir/" + T.id + "?branch=" + (i + 1), qrb = i => slides ? "" : `<div class="qrbox"><div class="qrc">${tjQRSvg(bu(i), 64)}<b>${code(i)}</b></div></div>`;
+  const qrh = (i, r) => `<div class="rh">${tjQRSvg(bu(i), 64)}<b style="color:${pal(i)}">${code(i)}</b><span>${esc(r.t)}</span></div>`;
   const pgr = n => Array.isArray(n.p) ? "ص " + toAr(n.p[0]) + (n.p[1] && n.p[1] !== n.p[0] ? "–" + toAr(n.p[1]) : "") : n.p ? "ص " + toAr(n.p) : "";
   const CAP = { A4: 2600, A5: 1300, A3: 5600, S: 99999 }[size] || 2600, wt = n => (n.t || "").length + (n.q || "").length * .9 + (n.s || "").length * .5 + 40 + (n.c || []).reduce((t, c) => t + wt(c), 0); // الفرع الذي يتسع في صفحة لا يُقطع بين صفحتين
   const body = (n, d) => { // قائمة ملونة بحسب المستوى
@@ -301,10 +303,10 @@ function tjPrintDoc(T, size, mode) {
   let pages = [];
   const pre = roots.filter(r => !(r.c || []).length), main = roots.map((r, i) => [r, i]).filter(x => (x[0].c || []).length);
   const legend = `<div class="lg"><i style="background:#0f5c4d"></i>رأس الباب <i style="background:#1f5f70"></i>عنوان الباب <i style="background:#3c7a3b"></i>عنوان رئيسي <i style="background:#8a5a2b"></i>فرعي <i style="background:#6b4fa3"></i>مضمون ودليل</div>`;
-  pages.push(`<section class="pg cover"><h1>${esc(T.m.t)}</h1><p>${esc(T.m.a || "")}</p><h2>الخريطة العامة للكتاب</h2>${tjMapSvg({ t: T.m.t }, roots, pal, false)}<p class="ft">${esc(SITENAME)} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
+  pages.push(`<section class="pg cover"><h1>${esc(T.m.t)}</h1><p>${esc(T.m.a || "")}</p><h2>الخريطة العامة للكتاب</h2>${tjMapSvg({ t: T.m.t }, roots.map((r, i) => Object.assign({}, r, { t: code(i) + " · " + r.t })), pal, false)}${slides ? "" : `<table class="idx"><tr><th>الرمز</th><th>الفرع</th><th>صفحات الكتاب</th></tr>${roots.map((r, i) => `<tr><td><b style="color:${pal(i)}">${code(i)}</b></td><td>${esc(r.t)}</td><td>${pgr(r)}</td></tr>`).join("")}</table><p class="mut">امسح رمز QR في رأس أي صفحة لفتح فرعها في النسخة التفاعلية.</p>`}<p class="ft">${esc(SITENAME)} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
   if (mode === "rad") {
     main.forEach(([r, i]) => {
-      pages.push(`<section class="pg"><h2 style="color:${pal(i)}">${esc(r.t)} <small>${pgr(r)}</small></h2>${tjMapSvg(r, r.c.filter(x => !x.g), j => pal(i), true)}<p class="ft">${esc(T.m.t)} • خريطة الباب</p></section>`);
+      pages.push(`<section class="pg" id="r${i}">${qrb(i)}<h2 style="color:${pal(i)}">${code(i)} · ${esc(r.t)} <small>${pgr(r)}</small></h2>${tjMapSvg(r, r.c.filter(x => !x.g), j => pal(i), true)}<p class="ft">${esc(T.m.t)} • خريطة الباب</p></section>`);
       r.c.filter(x => !x.g && (x.c || []).filter(y => !y.g).length).forEach(f => pages.push(`<section class="pg"><h3 style="color:${pal(i)}">${esc(r.t)} ◂ ${esc(f.t)} <small>${pgr(f)}</small></h3>${tjMapSvg(f, f.c.filter(x => !x.g), j => TJP.lv[2 + (j % 2) * 1], true)}${f.q ? `<p class="ct">«${esc(f.q)}»</p>` : ""}<p class="ft">${esc(T.m.t)} • تفصيل الفصل</p></section>`));
     });
   } else if (slides) {
@@ -316,9 +318,9 @@ function tjPrintDoc(T, size, mode) {
     });
   } else {
     pages.push(`<section class="pg flow"><div class="band" style="background:${TJP.lv[0]}"><h1>مقدمات الكتاب</h1></div>${pre.map(r => `<div class="n l1"><h3>${esc(r.t)} <small>${pgr(r)}</small></h3></div>`).join("")}</section>`);
-    main.forEach(([r, i]) => pages.push(`<section class="pg flow"><div class="band" style="background:${pal(i)}"><h1>${esc(r.t)}</h1><small>${pgr(r)}</small></div>${legend}${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}${(r.c || []).map(c => body(c, 1)).join("")}<p class="ft">${esc(T.m.t)}</p></section>`));
+    main.forEach(([r, i]) => pages.push(`<section class="pg flow" id="r${i}"><table class="wrap"><thead><tr><td>${qrh(i, r)}</td></tr></thead><tbody><tr><td><div class="band" style="background:${pal(i)}"><h1>${code(i)} · ${esc(r.t)}</h1><small>${pgr(r)}</small></div>${legend}${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}${(r.c || []).map(c => body(c, 1)).join("")}<p class="ft">${esc(T.m.t)}</p></td></tr></tbody></table></section>`));
   }
-  const css = `@page{size:${Z[0]};margin:${slides ? "0" : "9mm"}}*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic","Amiri",sans-serif;color:#14231f;direction:rtl;font-size:${size === "A5" ? "9.5" : size === "A3" ? "13" : "11"}pt;line-height:1.7}
+  const css = `@page{size:${Z[0]};margin:${slides ? "0" : "17mm 9mm 12mm"};${slides ? "" : "@bottom-center{content:counter(page);font-size:8pt;color:#5b6b66}"}}table.wrap{width:100%;border-collapse:collapse}table.wrap>thead>tr>td,table.wrap>tbody>tr>td{padding:0;border:0}.rh{display:flex;align-items:center;gap:8px;font-size:9pt;color:#5b6b66;border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:5px}.rh svg{width:13mm;height:13mm}.qrbox{margin-bottom:4px}.qrc{display:flex;align-items:center;gap:4px;font-size:8pt}.qrc svg{width:13mm;height:13mm}.band h1{string-set:brt content(text)}h2{string-set:brt content(text)}table.idx{border-collapse:collapse;width:100%;font-size:.8em;margin:6px 0}.idx td,.idx th{border-bottom:1px solid #ddd;padding:2px 6px;text-align:right}a.pref{color:inherit;text-decoration:none}a.pref::after{content:target-counter(attr(href), page)}*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic","Amiri",sans-serif;color:#14231f;direction:rtl;font-size:${size === "A5" ? "9.5" : size === "A3" ? "13" : "11"}pt;line-height:1.7}
   .pg{page-break-after:always;break-after:page;position:relative;${slides ? `width:${Z[1]};height:${Z[2]};overflow:hidden;padding:10mm 14mm;` : ""}}.pg.flow{page-break-after:auto;break-before:page}svg{display:block;margin:0 auto;max-width:100%;${slides ? 'max-height:140mm;' : ''}}
   h1{font-family:Amiri,serif;font-size:1.9em;margin:.2em 0;color:#0f5c4d}h2{font-family:Amiri,serif;font-size:1.4em;margin:.5em 0}h3,h4,h5,h6{margin:.3em 0}small{font-weight:400;opacity:.75;font-size:.75em;margin-inline-start:6px}
   .band{color:#fff;border-radius:12px;padding:8px 16px;margin-bottom:8px}.band h1,.band h2{color:#fff;margin:0}.cover{text-align:center}
@@ -326,6 +328,40 @@ function tjPrintDoc(T, size, mode) {
   .ct{color:#4b3f86;background:#f4f1fa;border-radius:8px;padding:4px 10px;margin:3px 0;font-size:.92em}.cs,.ev{font-size:.82em;color:#5b6b66;margin:2px 0}.ev{color:#4b3f86;background:#faf7ee;border-radius:6px;padding:3px 8px}
   .lg{font-size:.75em;margin:4px 0 8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 8px 0 3px;vertical-align:middle}.ft{position:${slides ? "absolute" : "static"};bottom:4mm;font-size:.7em;color:#8a9892;text-align:center;width:100%}
   .sl ul{list-style:none;padding:0;margin:6px 0;font-size:1.05em}.sl li{margin:8px 0;padding:6px 12px;background:#f7faf8;border-inline-start:5px solid #3c7a3b;border-radius:8px}.sl ul.big li{font-size:1.25em}.sl .ct{font-size:.85em}`;
-  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><base href="${location.origin}/"><title>${esc(T.m.t)}</title><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${css}</style>${pages.join("")}<script>onload=()=>setTimeout(()=>{document.fonts.ready.then(()=>print())},600)<\/script></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><base href="${location.origin}/"><title>${esc(T.m.t)}</title><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${css}</style>${pages.join("")}${slides ? (noprint ? "" : `<script>onload=()=>setTimeout(()=>{document.fonts.ready.then(()=>print())},600)<\/script>`) : `<script>onload=()=>setTimeout(()=>{window.__pgdone=1;${noprint ? "" : "document.fonts.ready.then(()=>print())"}},600)<\/script>`}</html>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-act=tjprint]"); if (!b) return; e.preventDefault(); const T = window.__tj; if (!T) return; const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); const sz = ($("#tjpsz") || {}).value || "A4", md = ($("#tjpmd") || {}).value || "ls"; w.document.write(tjPrintDoc(T, sz, md)); w.document.close(); });
+/* مولّد QR صغير (وضع البايت، تصحيح M، إصدارات 1–10، قناع 0) — يُستعمل لرمز فرع التشجير في الطباعة */
+function tjQR(text) {
+  const bytes = Array.from(new TextEncoder().encode(text)), ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; } return r; };
+  let ver = 1; for (; ver <= 10; ver++) { const cap = Math.floor(raw(ver) / 8) - ECC[ver] * NB[ver]; if (bytes.length + (ver < 10 ? 2 : 3) <= cap) break; }
+  if (ver > 10) return null;
+  const cap = Math.floor(raw(ver) / 8) - ECC[ver] * NB[ver], bits = []; const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8)); put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2)); for (let p = 0xEC; data.length < cap; p ^= 0xEC ^ 0x11) data.push(p);
+  // Reed–Solomon
+  const exp = new Array(512), log = new Array(256); let x = 1; for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; } for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const mul = (a, b) => a && b ? exp[log[a] + log[b]] : 0, ne = ECC[ver]; let gen = [1]; for (let i = 0; i < ne; i++) { const g = new Array(gen.length + 1).fill(0); gen.forEach((c, j) => { g[j] ^= c; g[j + 1] ^= mul(c, exp[i]); }); gen = g; }
+  const nb = NB[ver], total = Math.floor(raw(ver) / 8), short = nb - total % nb, sl = Math.floor(total / nb) - ne, blocks = []; let k = 0;
+  for (let i = 0; i < nb; i++) { const d = data.slice(k, k + sl + (i < short ? 0 : 1)); k += d.length; const r = new Array(ne).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); gen.slice(1).forEach((c, j) => r[j] ^= mul(c, f)); }); blocks.push([d, r]); }
+  const out = []; for (let i = 0; i <= sl; i++) blocks.forEach(([d]) => { if (i < d.length) out.push(d[i]); }); for (let i = 0; i < ne; i++) blocks.forEach(([, r]) => out.push(r[i]));
+  const n = ver * 4 + 17, M = Array.from({ length: n }, () => new Array(n).fill(false)), F = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = (r, c, v) => { if (r >= 0 && c >= 0 && r < n && c < n) { M[r][c] = v; F[r][c] = true; } };
+  const finder = (r, c) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)); set(r + dy, c + dx, d !== 2 && d !== 4); } };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  finder(3, 3); finder(3, n - 4); finder(n - 4, 3);
+  if (ver > 1) { const na = Math.floor(ver / 7) + 2, st = Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2, pos = [6]; for (let p = n - 7; pos.length < na; p -= st) pos.splice(1, 0, p);
+    pos.forEach((r, i) => pos.forEach((c, j) => { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(r + dy, c + dx, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); })); }
+  const fmt = mask => { let d = mask, r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); return ((d << 10 | r) ^ 0x5412); };
+  const drawFmt = mask => { const b = fmt(mask), g = i => ((b >>> i) & 1) !== 0;
+    for (let i = 0; i <= 5; i++) set(i, 8, g(i)); set(7, 8, g(6)); set(8, 8, g(7)); set(8, 7, g(8)); for (let i = 9; i < 15; i++) set(8, 14 - i, g(i));
+    for (let i = 0; i < 8; i++) set(8, n - 1 - i, g(i)); for (let i = 8; i < 15; i++) set(n - 15 + i, 8, g(i)); set(n - 8, 8, true); };
+  drawFmt(0);
+  if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = ver << 12 | r; for (let i = 0; i < 18; i++) { const v = ((b >>> i) & 1) !== 0, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, v); set(c, a, v); } }
+  const all = []; out.forEach(b => { for (let i = 7; i >= 0; i--) all.push((b >>> i) & 1); }); let bi = 0;
+  for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) { const c = right - j, up = ((right + 1) & 2) === 0, r = up ? n - 1 - v : v; if (!F[r][c] && bi < all.length) { M[r][c] = all[bi++] === 1; } } }
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!F[r][c] && (r + c) % 2 === 0) M[r][c] = !M[r][c];
+  return M;
+}
+function tjQRSvg(text, px) { const M = tjQR(text); if (!M) return ""; const n = M.length; let d = ""; M.forEach((row, r) => row.forEach((v, c) => { if (v) d += `M${c + 4} ${r + 4}h1v1h-1z`; })); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
