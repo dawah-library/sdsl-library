@@ -2658,3 +2658,10 @@ body.reading #app{will-change:auto}
 .nmblk .nmt{display:block;font-family:inherit;font-size:.82rem;color:#8a6a1c;margin-bottom:4px}
 .nmblk .nmh{margin:4px 0;font-size:1.12rem}
 .nmblk small{font-size:.7rem}
+/* شريط مجلدات طبعة المتن (تجميع مقيس fq-assign): بلا شريط تمرير أفقي، صفوف الأبواب */
+.vedstrip{display:block;overflow:visible}
+.vedstrip .ved{margin:4px 0 2px}
+.vedstrip .vedt{display:block;font-size:.9rem;color:var(--ac);margin:6px 0 2px}
+.vedstrip .vrow{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:2px 0}
+.vedstrip .vbab{font-size:.8rem;color:var(--mut);white-space:nowrap}
+.vedstrip .chips{display:inline-flex;gap:4px;flex-wrap:wrap}
