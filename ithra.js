@@ -10,7 +10,7 @@ const ITHRA = (() => {
   // المواقع المضافة من «الإدارة ← إضافة موقع» ليست في القائمة الثابتة: اسمها من بيان المصدر المحفوظ في موادها (c)
   const added = () => { const m = new Map(); items().forEach(b => { if (b.src && !SOURCES.some(s => s[0] === b.src) && !m.has(b.src)) m.set(b.src, b.c || b.src); }); return [...m]; };
   // المصادر المضافة من الإدارة أو الاستجلاب (data/ithra-sources.json) تُدمج بعد التحميل
-  const DISC = "مصدر إثرائي علمي متنوع؛ ووجوده في المكتبة لا يعني أن المكتبة توافق على كل ما فيه من آراء وفتاوى أو تتبنّاه.";
+  const DISC = "مصدر إثرائي تكميلي متنوع؛ ووجوده في المكتبة لا يعني أن المكتبة توافق على كل ما فيه من آراء وفتاوى أو تتبنّاه.";
   const EXTRA = {}; let loaded = false;
   const loadSrc = () => { if (loaded) return; loaded = true; fetch("data/ithra-sources.json", { cache: "no-cache" }).then(r => r.json()).then(j => { (j.sources || []).forEach(x => { if (!SOURCES.some(y => y[0] === x.id)) { SOURCES.push([x.id, x.name]); } EXTRA[x.id] = x; }); if (location.hash.startsWith("#/ithra")) route(); }).catch(() => { }); };
   const STYPE = { org: "مؤسسة", center: "مركز", sheikh: "موقع شيخ" }, TORD = ["sheikh", "center", "org"];

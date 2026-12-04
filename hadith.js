@@ -321,12 +321,18 @@ const HDS = (() => {
     <details class="hfold" open><summary>الفهرس بحسب الموضوعات</summary><div class="jwidx">${grp.map(([g, l]) => `<h4>${esc(g)} <span class="mut">(${toAr(l.length)})</span></h4><ol class="jwol">${l.map(x => `<li value="${JWNO[x.n]}"><a href="javascript:void 0" data-act="jwgo" data-n="${x.n}">${esc(x.title)}</a></li>`).join("")}</ol>`).join("")}</div></details>
     ${grp.map(([g, l]) => `<h3 class="jwg">${esc(g)}</h3>${l.map(x => `<article class="jwc" id="jw${x.n}"><header><span class="jwn">${toAr(JWNO[x.n])}</span><h4>${esc(x.title)}</h4></header>
       <p class="hdm">${hz(x.matn)}</p>
-      <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${hz(x.rawi)} • ` : ""}<b>العزو:</b> ${hz(x.tk)}</p>
+      <p class="jwm">${x.rawi ? `<b>الراوي:</b> ${hz(jwTaraddi(x.rawi))} • ` : ""}<b>العزو:</b> ${hz(x.tk)}</p>
       <p class="mut">المصدر: ${x.nolink ? esc(x.src) : `<a href="#/book/${x.bk || "arbain"}/${x.page}">${esc(x.src)}، ${toAr(x.page)} (صفحة الكتاب)</a>`}${x.alt ? ` • وعند السعدي: <a href="#/book/${x.alt.bk}/${x.alt.page}">${esc(x.alt.title)}</a>` : ""}</p>
       ${jlHtml(JLM[x.n])}
       ${MG[x.n] ? jmHtml(MG[x.n]) : (SH[x.n] ? jsHtml(SH[x.n]) : "")}
       <div class="row"><button class="btn s" data-act="jwcopy" data-n="${x.n}">نسخ</button><button class="btn s" data-act="jwshare" data-n="${x.n}">مشاركة</button></div></article>`).join("")}`).join("")}`;
   }
+  // الترضي عن الصحابة في «جوامع الكلم» (البند 66): يُزاد على سطر «الراوي» الوصفي (بياناتنا لا نص المؤلف) ويُرسم كما تُرسم بقية الصيغ
+  const jwTaraddi = r => {
+    if (/أَبِي مُوسَى الْأَشْعَرِيِّ/.test(r)) return r.replace("الْأَشْعَرِيِّ", "الْأَشْعَرِيِّ رضي الله عنه");
+    const w = /عَائِشَة/.test(r) ? "عنها" : /وَأبي /.test(r) ? "عنهما" : "عنه";
+    return r + " رضي الله " + w;
+  };
   async function sahabiView(q) {
     const idx = await saget("_index.json"); if (!idx) return '<p class="mut">تعذّر تحميل المسانيد.</p>';
     if (q.sh == null || q.sh === "") return `<p class="mut">العدد الحقيقي لما نُسب إلى كل صحابي في كتب السنة المعروضة هنا (${toAr(idx.reduce((n, x) => n + x[1], 0))} حديثًا لـ${toAr(idx.length)} صحابيًّا معروفًا)، يُحسب من بيانات الكتب نفسها ويتحدث بتحديثها. اضغط الصحابي لتفتح مسنده.</p><div class="hdgl hdun">${idx.map(([n, c, k], i) => `<a href="#/hadith?t=sahabi&sh=${i}">${esc(n)} <span class="mut">${toAr(c)} حديثًا • ${toAr(k)} كتابًا</span></a>`).join("")}</div>`;

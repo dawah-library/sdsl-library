@@ -1612,6 +1612,7 @@ body.mfull .mpin.on{display:block}body.mfull .mptf{max-width:none;margin:8px 4px
 .ptile small{margin-top:10px;font-size:.84rem;opacity:.85;line-height:1.7;max-width:26ch}
 .ptile:active{transform:scale(.97)}
 .ptile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ptot{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent,#2f6f5e);color:#fff}
 .pdots{display:flex;justify-content:center;gap:8px;margin-top:-6px}
 .pdots button{width:9px;height:9px;padding:0;border-radius:9px;border:0;background:var(--line);cursor:pointer;transition:width .3s,background .3s}
 .pdots button.on{width:26px;background:var(--ac)}
@@ -1674,7 +1675,7 @@ details.qh summary{cursor:pointer;color:var(--gold,#b88a2e)}details.qh p{margin:
 /* صانع الفيديو: النص الكامل في خانة واحدة (المرحلة ٦) */
 .vscript{width:100%;min-height:50vh;line-height:2;font-size:1.02rem;font-family:Amiri,"Traditional Arabic",serif}
 /* المرحلة ٧ (إكمال): الشاشة الأولى لا يظهر فيها إلا الاسم والشعار والدخول واللغة والرئيسية والبطاقات */
-body.phome #ticker,body.phome .top .hsearch,body.phome .top .megab,body.phome .top a[href="#/favs"],body.phome .top .hq,body.phome .top .shareb,body.phome .top [data-act=theme],body.phome #side{display:none!important}
+body.phome #ticker,body.phome .top .megab,body.phome .top a[href="#/favs"],body.phome .top .hq,body.phome .top .shareb,body.phome .top [data-act=theme],body.phome #side{display:none!important}
 body.phome .top .backb{display:none!important}
 .popts{display:flex;justify-content:center;gap:6px;margin-top:8px}.popts .btn{min-width:auto}
 /* مكتبة الدعوة السلفية الأبرز: أكبر وبإطار ذهبي */
@@ -2532,7 +2533,6 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
  .top #acctbtn{order:3;max-width:84px;padding:5px 8px;font-size:.78rem}
  .top .tools{order:4;flex:1 1 100%;min-width:0;justify-content:flex-start;gap:4px}
  .top .tools .clk .clkz{display:inline}.top .tools .clk,.top .tools .hjb{max-width:none;overflow:visible;text-overflow:clip}
- body.phome .top .hsearch{display:none!important}
 }
 @media (max-width:380px){.top #acctbtn{max-width:64px}.top .tools .clk .clkz{display:none}.hjb{font-size:.7rem;padding:4px 6px}}
 @media (max-width:560px){.top .tools .hjb{flex:0 0 auto}.top .tools{justify-content:flex-start}}

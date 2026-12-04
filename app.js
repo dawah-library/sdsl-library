@@ -676,11 +676,23 @@ function vContact(){view(`<div class="page"><h2>تواصل مع المكتبة</
 function vFavs(){const l=lib.books.filter(b=>!VOL2(b)&&S.favs.some(f=>favId(B(f)||{id:f})===b.id)),mj=S.favs.some(x=>x.startsWith("maj:"));if(mj&&typeof MAJ!=="undefined")MAJ.load().then(()=>{const el=$("#favmaj");if(el)el.innerHTML=MAJ.favCards()});view(`<h2>المفضلة</h2><div id="favmaj"></div>${l.map(anyCard).join("")||(mj?"":'<p class="mut">لم تضف شيئًا بعد. افتح أي كتاب أو مقال واضغط «مفضلة».</p>')}`)}
 
 /* ---------- البحث ---------- */
+/* تسامح مع الأخطاء الإملائية (البند 18): اقتراح «هل تقصد» من عناوين الكتب وأسماء المؤلفين عند انعدام النتائج.
+   مسافة تحرير مقيدة (١، أو ٢ للكلمات الطويلة) مع قطع مبكر، والمقارنة على كلمات تبدأ بالحرف نفسه فقط. */
+function damLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const dp=new Array(b.length+1);for(let j=0;j<=b.length;j++)dp[j]=j;
+ for(let i=1;i<=a.length;i++){let prev=dp[0];dp[0]=i;let mn=dp[0];for(let j=1;j<=b.length;j++){const t=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t;if(dp[j]<mn)mn=dp[j]}if(mn>max)return max+1}return dp[b.length]}
+let DYM_V=null;
+function didYouMean(books,q){const ws=norm(q).split(/\s+/).filter(x=>x.length>=4);if(!ws.length)return"";
+ if(!DYM_V||DYM_V.b!==lib.books){const v=new Set();lib.books.forEach(b=>{norm((b.setTitle||"")+" "+(b.title||"")).split(/\s+/).forEach(x=>{if(x.length>=4)v.add(x)});norm((A(b.authorId)||{}).name||"").split(/\s+/).forEach(x=>{if(x.length>=4)v.add(x)})});DYM_V={b:lib.books,v:[...v]}}
+ const voc=DYM_V.v,by1=new Map();voc.forEach(x=>{const k=x[0];(by1.get(k)||by1.set(k,[]).get(k)).push(x)});
+ let changed=false;const out=norm(q).split(/\s+/).map(w=>{if(w.length<4||voc.includes(w))return w;const max=w.length>=7?2:1,cand=by1.get(w[0])||[];let best=null,bd=max+1;
+  for(const c of cand){const d=damLev(w,c,max);if(d<bd){bd=d;best=c;if(!d)break}}
+  if(best&&bd>0){changed=true;return best}return w});
+ return changed?out.join(" "):""}
 async function vSearch(q){
  const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:""};
  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
  const so=(v,l,c)=>`<option value="${v}"${c===v?" selected":""}>${l}</option>`;
- view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة" aria-label="كلمات البحث">
+ view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة (اختصار: /)" aria-label="كلمات البحث">
  <div class="row"><div><label>نوع البحث</label><select name="mode">${so("all","كل الكلمات",f.mode)}${so("any","أي كلمة",f.mode)}${so("phrase","عبارة كاملة",f.mode)}</select></div>
  <div><label>النطاق</label><select name="scope">${so("all","العناوين والنصوص",f.scope)}${so("meta","العناوين والمؤلفون فقط",f.scope)}${so("author","اسم المؤلف",f.scope)}${so("text","النصوص فقط",f.scope)}</select></div>
  <div><label>الصيغة</label><select name="mo">${so("","الكلمة كما هي",f.mo)}${so("stem","الكلمة ومشتقاتها",f.mo)}${so("root","الجذر",f.mo)}</select></div>
@@ -715,7 +727,7 @@ async function vSearch(q){
  out.innerHTML=`<p class="mut">${aus.length?toAr(aus.length)+" مؤلفًا • ":""}${meta.length} عنوانًا • ${hits.length>=5000?"أكثر من 5000":hits.length} موضعًا</p>${auHtml}${meta.length&&aus.length?"<h3>العناوين</h3>":""}${meta.slice(0,40).map(anyCard).join("")}
  ${hits.length?`<p class="note">تريد خلاصة موثقة بدل قائمة نتائج؟ <a href="#/ask?q=${encodeURIComponent(f.q)}">اسأل المكتبة عن «${esc(f.q)}»</a></p>`:""}
  ${hits.slice(0,150).map(h=>`<a class="bk${isArt(h.b)?" ar":bc(h.b)==="turath"?" tr":""}" href="#/book/${h.b.id}/${h.i+1}?h=${encodeURIComponent(f.q)}"><b>${esc(h.b.title)}</b><span>${esc(A(h.b.authorId).name)}${PL(h.b,h.i)?" — "+esc(PL(h.b,h.i)):""}</span><p>${mark(snip(h.p,h.hw),h.hw)}</p></a>`).join("")}
- ${hits.length>150?'<p class="mut">عُرضت أول 150 نتيجة، ضيّق البحث بالقسم أو المؤلف.</p>':""}${!meta.length&&!hits.length&&!aus.length?'<div class="note">لا توجد نتائج. جرّب «أي كلمة» أو أزل التصفية.</div>':""}`}
+ ${hits.length>150?'<p class="mut">عُرضت أول 150 نتيجة، ضيّق البحث بالقسم أو المؤلف.</p>':""}${!meta.length&&!hits.length&&!aus.length?`<div class="note">لا توجد نتائج. ${(()=>{const d=didYouMean(books,f.q);return d?`هل تقصد <a href="#/search?q=${encodeURIComponent(d)}">«${esc(d)}»</a>؟ `:""})()}جرّب «أي كلمة» أو أزل التصفية.</div>`:""}`}
 
 /* ---------- القارئ الورقي ---------- */
 let LASTREAD=null;
@@ -2185,7 +2197,8 @@ document.addEventListener("selectionchange",()=>{clearTimeout(selHideT);const q=
  selHideT=setTimeout(()=>{if(!selOk())q.hidden=true},500)});
 (()=>{const q=$("#selq");if(!q)return;["pointerdown","mousedown"].forEach(ev=>q.addEventListener(ev,e=>{if(e.target.closest("button"))e.preventDefault()}));
  q.addEventListener("click",()=>{clearTimeout(selHideT);const g=getSelection();if(!String(g).trim()&&SELC&&Date.now()-SELC.t<300000){try{g.removeAllRanges();g.addRange(SELC.r)}catch(x){}}},true)})();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet")&&!$("#sheet").hidden){closeSheet();return}if($("#rb")&&e.key==="f"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){setFull(!S.full);return}if(!$("#rb")||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)||dlg().open)return;if(e.key==="ArrowLeft")turn(1);else if(e.key==="ArrowRight")turn(-1)});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)&&!dlg().open&&(!$("#sheet")||$("#sheet").hidden)){e.preventDefault();const go=()=>{const i=document.querySelector('form[data-form="search"] input[name="q"]');if(i)i.focus()};if(location.hash.startsWith("#/search"))go();else{location.hash="#/search";setTimeout(go,400)}return}
+if(e.key==="Escape"&&$("#sheet")&&!$("#sheet").hidden){closeSheet();return}if($("#rb")&&e.key==="f"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){setFull(!S.full);return}if(!$("#rb")||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)||dlg().open)return;if(e.key==="ArrowLeft")turn(1);else if(e.key==="ArrowRight")turn(-1)});
 
 /* ---------- الإقلاع ---------- */
 async function boot(){if(location.hash.startsWith("#/"))history.replaceState(null,"",toPath(location.hash));

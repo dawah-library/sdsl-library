@@ -35,7 +35,8 @@ const PORTAL = (() => {
     f.type = "lowpass"; f.frequency.value = 1200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
     o.connect(f); f.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.3); } catch (e) { } }
   const full = () => { try { return localStorage.getItem("home_full") === "1"; } catch (e) { return false; } };
-  const tile = (h, i) => `<a class="ptile pt-${h.k}" href="#/hub/${h.k}" data-i="${i}" aria-label="${esc(h.t + " — " + h.s)}"><span class="pglass"></span><span class="pic">${ic(h.ic, 44)}</span><b>${esc(h.t)}</b><em>${esc(h.s)}</em><small>${h.l.slice(0, 4).map(x => esc(x[1])).join(" • ")}${h.l.length > 4 ? " …" : ""}</small></a>`;
+  const tile = (h, i) => `<a class="ptile pt-${h.k}" href="#/hub/${h.k}" data-i="${i}" aria-label="${esc(h.t + " — " + h.s)}"><span class="pglass"></span><span class="pic">${ic(h.ic, 44)}</span><b>${esc(h.t)}</b><em>${esc(h.s)}</em><small>${h.l.slice(0, 4).map(x => esc(x[1])).join(" • ")}${h.l.length > 4 ? " …" : ""}</small>${tn(h.k)}</a>`;
+  const tn=k=>{if(typeof lib==="undefined"||!lib.books)return"";const col=k==="dawah"?"dawah":k==="aam"?"turath":null;if(!col)return"";const n=lib.books.filter(b=>!b.demo&&!b.hidden&&bc(b)===col).length;return n?`<span class="ptot">${toAr(n)} مادة</span>`:""};
   // بطاقات الواجهة الأولى (تُدرج بعد الترويسة في الرئيسية)
   function home() {
     return `<section class="portal" aria-label="الأقسام الرئيسية"><div class="ptrack" id="ptrack" role="list" tabindex="0" data-noswipe>${HUBS.map(tile).join("")}</div>
@@ -57,10 +58,16 @@ const PORTAL = (() => {
   }
   function go(i) { const tr = $("#ptrack"), el = tr && tr.children[i]; if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }
   // صفحة القسم الرئيسي: أيقونات أقسامه الفرعية
+  /* البند 198: عدادات المحتوى على صفحات الأقسام (حيث تتوفر بياناتها) */
+  function hstats(k){if(typeof lib==="undefined"||!lib.books)return"";const col=k==="dawah"?"dawah":k==="aam"?"turath":null;if(!col)return"";
+   const bs=lib.books.filter(b=>!b.demo&&!b.hidden&&bc(b)===col);
+   const n={["كتاب"]:bs.filter(b=>!isArt(b)&&!isTranscript(b)).length,["مقال"]:bs.filter(b=>isArt(b)&&kindOf(b)==="article").length,["فتوى"]:bs.filter(b=>isArt(b)&&kindOf(b)==="fatwa").length,["تفريغ"]:bs.filter(b=>isTranscript(b)).length};
+   const tot=bs.length;if(!tot)return"";
+   return `<p class="mut hubstats">${toAr(tot)} مادة: ${Object.entries(n).filter(([,v])=>v).map(([t,v])=>toAr(v)+" "+t+(v>10?"ًا":"")).join(" • ")}</p>`}
   function hub(k) {
     const h = H(k); if (!h) return location.hash = "#/";
     document.title = h.t + " — " + SITENAME;
-    view(`<section class="hub hub-${h.k}"><header class="hubh"><span class="pic">${ic(h.ic, 40)}</span><div><h1>${esc(h.t)} <small>${esc(h.s)}</small></h1><p>${esc(h.d)}</p></div></header>
+    view(`<section class="hub hub-${h.k}"><header class="hubh"><span class="pic">${ic(h.ic, 40)}</span><div><h1>${esc(h.t)} <small>${esc(h.s)}</small></h1><p>${esc(h.d)}</p>${hstats(k)}</div></header>
       <div class="hubg${h.l.length<=3?" few":""}">${h.l.map(([u, t, i, s]) => `<a class="happ" href="${u}"><span class="hai">${ic(i, 30)}</span><b>${esc(t)}</b><small>${esc(s)}</small></a>`).join("")}</div>
       <nav class="hubo" aria-label="الأقسام الرئيسية الأخرى">${HUBS.filter(x => x.k !== k).map(x => `<a href="#/hub/${x.k}">${ic(x.ic, 18)} ${esc(x.t)} <small>${esc(x.s)}</small></a>`).join("")}<a href="#/">${ic("house", 18)} الرئيسية</a></nav></section>`);
   }
