@@ -2674,3 +2674,4 @@ body.reading #app{will-change:auto}
 #rfx{width:44px;height:44px;background:rgba(0,0,0,.55);opacity:.9;font-size:1.25rem;box-shadow:0 1px 6px rgba(0,0,0,.35)}
 body.reading-full .nightfab,body.reading-full #nightfab,body.reading-full .ibsb,body.reading-full #rpct,body.reading-full .rpct,body.reading-full #gdbtn,body.reading-full #instbar,body.reading-full #dock{display:none!important}
 body.reading-full.rf-ui .nightfab,body.reading-full.rf-ui .ibsb{display:grid!important}
+footer .fupd{margin:8px 0}footer .fupd .btn{font-size:.85em;padding:4px 12px}footer .fupd small{font-size:.7em;opacity:.7;margin-inline-start:6px}
