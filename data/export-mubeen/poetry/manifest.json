@@ -308,6 +308,54 @@
    "textUrlHttp": 200,
    "reader": "https://dawahlibrary.org/#/book/p8c82c625/1",
    "note": "الصفحات في الحقل pages، والأبواب toc، وترقيم الطبعة pl"
+  },
+  {
+   "id": "p7e47d2ac",
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "arud-course",
+    "poetry"
+   ],
+   "pdfOnR2": true,
+   "textPath": "data/books/p7e47d2ac.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/data/books/p7e47d2ac.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/p7e47d2ac/1",
+   "title": "التسهيل في علمي الخليل (العروض والقافية)",
+   "set": null,
+   "setTitle": null,
+   "vol": null,
+   "author": "إياد إبراهيم الباوي",
+   "authorDied": null,
+   "pages": 115,
+   "source": "نص محوَّل بالذكاء الاصطناعي من نسخة مصورة، يُرجى الإبلاغ عن أي خطأ",
+   "pdfSrc": null,
+   "status": "نص آلي"
+  },
+  {
+   "id": "tio10860-v01",
+   "topic": "الشعر والعروض (t17)",
+   "tags": [
+    "arud-course",
+    "poetry"
+   ],
+   "pdfOnR2": true,
+   "textPath": "vols/tio10860-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio10860-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio10860-v01/1",
+   "title": "أهدى سبيل إلى علمي الخليل — ج 1",
+   "set": "tio10860",
+   "setTitle": "أهدى سبيل إلى علمي الخليل",
+   "vol": 1,
+   "author": "محمود مصطفى",
+   "authorDied": null,
+   "pages": 191,
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 10860)",
+   "pdfSrc": {
+    "tio": 10860
+   },
+   "status": "نص أصلي من المكتبة الشاملة"
   }
  ]
 }
