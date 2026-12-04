@@ -34,14 +34,14 @@ drop policy if exists "vc read" on public.video_comments;
 create policy "vc read" on public.video_comments for select using (
   auth.uid() is not null and (
     (status = 'visible' and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.child_under12))
-    or user_id = auth.uid() or public.is_editor()));
+    or user_id = auth.uid() or public.is_staff()));
 drop policy if exists "vc insert" on public.video_comments;
 create policy "vc insert" on public.video_comments for insert with check (
   auth.uid() = user_id and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.child_under12));
 drop policy if exists "vc delete" on public.video_comments;
-create policy "vc delete" on public.video_comments for delete using (auth.uid() = user_id or public.is_editor());
+create policy "vc delete" on public.video_comments for delete using (auth.uid() = user_id or public.is_staff());
 drop policy if exists "vc mod" on public.video_comments;
-create policy "vc mod" on public.video_comments for update using (public.is_editor()) with check (public.is_editor());
+create policy "vc mod" on public.video_comments for update using (public.is_staff()) with check (public.is_staff());
 
 create table if not exists public.video_reports (
   id uuid primary key default gen_random_uuid(),
@@ -54,7 +54,7 @@ alter table public.video_reports enable row level security;
 drop policy if exists "vrep ins" on public.video_reports;
 create policy "vrep ins" on public.video_reports for insert with check (auth.uid() = user_id);
 drop policy if exists "vrep read" on public.video_reports;
-create policy "vrep read" on public.video_reports for select using (public.is_editor());
+create policy "vrep read" on public.video_reports for select using (public.is_staff());
 
 -- ثلاثة بلاغات تُخفي التعليق تلقائيًا إلى حين مراجعة المشرف
 create or replace function public.video_report_autohide() returns trigger
