@@ -21,6 +21,16 @@
 "old": [
 "himma"
 ]
+},
+"darimi-3168": {
+"k": [
+"ibadat"
+],
+"fit": 1.0,
+"why": "نصيحة حول الميراث والدعاء للطفل، يمكن اعتبارها حكمة (hikma) أو عبادة (ibadat). الباب الحالي حكمة مقبول.",
+"old": [
+"hikam"
+]
 }
 },
 "fitted": [
@@ -41,6 +51,18 @@
 "darimi-1705",
 "darimi-1723",
 "darimi-1895",
+"darimi-1975",
+"darimi-2110",
+"darimi-2124",
+"darimi-2196",
+"darimi-2873",
+"darimi-2898",
+"darimi-2903",
+"darimi-2917",
+"darimi-2955",
+"darimi-3093",
+"darimi-3168",
+"darimi-3170",
 "darimi-909",
 "darimi-910",
 "darimi-919",
