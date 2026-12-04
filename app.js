@@ -100,6 +100,8 @@ const inTopic=(b,t)=>b.topicId===t||!!(b.tps&&b.tps.includes(t));
 const isStatement=b=>b.topicId==="at17"||/بيانات|(^|›\s*)بيان/.test(b.c||"")||/^بيان(\s|ات)/.test(b.title||"");
 const isReadBook=b=>/^المكتبة المقروءة/.test(b.c||"");
 const isTranscript=b=>!b.notf&&((b.tags||[]).includes("tafrigh")||/تفريغ|دروس صوتية/.test(b.source||""));// notf: كتاب في أصله وإن ذُكر في مصدره التفريغ
+// مؤلف الكتاب في القوائم: الكتاب المشروح بتعليقات شارح (sharih) يُنسب في قوائم المؤلفين إلى الشارح لا إلى صاحب الأصل (قرار المدير ٤ ديسمبر: نسخة المنهاج بتعليقات الشيخ ياسر لا تظهر في صفحة النووي)
+const byAu=(b,id)=>b.sharih?b.sharih===id:b.authorId===id;
 const kindOf=b=>!isArt(b)?"book":isFatwa(b)?"fatwa":isStatement(b)?"statement":"article";
 let _SM=null,_SMn=-1;const setMin=k=>{if(_SMn!==lib.books.length){_SM={};lib.books.forEach(x=>{if(x.set&&+x.vol>0&&(_SM[x.set]==null||x.vol<_SM[x.set]))_SM[x.set]=x.vol});_SMn=lib.books.length}return _SM[k]};
 const setVol=(b,d)=>{if(!b.set)return null;const vs=lib.books.filter(x=>x.set===b.set).sort((x,y)=>(x.vol||0)-(y.vol||0)),i=vs.findIndex(x=>x.id===b.id);return i<0?null:vs[i+d]||null};
@@ -369,7 +371,7 @@ function vLibrary(q){
  // المكتبة العامة: كتب، ومقالات، وفتاوى، وتفريغات (k) — تصفية للسجلات نفسها دون نسخها
  const genK=k=>lib.books.filter(b=>!b.demo&&bc(b)==="turath"&&(k==="tafrigh"?isTranscript(b):isArt(b)&&kindOf(b)===k));
  const inC=f.k?genK(f.k):BOOKS().filter(b=>!f.c||bc(b)===f.c);
- let r=inC.filter(b=>(!f.t||inTopic(b,f.t))&&(!f.a||b.authorId===f.a));
+ let r=inC.filter(b=>(!f.t||inTopic(b,f.t))&&(!f.a||byAu(b,f.a)));
  // الفقه المذهبي: وسوم madh:* على كتب الفقه
  const MADH=[["hanafi","الحنفي"],["maliki","المالكي"],["shafii","الشافعي"],["hanbali","الحنبلي"],["general","الفقه العام والمقارن"]],hasM=b=>(b.tags||[]).some(x=>x.startsWith("madh:")),showM=!!f.t&&r.some(hasM);
  if(f.m)r=r.filter(b=>(b.tags||[]).includes("madh:"+f.m));
@@ -415,7 +417,7 @@ function relBox(t){
 const isParty=b=>b.authorId==="a10"||/^(بيان\s+(من\s+)?)?(حزب النور|الأمانة العامة لحزب النور|الهيئة العليا لحزب النور)/.test(b.title||"");
 function vList(kind,q){const L=LISTS[kind],c=kind==="article"&&(q.c==="turath"||q.c==="dawah")?q.c:"",g=kind==="statement"&&(q.g==="party"||q.g==="dawah")?q.g:"",all=L.items().filter(b=>!c||bc(b)===c).filter(b=>!g||(g==="party")===isParty(b));
  const f={t:q.t||"",a:q.a||"",q:q.q||"",s:q.s||"new",pg:+q.pg||1,c,g},PER=20,wide=matchMedia("(min-width:760px)").matches;
- let r=all.filter(b=>(!f.t||inTopic(b,f.t))&&(!f.a||b.authorId===f.a));
+ let r=all.filter(b=>(!f.t||inTopic(b,f.t))&&(!f.a||byAu(b,f.a)));
  if(f.q.trim()){const w=norm(f.q).split(/\s+/).filter(Boolean);r=r.filter(b=>w.every(k=>norm(b.title).includes(k)))}
  const an=b=>A(b.authorId).name;
  r=f.s==="title"?[...r].sort((x,y)=>x.title.localeCompare(y.title,"ar")):f.s==="author"?[...r].sort((x,y)=>an(x).localeCompare(an(y),"ar")||(y.date||"").localeCompare(x.date||"")):f.s==="old"?[...r].sort((x,y)=>(x.date||"9").localeCompare(y.date||"9")):f.s==="topic"?[...r].sort((x,y)=>topicLabel(T(x.topicId)).localeCompare(topicLabel(T(y.topicId)),"ar")||(y.date||"").localeCompare(x.date||"")):[...r].sort((x,y)=>(y.date||"").localeCompare(x.date||""));
@@ -460,7 +462,7 @@ const isOrgEnt=a=>!!ENT_KIND[a.id]||["org","party","site"].includes(a.kind);
 // ما يتحدث عن الكيان من مواد غيره: ذِكر اسمه في العنوان (للجهات، وللأعلام بالاسم الكامل من ثلاث كلمات فأكثر)
 function aboutEnt(a,mine){const nm=typeof RELB!=="undefined"?RELB.norm:(x=>x);const names=[a.name].concat(a.aliases||[]).map(x=>nm(String(x).replace(/^(الإمام|الشيخ|شيخ الإسلام|الحافظ|الدكتور|د\.)\s*/,""))).filter(x=>x.length>=6&&(isOrgEnt(a)||x.split(" ").length>=3));
  if(!names.length)return[];const own=new Set(mine.map(b=>b.id));return lib.books.filter(b=>!own.has(b.id)&&!VOL2(b)&&b.authorId!==a.id&&(()=>{const t=nm(b.setTitle||b.title);return names.some(n=>t.includes(n))})())}
-function vAuthor(id,q){const mi=(CAT.authors.find(x=>x.id===id)||{}).mergedInto;if(mi){location.replace("#/author/"+mi);return}const a=A(id),mine=lib.books.filter(b=>(b.authorId===id||(b.co||[]).includes(id))&&!VOL2(b)&&!(b.set==="nawawimuslim"&&b.vol===1)),byDate=l=>l.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+function vAuthor(id,q){const mi=(CAT.authors.find(x=>x.id===id)||{}).mergedInto;if(mi){location.replace("#/author/"+mi);return}const a=A(id),mine=lib.books.filter(b=>(byAu(b,id)||(b.co||[]).includes(id)&&!(b.sharih&&b.authorId===id))&&!VOL2(b)&&!(b.set==="nawawimuslim"&&b.vol===1)),byDate=l=>l.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
  const T_={books:mine.filter(b=>kindOf(b)==="book"&&!isTranscript(b)),articles:byDate(mine.filter(b=>kindOf(b)==="article")),fatawa:byDate(mine.filter(b=>kindOf(b)==="fatwa")),bayanat:byDate(mine.filter(b=>kindOf(b)==="statement")),tafrighat:mine.filter(isTranscript),about:byDate(aboutEnt(a,mine)),politics:id==="a10"?byDate(lib.books.filter(b=>!VOL2(b)&&b.authorId!==id&&kindOf(b)!=="statement"&&(/^(sv|as|an)\d/.test(b.id)||["p3b398246","p2d64fddf","siyasa"].includes(b.id))&&/العمل السياسي|المشاركة السياسية|السياسة الشرعية|البرلمان|الانتخاب|الديمقراطي|الدستور|نواب النور|حزب النور|الحياة السياسية|التعددية الحزبية/.test(b.setTitle||b.title||""))):null,posts:null,audio:null,video:null};
  const NAMES={books:"الكتب",articles:"المقالات",fatawa:"الفتاوى",bayanat:"البيانات",tafrighat:"التفريغات",about:isOrgEnt(a)?"عنه":"عنه",politics:"العمل السياسي",posts:"المنشورات",audio:"الصوتيات",video:"المرئيات"},ICO={books:"📚",articles:"📰",fatawa:"❓",bayanat:"📜",tafrighat:"🎙️",about:"🔎",politics:"⚖️",posts:"✍️",audio:"🎧",video:"🎬"},ROUTE={articles:"articles",fatawa:"fatawa",bayanat:"bayanat"};
  const sync=Object.keys(T_).filter(k=>T_[k]&&T_[k].length),k0=q.k&&NAMES[q.k]?q.k:(sync[0]||"books"),[kn,ki]=entKind(a);
@@ -690,7 +692,7 @@ async function vSearch(q){
  const out=$("#sres"),n=f.ex==="1"?f.q.trim():norm(f.q).trim(),w=n.split(/\s+/).filter(Boolean),P=f.ex==="1"?(s=>s):(s=>norm(s));
  const MM=f.mo&&typeof ARMORPH!=="undefined"&&f.mode!=="phrase"?ARMORPH.matcher(f.q,f.mo=="root"?"root":"stem"):null;
  const m=t=>{const x=P(t);if(MM){const h=MM(x,f.mode!=="any");return!!h}return f.mode==="phrase"?x.includes(n):f.mode==="any"?w.some(k=>x.includes(k)):w.every(k=>x.includes(k))};
- const books=lib.books.filter(b=>(!f.c||bc(b)===f.c)&&(!f.a||b.authorId===f.a)&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!b.big||f.a||f.big==="1")&&(!f.cy||typeof ARMORPH==="undefined"||ARMORPH.century(A(b.authorId).died)===+f.cy));
+ const books=lib.books.filter(b=>(!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!b.big||f.a||f.big==="1")&&(!f.cy||typeof ARMORPH==="undefined"||ARMORPH.century(A(b.authorId).died)===+f.cy));
  const an=a=>norm((a.name||"")+" "+(a.aliases||[]).join(" ")),wa=norm(f.q).trim().split(/\s+/).filter(Boolean);
  const aus=f.scope==="text"?[]:lib.authors.filter(a=>wa.length&&wa.every(k=>an(a).includes(k))&&(!f.c||(a.col||"dawah")===f.c)&&lib.books.some(b=>b.authorId===a.id&&!b.demo)).slice(0,24);
  const auHtml=aus.length?`<h3>المؤلفون (${toAr(aus.length)})</h3><div class="grid">${aus.map(a=>`<a class="card acard" href="#/author/${a.id}" data-author="${a.id}">${avatar(a)}<div><b>${esc(a.name)}</b><span>${a.died?`ت ${a.died}هـ • `:""}${countLine(a.id)}</span></div></a>`).join("")}</div>`:"";
@@ -1671,7 +1673,7 @@ async function offline(){const st=$("#offst");const all=lib.books.filter(b=>!b.v
 /* ---------- التعريف بالمؤلفين والتراجم ---------- */
 let TJ={items:{}};
 const tj=id=>TJ.items[id];
-const counts=id=>{const all=lib.books.filter(b=>b.authorId===id&&!b.demo&&!VOL2(b)),k=x=>all.filter(b=>kindOf(b)===x).length;return{books:k("book"),arts:k("article"),fatwas:k("fatwa"),st:k("statement")}};
+const counts=id=>{const all=lib.books.filter(b=>byAu(b,id)&&!b.demo&&!VOL2(b)),k=x=>all.filter(b=>kindOf(b)===x).length;return{books:k("book"),arts:k("article"),fatwas:k("fatwa"),st:k("statement")}};
 const arN=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?toAr(n)+" "+few:toAr(n)+" "+many;
 const countLine=id=>{const c=counts(id),p=[];if(c.books)p.push(arN(c.books,"كتاب","كتابان","كتب","كتابًا"));if(c.arts)p.push(arN(c.arts,"مقال","مقالان","مقالات","مقالًا"));if(c.fatwas)p.push(arN(c.fatwas,"فتوى","فتويان","فتاوى","فتوى"));if(c.st)p.push(arN(c.st,"بيان","بيانان","بيانات","بيانًا"));return p.join(" • ")||"لا توجد مواد بعد"};
 function authorBrief(id){const a=A(id),t=tj(id);if(!a||!a.name||a.name==="—")return;try{getSelection().removeAllRanges()}catch(e){}
