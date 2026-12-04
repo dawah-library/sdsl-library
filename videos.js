@@ -35,7 +35,7 @@ const VIDS = (() => {
   // (٢) قوائم التشغيل: السلاسل الحالية أساسها — تجميع sec+ser بعدد المقاطع
   const plists = L2 => { const m = new Map(); L2.forEach(v => { const k = v.sec + "|" + v.ser; const o = m.get(k) || { sec: v.sec, ser: v.ser, n: 0, last: v }; o.n++; o.last = v; m.set(k, o); }); return [...m.values()]; };
   const plCards = L2 => plists(L2).map(p => `<a class="vplrow" href="#/videos?sec=${p.sec}&ser=${encodeURIComponent(p.ser)}">${p.last && p.last.th ? `<img loading="lazy" src="${esc(url(p.last.bid, p.last.th))}" alt="">` : `<span style="font-size:1.4rem">📼</span>`}<span style="flex:1"><b>${esc(p.ser)}</b><br><span class="mut">${esc(secN(p.sec))} • ${toAr(p.n)} مقطعًا</span></span><span class="btn s">▶ تشغيل الكل</span></a>`).join("");
-  async function view(q, one, two) {
+  async function vidsView(q, one, two) {
     css();
     if (one === "studio") return studioView(q);
     if (one === "feed") return feedView(q, two);
@@ -229,5 +229,5 @@ const VIDS = (() => {
       st.textContent = "✓ صدر الأمر " + id + " إلى data/video-orders/؛ يلتقطه خط الموشن وتظهر حالته هنا."; toast("صدر أمر الإنشاء."); studioView();
     } catch (err) { st.textContent = "تعذر: " + (err.message || err); }
   }, true);
-  return { view };
+  return { view: vidsView };
 })();
