@@ -150,7 +150,10 @@ def main():
             for p in json.load(open(sf, encoding="utf-8")).get("pages") or []: G |= grams(words(p))
             cache[src] = G
         B = json.load(open(f, encoding="utf-8")); old = (B.get("fna"), B.get("basl"))
-        fna = classify(B.get("pages") or [], cache[src]); B["fna"] = fna; B["fnaSrc"] = TITLES.get(src) or (by.get(src) or {}).get("title") or src
+        fna = classify(B.get("pages") or [], cache[src])
+        no = B.get("fnaNot") or {}  # تصويب يدوي: حواشٍ من كلام الشارح عدّها التصنيف أسانيد (tools/minhaj-audit.py) — لا تُعاد إلى fna
+        fna = {k: [x for x in v if x not in set(no.get(k, []))] for k, v in fna.items()}; fna = {k: v for k, v in fna.items() if v}
+        B["fna"] = fna; B["fnaSrc"] = TITLES.get(src) or (by.get(src) or {}).get("title") or src
         on = b.get("sharhOn")  # شرح على شرح: مجموعة مجلدات الشرح المشروح (nawawimuslim)
         if on:
             if on not in cache:

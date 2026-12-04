@@ -304,6 +304,8 @@ def fix_vol(vb, pages, flat, fns, its, PS, located, old, POS, ustart, A):
     def old_of(k):
         j = bisect.bisect_right(starts, k) - 1
         return old[j] if 0 <= j < len(old) else None
+    fnak = {p: set(v) for p, v in (jl(os.path.join(D, "books", vb + ".json")).get("fna") or {}).items()}
+    fid = {}  # سطر ← رقم الحاشية: أسطر الحاشية الواحدة المتتالية مقطع واحد (حاشية واحدة في العرض)
     place = {}  # سطر ← (m, u, st, c, src)
     C = collections.Counter()
     for i, it in enumerate(its):
@@ -322,7 +324,9 @@ def fix_vol(vb, pages, flat, fns, its, PS, located, old, POS, ustart, A):
             rec = (None, None, "none", 0.3, "before-start")  # تعليق الشيخ يبدأ من «كتاب الإيمان»: لا تعليق قبله (تأكيد المدير ٤ ديسمبر)
         if it.get("garbled") and rec[2] == "auto": rec = rec[:2] + ("review", 0.5, rec[4] + "+garbled")
         C[rec[4]] += 1
-        for k in it["_lines"]: place[k] = rec
+        for k in it["_lines"]:
+            if flat[k][1][:60] in fnak.get(str(flat[k][0]), ()): continue  # سطر إسناد داخل الحاشية: من صحيح مسلم لا من كلام الشيخ
+            place[k] = rec; fid[k] = i
     segs = []; k = 0; n = len(flat)
     while k < n:
         if k in place:
@@ -330,7 +334,9 @@ def fix_vol(vb, pages, flat, fns, its, PS, located, old, POS, ustart, A):
             x = {"a": k, "z": k, "p": flat[k][0], "lem": "", "c": round(c, 2), "m": m, "u": u, "st": st, "src": src}
             h = u and _H.get(m, {}).get(u)
             if h: x["h"] = h
-            segs.append(x); k += 1
+            z = k
+            while z + 1 < n and fid.get(z + 1) == fid[k] and place.get(z + 1) == place[k]: z += 1
+            x["z"] = z; segs.append(x); k = z + 1
         else:
             z = k
             while z + 1 < n and (z + 1) not in place: z += 1
