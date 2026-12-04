@@ -107,6 +107,49 @@ def main():
         w2 = q.split(); q = " ".join(w2[:34]) + (" …" if len(w2) > 34 else "")
         if re.search(r"[◆•]|\*\*|(^|\s)[أ-ي] ?- ", q): return ""
         return q if len(q.split()) >= 5 and "﴿" not in q[:3] else ""
+    SENT = re.compile(r"(?<=[.؟!؛])\s+|\n+")
+    CACHE = os.environ.get("TJ_PTS_CACHE", "/tmp/tj-pts-cache.json"); cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
+    def cands(n):  # جمل القسم نفسه (من عنوانه إلى العنوان التالي) بلا حواشٍ ولا آيات
+        if n["r"] < 2 or n["c"]: return []
+        pg0, pg1 = n["page"], max(n["page"], n["end"]); out = []; started = False; wn = nrm(n["t"]).split()[:2]; stop = False
+        for pg in range(pg0, min(pg1, pg0 + 5) + 1):
+            if stop: break
+            body = []
+            for ln in P[pg - 1].split("\n"):
+                if ln.startswith("______"): break
+                if ln.startswith("#"):
+                    if pg == pg0 and not started and nrm(ln).startswith(" ".join(wn)): started = True; body = []; continue
+                    if started or pg > pg0: stop = True; break
+                    continue
+                body.append(ln)
+            for sn in SENT.split("\n".join(body)):
+                sn = re.sub(r"\(\s*[0-9٠-٩]+\s*\)", "", sn).strip(); w = sn.split()
+                if 8 <= len(w) <= 70 and "﴿" not in sn and sn.count("«") == sn.count("»"): out.append((sn, pg))
+        return out
+    def ask(key, cs):
+        import time, urllib.request, urllib.error
+        if key in cache: return cache[key]
+        if not os.environ.get("GROQ_KEY"): return None
+        cs = cs[:60]; want = max(3, min(8, len(cs) // 7))
+        prompt = ("فيما يلي جمل مرقمة من قسم في كتاب علمي. اختر من الجمل ما لا يزيد عن %d جمل هي أهم مسائل القسم العلمية (تعريف أو حكم أو قاعدة أو خلاف أو شرط أو تنبيه) كما وردت حرفيًا، مرتبة بحسب ورودها، ولا تختر جملة تافهة أو انتقالية. أجب JSON فقط: {\"pts\":[{\"i\":رقم الجملة,\"k\":\"تعريف|حكم|قاعدة|خلاف|شرط|تنبيه|فائدة\"}]}\n" % want) + "\n".join("%d. %s" % (i, c[0]) for i, c in enumerate(cs))
+        for att in range(6):
+            try:
+                rq = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps({"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}, "temperature": 0}).encode(), headers={"Authorization": "Bearer " + os.environ["GROQ_KEY"], "Content-Type": "application/json", "User-Agent": "curl/8"})
+                r = json.loads(urllib.request.urlopen(rq, timeout=90).read()); c = json.loads(r["choices"][0]["message"]["content"])["pts"]
+                res = [[int(x["i"]), x["k"]] for x in c if isinstance(x.get("i"), int) and 0 <= x["i"] < len(cs) and x.get("k") in ("تعريف", "حكم", "قاعدة", "خلاف", "شرط", "تنبيه", "فائدة")]
+                cache[key] = sorted(res); json.dump(cache, open(CACHE, "w"), ensure_ascii=False); time.sleep(8); return cache[key]
+            except urllib.error.HTTPError as e:
+                time.sleep(25 if e.code == 429 else 5)
+            except Exception: time.sleep(5)
+        return None
+    def points(n):
+        cs = cands(n)
+        if len(cs) < 4: return []
+        sel = ask("%s|%d|%s" % (bid, n["page"], nrm(n["t"])[:40]), cs)
+        pick = []
+        for i, k in (sel or []):
+            sn, pg = cs[i]; w = sn.split(); pick.append({"t": " ".join(w[:45]) + (" …" if len(w) > 45 else ""), "k": k, "p": pg})
+        return pick
     def build(n):
         o = {"t": n["t"], "p": [n["page"], max(n["page"], n["end"])] if n["r"] else [1, N]}
         q = lead(n)
@@ -120,12 +163,15 @@ def main():
             o["s"] = "%d آية • %d حديثًا/أثرًا منقولًا • %d صفحة" % (len(ay), len(hd), o["p"][1] - o["p"][0] + 1) if (ay or hd) else "%d صفحة" % (o["p"][1] - o["p"][0] + 1)
             for a, ref, pg in ay[:6]:
                 w = a.split(); kids.append({"t": "﴿" + " ".join(w[:9]) + (" …" if len(w) > 9 else "") + "﴾ " + "[" + ref + "]", "k": "دليل", "p": pg})
+        if "--points" in sys.argv:
+            for pt in points(n):
+                if nrm(pt["t"].replace(" …", "")) in nrm("\n".join(P[pt["p"] - 1: pt["p"] + 1])): kids.append(pt)
         if kids: o["c"] = kids
         return o
     tree = build(root)
     def ren(n):
         if n["t"] == "فصل":
-            ks = [c for c in n.get("c", []) if c.get("k") != "دليل"]
+            ks = [c for c in n.get("c", []) if not c.get("k")]
             if ks and ks[0]["p"][0] <= n["p"][0] + 1:
                 f = ks[0]; n["t"] = "فصل: " + f["t"]; rest = [c for c in n["c"] if c is not f]
                 n["c"] = list(f.get("c", [])) + rest; n["c"].sort(key=lambda c: c["p"][0] if isinstance(c["p"], list) else c["p"])
@@ -135,7 +181,7 @@ def main():
         for c in n.get("c", []): ren(c)
     ren(tree)
     tree["s"] = "تشجير آلي حتمي من عناوين الكتاب الفعلية (%d عنوانًا) ومواضع الأدلة في نصه؛ بلا إضافة من خارجه" % len(nodes)
-    out_d = {"id": bid, "t": tree["t"], "a": "", "s": tree["s"], "p": [1, N], "c": tree["c"], "m": [], "meta": {"method": "det-v1", "headings": len(nodes)}, "built": "2026-12-04", "model": "deterministic"}
+    out_d = {"id": bid, "t": tree["t"], "a": "", "s": tree["s"], "p": [1, N], "c": tree["c"], "m": [], "meta": {"method": "det-v2-extractive" if "--points" in sys.argv else "det-v1", "headings": len(nodes)}, "built": "2026-12-04", "model": "deterministic"}
     json.dump(out_d, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     def cnt(n): return 1 + sum(cnt(c) for c in n.get("c", []))
     print("nodes", cnt(tree), "headings", len(nodes), "top", len(tree.get("c", [])))
