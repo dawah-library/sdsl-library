@@ -16,8 +16,11 @@ const SHRH = (() => {
   // وفي الشرح على شرح (basl: الشيخ ياسر برهامي يشرح شرح النووي) يُعلَّم سطر الأصل المشروح بـ«§ »، وما سواه كلام الشارح
   function fnKeys(cb) { if (cb._fnK) return cb._fnK; const A = new Set([].concat(...Object.values(cb.fna || {}))), BA = new Set([].concat(...Object.values(cb.basl || {})));
     return (cb._fnK = { A, BA }); }
-  function segText(cb, pr, s) { if (!cb || (!cb.fna && !cb.basl)) return pr.slice(s.a, s.z + 1).map(x => x[1]).join("\n"); const { A, BA } = fnKeys(cb);
-    return pr.slice(s.a, s.z + 1).filter(x => !A.has(x[1].slice(0, 60))).map(x => BA.has(x[1].slice(0, 60)) ? "§ " + x[1] : x[1]).join("\n"); }
+  // وسوم متكلم أدخلها التحويل الآلي في حواشي التفريغ («[المحقق]:»، «[المصنف]:»…) وهي من كلام الشارح نفسه (tools/minhaj-audit.py): تُنزع في كتب حواشيها تعليق الشارح (fnLabel)
+  const SPK = /^(\s*[\(\[]?\s*[0-9٠-٩]{1,3}\s*[\)\]]\s*)?\[(?:المحقّ?ق|الشارح|الشرح|المصنف|المؤلف|المشار إليه|تعليق)\]\s*:\s*/;
+  const unSpk = (cb, t) => cb && typeof B === "function" && (B(cb.id) || {}).fnLabel ? t.replace(SPK, (m, n) => n || "") : t;
+  function segText(cb, pr, s) { if (!cb || (!cb.fna && !cb.basl)) return pr.slice(s.a, s.z + 1).map(x => unSpk(cb, x[1])).join("\n"); const { A, BA } = fnKeys(cb);
+    return pr.slice(s.a, s.z + 1).filter(x => !A.has(x[1].slice(0, 60))).map(x => BA.has(x[1].slice(0, 60)) ? "§ " + x[1] : unSpk(cb, x[1])).join("\n"); }
   const shLine = l => l.startsWith("§ ") ? `<p class="shasl"><span class="tag">من الأصل المشروح</span> ${esc(l.slice(2))}</p>` : l.startsWith("%% ") ? `<p class="shmt">${esc(l.slice(3))}</p>` : l.startsWith("@@ ") ? `<p class="shdc">${esc(l.slice(3))}</p>` : /^#{1,3} /.test(l) ? `<p class="shh2">${esc(l.replace(/^#{1,3} /, ""))}</p>` : `<p>${esc(l)}</p>`;
   function parasOf(pages) { const out = []; pages.forEach((pg, i) => String(pg || "").split("\n").forEach(l => { if (l.trim() && !/^\s*_{4,}\s*$/.test(l)) out.push([i + 1, l.trim()]); })); return out; }
   let LIST = null; const PJ = new Map(), AN = new Map();
