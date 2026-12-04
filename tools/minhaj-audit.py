@@ -296,7 +296,8 @@ def fix_vol(vb, pages, flat, fns, its, PS, located, old, POS, ustart, A):
     """يعيد بناء ربط المجلد من أرقام الحواشي: لكل حاشية من كلام الشيخ مقطع (أسطرها)، وصلب التفريغ والأسانيد مقاطع «غير مربوطة» لا تُعرض.
     الموضع: (١) موضع رقمها في نص النووي إن وُجد (auto)؛ (٢) وإلا موضع الطبقة القائمة إن وقع بين جارتيها؛
     (٣) وإلا بعد جارتها السابقة إذا كانت الجارتان في صفحة واحدة من النووي (auto ٠٫٨)؛ (٤) وإلا للمراجعة. والمشوه نصه للمراجعة دائمًا. ما اعتمده مراجع (ok/moved) لا يُمس."""
-    global _H
+    global _H, P_ORDER
+    P_ORDER = jl(os.path.join(D, "shp", "nawawimuslim.json"))["matn"]
     import datetime, hashlib
     if _H is None: _H = unit_nums(jl(os.path.join(D, "shp", "nawawimuslim.json")))
     starts = [s["a"] for s in old]
@@ -316,6 +317,9 @@ def fix_vol(vb, pages, flat, fns, its, PS, located, old, POS, ustart, A):
             rec = POS[lo] + ("auto", 0.8, "between")
         elif lo is not None and hi is not None and 0 <= hi - lo <= 3000: rec = POS[lo] + ("review", 0.6, "between-far")
         else: rec = (None, None, "none", 0.3, "unplaced")
+        st0 = (jl(os.path.join(D, "shp", "nawawimuslim.json")) or {}).get("start") or {}
+        if rec[0] and st0.get("vol") and (P_ORDER.index(rec[0]) < P_ORDER.index(st0["vol"]) or (rec[0] == st0["vol"] and int(rec[1].split(".")[0]) < st0["page"])):
+            rec = (None, None, "none", 0.3, "before-start")  # تعليق الشيخ يبدأ من «كتاب الإيمان»: لا تعليق قبله (تأكيد المدير ٤ ديسمبر)
         if it.get("garbled") and rec[2] == "auto": rec = rec[:2] + ("review", 0.5, rec[4] + "+garbled")
         C[rec[4]] += 1
         for k in it["_lines"]: place[k] = rec
