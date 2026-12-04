@@ -2535,7 +2535,7 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
  body.phome .top .hsearch{display:none!important}
 }
 @media (max-width:380px){.top #acctbtn{max-width:64px}.top .tools .clk .clkz{display:none}.hjb{font-size:.7rem;padding:4px 6px}}
-@media (max-width:560px){.top .tools .hjb{flex:1 1 auto;text-align:center}.top .tools{justify-content:space-between}}
+@media (max-width:560px){.top .tools .hjb{flex:0 0 auto}.top .tools{justify-content:flex-start}}
 @media (max-width:420px){.top .hsearch>button[aria-label="بحث"]{display:none}.top .hsearch input{padding:3px 10px}}
 @media (max-width:340px){.top .brand img{width:32px;height:32px}.top #acctbtn{max-width:56px;padding:4px 6px}.top .backb{padding:4px 6px}}
 .secdef .secdef-n{font-size:.85rem;opacity:.85}
