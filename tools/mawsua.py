@@ -20,6 +20,13 @@ import datetime, json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE); D = os.path.join(ROOT, "data"); OUT = os.path.join(D, "mawsua")
 import tashjir as T  # noqa: E402  محرك Gemini بمفاتيح خدمات الكتب
+_gem = T.gemini
+def _gem_obj(*a, **k):
+    """قد يرد النموذج بمصفوفة تغلّف الكائن أو بنص؛ والموسوعات كلها تنتظر كائنًا (كان يُسقط المهمة بـ 'list' has no 'get')."""
+    r = _gem(*a, **k)
+    if isinstance(r, list): r = next((x for x in r if isinstance(x, dict)), {}) if r else {}
+    return r if isinstance(r, dict) or r is None else {}
+T.gemini = _gem_obj
 # المحرر المحلي (MAWSUA_LOCAL=<مجلد>): بدل Gemini يُكتب كل طلب في <مجلد>/<بصمته>.prompt.txt، ويُقرأ جوابه من <بصمته>.answer.json إن وُجد
 # (يحرره وكيل برمجي أو محرر بشري)، وإلا توقفت الجولة كأن الحصة نفدت — والتحقق والنشر والتحديث المحافظ كما هي تمامًا.
 _LOCAL = os.environ.get("MAWSUA_LOCAL")
@@ -30,7 +37,7 @@ if _LOCAL:
         ap = os.path.join(_LOCAL, h + ".answer.json")
         if os.path.exists(ap): return json.load(open(ap, encoding="utf-8"))
         open(os.path.join(_LOCAL, h + ".prompt.txt"), "w", encoding="utf-8").write(prompt); print("  ✎ طلب محلي:", h, flush=True); return None
-    T.gemini = _local_gemini; T.KEYS = []
+    _gem = _local_gemini; T.KEYS = []  # يمر بتطبيع الرد نفسه (_gem_obj)
 T0, LIMIT = time.time(), int(os.environ.get("MAWSUA_MINUTES", "150")) * 60
 T.DEADLINE[0] = T0 + LIMIT - 25 * 60
 jl = lambda p, d=None: json.load(open(p, encoding="utf-8")) if os.path.exists(p) else d
