@@ -231,7 +231,7 @@ function tjRadial(tree) {
   const span = x => x.kids.length ? Math.max(x.h, x.kids.reduce((s, c) => s + span(c), 0) + VG * (x.kids.length - 1)) : x.h;
   const place = (x, cx, cy, side) => { x.x = cx; x.y = cy; let y = cy - (x.kids.reduce((s, c) => s + span(c), 0) + VG * (x.kids.length - 1)) / 2; x.kids.forEach(c => { const sp = span(c); place(c, cx + side * (x.w / 2 + HG + c.w / 2), y + sp / 2, side); y += sp + VG; }); };
   root.x = 0; root.y = 0;
-  const R = [], L = []; let hr = 0, hl = 0; root.kids.forEach(c => { if (hr <= hl) { R.push(c); hr += span(c) + VG; } else { L.push(c); hl += span(c) + VG; } });
+  const R = [], L = []; let hr = 0; const tot0 = root.kids.reduce((t, c) => t + span(c) + VG, 0); root.kids.forEach(c => { if (hr < tot0 / 2) { R.push(c); hr += span(c) + VG; } else L.push(c); }); // الترتيب من اليمين: الأبواب الأولى في العمود الأيمن من الأعلى إلى الأسفل ثم تكمل في اليسار
   const stack = (arr, side) => { let tot = arr.reduce((s, c) => s + span(c), 0) + VG * Math.max(0, arr.length - 1), y = -tot / 2; arr.forEach(c => { const sp = span(c); place(c, side * (root.w / 2 + HG * 1.6 + c.w / 2), y + sp / 2, side); y += sp + VG; }); };
   stack(R, 1); stack(L, -1);
   const all = []; (function w(x) { all.push(x); x.kids.forEach(w); })(root);
@@ -273,7 +273,7 @@ function tjLines(t, max) { const ws = String(t || "").split(/\s+/), L = []; let 
 // خريطة شعاعية متكاملة: المركز في الوسط والفروع على الجانبين، وكل فرع بطاقة بعناوينه الفرعية
 function tjMapSvg(c, kids, colr, subs) {
   const W = 1000, CW = 300, KW = 310, gap = 14, hs = kids.map(k => 52 + (subs ? Math.min(5, (k.c || []).filter(x => !x.g).length) * 24 + ((k.c || []).filter(x => !x.g).length > 5 ? 22 : 0) : 0) + (tjLines(k.t, 24).length - 1) * 24);
-  const R = [], L = []; kids.forEach((k, i) => (i % 2 ? L : R).push(i));
+  const R = [], L = []; kids.forEach((k, i) => (i < Math.ceil(kids.length / 2) ? R : L).push(i)); // الأولى من اليمين
   const col = arr => { let y = 20; return arr.map(i => { const o = { i, y }; y += hs[i] + gap; return o; }); }, rc = col(R), lc = col(L), H = Math.max(rc.length ? rc[rc.length - 1].y + hs[rc[rc.length - 1].i] : 0, lc.length ? lc[lc.length - 1].y + hs[lc[lc.length - 1].i] : 0, 200) + 20, cy = H / 2;
   const ctl = tjLines(c.t, 18); const ch = 40 + ctl.length * 34;
   let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;max-height:100%" direction="rtl" font-family="Amiri,'IBM Plex Sans Arabic',serif">`;
@@ -293,10 +293,11 @@ function tjMapSvg(c, kids, colr, subs) {
 function tjPrintDoc(T, size, mode) {
   const Z = TJP.sizes[size] || TJP.sizes.A4, slides = size === "S", tree = T.tree, roots = tree.c || [], pal = i => TJC[i % TJC.length];
   const pgr = n => Array.isArray(n.p) ? "ص " + toAr(n.p[0]) + (n.p[1] && n.p[1] !== n.p[0] ? "–" + toAr(n.p[1]) : "") : n.p ? "ص " + toAr(n.p) : "";
+  const CAP = { A4: 2600, A5: 1300, A3: 5600, S: 99999 }[size] || 2600, wt = n => (n.t || "").length + (n.q || "").length * .9 + (n.s || "").length * .5 + 40 + (n.c || []).reduce((t, c) => t + wt(c), 0); // الفرع الذي يتسع في صفحة لا يُقطع بين صفحتين
   const body = (n, d) => { // قائمة ملونة بحسب المستوى
     if (n.g) return `<p class="ev"><b>الأدلة:</b> ${(n.c || []).map(v => esc(v.t.replace(/…﴾/, "﴾")) + (v.s ? " (" + esc(v.s.replace("ورد ", "").replace(" في هذا الموضع", "")) + ")" : "")).join(" ❖ ")}</p>`;
     const lv = Math.min(d, 4);
-    return `<div class="n l${lv}"><h${Math.min(6, lv + 2)}>${esc(n.t)} <small>${pgr(n)}</small></h${Math.min(6, lv + 2)}>${n.q ? `<p class="ct">«${esc(n.q)}»</p>` : ""}${n.s && !n.g && !n.k ? `<p class="cs">${esc(n.s)}</p>` : ""}${(n.c || []).map(c => body(c, d + 1)).join("")}</div>`; };
+    return `<div class="n l${lv}${wt(n) <= CAP ? " keep" : ""}"><h${Math.min(6, lv + 2)}>${esc(n.t)} <small>${pgr(n)}</small></h${Math.min(6, lv + 2)}>${n.q ? `<p class="ct">«${esc(n.q)}»</p>` : ""}${n.s && !n.g && !n.k ? `<p class="cs">${esc(n.s)}</p>` : ""}${(n.c || []).map(c => body(c, d + 1)).join("")}</div>`; };
   let pages = [];
   const pre = roots.filter(r => !(r.c || []).length), main = roots.map((r, i) => [r, i]).filter(x => (x[0].c || []).length);
   const legend = `<div class="lg"><i style="background:#0f5c4d"></i>رأس الباب <i style="background:#1f5f70"></i>عنوان الباب <i style="background:#3c7a3b"></i>عنوان رئيسي <i style="background:#8a5a2b"></i>فرعي <i style="background:#6b4fa3"></i>مضمون ودليل</div>`;
@@ -321,7 +322,7 @@ function tjPrintDoc(T, size, mode) {
   .pg{page-break-after:always;break-after:page;position:relative;${slides ? `width:${Z[1]};height:${Z[2]};overflow:hidden;padding:10mm 14mm;` : ""}}.pg.flow{page-break-after:auto;break-before:page}svg{display:block;margin:0 auto;max-width:100%;${slides ? 'max-height:140mm;' : ''}}
   h1{font-family:Amiri,serif;font-size:1.9em;margin:.2em 0;color:#0f5c4d}h2{font-family:Amiri,serif;font-size:1.4em;margin:.5em 0}h3,h4,h5,h6{margin:.3em 0}small{font-weight:400;opacity:.75;font-size:.75em;margin-inline-start:6px}
   .band{color:#fff;border-radius:12px;padding:8px 16px;margin-bottom:8px}.band h1,.band h2{color:#fff;margin:0}.cover{text-align:center}
-  .n{border-inline-start:4px solid;padding:2px 10px 2px 0;margin:6px 0}.l3,.l4{break-inside:avoid-page}.l1{border-color:#1f5f70;background:#eef5f7;border-radius:8px;padding:4px 10px}.l1>h3{color:#1f5f70}.l2{border-color:#3c7a3b}.l2>h4{color:#3c7a3b}.l3,.l4{border-color:#8a5a2b}.l3>h5,.l4>h6{color:#8a5a2b}
+  .n{border-inline-start:4px solid;padding:2px 10px 2px 0;margin:6px 0}.keep{break-inside:avoid-page;page-break-inside:avoid}.l1{border-color:#1f5f70;background:#eef5f7;border-radius:8px;padding:4px 10px}.l1>h3{color:#1f5f70}.l2{border-color:#3c7a3b}.l2>h4{color:#3c7a3b}.l3,.l4{border-color:#8a5a2b}.l3>h5,.l4>h6{color:#8a5a2b}
   .ct{color:#4b3f86;background:#f4f1fa;border-radius:8px;padding:4px 10px;margin:3px 0;font-size:.92em}.cs,.ev{font-size:.82em;color:#5b6b66;margin:2px 0}.ev{color:#4b3f86;background:#faf7ee;border-radius:6px;padding:3px 8px}
   .lg{font-size:.75em;margin:4px 0 8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 8px 0 3px;vertical-align:middle}.ft{position:${slides ? "absolute" : "static"};bottom:4mm;font-size:.7em;color:#8a9892;text-align:center;width:100%}
   .sl ul{list-style:none;padding:0;margin:6px 0;font-size:1.05em}.sl li{margin:8px 0;padding:6px 12px;background:#f7faf8;border-inline-start:5px solid #3c7a3b;border-radius:8px}.sl ul.big li{font-size:1.25em}.sl .ct{font-size:.85em}`;
