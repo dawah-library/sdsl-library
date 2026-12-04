@@ -4,94 +4,104 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261203",
-  "ok": 1059,
-  "rej": 2165,
-  "rej_pct": 67,
+  "day": "20261204",
+  "ok": 108,
+  "rej": 1831,
+  "rej_pct": 94,
   "models": [
    {
-    "n": "gemini-flash-lite-latest",
-    "ok": 496,
-    "rej": 89
-   },
-   {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 508,
-    "rej": 68
-   },
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 37,
-    "rej": 357
-   },
-   {
     "n": "gemini-3.6-flash",
-    "ok": 1,
-    "rej": 338
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 1,
-    "rej": 326
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 0,
-    "rej": 320
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 4,
-    "rej": 311
+    "ok": 3,
+    "rej": 275
    },
    {
     "n": "gemini-flash-latest",
     "ok": 1,
-    "rej": 297
+    "rej": 257
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 0,
+    "rej": 258
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 5,
+    "rej": 250
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 1,
+    "rej": 253
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 9,
+    "rej": 220
+   },
+   {
+    "n": "gemini-flash-lite-latest",
+    "ok": 68,
+    "rej": 129
+   },
+   {
+    "n": "gemini-3.1-flash-lite",
+    "ok": 11,
+    "rej": 132
    },
    {
     "n": "gemini-3.5-flash-lite",
-    "ok": 11,
-    "rej": 59
+    "ok": 10,
+    "rej": 57
    }
   ],
   "jobs": [
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 936,
-    "rej": 1523
+    "ok": 89,
+    "rej": 873
+   },
+   {
+    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
+    "ok": 1,
+    "rej": 240
    },
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 120,
+    "ok": 4,
     "rej": 204
    },
    {
     "n": "مقاطع السور وأقسامها",
-    "ok": 0,
+    "ok": 8,
     "rej": 192
    },
    {
-    "n": "العقل المتعلم للمساعد العلمي",
-    "ok": 0,
-    "rej": 96
+    "n": "الموسوعات العلمية المتخصصة",
+    "ok": 4,
+    "rej": 106
    },
    {
-    "n": "بطاقات التعريف بالكتب",
-    "ok": 3,
-    "rej": 90
+    "n": "العقل المتعلم للمساعد العلمي",
+    "ok": 2,
+    "rej": 98
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 0,
+    "rej": 81
    },
    {
     "n": "تشكيل أحاديث قسم الحديث",
     "ok": 0,
-    "rej": 60
+    "rej": 37
    }
   ]
  },
  "tts": {
-  "gemini-3.8-flash-tts": "ok:338668",
-  "gemini-3.1-flash-tts-preview": "ok:220160",
-  "gemini-2.5-flash-preview-tts": "ok:231104"
+  "gemini-3.8-flash-tts": "ok:340588",
+  "gemini-3.1-flash-tts-preview": "ok:204800",
+  "gemini-2.5-flash-preview-tts": "ok:213184"
  },
  "models": [
   "gemini-2.5-flash-preview-tts",
@@ -148,7 +158,7 @@
   "gemini-4-live-translate",
   "gemini-decision-1"
  ],
- "at": "2026-12-03T07:01Z",
+ "at": "2026-12-04T07:31Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -227,27 +237,27 @@
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ"
   }
  ],
