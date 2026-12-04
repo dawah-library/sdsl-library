@@ -50,6 +50,14 @@
     "notify_state": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.notify_state' in the schema ca",
     "subscribers": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.subscribers' in the schema cac"
    }
+  },
+  {
+   "d": "2026-12-04",
+   "key": "backups/db/2026-12-04.json.gz",
+   "kb": 330.9,
+   "rows": 10440,
+   "tables": 62,
+   "errors": {}
   }
  ]
 }
