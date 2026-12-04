@@ -29,6 +29,21 @@ def jl(p):
     return json.load(open(p, encoding="utf-8"))
 
 
+def git_book(vb, rev):
+    import subprocess
+    r = subprocess.run(["git", "-C", ROOT, "show", "%s:data/books/%s.json" % (rev, vb)], capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+def git_rev(vb):
+    """آخر إيداع لملف التفريغ إن كانت نسخة العمل مطابقة له."""
+    import subprocess
+    f = "data/books/%s.json" % vb
+    if subprocess.run(["git", "-C", ROOT, "diff", "--quiet", "HEAD", "--", f]).returncode: return None
+    r = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--", f], capture_output=True, text=True)
+    return r.stdout.strip() or None
+
+
 def norm_words(s):
     s = DI.sub("", s or "")
     s = re.sub("[إأآٱ]", "ا", s).replace("ة", "ه").replace("ى", "ي").replace("ئ", "ي").replace("ؤ", "و").replace("ء", "")
@@ -171,6 +186,13 @@ def main():
         rep["vols"][vb] = R
         if not txtlen: R["state"] = "لم يُحوَّل نصه بعد"; continue
         fns, flat = footnotes(pages, bk.get("fna"))
+        rev = (A["vols"].get(vb) or {}).get("rev")
+        if rev and A["vols"][vb].get("np") != len(flat) and not (fix is not None and vb in fix):
+            # أُعيد تحويل التفريغ بعد الربط: تُقرأ النسخة التي رُبطت عليها الطبقة من git (لا يُمس ملف التفريغ). و`--fix <المجلد>` يعيد الربط على النص الجديد
+            ob = git_book(vb, rev)
+            if ob:
+                f2, fl2 = footnotes(ob.get("pages") or [], ob.get("fna"))
+                if len(fl2) == A["vols"][vb]["np"]: bk, pages, fns, flat = ob, ob["pages"], f2, fl2; R["pinned"] = rev
         segs = (A["vols"].get(vb) or {}).get("segs") or []
         if segs and (A["vols"][vb].get("np") != len(flat)):  # تغير نص التفريغ بعد الربط: فهارس الأسطر a..z لم تعد تشير إلى النص نفسه
             R["stale"] = {"np": A["vols"][vb].get("np"), "now": len(flat)}
@@ -257,6 +279,8 @@ def main():
             it["verdict"] = v; C[v] += 1; rep["items"].append(it)
         if fix is not None and (vb in A["vols"] or vb in fix):
             R["fixed"] = fix_vol(vb, pages, flat, fns, its, PS, located, segs if not R.get("stale") else [], POS, ustart, A)
+            rv = R.get("pinned") or git_rev(vb)
+            if rv: A["vols"][vb]["rev"] = rv  # نسخة النص التي رُبطت عليها، لتبقى الطبقة صالحة إن أُعيد التحويل
         if COLLECT is not None:  # tools/minhaj-book.py: موضع كل حاشية بالكلمة لبناء كتاب «المنهاج بتعليقات الشيخ»
             COLLECT[vb] = {"flat": flat, "fna": bk.get("fna") or {}, "items": [{"lines": list(it["_lines"]), "pos": PS[i], "garbled": it.get("garbled")} for i, it in enumerate(its)]}
         for it in its: it.pop("_pos", None); it.pop("_lines", None)
@@ -357,6 +381,7 @@ def write_md(rep, path):
     for vb, R in rep["vols"].items():
         L.append("## %s (`%s`)" % (R["title"], vb))
         if R.get("state"): L.append("- " + R["state"]); L.append(""); continue
+        if R.get("pinned"): L.append("- **النص مثبت:** أُعيد تحويل التفريغ بعد الربط، فتُقرأ النسخة التي رُبطت عليها الطبقة (`%s`)" % R["pinned"])
         if R.get("stale"): L.append("- **الطبقة قديمة:** رُبطت على %d سطرًا والنص الآن %d سطرًا؛ مواضع الأسطر فيها لا تشير إلى النص الحالي" % (R["stale"]["np"], R["stale"]["now"]))
         L.append("- الحواشي: %d؛ %s" % (R["footnotes"], "، ".join("%s: %d" % kv for kv in sorted(R["counts"].items(), key=lambda x: -x[1]))))
         L.append("- المقاطع المعروضة: %d من %d؛ أسطرها %d، منها %d سطر من صلب التفريغ (نص النووي مكرر) و%d سطر إسناد" % (R["shownSegs"], R["segs"], R["shownLines"], R["shownBodyLines"], R["shownIsnadLines"]))

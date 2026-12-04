@@ -96,7 +96,7 @@ def main():
         json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         s = src[v]; vol = s.get("vol")
         e = {"id": nid, "title": SETTITLE + (" — المقدمة" if vol == 0 else " — ج %s" % str(vol).translate(AR)), "set": SET, "setTitle": SETTITLE,
-             "vol": vol, "vols": len(vols), "notf": 1, "vf": 1, "big": 1, "authorId": "ta1", "co": ["a2"], "sharih": "a2", "topicId": s.get("topicId", "t3"), "col": "dawah", "type": "book",
+             "vol": vol, "vols": len(vols), "notf": 1, "vf": 1, "big": 1, "authorId": "a2", "sharh": "nawawimuslim-v01", "st": 1, "topicId": s.get("topicId", "t3"), "col": "dawah", "type": "book",
              "kind": "taliq", "fnLabel": "تعليق الشيخ ياسر برهامي", "n": len(pages), "size": os.path.getsize(p),
              "source": "نص «المنهاج شرح صحيح مسلم بن الحجاج» للإمام النووي كما في نسخة المكتبة (دار إحياء التراث العربي)، وتعليقات الشيخ ياسر برهامي حواشيَ في مواضعها مأخوذة من تفريغات شرحه لكتاب المنهاج — الوضع آلي بأرقام الحواشي في التفريغ، يُرجى الإبلاغ عن أي خطأ",
              "license": s.get("license"), "added": datetime.date.today().isoformat(), "fnCount": cnt}
