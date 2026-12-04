@@ -2669,3 +2669,8 @@ body.reading #app{will-change:auto}
 .ptrust{display:flex;flex-direction:column;gap:4px}
 
 .rhead{display:flow-root}.bcov.rcov{float:inline-start;width:88px;height:auto;aspect-ratio:2/3;margin:0 0 8px 12px;margin-inline:0 12px}
+
+/* ملء الشاشة: زر إغلاق واضح، وإخفاء العوائم إلا عند اللمس؛ سحب لأسفل من الأعلى يغلق */
+#rfx{width:44px;height:44px;background:rgba(0,0,0,.55);opacity:.9;font-size:1.25rem;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+body.reading-full .nightfab,body.reading-full #nightfab,body.reading-full .ibsb,body.reading-full #rpct,body.reading-full .rpct,body.reading-full #gdbtn,body.reading-full #instbar,body.reading-full #dock{display:none!important}
+body.reading-full.rf-ui .nightfab,body.reading-full.rf-ui .ibsb{display:grid!important}
