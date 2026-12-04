@@ -2675,3 +2675,14 @@ body.reading #app{will-change:auto}
 body.reading-full .nightfab,body.reading-full #nightfab,body.reading-full .ibsb,body.reading-full #rpct,body.reading-full .rpct,body.reading-full #gdbtn,body.reading-full #instbar,body.reading-full #dock{display:none!important}
 body.reading-full.rf-ui .nightfab,body.reading-full.rf-ui .ibsb{display:grid!important}
 footer .fupd{margin:8px 0}footer .fupd .btn{font-size:.85em;padding:4px 12px}footer .fupd small{font-size:.7em;opacity:.7;margin-inline-start:6px}
+
+/* القارئ على الجوال (٤ ديسمبر ٢٠٢٦، أمر المالك 59781720): الأدوات العائمة (بحث، مفكرة، ليلي) في عمود واحد فوق الشريط السفلي بلا تداخل،
+   وحلقة النسبة تُخفى (الشريط العلوي الرفيع #rprog ورقم الصفحة في الشريط يؤديان الغرض)، وأسفل الصفحة يُترك له مجال */
+@media(max-width:700px){
+ body.reading .pgnb.ibsb{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+ body.reading .pgnb:not(.ibsb){bottom:calc(144px + env(safe-area-inset-bottom))!important}
+ body.reading #nightfab{bottom:calc(196px + env(safe-area-inset-bottom))!important}
+ body.reading #rpct{display:none!important}
+ body.reading #ibsbar{bottom:calc(92px + env(safe-area-inset-bottom))}
+ body.reading #app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}
