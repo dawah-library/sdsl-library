@@ -374,6 +374,34 @@
     "tfqfsth01"
    ],
    "grow": "2026-12-03"
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 10,
+   "ids": [
+    "aqeeda-1-1-5",
+    "aqeeda-1-2-5",
+    "aqeeda-1-2-7",
+    "aqeeda-2-2-4",
+    "aqeeda-3-3-4",
+    "aqeeda-6-1-5",
+    "aqeeda-1-1-6",
+    "aqeeda-1-1-10",
+    "aqeeda-1-1-11",
+    "aqeeda-1-1-12"
+   ],
+   "boost": [
+    "minhajmuslim-v01",
+    "p0889f01d",
+    "p1f08a935",
+    "p90b00ec5",
+    "pa481e050",
+    "pa496de20",
+    "pc64ccc07",
+    "tfqab0fs"
+   ],
+   "grow": "2026-12-04"
   }
  ]
 }
