@@ -1560,6 +1560,8 @@ const Auth={mode:"local",sb:null,user:null,token:null,ready:false,
   if(CFG.supabaseUrl&&CFG.supabaseAnonKey){
    try{let ok=false;for(const u of["vendor/supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.75.0/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.75.0/dist/umd/supabase.js"]){try{await loadScript(u);if(window.supabase&&window.supabase.createClient){ok=true;break}}catch(e){}}if(!ok)throw new Error("تعذر تحميل مكتبة الحسابات");
     this.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}});this.mode="cloud";
+    /* روابط البريد من النطاق نفسه (بند 12): ?token_hash=…&type=recovery|signup|magiclink|email_change يُتحقق منه هنا بدل المرور بنطاق supabase.co */
+    try{const q=new URLSearchParams(location.search),th=q.get("token_hash"),ty=q.get("type");if(th&&/^(recovery|signup|magiclink|email_change|email|invite)$/.test(ty||"")){const {error}=await this.sb.auth.verifyOtp({token_hash:th,type:ty==="signup"?"email":ty});history.replaceState(null,"",location.pathname+(ty==="recovery"&&!error?"#/account?m=newpw":location.hash));if(error)setTimeout(()=>{try{toast("انتهت صلاحية الرابط أو استُعمل من قبل. اطلب رابطًا جديدًا.")}catch(e){}},1500)}}catch(e){}
     const {data}=await this.sb.auth.getSession();this.set(data.session);
     this.sb.auth.onAuthStateChange((_e,s)=>{const was=this.user&&this.user.id;this.set(s);setTimeout(()=>{paintAuth();if((this.user&&this.user.id)!==was)Cloud.loadRole()},0)});await Cloud.loadRole();
     if(/[?&]code=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);
