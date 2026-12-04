@@ -1,10 +1,9 @@
-# تقرير آخر تحويل — 2026-12-04 09:25 UTC
+# تقرير آخر تحويل — 2026-12-04 10:05 UTC
 
-- صفحات إلكترونية استُخرج نصها مباشرة: 328 من 366
-- ترقيم الطبعة الورقية: قُرئ في 189 صفحة
+- صفحات إلكترونية استُخرج نصها مباشرة: 265 من 332
 - بطاقة التعريف: ✓
-- أخطاء Gemini: خطأ اتصال ×32، gemini-flash-lite-latest رد فارغ (RECITATION) ×21، gemini-flash-latest 503 ×6، gemini-flash-latest 429 (الحصة اليومية) ×5، gemini-3.7-flash 429 (الحصة اليومية) ×5، gemini-3.6-flash 429 (الحصة اليومية) ×5
-- منها إلكترونية: 328
-- طلبات Gemini الناجحة في هذا التشغيل: 60 (gemini-3-flash-preview 2، gemini-3.5-flash 2، gemini-3.6-flash 3، gemini-flash-lite-latest 53)
-## تفريغ شرح الشيخ ياسر برهامي لكتاب المنهاج للنووي على صحيح مسلم — كتاب صلاة المسافرين (p7d7be28c)
-- الصفحات: 366، راجعها Gemini: 365، دون مراجعة: 1، مواضع شك: 0
+- أخطاء Gemini: خطأ اتصال ×71، gemini-3.1-flash-lite رد فارغ (RECITATION) ×45، gemini-flash-lite-latest 503 ×19، gemini-flash-lite-latest رد فارغ (RECITATION) ×19، gemini-3.5-flash-lite 503 ×8، gemini-3.7-flash 429 (الحصة اليومية) ×6
+- منها إلكترونية: 265
+- طلبات Gemini الناجحة في هذا التشغيل: 76 (gemini-3-flash-preview 1، gemini-3.1-flash-lite 28، gemini-3.5-flash 1، gemini-3.5-flash-lite 4، gemini-3.6-flash 12، gemini-3.7-flash 1، gemini-flash-lite-latest 29)
+## تفريغ شرح الشيخ ياسر برهامي لكتاب المنهاج للنووي على صحيح مسلم — كتاب الصلاة (pff8b77a2)
+- الصفحات: 332، راجعها Gemini: 329، دون مراجعة: 3، مواضع شك: 0
