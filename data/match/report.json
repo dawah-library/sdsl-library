@@ -2666,7 +2666,26 @@
   },
   "usulthalatha": {
    "t": "الأصول الثلاثة",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 47,
+   "pdfPages": 43,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.143,
+   "shift": -5,
+   "linear": false,
+   "weak": [
+    1,
+    3,
+    4,
+    5,
+    29,
+    45
+   ],
+   "nweak": 6,
+   "fixed": [
+    "خريطة صفحات (28 صفحة خارج الترتيب البسيط)",
+    "6 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
   },
   "shamail": {
    "t": "الشمائل المحمدية",
