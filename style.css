@@ -1612,6 +1612,7 @@ body.mfull .mpin.on{display:block}body.mfull .mptf{max-width:none;margin:8px 4px
 .ptile small{margin-top:10px;font-size:.84rem;opacity:.85;line-height:1.7;max-width:26ch}
 .ptile:active{transform:scale(.97)}
 .ptile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ptot{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent,#2f6f5e);color:#fff}
 .pdots{display:flex;justify-content:center;gap:8px;margin-top:-6px}
 .pdots button{width:9px;height:9px;padding:0;border-radius:9px;border:0;background:var(--line);cursor:pointer;transition:width .3s,background .3s}
 .pdots button.on{width:26px;background:var(--ac)}
