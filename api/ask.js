@@ -203,10 +203,11 @@ function askTries() {
 }
 
 module.exports = async (req, res) => {
-  if (req.method === "POST" && await require("../lib/switch").stopped("ask", res, "المساعد العلمي")) return;
   if (req.method !== "POST") return res.status(405).json({ error: "POST فقط" });
   if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY && !process.env.GROQ_API_KEY) return res.status(503).json({ code: "no_key", error: "لم يُضبط مفتاح الذكاء الاصطناعي على الخادم بعد." });
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
+  // إيقاف المساعد (ask=false) لا يشمل التفريغ الصوتي للبحث الصوتي (ميزة قائمة مستقلة عن الدردشة)
+  if (body.op !== "stt" && await require("../lib/switch").stopped("ask", res, "المساعد العلمي")) return;
   const cfg = await SW().json("data/ask-config.json", { features: {} }) || { features: {} };
   if (body.op === "stt") {  // البحث الصوتي وأسئلة المساعد المسجلة
     const u0 = await userFrom(req), p0 = await profileOf(req, u0), ip = String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || "ip").split(",")[0];
