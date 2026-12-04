@@ -144,6 +144,9 @@ def footnotes(pages, fna):
     return out, flat
 
 
+COLLECT = None
+
+
 def main():
     args = sys.argv[1:]
     jout = args[args.index("--json") + 1] if "--json" in args else None
@@ -254,6 +257,8 @@ def main():
             it["verdict"] = v; C[v] += 1; rep["items"].append(it)
         if fix is not None and (vb in A["vols"] or vb in fix):
             R["fixed"] = fix_vol(vb, pages, flat, fns, its, PS, located, segs if not R.get("stale") else [], POS, ustart, A)
+        if COLLECT is not None:  # tools/minhaj-book.py: موضع كل حاشية بالكلمة لبناء كتاب «المنهاج بتعليقات الشيخ»
+            COLLECT[vb] = {"flat": flat, "fna": bk.get("fna") or {}, "items": [{"lines": list(it["_lines"]), "pos": PS[i], "garbled": it.get("garbled")} for i, it in enumerate(its)]}
         for it in its: it.pop("_pos", None); it.pop("_lines", None)
         R.update({"footnotes": len(fns), "counts": dict(C), "segs": len(segs), "shownSegs": len(shown),
                   "shownLines": len(sh_lines), "shownBodyLines": sh_body, "shownIsnadLines": sh_isn,
