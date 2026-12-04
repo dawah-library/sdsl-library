@@ -16,13 +16,22 @@ function tjFilter(n, lvl, a, z, d = 0) {
   return Object.assign({}, n, { c: kids });
 }
 // المستويات: 1 عام (الأقسام والفصول) • 2 متوسط (+ الموضوعات) • 3 تفصيلي (+ النقاط)
+// ترتيب العرض: الآية الواحدة تظهر مرة في الغصن (مع عدد مرات ورودها)، وتُجمع الأدلة في عقدة واحدة قابلة للطي
+function tjPrep(n) {
+  const kids = (n.c || []).map(tjPrep), ev = kids.filter(x => x.k === "دليل" && !(x.c && x.c.length)), rest = kids.filter(x => !ev.includes(x));
+  if (!ev.length) return Object.assign({}, n, { c: rest });
+  const seen = new Map(); ev.forEach(x => { const k = x.t; if (seen.has(k)) seen.get(k).n++; else seen.set(k, Object.assign({}, x, { n: 1 })); });
+  const u = [...seen.values()].map(x => { const o = Object.assign({}, x); if (o.n > 1) o.s = "ورد " + toAr(o.n) + " مرات في هذا الموضع"; delete o.n; return o; });
+  rest.push({ t: "📜 الأدلة: " + toAr(u.length) + (u.length > 10 ? " دليلًا" : u.length > 2 ? " أدلة" : " دليل"), k: "دليل", g: 1, c: u });
+  return Object.assign({}, n, { c: rest });
+}
 function tjNode(n, d, ci, bid) {
   const col = TJC[ci % TJC.length], pg = Array.isArray(n.p) ? `ص ${toAr(n.p[0])}${n.p[1] && n.p[1] !== n.p[0] ? "–" + toAr(n.p[1]) : ""}` : n.p ? "ص " + toAr(n.p) : "";
   const pp = Array.isArray(n.p) ? n.p[0] : n.p, flag = n.v === 0 ? ' <span class="tjflag" title="العبارة لم تُطابق نص الصفحة">؟</span>' : n.r === "bad" ? ' <span class="tjflag">!</span>' : "";
   if (n.b) bid = n.b; // خرائط العلوم: كل غصن يشير إلى كتابه
   const go = n.u ? `<a class="tjp" href="${esc(n.u)}">${esc(n.ul || "افتح")}</a>` : "";
   const kk = n.k && TJK[n.k] ? `<i class="tjk" title="${esc(n.k)}">${TJK[n.k]}</i>` : "";
-  return `<li class="tjn d${d}" style="--c:${col}"${n.k ? ` data-k="${esc(n.k)}"` : ""}><div class="tjcard">${go}${kk}${n.i && can("tashjir") ? `<button class="tjed" data-act="tjedit" data-i="${n.i}" aria-label="تعديل الغصن">✎</button>` : ""}<b>${esc(n.t || "")}${flag}</b>${n.s ? `<p>${esc(n.s)}</p>` : ""}${n.q ? `<q>${esc(n.q)}</q>` : ""}${pp ? `<a class="tjp" href="#/book/${esc(bid)}/${pp}">${pg}</a>` : ""}</div>${n.c && n.c.length ? `<ul>${n.c.map((c, i) => tjNode(c, d + 1, d === 0 ? i : ci, bid)).join("")}</ul>` : ""}</li>`;
+  return `<li class="tjn d${d}${n.g ? " tjg" : ""}" style="--c:${col}"${n.k ? ` data-k="${esc(n.k)}"` : ""}><div class="tjcard">${go}${kk}${n.i && can("tashjir") ? `<button class="tjed" data-act="tjedit" data-i="${n.i}" aria-label="تعديل الغصن">✎</button>` : ""}<b>${esc(n.t || "")}${flag}</b>${n.s ? `<p>${esc(n.s)}</p>` : ""}${n.q ? `<q>${esc(n.q)}</q>` : ""}${pp ? `<a class="tjp" href="#/book/${esc(bid)}/${pp}">${pg}</a>` : ""}</div>${n.c && n.c.length ? `<ul>${n.c.map((c, i) => tjNode(c, d + 1, d === 0 ? i : ci, bid)).join("")}</ul>` : ""}</li>`;
 }
 /* خرائط العلوم التفاعلية (ب7-27 … ب7-44): تُبنى من محتوى المكتبة الفعلي — موضوعات الكتب والمقالات والمتون وفهارس الكتب —
    فكل غصن رابط إلى كتاب أو باب بصفحته أو مقال، ولا تُنشأ علاقة علمية لم ترد في تصنيف المكتبة أو فهارس كتبها (ب7-42). */
@@ -41,7 +50,7 @@ function tjScience(k) {
 // طريقة العرض: خريطة ذهنية (افتراضية على الشاشات العريضة) أو قائمة متدرجة (الجوال)؛ تُحفظ على الجهاز
 function tjMode(m) {
   const w = $("#tjwrap"), ul = w && w.querySelector(".tj"); if (!ul) return;
-  if (!m) { try { m = localStorage.getItem("tjmode"); } catch (e) { } m = m || (matchMedia("(min-width:760px)").matches ? "mm" : "ls"); } else try { localStorage.setItem("tjmode", m); } catch (e) { }
+  if (!m) { const wide = matchMedia("(min-width:760px)").matches; try { m = localStorage.getItem(wide ? "tjmode" : "tjmode2"); } catch (e) { } m = m || (wide ? "mm" : "ls"); } else try { localStorage.setItem(matchMedia("(min-width:760px)").matches ? "tjmode" : "tjmode2", m); } catch (e) { }
   ul.classList.toggle("mm", m === "mm"); w.classList.toggle("mmw", m === "mm"); ul.hidden = m === "rd";
   document.querySelectorAll("[data-act=tjmm],[data-act=tjls],[data-act=tjrd]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.act === "tj" + m)));
   w.classList.toggle("rdw", m === "rd");
@@ -51,20 +60,26 @@ function tjMode(m) {
     if (cnt > 45) (function c(n, d, p) { if (d >= (cnt > 160 ? 1 : 2) && (n.c || []).length) TJS.coll.add(p); (n.c || []).forEach((x, i) => c(x, d + 1, p + "." + i)); })(window.__tj.tree, 0, "0");
   }
   if (m === "rd") { w.insertAdjacentHTML("beforeend", tjRadial(window.__tj && window.__tj.tree)); tjCenter(w); }
-  if (m === "mm") w.scrollLeft = w.scrollWidth; // يبدأ من جذر الشجرة (يمين)
+  const narrow = !matchMedia("(min-width:760px)").matches;
+  if (!TJS.cinit) { TJS.cinit = 1; ul.querySelectorAll(".tjg>ul").forEach(u => u.hidden = true); }
+  if (narrow && m === "mm" && !TJS.minit) { TJS.minit = 1; ul.querySelectorAll(".tjn.d1>ul").forEach(u => u.hidden = true); } // الأدلة مطوية، والخريطة على الجوال تبدأ بالفصول
+  if (m === "mm") { if (w._fit && !matchMedia("(min-width:760px)").matches) w._fit(); else tjMmStart(w, ul); }
 }
+function tjMmStart(w, ul) { w.scrollLeft = w.scrollWidth; const c = ul.querySelector(".tjn.d0>.tjcard"); if (c) { const r = c.getBoundingClientRect(), wr = w.getBoundingClientRect(); w.scrollTop += (r.top + r.height / 2) - (wr.top + Math.min(wr.height / 2, 220)); } } // يبدأ من الجذر
 function tjZoom() {
   tjMode();
   const w = $("#tjwrap"); if (!w || w.dataset.z) return; w.dataset.z = 1; let sc = 1; const ul = w.querySelector(".tj");
-  const set = v => { sc = Math.min(2.5, Math.max(0.25, v)); [ul, w.querySelector(".tjsvg")].filter(Boolean).forEach(x => { x.style.transform = `scale(${sc})`; x.style.transformOrigin = "top right"; }); ul.style.width = (100 / sc) + "%"; const lb = $("#tjzl"); if (lb) lb.textContent = toAr(Math.round(sc * 100)) + "٪"; };
+  const set = v => { sc = Math.min(2.5, Math.max(0.25, v)); [ul, w.querySelector(".tjsvg")].filter(Boolean).forEach(x => { x.style.transform = ""; x.style.zoom = sc; }); const lb = $("#tjzl"); if (lb) lb.textContent = toAr(Math.round(sc * 100)) + "٪"; };
+  w._fit = () => { if (!w.classList.contains("mmw")) return; ul.style.zoom = 1; const f = (w.clientWidth - 10) / ul.scrollWidth; if (f < 1) set(Math.max(.4, f)); else set(1); tjMmStart(w, ul); };
   w.insertAdjacentHTML("beforebegin", `<div class="row tjzoom"><button class="btn s" data-z="1.2" aria-label="تكبير">＋</button><span id="tjzl">١٠٠٪</span><button class="btn s" data-z="0.83" aria-label="تصغير">－</button><button class="btn s" data-z="0">ملاءمة</button></div>`);
-  w.parentElement.querySelectorAll("[data-z]").forEach(bt => bt.onclick = () => set(+bt.dataset.z ? sc * +bt.dataset.z : 1));
+  w.parentElement.querySelectorAll("[data-z]").forEach(bt => bt.onclick = () => +bt.dataset.z ? set(sc * +bt.dataset.z) : (w._fit ? w._fit() : set(1)));
   w.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); set(sc * (e.deltaY < 0 ? 1.1 : 0.9)); }, { passive: false });
   let drag = null; w.addEventListener("pointerdown", e => { if (e.target.closest("a,button")) return; drag = { x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop }; });
   w.addEventListener("pointermove", e => { if (!drag) return; w.scrollLeft = drag.l - (e.clientX - drag.x); w.scrollTop = drag.t - (e.clientY - drag.y); });
   ["pointerup", "pointerleave"].forEach(ev => w.addEventListener(ev, () => drag = null));
   let pd = 0; w.addEventListener("touchmove", e => { if (e.touches.length !== 2) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pd) set(sc * d / pd); pd = d; }, { passive: true });
   w.addEventListener("touchend", () => pd = 0);
+  if (!matchMedia("(min-width:760px)").matches) w._fit();
 }
 async function vTashjir(q, id) {
   if (id && id.startsWith("m:")) {
@@ -91,7 +106,7 @@ async function vTashjir(q, id) {
   view('<p class="mut">جارٍ تحميل التشجير…</p>');
   const m = await TSJ.map(id); if (!m) return view('<p class="note">التشجير غير متاح.</p>');
   const lvl = Math.min(3, Math.max(1, +q.lvl || 2)), a = +q.from || 0, z = +q.to || 0, b = B(id);
-  const tree = tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, lvl + 1, a, z);
+  const tree = tjPrep(tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, lvl + 1, a, z));
   const url = o => "#/tashjir/" + id + "?" + new URLSearchParams(Object.assign({ lvl, ...(a ? { from: a } : {}), ...(z ? { to: z } : {}) }, o));
   view(`<p><a href="#/tashjir">← تشجير الكتب</a></p><div class="tjhead"><h2>${esc(m.t)}</h2><p class="mut">${esc(m.a || "")}${inf.ok ? "" : " • معاينة للإدارة — غير منشور"}</p></div>
   <div class="seg tjlvl">${[[1, "عام"], [2, "متوسط"], [3, "تفصيلي"]].map(([v, l]) => `<a href="${url({ lvl: v })}" class="${v === lvl ? "on" : ""}">${l}</a>`).join("")}</div>
@@ -165,7 +180,7 @@ document.addEventListener("submit", async e => {
 /* ---------- أدوات الخريطة: بحث فيها، وتصفية النقاط بأنواعها، ووضع المراجعة، وبطاقات الحفظ، ومصطلحات الكتاب ---------- */
 const TJS = { q: "", k: "", coll: new Set() };
 function tjBar(m) {
-  TJS.q = ""; TJS.k = ""; TJS.coll = new Set(); TJS.init = 0;
+  TJS.q = ""; TJS.k = ""; TJS.coll = new Set(); TJS.init = 0; TJS.cinit = 0; TJS.minit = 0;
   const ks = new Set(); (function w(n) { if (n.k) ks.add(n.k); (n.c || []).forEach(w); })(m);
   return `<div class="tjbar"><input type="search" id="tjq" placeholder="ابحث في الخريطة…" aria-label="ابحث في الخريطة"><span id="tjqn" class="mut"></span>
    <button class="btn s" data-act="tjquiz" aria-pressed="false" title="تُخفى الخلاصات والعبارات حتى تضغط الغصن">🧠 وضع المراجعة</button>
