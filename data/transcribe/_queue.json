@@ -1,4 +1,243 @@
 {
  "note": "طابور تفريغ الصوتيات والمرئيات (tools/transcribe.py)",
- "items": []
+ "items": [
+  {
+   "id": "tfqfss2n010",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/010.mp3"
+   ],
+   "fn": [
+    "010.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n011",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/011.mp3"
+   ],
+   "fn": [
+    "011.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n012",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/012-byna-alazan-wleqama.mp3"
+   ],
+   "fn": [
+    "012-byna-alazan-wleqama.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n013",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/013-shrot-alsalah-1.mp3"
+   ],
+   "fn": [
+    "013-shrot-alsalah-1.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n014",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/014-shrot-alsalah-2.mp3"
+   ],
+   "fn": [
+    "014-shrot-alsalah-2.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n015",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/015-shrot-alsalah-3.mp3"
+   ],
+   "fn": [
+    "015-shrot-alsalah-3.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n017",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/017-faraed-alsalah.mp3"
+   ],
+   "fn": [
+    "017-faraed-alsalah.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n018",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/018-faraed-alsalah-2.mp3"
+   ],
+   "fn": [
+    "018-faraed-alsalah-2.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n019",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/019-faraed-alsalah-3.mp3"
+   ],
+   "fn": [
+    "019-faraed-alsalah-3.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n020",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/020-sonan-alsalah.mp3"
+   ],
+   "fn": [
+    "020-sonan-alsalah.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n021",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/021-sonan-alsalah2.mp3"
+   ],
+   "fn": [
+    "021-sonan-alsalah2.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n022",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/022-sonaalsalah3.mp3"
+   ],
+   "fn": [
+    "022-sonaalsalah3.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n023",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/023-sonanalsalah4.mp3"
+   ],
+   "fn": [
+    "023-sonanalsalah4.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  },
+  {
+   "id": "tfqfss2n024",
+   "t": "شرح فقه السنة",
+   "a": "a2",
+   "ser": "trmwanw2x7",
+   "ctx": "trmwanw2x7",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/024-sonanalsalah5.mp3"
+   ],
+   "fn": [
+    "024-sonanalsalah5.mp3"
+   ],
+   "shp": {
+    "pid": "fiqhsunna",
+    "w": "burhami"
+   }
+  }
+ ]
 }
