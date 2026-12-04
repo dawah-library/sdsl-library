@@ -2040,10 +2040,10 @@ const NAV=(()=>{const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getI
 /* تحديث الواجهة بعد نشر جديد: لا تُعاد الصفحة في منتصف القراءة أو الكتابة؛ يُطبَّق الإصدار الجديد مع أول انتقال تالٍ
    (تحميل كامل للصفحة المطلوبة من الصفحة الثابتة / فلا تُستهلك حصة الدوال)، أو حين تُخفى النافذة ولا نص مكتوب لم يُحفظ، أو فورًا إن فُتحت الصفحة للتو. */
 const SWU={pend:false,dirty:false,t0:Date.now(),
- hit(){if(Date.now()-SWU.t0<8000&&!SWU.dirty){location.reload();return}SWU.pend=true},
+ hit(){if(Date.now()-SWU.t0<8000&&!SWU.dirty){location.reload();return}SWU.pend=true;if(!SWU.dirty&&document.visibilityState==="visible"&&Date.now()-SWU.vis<20000){location.reload();return}try{toast("يتوفر تحديث للمكتبة: يُطبَّق عند انتقالك التالي")}catch(e){}},vis:0,
  nav(h){if(!SWU.pend)return false;SWU.pend=false;location.href="/#"+toPath(h);return true}};
 document.addEventListener("input",e=>{if(e.target&&e.target.matches&&e.target.matches("textarea,[contenteditable],input:not([type=search]):not([type=range]):not([type=checkbox]):not([type=radio])"))SWU.dirty=true},true);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&SWU.pend&&!SWU.dirty){SWU.pend=false;location.reload()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&SWU.pend&&!SWU.dirty){SWU.pend=false;location.reload()}if(document.visibilityState==="visible"){SWU.vis=Date.now();if(SWU.pend&&!SWU.dirty){SWU.pend=false;location.reload()}}});
 function go(h,replace){if(history.state&&history.state.m&&NAV.skip){addEventListener("popstate",()=>setTimeout(()=>go(h,replace),0),{once:true});return} // إغلاق نافذة للتو: يُنتظر رجوعها أولًا وإلا أعاد الرجوعُ الصفحةَ السابقة
  if(SWU.nav(h))return;SWU.dirty=false;
  const sameBook=(a,b)=>{const m=x=>(String(x).match(/^\/book\/([^/?]+)/)||[])[1];return m(a)&&m(a)===m(b)};
@@ -2190,7 +2190,7 @@ applyLook();const loc=await DB.get("local");if(loc&&loc.catalog)LOCAL=Object.ass
  S.seen=CAT.version;saveS();
  if("serviceWorker"in navigator&&/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.host)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;SWU.hit()}});navigator.serviceWorker.register("sw.js").then(r=>{r.update&&r.update();
   // التطبيق المثبت على الهاتف يعود من الخلفية دون إعادة تحميل: يُفحص وجود إصدار جديد عند كل عودة (مرة كل ١٠ دقائق على الأكثر)
-  let last=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>600e3){last=Date.now();try{r.update()}catch(e){}}})}).catch(()=>{})}
+  let last=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>120e3){last=Date.now();try{r.update()}catch(e){}}})}).catch(()=>{})}
  /* شريط «جديد المكتبة» مخفي بطلب المالك (46200777: يكرر الإشعارات)؛ الدالة باقية: renderTicker() */ {const ap=Auth.init();let sess=/[?&](code|error)=/.test(location.search)||/access_token|refresh_token/.test(location.hash);try{for(let i=0;i<localStorage.length;i++)if(/^sb-.*-auth-token/.test(localStorage.key(i)||"")){sess=true;break}}catch(e){}if(!sess){route();await ap}else{await ap;route()}}setTimeout(loginNudge,2500)}
 /* نافذة زجاجية صغيرة تدعو الزائر غير المسجل إلى الدخول (مرة في كل جلسة تصفح، وتختفي بعد ثلاث ثوانٍ) */
 function loginNudge(n){n=n||0;if(Auth.user)return;if(document.getElementById("tour")||document.querySelector("dialog[open]")){if(n<120)setTimeout(()=>loginNudge(n+1),1500);return}  // بعد انتهاء الجولة التعريفية أو إغلاق النافذة المفتوحة
