@@ -12,10 +12,12 @@ cc = lambda src: next(h["value"] for h in H[src] if h["key"] == "Cache-Control")
 for d in ("data", "assets", "vendor"):
     out += [f"/{d}/*", f"  Cache-Control: {cc('/data/(.*)' if d == 'data' else '/(assets|vendor)/(.*)')}", ""]
 for f in ("favicon.ico", "manifest.webmanifest", "404.html"):
-    out += [f"/{f}", f"  Cache-Control: {cc('/(favicon\\.ico|manifest\\.webmanifest|404\\.html)')}", ""]
+    _pat = '/(favicon\\.ico|manifest\\.webmanifest|404\\.html)'  # خارج f-string لتوافق Python < 3.12
+    out += [f"/{f}", f"  Cache-Control: {cc(_pat)}", ""]
 for f in root:
     if f.endswith((".js", ".css")) and f != "sw.js":
-        out += [f"/{f}", f"  Cache-Control: {cc('/:file([^/]+\\.(?:js|css))')}", ""]
+        _pat2 = '/:file([^/]+\\.(?:js|css))'
+        out += [f"/{f}", f"  Cache-Control: {cc(_pat2)}", ""]
 out += ["/sw.js", "  Cache-Control: no-cache", "", "/api/*", "  X-Robots-Tag: noindex", "", "/data/site-study.html", "  X-Robots-Tag: noindex, nofollow", ""]
 (R / "_headers").write_text("\n".join(out), encoding="utf-8")
 # ترويسات _headers لا تُطبَّق على ما تولّده الدوال (الصفحات المولّدة وapi)، فتُكتب للدوال وحدةً تضيفها بنفسها

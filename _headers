@@ -34,6 +34,9 @@
 /alam.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/app-late.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /app.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -82,6 +85,9 @@
 /docx.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/ds.css
+  Cache-Control: public, max-age=60, must-revalidate
+
 /early.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -124,6 +130,9 @@
 /icons.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/install.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /ithra.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -157,6 +166,9 @@
 /mutun.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/nightfab.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /outreach.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -164,6 +176,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /portal.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/praise.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /proof.js
@@ -269,6 +284,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /video.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/videos.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /voice.js
