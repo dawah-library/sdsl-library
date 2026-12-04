@@ -314,6 +314,8 @@ def textlayer(pdf, p):
     ar = len(re.findall(r"[\u0621-\u064A]", t))
     if ar < 40: return None
     if len(re.findall(r"[\uFFFD\u25A1]|[\u00C0-\u00FF]{3,}", t)) > 3: return None  # ترميز مكسور
+    # طبقة نص بخط مركّبات (لج/لم/لأ/ما...) تخرج مقلوبة الحروف («اجلواب» لـ«الجواب»، «املشهرة») وبحروف لاتينية دخيلة: لا تُقبل فتُقرأ الصورة
+    if len(re.findall(r"(?:^|\s)ا(?:جل|حل|خل|مل)[\u0621-\u064A]{2,}", t)) >= 2 or len(re.findall(r"[\u0621-\u064A\s][FDL](?=[\u0621-\u064A\s:\]])", t)) >= 3: return None
     good, rev = _score(t)
     if rev > good:  # بعض ملفات العربية تخزن السطر مقلوبًا
         t = "\n".join(l[::-1].translate(str.maketrans("()[]{}«»", ")(][}{»«")) for l in t.split("\n")); good, rev = _score(t)
@@ -921,6 +923,7 @@ def ocr(pdf, first=1, last=None, only=None, prior=None):
             wi, idx = job
             if GKEY and getattr(TL, "k", None) is None: TL.k = wi % len(GKEYS)
             res = format_digital([tl[i] for i in idx]) if GKEY else None
+            if not res: continue  # بلا تنسيق Gemini (حصة نفدت) لا يُعتمد نص الطبقة الخام (يحمل عيوب الاستخراج): تبقى الصفحات غير مراجعة فتُقرأ لاحقًا ولا تستبدل نصًا سليمًا
             for j, i in enumerate(idx):
                 g = res[j] if res else tl[i]
                 g = take_pnum(i, g) if res else g
