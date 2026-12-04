@@ -697,6 +697,15 @@ async function vSearch(q){
  if(f.scope==="author"){const ids=new Set(aus.map(a=>a.id)),bl=books.filter(b=>ids.has(b.authorId)&&!b.demo&&!VOL2(b));$("#sres").innerHTML=(auHtml||'<div class="note">لا يوجد مؤلف بهذا الاسم. جرّب جزءًا من الاسم، أو <a href="#/authors">تصفّح قائمة المؤلفين</a>.</div>')+(bl.length?`<h3>مؤلفاتهم (${toAr(bl.length)})</h3>`+bl.slice(0,60).map(anyCard).join(""):"");return}
  const meta=f.scope==="text"?[]:books.filter(b=>m(b.title+" "+A(b.authorId).name+" "+T(b.topicId).name));
  const hits=[];
+ /* مسار سريع: ترتيب بالصلة من الفهرس المقلوب (data/sx) بلا تحميل نصوص الكتب كلها؛ «بحث شامل» (full=1) يبقى المسح الكامل لكل المواضع */
+ if(f.scope!=="meta"&&q.full!=="1"&&!MM&&f.ex!=="1"&&f.mode!=="phrase"&&f.mode!=="any"&&!f.big){
+  try{if(typeof SX==="undefined"&&typeof MODS!=="undefined"){MODS.start();for(let i=0;i<40&&typeof SX==="undefined";i++)await new Promise(r=>setTimeout(r,100))}
+   if(typeof SX!=="undefined"&&SX.search){const t0=performance.now(),o={k:40};if(f.c)o.col=f.c;if(f.a)o.authorId=f.a;if(f.k)o.type=f.k;
+    let r=await SX.search(f.q,o).catch(()=>null);if(r&&f.t)r=r.filter(x=>{const b=B(x.ref.split(":")[0]);return b&&inTopic(b,f.t)});if(r&&f.kd)r=r.filter(x=>{const b=B(x.ref.split(":")[0]);return b&&b.kind===f.kd});
+    if(r&&r.length&&$("#sres")===out){const hl=t=>esc(t).split(/(\s+)/).map(x=>w.some(k=>k&&norm(x).includes(k))?`<mark>${x}</mark>`:x).join(""),ms=Math.round(performance.now()-t0),fu="#/search?"+new URLSearchParams({...Object.fromEntries(Object.entries(f).filter(([k,v])=>v)),full:"1"}).toString();
+     out.innerHTML=`<p class="mut">${aus.length?toAr(aus.length)+" مؤلفًا • ":""}${meta.length} عنوانًا • أكثر ${toAr(r.length)} نتيجة صلةً (${toAr(ms)} م.ث)</p>${auHtml}${meta.length&&aus.length?"<h3>العناوين</h3>":""}${meta.slice(0,40).map(anyCard).join("")}
+      <p class="note">تريد خلاصة موثقة؟ <a href="#/ask?q=${encodeURIComponent(f.q)}">اسأل المكتبة عن «${esc(f.q)}»</a> • <a href="${fu}">بحث شامل في كل المواضع (أبطأ)</a></p>
+      ${r.map(x=>{const[id,pg]=x.ref.split(":"),b=B(id);return`<a class="bk${b&&isArt(b)?" ar":b&&bc(b)==="turath"?" tr":""}" href="#/book/${encodeURIComponent(id)}/${pg}?h=${encodeURIComponent(f.q)}"><b>${esc(x.book)}</b><span>${esc(x.author)}${x.page?" — "+esc(x.page):""}</span><p>${hl(String(x.text||"").replace(/\s+/g," ").slice(0,300))}</p></a>`}).join("")}`;return}}}catch(e){}}
  if(f.scope!=="meta"){await loadMany(books,(i,k)=>progress(out,i,k,"جارٍ تحميل نصوص الكتب للبحث"));
   books.forEach(b=>b.pages&&b.pages.forEach((p,i)=>{if(hits.length<5000){const t=plain(p);if(MM){const h=MM(t,f.mode!=="any");if(h)hits.push({b,i,p,hw:h})}else if(m(t))hits.push({b,i,p})}}))}
  const mark=(t,hw)=>{const ws=norm(f.q).split(/\s+/).filter(Boolean),hn=x=>ARMORPH.norm(x).replace(/[^ء-ي]/g,"");return esc(t).split(/(\s+)/).map(x=>(hw?hw.has(hn(x)):ws.some(k=>k&&norm(x).includes(k)))?`<mark>${x}</mark>`:x).join("")};
