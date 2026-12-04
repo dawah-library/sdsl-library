@@ -6,3 +6,12 @@ window.__P={cat:fetch("data/catalog-v.json",{cache:"no-cache"}).then(function(r)
 try{if(s.getItem(k))return show();s.setItem(k,"1")}catch(x){return show()}
 var rs=navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):Promise.resolve();
 rs.then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0}).catch(function(){}).then(function(){location.reload()})},12000)})();
+
+/* زر «تحديث الموقع» في التذييل (٤ ديسمبر ٢٠٢٦، أمر المالك 59741617): يمسح كاش قشرة الواجهة (sdsl-v*) ويلغي عامل الخدمة ثم يعيد التحميل لأحدث نسخة.
+   لا يمس تسجيل الدخول (localStorage) ولا التقدم ولا كتب «دون إنترنت» (sdsl-data وكاشات الكتب) */
+(function(){function ver(){var el=document.getElementById("fupv");if(!el||!window.caches)return;caches.keys().then(function(k){var v=k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).sort(function(a,b){return a.slice(6)-b.slice(6)}).pop();el.textContent=v?v.replace("sdsl-",""):""}).catch(function(){})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#fupd");if(!b)return;b.disabled=true;b.textContent="يجري التحديث…";
+var go=function(){var u=new URL(location.href);u.searchParams.set("_r",Date.now());location.replace(u.pathname+u.search+u.hash)};
+var rs=navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):Promise.resolve();
+rs.catch(function(){}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).map(function(x){return caches.delete(x)}))}):0}).catch(function(){}).then(go)});
+ver();setInterval(ver,15000)})();
