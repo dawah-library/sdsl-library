@@ -249,7 +249,8 @@ def read(st):
             r = llm(PROMPT.format(title=title, author=au, k=k, kinds="، ".join(k_ for k_ in KINDS if k_ != "faq"), text="\n\n".join("[ص %d]\n%s" % x for x in grp)))
             if r is None: p = grp[0][0]; break  # تعذر المحرك: تُعاد هذه الصفحات في الجولة القادمة
             done += 1; P = dict(grp)
-            for x in (r.get("r") or [])[:10]:
+            if isinstance(r, list): r = {"r": r}  # يرد النموذج أحيانًا بالقائمة مباشرة
+            for x in ((r.get("r") if isinstance(r, dict) else None) or [])[:10]:
                 try:
                     pg = int(x.get("p") or 0); q, ans = str(x.get("q") or "").strip(), str(x.get("a") or "").strip()
                     if pg not in P or len(q) < 8 or len(ans) < 8: continue
@@ -315,7 +316,9 @@ def learn(st):
         cur = "\n".join("- " + l["t"] for l in L["items"] if l.get("on", True)) or "(لا شيء)"
         cases = "\n\n".join("سؤال: %s\nمقتطف الجواب: %s\nملاحظة العضو: %s" % (b["q"][:300], (b.get("a") or "")[:700], b["note"][:400]) for b in bad[-25:])
         r = llm(LESSON.format(cur=cur, cases=cases))
-        for y in (r or {}).get("r", [])[:5]:
+        if isinstance(r, list): r = {"r": r}
+        for y in ((r if isinstance(r, dict) else {}).get("r") or [])[:5]:
+            if not isinstance(y, dict): continue
             t = str(y.get("t") or "").strip()
             if 12 < len(t) < 260 and not any(sim(grams(t), grams(l["t"])) > 0.5 for l in L["items"]):
                 L["items"].append({"id": "l%d" % (int(time.time()) % 10**8 + len(L["items"])), "t": t, "why": str(y.get("why") or "")[:160], "at": time.strftime("%Y-%m-%d"), "on": True, "auto": 1})
@@ -331,7 +334,8 @@ def evaluate(st):
     rnd = random.Random(int(time.strftime("%Y%m%d")))
     sample = [c for c in (st.get(i) for i in rnd.sample(range(st.n), min(40, st.n))) if c and c.get("k") != "faq"][:30]
     r = llm(PARA.format(qs="\n".join("%d. %s" % (i + 1, c["q"]) for i, c in enumerate(sample)))) if sample else None
-    qs = [str(x) for x in (r or {}).get("r", [])][:len(sample)]
+    if isinstance(r, list): r = {"r": r}
+    qs = [str(x) for x in ((r if isinstance(r, dict) else {}).get("r") or [])][:len(sample)]
     if len(qs) < len(sample) * 0.6:  # تعذرت إعادة الصياغة (نفاد الحصة): لا يُقاس بالسؤال الأصلي لأنه يضخّم الدقة زيفًا
         REPORT.append("🧪 تأجل الاختبار الذاتي: تعذرت إعادة صياغة الأسئلة في هذه الجولة"); return
     hit = sum(1 for c, q in zip(sample, qs) if c["i"] in rank(st, q)[:5])
