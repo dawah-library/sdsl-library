@@ -1,5 +1,6 @@
 /* إعدادات الموقع (التفاصيل في README) */
 window.SDSL_CONFIG = {
+  videoSocial: true,
   siteUrl: "https://dawahlibrary.org/",   // رابط الموقع؛ يُضاف إلى القبسات والنصوص المنسوخة
   supabaseUrl: "https://nqxkkdexpodjjwfdkxoq.supabase.co",                        // مثال: https://xxxx.supabase.co
   googleClientId: "1036585531821-dq35bvcddd67646i99gvjqo7372asom7.apps.googleusercontent.com",   // معرّف عميل Google (علني)؛ يُستعمل مع Google Identity Services

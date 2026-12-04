@@ -105,6 +105,7 @@ const VIDS = (() => {
     const paint = () => { autoBtn.textContent = auto ? "⏭ الانتقال التلقائي: يعمل" : "⏸ الانتقال التلقائي: متوقف"; };
     autoBtn.onclick = () => { auto = !auto; localStorage.setItem("vfauto", auto ? "1" : "0"); paint(); toast(auto ? "سيُنتقل إلى المقطع التالي تلقائيًّا." : "توقف الانتقال التلقائي؛ مرّر بنفسك."); };
     paint();
+    if (SOC() && typeof Auth !== "undefined" && Auth.sb) { Auth.sb.from("video_reaction_counts").select("video_id,kind,n").in("video_id", L.map(v => v.bid)).then(r => { const T = {}; (r.data || []).forEach(x => { if (x.kind !== "dislike") T[x.video_id] = (T[x.video_id] || 0) + x.n; }); feed.querySelectorAll(".vfslide").forEach(sl => { const n = T[L[+sl.dataset.i].bid]; const i = sl.querySelector('[data-vf=like] i'); if (i) i.textContent = n ? toAr(n) : "إعجاب"; }); }, () => { }); }
     const playAt = i => vids.forEach((vd, j) => { if (j === i) vd.play().catch(() => { }); else { vd.pause(); } });
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && en.intersectionRatio >= 0.6) playAt(+en.target.dataset.i); }), { root: feed, threshold: [0.6] });
     slides.forEach(x => io.observe(x));
