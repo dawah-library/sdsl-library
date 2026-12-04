@@ -923,7 +923,7 @@ def ocr(pdf, first=1, last=None, only=None, prior=None):
             wi, idx = job
             if GKEY and getattr(TL, "k", None) is None: TL.k = wi % len(GKEYS)
             res = format_digital([tl[i] for i in idx]) if GKEY else None
-            if not res: continue  # بلا تنسيق Gemini (حصة نفدت) لا يُعتمد نص الطبقة الخام (يحمل عيوب الاستخراج): تبقى الصفحات غير مراجعة فتُقرأ لاحقًا ولا تستبدل نصًا سليمًا
+            if not res: return  # بلا تنسيق Gemini (حصة نفدت) لا يُعتمد نص الطبقة الخام (يحمل عيوب الاستخراج): تبقى الصفحات غير مراجعة فتُقرأ لاحقًا ولا تستبدل نصًا سليمًا
             for j, i in enumerate(idx):
                 g = res[j] if res else tl[i]
                 g = take_pnum(i, g) if res else g
