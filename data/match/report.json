@@ -2704,6 +2704,49 @@
     "خريطة صفحات (3 صفحة خارج الترتيب البسيط)",
     "1 صفحة لا تشبه صورتها ← إعادة القراءة"
    ]
+  },
+  "nawawimuslim-v01": {
+   "t": "شرح كتاب المنهاج للنووي على صحيح مسلم — ج ١",
+   "textPages": 245,
+   "pdfPages": 248,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.517,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "nawawimuslim-v02": {
+   "t": "شرح كتاب المنهاج للنووي على صحيح مسلم — ج ٢",
+   "textPages": 237,
+   "pdfPages": 240,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.454,
+   "shift": 1,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→1"
+   ]
+  },
+  "nawawimuslim-v03": {
+   "t": "شرح كتاب المنهاج للنووي على صحيح مسلم — ج ٣",
+   "textPages": 230,
+   "pdfPages": 235,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.427,
+   "shift": 3,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (125 صفحة خارج الترتيب البسيط)"
+   ]
   }
  }
 }
