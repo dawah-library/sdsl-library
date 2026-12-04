@@ -14,6 +14,8 @@ sets = {b.get("set") for b in cat["books"] if b.get("set")}
 red = json.load(open(f"{R}/data/redirects.json")) if os.path.exists(f"{R}/data/redirects.json") else {"book": {}}
 rb = red.get("book", {})
 bad = []
+_sw = open(f"{R}/sw.js", encoding="utf-8").read() if os.path.exists(f"{R}/sw.js") else ""
+if len(_sw) < 5000 or "const V=" not in _sw: bad.append(("sw-js-broken", "sw.js", f"{len(_sw)} bytes"))
 for k, v in rb.items():
     if v is not None and v not in ids: bad.append(("redirect-target", k, v))
     if k in ids: bad.append(("redirect-source-still-live", k, k))
