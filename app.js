@@ -674,6 +674,15 @@ function vContact(){view(`<div class="page"><h2>تواصل مع المكتبة</
 function vFavs(){const l=lib.books.filter(b=>!VOL2(b)&&S.favs.some(f=>favId(B(f)||{id:f})===b.id)),mj=S.favs.some(x=>x.startsWith("maj:"));if(mj&&typeof MAJ!=="undefined")MAJ.load().then(()=>{const el=$("#favmaj");if(el)el.innerHTML=MAJ.favCards()});view(`<h2>المفضلة</h2><div id="favmaj"></div>${l.map(anyCard).join("")||(mj?"":'<p class="mut">لم تضف شيئًا بعد. افتح أي كتاب أو مقال واضغط «مفضلة».</p>')}`)}
 
 /* ---------- البحث ---------- */
+/* فهرس البحث المقلوب (data/sx، يبنيه tools/build-search-index.py): يُجلب شظية كل كلمة فقط ثم تُحمَّل الكتب المرشَّحة وحدها */
+const SXI={bk:null,set:null,sh:new Map(),
+ async init(){if(this.bk)return this.bk;try{const r=await fetch("data/sx/_books.json");if(!r.ok)throw 0;this.bk=(await r.json()).books;this.set=new Set(this.bk)}catch(e){this.bk=[];this.set=new Set}return this.bk},
+ has(id){return this.set&&this.set.has(id)},
+ async shard(w){const k=w.slice(0,2);if(!this.sh.has(k))this.sh.set(k,fetch("data/sx/"+k+".json").then(r=>r.ok?r.json():{}).catch(()=>({})));return(await this.sh.get(k))[w]||""},
+ dec(str){const m=new Map();if(!str)return m;for(const e of str.split(",")){const[b,d]=e.split(":");let p=0;const s=new Set();for(const x of d.split(".")){p+=+x;s.add(p)}m.set(+b,s)}return m},
+ async query(ws,mode){const bk=await this.init();if(!bk.length)return null;const L=await Promise.all(ws.map(async w=>this.dec(await this.shard(w))));let res=null;
+  for(const m of L){if(!res){res=m;continue}const o=new Map();if(mode==="any"){for(const[b,s]of res)o.set(b,new Set(s));for(const[b,s]of m){const x=o.get(b)||new Set();s.forEach(v=>x.add(v));o.set(b,x)}}else for(const[b,s]of res){const t=m.get(b);if(!t)continue;const x=new Set();s.forEach(v=>{if(t.has(v))x.add(v)});if(x.size)o.set(b,x)}res=o}
+  const out=new Map();for(const[b,s]of res||[])if(s.size)out.set(bk[b],s);return out}};
 async function vSearch(q){
  const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:""};
  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
@@ -697,8 +706,10 @@ async function vSearch(q){
  if(f.scope==="author"){const ids=new Set(aus.map(a=>a.id)),bl=books.filter(b=>ids.has(b.authorId)&&!b.demo&&!VOL2(b));$("#sres").innerHTML=(auHtml||'<div class="note">لا يوجد مؤلف بهذا الاسم. جرّب جزءًا من الاسم، أو <a href="#/authors">تصفّح قائمة المؤلفين</a>.</div>')+(bl.length?`<h3>مؤلفاتهم (${toAr(bl.length)})</h3>`+bl.slice(0,60).map(anyCard).join(""):"");return}
  const meta=f.scope==="text"?[]:books.filter(b=>m(b.title+" "+A(b.authorId).name+" "+T(b.topicId).name));
  const hits=[];
- if(f.scope!=="meta"){await loadMany(books,(i,k)=>progress(out,i,k,"جارٍ تحميل نصوص الكتب للبحث"));
-  books.forEach(b=>b.pages&&b.pages.forEach((p,i)=>{if(hits.length<5000){const t=plain(p);if(MM){const h=MM(t,f.mode!=="any");if(h)hits.push({b,i,p,hw:h})}else if(m(t))hits.push({b,i,p})}}))}
+ if(f.scope!=="meta"){let sxm=null,tb=books;const ixw=w.map(k=>k.replace(/^(وال|بال|فال|كال|لل|ال)(?=.{2,})/,""));
+  if(!MM&&ixw.length&&ixw.every(k=>k.length>=3)){const t0=performance.now();try{sxm=await SXI.query(ixw,f.mode==="any"?"any":"all");if(sxm){tb=books.filter(b=>!SXI.has(b.id)||sxm.has(b.id));window.__sxms=Math.round(performance.now()-t0)}}catch(e){sxm=null;tb=books}}
+  await loadMany(tb,(i,k)=>progress(out,i,k,"جارٍ تحميل نصوص الكتب للبحث"));
+  tb.forEach(b=>b.pages&&b.pages.forEach((p,i)=>{const pg=sxm&&sxm.get(b.id);if(pg&&!pg.has(i+1))return;if(hits.length<5000){const t=plain(p);if(MM){const h=MM(t,f.mode!=="any");if(h)hits.push({b,i,p,hw:h})}else if(m(t))hits.push({b,i,p})}}))}
  const mark=(t,hw)=>{const ws=norm(f.q).split(/\s+/).filter(Boolean),hn=x=>ARMORPH.norm(x).replace(/[^ء-ي]/g,"");return esc(t).split(/(\s+)/).map(x=>(hw?hw.has(hn(x)):ws.some(k=>k&&norm(x).includes(k)))?`<mark>${x}</mark>`:x).join("")};
  const snip=(p,hw)=>{const t=strip(plain(p)),nt=norm(t);let i=nt.indexOf(w[0]||"");if(hw)for(const x of hw){const j=nt.indexOf(x);if(j>=0&&(i<0||j<i))i=j}i=Math.max(0,i);const a=Math.max(0,i-90);return(a?"…":"")+t.slice(a,a+260)+"…"};/* السياق المحيط: نحو ٩٠ حرفًا قبل أول موضع و١٧٠ بعده */
  out.innerHTML=`<p class="mut">${aus.length?toAr(aus.length)+" مؤلفًا • ":""}${meta.length} عنوانًا • ${hits.length>=5000?"أكثر من 5000":hits.length} موضعًا</p>${auHtml}${meta.length&&aus.length?"<h3>العناوين</h3>":""}${meta.slice(0,40).map(anyCard).join("")}
