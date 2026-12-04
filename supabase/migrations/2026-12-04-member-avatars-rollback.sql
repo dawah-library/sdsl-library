@@ -1,4 +1,6 @@
--- تراجع البند 81: إزالة صور الحسابات
-drop view if exists public.public_members;
-drop policy if exists "profiles own avatar" on public.profiles;
-alter table public.profiles drop column if exists avatar_url;
+-- تراجع البند 81: إزالة حاوية صور الأعضاء وسياساتها (لا يمس عمود avatar_url الأصلي في member_pages)
+drop policy if exists "avatars public read" on storage.objects;
+drop policy if exists "avatars own insert" on storage.objects;
+drop policy if exists "avatars own update" on storage.objects;
+drop policy if exists "avatars own delete" on storage.objects;
+delete from storage.buckets where id = 'avatars';
