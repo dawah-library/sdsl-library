@@ -703,6 +703,8 @@ def build(e, tree, todo, boost=None, why="", P=None):
         prompt = P["prompt"](m, b, f, cur, "\n\n".join(ctx))
         r = M.T.gemini(prompt)
         if not r: return done, True
+        if isinstance(r, list): r = next((x for x in r if isinstance(x, dict)), None)
+        if not isinstance(r, dict): continue  # رد بصيغة غير متوقعة: تُترك المسألة لجولة تالية
         if r.get("skip"):
             if not m.get("e"): m["skip"] = "المواضع لا تتعلق بالمسألة"
             else: m["upf"] = today()
