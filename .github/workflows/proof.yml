@@ -50,10 +50,10 @@ jobs:
           PROOF_ONLY="${{ github.event.inputs.only }}" PROOF_PAGES=400 PROOF_MINUTES=80 python3 tools/proof.py
           # الكتب النصية المربوطة بمصورات طبعاتها: الصفحات التي خالفت صورتها تُقرأ مع الصورة (tools/scan-proof.py)
           sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
-          python3 tools/scan-proof.py || echo "::warning::تعذّر التدقيق على المصورة"
+          SP_ONLY="${{ github.event.inputs.only }}" SP_PAGES=400 python3 tools/scan-proof.py || echo "::warning::تعذّر التدقيق على المصورة"
           # ما لم تراجعه الإدارة خلال ثلاثة أيام من التصحيحات الصغيرة الآمنة يُطبَّق تلقائيًّا بسجل (tools/proof-auto.py)
-          python3 tools/proof-auto.py
+          [ -n "${{ github.event.inputs.only }}" ] || python3 tools/proof-auto.py   # التشغيل المستهدف: اقتراحات فقط بلا تطبيق آلي
           # المصدر الواحد: ما تغيّر نصه يُعاد اشتقاق مخرجاته (الاختصار والتشجير والكراسة والاختبار؛ والصوت في جولته) — tools/derived-sync.py
-          python3 tools/derived-sync.py --changed --apply || echo "::warning::تعذّر فحص المشتقات"
+          [ -n "${{ github.event.inputs.only }}" ] || python3 tools/derived-sync.py --changed --apply || echo "::warning::تعذّر فحص المشتقات"
       - run: |
           bash tools/git-save.sh "تدقيق الكتب النصية: اقتراحات تصحيح تنتظر الاعتماد" data/proof data/catalog.json data/books vols data/audit data/study-queue.json data/tashjir/_queue.json data/kurrasa/_queue.json
