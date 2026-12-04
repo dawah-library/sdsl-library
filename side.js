@@ -3,7 +3,7 @@
 const SIDE = (() => {
   const G = [
     ["المكتبة", [["#/", "الرئيسية", "house"], ["#/hub/wahy", "الوحي: الكتاب والسنة", "book-marked"], ["#/hub/dawah", "قسم مكتبة الدعوة السلفية", "library"], ["#/hub/aam", "المكتبة العامة والخدمات العلمية", "landmark"], ["#/mawsua", "موسوعات الموقع", "book-marked"], ["#/ithra", "المصادر الإثرائية", "sparkles"], ["#/releases", "جديد الإصدارات", "badge-plus"]]],
-    ["المحتوى العلمي", [["#/khutab", "خطب الجمعة", "megaphone"], ["#/articles", "المقالات", "file-text"], ["#/fatawa", "الفتاوى", "message-circle-question"], ["#/bayanat", "بيانات الدعوة", "megaphone"], ["#/posts", "منشورات المشايخ", "rss"], ["#/furqan", "قضايا الفرقان", "scale"], ["#/tafrighat", "التفريغات والشروح", "mic"], ["#/majalla", "مجلة المكتبة", "newspaper"]]],
+    ["المحتوى العلمي", [["#/khutab", "خطب الجمعة", "megaphone"], ["#/articles", "المقالات", "file-text"], ["#/fatawa", "الفتاوى", "message-circle-question"], ["#/bayanat", "بيانات الدعوة", "megaphone"], ["#/posts", "منشورات المشايخ", "rss"], ["#/furqan", "قضايا الفرقان", "scale"], ["#/tafrighat", "التفريغات والشروح", "mic"], ["#/videos", "مكتبة المرئيات", "clapperboard"], ["#/majalla", "مجلة المكتبة", "newspaper"]]],
     ["العلماء والأعلام", [["#/authors", "المؤلفون", "users"], ["#/tarajim", "التراجم والأعلام", "user-round"], ["#/timeline", "الخط الزمني", "history"]]],
     ["الطلائع (للأجيال الواعدة)", [["#/talaea", "الطلائع (للأجيال الواعدة)", "baby"]]],
     ["الدراسة والأدوات", [["#/search", "البحث المتقدم", "search"], ["#/ask", "اسأل المكتبة", "bot"], ["#/brain", "العقل المتعلّم للمساعد", "brain"], ["#/paths", "المسارات العلمية", "route"], ["#/hifz", "حفظ المتون", "brain"], ["#/quizzes", "اختبارات الكتب", "clipboard-check"], ["#/summary", "اختصار الكتب", "list-collapse"], ["#/qa", "سؤال وجواب", "messages-square"], ["#/tashjir", "تشجير الكتب", "network"], ["#/kurrasat", "كراسات المكتبة", "notebook-pen"], ["#/lexicon", "معجم المصطلحات", "book-a"], ["#/compare", "قارن بين كتابين", "columns-2"], ["#/qabasat", "قبسات", "quote"], ["#/arabic", "العربية لغير الناطقين", "languages"], ["#/tahrir", "التنسيق وإعادة الصياغة", "pen-line"], ["#/saff", "صف التفريغ للطباعة", "printer"]]],
@@ -52,6 +52,8 @@ const SIDE = (() => {
     if (a === "sdtoggle" || a === "mega") { e.preventDefault(); e.stopImmediatePropagation(); document.body.classList.contains("sdopen") && !wide() ? close() : open(); }
     else if (a === "sdclose") close();
     else if (a === "sdfold") { const s = el.closest(".sdg"), F = fold(); s.classList.toggle("fold"); F[s.dataset.k] = s.classList.contains("fold") ? 1 : 0; try { localStorage.setItem("side_fold", JSON.stringify(F)); } catch (x) { } } }, true);
+  /* أي رابط داخل القائمة يغلقها على الجوال حتى لو كان القسم المختار هو الحالي (لا يقع حدث hashchange حينها) */
+  document.addEventListener("click", e => { const l = e.target.closest("#side a[href]"); if (l && !wide()) setTimeout(close, 0); }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("sdopen") && !wide()) close(); });
   if (document.readyState !== "loading") setTimeout(init, 0); else document.addEventListener("DOMContentLoaded", init);
   return { open, close, render, deco };
