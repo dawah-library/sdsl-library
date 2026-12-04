@@ -24,7 +24,7 @@ const WSX = (() => {
   };
   const SIZ = { sq: ["مربع (منشور)", 1080, 1080], story: ["قصة / حالة", 1080, 1920], wide: ["عريض (رابط)", 1200, 630] };
   const img = u => new Promise(r => { if (!u) return r(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
-  const coverUrl = id => (typeof COVERS !== "undefined" && COVERS.has(id)) ? `assets/covers/${id}.jpg${COVERS.get(id) ? "?v=" + COVERS.get(id) : ""}` : "";
+  const coverUrl = id => (typeof COVERS !== "undefined" && COVERS.has(id)) ? `assets/covers/${id}.${(typeof COVX !== "undefined" && COVX.has(id)) ? "webp" : "jpg"}${COVERS.get(id) ? "?v=" + COVERS.get(id) : ""}` : "";
   // صور من مكتبة العضو: أغلفة كتب رفوفه (أقرأ الآن، أريد قراءته، أتممته) ومصدر الوصية، مما له غلاف
   function libImages(q) {
     const sh = S.shelves || {}, ids = [q.b].concat(sh.now || [], sh.done || [], sh.want || []);
