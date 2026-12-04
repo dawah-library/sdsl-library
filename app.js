@@ -692,7 +692,7 @@ async function vSearch(q){
  const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:""};
  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
  const so=(v,l,c)=>`<option value="${v}"${c===v?" selected":""}>${l}</option>`;
- view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة" aria-label="كلمات البحث">
+ view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة (اختصار: /)" aria-label="كلمات البحث">
  <div class="row"><div><label>نوع البحث</label><select name="mode">${so("all","كل الكلمات",f.mode)}${so("any","أي كلمة",f.mode)}${so("phrase","عبارة كاملة",f.mode)}</select></div>
  <div><label>النطاق</label><select name="scope">${so("all","العناوين والنصوص",f.scope)}${so("meta","العناوين والمؤلفون فقط",f.scope)}${so("author","اسم المؤلف",f.scope)}${so("text","النصوص فقط",f.scope)}</select></div>
  <div><label>الصيغة</label><select name="mo">${so("","الكلمة كما هي",f.mo)}${so("stem","الكلمة ومشتقاتها",f.mo)}${so("root","الجذر",f.mo)}</select></div>
@@ -2197,7 +2197,8 @@ document.addEventListener("selectionchange",()=>{clearTimeout(selHideT);const q=
  selHideT=setTimeout(()=>{if(!selOk())q.hidden=true},500)});
 (()=>{const q=$("#selq");if(!q)return;["pointerdown","mousedown"].forEach(ev=>q.addEventListener(ev,e=>{if(e.target.closest("button"))e.preventDefault()}));
  q.addEventListener("click",()=>{clearTimeout(selHideT);const g=getSelection();if(!String(g).trim()&&SELC&&Date.now()-SELC.t<300000){try{g.removeAllRanges();g.addRange(SELC.r)}catch(x){}}},true)})();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet")&&!$("#sheet").hidden){closeSheet();return}if($("#rb")&&e.key==="f"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){setFull(!S.full);return}if(!$("#rb")||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)||dlg().open)return;if(e.key==="ArrowLeft")turn(1);else if(e.key==="ArrowRight")turn(-1)});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)&&!dlg().open&&(!$("#sheet")||$("#sheet").hidden)){e.preventDefault();const go=()=>{const i=document.querySelector('form[data-form="search"] input[name="q"]');if(i)i.focus()};if(location.hash.startsWith("#/search"))go();else{location.hash="#/search";setTimeout(go,400)}return}
+if(e.key==="Escape"&&$("#sheet")&&!$("#sheet").hidden){closeSheet();return}if($("#rb")&&e.key==="f"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){setFull(!S.full);return}if(!$("#rb")||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)||dlg().open)return;if(e.key==="ArrowLeft")turn(1);else if(e.key==="ArrowRight")turn(-1)});
 
 /* ---------- الإقلاع ---------- */
 async function boot(){if(location.hash.startsWith("#/"))history.replaceState(null,"",toPath(location.hash));
