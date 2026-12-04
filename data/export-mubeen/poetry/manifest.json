@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-04",
- "note": "حزمة استيراد لوكيل مبين. الكتب باقية في مكتبة الدعوة بلا تغيير. النص من turath.io/Shamela للمجلدات tio*، ومن PDF بالـOCR الآلي للكتب p*. tio10860 في الطابور ولم يظهر بعد.",
+ "note": "حزمة استيراد لوكيل مبين. الكتب باقية في مكتبة الدعوة بلا تغيير. النص من turath.io/Shamela للمجلدات tio*، ومن PDF بالـOCR الآلي للكتب p*. أُضيف tio10860 وكتب المصادر الأدبية لاحقًا (4 ديسمبر).",
  "books": [
   {
    "id": "tio26183-v01",
@@ -356,6 +356,298 @@
     "tio": 10860
    },
    "status": "نص أصلي من المكتبة الشاملة"
+  },
+  {
+   "id": "tio658-v01",
+   "title": "القسطاس في علم العروض — ج ١",
+   "set": "tio658",
+   "setTitle": "القسطاس في علم العروض",
+   "vol": 1,
+   "author": "الزمخشري",
+   "authorDied": null,
+   "pages": 118,
+   "topic": "الأدب والشعر (t15)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 658)",
+   "pdfSrc": {
+    "tio": 658,
+    "root": "الأدب والبلاغة/القسطاس في علم العروض - الزمخشري - ت قباوة - ط المعارف",
+    "files": [
+     "8775.pdf"
+    ],
+    "vol": "1"
+   },
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio658-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio658-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio658-v01/1"
+  },
+  {
+   "id": "tio28181-v01",
+   "title": "نقد الشعر — ج ١",
+   "set": "tio28181",
+   "setTitle": "نقد الشعر",
+   "vol": 1,
+   "author": "قدامة بن جعفر",
+   "authorDied": null,
+   "pages": 88,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 28181)",
+   "pdfSrc": {
+    "tio": 28181,
+    "root": "الأدب والبلاغة/نقد الشعر - ابن قدامة - ط الجوائب",
+    "files": [
+     "naqshe.pdf"
+    ],
+    "vol": "1"
+   },
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio28181-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio28181-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio28181-v01/1"
+  },
+  {
+   "id": "tio6911-v01",
+   "title": "عيار الشعر — ج ١",
+   "set": "tio6911",
+   "setTitle": "عيار الشعر",
+   "vol": 1,
+   "author": "أبو الحسن ابن طباطبا",
+   "authorDied": null,
+   "pages": 215,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 6911)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio6911-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio6911-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio6911-v01/1"
+  },
+  {
+   "id": "tio23787-v01",
+   "title": "الصناعتين: الكتابة والشعر — ج ١",
+   "set": "tio23787",
+   "setTitle": "الصناعتين: الكتابة والشعر",
+   "vol": 1,
+   "author": "أبو هلال العسكري",
+   "authorDied": null,
+   "pages": 457,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 23787)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio23787-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio23787-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio23787-v01/1"
+  },
+  {
+   "id": "tio26536-v01",
+   "title": "شرح ديوان الحماسة — ج ١",
+   "set": "tio26536",
+   "setTitle": "شرح ديوان الحماسة",
+   "vol": 1,
+   "author": "المرزوقي",
+   "authorDied": null,
+   "pages": 1295,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 26536)",
+   "pdfSrc": {
+    "tio": 26536,
+    "root": "الأدب والبلاغة/شرح ديوان الحماسة - المرزوقي - ت الشيخ - ط العلمية 1-4",
+    "files": [
+     "73795.pdf"
+    ],
+    "vol": "1"
+   },
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio26536-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio26536-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio26536-v01/1"
+  },
+  {
+   "id": "bayantabyin",
+   "title": "البيان والتبيين",
+   "set": null,
+   "setTitle": null,
+   "vol": null,
+   "author": "الجاحظ",
+   "authorDied": null,
+   "pages": 842,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "دار ومكتبة الهلال، بيروت",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص المكتبة",
+   "textPath": "data/books/bayantabyin.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/data/books/bayantabyin.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/bayantabyin/1"
+  },
+  {
+   "id": "tio737-v01",
+   "title": "القوافي للأخفش الأوسط — ج ١",
+   "set": "tio737",
+   "setTitle": "القوافي للأخفش الأوسط",
+   "vol": 1,
+   "author": "الأخفش الأوسط",
+   "authorDied": null,
+   "pages": 18,
+   "topic": "الأدب والشعر (t15)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 737)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio737-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio737-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio737-v01/1"
+  },
+  {
+   "id": "tio511-v01",
+   "title": "مختصر متن الكافي في العروض والقوافي - ضمن «آثار المعلمي» — ج ١",
+   "set": "tio511",
+   "setTitle": "مختصر متن الكافي في العروض والقوافي - ضمن «آثار المعلمي»",
+   "vol": 1,
+   "author": "عبد الرحمن المعلمي اليماني",
+   "authorDied": null,
+   "pages": 69,
+   "topic": "الأدب والشعر (t15)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 511)",
+   "pdfSrc": {
+    "tio": 511,
+    "root": null,
+    "files": [
+     "/moalemee/20_137200s.pdf"
+    ],
+    "vol": "20"
+   },
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio511-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio511-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio511-v01/1"
+  },
+  {
+   "id": "tio6907-v01",
+   "title": "شرح ديوان الحماسة للتبريزي — ج ١",
+   "set": "tio6907",
+   "setTitle": "شرح ديوان الحماسة للتبريزي",
+   "vol": 1,
+   "author": "الخطيب أبو زكريا التبريزي",
+   "authorDied": null,
+   "pages": 449,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 6907)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio6907-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio6907-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio6907-v01/1"
+  },
+  {
+   "id": "tio6907-v02",
+   "title": "شرح ديوان الحماسة للتبريزي — ج ٢",
+   "set": "tio6907",
+   "setTitle": "شرح ديوان الحماسة للتبريزي",
+   "vol": 2,
+   "author": "الخطيب أبو زكريا التبريزي",
+   "authorDied": null,
+   "pages": 420,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 6907)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio6907-v02.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio6907-v02.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio6907-v02/1"
+  },
+  {
+   "id": "tio10909-v01",
+   "title": "العمدة في محاسن الشعر وآدابه — ج ١",
+   "set": "tio10909",
+   "setTitle": "العمدة في محاسن الشعر وآدابه",
+   "vol": 1,
+   "author": "ابن رشيق القيرواني",
+   "authorDied": null,
+   "pages": 318,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 10909)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio10909-v01.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio10909-v01.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio10909-v01/1"
+  },
+  {
+   "id": "tio10909-v02",
+   "title": "العمدة في محاسن الشعر وآدابه — ج ٢",
+   "set": "tio10909",
+   "setTitle": "العمدة في محاسن الشعر وآدابه",
+   "vol": 2,
+   "author": "ابن رشيق القيرواني",
+   "authorDied": null,
+   "pages": 315,
+   "topic": "الأدب والشعر (t17)",
+   "tags": [
+    "poetry-sources"
+   ],
+   "source": "نص المكتبة الشاملة عبر turath.io (الكتاب 10909)",
+   "pdfSrc": null,
+   "pdfOnR2": false,
+   "status": "نص أصلي من المكتبة الشاملة",
+   "textPath": "vols/tio10909-v02.json",
+   "textUrl": "https://raw.githubusercontent.com/dawah-library/sdsl-library/main/vols/tio10909-v02.json",
+   "textUrlHttp": 200,
+   "reader": "https://dawahlibrary.org/#/book/tio10909-v02/1"
   }
  ]
 }
