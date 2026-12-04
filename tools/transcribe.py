@@ -315,10 +315,33 @@ def paginate(chunks):
         if cur.strip(): pages.append(cur.strip())
     return pages
 
+def fair_order(items):
+    """قاعدة توزيع حصة التفريغ اليومية (توجيه المالك 56938273): لا يستأثر مشروع واحد (فقه السنة أو شرح المنهاج) بالدفعة.
+    المجموعة = it.grp، وإلا it.ser، وإلا المؤلف it.a. الترتيب تناوب موزون: كل دورة تأخذ درسًا من كل مجموعة
+    (الحصة المتساوية)، ومجموعات «الشروح الكبرى» (TR_BIG، افتراضيًا fiqhsunna وminhaj) سقفها معًا TR_BIG_SHARE من الدفعة (٠٫٥) متى وُجد غيرها
+    في الطابور؛ وإن لم يوجد غيرها استُكملت الدفعة منها (لا تُهدر الحصة). الحصة اليومية: ٢٨٨٠٠ ث Groq بعد احتياطي ١٠٪."""
+    big = set(x for x in os.environ.get("TR_BIG", "fiqhsunna,minhaj").split(",") if x)
+    share = float(os.environ.get("TR_BIG_SHARE", "0.5")); per_run = int(os.environ.get("TR_PER_RUN", "8"))
+    g = lambda it: str(it.get("grp") or it.get("ser") or it.get("a") or "-")
+    groups = {}
+    for it in items: groups.setdefault(g(it), []).append(it)
+    if len(groups) < 2: return list(items)
+    cap_big = max(1, int(per_run * share)); out, nbig = [], 0
+    while any(groups.values()):
+        moved = False
+        for k in list(groups):
+            if not groups[k]: continue
+            if k in big and nbig >= cap_big and any(groups[o] for o in groups if o not in big): continue
+            out.append(groups[k].pop(0)); moved = True
+            if k in big: nbig += 1
+        if not moved:
+            for k in groups:
+                out += groups[k]; groups[k] = []
+    return out
 def main():
     q = jl(Q, {"items": []}); cat = jl(os.path.join(D, "catalog.json"), {"books": []}); done = []
     open_n = 0  # دروس بدأت ولم تكتمل في هذه الجولة؛ قرار المالك (٢ ديسمبر): درسًا بعد درس، ويبدأ التالي حين يبلغ السابق ٥٠٪ من تجهيزه (نصف الخطوات: تفريغ كل جزء ثم تصحيحه)
-    for it in list(q.get("items", [])):
+    for it in fair_order(list(q.get("items", []))):
         if time.time() > DEADLINE: break
         if open_n >= 2: print("حدّ الدروس المفتوحة معًا ٢: يُستكمل التالي بعد اكتمال السابق", flush=True); break
         bid = it["id"]; work = os.path.join(D, "transcribe", "_work", bid + ".json"); W = jl(work, {"parts": {}})
