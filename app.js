@@ -1960,7 +1960,7 @@ const SECS=[
  {h:"#/posts",n:"منشورات",i:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',is:(p)=>p[0]==="posts"},
  {h:"#/ask",n:"المساعد",i:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',is:(p)=>p[0]==="ask"||p[0]==="ai"},
  {h:"#/radio",n:"الراديو",i:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8l10-5"/><circle cx="15.5" cy="14.5" r="3"/><path d="M6.5 12.5h4M6.5 16.5h4"/>',is:(p)=>p[0]==="radio"},
- {h:"#/videos/feed",n:"مرئيات",i:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',is:(p)=>p[0]==="videos"}];
+ {h:"#/videos",n:"مرئيات",i:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',is:(p)=>p[0]==="videos"}];
 const Pager={idx:-1,dir:0,t:null,
  reduce:()=>matchMedia("(prefers-reduced-motion: reduce)").matches,
  at(){const{p,q}=parse();return SECS.findIndex(x=>x.is(p,q))},
