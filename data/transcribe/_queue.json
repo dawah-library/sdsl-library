@@ -1,4 +1,65 @@
 {
  "note": "طابور تفريغ الصوتيات والمرئيات (tools/transcribe.py)",
- "items": []
+ "items": [
+  {
+   "id": "tfaqmld1",
+   "t": "الإسلام في مواجهة الماديين والملحدين",
+   "a": "",
+   "grp": "aqeeda-mulhidin",
+   "ctx": "aqeeda-mulhidin",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/01.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/02.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/03.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/04.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/05.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/06.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/07.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/08.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/09.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/10.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/11.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/12.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/13.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/eslam-and-molhedeen/14.mp3"
+   ],
+   "fn": [
+    "01.mp3",
+    "02.mp3",
+    "03.mp3",
+    "04.mp3",
+    "05.mp3",
+    "06.mp3",
+    "07.mp3",
+    "08.mp3",
+    "09.mp3",
+    "10.mp3",
+    "11.mp3",
+    "12.mp3",
+    "13.mp3",
+    "14.mp3"
+   ],
+   "note": "المصدر: أنا السلفي (anasalafy.com) قسم العقيدة؛ المتكلم لم يُتحقق منه بعد فلا يُنسب لمؤلف."
+  },
+  {
+   "id": "tfaqrsl1",
+   "t": "ثلاث رسائل في العقيدة الإسلامية",
+   "a": "",
+   "grp": "aqeeda-rasail",
+   "ctx": "aqeeda-rasail",
+   "src": [
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/thalath-rasa2el/01.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/thalath-rasa2el/02.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/thalath-rasa2el/03.mp3",
+    "https://cdn.anasalafy.com/materials/Audio-books/akeda/thalath-rasa2el/04.mp3"
+   ],
+   "fn": [
+    "01.mp3",
+    "02.mp3",
+    "03.mp3",
+    "04.mp3"
+   ],
+   "note": "المصدر: أنا السلفي (anasalafy.com) قسم العقيدة؛ المتكلم لم يُتحقق منه بعد فلا يُنسب لمؤلف."
+  }
+ ]
 }
