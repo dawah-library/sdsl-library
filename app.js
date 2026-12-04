@@ -1107,7 +1107,7 @@ function rfUi(){let x=document.getElementById("rfx");if(document.body.classList.
 let rfT=0;document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("reading-full"))return;if(e.clientY>innerHeight-110||e.clientY<70){document.body.classList.add("rf-ui");clearTimeout(rfT);rfT=setTimeout(()=>document.body.classList.remove("rf-ui"),3500)}},{passive:true});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&S.full&&document.body.classList.contains("reading")){S.full=false;saveS();document.body.classList.remove("reading-full");const fb=$("[data-act=full]");if(fb)fb.innerHTML=svg("full")+"<span>ملء الشاشة</span>"}});
 async function vBook(id,p,h){
- const b0=B(id);if(!b0)return view('<p class="note">الكتاب غير موجود.</p>');
+ const b0=B(id);if(!b0){let rd;try{rd=(await(await fetch("data/redirects.json",{cache:"no-cache"})).json()).book||{}}catch(e){rd={}}if(id in rd){if(rd[id]){location.replace("#/book/"+rd[id]+(p>1?"/"+p:""));return}return view('<p class="note">هذا الكتاب سُحب من المكتبة. <a href="#/library">تصفّح المكتبة</a></p>')}return view('<p class="note">الكتاب غير موجود. <a href="#/library">تصفّح المكتبة</a></p>')}
  if(!b0.pages)view('<p class="mut" style="padding:30px 0;text-align:center">جارٍ تحميل النص…</p>');
  let b;try{b=await loadBook(id)}catch(e){return view(`<p class="note">${esc(e.message)}. تحقق من الاتصال وأعد المحاولة.</p>`)}
  if(parse().p[1]!==id)return;
