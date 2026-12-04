@@ -2665,3 +2665,5 @@ body.reading #app{will-change:auto}
 .vedstrip .vrow{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:2px 0}
 .vedstrip .vbab{font-size:.8rem;color:var(--mut);white-space:nowrap}
 .vedstrip .chips{display:inline-flex;gap:4px;flex-wrap:wrap}
+
+.ptrust{display:flex;flex-direction:column;gap:4px}
