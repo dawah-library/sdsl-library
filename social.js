@@ -15,7 +15,7 @@ const Members = {
     if (opt.visible) q = q.eq("hidden", false);
     if (opt.sheikh) q = q.eq("sheikh", true);
     const { data, error } = await q; if (error) { console.warn(error); return []; }
-    return (data || []).map(r => this.toPost(r));
+    const rows = (data || []).map(r => this.toPost(r)); await this.prefetchAvas(rows.map(x => x.uid)); return rows;
   },
   async post(id) {
     if (MP.has(id)) return MP.get(id); if (!this.on() || !/^m\d+$/.test(id)) return null;
@@ -43,7 +43,10 @@ const Members = {
     const p = data || (Auth.user && uid === Auth.user.id ? { user_id: uid, name: Auth.user.name || "عضو", bio: "", fresh: 1 } : null);
     if (p) this.pages.set(uid, p); return p;
   },
-  async savePage(p) { const { error } = await Auth.sb.from("member_pages").upsert({ user_id: Auth.user.id, name: p.name, bio: p.bio || null, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); this.pages.set(Auth.user.id, Object.assign({ user_id: Auth.user.id }, p)); },
+  async savePage(p) { const row = { user_id: Auth.user.id, name: p.name, bio: p.bio || null, updated_at: new Date().toISOString() }; if (p.avatar_url !== undefined) row.avatar_url = p.avatar_url || null; const { error } = await Auth.sb.from("member_pages").upsert(row); if (error) throw new Error(error.message); const cur = this.pages.get(Auth.user.id) || {}; const m = Object.assign({ user_id: Auth.user.id }, cur, p); this.pages.set(Auth.user.id, m); this.avas.set(Auth.user.id, m.avatar_url || ""); },
+  avas: new Map(),
+  ava(uid) { const p = this.pages.get(uid); return (p && p.avatar_url) || this.avas.get(uid) || ""; },
+  async prefetchAvas(uids) { if (!this.on()) return; const miss = [...new Set(uids)].filter(u => u && !this.avas.has(u) && !this.pages.has(u)); if (!miss.length) return; try { const { data } = await Auth.sb.from("member_pages").select("user_id,avatar_url").in("user_id", miss.slice(0, 100)); (data || []).forEach(r => this.avas.set(r.user_id, r.avatar_url || "")); } catch (e) { } },
   async myFollows() {
     if (!Auth.user || !this.on()) return new Set(); if (this.follows) return this.follows;
     const { data } = await Auth.sb.from("follows").select("followee").eq("follower", Auth.user.id);
@@ -93,7 +96,7 @@ async function vMember(uid) {
   const [pg, posts] = await Promise.all([Members.page(uid), Members.posts({ uid })]);
   if (!pg && !posts.length) return view('<p class="note">لم يُعثر على هذا العضو.</p><p><a href="#/posts">← المنشورات</a></p>');
   const me = Auth.user && Auth.user.id === uid, name = (pg && pg.name) || (posts[0] && posts[0].name) || "عضو", c = await Members.counts("u:" + uid, uid);
-  view(`<div class="ahero"><span class="av big" style="${avHue(uid)}">${esc(name[0] || "؟")}</span><h2>${esc(name)}</h2></div>
+  view(`<div class="ahero">${pg && pg.avatar_url ? `<img class="av big" src="${esc(pg.avatar_url)}" alt="">` : `<span class="av big" style="${avHue(uid)}">${esc(name[0] || "؟")}</span>`}<h2>${esc(name)}</h2></div>
   ${pg && pg.bio ? `<div class="abrief"><p>${esc(pg.bio)}</p></div>` : ""}
   <div class="row mstats"><span><b>${toAr(posts.length)}</b> منشور</span><span><b>${toAr(c.followers)}</b> متابِع</span><span><b>${toAr(c.following)}</b> يتابع</span>
   ${me ? `<button class="btn s" data-act="meedit">تعديل صفحتي</button><button class="btn s p" data-act="compose">انشر مختارة</button><a class="btn s" href="#/messages">مراسلة الإدارة</a>` : followBtn("u:" + uid, false)}</div>
@@ -103,14 +106,15 @@ async function vMember(uid) {
 }
 function meEditDlg() {
   const p = Members.pages.get(Auth.user.id) || {};
-  openDlg(`<h3>صفحتي</h3><form data-form="mepage"><label>الاسم الظاهر</label><input name="name" maxlength="60" minlength="2" required value="${esc(p.name || Auth.user.name || "")}"><label>نبذة (اختياري)</label><textarea name="bio" maxlength="300" style="min-height:90px">${esc(p.bio || "")}</textarea><button class="btn p" style="margin-top:8px">حفظ</button></form>`);
+  openDlg(`<h3>صفحتي</h3><form data-form="mepage"><label>الاسم الظاهر</label><input name="name" maxlength="60" minlength="2" required value="${esc(p.name || Auth.user.name || "")}"><label>نبذة (اختياري)</label><textarea name="bio" maxlength="300" style="min-height:90px">${esc(p.bio || "")}</textarea><label style="margin-top:8px">صورتي (اختياري)</label><div class="row" style="align-items:center"><span id="mepav">${mav(Auth.user.id, p.name || Auth.user.name, "big")}</span><label class="btn s">رفع صورة<input type="file" id="meavf" accept="image/*" hidden></label><span id="meavs" class="mut" role="status"></span></div><p class="note" style="margin:4px 0">تظهر بجوار اسمك في صفحتك وتعليقاتك ومنشوراتك.</p><button class="btn p" style="margin-top:8px">حفظ</button></form>`);
+  const fi = document.getElementById("meavf"); if (fi) fi.onchange = async () => { const fl = fi.files[0], st = document.getElementById("meavs"); if (!fl) return; st.textContent = "جارٍ الرفع…"; try { const u = await upAvatar(fl); document.getElementById("mepav").innerHTML = `<img class="av big" src="${u}" alt="">`; st.textContent = "✓ رُفعت"; } catch (x) { st.textContent = x.message || "تعذّر الرفع"; } };
 }
 
 /* قائمة من يتابعهم العضو من المشايخ والأعضاء (لصفحة «متابَعاتي») */
 async function followingStrip() {
   const s = await Members.myFollows(); if (!s.size) return "";
   const items = [...s].map(k => { const [t, id] = [k[0], k.slice(2)]; if (t === "a") { const a = A(id); return `<a href="#/author/${id}"><span class="ring">${typeof avatar === "function" ? avatar(a) : ""}</span><small>${esc(a.name.replace(/^(الشيخ|الدكتور|د\.)\s*/, "").split(/\s+/).slice(0, 2).join(" "))}</small></a>`; }
-    const p = Members.pages.get(id); return `<a href="#/member/${id}"><span class="ring"><span class="av" style="${avHue(id)}">${esc(((p && p.name) || "ع")[0])}</span></span><small>${esc(((p && p.name) || "عضو").split(/\s+/).slice(0, 2).join(" "))}</small></a>`; });
+    const p = Members.pages.get(id); return `<a href="#/member/${id}"><span class="ring">${mav(id, (p && p.name) || "ع")}</span><small>${esc(((p && p.name) || "عضو").split(/\s+/).slice(0, 2).join(" "))}</small></a>`; });
   return `<div class="pstrip" data-noswipe>${items.join("")}</div>`;
 }
 
@@ -121,14 +125,34 @@ async function commentLikes(ids) {
   (data || []).forEach(r => { out.n[r.comment_id] = (out.n[r.comment_id] || 0) + 1; if (Auth.user && r.user_id === Auth.user.id) out.mine.add(r.comment_id); });
   return out;
 }
+/* صورة العضو أو حرفه الملوّن (البند 81) */
+const mav = (uid, name, cls) => { const u = typeof Members !== "undefined" ? Members.ava(uid) : ""; return u ? `<img class="av${cls ? " " + cls : ""}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="av${cls ? " " + cls : ""}" style="${avHue(uid || name)}">${esc((name || "؟")[0])}</span>`; };
+/* رفع صورة العضو: تصغير إلى 128×128 JPEG ورفعها إلى حاوية avatars ثم حفظ رابطها في صفحة العضو */
+async function upAvatar(file) {
+  if (!Auth.user) throw new Error("سجّل الدخول أولًا.");
+  if (!file || !/^image\//.test(file.type)) throw new Error("اختر ملف صورة.");
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("تعذّر قراءة الصورة.")); i.src = URL.createObjectURL(file); });
+  const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(img.width, img.height);
+  c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+  const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .82));
+  const path = Auth.user.id + "/avatar.jpg";
+  const { error } = await Auth.sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+  if (error) throw new Error("تعذّر الرفع (قد تكون خدمة الصور غير مهيأة بعد).");
+  const { data } = Auth.sb.storage.from("avatars").getPublicUrl(path);
+  const url = data.publicUrl + "?v=" + Date.now().toString(36);
+  const pg = (await Members.page(Auth.user.id).catch(() => null)) || {};
+  await Members.savePage({ name: pg.name || Auth.user.name || "عضو", bio: pg.bio || "", avatar_url: url });
+  return url;
+}
 function cmtHtml(c, L, reply) {
   const n = L.n[c.id] || 0, mine = L.mine.has(c.id), canDel = Auth.user && (c.uid === Auth.user.id || Cloud.staff());
-  return `<div class="cmt${reply ? " rep" : ""}" data-cid="${esc(c.id)}"><span class="av sm" style="${avHue(c.uid || c.name)}">${esc((c.name || "؟")[0])}</span><div><b>${c.uid && Members.on() ? `<a href="#/member/${c.uid}">${esc(c.name || "عضو")}</a>` : esc(c.name || "عضو")}</b><p>${linkify(esc(c.text))}</p>
+  return `<div class="cmt${reply ? " rep" : ""}" data-cid="${esc(c.id)}">${mav(c.uid, c.name, "sm")}<div><b>${c.uid && Members.on() ? `<a href="#/member/${c.uid}">${esc(c.name || "عضو")}</a>` : esc(c.name || "عضو")}</b><p>${linkify(esc(c.text))}</p>
   <span class="mut">${esc(ago(c.at))}${Members.on() ? ` • <button class="lnk" data-act="clike" data-cid="${esc(c.id)}" aria-pressed="${mine}">${mine ? "♥" : "♡"}${n ? " " + toAr(n) : ""}</button>` : ""}${Auth.user && Members.on() ? ` • <button class="lnk" data-act="creply" data-cid="${esc(reply ? c.parent : c.id)}" data-name="${esc(c.name || "")}">ردّ</button>` : ""}${canDel ? ` • <button class="lnk" data-act="pdelc" data-cid="${esc(c.id)}">حذف</button>` : ""}</span></div></div>`;
 }
 async function openComments(card) {
   const box = card.querySelector(".pcomms"), id = card.dataset.id; box.hidden = false; box.innerHTML = '<p class="mut">جارٍ تحميل التعليقات…</p>';
   let list = []; try { list = await Social.comments(id); } catch (e) { }
+  await Members.prefetchAvas(list.map(c => c.uid));
   const cl = card.querySelector(".pstats .lnk"); if (cl) cl.textContent = list.length ? `${toAr(list.length)} تعليق` : "";
   const L = await commentLikes(list.map(c => c.id).filter(x => typeof x === "number"));
   const top = list.filter(c => !c.parent), kids = {}; list.filter(c => c.parent).forEach(c => (kids[c.parent] = kids[c.parent] || []).push(c));
