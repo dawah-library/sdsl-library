@@ -1,7 +1,7 @@
 /* تثبيت المكتبة كتطبيق (PWA): شريط خفيف قابل للإغلاق + زر في القائمة الجانبية. بلا مكتبات، يعمل بعد الإقلاع ولا يمس السرعة.
-   Android/سطح المكتب: beforeinstallprompt. iOS: تعليمات يدوية (مشاركة ← إضافة إلى الشاشة الرئيسية). لا يظهر إن كانت مثبّتة، ولا فوق الجولة التعريفية، ويختفي 30 يومًا بعد الإغلاق. */
+   Android/سطح المكتب: beforeinstallprompt. iOS: تعليمات يدوية (مشاركة ← إضافة إلى الشاشة الرئيسية). لا يظهر إن كانت مثبّتة، ولا فوق الجولة التعريفية، ويختفي 7 أيام بعد الإغلاق (مرة ثم أسبوع، توجيه المالك). */
 (function () {
-  var KEY = "sdsl_inst_dis", DAYS = 30, dp = null, bar = null;
+  var KEY = "sdsl_inst_dis", DAYS = 7, dp = null, bar = null;
   var standalone = function () { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true } catch (e) { return false } };
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1 && /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent));
   var dismissed = function () { try { var t = +localStorage.getItem(KEY) || 0; return t && Date.now() - t < DAYS * 864e5 } catch (e) { return false } };
