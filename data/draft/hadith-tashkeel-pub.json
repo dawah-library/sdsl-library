@@ -951,5 +951,14 @@
    "p2": "groq"
   }
  },
- "pulled": {}
+ "pulled": {
+  "bulugh-47": {
+   "at": "2026-12-04",
+   "why": "audit"
+  },
+  "bulugh-105": {
+   "at": "2026-12-04",
+   "why": "audit"
+  }
+ }
 }
