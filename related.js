@@ -46,7 +46,7 @@
     if (tr.length) G.push({ k: "tafrigh", t: "تفريغات دروسه", items: tr });
     // الطبعات (عمل واحد)
     const w = (me.ed && me.ed.w) || ((X.byW.get(u) || []).length ? u : null);
-    if (w && !opt.noEd) { const eds = take((X.byW.get(w) || []).concat(X.first.get(w) ? [X.first.get(w)] : []), 8); if (eds.length) G.push({ k: "ed", t: eds.every(trT) ? "التفريغ الأصلي" : "طبعات أخرى", items: eds }); }
+    if (w && !opt.noEd) { const eds = take((X.byW.get(w) || []).concat(X.first.get(w) ? [X.first.get(w)] : []), 8); if (eds.length) G.push({ k: "ed", t: eds.every(trT) ? (new Set(eds.map(x => (x.ed || {}).n)).size === 1 && (eds[0].ed || {}).n || "التفريغ الأصلي") : "طبعات أخرى", items: eds }); }
     // من كتب المؤلف نفسه (الأقرب موضوعًا أولًا)
     const au = (X.byA.get(me.authorId) || []).filter(x => !(x.ed && x.ed.w && x.ed.w !== (x.set || x.id))).slice().sort((x, y) => (y.topicId === me.topicId) - (x.topicId === me.topicId));
     const mine = take(au, opt.auLim || 8); if (mine.length) G.push({ k: "au", t: "من كتب المؤلف نفسه", items: mine });
