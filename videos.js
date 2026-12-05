@@ -241,7 +241,17 @@ const VIDS = (() => {
     <h3>أوامر القوالب الحديثة</h3><div class="mglist">${rows.join("") || '<p class="note">لا أوامر بعد.</p>'}</div>`;
     const f = el.querySelector("[data-form=mkorder]"), pv = el.querySelector("#mkprev"), chk = el.querySelector("#mkchk"), mst = el.querySelector("#mkst");
     let PL = null, T0 = M.TEMPLATES[0], tpl = T0.id, aspect = T0.aspect;
-    el.querySelectorAll(".mkth").forEach(h => { const t = M.TEMPLATES.find(x => x.id === h.dataset.id); const sc = M.parse(t.text); try { M.player(h, { style: t.style, aspect: t.aspect, scenes: sc }, { still: M.durOf(sc[0]) + M.durOf(sc[1] || sc[0]) * .8, width: 124 }); } catch (e) { } });
+    { // مصغرات القوالب: تدريجيًا وعند الاقتراب من الشاشة فقط (64704340) — رسم ١١ مشهدًا دفعة واحدة كان يعطّل صفحة سفاري على الآيفون
+      const ths = [...el.querySelectorAll(".mkth")]; let qi = 0;
+      const renderOne = h => { if (!h || h.dataset.done) return; h.dataset.done = "1";
+        const t = M.TEMPLATES.find(x => x.id === h.dataset.id); if (!t) return;
+        try { const sc = M.parse(t.text); M.player(h, { style: t.style, aspect: t.aspect, scenes: sc }, { still: M.durOf(sc[0]) + M.durOf(sc[1] || sc[0]) * .8, width: 124 }); }
+        catch (e) { h.innerHTML = '<span class="mut" style="font-size:.72rem;display:block;padding:18px 6px;text-align:center">المعاينة تُرسم عند الاختيار</span>'; } };
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(es => { es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); setTimeout(() => renderOne(x.target), 150 * (qi++)); } }); }, { rootMargin: "320px" });
+        ths.forEach(h => io.observe(h));
+      } else ths.forEach((h, i) => setTimeout(() => renderOne(h), 220 * i));
+    }
     let META = {}; // نوع الإنتاج ومصدره حين تأتي المسودة من معالج «إنتاج جديد»
     const spec = () => ({ style: f.elements.style.value, skin: f.elements.skin.value, aspect, digits: f.elements.digits.value, scenes: withAudio(M.parse(f.elements.script.value), () => preview()) });
     const preview = () => { const sp = spec(), r = M.check(sp.scenes); if (PL && PL.stop) PL.stop();
