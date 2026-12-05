@@ -736,7 +736,11 @@ async def main():
     only = [x for x in os.environ.get("TTS_ONLY", "").split(",") if x.strip()]
     items = q.get("items", [])
     if only:
-        items = [{"id": x} for x in only] + [i for i in items if i["id"] not in only]
+        vsel = os.environ.get("TTS_VOICE_SEL", "").strip().split(" ")[0]  # اختيار الصوت عند التشغيل اليدوي (62769276): يخص كتب TTS_ONLY وحدها، لا الكتب الجارية ولا الراديو
+        if vsel:
+            VV = {v[0] for v in jload(os.path.join(AUD, "_voices.json"), {}).get("gemini", [])}
+            if not vsel.startswith("gemini:") or vsel.split(":", 1)[1] not in VV: vsel = ""  # لا صوت خارج بنك الأصوات المعتمد
+        items = [dict({"id": x}, **({"voice": vsel} if vsel else {})) for x in only] + [i for i in items if i["id"] not in only]
     if os.environ.get("TTS_AUTO") == "1" and not only:  # التحويل التلقائي (قرار المدير ٣١ أكتوبر): كتب مكتبة الدعوة أولًا، الأقصر فالأطول، ثم المختار من المكتبة العامة
         cat = catalog(); have = {i["id"] for i in items}
         pick = set(jload(os.path.join(AUD, "_auto.json"), {}).get("turath") or [])
