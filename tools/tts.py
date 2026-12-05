@@ -342,21 +342,30 @@ def speak_gemini(text, voice, path, style=""):
     """أصوات Gemini (طبقات صوتية أقرب إلى الطبيعية، ضمن الحصة المجانية لمفاتيح Gemini). الصوت: Charon أو Orus أو Kore…
     لا يعيد مواضع الكلمات، فيُقدَّر توقيت الجمل بنسبة طولها إلى مدة المقطع."""
     import base64, json as _j, urllib.request, tempfile
-    keys = [os.environ[k] for k in sorted(os.environ) if k.startswith("GEMINI_API_KEY") and os.environ[k]]
-    try:  # موازنة الحمل: كل مهمة تبدأ بمفتاح مختلف (tools/gkeys.py _rot)
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from gkeys import _rot; keys = _rot(keys)
-    except Exception: pass
+    single = os.environ.get("GEMINI_SINGLE") == "1"  # وضع الاستعادة بعد الحظر: مفتاح ونموذج ومحاولة واحدة وسقف يومي (tools/gemguard.py)
+    if single:
+        k0 = os.environ.get("GEMINI_API_KEY", "").strip(); keys = [k0] if k0 else []
+    else:
+        keys = [os.environ[k] for k in sorted(os.environ) if k.startswith("GEMINI_API_KEY") and os.environ[k]]
+        try:  # موازنة الحمل: كل مهمة تبدأ بمفتاح مختلف (tools/gkeys.py _rot)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from gkeys import _rot; keys = _rot(keys)
+        except Exception: pass
     if not keys: raise RuntimeError("لا مفتاح Gemini")
+    gg = None
+    if single:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import gemguard as gg
     # النص وحده بلا تعليمات: التعليمات المرسلة مع النص كان الصوت يقرؤها في أول كل مقطع
     prompt = (style + "\n\n" + text) if style else text
     body = _j.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}).encode()
     err = None
     import urllib.error
-    pairs = [(m, k) for m in GEM_TTS_MODELS for k in keys if (k, m) not in GEM_DEAD]
+    pairs = [(m, k) for m in GEM_TTS_MODELS[:1 if single else len(GEM_TTS_MODELS)] for k in keys if (k, m) not in GEM_DEAD]
     for m, k in pairs:
+        g = gg.before() if gg else None
         try:
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", data=body, headers={"content-type": "application/json", "x-goog-api-key": k})
             j = _j.load(urllib.request.urlopen(req, timeout=300))
+            if gg: gg.after(g); g = None
             pcm = base64.b64decode(j["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
             try:  # يقص تشويش الختام الذي يضيفه Gemini في آخر المقطع: دفقة «تش» أو ذيل ضوضائي متلاشٍ (tools/audio_tail.py)
                 import struct as _st; from audio_tail import find_cut, find_decay_cut
@@ -378,11 +387,18 @@ def speak_gemini(text, voice, path, style=""):
                 err = RuntimeError("طول المقطع %.0f ث غير متناسب مع نصه (المتوقع نحو %.0f ث)" % (secs, want)); continue
             break
         except urllib.error.HTTPError as e:
+            if gg: gg.after(g); g = None
             err = e
+            if single:
+                if e.code in (429, 403): raise gg.QuotaStop("Gemini TTS %d: توقف فوري بلا إعادة (قاعدة الاستعادة)" % e.code)
+                raise
             if e.code in (429, 404, 403): GEM_DEAD.add((k, m))
             continue
         except Exception as e:
-            err = e; continue
+            if gg and g is not None: gg.after(g)
+            err = e
+            if single: raise
+            continue
     else:
         raise RuntimeError("Gemini TTS: %s" % err)
     dur = mp3_secs(path) * 1000
