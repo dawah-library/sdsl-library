@@ -2698,3 +2698,14 @@ footer .fupd{margin:8px 0}footer .fupd .btn{font-size:.85em;padding:4px 12px}foo
 #sheetB details.shs[open]>summary::before{transform:rotate(-90deg)}
 #sheetB details.shs .tfbox{font-size:1.15rem;line-height:2.1}
 #sheetB .shbtns{margin-top:12px;padding-top:12px;border-top:1px solid var(--br,#e2dcc8);position:sticky;bottom:0;background:var(--bg,#fff);display:flex;flex-wrap:wrap;gap:8px}
+
+/* نظام تنسيق موحّد للكتب النصية (طبقة عرض فقط، لا يمسّ نص الكتب): آية أخضر، حديث أزرق، أثر بُنّي، قول بنفسجي هادئ، شعر بنفسجي، عنوان رئيس ذهبي، فرعي أحمر */
+body.mk-h .rd .at{color:var(--mka,#8a4b1f)}
+body.mk-h .rd .qt{color:var(--mkp,#6a3d9a);opacity:.95}
+.rd p.bayt{color:var(--mkp,#6a3d9a);background:color-mix(in srgb,var(--mkp,#6a3d9a) 7%,transparent);border-radius:10px;padding:.35em .5em;margin:.45em 0;line-height:2.2}
+.rd p.bayt .w{color:inherit}
+.rd p.pq,.rd p.pv{background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px;padding-block:.35em;padding-inline-end:.6em}
+body.mk-q .rd p.pv{border-inline-start-color:var(--mkq)}
+body.mk-h .rd p.pq:has(.hd){border-inline-start-color:var(--mkh)}
+body.mk-h .rd p.pq:has(.at){border-inline-start-color:var(--mka)}
+.rd p.ph:not(.ph2){border-block:1px solid color-mix(in srgb,var(--mkm,#8a5a12) 35%,transparent);padding-block:.35em}
