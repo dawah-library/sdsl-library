@@ -35,7 +35,7 @@ const VIDS = (() => {
   const player = v => `<figure class="vcard${v.aspect === "16:9" ? " wide" : ""}" style="margin:0"><video controls preload="none" playsinline src="${esc(url(v.bid, v.f))}"${v.th ? ` poster="${esc(thurl(v))}"` : ""}></video>
     ${cinf(v)}<span class="row" style="margin:0 10px 8px"><a class="btn s" href="#/videos/${esc(v.bid)}">رابط المقطع</a></span></figure>`;
   const card = v => { const th = thurl(v); if (!th) return player(v); // بلا غلاف بعد: العنصر نفسه
-    return `<a class="vcard${v.aspect === "16:9" ? " wide" : ""}" style="margin:0" href="#/videos/${esc(v.bid)}"><span class="vthumb"><img loading="lazy" src="${esc(th)}" alt="${esc(v.t || "")}"><i class="vplay">▶</i>${v.d ? `<em class="vdur">${toAr(Math.floor(v.d / 60))}:${toAr(("0" + Math.round(v.d % 60)).slice(-2))}</em>` : ""}</span>${cinf(v)}</a>`; };
+    return `<a class="vcard${v.aspect === "16:9" ? " wide" : ""}" style="margin:0" href="#/videos/${esc(v.bid)}"><span class="vthumb"><img loading="lazy" src="${esc(th)}" alt="${esc(v.t || "")}" onerror="this.style.display='none'"><i class="vplay">▶</i>${v.d ? `<em class="vdur">${toAr(Math.floor(v.d / 60))}:${toAr(("0" + Math.round(v.d % 60)).slice(-2))}</em>` : ""}</span>${cinf(v)}</a>`; };
   const feedHref = (sec, ser, bid) => "#/videos/feed" + (bid ? "/" + encodeURIComponent(bid) : "") + (sec || ser ? "?" + new URLSearchParams(Object.assign({}, sec ? { sec } : {}, ser ? { ser } : {})) : "");
   // (٢) قوائم التشغيل: السلاسل الحالية أساسها — تجميع sec+ser بعدد المقاطع
   const plists = L2 => { const m = new Map(); L2.filter(v => v.ser).forEach(v => { const k = v.sec + "|" + v.ser; const o = m.get(k) || { sec: v.sec, ser: v.ser, n: 0, last: v }; o.n++; o.last = v; m.set(k, o); }); return [...m.values()]; };
