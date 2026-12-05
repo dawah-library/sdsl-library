@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05 12:38",
+ "at": "2026-12-05 14:52",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -3008,6 +3008,25 @@
   },
   "tariqhijratayn": {
    "t": "طريق الهجرتين وباب السعادتين",
+   "err": "max() iterable argument is empty"
+  },
+  "ruh": {
+   "t": "الروح",
+   "textPages": 264,
+   "pdfPages": 280,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.503,
+   "shift": 3,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→3"
+   ]
+  },
+  "shifaalil": {
+   "t": "شفاء العليل",
    "err": "max() iterable argument is empty"
   }
  }
