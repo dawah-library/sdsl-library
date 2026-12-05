@@ -292,6 +292,48 @@ function tjMapSvg(c, kids, colr, subs) {
   ctl.forEach((t, j) => s += `<text x="${W / 2}" y="${cy - ch / 2 + 38 + j * 34}" text-anchor="middle" fill="#fff" font-size="27" font-weight="700">${esc(t)}</text>`);
   return s + "</svg>";
 }
+// نمط كتب التشجير المطبوعة (64822382): صفحات A4 منفصلة متتابعة، كل باب في صفحة أو أكثر بخريطة أفقية واضحة،
+// والأدلة مجمعة في صندوق واحد بلا تكرار، مع ترقيم صفحات. bi رقم الباب (٠ أول باب بفروع) للعينة قبل التعميم.
+function tjBookDoc(T, bi) {
+  const tree = T.full || T.tree, roots = tree.c || [], pal = i => TJC[i % TJC.length];
+  const mains = roots.map((r, i) => [r, i]).filter(x => (x[0].c || []).length);
+  const [r, ri] = mains[Math.max(0, Math.min(bi || 0, mains.length - 1))];
+  const col = pal(ri), code = "ف" + toAr(ri + 1);
+  const pgr = n => Array.isArray(n.p) ? "ص " + toAr(n.p[0]) + (n.p[1] && n.p[1] !== n.p[0] ? "–" + toAr(n.p[1]) : "") : n.p ? "ص " + toAr(n.p) : "";
+  const fs = (r.c || []).filter(x => !x.g);
+  const evs = [], seen = new Set(); // صندوق أدلة واحد للباب بلا تكرار
+  (function walk(n) { (n.c || []).forEach(c => { if (c.g) (c.c || []).forEach(v => { const k = String(v.t || "").replace(/[\s\u064B-\u0652\u0670]/g, "").slice(0, 120); if (!seen.has(k)) { seen.add(k); evs.push(v); } }); else walk(c); }); })(r);
+  const pages = [];
+  pages.push(`<section class="pg"><div class="bkhd" style="background:${col}"><span>${code}</span><h1>${esc(r.t)}</h1><small>${pgr(r)}</small></div>
+    <p class="bkidx"><b>في هذا الباب:</b> ${fs.map((f, i) => toAr(i + 1) + ". " + esc(f.t)).join(" — ")}</p>
+    ${tjMapSvg(r, fs, () => col, true)}
+    ${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}<p class="ft">${esc(T.m.t)} • ${code}</p></section>`);
+  fs.forEach((f, i) => {
+    const sub = (f.c || []).filter(x => !x.g);
+    pages.push(`<section class="pg"><div class="bksub" style="border-color:${col}"><span class="nm" style="background:${col}">${code}.${toAr(i + 1)}</span><h2>${esc(f.t)}</h2> <small>${pgr(f)}</small></div>
+      ${sub.length ? tjMapSvg(f, sub, () => TJP.lv[2], true) : ""}
+      ${f.q ? `<p class="ct">«${esc(f.q)}»</p>` : ""}
+      ${sub.filter(x => x.q).map(x => `<div class="qn"><b>${esc(x.t)}</b><p class="ct">«${esc(tjShort(x.q, 220))}»</p></div>`).join("")}
+      <p class="ft">${esc(T.m.t)} • ${code}</p></section>`);
+  });
+  if (evs.length) pages.push(`<section class="pg"><div class="bksub" style="border-color:${col}"><h2>أدلة ${esc(r.t)}</h2> <small>${toAr(evs.length)} موضعًا بلا تكرار</small></div>
+    <div class="evbox">${evs.map(v => `<p class="ev">❖ ${esc(String(v.t || "").replace(/…﴾/, "﴾"))}${v.s ? ` <small>(${esc(String(v.s).replace("ورد ", "").replace(" في هذا الموضع", ""))})</small>` : ""}</p>`).join("")}</div>
+    <p class="ft">${esc(T.m.t)} • ${code}</p></section>`);
+  const css = `@page{size:A4;margin:12mm 10mm 16mm;@bottom-center{content:"ص " counter(page);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:10pt;color:#5b6b66}}
+  *{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic","Amiri",sans-serif;color:#14231f;direction:rtl;font-size:12pt;line-height:1.8}
+  .pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto}
+  .bkhd{color:#fff;border-radius:14px;padding:14px 20px;margin-bottom:10px}.bkhd span{font-size:13pt;opacity:.85}.bkhd h1{font-family:Amiri,serif;font-size:22pt;margin:2px 0}.bkhd small{opacity:.9}
+  .bksub{border-inline-start:5px solid;padding:4px 12px;margin:0 0 10px}.bksub h2{font-family:Amiri,serif;font-size:17pt;margin:2px 0;display:inline}.bksub .nm{display:inline-block;color:#fff;border-radius:6px;padding:1px 8px;margin-inline-end:6px;font-size:11pt}
+  .bkidx{background:#f6f8f7;border-radius:10px;padding:8px 14px;font-size:11pt;margin-bottom:10px}
+  .ct{color:#4b3f86;background:#f4f1fa;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:11.5pt}
+  .qn{margin:6px 0}.qn b{color:#3c7a3b}
+  .evbox{border:2px solid #8a5a2b;border-radius:12px;padding:10px 14px;background:#faf7ee}
+  .ev{margin:7px 0;font-size:11.5pt}.ev small{color:#6b7a75}
+  svg{display:block;margin:6px auto;max-width:100%}
+  .ft{font-size:9pt;color:#8a9892;text-align:center;margin-top:8px}
+  @media screen{body{background:#e9efec}.pg{max-width:820px;margin:0 auto 22px;background:#fff;padding:16px 14px;box-shadow:0 2px 10px #0001}}`;
+  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><base href="${location.origin}/"><title>${esc(r.t)} — ${esc(T.m.t)}</title><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${css}</style>${pages.join("")}</html>`;
+}
 function tjPrintDoc(T, size, mode, noprint, lv) {
   lv = +lv || 3;
   const Z = TJP.sizes[size] || TJP.sizes.A4, slides = size === "S", tree = lv < 3 ? tjPrep(tjFilter({ t: T.m.t, s: T.m.s, p: T.m.p, c: T.m.c }, lv + 1, T.a, T.z)) : (T.full || T.tree), roots = tree.c || [], pal = i => TJC[i % TJC.length], code = i => "ف" + toAr(i + 1), bu = i => location.origin + "/tashjir/" + T.id + "?branch=" + (i + 1), qrb = i => slides ? "" : `<div class="qrbox"><div class="qrc">${tjQRSvg(bu(i), 64)}<b>${code(i)}</b></div></div>`;
