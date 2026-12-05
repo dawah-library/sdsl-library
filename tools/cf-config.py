@@ -39,7 +39,9 @@ LIM = 99
 if len(ex) > LIM:
     idx = (R / "index.html").read_text(encoding="utf-8")
     head, files = ex[:2 + len(dirs)], ex[2 + len(dirs):]
-    files.sort(key=lambda x: 0 if x[1:] in idx else 1)  # ترتيب مستقر: المحمَّل دائمًا أولًا
+    # ترتيب مستقر: عامل الخدمة أولًا دائمًا (لو مرّ بالدالة حوّلت www طلبه بـ 301 فيرفض المتصفح تسجيله)،
+    # ثم المحمَّل في كل زيارة، ثم البقية
+    files.sort(key=lambda x: -1 if x == "/sw.js" else 0 if x[1:] in idx else 1)
     keep = head + files[:LIM - len(head)]
     print("تنبيه: قواعد الاستثناء %d تتجاوز حد Cloudflare؛ تُخدم عبر الدالة: %s" % (len(ex), " ".join(x for x in ex if x not in keep)))
     ex = sorted(keep, key=ex.index)

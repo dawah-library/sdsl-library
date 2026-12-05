@@ -101,7 +101,7 @@
   "/story.js",
   "/study.js",
   "/style.css",
-  "/support.js",
+  "/sw.js",
   "/takhrij.js"
  ]
 }
