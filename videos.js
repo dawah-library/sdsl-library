@@ -186,7 +186,8 @@ const VIDS = (() => {
     ["T07", "scenes", "شرح متعدد المشاهد", ""],
     ["T08a", "majlis", "مجلس كتاب · كريمي", "cream"], ["T08b", "majlis", "مجلس كتاب · كحلي", "night"],
     ["T08c", "majlis", "مجلس كتاب · أخضر", "sage"], ["T08d", "majlis", "مجلس كتاب · رملي", "sand"]];
-  const TPLIMG = n => "assets/tpl/thumb_" + n + ".png", TPLVID = n => "assets/tpl/preview_" + n + ".mp4";
+  const TPLSLUG = n => { const tp = TPLCAT.find(x => x[0] === n); return tp ? tp[1] + (tp[3] ? "_" + tp[3] : "") : n; };
+  const TPLIMG = n => "assets/tpl/thumb_" + n + "_" + TPLSLUG(n) + ".png", TPLVID = n => "assets/tpl/preview_" + n + "_" + TPLSLUG(n) + ".mp4";
   const SIZES = { both: ["1080x1920", "1920x1080"], "9:16": ["1080x1920"], "16:9": ["1920x1080"], "1:1": ["1080x1080"], all: ["1080x1920", "1080x1080", "1920x1080"] };
   const ORDSTAT = { queued: "قيد الانتظار", rendering: "قيد التصيير", needs_audio: "بانتظار حصة الصوت (سيخرج صامتًا)", done: "اكتمل التصيير", failed: "تعذّر" };
   let QB = null;
@@ -275,7 +276,7 @@ const VIDS = (() => {
       const n = el.dataset.n, cur = f.elements.etpl.value, on = cur !== n;
       f.querySelectorAll(".tplcard").forEach(c => c.classList.toggle("on", on && c === el));
       f.elements.etpl.value = on ? n : "";
-      if (on) { const tp = TPLCAT.find(x => x[0] === n); if (tp) { if (f.elements.ect) f.elements.ect.value = tp[1]; if (tp[2] && f.elements.epal) f.elements.epal.value = tp[2]; } }
+      if (on) { const tp = TPLCAT.find(x => x[0] === n); if (tp) { if (f.elements.ect) f.elements.ect.value = tp[1]; if (tp[3] && f.elements.epal) f.elements.epal.value = tp[3]; } }
       const pv = document.getElementById("vtplprev");
       if (pv) pv.innerHTML = on ? `<video src="${TPLVID(n)}" poster="${TPLIMG(n)}" controls muted loop autoplay playsinline style="width:100%;max-width:340px;border-radius:12px;margin-top:6px"></video><p class="mut">معاينة صامتة للقالب ${n} (T01–T06 لقطة ثابتة مؤقتة).</p>` : "";
       const sp = document.getElementById("vspec"); if (sp) sp.textContent = JSON.stringify(specOf(f), null, 1);
