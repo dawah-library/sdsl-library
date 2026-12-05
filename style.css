@@ -2690,3 +2690,11 @@ footer .fupd{margin:8px 0}footer .fupd .btn{font-size:.85em;padding:4px 12px}foo
 .updb{position:relative}.updb small{display:block;font-size:.5rem;line-height:1;opacity:.75;margin-top:1px}.updb:has(small:empty) small{display:none}
 .tjg>.tjcard{background:color-mix(in srgb,var(--c) 7%,var(--sf));border-style:dashed}.tjg>.tjcard::after{content:"▾";margin-inline-start:8px;color:var(--mut)}.tjg>.tjcard b{font-size:.95rem}
 @media(max-width:700px){.tj.mm .tjcard{width:210px;max-width:210px}.tj.mm .tjn.d0>.tjcard{width:230px;max-width:230px}.tj.mm .tjn.d3>.tjcard,.tj.mm .tjn.d4>.tjcard{width:200px;max-width:200px}.tj.mm ul{padding-inline-start:30px}.tj.mm ul>.tjn::before,.tj.mm ul::before{width:15px}.tj.mm ul>.tjn::before{inset-inline-start:-15px}.tj.mm ul>.tjn::after,.tj.mm ul>.tjn:not(:last-child)::after{inset-inline-start:-15px}.tj.mm .tjn{padding:3px 0}.tjwrap.mmw{max-height:75vh}ul.tj:not(.mm) .tjn.d3>.tjcard{font-size:.9rem}}
+/* نافذة الآية: أقسام قابلة للطي، والأزرار في الأسفل */
+#sheetB details.shs{border-top:1px solid var(--br,#e2dcc8);padding:6px 0}
+#sheetB details.shs>summary{cursor:pointer;font-weight:700;font-size:1.02rem;padding:8px 0;list-style:none;display:flex;gap:6px;align-items:baseline}
+#sheetB details.shs>summary::-webkit-details-marker{display:none}
+#sheetB details.shs>summary::before{content:"◂";color:var(--gold,#b8892b);transition:transform .15s}
+#sheetB details.shs[open]>summary::before{transform:rotate(-90deg)}
+#sheetB details.shs .tfbox{font-size:1.15rem;line-height:2.1}
+#sheetB .shbtns{margin-top:12px;padding-top:12px;border-top:1px solid var(--br,#e2dcc8);position:sticky;bottom:0;background:var(--bg,#fff);display:flex;flex-wrap:wrap;gap:8px}
