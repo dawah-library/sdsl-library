@@ -2729,3 +2729,6 @@ body.rt-mushaf #musfab,body.rt-mushaf #musas,body.rt-mushaf #gdbtn{width:38px!im
 body.rt-mushaf #musfab:active,body.rt-mushaf #musas:active,body.rt-mushaf #gdbtn:active,body.rt-mushaf #musfab:focus-visible,body.rt-mushaf #musas:focus-visible,body.rt-mushaf #gdbtn:focus-visible{opacity:1}
 body.rt-mushaf #app{padding-bottom:110px}
 .mus-off{flex-wrap:wrap}.mus-off .btn{white-space:normal;max-width:100%;text-align:center;line-height:1.5}
+@media(max-width:560px){.lvls{grid-template-columns:1fr}}
+/* اقتراحات البحث العلوي: النص كان يرث لون الشريط الفاتح فيختفي على الخلفية البيضاء */
+.gosug{background:var(--sf,#fff)!important;color:var(--ink,#1c1a14)}.gosug a,.gosug a b{color:var(--ink,#1c1a14)!important}.gosug a span{color:var(--mut,#5a5648)!important;opacity:1}
