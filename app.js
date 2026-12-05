@@ -73,7 +73,7 @@ function applyLook(){document.body.classList.toggle("fmtp",S.fmt!=="plain");docu
  if(S.qf)loadFont(S.qf);r.style.setProperty("--qf",S.qf?`"${S.qf}",serif`:"inherit");r.style.setProperty("--qs",S.qs||1);r.style.setProperty("--qw",S.qw||400);r.style.setProperty("--qa",S.qa||"inherit");r.style.setProperty("--qm",(S.qm??.6)+"em");
  r.style.setProperty("--qc",S.qc||"inherit");r.style.setProperty("--hs",S.hs||1);r.style.setProperty("--hc",S.hc||"inherit");
  // درجات التمييز تناسب لون الصفحة (فاتحة أو داكنة)
- r.style.setProperty("--mkq",dark?"#7fd3a0":"#1d6b3e");r.style.setProperty("--mkh",dark?"#9cc2ff":"#1d4f91");r.style.setProperty("--mkt",dark?"#ff9a8a":"#a8261b");r.style.setProperty("--mkm",dark?"#e2bf6a":"#8a5a12");
+ r.style.setProperty("--mkq",dark?"#7fd3a0":"#1d6b3e");r.style.setProperty("--mkh",dark?"#9cc2ff":"#1d4f91");r.style.setProperty("--mkt",dark?"#ff9a8a":"#a8261b");r.style.setProperty("--mka",dark?"#e0a97a":"#8a4b1f");r.style.setProperty("--mkp",dark?"#c9a6ff":"#6a3d9a");r.style.setProperty("--mkm",dark?"#e2bf6a":"#8a5a12");
  const cl=document.body.classList;cl.toggle("mk-q",!!S.mkq);cl.toggle("mk-h",!!S.mkh);cl.toggle("mk-t",!!S.mkt);cl.toggle("rd-lead",S.lead!==false);cl.toggle("rd-auto",S.dir==="auto")}
 // إضاءة لون (٠ داكن – ١ فاتح) لاختيار درجات التمييز المناسبة
 function lum(c){const m=/^#?([0-9a-f]{6})$/i.exec(String(c||"").trim());if(!m)return 1;const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
@@ -772,16 +772,17 @@ const HDSPK="(?:رسول الله|النبي|نبينا)";
 const HDCUE=new RegExp("(?:ﷺ|صلى الله عليه وسلم|صلى الله عليه وآله وسلم|عليه الصلاة والسلام|(?:قال|يقول|فقال|وقال|ويقول|قول|قوله|وقوله|وقول|عن|حديث|خطب)\\s+"+HDSPK+"|حديث|في الحديث)(?:\\s*\\([^)]{0,6}\\))?\\s*(?:أنه\\s+)?(?:فقال|قال|يقول)?\\s*[:،]?\\s*$");
 const HDCUE2=new RegExp("(?:قال|يقول|فقال|وقال|ويقول)\\s+"+HDSPK+"\\s*(?:ﷺ|صلى الله عليه وسلم)?(?:(?!قال|يقول|قالت)[^«»:،.؟]){1,35}:\\s*$");
 const HDADDR=/(?:(?:^|\s)(?:لرسول الله|للنبي|لنبينا)|(?:^|\s)(?:إلى|يا|عند|مع)\s+(?:رسول الله|النبي|نبينا))\s*(?:ﷺ|صلى الله عليه وسلم)?\s*(?:\([^)]{0,6}\))?\s*(?:قال|فقال)?\s*[:،]?\s*$/;
+const ATCUE=/(?:قال|يقول|فقال|وقال|ويقول|قالت|عن|أثر|روى)\s+(?:أمير المؤمنين\s+)?(?:أبو بكر|أبي بكر|عمر|عثمان|علي|ابن عباس|ابن مسعود|ابن عمر|عائشة|معاذ|أبو الدرداء|أبي الدرداء|أبو هريرة|أبي هريرة|أنس|الحسن|سعيد بن جبير|مجاهد|قتادة|عطاء|الشعبي|سفيان|مالك|الشافعي|أحمد|الأوزاعي|الفضيل|ابن المبارك|عمر بن عبد العزيز|التابعي|الصحابي|السلف)[^«»:]{0,40}[:،]?\s*$/;
 const isHdCue=b=>{b=String(b).replace(/[-–—]/g," ");return(HDCUE.test(b)||HDCUE2.test(b))&&!HDADDR.test(b)};// «قال - صلى الله عليه وسلم -:»
 const LEADRX=/^\s*(و?(?:فائدة(?: \S+)?|فوائد|تنبيه|تنبيهات|مسألة|المسألة \S+|فصل|قاعدة|ضابط|تعريف\S*|الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|أولا|ثانيا|ثالثا|رابعا|خامسا|سادسا|سابعا|ثامنا|تاسعا|عاشرا|الجواب|السؤال|س|ج|الدليل|الشاهد|الخلاصة|خلاصة القول|ملحوظة|ملاحظة|تعليق|المعنى|المعنى الإجمالي|وجه الدلالة|الراجح|الحكم|الحكمة|الفرق|قلت|أقول|الشرح|الإعراب|التخريج))\s*[:：]/;
 function lineMarks(l){const sp=[],t=String(l);let m;
  const rq=/﴿[^﴾]*﴾?|\{[^{}]*[\u0621-\u064A][^{}]*[\u0621-\u064A][^{}]*\}/g;while((m=rq.exec(t)))sp.push({s:m.index,e:m.index+m[0].length,k:"qv"});// الآيات بين ﴿ ﴾ أو { } (طريقة كثير من الكتب الإلكترونية)
  const rg=/«([^»]*)»?|[“"]([^"”]{8,}?)["”]/g;while((m=rg.exec(t))){if(sp.some(x=>m.index>=x.s&&m.index<x.e))continue;const words=(m[1]||m[2]||"").trim().split(/\s+/).filter(Boolean).length,before=strip(t.slice(Math.max(0,m.index-60),m.index));
-  const k=isHdCue(before)?"hd":words>=5?"qt":"";if(k)sp.push({s:m.index,e:m.index+m[0].length,k})}
+  const k=isHdCue(before)?"hd":words>=5?(ATCUE.test(before)?"at":"qt"):"";if(k)sp.push({s:m.index,e:m.index+m[0].length,k})}
  const st=strip(t),lm=LEADRX.exec(st);let lead=0;if(lm){// موضع النقطتين في النص الأصلي (قد يكون مشكولًا)
   const ci=t.search(/[:：]/);if(ci>0&&ci<80)lead=ci+1}
  const nn=t.replace(/\s+/g,"").length||1,cov=k=>sp.filter(x=>x.k===k).reduce((a,x)=>a+t.slice(x.s,x.e).replace(/\s+/g,"").length,0)/nn;
- const words=t.trim().split(/\s+/).length,p=words>=8&&cov("qt")>=.8?"pq":words>=4&&cov("qv")>=.85?"pv":"";
+ const words=t.trim().split(/\s+/).length,p=words>=8&&(cov("qt")+cov("at"))>=.8?"pq":words>=4&&cov("qv")>=.85?"pv":"";
  return{sp,lead,p}}
 function markOf(mk,a,b){if(mk.lead&&a<mk.lead)return"ld";const x=mk.sp.find(x=>a<x.e&&b>x.s);return x?x.k:""}
 /* الشرح «في الحاشية» (اختيار القارئ S.shm="fn" في كتب الشروح): يبقى المتن (أسطر «%% ») والعناوين في الصفحة بأرقام،
@@ -847,7 +848,7 @@ const MARKS=new Map();
 async function marksOf(b){if(!b||!b.marks)return null;let m=MARKS.get(b.id);if(m&&m.v===b.marks)return m.d;
  try{const r=await fetch(`data/marks/${encodeURIComponent(b.id)}.json?v=${b.marks}`);const d=r.ok?await r.json():null;MARKS.set(b.id,{v:b.marks,d});return d}catch(e){return null}}
 async function paintMarks(rd){const b=B(rd.dataset.id),pg=+rd.dataset.p;if(!b||!b.marks||!b.pages)return;const d=await marksOf(b),e=d&&d.p&&d.p[pg];if(!e||e.h!==fnv(b.pages[pg-1]||""))return;
- const ps=rd.querySelectorAll(":scope > p");e.m.forEach(([pi,a,z,k])=>{const ws=ps[pi]&&ps[pi].querySelectorAll(".w");if(!ws)return;for(let i=a;i<=z&&i<ws.length;i++){ws[i].classList.remove("qv","hd","qt","ld");if(k!=="none")ws[i].classList.add(k)}})}
+ const ps=rd.querySelectorAll(":scope > p");e.m.forEach(([pi,a,z,k])=>{const ws=ps[pi]&&ps[pi].querySelectorAll(".w");if(!ws)return;for(let i=a;i<=z&&i<ws.length;i++){ws[i].classList.remove("qv","hd","qt","at","ld");if(k!=="none")ws[i].classList.add(k)}})}
 // تحديد المشرف: الفقرة ورقما أول كلمة وآخرها
 function selWords(){const g=getSelection();if(!g.rangeCount)return null;const r=g.getRangeAt(0),w=n=>(n.nodeType===1?n:n.parentElement).closest(".w"),a=w(r.startContainer),z=w(r.endContainer);if(!a||!z)return null;
  const p=a.closest("p");if(!p||p!==z.closest("p"))return{err:"حدّد داخل فقرة واحدة."};const rd=p.closest(".rd[data-id]");if(!rd)return null;
