@@ -260,7 +260,7 @@ const VIDS = (() => {
       chk.innerHTML = r.err.map(x => `<p class="note" style="color:#b42318">✖ ${esc(x)}</p>`).join("") + r.warn.map(x => `<p class="mut">⚠ ${esc(x)}</p>`).join("");
       if (sp.scenes.length) { PL = M.player(pv, sp, { width: aspect === "16:9" ? 320 : 300 }); el.querySelector("#mkdur").textContent = sp.scenes.length + " مشاهد • " + Math.round(r.total) + " ثانية تقريبًا (بالراوي تمتد المشاهد على طول كلامه)"; } return r; };
     const pick = id => { const t = M.TEMPLATES.find(x => x.id === id); if (!t) return; tpl = id; aspect = t.aspect; f.elements.script.value = t.text; f.elements.style.value = t.style; f.elements.title.value = f.elements.title.value || t.n;
-      f.elements.voice.value = t.style === "talaea" ? "gemini:Despina" : "gemini:Charon"; f.querySelectorAll("[name=asp]").forEach(c => c.checked = c.value === t.aspect);
+      f.elements.voice.value = t.style === "talaea" ? "gemini:Despina" : "gemini:Iapetus"; f.querySelectorAll("[name=asp]").forEach(c => c.checked = c.value === t.aspect);
       el.querySelectorAll(".mkgal figure").forEach(x => x.classList.toggle("on", x.dataset.id === id)); preview(); };
     pick(tpl);
     { let d = null; try { d = JSON.parse(sessionStorage.getItem("mkdraft") || "null"); setTimeout(() => { try { sessionStorage.removeItem("mkdraft"); } catch (e) { } }, 4000); /* يبقى لحظات إن أعيد رسم الصفحة */ } catch (e) { }
