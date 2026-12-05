@@ -24,6 +24,16 @@ on:
         description: "معرّفات كتب يُعاد تسجيلها كاملة"
         required: false
         default: ""
+      voice:
+        description: "الصوت للكتب المذكورة في «books» (فارغ = كما في الطابور أو الافتراضي؛ الأصوات الثلاثة المعتمدة عينات 62769276)"
+        required: false
+        default: ""
+        type: choice
+        options:
+          - ""
+          - "gemini:Iapetus — رجل صافٍ"
+          - "gemini:Sadaltager — رجل عارف"
+          - "gemini:Despina — امرأة ناعم"
 permissions:
   contents: write
   id-token: write
@@ -72,6 +82,7 @@ jobs:
           ELEVEN_MONTHLY_CHARS: ${{ vars.ELEVEN_MONTHLY_CHARS || '9000' }}
           TTS_MAX_MIN: "320"
           TTS_ONLY: ${{ github.event.inputs.books }}
+          TTS_VOICE_SEL: ${{ github.event.inputs.voice }}
           TTS_FORCE: ${{ github.event.inputs.force }}
           TTS_REFRESH: ${{ github.event.inputs.refresh || '0' }}   # إعادة التسجيل الآلية موقوفة؛ تبقى بطلب الإدارة
         run: |
