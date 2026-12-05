@@ -713,7 +713,7 @@ async function vSearch(q){
  const hits=[];
  /* مسار سريع: ترتيب بالصلة من الفهرس المقلوب (data/sx) بلا تحميل نصوص الكتب كلها؛ «بحث شامل» (full=1) يبقى المسح الكامل لكل المواضع */
  if(f.scope!=="meta"&&q.full!=="1"&&!MM&&f.ex!=="1"&&f.mode!=="phrase"&&f.mode!=="any"&&!f.big){
-  try{if(typeof SX==="undefined"&&typeof MODS!=="undefined"){MODS.start();for(let i=0;i<40&&typeof SX==="undefined";i++)await new Promise(r=>setTimeout(r,100))}
+  try{if(typeof SX==="undefined"&&typeof MODS!=="undefined"){if(MODS.one)await MODS.one("askx.js");else MODS.start();for(let i=0;i<40&&typeof SX==="undefined";i++)await new Promise(r=>setTimeout(r,100))}
    if(typeof SX!=="undefined"&&SX.search){for(let i=0;i<60&&lib.books.length<8000;i++)await new Promise(r=>setTimeout(r,100));/* فهرس المقالات يُدمج متأخرًا عند الفتح المباشر، وبدونه تسقط الفتاوى من النتائج */const t0=performance.now(),o={k:40};if(f.c)o.col=f.c;if(f.a)o.authorId=f.a;if(f.k)o.type=f.k;
     let r;if(f.c)r=await SX.search(f.q,o).catch(()=>null);else{/* مكتبة الدعوة أولًا ثم بقية المكتبة: لئلا تطغى مجلدات الفقه الضخمة على الفتاوى والمقالات */const [d1,d2]=await Promise.all([SX.search(f.q,{...o,col:"dawah",k:30}).catch(()=>null),SX.search(f.q,{...o,k:12}).catch(()=>null)]);if(d1||d2){const seen=new Set();const cnt={},bk=x=>{const b=B(x.ref.split(":")[0]);return b?(b.set||b.id):x.ref};r=[...(d1||[]),...(d2||[])].filter(x=>!seen.has(x.ref)&&seen.add(x.ref));/* تنويع المصادر: لا أكثر من ٣ مواضع للعمل الواحد (مجلدات شرح واحد قد تملأ القائمة) */r=r.filter(x=>(cnt[bk(x)]=(cnt[bk(x)]||0)+1)<=3)}else r=null}if(r&&f.t)r=r.filter(x=>{const b=B(x.ref.split(":")[0]);return b&&inTopic(b,f.t)});if(r&&f.kd)r=r.filter(x=>{const b=B(x.ref.split(":")[0]);return b&&b.kind===f.kd});
     if(r&&r.length&&$("#sres")===out){const hl=t=>esc(t).split(/(\s+)/).map(x=>w.some(k=>k&&norm(x).includes(k))?`<mark>${x}</mark>`:x).join(""),ms=Math.round(performance.now()-t0),fu="#/search?"+new URLSearchParams({...Object.fromEntries(Object.entries(f).filter(([k,v])=>v)),full:"1"}).toString();
@@ -1421,7 +1421,7 @@ const GO=(()=>{
  /* محرك توجيه واحد (طلب المدير، ٢٧ نوفمبر): بعد العناوين والأقسام، يبحث «إلى أين تريد أن تذهب؟» في نصوص المكتبة بالمحرك نفسه الذي يعمل به المساعد العلمي
     (SX في askx.js: الفهرس المقلوب data/sx)، فيقترح الكتاب والصفحة التي يرد فيها ما كتبه القارئ */
  const tk3=q=>norm(q).length>=4;
- async function sxAdd(inp,q,nLocal){if(typeof SX==="undefined"||!SX.search){if(typeof MODS!=="undefined"&&MODS.start)MODS.start();return}
+ async function sxAdd(inp,q,nLocal){if(typeof SX==="undefined"||!SX.search){if(typeof MODS!=="undefined"){if(MODS.one)MODS.one("askx.js");else if(MODS.start)MODS.start()}return}
   const r=await SX.search(q,{k:nLocal>=4?2:4}).catch(()=>null);if(!r||!r.length||!box||inp.value.trim()!==q)return;const seen=new Set();
   const h=r.filter(x=>{const id=x.ref.split(":")[0];if(seen.has(id))return false;seen.add(id);return true}).map(x=>{const[id,p]=x.ref.split(":");return`<a href="#/book/${encodeURIComponent(id)}/${p}?h=${encodeURIComponent(q.slice(0,60))}" data-go="sx"><b>${esc(x.book)}${x.page?" — "+esc(x.page):""}</b><span>${esc(String(x.text||"").replace(/\s+/g," ").slice(0,100))}</span></a>`}).join("");
   if(!h)return;const html=`<div class="gomean">في نصوص المكتبة</div>`+h,end=box.querySelector('a[href^="#/ask"],a[href^="#/search"]');end?end.insertAdjacentHTML("beforebegin",html):box.insertAdjacentHTML("beforeend",html)}
