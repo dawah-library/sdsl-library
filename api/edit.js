@@ -42,7 +42,8 @@ async function cfFallback(sys, prompt) {
 }
 async function gem(models, sys, prompt) {
   let status = 502, err = "تعذر الاتصال بالخدمة الآن.";
-  for (let k = 0; k < models.length; k++) {
+  const gemOn = await require("../lib/switch").on("gemini");
+  for (let k = 0; gemOn && k < models.length; k++) {
     let r; try {
       r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[k]) + ":generateContent", {
         method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },

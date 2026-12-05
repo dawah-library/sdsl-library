@@ -168,6 +168,7 @@ const STAFF = r => /^(admin|partner|editor)$/.test(r);
 function allowed(cfg, feat, prof, perm) { const v = ((cfg && cfg.features) || {})[feat] || "perm"; if (v === "off") return false; if (v === "all") return prof.role !== "guest" || feat === "stt"; if (STAFF(prof.role)) return true; if (v === "staff") return false; return (prof.perms || []).includes(perm); }
 // تفريغ الصوت إلى نص (البحث الصوتي، وأسئلة المساعد المسجلة، والملفات الصوتية المرفوعة)
 async function sttGemini(b64, mime, hint) {
+  if (!(await require("../lib/switch").on("gemini"))) return "";
   const prompt = "فرّغ الكلام العربي في هذا التسجيل حرفيًّا بدقة عالية، بالإملاء الصحيح للمصطلحات الشرعية والعلمية وأسماء الكتب والأعلام (مثل: صلى الله عليه وسلم، رضي الله عنه، ابن تيمية، صحيح البخاري). أخرج النص وحده بلا مقدمة." + (hint ? "\nسياق مساعد: " + String(hint).slice(0, 300) : "");
   for (const m of [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter(Boolean)) {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: mime, data: b64 } }, { text: prompt }] }], generationConfig: { temperature: 0 } }) }).catch(() => null);
@@ -189,6 +190,7 @@ async function sttGroq(b64, mime) {
 // المصادر الخارجية: بحث Google المؤسَّس وقراءة الروابط (Gemini) مقصورًا على المواقع التي اختارها العضو أو أذنت بها الإدارة
 async function webContext(q, web, cfg) {
   if (!process.env.GEMINI_API_KEY || !q) return "";
+  if (!(await require("../lib/switch").on("gemini"))) return "";
   const okDom = d => cfg.webAnyDomain || (cfg.webDomains || []).some(x => d === x || d.endsWith("." + x));
   const urls = (web.urls || []).filter(u => /^https?:\/\//.test(u)).slice(0, 5).filter(u => { try { return okDom(new URL(u).hostname.replace(/^www\./, "")); } catch (e) { return false; } });
   const sites = (web.sites || []).map(x => String(x).replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]).filter(okDom).slice(0, 6);
@@ -206,7 +208,8 @@ const FORM = { generated: "صُغ الجواب بأسلوبك العلمي ال�
 const DEAD = new Map();
 const ASK_MODELS = () => [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
 const ASK_KEYS = () => [process.env.GEMINI_API_KEY, ...String(process.env.GEMINI_ASK_KEYS || "").split(","), ...Array.from({ length: 19 }, (_, i) => process.env["GEMINI_API_KEY_" + (i + 2)])].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
-function askTries() {
+async function askTries() {
+  if (!(await require("../lib/switch").on("gemini"))) return [];
   const now = Date.now(), out = [], ks = ASK_KEYS();
   for (const [k, t] of DEAD) if (t < now) DEAD.delete(k);
   for (const m of ASK_MODELS()) { if (DEAD.has(m)) continue; for (const k of ks) if (!DEAD.has(m + "|" + k)) out.push([m, k]); }
@@ -276,7 +279,7 @@ module.exports = async (req, res) => {
   if (!body.round) { const lastQ = (contents[contents.length - 1].parts.find(x => x.text) || {}).text; system += await expand(lastQ);
     if (body.web && allowed(cfg, "web", prof, "ask_web")) system += await webContext(lastQ, body.web, cfg); }
   // لكل نموذج في كل مفتاح حصة يومية مستقلة: نجرّب نماذج كثيرة (والمفاتيح الإضافية إن ضُبطت) ونتذكر النافد مؤقتًا فلا يُعاد
-  const tries = askTries();
+  const tries = await askTries();
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   const send = o => res.write(JSON.stringify(o) + "\n");
   // نبضة كل ٨ ثوانٍ: تفكير النماذج في الأسئلة الثقيلة قد يطول فيقطع الوسيط الاتصال الصامت (نحو ١٠٠ ثانية) قبل أول نص
@@ -291,7 +294,7 @@ module.exports = async (req, res) => {
   }
   // Gemini لا يعرف أجزاء Claude المعتمة: تُحذف، ويبقى ما يقابلها من نص وطلبات أدوات
   const gcontents = contents.map(c => ({ role: c.role, parts: c.parts.filter(p => !p.cl) })).filter(c => c.parts.length);
-  if (!tries.length) tries.push([ASK_MODELS()[0], process.env.GEMINI_API_KEY]);
+  if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS()[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
   for (let k = 0; k < tries.length; k++) {
     let r; const [mdl, gk] = tries[k];
     try {
