@@ -1099,7 +1099,13 @@ async function ixTabs(b){try{if(!IXL)IXL=await (await fetch("data/idx/_list.json
 function gotoSheet(){const c=cur();if(!c)return;const n=c.b.pages.length;
  openSheet("الانتقال إلى صفحة",`<form data-form="goto" data-id="${c.b.id}"><div class="stepper"><input id="gp" name="p" type="text" inputmode="numeric" value="${c.p}" aria-label="رقم الصفحة" style="width:7em"><span class="mut">من ${n}</span><button class="btn p">انتقال</button></div><input id="gr" type="range" min="1" max="${n}" value="${c.p}" aria-label="شريط الصفحات"><p class="mut" id="gl">${esc(PL(c.b,c.p-1)||"")} ${esc(chapterOf(c.b,c.p))}</p>${PL(c.b,0)!==undefined&&PL(c.b,Math.min(n,5)-1)?`<label class="chk"><input type="checkbox" name="pr" value="1"> الرقم المكتوب برقم صفحة الكتاب المطبوع</label>`:""}</form>`,
  ()=>{const sync=v=>{$("#gp").value=v;$("#gr").value=v;$("#gl").textContent=(PL(c.b,v-1)||"")+" "+chapterOf(c.b,v)};$("#gr").oninput=e=>sync(+e.target.value);$("#gp").oninput=e=>{const v=+String(e.target.value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");if(v){$("#gr").value=Math.min(n,v)}}})}
-function moreSheet(){const c=cur();if(!c)return;const b=c.b,art=isArt(b),fav=S.favs.includes(favId(b));
+let AUDL=null,AUDLt=0;async function audList(){if(AUDL&&Date.now()-AUDLt<300e3)return AUDL;try{const r=await fetch("data/audio/_list.json");if(r.ok){AUDL=await r.json();AUDLt=Date.now()}}catch(e){}return AUDL||{}}
+async function audHero(b){try{const j=await audList(),x=j[b.id];if(!x||!(+x.n>0)||(!x.ok&&!(typeof isAdmin==="function"&&isAdmin())))return;const rb=$("#rb");if(!rb||rb.dataset.id!==b.id)return;const tj=$(".rhead .tjlink");if(tj&&!tj.parentElement.querySelector(".audhero"))tj.insertAdjacentHTML("beforebegin",` • <a class="linkbtn audhero" href="#/audio/${esc(b.id)}" title="لهذا الكتاب تسجيل صوتي بصوت عصبي">🎧 استمع</a>`)}catch(e){}}
+async function moreSheet(){const c=cur();if(!c)return;const b=c.b,art=isArt(b),fav=S.favs.includes(favId(b));
+ let au=null;try{
+  if(typeof AUDIO!=="undefined"&&typeof AP!=="undefined"){const L=await AUDIO.load(),x=L[b.id];if(AUDIO.ready(x)){const last=ls.get("ap_last",null);au={last:last&&last.bid===b.id&&(last.p!==c.p||(+last.t||0)>30)?last:null}}}
+  else{const j=await audList(),x=j[b.id];if(x&&+x.n>0&&(x.ok||(typeof isAdmin==="function"&&isAdmin())))au={linkOnly:1}}
+ }catch(e){}
  openSheet("أدوات القراءة",`${b.pages.length>1?`<form class="stepper" data-form="inbook" data-id="${b.id}"><input name="h" type="search" value="${esc(parse().q.h||"")}" placeholder="بحث داخل ${art?"المقال":"الكتاب"}" aria-label="بحث داخل الكتاب"><button class="btn p">بحث</button></form>`:""}
  <div class="tools-grid">
   ${hasTash(b)||art?`<button data-act="tashtog">${S.tash?"إخفاء التشكيل":"إظهار التشكيل"}${TK.info(b)?` <small class="mut">(مشكول ${toAr(Math.round(100*TK.info(b).n/Math.max(1,TK.info(b).of)))}٪)</small>`:bc(b)!=="dawah"&&origTash(b)?` <small class="mut">(تشكيل الطبعة)</small>`:""}</button>`:""}
@@ -1111,6 +1117,7 @@ function moreSheet(){const c=cur();if(!c)return;const b=c.b,art=isArt(b),fav=S.f
   ${art||b.pages.length<3?"":`<a class="btn" href="#/summary?b=${encodeURIComponent(b.id)}&r=20" data-act="closeSheet">اختصار هذا الكتاب</a><a class="btn" href="#/quizzes/${encodeURIComponent(b.id)}?l=easy" data-act="closeSheet">اختبر فهمك للكتاب</a>`}
   <button data-act="mark">علامة على هذه الصفحة</button>
   <button data-act="plan">مشروع قراءة وتذكير</button>
+  ${au?`${au.linkOnly?"":`<button data-act="applay" data-id="${b.id}" data-p="${c.p}">🎧 استمع لهذه الصفحة <small class="mut">(بصوت عصبي)</small></button>${au.last?`<button data-act="applay" data-id="${b.id}" data-p="${au.last.p}" data-t="${au.last.t||0}">▶ أكمل الاستماع من حيث توقفت <small class="mut">(${esc(PL(b,au.last.p-1)||"صفحة "+toAr(au.last.p))})</small></button>`:""}`}<a class="btn" href="#/audio/${b.id}" data-act="closeSheet">🎧 صفحة الكتاب المسموع</a>`:""}
   <button data-act="tts">استمع (قراءة صوتية)</button>
   <button data-act="tr">ترجمة</button>
   <button data-act="exp">تصدير وطباعة</button>
@@ -1167,6 +1174,7 @@ async function vBook(id,p,h){
   ${B_("more","more","المزيد")}
   ${B_("full",S.full?"exit":"full",S.full?"خروج":"ملء الشاشة")}
  </nav><button class="pgnb ibsb" data-act="ibs" aria-label="البحث داخل ${art?"المقال":"الكتاب"}" title="البحث داخل ${art?"المقال":"الكتاب"}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="pgnb" data-act="pgnote" aria-label="مفكرة الصفحة" title="مفكرة الصفحة: اكتب ملاحظاتك وفوائدك"><span aria-hidden="true">✎</span></button>`,same);
+ if(!art)audHero(b);
  document.body.classList.toggle("reading-full",!!S.full);rfUi();setProg(b,p);
  if(scroll){scrWire(b);if(p>1&&!same){const s0=$(`.spg[data-p="${p}"]`);if(s0){const y=s0.getBoundingClientRect().top+scrollY-(S.full?8:96);scrollTo(0,y)}}}
  if(pv!=="text")renderPdf(b,p);if(S.tr)renderTr(b,p);
