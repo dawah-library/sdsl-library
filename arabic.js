@@ -60,7 +60,7 @@ const ARB = (() => {
     view(`<div class="cmhero" dir="rtl"><div><h2>العربية لغير الناطقين بها <small class="arben">Arabic for non-native speakers</small></h2><p>منهج متدرج من الحروف إلى قراءة القرآن والحديث ومتون النحو في المكتبة. <span class="arben">A step-by-step path from the letters to reading the Qur’an, ḥadīth and the classical grammar texts in this library.</span></p></div></div>
     <div class="tabs" role="tablist">${TABS.map(([k, a, e]) => `<a role="tab" aria-selected="${k === t}" href="#/arabic?t=${k}">${a} <small>${e}</small></a>`).join("")}</div>${body}`);
   }
-  let NM = null; const nmS = s => (NM && NM[s - 1]) || ""; fetch("data/quran/quran.json").then(r => r.json()).then(j => NM = j.suras.map(x => x.name)).catch(() => { });
+  let NM = null; const nmS = s => (NM && NM[s - 1]) || ""; fetch("data/quran/names.json").then(r => { if (!r.ok) throw 0; return r.json() }).then(j => NM = j.names || j).catch(() => fetch("data/quran/quran.json").then(r => r.json()).then(j => NM = j.suras.map(x => x.name)).catch(() => { }));
   // ======================= القراءة: آيات وأحاديث وحكم وأشعار فصيحة، مشكولة أو بلا تشكيل =======================
   const DI = /[ً-ٰٟۖ-ۭ]/g, bare = t => String(t || "").replace(DI, "").replace(/ٱ/g, "ا");
   const CATS = [["q", "آيات قرآنية", "Qur’an"], ["h", "أحاديث نبوية", "Ḥadīth"], ["k", "حكم وآثار", "Wise sayings"], ["p", "شعر عربي فصيح", "Classical poetry"], ["art", "من مقالات الدعوة", "Da‘wa articles"]];
