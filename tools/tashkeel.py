@@ -267,6 +267,17 @@ def tashkeel_page(src, slot):
         return None
     if m1 != "CATT-EO": STATS["gemini"] += 1
     d1, r1 = transfer(src, clean_out(first))
+    if r1 < 0.8 and m1 == "CATT-EO":  # CATT يغيّر حروف الآيات أحيانًا؛ نجرّب Tashkeel-v3 كمحرك أول بديل قبل الرفض (اعتماد المالك 62767314)
+        try:
+            v = catt_engine.v3_text(src)
+        except Exception:
+            v = None
+        if v is not None:
+            dv, rv = transfer(src, clean_out(v))
+            if rv >= 0.8:
+                log("  CATT تعذّر (%.0f%%)؛ اعتُمد Tashkeel-v3 (تطابق %.0f%%)" % (r1 * 100, rv * 100))
+                first, m1, d1, r1 = v, "Tashkeel-v3", dv, rv
+                STATS["v3_primary"] = STATS.get("v3_primary", 0) + 1
     if r1 < 0.8:
         log("  تطابق ضعيف بعد التشكيل (%.0f%%)" % (r1 * 100))
         ERRS.append("تطابق ضعيف %.0f%%: %s" % (r1 * 100, clean_out(first)[:120].replace("\n", " ")))
