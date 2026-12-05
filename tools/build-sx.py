@@ -63,6 +63,20 @@ def page_offsets(raw):
     if all(st[k + 1] == st[k] + ln[k] + 1 for k in range(len(st) - 1)): return [len(raw), st[0] if st else 0] + ln
     return {"z": len(raw), "s": st, "l": ln}
 
+def entry_spans(raw):
+    """مواضع كل مقال داخل ملف التجميعة data/articles/<f>.json (بايتات UTF-8): {المعرف: (البداية، الطول)} لقيمة المقال وحدها،
+    فيجلب المتصفح المقال المرشح بطلب نطاق (Range) بدل تحميل التجميعة كلها (undated.json وحده 9.5MB). الملف مضغوط بلا فواصل زائدة."""
+    text = raw.decode("utf-8"); dec = json.JSONDecoder(); out = {}; n = len(text); pos = 1; bpos = 1; prev = 1
+    while pos < n:
+        while pos < n and text[pos] in " \n\r\t,": pos += 1
+        if pos >= n or text[pos] == "}": break
+        k, pos = dec.raw_decode(text, pos)
+        while text[pos] in " \n\r\t:": pos += 1
+        st = pos; v, pos = dec.raw_decode(text, pos)
+        b0 = bpos + len(text[prev:st].encode("utf-8")); ln = len(text[st:pos].encode("utf-8"))
+        out[k] = (b0, ln); bpos = b0 + ln; prev = pos
+    return out
+
 def main():
     t0 = time.time()
     cat = json.loads((R / "data" / "catalog.json").read_text(encoding="utf-8"))
@@ -104,13 +118,16 @@ def main():
         for g, ids in groups.items():
             gf = R / "data" / "articles" / (g + ".json")
             if not gf.exists(): continue
-            data = json.loads(gf.read_text(encoding="utf-8"))
+            graw = gf.read_bytes(); data = json.loads(graw.decode("utf-8"))
+            try: spans = entry_spans(graw)
+            except Exception as e: spans = {}; print("تعذر مواضع التجميعة:", g, e)
             for i in ids:
                 if i in data:
                     pages = data[i].get("pages") or []
                     t = tmap.get(i) or ""
                     if t and pages: pages = [t + "\n" + (pages[0] or "")] + pages[1:]  # العنوان يُفهرس مع نص الصفحة الأولى (أسئلة الأعضاء كثيرًا ما تكون بصيغة العنوان)
                     index(i, pages, True)
+                    if i in spans: offs[zlib.crc32(key(i).encode()) % OSH][key(i)] = {"z": len(graw), "e": list(spans[i])}  # مقال: نطاق قيمته داخل التجميعة
     except FileNotFoundError: pass
     inv = {v: k for k, v in codes.items()}
     shards = [dict() for _ in range(SHARDS)]

@@ -39,7 +39,7 @@ const SX = (() => {
   const pcache = async () => { if (PC !== null) return PC; try { PC = await caches.open("sdsl-pages-v1"); } catch (e) { PC = false; } return PC; };
   async function offsets(id) { const D = await docs(); if (!D || !D.osh) return null; const k = Object.keys(D.k).find(x => D.k[x] === id) || null; if (!k) return null; const n = crc(k) % D.osh;
     if (!OF.has(n)) OF.set(n, fetch("data/sx/o/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({}))); const o = (await OF.get(n))[k]; if (!o) return null;
-    if (!Array.isArray(o)) return { z: o.z, s: o.s, l: o.l }; const l = o.slice(2), st = [o[1]]; for (let i = 0; i < l.length - 1; i++) st.push(st[i] + l[i] + 1); return { z: o[0], s: st, l }; }
+    if (!Array.isArray(o)) return { z: o.z, s: o.s, l: o.l, e: o.e }; const l = o.slice(2), st = [o[1]]; for (let i = 0; i < l.length - 1; i++) st.push(st[i] + l[i] + 1); return { z: o[0], s: st, l }; }
   const srcOf = b => b.vf ? "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/vols/" + encodeURIComponent(b.id) + ".json" : "data/books/" + encodeURIComponent(b.id) + ".json" + (b.size ? "?v=" + b.size : "");
   async function onePage(b, O, p) {
     const key = b.id + ":" + p; if (PG.has(key)) return PG.get(key);
@@ -52,9 +52,22 @@ const SX = (() => {
       if (C) C.put(ck, new Response(t, { headers: { "content-type": "text/plain; charset=utf-8" } })).then(() => Math.random() < 0.05 && C.keys().then(ks => ks.slice(0, Math.max(0, ks.length - 3000)).forEach(k => C.delete(k)))).catch(() => { }); return t; })();
     PG.set(key, pr); pr.catch(() => PG.delete(key)); return pr;
   }
+  /* المقالات والفتاوى: نصها داخل تجميعة شهرية (data/articles/<f>.json)، فيُجلب المقال المرشح وحده بطلب نطاق على مواضعه من الفهرس
+     (كانت التجميعة كلها تُحمَّل لأجل مقال واحد: undated.json يبلغ 9.5MB) ثم يُخزَّن على الجهاز. وعند التعذر يُحمَّل كما كان. */
+  async function artPages(b, O) {
+    const key = "a:" + b.id; if (PG.has(key)) return PG.get(key);
+    const pr = (async () => { const ck = new Request(location.origin + "/__pg/" + encodeURIComponent(key) + "?z=" + O.z), C = await pcache();
+      if (C) { const hit = await C.match(ck).catch(() => null); if (hit) return JSON.parse(await hit.text()); }
+      const [s, l] = O.e, r = await fetch("data/articles/" + encodeURIComponent(b.f) + ".json?v=" + O.z, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } }); if (r.status !== 206) throw new Error("no range");
+      const tot = +String(r.headers.get("content-range") || "").split("/")[1]; if (tot && tot !== O.z) throw new Error("stale");
+      const t = JSON.parse(await r.text()), pages = t && t.pages; if (!Array.isArray(pages)) throw new Error("bad");
+      if (C) C.put(ck, new Response(JSON.stringify(pages), { headers: { "content-type": "text/plain; charset=utf-8" } })).catch(() => { }); return pages; })();
+    PG.set(key, pr); pr.catch(() => PG.delete(key)); return pr;
+  }
   async function pagesOf(id, ps) {
     const b = B(id); if (!b) return null; if (b.pages) return b;  // الكتاب محمَّل أصلًا
-    const O = await offsets(id); if (!O || !ps.length) throw new Error("no offsets");
+    const O = await offsets(id); if (O && O.e && b.f) { const pg = await artPages(b, O); return Object.assign(Object.create(b), { pages: pg, toc: [] }); }
+    if (!O || !ps.length) throw new Error("no offsets");
     const pages = new Array(O.l.length).fill(""), txt = await Promise.all(ps.map(p => onePage(b, O, p))); ps.forEach((p, i) => { pages[p - 1] = txt[i]; });
     return Object.assign(Object.create(b), { pages, toc: [] });  // كتاب مصغر: بياناته من الفهرس، ونصوصه الصفحات المطلوبة وحدها
   }
