@@ -2743,3 +2743,15 @@ body:has(#instbar) .lgnudge,body.rt-mushaf .lgnudge{display:none!important}
 .rsl small{flex:1 0 100%;padding-inline-start:30px}
 .rsl .rsb{margin-inline-start:auto;display:flex;gap:4px}
 .rsl .rsb .btn{min-width:40px;min-height:40px}
+/* تنسيق قسم الحديث (62120230): عرض فقط، مستقل عن الكتب؛ لون المتن يتبع «خدمات النص» إن اختاره القارئ */
+.hdone .hds{display:inline-block;font-weight:700;color:var(--hd-rawi,#7a4a1d);background:color-mix(in srgb,var(--hd-rawi,#7a4a1d) 9%,transparent);border-radius:999px;padding:2px 12px;margin:0 0 8px;font-size:.92rem}
+.hdone .hdm{color:var(--hdc,var(--hd-matn,#1b4a86));text-align:justify;text-align-last:center;border-inline-start:0;padding:6px 4px}
+.hdone .hdt{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.hdno{display:inline-block;min-width:2em;text-align:center;font-weight:700;color:#fff;background:var(--gold,#b88a2e);border-radius:8px;padding:0 8px}
+.hdone .hdtk,.hdone .hdhk{display:block;border-top:0;border-inline-start:4px solid var(--hd-tk,#2e7d32);background:color-mix(in srgb,var(--hd-tk,#2e7d32) 7%,transparent);border-radius:8px;padding:6px 12px;color:var(--ink)}
+.hdone .hdhk{border-inline-start-color:var(--hd-hk,#b3261e);background:color-mix(in srgb,var(--hd-hk,#b3261e) 7%,transparent)}
+.hdh{border-inline-start:4px solid var(--gold,#b88a2e);padding-inline-start:10px}
+.hdh-hukm{border-inline-start-color:var(--hd-hk,#b3261e)}
+html[data-theme=dark] .hdone .hdm,body.dark .hdone .hdm{color:var(--hdc,#9cc4f5)}
+html[data-theme=dark] .hdone .hds,body.dark .hdone .hds{color:#e0b98a}
+.hdone .hds *{color:inherit}
