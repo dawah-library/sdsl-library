@@ -8,7 +8,7 @@ window.HJ = (() => {
   const NOTE = "التقويم الهجري بحساب أم القرى؛ وبداية الشهر الفعلية قد تختلف يومًا عن رؤية الهلال.";
   const mode = () => { try { return localStorage.getItem("hjmode") === "g" ? "g" : "h"; } catch (e) { return "h"; } };
   const chip = () => { const d = new Date(); return mode() === "g" ? greg(d) : fmt(d); };
-  const paint = () => { const hb = document.getElementById("hjb"); if (hb) { const t = chip(); if (t) hb.textContent = t; hb.title = (mode() === "g" ? "التاريخ الميلادي" : "التاريخ الهجري بحساب أم القرى") + ": اضغط للتبديل. " + NOTE; } const s = fmt(); const e = document.getElementById("hjl"); if (e && s) { e.textContent = s + " • " + greg(); e.title = NOTE; } const c = document.getElementById("clk"); if (c && s) c.title = "الساعة: اضغط للتبديل بين توقيت مكة المكرمة وتوقيت القاهرة • " + s; };
+  const paint = () => { const hb = document.getElementById("hjb"); if (hb) { const t = chip(); if (t) { hb.textContent = t; hb.setAttribute("aria-label", "التاريخ: " + t + " — اضغط للتبديل بين الهجري والميلادي"); } hb.title = (mode() === "g" ? "التاريخ الميلادي" : "التاريخ الهجري بحساب أم القرى") + ": اضغط للتبديل. " + NOTE; } const s = fmt(); const e = document.getElementById("hjl"); if (e && s) { e.textContent = s + " • " + greg(); e.title = NOTE; } const c = document.getElementById("clk"); if (c && s) c.title = "الساعة: اضغط للتبديل بين توقيت مكة المكرمة وتوقيت القاهرة • " + s; };
   document.addEventListener("click", e => { if (e.target.closest("[data-act=hjt]")) { try { localStorage.setItem("hjmode", mode() === "g" ? "h" : "g"); } catch (x) { } paint(); } });
   const start = () => { paint(); setInterval(paint, 600e3); };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
