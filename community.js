@@ -134,6 +134,7 @@ async function cmExportAs(f) {
   const body = list.map(x => `<div class="it"><blockquote>${H(x.quote ? x.quote.t : x.text).replace(/\n/g, "<br>")}</blockquote><p class="ref">${H(cmRef(x.quote))}</p><p class="by">${H(pName(x))} • ${H(fmtDate(x.date))}</p></div>`).join("");
   const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${H(label)}</title><style>body{font-family:"Amiri","Traditional Arabic","Times New Roman",serif;font-size:16pt;line-height:1.9;margin:2cm}h1{font-size:22pt;text-align:center}.it{margin:0 0 18pt;page-break-inside:avoid}blockquote{margin:0;border-right:4px solid #0b6b4f;padding-right:12pt}.ref{color:#0b6b4f;margin:4pt 0 0}.by{color:#777;font-size:12pt;margin:0}.foot{text-align:center;color:#777;font-size:11pt;margin-top:24pt}</style></head><body><h1>${H(label)}</h1>${body}<p class="foot">${H(SITENAME)}</p></body></html>`;
   if (f === "doc") return dl(name + ".doc", html, "application/msword");
+  if (typeof PDFVIEW !== "undefined") { PDFVIEW.print(html, label); return; }
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة لإنشاء PDF"); w.document.write(html + "<script>onload=()=>setTimeout(()=>print(),300)<\/script>"); w.document.close();
 }
 

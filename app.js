@@ -885,7 +885,7 @@ async function pimgUrl(b,n){const k=b.id+"|"+n,c=PSIGN.get(k);if(c&&c.exp>Date.n
  const from=Math.max(1,n-2),r=await fetch(`/api/pages?b=${encodeURIComponent(b.id)}&from=${from}&n=12`,{headers:{Authorization:"Bearer "+(Auth.token||"")}});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||"تعذر تحميل الصفحة المصورة");const exp=Date.now()+(j.ttl-120)*1000;
  Object.entries(j.urls||{}).forEach(([p,u])=>PSIGN.set(b.id+"|"+p,{u,exp}));return(PSIGN.get(k)||{}).u}
-async function pdfDl(b){const r=await fetch(`/api/pages?b=${encodeURIComponent(b.id)}&n=1&pdf=1`,{headers:{Authorization:"Bearer "+(Auth.token||"")}});const j=await r.json();if(!r.ok)throw new Error(j.message);window.open(j.pdf,"_blank","noopener")}
+async function pdfDl(b){const r=await fetch(`/api/pages?b=${encodeURIComponent(b.id)}&n=1&pdf=1`,{headers:{Authorization:"Bearer "+(Auth.token||"")}});const j=await r.json();if(!r.ok)throw new Error(j.message);if(typeof PDFVIEW!=="undefined")PDFVIEW.view(j.pdf,b.title||"الكتاب المصور");else window.open(j.pdf,"_blank","noopener")}
 /* تكبير الصفحة المصورة وتصغيرها: أزرار، وقرص بإصبعين، وضغطتان متتاليتان، وسحب للتنقل داخل الصفحة المكبرة */
 function zoomify(box){const el=box.querySelector("img.pimg,canvas");if(!el)return;const wrap=document.createElement("div");wrap.className="zwrap";el.replaceWith(wrap);wrap.appendChild(el);
  let z=Math.min(4,Math.max(1,+S.pz||1));const bar=document.createElement("div");bar.className="zbar";bar.innerHTML='<button data-z="-" aria-label="تصغير الصفحة">−</button><span class="zv"></span><button data-z="+" aria-label="تكبير الصفحة">+</button><button data-z="0" aria-label="الحجم الأصلي">⟲</button>'+(el.tagName==="IMG"?'<button data-act="pfull" aria-label="عرض المصورة بملء الشاشة" title="ملء الشاشة: تصفح كل الصفحات">⤢</button>':"");wrap.before(bar);
@@ -1245,6 +1245,7 @@ function expDlg(){const rb=$("#rb");if(!rb)return;const b=B(rb.dataset.id),p=+rb
   if(fm==="txt")return dl(safe+".txt",`${b.title}\n${au}\n\n`+ps.map((x,i)=>`${plain(x)}\n— ${PL(b,f+i-1)||f+i} —`).join("\n\n")+`\n\n${foot}`,"text/plain");
   const EXF=fontPick($("#epf").value,"كتاب مجهَّز",b.title,"body");const html=`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${EXF.replace(/ /g,"+")}&display=swap"><title>${esc(b.title)}</title><style>${(()=>{const z=PRESS.find(p=>p[0]===$("#epz").value);return z?`@page{size:${z[2]}mm ${z[3]}mm;margin:18mm 14mm 18mm 20mm}`:""})()}body{font-family:'${EXF}','Amiri','Traditional Arabic',serif;font-size:17pt;line-height:2;max-width:700px;margin:auto;padding:20px;text-align:justify}.pg{margin-bottom:24px;page-break-after:always}h4{text-align:center}small{color:#666;display:block;text-align:center}p{margin:0 0 .3em;text-indent:1.3em}</style></head><body><h1 style="text-align:center">${esc(b.title)}</h1><h3 style="text-align:center">${esc(au)}</h3>${ps.map((x,i)=>`<div class="pg">${x.split("\n").map(l=>l.startsWith("# ")?"<h4>"+esc(l.slice(2))+"</h4>":"<p>"+esc(l)+"</p>").join("")}<small>${esc(PL(b,f+i-1)||f+i)}</small></div>`).join("")}<hr><small>${esc(foot)}</small></body></html>`;
   if(fm==="html")return dl(safe+".html",html,"text/html");if(fm==="doc")return dl(safe+".doc",html,"application/msword");
+  if(typeof PDFVIEW!=="undefined"){PDFVIEW.print(html,b.title);return}
   const w=window.open("","_blank");if(!w)return alert("اسمح بالنوافذ المنبثقة ثم أعد المحاولة");w.document.write(html);w.document.close();setTimeout(()=>w.print(),500)}}
 /* تعديل النص من الضغط المطول على كلمة (طلب المدير ٢٩ نوفمبر): للمدير ومن فُوّض «تعديل النصوص» زر «✏ تعديل النص» في شريط التحديد
    يفتح تعديل الصفحة التي فيها الكلمة والكلمة محددة في مربع النص؛ ويبقى زر «تعديل النص» في «المزيد» كما هو. */
@@ -2093,6 +2094,29 @@ const NAV=(()=>{const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getI
  openSheet=function(){const r=_os.apply(this,arguments);NAV.mopen();return r};
  closeSheet=function(){const sh=$("#sheet"),was=sh&&!sh.hidden;const r=_cs.apply(this,arguments);if(was)NAV.mclose();return r};
  const d=$("#dlg");if(d)d.addEventListener("close",()=>NAV.mclose())}
+/* عارض الملفات الداخلي (64795626): كل ملف PDF وصفحات الطباعة/حفظ PDF تُفتح داخل التطبيق بشريط علوي ثابت
+   فيه زر رجوع، لا في نافذة بلا أزرار تُعلق مستخدم التطبيق المثبّت فيها. زر رجوع الجهاز يغلقه (خطوة m كالنوافذ). */
+const PDFVIEW=(()=>{let el=null;
+ const css=()=>{if(document.getElementById("pvcss"))return;const st=document.createElement("style");st.id="pvcss";
+  st.textContent="#pdfview{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fbfaf7);display:flex;flex-direction:column;direction:rtl}.pvb{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--ln,#e5e0d5);background:var(--cd,#fff);flex:0 0 auto}.pvt{flex:1;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;min-width:0}.pvacts{display:flex;gap:6px;flex:0 0 auto}.pvbody{flex:1;min-height:0}.pvfr{width:100%;height:100%;border:0;display:block;background:#fff}body.pvopen{overflow:hidden}";
+  document.head.appendChild(st)};
+ function open(inner,t,acts){close(true);css();el=document.createElement("div");el.id="pdfview";
+  el.innerHTML='<div class="pvb"><button type="button" class="btn s" id="pvback">→ رجوع</button><b class="pvt"></b><span class="pvacts">'+(acts||"")+"</span></div><div class='pvbody'>"+inner+"</div>";
+  el.querySelector(".pvt").textContent=t||"";el.querySelector("#pvback").onclick=()=>close();
+  document.body.appendChild(el);document.body.classList.add("pvopen");NAV.mopen()}
+ function close(silent){if(!el)return false;const x=el;el=null;x.remove();document.body.classList.remove("pvopen");if(!silent)NAV.mclose();return true}
+ return{open,close,
+  view(u,t){open('<iframe class="pvfr" src="'+u.replace(/"/g,"&quot;")+'"></iframe>',t||"ملف PDF",'<a class="btn s" href="'+u.replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">⤴ فتح خارجي</a>')},
+  print(html,t){const u=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+   open('<iframe class="pvfr" src="'+u+'"></iframe>',t||"طباعة",'<button type="button" class="btn s p" id="pvprint">🖨 طباعة / حفظ PDF</button>');
+   el.querySelector("#pvprint").onclick=()=>{try{el.querySelector(".pvfr").contentWindow.print()}catch(e){}}}}})();
+{const _ov=NAV.overlay;NAV.overlay=function(){if(document.getElementById("pdfview")){PDFVIEW.close(true);return true}return _ov()}}
+/* أي رابط ينتهي بملف PDF (كـ«فتح الملف كاملًا» في المصورات) يُفتح في العارض الداخلي بدل نافذة تُفقد الرجوع */
+document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.closest("#pdfview"))return;
+ const h=a.getAttribute("href")||"";if(!/\.pdf($|[#?])/i.test(h))return;e.preventDefault();
+ PDFVIEW.view(h,(a.textContent||"").trim().slice(0,60)||"ملف PDF")},true);
+
 /* تحديث الواجهة بعد نشر جديد: لا تُعاد الصفحة في منتصف القراءة أو الكتابة؛ يُطبَّق الإصدار الجديد مع أول انتقال تالٍ
    (تحميل كامل للصفحة المطلوبة من الصفحة الثابتة / فلا تُستهلك حصة الدوال)، أو حين تُخفى النافذة ولا نص مكتوب لم يُحفظ، أو فورًا إن فُتحت الصفحة للتو. */
 const SWU={pend:false,dirty:false,t0:Date.now(),
@@ -2140,7 +2164,9 @@ document.addEventListener("click",async e=>{const el=e.target.closest("[data-act
  else if(a==="selprint"||a==="selcopy"||a==="selshare"){const s0=String(getSelection()).trim(),rb=selRd()||$("#rb");if(!s0||!rb)return;const b=B(rb.dataset.id),i=+rb.dataset.p-1,src=`${b.setTitle||b.title} — ${A(b.authorId).name}${PL(b,i)?"، "+PL(b,i):""}`,hw=String(s0).split(/\s+/).filter(Boolean).slice(0,5).join(" "),link=siteLink(`#/book/${b.id}/${i+1}${hw?"?h="+encodeURIComponent(hw):""}`);
   if(a==="selshare"){const txt=s0+"\n— "+src;if(navigator.share){try{await navigator.share({title:src,text:txt,url:link})}catch(x){}return}try{await navigator.clipboard.writeText(txt+"\n"+link);toast("المشاركة غير متاحة في هذا المتصفح؛ نُسخ النص مع مصدره ورابطه")}catch(x){toast("تعذر النسخ؛ انسخ النص يدويًا")}return}
   if(a==="selcopy"){const sp=[Q.sa&&A(b.authorId).name,Q.sb&&(b.setTitle||b.title)+(PL(b,i)?"، "+PL(b,i):"")].filter(Boolean).join(" — ");try{await navigator.clipboard.writeText(s0+(sp?"\n— "+sp:"")+"\n"+SITENAME+(Q.url?"\n"+link:""));toast("نُسخ النص مع مصدره")}catch(x){toast("تعذر النسخ؛ انسخ النص يدويًا")}return}
-  const w2=window.open("","_blank");if(!w2)return toast("اسمح بالنوافذ المنبثقة للطباعة");w2.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(src)}</title><style>body{font-family:Amiri,"Traditional Arabic",serif;font-size:20px;line-height:2.1;margin:2cm;text-align:justify}footer{margin-top:1.5em;border-top:1px solid #999;padding-top:.5em;font-size:14px;color:#444}</style></head><body>${s0.split("\n").filter(Boolean).map(l=>"<p>"+esc(l)+"</p>").join("")}<footer>${esc(src)}<br>${esc(SITENAME)} — ${esc(link)}</footer><script>onload=()=>{print()}<\/script></body></html>`);w2.document.close()}
+  const ph=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(src)}</title><style>body{font-family:Amiri,"Traditional Arabic",serif;font-size:20px;line-height:2.1;margin:2cm;text-align:justify}footer{margin-top:1.5em;border-top:1px solid #999;padding-top:.5em;font-size:14px;color:#444}</style></head><body>${s0.split("\n").filter(Boolean).map(l=>"<p>"+esc(l)+"</p>").join("")}<footer>${esc(src)}<br>${esc(SITENAME)} — ${esc(link)}</footer></body></html>`;
+  if(typeof PDFVIEW!=="undefined"){PDFVIEW.print(ph,src);return}
+  const w2=window.open("","_blank");if(!w2)return toast("اسمح بالنوافذ المنبثقة للطباعة");w2.document.write(ph+"<script>onload=()=>{print()}<\/script>");w2.document.close()}
  else if(a==="revlist"){const id=el.dataset.id,box=$("#rv-"+id);box.innerHTML='<p class="mut">جارٍ التحميل…</p>';const b=await loadBook(id).catch(()=>null);const u=(b&&b.unc)||{},ks=Object.keys(u).map(Number).sort((x,y)=>x-y),ur=(b&&b.unrev)||[];
   box.innerHTML=(ks.map(i=>`<a class="chip" href="#/book/${id}/${i+1}">${esc(PL(b,i)||"ص "+(i+1))}: ${u[i].slice(0,4).map(esc).join("، ")}${u[i].length>4?"…":""}</a>`).join(" ")||'<p class="mut">لا توجد كلمات معلَّمة.</p>')+(ur.length?`<p class="mut">صفحات لم يراجعها Gemini: ${ur.slice(0,60).map(i=>`<a href="#/book/${id}/${i+1}">${toAr(i+1)}</a>`).join("، ")}</p>`:"")}
  else if(a==="bookmeta")metaDlg();else if(a==="reocr")reocr(el.dataset.id);else if(a==="bookdel")deleteBook(el.dataset.id);

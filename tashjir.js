@@ -155,7 +155,8 @@ document.addEventListener("click", async e => {
       else if (a === "tjshare") { await navigator.clipboard.writeText((siteLink() || location.origin + "/") + location.hash.replace(/^#\//, "")); toast("نُسخ رابط التشجير بنطاقه ومستواه"); }
       else await dl(name, blob);
     }
-    else if (a === "tjpdf") { const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); await document.fonts.ready; const u = ((document.querySelector("#tjwrap .tjsvg") && await tjSvgPng()) || tjCanvas()).toDataURL("image/png"); w.document.write(`<!doctype html><title>${esc(T.m.t)}</title><style>body{margin:0}img{width:100%}</style><img src="${u}"><script>onload=()=>setTimeout(()=>print(),300)<\/script>`); w.document.close(); }
+    else if (a === "tjpdf") { await document.fonts.ready; const u = ((document.querySelector("#tjwrap .tjsvg") && await tjSvgPng()) || tjCanvas()).toDataURL("image/png"); const h = `<!doctype html><title>${esc(T.m.t)}</title><style>body{margin:0}img{width:100%}</style><img src="${u}">`;
+      if (typeof PDFVIEW !== "undefined") PDFVIEW.print(h, "خريطة: " + T.m.t); else { const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); w.document.write(h + `<script>onload=()=>setTimeout(()=>print(),300)<\/script>`); w.document.close(); } }
     else if (a === "tjmm" || a === "tjls" || a === "tjrd") tjMode(a.slice(2));
     else if (a === "tjquiz") { const w = $("#tjwrap"); const on = !w.classList.contains("tjquiz"); w.classList.toggle("tjquiz", on); el.setAttribute("aria-pressed", String(on)); w.querySelectorAll(".tjcard.shown").forEach(c => c.classList.remove("shown")); toast(on ? "وضع المراجعة: حاول تذكّر خلاصة كل غصن ثم اضغطه لتظهر" : "عادت الخلاصات ظاهرة"); }
     else if (a === "tjkf") { TJS.k = TJS.k === el.dataset.k ? "" : el.dataset.k; document.querySelectorAll("[data-act=tjkf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === TJS.k))); tjApply(); }
@@ -331,7 +332,9 @@ function tjPrintDoc(T, size, mode, noprint, lv) {
   .sl ul{list-style:none;padding:0;margin:6px 0;font-size:1.05em}.sl li{margin:8px 0;padding:6px 12px;background:#f7faf8;border-inline-start:5px solid #3c7a3b;border-radius:8px}.sl ul.big li{font-size:1.25em}.sl .ct{font-size:.85em}`;
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><base href="${location.origin}/"><title>${esc(T.m.t)}</title><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${css}</style>${pages.join("")}${slides ? (noprint ? "" : `<script>onload=()=>setTimeout(()=>{document.fonts.ready.then(()=>print())},600)<\/script>`) : `<script>onload=()=>setTimeout(()=>{window.__pgdone=1;${noprint ? "" : "document.fonts.ready.then(()=>print())"}},600)<\/script>`}</html>`;
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-act=tjprint]"); if (!b) return; e.preventDefault(); const T = window.__tj; if (!T) return; const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); const sz = ($("#tjpsz") || {}).value || "A4", md = ($("#tjpmd") || {}).value || "ls", lv = ($("#tjplv") || {}).value || 3; w.document.write(tjPrintDoc(T, sz, md, false, lv)); w.document.close(); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-act=tjprint]"); if (!b) return; e.preventDefault(); const T = window.__tj; if (!T) return; const sz = ($("#tjpsz") || {}).value || "A4", md = ($("#tjpmd") || {}).value || "ls", lv = ($("#tjplv") || {}).value || 3;
+  if (typeof PDFVIEW !== "undefined") { PDFVIEW.print(tjPrintDoc(T, sz, md, true, lv), "طباعة: " + T.m.t); return; }
+  const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); w.document.write(tjPrintDoc(T, sz, md, false, lv)); w.document.close(); });
 /* مولّد QR صغير (وضع البايت، تصحيح M، إصدارات 1–10، قناع 0) — يُستعمل لرمز فرع التشجير في الطباعة */
 function tjQR(text) {
   const bytes = Array.from(new TextEncoder().encode(text)), ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
