@@ -4,7 +4,8 @@ window.MODS=(()=>{const L=["app-late.js", "askx.js", "social.js", "community.js"
  let res;const ready=new Promise(r=>res=r),M={done:false,ready,core,list:L};
  const fin=()=>{if(M.done)return;M.done=true;res();try{if(typeof sideRe==="function")sideRe()}catch(e){}};
  const P={};/* تحميل وحدة واحدة عند الحاجة (البحث يحتاج askx.js وحده، لا الوحدات الخمسين كلها) */
- M.one=u=>P[u]||(P[u]=new Promise(r=>{const s=document.createElement("script");s.src=u;s.onload=s.onerror=()=>r();document.head.appendChild(s)}));
+ const DEP={"askx.js":"app-late.js"};/* askx.js يضيف إلى AI المعرَّف في app-late.js، فيُحمَّل قبله */
+ M.one=u=>P[u]||(P[u]=(DEP[u]?M.one(DEP[u]):Promise.resolve()).then(()=>new Promise(r=>{const s=document.createElement("script");s.src=u;s.onload=s.onerror=()=>r();document.head.appendChild(s)})));
  M.start=()=>{if(M.started)return;M.started=true;const rest=L.filter(u=>!P[u]);let n=rest.length;if(!n)return fin();rest.forEach(u=>{const s=document.createElement("script");s.src=u;s.async=false;s.onload=s.onerror=()=>{if(--n===0)fin()};document.head.appendChild(s)})};
  setTimeout(M.start,60000); /* احتياطًا فقط: البدء المعتاد من app.js بعد عرض أول صفحة (حتى لا تزاحم الوحدات تحميل الفهرس) */
  return M})();
