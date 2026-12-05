@@ -28,7 +28,8 @@ const VIDS = (() => {
   const list = async f => (LIST && !f) ? LIST : (LIST = await getj("data/video/_list.json", {}));
   const all = async () => Object.entries(await list()).flatMap(([bid, l]) => (l || []).map(v => Object.assign({ bid, sec: secOf(bid, v), ser: serOf(bid, v) }, v)))
     .filter(v => (v.ok || adm()) && !v.hide && !v.del && (v.g !== "g" || kidG() === "g" || adm()));
-  const cinf = v => `<figcaption class="vcinf"><b>${esc(v.t || "")}</b><span class="mut">${esc(secN(v.sec))}${v.ser ? " • " + esc(v.ser) : " • فيديو منفرد"}${v.ep ? " • حلقة " + toAr(v.ep) : ""} • ${toAr(Math.round((v.d || 0) / 60) || 1)} د${v.ok ? "" : ' • <em class="tag">بانتظار الاعتماد</em>'}</span>
+  const vWatched = () => { try { return JSON.parse(localStorage.getItem("vwatched") || "[]"); } catch (e) { return []; } };
+  const cinf = v => `<figcaption class="vcinf"><b>${esc(v.t || "")}</b><span class="mut">${esc(secN(v.sec))}${v.ser ? " • " + esc(v.ser) : " • فيديو منفرد"}${v.ep ? " • حلقة " + toAr(v.ep) : ""} • ${toAr(Math.round((v.d || 0) / 60) || 1)} د${v.ok ? "" : ' • <em class="tag">بانتظار الاعتماد</em>'}${vWatched().includes(v.bid) ? ' • <em class="tag">✓ شوهد</em>' : ""}</span>
     ${v.src && v.src.book ? `<span class="mut">📖 ${esc(v.src.book)}${v.src.pl ? " " + esc(v.src.pl) : ""}</span>` : ""}</figcaption>`;
   const player = v => `<figure class="vcard${v.aspect === "16:9" ? " wide" : ""}" style="margin:0"><video controls preload="none" playsinline src="${esc(url(v.bid, v.f))}"${v.th ? ` poster="${esc(thurl(v))}"` : ""}></video>
     ${cinf(v)}<span class="row" style="margin:0 10px 8px"><a class="btn s" href="#/videos/${esc(v.bid)}">رابط المقطع</a></span></figure>`;
@@ -46,12 +47,26 @@ const VIDS = (() => {
     const L = await all();
     // (٣) الصفحة المنفردة لكل فيديو: مشغل كبير وبياناته وما يليه
     if (one) { const v = L.find(x => x.bid === one) || L.find(x => x.bid === one.replace(/^v-/, ""));
-      if (v) { const nxt = L.filter(x => x.bid !== v.bid && x.ser === v.ser).sort((a, b) => (a.ep || 0) - (b.ep || 0)).find(x => (x.ep || 0) > (v.ep || 0)) || L.filter(x => x.bid !== v.bid && x.sec === v.sec)[0];
+      if (v) { const nxtSer = v.ser ? L.filter(x => x.bid !== v.bid && x.ser === v.ser).sort((a, b) => (a.ep || 0) - (b.ep || 0)).find(x => (x.ep || 0) > (v.ep || 0)) : null;
+        const nxt = nxtSer || L.filter(x => x.bid !== v.bid && x.sec === v.sec)[0];
         const rel = L.filter(x => x.bid !== v.bid && (x.ser === v.ser || x.sec === v.sec)).slice(0, 8);
-        view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div style="max-width:380px;margin:auto">${player(v)}</div>
+        view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div id="vone" style="max-width:380px;margin:auto">${player(v)}</div>
         <p class="mut" style="text-align:center">${esc(secN(v.sec))} • <a href="#/videos?sec=${v.sec}&ser=${encodeURIComponent(v.ser)}">${esc(v.ser)}</a>${v.ep ? " • الحلقة " + toAr(v.ep) : ""}${v.src && v.src.book ? ` • 📖 ${esc(v.src.book)}${v.src.pl ? " " + esc(v.src.pl) : ""}` : ""}</p>
+        ${v.src && v.src.bid ? `<p style="text-align:center"><a class="btn s" href="#/book/${esc(v.src.bid)}">📖 صفحة الكتاب</a> <a class="btn s" href="#/audio/${esc(v.src.bid)}">🎧 صوت الكتاب</a></p>` : ""}
         <p style="text-align:center"><a class="btn p" href="${feedHref(v.sec, v.ser, v.bid)}">▶ عرض مستمر من هنا</a>${nxt ? ` <a class="btn" href="#/videos/${esc(nxt.bid)}">التالي: ${esc(nxt.t || "").slice(0, 30)}</a>` : ""} <a class="btn" href="#/videos">← كل ${NAME}</a></p>
-        ${rel.length ? `<h3>من القسم نفسه</h3><div class="vshelf">${rel.map(card).join("")}</div>` : ""}`); return; } }
+        ${rel.length ? `<h3>من القسم نفسه</h3><div class="vshelf">${rel.map(card).join("")}</div>` : ""}`);
+        // تتابع تلقائي داخل السلسلة + متابعة المشاهدة محليًا (استئناف وعلامة «شوهد»)
+        const vd = document.querySelector("#vone video");
+        if (vd) {
+          const VP = JSON.parse(localStorage.getItem("vprog") || "{}"), VW = vWatched();
+          const saveP = () => { if (vd.duration && vd.currentTime > 5 && vd.currentTime < vd.duration - 10) { VP[v.bid] = { t: Math.floor(vd.currentTime), d: Math.floor(vd.duration) }; localStorage.setItem("vprog", JSON.stringify(VP)); } };
+          let lp = 0;
+          vd.addEventListener("timeupdate", () => { const n = Date.now(); if (n - lp > 4000) { lp = n; saveP(); } });
+          vd.addEventListener("loadedmetadata", () => { const sv = VP[v.bid]; if (sv && sv.t > 10 && (!vd.duration || sv.t < vd.duration - 15)) { vd.currentTime = sv.t; toast("استئناف من " + toAr(Math.floor(sv.t / 60)) + ":" + toAr(("0" + (sv.t % 60)).slice(-2))); } });
+          vd.addEventListener("ended", () => { delete VP[v.bid]; localStorage.setItem("vprog", JSON.stringify(VP)); if (!VW.includes(v.bid)) { VW.push(v.bid); localStorage.setItem("vwatched", JSON.stringify(VW)); } if (nxtSer) { toast("التالي تلقائيًا: " + (nxtSer.t || "").slice(0, 40)); location.hash = "#/videos/" + nxtSer.bid + "?play=1"; } });
+          if (q.play) vd.play().catch(() => { });
+        }
+        return; } }
     const sec = q.sec || "", ser = q.ser || "", ord = q.ord || "new", form = q.form || "";
     const inSec = L.filter(v => (!sec || v.sec === sec) && inForm(v, form));
     const sers = [...new Set(inSec.map(v => v.ser))];
