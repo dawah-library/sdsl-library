@@ -1,6 +1,11 @@
 {
  "items": [
   {
+   "id": "pc64ccc07",
+   "del": 1,
+   "redo": 0
+  },
+  {
    "id": "p24c16cf5",
    "refresh": 1,
    "voice": "gemini:Enceladus"
