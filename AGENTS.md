@@ -42,7 +42,7 @@
 - **الواجهة:** ملفات JS بلا إطار، كل قسم ملف: `app.js` (الموجّه والقارئ والإدارة)، `kurrasa.js` الكراسات، `stats.js` الإحصاءات، `groups.js` القراءة الجماعية وتحدي القراءة، `paths.js` المسارات، `mushaf.js` المصحف، `hadith.js` الحديث، `majalla.js` المجلة، `tala*.js` الطلائع، `arabic.js` العربية لغير الناطقين، `guide.js` المساعد الإرشادي، `team.js` مساحة الفريق والأدوار، `manage.js` إدارة المواد، `standards.js` دليل المعايير، `tashjir.js` التشجير، `hifz.js`/`mutun.js` حفظ المتون، `audio.js` الصوتيات، `fbin.js` فيسبوك، `stats.js`، `export.js` التصدير.
 - **الدوال:** `api/*.js` (بأسلوب Node) تُشغَّل على Cloudflare عبر `functions/api/[[path]].js` و`functions/_lib/adapter.js`. الحد: لا تُضف دالة إن أمكن الدمج.
 - **البيانات:** `data/catalog.json` (الكتب والمؤلفون)، `data/books/<id>.json` نصوص الكتب، `data/articles`، `vols/` المجلدات الكبيرة (تقرأ من raw.githubusercontent)، `data/*.json` لكل خدمة.
-- **المعالجة الثقيلة:** `.github/workflows/*.yml` + `tools/*.py` (OCR، التدقيق، التشكيل، الصوت، الاستيراد، الفهارس، النسخ الاحتياطي…). الحفظ من المهام عبر `tools/git-save.sh`.
+- **المعالجة الثقيلة:** `.github/workflows/*.yml` + `tools/*.py` (OCR، التدقيق، التشكيل، الصوت، الاستيراد، الفهارس، النسخ الاحتياطي…). الحفظ من المهام عبر `tools/git-save.sh`. تحويل الكتب إلى صوت يتبع `docs/tts-rules.md` (ضوابط ملزمة، آليتها في `tools/tts.py` وفاحصها `tools/tts-lint.py`).
 - **الأدوار (profiles.role):** admin (المدير الأصلي — محمي بمشغّل guard_roles)، partner (شريك مدير: كل الصلاحيات عدا إزالة المدير الأصلي وتعطيل الموقع)، editor (عضو فريق الإدارة بصلاحيات team_perms)، premium (عضو مميز: نشر حر)، sheikh (حساب شيخ)، member. الحظر في `community_bans`. التفويض الدقيق في `profiles.perms` (#/perms).
 
 ## ٥. الإجراءات الأساسية

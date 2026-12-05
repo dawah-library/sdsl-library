@@ -74,6 +74,7 @@ FN = re.compile(r"^\s*_{4,}\s*$", re.M)
 
 
 LEX = []
+NAMES = []  # قاموس أسماء الكتب والرواة المشكّل (data/audio/_names.json، ضوابط ٦ ديسمبر ٢٠٢٦)
 
 
 # الرموز والاختصارات التي يخطئ محرك الصوت في نطقها ← عبارتها الكاملة (طلب المدير dmw9f3f44)
@@ -133,9 +134,13 @@ def takhrij(note):
     lead = re.match(r"\s*:?\s*(?:رواه|أخرجه)?\s*", u[pos:])
     if not re.match(code, u[pos + lead.end():]):
         return None
-    srcs = []
-    for m in re.finditer(code, u):
-        if HCODES[m.group(1)] not in srcs: srcs.append(HCODES[m.group(1)])
+    numrx = r"(?<![\u0621-\u064a])(%s)\s*\(\s*([\d\u0660-\u0669][\d\u0660-\u0669/\u060c,.\-\u2013 ]*)" % _HC
+    srcs, seen = [], set()
+    _ar = lambda x: re.sub(r"\s*[\u060c,]+\s*", " \u0648", x.translate(str.maketrans("0123456789", "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")).strip(" /.- \u060c,"))
+    for m in re.finditer(numrx, u):
+        nm = HCODES[m.group(1)]
+        if nm in seen: continue
+        seen.add(nm); srcs.append((nm, _ar(m.group(2))))
     # نهاية التخريج: آخر قوس معقوف فيه حكم (الألباني وغيره) وإلا أول نقطة بعد آخر رمز؛ وما بعدها شرح غريب أو فائدة يُقرأ.
     # ما بين ذلك (الصحابي المكرر، وأقوال الترمذي والحاكم في الحكم) لا يُقرأ.
     last = max(m.end() for m in re.finditer(code, u))
@@ -152,8 +157,11 @@ def takhrij(note):
             if m: judge = "قال الألباني: " + m.group(1).strip(" ."); break
     if TAKHRIJ == "none":
         return tail.strip()
-    if len(srcs) > 3: srcs = srcs[:3] + ["غيرهم"]
-    out = "رواه " + " و".join(srcs)
+    if len(srcs) > 3: srcs = srcs[:3] + [("غيرهم", "")]
+    def _ref(num):
+        m2 = re.fullmatch(r"([\d\u0660-\u0669]+)\s*/\s*([\d\u0660-\u0669]+)", num)
+        return (" في الجزء %s الصفحة %s" % (m2.group(1), m2.group(2))) if m2 else (" برقم " + num)
+    out = "رواه " + " و".join(nm + (_ref(num) if num else "") for nm, num in srcs)  # الرقم يُقرأ: «رواه البخاري برقم ٦١٧» (64690370)
     if grade:
         out += "، وهو " + (grade if re.search(r"إسناد", grade) else "حديث " + grade)
     elif judge:
@@ -215,7 +223,7 @@ def notes_inline(t):
                 m2 = re.match(r"رواه ([^،.]+)(?:، (وهو [^.]+|و[^.]+الألباني[^.]*))?(.*)$", tk)
                 if m2:  # المتن سمّى المخرّجين («وروى البخاري ومسلم...»): لا يُعاد ذكرهم، ويبقى الحكم وحده
                     para = _DIA.sub("", body[:mm.start()].rsplit("\n", 1)[-1])
-                    if all(n in para for n in re.split(r" و(?=[^ ])", m2.group(1)) if n != "غيرهم"):
+                    if all(n in para for n in re.split(r" و(?=[^ ])", re.sub(r" برقم [\d\u0660-\u0669 \u0648]+", "", m2.group(1))) if n != "غيرهم"):
                         tk = ((m2.group(2) or "").strip() + (m2.group(3) or "")).strip(" .")
                 return (". " + tk + ". ") if tk else " "
             return "، " + x + "، "
@@ -247,6 +255,10 @@ def clean(t):
     t = re.sub(r"\s+([،.؟!:])", r"\1", t)
     for w, r in LEX:  # قاموس النطق من الإدارة (data/audio/_lexicon.json): كلمة كاملة ← نطقها
         t = re.sub(r"(?<![\u0621-\u0652\u0670])" + re.escape(w) + r"(?![\u0621-\u0652\u0670])", r, t)
+    for w, r in NAMES:  # أسماء الكتب والرواة بتشكيلها (data/audio/_names.json) بعد قاموس الإدارة
+        t = re.sub(r"(?<![\u0621-\u0652\u0670])" + re.escape(w) + r"(?![\u0621-\u0652\u0670])", r, t)
+    t = re.sub(r"(?<![\u0621-\u064A])ج\s*([\d\u0660-\u0669]{1,2})(?![\d\u0660-\u0669])", r"الجزء \1", t)  # ج٣ ← الجزء ٣
+    t = re.sub(r"(?<![\u0621-\u064A])ص\s*([\d\u0660-\u0669]{1,4})(?![\d\u0660-\u0669])", r"الصفحة \1", t)  # ص١٢٥ ← الصفحة ١٢٥
     t = re.sub(r"[﴿﴾{}]", " ", t)
     t = re.sub(r"\(\s*[\d٠-٩]{1,3}\s*\)", " ", t)  # أرقام الحواشي
     t = re.sub(r"^\s*[-–—]?\s*[\d٠-٩]{1,4}\s*[-–—]?\s*$", "", t, flags=re.M)  # أرقام الصفحات المنفردة
@@ -296,7 +308,7 @@ def speakable(t, front=False):
         s = re.sub(r"\[\s*[\u0621-\u064A\s]+\s*:\s*[\d٠-٩\-–، ]+\]", " ", s)  # [البقرة: ٢٥٥]
         s = re.sub(r"\(\s*(ص|ج|رقم|ح|حديث رقم)\s*\.?\s*[\d٠-٩/\-– ،]+\)", " ", s)  # (ص ١٢) (ج ٢) (رقم ٣٤)
         s = re.sub(r"\(\s*[\d٠-٩]{1,4}\s*/\s*[\d٠-٩]{1,4}\s*\)", " ", s)  # (٢/ ٣٤)
-        s = re.sub(r"\b(رقم|برقم|ح)\s*[:\(]?\s*[\d٠-٩]{1,6}\s*\)?", " ", s)  # البخاري برقم ١٢٣٤
+        s = re.sub(r"\b(رقم|ح)\s*[:\(]?\s*[\d٠-٩]{1,6}\s*\)?", " ", s)  # «رقم ١٢٣» عارضة؛ أما «برقم N» في التخريج فتُقرأ (64690370)
         s = re.sub(r"\[\s*[\d٠-٩]{1,4}\s*\]", " ", s)  # [١٢]
         s = re.sub(r"\(\s*[\d٠-٩]{1,5}(?:\s*[/،,\-–]\s*[\d٠-٩]{1,5})+\s*\)", " ", s)  # (١/ ٥٩٥، ٢/ ٢٢٨) أرقام الأجزاء والأحاديث
         s = re.sub(r"\(\s*[\d٠-٩]{1,4}\s*\)", " ", s)  # (١٢)
@@ -833,6 +845,8 @@ async def main():
     global LEX
     SKIP_AUD.update(jload(os.path.join(AUD, "_settings.json"), {}).get("omit") or {})  # من الإدارة: {"<كتاب>": {"front": 4, "back": 6, "pages": [9]}}
     LEX = [x for x in jload(os.path.join(AUD, "_lexicon.json"), {}).get("words", []) if len(x) == 2 and x[0]]
+    global NAMES
+    NAMES = [x for x in jload(os.path.join(AUD, "_names.json"), {}).get("words", []) if len(x) == 2 and x[0]]
     qp = os.path.join(AUD, "_queue.json")
     q = jload(qp, {"items": []})
     lst = jload(os.path.join(AUD, "_list.json"), {})

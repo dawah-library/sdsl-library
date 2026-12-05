@@ -35,6 +35,7 @@ def main():
     st = tts.jload(os.path.join(tts.AUD, "_settings.json"), {})
     tts.TAKHRIJ = st.get("takhrij") or tts.TAKHRIJ
     tts.LEX = [x for x in tts.jload(os.path.join(tts.AUD, "_lexicon.json"), {}).get("words", []) if len(x) == 2 and x[0]]
+    tts.NAMES = [x for x in tts.jload(os.path.join(tts.AUD, "_names.json"), {}).get("words", []) if len(x) == 2 and x[0]]
     sh = tts.shard(a.id)
     if not sh:
         sys.exit("الكتاب غير موجود: " + a.id)
