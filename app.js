@@ -135,7 +135,7 @@ async function loadMany(list,onP){const q=list.filter(b=>!b.pages),n=q.length;le
  const w=async()=>{while(q.length){const b=q.shift();try{await loadBook(b.id)}catch(e){}onP&&onP(++i,n)}};await Promise.all([w(),w(),w()])}
 
 /* ---------- عرض عام ---------- */
-const view=(h,keep)=>{document.body.classList.remove("phome");$("#app").innerHTML=h;if(!keep)window.scrollTo(0,0);Pager.entered();tjLinks();const sh=$("#studyhome");if(sh&&typeof STUDY!=="undefined")STUDY.home(sh)};
+const view=(h,keep)=>{document.body.classList.remove("phome","hst-t1","hst-t2","hst-t3");$("#app").innerHTML=h;if(!keep)window.scrollTo(0,0);Pager.entered();tjLinks();const sh=$("#studyhome");if(sh&&typeof STUDY!=="undefined")STUDY.home(sh)};
 // رابط «التشجير» في رأس الكتاب متى نُشر تشجيره (أو للإدارة قبل النشر)
 function tjLinks(){const els=document.querySelectorAll(".tjlink[data-tj]");if(!els.length||typeof TSJ==="undefined")return;TSJ.index().then(L=>els.forEach(el=>{const k=el.dataset.tj,x=L[k];if(x&&(x.ok||isAdmin()))el.innerHTML=` • <a href="#/tashjir/${esc(k)}">🌳 تشجير الكتاب</a>`}))}
 /* صورة المؤلف المصغرة: صورته إن أُضيفت، وإلا الحرف الأول بلون مميز */
@@ -339,7 +339,7 @@ const HX={DEF:[
   document.addEventListener("pointermove",e=>{if(lp&&(Math.abs(e.movementX)+Math.abs(e.movementY))>8)cancel()},{passive:true});
   this.apply();setTimeout(()=>this.apply(),2500);
   let t=0;const app=document.getElementById("app");if(app)new MutationObserver(()=>{const h=location.hash;if(h&&h!=="#/")return;clearTimeout(t);t=setTimeout(()=>this.apply(),400)}).observe(app,{childList:true,subtree:true})}}
-function vHome(){const arts=ARTS().sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+function vHome(){if(typeof HSTYLES!=="undefined")return HSTYLES.home();const arts=ARTS().sort((x,y)=>(y.date||"").localeCompare(x.date||""));
  view(`<section class="hero"><img class="emb" src="assets/logo-sdsl.webp" width="120" height="120" fetchpriority="high" decoding="async" alt="شعار المكتبة الرقمية للدعوة السلفية"><h1 class="callig" aria-label="مكتبة الدعوة السلفية الرقمية" title="اضغط مطولًا (أو انقر مرتين) للتعريف بالمكتبة">مَكْتَبَةُ الدَّعْوَةِ السَّلَفِيَّةِ الرَّقْمِيَّةُ</h1>
  <p class="ayah" lang="ar">﴿قُلْ هَٰذِهِۦ سَبِيلِىٓ أَدْعُوٓا۟ إِلَى ٱللَّهِ ۚ عَلَىٰ بَصِيرَةٍ أَنَا۠ وَمَنِ ٱتَّبَعَنِى ۖ وَسُبْحَـٰنَ ٱللَّهِ وَمَآ أَنَا۠ مِنَ <span style="white-space:nowrap">ٱلْمُشْرِكِينَ﴾ <span class="ayref">[يوسف: ١٠٨]</span></span></p>
  <form class="sbox gobox" data-form="quick"><input name="q" id="goq" type="search" autocomplete="off" placeholder="إلى أين تريد الذهاب؟" aria-label="إلى أين تريد أن تذهب؟"><button class="btn p">اذهب</button></form></section>${typeof PORTAL!=="undefined"?PORTAL.home():""}

@@ -1,0 +1,101 @@
+/* أنماط الرئيسية الثلاثة المعتمدة (المالك 65348369، ٦ ديسمبر ٢٠٢٦): المحراب الليلي (t1)، المجلة (t2)، البنتو (t3).
+   مصدر التصاميم: وكيل التصميم، ملفات t1/t2/t3.html؛ CSS كل قالب منقول تحت صنف جذر (.ht1/.ht2/.ht3) للتبديل.
+   الخطوط OFL مستضافة ذاتيًا؛ تُحمَّل عند استعمال النمط فقط. */
+@font-face{font-family:'HS Tajawal';font-weight:800;font-display:swap;src:url(assets/fonts/hstyle-tajawal800.woff2) format("woff2")}
+@font-face{font-family:'HS Plex';font-weight:700;font-display:swap;src:url(assets/fonts/hstyle-plex700.woff2) format("woff2")}
+@font-face{font-family:'HS Amiri';font-weight:400;font-display:swap;src:url(assets/fonts/amiri-400.woff2) format("woff2")}
+@font-face{font-family:'HS AmiriB';font-weight:700;font-display:swap;src:url(assets/fonts/amiri-700.woff2) format("woff2")}
+@font-face{font-family:'HS Cairo';font-weight:700;font-display:swap;src:url(assets/fonts/cairo-ar.woff2) format("woff2")}
+@font-face{font-family:'HS Readex';font-weight:600;font-display:swap;src:url(assets/fonts/readex-ar.woff2) format("woff2")}
+/* مبدّل النمط */
+.hsw{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:12px;overflow-x:auto;scrollbar-width:none}
+.hsw::-webkit-scrollbar{display:none}
+.hsw .lab{opacity:.65;white-space:nowrap;font-size:11px}
+.hsw button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:16px;padding:4px 12px;font-size:12px;font-family:inherit;cursor:pointer;opacity:.75;white-space:nowrap}
+.hsw button.on{opacity:1;font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
+/* إطار عام: الخلفية على body حتى تكتمل البِياض، والمحتوى بعرض الجوال */
+body.hst-t1{background:#06222a}body.hst-t2{background:#f6efdc}body.hst-t3{background:#eef3f1}
+body.hst-t1 main,body.hst-t2 main,body.hst-t3 main{max-width:560px;padding:0 0 30px}
+.ht1,.ht2,.ht3{box-sizing:border-box;min-height:60vh;padding-bottom:34px}
+.ht1 *,.ht2 *,.ht3 *{box-sizing:border-box;margin:0}
+.ht1 a,.ht2 a,.ht3 a{text-decoration:none;color:inherit}
+
+/* ——— النمط 1 ——— */
+.ht1{background:#06222a;color:#f5ecd2;font-family:'HS Readex';direction:rtl;}
+.ht%d .top{position:static;display:flex;justify-content:space-between;align-items:center;padding:6px 14px 8px;background:#06222aee;backdrop-filter:blur(12px)}
+.ht%d .top b{color:#e6c46a;font-size:17px}
+.ht%d .back{background:#ffffff18;padding:6px 12px;border-radius:18px;font-size:13px}
+.ht%d .sq{width:34px}
+.ht%d .hero{padding:26px 18px 18px;background:radial-gradient(circle at 80% 0,#12696f 0,#06222a 60%)}
+.ht%d h1{font-family:'HS 'HS Amiri'B';font-size:40px;line-height:1.3;color:#f5ecd2}
+.ht%d h1 em{font-style:normal;color:#e6c46a}
+.ht%d .hero p{font-size:14px;color:#a9c4c4;margin:8px 0 18px;font-family:'HS Tajawal'}
+.ht%d .s{display:flex;align-items:center;gap:10px;background:#ffffff14;border:1px solid #ffffff2a;border-radius:18px;padding:14px;color:#cfe3e0;font-family:'HS Tajawal';font-size:15px}
+.ht%d .st{display:flex;gap:10px;margin-top:14px}
+.ht%d .st div{flex:1;background:#ffffff0f;border-radius:14px;padding:10px;text-align:center}
+.ht%d .st b{display:block;font-size:20px;color:#e6c46a}
+.ht%d .st small{font-size:11px;color:#a9c4c4;font-family:'HS Tajawal'}
+.ht%d h3{font-size:18px;padding:20px 18px 10px;display:flex;justify-content:space-between;font-family:'HS Readex'}
+.ht%d h3 a{font-size:12px;color:#e6c46a;font-family:'HS Tajawal'}
+.ht%d .row{display:flex;gap:12px;overflow:hidden;padding:0 18px}
+.ht%d .bk{flex:0 0 118px}
+.ht%d .bk img{width:118px;height:160px;object-fit:cover;border-radius:10px;box-shadow:0 12px 24px #000a;display:block}
+.ht%d .bk b{display:block;font-size:13px;margin-top:8px;font-family:'HS Tajawal'}
+.ht%d .bk small{font-size:11px;color:#8fb0b0;font-family:'HS Tajawal'}
+.ht%d .gr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 18px}
+.ht%d .g{background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff22;border-radius:18px;padding:14px 8px;text-align:center;color:#e6c46a;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ht%d .g span{color:#f5ecd2;font-size:12px;font-family:'HS Tajawal';line-height:1.3}
+/* ——— النمط 2 ——— */
+.ht2{background:#f6efdc;color:#16302f;font-family:'HS Tajawal';direction:rtl;}
+.ht%d .top{position:static;display:flex;justify-content:space-between;align-items:center;padding:6px 14px 8px;background:#f6efdcee;border-bottom:1px solid #16302f22}
+.ht%d .top b{font-family:'HS 'HS Amiri'B';font-size:22px}
+.ht%d .back{border:1.5px solid #16302f;padding:5px 12px;border-radius:18px;font-size:13px}
+.ht%d .sq{width:34px}
+.ht%d .hd{padding:26px 20px 8px}
+.ht%d .k{font-size:12px;letter-spacing:0;color:#9a7a20;font-family:'HS Cairo'}
+.ht%d h1{font-family:'HS 'HS Amiri'B';font-size:46px;line-height:1.35;margin-top:6px}
+.ht%d h1 mark{background:linear-gradient(transparent 55%,#F9E763 55%);color:inherit;padding:0 4px}
+.ht%d .hd p{font-size:15px;color:#4d6665;margin-top:10px}
+.ht%d .feat{margin:18px 20px;border-radius:22px;background:#0f4a4d;color:#f6efdc;display:flex;gap:16px;padding:16px;align-items:center;box-shadow:0 14px 30px #0f4a4d55}
+.ht%d .feat img{width:104px;height:144px;object-fit:cover;border-radius:8px;transform:rotate(-3deg);box-shadow:0 10px 20px #0008}
+.ht%d .feat small{color:#e6c46a;font-family:'HS Cairo';font-size:11px}
+.ht%d .feat b{display:block;font-family:'HS 'HS Amiri'B';font-size:24px;margin:6px 0}
+.ht%d .feat span{font-size:13px;color:#cfe3e0}
+.ht%d .feat a{display:inline-block;margin-top:10px;background:#F9E763;color:#16302f;padding:7px 16px;border-radius:16px;font-size:13px;font-family:'HS Cairo'}
+.ht%d h3{font-family:'HS 'HS Amiri'B';font-size:26px;padding:12px 20px 8px}
+.ht%d .chs{padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #16302f33}
+.ht%d .ch{display:flex;gap:10px;align-items:baseline;padding:14px 4px;border-bottom:1px solid #16302f22;font-size:15px;font-family:'HS Cairo'}
+.ht%d .ch i{font-style:normal;color:#b8922c;font-family:'HS Amiri';font-size:15px}
+.ht%d .li{display:flex;gap:14px;align-items:center;padding:10px 20px}
+.ht%d .li img{width:56px;height:78px;object-fit:cover;border-radius:5px;box-shadow:0 4px 10px #0004}
+.ht%d .li b{display:block;font-family:'HS 'HS Amiri'B';font-size:19px}
+.ht%d .li small{color:#6a7f7e;font-size:13px}
+/* ——— النمط 3 ——— */
+.ht3{background:#eef3f1;color:#10302f;font-family:'HS Plex';direction:rtl;}
+.ht%d .top{position:static;display:flex;justify-content:space-between;align-items:center;padding:6px 14px 8px;background:#eef3f1ee;backdrop-filter:blur(10px)}
+.ht%d .top b{font-size:16px}
+.ht%d .back{background:#fff;padding:6px 12px;border-radius:18px;font-size:13px;box-shadow:0 1px 4px #0002}
+.ht%d .sq{width:34px}
+.ht%d .bn{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 14px}
+.ht%d .t{border-radius:22px;padding:14px;position:relative;overflow:hidden}
+.ht%d .a{grid-column:span 4;background:linear-gradient(135deg,#0d5559,#0a3438);color:#fff;height:176px}
+.ht%d .a h1{font-family:'HS 'HS Amiri'B';font-size:32px;line-height:1.35;position:relative;z-index:2}
+.ht%d .a p{font-family:'HS Tajawal';font-size:13px;color:#bfe0dc;margin-top:6px;position:relative;z-index:2;width:62%}
+.ht%d .a img{position:absolute;left:14px;bottom:-14px;width:96px;border-radius:8px;transform:rotate(7deg);box-shadow:0 10px 20px #0008}
+.ht%d .a img+img{left:70px;bottom:-30px;transform:rotate(-6deg)}
+.ht%d .b{grid-column:span 2;background:#F9E763;height:110px}
+.ht%d .b big{font-size:40px;font-family:'HS Cairo';display:block;line-height:1}
+.ht%d .b span{font-family:'HS Tajawal';font-size:13px}
+.ht%d .c{grid-column:span 2;background:#fff;height:110px;box-shadow:0 2px 8px #0001}
+.ht%d .c big{font-size:40px;font-family:'HS Cairo';display:block;line-height:1;color:#0d5559}
+.ht%d .c span{font-family:'HS Tajawal';font-size:13px;color:#5a7270}
+.ht%d .d{grid-column:span 4;background:#fff;display:flex;gap:10px;align-items:center;color:#8a8a8a;font-family:'HS Tajawal';font-size:15px;padding:16px;box-shadow:0 2px 8px #0001}
+.ht%d .s{grid-column:span 2;background:#fff;height:96px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px #0001;font-family:'HS Tajawal';font-size:14px;font-weight:700}
+.ht%d .ic{display:flex;width:40px;height:40px;border-radius:13px;align-items:center;justify-content:center}
+.ht%d .ic svg{width:24px;height:24px}
+.ht%d h3{padding:14px 18px 2px;font-size:17px}
+/* حقل البحث داخل حبّة القالب */
+.hsf input{background:none;border:0;outline:0;color:inherit;font:inherit;flex:1;min-width:0;padding:0}
+.hsf input::placeholder{color:inherit;opacity:.65}
+.ht3 .d .hsf{display:flex;gap:10px;align-items:center;flex:1}
+.ht3 .d .hsf input{font-family:'HS Tajawal';font-size:15px}
