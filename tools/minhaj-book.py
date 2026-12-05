@@ -7,7 +7,9 @@
 - لا يدخل إلا ما في الطبقة بحالة auto/ok/moved؛ والأسانيد (fna) ووسوم «[المحقق]:» ونحوها لا تدخل.
 - ما لم يعلّق عليه الشيخ يبقى نص النووي بلا حاشية.
 المخرج: vols/nawawiburhami-vNN.json (١٩ مجلدًا) وسجلاتها في data/catalog.json. يُعاد تشغيله بعد كل `minhaj-audit.py --fix` (مجلد تفريغ جديد).
-الاستعمال: python3 tools/minhaj-book.py
+الاستعمال: python3 tools/minhaj-book.py [--focus]
+  --focus: يضع صفحات الحواشي المعيبة (fn-quality.json) في طابور إعادة القراءة من المصورة (ocr.yml).
+  --sync : بعد جولة إعادة القراءة ينسخ صفحات p1f08a935 المصححة إلى minhajmuslim-v01؛ ثم minhaj-audit.py --fix <المجلد> ثم هذا الأمر.
 """
 import bisect, contextlib, datetime, importlib.util, io, json, os, re, sys, collections
 
@@ -96,12 +98,108 @@ def hblock(p):
     return "\n".join(out)
 
 
+LIG = [("ىل", "لى"), ("األ", "الأ"), ("اإل", "الإ"), ("اآل", "الآ"), (" ِف ", " في ")]  # ترتيب حروف مقلوب من طبقة نص المصورة
+
+
 def clean(t):
     t = NUM.sub("", t, count=1)
+    for a, b in LIG: t = t.replace(a, b)
     return SPK.sub("", t).strip()
 
 
+_V = None
+HIDE = set()
+ISN = re.compile(r"^\s*و?(?:حدثن|أخبرن|اخبرن|ثنا)")
+EXO = re.compile(r"[ٚ-ٟٴ٬ڀ-ڿؼ]")  # حروف من ترميز خط المصورة لا تقع في نص عربي
+TRANS = re.compile(r"^(minhajmuslim-|p1f08a935$|p69369cf8$|pff8b77a2$|p74e3b604$|p7d7be28c$)")
+
+
+def vocab():
+    """مفردات المكتبة (نص النووي وصحيح مسلم وأكبر الكتب، دون التفريغات نفسها) لكشف الكلمات المشوهة."""
+    global _V
+    if _V is None:
+        import glob
+        C = collections.Counter()
+        fs = glob.glob(os.path.join(ROOT, "vols", "nawawimuslim-v*.json")) + [os.path.join(D, "books", "muslim.json")]
+        big = sorted((f for f in glob.glob(os.path.join(D, "books", "*.json")) if not TRANS.match(os.path.basename(f)[:-5])), key=lambda f: -os.path.getsize(f))[:120]
+        for f in fs + big:
+            try: pages = json.load(open(f, encoding="utf-8")).get("pages") or []
+            except Exception: continue
+            for pg in pages:
+                for w in ma.norm_words(pg): C[w] += 1
+        _V = {w for w, c in C.items() if c >= 2}
+    return _V
+
+
+PRE = ("وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ل", "ك", "س")
+SUF = ("هما", "هم", "ها", "كم", "نا", "ه", "ي", "ك", "ان", "ين", "ون", "ات", "وا")
+
+
+def known(w, V, deep=True):
+    if w in V: return True
+    if deep and len(w) >= 6 and any(w[:k] in V and w[k:] in V for k in range(3, len(w) - 2)): return True  # كلمتان ملتصقتان «عندثلث»
+    for p in ("",) + PRE:
+        if not w.startswith(p): continue
+        x = w[len(p):]
+        if len(x) < 2: continue
+        if x in V or "ال" + x in V: return True
+        for s in SUF:
+            if x.endswith(s) and len(x) - len(s) >= 2 and (x[:-len(s)] in V or x[:-len(s)] + "ه" in V): return True
+    return False
+
+
+def quality(t):
+    V = vocab(); ws = ma.norm_words(t); n = len(ws)
+    letters = len(re.findall(r"[ء-ي]", t)) or 1
+    gar = len(ma.GAR.findall(t)) >= 3 or len(EXO.findall(t)) >= 3 or len(re.findall(r"\S*[ء-ي]ـ(?=\s)", t)) >= 3
+    return {"nw": n, "oov": (sum(1 for w in ws if not known(w, V)) / n) if n else 0, "voc": len(re.findall(r"[ً-ْ]", t)) / letters, "gar": gar}
+
+
+def bad_note(c):
+    """لا يُعرض: المشوه بوضوح (ترميز الخط، أو كلمات كثيرة ليست في المعجم)، أو المختلق الذي راجعه الوكيل بالقراءة (fn-hide.json)."""
+    if (c["vb"], c["pg"], c["n"]) in HIDE: return "مختلق: نص مشكول بلا معنى ليس في المصورة (مراجعة بالقراءة)"
+    if c["gar"]: return "مشوه: ترميز خط المصورة"
+    n, r = c["nw"], c["oov"]
+    if c.get("tess") and n >= 6 and r >= 0.08: return "مشوه: صفحة لم يراجعها النموذج (Tesseract) وفيها كلمات ليست في المعجم (%d٪)" % round(r * 100)
+    if (n >= 6 and r >= 0.15) or (n >= 5 and r >= 0.4): return "مشوه: كلمات ليست في المعجم (%d٪)" % round(r * 100)
+    return None
+
+
+def weak_note(c):
+    """يُعرض ويُطلب إعادة قراءة صفحته: أخطاء تحويل يسيرة."""
+    return c["nw"] >= 6 and c["oov"] >= 0.08
+
+
+SCAN = {"minhajmuslim-v01": "p1f08a935"}  # التفريغ ← الكتاب الذي فيه مصورته (الصفحات نفسها)
+
+
+def set_focus(rep):
+    """يضع صفحات الحواشي المعيبة في «focus» لكتاب المصورة، فتقرؤها جولة التدقيق (ocr.yml) أولًا من الصور، ويقدّم الكتاب في data/review-requests.json."""
+    by = collections.defaultdict(set)
+    for r in rep: by[SCAN.get(r["b"], r["b"])].add(r["p"] - 1)
+    rq = os.path.join(D, "review-requests.json"); R = json.load(open(rq, encoding="utf-8")) if os.path.exists(rq) else {"items": []}
+    for bid, ps in by.items():
+        f = os.path.join(D, "books", bid + ".json"); bk = json.load(open(f, encoding="utf-8"))
+        bk["focus"] = sorted(set(bk.get("focus") or []) | ps)
+        json.dump(bk, open(f, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        R["items"] = [bid] + [x for x in R["items"] if x != bid]
+        print("focus", bid, len(bk["focus"]))
+    json.dump(R, open(rq, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
+def sync():
+    """بعد إعادة قراءة صفحات كتاب المصورة (SCAN): تُنسخ الصفحات المتغيرة إلى التفريغ، ثم يلزم `minhaj-audit.py --fix <التفريغ>` قبل إعادة البناء."""
+    for tb, sb in SCAN.items():
+        ft, fs = os.path.join(D, "books", tb + ".json"), os.path.join(D, "books", sb + ".json")
+        T, S = json.load(open(ft, encoding="utf-8")), json.load(open(fs, encoding="utf-8"))
+        ch = [i for i in range(len(T["pages"])) if i < len(S["pages"]) and S["pages"][i] != T["pages"][i] and S["pages"][i].strip()]
+        for i in ch: T["pages"][i] = S["pages"][i]
+        if ch: json.dump(T, open(ft, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print("sync", tb, "←", sb, len(ch), "صفحة", [i + 1 for i in ch][:30])
+
+
 def main():
+    if "--sync" in sys.argv: return sync()
     ma.COLLECT = {}
     argv = sys.argv; sys.argv = [argv[0]]
     with contextlib.redirect_stdout(io.StringIO()): ma.main()
@@ -123,7 +221,7 @@ def main():
     uend = {}
     for i, pu in enumerate(POS): uend[pu] = i
     A = json.load(open(os.path.join(D, "shp", "nawawimuslim", "burhami.json"), encoding="utf-8"))
-    notes = []  # (pos, text)
+    cand = []
     for vb, V in A["vols"].items():
         C = ma.COLLECT.get(vb)
         if not C: continue
@@ -142,9 +240,28 @@ def main():
                 if flat[k][1][:60] in fk.get(str(flat[k][0]), ()): continue
                 e["lines"].append(k)
         for i, e in by.items():
-            txt = " ".join(clean(flat[k][1]) if j == 0 else flat[k][1].strip() for j, k in enumerate(sorted(set(e["lines"]))))
+            ls = sorted(set(e["lines"]))
+            if not ls: continue
+            txt = " ".join(clean(flat[k][1]) if j == 0 else flat[k][1].strip() for j, k in enumerate(ls))
             txt = re.sub(r"\s+", " ", txt).strip()
-            if len(txt) >= 2: notes.append((e["pos"], txt, vb))
+            if len(txt) < 2: continue
+            pg = flat[ls[0]][0]; m = ma.FNL.match(flat[ls[0]][1]); num = m.group(1).translate(ma.ARN) if m else None
+            body = ma.body_of(C["pages"][pg - 1]) if 0 < pg <= len(C["pages"]) else ""
+            orph = bool(num) and num not in {x.translate(ma.ARN) for x in re.findall(r"\(([0-9٠-٩]{1,3})\)", body)}
+            if ISN.match(ma.DI.sub("", txt)): continue  # إسناد من صحيح مسلم فاته كاشف الأسانيد لاختلاف الشكل
+            cand.append({"pos": e["pos"], "txt": txt, "vb": vb, "pg": pg, "n": num, "orph": orph, "tess": (pg - 1) in C["unrev"], **quality(txt)})
+    # جودة نص الحاشية (طلب المدير ٥ ديسمبر): المشوَّه من التحويل والمختلَق (مشكول بلا معنى وليس رقمه في الصلب) لا يُعرض، ويُطلب إعادة قراءة صفحته من المصورة
+    global HIDE
+    hf = os.path.join(D, "shp", "nawawimuslim", "fn-hide.json")
+    HIDE = {(x["b"], x["p"], str(x["n"])) for x in (json.load(open(hf, encoding="utf-8"))["items"] if os.path.exists(hf) else [])}
+    for c in cand:
+        c["bad"] = bad_note(c)
+    notes = [(c["pos"], c["txt"], c["vb"]) for c in cand if not c["bad"]]
+    rep = [{"b": c["vb"], "p": c["pg"], "n": c["n"], "why": c["bad"] or "يُعرض، وفيه أخطاء تحويل يسيرة", "shown": not c["bad"], "oov": round(c["oov"], 2), "t": c["txt"][:160]}
+           for c in cand if c["bad"] or weak_note(c)]
+    json.dump({"note": "حواشٍ نصها معيب من التحويل: shown=false لا تُعرض في «شرح المنهاج» (مشوه أو مختلق)، وshown=true تُعرض وفيها أخطاء يسيرة؛ وصفحاتها كلها تُعاد قراءتها من المصورة (--focus) ثم يُعاد البناء — tools/minhaj-book.py",
+               "items": rep}, open(os.path.join(D, "shp", "nawawimuslim", "fn-quality.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if "--focus" in sys.argv: set_focus(rep)
     notes.sort(key=lambda x: x[0])
     perpage = collections.defaultdict(list)
     for pos, txt, vb in notes: perpage[RAW[pos][:2]].append((pos, txt))

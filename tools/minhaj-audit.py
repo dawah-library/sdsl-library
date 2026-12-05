@@ -282,7 +282,7 @@ def main():
             rv = R.get("pinned") or git_rev(vb)
             if rv: A["vols"][vb]["rev"] = rv  # نسخة النص التي رُبطت عليها، لتبقى الطبقة صالحة إن أُعيد التحويل
         if COLLECT is not None:  # tools/minhaj-book.py: موضع كل حاشية بالكلمة لبناء كتاب «المنهاج بتعليقات الشيخ»
-            COLLECT[vb] = {"flat": flat, "fna": bk.get("fna") or {}, "items": [{"lines": list(it["_lines"]), "pos": PS[i], "garbled": it.get("garbled")} for i, it in enumerate(its)]}
+            COLLECT[vb] = {"flat": flat, "pages": pages, "unrev": set(bk.get("unrev") or []), "fna": bk.get("fna") or {}, "items": [{"lines": list(it["_lines"]), "pos": PS[i], "garbled": it.get("garbled")} for i, it in enumerate(its)]}
         for it in its: it.pop("_pos", None); it.pop("_lines", None)
         R.update({"footnotes": len(fns), "counts": dict(C), "segs": len(segs), "shownSegs": len(shown),
                   "shownLines": len(sh_lines), "shownBodyLines": sh_body, "shownIsnadLines": sh_isn,
