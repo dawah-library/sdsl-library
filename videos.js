@@ -18,6 +18,7 @@ const VIDS = (() => {
   // التصنيف المعتمد من المالك (٣ ديسمبر ٢٠٢٦): التسميات النهائية تُعرض عليه في أول لقطة للركن قبل التعميم
   { const leave = () => { if (/videos\/feed/.test(location.pathname + location.hash)) return; document.querySelectorAll(".vfeed video").forEach(v => { try { v.pause(); } catch (e) { } }); document.body.classList.remove("vimm"); document.querySelectorAll("body > .vfeedwrap").forEach(x => x.remove()); try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => { }); } catch (e) { } }; addEventListener("hashchange", leave); addEventListener("popstate", leave); setInterval(() => { if (document.body.classList.contains("vimm")) leave(); }, 300); window.__vfLeave = leave; }
   const SECS = [["qabasat", "قبسات من كتب"], ["aqwal", "أقوال السلف"], ["tarif", "تعريف بكتاب"], ["durus", "دروس"], ["cartoon", "أفلام كرتون"], ["siyar", "سير وتراجم"], ["shuruh", "شروح صوتية مرئية"], ["muna", "مناسبات"], ["bookvids", "فيديوهات الكتب"]];
+  window.VSECS = SECS;  // مصدر واحد تستعمله استمارة فيديو الكتاب في video.js
   const isShort = v => v.aspect !== "16:9" && (v.d || 0) <= 180;
   const FORMS = [["short", "قصير"], ["long", "طويل"], ["list", "قائمة تشغيل"], ["single", "منفرد"]];
   const inForm = (v, f) => !f || (f === "short" ? isShort(v) : f === "long" ? !isShort(v) : f === "list" ? !!v.ser : !v.ser);
@@ -52,7 +53,7 @@ const VIDS = (() => {
         const rel = L.filter(x => x.bid !== v.bid && (x.ser === v.ser || x.sec === v.sec)).slice(0, 8);
         view(`<h2>🎬 ${esc(v.t || "مقطع")}</h2><div id="vone" style="max-width:380px;margin:auto">${player(v)}</div>
         <p class="mut" style="text-align:center">${esc(secN(v.sec))} • <a href="#/videos?sec=${v.sec}&ser=${encodeURIComponent(v.ser)}">${esc(v.ser)}</a>${v.ep ? " • الحلقة " + toAr(v.ep) : ""}${v.src && v.src.book ? ` • 📖 ${esc(v.src.book)}${v.src.pl ? " " + esc(v.src.pl) : ""}` : ""}</p>
-        ${v.src && v.src.bid ? `<p style="text-align:center"><a class="btn s" href="#/book/${esc(v.src.bid)}">📖 صفحة الكتاب</a> <a class="btn s" href="#/audio/${esc(v.src.bid)}">🎧 صوت الكتاب</a></p>` : ""}
+        ${((v.src && v.src.bid) || (typeof B === "function" && B(v.bid) && v.bid)) ? `<p style="text-align:center"><a class="btn s" href="#/book/${esc((v.src && v.src.bid) || v.bid)}">📖 صفحة الكتاب</a> <a class="btn s" href="#/audio/${esc((v.src && v.src.bid) || v.bid)}">🎧 صوت الكتاب</a></p>` : ""}
         <p style="text-align:center"><a class="btn p" href="${feedHref(v.sec, v.ser, v.bid)}">▶ عرض مستمر من هنا</a>${nxt ? ` <a class="btn" href="#/videos/${esc(nxt.bid)}">التالي: ${esc(nxt.t || "").slice(0, 30)}</a>` : ""} <a class="btn" href="#/videos">← كل ${NAME}</a></p>
         ${rel.length ? `<h3>من القسم نفسه</h3><div class="vshelf">${rel.map(card).join("")}</div>` : ""}`);
         // تتابع تلقائي داخل السلسلة + متابعة المشاهدة محليًا (استئناف وعلامة «شوهد»)
@@ -210,7 +211,12 @@ const VIDS = (() => {
     <div class="card"><b>٢) الطبقات</b> <button type="button" class="btn s" data-act="vauto">✨ حسب إبداع الموقع</button>
      ${LAYERS.map(([k, n, opts]) => `<label>${n}</label><select name="${k}"><option value="">تلقائي</option>${opts.map(([v2, l2]) => `<option value="${v2}">${l2}</option>`).join("")}</select>`).join("")}
      <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser" placeholder="مثل: من صيد الخاطر"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div></div>
-    <div class="card"><b>٣) المواصفة</b><pre id="vspec" class="mgreport" style="max-height:200px;overflow:auto">اختر قبسًا أو اكتب نصًّا…</pre>
+    <div class="card"><b>٣) محرك القوالب (وكيل التصميم)</b> <span class="mut">— تُكتب في الأمر order.engine ويستدعيها المحرك وحده؛ auto لكل شيء افتراضيًّا</span>
+     <div class="row"><div><label>نوع المحتوى <small class="mut">٩:١٦ لكل الأنواع عدا الغلاف الصوتي والمجلس ١٦:٩</small></label><select name="ect"><option value="">تلقائي: مقولة ← المقتبس، وإلا فائدة</option><option value="faida">فائدة من كتاب</option><option value="ayah">آية</option><option value="hadith">حديث</option><option value="maqula">مقولة لعالم</option><option value="tanbih">تنبيه/مخطط</option><option value="audiobook">غلاف كتاب صوتي (١٦:٩)</option><option value="majlis">مجلس كتاب صوتي بنص متزامن (١٦:٩)</option><option value="scenes">شرح متعدد المشاهد (نمط ٢: نص كلمة بكلمة)</option></select></div>
+     <div><label>اللوحة اللونية</label><select name="epal"><option value="">تلقائي حسب النوع</option><option value="cream">كريمي</option><option value="night">ليلي أزرق وذهبي</option><option value="sage">أخضر هادئ</option><option value="sand">رملي دافئ</option></select></div>
+     <div><label>صوت المحرك <small class="mut">الأصوات الثلاثة المعتمدة للمحرك</small></label><select name="evoice"><option value="">تلقائي بالتناوب</option><option value="Iapetus">Iapetus</option><option value="Sadaltager">Sadaltager</option><option value="Despina">Despina</option></select></div></div>
+     <p class="mut">القالب auto دائمًا: المحرك يختار اللوحة والتوقيت بالتناوب دون تكرار. يُحظر فيه: أصوات Edge، تلاوة قرآن مصنّعة (تُقرأ مقدمة الآية فقط ولا تُتلى)، أغلفة مختلقة، اقتباس بلا نسب (شيخ وكتاب وصفحة).</p></div>
+    <div class="card"><b>٤) المواصفة</b><pre id="vspec" class="mgreport" style="max-height:200px;overflow:auto">اختر قبسًا أو اكتب نصًّا…</pre>
      <div class="savebar"><button class="btn p">إصدار أمر إنشاء</button> <span id="vst" class="mut" role="status"></span></div></div></form>
     <h3>الأوامر السابقة</h3><div class="mglist">${orows.join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
     <p><a href="#/videos">← ركن الفيديوهات القصيرة</a></p>`);
@@ -227,6 +233,8 @@ const VIDS = (() => {
     if (v("theme")) cmd.theme = v("theme");
     if (v("brand")) cmd.brand = v("brand");
     if (v("bg")) cmd.bg = v("bg");
+    // واجهة محرك وكيل التصميم (engine_spec v1): الاستوديو يكتب order.engine فقط ولا يعيد منطق القوالب
+    cmd.engine = { content_type: v("ect") || (cmd.quote ? "maqula" : "faida"), template: "auto", palette: v("epal") || "auto", voice: v("evoice") || "auto", size: "auto" };
     return cmd;
   };
   document.addEventListener("change", e => {
