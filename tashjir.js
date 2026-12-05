@@ -294,6 +294,26 @@ function tjMapSvg(c, kids, colr, subs) {
 }
 // نمط كتب التشجير المطبوعة (64822382): صفحات A4 منفصلة متتابعة، كل باب في صفحة أو أكثر بخريطة أفقية واضحة،
 // والأدلة مجمعة في صندوق واحد بلا تكرار، مع ترقيم صفحات. bi رقم الباب (٠ أول باب بفروع) للعينة قبل التعميم.
+// خريطة عمودية عريضة للشاشات الضيقة (الهاتف): الجذر أعلى الصفحة والفروع صناديق بعرضها بخط كبير (ملاحظة المالك 64822382)
+function tjMapSvgTall(c, kids, colr, subs) {
+  const W = 700, KW = 640, X = (W - KW) / 2;
+  const rootT = tjLines(c.t, 16), rh = 56 + (rootT.length - 1) * 40;
+  const hs = kids.map(k => 60 + (tjLines(k.t, 22).length - 1) * 36 + (subs ? Math.min(6, (k.c || []).filter(x => !x.g).length) * 34 + ((k.c || []).filter(x => !x.g).length > 6 ? 30 : 0) : 0));
+  const gap = 26, H = rh + 40 + hs.reduce((a, b) => a + b + gap, 0) + 10, cx = W / 2;
+  let s = `<svg class="mapT" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto" direction="rtl" font-family="Amiri,'IBM Plex Sans Arabic',serif">`;
+  s += `<rect x="${cx - 200}" y="6" width="400" height="${rh}" rx="18" fill="${TJP.lv[0]}"/>`;
+  rootT.forEach((t, j) => s += `<text x="${cx}" y="${48 + j * 40}" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">${esc(t)}</text>`);
+  let y = rh + 40;
+  kids.forEach((k, i) => { const col = colr(i), tl = tjLines(k.t, 22), hh = 60 + (tl.length - 1) * 36, sb = subs ? (k.c || []).filter(z => !z.g) : [];
+    s += `<path d="M${cx} ${rh + 6} L${cx} ${rh + 20} L${W / 2} ${rh + 20} M${W / 2} ${y - gap + 6}" fill="none" stroke="none"/>`;
+    s += `<path d="M${cx} ${rh + 6} C ${cx} ${y - gap}, ${cx} ${y - 14}, ${cx} ${y - 6}" fill="none" stroke="#8a9892" stroke-width="3"/>`;
+    s += `<rect x="${X}" y="${y}" width="${KW}" height="${hs[i]}" rx="14" fill="#fff" stroke="${col}" stroke-width="2.5"/><rect x="${X}" y="${y}" width="${KW}" height="${hh}" rx="14" fill="${col}"/>`;
+    tl.forEach((t, j) => s += `<text x="${W / 2}" y="${y + 42 + j * 36}" text-anchor="middle" fill="#fff" font-size="29" font-weight="700">${esc(t)}</text>`);
+    sb.slice(0, 6).forEach((z, j) => s += `<text x="${X + KW - 18}" y="${y + hh + 30 + j * 34}" text-anchor="start" fill="#1b2e29" font-size="26">• ${esc(tjShort(z.t, 34))}</text>`);
+    if (sb.length > 6) s += `<text x="${X + KW - 18}" y="${y + hs[i] - 8}" text-anchor="start" fill="#6b7a75" font-size="23">+ ${toAr(sb.length - 6)} أخرى</text>`;
+    y += hs[i] + gap; });
+  return s + "</svg>";
+}
 function tjBookDoc(T, bi) {
   const tree = T.full || T.tree, roots = tree.c || [], pal = i => TJC[i % TJC.length];
   const mains = roots.map((r, i) => [r, i]).filter(x => (x[0].c || []).length);
@@ -301,17 +321,22 @@ function tjBookDoc(T, bi) {
   const col = pal(ri), code = "ف" + toAr(ri + 1);
   const pgr = n => Array.isArray(n.p) ? "ص " + toAr(n.p[0]) + (n.p[1] && n.p[1] !== n.p[0] ? "–" + toAr(n.p[1]) : "") : n.p ? "ص " + toAr(n.p) : "";
   const fs = (r.c || []).filter(x => !x.g);
-  const evs = [], seen = new Set(); // صندوق أدلة واحد للباب بلا تكرار
-  (function walk(n) { (n.c || []).forEach(c => { if (c.g) (c.c || []).forEach(v => { const k = String(v.t || "").replace(/[\s\u064B-\u0652\u0670]/g, "").slice(0, 120); if (!seen.has(k)) { seen.add(k); evs.push(v); } }); else walk(c); }); })(r);
+  const evs = [], seen = new Set(); // صندوق أدلة واحد للباب بلا تكرار: عقد الآيات (﴿…﴾) ومجاميع الأدلة (g)
+  const pushEv = t => { const k = String(t || "").replace(/[\s\u064B-\u0652\u0670]/g, "").slice(0, 120); if (k && !seen.has(k)) { seen.add(k); evs.push({ t }); } };
+  (function walk(n) { (n.c || []).forEach(c => { const t = String(c.t || "").trim();
+    if (c.g) (c.c || []).forEach(v => pushEv(v.t));
+    else if (t[0] === "\ufd3e" || t[0] === "\ufd3f" || (t[0] === "\u00ab" && /\[.+\]/.test(t))) pushEv(t); // عقدة آية أو نص معزو لا يُعاد تحت كل فرع
+    else walk(c); }); })(r);
   const pages = [];
   pages.push(`<section class="pg"><div class="bkhd" style="background:${col}"><span>${code}</span><h1>${esc(r.t)}</h1><small>${pgr(r)}</small></div>
     <p class="bkidx"><b>في هذا الباب:</b> ${fs.map((f, i) => toAr(i + 1) + ". " + esc(f.t)).join(" — ")}</p>
-    ${tjMapSvg(r, fs, () => col, true)}
+    ${tjMapSvg(r, fs, () => col, true).replace("<svg ", '<svg class="mapW" ')}
+    ${tjMapSvgTall(r, fs, () => col, true)}
     ${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}<p class="ft">${esc(T.m.t)} • ${code}</p></section>`);
   fs.forEach((f, i) => {
     const sub = (f.c || []).filter(x => !x.g);
     pages.push(`<section class="pg"><div class="bksub" style="border-color:${col}"><span class="nm" style="background:${col}">${code}.${toAr(i + 1)}</span><h2>${esc(f.t)}</h2> <small>${pgr(f)}</small></div>
-      ${sub.length ? tjMapSvg(f, sub, () => TJP.lv[2], true) : ""}
+      ${sub.length ? tjMapSvg(f, sub, () => TJP.lv[2], true).replace("<svg ", '<svg class="mapW" ') + tjMapSvgTall(f, sub, () => TJP.lv[2], true) : ""}
       ${f.q ? `<p class="ct">«${esc(f.q)}»</p>` : ""}
       ${sub.filter(x => x.q).map(x => `<div class="qn"><b>${esc(x.t)}</b><p class="ct">«${esc(tjShort(x.q, 220))}»</p></div>`).join("")}
       <p class="ft">${esc(T.m.t)} • ${code}</p></section>`);
@@ -331,7 +356,12 @@ function tjBookDoc(T, bi) {
   .ev{margin:7px 0;font-size:11.5pt}.ev small{color:#6b7a75}
   svg{display:block;margin:6px auto;max-width:100%}
   .ft{font-size:9pt;color:#8a9892;text-align:center;margin-top:8px}
-  @media screen{body{background:#e9efec}.pg{max-width:820px;margin:0 auto 22px;background:#fff;padding:16px 14px;box-shadow:0 2px 10px #0001}}`;
+  .mapT{display:none}
+  @media screen and (max-width:720px){.mapW{display:none}.mapT{display:block}}
+  @media screen{body{background:#e9efec}.pg{max-width:820px;margin:0 auto 22px;background:#fff;padding:16px 14px;box-shadow:0 2px 10px #0001}}
+  @media screen and (max-width:720px){body{font-size:13.5pt;line-height:1.95}.pg{padding:12px 10px;margin-bottom:14px}
+   .bkhd{padding:16px 18px}.bkhd h1{font-size:21pt}.bkidx{font-size:12.5pt;padding:10px 14px}
+   .bksub h2{font-size:17pt}.ct{font-size:12.5pt;padding:10px 14px}.evbox{padding:12px 14px}.ev{font-size:12.5pt;margin:9px 0;line-height:1.9}}`;
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><base href="${location.origin}/"><title>${esc(r.t)} — ${esc(T.m.t)}</title><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${css}</style>${pages.join("")}</html>`;
 }
 function tjPrintDoc(T, size, mode, noprint, lv) {
