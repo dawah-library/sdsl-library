@@ -193,7 +193,7 @@ const VIDS = (() => {
   const ORDSTAT = { queued: "قيد الانتظار", rendering: "قيد التصيير", needs_audio: "بانتظار حصة الصوت (سيخرج صامتًا)", done: "اكتمل التصيير", failed: "تعذّر" };
   let QB = null;
   const qbank = async () => QB || (QB = await getj("data/video/quotes-bank.json", { items: [] }));
-  const STTABS = [["make", "🎬 الإنتاج (المعالج)"], ["modern", "✨ المحرر والمعاينة"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["motion", "القبسات والريل"], ["approve", "الاعتماد والنشر"]];
+  const STTABS = [["make", "🎬 الإنتاج (المعالج)"], ["gallery", "🗂 معرض القوالب"], ["modern", "✨ المحرر والمعاينة"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["motion", "القبسات والريل"], ["approve", "الاعتماد والنشر"]];
   // ===== القوالب الحديثة (طلب المدير ٥ ديسمبر ٢٠٢٦): motionkit.js — معاينة حية هي التصيير نفسه، وأوامر إلى data/motion/ لخط motion-studio.yml =====
   /* أصوات الاستوديو المعتمدة للمحرك (المالك 62769276): المصدر الوحيد هنا، يستعمله محرر القوالب ومعالج الإنتاج معًا */
   const MKVOICES = [["gemini:Iapetus", "Iapetus — صافٍ"], ["gemini:Sadaltager", "Sadaltager — عارف"], ["gemini:Despina", "Despina — ناعم (للطلائع)"], ["none", "بلا راوٍ (تعليق ومؤثرات فقط)"]];
@@ -294,11 +294,89 @@ const VIDS = (() => {
         f.elements.script.value = o.script || M.toText(o.scenes || []); f.elements.title.value = o.title || ""; if (o.style) f.elements.style.value = o.style; f.elements.skin.value = o.skin || "modern"; META = { kind: o.kind, src: o.src }; if (o.voice) f.elements.voice.value = o.voice;
         aspect = (o.aspects || ["9:16"])[0]; f.querySelectorAll("[name=asp]").forEach(c => c.checked = (o.aspects || ["9:16"]).includes(c.value)); tpl = o.tpl || tpl; preview(); f.scrollIntoView({ behavior: "smooth" }); toast("فُتح في المحرر؛ راجع ثم أصدر أمر التصيير."); } });
   }
+  // ===== معرض القوالب (الأولوية ٣ من مراجعة الاستوديو): محتوى ← قالب ← تكييف آلي ← معاينة قبل التصدير — كتالوج المصمم engine_spec v5 (T01-T12)؛ للإدارة فقط ولا ينشر شيئًا =====
+  const VTYPES = [["auto", "تلقائي — يُقدَّر من النص"], ["faida", "فائدة من كتاب"], ["ayah", "آية"], ["hadith", "حديث"], ["maqula", "مقولة لعالم"], ["tanbih", "تنبيه/مخطط"], ["audiobook", "كتاب صوتي (غلاف/مقدمة)"], ["majlis", "مجلس كتاب صوتي بنص متزامن"], ["scenes", "شرح متعدد المشاهد"]];
+  const VTPAL = { cream: "كريمي (البطاقة البيضاء)", night: "ليلي أزرق وذهبي", sage: "أخضر هادئ", sand: "رملي دافئ" };
+  const VTPAL2MK = { cream: "zumurrud", night: "layli", sage: "zumurrud", sand: "ramli" };
+  const VTCAT = [
+    { id: "T01", type: "faida", n: "فائدة من كتاب", pal: ["cream", "sage", "sand"], asp: "9:16", map: "M02" },
+    { id: "T02", type: "ayah", n: "آية", pal: ["night", "sage"], asp: "9:16", map: "M04" },
+    { id: "T03", type: "hadith", n: "حديث", pal: ["sand", "cream"], asp: "9:16", map: "M02" },
+    { id: "T04", type: "maqula", n: "مقولة لعالم", pal: ["night", "sand"], asp: "9:16", map: "M02", reqSrc: 1 },
+    { id: "T05", type: "tanbih", n: "تنبيه ومخطط", pal: ["sage", "cream", "night"], asp: "9:16", map: "M05" },
+    { id: "T06", type: "audiobook", n: "غلاف كتاب صوتي", pal: ["cream", "sage", "sand"], asp: "16:9", map: "M03" },
+    { id: "T07", type: "scenes", n: "شرح متعدد المشاهد", pal: ["cream", "night", "sand"], asp: "9:16", map: "M05" },
+    { id: "T08a", type: "majlis", n: "مجلس كتاب · كريمي", pal: ["cream"], asp: "16:9", books: 1 },
+    { id: "T08b", type: "majlis", n: "مجلس كتاب · كحلي", pal: ["night"], asp: "16:9", books: 1 },
+    { id: "T08c", type: "majlis", n: "مجلس كتاب · أخضر", pal: ["sage"], asp: "16:9", books: 1 },
+    { id: "T08d", type: "majlis", n: "مجلس كتاب · رملي", pal: ["sand"], asp: "16:9", books: 1 },
+    { id: "T09", type: "title", n: "عنوان (شعار + لوحة قطرية + كشف كلمات)", pal: ["night"], asp: "16:9", map: "M07" },
+    { id: "T10", type: "quote", n: "اقتباس (علامة اقتباس + عزو + حبيبة موضوع)", pal: ["night"], asp: "9:16", map: "M02", split: 110 },
+    { id: "T11", type: "promo", n: "إعلان (فسيفساء أغلفة + عنوان + دعوة)", pal: ["night"], asp: "16:9", map: "M07" },
+    { id: "T12", type: "story", n: "قصة (بطاقة مؤطرة + عنوان)", pal: ["night"], asp: "9:16", map: "M05", split: 110 }];
+  const VTBYTYPE = { faida: "T01", ayah: "T02", hadith: "T03", maqula: "T04", tanbih: "T05", audiobook: "T06", majlis: "T08a", scenes: "T07" };
+  const vtGuess = t => /^\s*[﴿﴾]/.test(t) || /سورة\s/.test(t) ? "ayah" : /ﷺ|رسول الله|حديث/.test(t) ? "hadith" : "faida";
+  const vtFit = n => n <= 40 ? "1.0" : n <= 80 ? "0.85" : n <= 120 ? "0.7" : "0.6";
+  const vtSlides = (t, lim) => { t = t.trim(); if (t.length <= lim) return [t]; const out = []; let cur = "";
+    t.split(/\s+/).forEach(w => { if ((cur + " " + w).trim().length > lim && cur) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); });
+    if (cur) out.push(cur); return out; };
+  function galleryView(head) {
+    view(head + `<style>.vtgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.vtgal figure{margin:0;cursor:pointer;border:2px solid transparent;border-radius:14px;padding:6px;background:var(--cd,#fff)}.vtgal figure.on{border-color:var(--ac,#0f3d33);box-shadow:0 0 0 2px rgba(15,61,51,.12)}.vtgal img{width:100%;border-radius:9px;display:block;aspect-ratio:9/13;object-fit:cover;object-position:top;background:#0d1f1a}.vtgal figcaption{font-size:.78rem;margin-top:6px}.vtgal figcaption b{display:block}.vtauto{display:flex;align-items:center;justify-content:center;aspect-ratio:9/13;border-radius:9px;background:linear-gradient(160deg,#0f3d33,#14213d);color:#e7bf55;font-size:2rem}.vtchip{display:inline-block;margin:3px 4px 0 0;padding:5px 10px;border-radius:99px;background:rgba(15,61,51,.08);font-size:.82rem}.vtchip b{color:var(--ac,#0f3d33)}</style>
+    <p class="mut">كتالوج قوالب الفيديو المعتمد تصميمه (T01–T12): اكتب المحتوى، اختر قالبًا أو اتركه «تلقائي»، راجع قرارات التكييف الآلي (اللوحة والمقاس والصوت وحجم الخط وتقسيم الشرائح)، ثم افتح <b>المعاينة في المحرر</b> — ما تراه هناك هو ما يُصيَّر حرفيًّا، ولا يُنشر شيء قبل «الاعتماد والنشر».</p>
+    <div class="card"><b>١) المحتوى</b>
+      <div class="row"><div style="flex:1"><label>نوع المحتوى</label><select name="vttype">${VTYPES.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
+      <div style="flex:1"><label>عنوان المقطع (اختياري)</label><input name="vttitle"></div></div>
+      <label>النص</label><textarea name="vttext" rows="4" spellcheck="false" placeholder="الصق الفائدة أو الآية أو الحديث أو المقولة هنا…"></textarea>
+      <label>العزو / المصدر (إلزامي للمقولة والحديث والفائدة)</label><input name="vtsrc" placeholder="مثل: الفوائد لابن القيم ص ١٤١"></div>
+    <b>٢) القالب</b><div class="vtgal"><figure data-vt="auto"><div class="vtauto">✨</div><figcaption><b>تلقائي</b><span class="mut">يختار القالب واللوحة والمقاس والصوت من نوع المحتوى</span></figcaption></figure>${VTCAT.map(t => `<figure data-vt="${t.id}"><img loading="lazy" src="assets/vt/thumb_${t.id}.jpg" alt=""><figcaption><b>${t.id} • ${esc(t.n)}</b><span class="mut">${t.pal.map(p => VTPAL[p]).join(" / ")} • ${t.asp}</span></figcaption></figure>`).join("")}</div>
+    <div class="card" style="margin-top:10px"><b>٣) التكييف الآلي</b> <span class="mut">— يُحدَّث مع كل حرف</span><div id="vtadapt" class="mut">اكتب نصًّا ليظهر التكييف.</div></div>
+    <div class="savebar"><button type="button" class="btn p" data-vtgo="1">٤) افتح المعاينة في المحرر</button> <span id="vtst" class="mut" role="status"></span> <a class="btn s" href="#/videos/studio?st=books" id="vtbooks" style="display:none">مجالس الكتب تُنتج من «فيديوهات الكتب» ‹</a></div>`);
+    const el = document.getElementById("app"), q = n => el.querySelector(`[name=${n}]`);
+    let sel = "auto";
+    const ctype = () => { const s2 = q("vttype"); if (!s2) return "faida"; const v = s2.value; return v === "auto" ? vtGuess(q("vttext").value) : v; };
+    const resolve = () => { const ct = ctype(); const t = sel === "auto" ? VTCAT.find(x => x.id === VTBYTYPE[ct]) : VTCAT.find(x => x.id === sel); return { ct, t }; };
+    const adapt = () => { const tx = q("vttext"), bx = el.querySelector("#vtadapt"); if (!tx || !bx) return; const txt = tx.value.trim(), src = q("vtsrc").value.trim(), { ct, t } = resolve(), box = bx;
+      if (!t) return;
+      const lim = t.split || 110, slides = vtSlides(txt, lim), chips = [];
+      chips.push(`<span class="vtchip">النوع: <b>${esc((VTYPES.find(x => x[0] === ct) || [])[1] || ct)}</b>${q("vttype").value === "auto" ? " (مُقدَّر)" : ""}</span>`);
+      chips.push(`<span class="vtchip">القالب: <b>${t.id} ${esc(t.n)}</b>${sel === "auto" ? " (تلقائي)" : ""}</span>`);
+      chips.push(`<span class="vtchip">اللوحة: <b>${VTPAL[t.pal[0]]}</b> (تتناوب بلا تكرار الأخير)</span>`);
+      chips.push(`<span class="vtchip">المقاس: <b>${t.asp}</b></span>`);
+      chips.push(`<span class="vtchip">الصوت: <b>${t.type === "majlis" ? "صوت الكتاب الموجود — لا توليد" : ct === "ayah" ? "يُقرأ التمهيد فقط ولا تُتلى الآية" : "تلقائي ← Iapetus"}</b></span>`);
+      if (txt) chips.push(`<span class="vtchip">حجم الخط: <b>${vtFit(txt.length)}</b> (${txt.length} حرفًا)</span>`);
+      if (slides.length > 1) chips.push(`<span class="vtchip">تقسيم: <b>${slides.length} شرائح</b> بحد ${lim} حرفًا للشريحة</span>`);
+      if (ct === "maqula" && !src) chips.push('<span class="vtchip" style="background:#fde8e8;color:#b42318">⚠ العزو إلزامي للمقولة</span>');
+      if ((ct === "faida" || ct === "hadith") && !src) chips.push('<span class="vtchip" style="background:#fde8e8;color:#b42318">⚠ لا يُنشر اقتباس بلا مصدر</span>');
+      if (ct === "ayah") chips.push('<span class="vtchip">نص الآية يُؤخذ من مصدر موثق عند التصيير</span>');
+      if (ct === "audiobook") chips.push('<span class="vtchip">الغلاف حقيقي من أغلفة المكتبة — لا يُصنع غلاف</span>');
+      box.innerHTML = chips.join("") || "اكتب نصًّا ليظهر التكييف.";
+      box.className = ""; el.querySelector("#vtbooks").style.display = t.books ? "" : "none"; };
+    const build = () => { const title = q("vttitle").value.trim(), txt = q("vttext").value.trim(), src = q("vtsrc").value.trim(), { ct, t } = resolve(), L = [];
+      const tn = title || t.n;
+      L.push(`@عنوان ${tn}`, `> ${tn}`, "");
+      if (ct === "ayah") { L.push(`@آية ${tn}`, `- ${txt}`, `! ${src || "[السورة: الرقم]"}`, ""); }
+      else if (ct === "tanbih") { L.push(`@نقاط ${tn}`, `> ${txt}`, ...txt.split(/[.!؟?\n]+/).map(x => x.trim()).filter(Boolean).map(x => "- " + x), src ? `! ${src}` : "", ""); }
+      else { const slides = vtSlides(txt, t.split || 110);
+        slides.forEach((s2, i) => { L.push(`@اقتباس ${tn}`, `> ${s2}`, `- «${s2}»`); if (i === slides.length - 1) L.push(`! ${src || "أضف العزو هنا"}`); L.push(""); }); }
+      L.push("@دعوة", "> زوروا مكتبة الدعوة", "! dawahlibrary.org");
+      return L.join("\n"); };
+    el.addEventListener("input", e => { if (e.target.name && /^vt/.test(e.target.name)) adapt(); });
+    el.addEventListener("click", e => { if (!q("vttext")) return; const f = e.target.closest("[data-vt]"); if (f) { sel = f.dataset.vt; el.querySelectorAll(".vtgal figure").forEach(x => x.classList.toggle("on", x === f)); adapt(); return; }
+      if (!e.target.closest("[data-vtgo]")) return; const { t } = resolve(), mst = el.querySelector("#vtst"); if (!t || !mst) return;
+      if (t.books) { mst.textContent = "المجالس تُنتج بصوت الكتاب الموجود من علامة «فيديوهات الكتب»."; return; }
+      const txt = q("vttext").value.trim(); if (!txt) { mst.textContent = "اكتب النص أولًا."; return; }
+      if ((ctype() === "maqula") && !q("vtsrc").value.trim()) { mst.textContent = "العزو إلزامي للمقولة."; return; }
+      const d = { kind: "vt:" + t.id, src: q("vtsrc").value.trim() || null, tpl: t.map, title: q("vttitle").value.trim(), script: build(), style: VTPAL2MK[t.pal[0]], aspects: [t.asp], voice: "gemini:Iapetus" };
+      try { sessionStorage.setItem("mkdraft", JSON.stringify(d)); } catch (x) { }
+      typeof go === "function" ? go("#/videos/studio?st=modern") : (location.hash = "#/videos/studio?st=modern"); });
+    adapt();
+  }
   async function studioView(q) {
     css();
     if (!adm()) { view('<p class="note">استوديو الموقع للإدارة وفريقها.</p>'); return; }
     const st = (q && q.st) || "make";
     const head = `<h2>🎛 استوديو الموقع</h2><p class="mut">ابدأ من «الإنتاج (المعالج)»: يجلب المحتوى من الموقع ويقودك خطوة خطوة حتى يفتح مسودتك في «المحرر والمعاينة»، فتصيّرها ثم تعتمدها من «الاعتماد والنشر». باقي العلامات مسارات متخصصة قائمة تعمل بالمحركات نفسها.</p><nav class="chips">${STTABS.map(([k, n]) => `<a class="chip${k === st ? " on" : ""}" href="#/videos/studio?st=${k}">${n}</a>`).join("")}</nav>`;
+    if (st === "gallery") return galleryView(head);
     if (st === "modern") return modernView(head);
     if (st === "make") { view(head + '<div id="vsx" class="mut">جارٍ تحميل معالج الإنتاج…</div>'); const el = document.getElementById("vsx");
       try { if (typeof MOTION === "undefined") await (window.__mkLoad = window.__mkLoad || loadScript("motionkit.js")); if (typeof VSTU === "undefined") await (window.__vsLoad = window.__vsLoad || loadScript("vstudio.js")); } catch (e) { el.textContent = "تعذر تحميل معالج الإنتاج."; return; }
