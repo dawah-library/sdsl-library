@@ -1,0 +1,1 @@
+{"workflow": "رحلة شرح السنة", "run": "47450899072", "at": "2026-12-05T00:04Z", "total": 24, "ok": 0, "by_model_status": {"gemini-3.7-flash|429": 3, "gemini-3.8-flash|429": 3, "gemini-3.5-flash|429": 3, "gemini-3.6-flash|429": 3, "gemini-flash-latest|429": 3, "gemini-3-flash-preview|429": 3, "gemini-flash-lite-latest|429": 3, "gemini-3.1-flash-lite|429": 3}}
