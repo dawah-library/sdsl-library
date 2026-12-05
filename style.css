@@ -2722,3 +2722,10 @@ body.mk-h .rd p.pq:has(.at){border-inline-start-color:var(--mka)}
 .rd p.bayt.ksm .s1,.rd p.bayt.ksm .s2{text-align-last:auto!important}
 /* خط المصحف من مستودع المكتبة نفسه: لا يتوقف على Google Fonts، فلا تتفكك كلمات الآيات بسبب خط بديل */
 @font-face{font-family:"AQL";src:url(fonts/amiri-quran-arabic.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+
+/* المصحف: الأزرار العائمة لا تغطي الآيات (الليلي في الشريط العلوي)، والباقي أصغر وباهت حتى اللمس، وهامش سفلي كافٍ */
+body.rt-mushaf #nightfab{display:none!important}
+body.rt-mushaf #musfab,body.rt-mushaf #musas,body.rt-mushaf #gdbtn{width:38px!important;height:38px!important;min-width:0;padding:0;opacity:.45;transition:opacity .2s}
+body.rt-mushaf #musfab:active,body.rt-mushaf #musas:active,body.rt-mushaf #gdbtn:active,body.rt-mushaf #musfab:focus-visible,body.rt-mushaf #musas:focus-visible,body.rt-mushaf #gdbtn:focus-visible{opacity:1}
+body.rt-mushaf #app{padding-bottom:110px}
+.mus-off{flex-wrap:wrap}.mus-off .btn{white-space:normal;max-width:100%;text-align:center;line-height:1.5}
