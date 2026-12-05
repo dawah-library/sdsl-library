@@ -179,6 +179,14 @@ const VIDS = (() => {
     ["bg", "الخلفية", [["auto", "تلقائي حسب موضع المشهد (الافتراضي)"], ["shelf", "رف الكتب"], ["hill", "التلة"], ["reader", "القارئ"]]],
     ["char", "الشخصية (للطلائع فقط؛ الصحابيات والكتب بلا شخصية — راوية فقط)", [["girl1", "فتاة ١"], ["girl2", "فتاة ٢"], ["girl3", "فتاة ٣"]]],
     ["charpose", "وضعية الشخصية", [["stand", "وقوف"], ["point", "إشارة"], ["joy", "ابتهاج"]]]];
+  // معرض القوالب (توجيه المالك 63161526 + engine_spec v5 template_catalog): رقم واسم ومصغّرة ومعاينة لكل قالب؛ T01–T06 معاينتها لقطة ثابتة مؤقتة تُستبدل بالاسم نفسه
+  const TPLCAT = [
+    ["T01", "faida", "فائدة من كتاب", ""], ["T02", "ayah", "آية", ""], ["T03", "hadith", "حديث", ""],
+    ["T04", "maqula", "مقولة لعالم", ""], ["T05", "tanbih", "تنبيه ومخطط", ""], ["T06", "audiobook", "غلاف كتاب صوتي", ""],
+    ["T07", "scenes", "شرح متعدد المشاهد", ""],
+    ["T08a", "majlis", "مجلس كتاب · كريمي", "cream"], ["T08b", "majlis", "مجلس كتاب · كحلي", "night"],
+    ["T08c", "majlis", "مجلس كتاب · أخضر", "sage"], ["T08d", "majlis", "مجلس كتاب · رملي", "sand"]];
+  const TPLIMG = n => "assets/tpl/thumb_" + n + ".png", TPLVID = n => "assets/tpl/preview_" + n + ".mp4";
   const SIZES = { both: ["1080x1920", "1920x1080"], "9:16": ["1080x1920"], "16:9": ["1920x1080"], "1:1": ["1080x1080"], all: ["1080x1920", "1080x1080", "1920x1080"] };
   const ORDSTAT = { queued: "قيد الانتظار", rendering: "قيد التصيير", needs_audio: "بانتظار حصة الصوت (سيخرج صامتًا)", done: "اكتمل التصيير", failed: "تعذّر" };
   let QB = null;
@@ -205,7 +213,7 @@ const VIDS = (() => {
     <form data-form="vorder"><div class="card"><b>١) النص</b>
      <label>من بنك القبسات الموثقة</label><select name="quote"><option value="">— نص حر —</option>${qb.map((x, i) => `<option value="${i}">${esc((x["النص"] || "").slice(0, 60))}… — ${esc(x["القائل"] || "")} (${esc(x["الكتاب"] || "")} ${esc(x["الصفحة"] || "")})</option>`).join("")}</select>
      <div id="vqinfo" class="mut" style="margin:6px 0"></div>
-     <label>أو نص حر (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3"></textarea>
+     <label>أو الصق نصًّا منسوخًا هنا (يحمل علامة «يدوي»)</label><textarea name="freetext" rows="3" placeholder="الصق النص المنسوخ ليُولَّد عليه الفيديو"></textarea>
      <div class="row"><div><label>عزو النص الحر: الكتاب *</label><input name="sbook"></div><div><label>المؤلف *</label><input name="sauthor"></div><div><label>المحقق</label><input name="seditor"></div><div><label>الدار والطبعة</label><input name="spub"></div><div><label>الصفحة *</label><input name="spage" placeholder="ج2 ص109"></div></div>
      <p class="mut">النص الحر بلا عزو كامل (كتاب ومؤلف وصفحة) يُرفض إنتاجه عند خط الموشن — الحرفية والعزو شرط.</p></div>
     <div class="card"><b>٢) الطبقات</b> <button type="button" class="btn s" data-act="vauto">✨ حسب إبداع الموقع</button>
@@ -216,6 +224,9 @@ const VIDS = (() => {
      <div><label>اللوحة اللونية</label><select name="epal"><option value="">تلقائي حسب النوع</option><option value="cream">كريمي</option><option value="night">ليلي أزرق وذهبي</option><option value="sage">أخضر هادئ</option><option value="sand">رملي دافئ</option></select></div>
      <div><label>صوت المحرك <small class="mut">الأصوات الثلاثة المعتمدة للمحرك</small></label><select name="evoice"><option value="">تلقائي بالتناوب</option><option value="Iapetus">Iapetus</option><option value="Sadaltager">Sadaltager</option><option value="Despina">Despina</option></select></div></div>
      <div><label>المقاس</label><select name="esize"><option value="">تلقائي حسب النوع</option><option value="9:16">عمودي ٩:١٦</option><option value="16:9">أفقي ١٦:٩</option><option value="1:1">مربع ١:١</option></select></div></div>
+     <label>القالب بالرقم والاسم والمعاينة (تلقائي إن لم تختر)</label>
+     <div class="tplrow" id="vtpl"></div><input type="hidden" name="etpl"><div id="vtplprev"></div>
+     <div class="row"><div><label>اسم الكتاب</label><input name="ebook" placeholder="مثل: تمام المنة بالرد على أعداء السنة"></div><div><label>رقم الصفحة</label><input name="epage" type="number" min="1" style="width:90px"></div><div><label>الفصل/المجلس/الموضوع</label><input name="etopic" placeholder="مثل: المجلس الأول"></div></div>
      <p class="mut">المساران (63069472): <b>آلي</b> — اترك كل شيء «تلقائي» فيختار المحرك القالب من تصنيف المحتوى؛ <b>يدوي</b> — اختر الكتاب/الفصل/المجلس/الاقتباس/الموضوع في بطاقة النص ثم النوع والمقاس واللوحة هنا.</p>
      <details><summary>خانة التصنيف ← القالب الافتراضي والمقاسات</summary><div class="mglist" id="vemap"></div></details>
      <p class="mut">القالب auto دائمًا: المحرك يختار اللوحة والتوقيت بالتناوب دون تكرار. يُحظر فيه: أصوات Edge، تلاوة قرآن مصنّعة (تُقرأ مقدمة الآية فقط ولا تُتلى)، أغلفة مختلقة، اقتباس بلا نسب (شيخ وكتاب وصفحة).</p></div>
@@ -224,6 +235,7 @@ const VIDS = (() => {
     <h3>الأوامر السابقة</h3><div class="mglist">${orows.join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
     <p><a href="#/videos">← ركن الفيديوهات القصيرة</a></p>`);
     const vem = document.getElementById("vemap"); if (vem) { const ESZ = { faida: "٩:١٦", ayah: "٩:١٦", hadith: "٩:١٦", maqula: "٩:١٦", tanbih: "٩:١٦", audiobook: "١٦:٩", majlis: "١٦:٩", scenes: "٩:١٦" }, ETP = { faida: "بطاقة (نمط ١)", ayah: "بطاقة (نمط ١)", hadith: "بطاقة (نمط ١)", maqula: "بطاقة (نمط ١)", tanbih: "بطاقة (نمط ١)", scenes: "مشاهد (نمط ٢)", audiobook: "غلاف الكتاب", majlis: "غلاف الكتاب" };
+      const vt = document.getElementById("vtpl"); if (vt) vt.innerHTML = TPLCAT.map(([n, ty, nm]) => `<figure class="tplcard" data-act="etplsel" data-n="${n}" data-t="${ty}"><img loading="lazy" src="${TPLIMG(n)}" alt="${nm}"><figcaption><b class="tplnum">${n}</b> ${nm}</figcaption></figure>`).join("");
       vem.innerHTML = [["فائدة/فوائد علمية", "faida"], ["آية/تفسير", "ayah"], ["حديث", "hadith"], ["مقولة لعالم", "maqula"], ["تنبيه/مخطط/جدول", "tanbih"], ["كتاب صوتي (غلاف/مقدمة)", "audiobook"], ["كتاب صوتي كامل أو مجلس", "majlis"], ["شرح متعدد المشاهد", "scenes"]].map(([c, t]) => `<div class="mgrow"><span class="mgt"><b>${c}</b><br><span class="mut">${ETP[t]} • ${ESZ[t]}</span></span></div>`).join(""); }
   }
   // صيغة الأمر المتفق عليها مع خط الموشن: data/video-orders/<id>.json — {"id","kind":"quote","quote":{…},"sizes","voice","bg","mode","char","sfx"} (+ theme/brand/tts_mode/transition تمريرات اختيارية)
@@ -239,8 +251,11 @@ const VIDS = (() => {
     if (v("brand")) cmd.brand = v("brand");
     if (v("bg")) cmd.bg = v("bg");
     // واجهة محرك وكيل التصميم (engine_spec v1): الاستوديو يكتب order.engine فقط ولا يعيد منطق القوالب
-    const em = v("ect") || v("epal") || v("evoice") || v("esize");  // engine_spec v4: يدوي حين يُضبط أي حقل، وإلا آلي (التصنيف يحدد القالب)
-    cmd.engine = { content_type: v("ect") || (cmd.quote ? "maqula" : "faida"), template: "auto", palette: v("epal") || "auto", voice: v("evoice") || "auto", size: v("esize") || "auto", mode: em ? "manual" : "auto" };
+    const em = v("ect") || v("epal") || v("evoice") || v("esize") || v("etpl");  // engine_spec v4: يدوي حين يُضبط أي حقل، وإلا آلي (التصنيف يحدد القالب)
+    cmd.engine = { content_type: v("ect") || (cmd.quote ? "maqula" : "faida"), template: v("etpl") || "auto", palette: v("epal") || "auto", voice: v("evoice") || "auto", size: v("esize") || "auto", mode: em ? "manual" : "auto" };
+    if (v("ebook").trim()) cmd.engine.book = v("ebook").trim();
+    if (v("epage")) cmd.engine.page = +v("epage");
+    if (v("etopic").trim()) cmd.engine.topic = v("etopic").trim();
     return cmd;
   };
   document.addEventListener("change", e => {
@@ -256,8 +271,18 @@ const VIDS = (() => {
       GH.editJSON("data/video/_list.json", o => { const v = o[el.dataset.b] && o[el.dataset.b][+el.dataset.k]; if (v) { v.plat = 1; v.platWhy = why.trim(); v.platAt = new Date().toISOString(); v.platBy = (typeof who === "function" ? who() : {}).role || ""; } return o; }, "فيديو: ترشيح للمنصات").then(() => { LIST = null; route(); }).catch(x => { el.disabled = false; toast("تعذّر: " + (x.message || x)); }); }
     if (el.dataset.act === "vunplat") { el.disabled = true;
       GH.editJSON("data/video/_list.json", o => { const v = o[el.dataset.b] && o[el.dataset.b][+el.dataset.k]; if (v) { delete v.plat; delete v.platWhy; delete v.platAt; delete v.platBy; } return o; }, "فيديو: إلغاء ترشيح المنصات").then(() => { LIST = null; route(); }).catch(x => { el.disabled = false; toast("تعذّر: " + (x.message || x)); }); }
+    if (el.dataset.act === "etplsel") { const f = el.closest("[data-form=vorder]"); if (!f) return;
+      const n = el.dataset.n, cur = f.elements.etpl.value, on = cur !== n;
+      f.querySelectorAll(".tplcard").forEach(c => c.classList.toggle("on", on && c === el));
+      f.elements.etpl.value = on ? n : "";
+      if (on) { const tp = TPLCAT.find(x => x[0] === n); if (tp) { if (f.elements.ect) f.elements.ect.value = tp[1]; if (tp[2] && f.elements.epal) f.elements.epal.value = tp[2]; } }
+      const pv = document.getElementById("vtplprev");
+      if (pv) pv.innerHTML = on ? `<video src="${TPLVID(n)}" poster="${TPLIMG(n)}" controls muted loop autoplay playsinline style="width:100%;max-width:340px;border-radius:12px;margin-top:6px"></video><p class="mut">معاينة صامتة للقالب ${n} (T01–T06 لقطة ثابتة مؤقتة).</p>` : "";
+      const sp = document.getElementById("vspec"); if (sp) sp.textContent = JSON.stringify(specOf(f), null, 1);
+      return; }
     if (el.dataset.act === "vauto") { const f = el.closest("[data-form=vorder]"); if (!f) return;
       LAYERS.forEach(([k]) => { if (f.elements[k]) f.elements[k].value = ""; });
+      if (f.elements.etpl) f.elements.etpl.value = ""; f.querySelectorAll(".tplcard").forEach(c => c.classList.remove("on")); const pv2 = document.getElementById("vtplprev"); if (pv2) pv2.innerHTML = "";
       f.dispatchEvent(new Event("change", { bubbles: true })); toast("كل الطبقات على «تلقائي»: قالب الموشن يقرر من نص القبس (قص الأسطر، المشاهد، الخلفيات، بطاقة المصدر)."); }
   });
   document.addEventListener("submit", async e => {
