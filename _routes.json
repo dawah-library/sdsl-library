@@ -42,12 +42,14 @@
   "/docx.js",
   "/ds.css",
   "/early.js",
+  "/ed.png",
   "/eds.js",
   "/eleven.js",
   "/export.js",
   "/favicon.ico",
   "/fbin.js",
   "/fmt.js",
+  "/gal.png",
   "/groups.js",
   "/guide.js",
   "/hadith.js",
@@ -68,6 +70,7 @@
   "/mawsua.js",
   "/misbar.js",
   "/mods.js",
+  "/motionkit.js",
   "/mushaf.js",
   "/mutun.js",
   "/nightfab.js",
@@ -99,9 +102,6 @@
   "/study.js",
   "/style.css",
   "/support.js",
-  "/sw.js",
-  "/takhrij.js",
-  "/tala.js",
-  "/talahifz.js"
+  "/takhrij.js"
  ]
 }

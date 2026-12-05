@@ -160,6 +160,9 @@
 /mods.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/motionkit.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /mushaf.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -290,6 +293,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /voice.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/vstudio.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /welcome.js
