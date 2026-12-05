@@ -2032,15 +2032,15 @@ const Pager={idx:-1,dir:0,t:null,
 /* رجوع بالسحب من الحافة اليمنى في الصفحات الداخلية (RTL كرجوع iOS): لا يعمل في الرئيسية ولا الأقسام ذات سحب التنقل
    ولا القارئ (له سحب تقليب)، ويبدأ فقط من آخر 24px يمينًا وباتجاه اليسار فلا يزاحم المحتوى. */
 (function swipeBack(){let s=null;const W=()=>innerWidth;
- const blocked=t=>{if(t.closest("input,textarea,select,dialog,.sheet,.pdfv,canvas,[data-noswipe]"))return true;
+ const blocked=t=>{if(!t||!t.closest)return false;if(t.closest("input,textarea,select,dialog,.sheet,.pdfv,canvas,[data-noswipe]"))return true;
   for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==="auto"||o==="scroll")return true}}return false};
  document.addEventListener("touchstart",e=>{s=null;if(e.touches.length!==1)return;
   if(document.body.classList.contains("reading")||(typeof Pager!=="undefined"&&Pager.idx>=0))return;
   if(parse().p.length===0)return;const t=e.touches[0];
   if(t.clientX<W()-24||blocked(e.target)||String(getSelection()).trim())return;
   s={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
- document.addEventListener("touchend",e=>{if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;s=null;
-  if(dx<-70&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t<900&&typeof NAV!=="undefined")NAV.back()},{passive:true})})();
+ document.addEventListener("touchend",e=>{if(!s)return;const st=s;s=null;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+  if(dx<-70&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st.t<900&&typeof NAV!=="undefined")NAV.back()},{passive:true})})();
 
 /* ---------- الشريط والتوجيه والأحداث ---------- */
 function renderTicker(){const t=$("#ticker");if(t){t.hidden=true;return}const key=b=>(b.added||"")+"|"+(b.date||""),top=l=>l.filter(b=>!b.demo).sort((x,y)=>key(y).localeCompare(key(x))),ta=top(lib.books.filter(b=>kindOf(b)!=="book")).slice(0,8),tb=top(BOOKS()).slice(0,8),n=[];
