@@ -1,12 +1,13 @@
 {
- "v": 1,
- "at": "2026-12-04T02:17:06.000Z",
+ "v": 2,
+ "at": "2026-12-05T12:02:00.000Z",
  "by": "agent",
  "s": {
   "translate": false,
   "i18n": false,
   "ask_review": false,
   "auto_gen": false,
-  "ask": false
+  "ask": false,
+  "gemini": false
  }
 }
