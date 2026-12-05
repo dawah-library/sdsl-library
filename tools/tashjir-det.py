@@ -130,17 +130,17 @@ def main():
         import time, urllib.request, urllib.error
         if key in cache: return cache[key]
         if not os.environ.get("GROQ_KEY"): return None
-        cs = cs[:60]; want = max(3, min(8, len(cs) // 7))
-        prompt = ("فيما يلي جمل مرقمة من قسم في كتاب علمي. اختر من الجمل ما لا يزيد عن %d جمل هي أهم مسائل القسم العلمية (تعريف أو حكم أو قاعدة أو خلاف أو شرط أو تنبيه) كما وردت حرفيًا، مرتبة بحسب ورودها، ولا تختر جملة تافهة أو انتقالية. أجب JSON فقط: {\"pts\":[{\"i\":رقم الجملة,\"k\":\"تعريف|حكم|قاعدة|خلاف|شرط|تنبيه|فائدة\"}]}\n" % want) + "\n".join("%d. %s" % (i, c[0]) for i, c in enumerate(cs))
+        cs = cs[:32]; want = max(3, min(8, len(cs) // 7))
+        prompt = ("فيما يلي جمل مرقمة من قسم في كتاب علمي. اختر من الجمل ما لا يزيد عن %d جمل هي أهم مسائل القسم العلمية (تعريف أو حكم أو قاعدة أو خلاف أو شرط أو تنبيه) كما وردت حرفيًا، مرتبة بحسب ورودها، ولا تختر جملة تافهة أو انتقالية. أجب JSON فقط: {\"pts\":[{\"i\":رقم الجملة,\"k\":\"تعريف|حكم|قاعدة|خلاف|شرط|تنبيه|فائدة\"}]}\n" % want) + "\n".join("%d. %s" % (i, " ".join(c[0].split()[:38])) for i, c in enumerate(cs))
         for att in range(6):
             try:
-                rq = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps({"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}, "temperature": 0}).encode(), headers={"Authorization": "Bearer " + os.environ["GROQ_KEY"], "Content-Type": "application/json", "User-Agent": "curl/8"})
+                rq = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps({"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}, "temperature": 0, "reasoning_effort": "low", "max_completion_tokens": 900}).encode(), headers={"Authorization": "Bearer " + os.environ["GROQ_KEY"], "Content-Type": "application/json", "User-Agent": "curl/8"})
                 r = json.loads(urllib.request.urlopen(rq, timeout=90).read()); c = json.loads(r["choices"][0]["message"]["content"])["pts"]
                 res = [[int(x["i"]), x["k"]] for x in c if isinstance(x.get("i"), int) and 0 <= x["i"] < len(cs) and x.get("k") in ("تعريف", "حكم", "قاعدة", "خلاف", "شرط", "تنبيه", "فائدة")]
-                cache[key] = sorted(res); json.dump(cache, open(CACHE, "w"), ensure_ascii=False); time.sleep(8); return cache[key]
+                cache[key] = sorted(res); json.dump(cache, open(CACHE, "w"), ensure_ascii=False); time.sleep(22); return cache[key]
             except urllib.error.HTTPError as e:
-                time.sleep(25 if e.code == 429 else 5)
-            except Exception: time.sleep(5)
+                print('pts http', e.code, flush=True); time.sleep(25 if e.code == 429 else 5)
+            except Exception as e: print('pts err', str(e)[:80], flush=True); time.sleep(5)
         return None
     def points(n):
         cs = cands(n)
