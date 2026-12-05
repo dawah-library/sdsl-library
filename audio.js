@@ -249,7 +249,7 @@ function radioPos(ch) {
 function radioNextHtml(ch) {
   const { i, off } = radioPos(ch); let t = Date.now() + (ch.items[i].d - off) * 1000; const out = [];
   let lastB = ch.items[i].bid, lastT = Date.now();
-  for (let k = i + 1; k < ch.items.length + i && out.length < 6; k++) { const it = ch.items[k % ch.items.length]; if (it.bid !== lastB || t - lastT >= 600e3) { lastB = it.bid; lastT = t; const b = B(it.bid); out.push(`<li><b>${new Date(t).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}</b> ${it.title ? esc(it.bid === "_q" ? "📖 " + it.title.replace(/ — .*/, "") + " — " + (it.title.split(" — ")[1] || "") : it.title) : esc(b ? b.setTitle || b.title : it.bid) + ` <span class="mut">${esc((b && PL(b, it.p - 1)) || "ص " + toAr(it.p))}</span>`}</li>`); } t += it.d * 1000; }
+  for (let k = i + 1; k < ch.items.length + i && out.length < 6; k++) { const it = ch.items[k % ch.items.length]; if (it.bid === "_clip" && !/^أذان/.test(it.title || "")) { t += it.d * 1000; continue; } /* فواصل «ونتابع» لا تُعدّ فقرة في القائمة */ if (it.bid !== lastB || t - lastT >= 600e3) { lastB = it.bid; lastT = t; const b = B(it.bid); out.push(`<li><b>${new Date(t).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}</b> ${it.title ? esc(it.bid === "_q" ? "📖 " + it.title.replace(/ — .*/, "") + " — " + (it.title.split(" — ")[1] || "") : it.title) : esc(b ? b.setTitle || b.title : it.bid) + ` <span class="mut">${esc((b && PL(b, it.p - 1)) || "ص " + toAr(it.p))}</span>`}</li>`); } t += it.d * 1000; }
   return out.length ? `<h4>التالي في ${esc(ch.n)}</h4><ul class="rnext">${out.join("")}</ul>` : "";
 }
 
