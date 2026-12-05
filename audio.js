@@ -503,7 +503,7 @@ document.addEventListener("click", async e => {
       await GH.editJSON("data/audio/_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(i => i.id !== id || i.rec); o.items.unshift({ id, del: 1, redo: redo ? 1 : 0 }); return o; }, (redo ? "صوتيات: حذف وإعادة تسجيل «" : "صوتيات: حذف «") + t + "»");
       toast(redo ? "طُلب الحذف وإعادة التسجيل؛ يُنفَّذ في الجولة القادمة." : "طُلب الحذف؛ يُنفَّذ في الجولة القادمة."); return;
     }
-    if (a === "applay") { await AP.playBook(el.dataset.id, +el.dataset.p || 1, +el.dataset.t || 0); }
+    if (a === "applay") { await AP.playBook(el.dataset.id, +el.dataset.p || 1, +el.dataset.t || 0); try { if (typeof closeSheet === "function") closeSheet(); } catch (x) { } }
     else if (a === "aprec") AP.playRec(el.dataset.id, +el.dataset.k);
     else if (a === "aptoggle") AP.toggle();
     else if (a === "apnext") AP.next(); else if (a === "apprev") AP.prev();
