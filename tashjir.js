@@ -299,9 +299,10 @@ function tjMapSvg(c, kids, colr, subs) {
 // خريطة دائرية بكبسولات ملونة مرقمة حول مركز دائري (مراجع المالك 64999977–64999986): عمودا يمين ويسار بلا تراكب، أرقام على الموصلات، تدرج لوني، خلفية نظيفة
 function tjMapSvgCircle(c, kids, colr, subs) {
   kids = kids || []; if (!kids.length) return "";
-  const W = 1000, KW = 300, MR = 40;
-  const caps = (k, i) => { let tl = tjLines(k.t, 15); if (tl.length > 2) tl = [tl[0], tl[1] + "…"]; tl = tl.slice(0, 2); const sb = subs ? (k.c || []).filter(x => !x.g).slice(0, 3) : [];
-    return { i, tl, sb, col: colr(i), h: 48 + (tl.length - 1) * 30 + (sb.length ? 8 : 0) + sb.length * 25 }; };
+  const W = 1000, KW = 320, MR = 30;
+  const caps = (k, i) => { let tl = tjLines(k.t, 16); if (tl.length > 2) tl = [tl[0], tl[1] + "…"]; tl = tl.slice(0, 2); const sb = subs ? (k.c || []).filter(x => !x.g).slice(0, 3) : [];
+    const h = sb.length ? 32 + (tl.length - 1) * 32 + 30 + (sb.length - 1) * 27 + 14 : 32 + (tl.length - 1) * 32 + 16;
+    return { i, tl, sb, col: colr(i), h }; };
   const split = Math.ceil(kids.length / 2), RC = kids.slice(0, split).map((k, i) => caps(k, i)), LC = kids.slice(split).map((k, i) => caps(k, split + i));
   const colH = arr => arr.reduce((a, x) => a + x.h, 0) + (arr.length - 1) * 16;
   const H = Math.max(430, colH(RC), colH(LC)) + 60, cx = W / 2, cy = H / 2;
@@ -312,8 +313,8 @@ function tjMapSvgCircle(c, kids, colr, subs) {
       s += `<path d="M${sx} ${cy} C ${sx + (isRight ? 110 : -110)} ${cy}, ${ex + (isRight ? -70 : 70)} ${ey}, ${ex} ${ey}" fill="none" stroke="#b9c6c0" stroke-width="2.5"/>`;
       s += `<rect x="${x}" y="${y}" width="${KW}" height="${cp.h}" rx="16" fill="${cp.col}"/>`;
       s += `<circle cx="${ex}" cy="${ey}" r="18" fill="#fff" stroke="${cp.col}" stroke-width="2.5"/><text x="${ex}" y="${ey + 8}" text-anchor="middle" fill="${cp.col}" font-size="22" font-weight="700">${toAr(cp.i + 1)}</text>`;
-      cp.tl.forEach((t, j) => s += `<text x="${x + KW / 2}" y="${y + 36 + j * 30}" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">${esc(t)}</text>`);
-      cp.sb.forEach((z, j) => s += `<text x="${x + KW - 16}" y="${y + 42 + (cp.tl.length - 1) * 30 + j * 25}" text-anchor="start" fill="#ffffffdd" font-size="18">• ${esc(tjShort(z.t, 26))}</text>`);
+      cp.tl.forEach((t, j) => s += `<text x="${x + KW / 2}" y="${y + 34 + j * 32}" text-anchor="middle" fill="#fff" font-size="27" font-weight="700">${esc(t)}</text>`);
+      cp.sb.forEach((z, j) => s += `<text x="${x + KW - 16}" y="${y + 34 + (cp.tl.length - 1) * 32 + 30 + j * 27}" text-anchor="start" fill="#ffffffdd" font-size="20">• ${esc(tjShort(z.t, 27))}</text>`);
       y += cp.h + 16; }); };
   place(RC, true); place(LC, false);
   let rt = tjLines(c.t, 10); if (rt.length > 3) rt = [rt[0], rt[1], rt[2] + "…"]; rt = rt.slice(0, 3);
@@ -336,10 +337,10 @@ function tjPrintDoc(T, size, mode, noprint, lv) {
   const legend = `<div class="lg"><i style="background:#0f5c4d"></i>رأس الباب <i style="background:#1f5f70"></i>عنوان الباب <i style="background:#3c7a3b"></i>عنوان رئيسي <i style="background:#8a5a2b"></i>فرعي <i style="background:#6b4fa3"></i>مضمون ودليل</div>`;
   pages.push(`<section class="pg cover"><h1>${esc(T.m.t)}</h1><p>${esc(T.m.a || "")}</p><h2>الخريطة العامة للكتاب</h2>${tjMapSvg({ t: T.m.t }, roots.map((r, i) => Object.assign({}, r, { t: code(i) + " · " + r.t })), pal, false)}${slides ? "" : `<table class="idx"><tr><th>الرمز</th><th>الفرع</th><th>صفحات الكتاب</th></tr>${roots.map((r, i) => `<tr><td><b style="color:${pal(i)}">${code(i)}</b></td><td>${esc(r.t)}</td><td>${pgr(r)}</td></tr>`).join("")}</table><p class="mut">امسح رمز QR في رأس أي صفحة لفتح فرعها في النسخة التفاعلية.</p>`}<p class="ft">${esc(SITENAME)} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
   const radPages = (r, i) => {
-    pages.push(`<section class="pg" id="r${i}">${qrb(i)}<h2 style="color:${pal(i)}">${code(i)} · ${esc(r.t)} <small>${pgr(r)}</small></h2>${tjMapSvgCircle(r, r.c.filter(x => !x.g), j => pal(i), true)}<p class="ft">${esc(T.m.t)} • خريطة الباب</p></section>`);
+    pages.push(`<section class="pg" id="r${i}">${qrb(i)}<h2 style="color:${pal(i)};margin:0">${code(i)} · ${esc(r.t)}</h2><p class="pgnum">${pgr(r)}</p>${tjMapSvgCircle(r, r.c.filter(x => !x.g), j => pal(i), true)}<p class="ft">${esc(T.m.t)} • خريطة الباب</p></section>`);
     r.c.filter(x => !x.g && (x.c || []).filter(y => !y.g).length).forEach(f => pages.push(`<section class="pg"><h3 style="color:${pal(i)}">${esc(r.t)} ◂ ${esc(f.t)} <small>${pgr(f)}</small></h3>${tjMapSvgCircle(f, f.c.filter(x => !x.g), j => TJP.lv[2 + (j % 2) * 1], true)}${f.q ? `<p class="ct">«${esc(f.q)}»</p>` : ""}<p class="ft">${esc(T.m.t)} • تفصيل الفصل</p></section>`));
   };
-  const mmPage = (r, i) => pages.push(`<section class="pg" id="r${i}">${qrb(i)}<h2 style="color:${pal(i)}">${code(i)} · ${esc(r.t)} <small>${pgr(r)}</small></h2>${tjMapSvgCircle(r, r.c.filter(x => !x.g), j => pal(i), true)}${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}<p class="ft">${esc(T.m.t)} • خريطة ذهنية للباب</p></section>`);
+  const mmPage = (r, i) => pages.push(`<section class="pg" id="r${i}">${qrb(i)}<h2 style="color:${pal(i)};margin:0">${code(i)} · ${esc(r.t)}</h2><p class="pgnum">${pgr(r)}</p>${tjMapSvgCircle(r, r.c.filter(x => !x.g), j => pal(i), true)}${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}<p class="ft">${esc(T.m.t)} • خريطة ذهنية للباب</p></section>`);
   const IGIC = ["📖", "✨", "📜", "🌿", "🔖"]; // نمط «اللوحة البيانية»: إنفوجرافيك عصري بخط زمني مرقم وأيقونات (65001226)
   const igPages = (r, i) => { const fs = (r.c || []).filter(x => !x.g), col = pal(i);
     for (let k = 0; k < Math.max(1, fs.length); k += 4) { const pt = fs.slice(k, k + 4);
@@ -372,7 +373,7 @@ function tjPrintDoc(T, size, mode, noprint, lv) {
   .ct{color:#4b3f86;background:#f4f1fa;border-radius:8px;padding:4px 10px;margin:3px 0;font-size:.92em}.cs,.ev{font-size:.92em;color:#5b6b66;margin:2px 0}.ev{color:#4b3f86;background:#faf7ee;border-radius:6px;padding:3px 8px}
   .lg{font-size:.75em;margin:4px 0 8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 8px 0 3px;vertical-align:middle}.ft{position:${slides ? "absolute" : "static"};bottom:4mm;font-size:.7em;color:#8a9892;text-align:center;width:100%}
   .sl ul{list-style:none;padding:0;margin:6px 0;font-size:1.05em}.sl li{margin:8px 0;padding:6px 12px;background:#f7faf8;border-inline-start:5px solid #3c7a3b;border-radius:8px}.sl ul.big li{font-size:1.25em}.sl .ct{font-size:.85em}
-  .ig{background:#fbfcfb}.igband{border-radius:16px;padding:14px 18px;color:#fff;margin-bottom:14px}.igband h1{margin:0}.igband small{opacity:.85}
+  .pgnum{color:#8a9892;font-size:.85em;margin:2px 0 8px}.ig{background:#fbfcfb}.igband{border-radius:16px;padding:14px 18px;color:#fff;margin-bottom:14px}.igband h1{margin:0;color:#fff}.igband small{opacity:.92;color:#fff}
   .igt{border-inline-start:4px dashed #cfe0d8;margin-inline-start:16px;padding-inline-start:16px;display:flex;flex-direction:column;gap:14px}
   .igitem{position:relative;break-inside:avoid}.ign{position:absolute;inset-inline-start:-38px;top:8px;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.05em;border:3px solid #fff;box-shadow:0 0 0 2px var(--c)}
   .igcard{border:2.5px solid;border-radius:14px;padding:8px 14px}.igcard h3{margin:0 0 4px;font-size:1.15em}.igcard ul{margin:2px 0;padding-inline-start:18px;font-size:.92em}.igcard .ct{font-size:.9em}`;
