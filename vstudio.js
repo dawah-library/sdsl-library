@@ -35,7 +35,7 @@ const VSTU = (() => {
     { k: "topic", i: "🗂", n: "موضوع من كتاب", d: "باب أو فصل من الفهرس: خطاف وعنوان واقتباس وقراءة؛ أو اطلب الإبداع ليُلخَّص من نصه.", src: ["book"], skin: "modern", style: "fayruzi", asp: "9:16", sec: "durus" },
     { k: "service", i: "📣", n: "إعلان خدمة في الموقع", d: "محادثة وإشعار ومزايا ودعوة، لخدمة أو قسم من أقسام الموقع.", src: ["service"], skin: "modern", style: "azraq", asp: "9:16", sec: "muna" },
     { k: "tala", i: "🌱", n: "للطلائع", d: "جمل قصيرة وأسئلة ونقاط مرقمة بألوان مرحة، بلا شخصيات مصورة.", src: ["free"], skin: "modern", style: "talaea", asp: "9:16", sec: "cartoon" }];
-  const VOICES = [["gemini:Charon", "Charon — رخيم هادئ"], ["gemini:Orus", "Orus — رصين"], ["gemini:Iapetus", "Iapetus — واضح"], ["gemini:Sadaltager", "Sadaltager — دافئ"], ["gemini:Despina", "Despina — للطلائع"], ["none", "بلا راوٍ"]];
+  const VOICES = ctx => ctx.voices || [["gemini:Iapetus", "Iapetus"], ["gemini:Sadaltager", "Sadaltager"], ["gemini:Despina", "Despina"], ["none", "بلا راوٍ"]]; /* المصدر videos.js (المالك 62769276) */
   const opt = (a, sel) => a.map(([v, n]) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(n)}</option>`).join("");
 
   // ———— البناة الحتميون: ينقلون نص المصدر حرفيًّا، ويكتبون الربط والخطاف من الطلب أو من بيانات الكتاب ————
@@ -128,7 +128,7 @@ const VSTU = (() => {
     <h3>٤) المظهر والصوت</h3><div class="card"><div class="row">
       <div><label>الأسلوب البصري</label><select name="skin">${opt(Object.entries(SK).map(([k, v]) => [k, v.n]), "modern")}</select></div>
       <div><label>اللوحة اللونية</label><select name="style">${opt(Object.entries(STY).map(([k, v]) => [k, v.n]), "zumurrud")}</select></div>
-      <div><label>صوت الراوي</label><select name="voice">${opt(VOICES, "gemini:Charon")}</select></div></div>
+      <div><label>صوت الراوي</label><select name="voice">${opt(VOICES(ctx), "gemini:Iapetus")}</select></div></div>
       <div><label>المقاسات</label> ${["9:16", "16:9", "1:1", "4:5"].map(a => `<label><input type="checkbox" name="asp" value="${a}"> ${a}</label>`).join(" ")}</div></div>
     <h3>٥) النشر</h3><div class="card"><div class="row"><div style="flex:2"><label>عنوان المقطع</label><input name="title"></div><div><label>القسم في مكتبة المرئيات</label><select name="sec">${opt((window.VSECS || []).filter(x => x[0] !== "bookvids"), "qabasat")}</select></div><div><label>السلسلة (قائمة تشغيل)</label><input name="ser"></div><div><label>الحلقة</label><input name="ep" type="number" min="1" style="width:70px"></div></div>
       <div class="savebar"><button type="button" class="btn p" data-vs="build">⚡ ابنِ المسودة وافتحها في المحرر</button> <button type="button" class="btn" data-vs="ai">✨ اطلب الإبداع من النموذج</button> <span id="vsst" class="mut" role="status"></span></div>
@@ -137,7 +137,7 @@ const VSTU = (() => {
     const v = k => String((E(k) && E(k).value) || "").trim();
     const T0 = () => TYPES.find(t => t.k === st.type);
     const setType = k => { st.type = k; const t = T0(); el.querySelectorAll("[data-vs=type]").forEach(b => b.classList.toggle("on", b.dataset.k === k));
-      E("skin").value = t.skin; E("style").value = t.style; E("sec").value = t.sec; E("voice").value = k === "tala" ? "gemini:Despina" : "gemini:Charon";
+      E("skin").value = t.skin; E("style").value = t.style; E("sec").value = t.sec; E("voice").value = k === "tala" ? "gemini:Despina" : "gemini:Iapetus";
       f.querySelectorAll("[name=asp]").forEach(c => c.checked = c.value === t.asp); renderSrc(); };
     // ———— لوحات المصدر ————
     const bookPick = (audioOnly) => `<label>${audioOnly ? "ابحث في الكتب المسموعة" : "ابحث عن كتاب أو مقال في الموقع"}</label><input data-vs="q" placeholder="العنوان أو المؤلف">

@@ -193,9 +193,10 @@ const VIDS = (() => {
   const ORDSTAT = { queued: "قيد الانتظار", rendering: "قيد التصيير", needs_audio: "بانتظار حصة الصوت (سيخرج صامتًا)", done: "اكتمل التصيير", failed: "تعذّر" };
   let QB = null;
   const qbank = async () => QB || (QB = await getj("data/video/quotes-bank.json", { items: [] }));
-  const STTABS = [["make", "🎬 إنتاج جديد"], ["motion", "القبسات والريل"], ["modern", "✨ القوالب الحديثة"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["approve", "الاعتماد والنشر"]];
+  const STTABS = [["make", "🎬 الإنتاج (المعالج)"], ["modern", "✨ المحرر والمعاينة"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["motion", "القبسات والريل"], ["approve", "الاعتماد والنشر"]];
   // ===== القوالب الحديثة (طلب المدير ٥ ديسمبر ٢٠٢٦): motionkit.js — معاينة حية هي التصيير نفسه، وأوامر إلى data/motion/ لخط motion-studio.yml =====
-  const MKVOICES = [["gemini:Charon", "Charon — رخيم هادئ"], ["gemini:Orus", "Orus — رصين"], ["gemini:Iapetus", "Iapetus — واضح"], ["gemini:Sadaltager", "Sadaltager — دافئ"], ["gemini:Despina", "Despina — للطلائع"], ["none", "بلا راوٍ (تعليق ومؤثرات فقط)"]];
+  /* أصوات الاستوديو المعتمدة للمحرك (المالك 62769276): المصدر الوحيد هنا، يستعمله محرر القوالب ومعالج الإنتاج معًا */
+  const MKVOICES = [["gemini:Iapetus", "Iapetus — صافٍ"], ["gemini:Sadaltager", "Sadaltager — عارف"], ["gemini:Despina", "Despina — ناعم (للطلائع)"], ["none", "بلا راوٍ (تعليق ومؤثرات فقط)"]];
   const MKST = { queued: "بانتظار التصيير", rendering: "قيد التصيير", draft: "مسودة جاهزة للمراجعة", done: "اكتمل — في «الاعتماد والنشر»", needs_audio: "خرج بلا راوٍ (حصة الصوت)", failed: "تعذّر" };
   const mkSend = async o => { if (!GH.on) throw new Error("يحتاج مفتاح الإدارة المباشرة.");
     const id = "mk" + Date.now().toString(36), at = new Date().toISOString(); Object.assign(o, { id, at, by: (typeof who === "function" ? who() : {}).role || "" });
@@ -209,6 +210,7 @@ const VIDS = (() => {
     sc.forEach(s => { const m = s.audio && AUM[s.audio.b]; const pg = m && m.pages && m.pages[String(s.audio.p)]; if (pg && pg.d) { s.sents = (pg.s || []).map(x => [x[0] / 1000, x[1]]); s.lead = 0.4; s.dur = s.dur || Math.ceil(pg.d + .8); if (!s.items.length) s.items = [s.sents.map(x => x[1]).join(" ")]; } });
     return sc; };
   async function modernView(head) {
+    head = head.replace('</nav>', '</nav><p class="mut"><a class="btn s" href="#/videos/studio?st=make">‹ ابدأ من المعالج (محتوى ← قالب ← صوت ← إصدار)</a></p>');
     view(head + '<div id="mkx" class="mut">جارٍ تحميل محرك القوالب…</div>');
     try { if (typeof MOTION === "undefined") await (window.__mkLoad = window.__mkLoad || loadScript("motionkit.js")); } catch (e) { document.getElementById("mkx").textContent = "تعذر تحميل motionkit.js"; return; }
     const M = MOTION, el = document.getElementById("mkx"); if (!el) return; el.className = "";
@@ -229,7 +231,7 @@ const VIDS = (() => {
       <div><div id="mkprev"></div><p class="mut" id="mkdur"></p></div></div>
       <h3>٣) الإخراج</h3><div class="card"><div class="row">
         <div><label>المقاسات</label><span class="row">${["9:16", "16:9", "1:1", "4:5"].map(a => `<label><input type="checkbox" name="asp" value="${a}"${a === "9:16" ? " checked" : ""}> ${a}</label>`).join("")}</span></div>
-        <div><label>صوت الراوي</label><select name="voice">${opt(MKVOICES, "gemini:Charon")}</select></div>
+        <div><label>صوت الراوي</label><select name="voice">${opt(MKVOICES, "gemini:Iapetus")}</select></div>
         <div><label>المؤثرات (هوائية ونقرات بلا موسيقى)</label><select name="sfx">${opt([["1", "تشغيل"], ["0", "إيقاف"]], "1")}</select></div></div>
         <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div>
         <div class="savebar"><button class="btn p">🎬 إصدار أمر التصيير</button> <span id="mkst" class="mut" role="status"></span></div></div>
@@ -296,11 +298,11 @@ const VIDS = (() => {
     css();
     if (!adm()) { view('<p class="note">استوديو الموقع للإدارة وفريقها.</p>'); return; }
     const st = (q && q.st) || "make";
-    const head = `<h2>🎛 استوديو الموقع</h2><p class="mut">الواجهة الموحدة لكل مسارات إنتاج الفيديو في الموقع: القبسات والريل (خط الموشن)، وفيديوهات الكتب، ومقاطع الطلائع — إنتاجًا وإدارةً واعتمادًا من مكان واحد، والمحركات القائمة تعمل تحته بلا تكرار ولا مسار موازٍ.</p><nav class="chips">${STTABS.map(([k, n]) => `<a class="chip${k === st ? " on" : ""}" href="#/videos/studio?st=${k}">${n}</a>`).join("")}</nav>`;
+    const head = `<h2>🎛 استوديو الموقع</h2><p class="mut">ابدأ من «الإنتاج (المعالج)»: يجلب المحتوى من الموقع ويقودك خطوة خطوة حتى يفتح مسودتك في «المحرر والمعاينة»، فتصيّرها ثم تعتمدها من «الاعتماد والنشر». باقي العلامات مسارات متخصصة قائمة تعمل بالمحركات نفسها.</p><nav class="chips">${STTABS.map(([k, n]) => `<a class="chip${k === st ? " on" : ""}" href="#/videos/studio?st=${k}">${n}</a>`).join("")}</nav>`;
     if (st === "modern") return modernView(head);
     if (st === "make") { view(head + '<div id="vsx" class="mut">جارٍ تحميل معالج الإنتاج…</div>'); const el = document.getElementById("vsx");
       try { if (typeof MOTION === "undefined") await (window.__mkLoad = window.__mkLoad || loadScript("motionkit.js")); if (typeof VSTU === "undefined") await (window.__vsLoad = window.__vsLoad || loadScript("vstudio.js")); } catch (e) { el.textContent = "تعذر تحميل معالج الإنتاج."; return; }
-      el.className = ""; return VSTU.view(el, { getj, qbank, send: o => mkSend(o), openEditor: d => { try { sessionStorage.setItem("mkdraft", JSON.stringify(d)); } catch (e) { } typeof go === "function" ? go("#/videos/studio?st=modern") : (location.hash = "#/videos/studio?st=modern"); } }); }
+      el.className = ""; return VSTU.view(el, { getj, qbank, voices: MKVOICES, send: o => mkSend(o), openEditor: d => { try { sessionStorage.setItem("mkdraft", JSON.stringify(d)); } catch (e) { } typeof go === "function" ? go("#/videos/studio?st=modern") : (location.hash = "#/videos/studio?st=modern"); } }); }
     if (st === "books") { view(head + '<div id="stvb" class="mut">جارٍ التحميل…</div>'); const el = document.getElementById("stvb"); try { if (typeof VIDX === "undefined") await loadScript("video.js"); await VIDX.view({}, el); el.className = ""; } catch (e) { el.textContent = "تعذر تحميل مسار فيديوهات الكتب."; } return; }
     if (st === "tala") { view(head + '<div id="stvt" class="mut">جارٍ التحميل…</div>'); const el = document.getElementById("stvt"); try { if (typeof TVID === "undefined") await loadScript("talavid.js"); await TVID.reqForm(el); el.className = ""; } catch (e) { el.textContent = "تعذر تحميل مسار الطلائع."; } return; }
     if (st === "approve") {
