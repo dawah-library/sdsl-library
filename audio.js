@@ -686,7 +686,7 @@ async function rstEditor() {
   const chk = (nm, v, on, l) => `<label class="chk inl"><input type="checkbox" name="${nm}" value="${esc(v)}"${on ? " checked" : ""}> ${esc(l)}</label>`;
   const ready = Object.keys(L).filter(id => AUDIO.ready(L[id]) && B(id)), ord = id => { const i = (C.items || []).findIndex(x => x.book === id); return i < 0 ? "" : i + 1; };
   const REC = [["Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"], ["Husary_128kbps", "محمود خليل الحصري"], ["mahmoud_ali_al_banna_32kbps", "محمود علي البنا"], ["Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد"], ["Alafasy_128kbps", "مشاري العفاسي"]], Q = C.quran || {};
-  box.className = ""; box.innerHTML = `<form id="rstform"><div class="row"><label>القناة</label><select id="rsch">${c.channels.map((x, i) => `<option value="${i}"${i === K ? " selected" : ""}>${x.kind === "quran" ? "📖" : "📻"} ${esc(x.n || x.id)}${x.st === "draft" ? " — مسودة" : ""}</option>`).join("")}<option value="${c.channels.length}"${isNew ? " selected" : ""}>➕ قناة جديدة</option></select>${!isNew && K > 0 ? ` <button type="button" class="btn s" id="rsdel">حذف القناة</button>` : ""}</div>
+  box.className = ""; box.innerHTML = `<div id="rsimple"></div><details class="card" id="rsadv"><summary><b>⚙ متقدم: كل خيارات القناة والتلاوة والأذان</b></summary><form id="rstform"><div class="row"><label>القناة</label><select id="rsch">${c.channels.map((x, i) => `<option value="${i}"${i === K ? " selected" : ""}>${x.kind === "quran" ? "📖" : "📻"} ${esc(x.n || x.id)}${x.st === "draft" ? " — مسودة" : ""}</option>`).join("")}<option value="${c.channels.length}"${isNew ? " selected" : ""}>➕ قناة جديدة</option></select>${!isNew && K > 0 ? ` <button type="button" class="btn s" id="rsdel">حذف القناة</button>` : ""}</div>
     <p class="mut">قنوات تبث على مدار اليوم بمواعيد التلاوة والأذان نفسها: إذاعة عامة، أو مخصصة لشيخ أو مشايخ مختارين، أو لقسم من الأقسام، أو للمقالات، أو لمجموع من ذلك.</p>
     <div class="row"><div><label>نمط القناة</label><select name="kind">${RKINDS.map(([k, n]) => `<option value="${k}"${(C.kind || (K === 0 && !isNew ? "mix" : "custom")) === k ? " selected" : ""}>${n}</option>`).join("")}</select></div>
     <div><label>الحالة</label><select name="st"><option value="draft"${C.st === "draft" || isNew ? " selected" : ""}>مسودة: تراها الإدارة وحدها للتجربة</option><option value="live"${C.st !== "draft" && !isNew ? " selected" : ""}>معتمدة: تظهر للأعضاء في الراديو</option></select></div></div>
@@ -704,7 +704,8 @@ async function rstEditor() {
     <label>بداية الختمة الأولى</label><input name="ep" type="date" value="${esc(Q.epoch || MKT.day())}">
     <h4>الأذان</h4><label>رابط ملف صوت الأذان (اختياري؛ وإلا يُذاع الإعلان وحده)</label><input name="au" dir="ltr" value="${esc((C.adhan || {}).url || "")}">
     <label>فاصل «ونتابع» كل (مقطعًا)</label><input name="ne" type="number" min="0" max="100" value="${+C.nextEvery || 12}">
-    <p><button class="btn p">حفظ جدول الإذاعة</button> <span id="rsts" class="mut"></span></p></form>`;
+    <p><button class="btn p">حفظ جدول الإذاعة</button> <span id="rsts" class="mut"></span></p></form></details>`;
+  if (!isNew && C.kind !== "quran") rstSimple(document.getElementById("rsimple"), c, C, K).catch(e => console.warn(e));
   document.getElementById("rstform").onsubmit = async e => { e.preventDefault(); const f = e.target, st = document.getElementById("rsts");
     const items = [...f.querySelectorAll("[data-bk]")].filter(x => +x.value > 0).sort((a, b) => a.value - b.value).map(x => ({ book: x.dataset.bk, by: (A((B(x.dataset.bk) || {}).authorId) || {}).name || "" }));
     const vals = nm => [...f.querySelectorAll(`input[name="${nm}"]:checked`)].map(x => x.value);
@@ -723,5 +724,29 @@ async function rstEditor() {
   fm.kind.onchange = kindUI; kindUI();
   const del = document.getElementById("rsdel"); if (del) del.onclick = async () => { if (!confirm("حذف القناة «" + (C.n || "") + "»؟ (لا يُحذف شيء من الصوتيات)")) return; c.channels.splice(K, 1);
     try { await GH.editJSON("data/radio.json", () => c, "إذاعة المكتبة: حذف قناة «" + C.n + "»"); box.dataset.k = 0; rstEditor(); } catch (x) { alert(x.message || x); } };
+}
+
+/* المحرر المبسّط للإذاعة (قرار المالك 62468671): ما يُبثّ فعلًا بالترتيب، تشغيل/إيقاف لكل كتاب، ترتيب بالسحب أو بالأسهم، وجدول اليوم. لا حذف. */
+async function rstSimple(box, c, C, K) {
+  if (!box) return; const L = await AUDIO.load(), RB = await radioBooks(true), Lf = Object.fromEntries(Object.entries(L).filter(([id]) => RB.has(id))), rows = [], seen = new Set();
+  const topic = id => { const b = B(id) || {}; return (T(b.topicId) || {}).name || "بلا قسم"; };
+  (C.items || []).forEach(x => { if (x.book && L[x.book] && B(x.book)) { seen.add(x.book); rows.push({ id: x.book, on: !x.off && RB.has(x.book) && AUDIO.ready(L[x.book]) }); } });
+  RSTATION.items(C, Lf).forEach(x => { if (!seen.has(x.book)) { seen.add(x.book); rows.push({ id: x.book, on: true, auto: 1 }); } });
+  Object.keys(L).forEach(id => { if (!seen.has(id) && B(id) && AUDIO.ready(L[id]) && !L[id].preview) { seen.add(id); rows.push({ id, on: false, out: 1 }); } });
+  const bad = Object.keys(L).filter(id => !seen.has(id) && B(id));
+  const mins = id => Math.round((L[id].d || 0) / 60), why = id => { const x = L[id]; return x.preview ? "تجريبي" : !AUDIO.ready(x) ? "لم يُعتمد" : "غير مكتمل " + toAr(x.n || 0) + "/" + toAr(x.of || 0); };
+  const draw = () => { const tot = rows.filter(r => r.on).reduce((s, r) => s + mins(r.id), 0);
+    box.innerHTML = `<div class="card"><h3>📻 ما يُبثّ الآن على «${esc(C.n || "إذاعة المكتبة")}»</h3><p class="mut">رتّب الكتب بالسحب (أو الأسهم)، وأوقف ما لا تريد بثه. الترتيب هنا هو ترتيب البث، تتخلله الختمة والأذان في مواعيدهما. المجموع المبثوث: ${toAr(Math.floor(tot / 60))} ساعة و${toAr(tot % 60)} دقيقة.</p>
+    <ol class="rsl">${rows.map((r, i) => `<li draggable="true" data-i="${i}" class="${r.on ? "" : "off"}"><span class="gr" aria-hidden="true">⠿</span><label class="chk"><input type="checkbox" data-t="${i}"${r.on ? " checked" : ""}> <b>${esc(B(r.id).setTitle || B(r.id).title)}</b></label><small class="mut">${esc(topic(r.id))} • ${toAr(mins(r.id))} د${r.auto ? " • تلقائي" : ""}${!r.on ? " • خارج البث" : ""}</small><span class="rsb"><button type="button" class="btn s" data-u="${i}" aria-label="أعلى">▲</button><button type="button" class="btn s" data-d="${i}" aria-label="أسفل">▼</button></span></li>`).join("") || '<p class="mut">لا كتب جاهزة للبث.</p>'}</ol>
+    ${bad.length ? `<details><summary class="mut">كتب صوتية خارج البث (${toAr(bad.length)}) وسببها</summary><ul>${bad.map(id => `<li>${esc(B(id).setTitle || B(id).title)} <small class="mut">— ${esc(why(id))}</small></li>`).join("")}</ul></details>` : ""}
+    <p><button type="button" class="btn p" id="rsisave">حفظ الترتيب</button> <span id="rsist" class="mut"></span></p></div>`;
+    const mv = (i, j) => { if (j < 0 || j >= rows.length) return; rows.splice(j, 0, rows.splice(i, 1)[0]); draw(); };
+    box.querySelectorAll("[data-u]").forEach(b => b.onclick = () => mv(+b.dataset.u, +b.dataset.u - 1)); box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => mv(+b.dataset.d, +b.dataset.d + 1));
+    box.querySelectorAll("[data-t]").forEach(b => b.onchange = () => { rows[+b.dataset.t].on = b.checked; draw(); });
+    let from = -1; box.querySelectorAll("li[draggable]").forEach(li => { li.ondragstart = e => { from = +li.dataset.i; e.dataTransfer.effectAllowed = "move"; }; li.ondragover = e => e.preventDefault(); li.ondrop = e => { e.preventDefault(); if (from >= 0) mv(from, +li.dataset.i); from = -1; }; });
+    document.getElementById("rsisave").onclick = async () => { const st = document.getElementById("rsist"); st.textContent = "جارٍ الحفظ…";
+      C.items = rows.map(r => Object.assign({ book: r.id, by: (A((B(r.id) || {}).authorId) || {}).name || "" }, r.on ? {} : { off: 1 })); C.exclude = rows.filter(r => !r.on).map(r => r.id); c.channels[K] = C; const onIds = rows.filter(r => r.on).map(r => r.id), rbNew = [...RB].filter(id => !seen.has(id)).concat(onIds);
+      try { await GH.editJSON("data/radio.json", () => c, "إذاعة المكتبة: ترتيب البث"); await GH.editJSON("data/audio/_radio.json", () => ({ note: "الكتب المسموعة التي اختارت الإدارة إدخالها الإذاعة (audio.js ← radioChannels)", books: rbNew }), "الإذاعة: الكتب المبثوثة"); RADIOB = new Set(rbNew); st.textContent = "✓ حُفظ؛ يظهر في الراديو خلال دقائق."; } catch (x) { st.textContent = "تعذّر: " + (x.message || x); } }; };
+  draw(); const td = await RSTATION.todayHtml().catch(() => ""); if (td) box.insertAdjacentHTML("beforeend", td.replace("<details", '<details style="margin-top:8px"'));
 }
 new MutationObserver(() => { const b = document.getElementById("rstf"); if (b && !b.dataset.on) { b.dataset.on = 1; rstEditor(); } }).observe(document.documentElement, { childList: true, subtree: true });

@@ -2734,3 +2734,12 @@ body.rt-mushaf #app{padding-bottom:110px}
 .gosug{background:var(--sf,#fff)!important;color:var(--ink,#1c1a14)}.gosug a,.gosug a b{color:var(--ink,#1c1a14)!important}.gosug a span{color:var(--mut,#5a5648)!important;opacity:1}
 body:has(#instbar) .lgnudge,body.rt-mushaf .lgnudge{display:none!important}
 @media(max-width:520px){header.top #clk{display:none}header.top .tools{gap:6px}}
+/* محرر الإذاعة المبسّط */
+.rsl{list-style:none;margin:0;padding:0}
+.rsl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px;border:1px solid var(--bd,#d9e2dc);border-radius:12px;margin:6px 0;background:var(--card,#fff)}
+.rsl li.off{opacity:.55}
+.rsl .gr{cursor:grab;color:var(--mut,#789);font-size:20px}
+.rsl .chk{flex:1 1 60%;margin:0}
+.rsl small{flex:1 0 100%;padding-inline-start:30px}
+.rsl .rsb{margin-inline-start:auto;display:flex;gap:4px}
+.rsl .rsb .btn{min-width:40px;min-height:40px}
