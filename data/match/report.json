@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05 05:07",
+ "at": "2026-12-05 07:14",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -2928,6 +2928,14 @@
    "fixed": [
     "خريطة صفحات (5 صفحة خارج الترتيب البسيط)"
    ]
+  },
+  "hamawiyya": {
+   "t": "الفتوى الحموية الكبرى",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tariqhijratayn": {
+   "t": "طريق الهجرتين وباب السعادتين",
+   "err": "max() iterable argument is empty"
   }
  }
 }
