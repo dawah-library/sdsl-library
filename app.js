@@ -2307,3 +2307,22 @@ try{HX.init()}catch(e){console.warn("hx",e)}
  const go=()=>{clearTimeout(T);T=setTimeout(run,350)};
  const start=()=>{const a=document.getElementById("app");if(!a)return setTimeout(start,500);new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains("cfwrap")))))go()}).observe(a,{childList:true,subtree:true});go()};start()})();
 
+
+/* مدّ الأبيات (كشيدة) للعرض فقط: يُضاف حرف المدّ داخل عناصر .ksh غير قابلة للتحديد فلا يتغير نص الكتاب.
+   القصيدة (أبيات متتالية) عمودان بعرض واحد: كل الصدور تبدأ من خط واحد وكل الأعجاز تنتهي عند خط واحد */
+(function(){const DUAL=/[بتثجحخسشصضطظعغفقكلمنهيئ]/,DIA=/[\u064B-\u0652\u0670]/;
+const nat=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
+function group(ps){ps.forEach(p=>{p.dataset.ks="1";p.classList.remove("stk");p.classList.add("ksm");p.style.cssText=""});try{group2(ps)}finally{ps.forEach(p=>p.classList.remove("ksm"))}}
+function group2(ps){
+ const hs=ps.map(p=>[p.querySelector(".s1"),p.querySelector(".s2")]).filter(x=>x[0]&&x[1]);if(!hs.length)return;
+ const gap=parseFloat(getComputedStyle(ps[0]).columnGap)||14,avail=ps[0].getBoundingClientRect().width,max=()=>Math.max(...hs.map(([a,b])=>Math.max(nat(a),nat(b))));
+ let T=max();for(let f=1;f>=.72&&2*T+gap>avail;f-=.04){ps.forEach(p=>p.style.fontSize=f+"em");T=max()}
+ if(2*T+gap>avail+1){ps.forEach(p=>{p.style.fontSize="";p.classList.add("stk")});return}
+ const tw=(()=>{const q=document.createElement("i");q.className="ksh";q.textContent="ـ";q.style.cssText="position:absolute;visibility:hidden";hs[0][0].appendChild(q);const w=q.getBoundingClientRect().width||6;q.remove();return w})();
+ T=Math.ceil(T+1);ps.forEach(p=>{p.style.gridTemplateColumns=T+"px "+T+"px";p.style.justifyContent="center"});
+ hs.forEach(([s1,s2])=>[s1,s2].forEach(e=>{let n=Math.floor((T-nat(e))/tw);if(n<=0)return;const ws=[...e.querySelectorAll(".w")].filter(x=>{const t=x.textContent.replace(DIA,"");return t.length>=3&&DUAL.test(t[1])&&x.children.length===0});if(!ws.length)return;
+  const add=new Map();for(let i=0;n>0&&i<ws.length*5;i++,n--){const k=i%ws.length;add.set(k,(add.get(k)||0)+1)}
+  add.forEach((c,k)=>{const x=ws[k],t=x.textContent;let j=0,seen=0;while(j<t.length){if(!DIA.test(t[j])){seen++;if(seen===2){j++;while(j<t.length&&DIA.test(t[j]))j++;break}}j++}
+   x.textContent="";x.append(t.slice(0,j));const k2=document.createElement("i");k2.className="ksh";k2.setAttribute("aria-hidden","true");k2.textContent="ـ".repeat(c);x.append(k2,t.slice(j))})}))}
+const run=()=>{document.querySelectorAll(".rd p.bayt:not([data-ks])").forEach(p=>{if(p.dataset.ks)return;const g=[p];let n=p.nextElementSibling;while(n&&n.classList.contains("bayt")&&!n.dataset.ks){g.push(n);n=n.nextElementSibling}group(g)})};
+new MutationObserver(()=>{clearTimeout(run.t);run.t=setTimeout(()=>(document.fonts&&document.fonts.ready||Promise.resolve()).then(run),60)}).observe(document.documentElement,{childList:true,subtree:true})})();

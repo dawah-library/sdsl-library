@@ -2702,10 +2702,21 @@ footer .fupd{margin:8px 0}footer .fupd .btn{font-size:.85em;padding:4px 12px}foo
 /* نظام تنسيق موحّد للكتب النصية (طبقة عرض فقط، لا يمسّ نص الكتب): آية أخضر، حديث أزرق، أثر بُنّي، قول بنفسجي هادئ، شعر بنفسجي، عنوان رئيس ذهبي، فرعي أحمر */
 body.mk-h .rd .at{color:var(--mka,#8a4b1f)}
 body.mk-h .rd .qt{color:var(--mkp,#6a3d9a);opacity:.95}
-.rd p.bayt{color:var(--mkp,#6a3d9a);background:color-mix(in srgb,var(--mkp,#6a3d9a) 7%,transparent);border-radius:10px;padding:.35em .5em;margin:.45em 0;line-height:2.2}
+.rd p.bayt{color:var(--mkp,#6a3d9a)}
 .rd p.bayt .w{color:inherit}
 .rd p.pq,.rd p.pv{background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px;padding-block:.35em;padding-inline-end:.6em}
 body.mk-q .rd p.pv{border-inline-start-color:var(--mkq)}
 body.mk-h .rd p.pq:has(.hd){border-inline-start-color:var(--mkh)}
 body.mk-h .rd p.pq:has(.at){border-inline-start-color:var(--mka)}
 .rd p.ph:not(.ph2){border-block:1px solid color-mix(in srgb,var(--mkm,#8a5a12) 35%,transparent);padding-block:.35em}
+
+/* الأبيات كما في الدواوين: شطران متساويان في سطر واحد، الصدر يمينًا والعجز يسارًا، مع مدّ (كشيدة) يوازن الأشطر؛ وعلى الضيق يُكدَّسان */
+.rd p.bayt{display:grid!important;grid-template-columns:1fr 1fr;gap:0 1.5em;max-width:36em;margin:.4em auto!important;line-height:2.1;padding:0!important;background:none!important}
+.rd p.bayt .bsep{display:none}
+.rd p.bayt .s1,.rd p.bayt .s2{display:block;min-width:0!important;white-space:nowrap;text-align:justify!important;text-align-last:justify}
+.rd p.bayt .s1{grid-column:1}.rd p.bayt .s2{grid-column:2;padding:0!important}
+.rd p.bayt .ksh{font-family:inherit;user-select:none;-webkit-user-select:none;pointer-events:none}
+.rd p.bayt.stk{grid-template-columns:1fr;max-width:none}
+.rd p.bayt.stk .s1,.rd p.bayt.stk .s2{grid-column:1;text-align:start!important;text-align-last:start;white-space:normal}
+.rd p.bayt.stk .s2{text-align:end!important;text-align-last:end;padding-inline-end:1.2em!important}
+.rd p.bayt.ksm .s1,.rd p.bayt.ksm .s2{text-align-last:auto!important}
