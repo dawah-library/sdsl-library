@@ -600,6 +600,11 @@ html.ui-en .entitle{display:block;direction:ltr;text-align:left;font-size:.78rem
 /* التشجير */
 .tjhead h2{margin:6px 0 0}.tjlvl{display:inline-flex;margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.tjlvl a{padding:6px 16px;text-decoration:none;font-size:.9rem}.tjlvl a.on{background:var(--ac);color:var(--on)}
 .tjrange{gap:8px;align-items:end;flex-wrap:wrap}.tjrange input{width:90px}.tjtools{gap:6px;flex-wrap:wrap;margin:6px 0}.tjnote{font-size:.8rem}
+.tjmds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tjmd{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border:2px solid var(--ln,#e5e0d5);border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.tjmd svg{width:64px;height:40px;flex:0 0 auto}
+.tjmd b{font-size:.95rem}.tjmd small{color:#5b6b66;font-size:.74rem;line-height:1.55;text-align:center}
+.tjmd.on{border-color:#0f5c4d;background:#f0f7f4;box-shadow:0 0 0 2px #0f5c4d22}
 .tjwrap{overflow-x:auto;padding:6px 0 20px}
 ul.tj,ul.tj ul{list-style:none;margin:0;padding:0}
 .tj ul{padding-inline-start:26px;position:relative}
