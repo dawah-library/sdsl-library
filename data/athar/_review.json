@@ -31,6 +31,26 @@
 "old": [
 "hikam"
 ]
+},
+"darimi-3174": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يتناول أحكام الميراث ولا يختص بالترغيب أو التحفيز",
+"old": [
+"targhib"
+]
+},
+"darimi-3282": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الترتيب المذكور يتعلق بالدفن والديون والوصية، ليس بالعبادات",
+"old": [
+"ibadat"
+]
 }
 },
 "fitted": [
@@ -63,6 +83,18 @@
 "darimi-3093",
 "darimi-3168",
 "darimi-3170",
+"darimi-3174",
+"darimi-3176",
+"darimi-3220",
+"darimi-3246",
+"darimi-3254",
+"darimi-3282",
+"darimi-3286",
+"darimi-3288",
+"darimi-3289",
+"darimi-3290",
+"darimi-3291",
+"darimi-3294",
 "darimi-909",
 "darimi-910",
 "darimi-919",
