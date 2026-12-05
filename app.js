@@ -2096,20 +2096,37 @@ const NAV=(()=>{const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getI
  const d=$("#dlg");if(d)d.addEventListener("close",()=>NAV.mclose())}
 /* عارض الملفات الداخلي (64795626): كل ملف PDF وصفحات الطباعة/حفظ PDF تُفتح داخل التطبيق بشريط علوي ثابت
    فيه زر رجوع، لا في نافذة بلا أزرار تُعلق مستخدم التطبيق المثبّت فيها. زر رجوع الجهاز يغلقه (خطوة m كالنوافذ). */
-const PDFVIEW=(()=>{let el=null;
+/* عارض ملفات داخلي بشريط رجوع ثابت (64795626). صفحات الطباعة تُرسم داخل الصفحة نفسها لا iframe:
+   iframe بنوع blob: ممنوع بسياسة CSP (frame-src لا يسمح به) ولا يعمل في وضع التطبيق المستقل على iOS — صفحة بيضاء (64966585) */
+const PDFVIEW=(()=>{let el=null,inj=[];
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const ALONE=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+ const ext=u=>'<a class="btn s" href="'+String(u).replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">⤴ فتح خارجي</a>';
  const css=()=>{if(document.getElementById("pvcss"))return;const st=document.createElement("style");st.id="pvcss";
-  st.textContent="#pdfview{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fbfaf7);display:flex;flex-direction:column;direction:rtl}.pvb{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--ln,#e5e0d5);background:var(--cd,#fff);flex:0 0 auto}.pvt{flex:1;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;min-width:0}.pvacts{display:flex;gap:6px;flex:0 0 auto}.pvbody{flex:1;min-height:0}.pvfr{width:100%;height:100%;border:0;display:block;background:#fff}body.pvopen{overflow:hidden}";
+  st.textContent="#pdfview{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fbfaf7);display:flex;flex-direction:column;direction:rtl}.pvb{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--ln,#e5e0d5);background:var(--cd,#fff);flex:0 0 auto}.pvt{flex:1;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;min-width:0}.pvacts{display:flex;gap:6px;flex:0 0 auto}.pvbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.pvfr{width:100%;height:100%;border:0;display:block;background:#fff}.pvdoc{background:#fff;min-height:100%}.pverr{margin:40px 16px;text-align:center;color:#5a6a65;font-size:1.05rem;line-height:2}.pverr .btn{margin-top:10px}body.pvopen{overflow:hidden}@media print{body>*:not(#pdfview){display:none!important}body>#pdfview{display:block!important;position:static;inset:auto;overflow:visible}#pdfview .pvb{display:none!important}#pdfview .pvbody{overflow:visible}}";
   document.head.appendChild(st)};
  function open(inner,t,acts){close(true);css();el=document.createElement("div");el.id="pdfview";
   el.innerHTML='<div class="pvb"><button type="button" class="btn s" id="pvback">→ رجوع</button><b class="pvt"></b><span class="pvacts">'+(acts||"")+"</span></div><div class='pvbody'>"+inner+"</div>";
   el.querySelector(".pvt").textContent=t||"";el.querySelector("#pvback").onclick=()=>close();
   document.body.appendChild(el);document.body.classList.add("pvopen");NAV.mopen()}
- function close(silent){if(!el)return false;const x=el;el=null;x.remove();document.body.classList.remove("pvopen");if(!silent)NAV.mclose();return true}
+ function close(silent){inj.forEach(x=>x.remove());inj=[];if(!el)return false;const x=el;el=null;x.remove();document.body.classList.remove("pvopen");if(!silent)NAV.mclose();return true}
  return{open,close,
-  view(u,t){open('<iframe class="pvfr" src="'+u.replace(/"/g,"&quot;")+'"></iframe>',t||"ملف PDF",'<a class="btn s" href="'+u.replace(/"/g,"&quot;")+'" target="_blank" rel="noopener">⤴ فتح خارجي</a>')},
-  print(html,t){const u=URL.createObjectURL(new Blob([html],{type:"text/html"}));
-   open('<iframe class="pvfr" src="'+u+'"></iframe>',t||"طباعة",'<button type="button" class="btn s p" id="pvprint">🖨 طباعة / حفظ PDF</button>');
-   el.querySelector("#pvprint").onclick=()=>{try{el.querySelector(".pvfr").contentWindow.print()}catch(e){}}}}})();
+  view(u,t){if(IOS&&ALONE()){open('<div class="pverr">ملفات PDF لا تُعرض داخل التطبيق على هذا الجهاز.<br>افتحها في المتصفح الخارجي:<br>'+ext(u)+"</div>",t||"ملف PDF",ext(u));return}
+   open('<iframe class="pvfr" src="'+String(u).replace(/"/g,"&quot;")+'"></iframe>',t||"ملف PDF",ext(u));
+   const fr=el.querySelector(".pvfr"),to=setTimeout(()=>{if(!el||!fr.isConnected)return;let blank=false;try{blank=fr.contentDocument&&fr.contentDocument.body&&fr.contentDocument.body.children.length===0}catch(e){}
+    if(blank){const b=el.querySelector(".pvbody");if(b)b.innerHTML='<div class="pverr">تعذر عرض الملف هنا.<br>'+ext(u)+"</div>"}},4000);
+   fr.addEventListener("load",()=>clearTimeout(to))},
+  print(html,t){let body,heads=[];
+   try{const d=new DOMParser().parseFromString(String(html),"text/html");
+    (d.body?d.body.querySelectorAll("script"):[]).forEach(x=>x.remove());
+    body=d.body?d.body.innerHTML:"";heads=[...d.head.querySelectorAll("style,link[rel=stylesheet]")].map(n=>n.cloneNode(true));
+    if(!body||!body.trim())throw 0;
+   }catch(e){const u=URL.createObjectURL(new Blob([String(html)],{type:"text/html"}));
+    open('<div class="pverr">تعذر عرض المحتوى هنا.<br>'+ext(u)+"</div>",t||"طباعة",ext(u));return}
+   open('<div class="pvdoc">'+body+"</div>",t||"طباعة",'<button type="button" class="btn s p" id="pvprint">🖨 طباعة / حفظ PDF</button>');
+   heads.forEach(c=>{document.head.appendChild(c);inj.push(c)});
+   el.querySelector("#pvprint").onclick=()=>window.print();
+   el.querySelectorAll(".tjbar button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".tjbar button").forEach(x=>x.classList.remove("on"));b.classList.add("on");el.querySelectorAll(".tjgrp").forEach(g=>g.style.display=g.id===b.dataset.g?"":"none")})}}})();
 {const _ov=NAV.overlay;NAV.overlay=function(){if(document.getElementById("pdfview")){PDFVIEW.close(true);return true}return _ov()}}
 /* أي رابط ينتهي بملف PDF (كـ«فتح الملف كاملًا» في المصورات) يُفتح في العارض الداخلي بدل نافذة تُفقد الرجوع */
 document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
