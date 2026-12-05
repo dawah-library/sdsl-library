@@ -34,6 +34,7 @@ on:
           - "gemini:Iapetus — رجل صافٍ"
           - "gemini:Sadaltager — رجل عارف"
           - "gemini:Despina — امرأة ناعم"
+          - "gemini:Enceladus — رجل هامس (صوت «المنة» الحالي؛ لإعادة تسجيله 62899543)"
 permissions:
   contents: write
   id-token: write
