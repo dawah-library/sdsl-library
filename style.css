@@ -2732,3 +2732,5 @@ body.rt-mushaf #app{padding-bottom:110px}
 @media(max-width:560px){.lvls{grid-template-columns:1fr}}
 /* اقتراحات البحث العلوي: النص كان يرث لون الشريط الفاتح فيختفي على الخلفية البيضاء */
 .gosug{background:var(--sf,#fff)!important;color:var(--ink,#1c1a14)}.gosug a,.gosug a b{color:var(--ink,#1c1a14)!important}.gosug a span{color:var(--mut,#5a5648)!important;opacity:1}
+body:has(#instbar) .lgnudge,body.rt-mushaf .lgnudge{display:none!important}
+@media(max-width:520px){header.top #clk{display:none}header.top .tools{gap:6px}}
