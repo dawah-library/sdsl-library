@@ -46,8 +46,14 @@ const MOTION = (() => {
     quote: { n: "اقتباس", ar: ["اقتباس", "حديث", "مقولة"], tone: "light", min: 4, help: "نص يظهر كلمة كلمة (- النص) وعزوه إلزامي (! القائل، الكتاب ص)." },
     ayah: { n: "آية", ar: ["آية", "اية"], tone: "dark", min: 4.5, help: "آية بالرسم بين قوسين مزخرفين (- نص الآية، ! [السورة: رقم]) — تُعرض ولا تُتلى." },
     points: { n: "نقاط", ar: ["نقاط", "فوائد"], tone: "light", min: 3, help: "نقاط تظهر مع كلام الراوي." },
-    cta: { n: "دعوة", ar: ["دعوة", "ختام", "خاتمة"], tone: "brand", min: 2.8, help: "خاتمة بزر ونداء (! dawahlibrary.org)." }
+    cta: { n: "دعوة", ar: ["دعوة", "ختام", "خاتمة"], tone: "brand", min: 2.8, help: "خاتمة بزر ونداء (! dawahlibrary.org)." },
+    book: { n: "كتاب", ar: ["كتاب", "غلاف"], tone: "dark", min: 3.8, help: "غلاف كتاب ثلاثي الأبعاد (العنوان، ! المؤلف، = مسار الغلاف assets/covers/…، - معلومة)." },
+    page: { n: "صفحة", ar: ["صفحة", "قراءة"], tone: "light", min: 4, nocap: 1, help: "صفحة من كتاب تُظلَّل جملها تباعًا مع الراوي (- نص الصفحة، ! ص ٥، ~ صوت كتاب ٥ لقراءة الكتاب الصوتي)." },
+    kinetic: { n: "حركي", ar: ["حركي", "طباعة"], tone: "brand", min: 3, nocap: 1, help: "طباعة حركية: كلام الراوي بكلمات كبيرة تظهر مع نطقها، و*الكلمة* بين نجمتين تُبرز." },
+    qa: { n: "سؤال", ar: ["سؤال", "اختبار"], tone: "light", min: 4.5, help: "سؤال ثم خيارات (- ✓ الصحيح، - خطأ) أو جواب واحد يُكشف بعد العدّ." }
   };
+  // ———— الأساليب البصرية (skins): لغة تصميم كاملة فوق أي لوحة ألوان ————
+  const SKINS = { modern: { n: "حديث (بطاقات)" }, turath: { n: "تراثي (مخطوط)" }, cinema: { n: "سينمائي", dark: 1 }, editorial: { n: "تحريري (صحفي)" }, glass: { n: "زجاجي متدرج", dark: 1 } };
   const KIND_OF = (() => { const m = {}; Object.entries(KINDS).forEach(([k, v]) => { m[k] = k; v.ar.forEach(a => m[a] = k); }); return m; })();
   const TONES = { "داكن": "dark", "فاتح": "light", "لوني": "brand", "ملون": "brand", dark: "dark", light: "light", brand: "brand" };
   const TRANS = ["slide", "zoom", "wipe", "blur", "rise"];
@@ -76,6 +82,7 @@ const MOTION = (() => {
       else if (c === "-" || c === "•") sc.items.push(v);
       else if (c === "=") sc.value = v;
       else if (c === "!") sc.sub = v;
+      else if (c === "~") { const a = /^(?:صوت|audio)\s+(\S+)\s+(?:ص\s*)?([\d٠-٩]+)/.exec(v); if (a) sc.audio = { b: a[1], p: +a[2].replace(/[٠-٩]/g, d => AR.indexOf(d)) }; }
       else sc.say = (sc.say ? sc.say + " " : "") + l;
     });
     return out;
@@ -84,7 +91,7 @@ const MOTION = (() => {
     return (scenes || []).map(s => {
       const o = [s.tone, s.dur, s.icon, s.tr].filter(Boolean); const k = (KINDS[s.kind] || KINDS.points).ar[0];
       return ["@" + k + " " + (s.h || "") + (o.length ? " {" + o.map(x => ({ dark: "داكن", light: "فاتح", brand: "لوني" }[x] || x)).join(" ") + "}" : "")]
-        .concat(s.say ? ["> " + s.say] : [], (s.items || []).map(x => "- " + x), s.value ? ["= " + s.value] : [], s.sub ? ["! " + s.sub] : []).join("\n");
+        .concat(s.say ? ["> " + s.say] : [], (s.items || []).map(x => "- " + x), s.value ? ["= " + s.value] : [], s.sub ? ["! " + s.sub] : [], s.audio ? ["~ صوت " + s.audio.b + " " + s.audio.p] : []).join("\n");
     }).join("\n\n");
   }
   // تحقق قبل الإرسال: الأخطاء تمنع التصيير، والتنبيهات للمراجعة
@@ -96,7 +103,9 @@ const MOTION = (() => {
       if ((s.kind === "quote" || s.kind === "ayah") && !s.sub) err.push(n + ": العزو إلزامي (! القائل، الكتاب، الصفحة — أو [السورة: الآية]).");
       if ((s.kind === "quote" || s.kind === "ayah") && !s.items.length && !s.h) err.push(n + ": اكتب النص في سطر ‎- النص.");
       if (s.kind === "ayah" && s.say && overlap(s.say, s.items.join(" ")) > .5) err.push(n + ": كلام الراوي يكرر نص الآية؛ الآية تُعرض ولا تُتلى بصوت مصنَّع — اكتب تمهيدًا لها فقط.");
-      if (s.say && wc(s.say) > 60) warn.push(n + ": كلام الراوي طويل (" + wc(s.say) + " كلمة)؛ الأفضل ٨–٣٥ كلمة للمشهد.");
+      if (s.kind === "page" && !s.items.length && !s.say && !s.audio) err.push(n + ": اكتب نص الصفحة في سطور ‎- أو اربطه بالكتاب الصوتي ‎~ صوت <الكتاب> <الصفحة>.");
+      if (s.say && /﴿[^﴾]+﴾/.test(s.say)) warn.push(n + ": في كلام الراوي آية؛ تُعرض على الشاشة ويقول الراوي مكانها «الآية» ولا يتلوها.");
+      if (s.kind !== "page" && s.say && wc(s.say) > 60) warn.push(n + ": كلام الراوي طويل (" + wc(s.say) + " كلمة)؛ الأفضل ٨–٣٥ كلمة للمشهد.");
       if (s.h && s.h.length > 48) warn.push(n + ": العنوان طويل؛ الأفضل ٢–٧ كلمات.");
       if (i === 0 && s.kind !== "hook" && s.kind !== "title" && s.kind !== "ayah") warn.push("يُستحسن أن يبدأ المقطع بمشهد ‎@خطاف يشد في الثواني الثلاث الأولى.");
     });
@@ -110,7 +119,7 @@ const MOTION = (() => {
   function durOf(s) {
     if (s.dur) return Math.max(1.2, +s.dur);
     const k = KINDS[s.kind] || KINDS.points, w = wc(s.say);
-    return Math.min(14, Math.max(k.min, w ? w / 2.35 + 1.1 : k.min));
+    return Math.min(s.kind === "page" ? 600 : 14, Math.max(k.min, w ? w / 2.35 + 1.1 : k.min)); // الصفحة المقروءة تمتد بطول نصها
   }
   // ———— أدوات العرض ————
   const ICON_GUESS = [[/تصميم|design/i, "palette"], [/صوت|sound|voice/i, "mic"], [/فيديو|مونتاج|montage|video|edit/i, "clapperboard"], [/حرك|أنيميشن|motion|anim/i, "sparkles"], [/لون|ألوان|color/i, "palette"], [/خط|كتابة|type|font/i, "type"],
@@ -298,6 +307,70 @@ const MOTION = (() => {
         tg.forEach((t, i) => ST(t, { opacity: P(lt, 1.3 + i * .12, .4) })); }; }
   });
 
+  // ———— مشاهد الكتب: الغلاف، والصفحة المقروءة، والطباعة الحركية، والسؤال ————
+  const isImg = v => /^(https?:|data:|assets\/)/.test(String(v || "").trim());
+  B.book = (s, X) => {
+    const img = isImg(s.value) ? String(s.value).trim() : "", t = s.h || "", a = s.sub || "";
+    return {
+      cues: [[.1, "whoosh"], [.9, "rise"]].concat(s.items.map((_, i) => [1.5 + i * .18, "pop"])),
+      html: `<div class="mk-body mk-bookb"><div class="mk-bstage"><div class="mk-book"><i class="mk-pages"></i><div class="mk-cover">${img ? `<img src="${esc(img)}" alt="">` : `<div class="mk-gcov"><i class="o1"></i><b>${esc(t)}</b><i class="o2"></i><span>${esc(a)}</span></div>`}<i class="mk-gloss"></i></div></div><i class="mk-bshadow"></i></div>
+        <div class="mk-binfo"><b class="mk-bt" style="font-size:${fitSize(t, X.u * (X.por ? 6.4 : 4.6), 18)}px">${esc(t)}</b>${a ? `<span class="mk-ba">${esc(a)}</span>` : ""}${s.items.length ? `<div class="mk-tags">${s.items.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div></div>`,
+      init: el => { const bk = el.querySelector(".mk-book"), sh = el.querySelector(".mk-bshadow"), gl = el.querySelector(".mk-gloss"), bt = el.querySelector(".mk-bt"), ba = el.querySelector(".mk-ba"), tg = el.querySelectorAll(".mk-tags span");
+        return lt => { const p = P(lt, .05, 1.3, "out5"), sw = Math.sin(lt * .9) * 5 * P(lt, 1.2, 1, "inout");
+          ST(bk, { opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 30}%) rotateY(${mix(70, -16, p) + sw}deg) rotateX(${mix(12, 4, p)}deg)` });
+          ST(sh, { opacity: p * .55, transform: `scaleX(${mix(.4, 1, p)})` }); ST(gl, { transform: `translateX(${mix(-120, 140, P(lt, .8, 1.4, "inout"))}%)` });
+          const q = P(lt, .8, .6, "out"); ST(bt, { opacity: q, transform: `translateY(${(1 - q) * 30}px)` }); if (ba) ST(ba, { opacity: P(lt, 1.05, .5) });
+          tg.forEach((x, i) => { const r = P(lt, 1.5 + i * .18, .45, "back"); ST(x, { opacity: r, transform: `scale(${mix(.6, 1, r)})` }); }); }; }
+    };
+  };
+  const sentences = t => String(t || "").replace(/\s+/g, " ").trim().split(/(?<=[.،؛:!؟?»])\s+(?=\S)/).reduce((a, x) => { if (a.length && (a[a.length - 1].length < 28 || x.length < 10)) a[a.length - 1] += " " + x; else a.push(x); return a; }, []);
+  B.page = (s, X) => {
+    const sn = Array.isArray(s.sents) && s.sents.length ? s.sents.map(x => x[1]) : sentences(s.items.join(" ") || s.say), d = X.dur;
+    let at; if (Array.isArray(s.sents) && s.sents.length) at = s.sents.map(x => (s.lead || 0) + x[0]);
+    else { const a0 = s.lead != null ? s.lead : .4, a1 = s.speech ? a0 + s.speech : d - .5, L = sn.reduce((a, x) => a + x.length, 0) || 1; let t = a0; at = sn.map(x => { const o = t; t += (a1 - a0) * x.length / L; return o; }); }
+    const len = sn.join(" ").length, big = X.u * (X.por ? 6.2 : 4.2), fz = Math.max(X.u * (X.por ? 3.4 : 2.5), Math.min(big, big * Math.sqrt(240 / Math.max(1, len))));
+    return {
+      cues: [[.05, "swish"]],
+      html: `<div class="mk-body mk-pageb"><div class="mk-paper"><div class="mk-phd"><span>${esc(s.h || "")}</span><span>${esc(s.sub || "")}</span></div><div class="mk-pwin"><div class="mk-ptx" style="font-size:${fz}px">${sn.map(x => `<span class="mk-sn">${esc(x)}</span>`).join(" ")}</div></div></div></div>`,
+      init: el => { const pp = el.querySelector(".mk-paper"), tx = el.querySelector(".mk-ptx"), win = el.querySelector(".mk-pwin"), ss = el.querySelectorAll(".mk-sn"); let lastK = -2, sc = 0;
+        return lt => { const q = P(lt, 0, .6, "out5"); ST(pp, { opacity: q, transform: `translateY(${(1 - q) * 12}%) rotate(${(1 - q) * -2}deg)` });
+          let k = -1; at.forEach((t, i) => { if (lt >= t) k = i; });
+          ss.forEach((x, i) => { const p = i === k ? P(lt, at[i], .5, "out") : i < k ? 1 : 0; x.style.backgroundSize = (i === k ? p * 100 : 0) + "% 100%"; x.style.opacity = i <= k ? 1 : .55; x.classList.toggle("on", i === k); });
+          if (k !== lastK) { lastK = k; const c = ss[Math.max(0, k)]; if (c && win) { const h = win.clientHeight, top = c.offsetTop; sc = Math.max(0, Math.min(tx.scrollHeight - h, top - h * .3)); } }
+          const cur = parseFloat(tx.dataset.sc || 0), nx = cur + (sc - cur) * Math.min(1, P(lt, (at[k] || 0), .6, "inout") || (k < 0 ? 1 : 0)); tx.style.transform = `translateY(${-nx}px)`; tx.dataset.sc = nx; }; }
+    };
+  };
+  B.kinetic = (s, X) => {
+    const tw = capTimes(s, X.dur), lines = []; let cur = [], ln = 0;
+    tw.forEach((x, i) => { const w = x.w.replace(/\*/g, ""); if (cur.length && (ln + w.length > (X.por ? 16 : 26))) { lines.push(cur); cur = []; ln = 0; } cur.push(i); ln += w.length + 1; if (/[.،؟?!:؛]$/.test(w)) { lines.push(cur); cur = []; ln = 0; } });
+    if (cur.length) lines.push(cur);
+    const pages = []; for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3));
+    const emph = new Set(); let on = false; tw.forEach((x, i) => { if (/^\*/.test(x.w)) on = true; if (on) emph.add(i); if (/\*[.،؟?!:؛]?$/.test(x.w)) on = false; });
+    const pageAt = pages.map(pg => tw[pg[0][0]].a);
+    return {
+      cues: pages.map(pg => [Math.max(0, tw[pg[0][0]].a - .05), "swish"]),
+      html: `<div class="mk-kin">${pages.map((pg, j) => `<div class="mk-kpg" data-j="${j}">${pg.map(l => `<div class="mk-kl">${l.map(i => `<span class="mk-kw${emph.has(i) ? " em" : ""}" data-i="${i}">${esc(tw[i].w.replace(/\*/g, ""))}</span>`).join(" ")}</div>`).join("")}</div>`).join("")}</div>`,
+      init: el => { const pgs = [...el.querySelectorAll(".mk-kpg")], ws = [...el.querySelectorAll(".mk-kw")];
+        return lt => { let j = 0; pageAt.forEach((t, i) => { if (lt >= t - .05) j = i; });
+          pgs.forEach((g, i) => { const out = i < j ? P(lt, pageAt[j] - .05, .3, "in") : 0; g.style.display = i === j || (i === j - 1 && out < 1) ? "" : "none"; ST(g, { opacity: 1 - out, transform: `translateY(${-out * 40}%)` }); });
+          ws.forEach(w => { const i = +w.dataset.i, p = P(lt, tw[i].a - .04, .28, "back"); ST(w, { opacity: Math.min(1, p * 1.6), transform: `translateY(${(1 - p) * 35}%) scale(${mix(1.25, 1, p)})` }); }); }; }
+    };
+  };
+  B.qa = (s, X) => {
+    let ch = s.items.map(x => x.trim()), ok = ch.findIndex(x => /^[✓*]/.test(x)); ch = ch.map(x => x.replace(/^[✓*]\s*/, ""));
+    const single = ch.length <= 1, tR = Math.max(1.8, X.dur * .6), L = "أبجدهوز";
+    return {
+      cues: [[.2, "rise"]].concat(ch.map((_, i) => [.6 + i * .15, "pop"]), [[tR, "thud"]]),
+      html: `<div class="mk-ttl mk-qt" style="top:${X.por ? 9 : 8}%;font-size:${fitSize(s.h, X.u * (X.por ? 6.6 : 4.8), 22)}px"><i class="mk-qbadge">؟</i> ${words(s.h).map(w => `<span class="mk-w">${esc(w)}</span>`).join(" ")}</div>
+        <div class="mk-body">${single ? `<div class="mk-ans"><div class="f">${esc(s.sub || "فكّر قبل الجواب…")}</div><div class="b">${esc(ch[0] || "")}</div></div>` : `<div class="mk-rows mk-ch">${ch.map((x, i) => `<div class="mk-row" data-ok="${i === ok ? 1 : 0}"><i>${L[i] || i + 1}</i><span dir="auto">${esc(x)}</span></div>`).join("")}</div>`}
+        <svg class="mk-timer" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle cx="20" cy="20" r="16" class="fg" pathLength="100"/></svg></div>`,
+      init: el => { const rows = el.querySelectorAll(".mk-ch .mk-row"), ans = el.querySelector(".mk-ans"), tm = el.querySelector(".mk-timer"), fg = el.querySelector(".mk-timer .fg");
+        return lt => { titleTick(el, lt); const left = 1 - P(lt, .5, tR - .5, "lin"); fg.setAttribute("stroke-dasharray", (left * 100) + " 100"); ST(tm, { opacity: lt < tR + .2 ? 1 : 0 });
+          const rv = P(lt, tR, .5, "back");
+          rows.forEach((r, i) => { const p = P(lt, .6 + i * .15, .45, "out"), good = r.dataset.ok === "1"; ST(r, { opacity: p * (rv > 0 && !good ? mix(1, .35, rv) : 1), transform: `translateX(${-(1 - p) * 40}%) scale(${good ? mix(1, 1.05, rv) : 1})` }); r.classList.toggle("good", good && rv > 0); });
+          if (ans) { const p = P(lt, .3, .5, "back"); ST(ans, { opacity: Math.min(1, p * 1.4), transform: `scale(${mix(.85, 1, p)}) rotateY(${rv * 180}deg)` }); } }; }
+    };
+  };
   // ———— التعليق المتزامن: الكلمة الجارية بلون التمييز، والسابقة بلون النص، واللاحقة باهتة ————
   function capTimes(s, dur) {
     if (Array.isArray(s.words) && s.words.length) return s.words.map(w => ({ w: w[0], a: w[1], b: w[2] }));
@@ -379,11 +452,66 @@ const MOTION = (() => {
 .mk-capi{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 ${u * 1.1}px;max-width:100%;padding:${u * 1.1}px ${u * 2.8}px;border-radius:${u * 1.6}px;background:#fff;box-shadow:0 ${u * .8}px ${u * 3}px rgba(0,0,0,.18);font-weight:800;font-size:${u * (X.por ? 4.1 : 2.9)}px;line-height:1.55;color:#111318}
 .mk-capi b{font-weight:800;color:#b5b9c2}.mk-capi b.p{color:#111318}.mk-capi b.c{color:var(--capacc)}
 .mk-prog{position:absolute;top:${X.por ? 2.4 : 3}%;right:6%;height:${u * .5}px;border-radius:${u}px;z-index:6;transform-origin:right center}
-.mk-brand{position:absolute;bottom:${X.por ? 4.2 : 3}%;left:0;right:0;text-align:center;font-family:'MK Cairo',sans-serif;font-weight:700;font-size:${u * (X.por ? 2.2 : 1.7)}px;letter-spacing:.04em;opacity:.55;z-index:6;direction:ltr}`;
+.mk-brand{position:absolute;bottom:${X.por ? 4.2 : 3}%;left:0;right:0;text-align:center;font-family:'MK Cairo',sans-serif;font-weight:700;font-size:${u * (X.por ? 2.2 : 1.7)}px;letter-spacing:.04em;opacity:.55;z-index:6;direction:ltr}
+.mk-bookb{flex-direction:column;gap:${u * 3.4}px}.mk-bstage{position:relative;perspective:${u * 220}px;display:grid;place-items:center}
+.mk-book{position:relative;width:${u * (X.por ? 38 : 24)}px;height:${u * (X.por ? 53 : 33.5)}px;transform-style:preserve-3d}
+.mk-cover{position:absolute;inset:0;border-radius:${u * .5}px ${u * 1.3}px ${u * 1.3}px ${u * .5}px;overflow:hidden;background:#ddd;box-shadow:0 ${u * 2}px ${u * 5}px rgba(0,0,0,.45),inset ${-u * 1.4}px 0 ${u * 1.6}px rgba(0,0,0,.28)}
+.mk-cover img{width:100%;height:100%;object-fit:cover;display:block}.mk-gloss{position:absolute;top:-20%;bottom:-20%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent)}
+.mk-pages{position:absolute;top:1.5%;bottom:1.5%;left:${-u * 2.2}px;width:${u * 2.6}px;border-radius:${u * .6}px 0 0 ${u * .6}px;background:repeating-linear-gradient(90deg,#f6f1e4 0 ${u * .22}px,#d8cfb9 ${u * .22}px ${u * .36}px)}
+.mk-bshadow{position:absolute;bottom:${-u * 4}px;left:10%;width:80%;height:${u * 3}px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%)}
+.mk-gcov{position:absolute;inset:${u * 1.6}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${u * 2.2}px;padding:${u * 3}px;text-align:center;border:${u * .7}px double currentColor}
+.mk-gcov b{font-family:${FONTS.amiri};font-weight:700;font-size:${u * (X.por ? 5 : 3.4)}px;line-height:1.45}.mk-gcov span{font-size:${u * (X.por ? 2.6 : 1.9)}px;font-weight:700;opacity:.9}.mk-gcov i{display:block;width:55%;height:${u * .35}px;background:currentColor;opacity:.7}
+.mk-binfo{display:flex;flex-direction:column;align-items:center;gap:${u * 1.2}px;text-align:center}.mk-bt{font-weight:900;line-height:1.3}.mk-ba{font-size:${u * (X.por ? 3.3 : 2.4)}px;font-weight:700}
+.mk-pageb{top:${X.por ? 8 : 7}%;bottom:${X.por ? 9 : 8}%}
+.mk-paper{position:relative;display:flex;flex-direction:column;width:100%;max-width:${u * (X.por ? 92 : 150)}px;height:100%;padding:${u * 3.6}px ${u * 4.4}px;border-radius:${u}px;background:#fffdf6;color:#2b2416;box-shadow:0 ${u * 1.6}px ${u * 4}px rgba(0,0,0,.22)}
+.mk-phd{display:flex;justify-content:space-between;gap:${u * 2}px;font-family:${FONTS.amiri};font-size:${u * (X.por ? 2.6 : 2)}px;color:#8a7a5a;border-bottom:${u * .2}px solid #e3d8bd;padding-bottom:${u}px;margin-bottom:${u * 2}px}
+.mk-pwin{flex:1;overflow:hidden;position:relative}.mk-ptx{font-family:${FONTS.naskh};font-weight:500;line-height:2.1;text-align:justify;will-change:transform}
+.mk-sn{background:linear-gradient(var(--mark),var(--mark)) no-repeat right/0% 100%;border-radius:${u * .6}px;padding:0 ${u * .2}px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.mk-sn.on{color:#14100a}
+.mk-kin{position:absolute;inset:0 7% ${X.por ? 10 : 8}%;display:grid;place-items:center}.mk-kpg{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:${u}px}
+.mk-kl{font-weight:900;font-size:${u * (X.por ? 9.6 : 6.6)}px;line-height:1.35;text-align:center;white-space:nowrap}.mk-kw{display:inline-block}
+.mk-qt{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:${u * 1.4}px}.mk-qbadge{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border-radius:50%;font-style:normal;color:#fff;font-size:.8em}
+.mk-row.good{background:var(--good)!important;color:#fff!important}.mk-row.good>i{background:rgba(255,255,255,.25)!important}
+.mk-ans{position:relative;width:${u * (X.por ? 76 : 58)}px;height:${u * (X.por ? 32 : 22)}px;transform-style:preserve-3d}
+.mk-ans>div{position:absolute;inset:0;display:grid;place-items:center;padding:${u * 3}px;border-radius:${u * 3}px;text-align:center;font-weight:800;font-size:${u * (X.por ? 4.2 : 3)}px;line-height:1.5;backface-visibility:hidden;box-shadow:0 ${u * 1.2}px ${u * 3.4}px rgba(0,0,0,.16)}.mk-ans .b{transform:rotateY(180deg)}
+.mk-timer{width:${u * 9}px;height:${u * 9}px;margin-top:${u * 2}px}.mk-timer circle{fill:none;stroke-width:4}.mk-timer .bg{stroke:rgba(127,127,127,.25)}.mk-timer .fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.mk-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* ——— تراثي ——— */
+.sk-turath .mk-sc.light{background-image:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.45),rgba(120,80,20,.16) 100%),repeating-radial-gradient(circle at 30% 20%,rgba(120,80,20,.025) 0 2px,transparent 2px 5px)}
+.sk-turath .mk-sc.brand,.sk-turath .mk-sc.dark{background-image:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.08),rgba(0,0,0,.35) 100%),repeating-conic-gradient(from 22.5deg at 50% 50%,rgba(255,255,255,.035) 0 12.5%,transparent 0 25%);background-size:auto,${u * 16}px ${u * 16}px}
+.sk-turath .mk-ttl,.sk-turath .mk-big,.sk-turath .mk-bt,.sk-turath .mk-kl{font-family:${FONTS.amiri};font-weight:700}
+.sk-turath .mk-card,.sk-turath .mk-tile,.sk-turath .mk-row,.sk-turath .mk-badge,.sk-turath .mk-chip,.sk-turath .mk-q,.sk-turath .mk-chat,.sk-turath .mk-hcard,.sk-turath .mk-ans>div{border-radius:${u * .5}px!important;box-shadow:none!important;border:${u * .25}px solid var(--acc);outline:${u * .12}px solid var(--acc);outline-offset:${-u * .9}px}
+.sk-turath .mk-pill,.sk-turath .mk-btn{border-radius:${u * .5}px;box-shadow:none;border:${u * .25}px solid var(--acc)}
+.sk-turath .mk-deco .fr{position:absolute;inset:2.6%;border:${u * .8}px double var(--acc);opacity:.75}.sk-turath .mk-deco b{position:absolute;font-size:${u * 5}px;line-height:1;color:var(--acc);font-family:${FONTS.amiri}}
+.sk-turath .mk-deco .c1{top:1.2%;right:1.6%}.sk-turath .mk-deco .c2{top:1.2%;left:1.6%}.sk-turath .mk-deco .c3{bottom:1.2%;right:1.6%}.sk-turath .mk-deco .c4{bottom:1.2%;left:1.6%}
+.sk-turath .mk-capi{background:#f5ead0;color:#3b2a14;font-family:${FONTS.amiri};font-weight:700;border:${u * .25}px solid #b08d4a;border-radius:${u * .5}px}.sk-turath .mk-capi b{color:#a8977a}.sk-turath .mk-capi b.p{color:#3b2a14}
+/* ——— سينمائي ——— */
+.sk-cinema .mk-sc{background:radial-gradient(75% 55% at var(--lx,50%) 38%,var(--bgc) 0%,transparent 72%),linear-gradient(180deg,#0b0c10,#040405)!important;background-color:#050507!important}
+.sk-cinema .mk-ttl,.sk-cinema .mk-big,.sk-cinema .mk-kl{text-shadow:0 0 ${u * 3}px rgba(255,255,255,.28),0 ${u * .4}px ${u * 1.4}px rgba(0,0,0,.6)}
+.sk-cinema .mk-card,.sk-cinema .mk-tile,.sk-cinema .mk-row,.sk-cinema .mk-badge,.sk-cinema .mk-chip,.sk-cinema .mk-q,.sk-cinema .mk-chat,.sk-cinema .mk-hcard,.sk-cinema .mk-ans>div{background:rgba(255,255,255,.07)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2);box-shadow:0 ${u}px ${u * 4}px rgba(0,0,0,.5)!important;backdrop-filter:blur(${u}px)}
+.sk-cinema .mk-card b,.sk-cinema .mk-tic,.sk-cinema .mk-cic,.sk-cinema .mk-qm{color:var(--acc)!important}
+.sk-cinema .mk-deco .lb{position:absolute;left:0;right:0;height:${X.por ? 5 : 7}%;background:#000;z-index:8}.sk-cinema .mk-deco .t{top:0}.sk-cinema .mk-deco .b{bottom:0}
+.sk-cinema .mk-deco .sweep{position:absolute;top:-30%;bottom:-30%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,240,210,.07),transparent);transform:rotate(12deg)}
+.sk-cinema .mk-deco .grain{position:absolute;inset:0;opacity:.07;background:repeating-radial-gradient(circle at 17% 31%,#fff 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 71% 63%,#fff 0 1px,transparent 1px 4px)}
+.sk-cinema .mk-capi{background:transparent;box-shadow:none;color:#fff;text-shadow:0 ${u * .3}px ${u * 1.6}px #000;font-size:${u * (X.por ? 4.8 : 3.4)}px}.sk-cinema .mk-capi b{color:rgba(255,255,255,.42)}.sk-cinema .mk-capi b.p{color:#fff}
+.sk-cinema .mk-prog{top:${X.por ? 6 : 8.5}%}.sk-cinema .mk-brand{bottom:${X.por ? 6 : 8.5}%}
+/* ——— تحريري ——— */
+.sk-editorial .mk-sc.light,.sk-editorial .mk-sc.dark,.sk-editorial .mk-sc.brand{background-image:linear-gradient(rgba(127,127,127,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.09) 1px,transparent 1px);background-size:${u * 8}px ${u * 8}px}
+.sk-editorial .mk-ttl,.sk-editorial .mk-big{font-weight:1000;letter-spacing:0}.sk-editorial .mk-ttl:after{content:"";display:block;width:${u * 14}px;height:${u * 1}px;margin:${u * 1.6}px auto 0;background:var(--acc)}
+.sk-editorial .mk-card,.sk-editorial .mk-tile,.sk-editorial .mk-row,.sk-editorial .mk-badge,.sk-editorial .mk-chip,.sk-editorial .mk-q,.sk-editorial .mk-chat,.sk-editorial .mk-hcard,.sk-editorial .mk-pill,.sk-editorial .mk-btn,.sk-editorial .mk-ans>div{border-radius:0!important;box-shadow:${u * .8}px ${u * .8}px 0 currentColor!important;border:${u * .3}px solid currentColor}
+.sk-editorial .mk-num{font-size:${u * (X.por ? 36 : 24)}px}
+.sk-editorial .mk-deco .rule{position:absolute;top:${X.por ? 5.2 : 6.5}%;left:6%;right:6%;height:${u * .3}px;background:currentColor;opacity:.8}.sk-editorial .mk-deco span{position:absolute;top:${X.por ? 3.4 : 3.5}%;font-weight:800;font-size:${u * 1.9}px;opacity:.8;font-family:'MK Cairo',sans-serif}.sk-editorial .mk-deco .lab{right:6%}.sk-editorial .mk-deco .no{left:6%}
+.sk-editorial .mk-capi{background:#111;color:#fff;border-radius:0;box-shadow:${u * .6}px ${u * .6}px 0 rgba(0,0,0,.25)}.sk-editorial .mk-capi b{color:rgba(255,255,255,.5)}.sk-editorial .mk-capi b.p{color:#fff}.sk-editorial .mk-capi b.c{color:#111;background:#ffd60a;padding:0 ${u * .4}px}
+.sk-editorial .mk-prog{display:none}
+/* ——— زجاجي ——— */
+.sk-glass .mk-sc{background:#0c0f1a!important}.sk-glass .mk-deco i{position:absolute;border-radius:50%;filter:blur(${u * 9}px);opacity:.75}
+.sk-glass .mk-deco .m1{width:70%;height:45%;top:5%;right:-10%;background:var(--g1)}.sk-glass .mk-deco .m2{width:65%;height:40%;bottom:8%;left:-12%;background:var(--g2)}.sk-glass .mk-deco .m3{width:45%;height:30%;top:40%;left:30%;background:var(--g3);opacity:.45}
+.sk-glass .mk-card,.sk-glass .mk-tile,.sk-glass .mk-row,.sk-glass .mk-badge,.sk-glass .mk-chip,.sk-glass .mk-q,.sk-glass .mk-chat,.sk-glass .mk-hcard,.sk-glass .mk-pill,.sk-glass .mk-btn,.sk-glass .mk-ans>div{background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.32);box-shadow:0 ${u}px ${u * 4}px rgba(0,0,0,.25)!important;backdrop-filter:blur(${u * 2.4}px)}
+.sk-glass .mk-card b,.sk-glass .mk-tic,.sk-glass .mk-cic,.sk-glass .mk-lrow .b,.sk-glass .mk-chip{color:#fff!important}
+.sk-glass .mk-capi{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(${u * 2}px)}.sk-glass .mk-capi b{color:rgba(255,255,255,.5)}.sk-glass .mk-capi b.p{color:#fff}`;
   }
   // تلوين المشهد بحسب نغمته (يُكتب في عناصره مباشرة فلا يتوقف على ترتيب CSS)
-  function paint(el, C, S) {
-    el.style.backgroundColor = C.bg; el.style.color = C.fg;
+  function paint(el, C, S, glow) {
+    el.style.backgroundColor = C.bg; el.style.color = C.fg; el.style.setProperty("--bgc", glow || C.bg); el.style.setProperty("--good", S.good); el.style.setProperty("--mark", S.warn + "66");
     el.style.setProperty("--acc", C.acc); el.style.setProperty("--warn", S.warn);
     el.querySelectorAll(".mk-ttl").forEach(x => x.style.color = C.fg);
     el.querySelectorAll(".mk-ul,.mk-load").forEach(x => x.style.background = C.acc);
@@ -403,6 +531,25 @@ const MOTION = (() => {
     el.querySelectorAll(".mk-folder .fb").forEach(x => x.style.fill = C.cacc); el.querySelectorAll(".mk-folder .ff").forEach(x => { x.style.fill = C.cacc; x.style.filter = "brightness(1.18)"; });
     el.querySelectorAll(".mk-btn").forEach(x => { x.style.background = C.card; x.style.color = C.cacc; });
     el.querySelectorAll(".mk-ctaic").forEach(x => x.style.color = C.acc);
+    el.querySelectorAll(".mk-gcov").forEach(x => { x.style.color = S.warn; x.parentNode.style.background = S.brand.bg; x.querySelectorAll("b,span").forEach(y => y.style.color = "#fff"); });
+    el.querySelectorAll(".mk-bt").forEach(x => x.style.color = C.fg); el.querySelectorAll(".mk-ba").forEach(x => x.style.color = C.sub);
+    el.querySelectorAll(".mk-kw").forEach(x => x.style.color = C.fg); el.querySelectorAll(".mk-kw.em").forEach(x => x.style.color = C.acc === C.fg ? S.warn : C.acc);
+    el.querySelectorAll(".mk-qbadge,.mk-ans .f").forEach(x => { x.style.background = C.cacc; x.style.color = "#fff"; });
+    el.querySelectorAll(".mk-ans .b").forEach(x => { x.style.background = S.good; x.style.color = "#fff"; });
+    el.querySelectorAll(".mk-timer .fg").forEach(x => x.style.stroke = C.cacc);
+  }
+  // زخارف الأسلوب البصري لكل مشهد، وحركتها في الزمن
+  function deco(skin, k, brandText) {
+    if (skin === "turath") return '<i class="fr"></i><b class="c1">۞</b><b class="c2">۞</b><b class="c3">۞</b><b class="c4">۞</b>';
+    if (skin === "cinema") return '<i class="sweep"></i><i class="grain"></i><i class="lb t"></i><i class="lb b"></i>';
+    if (skin === "editorial") return `<i class="rule"></i><span class="lab">${esc(brandText)}</span><span class="no">${String(k + 1).padStart(2, "0")}</span>`;
+    if (skin === "glass") return '<i class="m1"></i><i class="m2"></i><i class="m3"></i>';
+    return "";
+  }
+  function skinTick(skin, it, lt) {
+    const d = it.deco; if (!d) return;
+    if (skin === "cinema") { const sw = d.querySelector(".sweep"); if (sw) sw.style.left = (-40 + ((lt * 18 + it.k * 37) % 160)) + "%"; it.el.style.setProperty("--lx", (50 + 18 * Math.sin(lt * .5 + it.k)) + "%"); }
+    if (skin === "glass") d.querySelectorAll("i").forEach((b, i) => { b.style.transform = `translate(${Math.sin(lt * (.5 + i * .17) + i * 2) * 9}%, ${Math.cos(lt * (.4 + i * .13) + i) * 7}%) scale(${1 + .08 * Math.sin(lt * .7 + i)})`; });
   }
 
   // ———— التركيب: مشاهد متتابعة، انتقال داخل أول كل مشهد، شريط تقدم وتعليق وعلامة ————
@@ -413,14 +560,19 @@ const MOTION = (() => {
     const scenes = (spec.scenes || []).map(s => Object.assign({ items: [], say: "" }, s));
     let stepN = 0; scenes.forEach(s => { if (s.kind === "step") s.n = s.n || ++stepN; });
     const fontUrl = opt.fontUrl || (f => (opt.fontBase || "assets/fonts/") + f);
-    const root = (host.ownerDocument || document).createElement("div"); root.className = "mk";
+    const skin = SKINS[spec.skin] ? spec.skin : "modern", SK = SKINS[skin];
+    const root = (host.ownerDocument || document).createElement("div"); root.className = "mk sk-" + skin;
     const st = (host.ownerDocument || document).createElement("style"); st.textContent = css(X0, fontUrl); root.appendChild(st);
-    root.style.setProperty("--capacc", S.light.acc); root.style.setProperty("--warn", S.warn);
+    root.style.setProperty("--capacc", SK.dark ? S.dark.acc : skin === "turath" ? S.light.cacc : S.light.acc); root.style.setProperty("--warn", S.warn);
+    root.style.setProperty("--g1", S.brand.bg); root.style.setProperty("--g2", S.dark.acc); root.style.setProperty("--g3", S.warn);
     let t0 = 0; const cues = [], items = scenes.map((s, k) => {
-      const dur = durOf(s), tone = s.tone || (KINDS[s.kind] || KINDS.points).tone, C = S[tone] || S.light, X = Object.assign({ dur, C, S }, X0);
+      const dur = durOf(s), tone = s.tone || (KINDS[s.kind] || KINDS.points).tone, C = SK.dark ? S.dark : (S[tone] || S.light), X = Object.assign({ dur, C, S }, X0);
       const b = (B[s.kind] || B.points)(s, X), el = (host.ownerDocument || document).createElement("div"); el.className = "mk-sc " + tone;
-      const inner = (host.ownerDocument || document).createElement("div"); inner.className = "mk-in"; inner.innerHTML = b.html; el.appendChild(inner); root.appendChild(el); paint(el, C, S);
-      const tick = b.init(el), tw = capTimes(s, dur), it = { s, C, k, t0, dur, el, inner, tick, tw, ch: chunks(tw), tr: s.tr || TRANS[k % TRANS.length], lastCh: -2, lastW: -2 };
+      const dh = deco(skin, k, spec.brandText || "dawahlibrary.org"); let dEl = null;
+      if (dh) { dEl = (host.ownerDocument || document).createElement("div"); dEl.className = "mk-deco"; dEl.innerHTML = dh; el.appendChild(dEl); }
+      const inner = (host.ownerDocument || document).createElement("div"); inner.className = "mk-in"; inner.innerHTML = b.html; el.appendChild(inner); root.appendChild(el); paint(el, C, S, tone === "light" ? S.brand.bg : (S[tone] || S.light).bg);
+      if (dEl && skin === "cinema") dEl.querySelectorAll(".lb").forEach(x => el.appendChild(x));
+      const tick = b.init(el), tw = (KINDS[s.kind] || {}).nocap ? [] : capTimes(s, dur), it = { s, C, k, deco: dEl, t0, dur, el, inner, tick, tw, ch: chunks(tw), tr: s.tr || TRANS[k % TRANS.length], lastCh: -2, lastW: -2 };
       if (k > 0) cues.push({ t: +(t0 + .02).toFixed(3), k: "whoosh" });
       (b.cues || []).forEach(([t, kk]) => { if (t < dur) cues.push({ t: +(t0 + t).toFixed(3), k: kk }); });
       t0 += dur; return it;
@@ -456,7 +608,7 @@ const MOTION = (() => {
       cur.el.style.display = ""; cur.el.style.zIndex = 2; trIn(cur, k ? lt / TR : 1);
       if (k > 0 && lt < TR) { const pv = items[k - 1]; pv.el.style.display = ""; pv.el.style.zIndex = 1; pv.tick(pv.dur); trOut(pv, lt / TR, cur.tr); }
       cur.inner.style.transform = `scale(${1 + .025 * (lt / cur.dur)})`; // انسياب «الكاميرا» البطيء
-      cur.tick(lt);
+      cur.tick(lt); skinTick(skin, cur, lt);
       // التعليق
       let wi = -1; cur.tw.forEach((x, i) => { if (lt >= x.a) wi = i; });
       const ci = wi < 0 ? -1 : cur.ch.findIndex(c => c.includes(wi));
@@ -711,6 +863,6 @@ const MOTION = (() => {
 @دعوة الدرس كاملًا في المكتبة
 ! dawahlibrary.org` }
   ];
-  return { SIZES, STYLES, KINDS, TEMPLATES, TRANS, parse, toText, check, durOf, mount, player, css, FONTFILES };
+  return { SIZES, STYLES, SKINS, KINDS, TEMPLATES, TRANS, parse, toText, check, durOf, mount, player, css, FONTFILES };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = MOTION;

@@ -56,6 +56,7 @@ def spoken(text, lex):
         pat = "".join(re.escape(ch) + "[ً-ْٰ]*" for ch in DIAC.sub("", w))
         t = re.sub(r"(?<![ء-يً-ْ])" + pat + r"(?![ء-ي])", r, t)
     t = t.replace("ﷺ", "صلى الله عليه وسلم")
+    t = re.sub(r"﴿[^﴾]*﴾", " الآيةَ ", t)  # القرآن يُعرض على الشاشة ولا يُتلى بصوت مصنَّع (ق-١٧)
     return t
 
 
@@ -112,7 +113,10 @@ BRIEF = """أنت كاتب سيناريو ومخرج موشن جرافيك عر�
 <<<
 {material}
 >>>
-قواعد الترميز: كل مشهد يبدأ بسطر «@نوع العنوان {{خيارات}}» والأنواع: خطاف، عنوان، مشكلة، بطاقات، عداد، شبكة، خطوة، قائمة، محادثة، جوال، اقتباس، آية، نقاط، دعوة.
+نوع الإنتاج: {kind}. وصفته: {recipe}
+طلب الإدارة الإبداعي (التزمه ما لم يخالف القواعد): {req}
+قواعد الترميز: كل مشهد يبدأ بسطر «@نوع العنوان {{خيارات}}» والأنواع: خطاف، عنوان، مشكلة، بطاقات، عداد، شبكة، خطوة، قائمة، محادثة، جوال، اقتباس، آية، نقاط، دعوة،
+كتاب (غلاف: العنوان، ! المؤلف، - معلومة)، صفحة (قراءة نص حرفي من المادة بكلام الراوي، ! ص كذا)، حركي (كلمات كبيرة مع النطق، *كلمة* تُبرز)، سؤال (- ✓ الصحيح، - خطأ، - خطأ).
 بعده: «> كلام الراوي» و«- عنصر» و«= قيمة/رقم» و«! تسمية أو عزو». الخيارات: داكن|فاتح|لوني، ورقم المدة، واسم أيقونة Lucide.
 قواعد المهارات (إلزامية):
 - الثواني الثلاث الأولى: مشهد @خطاف بسؤال أو مفارقة أو وعد بفائدة محددة، بلا تحية ولا مقدمات.
@@ -148,11 +152,39 @@ def gemini_json(prompt):
     return None
 
 
+# وصفات أنواع الإنتاج (معالج «إنتاج جديد» في vstudio.js) — البنية المقترحة لكل نوع
+RECIPES = {
+    "faida": "خطاف ← اقتباس الفائدة حرفيًّا بعزوه ← حركي يبرز كلمتها المفتاحية ← نقاط تطبيقية قصيرة ← دعوة. ٣٠–٤٥ث.",
+    "ayah": "خطاف ← آية تُعرض ولا تُتلى بعزوها [السورة: الآية] ← وقفات من التفسير المنقول حرفيًّا بعزوه ← دعوة. ٤٠–٦٠ث.",
+    "hadith": "خطاف ← اقتباس الحديث بتخريجه ← نقاط فوائده من المادة ← سؤال تثبيت ← دعوة.",
+    "intro": "خطاف ← كتاب (غلاف) ← لماذا هذا الكتاب (مشكلة أو قائمة) ← ماذا فيه من أبوابه ← اقتباس منه ← دعوة لقراءته. ٤٥–٧٥ث.",
+    "review": "خطاف ← كتاب ← عداد (صفحات أو أبواب) ← أبرز الأفكار نقاطًا مختصرة أمينة ← اقتباس ← سؤال للمشاهد ← دعوة.",
+    "audio": "مقدمة قصيرة فقط (خطاف ← كتاب) وخاتمة (دعوة)؛ صفحات الكتاب الصوتي تُدرج آليًّا بينهما بصوتها الأصلي فلا تكتبها.",
+    "read": "كتاب ← صفحات قراءة (@صفحة) تنقل النص حرفيًّا مقسمًا ≤ ٨٥ كلمة للمشهد ← دعوة.",
+    "topic": "خطاف بسؤال المسألة ← عنوان الباب ← مشكلة أو تصور شائع إن وُجد في المادة ← تقرير المؤلف باقتباس حرفي ← نقاط الخلاصة ← دعوة.",
+    "service": "خطاف ← محادثة طلب ← جوال إشعار ← شبكة أو نقاط المزايا ← خطوات الاستعمال ← دعوة برابط الخدمة.",
+    "tala": "للأطفال: جمل قصيرة جدًّا، سؤال، نقاط مرقمة، حركي لكلمة واحدة، نبرة مرحة وقورة، بلا شخصيات مصورة.",
+}
+
+
+def audio_scenes(a, title=""):
+    """مشاهد صفحات الكتاب الصوتي بالترميز (تُدرج في المسودة قبل الدعوة)."""
+    m = jl(os.path.join(ROOT, "data", "audio", a["b"] + ".json"), {}); out = []
+    for p in range(int(a.get("p1") or 1), int(a.get("p2") or a.get("p1") or 1) + 1):
+        pg = (m.get("pages") or {}).get(str(p)) or {}
+        if pg.get("d"): out.append("@صفحة %s {%d}\n~ صوت %s %d\n! ص %d" % ((title or m.get("title") or "")[:30], int(pg["d"] + 1.8), a["b"], p, p))
+    return "\n\n".join(out)
+
+
 def draft(o):
     b = o.get("brief") or {}
-    r = gemini_json(BRIEF.format(topic=b.get("topic", ""), aud=b.get("aud") or "عموم المسلمين", dur=b.get("dur") or 45, tpl=b.get("tpl") or "خطاف ← مشكلة/سؤال ← حل/فوائد ← دعوة", material=(b.get("material") or "")[:12000]))
+    r = gemini_json(BRIEF.format(kind=b.get("kindName") or b.get("kind") or "مقطع قصير", recipe=RECIPES.get(b.get("kind"), "خطاف ← فكرة ← دعوة"), req=b.get("req") or "لا طلب خاص",
+                                 topic=b.get("topic", ""), aud=b.get("aud") or "عموم المسلمين", dur=b.get("dur") or 45, tpl=b.get("tpl") or "خطاف ← مشكلة/سؤال ← حل/فوائد ← دعوة", material=(b.get("material") or "")[:24000]))
     if not r or not r.get("script"): return None
     o["script"] = r["script"].strip(); o["title"] = o.get("title") or r.get("title") or b.get("topic", "")
+    if b.get("audio") and b["audio"].get("b"):  # الكتاب الصوتي: صفحاته بصوتها الأصلي قبل مشهد الدعوة
+        au = audio_scenes(b["audio"], o.get("src", {}).get("book", "") if isinstance(o.get("src"), dict) else "")
+        i = o["script"].rfind("@دعوة"); o["script"] = (o["script"][:i].rstrip() + "\n\n" + au + "\n\n" + o["script"][i:]) if i > 0 else o["script"] + "\n\n" + au
     return o
 
 
@@ -175,24 +207,43 @@ def produce(o, tmp, upload=True, voice_override=None, outdir=None):
     ck = json.loads(node("--check", sp, capture=True).stdout or '{"err":["تعذر التحقق"]}')
     if ck.get("err"): return "failed", [], "؛ ".join(ck["err"])
     voice = voice_override or o.get("voice") or "gemini:Charon"; lex = lexicon(); status, note = "done", ""
+    # ٠) صفحات الكتاب الصوتي (~ صوت كتاب صفحة): الصوت الأصلي من إصدار audio-<id>، والنص المتزامن من بيانه
+    for i, s in enumerate(sc):
+        a = s.get("audio")
+        if not a: continue
+        m = jl(os.path.join(ROOT, "data", "audio", str(a["b"]) + ".json"), {}); pg = (m.get("pages") or {}).get(str(a["p"])) or {}
+        f = os.path.join(tmp, "au-%s-p%04d.mp3" % (a["b"], int(a["p"])))
+        if not os.path.exists(f):
+            subprocess.run(["gh", "release", "download", m.get("rel") or "audio-" + str(a["b"]), "-R", REPO, "-p", "p%04d.mp3" % int(a["p"]), "-D", tmp, "--clobber"], capture_output=True)
+            g = os.path.join(tmp, "p%04d.mp3" % int(a["p"]))
+            if os.path.exists(g): os.replace(g, f)
+            else:  # احتياط: رابط الإصدار العام مباشرة
+                try: urllib.request.urlretrieve("https://github.com/%s/releases/download/%s/p%04d.mp3" % (REPO, m.get("rel") or "audio-" + str(a["b"]), int(a["p"])), f)
+                except Exception as e: print("  صوت:", str(e)[:100])
+        if not os.path.exists(f) or secs(f) < 0.3: return "failed", [], "تعذر جلب صوت %s ص%s من إصداره." % (a["b"], a["p"])
+        d = secs(f); s["_audio"], s["lead"], s["speech"] = f, LEAD, d
+        s["sents"] = [[x[0] / 1000.0, x[1]] for x in (pg.get("s") or [])]
+        if not s.get("items") and s["sents"]: s["items"] = [" ".join(x[1] for x in s["sents"])]
+        s["dur"] = max(float(s.get("dur") or 0), LEAD + d + 0.6)
     # ١) الراوي لكل مشهد، وتمديد المشهد على طول كلامه
     for i, s in enumerate(sc):
-        if voice == "none" or not (s.get("say") or "").strip(): continue
+        if voice == "none" or s.get("_audio") or not (s.get("say") or "").strip(): continue
         f = os.path.join(tmp, "v%02d-%s.wav" % (i, hashlib.sha1((voice + s["say"]).encode()).hexdigest()[:10]))
         try:
-            if not os.path.exists(f): speak(spoken(s["say"], lex), voice, f)
+            if not os.path.exists(f): speak(spoken(s["say"].replace("*", ""), lex), voice, f)
             d = secs(f)
             if d < 0.3: raise RuntimeError("صوت فارغ")
-            s["_audio"], s["lead"], s["speech"] = f, LEAD, d
+            s["_audio"], s["lead"], s["speech"], s["_tts"] = f, LEAD, d, 1
             s["dur"] = max(float(s.get("dur") or 0), LEAD + d + 0.55)
         except Exception as e:
             status, note = "needs_audio", "تعذر صوت الراوي (%s)؛ خرج بالتعليق والمؤثرات فقط — أعد الأمر بعد تجدد الحصة." % str(e)[:120]
             print("  " + note); break
     if status == "needs_audio":
-        for s in sc: [s.pop(k, None) for k in ("_audio", "lead", "speech")]
+        for s in sc:
+            if s.get("_tts"): [s.pop(k, None) for k in ("_audio", "lead", "speech", "_tts")]
     files = []
     for a in (o.get("aspects") or [o.get("aspect") or "9:16"]):
-        spec = {"style": o.get("style") or "azraq", "aspect": a, "digits": o.get("digits") or "ar", "brand": o.get("brand", True) is not False,
+        spec = {"style": o.get("style") or "azraq", "skin": o.get("skin") or "modern", "aspect": a, "digits": o.get("digits") or "ar", "brand": o.get("brand", True) is not False,
                 "brandText": o.get("brandText") or "dawahlibrary.org", "scenes": [{k: v for k, v in s.items() if not k.startswith("_")} for s in sc]}
         if spec["brand"] is True: spec.pop("brand")
         p = os.path.join(tmp, "spec-%s.json" % a.replace(":", "x")); jw(p, spec)
@@ -216,7 +267,7 @@ def produce(o, tmp, upload=True, voice_override=None, outdir=None):
             arr[:] = [v for v in arr if v.get("f") != x["f"]]
             rec = {"f": x["f"], "t": o.get("title") or o["id"], "style": "motion", "tpl": o.get("tpl") or "", "look": o.get("style") or "azraq", "aspect": x["aspect"], "d": x["d"],
                    "voice": voice if status == "done" else "none", "at": datetime.date.today().isoformat(), "order": o["id"], "ok": 0, "th": x["th"], "v420": 1}
-            for k in ("sec", "ser", "ep"):
+            for k in ("sec", "ser", "ep", "skin", "kind", "src"):
                 if o.get(k): rec[k] = o[k]
             if status == "needs_audio": rec["mute"] = 1
             arr.append(rec)

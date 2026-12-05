@@ -8,7 +8,7 @@ const VIDS = (() => {
   const RAW = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/" + p;
   const getj = async (p, d) => { try { const r = await fetch(RAW(p) + "?t=" + Math.floor(Date.now() / 60e3)); return r.ok ? await r.json() : d; } catch (e) { try { const r = await fetch(p); return r.ok ? await r.json() : d; } catch (x) { return d; } } };
   const PROXY = () => /dawahlibrary\.org$|\.pages\.dev$/.test(location.hostname);
-  const url = (bid, f) => PROXY() ? location.origin + "/au/v/" + bid + "/" + f : "https://github.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/releases/download/video-" + bid + "/" + f;
+  const url = (bid, f) => (bid = String(bid).split("~")[0], PROXY() ? location.origin + "/au/v/" + bid + "/" + f : "https://github.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/releases/download/video-" + bid + "/" + f);
   const thurl = v => v.th ? url(v.bid || v.id, v.th) : ""; // الغلاف المصغّر المصمَّم (٣ ديسمبر ٢٠٢٦): يولّده tools/video-thumbs.py ويُرفع بجانب الفيديو في إصداره
   const adm = () => (typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff()) || (typeof can === "function" && (can("tala") || can("video")));
   const kidG = () => { const T = (typeof S !== "undefined" && S.tala) || {}; const k = (T.kids || []).find(x => x.id === T.cur) || (T.kids || [])[0]; return (k && k.g) || ""; };
@@ -27,7 +27,8 @@ const VIDS = (() => {
   const secN = k => ((SECS.find(s => s[0] === k) || [])[1]) || k;
   let LIST = null;
   const list = async f => (LIST && !f) ? LIST : (LIST = await getj("data/video/_list.json", {}));
-  const all = async () => Object.entries(await list()).flatMap(([bid, l]) => (l || []).map(v => Object.assign({ bid, sec: secOf(bid, v), ser: serOf(bid, v) }, v)))
+  // مقاطع القوالب الحديثة كلها تحت المفتاح motion (إصدار واحد): لكل مقطع معرّف صفحة motion~<اسم الملف>، والرابط يُردّ إلى الإصدار بما قبل ~
+  const all = async () => Object.entries(await list()).flatMap(([bid, l]) => (l || []).map(v => Object.assign({ sec: secOf(bid, v), ser: serOf(bid, v) }, v, { bid: bid === "motion" ? "motion~" + String(v.f || "").replace(/\.mp4$/, "") : bid })))
     .filter(v => (v.ok || adm()) && !v.hide && !v.del && (v.g !== "g" || kidG() === "g" || adm()));
   const vWatched = () => { try { return JSON.parse(localStorage.getItem("vwatched") || "[]"); } catch (e) { return []; } };
   const cinf = v => `<figcaption class="vcinf"><b>${esc(v.t || "")}</b><span class="mut">${esc(secN(v.sec))}${v.ser ? " • " + esc(v.ser) : " • فيديو منفرد"}${v.ep ? " • حلقة " + toAr(v.ep) : ""} • ${toAr(Math.round((v.d || 0) / 60) || 1)} د${v.ok ? "" : ' • <em class="tag">بانتظار الاعتماد</em>'}${vWatched().includes(v.bid) ? ' • <em class="tag">✓ شوهد</em>' : ""}</span>
@@ -192,10 +193,21 @@ const VIDS = (() => {
   const ORDSTAT = { queued: "قيد الانتظار", rendering: "قيد التصيير", needs_audio: "بانتظار حصة الصوت (سيخرج صامتًا)", done: "اكتمل التصيير", failed: "تعذّر" };
   let QB = null;
   const qbank = async () => QB || (QB = await getj("data/video/quotes-bank.json", { items: [] }));
-  const STTABS = [["motion", "القبسات والريل"], ["modern", "✨ القوالب الحديثة"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["approve", "الاعتماد والنشر"]];
+  const STTABS = [["make", "🎬 إنتاج جديد"], ["motion", "القبسات والريل"], ["modern", "✨ القوالب الحديثة"], ["books", "فيديوهات الكتب"], ["tala", "مقاطع الطلائع"], ["approve", "الاعتماد والنشر"]];
   // ===== القوالب الحديثة (طلب المدير ٥ ديسمبر ٢٠٢٦): motionkit.js — معاينة حية هي التصيير نفسه، وأوامر إلى data/motion/ لخط motion-studio.yml =====
   const MKVOICES = [["gemini:Charon", "Charon — رخيم هادئ"], ["gemini:Orus", "Orus — رصين"], ["gemini:Iapetus", "Iapetus — واضح"], ["gemini:Sadaltager", "Sadaltager — دافئ"], ["gemini:Despina", "Despina — للطلائع"], ["none", "بلا راوٍ (تعليق ومؤثرات فقط)"]];
   const MKST = { queued: "بانتظار التصيير", rendering: "قيد التصيير", draft: "مسودة جاهزة للمراجعة", done: "اكتمل — في «الاعتماد والنشر»", needs_audio: "خرج بلا راوٍ (حصة الصوت)", failed: "تعذّر" };
+  const mkSend = async o => { if (!GH.on) throw new Error("يحتاج مفتاح الإدارة المباشرة.");
+    const id = "mk" + Date.now().toString(36), at = new Date().toISOString(); Object.assign(o, { id, at, by: (typeof who === "function" ? who() : {}).role || "" });
+    await GH.put("data/motion/orders/" + id + ".json", JSON.stringify(o, null, 1), "استوديو الموقع: " + (o.title || id).slice(0, 60));
+    await GH.editJSON("data/motion/_orders.json", q => { q = q && q.items ? q : { items: [] }; q.items.push({ id, at, by: o.by, st: "queued", title: o.title || "" }); return q; }, "استوديو الموقع: قيد أمر " + id);
+    return id; };
+  // مشاهد «~ صوت كتاب صفحة»: نص الصفحة المتزامن ومدتها من بيان الكتاب الصوتي (data/audio/<id>.json) — للمعاينة، والخط يفعل مثله عند التصيير
+  const AUM = {};
+  const withAudio = (sc, again) => { const need = [...new Set(sc.filter(s => s.audio && !AUM[s.audio.b]).map(s => s.audio.b))];
+    need.forEach(b => { AUM[b] = getj("data/audio/" + b + ".json", {}).then(m => { AUM[b] = m || {}; again && again(); }); });
+    sc.forEach(s => { const m = s.audio && AUM[s.audio.b]; const pg = m && m.pages && m.pages[String(s.audio.p)]; if (pg && pg.d) { s.sents = (pg.s || []).map(x => [x[0] / 1000, x[1]]); s.lead = 0.4; s.dur = s.dur || Math.ceil(pg.d + .8); if (!s.items.length) s.items = [s.sents.map(x => x[1]).join(" ")]; } });
+    return sc; };
   async function modernView(head) {
     view(head + '<div id="mkx" class="mut">جارٍ تحميل محرك القوالب…</div>');
     try { if (typeof MOTION === "undefined") await (window.__mkLoad = window.__mkLoad || loadScript("motionkit.js")); } catch (e) { document.getElementById("mkx").textContent = "تعذر تحميل motionkit.js"; return; }
@@ -208,7 +220,7 @@ const VIDS = (() => {
     <p class="mut">قوالب موشن جرافيك حديثة مبنية على أفكار الإعلانات الرائجة (خطاف ← مشكلة ← «الحـــل» ← أرقام ← خطوات ← دعوة)، بخطوط عربية وحركة لكل كلمة وتعليق متزامن ومؤثرات هوائية بلا موسيقى. <b>المعاينة هنا هي التصيير نفسه</b>: ما تراه يخرج حرفيًّا في الفيديو بصوت الراوي. الدليل: <code>docs/motion-studio.md</code>.</p>
     <h3>١) اختر قالبًا</h3><div class="mkgal">${M.TEMPLATES.map(t => `<figure data-mk="tpl" data-id="${t.id}" title="${esc(t.d)}"><div class="mkth" data-id="${t.id}"></div><figcaption><b>${t.id} • ${esc(t.n)}</b><span class="mut">${esc(M.STYLES[t.style].n)} • ${t.aspect}</span></figcaption></figure>`).join("")}</div>
     <form data-form="mkorder"><h3>٢) حرّر النص وراجع المعاينة</h3><div class="mked"><div>
-      <div class="row"><div style="flex:2"><label>عنوان المقطع</label><input name="title" required></div><div><label>النمط اللوني</label><select name="style">${opt(Object.entries(M.STYLES).map(([k, v]) => [k, v.n]), "azraq")}</select></div><div><label>الأرقام</label><select name="digits">${opt([["ar", "عربية ١٢٣"], ["en", "123"]], "ar")}</select></div></div>
+      <div class="row"><div style="flex:2"><label>عنوان المقطع</label><input name="title" required></div><div><label>الأسلوب البصري</label><select name="skin">${opt(Object.entries(M.SKINS).map(([k, v]) => [k, v.n]), "modern")}</select></div><div><label>النمط اللوني</label><select name="style">${opt(Object.entries(M.STYLES).map(([k, v]) => [k, v.n]), "azraq")}</select></div><div><label>الأرقام</label><select name="digits">${opt([["ar", "عربية ١٢٣"], ["en", "123"]], "ar")}</select></div></div>
       <label>النص بالترميز (مشهد لكل سطر @)</label><textarea name="script" rows="18" spellcheck="false"></textarea>
       <div class="row"><select name="qpick" style="flex:1"><option value="">＋ إدراج قبس موثّق من البنك…</option></select><button type="button" class="btn s" data-mk="prev">⟳ معاينة</button></div>
       <details class="mkhelp"><summary>دليل الترميز وأنواع المشاهد</summary><p class="mut"><code>@نوع العنوان {داكن|فاتح|لوني 4 book-open}</code> ثم <code>&gt; كلام الراوي</code>، <code>- عنصر</code> (أو <code>- أيقونة | تسمية</code>، <code>- أ → ب</code>)، <code>= رقم أو قيمة</code>، <code>! تسمية أو عزو</code>. الانتقال: انزلاق|تكبير|دائرة|ضباب|صعود.</p>
@@ -230,7 +242,8 @@ const VIDS = (() => {
     const f = el.querySelector("[data-form=mkorder]"), pv = el.querySelector("#mkprev"), chk = el.querySelector("#mkchk"), mst = el.querySelector("#mkst");
     let PL = null, T0 = M.TEMPLATES[0], tpl = T0.id, aspect = T0.aspect;
     el.querySelectorAll(".mkth").forEach(h => { const t = M.TEMPLATES.find(x => x.id === h.dataset.id); const sc = M.parse(t.text); try { M.player(h, { style: t.style, aspect: t.aspect, scenes: sc }, { still: M.durOf(sc[0]) + M.durOf(sc[1] || sc[0]) * .8, width: 124 }); } catch (e) { } });
-    const spec = () => ({ style: f.elements.style.value, aspect, digits: f.elements.digits.value, scenes: M.parse(f.elements.script.value) });
+    let META = {}; // نوع الإنتاج ومصدره حين تأتي المسودة من معالج «إنتاج جديد»
+    const spec = () => ({ style: f.elements.style.value, skin: f.elements.skin.value, aspect, digits: f.elements.digits.value, scenes: withAudio(M.parse(f.elements.script.value), () => preview()) });
     const preview = () => { const sp = spec(), r = M.check(sp.scenes); if (PL && PL.stop) PL.stop();
       chk.innerHTML = r.err.map(x => `<p class="note" style="color:#b42318">✖ ${esc(x)}</p>`).join("") + r.warn.map(x => `<p class="mut">⚠ ${esc(x)}</p>`).join("");
       if (sp.scenes.length) { PL = M.player(pv, sp, { width: aspect === "16:9" ? 320 : 300 }); el.querySelector("#mkdur").textContent = sp.scenes.length + " مشاهد • " + Math.round(r.total) + " ثانية تقريبًا (بالراوي تمتد المشاهد على طول كلامه)"; } return r; };
@@ -238,7 +251,11 @@ const VIDS = (() => {
       f.elements.voice.value = t.style === "talaea" ? "gemini:Despina" : "gemini:Charon"; f.querySelectorAll("[name=asp]").forEach(c => c.checked = c.value === t.aspect);
       el.querySelectorAll(".mkgal figure").forEach(x => x.classList.toggle("on", x.dataset.id === id)); preview(); };
     pick(tpl);
-    let tmr = 0; f.addEventListener("input", e => { if (e.target.name === "script" || e.target.name === "style" || e.target.name === "digits") { clearTimeout(tmr); tmr = setTimeout(preview, 700); } });
+    { let d = null; try { d = JSON.parse(sessionStorage.getItem("mkdraft") || "null"); setTimeout(() => { try { sessionStorage.removeItem("mkdraft"); } catch (e) { } }, 4000); /* يبقى لحظات إن أعيد رسم الصفحة */ } catch (e) { }
+      if (d && d.script) { META = { kind: d.kind, src: d.src }; tpl = d.tpl || tpl; f.elements.script.value = d.script; f.elements.title.value = d.title || ""; ["style", "skin", "voice", "sec", "ser", "ep"].forEach(k => { if (d[k] != null && f.elements[k]) f.elements[k].value = d[k]; });
+        const as = d.aspects || ["9:16"]; aspect = as[0]; f.querySelectorAll("[name=asp]").forEach(c => c.checked = as.includes(c.value)); el.querySelectorAll(".mkgal figure").forEach(x => x.classList.remove("on"));
+        preview(); setTimeout(() => f.scrollIntoView({ behavior: "smooth" }), 50); toast("فُتحت المسودة من معالج الإنتاج: راجع النص والمعاينة ثم أصدر أمر التصيير."); } }
+    let tmr = 0; f.addEventListener("input", e => { if (e.target.name === "script" || e.target.name === "style" || e.target.name === "skin" || e.target.name === "digits") { clearTimeout(tmr); tmr = setTimeout(preview, 700); } });
     f.addEventListener("change", e => { if (e.target.name === "asp") { const on = [...f.querySelectorAll("[name=asp]:checked")].map(c => c.value); if (on.length) { aspect = on.includes(aspect) ? aspect : on[0]; preview(); } } });
     qbank().then(b => { const s2 = f.elements.qpick; (b.items || []).forEach((x, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (x["النص"] || "").slice(0, 60) + "… — " + (x["القائل"] || ""); s2.appendChild(o); });
       s2.onchange = () => { const x = (b.items || [])[+s2.value]; if (!x) return; const src = [x["القائل"], x["الكتاب"], x["الصفحة"]].filter(Boolean).join("، ");
@@ -252,7 +269,7 @@ const VIDS = (() => {
     f.addEventListener("submit", async e => { e.preventDefault(); e.stopImmediatePropagation(); const r = preview(); if (r.err.length) { mst.textContent = "صحّح الأخطاء المعلَّمة أولًا."; return; }
       const asp = [...f.querySelectorAll("[name=asp]:checked")].map(c => c.value); if (!asp.length) { mst.textContent = "اختر مقاسًا واحدًا على الأقل."; return; }
       const v = k => String(f.elements[k].value || "").trim();
-      const o = { title: v("title"), tpl, style: v("style"), digits: v("digits"), aspects: asp, voice: v("voice"), sfx: v("sfx") !== "0", script: f.elements.script.value, scenes: M.parse(f.elements.script.value), sec: v("sec"), ser: v("ser") };
+      const o = { title: v("title"), tpl, skin: v("skin"), kind: META.kind || "", src: META.src || null, style: v("style"), digits: v("digits"), aspects: asp, voice: v("voice"), sfx: v("sfx") !== "0", script: f.elements.script.value, scenes: M.parse(f.elements.script.value), sec: v("sec"), ser: v("ser") };
       if (v("ep")) o.ep = +v("ep"); mst.textContent = "جارٍ الإصدار…";
       try { if (await send(o, "صدر أمر التصيير؛ يظهر المقطع في «الاعتماد والنشر» خلال دقائق.")) setTimeout(() => modernView(head), 1200); } catch (x) { mst.textContent = "تعذر: " + (x.message || x); } }, true);
     el.addEventListener("click", async e => { const b = e.target.closest("[data-mk]"); if (!b) return;
@@ -262,15 +279,18 @@ const VIDS = (() => {
         const o = { title: v("title") || v("btopic"), tpl, style: f.elements.style.value, aspects: [aspect], voice: f.elements.voice.value, sec: v("sec"), brief: { topic: v("btopic"), material: v("bmat"), dur: +v("bdur") || 45, aud: v("baud"), tpl: (M.TEMPLATES.find(x => x.id === tpl) || {}).d } };
         try { await send(o, "أُرسل الموجز؛ تعود المسودة في «أوامر القوالب الحديثة» لتراجعها."); } catch (x) { mst.textContent = "تعذر: " + (x.message || x); } }
       if (b.dataset.mk === "load") { const o = await getj("data/motion/orders/" + b.dataset.id + ".json", null); if (!o) { toast("تعذر تحميل الأمر."); return; }
-        f.elements.script.value = o.script || M.toText(o.scenes || []); f.elements.title.value = o.title || ""; if (o.style) f.elements.style.value = o.style; if (o.voice) f.elements.voice.value = o.voice;
+        f.elements.script.value = o.script || M.toText(o.scenes || []); f.elements.title.value = o.title || ""; if (o.style) f.elements.style.value = o.style; f.elements.skin.value = o.skin || "modern"; META = { kind: o.kind, src: o.src }; if (o.voice) f.elements.voice.value = o.voice;
         aspect = (o.aspects || ["9:16"])[0]; f.querySelectorAll("[name=asp]").forEach(c => c.checked = (o.aspects || ["9:16"]).includes(c.value)); tpl = o.tpl || tpl; preview(); f.scrollIntoView({ behavior: "smooth" }); toast("فُتح في المحرر؛ راجع ثم أصدر أمر التصيير."); } });
   }
   async function studioView(q) {
     css();
     if (!adm()) { view('<p class="note">استوديو الموقع للإدارة وفريقها.</p>'); return; }
-    const st = (q && q.st) || "motion";
+    const st = (q && q.st) || "make";
     const head = `<h2>🎛 استوديو الموقع</h2><p class="mut">الواجهة الموحدة لكل مسارات إنتاج الفيديو في الموقع: القبسات والريل (خط الموشن)، وفيديوهات الكتب، ومقاطع الطلائع — إنتاجًا وإدارةً واعتمادًا من مكان واحد، والمحركات القائمة تعمل تحته بلا تكرار ولا مسار موازٍ.</p><nav class="chips">${STTABS.map(([k, n]) => `<a class="chip${k === st ? " on" : ""}" href="#/videos/studio?st=${k}">${n}</a>`).join("")}</nav>`;
     if (st === "modern") return modernView(head);
+    if (st === "make") { view(head + '<div id="vsx" class="mut">جارٍ تحميل معالج الإنتاج…</div>'); const el = document.getElementById("vsx");
+      try { if (typeof MOTION === "undefined") await (window.__mkLoad = window.__mkLoad || loadScript("motionkit.js")); if (typeof VSTU === "undefined") await (window.__vsLoad = window.__vsLoad || loadScript("vstudio.js")); } catch (e) { el.textContent = "تعذر تحميل معالج الإنتاج."; return; }
+      el.className = ""; return VSTU.view(el, { getj, qbank, send: o => mkSend(o), openEditor: d => { try { sessionStorage.setItem("mkdraft", JSON.stringify(d)); } catch (e) { } typeof go === "function" ? go("#/videos/studio?st=modern") : (location.hash = "#/videos/studio?st=modern"); } }); }
     if (st === "books") { view(head + '<div id="stvb" class="mut">جارٍ التحميل…</div>'); const el = document.getElementById("stvb"); try { if (typeof VIDX === "undefined") await loadScript("video.js"); await VIDX.view({}, el); el.className = ""; } catch (e) { el.textContent = "تعذر تحميل مسار فيديوهات الكتب."; } return; }
     if (st === "tala") { view(head + '<div id="stvt" class="mut">جارٍ التحميل…</div>'); const el = document.getElementById("stvt"); try { if (typeof TVID === "undefined") await loadScript("talavid.js"); await TVID.reqForm(el); el.className = ""; } catch (e) { el.textContent = "تعذر تحميل مسار الطلائع."; } return; }
     if (st === "approve") {

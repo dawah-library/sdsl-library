@@ -13,6 +13,9 @@ let chromium; try { ({ chromium } = require("playwright")); } catch (e) { ({ chr
 const spec = JSON.parse(fs.readFileSync(argv[0], "utf8")), out = argv[1], FPS = +flag("--fps", spec.fps || 30);
 if (!spec.scenes) spec.scenes = MOTION.parse(spec.script || "");
 const [W, H] = MOTION.SIZES[spec.aspect] || MOTION.SIZES["9:16"];
+// صور الأغلفة من المستودع (assets/covers/…) تُضمَّن بيانات (data:) كالخطوط، فلا يتوقف التصيير على الشبكة
+spec.scenes.forEach(s => { if (typeof s.value === "string" && /^assets\//.test(s.value)) { const f = path.join(ROOT, s.value.split("?")[0]), x = path.extname(f).slice(1).toLowerCase();
+  if (f.startsWith(path.join(ROOT, "assets")) && fs.existsSync(f)) s.value = "data:image/" + (x === "jpg" ? "jpeg" : x) + ";base64," + fs.readFileSync(f).toString("base64"); else s.value = ""; } });
 const font = f => "data:font/woff2;base64," + fs.readFileSync(path.join(ROOT, "assets", "fonts", f)).toString("base64");
 const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;width:${W}px;height:${H}px;overflow:hidden}</style></head><body><div id="stage"></div>
 <script>${fs.readFileSync(path.join(ROOT, "icons.js"), "utf8")}</script><script>${fs.readFileSync(path.join(ROOT, "motionkit.js"), "utf8")}</script></body></html>`;
