@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-05T10:58:44Z",
+"updated": "2026-12-05T20:13:47Z",
 "sources": [
 {
 "name": "آخر الأنباء",
@@ -16,14 +16,71 @@
 ],
 "items": [
 {
+"title": "تعطيل الدراسة وتأجيل الامتحانات بجميع المدارس والمعاهد الأزهرية بمطروح غدًا",
+"url": "https://akheralanbaa.com/ar/509055-%D8%AA%D8%B9%D8%B7%D9%8A%D9%84-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D9%88%D8%AA%D8%A3%D8%AC%D9%8A%D9%84-%D8%A7%D9%84%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA-%D8%A8%D8%AC%D9%85%D9%8A%D8%B9-%D8%A7%D9%84%D9%85%D8%AF%D8%A7%D8%B1%D8%B3-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%87%D8%AF-%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%D9%8A%D8%A9-%D8%A8%D9%85%D8%B7%D8%B1%D9%88%D8%AD-%D8%BA%D8%AF%D8%A7",
+"date": "2026-12-05T17:33:22Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt",
+"top": 1
+},
+{
+"title": "من بيروت إلى البقاع.. أنصار حزب الله يقطعون الطرق وتصاعد التوتر بين مناصري حزب الله والجيش وقوى الأمن",
+"url": "https://akheralanbaa.com/ar/509050-%D9%85%D9%86-%D8%A8%D9%8A%D8%B1%D9%88%D8%AA-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%A8%D9%82%D8%A7%D8%B9-%D8%A3%D9%86%D8%B5%D8%A7%D8%B1-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%84%D9%87-%D9%8A%D9%82%D8%B7%D8%B9%D9%88%D9%86-%D8%A7%D9%84%D8%B7%D8%B1%D9%82-%D9%88%D8%AA%D8%B5%D8%A7%D8%B9%D8%AF-%D8%A7%D9%84%D8%AA%D9%88%D8%AA%D8%B1-%D8%A8%D9%8A%D9%86-%D9%85%D9%86%D8%A7%D8%B5%D8%B1%D9%8A-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%84%D9%87-%D9%88%D8%A7%D9%84%D8%AC%D9%8A%D8%B4-%D9%88%D9%82%D9%88%D9%89-%D8%A7%D9%84%D8%A3%D9%85%D9%86",
+"date": "2026-12-05T15:40:58Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "region",
+"top": 1
+},
+{
+"title": "الأمطار تُغرق 12 مخيماً للنازحين في غزة",
+"url": "https://akheralanbaa.com/ar/509035-%D8%A7%D9%84%D8%A3%D9%85%D8%B7%D8%A7%D8%B1-%D8%AA%D8%BA%D8%B1%D9%82-12-%D9%85%D8%AE%D9%8A%D9%85%D8%A7-%D9%84%D9%84%D9%86%D8%A7%D8%B2%D8%AD%D9%8A%D9%86-%D9%81%D9%8A-%D8%BA%D8%B2%D8%A9",
+"date": "2026-12-05T11:53:11Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "muslims",
+"top": 1
+},
+{
+"title": "أمريكا تعلن إنقاذ طيار سقطت مقاتلته فوق مضيق هرمز",
+"url": "https://akheralanbaa.com/ar/509027-%D8%A3%D9%85%D8%B1%D9%8A%D9%83%D8%A7-%D8%AA%D8%B9%D9%84%D9%86-%D8%A5%D9%86%D9%82%D8%A7%D8%B0-%D8%B7%D9%8A%D8%A7%D8%B1-%D8%B3%D9%82%D8%B7%D8%AA-%D9%85%D9%82%D8%A7%D8%AA%D9%84%D8%AA%D9%87-%D9%81%D9%88%D9%82-%D9%85%D8%B6%D9%8A%D9%82-%D9%87%D8%B1%D9%85%D8%B2",
+"date": "2026-12-05T09:16:24Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "world",
+"top": 1
+},
+{
+"title": "طهران: نيران صديقة أسقطت المقاتلة الأمريكية «إف-16» قرب مضيق هرمز",
+"url": "https://akheralanbaa.com/ar/509026-%D8%B7%D9%87%D8%B1%D8%A7%D9%86-%D9%86%D9%8A%D8%B1%D8%A7%D9%86-%D8%B5%D8%AF%D9%8A%D9%82%D8%A9-%D8%A3%D8%B3%D9%82%D8%B7%D8%AA-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%AA%D9%84%D8%A9-%D8%A7%D9%84%D8%A3%D9%85%D8%B1%D9%8A%D9%83%D9%8A%D8%A9-%D8%A5%D9%81-16-%D9%82%D8%B1%D8%A8-%D9%85%D8%B6%D9%8A%D9%82-%D9%87%D8%B1%D9%85%D8%B2",
+"date": "2026-12-05T09:14:24Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "region"
+},
+{
+"title": "الخارجية تعيد 11 بحارا مصريا لأرض الوطن بعد غرق سفينة قبالة كوبا",
+"url": "https://akheralanbaa.com/ar/509023-%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9-%D8%AA%D8%B9%D9%8A%D8%AF-11-%D8%A8%D8%AD%D8%A7%D8%B1%D8%A7-%D9%85%D8%B5%D8%B1%D9%8A%D8%A7-%D9%84%D8%A3%D8%B1%D8%B6-%D8%A7%D9%84%D9%88%D8%B7%D9%86-%D8%A8%D8%B9%D8%AF-%D8%BA%D8%B1%D9%82-%D8%B3%D9%81%D9%8A%D9%86%D8%A9-%D9%82%D8%A8%D8%A7%D9%84%D8%A9-%D9%83%D9%88%D8%A8%D8%A7",
+"date": "2026-12-05T08:20:09Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt"
+},
+{
 "title": "\"خليفة\" يشارك في مناقشة مقترح الخطة الاستثمارية لمركز ومدينة كفر الشيخ للعام المالي 2027/2028",
 "url": "https://fath-news.com/ar/tags/%D8%AE%D9%84%D9%8A%D9%81%D8%A9-%D9%8A%D8%B4%D8%A7%D8%B1%D9%83-%D9%81%D9%8A-%D9%85%D9%86%D8%A7%D9%82%D8%B4%D8%A9-%D9%85%D9%82%D8%AA%D8%B1%D8%AD-%D8%A7%D9%84%D8%AE%D8%B7%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A%D8%A9",
 "date": "2026-12-05T06:45:28Z",
 "sum": "",
 "src": "بوابة الفتح",
 "sid": "fath",
-"cat": "egypt",
-"top": 1
+"cat": "egypt"
 },
 {
 "title": "اليوم العالمي للأشخاص ذوي الإعاقة",
@@ -32,8 +89,7 @@
 "sum": "",
 "src": "بوابة الفتح",
 "sid": "fath",
-"cat": "world",
-"top": 1
+"cat": "world"
 },
 {
 "title": "مصر تتصدر الدول العربية في مؤشر الثقة والقبول لاستخدام أنظمة الذكاء الاصطناعي",
@@ -64,6 +120,15 @@
 "also": []
 },
 {
+"title": "اشتباه في كسر؟ لا تحرك الإصابة",
+"url": "https://akheralanbaa.com/ar/509007-%D8%A7%D8%B4%D8%AA%D8%A8%D8%A7%D9%87-%D9%81%D9%8A-%D9%83%D8%B3%D8%B1-%D9%84%D8%A7-%D8%AA%D8%AD%D8%B1%D9%83-%D8%A7%D9%84%D8%A5%D8%B5%D8%A7%D8%A8%D8%A9",
+"date": "2026-12-04T18:01:19Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "egypt"
+},
+{
 "title": "الأزهر يحذر من لعبة «جاتا 6».. ويدعو الأسر لحماية الأبناء من محتواها المخالف للقيم",
 "url": "https://fath-news.com/ar/582037-%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1-%D9%8A%D8%AD%D8%B0%D8%B1-%D9%85%D9%86-%D9%84%D8%B9%D8%A8%D8%A9-%D8%AC%D8%A7%D8%AA%D8%A7-6-%D9%88%D9%8A%D8%AF%D8%B9%D9%88-%D8%A7%D9%84%D8%A3%D8%B3%D8%B1-%D9%84%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%A8%D9%86%D8%A7%D8%A1-%D9%85%D9%86-%D9%85%D8%AD%D8%AA%D9%88%D8%A7%D9%87%D8%A7-%D8%A7%D9%84%D9%85%D8%AE%D8%A7%D9%84%D9%81-%D9%84%D9%84%D9%82%D9%8A%D9%85",
 "date": "2026-12-04T17:27:00Z",
@@ -72,6 +137,15 @@
 "sid": "fath",
 "cat": "egypt",
 "nosum": 1
+},
+{
+"title": "الصحة العالمية تحذر من انتشار التهاب السحايا في غزة وتؤكد رصد 570 حالة",
+"url": "https://akheralanbaa.com/ar/509004-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9-%D8%AA%D8%AD%D8%B0%D8%B1-%D9%85%D9%86-%D8%A7%D9%86%D8%AA%D8%B4%D8%A7%D8%B1-%D8%A7%D9%84%D8%AA%D9%87%D8%A7%D8%A8-%D8%A7%D9%84%D8%B3%D8%AD%D8%A7%D9%8A%D8%A7-%D9%81%D9%8A-%D8%BA%D8%B2%D8%A9-%D9%88%D8%AA%D8%A4%D9%83%D8%AF-%D8%B1%D8%B5%D8%AF-570-%D8%AD%D8%A7%D9%84%D8%A9",
+"date": "2026-12-04T17:25:19Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "muslims"
 },
 {
 "title": "جامعة الإسكندرية تحوّل الدراسة غدًا إلى «أون لاين» بسبب سوء الأحوال الجوية",
@@ -100,14 +174,22 @@
 ]
 },
 {
+"title": "تفاصيل امتحانات الشهادة الإعدادية بالفصل الدراسي الأول 2027",
+"url": "https://fath-news.com/ar/582786-%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84-%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%A5%D8%B9%D8%AF%D8%A7%D8%AF%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%81%D8%B5%D9%84-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A-%D8%A7%D9%84%D8%A3%D9%88%D9%84-2027",
+"date": "2026-12-04T14:00:00Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "egypt"
+},
+{
 "title": "صحة غزة تحذر من كارثة داخل المستشفيات نقص السولار يهدد حياة المرضى والأطفال",
 "url": "https://akheralanbaa.com/ar/508991-%D8%B5%D8%AD%D8%A9-%D8%BA%D8%B2%D8%A9-%D8%AA%D8%AD%D8%B0%D8%B1-%D9%85%D9%86-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%AF%D8%A7%D8%AE%D9%84-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%8A%D8%A7%D8%AA-%D9%86%D9%82%D8%B5-%D8%A7%D9%84%D8%B3%D9%88%D9%84%D8%A7%D8%B1-%D9%8A%D9%87%D8%AF%D8%AF-%D8%AD%D9%8A%D8%A7%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%B6%D9%89-%D9%88%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84",
 "date": "2026-12-04T11:42:44Z",
 "sum": "",
 "src": "آخر الأنباء",
 "sid": "akher",
-"cat": "muslims",
-"top": 1
+"cat": "muslims"
 },
 {
 "title": "أمين المجلس الأعلى للأمن القومي الإيراني يربط استئناف الملاحة بتنفيذ 7 شروط دون تنازلات",
@@ -116,8 +198,7 @@
 "sum": "",
 "src": "آخر الأنباء",
 "sid": "akher",
-"cat": "region",
-"top": 1
+"cat": "region"
 },
 {
 "title": "مصر تكثف جهودها لإنقاذ الفلسطينيين من تداعيات المنخفض الجوي في غزة.. وتحركات ميدانية لليوم الثالث",
@@ -275,6 +356,15 @@
 "cat": "world"
 },
 {
+"title": "منح 33 موظفا بالتعليم العالى صفة مأمور ضبط قضائي لمواجهة مخالفات المعاهد الخاصة",
+"url": "https://fath-news.com/ar/582740-%D9%85%D9%86%D8%AD-33-%D9%85%D9%88%D8%B8%D9%81%D8%A7-%D8%A8%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%89-%D8%B5%D9%81%D8%A9-%D9%85%D8%A3%D9%85%D9%88%D8%B1-%D8%B6%D8%A8%D8%B7-%D9%82%D8%B6%D8%A7%D8%A6%D9%8A-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%87%D8%AF-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9",
+"date": "2026-12-03T14:25:52Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "egypt"
+},
+{
 "title": "الرئيس السيسي يعلن الانتهاء من إعداد القاموس الإشاري الرسمي للدولة المصرية في اليوم العالمي لذوي الإعاقة",
 "url": "https://news.google.com/rss/articles/CBMiowZBVV95cUxNWlBSOThsNEZ4UTBOQ3BTNzNDZ2xsNnZTalRVUVl0c3FwUTdjNEF0MldKZmtPUVNFUTEzU2sxWjRnSHNScGFNdnRKVjNyQ3JwOEM0S3JRR0xHcENWR3psZVF6aU5mTmN3bTNqWFlJZEZtZzM2RVZ1TkpYWE9ucHNTWnl4R2M2cTZMc2tqUUJoclB5UURLbFMtZzV0bzQyVG5hcE84dVJJMlpJZnZXbDlnNV9UaV9EOTBSaWZJWVRrcWNzR2xMaFRvbTBIUnBpdmJyWlJIX3JQcTd4ZGFoYWtYOWotUUtVNlZXVjRQMV9wOVNKSVZFUE8yaDFscVZocm1ZSm5UNm9GVVVVUFd4R0xRclhqYjhCQzN1YjREMXZtSC1GdEljY3FOdVBodzFhbEJYZHR2VmYyNkNscEVFbHBDZGhMRHJLTzR0ekxEZndrSTVRQ0lfZXpEb0xxMnZvZ2E1MVF5X1FLNFRXTjdIbng5SEFNWUE1Y2xEVHZBdkxoV3J6MFNTVFNvQXJKV0hQWVhWNWZrbFNraVlwSGpYYS15Y1JqVVN4Qi1ZQ2dNSGJlVzdRcjlibGpmUkhlZUpYaGlqOXN1RXBteTJFb2RXazVVYTBRVUJybl9wSFNTcGl3U25CRVNLZHZwLVBkOE43TEE2N0ZqWExESjJVd1dnUWQxWWxmY2RaZy1sX2NnSVFldUJ1TVBHMTJNVkpibE1LQXdoNTZzMThrSWJhdC1mQVNsT19PU2RfOGNVcnU3bFBYN003NTk3UDRWYko2eURYeFlwSm5ZZUtHU1FqVHN6ZklDZmhnT3lkTHRzX3ROcllrODdMWTQycGNjS3lWRGJrOU5IaVh4eDdsMGJydnZKQi1iSHVheklzZWtpYmtfODBNSjRMT0pCM0FEQ04tUmNwbHF5QW8yWWVRbkRlb255TTlxRl9haFN1QjB4VF9PUmpadERvWXp2ME1Wc2EtNW9GazBZN2VKUlo5TUxEQURadldVYkI3dUVzY0F1R2dBbzJMZ25sQ1haWHNRR0NBZElIakh0Q0JxVk1iOU1OYkJpYzVmR1pNUQ?oc=5",
 "date": "2026-12-03T14:25:05Z",
@@ -390,6 +480,15 @@
 "sid": "fath",
 "cat": "egypt",
 "nosum": 1
+},
+{
+"title": "آخر موعد لتسجيل استمارات التقدم للامتحانات بالثانوية العامة",
+"url": "https://fath-news.com/ar/582693-%D8%A2%D8%AE%D8%B1-%D9%85%D9%88%D8%B9%D8%AF-%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%85-%D9%84%D9%84%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA-%D8%A8%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
+"date": "2026-12-03T08:03:58Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "egypt"
 },
 {
 "title": "مركز رواق: انسحاب التحالف الدولي يضع أمن الحدود العراقية الكويتية أمام اختبار السيادة.. ومصر تدخل على خط الوساطة",
@@ -2933,116 +3032,6 @@
 "url": "https://fath-news.com/ar/582075-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D8%A7%D9%84%D8%B3%D9%81%D9%86-%D8%A7%D9%84%D8%B9%D8%A7%D8%A8%D8%B1%D8%A9-%D9%84%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3-%D8%AA%D8%AA%D9%85%D8%AA%D8%B9-%D8%A8%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D9%86-%D9%88%D9%84%D8%A7-%D8%AA%D9%88%D8%A7%D8%AC%D9%87-%D8%A3%D9%8A-%D8%AA%D9%87%D8%AF%D9%8A%D8%AF%D8%A7%D8%AA"
 }
 ]
-},
-{
-"title": "رئيس جامعة كفر الشيخ يستقبل منسق «هواوي» لتعزيز الشراكة التكنولوجية وتأهيل الطلاب عالميًا",
-"url": "https://fath-news.com/ar/582063-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D9%83%D9%81%D8%B1-%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D9%8A%D8%B3%D8%AA%D9%82%D8%A8%D9%84-%D9%85%D9%86%D8%B3%D9%82-%D9%87%D9%88%D8%A7%D9%88%D9%8A-%D9%84%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D9%83%D8%A9-%D8%A7%D9%84%D8%AA%D9%83%D9%86%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A9-%D9%88%D8%AA%D8%A3%D9%87%D9%8A%D9%84-%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8-%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A7",
-"date": "2026-11-25T13:15:27Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "world",
-"nosum": 1
-},
-{
-"title": "هيئة الدواء تصدر 4 منشورات تحذيرية بشأن أدوية مغشوشة وتشغيلات غير مطابقة",
-"url": "https://akheralanbaa.com/ar/508639-%D9%87%D9%8A%D8%A6%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%A1-%D8%AA%D8%B5%D8%AF%D8%B1-4-%D9%85%D9%86%D8%B4%D9%88%D8%B1%D8%A7%D8%AA-%D8%AA%D8%AD%D8%B0%D9%8A%D8%B1%D9%8A%D8%A9-%D8%A8%D8%B4%D8%A3%D9%86-%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D9%85%D8%BA%D8%B4%D9%88%D8%B4%D8%A9-%D9%88%D8%AA%D8%B4%D8%BA%D9%8A%D9%84%D8%A7%D8%AA-%D8%BA%D9%8A%D8%B1-%D9%85%D8%B7%D8%A7%D8%A8%D9%82%D8%A9",
-"date": "2026-11-25T13:05:55Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "السيسي: مشروعات تحلية المياه ركيزة أساسية لتعزيز الأمن المائي",
-"url": "https://fath-news.com/ar/582056-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D8%A7%D8%AA-%D8%AA%D8%AD%D9%84%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87-%D8%B1%D9%83%D9%8A%D8%B2%D8%A9-%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D9%84%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%A3%D9%85%D9%86-%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D9%8A",
-"date": "2026-11-25T12:22:04Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "أكثر من 30 مسيّرة للدعم السريع تستهدف الدمازين والروصيرص بالسودان",
-"url": "https://akheralanbaa.com/ar/508641-%D8%A3%D9%83%D8%AB%D8%B1-%D9%85%D9%86-30-%D9%85%D8%B3%D9%8A%D8%B1%D8%A9-%D9%84%D9%84%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D8%B3%D8%B1%D9%8A%D8%B9-%D8%AA%D8%B3%D8%AA%D9%87%D8%AF%D9%81-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%B2%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%B1%D9%88%D8%B5%D9%8A%D8%B1%D8%B5-%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84-%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9-%D9%85%D8%B9-%D9%85%D8%AD%D9%85%D8%AF-%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85",
-"date": "2026-11-25T12:20:19Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "region",
-"nosum": 1
-},
-{
-"title": "توقف المولد الكهربائي بمستشفى الرنتيسي للأطفال في غزة",
-"url": "https://akheralanbaa.com/ar/508633-%D8%AA%D9%88%D9%82%D9%81-%D8%A7%D9%84%D9%85%D9%88%D9%84%D8%AF-%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A6%D9%8A-%D8%A8%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%89-%D8%A7%D9%84%D8%B1%D9%86%D8%AA%D9%8A%D8%B3%D9%8A-%D9%84%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84-%D9%81%D9%8A-%D8%BA%D8%B2%D8%A9",
-"date": "2026-11-25T12:05:19Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "muslims",
-"nosum": 1
-},
-{
-"title": "وزيرا الصحة والمالية يبحثان سبل دعم وتحفيز الفرق الطبية والارتقاء بأوضاع العاملين بالقطاع الصحي",
-"url": "https://akheralanbaa.com/ar/508635-%D9%88%D8%B2%D9%8A%D8%B1%D8%A7-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%8A%D8%A8%D8%AD%D8%AB%D8%A7%D9%86-%D8%B3%D8%A8%D9%84-%D8%AF%D8%B9%D9%85-%D9%88%D8%AA%D8%AD%D9%81%D9%8A%D8%B2-%D8%A7%D9%84%D9%81%D8%B1%D9%82-%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%A7%D8%B1%D8%AA%D9%82%D8%A7%D8%A1-%D8%A8%D8%A3%D9%88%D8%B6%D8%A7%D8%B9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A%D9%86-%D8%A8%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B9-%D8%A7%D9%84%D8%B5%D8%AD%D9%8A",
-"date": "2026-11-25T11:54:13Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "وزارة الصحة تحذر: الإصابة بالحصبة تزيد خطر إصابة الأطفال بالالتهاب الرئوي",
-"url": "https://akheralanbaa.com/ar/508637-%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%AD%D8%B0%D8%B1-%D8%A7%D9%84%D8%A5%D8%B5%D8%A7%D8%A8%D8%A9-%D8%A8%D8%A7%D9%84%D8%AD%D8%B5%D8%A8%D8%A9-%D8%AA%D8%B2%D9%8A%D8%AF-%D8%AE%D8%B7%D8%B1-%D8%A5%D8%B5%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84-%D8%A8%D8%A7%D9%84%D8%A7%D9%84%D8%AA%D9%87%D8%A7%D8%A8-%D8%A7%D9%84%D8%B1%D8%A6%D9%88%D9%8A",
-"date": "2026-11-25T11:53:49Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "الخارجية اليمنية تدين الهجوم الحوثي على برج بالمركز المالي في الرياض وتؤكد دعمها للسعودية",
-"url": "https://akheralanbaa.com/ar/508638-%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%85%D9%86%D9%8A%D8%A9-%D8%AA%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D9%87%D8%AC%D9%88%D9%85-%D8%A7%D9%84%D8%AD%D9%88%D8%AB%D9%8A-%D8%B9%D9%84%D9%89-%D8%A8%D8%B1%D8%AC-%D8%A8%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-%D9%88%D8%AA%D8%A4%D9%83%D8%AF-%D8%AF%D8%B9%D9%85%D9%87%D8%A7-%D9%84%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9",
-"date": "2026-11-25T11:48:23Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "region",
-"nosum": 1
-},
-{
-"title": "السيسي يشكر شركة ميرسك على جهودها في إيصال المساعدات إلى غزة عبر مصر",
-"url": "https://fath-news.com/ar/582054-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D9%8A%D8%B4%D9%83%D8%B1-%D8%B4%D8%B1%D9%83%D8%A9-%D9%85%D9%8A%D8%B1%D8%B3%D9%83-%D8%B9%D9%84%D9%89-%D8%AC%D9%87%D9%88%D8%AF%D9%87%D8%A7-%D9%81%D9%8A-%D8%A5%D9%8A%D8%B5%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A7%D8%AA-%D8%A5%D9%84%D9%89-%D8%BA%D8%B2%D8%A9-%D8%B9%D8%A8%D8%B1-%D9%85%D8%B5%D8%B1",
-"date": "2026-11-25T11:40:46Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "muslims",
-"nosum": 1
-},
-{
-"title": "منصة «GIS»: ارتفاع أسعار الغذاء عالميًا خلال 2026.. الأرز يقفز 75% والقمح 15%",
-"url": "https://akheralanbaa.com/ar/508636-%D9%85%D9%86%D8%B5%D8%A9-gis-%D8%A7%D8%B1%D8%AA%D9%81%D8%A7%D8%B9-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%BA%D8%B0%D8%A7%D8%A1-%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A7-%D8%AE%D9%84%D8%A7%D9%84-2026-%D8%A7%D9%84%D8%A3%D8%B1%D8%B2-%D9%8A%D9%82%D9%81%D8%B2-75-%D9%88%D8%A7%D9%84%D9%82%D9%85%D8%AD-15",
-"date": "2026-11-25T11:33:13Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "world",
-"nosum": 1
-},
-{
-"title": "قاعدة الفصل بين القول والقائل وتطبيقها على التسجيلات المنسوبة للشيخ \"سمير مصطفى\"",
-"url": "https://fath-news.com/ar/582051-%D9%82%D8%A7%D8%B9%D8%AF%D8%A9-%D8%A7%D9%84%D9%81%D8%B5%D9%84-%D8%A8%D9%8A%D9%86-%D8%A7%D9%84%D9%82%D9%88%D9%84-%D9%88%D8%A7%D9%84%D9%82%D8%A7%D8%A6%D9%84-%D9%88%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%D9%87%D8%A7-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%86%D8%B3%D9%88%D8%A8%D8%A9-%D9%84%D9%84%D8%B4%D9%8A%D8%AE-%D8%B3%D9%85%D9%8A%D8%B1-%D9%85%D8%B5%D8%B7%D9%81%D9%89",
-"date": "2026-11-25T11:18:05Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
 }
 ]
 }
