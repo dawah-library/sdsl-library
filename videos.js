@@ -215,11 +215,16 @@ const VIDS = (() => {
      <div class="row"><div><label>نوع المحتوى <small class="mut">٩:١٦ لكل الأنواع عدا الغلاف الصوتي والمجلس ١٦:٩</small></label><select name="ect"><option value="">تلقائي: مقولة ← المقتبس، وإلا فائدة</option><option value="faida">فائدة من كتاب</option><option value="ayah">آية</option><option value="hadith">حديث</option><option value="maqula">مقولة لعالم</option><option value="tanbih">تنبيه/مخطط</option><option value="audiobook">غلاف كتاب صوتي (١٦:٩)</option><option value="majlis">مجلس كتاب صوتي بنص متزامن (١٦:٩)</option><option value="scenes">شرح متعدد المشاهد (نمط ٢: نص كلمة بكلمة)</option></select></div>
      <div><label>اللوحة اللونية</label><select name="epal"><option value="">تلقائي حسب النوع</option><option value="cream">كريمي</option><option value="night">ليلي أزرق وذهبي</option><option value="sage">أخضر هادئ</option><option value="sand">رملي دافئ</option></select></div>
      <div><label>صوت المحرك <small class="mut">الأصوات الثلاثة المعتمدة للمحرك</small></label><select name="evoice"><option value="">تلقائي بالتناوب</option><option value="Iapetus">Iapetus</option><option value="Sadaltager">Sadaltager</option><option value="Despina">Despina</option></select></div></div>
+     <div><label>المقاس</label><select name="esize"><option value="">تلقائي حسب النوع</option><option value="9:16">عمودي ٩:١٦</option><option value="16:9">أفقي ١٦:٩</option><option value="1:1">مربع ١:١</option></select></div></div>
+     <p class="mut">المساران (63069472): <b>آلي</b> — اترك كل شيء «تلقائي» فيختار المحرك القالب من تصنيف المحتوى؛ <b>يدوي</b> — اختر الكتاب/الفصل/المجلس/الاقتباس/الموضوع في بطاقة النص ثم النوع والمقاس واللوحة هنا.</p>
+     <details><summary>خانة التصنيف ← القالب الافتراضي والمقاسات</summary><div class="mglist" id="vemap"></div></details>
      <p class="mut">القالب auto دائمًا: المحرك يختار اللوحة والتوقيت بالتناوب دون تكرار. يُحظر فيه: أصوات Edge، تلاوة قرآن مصنّعة (تُقرأ مقدمة الآية فقط ولا تُتلى)، أغلفة مختلقة، اقتباس بلا نسب (شيخ وكتاب وصفحة).</p></div>
     <div class="card"><b>٤) المواصفة</b><pre id="vspec" class="mgreport" style="max-height:200px;overflow:auto">اختر قبسًا أو اكتب نصًّا…</pre>
      <div class="savebar"><button class="btn p">إصدار أمر إنشاء</button> <span id="vst" class="mut" role="status"></span></div></div></form>
     <h3>الأوامر السابقة</h3><div class="mglist">${orows.join("") || '<p class="note">لا أوامر بعد.</p>'}</div>
     <p><a href="#/videos">← ركن الفيديوهات القصيرة</a></p>`);
+    const vem = document.getElementById("vemap"); if (vem) { const ESZ = { faida: "٩:١٦", ayah: "٩:١٦", hadith: "٩:١٦", maqula: "٩:١٦", tanbih: "٩:١٦", audiobook: "١٦:٩", majlis: "١٦:٩", scenes: "٩:١٦" }, ETP = { faida: "بطاقة (نمط ١)", ayah: "بطاقة (نمط ١)", hadith: "بطاقة (نمط ١)", maqula: "بطاقة (نمط ١)", tanbih: "بطاقة (نمط ١)", scenes: "مشاهد (نمط ٢)", audiobook: "غلاف الكتاب", majlis: "غلاف الكتاب" };
+      vem.innerHTML = [["فائدة/فوائد علمية", "faida"], ["آية/تفسير", "ayah"], ["حديث", "hadith"], ["مقولة لعالم", "maqula"], ["تنبيه/مخطط/جدول", "tanbih"], ["كتاب صوتي (غلاف/مقدمة)", "audiobook"], ["كتاب صوتي كامل أو مجلس", "majlis"], ["شرح متعدد المشاهد", "scenes"]].map(([c, t]) => `<div class="mgrow"><span class="mgt"><b>${c}</b><br><span class="mut">${ETP[t]} • ${ESZ[t]}</span></span></div>`).join(""); }
   }
   // صيغة الأمر المتفق عليها مع خط الموشن: data/video-orders/<id>.json — {"id","kind":"quote","quote":{…},"sizes","voice","bg","mode","char","sfx"} (+ theme/brand/tts_mode/transition تمريرات اختيارية)
   const specOf = f => {
@@ -234,7 +239,8 @@ const VIDS = (() => {
     if (v("brand")) cmd.brand = v("brand");
     if (v("bg")) cmd.bg = v("bg");
     // واجهة محرك وكيل التصميم (engine_spec v1): الاستوديو يكتب order.engine فقط ولا يعيد منطق القوالب
-    cmd.engine = { content_type: v("ect") || (cmd.quote ? "maqula" : "faida"), template: "auto", palette: v("epal") || "auto", voice: v("evoice") || "auto", size: "auto" };
+    const em = v("ect") || v("epal") || v("evoice") || v("esize");  // engine_spec v4: يدوي حين يُضبط أي حقل، وإلا آلي (التصنيف يحدد القالب)
+    cmd.engine = { content_type: v("ect") || (cmd.quote ? "maqula" : "faida"), template: "auto", palette: v("epal") || "auto", voice: v("evoice") || "auto", size: v("esize") || "auto", mode: em ? "manual" : "auto" };
     return cmd;
   };
   document.addEventListener("change", e => {
