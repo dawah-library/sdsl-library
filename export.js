@@ -113,7 +113,7 @@ async function expRun(f) {
     const nm = (Auth.user && ((Auth.user.user_metadata || {}).name || (Auth.user.user_metadata || {}).full_name || Auth.user.email)) || "";
     const blob = await DOCX.build({ fmt, title, author: au, pages, toc: toc.map(t => Object.assign({}, t, { pl: PL(b, t.p - 1) || "" })), opt, url: siteLink("#/book/" + b.id), src, who: nm, site: SITENAME, siteUrl: (CFG.siteUrl || "https://dawahlibrary.org").replace(/^https?:\/\//, "").replace(/\/+$/, "") });
     if (st) st.textContent = ""; return dl(safe + ".docx", blob, blob.type); }
-  if (fm === "pdf") { const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html + "<script>onload=()=>setTimeout(()=>print(),400)<\/script>"); w.document.close(); return; }
+  if (fm === "pdf") { if (typeof PDFVIEW !== "undefined") { PDFVIEW.print(html, title); return; } const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html + "<script>onload=()=>setTimeout(()=>print(),400)<\/script>"); w.document.close(); return; }
   if (fm === "epub") {
     const id = "urn:sdsl:" + b.id + ":" + a + "-" + z, chunks = []; let curC = null;
     pages.forEach(p => { const t = toc.find(x => x.p === p.i && (x.l || 1) === 1); if (!curC || (t && curC.pages.length) || curC.pages.length >= 40) { curC = { t: t ? t.t : (curC ? "تابع — " + p.l : "البداية"), pages: [] }; chunks.push(curC); } curC.pages.push(p); });
