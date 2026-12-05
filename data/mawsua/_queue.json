@@ -2,23 +2,8 @@
  "items": [
   {
    "k": "tafsir",
-   "do": "upgrade",
-   "n": 15
-  },
-  {
-   "k": "fiqh",
    "do": "build",
    "n": 1
-  },
-  {
-   "k": "aqeeda",
-   "do": "build",
-   "n": 2
-  },
-  {
-   "k": "tafsir",
-   "do": "build",
-   "n": 2
   },
   {
    "k": "quran",

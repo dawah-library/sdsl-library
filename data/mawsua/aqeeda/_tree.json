@@ -367,7 +367,10 @@
         "عقوبة المتعمد للكذب"
        ],
        "add": "2026-12-04",
-       "from": "minhajmuslim-v01"
+       "from": "minhajmuslim-v01",
+       "e": 1,
+       "ok": 1,
+       "v": 3
       },
       {
        "id": "aqeeda-1-2-10",
@@ -379,7 +382,10 @@
         "التثبت في نقل الأخبار"
        ],
        "add": "2026-12-04",
-       "from": "minhajmuslim-v01"
+       "from": "minhajmuslim-v01",
+       "e": 1,
+       "ok": 1,
+       "v": 3
       },
       {
        "id": "aqeeda-1-2-11",
