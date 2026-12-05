@@ -35,4 +35,8 @@ jobs:
         run: |
           python3 tools/motion-video.py $(echo "$IDS" | tr -cd 'a-z0-9 ')
           python3 tools/notify-new.py video || true
-          bash tools/git-save.sh "استوديو القوالب الحديثة" data/motion data/video/_list.json
+          bash tools/git-save.sh "استوديو القوالب الحديثة" data/motion data/video/_list.json tools/aigw-state
+      # عدّاد gemguard اليومي المشترك (tools/aigw-state/gemini-cap.json) يُحفظ حتى عند فشل التصيير (QuotaStop) وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state
