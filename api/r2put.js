@@ -32,6 +32,11 @@ module.exports = async (req, res) => {
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(bk)) return out(400, { message: "bad id" });
       return out(200, { url: presignGet("books/" + bk + "/book.pdf", 900) });
     }
+    const dbd = new URL(req.url, "http://x").searchParams.get("db") || "";
+    if (dbd) {  // نسخة قاعدة البيانات الاحتياطية (backups/db/<التاريخ>.json.gz) لاختبار الاستعادة
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dbd)) return out(400, { message: "bad date" });
+      return out(200, { url: presignGet("backups/db/" + dbd + ".json.gz", 900) });
+    }
     const rf = new URL(req.url, "http://x").searchParams.get("rf") || "";
     if (rf) {  // نسخة الملف المؤرشفة في R2 (inbox-archive/<الاسم>): تنزيل بلا رسوم نقل، للمهام أولًا
       if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg))$/.test(rf)) return out(400, { message: "bad name" });
