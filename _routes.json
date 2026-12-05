@@ -10,6 +10,7 @@
   "/assets/*",
   "/data/*",
   "/docs/*",
+  "/fonts/*",
   "/majpress/*",
   "/ocr-inbox/*",
   "/pdf/*",
@@ -101,7 +102,6 @@
   "/sw.js",
   "/takhrij.js",
   "/tala.js",
-  "/talahifz.js",
-  "/talahome.js"
+  "/talahifz.js"
  ]
 }
