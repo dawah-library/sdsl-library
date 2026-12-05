@@ -1731,7 +1731,8 @@ async function loadPosts(){if(POSTS)return POSTS;let items=[];if(window.__POSTS_
 // أصناف المنشورات لأوضاع العرض (طلب المدير، ٢١ نوفمبر): المستخلصة من الكتب والفتاوى والمقالات (fw)، ومنشورات فيسبوك (fb)
 const isFbPost=x=>!!x&&!x.fw&&(x.src==="فيس بوك"||/^https?:\/\/(www\.|m\.|web\.)?(facebook|fb)\.com/i.test(x.url||""));
 const FWK={b:"الكتب",f:"الفتاوى",a:"المقالات"};
-const actPosts=()=>lib.books.filter(b=>!b.demo&&bc(b)==="dawah").map(b=>({id:"act-"+b.id,authorId:b.authorId,date:(isArt(b)?b.date:b.added)||b.added||"",act:1,b}));
+/* أمر المالك (٥ ديسمبر ٢٠٢٦، 62089038/62089638): لا منشورات آلية عن «كتاب جديد/درس جديد في المكتبة» في «منشورات»؛ تبقى المقالات والفتاوى والبيانات. المنشورات آلية الاشتقاق من الفهرس لا صفوف مخزنة. */
+const actPosts=()=>lib.books.filter(b=>!b.demo&&bc(b)==="dawah"&&!(b.type!=="article"&&kindOf(b)==="book")).map(b=>({id:"act-"+b.id,authorId:b.authorId,date:(isArt(b)?b.date:b.added)||b.added||"",act:1,b}));
 const findPost=id=>(typeof MP!=="undefined"&&MP.get(id))||(POSTS||[]).find(x=>x.id===id)||(/^act-/.test(id)?actPosts().find(x=>x.id===id):null);
 const pName=x=>x.authorId?A(x.authorId).name:x.member?(x.name||"عضو"):(x.name||"مكتبة الدعوة السلفية الرقمية");
 const Cloud={role:"member",realRole:"member",author:null,isPremium(){return this.on()&&!!Auth.user&&/^(premium|sheikh|editor|admin)$/.test(this.role)},isFounder(){return this.on()&&!!Auth.user&&this.realRole==="admin"},isSheikh(){return this.on()&&!!Auth.user&&this.role==="sheikh"},on(){return Auth.mode==="cloud"&&!!Auth.sb},staff(){return this.on()&&!!Auth.user&&/^(admin|editor)$/.test(this.role)},
