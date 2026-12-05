@@ -123,7 +123,7 @@ mark{background:var(--gold);color:#000;border-radius:3px;padding:0 2px}
 .rd p.ph{text-indent:0;text-align:center;font-weight:700;margin:.6em 0 .5em;font-size:calc(1.08em*var(--hs,1));color:var(--hc,inherit)}
 .rd p.ph2{font-size:calc(1em*var(--hs,1))}
 .rd .w{cursor:pointer;border-radius:3px}.rd .w:hover{background:rgba(184,138,46,.22)}
-.rd .w.hit{background:var(--gold);color:#000}
+.rd .w.hit{background:var(--gold);color:#000}.rd .w.aln{background:var(--gold);color:#000;border-radius:3px}
 .paper .foot{text-align:center;font-family:var(--rf);font-size:1rem;opacity:.8;border-top:1px solid var(--pgline);margin-top:14px;padding-top:6px}
 .paper .foot small{display:block;font-size:.75rem;opacity:.8}
 .turn{display:flex;justify-content:space-between;align-items:center;max-width:40em;margin:10px auto}

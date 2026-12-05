@@ -56,7 +56,7 @@ const AP = {
     /* قص دفقة التشويش «تش» في ختام المقاطع: بيان الصفحة يحمل e (زمن الإيقاف) من tools/audio-tail-scan.py */
     setInterval(() => { if (this.endAt && !a.paused && a.currentTime >= this.endAt) { this.endAt = 0; this.next(true); } }, 40);
     a.addEventListener("timeupdate", () => this.tick());
-    a.addEventListener("play", () => this.paint()); a.addEventListener("pause", () => this.paint());
+    a.addEventListener("play", () => { this.paint(); this.clearReader(); }); a.addEventListener("pause", () => { this.paint(); this.showInReader(); });
     a.addEventListener("waiting", () => this.paint("loading")); a.addEventListener("playing", () => this.paint());
     a.addEventListener("error", () => { if (this.i < 0 || !a.getAttribute("src")) return; this.errs = (this.errs || 0) + 1; if (this.errs >= 3) { this.errs = 0; a.pause(); this.paint(); toast("تعذر الاتصال بملفات الصوت؛ تحقق من الإنترنت ثم اضغط تشغيل"); return; } toast("تعذر تشغيل هذا المقطع؛ ننتقل إلى التالي"); setTimeout(() => this.next(true), 800); });
     a.addEventListener("playing", () => { this.errs = 0; });
@@ -83,6 +83,7 @@ const AP = {
     const { i, off } = radioPos(ch); this.mode = "radio"; this.ch = ch; this.q = q; this.load(i, off, true);
   },
   load(i, t, play) {
+    this.clearReader();
     const a = this.audio(), it = this.q[i]; if (!it) return this.stop();
     this.i = i; this.endAt = 0; a.src = it.u || AUDIO.url(it.bid, it.f); a.playbackRate = this.mode === "radio" ? 1 : this.rate;
     const seekTo = () => { if (t) { try { a.currentTime = t; } catch (e) { } } a.removeEventListener("loadedmetadata", seekTo); };
@@ -108,7 +109,7 @@ const AP = {
   seek(d) { if (this.mode === "radio") return; const a = this.audio(); a.currentTime = Math.max(0, Math.min((a.duration || 1e9) - 1, a.currentTime + d)); },
   setRate(r) { this.rate = r; ls.set("apRate", r); if (this.el && this.mode !== "radio") this.el.playbackRate = r; },
   sleep(min) { this.sleepEnd = min === "end"; this.sleepAt = typeof min === "number" && min > 0 ? Date.now() + min * 60e3 : 0; toast(min === "end" ? "يتوقف الاستماع في نهاية المقطع الحالي" : min ? "يتوقف الاستماع بعد " + toAr(min) + " دقيقة" : "أُلغي مؤقت النوم"); this.paintFull(); },
-  stop() { if (this.el) { this.el.pause(); this.el.removeAttribute("src"); this.el.load(); } this.i = -1; this.q = []; this.mode = ""; this.paint(); const f = $("#apfull"); if (f) f.hidden = true; },
+  stop() { if (this.el) { this.el.pause(); this.el.removeAttribute("src"); this.el.load(); } this.clearReader(); this.i = -1; this.q = []; this.mode = ""; this.paint(); const f = $("#apfull"); if (f) f.hidden = true; },
   tick() {
     const a = this.el, it = this.cur(); if (!a || !it) return;
     if (this.sleepAt && Date.now() > this.sleepAt) { this.sleepAt = 0; a.pause(); toast("انتهى مؤقت النوم"); }
@@ -142,6 +143,27 @@ const AP = {
     box.innerHTML = this.sents.length ? this.sents.map((s, k) => `<span data-si="${k}" data-ms="${s[0]}">${esc(s[1])} </span>`).join("") : `<p class="mut">${it.rec ? "تسجيل صوتي بلا نص متزامن." : "النص المتزامن غير متاح لهذا المقطع."}</p>`;
     this.si = -1; this.tick();
   },
+  clearReader() { try { document.querySelectorAll(".rd .w.aln").forEach(w => w.classList.remove("aln")); } catch (e) { } },
+  // عند إيقاف الصوت: تظليل الجملة الحالية في القارئ إن كان مفتوحًا على الصفحة نفسها (جسر قراءة↔استماع)
+  showInReader() {
+    const it = this.cur(); if (!it || it.rec) return;
+    this.clearReader();
+    const rb = document.querySelector('.rd[data-id="' + it.bid + '"]'); if (!rb || +rb.dataset.p !== it.p) return;
+    const s = this.sents[this.si]; if (!s) return;
+    const ns = norm(s[1]).replace(/\s+/g, " ").trim(); if (!ns) return;
+    const tries = [ns, ns.split(" ").slice(0, 6).join(" "), ns.split(" ").slice(0, 4).join(" "), ns.split(" ").slice(0, 3).join(" ")];
+    for (const p of rb.querySelectorAll(":scope > p")) {
+      const ws = [...p.querySelectorAll(".w")]; let txt = ""; const map = [];
+      ws.forEach((w, i) => { const t = norm(w.textContent); if (!t) return; map.push([txt.length, i]); txt += (txt ? " " : "") + t; });
+      let k = -1, tl = 0; for (const tr of tries) { k = txt.indexOf(tr); if (k >= 0) { tl = tr.length; break; } }
+      if (k < 0) continue;
+      let si = -1, ei = -1; for (const [off, i] of map) { if (off <= k) si = i; if (off < k + tl) ei = i; }
+      if (si < 0) si = 0; if (ei < si) ei = si;
+      for (let i = si; i <= ei; i++) ws[i].classList.add("aln");
+      p.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+  },
   paintFull() {
     const f = $("#apfull"); if (!f || f.hidden) return; const it = this.cur(); if (!it) return; const a = this.audio(), [t, s] = this.label(), radio = this.mode === "radio";
     const b = B(it.bid), rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -152,7 +174,7 @@ const AP = {
     <div class="apctl">${radio ? "" : '<button data-act="apseek" data-d="-15" aria-label="رجوع ١٥ ثانية">⟲١٥</button><button data-act="apprev" aria-label="السابق">⏮</button>'}<button data-act="aptoggle" class="big" aria-label="تشغيل أو إيقاف">${a.paused ? "▶" : "⏸"}</button>${radio ? "" : '<button data-act="apnext" aria-label="التالي">⏭</button><button data-act="apseek" data-d="15" aria-label="تقديم ١٥ ثانية">١٥⟳</button>'}</div>
     <div class="row apopts">${radio ? "" : `<select data-act="aprate" aria-label="سرعة الاستماع">${rates.map(r => `<option value="${r}" ${r === this.rate ? "selected" : ""}>السرعة ×${toAr(r)}</option>`).join("")}</select>`}
     <select data-act="apsleep" aria-label="مؤقت النوم"><option value="">${this.sleepAt ? "⏾ " + toAr(Math.max(1, Math.round((this.sleepAt - Date.now()) / 60e3))) + " دقيقة" : this.sleepEnd ? "⏾ نهاية المقطع" : "⏾ مؤقت النوم"}</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option><option value="end">نهاية المقطع</option><option value="0">إلغاء المؤقت</option></select>
-    ${radio ? "" : '<button class="btn s" data-act="apmark">🔖 علامة توقف</button>'}${b && !it.rec ? `<a class="btn s" href="#/book/${it.bid}/${it.p}" data-act="apfullx">📖 افتح الصفحة</a>` : ""}<a class="btn s" href="#/audio/${it.bid}" data-act="apfullx">صفحة الكتاب المسموع</a></div>
+    ${radio ? "" : '<button class="btn s" data-act="apmark">🔖 علامة توقف</button>'}${radio || it.rec ? "" : '<button class="btn s" data-act="apshare">🔗 مشاركة الموضع</button>'}${b && !it.rec ? `<a class="btn s" href="#/book/${it.bid}/${it.p}" data-act="apfullx">📖 افتح الصفحة</a>` : ""}<a class="btn s" href="#/audio/${it.bid}" data-act="apfullx">صفحة الكتاب المسموع</a></div>
     <h4>النص أثناء الاستماع <small class="mut">(اضغط جملة للانتقال إليها)</small></h4>${radio ? "" : '<input type="search" id="apfind" class="apfind" placeholder="ابحث في نص المقطع…" aria-label="بحث في النص المصاحب">'}<div id="aptext" class="aptext"></div>
     ${radio ? radioNextHtml(this.ch) : ""}`;
     this.paintText();
@@ -511,6 +533,7 @@ document.addEventListener("click", async e => {
     else if (a === "apclose") AP.stop();
     else if (a === "apfull") AP.openFull(); else if (a === "apfullx") AP.closeFull();
     else if (a === "apmark") { const it = AP.cur(); if (!it) return; const note = prompt("ملاحظة على العلامة (اختياري):", "") || ""; AMarks.add({ bid: it.bid, p: it.p, t: Math.floor(AP.audio().currentTime), note, at: Date.now() }); toast("حُفظت علامة التوقف في «صوتيات المكتبة»"); }
+    else if (a === "apshare") { const it = AP.cur(); if (!it) return; const t = Math.floor(AP.audio().currentTime || 0); const u = siteLink(`#/book/${it.bid}/${it.p}?t=${t}`), b2 = B(it.bid), ttl = `${b2 ? b2.setTitle || b2.title : it.bid} — ${(b2 && PL(b2, it.p - 1)) || "صفحة " + toAr(it.p)} عند ${fmtT(t)}`; try { if (navigator.share) await navigator.share({ title: ttl, url: u }); else { await navigator.clipboard.writeText(u); toast("نُسخ رابط الموضع (الصفحة والثانية)"); } } catch (x) { } }
     else if (a === "apmarkx") { AMarks.del(+el.dataset.i); route(); }
     else if (a === "aplineup") { const id = el.dataset.id, l = AP.lineup; const k = l.indexOf(id); if (k >= 0) l.splice(k, 1); else l.push(id); ls.set("ap_lineup", l); el.textContent = k >= 0 ? "+ إلى قائمة التشغيل" : "✓ في قائمة التشغيل"; toast(k >= 0 ? "أُزيل من قائمة التشغيل" : "أضيف إلى قائمة التشغيل؛ يُسمع بعد ما قبله"); }
     else if (a === "aplineupx") { AP.lineup.splice(+el.dataset.k, 1); ls.set("ap_lineup", AP.lineup); route(); }
