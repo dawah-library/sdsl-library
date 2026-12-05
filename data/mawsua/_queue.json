@@ -1,11 +1,6 @@
 {
  "items": [
   {
-   "k": "aqeeda",
-   "do": "upgrade",
-   "n": 20
-  },
-  {
    "k": "tafsir",
    "do": "upgrade",
    "n": 15
@@ -13,7 +8,7 @@
   {
    "k": "fiqh",
    "do": "build",
-   "n": 3
+   "n": 1
   },
   {
    "k": "aqeeda",
