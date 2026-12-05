@@ -19,6 +19,32 @@
     "err": 0,
     "skip": 0
    }
+  },
+  "2026-12-05": {
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 5,
+    "429": 1,
+    "err": 0,
+    "skip": 10
+   },
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 10
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 3,
+    "429": 1,
+    "err": 0,
+    "skip": 7
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 7
+   }
   }
  }
 }
