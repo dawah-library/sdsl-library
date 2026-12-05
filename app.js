@@ -340,7 +340,7 @@ const HX={DEF:[
 function vHome(){const arts=ARTS().sort((x,y)=>(y.date||"").localeCompare(x.date||""));
  view(`<section class="hero"><img class="emb" src="assets/logo-sdsl.webp" width="120" height="120" fetchpriority="high" decoding="async" alt="شعار المكتبة الرقمية للدعوة السلفية"><h1 class="callig" aria-label="مكتبة الدعوة السلفية الرقمية" title="اضغط مطولًا (أو انقر مرتين) للتعريف بالمكتبة">مَكْتَبَةُ الدَّعْوَةِ السَّلَفِيَّةِ الرَّقْمِيَّةُ</h1>
  <p class="ayah" lang="ar">﴿قُلْ هَٰذِهِۦ سَبِيلِىٓ أَدْعُوٓا۟ إِلَى ٱللَّهِ ۚ عَلَىٰ بَصِيرَةٍ أَنَا۠ وَمَنِ ٱتَّبَعَنِى ۖ وَسُبْحَـٰنَ ٱللَّهِ وَمَآ أَنَا۠ مِنَ <span style="white-space:nowrap">ٱلْمُشْرِكِينَ﴾ <span class="ayref">[يوسف: ١٠٨]</span></span></p>
- <p class="gotitle">إلى أين تريد أن تذهب؟</p><form class="sbox gobox" data-form="quick"><input name="q" type="search" autocomplete="off" placeholder="اكتب أو قل: اسم كتاب، مؤلف، قسم، أو «افتح لي آخر كتاب كنت أقرأه»" aria-label="إلى أين تريد أن تذهب؟"><button class="btn p">اذهب</button></form></section>${typeof PORTAL!=="undefined"?PORTAL.home():""}
+ <form class="sbox gobox" data-form="quick"><input name="q" id="goq" type="search" autocomplete="off" placeholder="إلى أين تريد الذهاب؟" aria-label="إلى أين تريد أن تذهب؟"><button class="btn p">اذهب</button></form></section>${typeof PORTAL!=="undefined"?PORTAL.home():""}
  <div data-hs="start"> <nav class="doors" aria-label="ابدأ من هنا"><a href="#/library?c=dawah"><b>أقرأ</b><span>كتب مشايخ الدعوة بالنص والمصورة، والتراث المعتمد</span></a><a href="#/search"><b>أبحث في مسألة</b><span>في نصوص الكتب والمقالات والفتاوى، أو اسأل المكتبة</span></a><a href="#/paths"><b>أتعلم بمسار</b><span>مسارات علمية متدرجة، واختبارات، وحفظ المتون</span></a></nav></div>
  <div data-hs="quote"> <section id="hquote" class="hquote" hidden aria-live="polite"></section></div>
  <div data-hs="study"> <div id="studyhome"></div></div>
@@ -1707,6 +1707,8 @@ document.addEventListener("pointerdown",e=>{const el=authorLP(e);if(!el)return;l
 ["pointerup","pointercancel","pointerleave"].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpTimer),true));
 document.addEventListener("pointermove",e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lpTimer)},true);
 document.addEventListener("click",e=>{if(lpFired&&e.target.closest("[data-author]")){e.preventDefault();e.stopPropagation();lpFired=false}},true);
+/* خانة «إلى أين تريد الذهاب؟»: العبارة تتبادل الظهور والخفاء بالتلاشي مع عبارة البحث (62915632) */
+(()=>{const PH=["إلى أين تريد الذهاب؟","اكتب أو قل: اسم كتاب، مؤلف، قسم، أو «افتح لي آخر كتاب كنت أقرأه»"];let i=0;setInterval(()=>{const el=document.getElementById("goq");if(!el||el.value||document.activeElement===el)return;el.classList.add("phfade");setTimeout(()=>{const e2=document.getElementById("goq");if(!e2)return;i=(i+1)%PH.length;e2.placeholder=PH[i];e2.classList.remove("phfade")},350)},4500)})();
 /* اسم المكتبة المخطوط في الرئيسية: ضغط مطوّل أو نقر مزدوج أو زر ثانوي يفتح التعريف بالمكتبة */
 (()=>{let t=null,sx=0,sy=0;const go=()=>{clearTimeout(t);location.hash="#/about"};const hit=e=>e.target&&e.target.closest&&e.target.closest("h1.callig");
 document.addEventListener("touchstart",e=>{if(!hit(e)||e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;t=setTimeout(go,600)},{passive:true});

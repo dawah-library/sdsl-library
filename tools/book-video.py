@@ -666,6 +666,8 @@ async def render_video(it, D, aspect, L, did, replace):
            "at": str(datetime.date.today()), "scenes": [s.get("h", "") for s in sc], "ok": 0, "v420": 1}
     if bid.startswith("tala-"): rec.update({"tala": it.get("age") or "t2", "g": it.get("g") or "", "cartoon": 1 if it.get("cartoon") else 0})
     if it.get("lessons"): rec.update({"ls": ["%s:%s" % (x.get("b"), x.get("p")) for x in it["lessons"]][:8], "ser": it.get("ser") or ""})  # ربط المقطع بدروسه في منهج الطلائع
+    for k in ("sec", "ser", "ep"):  # مكان الظهور في مكتبة المرئيات يحدده الأمر (62891079)
+        if it.get(k): rec[k] = it[k]
     lst_ = L.setdefault(bid, [])
     old = next((k for k, v in enumerate(lst_) if replace and v.get("f") == replace and not v.get("ok")), None)
     if old is not None:  # التصحيح يحل محل الفيديو غير المعتمد (ويُحذف ملفه القديم من الإصدار)
