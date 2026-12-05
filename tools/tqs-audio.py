@@ -16,6 +16,7 @@ def _load(n):
 TTS = _load("tts"); pron = __import__("pron")
 OUT = os.path.join(ROOT, "assets", "tqs"); os.makedirs(OUT, exist_ok=True)
 VOICE = os.environ.get("TQS_VOICE", "Laomedeia")  # نسائي معتمد بسماع المدير المباشر (52604021-52605315)
+SINGLE = os.environ.get("GEMINI_SINGLE") == "1"  # وضع الاستعادة: محاولة واحدة وتسلسل كامل وتوقف فوري عند 429/403 (tools/gemguard.py)
 FEMALE = {"Kore", "Aoede", "Leda", "Despina", "Erinome", "Gacrux", "Sulafat", "Vindemiatrix", "Achernar", "Autonoe", "Callirrhoe", "Laomedeia", "Pulcherrima", "Zephyr"}
 if VOICE not in FEMALE:
     print("تنبيه:", VOICE, "ليس نسائيًّا؛ الفئة بنات والغالب يبقى نسائيًّا (52591520)", flush=True)
@@ -68,7 +69,7 @@ async def one(sem, k, lv, txt, h):
             print("رُحّل (فحص):", k, flush=True); return
         sp = pron.speakable("\n".join(p for p in v.split("\n")), L)
         f = os.path.join(OUT, k + ".mp3")
-        for a in range(5):
+        for a in range(1 if SINGLE else 5):
             try:
                 await asyncio.to_thread(TTS.speak_gemini, sp, VOICE, f)
                 d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).decode().strip())
@@ -76,15 +77,18 @@ async def one(sem, k, lv, txt, h):
                 idx["items"][k] = {"h": h, "l": lh, "d": round(d, 1), "v": VOICE, "ok": 1}
                 print("ok", k, round(d), flush=True); return
             except Exception:
+                if SINGLE: raise  # قاعدة الاستعادة: لا إعادة محاولة؛ يتوقف التشغيل كله
                 await asyncio.sleep(3 + 4 * a)
         print("فشل", k, flush=True)
 
 
 async def main():
-    sem = asyncio.Semaphore(2)
+    sem = asyncio.Semaphore(1 if SINGLE else 2)
     await asyncio.gather(*[one(sem, *j) for j in jobs])
 
 
-asyncio.run(main())
-json.dump(idx, open(idxp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+try:
+    asyncio.run(main())
+finally:
+    json.dump(idx, open(idxp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))  # يُحفظ ما اكتمل حتى عند التوقف الفوري
 print("المسجَّل:", len(idx["items"]))
