@@ -35,7 +35,36 @@ MEXH = set()  # (مفتاح، نموذج) نفدت حصته اليومية أو 
 
 def gemini(prompt, schema_hint=""):
     """طلب Gemini موزَّع على المفاتيح (gkeys.Pool): يبدأ كل طلب بالمفتاح التالي، وبفاصل أدنى على المفتاح الواحد، والمرفوض بحد الدقيقة
-    يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي."""
+    يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي.
+    وضع الاستعادة GEMINI_SINGLE=1 (63170100): مفتاح واحد ونموذج واحد ومحاولة واحدة عبر حارس gemguard — سقف يومي مشترك
+    (tools/aigw-state/gemini-cap.json) وتباعد إلزامي، وعند 429/403 أو بلوغ السقف تنتهي الجولة (None) بلا إعادة ولا تدوير ولا بديل."""
+    if os.environ.get("GEMINI_SINGLE") == "1":
+        import gemguard as gg
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not key:
+            print("  حارس Gemini: لا GEMINI_API_KEY؛ تُوقف الجولة", flush=True); return None
+        try:
+            g = gg.before()
+        except gg.CapReached as e:
+            print("  حارس Gemini:", e, flush=True); return None
+        try:
+            body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                               "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 30000}}).encode()
+            req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODEL, data=body,
+                                         headers={"content-type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=150) as r:
+                j = json.loads(r.read())
+            gg.after(g); g = None
+            t = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"] if not p.get("thought"))
+            return json.loads(re.sub(r"^```json|```$", "", t.strip()))
+        except urllib.error.HTTPError as e:
+            if g is not None: gg.after(g)
+            print("  حارس Gemini:", MODEL, e.code, "— توقف فوري بلا إعادة ولا تدوير (قاعدة الاستعادة)", flush=True)
+            return None
+        except Exception as e:
+            if g is not None: gg.after(g)
+            print("  حارس Gemini: خطأ", str(e)[:120], flush=True)
+            return None
     for rnd in range(8):
         for k in POOL.order(EXH):
             if not POOL.ready(k): continue
