@@ -271,15 +271,17 @@ const CITE={
  data(b,p){const a=A(b.authorId)||{},e=b.edInfo||{},yr=(String(e.ed||"").match(/(\d{4}|[٠-٩]{4})\s*م/)||[])[1]||"",pl=(b.pl&&b.pl[p-1])||String(p),
   url="https://dawahlibrary.org/book/"+b.id+"/"+p,t=b.set?b.setTitle||b.title:b.title,acc=new Date().toISOString().slice(0,10);
   const pg=/ص/.test(pl)?pl:"ص "+pl;
-  return {pg,a:(a.name||"").replace(/^(الشيخ|الدكتور|د\.|العلامة|الإمام)\s+/,""),t,pub:e.pub||"",ed:e.ed||"",muh:e.muh||"",yr:yr.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),pl,url,acc,id:b.id}},
+  const q=plain(strip(String((b.pages||[])[p-1]||""))).split(/\s+/).filter(Boolean).slice(0,8).join(" "),hlink=q?url+"?h="+encodeURIComponent(q):url;
+  return {pg,a:(a.name||"").replace(/^(الشيخ|الدكتور|د\.|العلامة|الإمام)\s+/,""),t,pub:e.pub||"",ed:e.ed||"",muh:e.muh||"",yr:yr.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),pl,url,acc,id:b.id,q,hlink}},
  fmts(d){const w=d.yr||"د.ت";return [
+  ["إحالة ثابتة (بالمقتطف)",`${d.a}، ${d.t}${d.muh?"، تحقيق: "+d.muh:""}${d.ed?"، ط "+d.ed:""}${d.pub?"، "+d.pub:""}، ${toAr(d.pg)}: «${d.q}…». مكتبة الدعوة السلفية الرقمية: ${d.hlink}`],
   ["التوثيق العربي",`${d.a}، ${d.t}${d.muh?"، تحقيق: "+d.muh:""}${d.ed?"، ط "+d.ed:""}${d.pub?"، "+d.pub:""}، ${toAr(d.pg)}. مكتبة الدعوة السلفية الرقمية: ${d.url}`],
   ["APA",`${d.a}. (${w}). ${d.t}${d.ed?" (ط "+d.ed+")":""}${d.pub?". "+d.pub:""}. مكتبة الدعوة السلفية الرقمية. ${d.url}`],
   ["Chicago",`${d.a}. ${d.t}.${d.muh?" تحقيق "+d.muh+".":""}${d.pub?" "+d.pub+",":""} ${w}، ${d.pg}. ${d.url} (تاريخ الاطلاع ${d.acc}).`],
   ["BibTeX",`@book{${d.id.replace(/[^A-Za-z0-9]/g,"")},\n  author = {${d.a}},\n  title = {${d.t}},${d.muh?`\n  editor = {${d.muh}},`:""}${d.pub?`\n  publisher = {${d.pub}},`:""}${d.ed?`\n  edition = {${d.ed}},`:""}${d.yr?`\n  year = {${d.yr}},`:""}\n  pages = {${d.pl}},\n  url = {${d.url}},\n  urldate = {${d.acc}}\n}`],
   ["RIS",`TY  - BOOK\nAU  - ${d.a}\nTI  - ${d.t}${d.muh?"\nED  - "+d.muh:""}${d.pub?"\nPB  - "+d.pub:""}${d.ed?"\nET  - "+d.ed:""}${d.yr?"\nPY  - "+d.yr:""}\nSP  - ${d.pl}\nUR  - ${d.url}\nY2  - ${d.acc}\nER  - `]]},
  open(b,p){if(!b)return;const F=this.fmts(this.data(b,p));
-  openSheet("توثيق المرجع",`<p class="mut">صيغ جاهزة للنسخ إلى البحوث وبرامج إدارة المراجع (Zotero وEndNote وMendeley) للصفحة الحالية.${b.edInfo?"":" بيانات الطبعة غير مكتملة لهذا الكتاب، فراجعها قبل الاعتماد."}</p>
+  openSheet("توثيق المرجع",`<p class="mut">صيغ جاهزة للنسخ إلى البحوث وبرامج إدارة المراجع (Zotero وEndNote وMendeley) للصفحة الحالية. «الإحالة الثابتة» تتضمن مقتطف أول الصفحة في الرابط نفسه، فيحاول الرابط إظهار الموضع مظللًا، وإن تغيّر النص بتغيّر الطبعة فتح الصفحة ونبّه إلى تغيّر الموضع.${b.edInfo?"":" بيانات الطبعة غير مكتملة لهذا الكتاب، فراجعها قبل الاعتماد."}</p>
    ${F.map(([n,v],i)=>`<div class="citef"><div class="row"><b>${n}</b><button class="btn s" data-cite="${i}">نسخ</button></div><pre dir="${/BibTeX|RIS/.test(n)?"ltr":"rtl"}">${esc(v)}</pre></div>`).join("")}`,
    ()=>{$("#sheetB").onclick=async e=>{const x=e.target.closest("[data-cite]");if(!x)return;try{await navigator.clipboard.writeText(F[+x.dataset.cite][1]);x.textContent="✓ نُسخ"}catch(err){x.textContent="تعذر النسخ"}}})}
 };
@@ -1179,7 +1181,8 @@ async function vBook(id,p,h){
  document.body.classList.toggle("reading-full",!!S.full);rfUi();setProg(b,p);
  if(scroll){scrWire(b);if(p>1&&!same){const s0=$(`.spg[data-p="${p}"]`);if(s0){const y=s0.getBoundingClientRect().top+scrollY-(S.full?8:96);scrollTo(0,y)}}}
  if(pv!=="text")renderPdf(b,p);if(S.tr)renderTr(b,p);
- paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);if(typeof READLOG!=="undefined")READLOG.track(B(id),p);if(typeof RDASH!=="undefined")RDASH.page(B(id),p);if(typeof GRP!=="undefined")GRP.onPage(B(id),p);
+ paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);
+ if(h&&!scroll)setTimeout(()=>{const rb=$("#rb");if(!rb||rb.dataset.id!==id)return;const hit=rb.querySelector(".w.hit");if(hit){hit.scrollIntoView({block:"center"});return}if(!rb.querySelector(".w.hit")&&!$("#hmiss")){const n0=document.createElement("p");n0.id="hmiss";n0.className="note";n0.textContent="تعذّر إيجاد المقتطف المحال إليه في هذه الصفحة؛ ربما تغيّر موضعه بتغيّر الطبعة أو بتصحيح النص.";rb.parentElement.insertBefore(n0,rb)}},150);if(typeof READLOG!=="undefined")READLOG.track(B(id),p);if(typeof RDASH!=="undefined")RDASH.page(B(id),p);if(typeof GRP!=="undefined")GRP.onPage(B(id),p);
  if(TTS.cont){TTS.cont=false;setTimeout(()=>TTS.next(),400)}else if(TTS.on&&!same)TTS.stop();
  if(same){const pp=$("#paper");if(pp){const y=pp.getBoundingClientRect().top+window.scrollY-(S.full?8:110);if(window.scrollY>y)window.scrollTo(0,y)}}
  if(typeof STUDY!=="undefined"&&STUDY.reader)STUDY.reader(b,p,h,{scroll,pv,art});else if(!art&&typeof MODS!=="undefined"&&MODS.ready)MODS.ready.then(()=>{const rb=$("#rb");if(rb&&rb.dataset.id===b.id&&typeof SHRH!=="undefined")SHRH.reader(B(rb.dataset.id),+rb.dataset.p)});if(typeof TAKHRIJ!=="undefined")TAKHRIJ.page(b,p);if(typeof REV!=="undefined")REV.mount(b,p,n,{scroll,art});
@@ -2121,7 +2124,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("[data-act
  else if(a==="fntoggle"){el.closest(".fns").classList.toggle("fold")}
  else if(a==="shm"){S.shm=el.dataset.v==="fn"?"fn":"mix";saveS();route()}
  else if(a==="tts"){closeSheet();TTS.start()}else if(a==="ttsp")TTS.toggle();else if(a==="ttss")TTS.stop();
- else if(a==="selprint"||a==="selcopy"||a==="selshare"){const s0=String(getSelection()).trim(),rb=selRd()||$("#rb");if(!s0||!rb)return;const b=B(rb.dataset.id),i=+rb.dataset.p-1,src=`${b.setTitle||b.title} — ${A(b.authorId).name}${PL(b,i)?"، "+PL(b,i):""}`,link=siteLink(`#/book/${b.id}/${i+1}`);
+ else if(a==="selprint"||a==="selcopy"||a==="selshare"){const s0=String(getSelection()).trim(),rb=selRd()||$("#rb");if(!s0||!rb)return;const b=B(rb.dataset.id),i=+rb.dataset.p-1,src=`${b.setTitle||b.title} — ${A(b.authorId).name}${PL(b,i)?"، "+PL(b,i):""}`,hw=String(s0).split(/\s+/).filter(Boolean).slice(0,5).join(" "),link=siteLink(`#/book/${b.id}/${i+1}${hw?"?h="+encodeURIComponent(hw):""}`);
   if(a==="selshare"){const txt=s0+"\n— "+src;if(navigator.share){try{await navigator.share({title:src,text:txt,url:link})}catch(x){}return}try{await navigator.clipboard.writeText(txt+"\n"+link);toast("المشاركة غير متاحة في هذا المتصفح؛ نُسخ النص مع مصدره ورابطه")}catch(x){toast("تعذر النسخ؛ انسخ النص يدويًا")}return}
   if(a==="selcopy"){const sp=[Q.sa&&A(b.authorId).name,Q.sb&&(b.setTitle||b.title)+(PL(b,i)?"، "+PL(b,i):"")].filter(Boolean).join(" — ");try{await navigator.clipboard.writeText(s0+(sp?"\n— "+sp:"")+"\n"+SITENAME+(Q.url?"\n"+link:""));toast("نُسخ النص مع مصدره")}catch(x){toast("تعذر النسخ؛ انسخ النص يدويًا")}return}
   const w2=window.open("","_blank");if(!w2)return toast("اسمح بالنوافذ المنبثقة للطباعة");w2.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(src)}</title><style>body{font-family:Amiri,"Traditional Arabic",serif;font-size:20px;line-height:2.1;margin:2cm;text-align:justify}footer{margin-top:1.5em;border-top:1px solid #999;padding-top:.5em;font-size:14px;color:#444}</style></head><body>${s0.split("\n").filter(Boolean).map(l=>"<p>"+esc(l)+"</p>").join("")}<footer>${esc(src)}<br>${esc(SITENAME)} — ${esc(link)}</footer><script>onload=()=>{print()}<\/script></body></html>`);w2.document.close()}

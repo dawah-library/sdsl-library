@@ -65,7 +65,7 @@ const STUDY = (() => {
   }
   const nbItem = n => { const [, l, ic] = kName(n.kind || "n"), m = meta(n); return `<div class="nbi k-${n.kind || "n"}"><div class="nbm"><span class="tag">${ic} ${l}</span> <a href="#/book/${esc(n.book_id)}/${n.page}">${esc(n.title || m.b.title || n.book_id)} — ${esc((m.b.id && PL(m.b, n.page - 1)) || "ص " + toAr(n.page))}</a>${m.au ? ` <span class="mut">• ${esc(m.au)}</span>` : ""}${(n.tags || []).map(t => ` <a class="chip" href="#/mine?t=book&g=w&q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>
     <blockquote>${esc(n.quote)}</blockquote>${n.note ? `<p>${esc(n.note)}</p>` : ""}<button class="btn s" data-act="noteopenid" data-id="${esc(n.id)}" data-b="${esc(n.book_id)}">تعديل</button></div>`; };
-  const cite = (b, p) => { const a = A(b.authorId).name, ed = b.ed && (b.ed.n || b.ed.pub) ? [b.ed.n && "الطبعة " + b.ed.n, b.ed.pub, b.ed.y].filter(Boolean).join("، ") : (b.source || ""); return `${a}، «${b.setTitle || b.title}»${b.vol ? "، ج" + b.vol : ""}${ed ? "، " + ed : ""}، ${PL(b, p - 1) || "ص " + p}. ${SITENAME}: ${siteLink("#/book/" + b.id + "/" + p)}`; };
+  const cite = (b, p, q) => { const a = A(b.authorId).name, ed = b.ed && (b.ed.n || b.ed.pub) ? [b.ed.n && "الطبعة " + b.ed.n, b.ed.pub, b.ed.y].filter(Boolean).join("، ") : (b.source || ""), hw = String(q || "").split(/\s+/).filter(Boolean).slice(0, 5).join(" "); return `${a}، «${b.setTitle || b.title}»${b.vol ? "، ج" + b.vol : ""}${ed ? "، " + ed : ""}، ${PL(b, p - 1) || "ص " + p}. ${SITENAME}: ${siteLink("#/book/" + b.id + "/" + p + (hw ? "?h=" + encodeURIComponent(hw) : ""))}`; };
   function exportNB(f) {
     const L = NB; if (!L.length) return toast("دفترك فارغ");
     const rows = L.map(n => { const b = B(n.book_id) || { title: n.title || n.book_id, id: n.book_id }; return { n, b, c: b.authorId ? cite(b, n.page) : (n.title || "") + "، ص " + n.page }; });
@@ -300,7 +300,7 @@ const STUDY = (() => {
     if (a === "selcite" || a === "selaskp") {
       const s0 = String(getSelection()).trim().replace(/\s+/g, " "), rd = typeof selRd === "function" && selRd(); if (!s0 || !rd) return;
       const b = B(rd.dataset.id), p = +rd.dataset.p; try { getSelection().removeAllRanges(); } catch (x) { } $("#selq").hidden = true;
-      if (a === "selcite") { const c = cite(b, p); try { await navigator.clipboard.writeText("«" + s0.slice(0, 1500) + "»\n" + c); toast("نُسخ النص بإحالته العلمية"); } catch (x) { openDlg(`<h3>التوثيق</h3><p>${esc(c)}</p>`); } return; }
+      if (a === "selcite") { const c = cite(b, p, s0); try { await navigator.clipboard.writeText("«" + s0.slice(0, 1500) + "»\n" + c); toast("نُسخ النص بإحالته العلمية"); } catch (x) { openDlg(`<h3>التوثيق</h3><p>${esc(c)}</p>`); } return; }
       location.hash = "#/ask?b=" + encodeURIComponent(b.id) + "&p=" + p + "&q=" + encodeURIComponent("اشرح هذه الفقرة من «" + (b.setTitle || b.title) + "» (" + (PL(b, p - 1) || "ص " + p) + ") شرحًا ميسرًا، وبيّن مصطلحاتها وفكرتها الأساسية ودليلها، مفرّقًا بين كلام المؤلف وشرحك:\n«" + s0.slice(0, 1200) + "»");
     }
   });
