@@ -685,7 +685,7 @@ body.has-dock .mgbar{bottom:calc(84px + env(safe-area-inset-bottom))}@media (min
 /* الباب ٦: إعدادات العرض الإضافية والتمييز البصري (الأصل لا يتغير؛ الأصناف تُضاف عند العرض) */
 body.rd-auto .rd p{unicode-bidi:plaintext;text-align:start}
 .rd .qt{font-family:var(--qf,inherit);font-size:calc(1em*var(--qs,1));font-weight:var(--qw,400);color:var(--qc,inherit)}
-.rd p.pq{text-align:var(--qa,inherit);margin-block:var(--qm,.6em);padding-inline-start:.9em;border-inline-start:3px solid var(--pgline);text-indent:0}
+.rd p.pq{text-align:var(--qa,inherit);margin-block:var(--qm,.95em);padding-inline-start:.9em;border-inline-start:3px solid var(--pgline);text-indent:0}
 .rd p.pv{text-indent:0}
 body.rd-lead .rd .ld{font-weight:700;color:var(--mkm)}
 body.mk-q .rd .qv{color:var(--mkq)}
@@ -2755,3 +2755,6 @@ body:has(#instbar) .lgnudge,body.rt-mushaf .lgnudge{display:none!important}
 html[data-theme=dark] .hdone .hdm,body.dark .hdone .hdm{color:var(--hdc,#9cc4f5)}
 html[data-theme=dark] .hdone .hds,body.dark .hdone .hds{color:#e0b98a}
 .hdone .hds *{color:inherit}
+/* فصل الآيات والنقول عن النثر كما في الكتب المطبوعة (62136167): هامش علوي وسفلي أوسع، إزاحة من الجانبين، حجم أصغر قليلًا؛ للنص فقط (المصحف مستثنى) */
+body:not(.rt-mushaf) .rd p.pq,body:not(.rt-mushaf) .rd p.pv{padding-inline:.9em 1.1em;font-size:.97em;line-height:1.95}
+body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:center}
