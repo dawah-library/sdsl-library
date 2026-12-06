@@ -9,6 +9,9 @@ const TSJ = {
 // أنواع النقاط (من مولّد التشجير): تُعرض أيقونة لكل نوع، وتُصفّى الخريطة بها
 const TJK = { "تعريف": "📖", "حكم": "⚖️", "دليل": "📜", "قاعدة": "📐", "شرط": "🔗", "قسم": "🗂️", "مثال": "💡", "تنبيه": "⚠️", "خلاف": "↔️", "فائدة": "✨", "رد": "🛡️" };
 const TJC = ["#0f5c4d", "#b88a2e", "#6b4fa3", "#1f6f8b", "#a3462f", "#3c7a3b", "#8a5a2b", "#2f5e9e"];
+// ألوان أنواع النقاط الدلالية في اللوحة البيانية (من قوالب المالك pack_02/pack_05): لون ثابت لكل نوع
+const TJKT = { "نوع": "#1f6f8b", "تقسيم": "#1f6f8b", "قسم": "#1f6f8b", "أقسام": "#1f6f8b", "مثال": "#8a5a2b", "فائدة": "#2f5e9e", "أصل": "#2f5e9e", "قاعدة": "#3c7a3b", "تنبيه": "#b85c1e", "شبهة": "#a32e2e", "جواب": "#3c7a3b", "رد": "#3c7a3b", "نقد": "#8c2f39", "حكم": "#2b2b2b", "قيد": "#8a5a2b", "دليل": "#b88a2e", "تعريف": "#0f5c4d", "خلاف": "#6b4fa3", "شرط": "#1f6f8b" };
+const tjKind = n => { if (n.k && TJKT[n.k]) return n.k; const m = String(n.t || "").match(/^(شبهة|جواب|نقد|تنبيه|فائدة|مثال|قاعدة|دليل|حكم|قيد|أصل|نوع|تقسيم|تعريف|خلاف|شرط|قسم|أقسام)(?=[\s:،])/); return m ? m[1] : ""; };
 const ov = (p, a, z) => !p || !(a || z) || (p[1] >= (a || 1) && p[0] <= (z || 1e9));
 function tjFilter(n, lvl, a, z, d = 0) {
   if (!ov(n.p, a, z) && d > 0) return null;
@@ -31,7 +34,7 @@ function tjNode(n, d, ci, bid) {
   if (n.b) bid = n.b; // خرائط العلوم: كل غصن يشير إلى كتابه
   const go = n.u ? `<a class="tjp" href="${esc(n.u)}">${esc(n.ul || "افتح")}</a>` : "";
   const kk = n.k && TJK[n.k] ? `<i class="tjk" title="${esc(n.k)}">${TJK[n.k]}</i>` : "";
-  return `<li class="tjn d${d}${n.g ? " tjg" : ""}" style="--c:${col}"${n.k ? ` data-k="${esc(n.k)}"` : ""}><div class="tjcard">${go}${kk}${n.i && can("tashjir") ? `<button class="tjed" data-act="tjedit" data-i="${n.i}" aria-label="تعديل الغصن">✎</button>` : ""}<b>${esc(n.t || "")}${flag}</b>${n.s ? `<p>${esc(n.s)}</p>` : ""}${n.q ? `<q>${esc(n.q)}</q>` : ""}${pp ? `<a class="tjp" href="#/book/${esc(bid)}/${pp}">${pg}</a>` : ""}</div>${n.c && n.c.length ? `<ul>${n.c.map((c, i) => tjNode(c, d + 1, d === 0 ? i : ci, bid)).join("")}</ul>` : ""}</li>`;
+  return `<li class="tjn d${d}${n.g ? " tjg" : ""}" style="--c:${col}"${n.k ? ` data-k="${esc(n.k)}"` : ""}><div class="tjcard">${go}${kk}${d === 1 && bid && (n.c || []).some(x => !x.g) ? `<button class="tjbd" data-act="tjboard" data-p="${ci}" title="اعرض هذا الباب في اللوحة البيانية" aria-label="اعرض في اللوحة البيانية">▦</button>` : ""}${n.i && can("tashjir") ? `<button class="tjed" data-act="tjedit" data-i="${n.i}" aria-label="تعديل الغصن">✎</button>` : ""}<b>${esc(n.t || "")}${flag}</b>${n.s ? `<p>${esc(n.s)}</p>` : ""}${n.q ? `<q>${esc(n.q)}</q>` : ""}${pp ? `<a class="tjp" href="#/book/${esc(bid)}/${pp}">${pg}</a>` : ""}</div>${n.c && n.c.length ? `<ul>${n.c.map((c, i) => tjNode(c, d + 1, d === 0 ? i : ci, bid)).join("")}</ul>` : ""}</li>`;
 }
 /* خرائط العلوم التفاعلية (ب7-27 … ب7-44): تُبنى من محتوى المكتبة الفعلي — موضوعات الكتب والمقالات والمتون وفهارس الكتب —
    فكل غصن رابط إلى كتاب أو باب بصفحته أو مقال، ولا تُنشأ علاقة علمية لم ترد في تصنيف المكتبة أو فهارس كتبها (ب7-42). */
@@ -46,22 +49,66 @@ function tjScience(k) {
   const root = { t: S[1], s: "خريطة من محتوى المكتبة: الكتب بأبوابها، والمقالات بموضوعاتها", c: [col("turath"), col("dawah"), arts.length ? { t: "مقالات وفتاوى", c: arts } : null].filter(x => x && x.c && x.c.length) };
   return root;
 }
+/* اللوحة البيانية الحية (طلب المالك 66600052): بطاقات مرقمة بألوان الأبواب على ورق عاجي بإطار مزدوج،
+   شريط مقتبس لكل بطاقة، نقاط ملونة بحسب نوعها الدلالي، وكل نقطة تُبرز موضعها في الشجرة ورقم صفحتها يفتح نص الكتاب.
+   مبنية على حقول المخطط الحالي (t/q/p/k) وتقبل الحقول الجديدة عند وصول مخطط v3. */
+const tjPg = n => Array.isArray(n.p) ? `ص ${toAr(n.p[0])}${n.p[1] && n.p[1] !== n.p[0] ? "–" + toAr(n.p[1]) : ""}` : n.p ? "ص " + toAr(n.p) : "";
+function tjIgBoard(tree, id) {
+  const roots = tree.c || [], sci = String(id || "").startsWith("m:");
+  const bullet = (k, path, col, bid0) => {
+    if (k.g) return `<li class="tjbg"><button type="button" class="tjbi" data-act="tjfocus" data-p="${path}" style="--kc:#8a7a3e">${esc(k.t)}</button></li>`;
+    const kd = tjKind(k), kc = kd ? TJKT[kd] : col, bid = k.b || bid0, pp = Array.isArray(k.p) ? k.p[0] : k.p;
+    let txt = esc(k.t || "");
+    if (kd && String(k.t || "").startsWith(kd)) txt = `<b class="tjkw" style="color:${kc}">${esc(kd)}</b>${esc(String(k.t).slice(kd.length))}`;
+    else if (kd) txt = `<b class="tjkw" style="color:${kc}">${esc(kd)}:</b> ${txt}`;
+    const subs = (k.c || []).filter(x => !x.g).length;
+    return `<li><button type="button" class="tjbi" data-act="tjfocus" data-p="${path}" style="--kc:${kc}">${txt}</button>${k.q ? `<q class="tjbiq">${esc(k.q)}</q>` : ""}${subs ? `<span class="mut tjbs">${toAr(subs)} فروع</span>` : ""}${bid && pp ? `<a class="tjp" href="#/book/${esc(bid)}/${pp}">${tjPg(k)}</a>` : ""}</li>`; };
+  let bn = 0;
+  const secs = roots.map((r, ri) => { const fs = (r.c || []).filter(x => !x.g); if (!fs.length) return ""; bn++;
+    const col = TJC[(bn - 1) % TJC.length], bid0 = sci ? "" : id;
+    const deep = fs.some(f => (f.c || []).filter(x => !x.g).length);
+    let body;
+    if (deep) { let fn = 0;
+      body = fs.map((f, fi) => { fn++;
+        const bl = (f.c || []).map((k, ki) => bullet(k, `${ri}.${fi}.${ki}`, col, bid0)).join("");
+        return `<article class="tjbc" id="tjbc-${ri}-${fi}" style="--bc:${col}"><header><i>${toAr(fn)}</i><h3>${esc(f.t)}</h3></header>${f.q ? `<blockquote class="tjbq">«${esc(f.q)}» <span>${tjPg(f)}</span></blockquote>` : ""}${bl ? `<ul class="tjbl">${bl}</ul>` : ""}</article>`; }).join("");
+    } else {
+      body = `<article class="tjbc" id="tjbc-${ri}" style="--bc:${col}"><header><i>${toAr(bn)}</i><h3>${esc(r.t)}</h3></header>${r.q ? `<blockquote class="tjbq">«${esc(r.q)}» <span>${tjPg(r)}</span></blockquote>` : ""}<ul class="tjbl">${fs.map((k, ki) => bullet(k, `${ri}.${ki}`, col, bid0)).join("")}</ul></article>`;
+      return `<section class="tjsec" id="tjbs-${ri}">${body}</section>`;
+    }
+    return `<section class="tjsec" id="tjbc-${ri}"><h2 class="tjsech" style="--bc:${col}"><button type="button" class="tjbi2" data-act="tjfocus" data-p="${ri}"><i>${toAr(bn)}</i> ${esc(r.t)}</button>${tjPg(r) ? `<span class="tjsecp">${tjPg(r)}</span>` : ""}</h2>${body}</section>`; }).join("");
+  return `<div class="tjboard"><div class="tjbf"><div class="tjbfh"><b>${esc(tree.t)}</b><span class="mut">لوحة بيانية تفاعلية: اضغط أي نقطة لإبراز موضعها في الشجرة، ورقم الصفحة يفتح نص الكتاب</span></div>${secs || '<p class="mut">لا أبواب بفصول في هذا النطاق.</p>'}</div></div>`;
+}
+/* متنوع حي: يجمع القوائم والشعاعية واللوحة البيانية بالتناوب بين الأبواب (66601065) */
+function tjMixBoard(tree, id) {
+  const roots = (tree.c || []).filter(r => (r.c || []).length), names = ["قوائم", "شعاعية", "اللوحة البيانية"];
+  const oldColl = TJS.coll; TJS.coll = new Set();
+  const out = roots.map((r, i) => { const m = i % 3; let inner = "";
+    if (m === 0) inner = `<ul class="tj">${tjNode(r, 0, 0, id)}</ul>`;
+    else if (m === 1) inner = tjRadial(Object.assign({}, r));
+    else inner = tjIgBoard(Object.assign({}, tree, { c: [r] }), id);
+    return `<section class="tjmx"><h3 class="tjmxt"><span class="chip">${names[m]}</span>${esc(r.t)}</h3>${inner}</section>`; }).join("");
+  TJS.coll = oldColl;
+  return `<div class="tjmix">${out}</div>`;
+}
 // التكبير والتصغير والسحب لكل الخرائط (ب7-39)
 // طريقة العرض: خريطة ذهنية (افتراضية على الشاشات العريضة) أو قائمة متدرجة (الجوال)؛ تُحفظ على الجهاز
 function tjMode(m) {
   const w = $("#tjwrap"), ul = w && w.querySelector(".tj"); if (!ul) return;
   if (!m) { const wide = matchMedia("(min-width:760px)").matches; try { m = localStorage.getItem(wide ? "tjmode" : "tjmode2"); } catch (e) { } m = m || (wide ? "mm" : "ls"); } else try { localStorage.setItem(matchMedia("(min-width:760px)").matches ? "tjmode" : "tjmode2", m); } catch (e) { }
-  ul.classList.toggle("mm", m === "mm"); w.classList.toggle("mmw", m === "mm"); ul.hidden = m === "rd";
-  document.querySelectorAll("[data-act=tjmm],[data-act=tjls],[data-act=tjrd]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.act === "tj" + m)));
-  w.classList.toggle("rdw", m === "rd");
+  ul.classList.toggle("mm", m === "mm"); w.classList.toggle("mmw", m === "mm"); ul.hidden = m === "rd" || m === "ig" || m === "mix";
+  document.querySelectorAll("[data-act=tjmm],[data-act=tjls],[data-act=tjrd],[data-act=tjig],[data-act=tjmix]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.act === "tj" + m)));
+  w.classList.toggle("rdw", m === "rd"); w.classList.toggle("igw", m === "ig" || m === "mix");
   const old = w.querySelector(".tjsvg"); if (old) old.remove();
+  const oldB = w.querySelector(".tjboard,.tjmix"); if (oldB) oldB.remove();
+  if ((m === "ig" || m === "mix") && window.__tj && window.__tj.tree) w.insertAdjacentHTML("beforeend", m === "ig" ? tjIgBoard(window.__tj.tree, window.__tj.id) : tjMixBoard(window.__tj.tree, window.__tj.id));
   if (m === "rd" && !TJS.init && window.__tj) { // الخريطة الكبيرة تبدأ مطوية عند الموضوعات، وتُفتح الأغصان بالضغط على «+»
     TJS.init = 1; let cnt = 0; (function c(n) { cnt++; (n.c || []).forEach(c); })(window.__tj.tree);
     if (cnt > 45) (function c(n, d, p) { if (d >= (cnt > 160 ? 1 : 2) && (n.c || []).length) TJS.coll.add(p); (n.c || []).forEach((x, i) => c(x, d + 1, p + "." + i)); })(window.__tj.tree, 0, "0");
   }
   if (m === "rd") { w.insertAdjacentHTML("beforeend", tjRadial(window.__tj && window.__tj.tree)); tjCenter(w); }
   const narrow = !matchMedia("(min-width:760px)").matches;
-  if (!TJS.cinit) { TJS.cinit = 1; ul.querySelectorAll(".tjg>ul").forEach(u => u.hidden = true); }
+  if (!TJS.cinit && m !== "ig" && m !== "mix") { TJS.cinit = 1; ul.querySelectorAll(".tjg>ul").forEach(u => u.hidden = true); }
   if (narrow && m === "mm" && !TJS.minit) { TJS.minit = 1; ul.querySelectorAll(".tjn.d1>ul").forEach(u => u.hidden = true); } // الأدلة مطوية، والخريطة على الجوال تبدأ بالفصول
   if (m === "mm") { if (w._fit && !matchMedia("(min-width:760px)").matches) w._fit(); else tjMmStart(w, ul); }
 }
@@ -86,7 +133,7 @@ async function vTashjir(q, id) {
     const k = id.slice(2), tree = tjScience(k), S = TJ_SCI.find(x => x[0] === k); if (!tree) return view('<p class="note">الخريطة غير موجودة.</p>');
     view(`<p><a href="#/tashjir">← التشجير والخرائط</a></p><div class="tjhead"><h2>خريطة ${esc(S[1])}</h2><p class="mut">خريطة تفاعلية مبنية من محتوى المكتبة الفعلي: اضغط أي غصن لفتح الكتاب أو الباب أو المقال، وكبّر وصغّر واسحب للتنقل.</p></div>
      <nav class="chips">${TJ_SCI.map(([x, n]) => `<a class="chip${x === k ? " x" : ""}" href="#/tashjir/m:${x}">${esc(n)}</a>`).join("")}</nav>
-     <div class="row tjtools"><span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjmm" aria-pressed="false">خريطة ذهنية</button><button data-act="tjls" aria-pressed="false">قائمة</button><button data-act="tjrd" aria-pressed="false">شعاعية</button></span><button class="btn s" data-act="tjall">طيّ/فتح الكل</button><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}</div>
+     <div class="row tjtools"><span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjls" aria-pressed="false">قوائم</button><button data-act="tjrd" aria-pressed="false">شعاعية</button><button data-act="tjmm" aria-pressed="false">خرائط ذهنية</button><button data-act="tjig" aria-pressed="false">اللوحة البيانية</button><button data-act="tjmix" aria-pressed="false">متنوع</button></span><button class="btn s" data-act="tjall">طيّ/فتح الكل</button><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}</div>
      <p class="mut tjnote">الفروع من تصنيف المكتبة وفهارس الكتب نفسها، لا علاقات مستنتجة آليًا. لاقتراح تصحيح: «تواصل معنا».</p>
      ${tjBar(tree)}<div class="tjwrap" id="tjwrap"><ul class="tj">${tjNode(tree, 0, 0, "")}</ul></div>`);
     window.__tj = { m: tree, tree, id, lvl: 3 }; tjZoom(); return;
@@ -112,11 +159,11 @@ async function vTashjir(q, id) {
   view(`<p><a href="#/tashjir">← تشجير الكتب</a></p><div class="tjhead"><h2>${esc(m.t)}</h2><p class="mut">${esc(m.a || "")}${inf.ok ? "" : " • معاينة للإدارة — غير منشور"}</p></div>
   ${br ? `<p class="note">تعرض هذه الصفحة الفرع رقم ${toAr(br)} فقط. <a href="#/tashjir/${id}?lvl=${lvl}">عرض الكتاب كله ←</a></p>` : ""}<div class="seg tjlvl">${[[1, "تشجير إجمالي"], [2, "تشجير متوسط"], [3, "تشجير كامل"]].map(([v, l]) => `<a href="${url({ lvl: v })}" class="${v === lvl ? "on" : ""}">${l}</a>`).join("")}</div>
   <form class="row tjrange" data-form="tjrange" data-id="${id}" data-lvl="${lvl}"><label>من صفحة <input name="a" type="number" min="1" value="${a || ""}"></label><label>إلى صفحة <input name="z" type="number" min="1" value="${z || ""}"></label><button class="btn s">عرض النطاق</button>${a || z ? `<a class="btn s" href="${url({ from: "", to: "" }).replace(/&?(from|to)=(&|$)/g, "")}">الكتاب كله</a>` : ""}</form>
-  <div class="row tjtools"><span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjmm" aria-pressed="false">خريطة ذهنية</button><button data-act="tjls" aria-pressed="false">قائمة</button><button data-act="tjrd" aria-pressed="false">شعاعية</button></span><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjpdf">PDF (طباعة)</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}<button class="btn s" data-act="tjall">طيّ/فتح الكل</button>${can("tashjir") ? `<button class="btn s" data-act="tjok" data-id="${id}" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد العرض للأعضاء"}</button><button class="btn s" data-act="tjre" data-id="${id}">إعادة التشجير</button>` : ""}</div>
+  <div class="row tjtools"><span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjls" aria-pressed="false">قوائم</button><button data-act="tjrd" aria-pressed="false">شعاعية</button><button data-act="tjmm" aria-pressed="false">خرائط ذهنية</button><button data-act="tjig" aria-pressed="false">اللوحة البيانية</button><button data-act="tjmix" aria-pressed="false">متنوع</button></span><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjpdf">PDF (طباعة)</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}<button class="btn s" data-act="tjall">طيّ/فتح الكل</button>${can("tashjir") ? `<button class="btn s" data-act="tjok" data-id="${id}" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد العرض للأعضاء"}</button><button class="btn s" data-act="tjre" data-id="${id}">إعادة التشجير</button>` : ""}</div>
   <details class="card tjprintbox"><summary><b>🖨️ طباعة وشرائح للتدريس</b></summary>
   <p class="mut tjnote" style="margin:8px 0 4px">اختر نمط التحميل:</p><div class="tjmds">${[["ls", "قوائم", "فصول كل باب قوائم ملونة متدرجة المستويات", '<svg viewBox="0 0 64 40"><rect x="46" y="3" width="16" height="7" rx="3" fill="#0f5c4d"/><rect x="36" y="12" width="26" height="6" rx="3" fill="#3c7a3b"/><rect x="36" y="21" width="26" height="6" rx="3" fill="#3c7a3b"/><rect x="26" y="30" width="36" height="6" rx="3" fill="#8a5a2b"/></svg>'], ["rad", "شعاعية", "خريطة شعاعية لكل باب ثم تفصيل كل فصل", '<svg viewBox="0 0 64 40"><circle cx="32" cy="20" r="7" fill="#0f5c4d"/><circle cx="10" cy="8" r="4" fill="#3c7a3b"/><circle cx="54" cy="8" r="4" fill="#8a5a2b"/><circle cx="10" cy="32" r="4" fill="#6b4fa3"/><circle cx="54" cy="32" r="4" fill="#1f5f70"/><path d="M27 15 L13 10 M37 15 L51 10 M27 25 L13 30 M37 25 L51 30" stroke="#8a9892" stroke-width="1.6"/></svg>'], ["mm", "خرائط ذهنية", "خريطة ذهنية واحدة لكل باب بفصوله وفروعه", '<svg viewBox="0 0 64 40"><rect x="22" y="14" width="20" height="12" rx="4" fill="#0f5c4d"/><rect x="2" y="4" width="14" height="8" rx="3" fill="#3c7a3b"/><rect x="2" y="26" width="14" height="8" rx="3" fill="#8a5a2b"/><rect x="48" y="4" width="14" height="8" rx="3" fill="#1f5f70"/><rect x="48" y="26" width="14" height="8" rx="3" fill="#6b4fa3"/><path d="M22 17 L16 9 M22 23 L16 29 M42 17 L48 9 M42 23 L48 29" stroke="#8a9892" stroke-width="1.6"/></svg>'], ["ig", "اللوحة البيانية", "إنفوجرافيك عصري: خط زمني ملون مرقم بأيقونات", '<svg viewBox="0 0 64 40"><path d="M10 4 L10 36" stroke="#cfe0d8" stroke-width="3" stroke-dasharray="4 3"/><circle cx="10" cy="10" r="6" fill="#0f5c4d"/><circle cx="10" cy="24" r="6" fill="#8a5a2b"/><circle cx="10" cy="36" r="6" fill="#1f5f70"/><rect x="22" y="4" width="38" height="11" rx="5" fill="#0f5c4d22" stroke="#0f5c4d" stroke-width="1.5"/><rect x="22" y="18" width="38" height="11" rx="5" fill="#8a5a2b22" stroke="#8a5a2b" stroke-width="1.5"/><rect x="22" y="31" width="38" height="8" rx="4" fill="#1f5f7022" stroke="#1f5f70" stroke-width="1.5"/></svg>'], ["mix", "متنوع", "يجمع القوائم والشعاعية والذهنية والبيانية بحسب كل باب", '<svg viewBox="0 0 64 40"><rect x="44" y="3" width="18" height="6" rx="3" fill="#0f5c4d"/><rect x="36" y="12" width="26" height="5" rx="2.5" fill="#3c7a3b"/><circle cx="14" cy="10" r="5" fill="#1f5f70"/><rect x="9" y="22" width="12" height="7" rx="3" fill="#8a5a2b"/><rect x="30" y="22" width="12" height="7" rx="3" fill="#6b4fa3"/><rect x="51" y="22" width="12" height="7" rx="3" fill="#3c7a3b"/><path d="M14 15 L14 22 M20 25 L30 25 M42 25 L51 25" stroke="#8a9892" stroke-width="1.4"/></svg>']].map(([k, t, d, ic]) => `<button type="button" class="tjmd${k === "ls" ? " on" : ""}" data-act="tjmd" data-md="${k}">${ic}<b>${t}</b><small>${d}</small></button>`).join("")}</div>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><label>المقاس <select id="tjpsz"><option value="A4">A4</option><option value="A5">A5</option><option value="A3">A3</option><option value="S">شرائح للشاشة (١٦:٩)</option></select></label><label>المستوى <select id="tjplv"><option value="1">تشجير إجمالي</option><option value="2">تشجير متوسط</option><option value="3" selected>تشجير كامل</option></select></label><label>الخط <select id="tjpf"><option value="" selected>الافتراضي</option><option value="SDSL Amiri">الأميري (كلاسيكي)</option><option value="SDSL Noto Naskh Arabic">نسخ حديث</option><option value="SDSL Kitab">كِتاب</option><option value="SDSL Markazi Text">ماركذي</option></select></label></div>
-  <button class="btn p" data-act="tjprint" style="width:100%;margin-top:10px;font-size:1.05rem">⬇ تحميل PDF / طباعة</button>
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn s" data-act="tjprev" style="flex:1">👁 معاينة ٣ صفحات من النمط</button><button class="btn p" data-act="tjprint" style="flex:2;font-size:1.05rem">⬇ تحميل PDF / طباعة</button></div>
   <p class="mut tjnote">يبدأ الملف بخريطة عامة للكتاب وفهرس أبوابه، ثم صفحة أو أكثر لكل باب بحسب النمط. في الشرائح: شريحة لكل فصل.</p></details>
   ${m.meta && m.meta.method ? '<p class="mut tjnote">تشجير آلي حتمي (بلا نموذج ذكاء اصطناعي): العقد هي عناوين الكتاب الفعلية بلفظها وترتيبها، والعبارة المنقولة أول كلام القسم من الصفحة نفسها، والأدلة (الآيات بمراجعها وعدد الأحاديث) محسوبة من نص القسم؛ لا إضافة من خارج الكتاب. المرجع نص الكتاب بالضغط على رقم الصفحة.</p>' : '<p class="mut tjnote">التشجير مساعد على الفهم والمراجعة، وهو من إعداد آلي راجعته جولة تدقيق ثانية؛ والمرجع نص الكتاب بالضغط على رقم الصفحة. علامة «؟» تعني عبارة لم تطابق نص الصفحة بعد.</p>'}
   ${tjBar(m)}
@@ -161,7 +208,30 @@ document.addEventListener("click", async e => {
     }
     else if (a === "tjpdf") { await document.fonts.ready; const u = ((document.querySelector("#tjwrap .tjsvg") && await tjSvgPng()) || tjCanvas()).toDataURL("image/png"); const h = `<!doctype html><title>${esc(T.m.t)}</title><style>body{margin:0}img{width:100%}</style><img src="${u}">`;
       if (typeof PDFVIEW !== "undefined") PDFVIEW.print(h, "خريطة: " + T.m.t); else { const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); w.document.write(h + `<script>onload=()=>setTimeout(()=>print(),300)<\/script>`); w.document.close(); } }
-    else if (a === "tjmm" || a === "tjls" || a === "tjrd") tjMode(a.slice(2));
+    else if (a === "tjmm" || a === "tjls" || a === "tjrd" || a === "tjig" || a === "tjmix") tjMode(a.slice(2));
+    else if (a === "tjfocus") { // نقطة في اللوحة ← إبراز موضعها في شجرة القوائم (66600052)
+      const pth = String(el.dataset.p || "").split(".").map(Number); tjMode("ls");
+      const w = $("#tjwrap"), ul0 = w && w.querySelector(".tj"); if (!ul0) return;
+      ul0.querySelectorAll("ul").forEach(u => u.hidden = false);
+      let li = ul0.querySelector(":scope > li"); // الغصن الجذر (الكتاب)
+      for (let i = 0; i < pth.length && li; i++) { const sub = li.querySelector(":scope > ul"); if (!sub) { li = null; break; } li = sub.querySelectorAll(":scope > li")[pth[i]]; }
+      if (li) { li.scrollIntoView({ block: "center", behavior: "smooth" }); const cd = li.querySelector(":scope > .tjcard"); if (cd) { cd.classList.remove("tjflash"); void cd.offsetWidth; cd.classList.add("tjflash"); } }
+    }
+    else if (a === "tjboard") { // باب في الشجرة ← بطاقته في اللوحة البيانية (الاتجاه العكسي)
+      tjMode("ig"); const cd = document.getElementById("tjbc-" + String(el.dataset.p || "")) || document.getElementById("tjbs-" + String(el.dataset.p || ""));
+      if (cd) { cd.scrollIntoView({ block: "center", behavior: "smooth" }); cd.classList.remove("tjflash"); void cd.offsetWidth; cd.classList.add("tjflash"); }
+    }
+    else if (a === "tjprev") { // معاينة ٣ صفحات نموذجية من النمط قبل التحميل (66602609): بداية ووسط ونهاية
+      const T = window.__tj; if (!T) return;
+      const sz = ($("#tjpsz") || {}).value || "A4", md = TJS.pmd || "ls", lv = ($("#tjplv") || {}).value || 3, ff = ($("#tjpf") || {}).value || "";
+      const doc = tjPrintDoc(T, sz, md, true, lv, ff);
+      const css = (doc.match(/<style>([\s\S]*?)<\/style>/) || [0, ""])[1] + "body{zoom:.6}";
+      const pgs = [...doc.matchAll(/<section class="pg[\s\S]*?<\/section>/g)].map(x => x[0]);
+      if (!pgs.length) return toast("لا صفحات للمعاينة");
+      const pick = pgs.length <= 4 ? pgs.slice(1) : [pgs[2] || pgs[1], pgs[Math.floor(pgs.length / 2)], pgs[pgs.length - 1]].filter(Boolean);
+      const labels = ["من بداية الكتاب", "من وسط الكتاب", "من نهاية الكتاب"], names = { ls: "قوائم", rad: "شعاعية", mm: "خرائط ذهنية", ig: "اللوحة البيانية", mix: "متنوع" };
+      openSheet("معاينة نمط: " + (names[md] || md), `<p class="mut">٣ صفحات نموذجية من مواضع مختلفة كما تخرج في التحميل (${esc(sz)}):</p>${pick.slice(0, 3).map((pg, i) => `<p class="mut" style="margin:12px 0 4px"><b>${labels[i] || ""}</b></p><iframe class="tjpv" title="معاينة ${labels[i] || i}" sandbox srcdoc="${esc(`<base href="${location.origin}/"><style>${css}</style>` + pg)}"></iframe>`).join("")}<button class="btn p" data-act="tjprint" style="width:100%;margin-top:12px">⬇ تحميل PDF / طباعة بهذا النمط</button>`);
+    }
     else if (a === "tjquiz") { const w = $("#tjwrap"); const on = !w.classList.contains("tjquiz"); w.classList.toggle("tjquiz", on); el.setAttribute("aria-pressed", String(on)); w.querySelectorAll(".tjcard.shown").forEach(c => c.classList.remove("shown")); toast(on ? "وضع المراجعة: حاول تذكّر خلاصة كل غصن ثم اضغطه لتظهر" : "عادت الخلاصات ظاهرة"); }
     else if (a === "tjkf") { TJS.k = TJS.k === el.dataset.k ? "" : el.dataset.k; document.querySelectorAll("[data-act=tjkf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === TJS.k))); tjApply(); }
     else if (a === "tjhz") { if (typeof HZ === "undefined" || !HZ.add) return toast("المراجعة غير متاحة"); const cards = []; const walk = (n, par) => { if (n.q && n.t && Array.isArray(n.p) === false) cards.push({ id: "tj" + T.id + "-" + (n.i || cards.length), b: n.b || T.id, p: +n.p || 1, cue: (par ? par + " — " : "") + (n.k ? n.k + ": " : "") + "تذكّر", text: n.t + "\n«" + n.q + "»" }); (n.c || []).forEach(c => walk(c, n.c && n.t && !n.q ? n.t : par)); }; walk(T.tree, ""); const k = HZ.add(cards); toast(k ? `أُضيفت ${toAr(k)} بطاقة إلى «حفظ المتون» للمراجعة المتباعدة` : cards.length ? "أُضيفت من قبل" : "لا نقاط في النطاق المعروض"); }
@@ -394,6 +464,7 @@ function tjPrintDoc(T, size, mode, noprint, lv, font) {
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-act=tjmd]"); if (!b) return; e.preventDefault(); TJS.pmd = b.dataset.md || "ls"; b.parentElement.querySelectorAll(".tjmd").forEach(x => x.classList.toggle("on", x === b)); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-act=tjprint]"); if (!b) return; e.preventDefault(); const T = window.__tj; if (!T) return; const sz = ($("#tjpsz") || {}).value || "A4", md = TJS.pmd || "ls", lv = ($("#tjplv") || {}).value || 3, ff = ($("#tjpf") || {}).value || "";
+  if (typeof closeSheet === "function") closeSheet();
   if (typeof PDFVIEW !== "undefined") { PDFVIEW.print(tjPrintDoc(T, sz, md, true, lv, ff), "طباعة: " + T.m.t); return; }
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); w.document.write(tjPrintDoc(T, sz, md, false, lv, ff)); w.document.close(); });
 /* مولّد QR صغير (وضع البايت، تصحيح M، إصدارات 1–10، قناع 0) — يُستعمل لرمز فرع التشجير في الطباعة */
