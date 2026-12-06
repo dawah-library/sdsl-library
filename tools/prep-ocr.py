@@ -155,6 +155,16 @@ def main():
                         ids.append(f[:-5])
         print(json.dumps(ids, ensure_ascii=False))
         return
+    if args[:1] == ["--sample"]:
+        # عينة صفحات من النص المخزن في R2 للتحقق البشري (تُطبع في سجل المهمة الخاص)
+        bid, pages = args[1], [int(x) for x in args[2].split(",") if x.strip()]
+        for pg in pages:
+            url = api_get("prept=%s:%d" % (bid, pg))
+            r = urllib.request.Request(url, headers=UA)
+            txt = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
+            print("== عينة", bid, "صفحة", pg, "==")
+            print(txt[:800])
+        return
     if args[:1] == ["--one"]:
         ocr_book(args[1])
         return
