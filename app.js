@@ -253,15 +253,15 @@ const TOUR=(()=>{const STEPS=[[null,"مرحبًا بك في مكتبة الدع�
  ["#askcta","اسأل المكتبة","مساعد بحثي يجيب من نصوص المكتبة مع الإحالة إلى الكتاب والصفحة، للأعضاء المسجلين."],
  ["#acctbtn","حسابك","سجّل لتحفظ موضع قراءتك وعلاماتك وملاحظاتك، وتشترك في المسارات العلمية، وتصلك تذكيرات الورد."],
  [null,"أثناء القراءة","في صفحة الكتاب: الفهرس، والنص والمصورة معًا، وتظليل النص ونسخه واقتباسه، والضغطة المطولة على الكلمة لمعناها. وتجد التعريف الكامل بالخدمات في «من نحن». نفع الله بك."]];
- let k=0,box=null;const done=()=>{try{localStorage.setItem("sdsl_tour","1")}catch(e){}if(box)box.remove();box=null;document.removeEventListener("keydown",key)};
+ let k=0,box=null,steps=STEPS;const done=()=>{try{localStorage.setItem("sdsl_tour","1")}catch(e){}if(box)box.remove();box=null;document.removeEventListener("keydown",key)};
  const key=e=>{if(e.key==="Escape")done();else if(e.key==="ArrowLeft")go(1);else if(e.key==="ArrowRight")go(-1)};
  const vis=sel=>{if(!sel)return null;for(const el of document.querySelectorAll(sel)){const r=el.getBoundingClientRect();if(r.width&&r.height)return el}return null};
- function go(d){k+=d;if(k<0)k=0;if(k>=STEPS.length)return done();const [sel,t,x]=STEPS[k],el=vis(sel);if(sel&&!el&&d)return go(d);
+ function go(d){k+=d;if(k<0)k=0;if(k>=steps.length)return done();const [sel,t,x]=steps[k],el=vis(sel);if(sel&&!el&&d)return go(d);
   if(el)el.scrollIntoView({block:"center",behavior:"instant"});
   setTimeout(()=>{if(!box)return;const sh=box.querySelector(".tsh");if(el){const r=el.getBoundingClientRect();Object.assign(sh.style,{display:"block",top:r.top-6+"px",left:r.left-6+"px",width:r.width+12+"px",height:r.height+12+"px"})}else Object.assign(sh.style,{display:"block",top:"50%",left:"50%",width:"0",height:"0"});
    const b=box.querySelector(".tbx");b.style.top=el&&el.getBoundingClientRect().top>innerHeight*.55?"calc(70px + env(safe-area-inset-top))":"";b.style.bottom=b.style.top?"auto":"";
-   b.innerHTML=`<h3>${esc(t)}</h3><p>${esc(x)}</p><div class="tbr"><button class="btn s" data-t="skip">تخطَّ الجولة</button><span class="tdots">${STEPS.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</span><span>${k?'<button class="btn s" data-t="prev">السابق</button> ':""}<button class="btn s p" data-t="next">${k===STEPS.length-1?"ابدأ":"التالي"}</button></span></div>`;b.querySelector("[data-t=next]").focus()},el?120:0)}
- return{start(){if(box)return;k=0;box=document.createElement("div");box.id="tour";box.setAttribute("role","dialog");box.setAttribute("aria-label","جولة تعريفية بالمكتبة");box.innerHTML='<div class="tsh"></div><div class="tbx"></div>';document.body.appendChild(box);
+   b.innerHTML=`<h3>${esc(t)}</h3><p>${esc(x)}</p><div class="tbr"><button class="btn s" data-t="skip">تخطَّ الجولة</button><span class="tdots">${steps.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</span><span>${k?'<button class="btn s" data-t="prev">السابق</button> ':""}<button class="btn s p" data-t="next">${k===steps.length-1?"ابدأ":"التالي"}</button></span></div>`;b.querySelector("[data-t=next]").focus()},el?120:0)}
+ return{start(){if(box)return;k=0;steps=STEPS.filter(([sel])=>!sel||vis(sel));box=document.createElement("div");box.id="tour";box.setAttribute("role","dialog");box.setAttribute("aria-label","جولة تعريفية بالمكتبة");box.innerHTML='<div class="tsh"></div><div class="tbx"></div>';document.body.appendChild(box);
   box.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;b.dataset.t==="skip"?done():go(b.dataset.t==="next"?1:-1)});document.addEventListener("keydown",key);
   if(!location.hash||location.hash==="#/"){go(0)}else{location.hash="#/";setTimeout(()=>go(0),600)}}}})();
 /* ---------- ترتيب الرئيسية وإظهار أقسامها (البندان ٣٠ و٣٧): data/layout.json يحرره المدير من الرئيسية نفسها ----------
@@ -1428,7 +1428,8 @@ const GO=(()=>{
  let box=null;
  const hide=()=>{if(box){box.remove();box=null}};
  function show(inp){const q=inp.value.trim();hide();if(q.length<2)return;const r=find(q),c=r.c,f=inp.closest("form");if(!f)return;if(!QAI)loadQA().then(()=>{if(inp.value.trim()===q)show(inp)});
-  const items=(r.fuzzy&&c[0]?[`<div class="gomean">هل تقصد: «${esc(c[0].t)}»؟</div>`]:[]).concat(c.map(x=>`<a href="${href(x)}" data-go="${x.k}"><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></a>`));
+  const meanOK=(()=>{if(!(r.fuzzy&&c[0]))return false;const qf=toks(q).map(fold);if(!qf.length)return false;if(qf.length>1)return true;const w=qf[0];return sim(fold(c[0].t),w)>=.55||toks(c[0].t).some(x=>sim(fold(x),w)>=.9)})();
+  const items=(meanOK?[`<div class="gomean">هل تقصد: «${esc(c[0].t)}»؟</div>`]:[]).concat(c.map(x=>`<a href="${href(x)}" data-go="${x.k}"><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></a>`));
   items.push(QUEST.test(norm(q))||q.length>25?`<a href="#/ask?q=${encodeURIComponent(q)}"><b>اسأل المساعد العلمي</b><span>إجابة موثقة من نصوص المكتبة</span></a>`:"",`<a href="#/search?q=${encodeURIComponent(q)}"><b>ابحث في المكتبة عن «${esc(q)}»</b><span>كل النتائج</span></a>`);
   box=document.createElement("div");box.className="gosug";box.setAttribute("role","listbox");box.innerHTML=items.join("");f.style.position="relative";f.appendChild(box);
   if(tk3(q))clearTimeout(GO._x),GO._x=setTimeout(()=>sxAdd(inp,q,c.length),350)}
@@ -1620,8 +1621,8 @@ async function pwCheck(pw){pw=String(pw||"");if(pw.length<8)throw new Error("ك�
   const r=await fetch("https://api.pwnedpasswords.com/range/"+h.slice(0,5),{headers:{"Add-Padding":"true"}});if(!r.ok)return;
   const t=await r.text();if(t.split("\n").some(l=>{const [suf,c]=l.trim().split(":");return suf===h.slice(5)&&+c>0}))throw new Error("كلمة المرور هذه ظهرت في تسريبات بيانات سابقة على الإنترنت، فاختر كلمة مرور أخرى لحماية حسابك.")}
  catch(e){if(/تسريبات/.test(e.message))throw e}}
-const AUTHERR=[[/invalid login credentials/i,"البريد أو كلمة المرور غير صحيحة. إن لم يكن لك حساب بعد فاضغط «أنشئ حسابًا مجانيًا»."],[/email not confirmed/i,"لم يُؤكَّد بريدك بعد؛ افتح رسالة التأكيد في بريدك ثم سجّل الدخول."],[/already registered|already exists/i,"هذا البريد مسجّل من قبل؛ سجّل الدخول به."],[/password should be at least|weak password/i,"كلمة المرور قصيرة؛ اجعلها 8 أحرف على الأقل."],[/rate limit|too many/i,"محاولات كثيرة؛ انتظر دقيقة ثم أعد المحاولة."],[/invalid.*email|email.*invalid/i,"صيغة البريد غير صحيحة."],[/failed to fetch|network/i,"تعذر الاتصال بخادم الحسابات؛ تأكد من الإنترنت."],[/provider is not enabled|unsupported.*provider|phone.*disabled|sms.*provider/i,"هذه الطريقة لم تُفعَّل بعد في إعدادات الموقع."],[/token has expired|invalid.*otp|otp.*invalid/i,"الرمز غير صحيح أو انتهت صلاحيته؛ اطلب رمزًا جديدًا."]];
-const authMsg=e=>{const m=String((e&&(e.message||e.error_description))||e||"");const t=AUTHERR.find(([r])=>r.test(m));return t?t[1]:(m?"تعذر الدخول: "+m:"تعذر الدخول")};
+const AUTHERR=[[/متطابقتين/,"كلمتا المرور غير متطابقتين؛ أعد إدخالها في الحقلين."],[/invalid login credentials/i,"البريد أو كلمة المرور غير صحيحة. إن لم يكن لك حساب بعد فاضغط «أنشئ حسابًا مجانيًا»."],[/email not confirmed/i,"لم يُؤكَّد بريدك بعد؛ افتح رسالة التأكيد في بريدك ثم سجّل الدخول."],[/already registered|already exists/i,"هذا البريد مسجّل من قبل؛ سجّل الدخول به."],[/password should be at least|weak password/i,"كلمة المرور قصيرة؛ اجعلها 8 أحرف على الأقل."],[/rate limit|too many/i,"محاولات كثيرة؛ انتظر دقيقة ثم أعد المحاولة."],[/invalid.*email|email.*invalid/i,"صيغة البريد غير صحيحة."],[/failed to fetch|network/i,"تعذر الاتصال بخادم الحسابات؛ تأكد من الإنترنت."],[/provider is not enabled|unsupported.*provider|phone.*disabled|sms.*provider/i,"هذه الطريقة لم تُفعَّل بعد في إعدادات الموقع."],[/token has expired|invalid.*otp|otp.*invalid/i,"الرمز غير صحيح أو انتهت صلاحيته؛ اطلب رمزًا جديدًا."]];
+const authMsg=(e,act)=>{const m=String((e&&(e.message||e.error_description))||e||"");const t=AUTHERR.find(([r])=>r.test(m));if(t)return t[1];if(/[ء-ي]/.test(m))return m;const fb=act==="signup"?"تعذر إنشاء الحساب":"تعذر الدخول";return m?fb+": "+m:fb};
 // إظهار كلمة المرور، واستعادتها بالبريد، وتعيين كلمة جديدة بعد رابط الاستعادة
 document.addEventListener("click",async e=>{const a=e.target.closest('[data-act="pwshow"],[data-act="pwreset"]');if(!a)return;e.preventDefault();
  if(a.dataset.act==="pwshow"){const i=a.parentNode.querySelector("input");i.type=i.type==="password"?"text":"password";return}
@@ -1633,7 +1634,7 @@ async function authSubmit(f,kind){const fd=new FormData(f),err=$("#aerr"),btn=f.
  const slow=setTimeout(()=>{err.textContent="الخادم بطيء في الرد… انتظر قليلًا."},12000);
  try{if(kind==="signup"&&fd.get("pw2")!==null&&fd.get("pw2")!==fd.get("pw"))throw new Error("كلمتا المرور غير متطابقتين.");if(kind==="signup"){const r=await Auth.signUp(String(fd.get("name")).trim(),String(fd.get("email")).trim(),fd.get("pw")||"");if(r==="confirm"){err.textContent="أرسلنا رابط تأكيد إلى بريدك، افتحه ثم سجّل الدخول.";return}}
   else await Auth.signIn(String(fd.get("email")).trim(),fd.get("pw")||"");paintAuth();toast("أهلًا "+((Auth.user&&Auth.user.name)||"")+"، تم الدخول");location.hash=f.dataset.next||"#/ask"}
- catch(e){console.warn(e);err.textContent=authMsg(e);err.scrollIntoView({block:"center",behavior:"smooth"})}finally{clearTimeout(slow);btn.disabled=false;btn.textContent=old}}
+ catch(e){console.warn(e);err.textContent=authMsg(e,kind);err.scrollIntoView({block:"center",behavior:"smooth"})}finally{clearTimeout(slow);btn.disabled=false;btn.textContent=old}}
 
 /* ---------- اسأل المكتبة ---------- */
 let SWX=null;const swx=async()=>{if(SWX)return SWX;try{const r=await fetch("data/switches.json");SWX=r.ok?((await r.json()).s||{}):{}}catch(e){SWX={}}return SWX};
