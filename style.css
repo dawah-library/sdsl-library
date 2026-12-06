@@ -2842,3 +2842,6 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .qzcard{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start}.qzcard h3{font-size:1.05rem!important;line-height:1.5;margin:0 0 4px}.qzcv{display:block}.qzcv .skcov{margin:0}.qzdlb{margin-top:8px}
 .newg:has(.qzcard){grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.qzcard>div{min-width:0}.qzcard .chips{flex-wrap:wrap}.qzcard .chip{white-space:nowrap}
 .skhub .mut,.skhub .happ small{color:color-mix(in srgb,var(--mut) 78%,var(--ink))}
+#side .sdsub{margin:8px 10px 2px;font:600 .7rem var(--hf);color:color-mix(in srgb,var(--mut) 82%,var(--ink));display:flex;align-items:center;gap:6px}#side .sdsub::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--gold);transform:rotate(45deg);flex:none}
+#side .sdsub::after{content:"";flex:1;height:1px;background:var(--line)}.sdg.fold:not(.q) .sdsub,.sdg.q .sdsub{display:none}
+#side a[href="#/dirasa"]{background:color-mix(in srgb,var(--ac) 8%,transparent);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);font-weight:600}
