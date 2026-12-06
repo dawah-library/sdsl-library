@@ -15,6 +15,7 @@
   "/ocr-inbox/*",
   "/pdf/*",
   "/prep-inbox/*",
+  "/prep-queue/*",
   "/scan-inbox/*",
   "/updates/*",
   "/vendor/*",
@@ -99,7 +100,6 @@
   "/social.js",
   "/standards.js",
   "/stats.js",
-  "/story.js",
   "/style.css",
   "/sw.js",
   "/takhrij.js"
