@@ -222,6 +222,28 @@ def main():
         out.close()
         print("== export:", bid, "—", got, "صفحة من", n)
         return
+    if args[:1] == ["--rmprep"]:
+        # حذف كتاب من مخزن prep الخاص (book.pdf + meta.json + صفحات النص) — بأمر المالك
+        bid = args[1]
+        meta = {}
+        try:
+            meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        except Exception:
+            pass
+        n = int(meta.get("n") or 0)
+        body = json.dumps({"prep": bid, "pages": n}).encode()
+        req = urllib.request.Request(SITE + "/api/r2put?prep=%s&pages=%d" % (bid, n), method="DELETE",
+                                     headers={"authorization": "Bearer " + oidc_token(), **UA})
+        urls = json.loads(urllib.request.urlopen(req, timeout=60).read())["urls"]
+        ok = 0
+        for k, u in urls.items():
+            try:
+                urllib.request.urlopen(urllib.request.Request(u, method="DELETE", headers=UA), timeout=60).read()
+                ok += 1
+            except Exception as e:
+                print("  تعذر حذف", k, e)
+        print("== rmprep:", bid, "— حُذف", ok, "من", len(urls))
+        return
     if args[:1] == ["--one"]:
         ocr_book(args[1])
         return
