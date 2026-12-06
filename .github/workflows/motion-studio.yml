@@ -13,7 +13,7 @@ permissions:
   contents: write
   id-token: write
 concurrency:
-  group: book-video   # يكتب السجل نفسه مع فيديوهات الكتب فلا يعملان معًا
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
   cancel-in-progress: false
 jobs:
   render:
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: الأدوات
         run: |
           npm i -s --no-save playwright@1.48.2 >/dev/null 2>&1 && npx -y playwright@1.48.2 install --with-deps chromium >/dev/null 2>&1
