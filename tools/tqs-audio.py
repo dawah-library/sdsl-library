@@ -89,6 +89,10 @@ async def main():
 
 try:
     asyncio.run(main())
+except Exception as e:
+    # بلوغ السقف اليومي الذاتي توقف طوعي لا عطل: يُحفظ ما سُجّل ويخرج بنجاح ليُودَع (git-save بعده)
+    if type(e).__name__ != "CapReached": raise
+    print("توقف طوعي:", e, flush=True)
 finally:
     json.dump(idx, open(idxp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))  # يُحفظ ما اكتمل حتى عند التوقف الفوري
 print("المسجَّل:", len(idx["items"]))
