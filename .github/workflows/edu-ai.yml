@@ -19,6 +19,7 @@ on:
         default: "kurrasa,tafrigh"
 permissions:
   contents: write
+  actions: write   # متابعة طابور الكراسات بتشغيل يدوي تالٍ
   models: read
   id-token: write
 concurrency:
@@ -76,6 +77,7 @@ jobs:
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
           KR_ONLY: ${{ github.event.inputs.books }}
           KR_COMMIT: "1"
+          KR_MAX: "6"
           KR_MINUTES: "150"
           TJ_MODEL: "gemini-3.8-flash"
         run: python3 tools/kurrasa.py
@@ -117,6 +119,14 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "الكراسات والتفريغات: تحديث"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+      # طابور طويل (كإعادة توليد الكراسات كلها): تُطلق جولة يدوية تالية ما دام في الطابور كتب وأنجزت هذه الجولة شيئًا (فلا تدور بلا تقدم)
+      - name: متابعة الطابور
+        if: always() && github.event_name != 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(python3 -c 'import json;print(len(json.load(open("data/kurrasa/_queue.json")).get("items",[])))' 2>/dev/null || echo 0)
+          if [ "$n" -gt 0 ] && [ -s .kr-report.txt ]; then echo "باقي في الطابور: $n"; gh workflow run edu-ai.yml --ref main -f do=kurrasa || true; fi
       - name: إشعار
         if: always()
         run: 'for f in .kr-report.txt .tf-report.txt; do [ -s $f ] && python3 tools/notify.py "$(cat $f)"; done; true'
