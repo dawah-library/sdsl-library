@@ -54,8 +54,14 @@ def main():
         u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
         r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
         tok = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+        import base64
+        claims = json.loads(base64.urlsafe_b64decode(tok.split(".")[1] + "==").decode())
+        print("  مطالبات الرمز:", {k: claims.get(k) for k in ("aud", "repository", "ref", "iss", "event_name")})
         r2 = urllib.request.Request("https://dawahlibrary.org/api/r2put?pdf=" + bid, headers={"Authorization": "Bearer " + tok})
-        url = json.loads(urllib.request.urlopen(r2, timeout=30).read())["url"]
+        try:
+            url = json.loads(urllib.request.urlopen(r2, timeout=30).read())["url"]
+        except urllib.error.HTTPError as he:
+            raise SystemExit("رفض الموقع: " + str(he.code) + " " + he.read().decode()[:200])
         urllib.request.urlretrieve(url, src)
 
     from pypdf import PdfReader, PdfWriter
