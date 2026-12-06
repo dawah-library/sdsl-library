@@ -8,7 +8,7 @@ permissions:
   contents: write
   id-token: write   # إشعار تليجرام بالفيديوهات الجديدة
 concurrency:
-  group: book-video
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
   cancel-in-progress: false
 jobs:
   samples:
@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: الأدوات
         run: |
           pip install -q boto3 pillow

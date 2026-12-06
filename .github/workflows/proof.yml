@@ -16,7 +16,7 @@ permissions:
   contents: write
   id-token: write
 concurrency:
-  group: proof
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
   cancel-in-progress: false
 jobs:
   proof:
@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 160
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: التدقيق
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -39,3 +41,7 @@ jobs:
           [ -n "${{ github.event.inputs.only }}" ] || python3 tools/derived-sync.py --changed --apply || echo "::warning::تعذّر فحص المشتقات"
       - run: |
           bash tools/git-save.sh "تدقيق الكتب النصية: اقتراحات تصحيح تنتظر الاعتماد" data/proof data/catalog.json data/books vols data/audit data/study-queue.json data/tashjir/_queue.json data/kurrasa/_queue.json tools/aigw-state
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state
