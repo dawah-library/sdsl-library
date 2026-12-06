@@ -8,6 +8,7 @@ on:
         default: "waraqat"
 permissions:
   contents: read
+  id-token: write
 jobs:
   pilot:
     runs-on: ubuntu-latest
