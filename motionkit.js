@@ -50,6 +50,10 @@ const MOTION = (() => {
     book: { n: "كتاب", ar: ["كتاب", "غلاف"], tone: "dark", min: 3.8, help: "غلاف كتاب ثلاثي الأبعاد (العنوان، ! المؤلف، = مسار الغلاف assets/covers/…، - معلومة)." },
     page: { n: "صفحة", ar: ["صفحة", "قراءة"], tone: "light", min: 4, nocap: 1, help: "صفحة من كتاب تُظلَّل جملها تباعًا مع الراوي (- نص الصفحة، ! ص ٥، ~ صوت كتاب ٥ لقراءة الكتاب الصوتي)." },
     kinetic: { n: "حركي", ar: ["حركي", "طباعة"], tone: "brand", min: 3, nocap: 1, help: "طباعة حركية: كلام الراوي بكلمات كبيرة تظهر مع نطقها، و*الكلمة* بين نجمتين تُبرز." },
+    mindmap: { n: "خريطة ذهنية", ar: ["خريطة", "تشجير", "خريطة_ذهنية"], tone: "light", min: 4.5, help: "العنوان في المركز، والفروع (- فرع | تفصيل) تتفرع إليه تباعًا بخطوط تُرسم؛ ! عنوان أعلى الشاشة." },
+    timeline: { n: "خط زمني", ar: ["زمن", "خط_زمني", "تسلسل", "سيرة"], tone: "dark", min: 4.5, help: "خط ينمو ومحطات تظهر عليه (- السنة | الحدث)؛ للسيرة والتاريخ ومراحل التصنيف." },
+    versus: { n: "مقابلة", ar: ["مقابلة", "موازنة"], tone: "light", min: 4, help: "عمودان متقابلان (= الخطأ | الصواب) وصفوف تنزلق من الجهتين (- أ → ب)." },
+    bars: { n: "أعمدة", ar: ["أعمدة", "نسب", "إحصاء"], tone: "brand", min: 3.5, help: "أعمدة تنمو مع أرقامها (- تسمية | 70)؛ للإحصاءات والمقارنات العددية." },
     qa: { n: "سؤال", ar: ["سؤال", "اختبار"], tone: "light", min: 4.5, help: "سؤال ثم خيارات (- ✓ الصحيح، - خطأ) أو جواب واحد يُكشف بعد العدّ." }
   };
   // ———— الأساليب البصرية (skins): لغة تصميم كاملة فوق أي لوحة ألوان ————
@@ -371,6 +375,63 @@ const MOTION = (() => {
           if (ans) { const p = P(lt, .3, .5, "back"); ST(ans, { opacity: Math.min(1, p * 1.4), transform: `scale(${mix(.85, 1, p)}) rotateY(${rv * 180}deg)` }); } }; }
     };
   };
+  // ———— أنواع مضافة (٦ ديسمبر): خريطة ذهنية، خط زمني، مقابلة، أعمدة — أشكال وخطوط فقط، وكل حركة دالة في الزمن ————
+  const BR = ["#ad5d17", "#23784a", "#2765ad", "#b73b37", "#7046b0", "#167a6f", "#86680c", "#a63469"]; // ألوان الفروع (تباين ≥ ٤٫٥ مع الأبيض)
+  const numOf = v => { const m = String(v || "").replace(/[٠-٩]/g, d => AR.indexOf(d)).match(/-?[\d.]+/); return m ? +m[0] : 0; };
+  B.mindmap = (s, X) => {
+    const it = s.items.slice(0, 8).map(splitItem), n = it.length, d = X.dur, gap = Math.min(.6, Math.max(.28, (d - 2) / Math.max(1, n))), at = i => .8 + i * gap;
+    // الطولي: عمودان متناوبان حول جذع؛ والأفقي والمربع: توزيع دائري حول المركز
+    const pos = it.map((_, i) => { if (X.por) { const rows = Math.ceil(n / 2), r = Math.floor(i / 2); return { x: i % 2 ? 19 : 81, y: rows === 1 ? 50 : 8 + r * (84 / (rows - 1 || 1)), side: i % 2 ? -1 : 1 }; }
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n; return { x: 50 + 37 * Math.cos(a) * -1, y: 50 + 35 * Math.sin(a), side: Math.cos(a) <= 0 ? 1 : -1 }; });
+    const VW = X.W * .94, VH = X.H * (X.por ? .63 : .70), gx = v => (v * VW / 100).toFixed(1), gy = v => (v * VH / 100).toFixed(1); // إحداثيات بالبكسل لتبقى سماكة الخط وتقطيعه سليمين
+    const path = (p) => { const x1 = X.por ? (p.side > 0 ? 63 : 37) : p.x, y1 = p.y, xm = 50 + (x1 - 50) * .5; return `M${gx(50)} ${gy(50)} C ${gx(xm)} ${gy(50)}, ${gx(xm)} ${gy(y1)}, ${gx(x1)} ${gy(y1)}`; };
+    return {
+      cues: [[.25, "rise"]].concat(it.map((_, i) => [at(i), "pop"])),
+      html: titleHTML(s.h && s.sub ? s.sub : "", X) + `<div class="mk-body mk-mmb"><svg class="mk-mml" viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}">${it.map((_, i) => `<path d="${path(pos[i])}" pathLength="100" style="stroke:${BR[i % 8]}"/>`).join("")}${X.por ? `<path class="sp" d="M${gx(50)} ${gy(2)} L${gx(50)} ${gy(98)}" pathLength="100"/>` : ""}</svg>
+        <div class="mk-mmc">${esc(s.h)}</div>${it.map(([a, b], i) => `<div class="mk-mmn" style="left:${pos[i].x}%;top:${pos[i].y}%;--bc:${BR[i % 8]}"><b><i>${X.num(i + 1)}</i>${esc(a)}</b>${b ? `<small dir="auto">${esc(b)}</small>` : ""}</div>`).join("")}</div>`,
+      init: el => { const c = el.querySelector(".mk-mmc"), ns = el.querySelectorAll(".mk-mmn"), ls = el.querySelectorAll(".mk-mml path:not(.sp)"), sp = el.querySelector(".mk-mml .sp");
+        return lt => { titleTick(el, lt); const p = P(lt, .2, .6, "back"); ST(c, { opacity: Math.min(1, p * 1.5), transform: `translate(-50%,-50%) scale(${mix(.5, 1, p)})` });
+          if (sp) sp.style.strokeDashoffset = 100 - 100 * P(lt, .3, .8, "inout");
+          ls.forEach((l, i) => { l.style.strokeDashoffset = 100 - 100 * P(lt, at(i) - .35, .45, "inout"); });
+          ns.forEach((m, i) => { const q = P(lt, at(i), .5, "back"); ST(m, { opacity: Math.min(1, q * 1.5), transform: `translate(-50%,-50%) scale(${mix(.4, 1, q)})` }); }); }; }
+    };
+  };
+  B.timeline = (s, X) => {
+    const it = s.items.slice(0, 6).map(splitItem), n = it.length, d = X.dur, gap = Math.max(.45, (d - 1.6) / Math.max(1, n)), at = i => .7 + i * gap;
+    return {
+      cues: it.map((_, i) => [at(i), "pop"]),
+      html: titleHTML(s.h, X) + `<div class="mk-body mk-tlb ${X.por ? "v" : "h"}"><i class="mk-tll"><i></i></i>${it.map(([a, b], i) => `<div class="mk-tli" style="${X.por ? `top:${n === 1 ? 45 : 4 + i * ((s.sub ? 76 : 92) / (n - 1))}%` : `left:${n === 1 ? 50 : 6 + i * (88 / (n - 1))}%`}"><i class="dot"></i><b class="yr">${esc(a)}</b>${b ? `<span dir="auto">${esc(b)}</span>` : ""}</div>`).join("")}${s.sub ? `<span class="mk-pill mk-under mk-tls">${esc(s.sub)}</span>` : ""}</div>`,
+      init: el => { const ln = el.querySelector(".mk-tll>i"), its = el.querySelectorAll(".mk-tli"), pill = el.querySelector(".mk-tls");
+        return lt => { titleTick(el, lt); const g = P(lt, .4, Math.max(.6, at(n - 1) - .2), "inout"); ST(ln, { transform: X.por ? `scaleY(${g})` : `scaleX(${g})` });
+          its.forEach((x, i) => { const q = P(lt, at(i), .5, "back"); ST(x, { opacity: Math.min(1, q * 1.5), transform: X.por ? `translate(${(1 - q) * -12}%, -50%)` : `translate(-50%, ${(1 - q) * 30}%)` }); x.classList.toggle("on", lt >= at(i) && (i === n - 1 || lt < at(i + 1))); });
+          if (pill) { const q = P(lt, at(n - 1) + .5, .5, "back"); ST(pill, { opacity: q, transform: `scale(${mix(.7, 1, q)})` }); } }; }
+    };
+  };
+  B.versus = (s, X) => {
+    const [h1, h2] = splitItem(s.value || "الخطأ | الصواب"), it = s.items.slice(0, 5).map(splitItem), n = it.length, d = X.dur, at = i => 1 + i * Math.min(.9, Math.max(.4, (d - 2) / Math.max(1, n)));
+    const tone = t => /خطأ|خاطئ|ممنوع|بدعة|باطل|مذموم/.test(t) ? "bad" : /صواب|صحيح|سنة|مشروع|حق|محمود/.test(t) ? "good" : "";
+    return {
+      cues: [[.35, "thud"]].concat(it.map((_, i) => [at(i), "swish"])),
+      html: titleHTML(s.h, X) + `<div class="mk-body mk-vsb"><div class="mk-vsh"><span class="r ${tone(h1)}">${esc(h1)}</span><i class="mk-vsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></i><span class="l ${tone(h2)}">${esc(h2)}</span></div>
+        ${it.map(([a, b]) => `<div class="mk-vsr"><span class="r" dir="auto">${esc(a)}</span><span class="l" dir="auto">${esc(b)}</span></div>`).join("")}${s.sub ? `<span class="mk-pill mk-under mk-vss">${esc(s.sub)}</span>` : ""}</div>`,
+      init: el => { const hd = el.querySelectorAll(".mk-vsh span"), vx = el.querySelector(".mk-vsx"), rs = el.querySelectorAll(".mk-vsr"), pill = el.querySelector(".mk-vss");
+        return lt => { titleTick(el, lt); hd.forEach((h, i) => { const q = P(lt, .3, .55, "out5"); ST(h, { opacity: q, transform: `translateX(${(1 - q) * (i ? -60 : 60)}%)` }); });
+          const v = P(lt, .55, .5, "back"); ST(vx, { transform: `scale(${v}) rotate(${(1 - v) * 180}deg)` });
+          rs.forEach((r, i) => { const a = P(lt, at(i), .45, "out5"), b = P(lt, at(i) + .3, .45, "out5"); ST(r.children[0], { opacity: a, transform: `translateX(${(1 - a) * 50}%)` }); ST(r.children[1], { opacity: b, transform: `translateX(${-(1 - b) * 50}%)` }); });
+          if (pill) { const q = P(lt, at(n - 1) + .8, .5, "back"); ST(pill, { opacity: q, transform: `scale(${mix(.7, 1, q)})` }); } }; }
+    };
+  };
+  B.bars = (s, X) => {
+    const it = s.items.slice(0, 6).map(splitItem).map(([a, b]) => [a, b, numOf(b)]), mx = Math.max(1, ...it.map(x => x[2])), d = X.dur, at = i => .6 + i * Math.min(.45, Math.max(.2, (d - 2) / Math.max(1, it.length)));
+    return {
+      cues: it.map((_, i) => [at(i), "rise"]),
+      html: titleHTML(s.h, X) + `<div class="mk-body mk-brb">${it.map(([a, b], i) => `<div class="mk-br"><span class="lb" dir="auto">${esc(a)}</span><div class="tr"><i style="--w:${(it[i][2] / mx * 100).toFixed(1)}%;background:${BR[i % 8]}"></i></div><b class="v">${esc(b)}</b></div>`).join("")}${s.sub ? `<span class="mk-pill mk-under mk-brs">${esc(s.sub)}</span>` : ""}</div>`,
+      init: el => { const rs = el.querySelectorAll(".mk-br"), pill = el.querySelector(".mk-brs");
+        return lt => { titleTick(el, lt); rs.forEach((r, i) => { const q = P(lt, at(i), .9, "out5"), f = P(lt, at(i) - .2, .35, "out"), v = it[i][2], dec = /\.\d/.test(String(it[i][1]).replace(/[٠-٩]/g, x => AR.indexOf(x)));
+            ST(r, { opacity: f }); ST(r.querySelector("i"), { transform: `scaleX(${q})` }); const num = v * q; r.querySelector(".v").textContent = String(it[i][1]).replace(/[\d٠-٩.]+/, X.num(dec ? num.toFixed(1) : Math.round(num))); });
+          if (pill) { const q = P(lt, at(it.length - 1) + .9, .5, "back"); ST(pill, { opacity: q, transform: `scale(${mix(.7, 1, q)})` }); } }; }
+    };
+  };
   // ———— التعليق المتزامن: الكلمة الجارية بلون التمييز، والسابقة بلون النص، واللاحقة باهتة ————
   function capTimes(s, dur) {
     if (Array.isArray(s.words) && s.words.length) return s.words.map(w => ({ w: w[0], a: w[1], b: w[2] }));
@@ -416,6 +477,23 @@ const MOTION = (() => {
 .mk-card b{font-size:${u * 2.7}px;font-weight:800;word-break:break-word;line-height:1.25;font-family:'MK Cairo',serif}.mk-card small{font-size:${u * 2.3}px;opacity:.7}.mk-cic{width:${u * 7}px;height:${u * 7}px}
 .mk-under{margin-top:${u * 2}px}
 .mk-cwrap{display:flex;flex-direction:column;align-items:center;width:100%}
+.mk-mmb{top:${X.por ? 20 : 18}%;bottom:${X.por ? 17 : 12}%;left:3%;right:3%;display:block}.mk-mml{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mk-mml path{fill:none;stroke-width:${u * .55}px;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100}.mk-mml .sp{stroke:var(--cacc);opacity:.35;stroke-width:${u * .4}px}
+.mk-mmc{position:absolute;left:50%;top:50%;max-width:${u * (X.por ? 24 : 26)}px;padding:${u * 2.2}px ${u * 2}px;border-radius:${u * 2.6}px;background:var(--cacc);color:#fff;font-weight:900;font-size:${u * (X.por ? 4.6 : 3.6)}px;line-height:1.35;text-align:center;box-shadow:0 ${u}px ${u * 3}px rgba(0,0,0,.25);z-index:2}
+.mk-mmn{position:absolute;width:${u * (X.por ? 33 : 27)}px;border-radius:${u * 1.8}px;background:var(--card);color:var(--cfg);overflow:hidden;box-shadow:0 ${u * .7}px ${u * 2.2}px rgba(0,0,0,.16);border:${u * .3}px solid var(--bc)}
+.mk-mmn b{display:flex;gap:${u}px;align-items:center;background:var(--bc);color:#fff;font-weight:800;font-size:${u * (X.por ? 3.3 : 2.5)}px;padding:${u * 1.1}px ${u * 1.6}px;line-height:1.3}.mk-mmn b i{font-style:normal;flex:none;width:${u * 3.6}px;height:${u * 3.6}px;border-radius:50%;background:#fff;color:var(--bc);display:grid;place-items:center;font-size:.8em}
+.mk-mmn small{display:block;padding:${u}px ${u * 1.6}px ${u * 1.2}px;font-size:${u * (X.por ? 2.8 : 2.1)}px;line-height:1.45;font-weight:600}
+.mk-tlb{display:block}.mk-tll{position:absolute;background:color-mix(in srgb,var(--fg) 18%,transparent);border-radius:${u}px}.mk-tll>i{position:absolute;inset:0;background:var(--acc);border-radius:inherit}
+.mk-tlb.v .mk-tll{right:${u * 6}px;top:2%;bottom:2%;width:${u * .8}px}.mk-tlb.v .mk-tll>i{transform-origin:50% 0}.mk-tlb.h .mk-tll{left:3%;right:3%;top:42%;height:${u * .8}px}.mk-tlb.h .mk-tll>i{transform-origin:100% 50%}
+.mk-tli{position:absolute;display:flex;flex-direction:column;gap:${u * .4}px}.mk-tlb.v .mk-tli{right:${u * 11}px;left:0;transform:translateY(-50%)}.mk-tlb.h .mk-tli{top:42%;width:${u * 20}px;align-items:center;text-align:center;padding-top:${u * 3}px}
+.mk-tli .dot{position:absolute;width:${u * 3}px;height:${u * 3}px;border-radius:50%;background:var(--bgc);border:${u * .7}px solid var(--acc)}.mk-tlb.v .mk-tli .dot{right:-${u * 6.1}px;top:${u * 1}px}.mk-tlb.h .mk-tli .dot{top:-${u * 1.1}px;left:50%;margin-left:-${u * 1.5}px}.mk-tli.on .dot{background:var(--acc);box-shadow:0 0 0 ${u * 1.1}px color-mix(in srgb,var(--acc) 30%,transparent)}
+.mk-tli .yr{font-weight:900;font-size:${u * (X.por ? 4.8 : 3.4)}px;color:var(--acc);line-height:1.1}.mk-tli span{font-weight:600;font-size:${u * (X.por ? 3.3 : 2.4)}px;line-height:1.4}.mk-tls{position:absolute;bottom:-${u * 2}px;left:50%;translate:-50% 0}
+.mk-vsb{gap:${u * 1.6}px;justify-content:center}.mk-vsh,.mk-vsr{display:grid;grid-template-columns:1fr auto 1fr;gap:${u * 1.4}px;width:100%;align-items:stretch}.mk-vsr{grid-template-columns:1fr 1fr}
+.mk-vsh span{border-radius:${u * 1.6}px;padding:${u * 1.2}px;text-align:center;font-weight:900;font-size:${u * (X.por ? 4.6 : 3)}px;background:var(--cacc);color:#fff}.mk-vsh .bad{background:var(--bad)}.mk-vsh .good{background:var(--goodc)}
+.mk-vsx svg{width:60%;height:60%}.mk-vsx{font-style:normal;display:grid;place-items:center;width:${u * 7}px;height:${u * 7}px;align-self:center;border-radius:50%;background:var(--fg);color:var(--bgc);font-weight:900;font-size:${u * 3.6}px}
+.mk-vsr span{background:var(--card);color:var(--cfg);border-radius:${u * 1.6}px;padding:${u * 1.4}px ${u * 1.8}px;font-weight:700;font-size:${u * (X.por ? 3.9 : 2.6)}px;line-height:1.45;box-shadow:0 ${u * .5}px ${u * 1.6}px rgba(0,0,0,.1);display:flex;align-items:center}
+.mk-brb{gap:${u * 2.2}px}.mk-br{display:grid;grid-template-columns:${X.por ? "1fr" : "minmax(0,1.1fr) 3fr auto"};gap:${u * .8}px ${u * 2}px;width:100%;align-items:center}.mk-br .lb{font-weight:800;font-size:${u * (X.por ? 3.4 : 2.6)}px}
+.mk-br .tr{height:${u * (X.por ? 4.2 : 3.4)}px;border-radius:${u * 2}px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}.mk-br .tr i{display:block;height:100%;width:var(--w);border-radius:inherit;transform-origin:100% 50%}
+.mk-br .v{font-weight:900;font-size:${u * (X.por ? 4.2 : 3)}px;font-variant-numeric:tabular-nums;${X.por ? "justify-self:start;margin-top:-" + u * 0.4 + "px" : ""}}
 .mk-cnt{display:flex;flex-direction:column;align-items:center;line-height:1}.mk-num{font-weight:1000;font-size:${u * (X.por ? 30 : 20)}px;font-variant-numeric:tabular-nums;line-height:1}
 .mk-rest{font-weight:800;font-size:${u * (X.por ? 9 : 6)}px;opacity:.8}.mk-cnt em{font-style:normal;font-weight:700;font-size:${u * (X.por ? 5 : 3.4)}px;margin-top:${u}px}
 .mk-grid{display:grid;gap:${u * 1.8}px;width:100%;max-width:${u * (X.por ? 88 : 150)}px}
@@ -513,6 +591,7 @@ const MOTION = (() => {
   function paint(el, C, S, glow) {
     el.style.backgroundColor = C.bg; el.style.color = C.fg; el.style.setProperty("--bgc", glow || C.bg); el.style.setProperty("--good", S.good); el.style.setProperty("--mark", S.warn + "66");
     el.style.setProperty("--acc", C.acc); el.style.setProperty("--warn", S.warn);
+    el.style.setProperty("--card", C.card); el.style.setProperty("--cfg", C.cfg); el.style.setProperty("--cacc", C.cacc); el.style.setProperty("--fg", C.fg); el.style.setProperty("--sub", C.sub); el.style.setProperty("--bad", S.bad); el.style.setProperty("--goodc", S.good);
     el.querySelectorAll(".mk-ttl").forEach(x => x.style.color = C.fg);
     el.querySelectorAll(".mk-ul,.mk-load").forEach(x => x.style.background = C.acc);
     el.querySelectorAll(".mk-dot").forEach(x => x.style.background = C.cacc);
@@ -641,6 +720,7 @@ const MOTION = (() => {
     const loop = now => { if (!on) return; t += (now - last) / 1000; last = now; if (t >= m.total) { t = m.total; on = false; btn.textContent = "↺ إعادة"; } show(); if (on) raf = requestAnimationFrame(loop); };
     btn.onclick = () => { if (on) { on = false; btn.textContent = "▶ تشغيل"; return; } if (t >= m.total - .05) t = 0; on = true; btn.textContent = "❚❚ إيقاف"; last = performance.now(); raf = requestAnimationFrame(loop); };
     rng.oninput = () => { t = +rng.value; show(); };
+    m.goto = x => { t = Math.max(0, Math.min(m.total, x)); show(); }; // من محرر المشاهد: القفز إلى بداية مشهد
     if (opt.autoplay) btn.click();
     m.stop = () => { on = false; cancelAnimationFrame(raf); };
     return m;
@@ -861,6 +941,124 @@ const MOTION = (() => {
 ! [الشيخ]، [المصدر]، [الموضع]
 
 @دعوة الدرس كاملًا في المكتبة
+! dawahlibrary.org` },
+    { id: "M11", n: "خريطة ذهنية لباب", d: "خريطة تتفرع من عنوان الباب (من التشجير)، ثم وقفة مع أهم فرع، وختام. ٣٠–٥٠ ثانية.", style: "zumurrud", aspect: "9:16",
+      text: `@خطاف الباب كله في خريطة واحدة {network}
+> تريد أن تحيط بباب كامل في دقيقة؟ هذه خريطته.
+
+@خريطة [عنوان الباب]
+> يدور الباب على [عدد] مسائل كبرى.
+- [المسألة الأولى] | [تفصيلها بإيجاز]
+- [المسألة الثانية] | [تفصيلها]
+- [المسألة الثالثة] | [تفصيلها]
+- [المسألة الرابعة] | [تفصيلها]
+! [اسم الكتاب] — تشجير المكتبة
+
+@نقاط أهم ما في الباب {فاتح}
+> وأهم ما ينبغي أن تخرج به:
+- [فائدة من الباب بنصه أو بمعناه مع الصفحة]
+- [فائدة ثانية]
+
+@دعوة شجرة الكتاب كاملة في المكتبة
+> افتح شجرة الكتاب كاملة، وكل فرع فيها يفتح موضعه.
+! dawahlibrary.org` },
+    { id: "M12", n: "سيرة على خط الزمن", d: "محطات من حياة عالم على خط ينمو، ثم مقولة له بعزوها. الأفضل نقل التواريخ من كتاب التراجم.", style: "layli", aspect: "9:16",
+      text: `@خطاف حياة إمام في أربع محطات {history}
+> كيف صار [اسم العالم] إمامًا يُقتدى به؟
+
+@زمن محطات من حياته
+> وُلد سنة [..]، ورحل في طلب العلم، ثم صنّف، وتوفي سنة [..].
+- [سنة المولد]هـ | المولد في [البلد]
+- [سنة]هـ | الرحلة في طلب العلم
+- [سنة]هـ | تصنيف [أشهر كتبه]
+- [سنة الوفاة]هـ | الوفاة في [البلد]
+! [كتاب التراجم، الجزء والصفحة]
+
+@اقتباس من كلامه
+- [نص منقول حرفيًّا]
+! [العالم]، [المصدر]، [الموضع]
+
+@دعوة اقرأ سيرته كاملة
+! dawahlibrary.org` },
+    { id: "M13", n: "الخطأ والصواب متقابلين", d: "عمودان متقابلان: الخطأ الشائع وصوابه، ثم الدليل بعزوه. لتصحيح المفاهيم.", style: "ramli", aspect: "9:16",
+      text: `@خطاف تظنها صحيحة… وليست كذلك
+> عبارات وأفعال شائعة، فما الصواب فيها؟
+
+@مقابلة صحّح معلومتك
+> قارن بين الشائع والصواب.
+= الخطأ | الصواب
+- [الخطأ الأول] → [صوابه]
+- [الخطأ الثاني] → [صوابه]
+- [الخطأ الثالث] → [صوابه]
+
+@اقتباس الدليل
+- [نص الدليل حرفيًّا]
+! [المصدر وموضعه]
+
+@دعوة تعلّم دينك من مصادره
+! dawahlibrary.org` },
+    { id: "M14", n: "اختبر نفسك", d: "ثلاثة أسئلة من بنك الاختبارات، لكل سؤال عدّ تنازلي ثم كشف الجواب. للتفاعل في التعليقات.", style: "fayruzi", aspect: "9:16",
+      text: `@خطاف ثلاثة أسئلة… كم تجيب؟ {clipboard-check}
+> اختبر نفسك في ثلاثة أسئلة من كتاب [اسم الكتاب]، واكتب نتيجتك في التعليقات.
+
+@سؤال [السؤال الأول]
+> السؤال الأول.
+- ✓ [الإجابة الصحيحة]
+- [خيار خطأ]
+- [خيار خطأ]
+
+@سؤال [السؤال الثاني]
+> السؤال الثاني.
+- [خيار خطأ]
+- ✓ [الإجابة الصحيحة]
+- [خيار خطأ]
+
+@سؤال [السؤال الثالث]
+> والسؤال الأخير.
+- [خيار خطأ]
+- [خيار خطأ]
+- ✓ [الإجابة الصحيحة]
+
+@دعوة الاختبار كاملًا في المكتبة
+> أكمل الاختبار في المكتبة، وكل جواب معه صفحته من الكتاب.
+! dawahlibrary.org` },
+    { id: "M15", n: "فائدة بطباعة حركية", d: "كلمات كبيرة تظهر مع نطق الراوي، والكلمة المفتاحية بين نجمتين تُبرز. أسلوب الريلز الرائج.", style: "azraq", aspect: "9:16",
+      text: `@حركي
+> [تمهيد قصير بكلمات الراوي، والكلمة *المفتاحية* بين نجمتين].
+
+@اقتباس النص بعزوه {فاتح}
+- [النص المنقول حرفيًّا]
+! [القائل]، [الكتاب، الجزء والصفحة]
+
+@حركي {داكن}
+> [الفائدة العملية في جملة، و*كلمتها* بين نجمتين].
+
+@دعوة الكتاب في المكتبة
+! dawahlibrary.org` },
+    { id: "M16", n: "إنجازات بالأعمدة", d: "أعمدة تنمو بأرقام إنجاز قسم أو مشروع، ثم شبكة خدمات. للتقارير الشهرية.", style: "zumurrud", aspect: "1:1",
+      text: `@خطاف حصاد الشهر {trending-up}
+> ماذا أنجزنا هذا الشهر في المكتبة؟
+
+@أعمدة أرقام الشهر
+> كتب جديدة، وساعات صوتية، وتشجيرات، وكراسات.
+- كتب جديدة | [عدد]
+- ساعات صوتية | [عدد]
+- تشجيرات | [عدد]
+- كراسات | [عدد]
+! [الشهر]
+
+@دعوة شاركنا الأجر
+> انشر المكتبة لمن ينتفع بها.
+! dawahlibrary.org` },
+    { id: "M17", n: "صفحة من كتاب مسموع", d: "صفحة من الكتاب تُظلَّل جملها مع صوت الكتاب الصوتي نفسه (~ صوت)، بين خطاف وختام.", style: "layli", aspect: "16:9",
+      text: `@خطاف صفحة من [اسم الكتاب] {book-open}
+> استمع إلى صفحة من كتاب [اسم الكتاب].
+
+@صفحة
+~ صوت [معرّف الكتاب] [رقم الصفحة]
+! [اسم الكتاب]، ص [رقم الصفحة]
+
+@دعوة الكتاب كاملًا مسموعًا
 ! dawahlibrary.org` }
   ];
   return { SIZES, STYLES, SKINS, KINDS, TEMPLATES, TRANS, parse, toText, check, durOf, mount, player, css, FONTFILES };
