@@ -85,6 +85,7 @@ const LRN = (() => {
      <div id="sumorg"></div>
      <article class="sumtx">${absHtml(A, true) || '<div class="note">لا يتسع نص هذا الكتاب للاختصار.</div>'}</article>`);
     sumOrg(b);
+    sumStudy(b);
   }
   // المختصر المحرَّر (tools/study-ai.py): لكل مقطع ثلاث درجات بعبارات قريبة جدًا من ألفاظ المؤلف، مع التنبيه على التصرف
   const AIR = [[50, "نحو النصف"], [25, "نحو الربع"], [10, "نحو العُشر"], [1, "الأفكار المحورية"]];
@@ -103,6 +104,47 @@ const LRN = (() => {
      <div class="row sumtjbar" style="margin:-4px 0 12px;gap:6px;flex-wrap:wrap"><a class="btn${q.tj ? " p" : ""}" href="#/summary?b=${encodeURIComponent(b.id)}&r=${r}${q.tj ? "" : "&tj=1"}">🌳 ${q.tj ? "إخفاء" : "مع"} تشجير كل فصل</a><button class="btn" data-act="sumfull" data-k="docx">📦 الكتاب كاملًا (مختصر + تشجير + خريطة) وورد</button><button class="btn" data-act="sumfull" data-k="pdf">PDF</button> <span id="sumfst" class="mut"></span></div>
      <article class="sumtx">${absHtml(A, true)}</article><p class="mut">أُعدّ في ${esc(AI.built || "")}. والمختصر بنص المؤلف (جمل منتقاة بلا تصرف) متاح من التبويب الثاني أعلاه.</p>`);
     if (q.tj) sumTj(b);
+    sumStudy(b);
+  }
+  /* المذاكرة بالمختصر: شريط أبواب تفاعلي (إنفوجرافيك بحجم كل باب ولون إتمامه)، ووضع «تذكّر واكشف» يخفي أفكار كل باب
+     حتى يسترجعها الطالب ثم يقيّم نفسه، وبطاقات مراجعة تقلب من أهم جمل كل باب؛ ويُحفظ الإتمام والتقييم على الجهاز. */
+  function sumStudy(b) {
+    const tx = document.querySelector(".sumtx"), chs = tx ? [...tx.querySelectorAll(".sumch")].filter(c => c.querySelector("h3")) : []; if (chs.length < 2) return;
+    const key = "sumst:" + b.id; let st = {}; try { st = JSON.parse(localStorage.getItem(key) || "{}"); } catch (x) { }
+    const sv = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (x) { } };
+    const hid = c => (c.querySelector("h3").firstChild.textContent || "").trim().slice(0, 60);
+    const wc = c => (c.textContent || "").split(/\s+/).length, tot = chs.reduce((n, c) => n + wc(c), 0);
+    chs.forEach((c, i) => { c.id = "sumc" + i; const n = c.querySelectorAll("p,li").length;
+      c.querySelector("h3").insertAdjacentHTML("afterend", `<div class="sumtools"><span class="mut">${toAr(n)} ${n > 2 && n < 11 ? "أفكار" : "فكرة"} • نحو ${toAr(Math.max(1, Math.round(wc(c) / 180)))} د</span><button type="button" class="sumrv" data-i="${i}">👁 اكشف الأفكار</button><label><input type="checkbox" class="sumdone" data-i="${i}"${st[hid(c)] ? " checked" : ""}> أتممتُ هذا الباب</label></div>`); });
+    const bar = () => { const done = chs.filter(c => st[hid(c)]).length; return `<div class="sumbar" role="list" aria-label="أبواب المختصر">${chs.map((c, i) => `<a role="listitem" href="#sumc${i}" data-go="${i}" class="${st[hid(c)] ? "ok" : ""}" style="flex:${Math.max(1, wc(c))}" title="${esc(hid(c))}"><span>${toAr(i + 1)}</span></a>`).join("")}</div><p class="mut sumbarl">أتممتَ ${toAr(done)} من ${toAr(chs.length)} ${chs.length > 10 ? "بابًا" : "أبواب"} • عرض كل خانة بحجم الباب في المختصر</p>`; };
+    tx.insertAdjacentHTML("beforebegin", `<div class="card sumstudy"><div class="seg sumseg" role="group" aria-label="طريقة المذاكرة"><button type="button" data-sm="read" aria-pressed="true">📖 قراءة</button><button type="button" data-sm="recall" aria-pressed="false">🧠 تذكّر واكشف</button><button type="button" data-sm="cards" aria-pressed="false">🗂 بطاقات المراجعة</button></div><div id="sumbarbox">${bar()}</div><p class="mut sumhow" hidden></p></div>`);
+    const box = document.querySelector(".sumstudy"), how = box.querySelector(".sumhow");
+    const redraw = () => { box.querySelector("#sumbarbox").innerHTML = bar(); tx.querySelectorAll(".sumdone").forEach(d => d.checked = !!st[hid(chs[+d.dataset.i])]); };
+    box.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); const c = chs[+a.dataset.go]; c.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      const m = e.target.closest("[data-sm]"); if (!m) return; box.querySelectorAll("[data-sm]").forEach(x => x.setAttribute("aria-pressed", String(x === m)));
+      const md = m.dataset.sm; tx.classList.toggle("sumrecall", md === "recall"); chs.forEach(c => c.classList.remove("shown"));
+      how.hidden = md === "read"; how.textContent = md === "recall" ? "اقرأ عنوان الباب وحاول أن تستحضر أفكاره قبل أن تكشفها، ثم أتمم الباب إذا تذكرت أكثرها." : "";
+      if (md === "cards") { m.setAttribute("aria-pressed", "false"); box.querySelector('[data-sm="read"]').setAttribute("aria-pressed", "true"); how.hidden = true; sumCards(b, chs, hid, st, sv, redraw); } });
+    tx.addEventListener("click", e => { const r = e.target.closest(".sumrv"); if (r) { const c = chs[+r.dataset.i]; c.classList.toggle("shown"); r.textContent = c.classList.contains("shown") ? "🙈 أخفِ الأفكار" : "👁 اكشف الأفكار"; } });
+    tx.addEventListener("change", e => { const d = e.target.closest(".sumdone"); if (!d) return; const h = hid(chs[+d.dataset.i]); if (d.checked) st[h] = Date.now(); else delete st[h]; sv(); redraw(); });
+  }
+  function sumCards(b, chs, hid, st, sv, redraw) {
+    const deck = chs.map((c, i) => { const ps = [...c.querySelectorAll("p,li")].filter(x => !x.closest(".sumtools")), k = ps.filter(x => x.classList.contains("sumkey")), pick = (k.length ? k : ps).slice(0, 3).concat(k.length ? ps.filter(x => !k.includes(x)).slice(0, 2) : []).slice(0, 4);
+      return { i, h: hid(c), pg: (c.querySelector("h3 small") || {}).textContent || "", n: ps.length, back: pick.slice(0, 3).map(x => { const t = x.textContent.replace(/\s*\(ص [^)]*\)\s*$/, "").trim(); if (t.length <= 190) return t; const c = t.slice(0, 190), e = Math.max(c.lastIndexOf("."), c.lastIndexOf("؛"), c.lastIndexOf("،")); return (e > 90 ? c.slice(0, e) : c.replace(/\s+\S*$/, "")) + "…"; }) }; }).filter(x => x.back.length);
+    if (!deck.length) return toast("لا بطاقات في هذا المختصر");
+    let order = deck.slice(), at = 0, ok = 0, no = 0; const miss = [];
+    const draw = () => { const el = $("#sumcard"); if (!el) return; if (at >= order.length) { el.innerHTML = `<div class="sumcres"><b>انتهت البطاقات</b><p>عرفتَ ${toAr(ok)} من ${toAr(ok + no)}${ok + no ? ` (${toAr(Math.round(ok * 100 / (ok + no)))}٪)` : ""}.</p>${miss.length ? `<p class="mut">أبواب تحتاج إلى إعادة قراءة:</p><ul>${miss.map(x => `<li><a href="#sumc${x.i}" data-close="1">${esc(x.h)}</a></li>`).join("")}</ul><button class="btn p" data-cc="again">↻ أعد ما لم أعرفه (${toAr(miss.length)})</button>` : '<p>أحسنت! يمكنك إتمام الأبواب في شريط المذاكرة.</p>'}</div>`; return; }
+      const x = order[at]; el.innerHTML = `<p class="mut sumcn">البطاقة ${toAr(at + 1)} من ${toAr(order.length)} • ✓ ${toAr(ok)} • ✗ ${toAr(no)}</p><div class="sumflip" tabindex="0" role="button" aria-label="اقلب البطاقة"><div class="f"><small>${toAr(x.i + 1)}</small><b>${esc(x.h)}</b><span class="mut">ما أهم أفكار هذا الباب؟ تذكّر ${toAr(Math.min(x.n, 3))} منها ثم اقلب البطاقة</span></div><div class="bk"><b>${esc(x.h)}</b><ul>${x.back.map(t => `<li>${esc(t)}</li>`).join("")}</ul><small class="mut">${esc(x.pg)}</small></div></div><div class="row sumcbtn"><button class="btn" data-cc="flip">↺ اقلب</button><button class="btn sumno" data-cc="no">✗ لم أعرفها</button><button class="btn p" data-cc="ok">✓ عرفتها</button></div>`; };
+    openSheet("بطاقات مراجعة المختصر", `<div id="sumcard" class="sumcards"></div>`);
+    const el = $("#sumcard"); draw();
+    el.addEventListener("click", e => { if (e.target.closest("[data-close]")) { if (typeof closeSheet === "function") closeSheet(); return; }
+      const f = e.target.closest(".sumflip"), c = e.target.closest("[data-cc]"); if (f && !c) { f.classList.toggle("on"); return; } if (!c) return;
+      const v = c.dataset.cc, x = order[at];
+      if (v === "flip") return el.querySelector(".sumflip").classList.toggle("on");
+      if (v === "again") { order = miss.splice(0); at = 0; ok = 0; no = 0; return draw(); }
+      if (v === "ok") { ok++; st[x.h] = st[x.h] || Date.now(); sv(); redraw(); } else { no++; miss.push(x); }
+      at++; draw(); });
+    el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { const f = e.target.closest(".sumflip"); if (f) { e.preventDefault(); f.classList.toggle("on"); } } });
   }
   /* المختصر مع التشجير (المرحلة ٣-أ): لكل فصل من المختصر تشجيره المستقل من تشجير الكتاب (data/tashjir) بحسب نطاق صفحاته
      (tjFilter)، مخططًا متدرجًا وخريطة ذهنية (tjRadial)؛ والتصدير يجمعها كلها في ملف واحد Word أو PDF بتنسيق موحد. */

@@ -237,7 +237,10 @@ document.addEventListener("click", async e => {
       const labels = ["من بداية الكتاب", "من وسط الكتاب", "من نهاية الكتاب"], names = { ls: "قوائم", rad: "شعاعية", mm: "خرائط ذهنية", ig: "اللوحة البيانية", mix: "متنوع" };
       openSheet("معاينة نمط: " + (names[md] || md), `<p class="mut">٣ صفحات نموذجية من مواضع مختلفة كما تخرج في التحميل (${esc(sz)}):</p>${pick.slice(0, 3).map((pg, i) => `<p class="mut" style="margin:12px 0 4px"><b>${labels[i] || ""}</b></p><iframe class="tjpv" title="معاينة ${labels[i] || i}" sandbox srcdoc="${esc(`<base href="${location.origin}/"><style>${css}</style>` + pg)}"></iframe>`).join("")}<button class="btn p" data-act="tjprint" style="width:100%;margin-top:12px">⬇ تحميل PDF / طباعة بهذا النمط</button>`);
     }
-    else if (a === "tjquiz") { const w = $("#tjwrap"); const on = !w.classList.contains("tjquiz"); w.classList.toggle("tjquiz", on); el.setAttribute("aria-pressed", String(on)); w.querySelectorAll(".tjcard.shown").forEach(c => c.classList.remove("shown")); toast(on ? "وضع المراجعة: حاول تذكّر خلاصة كل غصن ثم اضغطه لتظهر" : "عادت الخلاصات ظاهرة"); }
+    else if (a === "tjquiz") { const w = $("#tjwrap"); const on = !w.classList.contains("tjquiz"); w.classList.toggle("tjquiz", on); el.setAttribute("aria-pressed", String(on)); w.querySelectorAll(".tjcard.shown").forEach(c => c.classList.remove("shown", "tjok", "tjno")); w.querySelectorAll(".tjrate").forEach(x => x.remove()); if (on && w.classList.contains("igw")) tjMode("ls"); tjQs(on); toast(on ? "تحدي الشجرة: عناوين الموضوعات وخلاصاتها مخفية؛ تذكّرها ثم اضغط الغصن وقيّم نفسك" : "عادت الشجرة ظاهرة"); }
+    else if (a === "tjws") { if (!T || String(T.id).startsWith("m:")) return toast("الورقة متاحة لتشجير الكتب"); await SK.tjOut(T.id, "ws"); }
+    else if (a === "tjr") { const c = el.closest(".tjcard"); c.classList.toggle("tjok", el.dataset.v === "1"); c.classList.toggle("tjno", el.dataset.v !== "1"); tjQs(true); }
+    else if (a === "tjagain") { document.querySelectorAll("#tjwrap .tjcard.shown").forEach(c => { if (el.dataset.all || c.classList.contains("tjno")) { c.classList.remove("shown", "tjok", "tjno"); const r = c.querySelector(".tjrate"); if (r) r.remove(); } }); tjQs(true); const f = document.querySelector("#tjwrap .tjn:not(.d0)>.tjcard:not(.shown)"); if (f) f.scrollIntoView({ block: "center", behavior: "smooth" }); }
     else if (a === "tjkf") { TJS.k = TJS.k === el.dataset.k ? "" : el.dataset.k; document.querySelectorAll("[data-act=tjkf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === TJS.k))); tjApply(); }
     else if (a === "tjhz") { if (typeof HZ === "undefined" || !HZ.add) return toast("المراجعة غير متاحة"); const cards = []; const walk = (n, par) => { if (n.q && n.t && Array.isArray(n.p) === false) cards.push({ id: "tj" + T.id + "-" + (n.i || cards.length), b: n.b || T.id, p: +n.p || 1, cue: (par ? par + " — " : "") + (n.k ? n.k + ": " : "") + "تذكّر", text: n.t + "\n«" + n.q + "»" }); (n.c || []).forEach(c => walk(c, n.c && n.t && !n.q ? n.t : par)); }; walk(T.tree, ""); const k = HZ.add(cards); toast(k ? `أُضيفت ${toAr(k)} بطاقة إلى «حفظ المتون» للمراجعة المتباعدة` : cards.length ? "أُضيفت من قبل" : "لا نقاط في النطاق المعروض"); }
     else if (a === "tjtm") { const t = el.dataset.t; try { await navigator.clipboard.writeText(t); toast("نُسخ التعريف"); } catch (x) { } }
@@ -252,7 +255,7 @@ document.addEventListener("click", async e => {
     else if (a === "tjre") { if (!GH.on) throw new Error("فعّل الإدارة المباشرة أولًا."); if (!confirm("إعادة تشجير الكتاب من جديد؟")) return; await GH.editJSON("data/tashjir/_queue.json", o => { o = o || { items: [] }; o.items = [{ id: el.dataset.id }].concat((o.items || []).filter(x => (x.id || x) !== el.dataset.id)); return o; }, "تشجير: إعادة " + el.dataset.id); toast("يُعاد التشجير خلال دقائق، ويصلك إشعار"); }
   } catch (x) { toast(x.message || "تعذر"); }
 });
-document.addEventListener("click", e => { const c = e.target.closest(".tj .tjcard"); if (!c || e.target.closest("a,button")) return; const u = c.parentElement.querySelector(":scope>ul"); if (u) u.hidden = !u.hidden; });
+document.addEventListener("click", e => { const c = e.target.closest(".tj .tjcard"); if (!c || e.target.closest("a,button")) return; if (c._rv) { c._rv = 0; return; } const u = c.parentElement.querySelector(":scope>ul"); if (u) u.hidden = !u.hidden; });
 document.addEventListener("submit", async e => {
   const f = e.target.closest('[data-form="tjrange"],[data-form="tjq"]'); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
   if (f.dataset.form === "tjrange") { const p = new URLSearchParams({ lvl: f.dataset.lvl }); if (+f.a.value) p.set("from", f.a.value); if (+f.z.value) p.set("to", f.z.value); go("#/tashjir/" + f.dataset.id + "?" + p); return; }
@@ -265,7 +268,8 @@ function tjBar(m) {
   TJS.q = ""; TJS.k = ""; TJS.coll = new Set(); TJS.init = 0; TJS.cinit = 0; TJS.minit = 0;
   const ks = new Set(); (function w(n) { if (n.k) ks.add(n.k); (n.c || []).forEach(w); })(m);
   return `<div class="tjbar"><input type="search" id="tjq" placeholder="ابحث في الخريطة…" aria-label="ابحث في الخريطة"><span id="tjqn" class="mut"></span>
-   <button class="btn s" data-act="tjquiz" aria-pressed="false" title="تُخفى الخلاصات والعبارات حتى تضغط الغصن">🧠 وضع المراجعة</button>
+   <button class="btn s" data-act="tjquiz" aria-pressed="false" title="تُخفى عناوين الموضوعات وخلاصاتها حتى تتذكرها وتقيّم نفسك">🧠 تحدي الشجرة</button>
+   ${typeof SK !== "undefined" && !/tashjir\/m:/.test(location.hash) ? `<button class="btn s" data-act="tjws" title="ورقة استرجاع للطباعة: الأبواب ظاهرة وفروعها خانات فارغة، ثم المفتاح">✍️ الشجرة الصامتة</button>` : ""}
    ${m.id || m.c ? `<button class="btn s" data-act="tjhz" title="كل نقطة بطاقة مراجعة متباعدة">🗂️ بطاقات المراجعة</button>` : ""}</div>
    ${ks.size ? `<div class="chips tjks" role="group" aria-label="نوع النقطة">${[...ks].filter(k => TJK[k]).map(k => `<button class="chip" data-act="tjkf" data-k="${esc(k)}" aria-pressed="false">${TJK[k]} ${esc(k)}</button>`).join("")}</div>` : ""}`;
 }
@@ -285,7 +289,18 @@ function tjApply() {
   const f = w.querySelector(".tj .hit"); if (f && !w.querySelector(".tjsvg")) f.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
 }
 document.addEventListener("input", e => { if (e.target.id !== "tjq") return; TJS.q = e.target.value.trim(); clearTimeout(TJS.t); TJS.t = setTimeout(tjApply, 250); });
-document.addEventListener("click", e => { const c = e.target.closest(".tjquiz .tjcard"); if (c && !e.target.closest("a,button")) c.classList.add("shown"); }, true);
+document.addEventListener("click", e => { const c = e.target.closest(".tjquiz .tjn:not(.d0)>.tjcard"); if (!c || e.target.closest("a,button") || c.classList.contains("shown")) return; c.classList.add("shown"); c._rv = 1; c.insertAdjacentHTML("beforeend", '<span class="tjrate"><button type="button" data-act="tjr" data-v="1">✓ عرفتها</button><button type="button" data-act="tjr" data-v="0">✗ لم أعرفها</button></span>'); tjQs(true); }, true);
+/* تحدي الشجرة: لوحة نتيجة مثبتة فوق الخريطة، وتُحفظ آخر نتيجة لكل كتاب على الجهاز */
+function tjQs(on) {
+  const w = $("#tjwrap"); if (!w) return; let bx = $("#tjqs");
+  if (!on) { if (bx) bx.remove(); return; }
+  const all = w.querySelectorAll(".tj .tjn:not(.d0)>.tjcard").length, sh = w.querySelectorAll(".tj .tjcard.shown").length, ok = w.querySelectorAll(".tj .tjcard.tjok").length, no = w.querySelectorAll(".tj .tjcard.tjno").length, T = window.__tj || {}, key = "tjch:" + (T.id || "") + ":" + (T.lvl || "");
+  let last = null; try { last = JSON.parse(localStorage.getItem(key) || "null"); } catch (x) { }
+  const pc = ok + no ? Math.round(ok * 100 / (ok + no)) : 0;
+  if (ok + no >= 5) try { localStorage.setItem(key, JSON.stringify({ pc, n: ok + no, d: Date.now() })); } catch (x) { }
+  if (!bx) { w.insertAdjacentHTML("beforebegin", '<div id="tjqs" class="tjqs" role="status" aria-live="polite"></div>'); bx = $("#tjqs"); }
+  bx.innerHTML = `<b>🧠 تحدي الشجرة</b><span class="tjqbar"><i style="width:${all ? sh * 100 / all : 0}%"></i></span><span>كشفتَ ${toAr(sh)} من ${toAr(all)}</span><span class="ok">✓ ${toAr(ok)}</span><span class="no">✗ ${toAr(no)}</span>${ok + no ? `<b>${toAr(pc)}٪</b>` : ""}${last && last.d && (!ok && !no) ? `<span class="mut">آخر مرة: ${toAr(last.pc)}٪ في ${toAr(last.n)} غصنًا</span>` : ""}${no ? '<button class="btn s" data-act="tjagain">↻ أعد ما لم أعرفه</button>' : ""}${sh ? '<button class="btn s" data-act="tjagain" data-all="1">ابدأ من جديد</button>' : ""}<span class="mut">اضغط الغصن بعد أن تتذكره</span>`;
+}
 
 function tjCenter(w) { const g = w.querySelector('.tjsvg [data-path="0"] rect'); if (!g) return; const r = g.getBoundingClientRect(), wr = w.getBoundingClientRect(); w.scrollLeft += (r.left + r.width / 2) - (wr.left + wr.width / 2); w.scrollTop += (r.top + r.height / 2) - (wr.top + wr.height / 2); }
 /* ---------- الخريطة الشعاعية: الجذر في الوسط والأغصان على الجانبين بمنحنيات، تُطوى بالضغط ---------- */

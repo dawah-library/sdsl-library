@@ -2852,3 +2852,31 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .qzbars{flex:1;min-width:220px;display:grid;gap:8px}.qzbars div{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;font-size:.9rem}.qzbars i{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.qzbars em{display:block;height:100%;background:var(--ac)}
 .qzrev{background:color-mix(in srgb,var(--gold) 12%,var(--sf));border-radius:12px;padding:10px 14px;margin:8px 0;line-height:2}.qzrev a{display:inline-block;margin-inline-end:6px;padding:0 8px;border-radius:8px;background:var(--sf);border:1px solid var(--line);text-decoration:none}.qzrev.ok{background:color-mix(in srgb,var(--ac) 12%,var(--sf))}
 .qzbankc{border-color:var(--gold)!important}
+/* تحدي الشجرة: تُخفى عناوين الموضوعات (المستوى الثاني فما دونه) وخلاصاتها حتى يتذكرها الطالب ويقيّم نفسه */
+.tjquiz .tjn:not(.d0):not(.d1)>.tjcard:not(.shown)>b{filter:blur(7px);user-select:none}
+.tjquiz .tjcard{position:relative;cursor:pointer}
+.tjquiz .tjcard.tjok{box-shadow:inset -5px 0 0 #2e7d4f}.tjquiz .tjcard.tjno{box-shadow:inset -5px 0 0 #b3412e}
+.tjrate{display:flex;gap:6px;margin-top:6px}.tjrate button{font:inherit;font-size:.78rem;padding:3px 10px;border-radius:99px;border:1px solid var(--line,#d9d2c3);background:var(--card,#fff);color:inherit;cursor:pointer}
+.tjcard.tjok .tjrate [data-v="1"]{background:#2e7d4f;color:#fff;border-color:#2e7d4f}.tjcard.tjno .tjrate [data-v="0"]{background:#b3412e;color:#fff;border-color:#b3412e}
+.tjqs{position:sticky;top:60px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;margin:8px 0;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#d9d2c3);box-shadow:0 4px 14px rgb(0 0 0/.06);font-size:.88rem}
+.tjqbar{flex:1 1 120px;height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.tjqbar i{display:block;height:100%;background:#1e6b55;border-radius:inherit;transition:width .3s}
+.tjqs .ok{color:#2e7d4f;font-weight:700}.tjqs .no{color:#b3412e;font-weight:700}
+/* المذاكرة بالمختصر: شريط الأبواب، ووضع تذكّر واكشف، وبطاقات المراجعة */
+.sumstudy{margin:10px 0 14px;padding:12px 14px}.sumseg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.sumseg button{font:inherit;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--sf);color:inherit;cursor:pointer}.sumseg [aria-pressed=true]{background:var(--pri,#1e4b75);color:#fff;border-color:transparent}
+.sumbar{display:flex;gap:3px;height:30px;border-radius:8px;overflow:hidden}.sumbar a{min-width:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--pri,#1e4b75) 16%,var(--sf));color:inherit;text-decoration:none;font-size:.72rem;transition:filter .2s}.sumbar a:hover{filter:brightness(.92)}.sumbar a.ok{background:#2e7d4f;color:#fff}.sumbarl{margin:6px 0 0;font-size:.82rem}
+.sumtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.82rem;margin:0 0 4px;order:2}.sumtools label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}.sumrv{display:none;font:inherit;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:var(--sf);color:inherit;cursor:pointer}
+.sumch{scroll-margin-top:80px}.sumrecall .sumrv{display:inline-block}
+.sumrecall .sumch:not(.shown)>p,.sumrecall .sumch:not(.shown)>ul,.sumrecall .sumch:not(.shown)>h4{filter:blur(7px);user-select:none;pointer-events:none}
+.sumcards{max-width:560px;margin:auto}.sumflip{position:relative;min-height:270px;perspective:1000px;cursor:pointer;margin:8px 0}.sumflip>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px 20px;border:1px solid var(--line);background:var(--sf);transition:transform .45s;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sumflip .f{justify-content:center;align-items:center;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--pri,#1e4b75) 10%,var(--sf)),var(--sf))}.sumflip .f b{font-size:1.2rem;line-height:1.6}.sumflip .f small{font-weight:700;opacity:.7}
+.sumflip .bk{transform:rotateY(180deg)}.sumflip .bk ul{margin:0;padding-inline-start:18px;line-height:1.75}.sumflip.on .f{transform:rotateY(-180deg)}.sumflip.on .bk{transform:rotateY(0)}
+.sumcbtn{display:flex;gap:8px}.sumcbtn .btn{flex:1}.sumno{color:#b3412e}.sumcres{text-align:center;padding:10px}.sumcres ul{text-align:start}
+@media (prefers-reduced-motion:reduce){.sumflip>div{transition:none}}
+/* المقارنة العلمية للمذاكرة: مقياس الاتفاق، والجدول الجامع، واختبار «لمن هذا القول؟» */
+.cmpgauge{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--sf)}.cmpgauge>p{margin:0 0 8px}
+.cgrow{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;align-items:center;padding:4px 0;color:inherit;text-decoration:none;border-radius:8px}.cgrow:hover{background:color-mix(in srgb,currentColor 5%,transparent)}.cgn{font-size:.9rem}
+.cgbar{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px}.cgbar i,.cglg i{display:grid;place-items:center;font-style:normal;font-size:.75rem;color:#fff}.cgbar .g,.cglg .g{background:#2e7d4f}.cgbar .d,.cglg .d{background:#a3462f}
+.cglg{display:flex;gap:14px;font-size:.8rem;margin:6px 0 0}.cglg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-inline-end:4px}
+.cmpst{gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.cmpst .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.cmpst .seg button{font:inherit;padding:5px 14px;border:0;background:var(--sf);color:inherit;cursor:pointer}.cmpst .seg [aria-pressed=true]{background:#4a3a6b;color:#fff}
+.cmpmx{overflow-x:auto}.cmpmx table{min-width:560px}.cmpmx tbody th{text-align:start;font-weight:700;min-width:140px}.cmpmx .cmxa td{background:color-mix(in srgb,#4a3a6b 12%,var(--sf));font-weight:700}.cmpax{scroll-margin-top:80px}
+.cmpqz blockquote{margin:8px 0;padding:10px 14px;border-inline-start:4px solid #4a3a6b;background:color-mix(in srgb,#4a3a6b 7%,var(--sf));border-radius:8px;line-height:1.8}.cmpqo{display:flex;flex-direction:column;gap:6px}.cmpqo .btn{text-align:start}.cmpbad{border-color:#a3462f!important;color:#a3462f}.cmpqend{text-align:center}
