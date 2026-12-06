@@ -61,13 +61,14 @@ const CMPAI = (() => {
     } catch (x) { st.textContent = x.message; } finally { btn.disabled = false; }
   }
   // النتيجة: {summary, axes:[{axis, agree:[{point, refs:[ref]}], differ:[{point, views:[{book, view, refs:[ref]}]}]}], notes}
-  const refLink = r => { const m = /^([^:\s]+):(\d+)$/.exec(String(r || "").trim()); if (!m || !B(m[1])) return ""; const b = B(m[1]); return `<a class="cref" href="#/book/${esc(m[1])}/${m[2]}">${esc((b.setTitle || b.title).slice(0, 30))} ${esc(PL(b, +m[2] - 1) || "ص " + toAr(+m[2]))}</a>`; };
+  const refLink = r => { const m = /^([^:\s]+):(\d+)$/.exec(String(r || "").trim()); if (!m || !B(m[1])) return ""; const b = B(m[1]); return `<a class="cref" href="#/book/${esc(m[1])}/${m[2]}">${esc(typeof SK !== "undefined" ? SK.shortT(b.setTitle || b.title, 34) : (b.setTitle || b.title))} ${esc(String(PL(b, +m[2] - 1) || "ص " + toAr(+m[2])).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]))}</a>`; };
   const refs = a => (a || []).map(refLink).filter(Boolean).join(" ");
   /* للمذاكرة (S1): مقياس اتفاق كل محور (إنفوجرافيك)، وجدول مقارنة جامع (المسائل × الكتب)، واختبار «لمن هذا القول؟» من أوجه الاختلاف */
+  const N = (n, w, c) => typeof SK !== "undefined" ? SK.cnt(n, w, c) : toAr(n) + " " + w;
   function gauge(R) {
     const ax = (R.axes || []).filter(a => (a.agree || []).length + (a.differ || []).length); if (!ax.length) return "";
     const ag = ax.reduce((n, a) => n + (a.agree || []).length, 0), df = ax.reduce((n, a) => n + (a.differ || []).length, 0);
-    return `<div class="cmpgauge" aria-label="مقياس الاتفاق والاختلاف"><p><b>✅ ${toAr(ag)} ${ag > 2 && ag < 11 ? "أوجه اتفاق" : "وجه اتفاق"}</b> • <b>↔️ ${toAr(df)} ${df > 2 && df < 11 ? "أوجه اختلاف" : "وجه اختلاف"}</b> في ${toAr(ax.length)} ${ax.length > 2 && ax.length < 11 ? "محاور" : "محورًا"}</p>${ax.map((a, i) => { const g = (a.agree || []).length, d = (a.differ || []).length; return `<a class="cgrow" href="#cmpax${i}" data-cmpgo="${i}"><span class="cgn">${esc(a.axis || "")}</span><span class="cgbar"><i class="g" style="flex:${g || .0001}">${g ? toAr(g) : ""}</i><i class="d" style="flex:${d || .0001}">${d ? toAr(d) : ""}</i></span></a>`; }).join("")}<p class="cglg"><span><i class="g"></i> اتفاق</span><span><i class="d"></i> اختلاف</span></p></div>`;
+    return `<div class="cmpgauge" aria-label="مقياس الاتفاق والاختلاف"><p><b>✅ ${N(ag, "وجه اتفاق")}</b> • <b>↔️ ${N(df, "وجه اختلاف")}</b> في ${N(ax.length, "محور", "gen")}</p>${ax.map((a, i) => { const g = (a.agree || []).length, d = (a.differ || []).length; return `<a class="cgrow" href="#cmpax${i}" data-cmpgo="${i}"><span class="cgn">${esc(a.axis || "")}</span><span class="cgbar"><i class="g" style="flex:${g || .0001}">${g ? toAr(g) : ""}</i><i class="d" style="flex:${d || .0001}">${d ? toAr(d) : ""}</i></span></a>`; }).join("")}<p class="cglg"><span><i class="g"></i> اتفاق</span><span><i class="d"></i> اختلاف</span></p></div>`;
   }
   function matrix(c, bn) {
     const R = c.result || {}, rows = []; (R.axes || []).forEach(a => (a.differ || []).forEach(x => rows.push({ a: a.axis, x })));
@@ -77,26 +78,26 @@ const CMPAI = (() => {
   }
   function quiz(c) {
     const R = (c || {}).result || {}, bn = id => { const b = B(id); return b ? title(b) : id; }, it = [];
-    (R.axes || []).forEach(a => (a.differ || []).forEach(x => { const vs = (x.views || []).filter(v => v.book && v.view); const bs = [...new Set(vs.map(v => v.book))]; if (bs.length > 1) vs.forEach(v => it.push({ p: x.point, v: v.view, a: v.book, o: bs, r: v.refs })); }));
-    if (it.length < 2) return toast("لا تكفي أوجه الاختلاف لاختبار");
+    (R.axes || []).forEach(a => (a.differ || []).forEach(x => { const vs = (x.views || []).filter(v => v.book && v.view); const bs = [...new Set(vs.map(v => v.book))]; if (bs.length > 1) vs.filter(v => (v.refs || []).length).forEach(v => it.push({ p: x.point, v: v.view, a: v.book, o: bs, r: v.refs })); }));
+    if (it.length < 2) return toast("لا تكفي أوجه الاختلاف الموثقة بمواضعها لاختبار");
     const Q = it.sort(() => Math.random() - .5).slice(0, 12); let at = 0, ok = 0;
-    const draw = () => { const el = $("#cmpqz"); if (!el) return; if (at >= Q.length) { el.innerHTML = `<div class="cmpqend"><b>النتيجة: ${toAr(ok)} من ${toAr(Q.length)}</b><p>${ok === Q.length ? "أحسنت، تميّز مواقف الكتب بدقة." : "راجع جدول المقارنة الجامع ثم أعد الاختبار."}</p><button class="btn p" data-cmpqa="1">↻ اختبار جديد</button></div>`; return; }
-      const x = Q[at]; el.innerHTML = `<p class="mut">السؤال ${toAr(at + 1)} من ${toAr(Q.length)} • المسألة: ${esc(x.p || "")}</p><blockquote class="cmpqv">${esc(x.v)}</blockquote><p><b>لمن هذا الموقف؟</b></p><div class="cmpqo">${x.o.map(id => `<button class="btn" data-cmpqo="${esc(id)}">${esc(bn(id))}</button>`).join("")}</div><div id="cmpqf"></div>`; };
-    openSheet("اختبر نفسك: لمن هذا القول؟", '<div id="cmpqz" class="cmpqz"></div>'); draw();
+    const draw = () => { const el = $("#cmpqz"); if (!el) return; if (at >= Q.length) { el.innerHTML = `<div class="cmpqend"><b>النتيجة: ${toAr(ok)} من ${toAr(Q.length)}</b><p>${ok === Q.length ? "أحسنت، ميّزت المواقف كلها." : "راجع جدول المقارنة الجامع ثم أعد الاختبار."}</p><button class="btn p" data-cmpqa="1">↻ اختبار جديد</button></div>`; return; }
+      const x = Q[at]; el.innerHTML = `<p class="mut">السؤال ${toAr(at + 1)} من ${toAr(Q.length)} • المسألة: ${esc(x.p || "")}</p><p class="mut cmpqlab">خلاصة آلية لموقف أحد الكتابين — ليست بلفظه:</p><div class="cmpqv">${esc(x.v)}</div><p><b>أيّ الكتب قرّر هذا؟</b></p><div class="cmpqo">${x.o.map(id => `<button class="btn" data-cmpqo="${esc(id)}">${esc(bn(id))}</button>`).join("")}</div><div id="cmpqf"></div>`; };
+    openSheet("اختبر نفسك: أيّ الكتب قرّر هذا؟", '<div id="cmpqz" class="cmpqz"></div>'); draw();
     $("#cmpqz").onclick = e => { if (e.target.closest("[data-cmpqa]")) return quiz(c); const b = e.target.closest("[data-cmpqo]"); if (!b || $("#cmpqz").dataset.lock) return; const x = Q[at], good = b.dataset.cmpqo === x.a; if (good) ok++;
       $("#cmpqz").querySelectorAll("[data-cmpqo]").forEach(y => { y.disabled = true; if (y.dataset.cmpqo === x.a) y.classList.add("p"); }); if (!good) b.classList.add("cmpbad");
-      $("#cmpqf").innerHTML = `<p>${good ? "✓ صحيح" : "✗ الصواب: " + esc(bn(x.a))} ${refs(x.r)}</p><button class="btn p" data-cmpqn="1">التالي ←</button>`;
+      $("#cmpqf").innerHTML = `<p>${good ? "✓ صحيح" : "✗ الصواب: " + esc(bn(x.a))}. الموضع: ${refs(x.r)} <span class="mut">— راجع لفظه قبل نسبته إلى المؤلف.</span></p><button class="btn p" data-cmpqn="1">التالي ←</button>`;
       $("#cmpqf").querySelector("[data-cmpqn]").onclick = () => { at++; draw(); }; };
   }
   function render(c) {
     const R = c.result || {}, bn = id => { const b = B(id); return b ? title(b) : id; }; window.__cmpR = c;
     const hasD = (R.axes || []).some(a => (a.differ || []).length);
-    return `<article class="cmpres"><h3>${esc(c.title || "")}</h3>${R.summary ? `<p class="brief">${esc(R.summary)}</p>` : ""}${gauge(R)}
-      <div class="row cmpst">${hasD ? '<div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-cmpv="ax" aria-pressed="true">بالمحاور</button><button type="button" data-cmpv="mx" aria-pressed="false">جدول جامع</button></div><button class="btn s" data-cmpquiz="1">🎯 اختبر نفسك: لمن هذا القول؟</button>' : ""}${typeof SK !== "undefined" ? '<button class="btn s" data-cmpdl="1">⬇ تحميل PDF بغلاف</button>' : ""}</div>
+    return `<article class="cmpres"><h3>${esc(c.title || "")}</h3><p class="mut cmpprov">مقارنة آلية من مقتطفات أبواب الكتب؛ وعبارات المواقف خلاصات لا ألفاظ المؤلفين، والحكم بأن كتابًا «لا يتعرض» لمسألة يعني أنها لم تظهر في المواضع المفحوصة.</p>${R.summary ? `<p class="brief">${esc(R.summary)}</p>` : ""}${gauge(R)}
+      <div class="row cmpst">${hasD ? '<div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-cmpv="ax" aria-pressed="true">بالمحاور</button><button type="button" data-cmpv="mx" aria-pressed="false">جدول جامع</button></div><button class="btn s" data-cmpquiz="1">🎯 اختبر نفسك: أيّ الكتب قرّر هذا؟</button>' : ""}${typeof SK !== "undefined" ? '<button class="btn s" data-cmpdl="1">⬇ تحميل PDF بغلاف</button>' : ""}</div>
       ${hasD ? `<div class="cmpmxw" hidden>${matrix(c, bn)}</div>` : ""}<div class="cmpaxw">
       ${(R.axes || []).map((a, i) => `<section class="cmpax" id="cmpax${i}"><h4>${esc(a.axis || "")}</h4>
         ${(a.agree || []).length ? `<h5>✅ أوجه الاتفاق</h5><ul>${a.agree.map(x => `<li>${esc(x.point || "")} ${refs(x.refs)}</li>`).join("")}</ul>` : ""}
-        ${(a.differ || []).length ? `<h5>↔️ أوجه الاختلاف</h5>${a.differ.map(x => `<div class="cmpdif"><b>${esc(x.point || "")}</b><table class="kurtb"><tr><th>الكتاب</th><th>الموقف</th><th>الموضع</th></tr>${(x.views || []).map(v => `<tr><td>${esc(bn(v.book))}</td><td>${esc(v.view || "")}</td><td>${refs(v.refs)}</td></tr>`).join("")}</table></div>`).join("")}` : ""}</section>`).join("")}
+        ${(a.differ || []).length ? `<h5>↔️ أوجه الاختلاف</h5>${a.differ.map(x => `<div class="cmpdif"><b>${esc(x.point || "")}</b><table class="kurtb"><tr><th>الكتاب</th><th>الموقف</th><th>الموضع</th></tr>${(x.views || []).map(v => `<tr><td>${esc(bn(v.book))}</td><td>${esc(v.view || "")}</td><td>${refs(v.refs) || '<span class="mut">بلا إحالة — يُتحقق منه</span>'}</td></tr>`).join("")}</table></div>`).join("")}` : ""}</section>`).join("")}
       </div>${R.notes ? `<p class="mut">${esc(R.notes)}</p>` : ""}<p class="note">مقارنة آلية من نصوص الكتب في المكتبة؛ راجع المواضع المحال إليها قبل الاعتماد عليها أو نسبة قول إلى مؤلف.</p></article>`;
   }
   const asText = c => { const R = c.result || {}; return [c.title, R.summary, ...(R.axes || []).map(a => "■ " + a.axis + "\n" + (a.agree || []).map(x => "✓ " + x.point + " " + (x.refs || []).join(" ")).join("\n") + "\n" + (a.differ || []).map(x => "↔ " + x.point + "\n" + (x.views || []).map(v => "  - " + v.book + ": " + v.view + " " + (v.refs || []).join(" ")).join("\n")).join("\n"))].filter(Boolean).join("\n\n"); };

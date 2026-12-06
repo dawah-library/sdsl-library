@@ -601,10 +601,10 @@ html.ui-en .entitle{display:block;direction:ltr;text-align:left;font-size:.78rem
 .tjhead h2{margin:6px 0 0}.tjlvl{display:inline-flex;margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.tjlvl a{padding:6px 16px;text-decoration:none;font-size:.9rem}.tjlvl a.on{background:var(--ac);color:var(--on)}
 .tjrange{gap:8px;align-items:end;flex-wrap:wrap}.tjrange input{width:90px}.tjtools{gap:6px;flex-wrap:wrap;margin:6px 0}.tjnote{font-size:.8rem}
 .tjmds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tjmd{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border:2px solid var(--ln,#e5e0d5);border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.tjmd{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border:2px solid var(--line);border-radius:14px;background:var(--sf);cursor:pointer;font:inherit;color:inherit}
 .tjmd svg{width:64px;height:40px;flex:0 0 auto}
-.tjmd b{font-size:.95rem}.tjmd small{color:#5b6b66;font-size:.74rem;line-height:1.55;text-align:center}
-.tjmd.on{border-color:#0f5c4d;background:#f0f7f4;box-shadow:0 0 0 2px #0f5c4d22}
+.tjmd b{font-size:.95rem}.tjmd small{color:var(--mut);font-size:.78rem;line-height:1.55;text-align:center}
+.tjmd.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--sf));box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 20%,transparent)}
 .tjwrap{overflow-x:auto;padding:6px 0 20px}
 ul.tj,ul.tj ul{list-style:none;margin:0;padding:0}
 .tj ul{padding-inline-start:26px;position:relative}
@@ -788,7 +788,7 @@ footer .fmis{max-width:640px;margin:6px auto;line-height:1.8}footer nav.flinks{m
 .sumorg h4{margin:12px 0 4px;color:var(--brand,#0f5c4d)}
 .sumorg ul{margin:4px 0;padding-inline-start:18px}.sumorg li{margin:4px 0;line-height:1.8}
 /* التشجير: عرض «خريطة ذهنية» أفقي (الكتاب في الطرف الأيمن وأغصانه تتفرع يسارًا بخطوط منحنية) — نفس العُقد بصنف mm */
-.tjview{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.tjview button{border:0;background:var(--sf);padding:4px 12px;cursor:pointer;font:inherit}.tjview button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.tjview{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.tjview button{border:0;background:var(--sf);color:var(--ink);padding:6px 12px;min-height:34px;cursor:pointer;font:inherit;white-space:nowrap}.tjview button[aria-pressed=true]{background:var(--ac);color:var(--on)}
 .tjwrap.mmw{overflow:auto;padding:10px 4px 24px;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ac) 14%,transparent) 1px,transparent 1.5px) 0 0/22px 22px;border-radius:14px;border:1px solid var(--line)}
 ul.tj.mm{display:inline-block;min-width:max-content}
 .tj.mm .tjn{display:flex;align-items:center;margin:0;padding:5px 0}
@@ -806,7 +806,7 @@ ul.tj.mm{display:inline-block;min-width:max-content}
 .tj.mm .tjn>ul[hidden]+*,.tj.mm .tjn:has(>ul[hidden])>.tjcard{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
 @media print{.tjwrap.mmw{overflow:visible;border:0;background:none}}
 .tjsci{margin-top:18px}.tjsci summary{cursor:pointer;font-weight:700;color:var(--ac)}
-.tjview{flex:none}
+.tjview{flex:0 1 auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .sumkey{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:6px}
 .spsci{scroll-margin-top:90px}.spsci h3{color:var(--ac);border-bottom:2px solid var(--gold);padding-bottom:4px}.spsub{border:2px solid var(--gold)}
 /* الطلائع: ملف المرحلة والألعاب الجديدة */
@@ -852,7 +852,7 @@ ul.tj.mm{display:inline-block;min-width:max-content}
 .vmissc{opacity:.55;border-style:dashed!important;cursor:default}.vmiss .mgt b{color:#b54708}.vbtns{display:inline-flex;gap:2px}.vbtns .btn{padding:0 6px;min-height:28px}
 .sumwarn{background:color-mix(in srgb,#e6a700 14%,var(--sf));border-color:#e6a700}
 .cmhero.kur{background:linear-gradient(135deg,#6b4fa3,#1f6f8b)}.kurtools{gap:6px;flex-wrap:wrap;margin:8px 0}.kurnote{font-size:.85rem}
-.kurpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px;margin:12px 0}.kurpg{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);overflow:hidden}.kurpg img{width:100%;display:block;aspect-ratio:1240/1754}.kurph{aspect-ratio:1240/1754;display:grid;place-items:center;color:var(--mut);background:#fffdf8}.kurpg figcaption{padding:6px;text-align:center}
+.kurpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px;margin:12px 0}.kurpg{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.08);overflow:hidden}.kurpg img{width:100%;display:block;aspect-ratio:1240/1754}.kurph{aspect-ratio:1240/1754;display:grid;place-items:center;color:#5b6b66;background:linear-gradient(100deg,#fffdf8 30%,#f3eee2 50%,#fffdf8 70%) 0 0/300% 100%;animation:kurshim 1.6s ease-in-out infinite}@keyframes kurshim{to{background-position:-150% 0}}@media (prefers-reduced-motion:reduce){.kurph{animation:none}}.kurpg figcaption{padding:6px;text-align:center}
 .kurtext section{margin:14px 0}.kurtext h4{color:var(--ac);margin:10px 0 4px}.kurtb{width:100%;border-collapse:collapse}.kurtb th{background:var(--ac);color:#fff}.kurtb td,.kurtb th{border:1px solid var(--line);padding:5px 8px}
 .tfseg{margin:0 0 8px}.tahout{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--rf);line-height:2;margin:8px 0}.tahout h4{color:var(--ac)}
 .tfpair{margin:-6px 0 14px;display:flex;gap:6px;flex-wrap:wrap}.tflink{margin:4px 0 10px;font-size:.9rem}.tfbtools{gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.tfbtools .seg a{padding:4px 12px;text-decoration:none;color:inherit}.tfbtools .seg a[aria-checked=true]{background:var(--ac);color:#fff;border-radius:8px}
@@ -1653,7 +1653,7 @@ body.mfull .mpin.on{display:block}body.mfull .mptf{max-width:none;margin:8px 4px
 .hmin .portal{margin-top:0}.hmin .ptrack{padding-top:8px}
 @media (max-height:700px){.hmin .ptile{min-height:280px}}
 .qzdl{border:1px dashed var(--line,#d6dfda);border-radius:10px;padding:8px 10px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qzdl input{flex:1 1 180px;max-width:280px}.qzdl .chips{flex-basis:100%}
-details.qh summary{cursor:pointer;color:var(--gold,#b88a2e)}details.qh p{margin:.3em 0}
+details.qh summary{cursor:pointer;color:var(--gold-t,#8a6410)}details.qh p{margin:.3em 0}
 /* العقل المتعلّم (brain.js) */
 .brain .lead{line-height:1.9}.brst{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.brst div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--sf);text-align:center}.brst b{display:block;font-size:1.6rem;color:var(--ac)}.brst span{color:var(--mut);font-size:.88rem}
 .brhow li{margin:0 0 8px;line-height:1.8}.brgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.brch{margin:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--sf)}.brch svg{width:100%;height:auto}.brch rect{fill:var(--ac)}.brch text{font-size:11px;fill:var(--mut)}.brch figcaption{color:var(--mut);font-size:.88rem;margin-top:4px}
@@ -2855,7 +2855,7 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 /* تحدي الشجرة: تُخفى عناوين الموضوعات (المستوى الثاني فما دونه) وخلاصاتها حتى يتذكرها الطالب ويقيّم نفسه */
 .tjquiz .tjn:not(.d0):not(.d1)>.tjcard:not(.shown)>b{filter:blur(7px);user-select:none}
 .tjquiz .tjcard{position:relative;cursor:pointer}
-.tjquiz .tjcard.tjok{box-shadow:inset -5px 0 0 #2e7d4f}.tjquiz .tjcard.tjno{box-shadow:inset -5px 0 0 #b3412e}
+.tjquiz .tjcard.tjok{outline:2px solid #2e7d4f;outline-offset:-2px;background:color-mix(in srgb,#2e7d4f 7%,var(--sf))}.tjquiz .tjcard.tjno{outline:2px solid #b3412e;outline-offset:-2px;background:color-mix(in srgb,#b3412e 7%,var(--sf))}
 .tjrate{display:flex;gap:6px;margin-top:6px}.tjrate button{font:inherit;font-size:.78rem;padding:3px 10px;border-radius:99px;border:1px solid var(--line,#d9d2c3);background:var(--card,#fff);color:inherit;cursor:pointer}
 .tjcard.tjok .tjrate [data-v="1"]{background:#2e7d4f;color:#fff;border-color:#2e7d4f}.tjcard.tjno .tjrate [data-v="0"]{background:#b3412e;color:#fff;border-color:#b3412e}
 .tjqs{position:sticky;top:60px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;margin:8px 0;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#d9d2c3);box-shadow:0 4px 14px rgb(0 0 0/.06);font-size:.88rem}
@@ -2877,6 +2877,23 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .cgrow{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:10px;align-items:center;padding:4px 0;color:inherit;text-decoration:none;border-radius:8px}.cgrow:hover{background:color-mix(in srgb,currentColor 5%,transparent)}.cgn{font-size:.9rem}
 .cgbar{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px}.cgbar i,.cglg i{display:grid;place-items:center;font-style:normal;font-size:.75rem;color:#fff}.cgbar .g,.cglg .g{background:#2e7d4f}.cgbar .d,.cglg .d{background:#a3462f}
 .cglg{display:flex;gap:14px;font-size:.8rem;margin:6px 0 0}.cglg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-inline-end:4px}
-.cmpst{gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.cmpst .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.cmpst .seg button{font:inherit;padding:5px 14px;border:0;background:var(--sf);color:inherit;cursor:pointer}.cmpst .seg [aria-pressed=true]{background:#4a3a6b;color:#fff}
-.cmpmx{overflow-x:auto}.cmpmx table{min-width:560px}.cmpmx tbody th{text-align:start;font-weight:700;min-width:140px}.cmpmx .cmxa td{background:color-mix(in srgb,#4a3a6b 12%,var(--sf));font-weight:700}.cmpax{scroll-margin-top:80px}
-.cmpqz blockquote{margin:8px 0;padding:10px 14px;border-inline-start:4px solid #4a3a6b;background:color-mix(in srgb,#4a3a6b 7%,var(--sf));border-radius:8px;line-height:1.8}.cmpqo{display:flex;flex-direction:column;gap:6px}.cmpqo .btn{text-align:start}.cmpbad{border-color:#a3462f!important;color:#a3462f}.cmpqend{text-align:center}
+.cmpst{gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.cmpst .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.cmpst .seg button{font:inherit;padding:5px 14px;border:0;background:var(--sf);color:inherit;cursor:pointer}.cmpst .seg [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.cmpmx{overflow-x:auto}.cmpmx table{min-width:560px}.cmpmx tbody th{text-align:start;font-weight:700;min-width:140px}.cmpmx .cmxa td{background:color-mix(in srgb,var(--ac) 12%,var(--sf));font-weight:700}.cmpax{scroll-margin-top:80px}
+.cmpqz .cmpqv{margin:4px 0 10px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--ac) 25%,var(--line));background:color-mix(in srgb,var(--ac) 6%,var(--sf));border-radius:10px;line-height:1.8}.cmpqlab{margin:6px 0 0;font-size:.82rem}.cmpprov{font-size:.82rem;margin:-4px 0 8px}.cmpqo{display:flex;flex-direction:column;gap:6px}.cmpqo .btn{text-align:start}.cmpbad{border-color:#a3462f!important;color:#a3462f}.cmpqend{text-align:center}
+
+/* المراجعة التصميمية (S1-ب): تباين الوضع الداكن، وأهداف لمس، وشريط تصحيح الاختبار لا يغطي الأسئلة */
+:root[data-theme=dark] .tjp,:root[data-theme=dark] .tjbl .tjp{color:color-mix(in srgb,var(--c,var(--bc,#8a7a3e)) 45%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .tjp{color:color-mix(in srgb,var(--c,#8a7a3e) 45%,#fff)}}
+.qz .savebar{bottom:calc(12px + env(safe-area-inset-bottom));background:transparent;pointer-events:none;justify-content:flex-start}.qz .savebar>*{pointer-events:auto}.qz .savebar .btn{box-shadow:0 6px 18px rgb(0 0 0/.18)}
+.qz .qq{scroll-margin-bottom:90px}
+.sumbar a{min-height:34px}.sumtools input[type=checkbox],.qq input[type=radio]{width:18px;height:18px;accent-color:var(--ac)}
+.tjfilter{margin:6px 0}.tjfilter>summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mut);padding:6px 0}.tjfilter[open]>summary{margin-bottom:4px}
+.sumtx{max-width:78ch}
+.sumcards .sumgr{display:none}.sumcards.flipped .sumgr{display:inline-flex;justify-content:center}.sumcards.flipped .sumfl{flex:0 0 auto;background:var(--sf);color:inherit;border:1px solid var(--line)}
+.kurmode{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.kurmode button{font:inherit;font-size:.88rem;border:0;background:var(--sf);color:var(--ink);padding:6px 14px;min-height:34px;cursor:pointer}.kurmode [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.skgoals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:8px 0 18px}.skgoal{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--sf)}.skgoal h3{margin:4px 0;font-size:1.08rem}.skgoal p{margin:4px 0;color:var(--mut);font-size:.9rem;line-height:1.7}.skgi{font-size:1.5rem}.skgl{display:flex;flex-wrap:wrap;gap:6px}.skgl a{display:inline-flex;align-items:center;min-height:34px;padding:2px 12px;border-radius:99px;background:color-mix(in srgb,var(--ac) 10%,var(--sf));color:var(--ink);text-decoration:none;font-size:.88rem}.skgl a:hover{background:color-mix(in srgb,var(--ac) 18%,var(--sf))}
+.skresume{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin:6px 0 18px}.skresume a{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);text-decoration:none}.skresume span{font-size:.85rem;color:var(--mut)}
+.skpro{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--sf)}.skpro>summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:34px}
+@media (max-width:480px){.skstats{display:grid!important;grid-template-columns:repeat(2,1fr)}}
+.kurmode button{white-space:nowrap}.skgoals{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.tjprintbox>summary{display:flex;align-items:center;gap:6px;cursor:pointer}
