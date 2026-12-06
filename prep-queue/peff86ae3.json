@@ -11,5 +11,6 @@
  "id": "peff86ae3",
  "n": 5186,
  "ocr_done": 5186,
- "textLayer": true
+ "textLayer": true,
+ "fixq": true
 }

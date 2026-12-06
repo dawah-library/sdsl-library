@@ -86,7 +86,8 @@ def ocr_book(bid):
         meta["ocr_done"] = rm["ocr_done"]
         json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     n = int(meta["n"]); start = int(meta.get("ocr_done") or 0) + 1
-    if start > n:
+    rescan = start > n and meta.get("fixq") and meta.get("textLayer")
+    if start > n and not rescan:
         print(bid, "مكتمل سلفًا"); return
     url = api_get("prep=" + bid)
     tmp = tempfile.mkdtemp()
@@ -94,7 +95,14 @@ def ocr_book(bid):
     print("تنزيل", bid, meta.get("title"), n, "صفحة، البدء من", start, "(طبقة نص)" if meta.get("textLayer") else "(OCR)")
     urllib.request.urlretrieve(url, pdf)
     extracted = extract_pages(pdf, n) if meta.get("textLayer") else None
-    todo = list(range(start, n + 1))
+    if rescan:
+        # الكتاب مكتمل لكن fixq بعده: أعد معالجة صفحات U+FFFD وحدها من طبقة النص
+        todo = [p for p in range(1, n + 1) if "\ufffd" in extracted[p - 1]]
+        if not todo:
+            print(bid, "fixq: لا صفحات مشوهة"); return
+        print(bid, "fixq: إعادة معالجة", len(todo), "صفحة مشوهة من", n)
+    else:
+        todo = list(range(start, n + 1))
     for i in range(0, len(todo), 50):
         chunk = todo[i:i + 50]
         keys = ["prep/%s/txt/p%04d.txt" % (bid, p) for p in chunk]
@@ -124,7 +132,8 @@ def ocr_book(bid):
                 os.remove(img)
                 txt = (r.stdout or "").strip()
             put(urls["prep/%s/txt/p%04d.txt" % (bid, p)], txt.encode("utf-8"), "text/plain; charset=utf-8")
-            meta["ocr_done"] = p
+            if not rescan:
+                meta["ocr_done"] = p
             if p % 10 == 0:
                 print("  صفحة", p, "/", n)
         put(api_post(["prep/%s/meta.json" % bid])["prep/%s/meta.json" % bid],
