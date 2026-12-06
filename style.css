@@ -2810,3 +2810,35 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .tjsech .tjbi2 i{font-style:normal;background:var(--bc);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;margin-left:6px;font-size:.85em}
 .tjsecp{color:#8a7a3e;font-size:.82em;flex:none}
 .tjbg{opacity:.75}
+/* مطبعة الدراسة (studykit.js): الأغلفة الموحدة، ومركز التحميل، وصفحة أدوات الدراسة #/dirasa */
+.acov.skcov{aspect-ratio:3/4;padding:0;background:none;box-shadow:0 6px 16px rgba(0,0,0,.16);border-radius:6px 12px 12px 6px}.acov.skcov::after{display:none}.acov.skcov svg{width:100%;height:100%;display:block}
+.acard2:hover .skcov{box-shadow:0 10px 24px rgba(0,0,0,.24)}
+.skbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 12px}.kurtools .skbar{margin:0;display:inline-flex}.kurtools .skbar small{display:none}
+.skdlh{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.skdlc{flex:none;width:110px}.skdlc svg{width:100%;height:auto;display:block;border-radius:4px 8px 8px 4px;box-shadow:0 4px 12px rgba(0,0,0,.2)}.skdlh b{font-family:Amiri,serif;font-size:1.15rem}
+.skf{border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:6px 0}.skf .inl{display:inline-flex;margin-inline-end:10px}
+.skfmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.skfmt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:start;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.skfmt:hover,.skfmt:focus-visible{border-color:var(--ac);transform:translateY(-1px)}.skfmt[disabled]{opacity:.5;cursor:progress}
+.skfmt i{grid-row:1/3;font-style:normal;font-size:1.4rem;width:2.2rem;height:2.2rem;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,transparent)}.skfmt b{font-size:.95rem}.skfmt small{color:var(--mut);font-size:.78rem;line-height:1.5}
+.skhub{max-width:1100px;margin:0 auto}
+.skhero{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,#0f5c4d,#173312 55%,#3a1428);color:#fff;border-radius:22px;padding:28px 30px;overflow:hidden;position:relative}
+.skhero h1{margin:0 0 6px;font-size:2.3rem;color:#fff}.skhero p{color:#e6f0ec;line-height:1.9;margin:0}.skk{color:#e2c57e!important;font-weight:700;letter-spacing:.5px;font-size:.9rem}
+.skstats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px!important}.skstats a{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none}.skstats b{font-size:1.6rem;line-height:1.2}.skstats span{font-size:.8rem;color:#e6f0ec}
+.skfan{position:relative;height:300px}.skfan span{position:absolute;top:10px;inset-inline-start:calc(var(--i)*19%);width:46%;transform:rotate(calc((var(--i) - 1.5)*7deg));transform-origin:50% 110%;transition:transform .35s}
+.skfan span svg{width:100%;height:auto;display:block;border-radius:4px 10px 10px 4px;box-shadow:0 14px 30px rgba(0,0,0,.35)}.skfan:hover span{transform:rotate(calc((var(--i) - 1.5)*11deg)) translateY(-6px)}
+.sksec{margin:28px 0 8px;font-size:1.45rem}
+.skstyles{display:flex;flex-wrap:wrap;gap:14px}.skstyles button{display:flex;flex-direction:column;align-items:center;gap:6px;width:150px;padding:8px;background:var(--sf);border:2px solid var(--line);border-radius:14px;cursor:pointer;color:var(--ink);font:inherit}
+.skstyles button svg{width:100%;height:auto;display:block;border-radius:3px 7px 7px 3px}.skstyles button[aria-checked=true]{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.sktools{display:grid;gap:16px}.sktool{display:grid;grid-template-columns:170px 1fr;gap:18px;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px}
+.skcv svg{width:100%;height:auto;display:block;border-radius:4px 10px 10px 4px;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .2s}.skcv:hover svg{transform:translateY(-3px) rotate(-1deg)}
+.sktool h3{margin:0 0 4px;font-size:1.3rem}.sktool h3 a{color:inherit;text-decoration:none}.sktool p{margin:0 0 8px;line-height:1.8}
+.sktool dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px;font-size:.92rem}.sktool dt{font-weight:700;color:var(--ac)}.sktool dd{margin:0;color:var(--ink)}
+.skf2{display:flex;flex-wrap:wrap;gap:6px}.skf2 span{font-size:.78rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.sktblw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.sktbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:760px}.sktbl th,.sktbl td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.sktbl thead th{background:color-mix(in srgb,var(--ac) 10%,var(--sf));font-weight:700}.sktbl tbody th{text-align:start;white-space:nowrap}.sktbl tbody th a{color:inherit}.sktbl .y{color:var(--ac);font-size:1.1rem}.sktbl .n{color:var(--mut)}
+.sksamples{display:grid;gap:10px}.sksamples>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.sksamples b{min-width:130px}
+@media (max-width:760px){.skhero{grid-template-columns:1fr;padding:22px 18px}.skhero h1{font-size:1.8rem}.skfan{height:210px}.sktool{grid-template-columns:96px 1fr;gap:12px;padding:12px}.sktool dl{grid-template-columns:1fr}.skstyles button{width:calc(50% - 7px)}}
+@media (prefers-reduced-motion:reduce){.skfan span,.skcv svg,.skfmt{transition:none}}
+.qzcard{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start}.qzcard h3{font-size:1.05rem!important;line-height:1.5;margin:0 0 4px}.qzcv{display:block}.qzcv .skcov{margin:0}.qzdlb{margin-top:8px}
+.newg:has(.qzcard){grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.qzcard>div{min-width:0}.qzcard .chips{flex-wrap:wrap}.qzcard .chip{white-space:nowrap}
+.skhub .mut,.skhub .happ small{color:color-mix(in srgb,var(--mut) 78%,var(--ink))}
