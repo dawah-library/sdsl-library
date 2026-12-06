@@ -13,7 +13,7 @@
 
 ## التقديم عند التعارض
 1. `AGENTS.md` و`CLAUDE.md` (الفروع، وPR والدمج الآلي، والردود العربية المختصرة، ومرحلة الكتب) مقدَّمة على أي مهارة خارجية.
-2. `sharia-media-guardrails` ملزمة لكل المرئيات والتصميم: لا موسيقى، ولا ذوات أرواح، والآية تُعرض ولا تُتلى بصوت مصنَّع. ولذلك استُثنيت مجلدات الصور الفوتوغرافية من design-taste-frontend.
+2. `sharia-media-guardrails` ملزمة لكل المرئيات والتصميم: لا موسيقى، ولا ذوات أرواح، والآية تُعرض ولا تُتلى بصوت مصنَّع. 
 3. في الفيديو `video-director` وmotionkit.js هما الخط المعتمد، وHyperFrames مكمّل له فقط.
 4. لا تُرسل «ملاحظات الاستخدام» أو أي قياس إلى مزوّدي المهارات.
 
@@ -25,9 +25,31 @@
 | الأمان | `security-audit` (Cloudflare) | مراجعة `api/` و`functions/` وسياسات Supabase وتحقق R2 وOIDC. التدقيق الكامل بطلب صريح فقط. |
 | SEO | `seo` (الموزّع) و`seo-audit`، `seo-page`، `seo-technical`، `seo-schema`، `seo-sitemap`، `seo-images`، `seo-content`، `seo-content-brief`، `seo-geo`، `seo-agentic`، `seo-hreflang`، `seo-plan`، `seo-cluster`، `seo-sxo`، `seo-drift`، ومعها ١١ وكيلًا في `.claude/agents` | فحص dawahlibrary.org: الفهرسة، وSchema للكتب (Book وArticle)، وخريطة الموقع، وظهور المكتبة في إجابات محركات الذكاء الاصطناعي (GEO)، وllms.txt، وhreflang للعربية. تُشغَّل الأدوات بـ`.claude/skills/seo/scripts/claude-seo run <script>`، وأول مرة `… setup` (البيئة تُنشأ خارج المستودع). |
 | الفيديو | `hyperframes`، `hyperframes-cli` | تحويل HTML وحركاته إلى MP4، مكمّلًا لاستوديو القوالب الحديثة. |
-| التصميم | `impeccable` (polish، critique، audit…)، `design-taste-frontend` (Taste Skill)، `hallmark` | `impeccable` لنقد الواجهات القائمة وصقلها، وهو الأنسب لملفات الأقسام. `design-taste-frontend` و`hallmark` للصفحات الجديدة كليًّا فقط (`hallmark` لا يُستعمل على تصميم قائم إلا باسمه). |
-| منهجية البرمجة | `tdd`، `diagnosing-bugs`، `improve-codebase-architecture`، `domain-modeling`، `grill-with-docs` (Matt Pocock)؛ `brainstorming`، `writing-plans`، `executing-plans`، `verification-before-completion`، `receiving-code-review`، `requesting-code-review` (Superpowers) | تشخيص الأعطال وكتابة الاختبار قبل الإصلاح والتحقق قبل إعلان الإنجاز. إحالات Superpowers إلى أخواتها حُوّلت إلى المثبت هنا (TDD إلى `tdd`، وsystematic-debugging إلى `diagnosing-bugs`). و`brainstorming` لفكرة جديدة غامضة فقط: طلبات المدير الواضحة تُنفَّذ مباشرة. |
+| التصميم | `impeccable` (polish، critique، audit…)، `hallmark` | `impeccable` لنقد الواجهات القائمة وصقلها، وهو الأنسب لملفات الأقسام. `hallmark` للصفحات الجديدة كليًّا. |
+| منهجية البرمجة | `tdd`، `diagnosing-bugs`، `improve-codebase-architecture`، `domain-modeling`، `grill-with-docs` (Matt Pocock)؛ `brainstorming`، `writing-plans`، `executing-plans`، `verification-before-completion`، `receiving-code-review` (Superpowers) | تشخيص الأعطال وكتابة الاختبار قبل الإصلاح والتحقق قبل إعلان الإنجاز. إحالات Superpowers إلى أخواتها حُوّلت إلى المثبت هنا (TDD إلى `tdd`، وsystematic-debugging إلى `diagnosing-bugs`). و`brainstorming` لفكرة جديدة غامضة فقط: طلبات المدير الواضحة تُنفَّذ مباشرة. |
 | الكتابة | `humanizer` + قسم «أنماط الكتابة الآلية في العربية» | تحسين الكلام المولَّد وكلام المحرر (المقالات والنشرة والمجلة وأوصاف الخدمات). لا يمس النصوص المنقولة من آيات وأحاديث وكلام العلماء. |
+
+## قاعدة الاختيار عند التشابه (المدير، ٦ ديسمبر): الأقوى والأحدث بلا تعارض
+| المجال | المُختار | ما استُبعد ولماذا |
+|---|---|---|
+| تصميم صفحة جديدة | `hallmark` (+24.4K نجمة، ٥٠ ثيمًا وفحص بالمتصفح) | Taste Skill: يؤدي العمل نفسه، ويشترط «صورًا حقيقية» لأشخاص، وهذا يخالف الضوابط |
+| نقد واجهة قائمة وصقلها | `impeccable` (+28.5K، آخر تحديث ٥ ديسمبر) | — |
+| مراجعة الكود | `code-review` المدمجة | requesting-code-review من Superpowers: تكرار أضعف منها |
+| TDD والتشخيص | `tdd` و`diagnosing-bugs` (Matt Pocock، +30.6K) | test-driven-development وsystematic-debugging من Superpowers |
+| الاستجواب | `grill-with-docs` (يكتب ADR والمصطلحات) | grilling المدمجة: أضعف منها لأنها لا توثّق |
+| الأمان | `security-review` المدمجة للفروق، و`security-audit` للتدقيق الشامل | لا تداخل بينهما |
+| الفيديو | مهارات المشروع وmotionkit، و`hyperframes` مكمّلة | Remotion: الخط المعتمد motionkit، وHyperFrames أحدث منه |
+
+دليل الاستعمال اليومي (أي مهارة لأي عمل) في CLAUDE.md، قسم «المهارات مفعّلة دائمًا».
+
+## ملف «دليل أدوات ومهارات كلود» (Drive، ٦ ديسمبر)
+المجلد المشارك فيه ملف PDF واحد من ٣ صفحات، وهو دليل عام لصناعة الفيديو بـClaude، وليس فيه ملفات مهارات (الـ٧٧ المذكورة في الفيديو ليست فيه).
+وأكثر ما فيه موجود أصلًا في مهارات الفيديو العربية: الخطاف والسيناريو والإيقاع والتعليق والأغلفة. وأُضيف منه إلى `video-director`:
+- «خطة المقطع» جدولًا من أربعة أعمدة قبل الترميز.
+- خطوة «حزمة النشر وإعادة التدوير».
+- صيغة أوامر اللقطات المولّدة لـvideo-gen.py.
+
+واستُبعد منه اقتراح الخلفيات الموسيقية (`sound-design-halal`).
 
 ## ما لم يُثبَّت ولماذا
 - **claude-mem:** يحتاج خدمة تعمل في الخلفية، والجلسات السحابية مؤقتة ولا تقبل التشغيل الخلفي. ذاكرة المشروع هي HANDOFF.md وBOARD.md.

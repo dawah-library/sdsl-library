@@ -8,7 +8,6 @@
 | hyperframes | github.com/heygen-com/hyperframes | 0403f2823 |
 | hyperframes-cli | github.com/heygen-com/hyperframes | 0403f2823 |
 | impeccable | github.com/pbakaus/impeccable | 2c8eadfe1 |
-| design-taste-frontend | github.com/Leonxlnx/taste-skill | 952435f |
 | hallmark | github.com/Nutlope/hallmark | 04977e1 |
 | humanizer | github.com/blader/humanizer | a32f244 |
 | tdd | github.com/mattpocock/skills | f72828b |
@@ -21,7 +20,6 @@
 | executing-plans | github.com/obra/superpowers | 22f0b46 |
 | verification-before-completion | github.com/obra/superpowers | 22f0b46 |
 | receiving-code-review | github.com/obra/superpowers | 22f0b46 |
-| requesting-code-review | github.com/obra/superpowers | 22f0b46 |
 | seo | github.com/AgriciDaniel/claude-seo | b209a09 |
 | seo-audit | github.com/AgriciDaniel/claude-seo | b209a09 |
 | seo-page | github.com/AgriciDaniel/claude-seo | b209a09 |

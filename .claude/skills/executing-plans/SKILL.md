@@ -4,6 +4,7 @@ description: Use when executing an implementation plan in the current session as
 ---
 
 > **في مشروع مكتبة الدعوة:** AGENTS.md وCLAUDE.md مقدَّمان على هذه المهارة عند التعارض (الفروع وطلبات الدمج والتسليم والردود بالعربية). مهارة خارجية مثبتة — انظر .claude/skills/VENDORED.md.
+> **المراجعة النهائية هنا:** شغّل مهارة `code-review` المدمجة على الفرع (بدل review-package وcode-reviewer.md غير المثبتين)، ثم PR حسب AGENTS.md.
 
 # Executing Plans
 
@@ -243,7 +244,7 @@ by its absolute path, from the working tree you're executing in (MERGE_BASE = th
 
 **With a subagent tool:** dispatch the reviewer on the most capable
 available model — the whole-branch review is a judgment task — using
-requesting-code-review's
+code-review's
 [code-reviewer.md](../requesting-code-review/code-reviewer.md), with the
 package path, the plan and spec paths, the plan's Review Focus section
 verbatim if it has one (the input classes and failure modes the plan's

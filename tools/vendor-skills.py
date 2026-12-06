@@ -22,7 +22,6 @@ PINS = {
     "pbakaus/impeccable": "2c8eadf",
     "obra/superpowers": "22f0b46",
     "mattpocock/skills": "f72828b",
-    "Leonxlnx/taste-skill": "952435f",
     "Nutlope/hallmark": "04977e1",
     "blader/humanizer": "a32f244",
 }
@@ -33,7 +32,6 @@ SKILLS = [
     ("heygen-com/hyperframes", "skills/hyperframes", "hyperframes", []),
     ("heygen-com/hyperframes", "skills/hyperframes-cli", "hyperframes-cli", []),
     ("pbakaus/impeccable", ".claude/skills/impeccable", "impeccable", []),
-    ("Leonxlnx/taste-skill", "skills/taste-skill", "design-taste-frontend", ["assets/photos"]),
     ("Nutlope/hallmark", "skills/hallmark", "hallmark", []),
     ("blader/humanizer", "", "humanizer", ["scripts", "agents", "package.json", "CHANGELOG.md", "AGENTS.md"]),
     ("mattpocock/skills", "skills/engineering/tdd", "tdd", []),
@@ -46,7 +44,6 @@ SKILLS = [
     ("obra/superpowers", "skills/executing-plans", "executing-plans", []),
     ("obra/superpowers", "skills/verification-before-completion", "verification-before-completion", []),
     ("obra/superpowers", "skills/receiving-code-review", "receiving-code-review", []),
-    ("obra/superpowers", "skills/requesting-code-review", "requesting-code-review", []),
 ]
 SEO_SKILLS = ["seo", "seo-audit", "seo-page", "seo-technical", "seo-schema", "seo-sitemap", "seo-images",
               "seo-content", "seo-content-brief", "seo-geo", "seo-agentic", "seo-hreflang", "seo-plan",
@@ -54,8 +51,10 @@ SEO_SKILLS = ["seo", "seo-audit", "seo-page", "seo-technical", "seo-schema", "se
 SEO_AGENTS = ["seo-technical", "seo-content", "seo-schema", "seo-sitemap", "seo-geo", "seo-agentic",
               "seo-cluster", "seo-sxo", "seo-drift", "seo-performance", "seo-visual"]
 
+# اختير الأقوى عند التشابه (قاعدة المدير ٦ ديسمبر): Hallmark بدل Taste Skill (التصميم الجديد؛ وTaste يشترط صور الأشخاص)،
+# و/code-review المدمج بدل requesting-code-review، وtdd وdiagnosing-bugs بدل نظيريهما في superpowers. التفصيل: docs/claude-skills.md.
 # مهارات superpowers تشير إلى أخواتها بالبادئة superpowers:؛ هنا تُحال إلى ما ثُبّت أو إلى نظيره.
-SP_MAP = {"test-driven-development": "tdd", "systematic-debugging": "diagnosing-bugs"}
+SP_MAP = {"test-driven-development": "tdd", "systematic-debugging": "diagnosing-bugs", "requesting-code-review": "code-review"}
 
 NOTE_GENERAL = ("\n> **في مشروع مكتبة الدعوة:** AGENTS.md وCLAUDE.md مقدَّمان على هذه المهارة عند التعارض "
                 "(الفروع وطلبات الدمج والتسليم والردود بالعربية). مهارة خارجية مثبتة — انظر .claude/skills/VENDORED.md.\n")
@@ -71,7 +70,8 @@ NOTE_SEO = ("\n> **في مشروع مكتبة الدعوة:** الموقع https
             "(أول مرة: `.claude/skills/seo/scripts/claude-seo setup`، والبيئة تُنشأ خارج المستودع). "
             "الأوامر التي تحتاج مهارات لم تُثبَّت هنا (local, maps, ecommerce, backlinks, google…) غير متاحة. "
             "AGENTS.md مقدَّم عند التعارض.\n")
-MEDIA = {"hyperframes", "hyperframes-cli", "impeccable", "design-taste-frontend", "hallmark"}
+EXTRA = {"executing-plans": "> **المراجعة النهائية هنا:** شغّل مهارة `code-review` المدمجة على الفرع (بدل review-package وcode-reviewer.md غير المثبتين)، ثم PR حسب AGENTS.md.\n"}
+MEDIA = {"hyperframes", "hyperframes-cli", "impeccable", "hallmark"}
 
 HUMANIZER_AR = """
 
@@ -185,7 +185,8 @@ def main():
     # ملاحظات المشروع
     for name, repo, _ in rows:
         md = os.path.join(SK, name, "SKILL.md")
-        add_note(md, NOTE_MEDIA if name in MEDIA else NOTE_SEO if name == "seo" else NOTE_BRAIN if name == "brainstorming" else NOTE_GENERAL)
+        add_note(md, (NOTE_MEDIA if name in MEDIA else NOTE_SEO if name == "seo" else NOTE_BRAIN if name == "brainstorming" else NOTE_GENERAL)
+                 + EXTRA.get(name, ""))
     edit_md(os.path.join(SK, "humanizer", "SKILL.md"),
             lambda t: t if "أنماط الكتابة الآلية في العربية" in t else t.rstrip() + "\n" + HUMANIZER_AR)
     with open(os.path.join(SK, "VENDORED.md"), "w", encoding="utf-8") as f:
