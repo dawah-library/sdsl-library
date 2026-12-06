@@ -51,6 +51,24 @@ def put(url, data, ctype):
             print("  إعادة رفع", e); time.sleep(3 * (t + 1))
 
 
+def norm_text(t):
+    import unicodedata, re
+    t = unicodedata.normalize("NFKC", t)
+    return re.sub(r"[‎‏‪-‮⁦-⁩]", "", t)
+
+
+def extract_pages(pdf, n):
+    """طبقة نص جاهزة (textLayer): استخراج محلي فوري بلا OCR."""
+    out = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
+    pages = out.split("\f")
+    if pages and not pages[-1].strip():
+        pages = pages[:-1]
+    pages = [norm_text(p).strip() for p in pages]
+    if len(pages) < n:  # صفحات خالية آخر الكتاب لا يخرجها pdftotext
+        pages += [""] * (n - len(pages))
+    return pages[:n]
+
+
 def ocr_book(bid):
     meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
     n = int(meta["n"]); start = int(meta.get("ocr_done") or 0) + 1
@@ -59,21 +77,25 @@ def ocr_book(bid):
     url = api_get("prep=" + bid)
     tmp = tempfile.mkdtemp()
     pdf = os.path.join(tmp, "book.pdf")
-    print("تنزيل", bid, meta.get("title"), n, "صفحة، البدء من", start)
+    print("تنزيل", bid, meta.get("title"), n, "صفحة، البدء من", start, "(طبقة نص)" if meta.get("textLayer") else "(OCR)")
     urllib.request.urlretrieve(url, pdf)
+    extracted = extract_pages(pdf, n) if meta.get("textLayer") else None
     todo = list(range(start, n + 1))
     for i in range(0, len(todo), 50):
         chunk = todo[i:i + 50]
         keys = ["prep/%s/txt/p%04d.txt" % (bid, p) for p in chunk]
         urls = api_post(keys)
         for p in chunk:
-            prefix = os.path.join(tmp, "pg%06d" % p)
-            subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
-                           check=True, capture_output=True)
-            img = prefix + ".png"
-            r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
-            os.remove(img)
-            txt = (r.stdout or "").strip()
+            if extracted is not None:
+                txt = extracted[p - 1]
+            else:
+                prefix = os.path.join(tmp, "pg%06d" % p)
+                subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                               check=True, capture_output=True)
+                img = prefix + ".png"
+                r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
+                os.remove(img)
+                txt = (r.stdout or "").strip()
             put(urls["prep/%s/txt/p%04d.txt" % (bid, p)], txt.encode("utf-8"), "text/plain; charset=utf-8")
             meta["ocr_done"] = p
             if p % 10 == 0:
