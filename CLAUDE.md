@@ -31,3 +31,22 @@
 - مجلة «تحت العشرين» في الطلائع (منجز ٢٩ نوفمبر، طلب المدير): talamag.js (#/talaea/mag)، data/tala-mag/، tools/tala-mag.py + tala-mag.yml (مسودة شهرية تعتمدها الإدارة) — docs/tala-mag.md.
 - الموسوعة الفقهية المقارنة وسائر الموسوعات بالمنهج الموسع (منجز، طلب المدير ٢٧ نوفمبر): tools/mawsua_fiqh.py، tools/mawsua_disc.py، data/mawsua/_fiqh.json، _disc.json، ق-١٤، docs/mawsua.md؛ التحديث المحافظ (.new.json بسجل chg) لكل الموسوعات.
 - استوديو القوالب الحديثة للفيديو (منجز ٥ ديسمبر، طلب المدير): motionkit.js (المعاينة = التصيير)، tools/motion-render.js، tools/motion-video.py، motion-studio.yml، تبويب «✨ القوالب الحديثة» في #/videos/studio؛ ومهارات الفيديو في .claude/skills (ابدأ بـ video-director ثم production-types) — docs/motion-studio.md، ق-١٧. ومدخل الاستوديو «🎬 إنتاج جديد» (vstudio.js): عشرة أنواع مربوطة بالكتب والمقالات والكتب الصوتية وبنك القبسات.
+- مهارات الوكلاء الخارجية (منجز ٦ ديسمبر، طلب المدير): ٣٢ مهارة في .claude/skills بالسكربت tools/vendor-skills.py، وعند التشابه يُختار الأقوى والأحدث — docs/claude-skills.md.
+
+## المهارات مفعّلة دائمًا (طلب المدير، ٦ ديسمبر ٢٠٢٦)
+استعمل المهارة المناسبة من تلقاء نفسك في كل عمل مع المدير، واذكر في الرد أيّها استعملت. وعند التشابه بين مهارتين تُقدَّم مهارة المشروع، ثم الأقوى والأحدث:
+| العمل | المهارة |
+|---|---|
+| فيديو أو ريل أو إعلان | `video-director` أولًا، ثم مهارات الفيديو العربية؛ و`hyperframes` مكمّلة فقط |
+| تصميم أو تحسين واجهة قائمة | `impeccable` (critique ثم polish)، ثم `node tools/contrast-check.js` |
+| صفحة جديدة كليًّا | `hallmark` |
+| عطل أو بطء | `diagnosing-bugs`، والإصلاح بـ`tdd` حيث يمكن الاختبار |
+| فكرة أو مشروع جديد غامض | `brainstorming` أو `grill-with-docs`، ثم `writing-plans` ثم `executing-plans` |
+| قبل إعلان الإنجاز أو فتح PR | `verification-before-completion`، ومعها `code-review` المدمجة للتغييرات الكبيرة |
+| ملاحظات مراجعة واردة | `receiving-code-review` |
+| أمان الدوال وقاعدة البيانات | `security-review` المدمجة للفروق، و`security-audit` للتدقيق الشامل بطلب |
+| ظهور الموقع في البحث ومحركات الذكاء | `seo`، أو مهارة `seo-*` المحددة |
+| تحسين نص مولَّد (مقال، نشرة، وصف) | `humanizer` (القسم العربي؛ لا يُمسّ النص المنقول) |
+| بنية الكود ومصطلحات المشروع | `improve-codebase-architecture`، `domain-modeling` |
+| مستند أو عرض أو جدول | `anthropic-skills:docs/pptx/xlsx/pdf` |
+| مهارة جديدة للمشروع | `anthropic-skills:skill-creator`، ثم أضفها إلى tools/vendor-skills.py إن كانت خارجية |
