@@ -57,6 +57,14 @@ def norm_text(t):
     return re.sub(r"[‎‏‪-‮⁦-⁩]", "", t)
 
 
+def norm_grep(t):
+    """تطبيع أشد للمطابقة: يزيل التشكيل والتطويل ويوحّد الألف والياء."""
+    import re as _re
+    t = norm_text(t)
+    t = _re.sub(r"[\u064b-\u0652\u0670\u0640]", "", t)
+    t = _re.sub(r"[\u0623\u0625\u0622\u0671]", "\u0627", t)
+    return t.replace("\u0649", "\u064a")
+
 def extract_pages(pdf, n):
     """طبقة نص جاهزة (textLayer): استخراج محلي فوري بلا OCR."""
     out = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
@@ -173,6 +181,27 @@ def main():
             txt = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
             print("== عينة", bid, "صفحة", pg, "==")
             print(txt[:800])
+        return
+    if args[:1] == ["--grep"]:
+        # بحث في النص المخزن بـ R2: يطبع نص أي صفحة تطابق أي لفظ (بعد التطبيع) مع رقمها — لتحديد مواضع الاستشهاد الحرفي
+        bid = args[1]
+        terms = [norm_grep(x.strip()) for x in args[2].split(",") if x.strip()]
+        meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        n = int(meta["n"]); hits = 0
+        for pg in range(1, n + 1):
+            try:
+                url = api_get("prept=%s:%d" % (bid, pg))
+                r = urllib.request.Request(url, headers=UA)
+                txt = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
+            except Exception:
+                continue
+            nt = norm_grep(txt)
+            found = [t for t in terms if t and t in nt]
+            if found:
+                hits += 1
+                print("== نتيجة", bid, "صفحة", pg, "(مطابقة:", "، ".join(found)[:200], ") ==")
+                print(txt[:2500])
+        print("== grep:", bid, "—", hits, "صفحة مطابقة من", n)
         return
     if args[:1] == ["--one"]:
         ocr_book(args[1])
