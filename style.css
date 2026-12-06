@@ -2793,7 +2793,7 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .tjkw{font-weight:700}
 .tjbiq{display:block;color:#5b6b66;font-size:.88em;margin:2px 18px 0;line-height:1.7}
 .tjbs{display:inline-block;margin-inline-start:18px;font-size:.8em}
-.tjbl .tjp{margin-inline-start:18px}
+.tjbl .tjp{position:static;inset:auto;margin-inline-start:18px;background:color-mix(in srgb,var(--bc,#8a7a3e) 12%,transparent);color:var(--bc,#8a7a3e);padding:1px 8px;border-radius:10px;font-size:.72rem;text-decoration:none;white-space:nowrap}
 .tjflash{animation:tjflash 1.8s ease}
 @keyframes tjflash{0%,55%{background:#ffe9a8;box-shadow:0 0 0 3px #e5b93d}100%{}}
 .tjbd{background:none;border:0;cursor:pointer;font-size:.85em;opacity:.55;padding:2px 4px;color:inherit}
