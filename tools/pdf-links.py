@@ -57,7 +57,8 @@ def main():
         import base64
         claims = json.loads(base64.urlsafe_b64decode(tok.split(".")[1] + "==").decode())
         print("  مطالبات الرمز:", {k: claims.get(k) for k in ("aud", "repository", "ref", "iss", "event_name")})
-        r2 = urllib.request.Request("https://dawahlibrary.org/api/r2put?pdf=" + bid, headers={"Authorization": "Bearer " + tok})
+        # Cloudflare يحجب بصمة متصفح urllib الافتراضية (خطأ 1010) قبل وصول الطلب إلى الدالة؛ نرسل بصمة متصفح عادية
+        r2 = urllib.request.Request("https://dawahlibrary.org/api/r2put?pdf=" + bid, headers={"Authorization": "Bearer " + tok, "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"})
         try:
             url = json.loads(urllib.request.urlopen(r2, timeout=30).read())["url"]
         except urllib.error.HTTPError as he:
