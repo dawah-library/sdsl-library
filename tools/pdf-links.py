@@ -40,13 +40,23 @@ def text_page_for(b, n):
 def main():
     bid, outp = sys.argv[1], sys.argv[2]
     b = load_book(bid)
-    import boto3
-    s3 = boto3.client("s3",
-        endpoint_url="https://" + os.environ["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com",
-        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"])
     src = "/tmp/pilot-src.pdf"
-    s3.download_file(os.environ["R2_BUCKET"], f"books/{bid}/book.pdf", src)
+    if os.environ.get("R2_ACCOUNT_ID"):
+        import boto3
+        s3 = boto3.client("s3",
+            endpoint_url="https://" + os.environ["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com",
+            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"])
+        s3.download_file(os.environ["R2_BUCKET"], f"books/{bid}/book.pdf", src)
+    else:
+        # بلا مفاتيح في GitHub: رمز OIDC يثبت هوية المهمة والموقع يعطي رابط تنزيل موقعًا (مثل r2-store.py)
+        import urllib.request
+        u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+        r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+        tok = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+        r2 = urllib.request.Request("https://dawahlibrary.org/api/r2put?pdf=" + bid, headers={"Authorization": "Bearer " + tok})
+        url = json.loads(urllib.request.urlopen(r2, timeout=30).read())["url"]
+        urllib.request.urlretrieve(url, src)
 
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import ArrayObject, DictionaryObject, FloatObject, NameObject, NumberObject, TextStringObject
