@@ -1707,6 +1707,11 @@
    "k": "fiqh",
    "do": "build",
    "n": 40
+  },
+  {
+   "k": "tafsir",
+   "do": "build",
+   "n": 40
   }
  ]
 }
