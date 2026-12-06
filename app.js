@@ -2147,6 +2147,10 @@ function go(h,replace){if(history.state&&history.state.m&&NAV.skip){addEventList
  // تقليب صفحات الكتاب نفسه لا يضيف خطوات، فالرجوع يعود إلى ما قبل الكتاب لا إلى الصفحة السابقة
  if(sameBook(toPath(h),location.pathname))replace=true;
  if(replace)history.replaceState(null,"",toPath(h));else history.pushState(null,"",toPath(h));route();NAV.ui()}
+/* الطباعة العامة إلى PDF: Chrome يسقط الروابط المجزأة (#/…) في print-to-PDF ويُبقي المطلقة (66674324) —
+   فتُحوَّل قبل الطباعة إلى روابط مسار مطلقة (تعمل على Cloudflare Pages بفضل التوجيه) وتُعاد بعدها */
+addEventListener("beforeprint",()=>{document.querySelectorAll('a[href^="#/"]').forEach(a=>{a.dataset.pf=a.getAttribute("href");a.setAttribute("href",location.origin+"/"+a.getAttribute("href").slice(2))})});
+addEventListener("afterprint",()=>{document.querySelectorAll("a[data-pf]").forEach(a=>{a.setAttribute("href",a.dataset.pf);delete a.dataset.pf})});
 window.addEventListener("hashchange",()=>{if(NAV.skip&&location.hash.startsWith("#/")){const h=location.hash;addEventListener("popstate",()=>setTimeout(()=>go(h),0),{once:true});return}if(location.hash.startsWith("#/")){if(SWU.nav(location.hash))return;SWU.dirty=false;history.replaceState({i:NAV.next()},"",toPath(location.hash))}route();NAV.ui()});
 window.addEventListener("popstate",()=>{
  if(NAV.skip){NAV.skip=false;NAV.mark();return}
