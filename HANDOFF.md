@@ -662,3 +662,5 @@
 - ثُبّتت ٣٢ مهارة خارجية في `.claude/skills` و١١ وكيلًا لـSEO في `.claude/agents`، نُسخت من إصدارات مثبتة بالسكربت `tools/vendor-skills.py` (السجل في VENDORED.md). المجموعات: الأمان (Cloudflare security-audit)، وSEO، وHyperFrames، والتصميم (Impeccable وHallmark)، ومنهجية البرمجة (Matt Pocock وSuperpowers)، وHumanizer مع قسم لأنماط الكتابة الآلية في العربية.
 - AGENTS.md وsharia-media-guardrails مقدَّمان عليها، وفي رأس كل مهارة سطر بذلك. `.claude` خارج نشر Cloudflare (حد ٢٠ ألف ملف) وخارج فحص الصياغة في agent-ci. التفاصيل وما لم يُثبَّت وسببه في docs/claude-skills.md.
 - (تتمة) قاعدة المدير: عند التشابه يُختار الأقوى والأحدث. لذلك حُذفت Taste Skill (حلّت محلها Hallmark) وrequesting-code-review (حلّت محلها code-review المدمجة)، فبقيت ٣٢ مهارة. وفي CLAUDE.md دليل «المهارات مفعّلة دائمًا» يحدد أي مهارة تُستعمل لأي عمل. ومن دليل Drive (PDF عام وليس مهارات) أُضيفت إلى video-director خطة المقطع ذات الأعمدة الأربعة وحزمة النشر.
+
+٦ ديسمبر ٢٠٢٦: تم تفعيل الدمج التلقائي بملف .claude/settings.json (اختبار ناجح).
