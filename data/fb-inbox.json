@@ -2,6 +2,14 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-bsmserver",
+   "k": "p46465708880385",
+   "u": "https://www.facebook.com/bsm.server/posts/pfbid0UAUUeBUd5VLHnfJKh1fehoViWVAzJxEwKpvCRJc4rawiAzk2kdupS68wvU4N9tL2l",
+   "t": 1796533500,
+   "text": "رحم الله أخي وحبيبي د أحمد يحيى إسماعيل.\nإنا لله وإنا إليه راجعون.",
+   "at": "2026-12-06T07:38:58.175Z"
+  },
+  {
    "src": "fb-abobakrelkady",
    "k": "p71632399144683",
    "u": "https://www.facebook.com/abobakrelkady",
@@ -2209,22 +2217,22 @@
    "wn": 0
   },
   "fb-sdmnswr373216": {
-   "at": "2026-12-04T22:34:49.178Z",
+   "at": "2026-12-06T07:38:23.199Z",
    "n": 1,
    "wn": 0,
    "lastNew": "2026-12-01T22:59:51.996Z",
-   "lastSeen": "2026-12-04T22:34:49.178Z"
+   "lastSeen": "2026-12-06T07:38:23.199Z"
   },
   "fb-ahmedgameel754": {
-   "at": "2026-12-04T22:35:06.322Z",
+   "at": "2026-12-06T07:38:40.988Z",
    "n": 0,
    "wn": 0
   },
   "fb-bsmserver": {
-   "at": "2026-12-04T22:35:23.847Z",
+   "at": "2026-12-06T07:38:58.175Z",
    "n": 1,
-   "lastNew": "2026-12-01T23:00:35.575Z",
-   "lastSeen": "2026-12-04T22:35:23.847Z",
+   "lastNew": "2026-12-06T07:38:58.175Z",
+   "lastSeen": "2026-12-06T07:38:58.175Z",
    "wn": 0
   },
   "fb-ayhabshahyn79828": {
@@ -2232,7 +2240,8 @@
    "n": 1,
    "lastNew": "2026-11-26T06:28:31.495Z",
    "lastSeen": "2026-12-04T22:35:41.197Z",
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-drmdanalnjdy": {
    "at": "2026-12-04T22:35:58.397Z",
@@ -2306,7 +2315,7 @@
    "lastSeen": "2026-12-05T12:25:09.945Z"
   }
  },
- "wall": "2026-12-06T03:31:38.774Z",
+ "wall": "2026-12-06T07:39:14.488Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2320,6 +2329,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-06T05:53:04.044Z",
- "lastAdded": 4
+ "lastRun": "2026-12-06T07:39:14.561Z",
+ "lastAdded": 1
 }
