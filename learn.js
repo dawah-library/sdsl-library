@@ -219,6 +219,8 @@ ${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></bo
     return out.map(q => Object.assign(q, { ok: false, auto: true }));
   }
   const R = () => (S.qres = S.qres || []);
+  // «بنك أخطائي»: الأسئلة التي أخطأ فيها العضو لكل كتاب (على جهازه)، تُعاد حتى يجيب عنها صوابًا
+  const BK = () => (S.qbank = S.qbank || {}), bankOf = id => BK()[id] || [];
   async function vQuizzes(q, id) {
     const ix = (await getJ(IDX)) || { items: [] }, items = (ix.items || []).filter(x => x.n > 0 && B(x.b));
     if (!id) {
@@ -227,11 +229,12 @@ ${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></bo
        <div class="lvls">${[["easy","سهل","١٥ سؤالًا: معلومات صريحة واضحة، مع تلميح يعين على الجواب"],["mid","متوسط","٣٠ سؤالًا: فهم وربط وتعليل وتطبيق، مع تلميح عند الحاجة"],["hard","متقدم","٥٠ سؤالًا: مسائل دقيقة وترجيحات وأوجه استدلال، بلا مساعدة"]].map(([k,n,d])=>`<div class="lvl lv-${k}"><b>${n}</b><span>${d}</span></div>`).join("")}</div>
        <p class="mut">الأسئلة متنوعة: اختيار من متعدد، وصح أم خطأ، و«أكمل» للأحاديث والقواعد والتعريفات التي يحسن حفظها. كل سؤال تام السياق، ومعه بعد الإجابة تعليله وعبارة الكتاب ورقم صفحتها، ويتجدد الاختبار عند إعادته.</p>
        ${items.length ? [["dawah","كتب مشايخ الدعوة السلفية"],["turath","المكتبة العامة"]].map(([c,cn])=>{const L2=items.filter(x=>bc(B(x.b))===c);return L2.length?`<h3>${cn} <span class="mut">(${toAr(L2.length)})</span></h3><div class="newg">${L2.map(x => { const b = B(x.b); return `<section class="newc qzcard">${typeof SK!=="undefined"?`<a class="qzcv" href="#/quizzes/${esc(x.b)}" tabindex="-1" aria-hidden="true">${SK.thumb("quiz", b.setTitle || b.title, A_(b))}</a>`:""}<div><h3>${esc(b.setTitle && b.vol ? b.setTitle + " — " + b.title.replace(b.setTitle,"").replace(/^\s*[—-]\s*/,"") : b.title)}</h3><span class="mut">${esc(A_(b))} • ${typeof SK!=="undefined"?SK.cnt(x.n,"سؤال"):toAr(x.n)+" سؤالًا"}</span><div class="chips" style="margin-top:8px">${Object.keys(LV).filter(l => (x.lv || {})[l]).map(l => `<a class="chip" href="#/quizzes/${esc(x.b)}?l=${l}">${LV[l]} (${toAr(x.lv[l])})</a>`).join("")}</div>${typeof SK!=="undefined"?`<button class="btn s qzdlb" data-skdl="quiz" data-id="${esc(x.b)}">⬇ تحميل بكل الصيغ</button>`:""}</div></section>`; }).join("")}</div>`:""}).join("")+'<p class="mut">كل سؤال أُعدّ من نص الكتاب تامّ السياق، وراجعه مدقق ثانٍ فحذف الغامض والمبتور وما له أكثر من جواب، ومعه بعد الإجابة تعليله وعبارة الكتاب ورقم صفحتها.</p>' : '<div class="note">تُعدّ الآن اختبارات محرَّرة لكتب المكتبة (سهل ١٥ سؤالًا، ومتوسط ٣٠، ومتقدم ٥٠)، تُكتب بأسئلة تامة السياق واختيارات صحيحة المعنى، ويراجعها مدقق ثانٍ قبل نشرها؛ وتظهر هنا تباعًا كتابًا بعد كتاب. ولأسئلة الكتب بأجوبتها كما وردت فيها: <a href="#/qa">سؤال وجواب من الكتب</a>.</div>'}
+       ${Object.keys(BK()).filter(k => B(k) && bankOf(k).length).length ? `<h3>🔁 بنك أخطائي</h3><p class="mut">الأسئلة التي أخطأت فيها تُحفظ على جهازك وتُعاد حتى تجيب عنها صوابًا؛ فهي أنفع ما تراجعه.</p><div class="chips">${Object.keys(BK()).filter(k => B(k) && bankOf(k).length).map(k => `<a class="chip" href="#/quizzes/${esc(k)}?l=wrong">${esc(B(k).title)} (${toAr(bankOf(k).length)})</a>`).join("")}</div>` : ""}
        ${mine.length ? `<h3>نتائجي السابقة</h3>${mine.map(m => { const b = B(m.b); return `<div class="bk"><b>${esc(b ? b.title : m.b)} — ${LV[m.l] || ""}</b><span>${toAr(m.s)} من ${toAr(m.n)} • ${esc(m.at)}</span> <a class="btn s" href="#/quizzes/${esc(m.b)}?l=${m.l}">إعادة</a></div>`; }).join("")}<button class="btn s" data-act="qzclear">مسح نتائجي من هذا الجهاز</button>` : ""}`);
     }
-    const b = B(id), d = await getJ(QF(id)), l = LV[q.l] ? q.l : "easy";
+    const b = B(id), d = await getJ(QF(id)), l = LV[q.l] || q.l === "wrong" ? q.l : "easy";
     // عدد الأسئلة بحسب المستوى، مع موازنة الأنواع (لا يطغى نوع على غيره)
-    const pool = shuffle(((d && d.qs) || []).filter(x => x.ok && x.lvl === l)), want = QN[l], by = { mcq: [], tf: [], cloze: [] };
+    const wb = new Set(bankOf(id)), pool = shuffle(((d && d.qs) || []).filter(x => x.ok && (l === "wrong" ? wb.has(x.q) : x.lvl === l))), want = l === "wrong" ? pool.length : QN[l], by = { mcq: [], tf: [], cloze: [] };
     pool.forEach(x => (by[x.type] || (by[x.type] = [])).push(x));
     const share = { mcq: .5, tf: .3, cloze: .2 }, qs = [];
     Object.keys(share).forEach(t => qs.push(...(by[t] || []).splice(0, Math.round(want * share[t]))));
@@ -239,8 +242,9 @@ ${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></bo
     qs.splice(want); const qs2 = shuffle(qs).map(x => x.type === "mcq" && Array.isArray(x.opts) ? Object.assign({}, x, { opts: shuffle(x.opts) }) : x); qs.length = 0; qs.push(...qs2);  // ترتيب الخيارات عشوائي في كل زيارة (لا تكون الإجابة الصحيحة أولًا دائمًا)
     if (!b || !qs.length) return view(`<p><a href="#/quizzes">اختبارات الكتب</a> ›</p><div class="note">أسئلة هذا الكتاب قيد الإعداد: تُعدّ له اختبارات محرَّرة متدرجة تامة السياق، تُراجَع مرة ثانية قبل نشرها، وتظهر هنا قريبًا.</div>`);
     CUR = { b: id, l, qs };
-    view(`<p><a href="#/quizzes">اختبارات الكتب</a> › ${esc(b.title)}</p><h2>اختبار: ${esc(b.title)} <span class="mut">— ${LV[l]} (${toAr(qs.length)} سؤالًا)</span></h2><div class="row">${typeof prBtn==="function"?prBtn("اختبارات"):""}</div>
-     <nav class="chips">${Object.keys(LV).map(k => `<a class="chip${k === l ? " x" : ""}" href="#/quizzes/${esc(id)}?l=${k}">${LV[k]} — ${toAr(QN[k])} سؤالًا</a>`).join("")}</nav>${qs.length < QN[l] ? `<p class="mut">المتاح الآن في هذا المستوى ${toAr(qs.length)} سؤالًا، ويكتمل العدد بعد إعداد الأسئلة المحرَّرة للكتاب.</p>` : ""}
+    view(`<p><a href="#/quizzes">اختبارات الكتب</a> › ${esc(b.title)}</p><h2>اختبار: ${esc(b.title)} <span class="mut">— ${l === "wrong" ? "مراجعة أخطائي" : LV[l]} (${typeof SK !== "undefined" ? SK.cnt(qs.length, "سؤال") : toAr(qs.length) + " سؤالًا"})</span></h2><div class="row">${typeof prBtn==="function"?prBtn("اختبارات"):""}</div>
+     <nav class="chips">${Object.keys(LV).map(k => `<a class="chip${k === l ? " x" : ""}" href="#/quizzes/${esc(id)}?l=${k}">${LV[k]} — ${toAr(QN[k])} سؤالًا</a>`).join("")}${bankOf(id).length ? `<a class="chip qzbankc${l === "wrong" ? " x" : ""}" href="#/quizzes/${esc(id)}?l=wrong">🔁 بنك أخطائي (${toAr(bankOf(id).length)})</a>` : ""}</nav>
+     <div class="qzprog" aria-live="polite"><span><i style="width:0"></i></span><b>أجبت عن ٠ من ${toAr(qs.length)}</b></div>${l !== "wrong" && qs.length < QN[l] ? `<p class="mut">المتاح الآن في هذا المستوى ${toAr(qs.length)} سؤالًا، ويكتمل العدد بعد إعداد الأسئلة المحرَّرة للكتاب.</p>` : ""}
      <form data-form="qzrun" class="qz">${qs.map((x, i) => `<fieldset class="qq" data-i="${i}"><legend><b>${toAr(i + 1)}.</b> <span class="mut">${TY[x.type]}</span></legend><p class="qt">${esc(x.q)}</p>
       ${x.type === "mcq" ? x.opts.map(o => `<label class="inl qo"><input type="radio" name="a${i}" value="${esc(o)}" required> ${esc(o)}</label>`).join("") : x.type === "tf" ? ["صح", "خطأ"].map(o => `<label class="inl qo"><input type="radio" name="a${i}" value="${o}" required> ${o}</label>`).join("") : `<input name="a${i}" required placeholder="اكتب الكلمة الناقصة" autocomplete="off">`}
       ${l !== "hard" ? `<details class="qh"><summary>💡 تلميح</summary>${x.h ? `<p>${esc(x.h)}</p>` : ""}<p class="mut">${x.h ? "وللاستزادة" : "راجع"} <a href="#/book/${esc(id)}/${x.p}" target="_blank">الصفحة ${toAr(x.p)} من الكتاب</a>.</p></details>` : ""}<div class="qr" hidden></div></fieldset>`).join("")}
@@ -265,7 +269,14 @@ ${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></bo
       <button class="chip" data-act="qzout" data-k="all" data-f="pdf">📄 الأسئلة بإجاباتي PDF</button><button class="chip" data-act="qzout" data-k="all" data-f="png">🖼️ الأسئلة بإجاباتي صورًا</button></div></div>
       <a class="btn" href="#/quizzes/${esc(CUR.b)}?l=${CUR.l}&r=${Date.now()}">اختبار جديد</a> <a class="btn" href="#/quizzes">كل الاختبارات</a>`;
     Object.assign(CUR, { s, n, pc, fb, at: today() });
-    R().push({ b: CUR.b, l: CUR.l, s, n, at: today() }); if (S.qres.length > 100) S.qres = S.qres.slice(-100); saveS(); try { if (typeof CERT !== "undefined") CERT.quizDone(CUR); } catch (e) { }
+    // تحديث بنك الأخطاء: يُضاف الخطأ ويُحذف ما صار صوابًا
+    const bank = new Set(bankOf(CUR.b)); CUR.qs.forEach((x, i) => CUR.ans[i].ok ? bank.delete(x.q) : bank.add(x.q)); BK()[CUR.b] = [...bank].slice(-200); if (!bank.size) delete BK()[CUR.b];
+    // تحليل النتيجة: بحسب نوع السؤال، والصفحات التي تُراجع
+    const byT = {}; CUR.qs.forEach((x, i) => { const t = byT[x.type] || (byT[x.type] = [0, 0]); t[1]++; if (CUR.ans[i].ok) t[0]++; });
+    const wrongP = [...new Set(CUR.qs.filter((x, i) => !CUR.ans[i].ok).map(x => +x.p).filter(Boolean))].sort((a, b) => a - b);
+    $("#qzres").insertAdjacentHTML("afterbegin", `<div class="qzan"><div class="qzring" style="--p:${pc}"><b>${toAr(pc)}٪</b><small>${toAr(s)} / ${toAr(n)}</small></div><div class="qzbars">${Object.entries(byT).map(([t, [a, m]]) => `<div><span>${TY[t] || t}</span><i><em style="width:${Math.round(a * 100 / m)}%"></em></i><b>${toAr(a)}/${toAr(m)}</b></div>`).join("")}</div></div>
+      ${wrongP.length ? `<div class="qzrev"><b>📖 راجع هذه الصفحات من الكتاب:</b> ${wrongP.map(p => `<a href="#/book/${esc(CUR.b)}/${p}" target="_blank">ص ${toAr(p)}</a>`).join(" ")}</div><a class="btn p" href="#/quizzes/${esc(CUR.b)}?l=wrong&r=${Date.now()}">🔁 أعد الأسئلة التي أخطأت فيها (${toAr(bank.size)})</a> ` : `<div class="qzrev ok">✔ لا أخطاء${CUR.l === "wrong" ? "؛ أُفرغ بنك أخطائي لهذا الكتاب" : ""}. ${CUR.l !== "hard" && CUR.l !== "wrong" ? `<a href="#/quizzes/${esc(CUR.b)}?l=${CUR.l === "easy" ? "mid" : "hard"}">انتقل إلى المستوى الأعلى ←</a>` : ""}</div>`}`);
+    R().push({ b: CUR.b, l: CUR.l, s, n, at: today() }); if (S.qres.length > 100) S.qres = S.qres.slice(-100); saveS(); try { if (typeof CERT !== "undefined" && CUR.l !== "wrong") CERT.quizDone(CUR); } catch (e) { }
     f.querySelector(".savebar").hidden = true; $("#qzres").scrollIntoView({ behavior: "smooth" });
   }
 
@@ -376,5 +387,8 @@ ${rows}<div class="ft">اختبار ذاتي من مكتبة الدعوة الس
     else if (a === "qzadd") { const x = { id: "q" + Date.now().toString(36), type: "mcq", lvl: "easy", q: "", a: "", opts: [], p: 1, ok: false }; QD.qs.push(x); $("#qzlist").insertAdjacentHTML("beforeend", rowQ(x)); }
     else if (a === "qzdel") el.closest(".qzrow").remove();
   }, true);
+  // شريط التقدم أثناء الإجابة
+  document.addEventListener("input", e => { const f = e.target.closest && e.target.closest("[data-form=qzrun]"); if (!f) return; const n = f.querySelectorAll(".qq").length, d = [...f.querySelectorAll(".qq")].filter(fs => [...fs.querySelectorAll("input")].some(i => i.type === "radio" ? i.checked : i.value.trim())).length, pg = document.querySelector(".qzprog");
+    if (pg) { pg.querySelector("i").style.width = Math.round(d * 100 / Math.max(1, n)) + "%"; pg.querySelector("b").textContent = "أجبت عن " + toAr(d) + " من " + toAr(n); } });
   return { vSummary, vQuizzes, admin, abridge, draft, sections };
 })();
