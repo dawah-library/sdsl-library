@@ -86,8 +86,10 @@ def ocr_book(bid):
         meta["ocr_done"] = rm["ocr_done"]
         json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     n = int(meta["n"]); start = int(meta.get("ocr_done") or 0) + 1
+    dpi = os.environ.get("OCR_DPI", "300"); psm = os.environ.get("OCR_PSM", "4")
     rescan = start > n and meta.get("fixq") and meta.get("textLayer")
-    if start > n and not rescan:
+    reocr = start > n and not rescan and bool(meta.get("reocr"))
+    if start > n and not rescan and not reocr:
         print(bid, "مكتمل سلفًا"); return
     url = api_get("prep=" + bid)
     tmp = tempfile.mkdtemp()
@@ -103,6 +105,10 @@ def ocr_book(bid):
         print(bid, "fixq: إعادة معالجة", len(todo), "صفحة مشوهة من", n)
     else:
         todo = list(range(start, n + 1))
+    if reocr:
+        a, b = int(meta["reocr"][0]), int(meta["reocr"][1])
+        todo = list(range(max(1, a), min(n, b) + 1))
+        print(bid, "reocr: إعادة تحسين", len(todo), "صفحة —", dpi, "dpi، psm", psm)
     for i in range(0, len(todo), 50):
         chunk = todo[i:i + 50]
         keys = ["prep/%s/txt/p%04d.txt" % (bid, p) for p in chunk]
@@ -125,10 +131,10 @@ def ocr_book(bid):
                         txt = alt
             else:
                 prefix = os.path.join(tmp, "pg%06d" % p)
-                subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", dpi, "-gray", "-png", "-singlefile", pdf, prefix],
                                check=True, capture_output=True)
                 img = prefix + ".png"
-                r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
+                r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", psm], capture_output=True, text=True)
                 os.remove(img)
                 txt = (r.stdout or "").strip()
             put(urls["prep/%s/txt/p%04d.txt" % (bid, p)], txt.encode("utf-8"), "text/plain; charset=utf-8")
@@ -140,6 +146,9 @@ def ocr_book(bid):
             json.dumps(meta, ensure_ascii=False).encode(), "application/json")
         json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("== تقدم", bid, meta["ocr_done"], "/", n)
+    if reocr:
+        meta.pop("reocr", None)
+        json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("== اكتمل OCR:", bid)
 
 
