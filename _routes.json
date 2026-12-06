@@ -16,7 +16,6 @@
   "/pdf/*",
   "/prep-inbox/*",
   "/prep-queue/*",
-  "/scan-inbox/*",
   "/updates/*",
   "/vendor/*",
   "/vols/*",
@@ -100,6 +99,7 @@
   "/social.js",
   "/standards.js",
   "/stats.js",
+  "/story.js",
   "/style.css",
   "/sw.js",
   "/takhrij.js"
