@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""التحويل النصي المجاني المحلي (tesseract ara) لكتب مسار التجهيز prep/ — بلا Gemini ولا أي خدمة مدفوعة.
+
+لكل كتاب في prep-queue/<id>.json:
+  ١) ينزّل prep/<id>/book.pdf من R2 برابط مؤقت (GET /api/r2put?prep=<id> برمز OIDC)
+  ٢) يحوّل كل صفحة 300dpi رمادي ويمررها tesseract ara --psm 4
+  ٣) يرفع النص إلى prep/<id>/txt/pNNNN.txt ويحدّث prep/<id>/meta.json (ocr_done) كل 50 صفحة
+الاستئناف: يبدأ من meta.ocr_done + 1.
+
+--plan    يطبع JSON بمعرّفات prep-queue
+--one <id>
+"""
+import json, os, subprocess, sys, tempfile, urllib.request, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QUEUE = os.path.join(ROOT, "prep-queue")
+SITE = os.environ.get("SITE_URL", "https://dawahlibrary.org").rstrip("/")
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 sdsl-bot"}
+os.environ["OMP_THREAD_LIMIT"] = "1"
+
+
+def oidc_token():
+    u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+    r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    return json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+
+
+def api_get(qs):
+    r = urllib.request.Request(SITE + "/api/r2put?" + qs, headers={"authorization": "Bearer " + oidc_token(), **UA})
+    return json.loads(urllib.request.urlopen(r, timeout=60).read())["url"]
+
+
+def api_post(keys):
+    out = {}
+    for i in range(0, len(keys), 200):
+        body = json.dumps({"keys": keys[i:i + 200]}).encode()
+        r = urllib.request.Request(SITE + "/api/r2put", data=body, method="POST",
+                                   headers={"content-type": "application/json", "authorization": "Bearer " + oidc_token(), **UA})
+        out.update(json.loads(urllib.request.urlopen(r, timeout=60).read())["urls"])
+    return out
+
+
+def put(url, data, ctype):
+    for t in range(4):
+        try:
+            urllib.request.urlopen(urllib.request.Request(url, data=data, method="PUT", headers={"Content-Type": ctype, **UA}), timeout=300).read()
+            return
+        except Exception as e:
+            if t == 3:
+                raise
+            print("  إعادة رفع", e); time.sleep(3 * (t + 1))
+
+
+def ocr_book(bid):
+    meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+    n = int(meta["n"]); start = int(meta.get("ocr_done") or 0) + 1
+    if start > n:
+        print(bid, "مكتمل سلفًا"); return
+    url = api_get("prep=" + bid)
+    tmp = tempfile.mkdtemp()
+    pdf = os.path.join(tmp, "book.pdf")
+    print("تنزيل", bid, meta.get("title"), n, "صفحة، البدء من", start)
+    urllib.request.urlretrieve(url, pdf)
+    todo = list(range(start, n + 1))
+    for i in range(0, len(todo), 50):
+        chunk = todo[i:i + 50]
+        keys = ["prep/%s/txt/p%04d.txt" % (bid, p) for p in chunk]
+        urls = api_post(keys)
+        for p in chunk:
+            prefix = os.path.join(tmp, "pg%06d" % p)
+            subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                           check=True, capture_output=True)
+            img = prefix + ".png"
+            r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
+            os.remove(img)
+            txt = (r.stdout or "").strip()
+            put(urls["prep/%s/txt/p%04d.txt" % (bid, p)], txt.encode("utf-8"), "text/plain; charset=utf-8")
+            meta["ocr_done"] = p
+            if p % 10 == 0:
+                print("  صفحة", p, "/", n)
+        put(api_post(["prep/%s/meta.json" % bid])["prep/%s/meta.json" % bid],
+            json.dumps(meta, ensure_ascii=False).encode(), "application/json")
+        json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("== تقدم", bid, meta["ocr_done"], "/", n)
+    print("== اكتمل OCR:", bid)
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] == "--plan":
+        ids = []
+        if os.path.isdir(QUEUE):
+            for f in sorted(os.listdir(QUEUE)):
+                if f.endswith(".json"):
+                    m = json.load(open(os.path.join(QUEUE, f), encoding="utf-8"))
+                    if int(m.get("ocr_done") or 0) < int(m.get("n") or 0):
+                        ids.append(f[:-5])
+        print(json.dumps(ids, ensure_ascii=False))
+        return
+    if args[:1] == ["--one"]:
+        ocr_book(args[1])
+        return
+    for f in sorted(os.listdir(QUEUE)):
+        if f.endswith(".json"):
+            ocr_book(f[:-5])
+
+
+if __name__ == "__main__":
+    main()
