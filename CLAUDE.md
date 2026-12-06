@@ -32,3 +32,17 @@
 - الموسوعة الفقهية المقارنة وسائر الموسوعات بالمنهج الموسع (منجز، طلب المدير ٢٧ نوفمبر): tools/mawsua_fiqh.py، tools/mawsua_disc.py، data/mawsua/_fiqh.json، _disc.json، ق-١٤، docs/mawsua.md؛ التحديث المحافظ (.new.json بسجل chg) لكل الموسوعات.
 - استوديو القوالب الحديثة للفيديو (منجز ٥ ديسمبر، طلب المدير): motionkit.js (المعاينة = التصيير)، tools/motion-render.js، tools/motion-video.py، motion-studio.yml، تبويب «✨ القوالب الحديثة» في #/videos/studio؛ ومهارات الفيديو في .claude/skills (ابدأ بـ video-director ثم production-types) — docs/motion-studio.md، ق-١٧. ومدخل الاستوديو «🎬 إنتاج جديد» (vstudio.js): عشرة أنواع مربوطة بالكتب والمقالات والكتب الصوتية وبنك القبسات.
 - مهارات Matt Pocock الهندسية (٦ ديسمبر، طلب المدير): ٢٧ مهارة في .claude/skills (tdd، diagnosing-bugs، code-review، grill-me، to-spec…) — .claude/skills/README-mattpocock.md.
+
+## Agent skills
+
+### Issue tracker
+
+المهام والمواصفات في لوحة `tools/agents/BOARD.md` لا في GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+أدوار الفرز الخمسة مربوطة بحالات عمود «الحالة» في اللوحة (متاحة، ⛔ تنتظر المدير…). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+سياق واحد (single-context): `GLOSSARY.md` في الجذر، والقرارات في `DECISIONS.md` بدل `docs/adr/`. See `docs/agents/domain.md`.
