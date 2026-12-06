@@ -15,6 +15,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "tashjir")
 from gkeys import keys as _gkeys, Pool as _Pool  # noqa: E402  خدمات الكتب تبدأ بالمفاتيح المحجوزة لها (tools/gkeys.py)
 KEYS = _gkeys(_o.environ.get("TJ_KEY_ROLE", "study"))  # sharh/tala/request: حصة الأداة اليومية (tools/gkeys.py)
+if _o.environ.get("GEMINI_SINGLE") == "1":  # وضع الاستعادة: بوابات الأدوات على T.KEYS تبقى صادقة (مفتاح واحد موجود)، والطلب نفسه لا يمر إلا عبر gemguard بلا تدوير
+    _k1 = _o.environ.get("GEMINI_API_KEY", "").strip()
+    KEYS = [_k1] if _k1 else []
 POOL = _Pool(KEYS)
 MODEL = os.environ.get("TJ_MODEL", "gemini-flash-latest")
 DIAC = re.compile(r"[ً-ْٰـ]")
