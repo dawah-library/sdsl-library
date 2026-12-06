@@ -203,6 +203,47 @@ def main():
                 print(txt[:2500])
         print("== grep:", bid, "—", hits, "صفحة مطابقة من", n)
         return
+    if args[:1] == ["--export"]:
+        # تجميع نص الكتاب كاملًا في ملف واحد بعلامات الصفحات — لتسليم المراجع المحوّلة (تُرفع كمخرَج مهمة)
+        bid = args[1]
+        meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        n = int(meta["n"]); got = 0
+        out = open("export-%s.txt" % bid, "w", encoding="utf-8")
+        for pg in range(1, n + 1):
+            try:
+                url = api_get("prept=%s:%d" % (bid, pg))
+                r = urllib.request.Request(url, headers=UA)
+                txt = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
+            except Exception:
+                continue
+            got += 1
+            out.write("\n===== %s | صفحة %d =====\n" % (bid, pg))
+            out.write(txt)
+        out.close()
+        print("== export:", bid, "—", got, "صفحة من", n)
+        return
+    if args[:1] == ["--rmprep"]:
+        # حذف كتاب من مخزن prep الخاص (book.pdf + meta.json + صفحات النص) — بأمر المالك
+        bid = args[1]
+        meta = {}
+        try:
+            meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        except Exception:
+            pass
+        n = int(meta.get("n") or 0)
+        body = json.dumps({"prep": bid, "pages": n}).encode()
+        req = urllib.request.Request(SITE + "/api/r2put?prep=%s&pages=%d" % (bid, n), method="DELETE",
+                                     headers={"authorization": "Bearer " + oidc_token(), **UA})
+        urls = json.loads(urllib.request.urlopen(req, timeout=60).read())["urls"]
+        ok = 0
+        for k, u in urls.items():
+            try:
+                urllib.request.urlopen(urllib.request.Request(u, method="DELETE", headers=UA), timeout=60).read()
+                ok += 1
+            except Exception as e:
+                print("  تعذر حذف", k, e)
+        print("== rmprep:", bid, "— حُذف", ok, "من", len(urls))
+        return
     if args[:1] == ["--one"]:
         ocr_book(args[1])
         return
