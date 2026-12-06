@@ -226,7 +226,8 @@ const ASKX = (() => {
   const cfg = async () => { if (CFG_) return CFG_; for (const u of [RAWGH + "data/ask-config.json?t=" + Math.floor(Date.now() / 120e3), "data/ask-config.json"]) { try { const r = await fetch(u); if (r.ok) return (CFG_ = await r.json()); } catch (e) { } } return (CFG_ = { features: {} }); };
   const perms = () => (typeof Cloud !== "undefined" && Cloud.perms) || [];
   const may = (c, f, p) => { const v = (c.features || {})[f] || "perm"; if (v === "off") return false; if (isAdmin()) return true; if (v === "all") return !!Auth.user; if (v === "staff") return false; return perms().includes(p); };
-  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form } }; if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src;  // اختيار العضو لمصادر الإجابة const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
+  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form } }; if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
+    const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
     if (sites.length || urls.length) body.web = { sites, urls }; const att = ATT; ATT = []; paint(); return { att, body }; }
   const paint = () => { const b = document.getElementById("axatt"); if (b) b.innerHTML = ATT.map((a, i) => `<span class="axchip">${/^image/.test(a.mime) ? `<img src="data:${a.mime};base64,${a.data}" alt="">` : "📄"} ${esc(a.name)} <button type="button" data-act="axrm" data-i="${i}" aria-label="إزالة">×</button></span>`).join(""); };
   const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
