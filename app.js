@@ -790,7 +790,7 @@ function markOf(mk,a,b){if(mk.lead&&a<mk.lead)return"ld";const x=mk.sp.find(x=>a
 /* الشرح «في الحاشية» (اختيار القارئ S.shm="fn" في كتب الشروح): يبقى المتن (أسطر «%% ») والعناوين في الصفحة بأرقام،
    وكلام الشارح بعده تحت المتن مرقّمًا بأرقامه (وما قبل أول متن تتمة شرح الصفحة السابقة)؛ والافتراضي ممزوج: المتن غامق والشرح بعده */
 const stFn=bk=>bk&&bk.st?S.shm!=="mix":S.shm==="fn"; // كتب الراية st: التقليدي افتراضيًا؛ سواها كما كانت
-function stripNote(t){return typeof t==="string"?t.replace(/^[ \t]*\[(?:رسم|صورة|شكل|جدول|لوحة|ختم|شعار|زخرفة|خريطة)\s*[:：][^\n]*\][ \t]*$\n?/gm,"").replace(/\[(?:رسم|صورة|شكل|جدول|لوحة|ختم|شعار|زخرفة|خريطة)\s*[:：][^\]\n]*\][ \t]*/g,""):t}
+function stripNote(t){return typeof t==="string"?t.replace(/^[ \t]*-*\s*NO\s+PAGE\s+NO\s*-*[ \t]*$\n?/gim,"").replace(/-*\s*NO\s+PAGE\s+NO\s*-*/gi," ").replace(/^[ \t]*\[(?:رسم|صورة|شكل|جدول|لوحة|ختم|شعار|زخرفة|خريطة)\s*[:：][^\n]*\][ \t]*$\n?/gm,"").replace(/\[(?:رسم|صورة|شكل|جدول|لوحة|ختم|شعار|زخرفة|خريطة)\s*[:：][^\]\n]*\][ \t]*/g,""):t}
 function pageHtml(text,h,uw,bk){text=stripNote(text);const o=pageHtmlX(text,h,uw,bk);return bk&&bk.st&&(bk.basl||/^%% /m.test(String(text||"")))?`<div class="stp ${stFn(bk)?"stf":"stm"}${bk.basl?" stb":""}">${o}</div>`:o}
 function pageHtmlX(text,h,uw,bk){const t0=String(text||"");if(bk&&bk.st&&bk.basl)return pageHtml0(text,h,uw,bk);if(!stFn(bk)||!/^%% /m.test(t0))return pageHtml0(text,h,uw,bk);
  const ci=t0.search(/^\s*_{4,}\s*$/m),body=ci>=0?t0.slice(0,ci):t0,fnp=ci>=0?t0.slice(ci):"",main=[],G=[[]];let n=0;
