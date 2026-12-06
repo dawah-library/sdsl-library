@@ -2910,3 +2910,7 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .sptools{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;width:100%;margin-top:8px}.sptools .chip{font-size:.85rem}
 .spmeth>summary .mut{display:block;font-size:.88rem;margin-top:2px}.spsteps{list-style:none;counter-reset:sps;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.spsteps li{counter-increment:sps;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.7}.spsteps li b{display:block;color:var(--ac);font-size:1.05rem}.spsteps li b::before{content:counter(sps,arabic-indic) ". "}
 .pathl li>div:first-child>small{display:block;margin-top:2px}
+
+/* أزرار التنقل المرسومة على صفحات الكراسة (الفهرس، خريطة القسم، السابق، التالي، التدريبات، المراجعة) */
+.kurpw{position:relative}.kurpw>img{display:block;width:100%}.kurlk{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:999px}.kurlk:hover{background:rgba(255,255,255,.18)}.kurlk:focus-visible{outline:3px solid #b88a2e;outline-offset:2px}
+.kurrc{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:4px 16px}.kurrc label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.kurrc input{margin-top:.35em;accent-color:var(--acc,#0f5c4d)}

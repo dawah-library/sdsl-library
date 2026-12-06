@@ -2126,6 +2126,7 @@ const PDFVIEW=(()=>{let el=null,inj=[];
    open('<div class="pvdoc">'+body+"</div>",t||"طباعة",'<button type="button" class="btn s p" id="pvprint">🖨 طباعة / حفظ PDF</button>');
    heads.forEach(c=>{document.head.appendChild(c);inj.push(c)});
    el.querySelector("#pvprint").onclick=()=>window.print();
+   el.querySelector(".pvbody").addEventListener("click",e=>{const a=e.target.closest("a[href^='#']");if(!a)return;const t=el.querySelector('[id="'+a.getAttribute("href").slice(1).replace(/"/g,"")+'"]');if(!t)return;e.preventDefault();e.stopPropagation();t.scrollIntoView({block:"start"})},true); // روابط داخلية (فهرس، السابق/التالي) تبقى في المستند ولا تغيّر صفحة الموقع
    el.querySelectorAll(".tjbar button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".tjbar button").forEach(x=>x.classList.remove("on"));b.classList.add("on");el.querySelectorAll(".tjgrp").forEach(g=>g.style.display=g.id===b.dataset.g?"":"none")})}}})();
 {const _ov=NAV.overlay;NAV.overlay=function(){if(document.getElementById("pdfview")){PDFVIEW.close(true);return true}return _ov()}}
 /* أي رابط ينتهي بملف PDF (كـ«فتح الملف كاملًا» في المصورات) يُفتح في العارض الداخلي بدل نافذة تُفقد الرجوع */
