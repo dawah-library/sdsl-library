@@ -3,12 +3,13 @@ name: الموسوعات العلمية المتخصصة
 # بعزو كل فقرة إلى موضعها؛ وكل مادة مسودة حتى تعتمدها الإدارة من #/mawsua. ينفّذ ما تضعه الإدارة في data/mawsua/_queue.json فقط.
 # يوميًّا: grow (النمو بالجديد من مصادر مشايخ الدعوة، واستكمال المخططات والمسائل) ثم الطابور. مفتاح الإيقاف: mawsua.
 on:
-  push:
-    branches: [main]
-    paths: ["data/mawsua/_queue.json"]
-  schedule:
-    - cron: "47 12 * * *"   # يكمل الطابور بعد تجدد الحصة
-    - cron: "47 21 * * *"   # جولة ثانية لما بقي من الحصة (تتوقف فورًا إن نفدت)
+  # التشغيل عند الإيداع والجولتان المجدولتان معطلة تحت قواعد استعادة Gemini (63170100: إطلاق يدوي فقط):
+  # push:
+  #   branches: [main]
+  #   paths: ["data/mawsua/_queue.json"]
+  # schedule:
+  #   - cron: "47 12 * * *"
+  #   - cron: "47 21 * * *"
   workflow_dispatch:
     inputs:
       args: { description: "اختياري: plan [k] | build <k> [n] (فارغ = الطابور)", required: false, default: "" }
@@ -18,7 +19,7 @@ permissions:
   models: read
   actions: write   # تشغيل النشر على Cloudflare بعد الجولة (إيداعات المهام الآلية لا تشغّله وحدها)
 concurrency:
-  group: mawsua
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة (63170100)
   cancel-in-progress: false
 jobs:
   gate:
@@ -41,28 +42,15 @@ jobs:
     timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: التحرير
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
-          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
-          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
-          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
-          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
-          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
-          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
-          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
-          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
-          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
-          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
-          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
-          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
-          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
-          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
-          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
+          GEMINI_DAILY_CAP: "20"
+          GEMINI_MIN_GAP: "8"
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap.json"  # عدّاد مشترك مع كل مسارات Gemini
           MAWSUA_MINUTES: "170"
         run: |
           # النمو التلقائي أولًا: الجديد من كتب مشايخ الدعوة ومقالاتهم وشروحهم يُطابَق بالمسائل، وما بقي من المخططات والمسائل يُطلب
@@ -75,8 +63,12 @@ jobs:
         if: always()
         run: |
           before=$(git rev-parse HEAD)
-          bash tools/git-save.sh "الموسوعات العلمية - جولة تحرير" data/mawsua
+          bash tools/git-save.sh "الموسوعات العلمية - جولة تحرير" data/mawsua tools/aigw-state
           # النشر التلقائي (طلب المدير، ٢١ نوفمبر): ما حُرِّر أو دُعِّم يظهر في الموقع فور الجولة
           if [ "$(git rev-parse HEAD)" != "$before" ]; then gh workflow run cf-deploy.yml -R "${{ github.repository }}" --ref main || echo "تعذر تشغيل النشر"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state
