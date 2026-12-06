@@ -93,12 +93,14 @@ function tjMixBoard(tree, id) {
 }
 // هبوط عميق على عنصر في الشجرة الحية مع وميضه — يستعمله زر tjfocus وروابط PDF الخارجية (focus=مسار) (66673024)
 function tjFocusPath(ps) {
-  const pth = String(ps || "").split(".").map(Number); if (!pth.length || isNaN(pth[0])) return; tjMode("ls");
-  const w = $("#tjwrap"), ul0 = w && w.querySelector(".tj"); if (!ul0) return;
+  const pth = String(ps || "").split(".").map(Number); if (!pth.length || isNaN(pth[0])) return false; tjMode("ls");
+  const w = $("#tjwrap"), ul0 = w && w.querySelector(".tj"); if (!ul0) return false;
   ul0.querySelectorAll("ul").forEach(u => u.hidden = false);
   let li = ul0.querySelector(":scope > li"); // الغصن الجذر (الكتاب)
   for (let i = 0; i < pth.length && li; i++) { const sub = li.querySelector(":scope > ul"); if (!sub) { li = null; break; } li = sub.querySelectorAll(":scope > li")[pth[i]]; }
-  if (li) { li.scrollIntoView({ block: "center", behavior: "smooth" }); const cd = li.querySelector(":scope > .tjcard"); if (cd) { cd.classList.remove("tjflash"); void cd.offsetWidth; cd.classList.add("tjflash"); } }
+  if (!li) return false;
+  li.scrollIntoView({ block: "center", behavior: "smooth" }); const cd = li.querySelector(":scope > .tjcard"); if (cd) { cd.classList.remove("tjflash"); void cd.offsetWidth; cd.classList.add("tjflash"); }
+  return true;
 }
 // التكبير والتصغير والسحب لكل الخرائط (ب7-39)
 // طريقة العرض: خريطة ذهنية (افتراضية على الشاشات العريضة) أو قائمة متدرجة (الجوال)؛ تُحفظ على الجهاز
@@ -178,7 +180,7 @@ async function vTashjir(q, id) {
   ${tjBar(m)}
   <div class="tjwrap" id="tjwrap"><ul class="tj">${tjNode(tree, 0, 0, id)}</ul></div>${tjTerms(m, id)}`);
   window.__tj = { m, tree, full, id, lvl, a, z }; tjZoom();
-  if (q.focus) setTimeout(() => tjFocusPath(q.focus), 90); // هبوط من رابط PDF على العنصر المطلوب (66673024)
+  if (q.focus) { let tr = 0; const ft = setInterval(() => { if (tjFocusPath(q.focus) || ++tr > 20) clearInterval(ft); }, 400); } // هبوط من رابط PDF على العنصر المطلوب، مع إعادة المحاولة حتى اكتمال تحميل الشجرة (66673024)
 }
 function tjAdminForm(L) {
   const ok = b => kindOf(b) === "book" && !b.demo && !VOL2(b) && (b.col || "dawah") !== "ithra", bs = lib.books.filter(b => ok(b) && bc(b) === "dawah"), bt = lib.books.filter(b => ok(b) && bc(b) === "turath").sort((x, y) => (y.upl ? 1 : 0) - (x.upl ? 1 : 0));
@@ -419,8 +421,16 @@ function tjPrintDoc(T, size, mode, noprint, lv, font) {
   let pages = [];
   const pre = roots.filter(r => !(r.c || []).length), main = roots.map((r, i) => [r, i]).filter(x => (x[0].c || []).length);
   const legend = `<div class="lg"><i style="background:#0f5c4d"></i>رأس الباب <i style="background:#1f5f70"></i>عنوان الباب <i style="background:#3c7a3b"></i>عنوان رئيسي <i style="background:#8a5a2b"></i>فرعي <i style="background:#6b4fa3"></i>مضمون ودليل</div>`;
-  pages.push(`<section class="pg cover"><h1>${AL(LIVE, esc(T.m.t))}</h1><p>${esc(T.m.a || "")}</p><h2>الخريطة العامة للكتاب</h2>${tjMapSvg({ t: T.m.t }, roots.map((r, i) => Object.assign({}, r, { t: code(i) + " · " + r.t })), pal, false, FF, (k, j) => bu(j))}<p class="plnote">هذا الملف تفاعلي: اضغط أي عنوان أو إطار أو رقم صفحة فيه ليفتح موضعه في ${esc(SITENAME)} — العناوين تهبط بك على العنصر نفسه في الشجرة الحية، وأرقام الصفحات تفتح نص الكتاب.</p><p class="ft">${AL(LIVE, esc(SITENAME))} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
-  if (!slides) pages.push(`<section class="pg"><h2>فهرس الأبواب</h2><table class="idx"><tr><th>الرمز</th><th>الفرع</th><th>صفحات الكتاب</th></tr>${roots.map((r, i) => `<tr><td><b style="color:${pal(i)}">${AL(bu(i), code(i))}</b></td><td>${AL(bu(i), esc(r.t))}</td><td>${AL(bkurl(r), pgr(r))}</td></tr>`).join("")}</table><p class="mut">كل صف في الفهرس رابط يفتح فرعه في النسخة التفاعلية، ورقم الصفحة يفتح نص الكتاب، ورمز QR في رأس الصفحات يفتح الفرع من المطبوع الورقي.</p><p class="ft">${AL(LIVE, esc(SITENAME))} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
+  // تقسيم الخرائط الطويلة إلى مقاطع بارتفاع صفحة حتى لا تُقطع بطاقة بين صفحتين (مراجعة ٦ ديسمبر)
+  const cardH = (k, subs) => 56 + (subs ? Math.min(5, (k.c || []).filter(x => !x.g).length) * 28 + ((k.c || []).filter(x => !x.g).length > 5 ? 26 : 0) : 0) + (tjLines(k.t, 24).length - 1) * 30;
+  const colMax2 = hs => { if (!hs.length) return 0; const n = Math.ceil(hs.length / 2), c1 = hs.slice(0, n).reduce((a, x) => a + x, 0) + (n - 1) * 16, c2 = hs.slice(n).reduce((a, x) => a + x, 0) + Math.max(0, hs.length - n - 1) * 16; return Math.max(c1, c2); };
+  const mapChunks = (kids, subs, cap) => { const out = []; let cur = []; kids.forEach(k => { const t = [...cur, k]; if (cur.length && colMax2(t.map(x => cardH(x, subs))) > cap) { out.push(cur); cur = [k]; } else cur = t; }); if (cur.length) out.push(cur); return out; };
+  // كتاب ذو جذر واحد («فصول أخرى» مثلًا): الخريطة العامة والفهرس يعرضان فصوله الحقيقية لا الجذر الواحد
+  const single = roots.length === 1, covKids = single ? (roots[0].c || []).filter(x => !x.g) : roots;
+  pages.push(`<section class="pg cover"><h1>${AL(LIVE, esc(T.m.t))}</h1><p>${esc(T.m.a || "")}</p><h2>الخريطة العامة للكتاب</h2>${single && covKids.length ? mapChunks(covKids, false, 900).map(g => `<div class="keep">${tjMapSvg({ t: T.m.t }, g, pal, false, FF, nurl)}</div>`).join("") : tjMapSvg({ t: T.m.t }, roots.map((r, i) => Object.assign({}, r, { t: code(i) + " · " + r.t })), pal, false, FF, (k, j) => bu(j))}<p class="plnote">هذا الملف تفاعلي: اضغط أي عنوان أو إطار أو رقم صفحة فيه ليفتح موضعه في ${esc(SITENAME)} — العناوين تهبط بك على العنصر نفسه في الشجرة الحية، وأرقام الصفحات تفتح نص الكتاب.</p><p class="ft">${AL(LIVE, esc(SITENAME))} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
+  if (!slides) pages.push(single && covKids.length
+    ? `<section class="pg"><h2>فهرس فصول الكتاب</h2><table class="idx"><thead><tr><th>الرمز</th><th>الفصل</th><th>صفحات الكتاب</th></tr></thead><tbody>${covKids.map((f, j) => `<tr><td><b style="color:${pal(0)}">${AL(nurl(f), toAr(j + 1))}</b></td><td>${AL(nurl(f), esc(f.t))}</td><td>${AL(bkurl(f), pgr(f))}</td></tr>`).join("")}</tbody></table><p class="mut">كل صف في الفهرس رابط يهبط على الفصل نفسه في النسخة التفاعلية، ورقم الصفحة يفتح نص الكتاب.</p><p class="ft">${AL(LIVE, esc(SITENAME))} — تشجير آلي حتمي من عناوين الكتاب</p></section>`
+    : `<section class="pg"><h2>فهرس الأبواب</h2><table class="idx"><thead><tr><th>الرمز</th><th>الفرع</th><th>صفحات الكتاب</th></tr></thead><tbody>${roots.map((r, i) => `<tr><td><b style="color:${pal(i)}">${AL(bu(i), code(i))}</b></td><td>${AL(bu(i), esc(r.t))}</td><td>${AL(bkurl(r), pgr(r))}</td></tr>`).join("")}</tbody></table><p class="mut">كل صف في الفهرس رابط يفتح فرعه في النسخة التفاعلية، ورقم الصفحة يفتح نص الكتاب، ورمز QR في رأس الصفحات يفتح الفرع من المطبوع الورقي.</p><p class="ft">${AL(LIVE, esc(SITENAME))} — تشجير آلي حتمي من عناوين الكتاب</p></section>`);
   const radPages = (r, i) => {
     { const ks = (r.c || []).filter(x => !x.g), gs = paginateKids(ks, true); let off = 0;
       gs.forEach((g, gi) => { pages.push(`<section class="pg"${gi === 0 ? ` id="r${i}"` : ""}>${gi === 0 ? qrb(i) : ""}<h2 style="color:${pal(i)};margin:0">${AL(bu(i), code(i) + " · " + esc(r.t))}${gi ? ` <small>(تابع ${toAr(gi + 1)}/${toAr(gs.length)})</small>` : ""}</h2><p class="pgnum">${AL(bkurl(r), pgr(r))}${gs.length > 1 ? ` • الفصول ${toAr(off + 1)}–${toAr(off + g.length)} من ${toAr(ks.length)}` : ""}</p>${tjMapSvgCircle(r, g, j => pal(i), true, off, FF, nurl)}<p class="ft">${AL(LIVE, esc(T.m.t))} • خريطة الباب</p></section>`); off += g.length; }); }
@@ -440,7 +450,7 @@ function tjPrintDoc(T, size, mode, noprint, lv, font) {
   const igPages = (r, i) => { const fs = (r.c || []).filter(x => !x.g), col = pal(i);
     for (let k = 0; k < Math.max(1, fs.length); k += 4) { const pt = fs.slice(k, k + 4);
       pages.push(`<section class="pg ig" id="r${i}">${k === 0 ? qrb(i) : ""}<div class="igband" style="background:linear-gradient(135deg,${col},${TJP.lv[0]})"><h1>${AL(bu(i), code(i) + " · " + esc(r.t))}</h1><small>${AL(bkurl(r), pgr(r))}${fs.length > 4 ? " • الفصول " + toAr(k + 1) + "–" + toAr(Math.min(k + 4, fs.length)) + " من " + toAr(fs.length) : ""}</small></div><div class="igt">${pt.map((f, j) => `<div class="igitem"><span class="ign" style="--c:${col}">${toAr(k + j + 1)}</span><div class="igcard" style="border-color:${col};background:${col}14"><h3>${IGIC[(k + j) % IGIC.length]} ${AL(nurl(f), esc(f.t))} <small>${AL(bkurl(f), pgr(f))}</small></h3>${f.q ? `<p class="ct">«${esc(tjShort(f.q, 150))}»</p>` : ""}<ul>${(f.c || []).filter(x => !x.g).slice(0, 4).map(z => `<li>${AL(bkurl(z) || nurl(z), esc(tjShort(z.t, 42)))}</li>`).join("")}</ul></div></div>`).join("")}</div><p class="ft">${AL(LIVE, esc(T.m.t))} • اللوحة البيانية</p></section>`); } };
-  const lsPage = (r, i) => pages.push(`<section class="pg flow" id="r${i}" style="--bc:${pal(i)}"><table class="wrap"><thead><tr><td>${qrh(i, r)}</td></tr></thead><tbody><tr><td><div class="band" style="background:${pal(i)}"><h1>${AL(bu(i), code(i) + " · " + esc(r.t))}</h1><small>${AL(bkurl(r), pgr(r))}</small></div>${legend}${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}${tjMapSvg(r, (r.c || []).filter(x => !x.g), () => pal(i), true, FF, nurl)}${(() => { let k = 0; return (r.c || []).map(c => c.g ? body(c, 1, "") : body(c, 1, toAr(++k))).join(""); })()}<p class="ft">${AL(LIVE, esc(T.m.t))}</p></td></tr></tbody></table></section>`);
+  const lsPage = (r, i) => pages.push(`<section class="pg flow" id="r${i}" style="--bc:${pal(i)}"><table class="wrap"><thead><tr><td>${qrh(i, r)}</td></tr></thead><tbody><tr><td><div class="band" style="background:${pal(i)}"><h1>${AL(bu(i), code(i) + " · " + esc(r.t))}</h1><small>${AL(bkurl(r), pgr(r))}</small></div>${legend}${r.q ? `<p class="ct">«${esc(r.q)}»</p>` : ""}${mapChunks((r.c || []).filter(x => !x.g), true, 1150).map(g => `<div class="keep">${tjMapSvg(r, g, () => pal(i), true, FF, nurl)}</div>`).join("")}${(() => { let k = 0; return (r.c || []).map(c => c.g ? body(c, 1, "") : body(c, 1, toAr(++k))).join(""); })()}<p class="ft">${AL(LIVE, esc(T.m.t))}</p></td></tr></tbody></table></section>`);
   if (mode === "rad") {
     main.forEach(([r, i]) => radPages(r, i));
   } else if (mode === "mm") {
