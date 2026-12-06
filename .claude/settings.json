@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/dawah-library/sdsl-library/pulls/*/merge*)",
+      "Bash(gh api -X POST repos/dawah-library/sdsl-library/actions/workflows/*/dispatches*)"
+    ]
+  }
+}
