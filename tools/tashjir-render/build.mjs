@@ -1,9 +1,11 @@
 import fs from 'fs';import puppeteer from 'puppeteer-core';
 import {CSS,treePages,radialPages} from './styles.mjs';
 import {CSSP,CSSI,outlineUnits,outlineHead,infoUnits} from './styles2.mjs';
-import {AR,esc} from './common.mjs';
-const [,, jsonPath, style, out, title, book, foot]=process.argv;
+import {AR,esc,setTashjirId} from './common.mjs';
+const [,, jsonPath, style, out, title, book, foot, bid]=process.argv;
 const tree=JSON.parse(fs.readFileSync(jsonPath,'utf8'));
+setTashjirId(bid||'');
+(function P(n,path){n._path=path;(n.c||[]).forEach((c,i)=>P(c,path===''?''+i:path+'.'+i))})(tree,'');
 const meta={title,book,foot:foot||'عناوين العقد تحريرية مختصرة، والنص بين « » حرفي من الكتاب بصفحته'};
 const css=CSS+CSSP+CSSI;
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
