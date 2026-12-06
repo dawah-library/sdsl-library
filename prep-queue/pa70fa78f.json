@@ -7,6 +7,7 @@
  "source": "نسخة مصورة ذات طبقة نص",
  "n": 784,
  "id": "pa70fa78f",
- "ocr_done": 784,
- "textLayer": true
+ "ocr_done": 0,
+ "textLayer": true,
+ "fixq": true
 }
