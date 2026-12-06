@@ -47,6 +47,12 @@ module.exports = async (req, res) => {
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(prm)) return out(400, { message: "bad id" });
       return out(200, { url: presignGet("prep/" + prm + "/meta.json", 900) });
     }
+    const prt = new URL(req.url, "http://x").searchParams.get("prept") || "";
+    if (prt) {  // صفحة نص واحدة من مسار التجهيز (prep/<id>/txt/pNNNN.txt) للمعاينة والتدقيق — بصيغة <id>:NNNN
+      const mm = /^([A-Za-z0-9_-]{1,80}):(\d{1,5})$/.exec(prt);
+      if (!mm) return out(400, { message: "bad ref" });
+      return out(200, { url: presignGet("prep/" + mm[1] + "/txt/p" + mm[2].padStart(4, "0") + ".txt", 900) });
+    }
     const rf = new URL(req.url, "http://x").searchParams.get("rf") || "";
     if (rf) {  // نسخة الملف المؤرشفة في R2 (inbox-archive/<الاسم>): تنزيل بلا رسوم نقل، للمهام أولًا
       if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg))$/.test(rf)) return out(400, { message: "bad name" });
