@@ -1,19 +1,14 @@
 {
  "items": [
   {
-   "k": "tafsir",
-   "do": "build",
-   "n": 1
-  },
-  {
    "k": "quran",
    "do": "build",
-   "n": 4
+   "n": 3
   },
   {
    "k": "fikr",
    "do": "build",
-   "n": 20
+   "n": 15
   },
   {
    "k": "dawa",
@@ -23,12 +18,12 @@
   {
    "k": "lugha",
    "do": "build",
-   "n": 40
+   "n": 39
   },
   {
    "k": "tarikh",
    "do": "build",
-   "n": 40
+   "n": 37
   },
   {
    "k": "adab",
@@ -1702,6 +1697,16 @@
     "nawawiburhami-v14"
    ],
    "grow": "2026-12-04"
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "fiqh",
+   "do": "build",
+   "n": 40
   }
  ]
 }

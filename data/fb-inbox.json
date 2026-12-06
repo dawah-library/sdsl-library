@@ -64,6 +64,14 @@
    "at": "2026-12-05T19:27:13.558Z"
   },
   {
+   "src": "fb-drmdanalnjdy",
+   "k": "p90711824434592",
+   "u": "https://www.facebook.com/d.rmdan.alnjdy/posts/pfbid0H6Y8Wu9N86ssThPWgFhCT6nc5LE1xx1ncwcTrysdJkRvSxPhMKUuzCd9NhdKdYnMl",
+   "t": 1796494393,
+   "text": "اتشرف بصحبتكم أتم الله لنا العمرة والحج",
+   "at": "2026-12-06T10:17:20.132Z"
+  },
+  {
    "src": "fb-dashrfalshryf",
    "k": "p42068936097882",
    "u": "https://www.facebook.com/d.ashrf.alshryf/posts/pfbid02ahYMTBd6BGpzbdY32tSyfTW3GRhdm1btFGzjDKFz2P6oPEgxsANquvDRe7KG2EzCl",
@@ -2207,7 +2215,7 @@
    "at": "2026-12-05T05:08:08.815Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 0
+   "wn": 1
   },
   "fb-ahmdalshryf927085": {
    "at": "2026-12-06T05:52:51.979Z",
@@ -2236,19 +2244,18 @@
    "wn": 0
   },
   "fb-ayhabshahyn79828": {
-   "at": "2026-12-04T22:35:41.197Z",
-   "n": 1,
+   "at": "2026-12-06T10:17:02.837Z",
+   "n": 0,
    "lastNew": "2026-11-26T06:28:31.495Z",
    "lastSeen": "2026-12-04T22:35:41.197Z",
-   "wn": 1,
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "wn": 0
   },
   "fb-drmdanalnjdy": {
-   "at": "2026-12-04T22:35:58.397Z",
+   "at": "2026-12-06T10:17:20.132Z",
    "n": 1,
    "wn": 0,
-   "lastNew": "2026-12-03T05:32:03.498Z",
-   "lastSeen": "2026-12-04T22:35:58.397Z"
+   "lastNew": "2026-12-06T10:17:20.132Z",
+   "lastSeen": "2026-12-06T10:17:20.132Z"
   },
   "fb-mhmwdbdalhmydalsqlany": {
    "at": "2026-12-05T10:39:03.923Z",
@@ -2315,12 +2322,13 @@
    "lastSeen": "2026-12-05T12:25:09.945Z"
   }
  },
- "wall": "2026-12-06T07:39:14.488Z",
+ "wall": "2026-12-06T10:17:36.310Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
   "fb-abdelghaffartaha3",
   "fb-engahmedtaherme",
+  "fb-abwhatmlabdaltwab",
   "fb-drelsayedabdelhady7",
   "fb-waellramadan",
   "fb-ahmedgameel754",
@@ -2329,6 +2337,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-06T07:39:14.561Z",
+ "lastRun": "2026-12-06T10:17:36.403Z",
  "lastAdded": 1
 }

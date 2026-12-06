@@ -1255,7 +1255,7 @@
 "turath": 1822,
 "authors": 508,
 "topics": 123,
-"pdf": 135,
+"pdf": 136,
 "card": 68,
 "tash": 14,
 "lite": 24,
@@ -1282,7 +1282,7 @@
 "server_search": false,
 "workflows": 131,
 "api": 14,
-"sw": "sdsl-v740",
+"sw": "sdsl-v745",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false

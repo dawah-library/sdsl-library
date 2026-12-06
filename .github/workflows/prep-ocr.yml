@@ -1,0 +1,48 @@
+name: "مسار التجهيز — تحويل نصي مجاني (tesseract)"
+# OCR محلي مجاني لكتب prep-queue (قرار المالك: أدوات محلية مجانية لتوفير الحصص؛ بلا Gemini).
+# النتيجة في R2: prep/<id>/txt/pNNNN.txt + تحديث meta.json. لا يلمس الفهرس ولا الموقع.
+on:
+  workflow_dispatch:
+    inputs:
+      books:
+        description: "معرّفات مفصولة بفواصل (اختياري؛ فارغ = كل ما في prep-queue غير المكتمل)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: prep-ocr
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      books: ${{ steps.p.outputs.books }}
+      any: ${{ steps.p.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          books=$(python3 tools/prep-ocr.py --plan)
+          only="${{ github.event.inputs.books }}"
+          if [ -n "$only" ]; then books=$(echo "$only" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | jq -R . | jq -sc .); fi
+          echo "books=$books" >> "$GITHUB_OUTPUT"
+          [ "$books" != "[]" ] && echo "any=1" >> "$GITHUB_OUTPUT" || echo "any=0" >> "$GITHUB_OUTPUT"
+  ocr:
+    needs: plan
+    if: ${{ needs.plan.outputs.any == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        book: ${{ fromJSON(needs.plan.outputs.books) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara
+      - run: python3 tools/prep-ocr.py --one "${{ matrix.book }}"
+      - run: 'bash tools/git-save.sh "تجهيز OCR: تقدم ${{ matrix.book }}" prep-queue'
+        if: always()

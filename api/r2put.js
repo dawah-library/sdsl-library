@@ -37,6 +37,16 @@ module.exports = async (req, res) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dbd)) return out(400, { message: "bad date" });
       return out(200, { url: presignGet("backups/db/" + dbd + ".json.gz", 900) });
     }
+    const prp = new URL(req.url, "http://x").searchParams.get("prep") || "";
+    if (prp) {  // النسخة المصورة في مسار التجهيز الخاص (prep/<id>/book.pdf) لمهام التحويل المجاني
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(prp)) return out(400, { message: "bad id" });
+      return out(200, { url: presignGet("prep/" + prp + "/book.pdf", 900) });
+    }
+    const prm = new URL(req.url, "http://x").searchParams.get("prepm") || "";
+    if (prm) {  // بيانات كتاب مسار التجهيز (prep/<id>/meta.json) لمتابعة التقدم والاستئناف
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(prm)) return out(400, { message: "bad id" });
+      return out(200, { url: presignGet("prep/" + prm + "/meta.json", 900) });
+    }
     const rf = new URL(req.url, "http://x").searchParams.get("rf") || "";
     if (rf) {  // نسخة الملف المؤرشفة في R2 (inbox-archive/<الاسم>): تنزيل بلا رسوم نقل، للمهام أولًا
       if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg))$/.test(rf)) return out(400, { message: "bad name" });
@@ -66,7 +76,7 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (!body || typeof body !== "object") { const ch = []; for await (const c of req) ch.push(c); try { body = JSON.parse(Buffer.concat(ch).toString() || "{}"); } catch (e) { body = {}; } }
   // صور الكتب وملفاتها، والنسخة الاحتياطية الأسبوعية لقاعدة البيانات (tools/db-backup.py)
-  const keys = (body.keys || []).filter(k => /^books\/[A-Za-z0-9_-]{1,80}\/(p\d{4}\.webp|book\.pdf)$/.test(k) || /^backups\/db\/\d{4}-\d{2}-\d{2}\.json\.gz$/.test(k) || /^inbox-archive\/[A-Za-z0-9._-]{1,120}$/.test(k)).slice(0, 200);
+  const keys = (body.keys || []).filter(k => /^books\/[A-Za-z0-9_-]{1,80}\/(p\d{4}\.webp|book\.pdf)$/.test(k) || /^backups\/db\/\d{4}-\d{2}-\d{2}\.json\.gz$/.test(k) || /^inbox-archive\/[A-Za-z0-9._-]{1,120}$/.test(k) || /^prep\/[A-Za-z0-9_-]{1,80}\/(book\.pdf|meta\.json|txt\/p\d{4}\.txt)$/.test(k)).slice(0, 200);
   const urls = {}; keys.forEach(k => { urls[k] = presignPut(k, 3600); });
   out(200, { urls });
 };
