@@ -181,15 +181,13 @@ const LRN = (() => {
 .cover{text-align:center;border:3px double #0f5c4d;border-radius:14px;padding:26px 18px;margin-bottom:18px;page-break-after:always;min-height:230mm;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .cover img{width:120px;margin:0 auto}.cover h1{color:#0f5c4d;font-size:26pt;margin:6px 0}.cover .au{font-size:16pt}.cover .m{color:#5b6b66;font-size:12pt}
 h3{color:#0f5c4d;border-bottom:2px solid #b88a2e;padding-bottom:3px;margin:18px 0 6px;page-break-after:avoid}p{margin:6px 0;text-align:justify}small{color:#7a6a4a;font-size:9pt}
-.hd{position:fixed;top:-14mm;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:9pt;color:#0f5c4d;border-bottom:1px solid #b88a2e;padding-bottom:2mm}.hd img{height:9mm}
-.ft{position:fixed;bottom:-13mm;left:0;right:0;text-align:center;font-size:8.5pt;color:#5b6b66;border-top:1px solid #d6dfda;padding-top:2mm}
+@page{@top-center{content:"مكتبة الدعوة السلفية الرقمية — dawahlibrary.org";font:9pt Amiri,serif;color:#0f5c4d}@bottom-center{content:counter(page);font:9pt Amiri,serif;color:#5b6b66}}
+.ft{margin-top:14mm;text-align:center;font-size:8.5pt;color:#5b6b66;border-top:1px solid #d6dfda;padding-top:2mm}
 .wm{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:54pt;color:rgba(15,92,77,.05);transform:rotate(-25deg);z-index:-1}</style></head><body>
-<div class="hd"><span>مكتبة الدعوة السلفية الرقمية</span><img src="${o}/assets/logo-sdsl-128.png" alt=""><a href="${o}/book/${esc(b.id)}/1" style="color:inherit;text-decoration:none">dawahlibrary.org</a></div>
-<div class="ft">${AIs ? "مختصر بتصرف يسير قريب من ألفاظ المؤلف" : "مختصر استخلاصي بألفاظ المؤلف"} من «${esc(title)}» — أُعدّ آليًا في مكتبة الدعوة السلفية الرقمية (dawahlibrary.org) بتاريخ ${day}. يُنشر للانتفاع العلمي مع العزو، ولا يُغني عن الأصل.</div>
 <div class="wm">مكتبة الدعوة السلفية الرقمية</div>
 <section class="cover"><img src="${o}/assets/logo-sdsl-128.png" alt="شعار المكتبة"><div class="m">مكتبة الدعوة السلفية الرقمية</div><h1>مختصر ${esc(title)}</h1><div class="au">${esc(A_(b))}</div>
 <div class="m">نسبة الاختصار: ${r ? toAr(r) + "٪ — " : ""}${esc(lbl)} • ${toAr(A2.sw)} كلمة من ${toAr(A2.ow)}</div><div class="m">${AIs ? "اختصار أعدّته المكتبة بتصرف يسير قريب من ألفاظ المؤلف، وليس بنصها كاملًا؛ ولكل فقرة رقم صفحتها في الأصل." : "الجمل منقولة بنصها من الكتاب، مع رقم صفحتها في الأصل."}<br>رابط الأصل: <a href="${o}/book/${esc(b.id)}/1" style="color:inherit">${o}/book/${esc(b.id)}/1</a></div></section>
-${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></body></html>`; SUMPDF = false;
+${absHtml(A2, true)}<div class="ft">${AIs ? "مختصر بتصرف يسير قريب من ألفاظ المؤلف" : "مختصر استخلاصي بألفاظ المؤلف"} من «${esc(title)}» — أُعدّ آليًا في مكتبة الدعوة السلفية الرقمية (dawahlibrary.org) بتاريخ ${day}. يُنشر للانتفاع العلمي مع العزو، ولا يُغني عن الأصل.</div><script>onload=()=>setTimeout(()=>print(),600)<\/script></body></html>`; SUMPDF = false;
     const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html); w.document.close();
   }
 
