@@ -56,9 +56,10 @@ const LRN = (() => {
     return { res, all: all.length, total: pick.size, ow, sw: used, secs: S0 };
   }
   // عناصر المختصر: فقرة، أو عنوان فرعي (k=h من «## »)، أو بند تعداد (k=li من «- »)؛ وكل فصل في قسم يحمل نطاق صفحاته لربط تشجيره
-  const itemHtml = (x, pg) => x.k === "h" ? `<h4 class="sumh">${esc(x.t)}</h4>` : `<${x.k === "li" ? "li" : "p"}${x.key ? ' class="sumkey"' : ""}>${esc(x.t)}${pg && x.k !== "li" ? ` <small class="pref">(ص ${toAr(x.p)})</small>` : ""}</${x.k === "li" ? "li" : "p"}>`;
+  let SUMB = "", SUMPDF = false;  // يضبطهما مُنشئا PDF فقط: روابط مطلقة حية لصفحات الأصل
+  const itemHtml = (x, pg) => x.k === "h" ? `<h4 class="sumh">${esc(x.t)}</h4>` : `<${x.k === "li" ? "li" : "p"}${x.key ? ' class="sumkey"' : ""}>${esc(x.t)}${pg && x.k !== "li" ? ` <small class="pref">(${SUMB && pg === true && SUMPDF ? `<a href="${location.origin}/book/${encodeURIComponent(SUMB)}/${x.p}" style="color:inherit;text-decoration:none">ص ${toAr(x.p)}</a>` : `ص ${toAr(x.p)}`})</small>` : ""}</${x.k === "li" ? "li" : "p"}>`;
   const itemsHtml = (s, pg) => s.map((x, i) => (x.k === "li" && (i === 0 || s[i - 1].k !== "li") ? "<ul class=\"suml\">" : "") + itemHtml(x, pg) + (x.k === "li" && (i === s.length - 1 || s[i + 1].k !== "li") ? "</ul>" : "")).join("");
-  const absHtml = (A, pg) => A.res.map((sc, i) => `<section class="sumch"${sc.pr ? ` data-i="${i}" data-a="${sc.pr[0]}" data-z="${sc.pr[1]}"` : ""}>${sc.h ? `<h3>${esc(sc.h)}${pg ? ` <small>(ص ${toAr(sc.p)})</small>` : ""}</h3>` : ""}${itemsHtml(sc.s, pg)}</section>`).join("");
+  const absHtml = (A, pg) => A.res.map((sc, i) => `<section class="sumch"${sc.pr ? ` data-i="${i}" data-a="${sc.pr[0]}" data-z="${sc.pr[1]}"` : ""}>${sc.h ? `<h3>${esc(sc.h)}${pg ? ` <small>(${SUMB && SUMPDF ? `<a href="${location.origin}/book/${encodeURIComponent(SUMB)}/${sc.p}" style="color:inherit;text-decoration:none">ص ${toAr(sc.p)}</a>` : `ص ${toAr(sc.p)}`})</small>` : ""}</h3>` : ""}${itemsHtml(sc.s, pg)}</section>`).join("");
   const sumLines = (txt, p0) => String(txt || "").split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/\[ص\s*(\d+)\]\s*$/), k = /^#{2,4}\s/.test(x) ? "h" : /^[-•]\s/.test(x) ? "li" : ""; return { t: x.replace(/^#{2,4}\s*|^[-•]\s*/, "").replace(/\s*\[ص\s*\d+\]\s*/g, " ").trim(), p: m ? +m[1] : p0, k }; });
   const absText = A => A.res.map(sc => (sc.h ? "■ " + sc.h + "\n" : "") + sc.s.map(x => x.t + " (ص " + x.p + ")").join("\n")).join("\n\n");
   async function vSummary(q) {
@@ -128,7 +129,8 @@ const LRN = (() => {
     const S0 = window.__sum; if (!S0 || !S0.ai) return; const { b, A } = S0, st = $("#sumfst"), title = "مختصر " + (b.setTitle || b.title) + " مع التشجير";
     st.textContent = "جارٍ إعداد الملف…"; const m = await TSJ.map(b.id), chs = A.res.map(sc => ({ sc, t: sc.pr ? tjSub(m, sc.pr) : null }));
     if (kind === "pdf") {
-      const body = chs.map(({ sc, t }) => `<section class="ch"><h2>${esc(sc.h || "")}</h2>${itemsHtml(sc.s, true)}${t ? `<h3>تشجير الفصل</h3><div class="out">${tjOutHtml(t)}</div><h3>الخريطة الذهنية</h3><div class="map">${tjSvgOf(t, sc.h || "")}</div>` : ""}</section>`).join("");
+      SUMB = b.id; SUMPDF = true; const body = chs.map(({ sc, t }) => `<section class="ch"><h2>${esc(sc.h || "")}</h2>${itemsHtml(sc.s, true)}${t ? `<h3>تشجير الفصل</h3><div class="out">${tjOutHtml(t)}</div><h3>الخريطة الذهنية</h3><div class="map">${tjSvgOf(t, sc.h || "")}</div>` : ""}</section>`).join("");
+      SUMPDF = false;
       const w = window.open("", "_blank"); if (!w) { st.textContent = ""; return toast("اسمح بالنوافذ المنبثقة"); }
       w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"><style>@page{size:A4;margin:16mm}body{font-family:Amiri,serif;font-size:13pt;line-height:1.9;color:#14231f}h1{text-align:center;color:#0f5c4d}h2{color:#0f5c4d;border-bottom:1px solid #b88a2e;padding-bottom:2mm}h3{color:#b88a2e;font-size:12pt}.ch{page-break-before:always}.ch:first-of-type{page-break-before:auto}.pref{color:#998;font-size:8pt}.out ul{margin:0 1.2em 0 0;padding:0}.out li{font-size:11pt}.map svg{max-width:100%;height:auto}.map{page-break-inside:avoid;text-align:center}.note{font-size:10pt;color:#555;border:1px solid #ddd;padding:3mm}</style></head><body><h1>${esc(title)}</h1><p style="text-align:center">${esc(A_(b))}</p><p class="note">مختصر أعدّته ${esc(SITENAME)} بتصرف يسير قريب من ألفاظ المؤلف، وتشجير آلي مدقق بنص الصفحات؛ فارجع إلى الأصل عند الاستشهاد.</p>${body}<script>onload=()=>setTimeout(()=>print(),900)<\/script></body></html>`); w.document.close(); st.textContent = ""; return;
     }
@@ -173,7 +175,7 @@ const LRN = (() => {
     const b = B(id); if (!b || !b.pages) return;
     const AIs = window.__sum && window.__sum.ai && window.__sum.b.id === id ? window.__sum : null;
     const A2 = AIs ? AIs.A : abridge(b, r), o = location.origin, lbl = ((AIs ? AIR : RATIOS).find(x => x[0] === r) || [r, ""])[1], day = today(), title = b.setTitle && b.vol ? b.setTitle + " — " + b.title : b.title;
-    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مختصر ${esc(title)} — مكتبة الدعوة السلفية الرقمية</title>
+    SUMB = b.id; SUMPDF = true; const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مختصر ${esc(title)} — مكتبة الدعوة السلفية الرقمية</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
 <style>@page{size:A4;margin:22mm 16mm 20mm}body{font-family:Amiri,'Traditional Arabic',serif;font-size:14pt;line-height:1.95;color:#14231f}
 .cover{text-align:center;border:3px double #0f5c4d;border-radius:14px;padding:26px 18px;margin-bottom:18px;page-break-after:always;min-height:230mm;display:flex;flex-direction:column;justify-content:center;gap:10px}
@@ -182,12 +184,12 @@ h3{color:#0f5c4d;border-bottom:2px solid #b88a2e;padding-bottom:3px;margin:18px 
 .hd{position:fixed;top:-14mm;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:9pt;color:#0f5c4d;border-bottom:1px solid #b88a2e;padding-bottom:2mm}.hd img{height:9mm}
 .ft{position:fixed;bottom:-13mm;left:0;right:0;text-align:center;font-size:8.5pt;color:#5b6b66;border-top:1px solid #d6dfda;padding-top:2mm}
 .wm{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:54pt;color:rgba(15,92,77,.05);transform:rotate(-25deg);z-index:-1}</style></head><body>
-<div class="hd"><span>مكتبة الدعوة السلفية الرقمية</span><img src="${o}/assets/logo-sdsl-128.png" alt=""><span>dawahlibrary.org</span></div>
+<div class="hd"><span>مكتبة الدعوة السلفية الرقمية</span><img src="${o}/assets/logo-sdsl-128.png" alt=""><a href="${o}/book/${esc(b.id)}/1" style="color:inherit;text-decoration:none">dawahlibrary.org</a></div>
 <div class="ft">${AIs ? "مختصر بتصرف يسير قريب من ألفاظ المؤلف" : "مختصر استخلاصي بألفاظ المؤلف"} من «${esc(title)}» — أُعدّ آليًا في مكتبة الدعوة السلفية الرقمية (dawahlibrary.org) بتاريخ ${day}. يُنشر للانتفاع العلمي مع العزو، ولا يُغني عن الأصل.</div>
 <div class="wm">مكتبة الدعوة السلفية الرقمية</div>
 <section class="cover"><img src="${o}/assets/logo-sdsl-128.png" alt="شعار المكتبة"><div class="m">مكتبة الدعوة السلفية الرقمية</div><h1>مختصر ${esc(title)}</h1><div class="au">${esc(A_(b))}</div>
-<div class="m">نسبة الاختصار: ${r ? toAr(r) + "٪ — " : ""}${esc(lbl)} • ${toAr(A2.sw)} كلمة من ${toAr(A2.ow)}</div><div class="m">${AIs ? "اختصار أعدّته المكتبة بتصرف يسير قريب من ألفاظ المؤلف، وليس بنصها كاملًا؛ ولكل فقرة رقم صفحتها في الأصل." : "الجمل منقولة بنصها من الكتاب، مع رقم صفحتها في الأصل."}<br>رابط الأصل: ${o}/book/${esc(b.id)}/1</div></section>
-${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></body></html>`;
+<div class="m">نسبة الاختصار: ${r ? toAr(r) + "٪ — " : ""}${esc(lbl)} • ${toAr(A2.sw)} كلمة من ${toAr(A2.ow)}</div><div class="m">${AIs ? "اختصار أعدّته المكتبة بتصرف يسير قريب من ألفاظ المؤلف، وليس بنصها كاملًا؛ ولكل فقرة رقم صفحتها في الأصل." : "الجمل منقولة بنصها من الكتاب، مع رقم صفحتها في الأصل."}<br>رابط الأصل: <a href="${o}/book/${esc(b.id)}/1" style="color:inherit">${o}/book/${esc(b.id)}/1</a></div></section>
+${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></body></html>`; SUMPDF = false;
     const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html); w.document.close();
   }
 
@@ -277,7 +279,7 @@ ${absHtml(A2, true)}<script>onload=()=>setTimeout(()=>print(),600)<\/script></bo
     if (!CUR || !CUR.ans) return; const o = location.origin, t = qzTitle();
     const rows = k === "all" ? qzRows().map(r => `<section class="q ${r.ok ? "ok" : "no"}"><p class="qt"><b>${toAr(r.i + 1)}.</b> <small>${TY[r.x.type]}</small> ${esc(r.x.q)}</p>
 ${r.x.type === "mcq" ? `<ul>${r.x.opts.map(op => `<li class="${op === r.x.a ? "c" : ""}${op === r.v && op !== r.x.a ? " w" : ""}">${esc(op)}</li>`).join("")}</ul>` : ""}
-<p>إجابتي: <b>${esc(r.v || "—")}</b> ${r.ok ? "✔" : "✘"}${r.ok ? "" : ` — الصواب: <b>${esc(r.x.a)}</b>`}</p>${r.x.e ? `<p class="e">${esc(r.x.e)}</p>` : ""}<p class="e">ص ${toAr(r.x.p)} من الكتاب</p></section>`).join("") : "";
+<p>إجابتي: <b>${esc(r.v || "—")}</b> ${r.ok ? "✔" : "✘"}${r.ok ? "" : ` — الصواب: <b>${esc(r.x.a)}</b>`}</p>${r.x.e ? `<p class="e">${esc(r.x.e)}</p>` : ""}<p class="e"><a href="${o}/book/${encodeURIComponent(CUR.b)}/${r.x.p}" style="color:inherit;text-decoration:none">ص ${toAr(r.x.p)} من الكتاب</a></p></section>`).join("") : "";
     const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نتيجة اختبار ${esc(t)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
 <style>@page{size:A4;margin:16mm 14mm}body{font-family:Amiri,'Traditional Arabic',serif;font-size:13.5pt;line-height:1.8;color:#14231f}
@@ -286,9 +288,9 @@ h1{color:#0f5c4d;font-size:20pt;margin:12px 0 4px}.sum{border:2px solid #0f5c4d;
 .q{border:1px solid #d6dfda;border-radius:8px;padding:6px 12px;margin:8px 0;page-break-inside:avoid}.q.ok{border-right:5px solid #2e7d32}.q.no{border-right:5px solid #c62828}
 .qt{margin:2px 0}small{color:#7a6a4a}ul{margin:2px 0;padding-right:22px}li.c{color:#2e7d32;font-weight:700}li.w{color:#c62828;text-decoration:line-through}.e{color:#5b6b66;font-size:11.5pt;margin:2px 0}
 .ft{margin-top:14px;text-align:center;color:#5b6b66;font-size:10pt;border-top:1px solid #d6dfda;padding-top:6px}</style></head><body>
-<div class="hd"><span>مكتبة الدعوة السلفية الرقمية</span><img src="${o}/assets/logo-sdsl-128.png" alt=""><span>dawahlibrary.org</span></div>
+<div class="hd"><span>مكتبة الدعوة السلفية الرقمية</span><img src="${o}/assets/logo-sdsl-128.png" alt=""><a href="${o}/quizzes/${encodeURIComponent(CUR.b)}" style="color:inherit;text-decoration:none">dawahlibrary.org</a></div>
 <h1>نتيجة اختبار: ${esc(t)}</h1><div class="sum">${nm ? `الاسم: <b>${esc(nm)}</b><br>` : ""}المستوى: <b>${LV[CUR.l]}</b> • التاريخ: ${esc(CUR.at)}<br>النتيجة: <b class="big">${toAr(CUR.s)} من ${toAr(CUR.n)} (${toAr(CUR.pc)}٪)</b><br>${esc(CUR.fb)}</div>
-${rows}<div class="ft">اختبار ذاتي من مكتبة الدعوة السلفية الرقمية (dawahlibrary.org)، أسئلته من نص الكتاب مع أرقام صفحاتها.</div>
+${rows}<div class="ft">اختبار ذاتي من مكتبة الدعوة السلفية الرقمية (<a href="${o}/quizzes/${encodeURIComponent(CUR.b)}" style="color:inherit">dawahlibrary.org</a>)، أسئلته من نص الكتاب مع أرقام صفحاتها.</div>
 <script>onload=()=>setTimeout(()=>print(),700)<\/script></body></html>`;
     const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html); w.document.close();
   }
