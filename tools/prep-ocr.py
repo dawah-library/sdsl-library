@@ -69,8 +69,22 @@ def extract_pages(pdf, n):
     return pages[:n]
 
 
+def fetch_r2_meta(bid):
+    """آخر تقدم محفوظ في R2 (meta.json) للاستئناف بعد مقاطعة المهمة."""
+    try:
+        url = api_get("prepm=" + bid)
+        r = urllib.request.Request(url, headers=UA)
+        return json.loads(urllib.request.urlopen(r, timeout=60).read())
+    except Exception as e:
+        print("  لا ميتا في R2:", e); return None
+
+
 def ocr_book(bid):
     meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+    rm = fetch_r2_meta(bid)
+    if rm and int(rm.get("ocr_done") or 0) > int(meta.get("ocr_done") or 0):
+        meta["ocr_done"] = rm["ocr_done"]
+        json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     n = int(meta["n"]); start = int(meta.get("ocr_done") or 0) + 1
     if start > n:
         print(bid, "مكتمل سلفًا"); return
