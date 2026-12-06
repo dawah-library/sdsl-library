@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05 14:27",
+ "at": "2026-12-06 06:39",
  "graphql_errors": [
   "account 'e54869c38d968d8f54d1a011d6cacca4' does not have access to the path. Refer to this page for more details about access controls: https://developers.cloudflare.com/analytics/graphql-api/errors/"
  ],
@@ -7,27 +7,27 @@
  "workers_per_day": {},
  "r2_storage": [],
  "r2_ops_7d": {},
- "deployments_total": 925,
+ "deployments_total": 955,
  "deploy_err": null,
  "last_deploys": [
   {
-   "at": "2026-12-05T14:03:05.306131Z",
+   "at": "2026-12-06T06:36:06.288112Z",
    "status": "success"
   },
   {
-   "at": "2026-12-05T13:53:19.133125Z",
+   "at": "2026-12-06T05:57:04.313579Z",
    "status": "success"
   },
   {
-   "at": "2026-12-05T12:58:58.636363Z",
+   "at": "2026-12-06T05:49:18.409501Z",
    "status": "success"
   },
   {
-   "at": "2026-12-05T12:38:13.178857Z",
+   "at": "2026-12-06T05:31:18.278422Z",
    "status": "success"
   },
   {
-   "at": "2026-12-05T12:27:30.390619Z",
+   "at": "2026-12-06T04:10:55.638478Z",
    "status": "success"
   }
  ],
