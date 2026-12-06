@@ -54,7 +54,8 @@ jobs:
       - id: p
         run: |
           if [ -n "${{ github.event.inputs.sample }}${{ github.event.inputs.grep }}${{ github.event.inputs.export }}${{ github.event.inputs.rmprep }}" ]; then
-            echo 'books=["${{ github.event.inputs.books }}"]' >> "$GITHUB_OUTPUT"; echo "any=1" >> "$GITHUB_OUTPUT"; exit 0
+            books=$(echo "${{ github.event.inputs.books }}" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | jq -R . | jq -sc .)
+            echo "books=$books" >> "$GITHUB_OUTPUT"; echo "any=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           books=$(python3 tools/prep-ocr.py --plan)
           only="${{ github.event.inputs.books }}"
@@ -83,8 +84,14 @@ jobs:
             echo "TESSDATA_PREFIX=/tmp/tdbest" >> "$GITHUB_ENV"
           fi
       - run: |
-          if [ -n "${{ github.event.inputs.sample }}${{ github.event.inputs.grep }}${{ github.event.inputs.export }}${{ github.event.inputs.rmprep }}" ]; then
+          if [ -n "${{ github.event.inputs.sample }}" ]; then
             python3 tools/prep-ocr.py --sample "${{ matrix.book }}" "${{ github.event.inputs.sample }}"
+          elif [ -n "${{ github.event.inputs.grep }}" ]; then
+            python3 tools/prep-ocr.py --grep "${{ matrix.book }}" "${{ github.event.inputs.grep }}"
+          elif [ -n "${{ github.event.inputs.export }}" ]; then
+            python3 tools/prep-ocr.py --export "${{ matrix.book }}"
+          elif [ -n "${{ github.event.inputs.rmprep }}" ]; then
+            python3 tools/prep-ocr.py --rmprep "${{ matrix.book }}"
           else
             python3 tools/prep-ocr.py --one "${{ matrix.book }}"
           fi
