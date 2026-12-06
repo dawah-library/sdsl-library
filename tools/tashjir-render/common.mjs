@@ -11,6 +11,7 @@ export const pgurl=p=>`/book/${TJID}/${Array.isArray(p)?p[0]:p}`;
 export const focus=path=>`/tashjir/${TJID}?lvl=3&focus=${path}`;
 export const brurl=i=>`/tashjir/${TJID}?branch=${i}`;
 // رابط العنصر: أبناء الجذر فروع (مبني على 1)، والأعمق focus بمساره — مطابق لعقد tjPrintDoc
+export const pgh=(p,inner)=>p===undefined||p===null?inner:`<a href="${abslink(pgurl(p))}">${inner}</a>`;
 export const nlink=n=>{const p=n._path||'';return p&&!p.includes('.')?abslink(brurl(+p+1)):abslink(focus(p))};
 // تجهيز مطابق لـ tjPrep في tashjir.js: تجميع أوراق «دليل» في عقدة g وإلغاء التكرار — المسارات تُحسب على الشجرة المجهزة
 export function tjprep(n){
@@ -26,7 +27,7 @@ export const SITE='https://dawahlibrary.org/';
 export const abslink=u=>new URL(u,SITE).href;
 export const AR=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 export const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-export function pg(p){return Array.isArray(p)?`ص${AR(p[0])}–${AR(p[1])}`:`ص${AR(p)}`}
+export function pg(p){if(p===undefined||p===null)return'';return Array.isArray(p)?`ص${AR(p[0])}–${AR(p[1])}`:`ص${AR(p)}`}
 export function wrap(text,maxCh){const w=text.split(/\s+/),L=[];let c='';for(const x of w){if((c+' '+x).trim().length>maxCh&&c){L.push(c);c=x}else c=(c+' '+x).trim()}if(c)L.push(c);return L}
 export function leaves(n){return n.c?.length?n.c.reduce((a,x)=>a+leaves(x),0):1}
 export function count(n){return 1+(n.c||[]).reduce((a,x)=>a+count(x),0)}

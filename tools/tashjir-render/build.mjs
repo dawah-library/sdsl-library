@@ -15,11 +15,17 @@ async function measure(htmls,width){
  await p.evaluateHandle('document.fonts.ready');
  return p.evaluate(()=>[...document.querySelectorAll('.m')].map(e=>e.getBoundingClientRect().height+8));
 }
-async function pack(units,width,limitFirst,limit){ // vertical pages
- let flat=[];for(const u of units)flat.push(u);
- let hs=await measure(flat.map(u=>u.html),width);
- const out=[];flat.forEach((u,i)=>{ if(hs[i]>limit&&u.split){out.push(...u.split())}else out.push(u.html)});
- hs=await measure(out,width);return out.map((h,i)=>({h,ht:hs[i]}));
+async function pack(units,width,limitFirst,limit){ // vertical pages — تقسيم متكرر حتى لا يتجاوز أي عنصر الحد
+ const norm=u=>typeof u==='string'?{html:u}:u;
+ let out=units.map(norm);
+ for(let round=0;round<12;round++){
+  const hs=await measure(out.map(u=>u.html),width);
+  let grew=false;const next=[];
+  out.forEach((u,i)=>{if(hs[i]>limit&&u.split){next.push(...u.split().map(norm));grew=true}else next.push(u)});
+  out=next;if(!grew)break;
+ }
+ const hs=await measure(out.map(u=>u.html),width);
+ return out.map((u,i)=>({h:u.html,ht:hs[i]}));
 }
 let pages;
 if(style==='tree')pages=await treePages(tree,meta);
@@ -31,10 +37,20 @@ else if(style==='outline'){
  for(const it of items){if(h+it.ht>LIM){P.push(cur);cur=[];h=0}cur.push(it.h);h+=it.ht}P.push(cur);
  pages=P.map((c,i)=>`<section class="pgP"><div class="hd k"><span class="t">${esc(meta.title)}</span><span class="s">${esc(meta.book)}</span></div><div class="bd">${c.join('')}</div><div class="ft k"><span>${esc(meta.foot)}</span><span>صفحة ${AR(i+1)} من ${AR(P.length)}</span></div></section>`);
 }else if(style==='info'){
- const CW=(1123-68-24)/3;const items=await pack(infoUnits(tree),CW,0,640);
- const P=[];let cols=[[],[],[]],hs=[0,0,0];
- let k=0;for(const it of items){if(hs[k]+it.ht>650){k++;if(k>2){P.push(cols);cols=[[],[],[]];hs=[0,0,0];k=0}}cols[k].push(it.h);hs[k]+=it.ht}
- P.push(cols);
+ const CW=(1123-68-24)/3;
+ // Estimate-pack, then verify real rendered column heights and repack tighter until none overflow.
+ let cap=580,P=[];
+ for(let attempt=0;attempt<10;attempt++){
+  const items=await pack(infoUnits(tree),CW,0,Math.max(240,cap-120));
+  P=[];let cols=[[],[],[]],hs=[0,0,0];
+  let k=0;for(const it of items){if(hs[k]&&hs[k]+it.ht+16>cap){k++;if(k>2){P.push(cols);cols=[[],[],[]];hs=[0,0,0];k=0}}cols[k].push(it.h);hs[k]+=it.ht+16}
+  P.push(cols);
+  const test=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>${css}</style><body>${P.map(cols=>`<section class="pgL"><div class="body"><div style="display:flex;gap:12px;height:100%">${cols.map(c=>`<div style="flex:1">${c.map(x=>`<div style="margin-bottom:12px">${x}</div>`).join('')}</div>`).join('')}</div></div></section>`).join('')}</body>`;
+  await p.setContent(test,{waitUntil:'load'});await p.evaluateHandle('document.fonts.ready');
+  const over=await p.evaluate(()=>[...document.querySelectorAll('.pgL')].some(pg=>{const b=pg.querySelector('.body');return [...b.querySelectorAll(':scope>div>div')].some(c=>c.scrollHeight>b.clientHeight+2)}));
+  if(!over){console.error('info layout verified at cap',cap);break}
+  cap-=40;
+ }
  pages=P.map((cols,i)=>`<section class="pgL"><div class="hd k"><span class="t">${esc(meta.title)}</span><span class="s">${esc(meta.book)}</span></div><div class="body"><div style="display:flex;gap:12px;height:100%">${cols.map(c=>`<div style="flex:1">${c.map(x=>`<div style="margin-bottom:12px">${x}</div>`).join('')}</div>`).join('')}</div></div><div class="ft k"><span>${esc(meta.foot)}</span><span>صفحة ${AR(i+1)} من ${AR(P.length)}</span></div></section>`);
 }
 const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>${css}</style><body>${pages.join('')}</body></html>`;

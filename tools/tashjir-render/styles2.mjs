@@ -1,4 +1,4 @@
-import {KIND,kc,AR,esc,pg,wrap,leaves,count,FONT,pgurl,focus,abslink,nlink} from './common.mjs';
+import {KIND,kc,AR,esc,pg,wrap,leaves,count,FONT,pgurl,focus,abslink,nlink,pgh} from './common.mjs';
 import {CSS as CSSL} from './styles.mjs';
 const GOLD='#b08a2e',GREEN='#0f4c3a';
 export const CSSP=FONT+`a{color:inherit;text-decoration:none}
@@ -19,7 +19,7 @@ export const CSSP=FONT+`a{color:inherit;text-decoration:none}
 `;
 function nodeHTML(n,d){
  const c=kc(n.k);
- let h=`<div class="nd" style="--c:${c}"><div class="row"><span class="chip">${esc(n.k)}</span><a href="${nlink(n)}"><span class="lb">${esc(n.t)}</span></a><a href="${abslink(pgurl(n.p))}"><span class="pgc">${esc(pg(n.p))}</span></a></div>`;
+ let h=`<div class="nd" style="--c:${c}"><div class="row"><span class="chip">${esc(n.k)}</span><a href="${nlink(n)}"><span class="lb">${esc(n.t)}</span></a>${pgh(n.p,`<span class="pgc">${esc(pg(n.p))}</span>`)}</div>`;
  if(n.q&&n.q!==n.t)h+=`<div class="q">«${esc(n.q)}»</div>`;
  h+='</div>';
  if(n.c?.length)h+=`<div class="kids">${n.c.map(x=>nodeHTML(x,d+1)).join('')}</div>`;
@@ -33,7 +33,7 @@ export function outlineUnits(tree){
  for(const c of tree.c){U.push({html:nodeHTML(c,0),split:()=>split(c)})}
  return U;
 }
-export function outlineHead(tree){return `<div class="nd" style="--c:${GREEN}"><div class="row"><span class="chip" style="--c:${GREEN}">الفصل</span><a href="${nlink(tree)}"><span class="lb">${esc(tree.t)}</span></a><a href="${abslink(pgurl(tree.p))}"><span class="pgc">${esc(pg(tree.p))}</span></a></div><div class="q" style="font-size:14.5px">مفتاح الأنواع: ${legend()}</div></div>`}
+export function outlineHead(tree){return `<div class="nd" style="--c:${GREEN}"><div class="row"><span class="chip" style="--c:${GREEN}">الفصل</span><a href="${nlink(tree)}"><span class="lb">${esc(tree.t)}</span></a>${pgh(tree.p,`<span class="pgc">${esc(pg(tree.p))}</span>`)}</div><div class="q" style="font-size:14.5px">مفتاح الأنواع: ${legend()}</div></div>`}
 // ---------- infographic board ----------
 export const CSSI=`a{color:inherit;text-decoration:none}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;height:100%;align-content:start}
@@ -50,6 +50,12 @@ export const CSSI=`a{color:inherit;text-decoration:none}
 .it b{font-weight:700}
 .tag{font-family:'Noto Kufi Arabic';font-size:14.5px;color:var(--c)}
 `;
-function itemsHTML(n,d){return (n.c||[]).map(a=>`<div class="it ${d>0?'s2':''}" style="--c:${kc(a.k)};margin-right:${Math.min(d,3)*16}px"><span class="dot"></span><span><span class="tag">${esc(a.k)}</span> <a href="${nlink(a)}">${d==0?'<b>'+esc(a.t)+'</b>':esc(a.t)}</a> <a href="${abslink(pgurl(a.p))}"><span class="pgc">${esc(pg(a.p))}</span></a></span></div>`+itemsHTML(a,d+1)).join('')}
-export function cardHTML(c,i,cont){const col=kc(c.k);return `<div class="cd" style="--c:${col}"><div class="ch"><div class="num">${AR(i+1)}</div><div class="ct"><a href="${nlink(c)}">${esc(c.t)}</a>${cont?' <span style="font-size:14.5px;opacity:.85">(تابع)</span>':''}</div></div><div class="cb">${!cont&&c.q&&c.q!==c.t?`<div class="qq">«${esc(c.q)}» <a href="${abslink(pgurl(c.p))}"><span class="pgc">${esc(pg(c.p))}</span></a></div>`:''}${itemsHTML(c,0)}</div></div>`}
-export function infoUnits(tree){const U=[];tree.c.forEach((c,i)=>{U.push({html:cardHTML(c,i),split:()=>{const h=Math.ceil((c.c||[]).length/2);return [cardHTML({...c,c:c.c.slice(0,h)},i),cardHTML({...c,c:c.c.slice(h)},i,true)]}})});return U}
+function itemsHTML(n,d){return (n.c||[]).map(a=>`<div class="it ${d>0?'s2':''}" style="--c:${kc(a.k)};margin-right:${Math.min(d,3)*16}px"><span class="dot"></span><span><span class="tag">${esc(a.k)}</span> <a href="${nlink(a)}">${d==0?'<b>'+esc(a.t)+'</b>':esc(a.t)}</a> ${pgh(a.p,`<span class="pgc">${esc(pg(a.p))}</span>`)}</span></div>`+itemsHTML(a,d+1)).join('')}
+export function cardHTML(c,i,cont){const col=kc(c.k);return `<div class="cd" style="--c:${col}"><div class="ch"><div class="num">${AR(i+1)}</div><div class="ct"><a href="${nlink(c)}">${esc(c.t)}</a>${cont?' <span style="font-size:14.5px;opacity:.85">(تابع)</span>':''}</div></div><div class="cb">${!cont&&c.q&&c.q!==c.t?`<div class="qq">«${esc(c.q)}» ${pgh(c.p,`<span class="pgc">${esc(pg(c.p))}</span>`)}</div>`:''}${itemsHTML(c,0)}</div></div>`}
+export function infoUnits(tree){const U=[];tree.c.forEach((c,i)=>{
+ const splitDeep=(cc)=>{const kids=cc.c||[];
+  if(kids.length>1){const h=Math.ceil(kids.length/2);return [{...cc,c:kids.slice(0,h)},{...cc,c:kids.slice(h)}]}
+  if(kids.length===1){const k=kids[0];if((k.c||[]).length){const inner=splitDeep(k);if(inner.length>1)return inner.map(x=>({...cc,c:[x]}))}}
+  return [cc]};
+ const mk=(cc,cont)=>{const u={html:cardHTML(cc,i,cont)};const parts=splitDeep(cc);if(parts.length>1)u.split=()=>parts.map((pp,j)=>mk(pp,j===0?cont:true));return u};
+ U.push(mk(c,false))});return U}

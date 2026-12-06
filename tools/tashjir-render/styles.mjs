@@ -1,5 +1,5 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
-import {KIND,kc,AR,esc,pg,wrap,leaves,count,FONT,pgurl,focus,abslink,nlink} from './common.mjs';
+import {KIND,kc,AR,esc,pg,wrap,leaves,count,FONT,pgurl,focus,abslink,nlink,pgh} from './common.mjs';
 const elk=new ELK();
 const PW=1123,PH=794;
 const PAPER='#fbf8f1',INK='#1d2a24',GOLD='#b08a2e',GREEN='#0f4c3a';
@@ -49,8 +49,8 @@ function treeSVG(r,ids,W,H){
   out+=`<g transform="translate(${c.x},${c.y})"><rect width="${c.width}" height="${c.height}" rx="9" fill="${d===0?GREEN:'#fff'}" stroke="${col}" stroke-width="${d===0?0:1.6}"/>`;
   if(d>0)out+=`<rect x="${c.width-6}" y="0" width="6" height="${c.height}" rx="3" fill="${col}"/>`;
   const fs=16.5;out+=`<a href="${nlink(n)}">`;b.L.forEach((l,i)=>{out+=`<text x="${c.width-14}" y="${17+(i+1)*fs*1.4-6}" text-anchor="start" direction="rtl" font-size="${fs}" font-weight="700" fill="${d===0?'#fff':INK}">${esc(l)}</text>`});out+='</a>';
-  if(d>0){out+=`<a href="${abslink(pgurl(n.p))}"><text x="${c.width-14}" y="${c.height-8}" text-anchor="start" direction="rtl" font-size="14.5" fill="${col}" font-family="Noto Kufi Arabic">${esc(n.k)} · ${esc(pg(n.p))}</text></a>`}
-  else out+=`<a href="${abslink(pgurl(n.p))}"><text x="${c.width-14}" y="${c.height-8}" text-anchor="start" direction="rtl" font-size="14.5" fill="#e8dcae" font-family="Noto Kufi Arabic">${esc(pg(n.p))}</text></a>`;
+  if(d>0){out+=pgh(n.p,`<text x="${c.width-14}" y="${c.height-8}" text-anchor="start" direction="rtl" font-size="14.5" fill="${col}" font-family="Noto Kufi Arabic">${esc(n.k)} · ${esc(pg(n.p))}</text>`)}
+  else out+=pgh(n.p,`<text x="${c.width-14}" y="${c.height-8}" text-anchor="start" direction="rtl" font-size="14.5" fill="#e8dcae" font-family="Noto Kufi Arabic">${esc(pg(n.p))}</text>`);
   out+='</g>'}
  return out+'</g></svg>';
 }
@@ -90,7 +90,7 @@ export function radialPages(tree,meta){
   for(const n of nodes){const d=n._d;const fs=d===0?20:d===1?(depth===1?17:15):13.5;const L=wrap(n.t,d===0?16:d===1?(depth===1?17:19):18);const w=Math.max(...L.map(l=>l.length))*fs*.5+26;const h=L.length*fs*1.42+(d?26:16);const col=d===0?GREEN:kc(n.k);
    o+=`<g transform="translate(${n._x-w/2},${n._y-h/2})"><rect width="${w}" height="${h}" rx="${d===0?h/2:10}" fill="${d===0?GREEN:d===1?col:'#fff'}" stroke="${col}" stroke-width="1.6"/>`;
    o+=`<a href="${nlink(n)}">`;L.forEach((l,i)=>{o+=`<text x="${w/2}" y="${(i+1)*fs*1.42+(d?1:6)-3}" text-anchor="middle" direction="rtl" font-size="${fs}" font-weight="700" fill="${d<=1?'#fff':INK}">${esc(l)}</text>`});o+='</a>';
-   if(d>0)o+=`<a href="${abslink(pgurl(n.p))}"><text x="${w/2}" y="${h-7}" text-anchor="middle" font-size="14.5" fill="${d===1?'#f3e7b5':col}" font-family="Noto Kufi Arabic" direction="rtl">${esc(pg(n.p))}${n._hid?' · '+AR(n._hid)+' فروع':''}</text></a>`;
+   if(d>0)o+=pgh(n.p,`<text x="${w/2}" y="${h-7}" text-anchor="middle" font-size="14.5" fill="${d===1?'#f3e7b5':col}" font-family="Noto Kufi Arabic" direction="rtl">${esc(pg(n.p))}${n._hid?' · '+AR(n._hid)+' فروع':''}</text>`);
    o+='</g>'}
   return o+'</svg>'};
  const cl=n=>JSON.parse(JSON.stringify(n));
