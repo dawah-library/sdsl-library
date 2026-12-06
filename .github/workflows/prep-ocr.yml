@@ -12,6 +12,18 @@ on:
         description: "وضع العينة: أرقام صفحات مفصولة بفواصل للكتاب الأول في books (يطبع نصها المخزن في السجل للتحقق)"
         required: false
         default: ""
+      dpi:
+        description: "OCR DPI (default 300; 450 for degraded pages)"
+        required: false
+        default: "300"
+      psm:
+        description: "tesseract --psm (default 4)"
+        required: false
+        default: "4"
+      model:
+        description: "fast (installed) or best (downloads free tessdata_best)"
+        required: false
+        default: "fast"
 permissions:
   contents: write
   id-token: write
@@ -50,6 +62,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara
+      - run: |
+          echo "OCR_DPI=${{ github.event.inputs.dpi }}" >> "$GITHUB_ENV"
+          echo "OCR_PSM=${{ github.event.inputs.psm }}" >> "$GITHUB_ENV"
+          if [ "${{ github.event.inputs.model }}" = "best" ]; then
+            mkdir -p /tmp/tdbest
+            curl -sL -o /tmp/tdbest/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata
+            echo "TESSDATA_PREFIX=/tmp/tdbest" >> "$GITHUB_ENV"
+          fi
       - run: |
           if [ -n "${{ github.event.inputs.sample }}" ]; then
             python3 tools/prep-ocr.py --sample "${{ matrix.book }}" "${{ github.event.inputs.sample }}"
