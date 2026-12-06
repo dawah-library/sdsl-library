@@ -2897,3 +2897,7 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 @media (max-width:480px){.skstats{display:grid!important;grid-template-columns:repeat(2,1fr)}}
 .kurmode button{white-space:nowrap}.skgoals{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 .tjprintbox>summary{display:flex;align-items:center;gap:6px;cursor:pointer}
+
+/* اللوحة الشجرية الجامعة في الموقع */
+.tjpos{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.tjpon{margin:6px 0 8px}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .tjp{color:color-mix(in srgb,var(--c,#0f5c4d) 60%,#141414)}}:root[data-theme=light] .tjp{color:color-mix(in srgb,var(--c,#0f5c4d) 60%,#141414)}
