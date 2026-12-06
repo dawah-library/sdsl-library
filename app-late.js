@@ -5,8 +5,17 @@ const Chats={key:()=>"chats:"+(Auth.user?Auth.user.id:"-"),
  async save(c){c.updated_at=new Date().toISOString();if(Auth.mode==="cloud"){const {error}=await Auth.sb.from("conversations").upsert({id:c.id,user_id:Auth.user.id,title:c.title,messages:c.messages,mode:c.mode,col:c.col,updated_at:c.updated_at});if(error)console.warn(error);return}
   const all=ls.get(this.key(),[]).filter(x=>x.id!==c.id);all.unshift(c);ls.set(this.key(),all.slice(0,40))}};
 const GICON=`<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#dadce0"/><text x="10" y="14.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial,sans-serif" fill="#4285f4">G</text></svg>`;
+// تعريب رسائل التحقق الأصلية للمتصفح في نماذج الحساب (بدل الإنجليزية)
+function arValid(f){if(!f)return;f.querySelectorAll("input,textarea,select").forEach(i=>{i.addEventListener("invalid",()=>{const v=i.validity;let m="";
+ if(v.valueMissing)m=i.name==="email"?"اكتب بريدك الإلكتروني.":i.name==="pw"||i.name==="pw2"?"اكتب كلمة المرور.":"هذا الحقل مطلوب.";
+ else if(v.typeMismatch&&i.type==="email")m="صيغة البريد غير صحيحة.";
+ else if(v.tooShort)m=(i.name==="pw"||i.name==="pw2")?"كلمة المرور قصيرة: ثمانية أحرف على الأقل.":"النص أقصر من الحد الأدنى ("+i.minLength+" أحرف).";
+ else if(v.tooLong)m="النص أطول من الحد المسموح.";
+ else if(v.patternMismatch)m="الصيغة غير صحيحة.";
+ i.setCustomValidity(m)});
+ i.addEventListener("input",()=>i.setCustomValidity(""))})}
 function vAccount(q){
- if(Auth.user&&q.m==="newpw"){view(`<h2>تعيين كلمة مرور جديدة</h2><form data-form="newpw"><label>كلمة المرور الجديدة</label><input name="pw" type="password" minlength="8" required dir="ltr" autocomplete="new-password"><label>تأكيدها</label><input name="pw2" type="password" minlength="8" required dir="ltr" autocomplete="new-password"><button class="btn p" style="margin-top:12px">حفظ</button></form><p id="aerr" role="alert"></p>`);return}
+ if(Auth.user&&q.m==="newpw"){view(`<h2>تعيين كلمة مرور جديدة</h2><form data-form="newpw"><label>كلمة المرور الجديدة</label><input name="pw" type="password" minlength="8" required dir="ltr" autocomplete="new-password"><label>تأكيدها</label><input name="pw2" type="password" minlength="8" required dir="ltr" autocomplete="new-password"><button class="btn p" style="margin-top:12px">حفظ</button></form><p id="aerr" role="alert"></p>`);arValid(document.querySelector('form[data-form="newpw"]'));return}
  if(Auth.user){if(typeof OUTR!=="undefined")setTimeout(()=>{OUTR.founderBadge($("#app .card"));OUTR.prefs($("#nprefs"));if(typeof TRK!=="undefined")TRK.card($("#ntrack"))},50);view(`<h2>حسابي</h2><div class="card"><b>${esc(Auth.user.name||"")}</b><span>${esc(Auth.user.email||"")}</span></div>
   <form id="nmf" class="card" style="margin:10px 0"><h3 style="margin:0 0 6px">اسمي</h3>
    <label for="nm1">الاسم الظاهر في الموقع</label><input id="nm1" maxlength="60" value="${esc(Auth.user.name||"")}" autocomplete="off">
@@ -43,6 +52,7 @@ function vAccount(q){
  <button class="btn p" style="margin-top:12px">${signup?"إنشاء الحساب":"دخول"}</button></form><p id="aerr" role="alert"></p>${CFG.supabaseUrl&&!cloud?`<p class="note">تعذر تحميل خدمة الحسابات${Auth.loadErr?" ("+esc(Auth.loadErr)+")":""}، فيعمل الحساب على هذا الجهاز فقط. أعد تحميل الصفحة بعد قليل.</p>`:""}
  <p>${signup?`لديك حساب؟ <a href="#/account?next=${encodeURIComponent(back)}">سجّل الدخول</a>`:`ليس لديك حساب؟ <a href="#/account?m=signup&next=${encodeURIComponent(back)}">أنشئ حسابًا مجانيًا</a>`}</p>
  ${cloud?"":'<p class="note">وضع تجريبي: لم تُربط قاعدة الحسابات بعد، فيُحفظ الحساب على هذا الجهاز فقط ودون كلمة مرور.</p>'}`);
+ arValid(document.querySelector('form[data-form="signup"],form[data-form="signin"]'));
  if(cloud)Auth.providers().then(p=>{const w=$("#oauthw");if(!w)return;
   w.innerHTML=`<div class="oauth"><button data-oauth="google"${p.google?"":' data-off="1"'}>${GICON} ${signup?"إنشاء حساب":"الدخول"} بحساب Gmail (Google) مباشرة</button>${p.apple?'<button class="apple" data-oauth="apple">المتابعة بحساب Apple</button>':""}${p.phone?'<button data-alt="phone">📱 الدخول برقم الهاتف</button>':""}<button data-alt="link">✉️ رابط دخول إلى بريدي (دون كلمة مرور)</button></div><div id="altw"></div><div class="or">أو ${signup?"أنشئ حسابًا":"ادخل"} بالبريد وكلمة المرور</div>`;
   if(Auth.gsiOn()&&p.google){const gb=document.createElement("div");gb.id="gsib";gb.style.cssText="display:flex;justify-content:center;margin:0 0 8px";const og=w.querySelector('[data-oauth="google"]');if(og)og.parentNode.insertBefore(gb,og);Auth.gsi(gb,back,e=>{$("#aerr").textContent=authMsg(e)}).then(okk=>{if(okk&&og)og.style.display="none";else gb.remove()})}
