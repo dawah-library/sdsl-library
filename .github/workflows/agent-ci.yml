@@ -22,7 +22,7 @@ jobs:
           files=$(git diff --name-only --diff-filter=AM "$base" HEAD)
           for f in $files; do
             case "$f" in
-              vendor/*) ;;
+              vendor/*|.claude/skills/*|.claude/agents/*) ;;  # مهارات خارجية مثبتة (tools/vendor-skills.py)
               *.js) node --check "$f" ;;
               *.py) python3 -m py_compile "$f" ;;
               *.json) python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" ;;

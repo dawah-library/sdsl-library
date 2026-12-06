@@ -73,10 +73,11 @@ jobs:
           # التفاسير المطولة (١٨١٢ ملفًا لكل صفحة) تُقرأ من المستودع لا من النشر: حد ٢٠ ألف ملف في Cloudflare Pages
           [ -d vols/tafsir ] && mv vols/tafsir /tmp/big/vols-tafsir && echo "::notice::vols/tafsir خارج النشر (يُقرأ من المستودع)"
           # حد ٢٠ ألف ملف: ملفات التشغيل (سجلات الاستعمال والأدوات والوثائق) لا يقرؤها الموقع من النشر (manage.js يقرؤها من المستودع)، فتُخرج مؤقتًا ثم تُعاد
+          # .claude (مهارات الوكلاء، نحو ٢٢٠٠ ملف) لا يحتاجها الموقع: تُخرج كذلك
           # حماية: وثائق التشغيل الداخلية وإعدادات المنصة لا تُخدَّم للعموم (كانت HANDOFF.md وDECISIONS.md وAGENTS.md وvercel.json تُقرأ من الموقع)
           mkdir -p /tmp/aside-f; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "$f" ] && mv "$f" "/tmp/aside-f/$f"; done
-          mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
-          restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
+          mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
+          restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
           echo "::notice::ملفات النشر: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l)"
           npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
           restore

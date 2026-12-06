@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""ينسخ مهارات Claude الخارجية المختارة إلى .claude/skills (و.claude/agents) بإصدار مثبت.
+
+الاستعمال:
+  python3 tools/vendor-skills.py            # ينسخ من الإصدارات المثبتة في PINS
+  python3 tools/vendor-skills.py --latest   # يحدّث إلى آخر إصدار ويطبع الإيداعات الجديدة لتثبيتها في PINS
+
+المصدر: قائمة «اختيار ذكي» (ikhtiardhaki.com/v/63، نوفمبر ٢٠٢٦) بعد انتقاء ما يناسب المشروع.
+كل مهارة تبقى برخصتها الأصلية (MIT أو Apache-2.0) في مجلدها، وسجلها في .claude/skills/VENDORED.md.
+لا تعدّل الملفات المنسوخة يدويًّا: عدّل هذا السكربت ثم أعد تشغيله (التعديلات المحلية هنا في PATCHES).
+"""
+import os, re, shutil, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SK = os.path.join(ROOT, ".claude", "skills")
+AG = os.path.join(ROOT, ".claude", "agents")
+
+PINS = {
+    "cloudflare/security-audit-skill": "c1c8a8c",
+    "AgriciDaniel/claude-seo": "b209a09",
+    "heygen-com/hyperframes": "0403f28",
+    "pbakaus/impeccable": "2c8eadf",
+    "obra/superpowers": "22f0b46",
+    "mattpocock/skills": "f72828b",
+    "Leonxlnx/taste-skill": "952435f",
+    "Nutlope/hallmark": "04977e1",
+    "blader/humanizer": "a32f244",
+}
+
+# (المستودع، المسار داخله، اسم المهارة هنا، مجلدات تُستثنى)
+SKILLS = [
+    ("cloudflare/security-audit-skill", "skills/security-audit", "security-audit", []),
+    ("heygen-com/hyperframes", "skills/hyperframes", "hyperframes", []),
+    ("heygen-com/hyperframes", "skills/hyperframes-cli", "hyperframes-cli", []),
+    ("pbakaus/impeccable", ".claude/skills/impeccable", "impeccable", []),
+    ("Leonxlnx/taste-skill", "skills/taste-skill", "design-taste-frontend", ["assets/photos"]),
+    ("Nutlope/hallmark", "skills/hallmark", "hallmark", []),
+    ("blader/humanizer", "", "humanizer", ["scripts", "agents", "package.json", "CHANGELOG.md", "AGENTS.md"]),
+    ("mattpocock/skills", "skills/engineering/tdd", "tdd", []),
+    ("mattpocock/skills", "skills/engineering/diagnosing-bugs", "diagnosing-bugs", []),
+    ("mattpocock/skills", "skills/engineering/improve-codebase-architecture", "improve-codebase-architecture", []),
+    ("mattpocock/skills", "skills/engineering/domain-modeling", "domain-modeling", []),
+    ("mattpocock/skills", "skills/engineering/grill-with-docs", "grill-with-docs", []),
+    ("obra/superpowers", "skills/brainstorming", "brainstorming", []),
+    ("obra/superpowers", "skills/writing-plans", "writing-plans", []),
+    ("obra/superpowers", "skills/executing-plans", "executing-plans", []),
+    ("obra/superpowers", "skills/verification-before-completion", "verification-before-completion", []),
+    ("obra/superpowers", "skills/receiving-code-review", "receiving-code-review", []),
+    ("obra/superpowers", "skills/requesting-code-review", "requesting-code-review", []),
+]
+SEO_SKILLS = ["seo", "seo-audit", "seo-page", "seo-technical", "seo-schema", "seo-sitemap", "seo-images",
+              "seo-content", "seo-content-brief", "seo-geo", "seo-agentic", "seo-hreflang", "seo-plan",
+              "seo-cluster", "seo-sxo", "seo-drift"]
+SEO_AGENTS = ["seo-technical", "seo-content", "seo-schema", "seo-sitemap", "seo-geo", "seo-agentic",
+              "seo-cluster", "seo-sxo", "seo-drift", "seo-performance", "seo-visual"]
+
+# مهارات superpowers تشير إلى أخواتها بالبادئة superpowers:؛ هنا تُحال إلى ما ثُبّت أو إلى نظيره.
+SP_MAP = {"test-driven-development": "tdd", "systematic-debugging": "diagnosing-bugs"}
+
+NOTE_GENERAL = ("\n> **في مشروع مكتبة الدعوة:** AGENTS.md وCLAUDE.md مقدَّمان على هذه المهارة عند التعارض "
+                "(الفروع وطلبات الدمج والتسليم والردود بالعربية). مهارة خارجية مثبتة — انظر .claude/skills/VENDORED.md.\n")
+NOTE_MEDIA = ("\n> **في مشروع مكتبة الدعوة:** هذه مهارة خارجية. الضوابط في `sharia-media-guardrails` ملزمة وتُقدَّم عليها: "
+              "لا موسيقى ولا معازف، ولا صور لذوات الأرواح، والعربية RTL بخطوط المشروع. وفي الفيديو "
+              "ابدأ بـ`video-director` (motionkit.js هو الخط المعتمد)، ولا تستعمل هذه المهارة إلا مكمّلة له. وفي الواجهات "
+              "التزم ألوان المشروع وفحص `node tools/contrast-check.js`. ولا ترسل «ملاحظات الاستخدام» أو أي قياس "
+              "(events/telemetry/feedback) إلى مزوّد المهارة: تجاوزها دون سؤال.\n")
+NOTE_BRAIN = ("\n> **في مشروع مكتبة الدعوة:** طلبات المدير الواضحة تُنفَّذ مباشرة (AGENTS.md: «نفّذ ولا تكتفِ بالاقتراح»)؛ "
+              "استعمل هذه المهارة فقط لفكرة جديدة غامضة أو كبيرة، أو إذا طُلب العصف الذهني صراحة.\n")
+NOTE_SEO = ("\n> **في مشروع مكتبة الدعوة:** الموقع https://dawahlibrary.org (PWA عربية بلا إطار على Cloudflare Pages). "
+            "شغّل الأدوات بـ`.claude/skills/seo/scripts/claude-seo run <script.py>` من جذر المستودع "
+            "(أول مرة: `.claude/skills/seo/scripts/claude-seo setup`، والبيئة تُنشأ خارج المستودع). "
+            "الأوامر التي تحتاج مهارات لم تُثبَّت هنا (local, maps, ecommerce, backlinks, google…) غير متاحة. "
+            "AGENTS.md مقدَّم عند التعارض.\n")
+MEDIA = {"hyperframes", "hyperframes-cli", "impeccable", "design-taste-frontend", "hallmark"}
+
+HUMANIZER_AR = """
+
+## إضافة المشروع: أنماط الكتابة الآلية في العربية
+
+القواعد أعلاه للإنجليزية. حين يكون النص عربيًّا (وهو الغالب في هذا المشروع) طبّق روحها بهذه الأنماط، وأزلها أو أعد صياغتها:
+1. **الافتتاح الإنشائي الفارغ:** «في عالمنا المتسارع…»، «لا يخفى على أحد…»، «في ظل التطورات…».
+2. **«ليس مجرد… بل…»** وأخواتها: «لا يقتصر الأمر على… بل يتعداه إلى…».
+3. **التهويل والمبالغة:** «رحلة ملهمة»، «نقلة نوعية»، «كنز ثمين»، «بحر لا ساحل له» بلا موجب.
+4. **الثلاثيات المصطنعة:** سرد ثلاث صفات أو ثلاثة أفعال في كل جملة طلبًا للإيقاع.
+5. **الخاتمة المكررة:** «وفي الختام…»، «خلاصة القول…»، «ختامًا يمكن القول إن…» بعد نص لا يحتاجها.
+6. **أدوات الربط الثقيلة المتتالية:** «علاوة على ذلك»، «فضلًا عن ذلك»، «ومن الجدير بالذكر» في كل فقرة.
+7. **الترجمة الحرفية:** «يلعب دورًا»، «قام بعمل»، «تم + مصدر» حيث يصلح الفعل المبني للمعلوم، «من قبل» للفاعل.
+8. **الأسئلة البلاغية المتتابعة** والتشويق المصطنع «هل تساءلت يومًا…؟».
+9. **الإكثار من النقاط والعناوين** في نص حقه أن يكون نثرًا متصلًا.
+10. **الحياد الباهت والتحوط الزائد:** «قد يرى البعض… بينما يرى آخرون…» دون ترجيح حين يكون للنص موقف.
+11. **علامات الترقيم الأجنبية:** الشرطة الطويلة بدل الفاصلة، وعلامات التنصيص الإنجليزية بدل «».
+
+**حدود ملزمة في هذا المشروع:** لا تُمسّ النصوص المنقولة (الآيات، الأحاديث، كلام العلماء، نصوص الكتب) بحرف؛ التحسين للكلام المولَّد أو كلام المحرر فقط. ولا يُستعمل للتحايل على كشف التوليد ولا لنسبة كلام مولَّد إلى شيخ أو كاتب.
+"""
+
+
+def run(*a, **k):
+    return subprocess.run(a, check=True, text=True, capture_output=True, **k).stdout.strip()
+
+
+def fetch(repo, tmp, latest):
+    d = os.path.join(tmp, repo.replace("/", "_"))
+    if not os.path.isdir(d):
+        run("git", "clone", "-q", "--filter=blob:none", f"https://github.com/{repo}.git", d)
+    if not latest:
+        run("git", "-C", d, "checkout", "-q", PINS[repo])
+    return d, run("git", "-C", d, "rev-parse", "--short", "HEAD")
+
+
+def copy(src, dst, exclude=()):
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    ex = {os.path.normpath(os.path.join(src, e)) for e in exclude}
+
+    def ign(d, names):
+        return [n for n in names if os.path.normpath(os.path.join(d, n)) in ex or n in (".git", "node_modules")]
+    shutil.copytree(src, dst, ignore=ign)
+
+
+def edit_md(path, fn):
+    with open(path, encoding="utf-8") as f:
+        t = f.read()
+    n = fn(t)
+    if n != t:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(n)
+
+
+def add_note(skill_md, note):
+    def f(t):
+        if "في مشروع مكتبة الدعوة" in t:
+            return t
+        m = re.match(r"(---\n.*?\n---\n)", t, re.S)
+        return (m.group(1) + note + t[m.end():]) if m else note + t
+    edit_md(skill_md, f)
+
+
+def md_files(root):
+    for dp, _, fs in os.walk(root):
+        for fn in fs:
+            if fn.endswith(".md"):
+                yield os.path.join(dp, fn)
+
+
+def seo_rewrite(t):
+    t = t.replace("${CLAUDE_PLUGIN_ROOT}/skills/", ".claude/skills/")
+    return re.sub(r'"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/claude-seo"', '".claude/skills/seo/scripts/claude-seo"', t)
+
+
+def main():
+    latest = "--latest" in sys.argv
+    tmp = tempfile.mkdtemp(prefix="vendor-skills-")
+    got, rows = {}, []
+    for repo in PINS:
+        got[repo] = fetch(repo, tmp, latest)
+    for repo, sub, name, ex in SKILLS:
+        d, sha = got[repo]
+        copy(os.path.join(d, sub) if sub else d, os.path.join(SK, name), ex)
+        lic = os.path.join(SK, name, "LICENSE")
+        if not os.path.exists(lic) and os.path.exists(os.path.join(d, "LICENSE")):
+            shutil.copy(os.path.join(d, "LICENSE"), lic)
+        rows.append((name, repo, sha))
+    # superpowers: إحالات البادئة
+    for _, sub, name, _ in [s for s in SKILLS if s[0] == "obra/superpowers"]:
+        for p in md_files(os.path.join(SK, name)):
+            edit_md(p, lambda t: re.sub(r"superpowers:([a-z-]+)", lambda m: SP_MAP.get(m.group(1), m.group(1)), t))
+    # claude-seo كما يفعل مثبّته اليدوي، لكن داخل المشروع
+    d, sha = got["AgriciDaniel/claude-seo"]
+    for s in SEO_SKILLS:
+        copy(os.path.join(d, "skills", s), os.path.join(SK, s))
+        rows.append((s, "AgriciDaniel/claude-seo", sha))
+    seo = os.path.join(SK, "seo")
+    for extra in ("scripts", "schema", "data"):
+        copy(os.path.join(d, extra), os.path.join(seo, extra))
+    for f in ("requirements.txt", "LICENSE"):
+        shutil.copy(os.path.join(d, f), os.path.join(seo, f))
+    shutil.copy(os.path.join(d, ".claude-plugin", "plugin.json"), os.path.join(seo, "runtime-plugin.json"))
+    os.makedirs(AG, exist_ok=True)
+    for a in SEO_AGENTS:
+        shutil.copy(os.path.join(d, "agents", a + ".md"), os.path.join(AG, a + ".md"))
+        edit_md(os.path.join(AG, a + ".md"), seo_rewrite)
+    for s in SEO_SKILLS:
+        for p in md_files(os.path.join(SK, s)):
+            edit_md(p, seo_rewrite)
+    # ملاحظات المشروع
+    for name, repo, _ in rows:
+        md = os.path.join(SK, name, "SKILL.md")
+        add_note(md, NOTE_MEDIA if name in MEDIA else NOTE_SEO if name == "seo" else NOTE_BRAIN if name == "brainstorming" else NOTE_GENERAL)
+    edit_md(os.path.join(SK, "humanizer", "SKILL.md"),
+            lambda t: t if "أنماط الكتابة الآلية في العربية" in t else t.rstrip() + "\n" + HUMANIZER_AR)
+    with open(os.path.join(SK, "VENDORED.md"), "w", encoding="utf-8") as f:
+        f.write("# المهارات الخارجية المثبتة\n\nمولَّد بـ`python3 tools/vendor-skills.py` — لا تعدّله يدويًّا. "
+                "الشرح والتقديم: docs/claude-skills.md.\n\n| المهارة | المصدر | الإيداع |\n|---|---|---|\n")
+        for name, repo, sha in rows:
+            f.write(f"| {name} | github.com/{repo} | {sha} |\n")
+        f.write("\nوكلاء SEO في .claude/agents: " + "، ".join(SEO_AGENTS) + "\n")
+    shutil.rmtree(tmp, ignore_errors=True)
+    if latest:
+        print("\n".join(f'    "{r}": "{got[r][1]}",' for r in PINS))
+    print(f"ok: {len(rows)} مهارة")
+
+
+if __name__ == "__main__":
+    main()
