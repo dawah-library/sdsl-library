@@ -109,12 +109,16 @@ async function vTashjir(q, id) {
   let tree = tjPrep(tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, lvl + 1, a, z));
   const full = tjPrep(tjFilter({ t: m.t, s: m.s, p: m.p, c: m.c }, 4, a, z)), br = +q.branch || 0; if (br && tree.c && tree.c[br - 1]) tree = Object.assign({}, tree, { c: [tree.c[br - 1]] });
   const url = o => "#/tashjir/" + id + "?" + new URLSearchParams(Object.assign({ lvl, ...(a ? { from: a } : {}), ...(z ? { to: z } : {}) }, o));
-  view(`<p><a href="#/tashjir">← تشجير الكتب</a></p><div class="tjhead"><h2>${esc(m.t)}</h2><p class="mut">${esc(m.a || "")}${inf.ok ? "" : " • معاينة للإدارة — غير منشور"}</p></div>
-  ${br ? `<p class="note">تعرض هذه الصفحة الفرع رقم ${toAr(br)} فقط. <a href="#/tashjir/${id}?lvl=${lvl}">عرض الكتاب كله ←</a></p>` : ""}<div class="seg tjlvl">${[[1, "تشجير إجمالي"], [2, "تشجير متوسط"], [3, "تشجير كامل"]].map(([v, l]) => `<a href="${url({ lvl: v })}" class="${v === lvl ? "on" : ""}">${l}</a>`).join("")}</div>
+  const tjCount = (() => { let h = 0, p = 0; (function w(n) { if (n.k) { p++; return; } if (n.t) h++; (n.c || []).forEach(w); })({ c: m.c }); return [h, p]; })();
+  const staffTj = can("tashjir");
+  view(`<p><a href="#/tashjir">← تشجير الكتب</a></p><div class="tjhero"><h2>${esc(m.t)}</h2><p class="mut">${esc(m.a || "")}${inf.ok ? "" : " • معاينة للإدارة — غير منشور"}</p><div class="tjstats"><span>${toAr(tjCount[0])} قسمًا</span><span>${toAr(tjCount[1])} نقطة ودليلًا</span><span>${toAr(m.p ? m.p[0] : 1)}–${toAr(m.p ? m.p[1] : 1)} صفحة</span>${m.meta && m.meta.method ? '<span class="tjbadge">تشجير آلي حتمي • بلا ذكاء اصطناعي</span>' : ""}</div></div>
+  ${br ? `<p class="note">تعرض هذه الصفحة الفرع رقم ${toAr(br)} فقط. <a href="#/tashjir/${id}?lvl=${lvl}">عرض الكتاب كله ←</a></p>` : ""}
+  <div class="tjctl"><div class="seg tjlvl">${[[1, "تشجير إجمالي"], [2, "تشجير متوسط"], [3, "تشجير كامل"]].map(([v, l]) => `<a href="${url({ lvl: v })}" class="${v === lvl ? "on" : ""}">${l}</a>`).join("")}</div>
+  <span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjmm" aria-pressed="false">خريطة ذهنية</button><button data-act="tjls" aria-pressed="false">قائمة</button><button data-act="tjrd" aria-pressed="false">شعاعية</button></span>
+  <details class="tjmenu"><summary class="btn s">🛠️ أدوات</summary><div class="tjmenu-pop"><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjpdf">PDF (طباعة)</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}<button class="btn s" data-act="tjall">طيّ/فتح الكل</button>${staffTj ? `<hr><button class="btn s" data-act="tjok" data-id="${id}" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد العرض للأعضاء"}</button><button class="btn s" data-act="tjre" data-id="${id}">إعادة التشجير</button>` : ""}</div></details></div>
   <form class="row tjrange" data-form="tjrange" data-id="${id}" data-lvl="${lvl}"><label>من صفحة <input name="a" type="number" min="1" value="${a || ""}"></label><label>إلى صفحة <input name="z" type="number" min="1" value="${z || ""}"></label><button class="btn s">عرض النطاق</button>${a || z ? `<a class="btn s" href="${url({ from: "", to: "" }).replace(/&?(from|to)=(&|$)/g, "")}">الكتاب كله</a>` : ""}</form>
-  <div class="row tjtools"><span class="tjview" role="group" aria-label="طريقة العرض"><button data-act="tjmm" aria-pressed="false">خريطة ذهنية</button><button data-act="tjls" aria-pressed="false">قائمة</button><button data-act="tjrd" aria-pressed="false">شعاعية</button></span><button class="btn s" data-act="tjpng">⇩ صورة PNG</button><button class="btn s" data-act="tjpdf">PDF (طباعة)</button><button class="btn s" data-act="tjshare">مشاركة</button>${typeof prBtn==="function"?prBtn("مقارنة"):""}<button class="btn s" data-act="tjall">طيّ/فتح الكل</button>${can("tashjir") ? `<button class="btn s" data-act="tjok" data-id="${id}" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد العرض للأعضاء"}</button><button class="btn s" data-act="tjre" data-id="${id}">إعادة التشجير</button>` : ""}</div>
   <details class="card tjprintbox"><summary><b>🖨️ طباعة وشرائح للتدريس</b></summary><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label>المقاس <select id="tjpsz"><option value="A4">A4</option><option value="A5">A5</option><option value="A3">A3</option><option value="S">شرائح للشاشة (١٦:٩)</option></select></label><label>المستوى <select id="tjplv"><option value="1">تشجير إجمالي</option><option value="2">تشجير متوسط</option><option value="3" selected>تشجير كامل</option></select></label><label>النمط <select id="tjpmd"><option value="ls">قائمة ملونة بالمستويات</option><option value="rad">خرائط شعاعية متتابعة</option></select></label><button class="btn" data-act="tjprint">افتح للطباعة / حفظ PDF</button></div><p class="mut tjnote">تبدأ بخريطة عامة للكتاب، ثم صفحة أو أكثر لكل باب. في الشرائح: شريحة لكل فصل.</p></details>
-  ${m.meta && m.meta.method ? '<p class="mut tjnote">تشجير آلي حتمي (بلا نموذج ذكاء اصطناعي): العقد هي عناوين الكتاب الفعلية بلفظها وترتيبها، والعبارة المنقولة أول كلام القسم من الصفحة نفسها، والأدلة (الآيات بمراجعها وعدد الأحاديث) محسوبة من نص القسم؛ لا إضافة من خارج الكتاب. المرجع نص الكتاب بالضغط على رقم الصفحة.</p>' : '<p class="mut tjnote">التشجير مساعد على الفهم والمراجعة، وهو من إعداد آلي راجعته جولة تدقيق ثانية؛ والمرجع نص الكتاب بالضغط على رقم الصفحة. علامة «؟» تعني عبارة لم تطابق نص الصفحة بعد.</p>'}
+  <details class="tjabout"><summary>؟ كيف بُني هذا التشجير</summary>${m.meta && m.meta.method ? '<p class="mut tjnote">تشجير آلي حتمي (بلا نموذج ذكاء اصطناعي): العقد هي عناوين الكتاب الفعلية بلفظها وترتيبها، والعبارة المنقولة أول كلام القسم من الصفحة نفسها، والأدلة (الآيات بمراجعها وعدد الأحاديث) محسوبة من نص القسم؛ لا إضافة من خارج الكتاب. المرجع نص الكتاب بالضغط على رقم الصفحة.</p>' : '<p class="mut tjnote">التشجير مساعد على الفهم والمراجعة، وهو من إعداد آلي راجعته جولة تدقيق ثانية؛ والمرجع نص الكتاب بالضغط على رقم الصفحة. علامة «؟» تعني عبارة لم تطابق نص الصفحة بعد.</p>'}</details>
   ${tjBar(m)}
   <div class="tjwrap" id="tjwrap"><ul class="tj">${tjNode(tree, 0, 0, id)}</ul></div>${tjTerms(m, id)}`);
   window.__tj = { m, tree, full, id, lvl, a, z }; tjZoom();
@@ -130,20 +134,21 @@ function tjCanvas() {
   const rows = []; const walk = (n, d, ci) => { rows.push({ n, d, ci }); (n.c || []).forEach((c, i) => walk(c, d + 1, d === 0 ? i : ci)); }; walk(T.tree, 0, 0);
   const W = 1400, PAD = 40, IND = 46, cv = document.createElement("canvas"), x = cv.getContext("2d"), font = `"IBM Plex Sans Arabic","Amiri",sans-serif`;
   const wrap = (t, w, f) => { x.font = f; const ws = String(t || "").split(/\s+/), L = []; let l = ""; ws.forEach(s => { const tt = l ? l + " " + s : s; if (x.measureText(tt).width > w && l) { L.push(l); l = s; } else l = tt; }); if (l) L.push(l); return L; };
-  let y = PAD + 70; const lay = rows.map(r => { const w = W - PAD * 2 - r.d * IND - 20, f1 = `bold ${r.d ? 22 - Math.min(r.d, 3) * 2 : 30}px ${font}`, f2 = `17px ${font}`; const t = wrap(r.n.t, w - 24, f1), s = r.n.s && r.d < 3 ? wrap(r.n.s, w - 24, f2) : []; const h = 18 + t.length * (r.d ? 28 : 38) + s.length * 25 + 14; const o = { r, y, h, w, t, s, f1, f2 }; y += h + 12; return o; });
+  let y = PAD + 70; const lay = rows.map(r => { const w = W - PAD * 2 - r.d * IND - 20, f1 = `bold ${r.d ? 22 - Math.min(r.d, 3) * 2 : 30}px ${font}`, f2 = `17px ${font}`, f3 = `italic 18px Amiri,serif`; const t = wrap(r.n.t, w - 24, f1), s = r.n.s && r.d < 3 ? wrap(r.n.s, w - 24, f2) : [], q = r.n.q && r.d < 2 ? wrap("«" + r.n.q + "»", w - 24, f3).slice(0, 3) : []; const h = 18 + t.length * (r.d ? 28 : 38) + s.length * 25 + q.length * 27 + 14; const o = { r, y, h, w, t, s, q, f1, f2, f3 }; y += h + 12; return o; });
   cv.width = W; cv.height = y + PAD + 40; x.fillStyle = "#fbf7ee"; x.fillRect(0, 0, W, cv.height); x.direction = "rtl"; x.textAlign = "right";
   x.fillStyle = "#0f5c4d"; x.font = `bold 26px ${font}`; x.fillText(SITENAME + " — تشجير الكتب", W - PAD, PAD + 20);
   lay.forEach((o, i) => {
     const col = TJC[o.r.ci % TJC.length], right = W - PAD - o.r.d * IND, left = right - o.w;
     if (o.r.d) { x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(right + IND / 2, o.y - 12); x.lineTo(right + IND / 2, o.y + 22); x.lineTo(right, o.y + 22); x.stroke(); }
-    x.fillStyle = o.r.d ? "#ffffff" : col; x.strokeStyle = col; x.lineWidth = o.r.d ? 2 : 0;
+    if (!o.r.d) { const g = x.createLinearGradient(left, o.y, left, o.y + o.h); g.addColorStop(0, col); g.addColorStop(1, "#0b2e27"); x.fillStyle = g; } else x.fillStyle = "#ffffff"; x.strokeStyle = col; x.lineWidth = o.r.d ? 2 : 0;
     const R = 14; x.beginPath(); x.moveTo(left + R, o.y); x.arcTo(right, o.y, right, o.y + o.h, R); x.arcTo(right, o.y + o.h, left, o.y + o.h, R); x.arcTo(left, o.y + o.h, left, o.y, R); x.arcTo(left, o.y, right, o.y, R); x.closePath(); x.fill(); if (o.r.d) x.stroke();
     if (o.r.d) { x.fillStyle = col; x.fillRect(right - 6, o.y, 6, o.h); }
     let yy = o.y + 14; x.fillStyle = o.r.d ? "#14231f" : "#ffffff"; x.font = o.f1; o.t.forEach(l => { yy += o.r.d ? 28 : 38; x.fillText(l, right - 16, yy - 8); });
     x.font = o.f2; x.fillStyle = o.r.d ? "#5b6b66" : "#e8f3ef"; o.s.forEach(l => { yy += 25; x.fillText(l, right - 16, yy - 6); });
+    x.font = o.f3; x.fillStyle = o.r.d ? col : "#e8f3ef"; o.q.forEach(l => { yy += 27; x.fillText(l, right - 16, yy - 6); });
     const p = Array.isArray(o.r.n.p) ? o.r.n.p[0] : o.r.n.p; if (p) { x.textAlign = "left"; x.font = `15px ${font}`; x.fillStyle = o.r.d ? col : "#ffffff"; x.fillText("ص " + p, left + 12, o.y + 26); x.textAlign = "right"; }
   });
-  x.fillStyle = "#5b6b66"; x.font = `16px ${font}`; x.textAlign = "center"; x.fillText((T.m.t || "") + (T.a || T.z ? `  •  من ص ${T.a || 1} إلى ص ${T.z || T.m.p[1]}` : ""), W / 2, cv.height - 24);
+  x.fillStyle = "#5b6b66"; x.font = `16px ${font}`; x.textAlign = "center"; x.fillText((T.m.t || "") + (T.a || T.z ? `  •  من ص ${T.a || 1} إلى ص ${T.z || T.m.p[1]}` : "") + "  •  تشجير آلي حتمي من عناوين الكتاب ونصه", W / 2, cv.height - 24);
   return cv;
 }
 document.addEventListener("click", async e => {
@@ -188,7 +193,7 @@ function tjBar(m) {
   return `<div class="tjbar"><input type="search" id="tjq" placeholder="ابحث في الخريطة…" aria-label="ابحث في الخريطة"><span id="tjqn" class="mut"></span>
    <button class="btn s" data-act="tjquiz" aria-pressed="false" title="تُخفى الخلاصات والعبارات حتى تضغط الغصن">🧠 وضع المراجعة</button>
    ${m.id || m.c ? `<button class="btn s" data-act="tjhz" title="كل نقطة بطاقة مراجعة متباعدة">🗂️ بطاقات المراجعة</button>` : ""}</div>
-   ${ks.size ? `<div class="chips tjks" role="group" aria-label="نوع النقطة">${[...ks].filter(k => TJK[k]).map(k => `<button class="chip" data-act="tjkf" data-k="${esc(k)}" aria-pressed="false">${TJK[k]} ${esc(k)}</button>`).join("")}</div>` : ""}`;
+   ${ks.size ? `<details class="tjflt"><summary>🏷️ تصفية بنوع النقطة <span class="mut">(${toAr([...ks].filter(k => TJK[k]).length)})</span></summary><div class="chips tjks" role="group" aria-label="نوع النقطة">${[...ks].filter(k => TJK[k]).map(k => `<button class="chip" data-act="tjkf" data-k="${esc(k)}" aria-pressed="false">${TJK[k]} ${esc(k)}</button>`).join("")}</div></details>` : ""}`;
 }
 function tjTerms(m, id) {
   const T = (m.m || []).filter(x => x.t && x.d); if (!T.length) return "";
@@ -369,3 +374,5 @@ function tjQR(text) {
   return M;
 }
 function tjQRSvg(text, px) { const M = tjQR(text); if (!M) return ""; const n = M.length; let d = ""; M.forEach((row, r) => row.forEach((v, c) => { if (v) d += `M${c + 4} ${r + 4}h1v1h-1z`; })); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
+
+document.addEventListener("click", e => { document.querySelectorAll(".tjmenu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
