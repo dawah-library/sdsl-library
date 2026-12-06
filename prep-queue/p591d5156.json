@@ -9,7 +9,7 @@
  "authorGuess": true,
  "set": "durus-nahw",
  "setTitle": "الدروس النحوية",
- "ocr_done": 338,
+ "ocr_done": 337,
  "vols": [
   1,
   2,
@@ -34,9 +34,5 @@
     337
    ]
   }
- },
- "reocr": [
-  56,
-  337
- ]
+ }
 }
