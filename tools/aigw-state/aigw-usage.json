@@ -45,6 +45,20 @@
     "err": 0,
     "skip": 7
    }
+  },
+  "2026-12-06": {
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 4,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 3,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   }
   }
  }
 }
