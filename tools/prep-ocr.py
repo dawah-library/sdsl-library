@@ -102,6 +102,19 @@ def ocr_book(bid):
         for p in chunk:
             if extracted is not None:
                 txt = extracted[p - 1]
+                # مقاطع بخطوط خاصة (كالآيات) تخرج حروفًا مشوهة U+FFFD في طبقة النص:
+                # fixq يعيد OCR للصفحة الموسومة ويأخذ الأصلح عربيًا
+                if meta.get("fixq") and ("\ufffd" in txt):
+                    prefix = os.path.join(tmp, "pg%06d" % p)
+                    subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                                   check=True, capture_output=True)
+                    img = prefix + ".png"
+                    r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
+                    os.remove(img)
+                    alt = (r.stdout or "").strip()
+                    ar = lambda t: sum(1 for c in t if "\u0600" <= c <= "\u06ff")
+                    if ar(alt) > ar(txt):
+                        txt = alt
             else:
                 prefix = os.path.join(tmp, "pg%06d" % p)
                 subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
