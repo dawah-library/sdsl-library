@@ -49,18 +49,18 @@ const KUR = (() => {
     if (k === "def") {
       const rows = b.items.map(d => ({ t: wrap(d.t, 260, `700 26px ${F.r}`), d: wrap(d.d, bw - pad * 2 - 300, f2), p: d.p }));
       h = 58 + rows.reduce((s, r) => s + Math.max(r.t.length, r.d.length) * lh + 18, 0) + 10;
-      frame(h, "#fffaf0", "#e8d9b0"); head(TTL.def); let yy = y + 58;
+      frame(h, "#fffaf0", "#e8d9b0"); head(b.t || TTL.def); let yy = y + 58;
       rows.forEach(r => { const hh = Math.max(r.t.length, r.d.length) * lh; if (draw) { text(c, r.t, xr - pad, yy, lh, `700 27px ${F.r}`, col); text(c, r.d, xr - pad - 290, yy, lh, f2, "#1d2b27"); if (r.p) { c.font = `18px ${F.s}`; c.fillStyle = "#8a7a55"; c.textAlign = "left"; c.fillText("ص " + toAr(r.p), x0 + pad, yy + 26); } c.strokeStyle = "#efe3c4"; c.beginPath(); c.moveTo(x0 + pad, yy + hh + 9); c.lineTo(xr - pad, yy + hh + 9); c.stroke(); } yy += hh + 18; });
       return h;
     }
     if (k === "table" || k === "compare") {
-      const head_ = k === "compare" ? ["", b.a, b.b] : b.head, rows = b.rows, n = head_.length, cw = (bw - pad * 2) / n, fh = `700 23px ${F.s}`, fc = `22px ${F.s}`, l2 = 34;
-      const H = head_.map(t => wrap(t, cw - 20, fh)), R = rows.map(r => r.map((t, j) => wrap(t, cw - 20, j === 0 && k === "compare" ? fh : fc)));
+      const head_ = k === "compare" ? ["", b.a, b.b] : b.head, rows = b.rows, n = head_.length, cw = (bw - pad * 2) / n, WF = b.w && b.w.length === n ? b.w : null, cwj = j => WF ? (bw - pad * 2) * WF[j] : cw, xj = j => { let s = 0; for (let i = 0; i < j; i++) s += cwj(i); return s; }, fh = `700 23px ${F.s}`, fc = `22px ${F.s}`, l2 = 34;
+      const H = head_.map((t, j) => wrap(t, cwj(j) - 20, fh)), R = rows.map(r => r.map((t, j) => wrap(t, cwj(j) - 20, j === 0 && k === "compare" ? fh : fc)));
       const hh = Math.max(...H.map(l => l.length)) * l2 + 18, rh = R.map(r => Math.max(1, ...r.map(l => l.length)) * l2 + 16);
       h = 58 + hh + rh.reduce((s, v) => s + v, 0) + 20; frame(h, "#fff", tint(col, .35)); head(b.t || TTL[k]);
-      if (draw) { let yy = y + 58; c.fillStyle = col; rr(c, x0 + pad, yy, bw - pad * 2, hh, 10); c.fill(); H.forEach((l, j) => text(c, l, xr - pad - j * cw - cw / 2, yy + 6, l2, fh, "#fff", "center")); yy += hh;
-        R.forEach((r, i) => { if (i % 2 === 0) { c.fillStyle = tint(col, .07); c.fillRect(x0 + pad, yy, bw - pad * 2, rh[i]); } r.forEach((l, j) => text(c, l, xr - pad - j * cw - cw / 2, yy + 6, l2, j === 0 && k === "compare" ? fh : fc, j === 0 && k === "compare" ? col : "#1d2b27", "center")); yy += rh[i]; });
-        c.strokeStyle = tint(col, .25); c.lineWidth = 1; for (let j = 1; j < n; j++) { c.beginPath(); c.moveTo(xr - pad - j * cw, y + 58); c.lineTo(xr - pad - j * cw, yy); c.stroke(); } }
+      if (draw) { let yy = y + 58; c.fillStyle = col; rr(c, x0 + pad, yy, bw - pad * 2, hh, 10); c.fill(); H.forEach((l, j) => text(c, l, xr - pad - xj(j) - cwj(j) / 2, yy + 6, l2, fh, "#fff", "center")); yy += hh;
+        R.forEach((r, i) => { if (i % 2 === 0) { c.fillStyle = tint(col, .07); c.fillRect(x0 + pad, yy, bw - pad * 2, rh[i]); } r.forEach((l, j) => text(c, l, xr - pad - xj(j) - cwj(j) / 2, yy + 6, l2, j === 0 && k === "compare" ? fh : fc, j === 0 && k === "compare" ? col : "#1d2b27", "center")); yy += rh[i]; });
+        c.strokeStyle = tint(col, .25); c.lineWidth = 1; for (let j = 1; j < n; j++) { c.beginPath(); c.moveTo(xr - pad - xj(j), y + 58); c.lineTo(xr - pad - xj(j), yy); c.stroke(); } }
       return h;
     }
     if (k === "map") {
@@ -105,24 +105,74 @@ const KUR = (() => {
       const it = b.items.map(x => ({ q: wrap("س: " + x.q, bw - pad * 2, `600 24px ${F.s}`), a: wrap("ج: " + x.a, bw - pad * 2 - 20, `22px ${F.s}`) }));
       h = 58 + it.reduce((s, x) => s + x.q.length * 36 + x.a.length * 33 + 16, 0) + 10;
       frame(h, tint(col, .05), null); if (draw) { c.setLineDash([10, 8]); c.strokeStyle = col; c.lineWidth = 2; rr(c, x0, y, bw, h, 18); c.stroke(); c.setLineDash([]); }
-      head(TTL.qs); let yy = y + 58; it.forEach(x => { if (draw) { text(c, x.q, xr - pad, yy, 36, `600 24px ${F.s}`, col); text(c, x.a, xr - pad - 20, yy + x.q.length * 36, 33, `22px ${F.s}`, "#4a5753"); } yy += x.q.length * 36 + x.a.length * 33 + 16; });
+      head(b.t || TTL.qs); let yy = y + 58; it.forEach(x => { if (draw) { text(c, x.q, xr - pad, yy, 36, `600 24px ${F.s}`, col); text(c, x.a, xr - pad - 20, yy + x.q.length * 36, 33, `22px ${F.s}`, "#4a5753"); } yy += x.q.length * 36 + x.a.length * 33 + 16; });
+      return h;
+    }
+    if (k === "qsx") {  // وضع المذاكرة: السؤال ومساحة للإجابة، والجواب في «مفتاح الإجابات» آخر الكراسة (استرجاع نشط)
+      const it = b.items.map((x, j) => wrap("س" + toAr(j + 1) + ": " + x.q, bw - pad * 2, `600 24px ${F.s}`));
+      h = 58 + it.reduce((s, q) => s + q.length * 36 + 2 * 38 + 14, 0) + 44;
+      frame(h, tint(col, .05), null); if (draw) { c.setLineDash([10, 8]); c.strokeStyle = col; c.lineWidth = 2; rr(c, x0, y, bw, h, 18); c.stroke(); c.setLineDash([]); }
+      head(TTL.qs + " — أجب قبل أن تنظر في المفتاح"); let yy = y + 58;
+      it.forEach(q => { if (draw) { text(c, q, xr - pad, yy, 36, `600 24px ${F.s}`, col); c.strokeStyle = "#c9d3cf"; c.lineWidth = 1; c.setLineDash([3, 6]); for (let i = 1; i <= 2; i++) { const ly = yy + q.length * 36 + i * 38 - 6; c.beginPath(); c.moveTo(x0 + pad, ly); c.lineTo(xr - pad - 20, ly); c.stroke(); } c.setLineDash([]); } yy += q.length * 36 + 2 * 38 + 14; });
+      if (draw) { c.font = `20px ${F.s}`; c.fillStyle = "#6b7975"; c.textAlign = "right"; c.fillText("🔑 الأجوبة في «مفتاح الإجابات» آخر الكراسة: القسم " + toAr((b.si || 0) + 1) + (b.sp ? " — ص " + toAr(b.sp) + " من الأصل" : ""), xr - pad, y + h - 18); }
+      return h;
+    }
+    if (k === "notes") {  // سطور «ملاحظاتي» تملأ فراغ آخر الصفحة للكتابة باليد عند الطباعة
+      h = b.h; if (draw) { c.font = `700 24px ${F.s}`; c.fillStyle = tint(col, .8); c.textAlign = "right"; c.fillText("📝 ملاحظاتي وفوائدي", xr - 6, y + 32); c.strokeStyle = tint(col, .22); c.lineWidth = 1.2; for (let ly = y + 86; ly < y + h - 6; ly += 48) { c.beginPath(); c.moveTo(x0, ly); c.lineTo(xr, ly); c.stroke(); } }
+      return h;
+    }
+    if (k === "night") {  // المراجعة الليلية: خلاصة كل قسم في بطاقة
+      const gw = (bw - 18) / 2, cards = b.items.map(x => ({ t: wrap(toAr(x.n) + ". " + x.t, gw - 40, `700 23px ${F.s}`).slice(0, 2), s: fitS(x.s, gw - 36, `21px ${F.s}`, 6) }));
+      const ch = cards.map(x => 22 + x.t.length * 32 + x.s.length * 31 + 16), rows = []; for (let i = 0; i < cards.length; i += 2) rows.push(Math.max(ch[i], ch[i + 1] || 0));
+      h = 58 + rows.reduce((s, v) => s + v + 14, 0); head(b.t || "🌙 المراجعة الليلية");
+      if (draw) { let yy = y + 58; rows.forEach((rh_, ri) => { [0, 1].forEach(j => { const i = ri * 2 + j, x = cards[i]; if (!x) return; const cc = COLS[(b.items[i].n - 1) % COLS.length], bx = xr - (j + 1) * gw - j * 18;
+          c.fillStyle = tint(cc, .07); rr(c, bx, yy, gw, rh_, 14); c.fill(); c.fillStyle = cc; c.fillRect(bx + gw - 7, yy + 10, 7, rh_ - 20); let y2 = yy + 12; y2 += text(c, x.t, bx + gw - 20, y2, 32, `700 23px ${F.s}`, cc); text(c, x.s, bx + gw - 20, y2 + 4, 31, `21px ${F.s}`, "#25332f"); }); yy += rh_ + 14; }); }
       return h;
     }
     return 0;
   }
+  // اقتطاع على حدود الجمل (لا يُقطع النص في وسط جملة)، وإلا فبعلامة حذف
+  function fitS(t, w, font, max) { const S = String(t || "").split(/(?<=[.؛!؟])\s+/); let out = []; for (const x of S) { const L = wrap(out.concat(x).join(" "), w, font); if (L.length > max) break; out.push(x); }
+    if (out.length) return wrap(out.join(" "), w, font); const L = wrap(t, w, font).slice(0, max); L[max - 1] = (L[max - 1] || "").replace(/\s*\S+$/, "") + " …"; return L; }
+  // معلومات المذاكرة: مدة تقديرية للقسم، ومكوناته
+  const secMin = s => Math.max(5, Math.round((s.blocks || []).reduce((n, b) => n + (b.k === "qs" ? 2 * (b.items || []).length : b.k === "table" || b.k === "compare" || b.k === "map" ? 4 : b.k === "def" ? 2 * (b.items || []).length : b.k === "quote" || b.k === "note" ? 1 : 3), 0) / 5) * 5);
+  const usable = b => !(b.k === "sum" && String(b.t || "").replace(/[\s.:]/g, "").length < 20);  // خلاصة فارغة أو عنوان بلا نص
+  let MODE = (() => { try { return localStorage.getItem("kur_mode") || "study"; } catch (e) { return "study"; } })();
 
   /* ---------- الصفحات: غلاف، ثم الأقسام بكتلها مع الانتقال إلى صفحة جديدة عند الامتلاء، ثم الأسئلة الشاملة ---------- */
   function layout(K) {
-    const pages = [{ cover: 1 }]; let cur = null, y = 0;
-    const newPage = (sec, si, cont) => { cur = { items: [], sec, si, cont }; pages.push(cur); y = 150; };
+    const pages = [{ cover: 1 }, { info: 1 }]; let cur = null, y = 0; const keys = [], study = MODE === "study";
+    const notes = () => { if (cur && !cur.info && room() > 230) { cur.items.push({ b: { k: "notes", h: room() - 6 }, si: cur.si || 0, y, h: room() - 6 }); y = PH; } };
+    const newPage = (sec, si, cont) => { notes(); cur = { items: [], sec, si, cont }; pages.push(cur); y = 150; };
     const room = () => PH - 120 - y;
+    const MAXH = PH - 120 - 150;  // جدول أطول من صفحة يُقسم على صفحات بعنوانه («تابع»)
+    const split = b => { if ((b.k !== "table" && b.k !== "qs" && b.k !== "def") || block(ctx(), b, 0, COLS[0], false) <= MAXH) return [b]; const key = b.k === "table" ? "rows" : "items", L = b[key]; if (L.length < 2) return [b];
+      const m = Math.ceil(L.length / 2); return split(Object.assign({}, b, { [key]: L.slice(0, m) })).concat(split(Object.assign({}, b, { [key]: L.slice(m), t: (b.t || TTL[b.k]).replace(/ \(تابع\)$/, "") + " (تابع)" }))); };
+    const put = (b0, si, s, cont) => split(b0).forEach(b => put1(b, si, s, cont));
+    const put1 = (b, si, s, cont) => { const h = block(ctx(), b, 0, COLS[si % COLS.length], false); if (h > room()) newPage(s, si, cont); cur.items.push({ b, si, y, h }); y += h + 22; };
     K.secs.forEach((s, si) => {
-      const col = COLS[si % COLS.length], lead = wrap(s.lead, CW - 40, `italic 25px ${F.r}`), hh = 120 + lead.length * 40 + 20;
+      const lead = wrap(s.lead, CW - 40, `italic 25px ${F.r}`), hh = 120 + lead.length * 40 + 20 + 50;
       if (!cur || room() < hh + 260) newPage(s, si); else y += 20;
       cur.items.push({ head: s, si, y, h: hh, lead }); y += hh + 14;
-      s.blocks.flatMap(b => b.k === "para" && b.items.length > 1 ? b.items.map((x, i) => Object.assign({}, b, { t: i ? "" : b.t, items: [x] })) : [b]).forEach(b => { const h = block(ctx(), b, 0, col, false); if (h > room()) newPage(s, si, 1); cur.items.push({ b, si, y, h }); y += h + 22; });
+      s.blocks.filter(usable).flatMap(b => b.k === "para" && b.items.length > 1 ? b.items.map((x, i) => Object.assign({}, b, { t: i ? "" : b.t, items: [x] })) : [b]).forEach(b => {
+        if (b.k === "qs" && study && (b.items || []).length) { keys.push({ si, s, items: b.items }); b = { k: "qsx", items: b.items, si, sp: s.p && s.p[0] }; }
+        put(b, si, s, 1); });
     });
-    if ((K.qs || []).length) { const b = { k: "qs", items: K.qs }, h = block(ctx(), b, 0, COLS[0], false); if (!cur || h + 120 > room()) newPage(null, 0); cur.items.push({ final: 1, y, h: 70 }); y += 80; cur.items.push({ b, si: 0, y, h }); }
+    if ((K.qs || []).length) { const b = study ? { k: "qsx", items: K.qs, si: -1 } : { k: "qs", items: K.qs }, h = block(ctx(), b, 0, COLS[0], false); if (study) keys.push({ si: -1, items: K.qs }); if (!cur || h + 120 > room()) newPage(null, 0); cur.items.push({ final: 1, y, h: 70, t: "أسئلة شاملة للمراجعة" }); y += 80; cur.items.push({ b, si: 0, y, h }); y += h + 22; }
+    // ملاحق المذاكرة والمراجعة
+    const app = t => { newPage(null, 0); cur.items.push({ final: 1, y, h: 70, t }); y += 84; };
+    app("ملحق المذاكرة والمراجعة");
+    let sess = [], acc = 0, rows = []; const tgt = Math.max(15, Math.round((K.n || 100) / 6));
+    K.secs.forEach((s, i) => { sess.push(i); acc += (s.p[1] - s.p[0] + 1); if (acc >= tgt || i === K.secs.length - 1) { const m = sess.reduce((n, j) => n + secMin(K.secs[j]), 0); rows.push(["الجلسة " + toAr(rows.length + 1), sess.map(j => toAr(j + 1)).join("، "), "ص " + toAr(K.secs[sess[0]].p[0]) + "–" + toAr(K.secs[sess[sess.length - 1]].p[1]), "نحو " + toAr(m) + " دقيقة", "☐"]); sess = []; acc = 0; } });
+    put({ k: "table", t: "🗓 خطة المذاكرة المقترحة (جلسة لكل نحو " + toAr(tgt) + " صفحة من الأصل)", head: ["الجلسة", "الأقسام", "من الأصل", "المدة", "تم"], rows, w: [.17, .27, .24, .2, .12] }, 0, null);
+    put({ k: "table", t: "🔁 جدول المراجعة المتباعدة (ضع ✓ بعد كل مراجعة)", head: ["القسم", "بعد يوم", "٣ أيام", "أسبوع", "أسبوعان", "شهر"], rows: K.secs.map((s, i) => [toAr(i + 1) + ". " + s.t, "☐", "☐", "☐", "☐", "☐"]), w: [.4, .12, .12, .12, .12, .12] }, 0, null);
+    const night = K.secs.map((s, i) => { const sm = (s.blocks || []).find(b => b.k === "sum" && usable(b)); return { n: i + 1, t: s.t, s: sm ? sm.t : s.lead || "" }; }).filter(x => x.s);
+    for (let i = 0; i < night.length; i += 6) put({ k: "night", t: i ? "🌙 المراجعة الليلية (تابع)" : "🌙 المراجعة الليلية: كل قسم في بطاقة", items: night.slice(i, i + 6) }, 0, null);
+    const defs = []; K.secs.forEach(s => (s.blocks || []).forEach(b => { if (b.k === "def") (b.items || []).forEach(d => defs.push(d)); }));
+    defs.sort((a, b) => String(a.t).replace(/^ال/, "").localeCompare(String(b.t).replace(/^ال/, ""), "ar"));
+    for (let i = 0; i < defs.length; i += 8) put({ k: "def", t: "📚 مسرد المصطلحات" + (i ? " (تابع)" : ` (${typeof SK !== "undefined" ? SK.cnt(defs.length, "مصطلح") : toAr(defs.length)})`), items: defs.slice(i, i + 8) }, 0, null);
+    if (keys.length) { app("🔑 مفتاح الإجابات"); keys.forEach(kk => put({ k: "qs", t: kk.si < 0 ? "الأسئلة الشاملة" : "القسم " + toAr(kk.si + 1) + ": " + kk.s.t, items: kk.items.map((x, j) => ({ q: toAr(j + 1) + ". " + x.q, a: x.a })) }, Math.max(0, kk.si), kk.s, 1)); }
+    notes();
     return pages;
   }
   function draw(cv, K, pages, n) {
@@ -140,19 +190,22 @@ const KUR = (() => {
       c.fillStyle = "#fff"; c.font = `600 34px ${F.s}`; c.fillText("كراسة مذاكرة ومراجعة", PW / 2, 230);
       let yy = 270; yy += text(c, wrap(K.t, CW - 60, `700 64px ${F.r}`), PW / 2, yy, 92, `700 64px ${F.r}`, "#fff", "center");
       c.font = `500 34px ${F.s}`; c.fillStyle = TH.acc; c.fillText(K.a || "", PW / 2, yy + 60);
-      c.font = `24px ${F.s}`; c.fillStyle = "#cfe5dd"; c.fillText(`الأصل ${toAr(K.n || 0)} صفحة • الكراسة ${toAr(pages.length)} صفحات • ${toAr(K.secs.length)} قسمًا${K.r ? " • " + (RL[K.r] || "") : ""}`, PW / 2, 700);
+      c.font = `24px ${F.s}`; c.fillStyle = "#cfe5dd"; c.fillText(`الأصل ${toAr(K.n || 0)} صفحة • الكراسة ${typeof SK !== "undefined" ? SK.cnt(pages.length, "صفحة") : toAr(pages.length) + " صفحات"} • ${typeof SK !== "undefined" ? SK.cnt(K.secs.length, "قسم") : toAr(K.secs.length) + " قسمًا"}${K.r ? " • " + (RL[K.r] || "") : ""}`, PW / 2, 700);
       yy = 810; if (K.s) { c.fillStyle = "#0f5c4d"; c.font = `700 30px ${F.s}`; c.textAlign = "right"; c.fillText("💡 الكتاب في سطور", PW - M, yy + 30); yy += 50; yy += text(c, wrap(K.s, CW, `27px ${F.r}`), PW - M, yy, 46, `27px ${F.r}`, "#1d2b27") + 20; }
       if ((K.goals || []).length) { c.fillStyle = "#0f5c4d"; c.font = `700 30px ${F.s}`; c.textAlign = "right"; c.fillText("🎯 ما تستفيده من هذه الكراسة", PW - M, yy + 30); yy += 50; K.goals.forEach(gl => { yy += text(c, wrap("✓ " + gl, CW - 20, `25px ${F.s}`), PW - M - 10, yy, 40, `25px ${F.s}`, "#25332f") + 4; }); yy += 16; }
       c.fillStyle = "#0f5c4d"; c.font = `700 30px ${F.s}`; c.textAlign = "right"; c.fillText("🗺️ خريطة الكراسة", PW - M, yy + 30); yy += 54;
       const per = 2, w = (CW - 20) / per; K.secs.forEach((s, i) => { const col = COLS[i % COLS.length], x = PW - M - (i % per) * (w + 20) - w, y2 = yy + Math.floor(i / per) * 62; if (y2 > PH - 150) return; c.fillStyle = tint(col, .1); rr(c, x, y2, w, 52, 12); c.fill(); c.fillStyle = col; c.font = `700 22px ${F.s}`; c.textAlign = "right"; const t = wrap(toAr(i + 1) + ". " + s.t, w - 30, `700 22px ${F.s}`)[0]; c.fillText(t, x + w - 14, y2 + 34); });
-    } else {
+    } else if (P.info) infoPage(c, K, pages);
+    else {
       const col = COLS[(P.si || 0) % COLS.length]; c.fillStyle = col; c.fillRect(0, 0, PW, 14); c.fillStyle = tint(col, .08); c.fillRect(0, 14, PW, 82);
       c.font = `600 22px ${F.s}`; c.fillStyle = col; c.textAlign = "right"; c.fillText(K.t, PW - M, 66); c.textAlign = "left"; c.fillStyle = "#6b7975"; c.fillText("كراسة مذاكرة ومراجعة", M, 66);
       P.items.forEach(it => {
         if (it.head) { const s = it.head, y = it.y; c.fillStyle = col; rr(c, M, y, CW, 96, 20); c.fill(); c.fillStyle = "rgba(255,255,255,.18)"; c.beginPath(); c.arc(PW - M - 52, y + 48, 32, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = `700 32px ${F.s}`; c.textAlign = "center"; c.fillText(toAr(it.si + 1), PW - M - 52, y + 60);
           c.textAlign = "right"; c.font = `700 32px ${F.s}`; c.fillText(wrap(s.t, CW - 300, `700 32px ${F.s}`)[0] || "", PW - M - 100, y + 60); c.textAlign = "left"; c.font = `20px ${F.s}`; c.fillText("ص " + toAr(s.p[0]) + "–" + toAr(s.p[1]) + " من الأصل", M + 22, y + 58);
-          text(c, it.lead, PW - M - 10, y + 108, 40, `italic 25px ${F.r}`, "#3d4a46"); }
-        else if (it.final) { c.fillStyle = "#0f5c4d"; c.font = `700 34px ${F.s}`; c.textAlign = "center"; c.fillText("أسئلة شاملة للمراجعة", PW / 2, it.y + 45); }
+          text(c, it.lead, PW - M - 10, y + 108, 40, `italic 25px ${F.r}`, "#3d4a46");
+          const sy = y + 108 + it.lead.length * 40 + 12; c.fillStyle = tint(col, .07); rr(c, M, sy, CW, 44, 12); c.fill(); c.font = `600 21px ${F.s}`; c.fillStyle = col; c.textAlign = "right";
+          c.fillText("⏱ مذاكرة القسم نحو " + toAr(secMin(s)) + " دقيقة", PW - M - 18, sy + 30); c.textAlign = "left"; let bx = M + 18; ["أتقنت", "راجعت", "قرأت"].forEach(t => { c.strokeStyle = col; c.lineWidth = 2; rr(c, bx, sy + 11, 22, 22, 5); c.stroke(); c.fillStyle = "#33433e"; c.font = `20px ${F.s}`; c.fillText(t, bx + 30, sy + 29); bx += 30 + c.measureText(t).width + 26; }); }
+        else if (it.final) { c.fillStyle = TH.c1; rr(c, M, it.y, CW, 66, 18); c.fill(); c.fillStyle = "#fff"; c.font = `700 32px ${F.s}`; c.textAlign = "center"; c.fillText(it.t || "أسئلة شاملة للمراجعة", PW / 2, it.y + 44); }
         else block(c, it.b, it.y, COLS[it.si % COLS.length], true);
       });
       if (P.cont && P.items[0] && !P.items[0].head) { c.font = `20px ${F.s}`; c.fillStyle = "#6b7975"; c.textAlign = "right"; c.fillText("تابع: " + (P.sec ? P.sec.t : ""), PW - M, 130); }
@@ -160,6 +213,38 @@ const KUR = (() => {
     c.strokeStyle = "#d9cfb6"; c.lineWidth = 1; c.beginPath(); c.moveTo(M, PH - 78); c.lineTo(PW - M, PH - 78); c.stroke();
     c.font = `20px ${F.s}`; c.fillStyle = "#6b7975"; c.textAlign = "right"; c.fillText(SITENAME + " • dawahlibrary.org", PW - M, PH - 46); c.textAlign = "left"; c.fillText(toAr(n + 1) + " / " + toAr(pages.length), M, PH - 46);
     c.textAlign = "center"; c.font = `16px ${F.s}`; c.fillStyle = "#8a958f"; c.fillText("مادة الكراسة من الكتاب نفسه بإيجاز وتنظيم، فارجع إلى الأصل عند النقل والاستشهاد", PW / 2, PH - 18);
+  }
+  /* صفحة «بنية الكتاب»: إنفوجرافيك بمكونات الكراسة، وخريطة الأقسام بنسبة صفحاتها، ومصفوفة أدوات كل قسم */
+  function infoPage(c, K, pages) {
+    const col = TH.c1; c.fillStyle = col; c.fillRect(0, 0, PW, 14); c.fillStyle = tint(col, .08); c.fillRect(0, 14, PW, 82);
+    c.font = `600 22px ${F.s}`; c.fillStyle = col; c.textAlign = "right"; c.fillText(K.t, PW - M, 66); c.textAlign = "left"; c.fillStyle = "#6b7975"; c.fillText("كراسة مذاكرة ومراجعة", M, 66);
+    let y = 140; c.textAlign = "right"; c.fillStyle = col; c.font = `700 40px ${F.s}`; c.fillText("بنية الكتاب في لمحة", PW - M, y + 30); y += 56;
+    c.font = `22px ${F.s}`; c.fillStyle = "#55655f"; c.fillText("ابدأ من هنا: حجم كل قسم، وأدوات المذاكرة فيه، ثم الخطة والمراجعة في الملحق آخر الكراسة.", PW - M, y + 20); y += 50;
+    const all = K.secs.flatMap(s => s.blocks || []), cnt = k => all.filter(b => k.includes(b.k)).reduce((n, b) => n + (b.k === "def" || b.k === "qs" ? (b.items || []).length : 1), 0);
+    const T = [["أقسام الكتاب", K.secs.length, "🧭"], ["مصطلحات معرَّفة", cnt(["def"]), "📖"], ["جداول ومقارنات", cnt(["table", "compare"]), "📊"], ["خرائط ذهنية", cnt(["map"]), "🧠"], ["أسئلة مراجعة", cnt(["qs"]) + (K.qs || []).length, "✍️"], ["دقائق المذاكرة", K.secs.reduce((n, s) => n + secMin(s), 0), "⏱"]];
+    const tw = (CW - 2 * 20) / 3; T.forEach(([l, v, e], i) => { const x = PW - M - (i % 3 + 1) * tw - (i % 3) * 20, ty = y + Math.floor(i / 3) * 132, cc = COLS[i % COLS.length];
+      c.fillStyle = tint(cc, .09); rr(c, x, ty, tw, 116, 18); c.fill(); c.fillStyle = cc; c.fillRect(x + tw - 8, ty + 14, 8, 88); c.font = "38px sans-serif"; c.textAlign = "left"; c.fillText(e, x + 20, ty + 72);
+      c.textAlign = "right"; c.font = `700 50px ${F.s}`; c.fillText(toAr(v), x + tw - 26, ty + 62); c.font = `22px ${F.s}`; c.fillStyle = "#33433e"; c.fillText(l, x + tw - 26, ty + 98); });
+    y += 2 * 132 + 26;
+    c.fillStyle = col; c.font = `700 28px ${F.s}`; c.textAlign = "right"; c.fillText("📏 الأقسام بنسبة صفحاتها في الأصل", PW - M, y + 28); y += 48;
+    const tot = Math.max(1, K.secs.reduce((n, s) => n + (s.p[1] - s.p[0] + 1), 0)); let bx = PW - M;
+    K.secs.forEach((s, i) => { const w = CW * (s.p[1] - s.p[0] + 1) / tot, cc = COLS[i % COLS.length]; c.fillStyle = cc; c.fillRect(bx - w, y, Math.max(1, w - 2), 56); if (w > 34) { c.fillStyle = "#fff"; c.font = `700 22px ${F.s}`; c.textAlign = "center"; c.fillText(toAr(i + 1), bx - w / 2, y + 36); } bx -= w; });
+    c.font = `18px ${F.s}`; c.fillStyle = "#6b7975"; c.textAlign = "right"; c.fillText("ص " + toAr(K.secs[0] ? K.secs[0].p[0] : 1), PW - M, y + 82); c.textAlign = "left"; c.fillText("ص " + toAr(K.secs.length ? K.secs[K.secs.length - 1].p[1] : K.n || 0), M, y + 82); y += 108;
+    // مصفوفة أدوات المذاكرة في كل قسم
+    const KC = [["def", "📖", "تعريفات"], ["table", "📊", "جداول"], ["map", "🧠", "خرائط"], ["points", "📌", "مسائل"], ["quote", "❝", "نصوص"], ["qs", "✍️", "أسئلة"]], cw0 = 92, nameW = CW - KC.length * cw0;
+    c.fillStyle = col; c.font = `700 28px ${F.s}`; c.textAlign = "right"; c.fillText("🧩 أدوات المذاكرة في كل قسم", PW - M, y + 28); y += 46;
+    c.fillStyle = col; rr(c, M, y, CW, 46, 10); c.fill(); c.fillStyle = "#fff"; c.font = `600 20px ${F.s}`; c.fillText("القسم", PW - M - 16, y + 30); c.textAlign = "center"; KC.forEach(([, , l], j) => c.fillText(l, M + (KC.length - j - .5) * cw0, y + 30)); y += 46;
+    const rh = Math.max(34, Math.min(52, Math.floor((PH - 140 - y) / Math.max(1, K.secs.length))));
+    K.secs.forEach((s, i) => { if (y + rh > PH - 100) return; const cc = COLS[i % COLS.length]; if (i % 2 === 0) { c.fillStyle = tint(col, .05); c.fillRect(M, y, CW, rh); }
+      c.textAlign = "right"; c.font = `600 ${rh > 40 ? 21 : 18}px ${F.s}`; c.fillStyle = cc; c.fillText((wrap(toAr(i + 1) + ". " + s.t, nameW - 30, c.font)[0] || ""), PW - M - 16, y + rh / 2 + 7);
+      KC.forEach(([k], j) => { const n = (s.blocks || []).filter(b => b.k === k || (k === "table" && b.k === "compare") || (k === "points" && b.k === "steps")).reduce((m, b) => m + (b.k === "def" || b.k === "qs" ? (b.items || []).length : 1), 0), cx = M + (KC.length - j - .5) * cw0;
+        if (n) { c.fillStyle = cc; c.beginPath(); c.arc(cx, y + rh / 2, Math.min(15, rh / 2 - 3), 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = `700 17px ${F.s}`; c.textAlign = "center"; c.fillText(toAr(n), cx, y + rh / 2 + 6); } else { c.fillStyle = "#c9d3cf"; c.font = `20px ${F.s}`; c.textAlign = "center"; c.fillText("—", cx, y + rh / 2 + 7); } });
+      y += rh; });
+    // طريقة المذاكرة بالكراسة: خمس خطوات متتابعة
+    if (y < PH - 330) { y += 34; c.fillStyle = col; c.font = `700 28px ${F.s}`; c.textAlign = "right"; c.fillText("🪜 كيف تذاكر بهذه الكراسة", PW - M, y + 28); y += 50;
+      const ST = [["اقرأ", "تمهيد القسم وأدواته"], ["أجب", "عن «اختبر نفسك» دون نظر"], ["صحّح", "من مفتاح الإجابات"], ["علّم", "قرأت • راجعت • أتقنت"], ["راجع", "بالجدول المتباعد"]], sw = (CW - 4 * 10) / 5;
+      ST.forEach(([t, d], i) => { const x = PW - M - (i + 1) * sw - i * 10, cc = COLS[i % COLS.length]; c.fillStyle = cc; c.beginPath(); c.moveTo(x + sw, y); c.lineTo(x + 18, y); c.lineTo(x, y + 45); c.lineTo(x + 18, y + 90); c.lineTo(x + sw, y + 90); c.lineTo(x + sw - (i ? 18 : 0), y + 45); c.closePath(); c.fill();
+        c.fillStyle = "#fff"; c.textAlign = "center"; c.font = `700 26px ${F.s}`; c.fillText(toAr(i + 1) + ". " + t, x + sw / 2 + 4, y + 54); c.fillStyle = "#33433e"; c.font = `19px ${F.s}`; wrap(d, sw - 10, c.font).slice(0, 2).forEach((l, j) => c.fillText(l, x + sw / 2, y + 122 + j * 28)); }); }
   }
   async function fonts() { try { await Promise.all(["700 30px Amiri", "30px Amiri", "italic 25px Amiri", "600 30px \"IBM Plex Sans Arabic\"", "500 30px \"IBM Plex Sans Arabic\"", "30px \"IBM Plex Sans Arabic\""].map(f => document.fonts.load(f, "عربي"))); await document.fonts.ready; } catch (e) { } }
 
@@ -172,7 +257,7 @@ const KUR = (() => {
     await fonts(); await theme(K.theme); const pages = layout(K), b = B(id);
     view(`<p><a href="#/kurrasat">← كراسات المكتبة</a></p><div class="kurhead"><h2>كراسة: ${esc(K.t)}</h2><p class="mut">${esc(K.a || "")} • ${toAr(pages.length)} صفحات من أصل ${toAr(K.n || 0)} • ${typeof SK !== "undefined" ? SK.cnt(K.secs.length, "قسم") : toAr(K.secs.length) + " قسمًا"}${inf.ok ? "" : " • معاينة للإدارة — غير منشورة"}</p></div>
       ${K.sample && can("kurrasa") ? `<div class="note">هذه صفحة تجريبية (القسم الأول) للمعاينة. إن رضيت بنمطها: <button class="btn p s" data-kur="smpok" data-id="${esc(id)}">اعتماد العينة وإكمال الكراسة</button> أو غيّر الخيارات من «إعادة الإعداد».</div>` : ""}
-      <div class="row kurtools"><button class="btn p s" data-kur="pdf">⇩ PDF</button><button class="btn s" data-kur="zip">⇩ صور الصفحات (ZIP)</button><button class="btn s" data-kur="txt">عرض نصي</button>${typeof prBtn==="function"?prBtn("كراسة مراجعة"):""}${b ? `<a class="btn s" href="#/book/${esc(id)}/1">قراءة الأصل</a>` : ""}${can("kurrasa") ? `<button class="btn s" data-kur="ok" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد ونشر"}</button><button class="btn s" data-kur="redo">إعادة الإعداد بخيارات…</button>` : ""}</div>
+      <div class="row kurtools"><button class="btn p s" data-kur="pdf">⇩ PDF</button><button class="btn s" data-kur="zip">⇩ صور الصفحات (ZIP)</button><button class="btn s" data-kur="mode" title="وضع المذاكرة: الأسئلة بمساحة للإجابة والأجوبة في مفتاح آخر الكراسة؛ وضع المراجعة السريعة: الأجوبة تحت أسئلتها">${MODE === "study" ? "🧠 وضع المذاكرة (الأجوبة في المفتاح)" : "👁 وضع المراجعة السريعة (الأجوبة ظاهرة)"}</button><button class="btn s" data-kur="txt">عرض نصي</button>${typeof prBtn==="function"?prBtn("كراسة مراجعة"):""}${b ? `<a class="btn s" href="#/book/${esc(id)}/1">قراءة الأصل</a>` : ""}${can("kurrasa") ? `<button class="btn s" data-kur="ok" data-on="${inf.ok ? 0 : 1}">${inf.ok ? "إيقاف العرض" : "اعتماد ونشر"}</button><button class="btn s" data-kur="redo">إعادة الإعداد بخيارات…</button>` : ""}</div>
       ${can("kurrasa") ? `<div class="card kurform" id="kurredo" hidden>${optsForm(K.r, K.st)}<button class="btn p s" data-kur="redogo">أعِد الإعداد</button></div>` : ""}
       <p class="mut kurnote">أُعدّت الكراسة من نص الكتاب نفسه بإيجاز وتنظيم، دون إضافة رأي أو معلومة من خارجه؛ والنصوص المنقولة بلفظها مع رقم صفحتها. فارجع إلى الأصل عند النقل والاستشهاد.</p>
       <div class="kurpages" id="kurpages">${pages.map((_, i) => `<figure class="kurpg" data-n="${i}"><div class="kurph">صفحة ${toAr(i + 1)}</div><figcaption><button class="btn s" data-kur="png" data-n="${i}">⇩ صورة</button></figcaption></figure>`).join("")}</div><div id="kurtxt" hidden></div>`);
@@ -254,6 +339,7 @@ const KUR = (() => {
       else if (a === "zip") { const cv = document.createElement("canvas"), files = []; for (let i = 0; i < X.pages.length; i++) { toast("جارٍ رسم الصفحات " + toAr(i + 1) + " من " + toAr(X.pages.length)); draw(cv, X.K, X.pages, i); const bl = await new Promise(r => cv.toBlob(r, "image/jpeg", .9)); files.push([`kurrasa-${X.id}-${String(i + 1).padStart(2, "0")}.jpg`, new Uint8Array(await bl.arrayBuffer())]); } dl(`kurrasa-${X.id}.zip`, new Blob([EXT.zip(files)], { type: "application/zip" })); toast("حُفظت الكراسة صورًا"); }
       else if (a === "pdf") { const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة"); const cv = document.createElement("canvas"), im = []; for (let i = 0; i < X.pages.length; i++) { draw(cv, X.K, X.pages, i); im.push(cv.toDataURL("image/jpeg", .9)); }
         w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كراسة ${esc(X.K.t)} — ${esc(SITENAME)}</title><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;page-break-after:always}</style></head><body>${im.map(u => `<img src="${u}">`).join("")}<script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`); w.document.close(); }
+      else if (a === "mode") { MODE = MODE === "study" ? "review" : "study"; try { localStorage.setItem("kur_mode", MODE); } catch (e) { } return open({}, X.id); }
       else if (a === "txt") { const t = $("#kurtxt"), p = $("#kurpages"); if (t.hidden) { t.innerHTML = textView(X.K); } t.hidden = !t.hidden; p.hidden = !t.hidden; el.textContent = t.hidden ? "عرض نصي" : "عرض الصفحات"; }
       else if (a === "ok") { if (!GH.on) throw new Error("فعّل الإدارة المباشرة أولًا."); await GH.editJSON("data/kurrasa/_list.json", o => { if (o && o[X.id]) o[X.id].ok = +el.dataset.on; return o; }, (el.dataset.on === "1" ? "اعتماد" : "إيقاف") + " كراسة: " + X.K.t); toast("حُفظ؛ يسري خلال دقائق"); }
       else if (a === "redo") { if (!GH.on) throw new Error("فعّل الإدارة المباشرة أولًا."); const box = $("#kurredo"); box.hidden = !box.hidden; }
