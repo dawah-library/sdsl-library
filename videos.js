@@ -209,6 +209,69 @@ const VIDS = (() => {
     need.forEach(b => { AUM[b] = getj("data/audio/" + b + ".json", {}).then(m => { AUM[b] = m || {}; again && again(); }); });
     sc.forEach(s => { const m = s.audio && AUM[s.audio.b]; const pg = m && m.pages && m.pages[String(s.audio.p)]; if (pg && pg.d) { s.sents = (pg.s || []).map(x => [x[0] / 1000, x[1]]); s.lead = 0.4; s.dur = s.dur || Math.ceil(pg.d + .8); if (!s.items.length) s.items = [s.sents.map(x => x[1]).join(" ")]; } });
     return sc; };
+  /* محرر المشاهد المرئي (العامل البشري في الإنتاج، ٦ ديسمبر): كل مشهد بطاقة تُحرَّر حقولها، وتُرتب وتُنسخ وتُحذف، مع شريط زمني
+     يقفز بالمعاينة إلى المشهد، وعدّاد كلمات الراوي مقابل المدة، وتراجع وإعادة، وحفظ تلقائي للمسودة، وخطة المقطع جدولًا.
+     النص المرمَّز يبقى المصدر الواحد: المحرر يقرؤه (parse) ويكتبه (toText)، فيصلح التحرير بالطريقتين. */
+  function mkSceneEd(el, f, M, preview, getPL) {
+    const box = el.querySelector("#mkse"), ta = f.elements.script, tl = el.querySelector("#mktl"); if (!box) return {};
+    const TONE = [["", "تلقائية"], ["dark", "داكن"], ["light", "فاتح"], ["brand", "لوني"]], TRN = [["", "تلقائي"], ["slide", "انزلاق"], ["zoom", "تكبير"], ["wipe", "دائرة"], ["blur", "ضباب"], ["rise", "صعود"]];
+    const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]), sec = x => ar((Math.round(x * 10) / 10).toFixed(1)).replace(".", "٫");
+    const wc = s => String(s || "").trim().split(/\s+/).filter(Boolean).length;
+    const o = (L, v) => L.map(([k, n]) => `<option value="${k}"${k === (v || "") ? " selected" : ""}>${n}</option>`).join("");
+    let SC = [], hist = [], hi = -1, mode = ""; const OPEN = new Set([0]);
+    try { mode = localStorage.getItem("mk_edmode") || "cards"; } catch (e) { mode = "cards"; }
+    const push = () => { const v = ta.value; if (hist[hi] === v) return; hist = hist.slice(0, hi + 1); hist.push(v); if (hist.length > 80) hist.shift(); hi = hist.length - 1; };
+    const save = () => { try { localStorage.setItem("mk_autosave", JSON.stringify({ at: Date.now(), title: f.elements.title.value, style: f.elements.style.value, skin: f.elements.skin.value, script: ta.value })); } catch (e) { } };
+    let tm = 0; const commit = (rerender) => { ta.value = M.toText(SC); push(); save(); clearTimeout(tm); tm = setTimeout(() => { preview(); timeline(); if (rerender) render(); else meters(); }, 450); };
+    const t0s = () => { let t = 0; return SC.map(s => { const a = t; t += M.durOf(s); return a; }); };
+    function timeline() { if (!tl) return; const T = SC.reduce((a, s) => a + M.durOf(s), 0) || 1, st = t0s();
+      tl.innerHTML = SC.map((s, i) => { const tone = s.tone || (M.KINDS[s.kind] || {}).tone || "light"; return `<button type="button" class="mktlb ${tone}" style="flex:${M.durOf(s)}" data-mse="go" data-i="${i}" title="${ar(i + 1)}. ${(M.KINDS[s.kind] || {}).n || ""} • ${sec(M.durOf(s))}ث"><b>${ar(i + 1)}</b><span>${(M.KINDS[s.kind] || {}).n || ""}</span></button>`; }).join("") + `<span class="mktlt">${sec(T)}ث</span>`; }
+    function meters() { box.querySelectorAll(".mkse-c").forEach((c, i) => { const s = SC[i]; if (!s) return; const w = wc(s.say), need = w ? w / 2.35 + 1.1 : 0, d = M.durOf(s), m = c.querySelector(".mkse-m");
+      if (m) { m.textContent = w ? `${ar(w)} كلمة ≈ ${sec(need)}ث للنطق • مدة المشهد ${sec(d)}ث` : `بلا راوٍ • مدة المشهد ${sec(d)}ث`; m.classList.toggle("bad", !!(s.dur && need > s.dur + .3)); } }); }
+    function card(s, i) { const K = M.KINDS[s.kind] || {};
+      return `<details class="mkse-c" data-i="${i}"${OPEN.has(i) ? " open" : ""}><summary class="mkse-h"><b class="mkse-n">${ar(i + 1)}</b><span class="mkse-s"><b>${esc(K.n || s.kind)}</b> ${esc(s.h || "")}<small class="mut"> • ${sec(M.durOf(s))}ث</small></span>
+        <span class="mkse-b"><button type="button" data-mse="go" data-i="${i}" title="معاينة من هذا المشهد" aria-label="معاينة من المشهد ${ar(i + 1)}">▶</button><button type="button" data-mse="up" data-i="${i}" title="تقديم" aria-label="تقديم المشهد"${i ? "" : " disabled"}>▲</button><button type="button" data-mse="dn" data-i="${i}" title="تأخير" aria-label="تأخير المشهد"${i < SC.length - 1 ? "" : " disabled"}>▼</button><button type="button" data-mse="dup" data-i="${i}" title="نسخ المشهد" aria-label="نسخ المشهد">⧉</button><button type="button" data-mse="del" data-i="${i}" title="حذف المشهد" aria-label="حذف المشهد">✕</button></span></summary>
+        <label>نوع المشهد<select data-f="kind">${Object.entries(M.KINDS).map(([k, v]) => `<option value="${k}"${k === s.kind ? " selected" : ""}>${v.n}</option>`).join("")}</select></label>
+        <p class="mut mkse-hl">${K.help || ""}</p>
+        <div class="mkse-g"><label class="w2">العنوان<input data-f="h" value="${esc(s.h || "")}"></label>
+        <label>النغمة<select data-f="tone">${o(TONE, s.tone)}</select></label><label>الانتقال<select data-f="tr">${o(TRN, s.tr)}</select></label>
+        <label>المدة (ث)<input data-f="dur" type="number" min="1.2" max="600" step="0.1" value="${s.dur || ""}" placeholder="${sec(M.durOf(Object.assign({}, s, { dur: 0 })))} تلقائيًّا"></label><label>أيقونة<input data-f="icon" value="${esc(s.icon || "")}" placeholder="book-open" dir="ltr"></label></div>
+        <label>كلام الراوي<textarea data-f="say" rows="2">${esc(s.say || "")}</textarea></label><p class="mut mkse-m"></p>
+        <label>العناصر (سطر لكل عنصر؛ «أ | ب» أو «أ → ب»)<textarea data-f="items" rows="${Math.min(6, Math.max(2, (s.items || []).length + 1))}">${esc((s.items || []).join("\n"))}</textarea></label>
+        <div class="mkse-g"><label class="w2">القيمة (=)<input data-f="value" value="${esc(s.value || "")}"></label><label class="w2">العزو أو التسمية (!)<input data-f="sub" value="${esc(s.sub || "")}"></label></div></details>`; }
+    function render() { SC = M.parse(ta.value); box.innerHTML = SC.map(card).join("") + `<div class="mkse-add"><select aria-label="نوع المشهد الجديد">${Object.entries(M.KINDS).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join("")}</select><button type="button" class="btn s" data-mse="add">＋ إضافة مشهد</button></div>`; meters(); timeline(); }
+    box.addEventListener("toggle", e => { const c = e.target.closest && e.target.closest(".mkse-c"); if (c) c.open ? OPEN.add(+c.dataset.i) : OPEN.delete(+c.dataset.i); }, true);
+    box.addEventListener("input", e => { const c = e.target.closest(".mkse-c"), k = e.target.dataset.f; if (!c || !k) return; const s = SC[+c.dataset.i]; let v = e.target.value;
+      if (k === "items") s.items = v.split("\n").map(x => x.trim()).filter(Boolean); else if (k === "dur") s.dur = +v || undefined; else s[k] = v || undefined;
+      commit(k === "kind"); });
+    el.addEventListener("click", e => { const b = e.target.closest("[data-mse]"); if (!b) return; if (b.closest("summary")) e.preventDefault(); const a = b.dataset.mse, i = +b.dataset.i;
+      if (a === "go") { if (b.closest(".mktl")) { const c = box.querySelector(`.mkse-c[data-i="${i}"]`); if (c && mode === "cards") { c.open = true; c.scrollIntoView({ block: "nearest", behavior: "smooth" }); } } const PL = getPL(); if (PL && PL.goto) { PL.goto(t0s()[i] + .02); (el.querySelector("#mkprev") || {}).scrollIntoView && el.querySelector("#mkprev").scrollIntoView({ block: "nearest", behavior: "smooth" }); } return; }
+      if (a === "up" && i > 0) { [SC[i - 1], SC[i]] = [SC[i], SC[i - 1]]; OPEN.clear(); OPEN.add(i - 1); }
+      else if (a === "dn" && i < SC.length - 1) { [SC[i + 1], SC[i]] = [SC[i], SC[i + 1]]; OPEN.clear(); OPEN.add(i + 1); }
+      else if (a === "dup") { SC.splice(i + 1, 0, JSON.parse(JSON.stringify(SC[i]))); OPEN.clear(); OPEN.add(i + 1); }
+      else if (a === "del") { if (!confirm("حذف المشهد " + ar(i + 1) + "؟")) return; SC.splice(i, 1); OPEN.clear(); }
+      else if (a === "add") { const k = b.previousElementSibling.value; SC.push({ kind: k, h: "", items: [], say: "" }); OPEN.clear(); OPEN.add(SC.length - 1); }
+      else if (a === "undo" || a === "redo") { const j = hi + (a === "undo" ? -1 : 1); if (j < 0 || j >= hist.length) return; hi = j; ta.value = hist[j]; save(); render(); preview(); return; }
+      else if (a === "plan") { plan(); return; }
+      else if (a === "mode") { setMode(b.dataset.m); return; }
+      else if (a === "restore") { try { const d = JSON.parse(localStorage.getItem("mk_autosave")); ta.value = d.script; if (d.title) f.elements.title.value = d.title; if (d.style) f.elements.style.value = d.style; if (d.skin) f.elements.skin.value = d.skin; push(); render(); preview(); b.closest(".mkrest").remove(); toast("استُعيدت المسودة المحفوظة."); } catch (x) { } return; }
+      else return;
+      commit(true); });
+    // خطة المقطع (إلزامية قبل التصيير في دليل الإخراج): رقم المشهد، المدة، كلام الراوي، ووصف المشهد
+    function plan() { const st = t0s(), T = SC.reduce((a, s) => a + M.durOf(s), 0);
+      const rows = SC.map((s, i) => [ar(i + 1), sec(M.durOf(s)), s.say || "—", ((M.KINDS[s.kind] || {}).n || s.kind) + (s.tone ? " {" + ({ dark: "داكن", light: "فاتح", brand: "لوني" }[s.tone]) + "}" : "") + (s.h ? ": " + s.h : "") + ((s.items || []).length ? " — " + s.items.join("، ") : "") + (s.sub ? " • " + s.sub : "")]);
+      const txt = "| # | المدة (ث) | كلام الراوي | المشهد |\n|---|---|---|---|\n" + rows.map(r => "| " + r.map(x => String(x).replace(/\|/g, "/")).join(" | ") + " |").join("\n") + `\n\nالمجموع: ${sec(T)}ث • ${ar(SC.reduce((a, s) => a + wc(s.say), 0))} كلمة`;
+      openSheet("📋 خطة المقطع", `<p class="mut">راجعها قبل الإصدار: مجموع المدد ${sec(T)} ثانية، وكلمات كل مشهد نحو ٢٫٣ × مدته.</p><div style="overflow:auto"><table class="tbl"><thead><tr><th>#</th><th>المدة (ث)</th><th>كلام الراوي</th><th>المشهد</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${r[0]}</td><td>${r[1]}<br><small class="mut">من ${sec(st[i])}</small></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</tbody></table></div><button type="button" class="btn p" id="mkplancp" style="width:100%;margin-top:10px">نسخ الخطة (Markdown)</button>`);
+      const cp = document.getElementById("mkplancp"); if (cp) cp.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("نُسخت الخطة."), () => toast("تعذر النسخ")); }; }
+    function setMode(m) { mode = m; try { localStorage.setItem("mk_edmode", m); } catch (e) { }
+      el.querySelectorAll("[data-mse=mode]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.m === m)));
+      box.hidden = m !== "cards"; ta.hidden = m === "cards"; if (m === "cards") render(); }
+    ta.addEventListener("input", () => { push(); save(); clearTimeout(tm); tm = setTimeout(timeline, 600); });
+    // مسودة محفوظة من جلسة سابقة
+    try { const d = JSON.parse(localStorage.getItem("mk_autosave") || "null"); if (d && d.script && d.script !== ta.value && Date.now() - d.at < 14 * 864e5) box.insertAdjacentHTML("beforebegin", `<p class="note mkrest">لديك مسودة محفوظة تلقائيًّا (${new Date(d.at).toLocaleString("ar-EG")})${d.title ? ": «" + esc(d.title) + "»" : ""}. <button type="button" class="btn s" data-mse="restore">استعادتها</button></p>`); } catch (e) { }
+    push(); setMode(mode); timeline();
+    return { refresh: () => { push(); if (mode === "cards") render(); else timeline(); } };
+  }
   async function modernView(head) {
     head = head.replace('</nav>', '</nav><p class="mut"><a class="btn s" href="#/videos/studio?st=make">‹ ابدأ من المعالج (محتوى ← قالب ← صوت ← إصدار)</a></p>');
     view(head + '<div id="mkx" class="mut">جارٍ تحميل محرك القوالب…</div>');
@@ -223,7 +286,9 @@ const VIDS = (() => {
     <h3>١) اختر قالبًا</h3><div class="mkgal">${M.TEMPLATES.map(t => `<figure data-mk="tpl" data-id="${t.id}" title="${esc(t.d)}"><div class="mkth" data-id="${t.id}"></div><figcaption><b>${t.id} • ${esc(t.n)}</b><span class="mut">${esc(M.STYLES[t.style].n)} • ${t.aspect}</span></figcaption></figure>`).join("")}</div>
     <form data-form="mkorder"><h3>٢) حرّر النص وراجع المعاينة</h3><div class="mked"><div>
       <div class="row"><div style="flex:2"><label>عنوان المقطع</label><input name="title" required></div><div><label>الأسلوب البصري</label><select name="skin">${opt(Object.entries(M.SKINS).map(([k, v]) => [k, v.n]), "modern")}</select></div><div><label>النمط اللوني</label><select name="style">${opt(Object.entries(M.STYLES).map(([k, v]) => [k, v.n]), "azraq")}</select></div><div><label>الأرقام</label><select name="digits">${opt([["ar", "عربية ١٢٣"], ["en", "123"]], "ar")}</select></div></div>
-      <label>النص بالترميز (مشهد لكل سطر @)</label><textarea name="script" rows="18" spellcheck="false"></textarea>
+      <div class="row mkedbar"><span class="seg" role="group" aria-label="طريقة التحرير"><button type="button" data-mse="mode" data-m="cards" aria-pressed="false">🧩 محرر المشاهد</button><button type="button" data-mse="mode" data-m="text" aria-pressed="false">✍️ النص المرمَّز</button></span><span class="row" style="gap:4px"><button type="button" class="btn s" data-mse="undo" title="تراجع">↶</button><button type="button" class="btn s" data-mse="redo" title="إعادة">↷</button><button type="button" class="btn s" data-mse="plan">📋 خطة المقطع</button></span></div>
+      <div id="mktl" class="mktl" aria-label="الشريط الزمني للمشاهد"></div>
+      <div id="mkse" class="mkse"></div><textarea name="script" rows="18" spellcheck="false" aria-label="النص بالترميز (مشهد لكل سطر @)"></textarea>
       <div class="row"><select name="qpick" style="flex:1"><option value="">＋ إدراج قبس موثّق من البنك…</option></select><button type="button" class="btn s" data-mk="prev">⟳ معاينة</button></div>
       <details class="mkhelp"><summary>دليل الترميز وأنواع المشاهد</summary><p class="mut"><code>@نوع العنوان {داكن|فاتح|لوني 4 book-open}</code> ثم <code>&gt; كلام الراوي</code>، <code>- عنصر</code> (أو <code>- أيقونة | تسمية</code>، <code>- أ → ب</code>)، <code>= رقم أو قيمة</code>، <code>! تسمية أو عزو</code>. الانتقال: انزلاق|تكبير|دائرة|ضباب|صعود.</p>
         <div class="mglist">${Object.values(M.KINDS).map(k => `<div class="mgrow"><span class="mgt"><b>@${k.ar[0]}</b> <span class="mut">${esc(k.help)}</span></span></div>`).join("")}</div></details>
@@ -234,6 +299,10 @@ const VIDS = (() => {
         <div><label>صوت الراوي</label><select name="voice">${opt(MKVOICES, "gemini:Iapetus")}</select></div>
         <div><label>المؤثرات (هوائية ونقرات بلا موسيقى)</label><select name="sfx">${opt([["1", "تشغيل"], ["0", "إيقاف"]], "1")}</select></div></div>
         <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div>
+        <fieldset class="mkgate"><legend>مراجعة المدير قبل الإصدار (إلزامية)</legend>
+          <label><input type="checkbox" name="g1"> كل نص منقول (آية، حديث، أثر، مقولة) بلفظه وعزوه كاملًا، ولا أقواس [ ] باقية</label>
+          <label><input type="checkbox" name="g2"> الآيات تُعرض ولا يتلوها الراوي، ولا موسيقى ولا ذوات أرواح</label>
+          <label><input type="checkbox" name="g3"> شاهدت المعاينة كاملة، وراجعت «خطة المقطع» (المدد وكلام الراوي)</label></fieldset>
         <div class="savebar"><button class="btn p">🎬 إصدار أمر التصيير</button> <span id="mkst" class="mut" role="status"></span></div></div>
       <details class="card"><summary><b>✍️ أو: اكتب لي المسودة من موجز</b> <span class="mut">— يكتب النموذج النص بالترميز من مادتك وحدها، ثم تعود إليك مسودة تراجعها هنا قبل التصيير</span></summary>
         <label>الموضوع</label><input name="btopic" placeholder="مثل: فضل طلب العلم من حديث «من سلك طريقًا»">
@@ -259,19 +328,21 @@ const VIDS = (() => {
     const preview = () => { const sp = spec(), r = M.check(sp.scenes); if (PL && PL.stop) PL.stop();
       chk.innerHTML = r.err.map(x => `<p class="note" style="color:#b42318">✖ ${esc(x)}</p>`).join("") + r.warn.map(x => `<p class="mut">⚠ ${esc(x)}</p>`).join("");
       if (sp.scenes.length) { PL = M.player(pv, sp, { width: aspect === "16:9" ? 320 : 300 }); el.querySelector("#mkdur").textContent = sp.scenes.length + " مشاهد • " + Math.round(r.total) + " ثانية تقريبًا (بالراوي تمتد المشاهد على طول كلامه)"; } return r; };
+    let ED = {};
     const pick = id => { const t = M.TEMPLATES.find(x => x.id === id); if (!t) return; tpl = id; aspect = t.aspect; f.elements.script.value = t.text; f.elements.style.value = t.style; f.elements.title.value = f.elements.title.value || t.n;
       f.elements.voice.value = t.style === "talaea" ? "gemini:Despina" : "gemini:Iapetus"; f.querySelectorAll("[name=asp]").forEach(c => c.checked = c.value === t.aspect);
-      el.querySelectorAll(".mkgal figure").forEach(x => x.classList.toggle("on", x.dataset.id === id)); preview(); };
+      el.querySelectorAll(".mkgal figure").forEach(x => x.classList.toggle("on", x.dataset.id === id)); preview(); if (ED.refresh) ED.refresh(); };
     pick(tpl);
+    ED = mkSceneEd(el, f, M, preview, () => PL);
     { let d = null; try { d = JSON.parse(sessionStorage.getItem("mkdraft") || "null"); setTimeout(() => { try { sessionStorage.removeItem("mkdraft"); } catch (e) { } }, 4000); /* يبقى لحظات إن أعيد رسم الصفحة */ } catch (e) { }
       if (d && d.script) { META = { kind: d.kind, src: d.src }; tpl = d.tpl || tpl; f.elements.script.value = d.script; f.elements.title.value = d.title || ""; ["style", "skin", "voice", "sec", "ser", "ep"].forEach(k => { if (d[k] != null && f.elements[k]) f.elements[k].value = d[k]; });
         const as = d.aspects || ["9:16"]; aspect = as[0]; f.querySelectorAll("[name=asp]").forEach(c => c.checked = as.includes(c.value)); el.querySelectorAll(".mkgal figure").forEach(x => x.classList.remove("on"));
-        preview(); setTimeout(() => f.scrollIntoView({ behavior: "smooth" }), 50); toast("فُتحت المسودة من معالج الإنتاج: راجع النص والمعاينة ثم أصدر أمر التصيير."); } }
+        preview(); ED.refresh && ED.refresh(); setTimeout(() => f.scrollIntoView({ behavior: "smooth" }), 50); toast("فُتحت المسودة من معالج الإنتاج: راجع النص والمعاينة ثم أصدر أمر التصيير."); } }
     let tmr = 0; f.addEventListener("input", e => { if (e.target.name === "script" || e.target.name === "style" || e.target.name === "skin" || e.target.name === "digits") { clearTimeout(tmr); tmr = setTimeout(preview, 700); } });
     f.addEventListener("change", e => { if (e.target.name === "asp") { const on = [...f.querySelectorAll("[name=asp]:checked")].map(c => c.value); if (on.length) { aspect = on.includes(aspect) ? aspect : on[0]; preview(); } } });
     qbank().then(b => { const s2 = f.elements.qpick; (b.items || []).forEach((x, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (x["النص"] || "").slice(0, 60) + "… — " + (x["القائل"] || ""); s2.appendChild(o); });
       s2.onchange = () => { const x = (b.items || [])[+s2.value]; if (!x) return; const src = [x["القائل"], x["الكتاب"], x["الصفحة"]].filter(Boolean).join("، ");
-        f.elements.script.value = f.elements.script.value.replace(/\s*$/, "") + `\n\n@اقتباس قال ${x["القائل"] || ""}\n> ${("قال " + (x["القائل"] || "") + " في " + (x["الكتاب"] || "")).trim()}:\n- «${x["النص"]}»\n! ${src}`; s2.value = ""; preview(); toast("أُدرج القبس بعزوه في آخر النص."); }; });
+        f.elements.script.value = f.elements.script.value.replace(/\s*$/, "") + `\n\n@اقتباس قال ${x["القائل"] || ""}\n> ${("قال " + (x["القائل"] || "") + " في " + (x["الكتاب"] || "")).trim()}:\n- «${x["النص"]}»\n! ${src}`; s2.value = ""; preview(); ED.refresh && ED.refresh(); toast("أُدرج القبس بعزوه في آخر النص."); }; });
     const who2 = () => (typeof who === "function" ? who() : {}).role || "";
     const send = async (o, msg) => { if (!GH.on) { mst.textContent = "يحتاج مفتاح الإدارة المباشرة."; return false; }
       const id = "mk" + Date.now().toString(36), at = new Date().toISOString(); Object.assign(o, { id, at, by: who2() });
@@ -280,6 +351,8 @@ const VIDS = (() => {
       mst.textContent = "✓ " + msg + " (" + id + ")"; toast(msg); return true; };
     f.addEventListener("submit", async e => { e.preventDefault(); e.stopImmediatePropagation(); const r = preview(); if (r.err.length) { mst.textContent = "صحّح الأخطاء المعلَّمة أولًا."; return; }
       const asp = [...f.querySelectorAll("[name=asp]:checked")].map(c => c.value); if (!asp.length) { mst.textContent = "اختر مقاسًا واحدًا على الأقل."; return; }
+      if (/\[[^\]\n]{1,60}\]/.test(f.elements.script.value.replace(/\[[^\]:]+:\s*[\d٠-٩–-]+\]/g, ""))) { mst.textContent = "في النص أقواس [ ] لم تُملأ بعد (عدا أرقام الآيات)؛ أكملها أو احذفها قبل الإصدار."; return; }
+      if (!["g1", "g2", "g3"].every(k => f.elements[k].checked)) { mst.textContent = "أكمل مراجعة المدير (الخانات الثلاث) قبل الإصدار."; f.querySelector(".mkgate").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
       const v = k => String(f.elements[k].value || "").trim();
       const o = { title: v("title"), tpl, skin: v("skin"), kind: META.kind || "", src: META.src || null, style: v("style"), digits: v("digits"), aspects: asp, voice: v("voice"), sfx: v("sfx") !== "0", script: f.elements.script.value, scenes: M.parse(f.elements.script.value), sec: v("sec"), ser: v("ser") };
       if (v("ep")) o.ep = +v("ep"); mst.textContent = "جارٍ الإصدار…";
@@ -292,7 +365,7 @@ const VIDS = (() => {
         try { await send(o, "أُرسل الموجز؛ تعود المسودة في «أوامر القوالب الحديثة» لتراجعها."); } catch (x) { mst.textContent = "تعذر: " + (x.message || x); } }
       if (b.dataset.mk === "load") { const o = await getj("data/motion/orders/" + b.dataset.id + ".json", null); if (!o) { toast("تعذر تحميل الأمر."); return; }
         f.elements.script.value = o.script || M.toText(o.scenes || []); f.elements.title.value = o.title || ""; if (o.style) f.elements.style.value = o.style; f.elements.skin.value = o.skin || "modern"; META = { kind: o.kind, src: o.src }; if (o.voice) f.elements.voice.value = o.voice;
-        aspect = (o.aspects || ["9:16"])[0]; f.querySelectorAll("[name=asp]").forEach(c => c.checked = (o.aspects || ["9:16"]).includes(c.value)); tpl = o.tpl || tpl; preview(); f.scrollIntoView({ behavior: "smooth" }); toast("فُتح في المحرر؛ راجع ثم أصدر أمر التصيير."); } });
+        aspect = (o.aspects || ["9:16"])[0]; f.querySelectorAll("[name=asp]").forEach(c => c.checked = (o.aspects || ["9:16"]).includes(c.value)); tpl = o.tpl || tpl; preview(); ED.refresh && ED.refresh(); f.scrollIntoView({ behavior: "smooth" }); toast("فُتح في المحرر؛ راجع ثم أصدر أمر التصيير."); } });
   }
   // ===== معرض القوالب (الأولوية ٣ من مراجعة الاستوديو): محتوى ← قالب ← تكييف آلي ← معاينة قبل التصدير — كتالوج المصمم engine_spec v5 (T01-T12)؛ للإدارة فقط ولا ينشر شيئًا =====
   const VTYPES = [["auto", "تلقائي — يُقدَّر من النص"], ["faida", "فائدة من كتاب"], ["ayah", "آية"], ["hadith", "حديث"], ["maqula", "مقولة لعالم"], ["tanbih", "تنبيه/مخطط"], ["audiobook", "كتاب صوتي (غلاف/مقدمة)"], ["majlis", "مجلس كتاب صوتي بنص متزامن"], ["scenes", "شرح متعدد المشاهد"]];

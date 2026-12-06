@@ -44,6 +44,10 @@ const VSTU = (() => {
   const srcLine = (st, p) => [auth(st.b), "«" + (st.b ? st.b.title : "") + "»", p ? "ص " + plab(st.b, p) : ""].filter(x => x && x !== "«»").join("، ");
   const pagesTxt = st => { const r = []; for (let p = st.p1; p <= st.p2; p++) r.push([p, clean((st.bk.pages || [])[p - 1])]); return r.filter(x => x[1]); };
   const tocIn = st => (st.bk && st.bk.toc || []).filter(t => !t.l || t.l === 1);
+  // فروع الباب المختار من الفهرس (المستوى الذي تحته مباشرة) لمشهد @خريطة — عناوين الفهرس بلفظها
+  const subsOf = st => { const toc = st.bk && st.bk.toc || [], i = st.tocI, x = toc[i]; if (!x) return []; const L = x.l || 1, out = [];
+    for (const y of toc.slice(i + 1)) { if ((y.l || 1) <= L) break; if ((y.l || 1) === L + 1) out.push(y); } return out; };
+  const mapScene = (h, items, say, sub) => items.length >= 3 ? `@خريطة ${one(h).slice(0, 26)}\n> ${one(say)}\n${items.slice(0, 6).map(t => "- " + short(t.t || t, 26)).join("\n")}${sub ? "\n! " + one(sub) : ""}` : "";
   const BLD = {
     faida(st) {
       const q = st.quote; if (!q || !q.text) return null;
@@ -70,7 +74,7 @@ const VSTU = (() => {
       return [`@خطاف ${hookOf(st, "هل قرأت هذا الكتاب؟")} {داكن}`, `> ${one("مراجعة سريعة لكتاب " + b.title + ".")}`,
         `@كتاب ${one(b.title)}`, `! ${one(auth(b))}`, cover(b) ? `= ${cover(b)}` : "",
         b.n ? `\n@عداد صفحات الكتاب\n= ${b.n}\n! صفحة${toc.length ? " في " + toc.length + " بابًا وفصلًا" : ""}` : "",
-        toc.length ? `\n@قائمة أبوابه\n${toc.slice(0, 5).map(t => "- " + short(t.t, 34)).join("\n")}` : "",
+        toc.length >= 3 ? "\n" + mapScene("أبواب الكتاب", toc, "من أبوابه: " + toc.slice(0, 3).map(t => short(t.t, 30)).join("، ") + ".", short(b.title, 40)) : toc.length ? `\n@قائمة أبوابه\n${toc.slice(0, 5).map(t => "- " + short(t.t, 34)).join("\n")}` : "",
         ex ? `\n@اقتباس من الكتاب\n> ${one("ومن كلامه فيه:")}\n- «${one(ex)}»\n! ${srcLine(st, pg[0])}` : "",
         tn && others.length === 2 ? `\n@سؤال في أي باب يقع هذا الكتاب؟\n> ${one("اختبر نفسك: في أي باب يقع كتاب " + b.title + "؟")}\n${[["✓ " + tn], ["" + others[0]], ["" + others[1]]].sort(() => .5 - Math.random()).map(x => "- " + one(x[0])).join("\n")}` : "",
         "\n" + ctaOf(st)].filter(Boolean).join("\n");
@@ -87,7 +91,7 @@ const VSTU = (() => {
     topic(st) { const b = st.b; if (!b) return null; const pg = pagesTxt(st); if (!pg.length) return null; const t = st.tocT || "";
       const s0 = sents(pg[0][1]), ex = excerpt(pg[0][1], 35), rd = chunks(pg.map(x => x[1]).join(" "), 80)[0] || "";
       return [`@خطاف ${hookOf(st, t ? "ماذا تعرف عن " + t + "؟" : "مسألة من كتاب " + b.title)} {داكن}`, `> ${one(t ? "في كتاب " + b.title + " فصل عن " + t + "." : "من كتاب " + b.title + ".")}`,
-        t ? `@عنوان ${one(t).slice(0, 30)}` : "", ex ? `@اقتباس قال ${one(auth(b))}\n> ${one("قال " + auth(b) + ":")}\n- «${one(ex)}»\n! ${srcLine(st, pg[0][0])}` : "",
+        t ? `@عنوان ${one(t).slice(0, 30)}` : "", t ? mapScene(t, subsOf(st), "يتناول هذا الباب: " + subsOf(st).slice(0, 3).map(x => short(x.t, 30)).join("، ") + ".", short(b.title, 40)) : "", ex ? `@اقتباس قال ${one(auth(b))}\n> ${one("قال " + auth(b) + ":")}\n- «${one(ex)}»\n! ${srcLine(st, pg[0][0])}` : "",
         rd && rd !== ex ? `@صفحة ${one(t || b.title).slice(0, 30)}\n> ${one(rd)}\n! ص ${plab(b, pg[0][0])}` : "", ctaOf(st)].filter(Boolean).join("\n\n");
     },
     service(st) { const s = st.svc; if (!s.name) return null; const f = (st.lines || []).slice(0, 4);
@@ -152,7 +156,7 @@ const VSTU = (() => {
       if (t.src.includes("hadith")) h += `<label>نص الحديث حرفيًّا *</label><textarea name="htext" rows="3"></textarea><label>التخريج *</label><input name="htak" placeholder="رواه مسلم (٢٦٩٩)"><label>فوائد الحديث (سطر لكل فائدة، من الشروح بعزوها)</label><textarea name="lines" rows="4"></textarea><p class="mut">ابحث عن الحديث وشروحه في <a href="#/hadith" target="_blank">قسم الحديث</a>.</p>`;
       if (t.src.includes("service")) h += `<div class="row"><div><label>اسم الخدمة *</label><input name="sname" placeholder="الإذاعة"></div><div><label>رابطها</label><input name="slink" placeholder="dawahlibrary.org/#/radio"></div></div><div class="row"><div><label>طلب المستخدم (محادثة)</label><input name="sask"></div><div><label>رد الموقع</label><input name="sans"></div></div><label>المزايا (سطر لكل ميزة)</label><textarea name="lines" rows="3"></textarea>`;
       if (t.src.includes("free")) h += `<label>النقاط (سطر لكل نقطة قصيرة)</label><textarea name="lines" rows="4"></textarea>`;
-      src.innerHTML = h; st.b = st.bk = st.man = st.quote = null; st.tocT = "";
+      src.innerHTML = h; st.b = st.bk = st.man = st.quote = null; st.tocT = ""; st.tocI = -1;
       const qi = src.querySelector("[data-vs=q]"); if (qi) { let tm = 0; qi.oninput = () => { clearTimeout(tm); tm = setTimeout(() => search(qi.value, t.src.includes("audio")), 250); }; }
       const bs = src.querySelector("[name=bank]"); if (bs) bs.onchange = () => { const x = qb[+bs.value]; st.quote = x ? { text: x["النص"], who: x["القائل"] || x["المؤلف"] || "", book: "«" + (x["الكتاب"] || "") + "»", attr: [x["القائل"], "«" + x["الكتاب"] + "»", x["المحقق"] ? "تحقيق " + x["المحقق"] : "", x["الصفحة"]].filter(Boolean).join("، "), bid: x.book_id } : null; if (x && !v("title")) E("title").value = (x["القائل"] || "") + " — " + (x["الكتاب"] || ""); };
     };
@@ -175,7 +179,7 @@ const VSTU = (() => {
         const L = pagesTxt(st); pv.innerHTML = L.map(([p, tx]) => `<p><b>ص ${esc(plab(st.b, p))}${st.man ? (st.man.pages[String(p)] && st.man.pages[String(p)].d ? " 🎧 " + toAr(Math.round(st.man.pages[String(p)].d)) + "ث" : " (غير مسموعة)") : ""}</b> ${esc(tx.slice(0, 900))}${tx.length > 900 ? "…" : ""}</p>`).join("") || '<p class="mut">لا نص في هذه الصفحات.</p>';
         const ft = box.querySelector("[name=ftext]"); if (ft && !ft.dataset.ed) ft.value = L[0] ? excerpt(L[0][1], 45) : ""; };
       P1.onchange = P2.onchange = upd; box.addEventListener("input", e => { if (e.target.name === "ftext") e.target.dataset.ed = 1; });
-      if (ts) ts.onchange = () => { const x = toc[+ts.value]; if (!x) return; st.tocT = x.t; const nx = toc.slice(+ts.value + 1).find(y => (y.l || 1) <= (x.l || 1)); P1.value = x.p; P2.value = nx ? Math.max(x.p, nx.p - 1) : x.p; upd(); if (!v("title") || v("title").startsWith("«")) E("title").value = st.type === "topic" ? x.t : "«" + st.b.title + "»"; };
+      if (ts) ts.onchange = () => { const x = toc[+ts.value]; if (!x) return; st.tocT = x.t; st.tocI = +ts.value; const nx = toc.slice(+ts.value + 1).find(y => (y.l || 1) <= (x.l || 1)); P1.value = x.p; P2.value = nx ? Math.max(x.p, nx.p - 1) : x.p; upd(); if (!v("title") || v("title").startsWith("«")) E("title").value = st.type === "topic" ? x.t : "«" + st.b.title + "»"; };
       if (!st.man && ["intro", "review", "faida", "read"].includes(st.type)) { const c = toc.find(x => x.p > 1); if (c) { P1.value = P2.value = c.p; } }
       if (st.man) { const first = Object.keys(st.man.pages || {}).map(Number).sort((a, b) => a - b).find(p => st.man.pages[p].d > 0); if (first) { P1.value = P2.value = first; } }
       upd(); if (!v("title")) E("title").value = st.type === "audio" ? "«" + st.b.title + "» مسموعًا مرئيًّا" : st.type === "review" ? "مراجعة «" + st.b.title + "»" : "«" + st.b.title + "»"; };
