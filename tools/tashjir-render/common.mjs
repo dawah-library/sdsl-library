@@ -7,8 +7,20 @@ export const kc=k=>KIND[k]||'#555';
 // عنوان/فرع/نقطة ← focus(مسار.العنصر) = /tashjir/<id>?focus=مسار · إشارة «ص N» ← pgurl(p) = #/book/<id>/<page>
 let TJID='';
 export function setTashjirId(id){TJID=id||''}
-export const pgurl=p=>`#/book/${TJID}/${Array.isArray(p)?p[0]:p}`;
-export const focus=path=>`/tashjir/${TJID}?focus=${path}`;
+export const pgurl=p=>`/book/${TJID}/${Array.isArray(p)?p[0]:p}`;
+export const focus=path=>`/tashjir/${TJID}?lvl=3&focus=${path}`;
+export const brurl=i=>`/tashjir/${TJID}?branch=${i}`;
+// رابط العنصر: أبناء الجذر فروع (مبني على 1)، والأعمق focus بمساره — مطابق لعقد tjPrintDoc
+export const nlink=n=>{const p=n._path||'';return p&&!p.includes('.')?abslink(brurl(+p+1)):abslink(focus(p))};
+// تجهيز مطابق لـ tjPrep في tashjir.js: تجميع أوراق «دليل» في عقدة g وإلغاء التكرار — المسارات تُحسب على الشجرة المجهزة
+export function tjprep(n){
+ const kids=(n.c||[]).map(tjprep),ev=kids.filter(x=>x.k==='دليل'&&!(x.c&&x.c.length)),rest=kids.filter(x=>!ev.includes(x));
+ if(!ev.length)return{...n,c:rest};
+ const seen=new Map();ev.forEach(x=>{const k=x.t;if(seen.has(k))seen.get(k)._n++;else seen.set(k,{...x,_n:1})});
+ const u=[...seen.values()].map(x=>{const o={...x};if(o._n>1)o.s='ورد '+AR(o._n)+' مرات في هذا الموضع';delete o._n;return o});
+ rest.push({t:'الأدلة: '+AR(u.length)+(u.length>10?' دليلًا':u.length>2?' أدلة':' دليل'),k:'دليل',g:1,c:u});
+ return{...n,c:rest};
+}
 // Chrome يسقط الروابط المجزأة المجردة (#...) عند تصدير PDF، لذا تُحوَّل إلى مطلقة عند العرض مع بقاء الشكل معرَّفاً في pgurl/focus فقط
 export const SITE='https://dawahlibrary.org/';
 export const abslink=u=>new URL(u,SITE).href;
