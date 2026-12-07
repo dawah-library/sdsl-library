@@ -139,7 +139,7 @@ const SX = (() => {
     const top = [...sc.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.min(8, +input.k || 6)).map(x => x[0]);
     if (!top.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
     const per = M.per || 500, out = [];
-    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c) continue;
+    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
       const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null;
       out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k, topic: c.t }); }
     return { cards: out, note: "خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
