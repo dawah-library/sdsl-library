@@ -143,7 +143,7 @@ const SMAP = (() => {
       const c = g.p.length;
       return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${g.c}" stroke-width="2.5" opacity=".45" stroke-dasharray="2 5" stroke-linecap="round"/>
 <a href="javascript:void 0" data-sm="${g.k}" aria-label="${esc(g.t)}"><g class="nd"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="31" fill="${g.c}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="34" fill="none" stroke="${g.c}" opacity=".35"/>
-<text x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="20">${g.i}</text><text x="${x.toFixed(1)}" y="${(y + 17).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${esc(g.t.length > 11 ? g.t.slice(0, 10) + "…" : g.t)}</text></g></a>`;
+<text x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="20">${g.i}</text><text x="${x.toFixed(1)}" y="${(y + 17).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${esc(g.s || g.t)}</text></g></a>`;
     }).join("");
     return `<svg class="smp-hub" viewBox="0 0 380 320" role="img" aria-label="خريطة أقسام الموقع">
 <circle cx="${cx}" cy="${cy}" r="44" fill="#0a3b31"/><circle cx="${cx}" cy="${cy}" r="49" fill="none" stroke="#b88a2e" stroke-width="2"/>
