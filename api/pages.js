@@ -1,6 +1,6 @@
 // دالة خادم: روابط مؤقتة موقَّعة لصور صفحات الكتاب المصور في مخزن R2 الخاص.
 // قرار المالك 73349588 (٧ ديسمبر ٢٠٢٦): تُعرض صور الصفحات لكل زائر بجوار النص، مع اسم الدار والمؤلف دون نسبتها إلينا، لكتب غير مخفية فقط.
-// الكتاب المخفي وتنزيل الملف كاملًا (pdf=1) يبقيان للأعضاء المسجلين.
+// قرار المالك 73377350: تنزيل الكتاب المصور كاملًا (pdf=1) PDF لكل زائر أيضًا؛ الكتاب المخفي يبقى للأعضاء.
 // GET /api/pages?b=<كتاب>&from=<أول صفحة>&n=<عدد>[&pdf=1]  مع ترويسة Authorization: Bearer <رمز الدخول>
 // متغيرات Vercel: R2_ACCOUNT_ID، R2_ACCESS_KEY_ID، R2_SECRET_ACCESS_KEY، R2_BUCKET، SUPABASE_URL، SUPABASE_ANON_KEY
 const crypto = require("crypto");
@@ -47,16 +47,16 @@ module.exports = async (req, res) => {
   const sp = new URL(req.url, "http://x").searchParams, b = sp.get("b") || "";
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(b)) return out(400, { message: "كتاب غير صالح." });
   const tok = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  // زائر بلا حساب: صور صفحات كتاب غير مخفي فقط؛ المخفي وتنزيل الكتاب كاملًا للأعضاء
-  if (!tok) { if (hidden(b) || sp.get("pdf")) return out(401, { message: "هذه النسخة للأعضاء المسجلين." }); }
+  // زائر بلا حساب: صور صفحات الكتب غير المخفية وتنزيلها؛ المخفي للأعضاء
+  if (!tok) { if (hidden(b)) return out(401, { message: "هذه النسخة للأعضاء المسجلين." }); }
   else {
     const u = await fetch(E("SUPABASE_URL") + "/auth/v1/user", { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
-    if (!u.ok) { if (hidden(b) || sp.get("pdf")) return out(401, { message: "انتهت الجلسة؛ سجّل الدخول من جديد." }); }
+    if (!u.ok) { if (hidden(b)) return out(401, { message: "انتهت الجلسة؛ سجّل الدخول من جديد." }); }
   }
   const from = Math.max(1, parseInt(sp.get("from") || "1", 10)), n = Math.min(tok ? 30 : 12, Math.max(1, parseInt(sp.get("n") || "10", 10)));
   const ttl = 3600, urls = {};
   for (let p = from; p < from + n; p++) urls[p] = presign(`books/${b}/p${String(p).padStart(4, "0")}.webp`, ttl);
   const o = { urls, ttl };
-  if (sp.get("pdf")) o.pdf = presign(`books/${b}/book.pdf`, ttl);
+  if (sp.get("pdf")) o.pdf = presign(`books/${b}/book.pdf`, ttl, { "response-content-disposition": `attachment; filename="${b}.pdf"` });
   out(200, o);
 };
