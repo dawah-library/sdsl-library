@@ -25,7 +25,8 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "data", "brain")
 T0, LIMIT = time.time(), int(os.environ.get("BRAIN_MINUTES", "150")) * 60
 CHUNKS = int(os.environ.get("BRAIN_CHUNKS", "160"))
-ENGINES = [e.strip() for e in os.environ.get("BRAIN_ENGINES", "groq,gemini").split(",") if e.strip()]
+# حظر Gemini (قرار المالك 63169125): المحرك groq وحده، وأي طلب لغيره يُتجاهل حتى يُرفع الحظر رسميًا
+ENGINES = [e.strip() for e in os.environ.get("BRAIN_ENGINES", "groq").split(",") if e.strip() == "groq"] or ["groq"]
 PER_SHARD, IXN = 500, 128
 REPORT = []
 
