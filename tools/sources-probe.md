@@ -1,165 +1,285 @@
-# استكشاف المصادر — 2026-11-30 06:34
+# استكشاف المصادر — 2026-12-07 23:36
 
-## https://saaid.org/arabic/
-- الحالة: 200
-- العنوان: مـقــالات دعوية
+## https://fath-news.com
+- الحالة: 403 ← https://fath-news.com/
+
+## https://www.fath-news.com
+- الحالة: 403 ← https://www.fath-news.com/
+
+## https://alnourpartyeg.com
+- الحالة: 200 ← https://alnourpartyeg.com/
+- العنوان: حزب النور - الموقع الرسمي
 - خلاصات: لا توجد
 - أقسام محتملة:
-  - https://saaid.org/arabic/ | مقالات
-  - https://saaid.org/bahoth/ | بحوث علمية
-  - https://saaid.org/arabic/index.htm | مقالات
-  - https://saaid.org/860.htm | خلاصة في مبحث التشبه بالكفار
-  - https://saaid.org/728.htm | نظرة في كتاب \"صدام الحضارات\" لهنتنغتون
-  - https://saaid.org/725.htm | مناورة في كتاب \"العمق الاستراتيجي\" لأغلو
-  - https://saaid.org/670.htm | تركى الحمد والبحث عن شيطان..
-  - https://saaid.org/655.htm | الدراسات المستقبلية وأهميتها في تعزيز الأمن الفكري
-  - https://saaid.org/501.htm | الخيط الناظم في كتاب الله
-  - https://saaid.org/480.htm | ضع القلم واهجر الكتابة
-  - https://saaid.org/415.htm | ابن تيمية ومعرض الكتاب
-  - https://saaid.org/410.htm | نداء على أعتاب معرض الكتاب الدولي 1432هـ
-  - https://saaid.org/403.htm | وصايا لمعرض الكتاب..
-  - https://saaid.org/374.htm | هذا ماقاله المشاركون في ملتقى "فن المقالة"
-  - https://saaid.org/282.htm | سلسلة مقالات " خير الكلام ما قل ودل ولم يطل فيمل "
-  - https://saaid.org/261.htm | كيف تقرأ مقالً بسرعة
-  - https://saaid.org/216.htm | على رسلكم معاشر الكتاب ..
-  - https://saaid.org/214.htm | مقالات حول الأزمة المالية العالمية
-  - https://saaid.org/212.htm | نبحث لغيرنا !
-  - https://saaid.org/209.htm | مقالات ورسائل حول فتوى الشيخ اللحيدان حفظه الله
-  - https://saaid.org/149.htm | البحث العلمي .. حاضرًا غائبًا
-  - https://saaid.org/99.htm | ماذا رأيت فينا أيها الشهيد ...
-  - https://saaid.org/2.htm | رأيت رؤيا البارحة!!
-  - https://saaid.org/ar178.htm | الرأي والرأي الآخـر .... متى يكـون حقـاً ؟؟؟!!!
-  - https://saaid.org/ar152.htm | حرية الرأي في الإسلام
+  - https://alnourpartyeg.com/ar/1609-%D8%AD%D9%88%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%AA%D8%B1%D9%83%D9%8A-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D9%88%D9%82%D9%8A%D8%A7%D8%B3-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A-%D9%85%D9%86-%D8%A3%D9%82%D9%88%D9%89-%D8%A3%D8%AF%D9%88%D8%A7%D8%AA-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D9%8A%D9%88%D8%AE | حوار| النائب محمود تركي: الدراسة البرلمانية وقياس 
+  - https://alnourpartyeg.com/ar/category/news | أخبار الحزب
+  - https://alnourpartyeg.com/ar/category/data | بيانات
+  - https://alnourpartyeg.com/ar/category/provinces | المحافظات
+  - https://alnourpartyeg.com/ar/category/party-leader-activity | نشاط رئيس الحزب
+  - https://alnourpartyeg.com/ar/category/deputies | نواب النور
+  - https://alnourpartyeg.com/ar/category/program | برنامج الحزب
+  - https://alnourpartyeg.com/ar/category/feedback | قالوا عنا
+  - https://alnourpartyeg.com/ar/category/media | تفاعلي النور
+  - https://alnourpartyeg.com/ar/category/articles | المقالات
+  - https://alnourpartyeg.com/ar/category/conversations | الحوارات
+  - https://alnourpartyeg.com/ar/category/world | أخبار عالمية
+  - https://alnourpartyeg.com/ar/category/%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D9%86%D9%88%D8%B1-1-1 | أخبار النور
+  - https://alnourpartyeg.com/ar/1609-%D8%AD%D9%88%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%AA%D8%B1%D9%83%D9%8A-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D9%88%D9%82%D9%8A%D8%A7%D8%B3-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A-%D9%85%D9%86-%D8%A3%D9%82%D9%88%D9%89-%D8%A3%D8%AF%D9%88%D8%A7%D8%AA-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D9%8A%D9%88%D8%AE | الحوارات حوار| النائب محمود تركي: الدراسة البرلمان
+  - https://alnourpartyeg.com/ar/1605-%D8%AD%D9%8A%D9%86-%D8%AA%D8%AA%D9%83%D9%84%D9%85-%D8%A7%D9%84%D8%B5%D9%88%D8%A7%D8%B1%D9%8A%D8%AE-%D8%AA%D8%B3%D9%82%D8%B7-%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA | المقالات حين تتكلم الصواريخ.. تسقط الشعارات ١٦ سبت
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%AE%D9%84%D9%8A%D9%84-%D8%AE%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D9%87-1 | النائب أحمد خليل خير الله
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%B2%D9%8A%D9%86-%D8%A7%D9%84%D8%B9%D8%A7%D8%A8%D8%AF%D9%8A%D9%86-%D9%83%D8%A7%D9%85%D9%84 | النائب زين العابدين كامل
+  - https://alnourpartyeg.com/ar/category/data | المزيد
+  - https://alnourpartyeg.com/ar/category/media | المزيد
+  - https://alnourpartyeg.com/ar/category/articles | المزيد
+  - https://alnourpartyeg.com/ar/category/deputies | المزيد عن النواب
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%AE%D9%84%D9%8A%D9%84-%D8%AE%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D9%87-1 | 
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%B3%D8%B9%D9%8A%D8%AF-%D8%A3%D8%A8%D9%88-%D8%B9%D9%85%D8%B1 | 
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%B1%D8%B4%D8%A7%D8%AF-%D8%AD%D8%A8%D9%8A%D8%A8 | 
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D8%AF-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%AE%D9%84%D9%8A%D9%81%D8%A9 | 
 - أنماط الروابط الأكثر:
-  - /N.htm (768)
-  - /arN.htm (49)
+  - /ar/SLUG (70)
+  - /ar/category/SLUG (11)
+  - /ar (3)
+  - /ar/category/party-leader-activity (3)
+  - /ar/author/SLUG (3)
+  - /ar/category/news (2)
+  - /ar/category/data (2)
+  - /ar/category/provinces (2)
+  - /ar/category/deputies (2)
+  - /ar/category/media (2)
+- عينة روابط:
+  - https://alnourpartyeg.com/ar/1758-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%B1%D9%81%D8%B6-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7%D8%AA-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1-%D9%88%D9%8A%D8%AF%D8%B9%D9%88-%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D8%A7%D8%AA-%D8%AA%D9%86%D8%B7%D9%84%D9%82-%D9%85%D9%86-%D9%88%D8%A7%D9%82%D8%B9-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86 | رئيس برلمانية "النور" يرفض تعديلات قانون الكهرباء 
+  - https://alnourpartyeg.com/ar/1611-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D9%87%D8%AC%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D9%88%D8%AB%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D9%85%D8%B7%D8%A7%D8%B1%D9%8A-%D8%A3%D8%A8%D9%87%D8%A7-%D9%88%D8%A7%D9%84%D9%85%D9%84%D9%83-%D8%AE%D8%A7%D9%84%D8%AF-%D9%88%D9%8A%D8%A4%D9%83%D8%AF-%D8%AA%D8%B6%D8%A7%D9%85%D9%86%D9%87-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9 | حزب النور يدين الهجمات الحوثية على مطاري أبها والم
+  - https://alnourpartyeg.com/ar/1609-%D8%AD%D9%88%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%AA%D8%B1%D9%83%D9%8A-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D9%88%D9%82%D9%8A%D8%A7%D8%B3-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A-%D9%85%D9%86-%D8%A3%D9%82%D9%88%D9%89-%D8%A3%D8%AF%D9%88%D8%A7%D8%AA-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D9%8A%D9%88%D8%AE | حوار| النائب محمود تركي: الدراسة البرلمانية وقياس 
+  - https://alnourpartyeg.com/ar/1605-%D8%AD%D9%8A%D9%86-%D8%AA%D8%AA%D9%83%D9%84%D9%85-%D8%A7%D9%84%D8%B5%D9%88%D8%A7%D8%B1%D9%8A%D8%AE-%D8%AA%D8%B3%D9%82%D8%B7-%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA | حين تتكلم الصواريخ.. تسقط الشعارات
+  - https://alnourpartyeg.com/ar/1603-%D8%A8%D9%8A%D8%A7%D9%86-%D9%85%D9%86-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B5%D8%A7%D8%B9%D8%AF-%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D9%87%D8%A7%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF-%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89-%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%83 | بيان من حزب النور بشأن تصاعد الانتهاكات الإسرائيلي
+  - https://alnourpartyeg.com/ar/1602-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AF%D8%A7%D8%B1-%D9%81%D9%8A-%D9%84%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%AD%D9%85%D8%A7%D8%AF%D8%A9-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86-%D9%88%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9-8-%D9%85%D9%84%D9%81%D8%A7%D8%AA-%D8%B9%D9%84%D9%89-%D8%B7%D8%A7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%B4-%D9%84%D8%AE%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86 | ماذا دار في لقاء النائب حمادة سليمان ووزير الزراعة
+  - https://alnourpartyeg.com/ar/1601-%D8%AD%D9%88%D8%A7%D8%B1-%D8%B5%D8%AD%D9%81%D9%8A-%D8%AF-%D9%88%D8%A7%D8%A6%D9%84-%D8%B3%D9%85%D9%8A%D8%B1-%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%A1%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A%D8%A9-%D9%87%D9%8A-%D8%A7%D9%84%D8%B9%D9%85%D9%88%D8%AF-%D8%A7%D9%84%D9%81%D9%82%D8%B1%D9%8A-%D9%84%D8%A3%D9%8A-%D8%AD%D8%B2%D8%A8-%D9%8A%D8%B3%D8%B9%D9%89-%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%AD%D9%84%D9%88%D9%84-%D8%AD%D9%82%D9%8A%D9%82%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%A3%D8%B1%D8%B6 | حوار صحفي| د. وائل سمير: الكفاءات المهنية هي العمو
+  - https://alnourpartyeg.com/ar/1600-%D9%86%D9%88%D8%A7%D8%A8-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%AA%D9%82%D8%AF%D9%85%D9%88%D9%86-%D8%A8%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D8%A5%D8%AD%D8%A7%D8%B7%D8%A9-%D9%84%D8%AA%D9%82%D9%86%D9%8A%D9%86-%D8%A3%D9%88%D8%B6%D8%A7%D8%B9-%D9%85%D8%B9%D9%84%D9%85%D9%8A-%D8%A7%D9%84%D8%AD%D8%B5%D8%A9-%D9%88%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%B1%D9%87%D9%85-%D8%A7%D9%84%D9%88%D8%B8%D9%8A%D9%81%D9%8A-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D8%B4%D9%8A | نواب حزب النور يتقدمون بطلبات إحاطة لتقنين أوضاع م
+
+## https://www.alnourparty.org
+- الحالة: 200 ← https://untung88.top/
+- العنوان: UNTUNG88: Solusi Jual Beli dan Tukar Tambah Smartphone Terpercaya dengan Pengecekan Unit Ketat
+- sitemap.xml: متاح (2 رابط) — https://untung88.top/ ، https://phonevip.untung88.top/
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://untung88.top/ | BLOG
+- أنماط الروابط الأكثر:
+  - / (16)
+  - /t-shirts (2)
+  - /users/sign_up?… (2)
+  - /t-shirts?… (2)
+  - /shorts (2)
+  - /hats (2)
+  - /intellectual-property-policy (1)
+  - /ccpa (1)
+  - /privacy_policy (1)
+  - /terms (1)
+- عينة روابط:
+
+## https://salafcenter.org
+- الحالة: 200 ← https://salafcenter.org/
+- العنوان: مركز سلف للبحوث والدراسات مركز سلف للبحوث والدراسات - مركزُ بحثيّ قيد الإنشاء يشرف عليه د. محمد بن إبراهيم السعيدي
+- wp-json: متاح — [{"link":"https:\/\/salafcenter.org\/10972\/","title":{"rendered":"\u062d\u0642\u064a\u0642\u0629 \u0627\u0644\u0633\u0644\u0641\u064a\u0629 .. \u0628\u064a\u0646 \u062f\u0639\u0648\u0649 \u0627\u0644\u062c\u0627\u0645\u064a\u0629 \u0648\u062f\u0639\u0648\u0649 \u0627\u0644\u0633\u0631\u0648\u0631\u
+- تصنيفات wp: #الشريعة #العلمانية (220، 12)، أعلام علماء المنهج السلفي (7، 28)، أنشطة المركز (4، 4)، أوراق علمية (9، 320)، إصدارات مركز سلف (6، 51)، ابن تيمية (776، 23)، اذاعة سلف (19، 0)، اصدارات مركز سلف للتحميل (574، 5)، الدراسات (1، 0)، الشيخ محمد بن عبدالوهاب ودعوته. (777، 106)، الكتب عرض وتعريف (10، 87)، الكتب عرض ونقد (15، 27)، المقالات (2، 161)، تراجم أعلام السلفية (778، 41)، تقارير (17، 0)، دعاوى أتباع الملل والنحل (775، 6)، دعاوى العقلانيين وأدعياء التنوير (773، 24)، دعاوى العلمانيين والليبراليين (774، 32)، دعاوى الملاحدة (772، 22)، دفع الشبه الغوية (230، 74)، صوتيات (11، 0)، في الأديان والنبوات (768، 38)، في التاريخ (769، 55)، في التيارات المعاصرة (771، 34)، في الحديث وعلومه (766، 56)، في العقيدة (764، 298)، في الفرق الإسلامية (770، 60)، في الفقه وأصوله (767، 157)، في القرآن وعلومه (765، 27)، قضايا المرأة (780، 14)، كلمات في العقيدة والمنهج (21، 89)، مرئيات سلف (20، 2)، مشاركات القرّاء (23، 35)، مشاركة وبيانات (12، 1)، مقالات المشرف (14، 35)، ملخصات (22، 40)، ملخصات المقالات (375، 15)، موضوع الإصدار (763، 0)، نصوص مختارة (16، 63)، نوازل فقهية وعقدية (779، 15)
+- sitemap.xml: متاح (7 رابط) — https://salafcenter.org/post-sitemap.xml ، https://salafcenter.org/post-sitemap2.xml ، https://salafcenter.org/page-sitemap.xml ، https://salafcenter.org/wds-slider-sitemap.xml
+- خلاصات: https://salafcenter.org/feed (10 عنصر) ، https://salafcenter.org/rss (10 عنصر)
+- أقسام محتملة:
+  - https://salafcenter.org/category/%d8%a5%d8%b5%d8%af%d8%a7%d8%b1%d8%a7%d8%aa-%d9%85%d8%b1%d9%83%d8%b2-%d8%b3%d9%84%d9%81/ | إصدارات المركز
+  - https://salafcenter.org/category/%d8%a3%d8%ae%d8%a8%d8%a7%d8%b1-%d8%a7%d9%84%d9%85%d8%b1%d9%83%d8%b2/ | أنشطة المركز
+  - https://salafcenter.org/category/%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%b1%d9%81/ | مقالات المشرف
+  - https://salafcenter.org/category/%d9%85%d8%b4%d8%a7%d8%b1%d9%83%d8%a7%d8%aa-%d8%a7%d9%84%d9%82%d8%b1%d9%91%d8%a7%d8%a1/ | مشاركات القرّاء
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/ | التصنيف الموضوعي
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%a7%d8%a8%d9%86-%d8%aa%d9%8a%d9%85%d9%8a%d8%a9/ | ابن تيمية
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%aa%d8%b1%d8%a7%d8%ac%d9%85-%d8%a3%d8%b9%d9%84%d8%a7%d9%85-%d8%a7%d9%84%d8%b3%d9%84%d9%81%d9%8a%d8%a9/ | تراجم أعلام السلفية
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%af%d8%b9%d8%a7%d9%88%d9%89-%d8%a3%d8%aa%d8%a8%d8%a7%d8%b9-%d8%a7%d9%84%d9%85%d9%84%d9%84-%d9%88%d8%a7%d9%84%d9%86%d8%ad%d9%84/ | دعاوى أتباع الملل والنحل
+  - https://salafcenter.org/category/%d8%a7%d9%84%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa/%d8%af%d9%81%d8%b9-%d8%a7%d9%84%d8%b4%d8%a8%d9%87-%d8%a7%d9%84%d8%ba%d9%88%d9%8a%d8%a9/ | دفع الشبه الغوية
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%af%d8%b9%d8%a7%d9%88%d9%89-%d8%a7%d9%84%d8%b9%d9%82%d9%84%d8%a7%d9%86%d9%8a%d9%8a%d9%86-%d9%88%d8%a3%d8%af%d8%b9%d9%8a%d8%a7%d8%a1-%d8%a7%d9%84%d8%aa%d9%86%d9%88%d9%8a%d8%b1/ | دعاوى العقلانيين وأدعياء التنوير
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%af%d8%b9%d8%a7%d9%88%d9%89-%d8%a7%d9%84%d8%b9%d9%84%d9%85%d8%a7%d9%86%d9%8a%d9%8a%d9%86-%d9%88%d8%a7%d9%84%d9%84%d9%8a%d8%a8%d8%b1%d8%a7%d9%84%d9%8a%d9%8a%d9%86/ | دعاوى العلمانيين والليبراليين
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%af%d8%b9%d8%a7%d9%88%d9%89-%d8%a7%d9%84%d9%85%d9%84%d8%a7%d8%ad%d8%af%d8%a9/ | دعاوى الملاحدة
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d9%85%d8%ad%d9%85%d8%af-%d8%a8%d9%86-%d8%b9%d8%a8%d8%af%d8%a7%d9%84%d9%88%d9%87%d8%a7%d8%a8-%d9%88%d8%af%d8%b9%d9%88%d8%aa%d9%87/ | الشيخ محمد بن عبدالوهاب ودعوته
+  - https://salafcenter.org/category/%d8%a7%d9%84%d8%b4%d8%b1%d9%8a%d8%b9%d8%a9-%d8%a7%d9%84%d8%b9%d9%84%d9%85%d8%a7%d9%86%d9%8a%d8%a9/ | #الشريعة #العلمانية
+  - https://salafcenter.org/category/%d8%a7%d9%84%d9%83%d8%aa%d8%a8-%d8%b9%d8%b1%d8%b6-%d9%88%d8%aa%d8%b9%d8%b1%d9%8a%d9%81/ | الكتب عرض وتعريف
+  - https://salafcenter.org/category/%d8%a7%d9%84%d9%83%d8%aa%d8%a8-%d8%b9%d8%b1%d8%b6-%d9%88%d9%86%d9%82%d8%af/ | الكتب عرض ونقد
+  - https://salafcenter.org/category/%d8%a7%d9%84%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa/%d9%85%d9%84%d8%ae%d8%b5%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa/ | ملخصات المقالات
+  - https://salafcenter.org/category/%d9%83%d9%84%d9%85%d8%a7%d8%aa-%d9%81%d9%8a-%d8%a7%d9%84%d8%b9%d9%82%d9%8a%d8%af%d8%a9-%d9%88%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac/ | كلمات في العقيدة والمنهج
+  - https://salafcenter.org/category/%d9%85%d9%84%d8%ae%d8%b5%d8%a7%d8%aa/ | ملخصات
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d9%81%d9%8a-%d8%a7%d9%84%d8%a3%d8%af%d9%8a%d8%a7%d9%86-%d9%88%d8%a7%d9%84%d9%86%d8%a8%d9%88%d8%a7%d8%aa/ | في الأديان والنبوات
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d9%81%d9%8a-%d8%a7%d9%84%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae/ | في التاريخ
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d9%81%d9%8a-%d8%a7%d9%84%d8%aa%d9%8a%d8%a7%d8%b1%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%b9%d8%a7%d8%b5%d8%b1%d8%a9/ | في التيارات المعاصرة
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d9%81%d9%8a-%d8%a7%d9%84%d8%ad%d8%af%d9%8a%d8%ab-%d9%88%d8%b9%d9%84%d9%88%d9%85%d9%87/ | في الحديث وعلومه
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d9%81%d9%8a-%d8%a7%d9%84%d8%b9%d9%82%d9%8a%d8%af%d8%a9/ | في العقيدة
+  - https://salafcenter.org/category/%d9%85%d9%88%d8%b6%d9%88%d8%b9-%d8%a7%d9%84%d8%a5%d8%b5%d8%af%d8%a7%d8%b1/%d9%81%d9%8a-%d8%a7%d9%84%d9%81%d8%b1%d9%82-%d8%a7%d9%84%d8%a5%d8%b3%d9%84%d8%a7%d9%85%d9%8a%d8%a9/ | في الفرق الإسلامية
+- أنماط الروابط الأكثر:
+  - /N/ (129)
+  - /category/%d8%a5%d8%b5%d8%af%d8%a7%d8%b1%d8%a7%d8%aa-%d9%85%d8%b1%d9%83%d8%b2-%d8%b3%d9%84%d9%81/ (4)
   - / (2)
-  - /N.pdf (2)
-  - /mohamed/ (1)
-  - /Warathah/ (1)
-  - /afkar/ (1)
-  - /fawaed/ (1)
-  - /book/ (1)
-  - /Anshatah/ (1)
+  - /category/%d9%85%d8%b4%d8%a7%d8%b1%d9%83%d8%a7%d8%aa-%d8%a7%d9%84%d9%82%d8%b1%d9%91%d8%a7%d8%a1/ (2)
+  - /category/%d8%a7%d9%84%d9%83%d8%aa%d8%a8-%d8%b9%d8%b1%d8%b6-%d9%88%d8%aa%d8%b9%d8%b1%d9%8a%d9%81/ (2)
+  - /category/%d8%a7%d9%84%d9%83%d8%aa%d8%a8-%d8%b9%d8%b1%d8%b6-%d9%88%d9%86%d9%82%d8%af/ (2)
+  - /category/%d9%85%d9%84%d8%ae%d8%b5%d8%a7%d8%aa/ (2)
+  - /category/%d9%86%d8%b5%d9%88%d8%b5-%d9%85%d8%ae%d8%aa%d8%a7%d8%b1%d8%a9/ (2)
+  - /category/%d8%a3%d8%b9%d9%84%d8%a7%d9%85-%d8%b9%d9%84%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%85%d9%86%d9%87%d8%ac-%d8%a7%d9%84%d8%b3%d9%84%d9%81%d9%8a/ (2)
+  - /category/%d8%a3%d9%88%d8%b1%d8%a7%d9%82-%d8%b9%d9%84%d9%85%d9%8a%d8%a9/ (2)
 - عينة روابط:
-  - https://saaid.org/888.htm | سماحة الشيخ العلامة صالح بن محمد اللحيدان وقار الع
-  - https://saaid.org/884.htm | مسلمون خلف الذاكرة (1) : قراءة تحليلية في حاضر ومس
-  - https://saaid.org/885.htm | مسلمون خلف الذاكرة (2) : محنة ملسمي الروهنجيا في ب
-  - https://saaid.org/886.htm | مسلمون خلف الذاكرة (3) المسلمون الصينيون .. ملحمة 
-  - https://saaid.org/887.htm | مسلمون خلف الذاكرة (4)&nbsp;المسلمون في تركستان ال
-  - https://saaid.org/889.htm | مسلمون خلف الذاكرة (5)&nbsp;مسلمو "القرم".. أيتام 
-  - https://saaid.org/890.htm | مسلمون خلف الذاكرة (6)&nbsp;أبخازبا ..أرض الروح ..
-  - https://saaid.org/891.htm | مسلمون خلف الذاكرة (7)&nbsp;تايوان .. نموذج فريد ف
+  - https://salafcenter.org/10968/ | 
+  - https://salafcenter.org/10968/ | عرض وتعريف بكتاب الفكر الديني اليهودي للدكتور حسن 
+  - https://salafcenter.org/10156/ | 
+  - https://salafcenter.org/10156/ | تَعرِيف بكِتَاب (مجموعة الرَّسائل العقديَّة للعلام
+  - https://salafcenter.org/9653/ | 
+  - https://salafcenter.org/9653/ | عرض وتعريف بكتاب (نقض كتاب: مفهوم شرك العبادة لحات
+  - https://salafcenter.org/9214/ | 
+  - https://salafcenter.org/9214/ | عرض وتعريف بكتاب: المسائل العقدية التي خالف فيها ب
 
-## https://alshathri.net/articles
-- الحالة: 200
-- العنوان: الموقع الرسمي لفضيلة الشيخ الدكتور سعد بن ناصر الشثرى | مقالات وبحوث
-- sitemap.xml: متاح (500 رابط) — https://alshathri.net/ ، https://alshathri.net/site/page?slug=%D8%B3%D9%8A%D8%B1%D8%A9-%D8%A7%D9%84%D8%B4%D9%8A%D8%AE ، https://alshathri.net/news ، https://alshathri.net/media/drous
+## https://www.al-forqan.net
+- الحالة: 200 ← https://al-forqan.net/
+- العنوان: الفرقان  مجلة اسلامية اسبوعية تصدر عن جمعية احياء التراث الإسلامي-الكويت
+- sitemap.xml: متاح (38 رابط) — 
+- خلاصات: https://al-forqan.net/feed/ ، https://al-forqan.net/comments/feed/ ، https://al-forqan.net/feed (9 عنصر) ، https://al-forqan.net/rss (9 عنصر) ، https://al-forqan.net/rss.xml (50 عنصر) ، https://al-forqan.net/ar/feed (0 عنصر)
+- أقسام محتملة:
+  - https://al-forqan.net/%d8%a7%d9%84%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa/ | المقالات
+  - https://al-forqan.net/fatawa/ | فتاوى
+  - https://al-forqan.net/researchs/ | أبحاث ودراسات
+  - https://al-forqan.net/%d9%88%d9%82%d9%81%d8%a7%d8%aa-%d8%aa%d8%b1%d8%a8%d9%88%d9%8a%d8%a9-%d9%85%d8%b9-%d9%83%d8%aa%d8%a7%d8%a8-%d8%a8%d9%87%d8%ac%d8%a9-%d9%82%d9%84%d9%88%d8%a8-%d8%a7%d9%84%d8%a3%d8%a8%d8%b1%d8%a7/ | وقفات تربوية مع كتاب: بهجة قلوب الأبرار وقرة عيون 
+  - https://al-forqan.net/%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d8%aa%d8%ac%d9%85%d8%b9-%d8%a8%d9%8a%d9%86-%d8%a7%d9%84%d8%aa%d8%a3%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%b4%d8%b1%d8%b9%d9%8a-%d9%88%d8%a7%d9%84%d8%aa%d8%ad%d9%84%d9%8a/ | دراسة تجمع بين التأصيل الشرعي والتحليل القانوني لح
+  - https://al-forqan.net/%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d8%a9-%d9%86%d8%b5%d9%81-%d9%85%d9%84%d9%8a%d9%88%d9%86-%d8%b2%d8%a7%d8%a6%d8%b1-%d9%84%d9%85%d8%b9%d8%b1%d8%b6-%d8%a7/ | دراسة ميدانية – نصف مليون زائر لمعرض الكويت الدولي
+  - https://al-forqan.net/news/%d8%ac%d9%85%d8%b9%d9%8a%d8%a9-%d8%a5%d8%ad%d9%8a%d8%a7%d8%a1-%d8%a7%d9%84%d8%aa%d8%b1%d8%a7%d8%ab-%d8%aa%d8%aa%d9%84%d9%82%d9%89-%d9%83%d8%aa%d8%a7%d8%a8-%d8%b4%d9%83%d8%b1-%d9%85%d9%86-%d9%86%d8%a7/ | جمعية إحياء التراث تتلقى كتاب شكر من نائب رئيس مجل
+  - https://al-forqan.net/researchs/%d8%b4%d8%b1%d8%ad-%d8%b5%d8%ad%d9%8a%d8%ad-%d9%85%d8%b3%d9%84%d9%85-%d9%83%d8%aa%d8%a7%d8%a8%d9%8f-%d8%a7%d9%84%d9%88%d9%8e%d8%b5%d9%8e%d8%a7%d9%8a%d8%a7-%d9%88%d8%a7%d9%84%d8%b5%d9%8e%d9%91%d8%af-2/ | 
+  - https://al-forqan.net/%d9%88%d9%82%d9%81%d8%a7%d8%aa-%d8%aa%d8%b1%d8%a8%d9%88%d9%8a%d8%a9-%d9%85%d8%b9-%d9%83%d8%aa%d8%a7%d8%a8-%d8%a8%d9%87%d8%ac%d8%a9-%d9%82%d9%84%d9%88%d8%a8-%d8%a7%d9%84%d8%a3%d8%a8%d8%b1%d8%a7/ | وقفات تربوية مع كتاب: بهجة.
+  - https://al-forqan.net/%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d8%aa%d8%ac%d9%85%d8%b9-%d8%a8%d9%8a%d9%86-%d8%a7%d9%84%d8%aa%d8%a3%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%b4%d8%b1%d8%b9%d9%8a-%d9%88%d8%a7%d9%84%d8%aa%d8%ad%d9%84%d9%8a/ | دراسة تجمع بين التأصيل.
+- أنماط الروابط الأكثر:
+  - /%d9%85%d9%86-%d8%a3%d8%b1%d8%b4%d9%8a%d9%81-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d8%b9%d8%a8%d8%af%d8%a7%d9%84%d9%84%d9%87-%d8%a7%d9%84%d8%b3%d8%a8%d8%aa-%d9%84%d9%85%d8%a7%d8%b0%d8%a7-%d8%aa%d8%af/ (4)
+  - /author/writer_N/ (4)
+  - / (3)
+  - /%d9%88%d9%82%d9%81%d8%a7%d8%aa-%d8%aa%d8%b1%d8%a8%d9%88%d9%8a%d8%a9-%d9%85%d8%b9-%d9%83%d8%aa%d8%a7%d8%a8-%d8%a8%d9%87%d8%ac%d8%a9-%d9%82%d9%84%d9%88%d8%a8-%d8%a7%d9%84%d8%a3%d8%a8%d8%b1%d8%a7/ (3)
+  - /%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d8%aa%d8%ac%d9%85%d8%b9-%d8%a8%d9%8a%d9%86-%d8%a7%d9%84%d8%aa%d8%a3%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%b4%d8%b1%d8%b9%d9%8a-%d9%88%d8%a7%d9%84%d8%aa%d8%ad%d9%84%d9%8a/ (3)
+  - /%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-N/ (3)
+  - /%d8%af-%d9%81%d8%a7%d8%aa%d9%86-%d8%ae%d9%88%d8%b1%d8%b4%d9%8a%d8%af-%d8%aa%d9%83%d8%aa%d8%b4%d9%81-%d8%b9%d9%84%d8%a7%d8%ac%d8%a7%d9%8b-%d8%ac%d8%af%d9%8a%d8%af%d8%a7%d9%8b-%d9%8a%d8%af%d9%85%d8%b1/ (3)
+  - /%d8%a3%d9%8a%d9%86-%d8%a3%d8%ae%d9%81%d9%82%d8%aa-%d8%a7%d9%84%d8%a3%d9%85%d8%a9%d8%9f-%d9%81%d8%b4%d9%84%d9%86%d8%a7-%d9%85%d9%86-%d8%b5%d9%86%d8%b9-%d8%a3%d9%8a%d8%af%d9%8a%d9%86%d8%a7/ (3)
+  - /%d9%88%d8%a5%d9%84%d9%89-%d8%a3%d9%86-%d8%aa%d9%82%d9%88%d9%85-%d8%a7%d9%84%d8%b3%d8%a7%d8%b9%d8%a9-2/ (2)
+  - /%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d8%a9-%d9%86%d8%b5%d9%81-%d9%85%d9%84%d9%8a%d9%88%d9%86-%d8%b2%d8%a7%d8%a6%d8%b1-%d9%84%d9%85%d8%b9%d8%b1%d8%b6-%d8%a7/ (2)
+- عينة روابط:
+  - https://al-forqan.net/author/writer_245/ | المحرر الشرعي
+  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1333/ | 
+  - https://al-forqan.net/author/writer_245/ | المحرر التربوي
+  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1333/ | الأسرة المسلمة 1333
+  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1333/ | المزيد
+  - https://al-forqan.net/%d8%b4%d8%a8%d8%a7%d8%a8-%d8%aa%d8%ad%d8%aa-%d8%a7%d9%84%d8%b9%d8%b4%d8%b1%d9%8a%d9%86-1333/ | 
+  - https://al-forqan.net/%d8%b4%d8%a8%d8%a7%d8%a8-%d8%aa%d8%ad%d8%aa-%d8%a7%d9%84%d8%b9%d8%b4%d8%b1%d9%8a%d9%86-1333/ | شباب تحت العشرين 1333
+  - https://al-forqan.net/author/writer_245/ | وائل رمضان
+
+## https://alforqanmag.com
+- الحالة: تعذر (fetch failed)
+
+## https://usus.org.sa
+- الحالة: 200 ← https://usus.org.sa/
+- العنوان: Home | My Website
+- sitemap.xml: متاح (28 رابط) — https://usus.org.sa/profile/ranks_badges ، https://usus.org.sa/profile/users ، https://usus.org.sa/website/info ، https://usus.org.sa/program_beneficiary_registration
 - خلاصات: لا توجد
 - أقسام محتملة:
-  - https://alshathri.net/fatawa/questions-answers | الفتاوى
-  - https://alshathri.net/articles | مقالات وبحوث
-  - https://alshathri.net/articles/view?id=44&slug=%D8%A7%D8%B3%D8%AA%D8%A6%D9%86%D8%A7%D9%81-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%D9%8A | استئناف الدرس الأسبوعي
-  - https://alshathri.net/articles/view?id=44&slug=%D8%A7%D8%B3%D8%AA%D8%A6%D9%86%D8%A7%D9%81-%D8%A7%D9%84%D8%AF%D8%B1%D8%B3-%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%D9%8A | 
-  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | دروس الحرم - 1442
-  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | 
-  - https://alshathri.net/articles/view?id=40&slug=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD-%D9%83%D8%AA%D8%A7%D8%A8-%D9%8A%D8%B4%D8%B1%D8%AD-%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA | اقتراح كتاب يشرح يوم السبت
-  - https://alshathri.net/articles/view?id=40&slug=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD-%D9%83%D8%AA%D8%A7%D8%A8-%D9%8A%D8%B4%D8%B1%D8%AD-%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA | 
-  - https://alshathri.net/articles/view?id=39&slug=%D8%B4%D8%B1%D8%AD-%D9%85%D9%86%D8%B3%D9%83-%D8%A7%D9%84%D8%AD%D8%AC-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8 | شرح منسك الحج للإمام محمد بن عبد الوهاب
-  - https://alshathri.net/articles/view?id=39&slug=%D8%B4%D8%B1%D8%AD-%D9%85%D9%86%D8%B3%D9%83-%D8%A7%D9%84%D8%AD%D8%AC-%D9%84%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%AD%D9%85%D8%AF-%D8%A8%D9%86-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8 | 
-  - https://alshathri.net/articles/view?id=36&slug=%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%82-%D8%B9%D9%84%D9%89-%D9%83%D8%AA%D8%A7%D8%A8-%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%87%D8%AF | التعليق على كتاب بداية المجتهد
-  - https://alshathri.net/articles/view?id=36&slug=%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%82-%D8%B9%D9%84%D9%89-%D9%83%D8%AA%D8%A7%D8%A8-%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%87%D8%AF | 
 - أنماط الروابط الأكثر:
-  - /articles/SLUG (10)
-  - / (4)
-  - /site/SLUG (4)
-  - /index?… (3)
-  - /news (2)
-  - /media/drous (2)
-  - /site/contact (2)
-  - /fatawa/questions-answers (1)
-  - /articles (1)
-  - /media/sounds (1)
-- عينة روابط:
-  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | دروس الحرم - 1442
-  - https://alshathri.net/articles/view?id=43&slug=%D8%AF%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AD%D8%B1%D9%85---1442 | 
-
-## https://saadalkhathlan.com/fatwas/48739
-- الحالة: 200
-- العنوان: أهمية الورد القرآني اليومي للمسلم - موقع الشيخ  أ.د سعد بن تركي الخثلان
-- sitemap.xml: متاح (11 رابط) — https://saadalkhathlan.com/sitemap-0.xml ، https://saadalkhathlan.com/sitemaps/fatwas ، https://saadalkhathlan.com/sitemaps/scientific-series-lessons ، https://saadalkhathlan.com/sitemaps/lectures
-- خلاصات: لا توجد
-- أقسام محتملة:
-  - https://saadalkhathlan.com/fatwas | فتاوى
-  - https://saadalkhathlan.com/categories/all | تصنيفات
-  - https://saadalkhathlan.com/categories/all | categories التصنيفات
-  - https://saadalkhathlan.com/fatwas?topicCategory=7 | القرآن وعلومه
-  - https://saadalkhathlan.com/fatwas?fiqhiCategory=86 | الصلاة على الميت
-  - https://saadalkhathlan.com/fatwas?topicCategory=200 | الرقائق
-  - https://saadalkhathlan.com/fatwas?fiqhiCategory=69 | الوتر وقيام الليل
-- أنماط الروابط الأكثر:
-  - /fatwas/N (6)
-  - /fatwas?… (4)
-  - /wakf-manarat-alhuda (3)
   - / (2)
-  - /categories/all (2)
-  - /nawazil/all (1)
-  - /scientific-series (1)
-  - /fatwas (1)
-  - /books (1)
-  - /speeches (1)
+  - /contact (1)
+  - /about-us (1)
+  - /accounts (1)
+  - /donations (1)
+  - /shop/cart (1)
+  - /web/login (1)
+  - /website/social/twitter (1)
+  - /website/social/linkedin (1)
+  - /website/social/youtube (1)
 - عينة روابط:
-  - https://saadalkhathlan.com/fatwas/49359 | 
-  - https://saadalkhathlan.com/fatwas/49359 | الدعاء المشروع في صلاة الجنازة على طفل
-  - https://saadalkhathlan.com/fatwas/49340 | 
-  - https://saadalkhathlan.com/fatwas/49340 | كيف أصل لدرجة أولياء الله تعالى؟
-  - https://saadalkhathlan.com/fatwas?topicCategory=200 | الرقائق
-  - https://saadalkhathlan.com/fatwas/49339 | 
-  - https://saadalkhathlan.com/fatwas/49339 | أيهما أفضل في قيام الليل: إطالة القراءة أم إطالة ا
 
-## https://al-abbaad.com/articles/
-- الحالة: 200
-- العنوان: المقالات
+## https://ususacademy.com
+- الحالة: تعذر (fetch failed)
+
+## https://jusoor.co
+- الحالة: 200 ← https://jusoor.sy/ar
+- العنوان: جسور للدراسات
+- sitemap.xml: متاح (5697 رابط) — https://jusoor.sy/ar ، https://jusoor.sy/en ، https://jusoor.sy/tr ، https://jusoor.sy/fr
 - خلاصات: لا توجد
 - أقسام محتملة:
-  - https://al-abbaad.com/articles/ | المقالات
-  - https://al-abbaad.com/articles/607420 | من ذكرياتي عن الشيخ أبي بكر الجزائري رحمه الله
-  - https://al-abbaad.com/articles/657055 | أدعية من الكتاب والسنة يُقترح الدعاء بها في قنوت ا
-  - https://al-abbaad.com/articles/036962 | وصايا نفيسة أخاطب بها ذريتي نفعهم الله وغيرهم بها
-  - https://al-abbaad.com/articles/767602 | من ذكرياتي عن حجتي الأولى عام 1370هـ
-  - https://al-abbaad.com/articles/667975 | تنبيه على خطأ في تسجيل
-  - https://al-abbaad.com/articles/667737 | لا يرد الحديث الصحيح بالعقل يا شيخ صالح المغامسي
-  - https://al-abbaad.com/articles/299858 | لا يُسوَّى بين أهل السنة والجماعة وأهل هذه المعتقد
-  - https://al-abbaad.com/articles/831173 | تنبيهات على خبر زيارة الشيخ أبي إسحاق الحويني لعبد
-  - https://al-abbaad.com/articles/932078 | بيان سلامة الحافظين النووي والعسقلاني من عقائد الم
-  - https://al-abbaad.com/articles/440597 | متى يكون المسؤول المتبوع حسنَ الحظ
-  - https://al-abbaad.com/articles/021801 | تدخل الإناث في جموع الذكور وهم لا يدخلون في جموعهن
-  - https://al-abbaad.com/articles/677810 | احذروا عمى بصائركم وأبصاركم بنظركم في الجوالات وشب
-  - https://al-abbaad.com/articles/174492 | هؤلاء هم أهل السنة والجماعة حقاً وصدقاً أيها المؤت
-  - https://al-abbaad.com/articles/700473 | تنبيهات على «الحزب الأعظم والورد الأفخم» للشيخ الم
-  - https://al-abbaad.com/articles/606200 | أدعية النبي المختار عليه الصلاة والسلام أحق بالإشا
-  - https://al-abbaad.com/articles/952103 | المناسب تسمية الشوارع بأسماء خيار الأموات من السلف
-  - https://al-abbaad.com/articles/142-139 | إقامة الحدود تثمر حُسن الأدب ومن أمن العقوبة أساء 
-  - https://al-abbaad.com/articles/139-136 | الدولة الداعشية المزعومة تفجر بالمصلين وتتلطخ المص
-  - https://al-abbaad.com/articles/138-135 | الخلافة الداعشية المزعومة تقتل المصلين وتذبح الآدم
-  - https://al-abbaad.com/articles/137-134 | رد اعتداء حصة آل الشيخ على شرع الله
+  - https://jusoor.sy/ar/category/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA | الإصدارات
+  - https://jusoor.sy/ar/category/%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85%D9%8A | المركز الإعلامي
+  - https://jusoor.sy/ar/category/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA | المزيد عن الإصدارات
+  - https://jusoor.sy/ar/category/%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85%D9%8A | المزيد عن المركز الإعلامي
+  - https://jusoor.sy/ar/category/%D8%AA%D8%AD%D8%AA-%D8%A7%D9%84%D9%85%D8%AC%D9%87%D8%B1 | عرض المزيد
+  - https://jusoor.sy/ar/category/%D9%83%D8%AA%D8%A8 | اكتشف كتبنا
+  - https://jusoor.sy/ar/category/%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA | عرض المزيد
+  - https://jusoor.sy/ar/researcher/%D9%85%D8%AD%D9%85%D8%AF-%D8%B3%D8%B1%D9%85%D9%8A%D9%86%D9%8A | 
+  - https://jusoor.sy/ar/researcher/%D9%85%D8%AD%D9%85%D8%AF-%D8%B3%D8%B1%D9%85%D9%8A%D9%86%D9%8A | محمد سرميني
+  - https://jusoor.sy/ar/researcher/%D8%B1%D9%8A%D8%A7%D8%B6-%D8%A7%D9%84%D8%AD%D8%B3%D9%86 | 
+  - https://jusoor.sy/ar/researcher/%D8%B1%D9%8A%D8%A7%D8%B6-%D8%A7%D9%84%D8%AD%D8%B3%D9%86 | رياض الحسن
+  - https://jusoor.sy/ar/researcher/%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8-%D8%B9%D8%A7%D8%B5%D9%8A | 
+  - https://jusoor.sy/ar/researcher/%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8-%D8%B9%D8%A7%D8%B5%D9%8A | عبد الوهاب عاصي
+  - https://jusoor.sy/ar/researchers | تعرّف على جميع الباحثين
+  - https://jusoor.sy/ar/category/%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85%D9%8A | عرض المزيد
+  - https://jusoor.sy/ar/details/%D8%AC%D8%B3%D9%88%D8%B1-%D9%84%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA-%D8%AA%D8%B4%D8%A7%D8%B1%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AF%D9%89-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A-%D8%A7%D9%84%D8%A3%D9%88%D9%84-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D8%A8%D9%88%D8%A7%D8%A8%D8%A9-%D9%86%D8%AD%D9%88-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%B1 | جسور للدراسات تشارك في المنتدى الاستثماري السوري ا
+  - https://jusoor.sy/ar/category/%D8%A3%D9%86%D8%B4%D8%B7%D8%A9-%D9%88%D9%81%D8%B9%D8%A7%D9%84%D9%8A%D8%A7%D8%AA | أخبار المركز
+  - https://jusoor.sy/ar/researchers | فريق العمل
 - أنماط الروابط الأكثر:
-  - /articles/N (16)
-  - /?… (5)
-  - /lecture/aqedah/kitab-attauhid?… (5)
-  - /articles/N-N (4)
-  - /streaming (2)
-  - / (1)
-  - /lecture/hadith (1)
-  - /lecture/feqh (1)
-  - /lecture/aqedah (1)
-  - /lecture/adab-wa-akhlaq (1)
+  - /ar/details/SLUG (24)
+  - /ar/category/SLUG (9)
+  - /ar/researcher/SLUG (6)
+  - /ar/regions/SLUG (5)
+  - /ar/about-us (4)
+  - /ar/topics/SLUG (4)
+  - /ar (2)
+  - /ar/researchers (2)
+  - /ar/surveys (1)
+  - /ar/search (1)
 - عينة روابط:
-  - https://al-abbaad.com/articles/607420 | من ذكرياتي عن الشيخ أبي بكر الجزائري رحمه الله
-  - https://al-abbaad.com/articles/657055 | أدعية من الكتاب والسنة يُقترح الدعاء بها في قنوت ا
-  - https://al-abbaad.com/articles/036962 | وصايا نفيسة أخاطب بها ذريتي نفعهم الله وغيرهم بها
-  - https://al-abbaad.com/articles/767602 | من ذكرياتي عن حجتي الأولى عام 1370هـ
-  - https://al-abbaad.com/articles/667975 | تنبيه على خطأ في تسجيل
-  - https://al-abbaad.com/articles/667737 | لا يرد الحديث الصحيح بالعقل يا شيخ صالح المغامسي
-  - https://al-abbaad.com/articles/299858 | لا يُسوَّى بين أهل السنة والجماعة وأهل هذه المعتقد
-  - https://al-abbaad.com/articles/831173 | تنبيهات على خبر زيارة الشيخ أبي إسحاق الحويني لعبد
+  - https://jusoor.sy/ar/details/%D8%AA%D9%82%D9%8A%D9%8A%D9%85-%D8%A7%D9%84%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D9%8A-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%B9%D8%A7%D9%85-2026 | تقييم الدور الأوروبي في سوريا عام 2026
+  - https://jusoor.sy/ar/details/%D8%AA%D9%82%D9%8A%D9%8A%D9%85-%D8%A7%D9%84%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D9%8A-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%B9%D8%A7%D9%85-2026 | 
+  - https://jusoor.sy/ar/details/%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B3%D9%8A%D8%A9-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A9-19242024 | 
+
+## https://anasalafy.com/ar
+- الحالة: 200
+- العنوان: موقع أنا السلفي - الرئيسية
+- خلاصات: لا توجد
+- أقسام محتملة:
+  - https://anasalafy.com/ar/search | بحث متقدم
+  - https://anasalafy.com/ar/category/sounds | المكتبة الصوتية
+  - https://anasalafy.com/ar/category/%D8%B3%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D8%B3%D9%88%D8%A7%D8%AD-748 | سعيد السواح
+  - https://anasalafy.com/ar/category/%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF | محمود عبدالحميد
+  - https://anasalafy.com/ar/category/%D8%B9%D8%B5%D8%A7%D9%85-%D8%AD%D8%B3%D9%86%D9%8A%D9%86-828 | عصام حسنين
+  - https://anasalafy.com/ar/category/%D9%87%D9%8A%D8%AB%D9%85-%D8%AA%D9%88%D9%81%D9%8A%D9%82 | هيثم توفيق
+  - https://anasalafy.com/ar/category/%D8%B1%D8%AC%D8%A8-%D8%A3%D8%A8%D9%88%D8%A8%D8%B3%D9%8A%D8%B3%D8%A9 | رجب أبوبسيسة
+  - https://anasalafy.com/ar/category/%D9%85%D9%84%D9%81%D8%A7%D8%AA-%D8%AE%D8%A7%D8%B5%D8%A9 | ملفات خاصة
+  - https://anasalafy.com/ar/category/%D8%B4%D9%87%D8%B1-%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%83 | شهر رمضان المبارك
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF-%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89-%D9%88%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86 | المسجد الأقصى وفلسطين
+  - https://anasalafy.com/ar/category/%D9%85%D8%AC%D8%A7%D9%84%D8%B3-%D8%A7%D9%84%D8%A7%D8%B9%D8%AA%D9%83%D8%A7%D9%81-637 | مجالس الاعتكاف
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%A7%D9%84%D9%85%D9%86%D9%87%D8%AC%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D9%81%D9%83%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%AF%D8%B9%D9%88%D8%A9-%D8%A7%D9%84%D8%B3%D9%84%D9%81%D9%8A%D8%A9 | القضايا المنهجية والفكرية للدعوة السلفية
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%AD%D8%AC-%D8%B1%D8%AD%D9%84%D8%A9-%D8%A7%D9%84%D9%85%D8%BA%D9%81%D8%B1%D8%A9 | الحج... رحلة المغفرة
+  - https://anasalafy.com/ar/category/%D8%A8%D8%B1%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D8%A3%D8%AD%D9%85%D8%AF-%D8%AD%D8%B7%D9%8A%D8%A8%D8%A9 | برامج الشيخ أحمد حطيبة
+  - https://anasalafy.com/ar/category/%D9%85%D8%AD%D9%85%D8%AF-%D8%B1%D8%B3%D9%88%D9%84-%D8%A7%D9%84%D9%84%D9%87 | محمد رسول الله
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D9%84%D8%BA%D8%A9-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D9%84%D9%85%D8%A7%D8%B0%D8%A7 | اللغة العربية.. لماذا؟
+  - https://anasalafy.com/ar/category/%D8%B4%D9%87%D8%B1-%D8%B4%D8%B9%D8%A8%D8%A7%D9%86-%D9%81%D8%B6%D8%A7%D8%A6%D9%84-%D9%88-%D8%A3%D8%AD%D9%83%D8%A7%D9%85 | شهر شعبان .. فضائل و أحكام ..
+  - https://anasalafy.com/ar/category/books | الكتب
+  - https://anasalafy.com/ar/category/%D8%B5%D9%88%D8%AA-%D8%A7%D9%84%D8%AF%D8%B9%D9%88%D8%A9 | صوت الدعوة
+  - https://anasalafy.com/ar/category/%D9%86%D8%B4%D8%B1%D8%A9-%D8%A7%D9%84%D8%B3%D8%A8%D9%8A%D9%84 | نشرة السبيل
+  - https://anasalafy.com/ar/category/%D8%B3%D9%8A%D8%AF-%D8%AD%D8%B3%D9%8A%D9%86-%D8%A7%D9%84%D8%B9%D9%81%D8%A7%D9%86%D9%8A-401 | سيد حسين العفاني
+  - https://anasalafy.com/ar/category/%D9%85%D8%AD%D9%85%D8%AF-%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84-%D8%A7%D9%84%D9%85%D9%82%D8%AF%D9%85-193 | محمد إسماعيل المقدم
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D9%85%D9%83%D8%AA%D8%A8%D8%A9-%D8%A7%D9%84%D9%86%D8%A7%D8%B7%D9%82%D8%A9-148 | المكتبة الناطقة
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%AF%D8%A9 | العقيدة
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1 | التفسير
+- أنماط الروابط الأكثر:
+  - /ar/SLUG (197)
+  - /ar/category/SLUG (77)
+  - /ar/author/SLUG (42)
+  - /ar/tags/SLUG (17)
+  - /ar (4)
+  - /ar/search (2)
+  - /ar/admin (1)
+  - /ar/logout (1)
+  - /ar/category/sounds (1)
+  - /ar/category/books (1)
+- عينة روابط:
+  - https://anasalafy.com/ar/category/%D8%B3%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D8%B3%D9%88%D8%A7%D8%AD-748 | سعيد السواح
+  - https://anasalafy.com/ar/category/%D8%B9%D8%B5%D8%A7%D9%85-%D8%AD%D8%B3%D9%86%D9%8A%D9%86-828 | عصام حسنين
+  - https://anasalafy.com/ar/category/%D9%85%D8%AC%D8%A7%D9%84%D8%B3-%D8%A7%D9%84%D8%A7%D8%B9%D8%AA%D9%83%D8%A7%D9%81-637 | مجالس الاعتكاف
+  - https://anasalafy.com/ar/category/%D8%B3%D9%8A%D8%AF-%D8%AD%D8%B3%D9%8A%D9%86-%D8%A7%D9%84%D8%B9%D9%81%D8%A7%D9%86%D9%8A-401 | سيد حسين العفاني
+  - https://anasalafy.com/ar/category/%D9%85%D8%AD%D9%85%D8%AF-%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84-%D8%A7%D9%84%D9%85%D9%82%D8%AF%D9%85-193 | محمد إسماعيل المقدم
+  - https://anasalafy.com/ar/category/%D8%A7%D9%84%D9%85%D9%83%D8%AA%D8%A8%D8%A9-%D8%A7%D9%84%D9%86%D8%A7%D8%B7%D9%82%D8%A9-148 | المكتبة الناطقة
+  - https://anasalafy.com/ar/category/%D8%A3%D8%AD%D9%85%D8%AF-%D9%81%D8%B1%D9%8A%D8%AF-258 | أحمد فريد
+  - https://anasalafy.com/ar/category/%D8%A3%D8%AD%D9%85%D8%AF-%D8%AD%D8%B7%D9%8A%D8%A8%D8%A9-358 | أحمد حطيبة
