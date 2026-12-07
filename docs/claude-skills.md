@@ -107,3 +107,9 @@
 - **المتطلبات:** python 3.9+، `yt-dlp`، `ffmpeg`، و`faster-whisper` اختياري للفيديو بلا ترجمة. والتثبيت بسؤال المستخدم أولًا.
 - **في الجلسات السحابية:** شبكة البيئة تحجب youtube.com (رفض الوكيل ٤٠٣)، وروابط الوسائط على googlevideo.com متغيرة لا تُضاف بالاسم، فالمشاهدة الكاملة تكون من Claude Code على الجهاز أو Claude Desktop (Cowork)، أو بملف فيديو محلي.
 - **ملاحظة على السكربت:** إن فشل جلب بيانات الرابط يطبع yt-dlp `null` فيتعطل السكربت بـ`AttributeError` بدل رسالة واضحة؛ السبب الحقيقي يُرى بتشغيل `yt-dlp -J <الرابط>`.
+
+## الحزمة العامة personal-skills (طلب المدير، ٧ ديسمبر ٢٠٢٦: «كاملة في النموذج العام لا للمكتبة فقط»)
+- `python3 tools/personal-plugin.py` يبني `dist/personal-skills.zip` (الإصدار 1.1.0، ٥٧ مهارة): المهارات الخارجية بنسخة `--global`، ومعها ١٤ مهارة فيديو عربية كتبت للمشروع (`sharia-media-guardrails`، `video-director`، `ar-*`، `captions-ar`، `color-palettes`، `ffmpeg-recipes`، `montage-pacing`، `motion-design`، `platform-formats`، `sound-design-halal`، `thumbnails`، `video-qa`) بملاحظة «خارج مشروع مكتبة الدعوة» في رأسها.
+- لا يدخلها `production-types` (خاص باستوديو الموقع)، ولا `watch-video` (مرفوعة في الحساب مستقلة).
+- **التفعيل يدوي من المدير مرة واحدة:** claude.ai ← الإعدادات ← Capabilities ← رفع الملف بدل personal-skills السابقة، ثم تفعيلها. فتعمل في المحادثات العادية وClaude Desktop وكل مشاريع Claude Code. أعد البناء والرفع بعد أي تحديث للمهارات.
+- `dist/` مستثنى من git.

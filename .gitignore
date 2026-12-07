@@ -15,3 +15,4 @@ package-lock.json
 prep-inbox/*.pdf
 _t*.html
 watched/
+dist/
