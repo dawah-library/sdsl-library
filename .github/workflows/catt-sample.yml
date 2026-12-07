@@ -18,7 +18,6 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install transformers sentencepiece onnxruntime numpy tqdm
           pip install catt-tashkeel --no-deps
-      - run: python tools/bench/pipeline_test.py
-      - if: false
-        uses: actions/upload-artifact@v4
-        with: {name: catt-sample, path: out/catt-sample.md}
+      - run: python tools/bench/catt_sample.py
+      - uses: actions/upload-artifact@v4
+        with: {name: catt-sample, path: out/catt-sample.md, retention-days: 1}
