@@ -4,6 +4,8 @@
 الاستعمال:
   python3 tools/vendor-skills.py            # ينسخ من الإصدارات المثبتة في PINS
   python3 tools/vendor-skills.py --latest   # يحدّث إلى آخر إصدار ويطبع الإيداعات الجديدة لتثبيتها في PINS
+  python3 tools/vendor-skills.py --global ~/.claude   # نسخة شخصية عامة لكل المشاريع (طلب المدير ٧ ديسمبر):
+      المهارات في ~/.claude/skills والوكلاء في ~/.claude/agents، بلا ملاحظات المشروع، ومسارات SEO على $HOME.
 
 المصدر: قائمة «اختيار ذكي» (ikhtiardhaki.com/v/63، نوفمبر ٢٠٢٦) بعد انتقاء ما يناسب المشروع،
 وحزمة YouTube Agent Skill (مقال prceg.com، طلب المدير ٧ ديسمبر ٢٠٢٦).
@@ -163,13 +165,21 @@ def md_files(root):
                 yield os.path.join(dp, fn)
 
 
+SEO_BASE = ".claude/skills/"  # في النسخة العامة: "$HOME/.claude/skills/"
+
+
 def seo_rewrite(t):
-    t = t.replace("${CLAUDE_PLUGIN_ROOT}/skills/", ".claude/skills/")
-    return re.sub(r'"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/claude-seo"', '".claude/skills/seo/scripts/claude-seo"', t)
+    t = t.replace("${CLAUDE_PLUGIN_ROOT}/skills/", SEO_BASE)
+    return re.sub(r'"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/claude-seo"', '"' + SEO_BASE + 'seo/scripts/claude-seo"', t)
 
 
 def main():
+    global SK, AG, SEO_BASE
     latest = "--latest" in sys.argv
+    glob = sys.argv[sys.argv.index("--global") + 1] if "--global" in sys.argv else None
+    if glob:  # نسخة شخصية: الأصل كما هو مع ما يلزم لعمله خارج المشروع فقط
+        base = os.path.abspath(os.path.expanduser(glob))
+        SK, AG, SEO_BASE = os.path.join(base, "skills"), os.path.join(base, "agents"), "$HOME/.claude/skills/"
     tmp = tempfile.mkdtemp(prefix="vendor-skills-")
     got, rows = {}, []
     for repo in PINS:
@@ -185,7 +195,7 @@ def main():
     for _, sub, name, _ in [s for s in SKILLS if s[0] == "obra/superpowers"]:
         for p in md_files(os.path.join(SK, name)):
             edit_md(p, lambda t: re.sub(r"superpowers:([a-z-]+)", lambda m: SP_MAP.get(m.group(1), m.group(1)), t))
-    for s in YT:
+    for s in ([] if glob else YT):
         edit_md(os.path.join(SK, s, "SKILL.md"), yt_rewrite)
     # claude-seo كما يفعل مثبّته اليدوي، لكن داخل المشروع
     d, sha = got["AgriciDaniel/claude-seo"]
@@ -206,12 +216,18 @@ def main():
         for p in md_files(os.path.join(SK, s)):
             edit_md(p, seo_rewrite)
     # ملاحظات المشروع
-    for name, repo, _ in rows:
+    for name, repo, _ in ([] if glob else rows):
         md = os.path.join(SK, name, "SKILL.md")
         add_note(md, (NOTE_MEDIA if name in MEDIA else NOTE_YT if name in YT else NOTE_SEO if name == "seo" else NOTE_BRAIN if name == "brainstorming" else NOTE_GENERAL)
                  + EXTRA.get(name, ""))
     edit_md(os.path.join(SK, "humanizer", "SKILL.md"),
-            lambda t: t if "أنماط الكتابة الآلية في العربية" in t else t.rstrip() + "\n" + HUMANIZER_AR)
+            lambda t: t if "أنماط الكتابة الآلية في العربية" in t else t.rstrip() + "\n" +
+            (HUMANIZER_AR.replace("إضافة المشروع: ", "").replace(" في هذا المشروع", "") if glob else HUMANIZER_AR))
+    if glob:  # قالب صوت القناة لمهارات yt-* (لا يُستبدل إن كان موجودًا)
+        voice = os.path.join(os.path.dirname(SK), "youtube", "voice.md")
+        if not os.path.exists(voice):
+            os.makedirs(os.path.dirname(voice), exist_ok=True)
+            shutil.copy(os.path.join(got["Jakeschincariol/youtube-agent-skill"][0], "templates", "voice.md"), voice)
     with open(os.path.join(SK, "VENDORED.md"), "w", encoding="utf-8") as f:
         f.write("# المهارات الخارجية المثبتة\n\nمولَّد بـ`python3 tools/vendor-skills.py` — لا تعدّله يدويًّا. "
                 "الشرح والتقديم: docs/claude-skills.md.\n\n| المهارة | المصدر | الإيداع |\n|---|---|---|\n")
