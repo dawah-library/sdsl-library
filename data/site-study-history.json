@@ -1323,7 +1323,7 @@
 "scripts": 18,
 "deferred": 17,
 "js_kb": 662,
-"app_kb": 487,
+"app_kb": 488,
 "fonts": 6,
 "services": 127,
 "seo_internal": false,
@@ -1338,7 +1338,7 @@
 "server_search": false,
 "workflows": 142,
 "api": 14,
-"sw": "sdsl-v779",
+"sw": "sdsl-v780",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
