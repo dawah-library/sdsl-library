@@ -1,13 +1,13 @@
 {
  "v": 2,
- "at": "2026-12-07T11:40:00.000Z",
- "by": "agent: رفع الإيقاف بأمر المالك 72499360",
+ "at": "2026-12-07T11:45:00.000Z",
+ "by": "agent: رفع كل المفاتيح بقرار المالك عبر الوكيل الرئيسي (سقف 400 والنسب والقاطع باقية)",
  "s": {
-  "translate": false,
-  "i18n": false,
-  "ask_review": false,
-  "auto_gen": false,
-  "ask": false,
+  "translate": true,
+  "i18n": true,
+  "ask_review": true,
+  "auto_gen": true,
+  "ask": true,
   "gemini": true
  }
 }
