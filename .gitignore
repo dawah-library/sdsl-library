@@ -14,3 +14,4 @@ package-lock.json
 .maj-report.txt
 prep-inbox/*.pdf
 _t*.html
+watched/

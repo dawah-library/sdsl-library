@@ -33,6 +33,7 @@
 - الموسوعة الفقهية المقارنة وسائر الموسوعات بالمنهج الموسع (منجز، طلب المدير ٢٧ نوفمبر): tools/mawsua_fiqh.py، tools/mawsua_disc.py، data/mawsua/_fiqh.json، _disc.json، ق-١٤، docs/mawsua.md؛ التحديث المحافظ (.new.json بسجل chg) لكل الموسوعات.
 - استوديو القوالب الحديثة للفيديو (منجز ٥ ديسمبر، طلب المدير): motionkit.js (المعاينة = التصيير)، tools/motion-render.js، tools/motion-video.py، motion-studio.yml، تبويب «✨ القوالب الحديثة» في #/videos/studio؛ ومهارات الفيديو في .claude/skills (ابدأ بـ video-director ثم production-types) — docs/motion-studio.md، ق-١٧. ومدخل الاستوديو «🎬 إنتاج جديد» (vstudio.js): عشرة أنواع مربوطة بالكتب والمقالات والكتب الصوتية وبنك القبسات.
 - حزمة يوتيوب (منجز ٧ ديسمبر، طلب المدير): ١١ مهارة yt-* من Jakeschincariol/youtube-agent-skill — docs/claude-skills.md، docs/youtube-voice.md.
+- مهارة watch-video (منجز ٧ ديسمبر، طلب المدير): مشاهدة الفيديو بالإطارات والتفريغ وتحويله إلى مهارة، للعمل عمومًا — docs/claude-skills.md.
 - مهارات الوكلاء الخارجية (منجز ٦ ديسمبر، طلب المدير): ٣٢ مهارة في .claude/skills بالسكربت tools/vendor-skills.py، وعند التشابه يُختار الأقوى والأحدث — docs/claude-skills.md.
 
 ## المهارات مفعّلة دائمًا (طلب المدير، ٦ ديسمبر ٢٠٢٦)
@@ -51,5 +52,6 @@
 | قناة يوتيوب (نص طويل، عنوان وغلاف، وصف، فصول، تعليقات، احتفاظ، خطة) | `yt-*` (yt-script، yt-package، yt-seo، yt-chapters، yt-comment، yt-retention، yt-plan، yt-viral، yt-audit)، وصوت القناة في docs/youtube-voice.md؛ والقصير بـ`video-director` |
 | تحسين نص مولَّد (مقال، نشرة، وصف) | `humanizer` (القسم العربي؛ لا يُمسّ النص المنقول) |
 | بنية الكود ومصطلحات المشروع | `improve-codebase-architecture`، `domain-modeling` |
+| رابط فيديو للمشاهدة أو التلخيص أو التعلم منه أو تحويله إلى مهارة | `watch-video` (مثبتة للعمل عمومًا؛ docs/claude-skills.md) |
 | مستند أو عرض أو جدول | `anthropic-skills:docs/pptx/xlsx/pdf` |
 | مهارة جديدة للمشروع | `anthropic-skills:skill-creator`، ثم أضفها إلى tools/vendor-skills.py إن كانت خارجية |

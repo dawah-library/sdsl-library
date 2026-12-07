@@ -31,6 +31,7 @@
 | yt-comment | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
 | yt-retention | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
 | yt-audit | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| watch-video | github.com/Vidaaieg/watch-video | 9a5f3b0 |
 | seo | github.com/AgriciDaniel/claude-seo | b209a09 |
 | seo-audit | github.com/AgriciDaniel/claude-seo | b209a09 |
 | seo-page | github.com/AgriciDaniel/claude-seo | b209a09 |

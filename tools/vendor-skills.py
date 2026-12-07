@@ -8,7 +8,7 @@
       المهارات في ~/.claude/skills والوكلاء في ~/.claude/agents، بلا ملاحظات المشروع، ومسارات SEO على $HOME.
 
 المصدر: قائمة «اختيار ذكي» (ikhtiardhaki.com/v/63، نوفمبر ٢٠٢٦) بعد انتقاء ما يناسب المشروع،
-وحزمة YouTube Agent Skill (مقال prceg.com، طلب المدير ٧ ديسمبر ٢٠٢٦).
+وحزمة YouTube Agent Skill (مقال prceg.com، طلب المدير ٧ ديسمبر ٢٠٢٦)، وwatch-video (Vidaaieg، ٧ ديسمبر).
 كل مهارة تبقى برخصتها الأصلية (MIT أو Apache-2.0) في مجلدها، وسجلها في .claude/skills/VENDORED.md.
 لا تعدّل الملفات المنسوخة يدويًّا: عدّل هذا السكربت ثم أعد تشغيله (التعديلات المحلية هنا في PATCHES).
 """
@@ -28,6 +28,7 @@ PINS = {
     "Nutlope/hallmark": "04977e1",
     "blader/humanizer": "a32f244",
     "Jakeschincariol/youtube-agent-skill": "a2feb21",
+    "Vidaaieg/watch-video": "9a5f3b0",
 }
 
 # (المستودع، المسار داخله، اسم المهارة هنا، مجلدات تُستثنى)
@@ -50,7 +51,9 @@ SKILLS = [
     ("obra/superpowers", "skills/receiving-code-review", "receiving-code-review", []),
 ] + [("Jakeschincariol/youtube-agent-skill", f"skills/{s}", s, [])
      for s in ("yt-script", "yt-package", "yt-edit", "yt-shorts", "yt-seo", "yt-chapters",
-               "yt-viral", "yt-plan", "yt-comment", "yt-retention", "yt-audit")]
+               "yt-viral", "yt-plan", "yt-comment", "yt-retention", "yt-audit")] + [
+    # مشاهدة الفيديو بالإطارات والتفريغ وتحويله إلى مهارة (طلب المدير ٧ ديسمبر: للعمل عمومًا لا للموقع فقط)
+    ("Vidaaieg/watch-video", "", "watch-video", ["README.md", ".gitignore"])]
 SEO_SKILLS = ["seo", "seo-audit", "seo-page", "seo-technical", "seo-schema", "seo-sitemap", "seo-images",
               "seo-content", "seo-content-brief", "seo-geo", "seo-agentic", "seo-hreflang", "seo-plan",
               "seo-cluster", "seo-sxo", "seo-drift"]
@@ -86,6 +89,9 @@ NOTE_YT = ("\n> **في مشروع مكتبة الدعوة:** مهارة خارج
            "(فقيّم الخطاف بـ`ar-hooks`)، ويبقى صالحًا منها ما يعتمد على الأزمنة والأرقام: retention.py وswipe.py وفجوات deadair.py "
            "وحدود الفصول في chapters.py وطول العنوان في title.py. والمقاطع القصيرة تُصنع في motionkit عبر `video-director`. "
            "لا شيء يُنشر آليًّا.\n")
+NOTE_WATCH = ("\n> **في مشروع مكتبة الدعوة:** اجعل `--out` خارج المستودع (مجلد المسودات) أو في `watched/` المستثنى في .gitignore، "
+              "ولا تُودِع الفيديو ولا إطاراته. والمهارة الجديدة المتعلَّمة تُكتب في `~/.claude/skills` للعمل العام، "
+              "أو في `.claude/skills` إن كانت للمشروع (وتضاف حينئذ إلى CLAUDE.md). ما يُنقل من فيديو ديني يُعزى بالدقيقة ولا يُنسب إلى شيخ ما لم يقله.\n")
 YT = {s[2] for s in SKILLS if s[0] == "Jakeschincariol/youtube-agent-skill"}
 
 
@@ -218,7 +224,7 @@ def main():
     # ملاحظات المشروع
     for name, repo, _ in ([] if glob else rows):
         md = os.path.join(SK, name, "SKILL.md")
-        add_note(md, (NOTE_MEDIA if name in MEDIA else NOTE_YT if name in YT else NOTE_SEO if name == "seo" else NOTE_BRAIN if name == "brainstorming" else NOTE_GENERAL)
+        add_note(md, (NOTE_MEDIA if name in MEDIA else NOTE_YT if name in YT else NOTE_SEO if name == "seo" else NOTE_BRAIN if name == "brainstorming" else NOTE_WATCH if name == "watch-video" else NOTE_GENERAL)
                  + EXTRA.get(name, ""))
     edit_md(os.path.join(SK, "humanizer", "SKILL.md"),
             lambda t: t if "أنماط الكتابة الآلية في العربية" in t else t.rstrip() + "\n" +
