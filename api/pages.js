@@ -10,10 +10,12 @@ function dlOn() { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(
 // معرّفات الكتب المخفية من الفهرس (تُخزَّن دقيقة واحدة)؛ تعذّر القراءة يُعامل كأن الكتاب مخفي (فشل مغلق)
 function hidden(b) {
   try {
-    if (!HID || Date.now() - HIDT > 60e3) { const cat = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/catalog.json"), "utf8")); HID = new Map(cat.books.map(x => [x.id, !!x.hidden])); HIDT = Date.now(); }
-    return HID.has(b) ? HID.get(b) : true;
+    if (!HID || Date.now() - HIDT > 60e3) { const cat = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/catalog.json"), "utf8")); HID = new Map(cat.books.map(x => [x.id, { h: !!x.hidden, n: x.img === "r2" ? (x.imgN | 0) : 0 }])); HIDT = Date.now(); }
+    return HID.has(b) ? HID.get(b).h : true;
   } catch (e) { return true; }
 }
+// عدد الصفحات المنشورة للكتاب (imgN في الفهرس)؛ غير معروف = 0 (فشل مغلق)
+function pageCount(b) { hidden(b); return (HID && HID.get(b) && HID.get(b).n) || 0; }
 const E = k => (process.env[k] || "").trim();
 const hmac = (k, s) => crypto.createHmac("sha256", k).update(s).digest();
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
@@ -49,14 +51,24 @@ module.exports = async (req, res) => {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(b)) return out(400, { message: "كتاب غير صالح." });
   const tok = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   // زائر بلا حساب: صور صفحات الكتب غير المخفية وتنزيلها؛ المخفي للأعضاء
-  if (!tok) { if (hidden(b)) return out(401, { message: "هذه النسخة للأعضاء المسجلين." }); }
-  else {
-    const u = await fetch(E("SUPABASE_URL") + "/auth/v1/user", { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
-    if (!u.ok) { if (hidden(b)) return out(401, { message: "انتهت الجلسة؛ سجّل الدخول من جديد." }); }
+  // الكتاب المخفي: للمدير فقط، يتحقق الخادم من دوره في profiles بصلاحية رمز المستخدم نفسه؛ أي فشل = رفض
+  if (hidden(b)) {
+    let ok = false;
+    if (tok) { try {
+      const u = await fetch(E("SUPABASE_URL") + "/auth/v1/user", { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
+      const id = u.ok ? (await u.json()).id : "";
+      if (id && /^[0-9a-f-]{36}$/i.test(id)) {
+        const r = await fetch(E("SUPABASE_URL") + "/rest/v1/profiles?select=role&id=eq." + id, { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
+        const j = r.ok ? await r.json() : []; ok = !!(j[0] && j[0].role === "admin");
+      }
+    } catch (e) { ok = false; } }
+    if (!ok) return out(401, { message: "هذه النسخة غير متاحة." });
   }
   // تنزيل الكتاب المصور موقوف مؤقتًا بقرار المالك 73409790: المفتاح data/switches.json ← s.downloads=true يعيده (صور الصفحات للقراءة غير متأثرة)
   if (sp.get("pdf") && !dlOn()) return out(403, { message: "تنزيل الكتب موقوف مؤقتًا. القراءة في الموقع متاحة." });
-  const from = Math.max(1, parseInt(sp.get("from") || "1", 10)), n = Math.min(tok ? 30 : 12, Math.max(1, parseInt(sp.get("n") || "10", 10)));
+  const cnt = pageCount(b); if (!cnt) return out(404, { message: "لا صور منشورة لهذا الكتاب." });
+  const from = Math.max(1, parseInt(sp.get("from") || "1", 10)); if (from > cnt) return out(404, { message: "صفحة غير منشورة." });
+  const n = Math.min(tok ? 30 : 12, cnt - from + 1, Math.max(1, parseInt(sp.get("n") || "10", 10)));
   const ttl = 3600, urls = {};
   for (let p = from; p < from + n; p++) urls[p] = presign(`books/${b}/p${String(p).padStart(4, "0")}.webp`, ttl);
   const o = { urls, ttl };
