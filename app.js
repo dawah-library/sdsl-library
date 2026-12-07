@@ -11,7 +11,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const FZ={min:.85,max:1.6,step:.1,get(){let v=+((typeof S!=="undefined"&&S&&S.fzr)||ls.get("fzr",1));return v>=this.min-.001&&v<=this.max+.001?v:1},
  apply(v){document.documentElement.style.setProperty("--fzs",String(v==null?this.get():v))},
  set(v){v=Math.round(Math.min(this.max,Math.max(this.min,v))*100)/100;ls.set("fzr",v);try{if(typeof S!=="undefined"&&S){S.fzr=v;if(typeof saveS==="function")saveS()}}catch(e){}this.apply(v);document.querySelectorAll(".fzc .fzv").forEach(x=>x.textContent=Math.round(v*100)+"%")},
- html(){const v=this.get();return`<div class="fzc" role="group" aria-label="حجم الخط"><span>حجم الخط</span><button type="button" data-fz="-" aria-label="تصغير الخط">أ−</button><button type="button" class="fzv" data-fz="0" aria-label="إرجاع الحجم الأصلي">${Math.round(v*100)}%</button><button type="button" data-fz="+" aria-label="تكبير الخط">أ+</button></div>`}};
+ html(){const v=this.get();this.apply(v);return`<div class="fzc" role="group" aria-label="حجم الخط"><span>حجم الخط</span><button type="button" data-fz="-" aria-label="تصغير الخط">أ−</button><button type="button" class="fzv" data-fz="0" aria-label="إرجاع الحجم الأصلي">${Math.round(v*100)}%</button><button type="button" data-fz="+" aria-label="تكبير الخط">أ+</button></div>`}};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fz]");if(!b)return;e.preventDefault();const k=b.dataset.fz;FZ.set(k==="0"?1:FZ.get()+(k==="+"?FZ.step:-FZ.step))});
 try{FZ.apply()}catch(e){}
 /* الأداء (٧ ديسمبر ٢٠٢٦): في سفاري الآيفون قد لا يستجيب indexedDB.open أبدًا (عطل WebKit معروف) فكان الإقلاع يتوقف على «جارٍ تحميل المكتبة»؛ صار لفتحه سقف ٢٫٥ث ثم يُرجَع إلى localStorage */
