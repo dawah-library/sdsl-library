@@ -5,18 +5,20 @@ const SHB = (() => {
   const load = async () => { try { const r = await fetch("data/shubuhat.json?t=" + Math.floor(Date.now() / 6e4)); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   const card = (x, d, byId) => {
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
-    const para = p => typeof p === "string" ? `<p>${esc(p)}</p>` : p && p.a ? `<p>${esc(p.t || "")} <a href="${esc(p.a)}" target="_blank" rel="noopener">${esc(p.l || host(p.a))}</a></p>` : "";
-    const folds = (x.folds || []).slice();
-    if (x.detail) folds.unshift({ t: "الرد التفصيلي", p: [{ t: "المادة كاملة في الموقع:", a: "#/book/" + x.detail + "/1", l: "اقرأ الرد التفصيلي" }], open: !(x.folds || []).length });
-    if ((x.confirm || []).length) folds.push({ t: "الروابط والشواهد", p: x.confirm.map(u => ({ t: "•", a: u })) });
-    if ((x.refs || []).length) folds.push({ t: "ثبت المراجع", p: x.refs.map((r, i) => toAr(i + 1) + ". " + r) });
+    const para = p => typeof p === "string" ? `<p>${esc(p)}</p>` : p && p.a ? `<p>${esc(p.t || "")} <a href="${esc(p.a)}"${/^https?:/.test(p.a) ? ' target="_blank" rel="noopener"' : ""}>${esc(p.l || host(p.a))}</a></p>` : "";
+    let folds = (x.folds || []).slice();
+    if (!folds.length) {
+      if (x.detail) folds.push({ t: "الرد التفصيلي", open: true, p: [{ t: "المادة كاملة في الموقع:", a: "#/book/" + x.detail + "/1", l: "اقرأ الرد التفصيلي" }] });
+      if ((x.confirm || []).length) folds.push({ t: "الروابط والشواهد", p: x.confirm.map(u => ({ t: "•", a: u })) });
+      if ((x.refs || []).length) folds.push({ t: "ثبت المراجع", p: x.refs.map((r, i) => toAr(i + 1) + ". " + r) });
+    }
     const rel = (x.related || []).map(id => byId[id]).filter(Boolean);
-    return `<article class="shbk"><header class="shv"><div class="shr"><a href="#/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</div><h1>«${esc(x.q)}»</h1><div class="shh">${(x.ax || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="chip rev">قيد المراجعة على الصوت</span>' : ""}${d.beta ? '<span class="chip beta">نسخة تجريبية قيد التحسين</span>' : ""}</div></header>
+    return `<article class="shbk"><header class="shv"><div class="shr"><a href="#/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</div><h1>«${esc(x.q)}»</h1><div class="shh">${(x.chips || x.ax || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="chip rev">قيد المراجعة على الصوت</span>' : ""}${d.beta ? '<span class="chip beta">نسخة تجريبية قيد التحسين</span>' : ""}</div></header>
     <section class="shq"><div class="shql">⚡ الرد الموجز</div><p>${esc(x.brief)}</p></section>
-    ${(x.flaws || []).length ? `<section class="shf"><h2>نقاط تكشف خطأ الشبهة ومغالطاتها</h2><ol>${x.flaws.map(f => `<li>${f.h ? `<strong>${esc(f.h)}:</strong> ` : ""}${esc(f.t || f)}</li>`).join("")}</ol></section>` : ""}
+    ${(x.flaws || []).length ? `<section class="shf"><h2>نقاط تكشف خطأ الشبهة ومغالطاتها</h2><ol>${x.flaws.map(f => `<li>${f.h ? `<strong>${esc(f.h)}${f.t ? ":" : ""}</strong> ` : ""}${esc(f.t || (f.h ? "" : f))}</li>`).join("")}</ol></section>` : ""}
     <section class="shd">${folds.map(f => `<details${f.open ? " open" : ""}><summary>${esc(f.t)} <i>▾</i></summary><div class="shbd">${(f.p || []).map(para).join("")}${f.src ? `<span class="src">${esc(f.src)}</span>` : ""}</div></details>`).join("")}</section>
     ${(x.closing || []).length ? `<section class="shc"><h2>نقاط ختامية</h2><ul>${x.closing.map(c => `<li>${esc(c)}</li>`).join("")}</ul></section>` : ""}
-    <footer class="shl"><span>${rel.length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer></article>`;
+    <footer class="shl"><span>${rel.length || (x.relx || []).length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).concat((x.relx || []).map(esc)).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer></article>`;
   };
   async function show(q, id) {
     css(); const d = await load();
@@ -27,7 +29,7 @@ const SHB = (() => {
     return view(`<div class="pghead" data-k="fatawa" aria-hidden="true"></div>${d.beta ? '<span class="shb-beta">نسخة تجريبية قيد التحسين</span>' : ""}<h2>${esc(d.title)}</h2><p>${esc(d.lead)}</p>
     <div class="shb-f"><a class="btn s${ax ? "" : " p"}" href="#/shubuhat">الكل (${toAr(d.items.length)})</a>${axes.map(a => `<a class="btn s${ax === a ? " p" : ""}" href="#/shubuhat?ax=${encodeURIComponent(a)}">${esc(a)}</a>`).join("")}</div>
     <div class="shb-g">${L.map(x => `<article class="shb-c"><div>${x.ax.map(a => `<span class="shb-ax">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="shb-ax" style="background:#b4530922;color:#b45309">قيد المراجعة على الصوت</span>' : ""}</div><h3><a href="#/shubuhat/${esc(x.id)}" style="color:inherit;text-decoration:none">${esc(x.q)}</a></h3><p><b>الرد المختصر:</b> ${esc(x.brief)}</p>
-      <div class="shb-l"><a class="btn p s" href="#/book/${esc(x.detail)}/1">الرد التفصيلي</a>${x.confirm.length ? "<span>روابط تأكيدية:</span>" + x.confirm.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(" • ") : ""}</div>${x.refs && x.refs.length ? `<details class="shb-r"><summary>ثبت المراجع</summary><ol>${x.refs.map(r => `<li>${esc(r)}</li>`).join("")}</ol></details>` : ""}</article>`).join("")}</div>`);
+      <div class="shb-l"><a class="btn p s" href="#/shubuhat/${esc(x.id)}">افتح البطاقة</a>${x.detail ? `<a class="btn s" href="#/book/${esc(x.detail)}/1">الجواب المنشور</a>` : ""}${(x.confirm || []).length ? "<span>روابط تأكيدية:</span>" + x.confirm.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(" • ") : ""}</div>${x.refs && x.refs.length ? `<details class="shb-r"><summary>ثبت المراجع</summary><ol>${x.refs.map(r => `<li>${esc(r)}</li>`).join("")}</ol></details>` : ""}</article>`).join("")}</div>`);
   }
   return { view: show };
 })();
