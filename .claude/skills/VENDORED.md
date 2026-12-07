@@ -20,6 +20,17 @@
 | executing-plans | github.com/obra/superpowers | 22f0b46 |
 | verification-before-completion | github.com/obra/superpowers | 22f0b46 |
 | receiving-code-review | github.com/obra/superpowers | 22f0b46 |
+| yt-script | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-package | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-edit | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-shorts | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-seo | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-chapters | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-viral | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-plan | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-comment | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-retention | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
+| yt-audit | github.com/Jakeschincariol/youtube-agent-skill | a2feb21 |
 | seo | github.com/AgriciDaniel/claude-seo | b209a09 |
 | seo-audit | github.com/AgriciDaniel/claude-seo | b209a09 |
 | seo-page | github.com/AgriciDaniel/claude-seo | b209a09 |
