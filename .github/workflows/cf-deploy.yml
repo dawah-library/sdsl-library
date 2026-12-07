@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-node@v4
         with: { node-version: 22 }
       - if: steps.tok.outputs.ok == '1'
-        run: npm install --no-audit --no-fund && npm install --no-save wrangler@4 && python3 tools/cf-config.py && python3 tools/build-sx.py && python3 -c "import json;json.dump({'v':json.load(open('data/catalog.json'))['version']},open('data/catalog-v.json','w'))"  # ملف إصدار صغير يثبّت الفهرس في كاش الزائر ولا يُعاد جلبه إلا عند تغيره
+        run: npm install --no-audit --no-fund && npm install --no-save wrangler@4 && python3 tools/cf-config.py && (python3 -m pip install -q --break-system-packages numpy 2>/dev/null || python3 -m pip install -q numpy || true) && python3 tools/build-sx.py && python3 -c "import json;json.dump({'v':json.load(open('data/catalog.json'))['version']},open('data/catalog-v.json','w'))"  # ملف إصدار صغير يثبّت الفهرس في كاش الزائر ولا يُعاد جلبه إلا عند تغيره
       - name: إنشاء المشروع (أول مرة)
         if: steps.tok.outputs.ok == '1'
         run: |

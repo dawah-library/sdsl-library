@@ -24,7 +24,7 @@ const shard = t => { const n = crc(t) % (D.shards || 2048); if (!shards.has(n)) 
 function run(q, relax) {
   const ts = S.terms(q); if (!ts.length) return { books: [], pages: [] };
   const N = D.n || 1, score = new Map(); let idfAll = 0;
-  ts.forEach((t, j) => { const e = shard(t) || (P3.test(t) ? shard(t.replace(P3, "")) : null); if (!e) return; const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
+  ts.forEach((t, j) => { let e = shard(t); if (!e || !e[1]) e = P3.test(t) ? shard(t.replace(P3, "")) : null; if (!e || !e[1]) return; const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
     e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set(), i: 0 }; v.s += idf * (1 + Math.log(+f || 1)); if (!v.m.has(j)) v.i += idf; v.m.add(j); score.set(key, v); }); });
   let cand = [...score].map(([k, v]) => [k, v.s * Math.pow(idfAll ? v.i / idfAll : 0, 2), idfAll ? v.i / idfAll : 0]);  // تغطية موزونة بندرة الكلمة (مطابق askx.js)
   const full = cand.filter(c => c[2] >= 0.999); if (!relax && ts.length > 1 && full.length >= 4) cand = full;

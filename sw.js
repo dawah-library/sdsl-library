@@ -35,7 +35,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
     const net=()=>fetch(r,sh?undefined:{cache:"no-cache"}).then(x=>{if(x.ok)c.put(r,x.clone());return x});
     if(m){if(!sh)net().catch(()=>{});return m}return net().catch(()=>caches.match(r,{ignoreSearch:true}).then(o=>o||new Response("",{status:504})))})));return}
   const isData=p.startsWith("/data/")||p.startsWith("/vols/");
-  if(!isData)return;
+  if(!isData||r.headers.has("range"))return;/* طلبات النطاق (صفحة من كتاب، أو قائمة مواضع من فهرس البحث الكامل) تذهب إلى الشبكة مباشرة: الجزئي لا يُخزَّن ولا يُطابَق بالملف كله */
   const pinned=u.searchParams.has("v")&&!u.searchParams.has("fresh");
   e.respondWith(caches.open(DATA).then(async c=>{
    const fresh=u.searchParams.has("fresh"),m=fresh?null:await c.match(r);

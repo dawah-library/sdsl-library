@@ -695,8 +695,59 @@ function didYouMean(books,q){const ws=norm(q).split(/\s+/).filter(x=>x.length>=4
   for(const c of cand){const d=damLev(w,c,max);if(d<bd){bd=d;best=c;if(!d)break}}
   if(best&&bd>0){changed=true;return best}return w});
  return changed?out.join(" "):""}
+/* البحث اللحظي الشامل (٧ ديسمبر ٢٠٢٦، طلب المدير على مثال المكتبة الشاملة): كل المواضع في المكتبة كلها بمجلداتها وموسوعاتها ومقالاتها
+   دفعة واحدة من الفهرس الكامل (SX.all) — العدد النهائي وآخر نتيجة مع أولها — ثم تصفية وترتيب وتجميع فوري في المتصفح بلا طلب جديد،
+   والمقتطفات تُجلب للصفوف الظاهرة وحدها بطلبات نطاق. */
+let SXR=null,SXTOK=0;
+const sxStem=w=>{const v=w.replace(/^(و|ف)(?=ال)/,"").replace(/^(وال|فال|بال|كال|لل|ال)(?=..)/,"");return[v,v.replace(/^[وفبلك](?=...)/,"")]};
+async function sxAllRun(f,q,out,head,tok){
+ if(f.scope==="meta"||q.full==="1"||f.ex==="1"||f.mo||f.mode==="phrase")return false;
+ if(typeof SX==="undefined"&&typeof MODS!=="undefined"){if(MODS.one)await MODS.one("askx.js");else MODS.start();for(let i=0;i<40&&typeof SX==="undefined";i++)await new Promise(r=>setTimeout(r,100))}
+ if(typeof SX==="undefined"||!SX.all)return false;
+ const key=f.mode+"|"+norm(f.q).trim(),t0=performance.now();let R=SXR&&SXR.key===key?SXR:null;
+ if(!R){let r;try{r=await SX.all(f.q,{mode:f.mode})}catch(e){r=null}if(!r)return false;R=SXR={key,...r,ms:Math.round(performance.now()-t0)}}
+ for(let i=0;i<60&&lib.books.length<8000&&R.hits.some(h=>!B(h.id));i++)await new Promise(r=>setTimeout(r,100));/* فهرس المقالات يُدمج متأخرًا عند الفتح المباشر */
+ if(tok!==SXTOK)return true;
+ const cy=b=>typeof ARMORPH!=="undefined"?ARMORPH.century(A(b.authorId).died):0;
+ const pass=(b,skip)=>b&&!b.hidden&&!b.demo&&(skip==="c"||!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(skip==="cy"||!f.cy||cy(b)===+f.cy)&&(skip==="b"||!f.b||b.id===f.b||b.set===f.b);
+ const all=R.hits.map(h=>(h.b=B(h.id),h)),H=all.filter(h=>pass(h.b));
+ const tn=b=>{const s=norm((b.setTitle||"")+" "+(b.title||""));return R.terms.filter(t=>s.includes(t)).length/(R.terms.length||1)};
+ const TF=new Map(),tf=b=>TF.has(b.id)?TF.get(b.id):(TF.set(b.id,tn(b)),TF.get(b.id));
+ const died=b=>+(A(b.authorId).died||1500);
+ const so=f.so||"";if(so==="old"||so==="new")H.sort((x,y)=>(died(x.b)-died(y.b))*(so==="old"?1:-1)||x.c-y.c);else if(so==="book")H.sort((x,y)=>x.c-y.c);else H.sort((x,y)=>y.s*(1+2*tf(y.b))-x.s*(1+2*tf(x.b))||x.c-y.c);
+ const cnt=(arr,k)=>{const m=new Map();arr.forEach(h=>{const v=k(h);if(v!=null&&v!=="")m.set(v,(m.get(v)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1])};
+ const wk=work=>work.b.set||work.b.id,books=cnt(H,wk),cols=cnt(all.filter(h=>pass(h.b,"c")),h=>bc(h.b)),cys=cnt(all.filter(h=>pass(h.b,"cy")),h=>cy(h.b)||""),aus=cnt(H,h=>h.b.authorId);
+ const link=(o)=>"#/search?"+new URLSearchParams(Object.fromEntries(Object.entries({...f,...o}).filter(([k,v])=>v))).toString();
+ const chip=(on,href,txt,n)=>`<a class="chip${on?" x":""}" href="${href}">${txt}${n!=null?` <span class="mut">${toAr(n)}</span>`:""}</a>`;
+ const wtitle=id=>{const b=B(id);return b?(b.setTitle||b.title):id};
+ const fac=`<div class="sxfac">
+  ${cols.length>1||f.c?`<div class="chips"><b>القسم:</b>${chip(!f.c,link({c:""}),"الكل")}${cols.map(([c,n])=>chip(f.c===c,link({c}),esc(COL[c]||c),n)).join("")}</div>`:""}
+  ${cys.length>1||f.cy?`<div class="chips"><b>القرن:</b>${chip(!f.cy,link({cy:""}),"الكل")}${cys.sort((a,b)=>a[0]-b[0]).map(([c,n])=>chip(f.cy===String(c),link({cy:String(c)}),c===15?"المعاصرون":"ق "+toAr(c),n)).join("")}</div>`:""}
+  ${aus.length>1||f.a?`<details${f.a?" open":""}><summary><b>المؤلفون (${toAr(aus.length)})</b></summary><div class="chips">${f.a?chip(true,link({a:""}),"✕ "+esc(A(f.a).name)):""}${aus.slice(0,40).map(([a,n])=>chip(f.a===a,link({a}),esc(A(a).name),n)).join("")}</div></details>`:""}
+  ${books.length>1||f.b?`<details${f.b?" open":""}><summary><b>الكتب (${toAr(books.length)})</b></summary><div class="chips">${f.b?chip(true,link({b:""}),"✕ "+esc(wtitle(f.b))):""}${books.slice(0,60).map(([id,n])=>chip(f.b===id,link({b:id}),esc(wtitle(id)),n)).join("")}</div></details>`:""}
+  <div class="row sxbar"><label>الترتيب <select data-sxo="so">${[["","الأنسب"],["book","ترتيب المكتبة والصفحات"],["old","الأقدم وفاةً"],["new","الأحدث وفاةً"]].map(([v,l])=>`<option value="${v}"${so===v?" selected":""}>${l}</option>`).join("")}</select></label>
+  <label class="inl"><input type="checkbox" data-sxo="gb"${f.gb==="1"?" checked":""}> تجميع بالكتاب</label></div></div>`;
+ const TS=new Set(R.terms);
+ const hit=x=>{const n=norm(x).replace(/[^ء-ي0-9a-z]/g,"");if(n.length<2)return false;const[a,b]=sxStem(n);return TS.has(a)||TS.has(b)||TS.has(n)};
+ const snip=p=>{const t=strip(plain(p)).replace(/\s+/g," "),ws=t.split(" ");let k=ws.findIndex(hit);if(k<0)k=0;const a=Math.max(0,k-14),s=ws.slice(a,a+44);return(a?"… ":"")+s.map(x=>hit(x)?`<mark>${esc(x)}</mark>`:esc(x)).join(" ")+(a+44<ws.length?" …":"")};
+ const row=h=>`<a class="bk${isArt(h.b)?" ar":bc(h.b)==="turath"?" tr":""}" href="#/book/${encodeURIComponent(h.id)}/${h.p}?h=${encodeURIComponent(f.q)}"><b>${esc(h.b.title)}</b><span>${esc(A(h.b.authorId).name)}${isArt(h.b)?"":" — "+esc(PL(h.b,h.p-1)||"ص "+toAr(h.p))}</span><p data-sn="${esc(h.id)}" data-pg="${h.p}" class="mut">…</p></a>`;
+ const grp=()=>{const m=new Map();H.forEach(h=>{const k=wk(h);(m.get(k)||m.set(k,[]).get(k)).push(h)});return[...m]};
+ const G=f.gb==="1"?grp():null,list=G||H,STEP=G?30:40;
+ const bkRow=([k,hs])=>`<details class="sxg"><summary><b>${esc(wtitle(k))}</b> <span class="mut">${esc(A(hs[0].b.authorId).name)} • ${toAr(hs.length)} موضعًا</span></summary><div class="chips">${hs.slice().sort((x,y)=>x.c-y.c).slice(0,300).map(h=>`<a class="chip" href="#/book/${encodeURIComponent(h.id)}/${h.p}?h=${encodeURIComponent(f.q)}">${esc((h.b.vol?"ج"+toAr(h.b.vol)+" ":"")+(PL(h.b,h.p-1)||"ص "+toAr(h.p)))}</a>`).join("")}${hs.length>300?`<a class="chip" href="${link({b:k,gb:""})}">كل المواضع…</a>`:""}</div></details>`;
+ out.innerHTML=`<p class="mut sxsum" role="status"><b>${toAr(H.length)}</b> موضعًا في <b>${toAr(books.length)}</b> ${books.length>10?"كتابًا ومقالًا":"كتب ومقالات"}${H.length!==all.length?` (من ${toAr(all.length)} في المكتبة كلها)`:""} • ${toAr(R.ms)} م.ث${R.terms.length?` • الكلمات: ${R.terms.map(esc).join("، ")}`:""}</p>${head()}${H.length?fac:""}
+  ${H.length?`<p class="note">تريد خلاصة موثقة؟ <a href="#/ask?q=${encodeURIComponent(f.q)}">اسأل المكتبة عن «${esc(f.q)}»</a> • <a href="${link({full:"1"})}">مطابقة جزء الكلمة بمسح النصوص (أبطأ)</a></p>`:`<div class="note">لا توجد مواضع تجمع هذه الكلمات. ${(()=>{const d=didYouMean(lib.books,f.q);return d?`هل تقصد <a href="#/search?q=${encodeURIComponent(d)}">«${esc(d)}»</a>؟ `:""})()}جرّب «أي كلمة» أو «الكلمة ومشتقاتها» أو <a href="${link({full:"1"})}">مسح النصوص</a>.</div>`}
+  <div id="sxl"></div><div id="sxmore" class="mut" style="text-align:center;padding:12px"></div>`;
+ const box=out.querySelector("#sxl"),more=out.querySelector("#sxmore");let shown=0,busy=0;const Q=[];
+ const pump=()=>{while(busy<6&&Q.length){const el=Q.shift();busy++;SX.pagesOf(el.dataset.sn,[+el.dataset.pg]).then(b=>{const t=b&&b.pages&&b.pages[+el.dataset.pg-1];el.innerHTML=t?snip(t):"";el.classList.remove("mut")}).catch(()=>{el.textContent=""}).finally(()=>{busy--;pump()})}};
+ const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);if(e.target===more)return add();Q.push(e.target);pump()}),{rootMargin:"400px"}):null;
+ const add=()=>{if(tok!==SXTOK)return;const part=list.slice(shown,shown+STEP);shown+=part.length;box.insertAdjacentHTML("beforeend",part.map(G?bkRow:row).join(""));
+  if(!G)box.querySelectorAll("p[data-sn]:not([data-q])").forEach(el=>{el.dataset.q=1;io?io.observe(el):(Q.push(el),pump())});
+  more.innerHTML=shown<list.length?`عُرض ${toAr(shown)} من ${toAr(list.length)} <button class="btn" type="button">المزيد</button>`:list.length>STEP?`انتهت النتائج (${toAr(list.length)})`:"";const bt=more.querySelector("button");if(bt)bt.onclick=add;if(io&&shown<list.length){io.unobserve(more);io.observe(more)}};
+ add();
+ out.querySelectorAll("[data-sxo]").forEach(el=>el.onchange=()=>{location.hash=link({[el.dataset.sxo]:el.type==="checkbox"?(el.checked?"1":""):el.value})});
+ return true}
 async function vSearch(q){
- const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:""};
+ const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:"",b:q.b||"",so:q.so||"",gb:q.gb||""};
  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
  const so=(v,l,c)=>`<option value="${v}"${c===v?" selected":""}>${l}</option>`;
  view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة (اختصار: /)" aria-label="كلمات البحث">
@@ -707,16 +758,23 @@ async function vSearch(q){
  <div class="row"><div><label>القسم</label><select name="c">${so("","الكل",f.c)}${so("dawah",COL.dawah,f.c)}${so("turath",COL.turath,f.c)}${so("ithra",COL.ithra,f.c)}</select></div><div><label>المؤلف</label><select name="a">${opt(lib.authors,f.a,"كل المؤلفين")}</select></div><div><label>الموضوع</label><select name="t">${opt(lib.topics,f.t,"كل الموضوعات")}</select></div><div><label>القرن (هجري)</label><select name="cy">${so("","كل القرون",f.cy)}${[...Array(15)].map((_,i)=>so(String(i+1),i===14?"المعاصرون (١٥)":"القرن "+toAr(i+1),f.cy)).join("")}</select></div></div>
  <label class="inl"><input type="checkbox" name="ex" value="1"${f.ex==="1"?" checked":""}> مطابقة التشكيل والهمزات حرفيًا</label><br>${lib.books.some(b=>b.big)?`<label class="inl"><input type="checkbox" name="big" value="1"${f.big==="1"?" checked":""}> البحث في الموسوعات الكبيرة متعددة المجلدات أيضًا (أبطأ؛ أو اختر المؤلف)</label><br>`:""}
  <button class="btn p" style="margin-top:10px">ابحث</button></form><div id="sres"></div>`,true);
- if(!f.q.trim())return;
+ /* البحث أثناء الكتابة: النتائج الكاملة تتجدد مع كل كلمة (من الفهرس وحده؛ لا يُطلق مسح النصوص البطيء أثناء الكتابة) */
+ const fm=document.querySelector('form[data-form="search"]'),qi=fm&&fm.querySelector('input[name="q"]');let lt=0;
+ if(qi)qi.addEventListener("input",()=>{clearTimeout(lt);lt=setTimeout(()=>{const v=qi.value.trim();if(v.length<2||norm(v)===norm(f.q))return;const fd=new FormData(fm),o={};fd.forEach((x,k)=>{if(x)o[k]=String(x)});history.replaceState(null,"","#/search?"+new URLSearchParams(o).toString());f.q=v;searchBody({...f,b:"",...o,q:v},{...o,live:"1"})},350)});
+ return searchBody(f,q)}
+async function searchBody(f,q){
+ if(!f.q.trim())return;const tok=++SXTOK;
  const out=$("#sres"),n=f.ex==="1"?f.q.trim():norm(f.q).trim(),w=n.split(/\s+/).filter(Boolean),P=f.ex==="1"?(s=>s):(s=>norm(s));
  const MM=f.mo&&typeof ARMORPH!=="undefined"&&f.mode!=="phrase"?ARMORPH.matcher(f.q,f.mo=="root"?"root":"stem"):null;
  const m=t=>{const x=P(t);if(MM){const h=MM(x,f.mode!=="any");return!!h}return f.mode==="phrase"?x.includes(n):f.mode==="any"?w.some(k=>x.includes(k)):w.every(k=>x.includes(k))};
- const books=lib.books.filter(b=>(!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!b.big||f.a||f.big==="1")&&(!f.cy||typeof ARMORPH==="undefined"||ARMORPH.century(A(b.authorId).died)===+f.cy));
+ const books=lib.books.filter(b=>(!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!b.big||f.a||f.big==="1")&&(!f.cy||typeof ARMORPH==="undefined"||ARMORPH.century(A(b.authorId).died)===+f.cy)&&(!f.b||b.id===f.b||b.set===f.b));
  const an=a=>norm((a.name||"")+" "+(a.aliases||[]).join(" ")),wa=norm(f.q).trim().split(/\s+/).filter(Boolean);
  const aus=f.scope==="text"?[]:lib.authors.filter(a=>wa.length&&wa.every(k=>an(a).includes(k))&&(!f.c||(a.col||"dawah")===f.c)&&lib.books.some(b=>b.authorId===a.id&&!b.demo)).slice(0,24);
  const auHtml=aus.length?`<h3>المؤلفون (${toAr(aus.length)})</h3><div class="grid">${aus.map(a=>`<a class="card acard" href="#/author/${a.id}" data-author="${a.id}">${avatar(a)}<div><b>${esc(a.name)}</b><span>${a.died?`ت ${a.died}هـ • `:""}${countLine(a.id)}</span></div></a>`).join("")}</div>`:"";
  if(f.scope==="author"){const ids=new Set(aus.map(a=>a.id)),bl=books.filter(b=>ids.has(b.authorId)&&!b.demo&&!VOL2(b));$("#sres").innerHTML=(auHtml||'<div class="note">لا يوجد مؤلف بهذا الاسم. جرّب جزءًا من الاسم، أو <a href="#/authors">تصفّح قائمة المؤلفين</a>.</div>')+(bl.length?`<h3>مؤلفاتهم (${toAr(bl.length)})</h3>`+bl.slice(0,60).map(anyCard).join(""):"");return}
  const meta=f.scope==="text"?[]:books.filter(b=>m(b.title+" "+A(b.authorId).name+" "+T(b.topicId).name));
+ if(await sxAllRun(f,q,out,()=>auHtml+(meta.length&&aus.length?"<h3>العناوين</h3>":"")+(meta.length?(meta.length>6?`<details><summary><b>العناوين (${toAr(meta.length)})</b></summary>${meta.slice(0,40).map(anyCard).join("")}</details>`:meta.map(anyCard).join("")):""),tok))return;
+ if(q.live)return;
  const hits=[];
  /* مسار سريع: ترتيب بالصلة من الفهرس المقلوب (data/sx) بلا تحميل نصوص الكتب كلها؛ «بحث شامل» (full=1) يبقى المسح الكامل لكل المواضع */
  if(f.scope!=="meta"&&q.full!=="1"&&!MM&&f.ex!=="1"&&f.mode!=="phrase"&&f.mode!=="any"&&!f.big){
@@ -729,6 +787,7 @@ async function vSearch(q){
       ${r.map(x=>{const[id,pg]=x.ref.split(":"),b=B(id);return`<a class="bk${b&&isArt(b)?" ar":b&&bc(b)==="turath"?" tr":""}" href="#/book/${encodeURIComponent(id)}/${pg}?h=${encodeURIComponent(f.q)}"><b>${esc(x.book)}</b><span>${esc(x.author)}${x.page?" — "+esc(x.page):""}</span><p>${hl(String(x.text||"").replace(/\s+/g," ").slice(0,300))}</p></a>`}).join("")}`;return}}}catch(e){}}
  if(f.scope!=="meta"){await loadMany(books,(i,k)=>progress(out,i,k,"جارٍ تحميل نصوص الكتب للبحث"));
   books.forEach(b=>b.pages&&b.pages.forEach((p,i)=>{if(hits.length<5000){const t=plain(p);if(MM){const h=MM(t,f.mode!=="any");if(h)hits.push({b,i,p,hw:h})}else if(m(t))hits.push({b,i,p})}}))}
+ if(tok!==SXTOK)return;
  const mark=(t,hw)=>{const ws=norm(f.q).split(/\s+/).filter(Boolean),hn=x=>ARMORPH.norm(x).replace(/[^ء-ي]/g,"");return esc(t).split(/(\s+)/).map(x=>(hw?hw.has(hn(x)):ws.some(k=>k&&norm(x).includes(k)))?`<mark>${x}</mark>`:x).join("")};
  const snip=(p,hw)=>{const t=strip(plain(p)),nt=norm(t);let i=nt.indexOf(w[0]||"");if(hw)for(const x of hw){const j=nt.indexOf(x);if(j>=0&&(i<0||j<i))i=j}i=Math.max(0,i);const a=Math.max(0,i-90);return(a?"…":"")+t.slice(a,a+260)+"…"};/* السياق المحيط: نحو ٩٠ حرفًا قبل أول موضع و١٧٠ بعده */
  out.innerHTML=`<p class="mut">${aus.length?toAr(aus.length)+" مؤلفًا • ":""}${meta.length} عنوانًا • ${hits.length>=5000?"أكثر من 5000":hits.length} موضعًا</p>${auHtml}${meta.length&&aus.length?"<h3>العناوين</h3>":""}${meta.slice(0,40).map(anyCard).join("")}
