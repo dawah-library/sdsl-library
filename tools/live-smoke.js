@@ -15,7 +15,8 @@ const R = ["", "#/dawah", "#/library", "#/library?c=turath", "#/articles", "#/fa
     try { await p.goto(BASE + h, { waitUntil: "networkidle", timeout: 45000 }); } catch (e) { errs.push("تحميل: " + e.message.slice(0, 80)); }
     await p.waitForTimeout(2500);
     const t = await p.evaluate(() => (document.querySelector("#app") || document.body).innerText.trim()).catch(() => "");
-    if (/^جارٍ تحميل المكتبة/.test(t) || t.length < 40) errs.push("الصفحة لم تكتمل: «" + t.slice(0, 50) + "»");
+    const ssr = await p.evaluate(() => !!document.querySelector("#app [data-ssr-home], #app [data-modwait]")).catch(() => false);  // الهيكل الثابت في index.html باقٍ = لم يعمل app.js
+    if (ssr || /^جارٍ تحميل/.test(t) || t.length < 40) errs.push("الصفحة لم تكتمل: «" + t.slice(0, 50) + "»");
   };
   // عامل الخدمة الجديد بعد نشر حديث يُفعَّل أولًا، فلا يعيد تحميل صفحةٍ في منتصف فحصها
   try { await p.goto(BASE, { waitUntil: "networkidle", timeout: 45000 }); await p.waitForTimeout(6000); } catch (e) { }
