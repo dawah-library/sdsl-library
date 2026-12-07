@@ -36,10 +36,12 @@ def main():
             req = urllib.request.Request(f"{API}?prep={iid}", headers={"authorization": "Bearer " + oidc_token(), **UA})
             j = json.loads(urllib.request.urlopen(req, timeout=30).read())
             url = j.get("url", "")
-            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "lugha-guard"})
+            # التوقيع على رابط R2 مؤقت خاص بمنهج GET؛ طلب HEAD يكسر التوقيع (403)، فنطلب GET بنطاق بايت واحد
+            req = urllib.request.Request(url, headers={"User-Agent": "lugha-guard", "Range": "bytes=0-0"})
             r = urllib.request.urlopen(req, timeout=30)
-            size = int(r.headers.get("Content-Length") or 0)
-            if r.status != 200:
+            cr = r.headers.get("Content-Range") or ""
+            size = int(cr.split("/")[-1]) if "/" in cr else int(r.headers.get("Content-Length") or 0)
+            if r.status not in (200, 206):
                 bad.append(f"{iid}: الأصل غير متاح (HTTP {r.status})")
             elif it.get("bytes") and size != int(it["bytes"]):
                 bad.append(f"{iid}: تغيّر الحجم {it['bytes']} -> {size}")
