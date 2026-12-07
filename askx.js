@@ -15,7 +15,7 @@ const SX = (() => {
     const ok = id => { const b = B(id); return b && !b.hidden && !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (!o.bookId || b.id === o.bookId) && (!o.authorId || b.authorId === o.authorId) && (!o.type || (o.type === "article") === isArt(b)); };
     const N = D.n || 1, score = new Map(); let idfAll = 0;
     await Promise.all(ts.map(async (t, j) => {
-      const e = (await shard(t)) || (P3.test(t) ? await shard(t.replace(P3, "")) : null); if (!e) return;
+      let e = await shard(t); if (!e || !e[1]) e = P3.test(t) ? await shard(t.replace(P3, "")) : null; if (!e || !e[1]) return;  // الكلمة الشائعة جدًّا لها قائمة كاملة فقط (للبحث الشامل) فلا تدخل ترتيب المساعد
       const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
       e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set(), i: 0 }; v.s += idf * (1 + Math.log(+f || 1)); if (!v.m.has(j)) v.i += idf; v.m.add(j); score.set(key, v); });
     }));
@@ -154,7 +154,32 @@ const SX = (() => {
     if (name === "get_page" || name === "book_outline") { const id = name === "get_page" ? String(input.ref || "").split(":")[0] : String(input.book_id || ""); if (B(id)) await loadBook(id).catch(() => {}); }
     return SS.runTool(lib, name, input, scope);
   }
-  return { search, runTool, docs, recall, brain: bj };
+  /* البحث اللحظي الشامل (٧ ديسمبر ٢٠٢٦): كل مواضع الكلمات في المكتبة كلها دفعة واحدة من الفهرس المقلوب الكامل (data/sx/f<n>.bin)،
+     بلا تحميل نص أي كتاب؛ فالعدد النهائي وآخر نتيجة يظهران مع أولها. والمقتطفات تُجلب لاحقًا للنتائج الظاهرة وحدها (pagesOf). */
+  const FB = new Map(); let CI = null;
+  const ci = () => { if (!CI) { CI = new Map(); (DOCS.c || []).forEach((k, i) => CI.set(k, i)); } return CI; };
+  function vdec(u8) { const C = [], F = []; let v = 0, m = 1, last = 0; for (let i = 0; i < u8.length; i++) { const b = u8[i]; v += (b & 127) * m; if (b & 128) { m *= 128; continue; } const t = v % 4; last += (v - t) / 4; C.push(last); F.push(t + 1); v = 0; m = 1; } return { c: C, f: F }; }
+  async function fullList(e) {
+    if (e.length >= 5) { const [n, at, len] = e.slice(2), k = n + ":" + at;
+      if (!FB.has(k)) FB.set(k, fetch("data/sx/f" + n + ".bin", { headers: { Range: "bytes=" + at + "-" + (at + len - 1) } }).then(async r => { if (!r.ok) throw new Error("full " + r.status); const b = new Uint8Array(await r.arrayBuffer()); return vdec(r.status === 206 ? b : b.subarray(at, at + len)); }));
+      const p = FB.get(k); p.catch(() => FB.delete(k)); return p; }
+    const M = ci(), C = [], F = []; String(e[1] || "").split(" ").forEach(x => { const [k, p, f] = x.split("."); if (!M.has(k)) return; C.push(M.get(k) * 1048576 + (+p - 1)); F.push(+f || 1); });
+    const o = C.map((_, i) => i).sort((a, b) => C[a] - C[b]); return { c: o.map(i => C[i]), f: o.map(i => F[i]) };
+  }
+  async function all(q, o = {}) {
+    const D = await docs(); if (!D || !D.full || !D.c) return null;  // فهرس قديم بلا قوائم كاملة: يرجع المتصفح إلى المسار السابق
+    const ts = SS.terms(q); if (!ts.length) return { total: 0, hits: [], terms: [] };
+    const N = D.n || 1, lists = (await Promise.all(ts.map(async t => { let e = await shard(t), u = t; if (!e && P3.test(t)) { u = t.replace(P3, ""); e = await shard(u); } if (!e) return { t, n: 0, c: [], f: [] }; const L = await fullList(e); return { t: u, n: e[0], idf: Math.log(1 + (N + 1) / (e[0] + .5)), c: L.c, f: L.f }; })));
+    const any = o.mode === "any"; let S;
+    if (any) { S = new Map(); lists.forEach(L => L.c.forEach((c, i) => S.set(c, (S.get(c) || 0) + L.idf * (1 + Math.log(L.f[i]))))); }
+    else { if (lists.some(L => !L.c.length)) return { total: 0, hits: [], terms: lists.map(L => L.t) };
+      const ord = lists.slice().sort((a, b) => a.c.length - b.c.length); let cur = ord[0].c.map((c, i) => [c, ord[0].idf * (1 + Math.log(ord[0].f[i]))]);
+      for (const L of ord.slice(1)) { const nx = []; let j = 0; for (const x of cur) { while (j < L.c.length && L.c[j] < x[0]) j++; if (j < L.c.length && L.c[j] === x[0]) { x[1] += L.idf * (1 + Math.log(L.f[j])); nx.push(x); } } cur = nx; if (!cur.length) break; }
+      S = new Map(cur); }
+    const hits = []; S.forEach((s, c) => { const d = Math.floor(c / 1048576), id = D.k[D.c[d]]; if (id) hits.push({ id, p: (c % 1048576) + 1, s, c }); });
+    return { total: hits.length, hits, terms: lists.map(L => L.t) };
+  }
+  return { search, all, pagesOf, runTool, docs, recall, brain: bj };
 })();
 
 /* الحلقة: سؤال ← Gemini (عبر الخادم) ← أدوات في المتصفح ← Gemini … حتى الإجابة */

@@ -2927,3 +2927,9 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .mkgate{border:1px solid var(--line,#d8dee6);border-radius:10px;padding:8px 12px;margin:10px 0}.mkgate legend{font-weight:700;padding:0 6px}.mkgate label{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:.9rem}.mkgate input{margin-top:.3em}
 /* البطاقات المعرفية في الكراسة */
 .kurig{margin:10px 0 16px;border:1px solid var(--ln,#e3ddcf);border-radius:12px;padding:8px 12px;background:var(--cd,#fff)}.kurig>summary{cursor:pointer;font-weight:700}.kurigb{margin-top:10px}
+/* البحث اللحظي الشامل: لوحة التصفية والتجميع (٧ ديسمبر ٢٠٢٦) */
+.sxfac{display:grid;gap:8px;margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf)}
+.sxfac .chips{align-items:center}.sxfac .chips b{font-size:.9rem;margin-inline-end:2px}.sxfac details .chips{margin-top:6px;max-height:180px;overflow:auto}
+.sxfac summary{cursor:pointer}.sxbar{align-items:center;gap:14px}.sxbar select{width:auto;display:inline-block;margin-inline-start:6px}
+.sxsum b{color:var(--ink)}.sxg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--sf)}
+.sxg summary{cursor:pointer}.sxg .chips{margin-top:8px;max-height:220px;overflow:auto}
