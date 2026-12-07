@@ -103,7 +103,8 @@ const isReadBook=b=>/^المكتبة المقروءة/.test(b.c||"");
 const isTranscript=b=>!b.notf&&((b.tags||[]).includes("tafrigh")||/تفريغ|دروس صوتية/.test(b.source||""));// notf: كتاب في أصله وإن ذُكر في مصدره التفريغ
 // مؤلف الكتاب في القوائم: الكتاب المشروح بتعليقات شارح (sharih) يُنسب في قوائم المؤلفين إلى الشارح لا إلى صاحب الأصل (قرار المدير ٤ ديسمبر: نسخة المنهاج بتعليقات الشيخ ياسر لا تظهر في صفحة النووي)
 const byAu=(b,id)=>b.sharih?b.sharih===id:b.authorId===id;
-const kindOf=b=>!isArt(b)?"book":isFatwa(b)?"fatwa":isStatement(b)?"statement":"article";
+/* نوع المادة محفوظ لكل كائن (الأداء، ٧ ديسمبر ٢٠٢٦): كان يُعاد حسابه بالتعابير النمطية لـ≈١٨ ألف مادة في كل تصفية؛ merge() ينشئ كائنات جديدة فيتجدد تلقائيًّا */
+const KINDC=new WeakMap(),kindOf=b=>{if(!b||typeof b!=="object")return!isArt(b)?"book":isFatwa(b)?"fatwa":isStatement(b)?"statement":"article";let k=KINDC.get(b);if(k===undefined){k=!isArt(b)?"book":isFatwa(b)?"fatwa":isStatement(b)?"statement":"article";KINDC.set(b,k)}return k};
 let _SM=null,_SMn=-1;const setMin=k=>{if(_SMn!==lib.books.length){_SM={};lib.books.forEach(x=>{if(x.set&&+x.vol>0&&(_SM[x.set]==null||x.vol<_SM[x.set]))_SM[x.set]=x.vol});_SMn=lib.books.length}return _SM[k]};
 const setVol=(b,d)=>{if(!b.set)return null;const vs=lib.books.filter(x=>x.set===b.set).sort((x,y)=>(x.vol||0)-(y.vol||0)),i=vs.findIndex(x=>x.id===b.id);return i<0?null:vs[i+d]||null};
 const favId=b=>{if(!b.set)return b.id;const vs=lib.books.filter(x=>x.set===b.set&&+x.vol>0).sort((x,y)=>x.vol-y.vol);return(vs[0]||b).id};
@@ -199,7 +200,7 @@ async function homeExtras(){const sw=await swx(),on=k=>sw[k]!==false;hitVisit();
  // الأرقام: من الفهرس مباشرة، وأرقام الأعضاء والزيارات من Supabase (تظهر بعد تجاوز حدٍّ معقول)
  const bk=BOOKS().filter(b=>!b.demo&&!b.hidden&&!VOL2(b)),m30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
  const st=[["books","كتاب",bk.length,"#/library"],["pages","صفحة نصية",bk.reduce((n,b)=>n+(b.n||0),0),"#/library"],["arts","مقال وفتوى",ARTS().length+FATWAS().length,"#/articles"],
-  ["authors","مؤلف",lib.authors.filter(a=>lib.books.some(b=>b.authorId===a.id&&!b.demo)).length,"#/authors"],["sections","قسمًا وخدمة",typeof ABOUT_SECS!=="undefined"?ABOUT_SECS.reduce((n,x)=>n+x[1].length,0):0,"#/about"],
+  ["authors","مؤلف",(()=>{const h=new Set();lib.books.forEach(b=>{if(!b.demo)h.add(b.authorId)});return lib.authors.filter(a=>h.has(a.id)).length})(),"#/authors"],["sections","قسمًا وخدمة",typeof ABOUT_SECS!=="undefined"?ABOUT_SECS.reduce((n,x)=>n+x[1].length,0):0,"#/about"],
   ["new","كتابًا جديدًا هذا الشهر",bk.filter(b=>(b.added||"")>=m30).length,"#/library?s=new"]].filter(x=>on("stat_"+x[0])&&x[2]>0&&!(x[0]==="new"&&x[2]>=bk.length*.6));
  const draw=extra=>{const el=$("#hstats");if(!el)return;const all=st.concat(extra||[]);el.innerHTML=all.length?`<h2>المكتبة بالأرقام</h2><div class="hsg">${all.map(([k,l,n,h])=>`<a class="hs" href="${h}" data-k="${k}"><b data-n="${n}">${fmtN(n)}</b><span>${l}</span></a>`).join("")}</div>`:"";countUp(el)};
  draw();SBRPC("public_stats").then(p=>{if(!p)return;const ex=[];
@@ -427,9 +428,11 @@ function vList(kind,q){const L=LISTS[kind],c=kind==="article"&&(q.c==="turath"||
  r=f.s==="title"?[...r].sort((x,y)=>x.title.localeCompare(y.title,"ar")):f.s==="author"?[...r].sort((x,y)=>an(x).localeCompare(an(y),"ar")||(y.date||"").localeCompare(x.date||"")):f.s==="old"?[...r].sort((x,y)=>(x.date||"9").localeCompare(y.date||"9")):f.s==="topic"?[...r].sort((x,y)=>topicLabel(T(x.topicId)).localeCompare(topicLabel(T(y.topicId)),"ar")||(y.date||"").localeCompare(x.date||"")):[...r].sort((x,y)=>(y.date||"").localeCompare(x.date||""));
  const np=Math.max(1,Math.ceil(r.length/PER));f.pg=Math.max(1,Math.min(f.pg,np));
  const url=o=>{const n=Object.assign({},f,o),p=new URLSearchParams();["c","g","t","a","q","s"].forEach(k=>{if(n[k]&&!(k==="s"&&n[k]==="new"))p.set(k,n[k])});if(n.pg>1)p.set("pg",n.pg);return"#/"+L.route+(p.toString()?"?"+p:"")};
- const cnt=key=>id=>all.filter(b=>!id||b[key==="t"?"topicId":"authorId"]===id).length;
- const topics=lib.topics.filter(t=>all.some(b=>inTopic(b,t.id))).map(t=>Object.assign({},t,{name:topicLabel(t)})).sort((x,y)=>x.name.localeCompare(y.name,"ar"));
- const authors=lib.authors.filter(a=>all.some(b=>b.authorId===a.id));
+ /* الأداء (٧ ديسمبر ٢٠٢٦): العدّ والتصفية بفهرس واحد بدل مسح ≈١٨ ألف مقالة لكل موضوع وكاتب (كان ≈١٫٧ث على الجوال) */
+ const CT=new Map(),CA=new Map(),HT=new Set(),HA=new Set();all.forEach(b=>{CT.set(b.topicId,(CT.get(b.topicId)||0)+1);CA.set(b.authorId,(CA.get(b.authorId)||0)+1);HT.add(b.topicId);if(b.tps)b.tps.forEach(x=>HT.add(x));HA.add(b.authorId)});
+ const cnt=key=>id=>!id?all.length:((key==="t"?CT:CA).get(id)||0);
+ const topics=lib.topics.filter(t=>HT.has(t.id)).map(t=>Object.assign({},t,{name:topicLabel(t)})).sort((x,y)=>x.name.localeCompare(y.name,"ar"));
+ const authors=lib.authors.filter(a=>HA.has(a.id));
  const sorts=kind==="statement"?[["new","الأحدث"],["old","الأقدم"]]:[["new","الأحدث"],["title","حسب العنوان"],["author",kind==="fatwa"?"حسب الشيخ":"حسب الكاتب"],["topic",kind==="fatwa"?"حسب الباب":"حسب الموضوع"]];
  const tabs=`<div class="tabs" role="tablist">${sorts.map(([v,l])=>`<a role="tab" aria-selected="${f.s===v}" href="${url({s:v,pg:1})}">${l}</a>`).join("")}</div>`;
  const page=r.slice((f.pg-1)*PER,f.pg*PER);let list="";
@@ -499,10 +502,10 @@ const FURQAN=[["فقه الخلاف",/فقه الخلاف|ادب الخلاف|ا
 const FQEXC={"فقه الخلاف":/خلافه|الخليفه|الخلفاء|الاماميه|الامامه العظمي|الامامه الكبري/};
 let FQM=null;async function fqLoad(){if(FQM)return FQM;const raw=p=>"https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/data/"+p+"?t="+Math.floor(Date.now()/300e3);
  const get=async p=>{for(const u of[raw(p),"data/"+p]){try{const r=await fetch(u);if(r.ok)return await r.json()}catch(e){}}return null};const[m,man]=await Promise.all([get("furqan-match.json"),get("furqan.json")]);return FQM={m:(m&&m.m)||{},man:(man&&man.items)||[]}}
-async function vFurqan(i,q){view('<p class="mut">جارٍ التحميل…</p>');const F=await fqLoad(),pool=lib.books.filter(b=>!b.demo&&bc(b)==="dawah"&&kindOf(b)!=="fatwa");
+async function vFurqan(i,q){view('<p class="mut">جارٍ التحميل…</p>');const F=await fqLoad(),pool=lib.books.filter(b=>!b.demo&&bc(b)==="dawah"&&kindOf(b)!=="fatwa"),NT=new Map(pool.map(b=>[b,norm(b.title)]))/* العنوان المطبَّع مرة لكل مادة لا لكل قضية */;
  const names=FURQAN.map(x=>x[0]).concat(F.man.map(x=>x.n).filter(n=>!FURQAN.some(y=>y[0]===n))),rxOf=n=>{const f=FURQAN.find(x=>x[0]===n),mm=F.man.find(x=>x.n===n);return f?f[1]:new RegExp((mm&&mm.kw&&mm.kw.length?mm.kw:[n]).map(k=>norm(k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"))};
  const groups=names.map(name=>{const rx=rxOf(name),seen=new Set(),out=[];
-  const ex=FQEXC[name];pool.filter(b=>(b.tags||[]).includes("furqan:"+name)||(rx.test(norm(b.title))&&!(ex&&ex.test(norm(b.title))))).forEach(b=>{seen.add(b.id);out.push({b})});
+  const ex=FQEXC[name];pool.filter(b=>(b.tags||[]).includes("furqan:"+name)||(rx.test(NT.get(b))&&!(ex&&ex.test(NT.get(b))))).forEach(b=>{seen.add(b.id);out.push({b})});
   (F.m[name]||[]).forEach(([id,sc,pg])=>{const b=B(id);if(b&&!seen.has(id)&&!b.hidden){seen.add(id);out.push({b,pg,c:1})}});return[name,out]});
  const row=x=>x.c?anyCard(x.b).replace('</a>',`<span class="mut fqc">صلة بالمضمون${x.pg>1?` • <span data-href="#/book/${x.b.id}/${x.pg}">أكثر صفحاته صلة: ${toAr(x.pg)}</span>`:""}</span></a>`):anyCard(x.b);
  const gi=+i;if(i!=null&&groups[gi-1]){const [name,l]=groups[gi-1],PER=20,np=Math.max(1,Math.ceil(l.length/PER)),pg=Math.max(1,Math.min(+(q&&q.pg)||1,np)),u=n=>`#/furqan/${gi}${n>1?"?pg="+n:""}`;
@@ -1705,7 +1708,9 @@ async function offline(){const st=$("#offst");const all=lib.books.filter(b=>!b.v
 /* ---------- التعريف بالمؤلفين والتراجم ---------- */
 let TJ={items:{}};
 const tj=id=>TJ.items[id];
-const counts=id=>{const all=lib.books.filter(b=>byAu(b,id)&&!b.demo&&!VOL2(b)),k=x=>all.filter(b=>kindOf(b)===x).length;return{books:k("book"),arts:k("article"),fatwas:k("fatwa"),st:k("statement")}};
+/* الأداء (٧ ديسمبر ٢٠٢٦): أعداد كل المؤلفين تُحسب في مرور واحد وتُحفظ حتى تتغير القائمة (كانت صفحة المؤلفين تمسح كل المواد لكل مؤلف ≈٣ث على الجوال) */
+let CNTX={a:null,n:0,ed:false,m:null};
+const counts=id=>{const L=lib.books,ed=typeof ED!=="undefined";if(CNTX.a!==L||CNTX.n!==L.length||CNTX.ed!==ed){const m=new Map();L.forEach(b=>{if(b.demo||VOL2(b))return;const key=b.sharih||b.authorId;let c=m.get(key);if(!c)m.set(key,c={books:0,arts:0,fatwas:0,st:0});const t=kindOf(b);if(t==="book")c.books++;else if(t==="article")c.arts++;else if(t==="fatwa")c.fatwas++;else if(t==="statement")c.st++});CNTX={a:L,n:L.length,ed,m}}return Object.assign({books:0,arts:0,fatwas:0,st:0},CNTX.m.get(id))};
 const arN=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?toAr(n)+" "+few:toAr(n)+" "+many;
 const countLine=id=>{const c=counts(id),p=[];if(c.books)p.push(arN(c.books,"كتاب","كتابان","كتب","كتابًا"));if(c.arts)p.push(arN(c.arts,"مقال","مقالان","مقالات","مقالًا"));if(c.fatwas)p.push(arN(c.fatwas,"فتوى","فتويان","فتاوى","فتوى"));if(c.st)p.push(arN(c.st,"بيان","بيانان","بيانات","بيانًا"));return p.join(" • ")||"لا توجد مواد بعد"};
 function authorBrief(id){const a=A(id),t=tj(id);if(!a||!a.name||a.name==="—")return;try{getSelection().removeAllRanges()}catch(e){}
