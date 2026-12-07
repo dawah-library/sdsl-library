@@ -8,9 +8,11 @@
 البنية:
   data/sx/_docs.json         {"k": {مفتاح: معرف}, "n": عدد الصفحات المفهرسة}
   data/sx/<0..2047>.json     {"كلمة": [عدد الصفحات الكلي, "مفتاح.صفحة.تكرار ...", ملف, بداية, طول]}
-  data/sx/f<n>.bin           قوائم المواضع الكاملة (البحث اللحظي الشامل، ٧ ديسمبر ٢٠٢٦): للكلمة التي تجاوزت CAP أو حد الربع
-                             ثلاثة حقول أخيرة تشير إلى قائمتها كلها هنا (varint لفرق الرمز (مادة<<20|صفحة) ×٤ + التكرار حتى ٤)،
-                             فيجلبها المتصفح بطلب نطاق واحد ويعرف العدد الكامل وكل المواضع دفعة واحدة. والقائمة المختصرة باقية للمساعد.
+الفهرس الكامل للبحث اللحظي الشامل (٧ ديسمبر ٢٠٢٦؛ الشرائح أعلاه باقية للمساعد كما هي):
+  data/sx/f<n>.bin           قوائم المواضع الكاملة: varint لفرق الرمز (مادة<<20|صفحة) ×٤ + أدنى(التكرار،٤)−١، حتى ٢٠ م.ب للملف
+  data/sx/d/<0..511>.json    {"كلمة" | "s:جذع" | "r:جذر": [عدد الصفحات، ملف، بداية، طول]} — الجذع والجذر بمحلل armorph.js نفسه
+                             (tools/sx-morph.js)، فالبحث «بالمشتقات» و«بالجذر» كامل وفوري كالكلمة
+  data/sx/v<n>.txt           كل الكلمات «كلمة<TAB>عدد» مرتبة بالشيوع: للبحث بجزء الكلمة
 المفتاح ثابت لكل كتاب (crc32 للمعرف) فلا تتغير الملفات كلها حين يُضاف كتاب.
 التطبيع مطابق لـ terms() في search.js.
 """
@@ -85,6 +87,7 @@ FULL_MAX = 20 * 1048576  # حجم ملف المواضع الكاملة (حد Clo
 def venc(ds, tf):
     """قائمة مواضع كاملة بترميز varint: لكل موضع (فرق الرمز عن سابقه ×٤ + أدنى(التكرار،٤)−١). الرموز تصاعدية أصلًا (ترتيب الفهرسة)."""
     try:
+        if len(ds) < 48: raise ImportError  # القوائم القصيرة (أكثر الكلمات) أسرع بلا numpy
         import numpy as np
         c = np.frombuffer(ds, dtype=np.uint64); t = np.minimum(np.frombuffer(tf, dtype=np.uint8), 4).astype(np.uint64) - np.uint64(1)
         if len(c) > 1 and not (c[1:] >= c[:-1]).all():
@@ -100,12 +103,64 @@ def venc(ds, tf):
             out[pos[m] + k] = b
         return out.tobytes()
     except ImportError:
-        pr = sorted(zip(ds, tf)); out = bytearray(); last = 0
+        pr = sorted(zip((int(x) for x in ds), (int(x) for x in tf))); out = bytearray(); last = 0
         for c, f in pr:
             v = (c - last) * 4 + min(f, 4) - 1; last = c
             while v >= 128: out.append((v & 127) | 128); v >>= 7
             out.append(v)
         return bytes(out)
+
+DSH = 512  # شرائح القاموس الكامل
+
+def merge(lists):
+    """دمج قوائم كلمات مجموعة واحدة (جذع أو جذر): المواضع بلا تكرار، والتكرار مجموع."""
+    try:
+        import numpy as np
+        c = np.concatenate([np.frombuffer(a, dtype=np.uint64) for a, _ in lists])
+        f = np.concatenate([np.frombuffer(b, dtype=np.uint8).astype(np.uint32) for _, b in lists])
+        u, inv = np.unique(c, return_inverse=True); sm = np.zeros(len(u), np.uint32); np.add.at(sm, inv, f)
+        return u, np.minimum(sm, 255).astype(np.uint8)
+    except ImportError:
+        m = {}
+        for a, b in lists:
+            for c, f in zip(a, b): m[c] = min(255, m.get(c, 0) + f)
+        ks = sorted(m); return array.array("Q", ks), array.array("B", [m[k] for k in ks])
+
+def build_full(term_doc, term_tf):
+    """الفهرس الكامل: قائمة كل كلمة، وقوائم مجموعات الجذع والجذر مدمجة مسبقًا، والقاموس، وقائمة الكلمات لجزء الكلمة."""
+    import subprocess, tempfile
+    blobs = Blobs(OUT); D = [dict() for _ in range(DSH)]; ptr = {}
+    put = lambda k, v: D[zlib.crc32(k.encode()) % DSH].__setitem__(k, v)
+    for t, ds in term_doc.items():
+        ptr[t] = blobs.put(venc(ds, term_tf[t])); put(t, [len(ds)] + ptr[t])
+    terms = list(term_doc)
+    groups = 0
+    with tempfile.TemporaryDirectory() as td:
+        fi, fo = os.path.join(td, "w.txt"), os.path.join(td, "m.txt")
+        open(fi, "w", encoding="utf-8").write("\n".join(terms))
+        r = subprocess.run(["node", str(R / "tools" / "sx-morph.js"), fi, fo], capture_output=True, text=True)
+        if r.returncode == 0:
+            ms = open(fo, encoding="utf-8").read().split("\n"); G = collections.defaultdict(list)
+            for t, m in zip(terms, ms):
+                st, rt = (m.split("\t") + [""])[:2]
+                if st: G["s:" + st].append(t)
+                if rt: G["r:" + rt].append(t)
+            for k, mem in G.items():
+                if len(mem) == 1: put(k, [len(term_doc[mem[0]])] + ptr[mem[0]]); continue  # مجموعة من كلمة واحدة: قائمتها نفسها
+                u, f = merge([(term_doc[m], term_tf[m]) for m in mem]); put(k, [len(u)] + blobs.put(venc(u, f))); groups += 1
+        else: print("sx-morph تعذر (لا مشتقات ولا جذر في الفهرس الكامل):", r.stderr[-300:])
+    blobs.close()
+    (OUT / "d").mkdir(parents=True, exist_ok=True)
+    for i, d in enumerate(D): (OUT / "d" / f"{i}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for old in OUT.glob("v*.txt"): old.unlink()
+    lines = [f"{t}\t{len(term_doc[t])}" for t in sorted(terms, key=lambda x: -len(term_doc[x]))]; nv = 0; cur = []; sz = 0
+    for ln in lines + [None]:
+        if ln is None or sz > 12 * 1048576:
+            (OUT / f"v{nv}.txt").write_text("\n".join(cur), encoding="utf-8"); nv += 1; cur = []; sz = 0
+            if ln is None: break
+        cur.append(ln); sz += len(ln.encode()) + 1
+    mb = sum(f.stat().st_size for f in OUT.glob("f*.bin")) / 1048576
+    return {"d": DSH, "v": nv, "files": blobs.n + 1, "mb": round(mb, 1), "groups": groups}
 
 class Blobs:
     def __init__(self, d):
@@ -175,13 +230,9 @@ def main():
     shards = [dict() for _ in range(SHARDS)]
     limit = max(50, int(npages * 0.25))           # كلمة في أكثر من ربع الصفحات لا تفيد البحث
     av = (sum(plen.values()) / max(1, len(plen))) or 1
-    OUT.mkdir(parents=True, exist_ok=True); blobs = Blobs(OUT); fullb = 0
     for t, ds in term_doc.items():
         df = len(ds)
-        full = blobs.put(venc(ds, term_tf[t])) if df > CAP or df > limit else None  # القائمة الكاملة لما يُختصر (البحث اللحظي الشامل)
-        if full: fullb += full[2]
-        if df > limit:  # كلمة شائعة جدًّا: لا قائمة مختصرة (لا تفيد المساعد)، وتبقى قائمتها الكاملة للبحث الشامل
-            shards[zlib.crc32(t.encode()) % SHARDS][t] = [df, ""] + full; continue
+        if df > limit: continue
         tf = term_tf[t]
         if df > CAP:  # اختيار أفضل CAP صفحة بتشبّع التكرار وتطبيع الطول (BM25) لا بالتكرار الخام، مع مقعد مضمون لأفضل صفحة من كل كتاب فلا تسقط كتب قصيرة كاملة من قائمة الكلمة
             def sc(j):
@@ -202,15 +253,16 @@ def main():
                 idx = list(keep) + rest[:CAP - len(keep)]
         else: idx = range(df)
         post = " ".join(f"{inv[ds[j] >> 20]}.{(ds[j] & 0xFFFFF) + 1}.{tf[j]}" for j in idx)
-        shards[zlib.crc32(t.encode()) % SHARDS][t] = [df, post] + (full or [])
-    blobs.close()
+        shards[zlib.crc32(t.encode()) % SHARDS][t] = [df, post]
+    OUT.mkdir(parents=True, exist_ok=True)
+    fx = build_full(term_doc, term_tf)
     for i, s in enumerate(shards):
         (OUT / f"{i}.json").write_text(json.dumps(s, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "o").mkdir(parents=True, exist_ok=True)
     for i, o in enumerate(offs): (OUT / "o" / f"{i}.json").write_text(json.dumps(o, separators=(",", ":")), encoding="utf-8")
-    (OUT / "_docs.json").write_text(json.dumps({"k": docs, "n": npages, "shards": SHARDS, "osh": OSH, "c": [inv[i] for i in range(len(inv))], "full": blobs.n + 1}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (OUT / "_docs.json").write_text(json.dumps({"k": docs, "n": npages, "shards": SHARDS, "osh": OSH, "c": [inv[i] for i in range(len(inv))], "fx": fx}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
-    print(f"sx: {len(docs)} مادة، {npages} صفحة، {len(term_doc)} كلمة، {size/1048576:.1f} م.ب (منها المواضع الكاملة {fullb/1048576:.1f} في {blobs.n + 1} ملفًا)، {time.time()-t0:.0f} ث")
+    print(f"sx: {len(docs)} مادة، {npages} صفحة، {len(term_doc)} كلمة، {size/1048576:.1f} م.ب (الفهرس الكامل: {fx['mb']} م.ب في {fx['files']} ملفًا، {fx['groups']} مجموعة اشتقاق وجذر)، {time.time()-t0:.0f} ث")
     # تصغير ملفات الواجهة قبل الرفع (في نشر Cloudflare فقط؛ محليًا تُبقى مقروءة للتطوير) — يوفر نحو 12% من حجم التحميل المضغوط
     if os.environ.get("GITHUB_ACTIONS"):
         try:

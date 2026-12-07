@@ -158,30 +158,43 @@ const SX = (() => {
     if (name === "get_page" || name === "book_outline") { const id = name === "get_page" ? String(input.ref || "").split(":")[0] : String(input.book_id || ""); if (B(id)) await loadBook(id).catch(() => {}); }
     return SS.runTool(lib, name, input, scope);
   }
-  /* البحث اللحظي الشامل (٧ ديسمبر ٢٠٢٦): كل مواضع الكلمات في المكتبة كلها دفعة واحدة من الفهرس المقلوب الكامل (data/sx/f<n>.bin)،
-     بلا تحميل نص أي كتاب؛ فالعدد النهائي وآخر نتيجة يظهران مع أولها. والمقتطفات تُجلب لاحقًا للنتائج الظاهرة وحدها (pagesOf). */
-  const FB = new Map(); let CI = null;
+  /* البحث اللحظي الشامل (٧ ديسمبر ٢٠٢٦): كل مواضع الكلمات في المكتبة كلها دفعة واحدة من الفهرس الكامل (tools/build-sx.py):
+     قاموس data/sx/d (الكلمة، وجذعها s:، وجذرها r:) ← قائمة مواضعها كلها في data/sx/f<n>.bin بطلب نطاق واحد؛ فالعدد النهائي وآخر نتيجة
+     يظهران مع أولها، بلا تحميل نص أي كتاب. وجزء الكلمة من قائمة الكلمات data/sx/v<n>.txt. والمقتطفات تُجلب للنتائج الظاهرة وحدها (pagesOf). */
+  const FB = new Map(), DD = new Map(); let CI = null, VOC = null;
   const ci = () => { if (!CI) { CI = new Map(); (DOCS.c || []).forEach((k, i) => CI.set(k, i)); } return CI; };
+  async function dict(k) { const n = crc(k) % DOCS.fx.d; if (!DD.has(n)) { const p = fetch("data/sx/d/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({})); DD.set(n, p); } return (await DD.get(n))[k] || null; }
   function vdec(u8) { const C = [], F = []; let v = 0, m = 1, last = 0; for (let i = 0; i < u8.length; i++) { const b = u8[i]; v += (b & 127) * m; if (b & 128) { m *= 128; continue; } const t = v % 4; last += (v - t) / 4; C.push(last); F.push(t + 1); v = 0; m = 1; } return { c: C, f: F }; }
-  async function fullList(e) {
-    if (e.length >= 5) { const [n, at, len] = e.slice(2), k = n + ":" + at;
-      if (!FB.has(k)) FB.set(k, fetch("data/sx/f" + n + ".bin", { headers: { Range: "bytes=" + at + "-" + (at + len - 1) } }).then(async r => { if (!r.ok) throw new Error("full " + r.status); const b = new Uint8Array(await r.arrayBuffer()); return vdec(r.status === 206 ? b : b.subarray(at, at + len)); }));
-      const p = FB.get(k); p.catch(() => FB.delete(k)); return p; }
-    const M = ci(), C = [], F = []; String(e[1] || "").split(" ").forEach(x => { const [k, p, f] = x.split("."); if (!M.has(k)) return; C.push(M.get(k) * 1048576 + (+p - 1)); F.push(+f || 1); });
-    const o = C.map((_, i) => i).sort((a, b) => C[a] - C[b]); return { c: o.map(i => C[i]), f: o.map(i => F[i]) };
-  }
+  function fullList(e) { const [, n, at, len] = e, k = n + ":" + at;
+    if (!FB.has(k)) { const p = fetch("data/sx/f" + n + ".bin", { headers: { Range: "bytes=" + at + "-" + (at + len - 1) } }).then(async r => { if (!r.ok) throw new Error("full " + r.status); const b = new Uint8Array(await r.arrayBuffer()); return vdec(r.status === 206 ? b : b.subarray(at, at + len)); }); FB.set(k, p); p.catch(() => FB.delete(k)); }
+    return FB.get(k); }
+  async function vocab() { if (VOC) return VOC; VOC = (async () => { const t = await Promise.all([...Array(DOCS.fx.v || 0)].map((_, i) => fetch("data/sx/v" + i + ".txt").then(r => r.ok ? r.text() : ""))); return "\n" + t.join("\n") + "\n"; })(); VOC.catch(() => { VOC = null; }); return VOC; }
+  const union = Ls => { if (Ls.length === 1) return Ls[0]; const m = new Map(); Ls.forEach(L => L.c.forEach((c, i) => m.set(c, (m.get(c) || 0) + L.f[i]))); const c = [...m.keys()].sort((a, b) => a - b); return { c, f: c.map(x => Math.min(4, m.get(x))) }; };
+  const PMAX = 120;  // أقصى عدد صيغ لجزء الكلمة (الأشيع أولًا)
   async function all(q, o = {}) {
-    const D = await docs(); if (!D || !D.full || !D.c) return null;  // فهرس قديم بلا قوائم كاملة: يرجع المتصفح إلى المسار السابق
-    const ts = SS.terms(q); if (!ts.length) return { total: 0, hits: [], terms: [] };
-    const N = D.n || 1, lists = (await Promise.all(ts.map(async t => { let e = await shard(t), u = t; if (!e && P3.test(t)) { u = t.replace(P3, ""); e = await shard(u); } if (!e) return { t, n: 0, c: [], f: [] }; const L = await fullList(e); return { t: u, n: e[0], idf: Math.log(1 + (N + 1) / (e[0] + .5)), c: L.c, f: L.f }; })));
+    const D = await docs(); if (!D || !D.fx || !D.c) return null;  // فهرس قديم بلا القاموس الكامل: يرجع المتصفح إلى المسار السابق
+    const mo = o.mo || "", ts = mo === "part" ? [...new Set(SS.norm(q).replace(/[^ء-ي0-9a-z\s]/g, " ").split(/\s+/).filter(w => w.length >= 2))] : SS.terms(q);
+    if (!ts.length) return { total: 0, hits: [], terms: [], forms: [] };
+    const N = D.n || 1, AM = typeof ARMORPH !== "undefined" ? ARMORPH : null, notes = [];
+    const lists = await Promise.all(ts.map(async t => {
+      let es = [], u = t;
+      if (mo === "stem" || mo === "root") { if (!AM) return null; const k = (mo === "root" ? "r:" + AM.root(t) : "s:" + AM.stem(t)); let e = await dict(k); if (!e && P3.test(t)) e = await dict(mo === "root" ? "r:" + AM.root(t.replace(P3, "")) : "s:" + AM.stem(t.replace(P3, ""))); if (e) es = [e]; u = k.slice(2); }
+      else if (mo === "part") { const V = await vocab(), fs = []; let i = 0, tot = 0; while ((i = V.indexOf(t, i)) >= 0) { const a = V.lastIndexOf("\n", i) + 1, z = V.indexOf("\n", i), [w, df] = V.slice(a, z).split("\t"); fs.push([w, +df]); tot += +df; i = z; }
+        const top = fs.slice(0, PMAX); if (fs.length > PMAX) notes.push(`«${t}»: أشيع ${PMAX} صيغة من ${fs.length} (تغطي ${Math.round(top.reduce((x, y) => x + y[1], 0) / tot * 100)}٪ من المواضع)`);
+        es = (await Promise.all(top.map(x => dict(x[0])))).filter(Boolean); u = t; o.forms && o.forms.push(...top.map(x => x[0])); }
+      else { let e = await dict(t); if (!e && P3.test(t)) { u = t.replace(P3, ""); e = await dict(u); } if (e) es = [e]; }
+      if (!es.length) return { t: u, n: 0, idf: 0, c: [], f: [] };
+      const L = union(await Promise.all(es.map(fullList))), n = L.c.length; return { t: u, n, idf: Math.log(1 + (N + 1) / (n + .5)), c: L.c, f: L.f };
+    }));
+    if (lists.some(L => L === null)) return null;
     const any = o.mode === "any"; let S;
     if (any) { S = new Map(); lists.forEach(L => L.c.forEach((c, i) => S.set(c, (S.get(c) || 0) + L.idf * (1 + Math.log(L.f[i]))))); }
-    else { if (lists.some(L => !L.c.length)) return { total: 0, hits: [], terms: lists.map(L => L.t) };
+    else { if (lists.some(L => !L.c.length)) return { total: 0, hits: [], terms: lists.map(L => L.t), notes };
       const ord = lists.slice().sort((a, b) => a.c.length - b.c.length); let cur = ord[0].c.map((c, i) => [c, ord[0].idf * (1 + Math.log(ord[0].f[i]))]);
       for (const L of ord.slice(1)) { const nx = []; let j = 0; for (const x of cur) { while (j < L.c.length && L.c[j] < x[0]) j++; if (j < L.c.length && L.c[j] === x[0]) { x[1] += L.idf * (1 + Math.log(L.f[j])); nx.push(x); } } cur = nx; if (!cur.length) break; }
       S = new Map(cur); }
     const hits = []; S.forEach((s, c) => { const d = Math.floor(c / 1048576), id = D.k[D.c[d]]; if (id) hits.push({ id, p: (c % 1048576) + 1, s, c }); });
-    return { total: hits.length, hits, terms: lists.map(L => L.t) };
+    return { total: hits.length, hits, terms: lists.map(L => L.t), notes };
   }
   return { search, all, pagesOf, runTool, docs, recall, brain: bj };
 })();
