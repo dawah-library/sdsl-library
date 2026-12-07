@@ -2,7 +2,8 @@ import fs from 'fs';import puppeteer from 'puppeteer-core';
 import {CSS,treePages,radialPages} from './styles.mjs';
 import {CSSP,CSSI,outlineUnits,outlineHead,infoUnits} from './styles2.mjs';
 import {AR,esc,setTashjirId,tjprep} from './common.mjs';
-const [,, jsonPath, style, out, title, book, foot, bid]=process.argv;
+let [,, jsonPath, style, out, title, book, foot, bid]=process.argv;
+style=style||'info'; // النمط المعتمد: بطاقات الفهرس
 const tree=tjprep(JSON.parse(fs.readFileSync(jsonPath,'utf8')));
 setTashjirId(bid||'');
 (function P(n,path){n._path=path;(n.c||[]).forEach((c,i)=>P(c,path===''?''+i:path+'.'+i))})(tree,'');
@@ -15,7 +16,7 @@ async function measure(htmls,width){
  await p.evaluateHandle('document.fonts.ready');
  return p.evaluate(()=>[...document.querySelectorAll('.m')].map(e=>e.getBoundingClientRect().height+8));
 }
-async function pack(units,width,limitFirst,limit){ // vertical pages — تقسيم متكرر حتى لا يتجاوز أي عنصر الحد
+async function pack(units,width,limitFirst,limit){ // vertical pages - تقسيم متكرر حتى لا يتجاوز أي عنصر الحد
  const norm=u=>typeof u==='string'?{html:u}:u;
  let out=units.map(norm);
  for(let round=0;round<12;round++){
@@ -53,7 +54,7 @@ else if(style==='outline'){
  }
  pages=P.map((cols,i)=>`<section class="pgL"><div class="hd k"><span class="t">${esc(meta.title)}</span><span class="s">${esc(meta.book)}</span></div><div class="body"><div style="display:flex;gap:12px;height:100%">${cols.map(c=>`<div style="flex:1">${c.map(x=>`<div style="margin-bottom:12px">${x}</div>`).join('')}</div>`).join('')}</div></div><div class="ft k"><span>${esc(meta.foot)}</span><span>صفحة ${AR(i+1)} من ${AR(P.length)}</span></div></section>`);
 }
-const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>${css}</style><body>${pages.join('')}</body></html>`;
+const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(meta.title)} - ${esc(meta.book)}</title><style>${css}</style><body>${pages.join('')}</body></html>`;
 fs.writeFileSync(out+'.html',html);
 await p.setContent(html,{waitUntil:'networkidle0'});await p.evaluateHandle('document.fonts.ready');
 const land=style!=='outline';
