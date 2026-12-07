@@ -847,15 +847,15 @@ async function corrDecide(el){const box=el.closest(".corr"),ok=el.dataset.act===
 
 /* قوائم المؤلفين في شاشات الرفع والإدارة (قرار المالك 74025774): بحث نصي، ترتيب أبجدي، تثبيت كبار المشايخ أولًا.
    المثبَّتون بترتيب ذكره المالك: إسماعيل المقدم، برهامي، أحمد فريد، أحمد حطيبة (المقصود بـ«أحمد الطيب» بتأكيد المالك 74165133)، سعيد عبدالعظيم، مصطفى دياب، شريف الهواري، الشحات (أحمد الطيب لا يوجد في فهرس المؤلفين) */
-const AUPIN=["a1","a2","a4","a3","a5","w5","w221","a6"];
+const AUPIN=["a1","a2","a4","a3","a5","w88","w221","w5","a6"];
 function authEnh(sel){try{if(sel.dataset.asx||sel.multiple||sel.size>1||typeof lib==="undefined"||!lib.authors)return;if(!(isAdmin()||(typeof Cloud!=="undefined"&&Cloud.staff&&Cloud.staff())||can("upload")||can("tafrigh_upload")))return;
  const ids=new Set(lib.authors.map(x=>x.id)),os=[...sel.options],au=os.filter(o=>ids.has(o.value));if(au.length<20||au.length<os.length*0.6)return;sel.dataset.asx="1";
  const i0=os.indexOf(au[0]),i1=os.indexOf(au[au.length-1]),lead=os.slice(0,i0).map(o=>o.cloneNode(true)),trail=os.slice(i1+1).map(o=>o.cloneNode(true));
- const strip=n=>String(n).replace(/^(الشيخ|الإمام|العلامة|الدكتور|الأستاذ|الحافظ)\s+/,""),key=o=>norm(strip(o.textContent)),pin=AUPIN.map(id=>au.find(o=>o.value===id)).filter(Boolean),rest=au.filter(o=>!AUPIN.includes(o.value)).sort((x,y)=>strip(x.textContent).localeCompare(strip(y.textContent),"ar"));
+ const strip=n=>String(n).replace(/^(الشيخ|الإمام|العلامة|الدكتور|الأستاذ|الحافظ)\s+/,""),key=o=>norm(strip(o.textContent)),pin=AUPIN.map(id=>au.find(o=>o.value===id)).filter(Boolean),DW=au.filter(o=>(lib.authors.find(x=>x.id===o.value)||{}).col==="dawah").length>=au.length*0.9,rest0=au.filter(o=>!DW||!AUPIN.includes(o.value)),rest=DW?rest0.sort((x,y)=>strip(x.textContent).localeCompare(strip(y.textContent),"ar")):rest0;
  const inp=document.createElement("input");inp.type="search";inp.placeholder="ابحث عن مؤلف: اكتب أول الاسم";inp.setAttribute("aria-label","بحث في المؤلفين");inp.style.cssText="width:100%;margin-bottom:4px";sel.parentNode.insertBefore(inp,sel);
  const build=w=>{const prev=sel.value;sel.innerHTML="";lead.forEach(o=>sel.appendChild(o.cloneNode(true)));
-  if(!w){const g1=document.createElement("optgroup");g1.label="كبار المشايخ";pin.forEach(o=>g1.appendChild(o.cloneNode(true)));const g2=document.createElement("optgroup");g2.label="الكل (أبجديًا)";rest.forEach(o=>g2.appendChild(o.cloneNode(true)));if(pin.length)sel.appendChild(g1);sel.appendChild(g2)}
-  else{const m=pin.concat(rest).filter(o=>norm(o.textContent).includes(w));m.sort((x,y)=>(key(x).startsWith(w)?0:1)-(key(y).startsWith(w)?0:1));m.forEach(o=>sel.appendChild(o.cloneNode(true)))}
+  if(!w&&!DW){rest.forEach(o=>sel.appendChild(o.cloneNode(true)))}else if(!w){const g1=document.createElement("optgroup");g1.label="كبار المشايخ";pin.forEach(o=>g1.appendChild(o.cloneNode(true)));const g2=document.createElement("optgroup");g2.label="الكل (أبجديًا)";rest.forEach(o=>g2.appendChild(o.cloneNode(true)));if(pin.length)sel.appendChild(g1);sel.appendChild(g2)}
+  else{const m=(DW?pin:[]).concat(rest).filter(o=>norm(o.textContent).includes(w));m.sort((x,y)=>(key(x).startsWith(w)?0:1)-(key(y).startsWith(w)?0:1));m.forEach(o=>sel.appendChild(o.cloneNode(true)))}
   trail.forEach(o=>sel.appendChild(o.cloneNode(true)));if([...sel.options].some(o=>o.value===prev))sel.value=prev;else if(w){const f=[...sel.options].find(o=>ids.has(o.value));if(f)sel.value=f.value}};
  inp.oninput=()=>build(norm(inp.value).trim());build("")}catch(e){}}
 try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;(n.tagName==="SELECT"?[n]:[...n.querySelectorAll("select")]).forEach(authEnh)}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
