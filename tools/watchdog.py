@@ -42,6 +42,7 @@ now = datetime.datetime.now(datetime.timezone.utc); fired = []
 for f in sorted(glob.glob(os.path.join(ROOT, '.github', 'workflows', '*.yml'))):
     name = os.path.basename(f); src = open(f, encoding='utf-8').read()
     if name in SKIP or 'workflow_dispatch' not in src: continue
+    if 'GEMINI_API_KEY' in src and not os.environ.get('GEMINI_BAN_LIFTED'): continue  # حظر Gemini (63169125): لا يُشغَّل بالحارس أي سير يستعمل مفتاحه حتى يُرفع الحظر رسميًا
     if MANUAL & set(re.findall(r'"\$j"\s+(\w+)', src) + re.findall(r'guard\("(\w+)"', src)): continue
     crons = re.findall(r'cron:\s*"([^"]+)"', src); g = gap_hours(crons)
     if not g: continue
