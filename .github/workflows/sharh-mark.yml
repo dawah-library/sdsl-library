@@ -32,9 +32,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
-          GEMINI_DAILY_CAP: "20"
+          GEMINI_DAILY_CAP: "40"
           GEMINI_MIN_GAP: "8"
-          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap.json"  # عدّاد مشترك مع كل مسارات Gemini
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap-sharh.json"  # عدّاد حصة sharh (40) مشترك بين sharh وsharh-mark فقط
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
           SM_ONLY: ${{ github.event.inputs.books }}
           SM_COMMIT: "1"
