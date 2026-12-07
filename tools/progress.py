@@ -45,10 +45,22 @@ def readiness(books, out, inbox, pending, speed, prev, hist=None):
     for i in range(len(h) - 1, 0, -1):
         if h[i - 1][1] - h[i][1] >= 20: break
         stall += 1
+    # حظر Gemini (data/gemini-budget.json): التدقيق على صور الصفحات يعتمد Gemini، فسرعته الفعلية الآن صفر لا متوسط الأسبوع السابق للحظر
+    banned = bool(jl(D("gemini-budget.json"), {}).get("ban"))
+    sp_week = sp
+    if banned and pending: sp = 0
     days = round(pending / sp, 1) if sp else (0 if not pending else None)
+    # مسار التجهيز المجاني (tesseract) والكتب المخفية: خارج حساب المنتظر أعلاه فيُعرضان منفصلين
+    pq_n = pq_done = pq_books = 0
+    for f in glob.glob(os.path.join(ROOT, "prep-queue", "*.json")):
+        j = jl(f, {})
+        if j.get("excluded") or not j.get("n"): continue
+        pq_books += 1; pq_n += int(j["n"]); pq_done += min(int(j.get("ocr_done") or 0), int(j["n"]))
+    hidden_books = sum(1 for b in books if b.get("hidden"))
     reasons = []
-    stalled = stall >= cfg["stall_days"] and pending > cfg["green_pages"]
-    if stalled: reasons.append("متوقف: لا انخفاض يُذكر في المنتظر منذ %d أيام (غالبًا نفاد حصص النماذج اليومية أو توقف جولات التدقيق)" % stall)
+    stalled = (stall >= cfg["stall_days"] or banned) and pending > cfg["green_pages"]
+    if banned and pending > cfg["green_pages"]: reasons.append("التدقيق على صور الصفحات متوقف حاليًا بحظر Gemini (السرعة صفر لا متوسط الأسبوع الماضي %s صفحة/يوم)" % (sp_week or "—"))
+    elif stalled: reasons.append("متوقف: لا انخفاض يُذكر في المنتظر منذ %d أيام (غالبًا نفاد حصص النماذج اليومية أو توقف جولات التدقيق)" % stall)
     elif days is not None and days > cfg["yellow_days"]: reasons.append("الصفحات المنتظرة تحتاج نحو %s يومًا بالسرعة الحالية" % days)
     if len(inbox) > cfg["inbox_max"]: reasons.append("%d كتابًا في صندوق التحويل لم يبدأ" % len(inbox))
     if tq > cfg["tf_max"]: reasons.append("%d تفريغًا في طابور التجهيز" % tq)
@@ -59,9 +71,12 @@ def readiness(books, out, inbox, pending, speed, prev, hist=None):
     # السعة المقترحة: ما يمكن للتدقيق إنجازه في الأفق (horizon أيام) بعد المنتظر
     cap = max(0, int((sp or 0) * cfg["horizon"] - pending)) if lv != "red" else 0
     msg = {"green": "مناسب لرفع كتب مصورة وتفريغات جديدة", "yellow": "رفع محدود: يُرفع ما لا يتجاوز السعة المقترحة، والأولوية لإكمال المرفوع",
-           "red": ("نصيحة: تدقيق القائم متوقف الآن، فيُفضَّل ألا يكثر الجديد. الرفع متاح دائمًا بمسار مستقل يأخذ الفائض ولا يزاحم خدمات الكتب القائمة" if stalled else "نصيحة: طابور تدقيق القائم كبير وبطيء. الرفع متاح دائمًا بمسار مستقل يأخذ الفائض ولا يزاحم خدمات الكتب القائمة")}[lv]
+           "red": ("تنبيه فقط: تدقيق الكتب المصورة المرفوعة على صور صفحاتها متوقف الآن بحظر Gemini. الرفع يعمل بلا قيود ولن يتأخر بسببه" if banned else
+                   "تنبيه فقط: تدقيق الكتب المصورة المرفوعة بطيء الآن (نحو %s يومًا لو استمرت السرعة). الرفع يعمل بلا قيود ولن يتأخر بسببه" % days if (days and not stalled) else
+                   "تنبيه فقط: تدقيق الكتب المصورة المرفوعة متوقف الآن. الرفع يعمل بلا قيود ولن يتأخر بسببه")}[lv]
     r = {"lv": lv, "advisory": True, "blocks_upload": False, "msg": msg, "pending": pending, "speed": sp, "days": days, "core": core, "avg": avg, "ocr_books": len(ocr), "done_books": done_books,
-         "inbox": len(inbox), "tf_queue": tq, "cap_pages": cap, "cap_books": cap // 250, "stall_days": stall, "why": reasons, "since": prev.get("since") if prev.get("lv") == lv else TODAY, "cfg": cfg}
+         "inbox": len(inbox), "tf_queue": tq, "cap_pages": cap, "cap_books": cap // 250, "stall_days": stall, "why": reasons, "since": prev.get("since") if prev.get("lv") == lv else TODAY, "cfg": cfg,
+         "banned": banned, "speed_week": sp_week, "prep": {"books": pq_books, "pages": pq_n, "ocr_done": pq_done}, "hidden_books": hidden_books}
     if prev.get("lv") and prev.get("lv") != lv:  # تغيّر المستوى: إشعار للإدارة (progress.yml يرسله)
         icon = {"green": "🟢", "yellow": "🟡", "red": "🔴"}[lv]
         open(os.path.join(ROOT, ".ready-change"), "w", encoding="utf-8").write("%s <b>جاهزية الرفع: %s</b>\nالمنتظر للتدقيق %d صفحة • السرعة %s صفحة/يوم • نحو %s يومًا\nتدقيق المصورات %s%% • متوسط إنجاز الكتب %s%%%s%s" % (
