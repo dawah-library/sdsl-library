@@ -98,3 +98,12 @@
 - **Anthropic Skills:** متاحة أصلًا في الجلسات (docx وpdf وpptx وxlsx وskill-creator).
 - من Superpowers لم يُثبَّت `using-git-worktrees` و`finishing-a-development-branch` و`subagent-driven-development` و`dispatching-parallel-agents`، لأنها تخالف سير العمل في AGENTS.md. ومن مهارات Matt Pocock لم يُثبَّت `handoff` و`to-spec` لأن لهما بديلًا في HANDOFF.md وBOARD.md.
 - من SEO لم يُثبَّت ما يخص التجارة والنشاط المحلي والخرائط والروابط الخلفية وواجهات Google وDataForSEO المدفوعة.
+
+## مشاهدة الفيديو: watch-video (طلب المدير، ٧ ديسمبر ٢٠٢٦)
+المصدر: github.com/Vidaaieg/watch-video (الإيداع 9a5f3b0). المهارة تجعل Claude «يشاهد» الفيديو: إطارات وصفائح مجمّعة بـffmpeg، وتفريغ بالدقائق من ترجمة المنصة (أو Whisper إن لم توجد)، ثم يستخلص المنهج ويحوّله عند الطلب إلى مهارة جديدة.
+
+- **للعمل عمومًا:** مثبتة على مستوى الحساب (رُفعت في إعدادات Claude، فتظهر في كل المشاريع وأسطح Claude باسم `watch-video`)، ونسخة `--global` من السكربت تخرجها بلا ملاحظة المشروع.
+- **في المشروع:** منسوخة في `.claude/skills/watch-video` بالسكربت `tools/vendor-skills.py` (لا README التسويقي)، وفي رأسها ملاحظة المشروع `NOTE_WATCH`: المخرجات خارج المستودع أو في `watched/` المستثنى، والعزو بالدقيقة لما يُنقل من الدروس.
+- **المتطلبات:** python 3.9+، `yt-dlp`، `ffmpeg`، و`faster-whisper` اختياري للفيديو بلا ترجمة. والتثبيت بسؤال المستخدم أولًا.
+- **في الجلسات السحابية:** شبكة البيئة تحجب youtube.com (رفض الوكيل ٤٠٣)، وروابط الوسائط على googlevideo.com متغيرة لا تُضاف بالاسم، فالمشاهدة الكاملة تكون من Claude Code على الجهاز أو Claude Desktop (Cowork)، أو بملف فيديو محلي.
+- **ملاحظة على السكربت:** إن فشل جلب بيانات الرابط يطبع yt-dlp `null` فيتعطل السكربت بـ`AttributeError` بدل رسالة واضحة؛ السبب الحقيقي يُرى بتشغيل `yt-dlp -J <الرابط>`.
