@@ -34,6 +34,21 @@ function presign(key, ttl, extra) {
   return `https://${host}${path}?${qs}&X-Amz-Signature=${crypto.createHmac("sha256", kSig).update(sts).digest("hex")}`;
 }
 
+async function isAdm(tok) {
+  if (!tok) return false;
+  try {
+    const u = await fetch(E("SUPABASE_URL") + "/auth/v1/user", { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
+    const id = u.ok ? (await u.json()).id : "";
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) {
+      const r = await fetch(E("SUPABASE_URL") + "/rest/v1/profiles?select=role&id=eq." + id, { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
+      const j = r.ok ? await r.json() : []; return !!(j[0] && j[0].role === "admin");
+    }
+  } catch (e) { return false; }
+  return false;
+}
+function murihatItem(id) { try { const j = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/murihat.json"), "utf8")); return (j.items || []).find(x => x.id === id) || null; } catch (e) { return null; } }
+function murihatOpen() { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/switches.json"), "utf8")).s.murihat === true; } catch (e) { return false; } }
+
 module.exports = async (req, res) => {
   const out = (c, o) => { res.statusCode = c; res.setHeader("content-type", "application/json; charset=utf-8"); res.setHeader("cache-control", "private, no-store"); res.end(JSON.stringify(o)); };
   if (!E("R2_ACCOUNT_ID") || !E("R2_ACCESS_KEY_ID") || !E("R2_SECRET_ACCESS_KEY") || !E("R2_BUCKET")) return out(503, { message: "مخزن الكتب المصورة غير مهيأ بعد." });
@@ -47,6 +62,16 @@ module.exports = async (req, res) => {
     try { const r = await fetch(presign("", 60, { "list-type": "2", "max-keys": "1" })); return out(r.ok ? 200 : 502, { ok: r.ok, status: r.status }); }
     catch (e) { return out(502, { ok: false, error: e.message }); }
   }
+  // مرئيات المكتبة: GET /api/pages?mv=<معرّف المقطع>. المعتمد للزائر فقط إن فُتح المفتاح s.murihat؛ وغير ذلك للمدير (يُتحقق من دوره في الخادم). فشل = رفض
+  { const mid = new URL(req.url, "http://x").searchParams.get("mv");
+    if (mid !== null) {
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(mid)) return out(400, { message: "مقطع غير صالح." });
+      const it = murihatItem(mid); if (!it || !it.r2) return out(404, { message: "لا مقطع." });
+      const pub = it.st === "approved" && murihatOpen();
+      if (!pub && !(await isAdm(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")))) return out(401, { message: "هذا المقطع غير متاح." });
+      const o = { src: presign("murihat/" + mid + "/" + it.r2, 3600), ttl: 3600 }; if (it.th) o.th = presign("murihat/" + mid + "/th.jpg", 3600);
+      return out(200, o);
+    } }
   const sp = new URL(req.url, "http://x").searchParams, b = sp.get("b") || "";
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(b)) return out(400, { message: "كتاب غير صالح." });
   const tok = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
