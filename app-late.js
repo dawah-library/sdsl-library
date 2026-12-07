@@ -847,7 +847,7 @@ async function corrDecide(el){const box=el.closest(".corr"),ok=el.dataset.act===
 
 /* قوائم المؤلفين في شاشات الرفع والإدارة (قرار المالك 74025774): بحث نصي، ترتيب أبجدي، تثبيت كبار المشايخ أولًا.
    المثبَّتون بترتيب ذكره المالك: إسماعيل المقدم، برهامي، أحمد فريد، أحمد حطيبة (المقصود بـ«أحمد الطيب» بتأكيد المالك 74165133)، سعيد عبدالعظيم، مصطفى دياب، شريف الهواري، الشحات (أحمد الطيب لا يوجد في فهرس المؤلفين) */
-const AUPIN=["a1","a2","a4","a3","a5","w88","w221","w5","a6"];
+const AUPIN=["a1","a2","a4","a3","a5","w88","w221","w225","w5","a6"];
 function authEnh(sel){try{if(sel.dataset.asx||sel.multiple||sel.size>1||typeof lib==="undefined"||!lib.authors)return;if(!(isAdmin()||(typeof Cloud!=="undefined"&&Cloud.staff&&Cloud.staff())||can("upload")||can("tafrigh_upload")))return;
  const ids=new Set(lib.authors.map(x=>x.id)),os=[...sel.options],au=os.filter(o=>ids.has(o.value));if(au.length<20||au.length<os.length*0.6)return;sel.dataset.asx="1";
  const i0=os.indexOf(au[0]),i1=os.indexOf(au[au.length-1]),lead=os.slice(0,i0).map(o=>o.cloneNode(true)),trail=os.slice(i1+1).map(o=>o.cloneNode(true));
