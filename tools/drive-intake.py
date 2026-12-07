@@ -63,8 +63,20 @@ def one(base):
     print("اكتمل:", base, e["title"])
 
 
+def dry(url):
+    """اختبار الجلب فقط (بلا تسجيل ولا رفع ولا حفظ): للتحقق من الرابط والحجم وعدد الصفحات."""
+    dest = "/tmp/drive-dry.pdf"
+    try:
+        _, nb = download(url, dest)
+    except DriveError as e:
+        print("فشل الجلب:", e); sys.exit(1)
+    print("اختبار جاف ناجح: %d بايت (%.1f م.ب)، %d صفحة؛ لم يُسجَّل شيء" % (nb, nb / 1048576, IS.pages_count(dest)))
+    os.remove(dest)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a and a[0] == "--dry": dry(a[1]); sys.exit(0)
     if a and a[0] == "--plan": print(json.dumps(plan()))
     elif a and a[0] == "--one": one(a[1])
     else:
