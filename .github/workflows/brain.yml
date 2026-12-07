@@ -42,7 +42,8 @@ jobs:
           BRAIN_CHUNKS: ${{ github.event.inputs.chunks || '160' }}
           BRAIN_MINUTES: "140"
           BRAIN_ENGINES: groq
-        run: python3 tools/brain.py ${{ github.event.inputs.cmds || 'learn read eval' }}
+          GROQ_MODELS: openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b
+        run: python3 tools/brain.py ${{ github.event.inputs.cmds || 'review learn read eval' }}
       - name: الحفظ
         if: always()
         run: |

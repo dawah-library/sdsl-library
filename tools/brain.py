@@ -74,7 +74,7 @@ PARA = """أعد صياغة كل سؤال من الأسئلة التالية ب�
 
 # ---------- المحركات ----------
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",") if m.strip()]
+GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",") if m.strip()]
 GDEAD = set()
 
 
@@ -391,7 +391,7 @@ def _ctx(c, cache):
             prev = P[k - 1][-500:] if k > 0 else ""
             nxt = P[k + 1][:500] if k + 1 < len(P) else ""
             body = P[k]; j = nz(body).find(q[:30]); lo = max(0, j - 600)
-            return (prev + "\n" + body[lo: lo + 2200] + "\n" + nxt)[:3600]
+            return (prev[-300:] + "\n" + body[lo: lo + 1500] + "\n" + nxt[:300])[:2400]
     return None
 
 
