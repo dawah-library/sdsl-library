@@ -10,6 +10,9 @@ git diff --cached --quiet && { echo "لا تغييرات"; exit 0; }
 git commit -q -m "$msg"
 for i in 1 2 3 4 5 6; do
   git fetch -q origin main
+  # ملف غير متتبع هنا صار متتبعًا في main أثناء التشغيل (عدّاد tools/aigw-state، ٧ ديسمبر) يُفشل rebase لأن autostash لا يشمل غير المتتبع؛ فيُضمّ إلى إيداعنا ويُدمج تعارضه كسائر الملفات
+  ov=$(git ls-files -z --others --exclude-standard | while IFS= read -r -d '' f; do git cat-file -e "origin/main:$f" 2>/dev/null && printf '%s\0' "$f"; done | xargs -0 -r printf '%s\n')
+  if [ -n "$ov" ]; then printf '%s\n' "$ov" | while IFS= read -r f; do git add -- "$f"; done; git commit -q --amend --no-edit; fi
   # --autostash: تغييرات غير مُدرجة خارج المسارات المحفوظة (ملفات تشغيل) كانت تُفشل rebase فيضيع ناتج التشغيل كله (٢ ديسمبر: تفريغ ٥٥ دقيقة)
   if git rebase -q --autostash origin/main; then git push -q origin HEAD:main && { echo "حُفظ"; exit 0; }; sleep 3; continue; fi
   # أسماء الملفات العربية تُطبع مقتبسة بأرقام ثمانية ما لم يُعطَّل quotepath، فكانت git add تفشل ودارت الحلقة بلا نهاية (٢٨ نوفمبر ٢٠٢٦)؛ لذا -z وquotepath=off وسقف للمحاولات
