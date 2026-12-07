@@ -1,0 +1,26 @@
+name: scan-pages
+# يصيّر صفحات من مسح مخفي ويشفّرها بمفتاح عام (RSA+AES)، فلا تُقرأ الصور من الـartifact علنًا. استعمال داخلي بأمر المالك.
+on:
+  workflow_dispatch:
+    inputs:
+      book: { required: true }
+      pages: { required: true }
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python3 tools/scan-pages.py "${{ inputs.book }}" "${{ inputs.pages }}"
+          tar -C out -cf pages.tar .
+          openssl rand -hex 32 > k
+          openssl enc -aes-256-cbc -pbkdf2 -in pages.tar -out pages.tar.enc -pass file:k
+          openssl pkeyutl -encrypt -pubin -inkey tools/scan-pages-pub.pem -in k -out k.enc
+          mkdir enc && mv pages.tar.enc k.enc enc/
+      - uses: actions/upload-artifact@v4
+        with: { name: scan-pages-enc, path: enc, retention-days: 1 }

@@ -13,7 +13,7 @@ for n in names:
     else:
         seen[k] = n
         body = json.dumps({"contents": [{"parts": [{"text": "قل: نعم"}]}], "generationConfig": {"maxOutputTokens": 5}}).encode()
-        if not models:  # قائمة النماذج المتاحة (للتحقق من أسماء نماذج الصوت والتشكيل)
+        if not models and os.environ.get("KC_FULL") == "1":  # قائمة النماذج المتاحة (للتحقق من أسماء نماذج الصوت والتشكيل)
             try:
                 j = json.load(urllib.request.urlopen(urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers={"x-goog-api-key": k}), timeout=40))
                 models.extend(m["name"].split("/")[-1] for m in j.get("models", []))
@@ -28,7 +28,7 @@ for n in names:
 # تجربة نماذج الصوت بأول مفتاح يعمل
 tts = {}
 k0 = next((os.environ[x["name"]] for x in out if x["status"] == "ok"), None)
-for m in ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]:
+for m in ([] if os.environ.get("KC_FULL") != "1" else ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]):
     if not k0: break
     b = json.dumps({"contents": [{"parts": [{"text": "اقرأ بالعربية الفصحى: بِسْمِ اللَّهِ، الْحَمْدُ لِلَّهِ."}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Charon"}}}}}).encode()
     try:
