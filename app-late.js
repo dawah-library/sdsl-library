@@ -312,9 +312,25 @@ async function pdfUpload(file,base,cfg,say,dir){dir=dir||"ocr-inbox";say=say||((
    else await GH.put(dir+"/"+base+".pdf",bytes,"رفع كتاب مصور: "+cfg.title);
    return "repo"}
 function cfg_dual_msg(fd){const t=fd.get("txtfile");return t&&t.size?"رُفع النص مع المصورة ككتاب واحد: يُنشأ خلال دقائق بلا تعرّف ضوئي، ثم يُدقَّق النص آليًا على صور الصفحات.":""}
-async function ghPdf(f){const fd=new FormData(f),files=fd.getAll("file").filter(x=>x&&x.size),st=$("#pdfst");if(!files.length)return;
+async function ghDrive(f,fd,link){const st=$("#pdfst"),btn=f.querySelector("button");
+ if(!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)){st.textContent="الرابط ليس من Google Drive. الصق رابط مشاركة الملف (drive.google.com/file/d/…).";return}
+ if(/\/folders\//.test(link)){st.textContent="هذا رابط مجلد. الصق رابط ملف PDF واحد.";return}
+ const title=String(fd.get("title")||"").trim();if(!title){st.textContent="اكتب عنوان الكتاب في خانة العنوان أعلاه (مطلوب مع رابط Drive).";return}
+ if(!(GH.on&&Cloud.on()&&Auth.sb)){st.textContent="رابط Drive يحتاج تسجيل الدخول بحساب المشرف مع تفعيل الإدارة المباشرة.";return}
+ btn.disabled=true;try{
+  const tags=talaTags(fd);if(fd.get("tafrigh"))tags.push("tafrigh");if(fd.get("dwh"))tags.push("dawah-hist","dawah-intro");else if(fd.get("dwi"))tags.push("dawah-intro");fd.getAll("furqan").forEach(n=>tags.push("furqan:"+n));
+  let au=String(fd.get("author")||"");if(au==="__new")au=String(fd.get("authornew")||"").trim();else if(au)au=A(au).name;
+  const base="dv"+Date.now().toString(36),cfg={title,author:au||undefined,topic:fd.get("tid"),col:fd.get("col"),offset:+fd.get("off")||0,ocr:true};if(tags.length)cfg.tags=tags;
+  st.textContent="جارٍ تسجيل الطلب…";
+  // الرابط يُحفظ في الصندوق الخاص لا في المستودع العام (الملف قد يكون خاصًا بالأعضاء)
+  const{error:ue}=await Auth.sb.storage.from("inbox").upload(base+".drive.txt",new Blob([link],{type:"text/plain"}),{contentType:"text/plain",upsert:true});if(ue)throw ue;
+  await GH.put("drive-inbox/"+base+".json",JSON.stringify(cfg,null,1),"إعدادات كتاب من رابط Drive: "+title);
+  await GH.put("drive-inbox/"+base+".ready","1","طلب جلب من Drive: "+title,null);
+  st.innerHTML="✓ سُجّل الطلب: «"+esc(title)+"». يجلب الموقع الملف من Drive على خوادم GitHub، ثم يضيفه <b>مخفيًا</b> في مكانه ويبدأ تحويله إلى نص (قد يستغرق من دقائق إلى ساعة بحسب الحجم). إن لم يكن الرابط مشاركًا لأي شخص لديه الرابط فستصلك رسالة على تليجرام بالسبب.";f.reset()}
+ catch(e){st.textContent=e.message||String(e)}finally{btn.disabled=false}}
+async function ghPdf(f){const fd=new FormData(f),files=fd.getAll("file").filter(x=>x&&x.size),st=$("#pdfst");if(!files.length){const dl=String(fd.get("drive")||"").trim();if(dl)return ghDrive(f,fd,dl);st.textContent="اختر ملف PDF أو الصق رابط Google Drive.";return}
  const ck=contKey(fd),v0=+fd.get("vol")||0,vN=x=>volSplit(x.name.replace(/\.pdf$/i,"").split(/\s+-\s+/)[0])[1]||0;if(ck&&files.length>1&&!v0)files.sort((a,b)=>vN(a)-vN(b));
- const big=files.filter(x=>x.size>45*1048576);if(big.length){st.textContent="ملفات أكبر من 45 ميجابايت: "+big.map(x=>x.name).join("، ")+". قسّمها أو ارفعها إلى مجلد ocr-inbox مباشرة.";return}
+ const big=files.filter(x=>x.size>45*1048576);if(big.length){st.textContent="ملفات أكبر من 45 ميجابايت: "+big.map(x=>x.name).join("، ")+". ارفع كل واحد منها إلى Google Drive (أي شخص لديه الرابط) والصق رابطه في خانة «رابط Google Drive»، أو قسّمها.";return}
  const btn=f.querySelector("button");btn.disabled=true;const done=[],link=files.length===1?fd.get("book"):"";
  const tags=talaTags(fd);if(fd.get("tafrigh"))tags.push("tafrigh");if(fd.get("dwh"))tags.push("dawah-hist","dawah-intro");else if(fd.get("dwi"))tags.push("dawah-intro");fd.getAll("furqan").forEach(n=>tags.push("furqan:"+n));
  let author0=String(fd.get("author")||"");if(author0==="__new")author0=String(fd.get("authornew")||"").trim();else if(author0)author0=A(author0).name;
@@ -436,7 +452,8 @@ function vAdmin(q){const tab=q.t||(Cloud.role==="admin"||GH.token?"health":"book
   <label>نص المقال</label><textarea name="text" required style="min-height:220px"></textarea><p class="mut">السطر الذي يبدأ بـ «# » يظهر عنوانًا فرعيًا.</p><button class="btn p">حفظ المقال</button></form>`;
  else if(tab==="edition")body=GH.on&&typeof ED!=="undefined"?ED.panel(q):`<p class="note">رفع الطبعات يحتاج تفعيل الإدارة المباشرة (تسجيل الدخول بحساب المشرف).</p>`;
  else if(tab==="pdf")body=GH.on?`<p class="mut">ارفع ملف PDF لكتاب مصور، فيُحفظ في المكتبة وتُتاح نسخته المصورة في القارئ، ويُحوَّل إلى نص آليًا على خوادم GitHub. والنص الآلي يحتاج مراجعة، ويمكن تصحيحه من القارئ بزر «تعديل النص». والكتاب المصور المرفوع إلى المكتبة العامة يأخذ الخدمات كلها ككتب مكتبة الدعوة: المراجعة الدورية على الصور، وبطاقة التعريف والفهرس، والتشكيل، والصوت، وفحص الآيات، والاختبارات، وسؤال وجواب، ومتابعة الإنجاز.</p>
-  <form data-form="ghpdf"><label>ملفات PDF (يمكن اختيار عدة كتب معًا، حتى 45 ميجابايت للملف)</label><input type="file" name="file" accept="application/pdf,.pdf" multiple required>
+  <form data-form="ghpdf"><label>ملفات PDF (يمكن اختيار عدة كتب معًا، حتى 45 ميجابايت للملف)</label><input type="file" name="file" accept="application/pdf,.pdf" multiple>
+  <label>أو رابط Google Drive لملف PDF (للملفات الأكبر من 45 ميجابايت)</label><input type="url" name="drive" placeholder="https://drive.google.com/file/d/…/view" dir="ltr" autocomplete="off"><p class="mut" style="font-size:.8rem">اجعل الملف «أي شخص لديه الرابط» (مشاهد) ثم الصق رابطه هنا بدل اختيار ملف: يجلبه الموقع بنفسه على خوادم GitHub ويضيفه مخفيًا في مكانه بحسب العنوان والقسم المختارين أعلاه، ويبدأ تحويله إلى نص. العنوان مطلوب مع الرابط، وكتاب واحد لكل رابط.</p>
   <details class="adv"><summary>خيارات متقدمة</summary>  <label class="inl"><input type="checkbox" name="prep" value="1"> تحضير نص فقط (لا يُنشر كتاب): يُحوَّل إلى نص مرقّم الصفحات ويُسلَّم لك ملفًا، بلا تغيير في المكتبة ولا استهلاك مفاتيح Gemini</label></details>
   <label>ملف النص مع المصورة (اختياري، رفع مزدوج: كتاب واحد واحد من نص ومصورة)</label><input type="file" name="txtfile" accept=".txt,.md,text/plain"><p class="mut" style="font-size:.8rem">مع ملف PDF واحد فقط. يُقسَّم النص على الصفحات بعلامة «[ص 12]» أو سطر «--- 12 ---» أو فاصل صفحة، وإلا يُوزَّع على صفحات المصورة بالتناسب، ثم يُدقَّق آليًا على صور الصفحات. لا يُجرى تعرّف ضوئي على المصورة.</p>
   <label>العنوان</label><input name="title" placeholder="عند رفع عدة ملفات يُؤخذ عنوان كل كتاب من اسم ملفه">
@@ -448,7 +465,7 @@ function vAdmin(q){const tab=q.t||(Cloud.role==="admin"||GH.token?"health":"book
   <p class="note">🔗 <b>تفعيل آلي:</b> يُربط الكتاب بالأقسام المتوافقة معه بحسب عنوانه وموضوعه وإن لم تختر شيئًا (تاريخ الدعوة ← قسم التعريف بالدعوة وتاريخها، والكتاب التربوي ← الطلائع، وقضايا الفرقان بمضمونه)، ثم تُفعَّل خدماته كلها بعد تحويله: التدقيق على الصور، وبطاقة التعريف والفهرس، والخريطة الذهنية، والاختصار، والاختبار، والكراسة، والصوت.</p>
   <p class="mut">طبعة أخرى لكتاب موجود في المكتبة؟ ارفعها من <a href="#/admin?t=edition">«طبعة جديدة لكتاب»</a> فتبقى الطبعتان معًا.</p><details><summary>ربطه بكتاب نصي موجود بدل إنشاء كتاب جديد</summary><div class="row"><div><label>الكتاب الموجود</label><select name="book"><option value="">— كتاب جديد —</option>${lib.books.filter(b=>kindOf(b)==="book").map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join("")}</select></div><div><label>فرق ترقيم الصفحات</label><input name="off" type="number" value="0"></div></div><label class="inl"><input type="checkbox" name="ocr" value="1"> تحويله إلى نص أيضًا (يستبدل النص الحالي)</label></details>
   <button class="btn p" style="margin-top:10px">رفع وتحويل</button></form><p id="pdfst" class="mut" role="status"></p>
-  <p class="note">بديل للملفات الكبيرة: ارفع الملف مباشرة إلى مجلد <code>ocr-inbox</code> في المستودع باسم «العنوان - المؤلف.pdf».</p>`:`<p class="note">رفع الكتب المصورة يحتاج تفعيل الإدارة المباشرة (مفتاح المشرف أعلاه). أو ارفع ملف PDF إلى مجلد <code>ocr-inbox</code> في المستودع باسم «العنوان - المؤلف.pdf» فيُحوَّل تلقائيًا.</p>`;
+  <p class="note">للملفات الكبيرة (أكثر من 45 ميجابايت): الصق رابط Google Drive في الخانة أعلاه (الملف مشارك لأي شخص لديه الرابط) وسيجلبه الموقع بنفسه. والبديل اليدوي: ارفعه إلى مجلد <code>ocr-inbox</code> في المستودع باسم «العنوان - المؤلف.pdf».</p>`:`<p class="note">رفع الكتب المصورة يحتاج تفعيل الإدارة المباشرة (مفتاح المشرف أعلاه). أو ارفع ملف PDF إلى مجلد <code>ocr-inbox</code> في المستودع باسم «العنوان - المؤلف.pdf» فيُحوَّل تلقائيًا.</p>`;
  else if(tab==="post")body=`<form data-form="addpost"><div class="row"><div><label>الكاتب</label><select name="aid"><option value="">المكتبة نفسها</option>${opt(lib.authors.filter(a=>bc(a)==="dawah"))}</select></div><div><label>التاريخ</label><input name="date" type="date" value="${today()}"></div><div><label>المصدر</label><select name="src"><option value="فيس بوك">فيس بوك</option><option value="تويتر / X">تويتر / X</option><option value="تليجرام">تليجرام</option><option value="">أخرى</option></select></div></div>
   <label>نص المنشور</label><textarea name="text" required style="min-height:160px"></textarea>
   <div class="row"><div><label>صورة (اختياري)</label><input type="file" name="img" accept="image/*"></div><div><label>أو رابط صورة</label><input name="imgurl" type="url" dir="ltr"></div></div>

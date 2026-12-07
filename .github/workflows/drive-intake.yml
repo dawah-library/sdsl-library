@@ -1,0 +1,37 @@
+name: استقبال كتاب من رابط Google Drive
+# الرابط يضعه المشرف في نموذج «رفع وتحويل»؛ يُحفظ في الصندوق الخاص لا في المستودع. الجلب هنا بلا حد المتصفح (45 ميجابايت).
+# النتيجة: كتاب مخفي في الفهرس + مصورته في R2 + دخوله طابور OCR (prep-ocr). لا Gemini ولا مدفوع.
+on:
+  push:
+    branches: [main]
+    paths: ["drive-inbox/*.ready"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  actions: write
+concurrency:
+  group: drive-intake
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: pip install -q --break-system-packages pillow
+      - id: go
+        run: |
+          ids=$(python3 tools/drive-intake.py --plan | python3 -c "import sys,json;print(' '.join(json.load(sys.stdin)))")
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          for b in $ids; do python3 tools/drive-intake.py --one "$b"; done
+      - run: 'bash tools/git-save.sh "استقبال كتاب من رابط Drive" data/catalog.json data/books prep-queue drive-inbox'
+      - name: بدء OCR
+        if: ${{ steps.go.outputs.ids != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run prep-ocr.yml -f books="$(echo '${{ steps.go.outputs.ids }}' | tr ' ' ',')"
