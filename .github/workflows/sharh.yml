@@ -49,9 +49,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
-          GEMINI_DAILY_CAP: "20"
+          GEMINI_DAILY_CAP: "40"
           GEMINI_MIN_GAP: "8"
-          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap.json"  # عدّاد مشترك مع كل مسارات Gemini
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap-sharh.json"  # عدّاد sharh المستقل: حصته 10% من 400 = 40 (72396701) ولا يستهلك من حصص غيره
           SHARH_MAX: ${{ github.event.inputs.max || '7' }}
           SHARH_ONLY: ${{ github.event.inputs.only }}
           SHARH_MINUTES: "90"
@@ -64,9 +64,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
-          GEMINI_DAILY_CAP: "20"
+          GEMINI_DAILY_CAP: "40"
           GEMINI_MIN_GAP: "8"
-          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap.json"  # عدّاد مشترك مع كل مسارات Gemini
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap-sharh.json"  # عدّاد sharh المستقل: حصته 10% من 400 = 40 (72396701) ولا يستهلك من حصص غيره
           DAWAH_MAX: "8"
         run: python3 tools/sharh-dawah.py
       - name: الحفظ
