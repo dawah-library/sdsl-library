@@ -229,6 +229,9 @@
 /side.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/sitemap.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /social.js
   Cache-Control: public, max-age=60, must-revalidate
 
