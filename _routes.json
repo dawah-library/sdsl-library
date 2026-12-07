@@ -10,6 +10,7 @@
   "/assets/*",
   "/data/*",
   "/docs/*",
+  "/drive-inbox/*",
   "/fonts/*",
   "/intake/*",
   "/majpress/*",
@@ -98,8 +99,7 @@
   "/setup-db.html",
   "/sharh.js",
   "/side.js",
-  "/social.js",
-  "/standards.js",
+  "/sitemap.js",
   "/style.css",
   "/sw.js",
   "/takhrij.js"
