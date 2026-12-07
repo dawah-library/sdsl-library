@@ -1,0 +1,21 @@
+{
+ "ban": true,
+ "ban_note": "حظر Gemini ساري (توجيه المالك 63169125/63170100) حتى يقرر المالك رفعه: لا يُرسل أي طلب إلى Gemini من أي مهمة تمر بـ gkeys ما دام ban=true. رفع الحظر بتعديل هذا الملف فقط.",
+ "total_daily": 400,
+ "total_note": "إجمالي طلبات Gemini اليومية المسموحة لكل المهام (محاولات لا نجاحات فقط، فالمرفوض يستهلك حصة المشروع أيضًا). يُضبط بقرار المالك؛ قياس 4 ديسمبر: 6731 طلبًا نجح منها 1757 فقط (74% رُفض).",
+ "reserve_pct": 15,
+ "reserve_for": ["review", "sharh"],
+ "warn_pct": 80,
+ "shares_pct": {
+  "sharh": 20, "review": 12, "mawsua": 14, "kurrasa": 9, "tqs": 8, "enrich": 9, "tala": 4, "other": 9
+ },
+ "route": {
+  "sharh": ["sharh.yml", "sharh-mark.yml"],
+  "review": ["proof.yml", "quiz-review.yml", "weekly-dossier.yml"],
+  "mawsua": ["mawsua.yml", "edu-ai.yml"],
+  "kurrasa": ["study-ai.yml", "curate.yml"],
+  "tqs": ["tqs-audio.yml", "transcribe.yml"],
+  "enrich": ["tala-ex.yml", "bidaya.yml", "cards.yml", "siraj.yml", "tr-books.yml"],
+  "tala": ["tala-bank.yml", "tala-mag.yml", "tala-qasas.yml", "khutab.yml", "misbar.yml"]
+ }
+}

@@ -187,6 +187,21 @@ def _install_usage_counter():
             return None
 
     def wrapped(req, *a, **kw):
+        # ميزانية Gemini المركزية (72210152): حظر/قاطع طوارئ/حصة لكل مهمة قبل أي طلب generateContent؛ المنع 403 فتنهي المحوّلات جولتها سريعًا
+        gb = None
+        try:
+            u_ = req.full_url if hasattr(req, "full_url") else str(req)
+            if "generativelanguage.googleapis.com" in u_ and ":generateContent" in u_ and os.environ.get("GBUDGET", "1") != "0":
+                import gbudget
+                try: gb = gbudget.gate()
+                except gbudget.Blocked as be:
+                    _count(req, "budget_blocked")
+                    raise urllib.error.HTTPError(u_, 403, "gemini budget", {}, io.BytesIO(('{"error":{"code":403,"status":"PERMISSION_DENIED","message":"gemini budget: %s"}}' % be).encode()))
+        except urllib.error.HTTPError: raise
+        except Exception: gb = None
+        if gb:
+            try: gbudget.record(gb)
+            except Exception: pass
         bk = _bk(req) if on else None
         if bk:
             st = brk.get(bk)
