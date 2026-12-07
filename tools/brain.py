@@ -90,7 +90,7 @@ def groq(prompt):
                 t = re.sub(r"<think>[\s\S]*?</think>", "", j["choices"][0]["message"]["content"]).strip()
                 return json.loads(re.sub(r"^```json|```$", "", t))
             except urllib.error.HTTPError as e:
-                msg = e.read()[:300].decode("utf-8", "ignore"); print("  Groq", m, e.code, msg[:110], flush=True)
+                msg = e.read()[:300].decode("utf-8", "ignore"); print("  Groq", m, e.code, msg[:420], flush=True)
                 if e.code in (401, 403, 404, 413) or (e.code == 429 and re.search(r"per day|TPD|RPD|daily", msg, re.I)): GDEAD.add(m); break
                 time.sleep(15 * (attempt + 1))
             except Exception as e:
@@ -425,13 +425,20 @@ def review(st):
     tot = sum(1 for i in range(st.n) if (st.get(i) or {}).get("rv"))
     REPORT.append("🧪 المراجعة الآلية: راجعت %d بطاقة (رسب %d)، إجمالي المراجَع %d من %d" % (done, bad, tot, st.n))
 
+def models(st):
+    """يطبع النماذج المتاحة لمفتاح groq (للاختيار من المجاني) دون أي طلب توليد."""
+    if not GROQ_KEY: print("لا مفتاح groq"); return
+    r = urllib.request.Request("https://api.groq.com/openai/v1/models", headers={"authorization": "Bearer " + GROQ_KEY, "user-agent": "dawahlibrary-brain/1.0 (+https://dawahlibrary.org)", "accept": "application/json"})
+    j = json.load(urllib.request.urlopen(r, timeout=60))
+    for m in sorted(j.get("data", []), key=lambda x: x.get("id", "")): print("MODEL", m.get("id"), m.get("context_window"), m.get("active"))
+
 
 def main():
     cmds = sys.argv[1:] or ["learn", "read", "eval"]
     st = Store()
     for c in cmds:
         if time.time() - T0 > LIMIT: break
-        {"read": read, "learn": learn, "eval": evaluate, "review": review}[c](st)
+        {"read": read, "learn": learn, "eval": evaluate, "review": review, "models": models}[c](st)
     print("\n".join(REPORT))
     rp = os.environ.get("GITHUB_STEP_SUMMARY")
     if rp: open(rp, "a", encoding="utf-8").write("\n".join(REPORT) + "\n")
