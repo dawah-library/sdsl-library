@@ -166,6 +166,9 @@
 /motionkit.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/murihat.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /mushaf.js
   Cache-Control: public, max-age=60, must-revalidate
 

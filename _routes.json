@@ -75,6 +75,7 @@
   "/misbar.js",
   "/mods.js",
   "/motionkit.js",
+  "/murihat.js",
   "/mushaf.js",
   "/mutun.js",
   "/nightfab.js",
@@ -99,7 +100,6 @@
   "/setup-db.html",
   "/sharh.js",
   "/side.js",
-  "/sitemap.js",
   "/style.css",
   "/sw.js",
   "/takhrij.js"
