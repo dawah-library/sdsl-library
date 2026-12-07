@@ -50,6 +50,21 @@ def one(base):
     cat = json.load(open(IS.CATP, encoding="utf-8"))
     e = IS.register(cat, cfg, base, n)
     e["hidden"] = True; e["hw"] = "ocr"
+    key = cfg.get("cont")
+    if key:  # تكملة لعمل قائم اختاره المشرف صراحةً (لا ربط آلي): مثل volCont في الواجهة
+        g = [b for b in cat["books"] if b.get("set") == key or (b["id"] == key and not b.get("set"))]
+        if g and e["id"] != g[0]["id"]:
+            base = g[0]
+            if not base.get("set"):
+                base.update({"set": base["id"], "setTitle": base["title"], "vol": 1})
+            v = int(cfg.get("vol") or 0) or max([b.get("vol") or 1 for b in cat["books"] if b.get("set") == base["set"] and b["id"] != e["id"]] + [1]) + 1
+            e.update({"set": base["set"], "setTitle": base["setTitle"], "vol": v, "cont": key, "title": "%s — ج %d" % (base["setTitle"], v)})
+            for k in ("authorId", "topicId", "col"):
+                if base.get(k): e[k] = base[k]
+            vs = [b for b in cat["books"] if b.get("set") == base["set"]]
+            for b in vs: b["vols"] = max(len(vs), max(int(x.get("vol") or 0) for x in vs), max(int(x.get("vols") or 0) for x in vs), int(cfg.get("vols") or 0))
+    elif e.get("set") and e.get("vol"):
+        e["title"] = "%s — ج %d" % (e["setTitle"], e["vol"])
     e["source"] = cfg.get("source") or "رابط Google Drive من الإدارة — نسخة مصورة، النص قيد التحويل"
     cat["version"] = int(datetime.datetime.now().timestamp() * 1000)
     json.dump(cat, open(IS.CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
