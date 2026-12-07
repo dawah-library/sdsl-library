@@ -1,13 +1,13 @@
 {
  "v": 2,
- "at": "2026-12-05T12:02:00.000Z",
- "by": "agent",
+ "at": "2026-12-07T11:40:00.000Z",
+ "by": "agent: رفع الإيقاف بأمر المالك 72499360",
  "s": {
   "translate": false,
   "i18n": false,
   "ask_review": false,
   "auto_gen": false,
   "ask": false,
-  "gemini": false
+  "gemini": true
  }
 }
