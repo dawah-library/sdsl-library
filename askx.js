@@ -35,7 +35,7 @@ const SX = (() => {
   }
   /* مخزن الصفحات: مواضع كل صفحة بالبايت (data/sx/o، يُبنى مع الفهرس) ← طلب نطاق للصفحة وحدها ← تخزين دائم في المتصفح (Cache Storage)
      فلا يُعاد جلبها؛ ويُبنى منها «كتاب مصغر» بالصفحات المطلوبة وحدها للترتيب والمقتطفات والإحالة. */
-  const OF = new Map(), PG = new Map(); let PC = null;
+  const OF = new Map(), PG = new Map(), WH = new Map(); let PC = null;
   const pcache = async () => { if (PC !== null) return PC; try { PC = await caches.open("sdsl-pages-v1"); } catch (e) { PC = false; } return PC; };
   async function offsets(id) { const D = await docs(); if (!D || !D.osh) return null; const k = Object.keys(D.k).find(x => D.k[x] === id) || null; if (!k) return null; const n = crc(k) % D.osh;
     if (!OF.has(n)) OF.set(n, fetch("data/sx/o/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({}))); const o = (await OF.get(n))[k]; if (!o) return null;
@@ -46,7 +46,9 @@ const SX = (() => {
     const pr = (async () => { const url = srcOf(b), ck = new Request(location.origin + "/__pg/" + encodeURIComponent(key) + "?z=" + O.z), C = await pcache();
       if (C) { const hit = await C.match(ck).catch(() => null); if (hit) return hit.text(); }
       const s = O.s[p - 1], l = O.l[p - 1]; if (s == null) throw new Error("no page");
-      const r = await fetch(url, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } }); if (r.status !== 206) throw new Error("no range");
+      const r = await fetch(url, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } });
+      if (r.status === 200) { if (!WH.has(url)) WH.set(url, r.json().then(j => (j && j.pages) || [])); const all = await WH.get(url); if (typeof all[p - 1] !== "string") throw new Error("bad"); return all[p - 1]; }  // Cloudflare يتجاهل النطاق على ملفات JSON فيرسل الملف كله: يُستعمل كما هو ولا يُعاد تحميله لكل صفحة
+      if (r.status !== 206) throw new Error("no range");
       const tot = +String(r.headers.get("content-range") || "").split("/")[1]; if (tot && tot !== O.z) throw new Error("stale");  // تغيّر الملف بعد بناء الفهرس
       const raw = await r.text(); const t = JSON.parse(raw); if (typeof t !== "string") throw new Error("bad");
       if (C) C.put(ck, new Response(t, { headers: { "content-type": "text/plain; charset=utf-8" } })).then(() => Math.random() < 0.05 && C.keys().then(ks => ks.slice(0, Math.max(0, ks.length - 3000)).forEach(k => C.delete(k)))).catch(() => { }); return t; })();
@@ -58,7 +60,9 @@ const SX = (() => {
     const key = "a:" + b.id; if (PG.has(key)) return PG.get(key);
     const pr = (async () => { const ck = new Request(location.origin + "/__pg/" + encodeURIComponent(key) + "?z=" + O.z), C = await pcache();
       if (C) { const hit = await C.match(ck).catch(() => null); if (hit) return JSON.parse(await hit.text()); }
-      const [s, l] = O.e, r = await fetch("data/articles/" + encodeURIComponent(b.f) + ".json?v=" + O.z, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } }); if (r.status !== 206) throw new Error("no range");
+      const [s, l] = O.e, au = "data/articles/" + encodeURIComponent(b.f) + ".json?v=" + O.z, r = await fetch(au, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } });
+      if (r.status === 200) { if (!WH.has(au)) WH.set(au, r.json()); const g = await WH.get(au), e = g && g[b.id]; if (!e || !Array.isArray(e.pages)) throw new Error("bad"); return e.pages; }  // التجميعة كلها وصلت (لا نطاق): يُؤخذ منها المقال، وتُحفظ لبقية مقالاتها
+      if (r.status !== 206) throw new Error("no range");
       const tot = +String(r.headers.get("content-range") || "").split("/")[1]; if (tot && tot !== O.z) throw new Error("stale");
       const t = JSON.parse(await r.text()), pages = t && t.pages; if (!Array.isArray(pages)) throw new Error("bad");
       if (C) C.put(ck, new Response(JSON.stringify(pages), { headers: { "content-type": "text/plain; charset=utf-8" } })).catch(() => { }); return pages; })();
