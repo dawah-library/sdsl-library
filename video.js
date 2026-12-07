@@ -26,6 +26,8 @@ const VIDX = (() => {
     theme: [["green", "أخضر وذهبي"], ["gold", "ورقي دافئ"], ["night", "ليلي"], ["auto", "يختارها النموذج"]],
     font: [["amiri", "أميري (نسخ)"], ["ruqaa", "رقعة"], ["kufi", "كوفي"], ["readex", "حديث"]],
     pat: [["stars", "نجوم"], ["lines", "خطوط"], ["arch", "قوس"], ["none", "بلا زخرفة"]] };
+  // قائمة الأصوات الموحدة (data/voices.json) خلف المفتاح s.voicelist="studio": تظهر للمدير في الاستوديو فقط؛ «قيد الاعتماد» لا يُختار للنشر
+  (async () => { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.voicelist !== "studio" || !may()) return; const j = await getj("data/voices.json", null); if (!j || !j.voices) return; OPT.voice = j.voices.filter(x => x.st === "ok").map(x => ["gemini:" + x.n, x.n + " — " + x.cat + " — " + x.d]); OPT.voiceNote = j.note; } catch (e) { } })();
   const checks = (n, d) => `<div class="vchips">${OPT[n].map(([v, t]) => `<label class="chip"><input type="checkbox" name="${n}" value="${v}"${d.includes(v) ? " checked" : ""}> ${t}</label>`).join("")}</div>`;
   const ASPL = a => ({ "16:9": "أفقي", "9:16": "ستوري", "4:5": "طولي", "1:1": "مربع" })[a] || a;
   // النمط قد يجمع عدة أنماط مفصولة بـ «+» (مثل summary+benefits)
@@ -57,7 +59,7 @@ const VIDX = (() => {
         <label class="chk"><input type="checkbox" name="sfx" checked> 🔊 مؤثرات صوتية ناعمة: قلم التحديد وتقليب الصفحات وفواصل هادئة بين المشاهد (بلا موسيقى)</label>
         <details><summary>🎞️ اللقطات المولَّدة والانتقالات</summary><label>الخلفية المتحركة (المجانية أولًا؛ ونماذج التوليد المدفوعة اختيارية لاحقًا، بلا بشر ولا حيوانات)</label><select name="gen">${GEN.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select><p class="mut" id="vidgenc">مجاني بالكامل: يُولَّد على خوادم GitHub بلا مفاتيح ولا تكلفة، مع ظهور النقاط تباعًا مع كلام الراوي.</p>
           <label>الانتقال بين المشاهد</label><select name="trans">${[["auto", "متنوع تلقائيًّا (سلس)"], ["fade", "تلاشٍ"], ["dissolve", "ذوبان"], ["smoothleft", "انزلاق ناعم"], ["circleopen", "دائرة تنفتح"], ["fadegrays", "تلاشٍ رمادي"]].map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></details>
-        <details><summary>المظهر والصوت</summary><label>الصوت</label>${radios("voice", "gemini:Charon")}<label>السمة</label>${radios("theme", "green")}<label>خط العناوين</label>${radios("font", "amiri")}<label>الزخرفة</label>${radios("pat", "stars")}
+        <details><summary>المظهر والصوت</summary><label>الصوت</label>${radios("voice", "gemini:Charon")}${OPT.voiceNote?`<p class="mut">${OPT.voiceNote}</p>`:""}<label>السمة</label>${radios("theme", "green")}<label>خط العناوين</label>${radios("font", "amiri")}<label>الزخرفة</label>${radios("pat", "stars")}
           <label class="chk"><input type="checkbox" name="cap" checked> إظهار نص الراوي على الشاشة (ترجمة نصية)</label></details>
         <label>مكان الظهور في مكتبة المرئيات <span class="mut">(اختياري؛ الافتراضي قسم فيديوهات الكتب)</span></label><div class="row"><select name="sec" id="vidsec" style="flex:1"></select><input name="ser" placeholder="اسم السلسلة (اختياري)" style="flex:1"><input name="ep" type="number" min="1" placeholder="رقم الحلقة" style="max-width:110px"></div>
         <label>متطلبات أخرى (اختياري)</label><textarea name="note" rows="2"></textarea>
@@ -143,7 +145,7 @@ const VIDX = (() => {
     const O = D.opts || {};
     view(`<p><a href="#/video">← الفيديوهات</a></p><h2>✂ مونتاج: ${esc(D.title)}</h2><p class="mut">النص كله في خانة واحدة: راجعه وحرّره ثم اعتمده؛ ويُوزَّع آليًّا على المشاهد. الخيارات: ${esc(styleName(O.style))} • ${esc(O.voice || "")}${D.plan && D.plan.format ? ` • السيناريو المختار: ${esc(D.plan.format)}${D.plan.minutes ? " (" + toAr(D.plan.minutes) + " د)" : ""}${D.plan.why ? " — " + esc(D.plan.why) : ""}` : ""}${repl ? " • يحل الفيديو الناتج محل الفيديو غير المعتمد" : ""}</p>
       <div class="card"><label>المقاسات</label>${checks("aspect", repl ? [] : (O.aspects || [O.aspect || "16:9"]))}${repl ? '<p class="mut">اتركها فارغة لإخراج مقاس الفيديو المصحَّح وحده.</p>' : ""}
-        <label>الصوت</label>${radios("voice", OPT.voice.some(x => x[0] === O.voice) ? O.voice : "gemini:Charon")}
+        <label>الصوت</label>${radios("voice", OPT.voice.some(x => x[0] === O.voice) ? O.voice : "gemini:Charon")}${OPT.voiceNote?`<p class="mut">${OPT.voiceNote}</p>`:""}
         <label class="chk"><input type="checkbox" id="vpg"${O.pages ? " checked" : ""}> 📖 صفحات الكتاب مع قلم التحديد</label><label class="chk"><input type="checkbox" id="vsfx"${O.sfx || O.sfx === undefined ? " checked" : ""}> 🔊 صوت القلم وتقليب الصفحات</label></div>
       <label>عنوان الفيديو</label><input id="vdt" value="${esc(D.title)}">
       <label>النص الكامل للفيديو (خانة واحدة) <span class="mut">— حرّر وأضف واحذف بحرية؛ السطر الذي يبدأ بـ «## » عنوان مشهد (اختياري). بعد الاعتماد يُعاد توزيع النص على المشاهد آليًّا مع عناوينها ونقاطها، ونص الراوي يبقى كما كتبته حرفًا بحرف.</span></label>
