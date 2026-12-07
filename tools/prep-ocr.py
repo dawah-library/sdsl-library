@@ -87,6 +87,11 @@ def fetch_r2_meta(bid):
         print("  لا ميتا في R2:", e); return None
 
 
+def garbled(t):
+    """طبقة نص مشوهة ترميزيًا: U+FFFD أو أنماط خط ملتصق خاطئ الربط (اهلل/عىل/امللك)."""
+    return "\ufffd" in t or any(m in t for m in ("اهلل", "عىل", "اهلمة", "احلمد", "امللك"))
+
+
 def ocr_book(bid):
     meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
     rm = fetch_r2_meta(bid)
@@ -99,7 +104,7 @@ def ocr_book(bid):
     reocr = start > n and not rescan and bool(meta.get("reocr"))
     if start > n and not rescan and not reocr:
         print(bid, "مكتمل سلفًا"); return
-    url = api_get("prep=" + bid)
+    url = api_get(("pdf=" if meta.get("sitepdf") else "prep=") + bid)  # sitepdf: كتاب مصور مسجل في الموقع (books/<id>/book.pdf) مخفيًا
     tmp = tempfile.mkdtemp()
     pdf = os.path.join(tmp, "book.pdf")
     print("تنزيل", bid, meta.get("title"), n, "صفحة، البدء من", start, "(طبقة نص)" if meta.get("textLayer") else "(OCR)")
@@ -107,7 +112,8 @@ def ocr_book(bid):
     extracted = extract_pages(pdf, n) if meta.get("textLayer") else None
     if rescan:
         # الكتاب مكتمل لكن fixq بعده: أعد معالجة صفحات U+FFFD وحدها من طبقة النص
-        todo = [p for p in range(1, n + 1) if "\ufffd" in extracted[p - 1]]
+        bad = garbled if meta.get("forceocr") else (lambda t: "\ufffd" in t)
+        todo = [p for p in range(1, n + 1) if bad(extracted[p - 1])]
         if not todo:
             print(bid, "fixq: لا صفحات مشوهة"); return
         print(bid, "fixq: إعادة معالجة", len(todo), "صفحة مشوهة من", n)
@@ -126,7 +132,18 @@ def ocr_book(bid):
                 txt = extracted[p - 1]
                 # مقاطع بخطوط خاصة (كالآيات) تخرج حروفًا مشوهة U+FFFD في طبقة النص:
                 # fixq يعيد OCR للصفحة الموسومة ويأخذ الأصلح عربيًا
-                if meta.get("fixq") and ("\ufffd" in txt):
+                if meta.get("forceocr") and garbled(txt):
+                    # forceocr: طبقة النص مشوهة الربط (الحروف عربية فلا يكشفها عدّ الحروف): نص الصورة يحل محلها دائمًا
+                    prefix = os.path.join(tmp, "pg%06d" % p)
+                    subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                                   check=True, capture_output=True)
+                    img = prefix + ".png"
+                    r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
+                    os.remove(img)
+                    alt = (r.stdout or "").strip()
+                    if len(alt) > 0.5 * len(txt):
+                        txt = alt
+                elif meta.get("fixq") and ("\ufffd" in txt):
                     prefix = os.path.join(tmp, "pg%06d" % p)
                     subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
                                    check=True, capture_output=True)
@@ -202,6 +219,47 @@ def main():
                 print("== نتيجة", bid, "صفحة", pg, "(مطابقة:", "، ".join(found)[:200], ") ==")
                 print(txt[:2500])
         print("== grep:", bid, "—", hits, "صفحة مطابقة من", n)
+        return
+    if args[:1] == ["--export"]:
+        # تجميع نص الكتاب كاملًا في ملف واحد بعلامات الصفحات — لتسليم المراجع المحوّلة (تُرفع كمخرَج مهمة)
+        bid = args[1]
+        meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        n = int(meta["n"]); got = 0
+        out = open("export-%s.txt" % bid, "w", encoding="utf-8")
+        for pg in range(1, n + 1):
+            try:
+                url = api_get("prept=%s:%d" % (bid, pg))
+                r = urllib.request.Request(url, headers=UA)
+                txt = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
+            except Exception:
+                continue
+            got += 1
+            out.write("\n===== %s | صفحة %d =====\n" % (bid, pg))
+            out.write(txt)
+        out.close()
+        print("== export:", bid, "—", got, "صفحة من", n)
+        return
+    if args[:1] == ["--rmprep"]:
+        # حذف كتاب من مخزن prep الخاص (book.pdf + meta.json + صفحات النص) — بأمر المالك
+        bid = args[1]
+        meta = {}
+        try:
+            meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        except Exception:
+            pass
+        n = int(meta.get("n") or 0)
+        body = json.dumps({"prep": bid, "pages": n}).encode()
+        req = urllib.request.Request(SITE + "/api/r2put?prep=%s&pages=%d" % (bid, n), method="DELETE",
+                                     headers={"authorization": "Bearer " + oidc_token(), **UA})
+        urls = json.loads(urllib.request.urlopen(req, timeout=60).read())["urls"]
+        ok = 0
+        for k, u in urls.items():
+            try:
+                urllib.request.urlopen(urllib.request.Request(u, method="DELETE", headers=UA), timeout=60).read()
+                ok += 1
+            except Exception as e:
+                print("  تعذر حذف", k, e)
+        print("== rmprep:", bid, "— حُذف", ok, "من", len(urls))
         return
     if args[:1] == ["--one"]:
         ocr_book(args[1])

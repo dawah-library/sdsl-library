@@ -27,19 +27,24 @@ def main():
         if not iid or iid in seen:
             bad.append(f"معرّف مكرر أو فارغ: {iid!r}"); continue
         seen.add(iid)
-        for f in ("title", "author", "edition", "status", "bytes", "r2"):
+        epub = it.get("format") == "epub"  # نص رقمي بلا أصل مصور: لا يُطالب بحقل r2
+        for f in ("title", "author", "edition", "status", "bytes") + (() if epub else ("r2",)):
             if not it.get(f):
                 bad.append(f"{iid}: حقل ناقص {f}")
+        if epub:
+            continue
         if not r2.startswith("prep/") or not r2.endswith("/book.pdf"):
             bad.append(f"{iid}: موضع غير قياسي {r2}"); continue
         try:
             req = urllib.request.Request(f"{API}?prep={iid}", headers={"authorization": "Bearer " + oidc_token(), **UA})
             j = json.loads(urllib.request.urlopen(req, timeout=30).read())
             url = j.get("url", "")
-            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "lugha-guard"})
+            # التوقيع على رابط R2 مؤقت خاص بمنهج GET؛ طلب HEAD يكسر التوقيع (403)، فنطلب GET بنطاق بايت واحد
+            req = urllib.request.Request(url, headers={"User-Agent": "lugha-guard", "Range": "bytes=0-0"})
             r = urllib.request.urlopen(req, timeout=30)
-            size = int(r.headers.get("Content-Length") or 0)
-            if r.status != 200:
+            cr = r.headers.get("Content-Range") or ""
+            size = int(cr.split("/")[-1]) if "/" in cr else int(r.headers.get("Content-Length") or 0)
+            if r.status not in (200, 206):
                 bad.append(f"{iid}: الأصل غير متاح (HTTP {r.status})")
             elif it.get("bytes") and size != int(it["bytes"]):
                 bad.append(f"{iid}: تغيّر الحجم {it['bytes']} -> {size}")

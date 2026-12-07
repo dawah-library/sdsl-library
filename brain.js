@@ -45,5 +45,5 @@ const BRAIN = (() => {
     const t = f.t.value.trim(); if (t.length < 10) return toast("اكتب الدرس جملة واضحة");
     editL(o => o.items.push({ id: "m" + Date.now().toString(36), t: t.slice(0, 260), at: today(), on: true, by: "admin" }), "العقل المتعلم: درس من الإدارة");
   }, true);
-  return { view: q => page(q || {}) };
+  return { view: q => isAdmin() ? page(q || {}) : view('<p class="mut" style="padding:30px;text-align:center">هذه الصفحة خاصة بالإدارة.</p>') };
 })();
