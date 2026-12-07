@@ -5,7 +5,8 @@ const SHB = (() => {
   const load = async () => { try { const r = await fetch("data/shubuhat.json?t=" + Math.floor(Date.now() / 6e4)); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   const card = (x, d, byId) => {
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
-    const para = p => typeof p === "string" ? `<p>${esc(p)}</p>` : p && p.a ? `<p>${esc(p.t || "")} <a href="${esc(p.a)}"${/^https?:/.test(p.a) ? ' target="_blank" rel="noopener"' : ""}>${esc(p.l || host(p.a))}</a></p>` : "";
+    const lk = t => esc(t).replace(/(https?:\/\/[^\s)،؛]+?)(?=[.،؛]?(?:\s|\)|$))/g, (m, u) => `<a href="${u}" target="_blank" rel="noopener" dir="ltr">${u.replace(/^https?:\/\/(www\.)?/, "")}</a>`);
+    const para = p => typeof p === "string" ? `<p>${lk(p)}</p>` : p && p.a ? `<p>${esc(p.t || "")} <a href="${esc(p.a)}"${/^https?:/.test(p.a) ? ' target="_blank" rel="noopener"' : ""}>${esc(p.l || host(p.a))}</a></p>` : "";
     let folds = (x.folds || []).slice();
     if (!folds.length) {
       if (x.detail) folds.push({ t: "الرد التفصيلي", open: true, p: [{ t: "المادة كاملة في الموقع:", a: "#/book/" + x.detail + "/1", l: "اقرأ الرد التفصيلي" }] });
@@ -23,6 +24,7 @@ const SHB = (() => {
   };
   /* نص عادي منسَّق ومرتَّب للنسخ والمشاركة: الشبهة، الرد الموجز، المغالطات، الرد التفصيلي، التأصيل، طرق الرد، الروابط، ختام، ثبت المراجع، رابط البطاقة */
   const plain = x => {
+    if (x.share) return x.share;
     const pt = p => typeof p === "string" ? p : p && p.a ? ((p.t || "") + " " + (p.l ? p.l + " " : "") + (/^https?:/.test(p.a) ? p.a : "https://dawahlibrary.org/" + p.a)).trim() : "";
     const o = ["«" + x.q + "»", "", "الرد الموجز:", x.brief, ""];
     if ((x.flaws || []).length) { o.push("نقاط تكشف خطأ الشبهة ومغالطاتها:"); x.flaws.forEach((f, i) => o.push(toAr(i + 1) + ". " + (f.h ? f.h + (f.t ? ": " : "") : "") + (f.t || (f.h ? "" : f)))); o.push(""); }
