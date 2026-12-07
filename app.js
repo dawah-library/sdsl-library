@@ -761,6 +761,8 @@ async function sxAllRun(f,q,out,head,tok){
   if(!G)box.querySelectorAll("p[data-sn]:not([data-q])").forEach((el,k)=>{el.dataset.q=1;if(!io||(shown<=STEP&&k<10)){Q.push(el);pump()}else io.observe(el)});/* أول عشرة مقتطفات تُجلب فورًا ولو كانت القائمة تحت حد الشاشة */
   more.innerHTML=shown<list.length?`عُرض ${toAr(shown)} من ${toAr(list.length)} <button class="btn" type="button">المزيد</button>`:list.length>STEP?`انتهت النتائج (${toAr(list.length)})`:"";const bt=more.querySelector("button");if(bt)bt.onclick=add;if(io&&shown<list.length){io.unobserve(more);io.observe(more)}};
  add();
+ /* فهرس المقالات والفتاوى يُدمج في lib.books بعد ثوانٍ من الفتح المباشر: مواضعها تُرسم حين يكتمل (كانت تسقط من العدد إن سبقها البحث) */
+ if(all.some(h=>!h.b)&&lib.books.length<8000){let n=0;const iv=setInterval(()=>{if(tok!==SXTOK||++n>40)return clearInterval(iv);if(lib.books.length>=8000){clearInterval(iv);sxAllRun(f,q,out,head,tok)}},500)}
  out.querySelectorAll("[data-sxo]").forEach(el=>el.onchange=()=>{location.hash=link({[el.dataset.sxo]:el.type==="checkbox"?(el.checked?"1":""):el.value})});
  return true}
 async function vSearch(q){
