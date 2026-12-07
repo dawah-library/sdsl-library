@@ -6,7 +6,7 @@
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda f: open(os.path.join(ROOT, f), encoding="utf-8").read()
-IGNORE = {"about", "account", "admin", "contact", "pick", "tarjama"}  # صفحات إدارية أو مساعدة لا خدمات مستقلة
+IGNORE = {"about", "account", "admin", "uploads", "contact", "pick", "tarjama"}  # صفحات إدارية أو مساعدة لا خدمات مستقلة
 app, about, idx = rd("app.js"), rd("about.js"), rd("index.html")
 routes = set(r for c in re.findall(r'if\(((?:v==="[a-z]+"\|?\|?)+)\)\s*return\s+v[A-Z]', app) for r in re.findall(r'"([a-z]+)"', c)) | set(re.findall(r'href="#/([a-z]+)', idx))
 covered = set(" ".join(re.findall(r'\["[^"]+", "[^"]+", "([a-z ]+)"\]', about)).split())
