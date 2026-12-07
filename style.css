@@ -2933,3 +2933,6 @@ body:not(.rt-mushaf) .rd p.pv{text-align:var(--qa,justify);text-align-last:cente
 .sxfac summary{cursor:pointer}.sxbar{align-items:center;gap:14px}.sxbar select{width:auto;display:inline-block;margin-inline-start:6px}
 .sxsum b{color:var(--ink)}.sxg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--sf)}
 .sxg summary{cursor:pointer}.sxg .chips{margin-top:8px;max-height:220px;overflow:auto}
+
+/* تنزيل الكتب موقوف مؤقتًا (data/switches.json ← downloads): يُخفى زرّا التصدير والنسخة المصورة حتى يُفتح المفتاح */
+.nodl [data-act="exp"],.nodl [data-act="pdfdl"]{display:none!important}

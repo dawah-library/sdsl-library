@@ -65,6 +65,7 @@ const EXF = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-expp]"); if (!b) return; const f = b.closest("form"), o = EXF.presets[b.dataset.expp]; if (!f || !o) return;
   Object.entries(o).forEach(([k, v]) => { const el = f["x_" + k]; if (!el) return; if (el.type === "checkbox") el.checked = !!v; else el.value = v; }); toast("طُبّق قالب «" + o.n + "»"); });
 function expDlg() {
+  if (typeof dlAllowed === "function" && !dlAllowed()) { dlNo(); return; }
   const c = cur(); if (!c) return; const b = c.b, n = b.pages.length, ch = (b.toc || []).filter(t => t.p <= c.p).pop(), nx = ch ? (b.toc || []).find(t => t.p > ch.p && (t.l || 1) <= (ch.l || 1)) : null;
   const chA = ch ? ch.p : 1, chZ = nx ? nx.p - 1 : n, member = !!Auth.user;
   openDlg(`<h3>تصدير ${isArt(b) ? "المقال" : "الكتاب"}</h3>
@@ -86,6 +87,7 @@ function expDlg() {
     if (!ok) { sel.querySelectorAll("[data-tx]").forEach(o => o.remove()); const n = $("#extxn"); if (n) n.hidden = false; } else sel.value = "docx"; })();
 }
 async function expRun(f) {
+  if (typeof dlAllowed === "function" && !dlAllowed()) { dlNo(); return; }
   const c = cur(); if (!c) return; const b = c.b, n = b.pages.length, sc = f.sc.value;
   let a = c.p, z = c.p;
   if (sc === "ch") { const r = f.querySelector('input[value="ch"]'); a = +r.dataset.a; z = +r.dataset.z; }

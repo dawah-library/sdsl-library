@@ -971,7 +971,7 @@ async function pimgUrl(b,n){const k=b.id+"|"+n,c=PSIGN.get(k);if(c&&c.exp>Date.n
  const from=Math.max(1,n-2),r=await fetch(`/api/pages?b=${encodeURIComponent(b.id)}&from=${from}&n=12`,{headers:{Authorization:"Bearer "+(Auth.token||"")}});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||"تعذر تحميل الصفحة المصورة");const exp=Date.now()+(j.ttl-120)*1000;
  Object.entries(j.urls||{}).forEach(([p,u])=>PSIGN.set(b.id+"|"+p,{u,exp}));return(PSIGN.get(k)||{}).u}
-async function pdfDl(b){const r=await fetch(`/api/pages?b=${encodeURIComponent(b.id)}&n=1&pdf=1`,{headers:{Authorization:"Bearer "+(Auth.token||"")}});const j=await r.json();if(!r.ok)throw new Error(j.message);/* تنزيل مباشر للنسخة المصورة (PDF) لكل زائر: قرار المالك 73377350 */const a=document.createElement("a");a.href=j.pdf;a.download=b.id+".pdf";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();toast("بدأ تنزيل الكتاب المصور (PDF). "+(pubOf(b)?"الناشر: "+pubOf(b)+" • ":"")+"المؤلف: "+A(b.authorId).name)}
+async function pdfDl(b){if(!dlAllowed()){dlNo();return}const r=await fetch(`/api/pages?b=${encodeURIComponent(b.id)}&n=1&pdf=1`,{headers:{Authorization:"Bearer "+(Auth.token||"")}});const j=await r.json();if(!r.ok)throw new Error(j.message);/* تنزيل مباشر للنسخة المصورة (PDF) لكل زائر: قرار المالك 73377350 */const a=document.createElement("a");a.href=j.pdf;a.download=b.id+".pdf";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();toast("بدأ تنزيل الكتاب المصور (PDF). "+(pubOf(b)?"الناشر: "+pubOf(b)+" • ":"")+"المؤلف: "+A(b.authorId).name)}
 /* تكبير الصفحة المصورة وتصغيرها: أزرار، وقرص بإصبعين، وضغطتان متتاليتان، وسحب للتنقل داخل الصفحة المكبرة */
 function zoomify(box){const el=box.querySelector("img.pimg,canvas");if(!el)return;const wrap=document.createElement("div");wrap.className="zwrap";el.replaceWith(wrap);wrap.appendChild(el);
  let z=Math.min(4,Math.max(1,+S.pz||1));const bar=document.createElement("div");bar.className="zbar";bar.innerHTML='<button data-z="-" aria-label="تصغير الصفحة">−</button><span class="zv"></span><button data-z="+" aria-label="تكبير الصفحة">+</button><button data-z="0" aria-label="الحجم الأصلي">⟲</button>'+(el.tagName==="IMG"?'<button data-act="pfull" aria-label="عرض المصورة بملء الشاشة" title="ملء الشاشة: تصفح كل الصفحات">⤢</button>':"");wrap.before(bar);
@@ -1324,7 +1324,7 @@ async function renderTr(b,p){if(typeof TRX!=="undefined")return TRX.render(b,p)}
 async function dl(name,content,type){const blob=content instanceof Blob?content:new Blob(["﻿"+content],{type:type+";charset=utf-8"});
  try{const d=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(d){await d.save({filename:name,data:blob});return}}catch(e){return}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function expDlg(){const rb=$("#rb");if(!rb)return;const b=B(rb.dataset.id),p=+rb.dataset.p;
+function expDlg(){if(!dlAllowed()){dlNo();return}const rb=$("#rb");if(!rb)return;const b=B(rb.dataset.id),p=+rb.dataset.p;
  openDlg(`<h3>تصدير</h3><div class="row"><div><label>من صفحة</label><input id="ef" type="number" min="1" max="${b.pages.length}" value="${p}"></div><div><label>إلى صفحة</label><input id="et" type="number" min="1" max="${b.pages.length}" value="${Math.min(b.pages.length,p)}"></div></div>
  <label>الصيغة</label><select id="efm"><option value="txt">نص TXT</option><option value="html">صفحة HTML</option><option value="doc">وورد DOC</option><option value="pdf">PDF (طباعة)</option></select><label>خط النص</label>${fontSel("epf")}<label>مقاس الطباعة (لـ PDF وWord وHTML)</label><select id="epz"><option value="">افتراضي</option>${PRESS.map(p=>`<option value="${p[0]}">${p[0]}: ${p[1]}</option>`).join("")}</select><button class="btn p" id="ego" style="margin-top:10px">تصدير</button><p class="mut">الحد الأقصى 300 صفحة في المرة.</p>`);
  $("#ego").onclick=()=>{const f=Math.max(1,+$("#ef").value||1),t=Math.min(b.pages.length,+$("#et").value||f,f+299),fm=$("#efm").value,ps=b.pages.slice(f-1,t),au=A(b.authorId).name,foot=SITENAME+(CFG.siteUrl?" — "+CFG.siteUrl:"");
@@ -1724,7 +1724,12 @@ async function authSubmit(f,kind){const fd=new FormData(f),err=$("#aerr"),btn=f.
  catch(e){console.warn(e);err.textContent=authMsg(e,kind);err.scrollIntoView({block:"center",behavior:"smooth"})}finally{clearTimeout(slow);btn.disabled=false;btn.textContent=old}}
 
 /* ---------- اسأل المكتبة ---------- */
+/* تنزيل الكتب (تصدير ونسخة مصورة): موقوف مؤقتًا بقرار المالك 73409790؛ مفتاح واحد data/switches.json ← s.downloads=true يعيده. يسري على الجميع، والخادم يرفض pdf=1 ما دام المفتاح مغلقًا */
+let DLOK=false;document.documentElement.classList.add("nodl");
+const dlAllowed=()=>DLOK;
+const dlNo=()=>toast("تنزيل الكتب موقوف مؤقتًا. القراءة في الموقع متاحة.");
 let SWX=null;const swx=async()=>{if(SWX)return SWX;try{const r=await fetch("data/switches.json");SWX=r.ok?((await r.json()).s||{}):{}}catch(e){SWX={}}return SWX};
+swx().then(x=>{DLOK=x.downloads===true;if(DLOK)document.documentElement.classList.remove("nodl")}).catch(()=>{});
 const pausedNote=n=>`<div class="note warn" role="status">خدمة «${n}» متوقفة مؤقتًا، ونعمل على إعادتها قريبًا بإذن الله. يمكنك في هذه الأثناء استعمال <a href="#/search">البحث في نصوص المكتبة</a>.</div>`;
 const NAVDEF=[...document.querySelectorAll("header nav a")].map(a=>[a.getAttribute("href"),a.textContent]);
 function applyLabels(){const L=CAT.labels||{};if(L.col_dawah)COL.dawah=L.col_dawah;if(L.col_turath)COL.turath=L.col_turath;

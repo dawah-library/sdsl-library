@@ -6,6 +6,7 @@
 const crypto = require("crypto");
 const fs = require("../lib/fs"), path = require("path");
 let HID = null, HIDT = 0;
+function dlOn() { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/switches.json"), "utf8")).s.downloads === true; } catch (e) { return false; } }
 // معرّفات الكتب المخفية من الفهرس (تُخزَّن دقيقة واحدة)؛ تعذّر القراءة يُعامل كأن الكتاب مخفي (فشل مغلق)
 function hidden(b) {
   try {
@@ -53,6 +54,8 @@ module.exports = async (req, res) => {
     const u = await fetch(E("SUPABASE_URL") + "/auth/v1/user", { headers: { apikey: E("SUPABASE_ANON_KEY"), Authorization: "Bearer " + tok } });
     if (!u.ok) { if (hidden(b)) return out(401, { message: "انتهت الجلسة؛ سجّل الدخول من جديد." }); }
   }
+  // تنزيل الكتاب المصور موقوف مؤقتًا بقرار المالك 73409790: المفتاح data/switches.json ← s.downloads=true يعيده (صور الصفحات للقراءة غير متأثرة)
+  if (sp.get("pdf") && !dlOn()) return out(403, { message: "تنزيل الكتب موقوف مؤقتًا. القراءة في الموقع متاحة." });
   const from = Math.max(1, parseInt(sp.get("from") || "1", 10)), n = Math.min(tok ? 30 : 12, Math.max(1, parseInt(sp.get("n") || "10", 10)));
   const ttl = 3600, urls = {};
   for (let p = from; p < from + n; p++) urls[p] = presign(`books/${b}/p${String(p).padStart(4, "0")}.webp`, ttl);
