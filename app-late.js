@@ -312,7 +312,7 @@ async function pdfUpload(file,base,cfg,say,dir){dir=dir||"ocr-inbox";say=say||((
    else await GH.put(dir+"/"+base+".pdf",bytes,"رفع كتاب مصور: "+cfg.title);
    return "repo"}
 function cfg_dual_msg(fd){const t=fd.get("txtfile");return t&&t.size?"رُفع النص مع المصورة ككتاب واحد: يُنشأ خلال دقائق بلا تعرّف ضوئي، ثم يُدقَّق النص آليًا على صور الصفحات.":""}
-async function ghDrive(f,fd,link){const st=$("#pdfst"),btn=f.querySelector("button");
+async function ghDrive(f,fd,link){const st=$("#pdfst"),btn=f.querySelector("button");const setK="s"+Date.now().toString(36);
  if(!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)){st.textContent="الرابط ليس من Google Drive. الصق رابط مشاركة الملف (drive.google.com/file/d/…).";return}
  if(/\/folders\//.test(link)){st.textContent="هذا رابط مجلد. الصق رابط ملف PDF واحد.";return}
  const title=String(fd.get("title")||"").trim();if(!title){st.textContent="اكتب عنوان الكتاب في خانة العنوان أعلاه (مطلوب مع رابط Drive).";return}
@@ -321,6 +321,7 @@ async function ghDrive(f,fd,link){const st=$("#pdfst"),btn=f.querySelector("butt
   const tags=talaTags(fd);if(fd.get("tafrigh"))tags.push("tafrigh");if(fd.get("dwh"))tags.push("dawah-hist","dawah-intro");else if(fd.get("dwi"))tags.push("dawah-intro");fd.getAll("furqan").forEach(n=>tags.push("furqan:"+n));
   let au=String(fd.get("author")||"");if(au==="__new")au=String(fd.get("authornew")||"").trim();else if(au)au=A(au).name;
   const base="dv"+Date.now().toString(36),cfg={title,author:au||undefined,topic:fd.get("tid"),col:fd.get("col"),offset:+fd.get("off")||0,ocr:true};if(tags.length)cfg.tags=tags;
+  {const ck=contKey(fd),v0=+fd.get("vol")||0;volCfg(cfg,fd,0,ck,v0,0,1,setK);if(ck){cfg.cont=ck;if(v0)cfg.vol=v0}}
   st.textContent="جارٍ تسجيل الطلب…";
   // الرابط يُحفظ في الصندوق الخاص لا في المستودع العام (الملف قد يكون خاصًا بالأعضاء)
   const{error:ue}=await Auth.sb.storage.from("inbox").upload(base+".drive.txt",new Blob([link],{type:"text/plain"}),{contentType:"text/plain",upsert:true});if(ue)throw ue;
@@ -328,7 +329,8 @@ async function ghDrive(f,fd,link){const st=$("#pdfst"),btn=f.querySelector("butt
   await GH.put("drive-inbox/"+base+".ready","1","طلب جلب من Drive: "+title,null);
   st.innerHTML="✓ سُجّل الطلب: «"+esc(title)+"». يجلب الموقع الملف من Drive على خوادم GitHub، ثم يضيفه <b>مخفيًا</b> في مكانه ويبدأ تحويله إلى نص (قد يستغرق من دقائق إلى ساعة بحسب الحجم). إن لم يكن الرابط مشاركًا لأي شخص لديه الرابط فستصلك رسالة على تليجرام بالسبب.";f.reset()}
  catch(e){st.textContent=e.message||String(e)}finally{btn.disabled=false}}
-async function ghPdf(f){const fd=new FormData(f),files=fd.getAll("file").filter(x=>x&&x.size),st=$("#pdfst");if(!files.length){const dl=String(fd.get("drive")||"").trim();if(dl)return ghDrive(f,fd,dl);st.textContent="اختر ملف PDF أو الصق رابط Google Drive.";return}
+function volCfg(cfg,fd,i,ck,v0,vf,nf,setK){/* رقم المجلد وعدد المجلدات كحقول منظمة: بلا كتاب أصل يُنشأ «عمل» خاص (set) يُربط به لاحقًا بتأكيد الإدارة */const vs=+fd.get("vols")||0;if(vs>0&&vs<100)cfg.vols=vs;if(ck)return;const v=v0?v0+i:(nf>1?vf:0);if(v>0){cfg.set=setK;cfg.setTitle=cfg.title;cfg.vol=v}}
+async function ghPdf(f){const setK="s"+Date.now().toString(36),fd=new FormData(f),files=fd.getAll("file").filter(x=>x&&x.size),st=$("#pdfst");if(!files.length){const dl=String(fd.get("drive")||"").trim();if(dl)return ghDrive(f,fd,dl);st.textContent="اختر ملف PDF أو الصق رابط Google Drive.";return}
  const ck=contKey(fd),v0=+fd.get("vol")||0,vN=x=>volSplit(x.name.replace(/\.pdf$/i,"").split(/\s+-\s+/)[0])[1]||0;if(ck&&files.length>1&&!v0)files.sort((a,b)=>vN(a)-vN(b));
  const big=files.filter(x=>x.size>45*1048576);if(big.length){st.textContent="ملفات أكبر من 45 ميجابايت: "+big.map(x=>x.name).join("، ")+". ارفع كل واحد منها إلى Google Drive (أي شخص لديه الرابط) والصق رابطه في خانة «رابط Google Drive»، أو قسّمها.";return}
  const btn=f.querySelector("button");btn.disabled=true;const done=[],link=files.length===1?fd.get("book"):"";
@@ -338,6 +340,7 @@ async function ghPdf(f){const fd=new FormData(f),files=fd.getAll("file").filter(
    st.textContent=`جارٍ رفع ${files.length>1?"الكتاب "+toAr(i+1)+" من "+toAr(files.length)+": ":""}${nm}…`;
    const base="up"+Date.now().toString(36)+i,cfg={title:(files.length===1&&String(fd.get("title")||"").trim())||parts[0],author:author0||parts[1]||undefined,topic:fd.get("tid"),col:fd.get("col"),offset:+fd.get("off")||0,ocr:link?!!fd.get("ocr"):true};
    if(tags.length)cfg.tags=tags;if(link)cfg.book=link;
+   volCfg(cfg,fd,i,ck,v0,vN(file),files.length,setK);
    const tf=fd.get("txtfile");if(files.length===1&&tf&&tf.size){cfg.dual=true;cfg.ocr=false;await GH.put("ocr-inbox/"+base+".txt",new Uint8Array(await tf.arrayBuffer()),"نص كتاب مرفوع مع مصورته: "+cfg.title)}
    if(ck&&!link){cfg.cont=ck;const vv=v0?v0+i:vN(file);if(vv)cfg.vol=vv;if(!String(fd.get("title")||"").trim()||files.length>1)cfg.title="";delete cfg.author}
    const prep=!!fd.get("prep");await pdfUpload(file,base,cfg,t=>st.textContent=t,prep?"prep-inbox":undefined);done.push(cfg.cont?(cfg.vol?"المجلد "+toAr(cfg.vol):"المجلد التالي")+" من «"+((contWorks().find(w=>w.k===cfg.cont)||{}).t||"")+"»":cfg.title)}

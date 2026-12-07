@@ -1363,6 +1363,7 @@ def main():
             # مجلد من عمل متعدد المجلدات (من «الإدارة ← كتاب متعدد المجلدات»): سجل لكل مجلد يجمعها set
             vol = int(cfg.get("vol") or 1)
             entry.update({"set": cfg["set"], "setTitle": (cfg.get("setTitle") or title).strip(), "vol": vol})
+            if cfg.get("vols"): entry["vols"] = int(cfg["vols"])
             entry["title"] = entry["setTitle"] + " — ج " + str(vol)
             if cfg.get("source"): entry["source"] = cfg["source"]
         if not existing and isinstance(cfg.get("ed"), dict):  # طبعة من عمل قائم («طبعات الكتاب» في صفحة الكتاب)
