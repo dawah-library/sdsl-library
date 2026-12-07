@@ -102,6 +102,8 @@ def register(cat, cfg, bid, n):
         if cfg.get("set"):
             entry.update({"set": cfg["set"], "setTitle": (cfg.get("setTitle") or entry["title"]).strip(),
                           "vol": int(cfg.get("vol") or 1)})
+            if cfg.get("vols"):
+                entry["vols"] = int(cfg["vols"])
         entry["source"] = cfg.get("source") or "نسخة مصورة، النص قيد التحويل"
         cat["books"].append(entry)
     entry["pdf"] = "pdf/%s.pdf" % bid  # مؤقت حتى يرفعه r2-store إلى المخزن
