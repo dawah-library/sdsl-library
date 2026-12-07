@@ -87,6 +87,11 @@ def fetch_r2_meta(bid):
         print("  لا ميتا في R2:", e); return None
 
 
+def garbled(t):
+    """طبقة نص مشوهة ترميزيًا: U+FFFD أو أنماط خط ملتصق خاطئ الربط (اهلل/عىل/امللك)."""
+    return "\ufffd" in t or any(m in t for m in ("اهلل", "عىل", "اهلمة", "احلمد", "امللك"))
+
+
 def ocr_book(bid):
     meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
     rm = fetch_r2_meta(bid)
@@ -107,7 +112,8 @@ def ocr_book(bid):
     extracted = extract_pages(pdf, n) if meta.get("textLayer") else None
     if rescan:
         # الكتاب مكتمل لكن fixq بعده: أعد معالجة صفحات U+FFFD وحدها من طبقة النص
-        todo = [p for p in range(1, n + 1) if "\ufffd" in extracted[p - 1]]
+        bad = garbled if meta.get("forceocr") else (lambda t: "\ufffd" in t)
+        todo = [p for p in range(1, n + 1) if bad(extracted[p - 1])]
         if not todo:
             print(bid, "fixq: لا صفحات مشوهة"); return
         print(bid, "fixq: إعادة معالجة", len(todo), "صفحة مشوهة من", n)
@@ -126,7 +132,18 @@ def ocr_book(bid):
                 txt = extracted[p - 1]
                 # مقاطع بخطوط خاصة (كالآيات) تخرج حروفًا مشوهة U+FFFD في طبقة النص:
                 # fixq يعيد OCR للصفحة الموسومة ويأخذ الأصلح عربيًا
-                if meta.get("fixq") and ("\ufffd" in txt):
+                if meta.get("forceocr") and garbled(txt):
+                    # forceocr: طبقة النص مشوهة الربط (الحروف عربية فلا يكشفها عدّ الحروف): نص الصورة يحل محلها دائمًا
+                    prefix = os.path.join(tmp, "pg%06d" % p)
+                    subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                                   check=True, capture_output=True)
+                    img = prefix + ".png"
+                    r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4"], capture_output=True, text=True)
+                    os.remove(img)
+                    alt = (r.stdout or "").strip()
+                    if len(alt) > 0.5 * len(txt):
+                        txt = alt
+                elif meta.get("fixq") and ("\ufffd" in txt):
                     prefix = os.path.join(tmp, "pg%06d" % p)
                     subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
                                    check=True, capture_output=True)
