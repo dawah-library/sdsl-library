@@ -173,7 +173,9 @@ const SX = (() => {
   const PMAX = 120;  // أقصى عدد صيغ لجزء الكلمة (الأشيع أولًا)
   async function all(q, o = {}) {
     const D = await docs(); if (!D || !D.fx || !D.c) return null;  // فهرس قديم بلا القاموس الكامل: يرجع المتصفح إلى المسار السابق
-    const mo = o.mo || "", ts = mo === "part" ? [...new Set(SS.norm(q).replace(/[^ء-ي0-9a-z\s]/g, " ").split(/\s+/).filter(w => w.length >= 2))] : SS.terms(q);
+    const mo = o.mo || "", raw = [...new Set(SS.norm(q).replace(/[^ء-ي0-9a-z\s]/g, " ").split(/\s+/).filter(w => w.length >= 2))];
+    let ts = mo === "part" ? raw : SS.terms(q);
+    if (!ts.length && mo !== "part") ts = [...new Set(raw.map(w => { const v = w.replace(/^(و|ف)(?=ال)/, "").replace(/^(وال|فال|بال|كال|لل|ال)(?=..)/, ""); return v.length < 2 ? w : v; }))];  // كلمات السؤال كلها من الشائعة (مثل «كتب»): يُبحث عنها كما هي
     if (!ts.length) return { total: 0, hits: [], terms: [], forms: [] };
     const N = D.n || 1, AM = typeof ARMORPH !== "undefined" ? ARMORPH : null, notes = [];
     const lists = await Promise.all(ts.map(async t => {

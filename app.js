@@ -702,24 +702,27 @@ function didYouMean(books,q){const ws=norm(q).split(/\s+/).filter(x=>x.length>=4
 let SXR=null,SXTOK=0;
 const sxStem=w=>{const v=w.replace(/^(و|ف)(?=ال)/,"").replace(/^(وال|فال|بال|كال|لل|ال)(?=..)/,"");return[v,v.replace(/^[وفبلك](?=...)/,"")]};
 /* التحقق الحرفي للعبارة الكاملة والتشكيل: نصوص الصفحات المرشحة وحدها (لا المكتبة كلها)، بالتوازي، مع شريط تقدم */
-async function sxVerify(r,f,out,tok){
+const VCAP=600,VCAPX=200;/* التشكيل الحرفي يتحقق في نصوص كاملة لكلمات شائعة: حد أصغر *//* أقصى عدد كتب يُتحقق منها في المرة الأولى (الأنسب أولًا)، والباقي بزر «أكمل التحقق» */
+async function sxVerify(r,f,out,tok,pre){
  const ex=f.ex==="1",P=ex?(s=>s):(s=>norm(s)),n=(ex?f.q.trim():norm(f.q).trim()).replace(/\s+/g," "),w=n.split(" ").filter(Boolean);
  const ok=t=>{const x=P(plain(t)).replace(/\s+/g," ");return f.mode==="phrase"?x.includes(n):f.mode==="any"?w.some(k=>x.includes(k)):w.every(k=>x.includes(k))};
- const by=new Map();r.hits.forEach(h=>{(by.get(h.id)||by.set(h.id,[]).get(h.id)).push(h)});const ids=[...by.keys()],keep=[];let done=0,i=0;
+ const by=new Map(),best=new Map();r.hits.forEach(h=>{const b=B(h.id);if(pre&&!pre(b))return;(by.get(h.id)||by.set(h.id,[]).get(h.id)).push(h);best.set(h.id,Math.max(best.get(h.id)||0,h.s))});
+ const all=[...by.keys()].sort((a,b)=>best.get(b)-best.get(a)),ids=f.vall==="1"?all:all.slice(0,f.ex==="1"?VCAPX:VCAP),keep=[],fail=[];let done=0,i=0;
  const step=async()=>{while(i<ids.length){if(tok!==SXTOK)return;const id=ids[i++],hs=by.get(id);let b=null;try{b=await SX.pagesOf(id,hs.map(h=>h.p))}catch(e){try{b=await loadBook(id)}catch(e2){}}
-  if(b&&b.pages)hs.forEach(h=>{const t=b.pages[h.p-1];if(t&&ok(t))keep.push(h)});done++;if(tok===SXTOK&&(done%4===0||done===ids.length))progress(out,done,ids.length,`مرشحو الفهرس ${toAr(r.hits.length)} موضعًا؛ جارٍ التحقق ${f.mode==="phrase"?"من العبارة كاملة":"من التشكيل حرفيًّا"} في نصوصها`)}};
+  if(b&&b.pages)hs.forEach(h=>{const t=b.pages[h.p-1];if(t&&ok(t))keep.push(h)});else fail.push(id);done++;if(tok===SXTOK&&(done%4===0||done===ids.length))progress(out,done,ids.length,`مرشحو الفهرس ${toAr(r.hits.length)} موضعًا؛ جارٍ التحقق ${f.mode==="phrase"?"من العبارة كاملة":"من التشكيل حرفيًّا"} في نصوصها`)}};
  if(ids.length)progress(out,0,ids.length,"جارٍ التحقق في نصوص المواضع المرشحة");
- await Promise.all([...Array(6)].map(step));if(tok!==SXTOK)return null;
- return{...r,total:keep.length,hits:keep}}
+ await Promise.all([...Array(8)].map(step));if(tok!==SXTOK)return null;
+ if(fail.length)console.warn("sxVerify تعذر:",fail.length,fail.slice(0,5));return{...r,total:keep.length,hits:keep,vfail:fail.length,vcut:all.length>ids.length?all.length-ids.length:0}}
 async function sxAllRun(f,q,out,head,tok){
  const vmode=f.mode==="phrase"||f.ex==="1";/* العبارة الكاملة والتشكيل الحرفي: المرشحون من الفهرس فورًا ثم التحقق من نصوص صفحاتهم وحدها */
  if(f.scope==="meta"||q.full==="1"||(vmode&&f.mo))return false;
  if(typeof SX==="undefined"&&typeof MODS!=="undefined"){if(MODS.one)await MODS.one("askx.js");else MODS.start();for(let i=0;i<40&&typeof SX==="undefined";i++)await new Promise(r=>setTimeout(r,100))}
  if(typeof SX==="undefined"||!SX.all)return false;
- const key=[f.mode,f.mo,f.ex,f.ex==="1"?f.q.trim():norm(f.q).trim()].join("|"),t0=performance.now();let R=SXR&&SXR.key===key?SXR:null;
+ const key=[f.mode,f.mo,f.ex,f.ex==="1"?f.q.trim():norm(f.q).trim()].concat(vmode?[f.c,f.a,f.t,f.k,f.kd,f.cy,f.b,f.vall]:[]).join("|"),t0=performance.now();let R=SXR&&SXR.key===key?SXR:null;
  if(!R){let r;try{r=await SX.all(f.q,{mode:f.mode==="any"?"any":"all",mo:f.mo})}catch(e){r=null}if(!r)return false;const ms=Math.round(performance.now()-t0);
-  if(vmode){r=await sxVerify(r,f,out,tok);if(!r)return true}R=SXR={key,...r,ms,vms:Math.round(performance.now()-t0)}}
- for(let i=0;i<60&&lib.books.length<8000&&R.hits.some(h=>!B(h.id));i++)await new Promise(r=>setTimeout(r,100));/* فهرس المقالات يُدمج متأخرًا عند الفتح المباشر */
+  if(vmode){for(let i=0;i<30&&lib.books.length<8000&&r.hits.slice(0,300).some(h=>!B(h.id));i++)await new Promise(z=>setTimeout(z,100));const cy0=b=>typeof ARMORPH!=="undefined"?ARMORPH.century(A(b.authorId).died):0;
+   r=await sxVerify(r,f,out,tok,b=>b&&!b.hidden&&!b.demo&&(!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!f.cy||cy0(b)===+f.cy)&&(!f.b||b.id===f.b||b.set===f.b));if(!r)return true}R=SXR={key,...r,ms,vms:vmode?Math.round(performance.now()-t0):0}}
+ for(let i=0;i<30&&lib.books.length<8000&&R.hits.slice(0,300).some(h=>!B(h.id));i++)await new Promise(r=>setTimeout(r,100));/* فهرس المقالات يُدمج متأخرًا عند الفتح المباشر */
  if(tok!==SXTOK)return true;
  const cy=b=>typeof ARMORPH!=="undefined"?ARMORPH.century(A(b.authorId).died):0;
  const pass=(b,skip)=>b&&!b.hidden&&!b.demo&&(skip==="c"||!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(skip==="cy"||!f.cy||cy(b)===+f.cy)&&(skip==="b"||!f.b||b.id===f.b||b.set===f.b);
@@ -748,20 +751,20 @@ async function sxAllRun(f,q,out,head,tok){
  const grp=()=>{const m=new Map();H.forEach(h=>{const k=wk(h);(m.get(k)||m.set(k,[]).get(k)).push(h)});return[...m]};
  const G=f.gb==="1"?grp():null,list=G||H,STEP=G?30:40;
  const bkRow=([k,hs])=>`<details class="sxg"><summary><b>${esc(wtitle(k))}</b> <span class="mut">${esc(A(hs[0].b.authorId).name)} • ${toAr(hs.length)} موضعًا</span></summary><div class="chips">${hs.slice().sort((x,y)=>x.c-y.c).slice(0,300).map(h=>`<a class="chip" href="#/book/${encodeURIComponent(h.id)}/${h.p}?h=${encodeURIComponent(f.q)}">${esc((h.b.vol?"ج"+toAr(h.b.vol)+" ":"")+(PL(h.b,h.p-1)||"ص "+toAr(h.p)))}</a>`).join("")}${hs.length>300?`<a class="chip" href="${link({b:k,gb:""})}">كل المواضع…</a>`:""}</div></details>`;
- out.innerHTML=`<p class="mut sxsum" role="status"><b>${toAr(H.length)}</b> موضعًا في <b>${toAr(books.length)}</b> ${books.length>10?"كتابًا ومقالًا":"كتب ومقالات"}${H.length!==all.length?` (من ${toAr(all.length)} في المكتبة كلها)`:""} • ${toAr(R.ms)} م.ث${R.vms&&R.vms!==R.ms?` (والتحقق الحرفي ${toAr((R.vms/1000).toFixed(1))} ث)`:""}${R.terms.length?` • ${f.mo==="root"?"الجذور":f.mo==="stem"?"الجذوع":"الكلمات"}: ${R.terms.map(esc).join("، ")}`:""}</p>${(R.notes||[]).length?`<p class="mut">جزء الكلمة: ${R.notes.map(esc).join("؛ ")}</p>`:""}${head()}${H.length?fac:""}
+ out.innerHTML=`<p class="mut sxsum" role="status"><b>${toAr(H.length)}</b> موضعًا في <b>${toAr(books.length)}</b> ${books.length>10?"كتابًا ومقالًا":"كتب ومقالات"}${H.length!==all.length?` (من ${toAr(all.length)} في المكتبة كلها)`:""} • ${toAr(R.ms)} م.ث${R.vms?` (والتحقق الحرفي ${toAr((R.vms/1000).toFixed(1))} ث)`:""}${R.terms.length?` • ${f.mo==="root"?"الجذور":f.mo==="stem"?"الجذوع":"الكلمات"}: ${R.terms.map(esc).join("، ")}`:""}</p>${R.vcut?`<p class="note">تُحقِّق من أنسب ${toAr(f.ex==="1"?VCAPX:VCAP)} مجلد ومقال، وبقي ${toAr(R.vcut)} فيها مواضع مرشحة: <a href="${link({vall:"1"})}">أكمل التحقق فيها كلها (أبطأ)</a> أو ضيّق بالقسم أو المؤلف.</p>`:""}${(R.notes||[]).length?`<p class="mut">جزء الكلمة: ${R.notes.map(esc).join("؛ ")}</p>`:""}${head()}${H.length?fac:""}
   ${H.length?`<p class="note">تريد خلاصة موثقة؟ <a href="#/ask?q=${encodeURIComponent(f.q)}">اسأل المكتبة عن «${esc(f.q)}»</a> • ${f.mo!=="part"?`<a href="${link({mo:"part"})}">البحث بجزء الكلمة</a>`:""}</p>`:`<div class="note">لا توجد مواضع تجمع هذه الكلمات. ${(()=>{const d=didYouMean(lib.books,f.q);return d?`هل تقصد <a href="#/search?q=${encodeURIComponent(d)}">«${esc(d)}»</a>؟ `:""})()}جرّب «أي كلمة» أو <a href="${link({mo:"stem"})}">الكلمة ومشتقاتها</a> أو <a href="${link({mo:"part"})}">جزء الكلمة</a>.</div>`}
   <div id="sxl"></div><div id="sxmore" class="mut" style="text-align:center;padding:12px"></div>`;
  const box=out.querySelector("#sxl"),more=out.querySelector("#sxmore");let shown=0,busy=0;const Q=[];
  const pump=()=>{while(busy<6&&Q.length){const el=Q.shift();busy++;SX.pagesOf(el.dataset.sn,[+el.dataset.pg]).catch(()=>loadBook(el.dataset.sn)).then(b=>{const t=b&&b.pages&&b.pages[+el.dataset.pg-1];el.innerHTML=t?snip(t):"";el.classList.remove("mut")}).catch(()=>{el.textContent=""}).finally(()=>{busy--;pump()})}};
  const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);if(e.target===more)return add();Q.push(e.target);pump()}),{rootMargin:"400px"}):null;
  const add=()=>{if(tok!==SXTOK)return;const part=list.slice(shown,shown+STEP);shown+=part.length;box.insertAdjacentHTML("beforeend",part.map(G?bkRow:row).join(""));
-  if(!G)box.querySelectorAll("p[data-sn]:not([data-q])").forEach(el=>{el.dataset.q=1;io?io.observe(el):(Q.push(el),pump())});
+  if(!G)box.querySelectorAll("p[data-sn]:not([data-q])").forEach((el,k)=>{el.dataset.q=1;if(!io||(shown<=STEP&&k<10)){Q.push(el);pump()}else io.observe(el)});/* أول عشرة مقتطفات تُجلب فورًا ولو كانت القائمة تحت حد الشاشة */
   more.innerHTML=shown<list.length?`عُرض ${toAr(shown)} من ${toAr(list.length)} <button class="btn" type="button">المزيد</button>`:list.length>STEP?`انتهت النتائج (${toAr(list.length)})`:"";const bt=more.querySelector("button");if(bt)bt.onclick=add;if(io&&shown<list.length){io.unobserve(more);io.observe(more)}};
  add();
  out.querySelectorAll("[data-sxo]").forEach(el=>el.onchange=()=>{location.hash=link({[el.dataset.sxo]:el.type==="checkbox"?(el.checked?"1":""):el.value})});
  return true}
 async function vSearch(q){
- const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:"",b:q.b||"",so:q.so||"",gb:q.gb||""};
+ const f={q:q.q||"",mode:q.mode||"all",scope:q.scope||"all",a:q.a||"",t:q.t||"",ex:q.ex||"",big:q.big||"",c:q.c||"",k:q.k||"",mo:q.mo||"",cy:q.cy||"",kd:KINDS[q.kd||""]?q.kd:"",b:q.b||"",so:q.so||"",gb:q.gb||"",vall:q.vall||""};
  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
  const so=(v,l,c)=>`<option value="${v}"${c===v?" selected":""}>${l}</option>`;
  view(`<h2>البحث</h2><form data-form="search"><input name="q" type="search" value="${esc(f.q)}" placeholder="اكتب كلمة أو عبارة (اختصار: /)" aria-label="كلمات البحث">
