@@ -18,7 +18,7 @@ UA = {"User-Agent": "prep-fix"}
 def oidc_token():
     tok = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
     url = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL")
-    r = urllib.request.Request(url + "&audience=r2put", headers={"authorization": "Bearer " + tok})
+    r = urllib.request.Request(url + "&audience=sdsl-library", headers={"authorization": "Bearer " + tok})
     return json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
 
 
