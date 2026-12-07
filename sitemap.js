@@ -121,18 +121,17 @@ const SMAP = (() => {
 .smp-gh span{font-size:.8rem;opacity:.92}
 .smp-gh em{margin-inline-start:auto;font-style:normal;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8rem}
 .smp-l{list-style:none;margin:0;padding:6px 0 0;position:relative}
-.smp-l:before{content:"";position:absolute;inset-block:14px 14px;inset-inline-start:21px;width:3px;background:var(--gc);opacity:.35;border-radius:3px}
+.smp-l:before{content:"";position:absolute;inset-block:14px 14px;inset-inline-start:15px;width:3px;background:var(--gc);opacity:.35;border-radius:3px}
 .smp-l li{position:relative;margin:0}
-.smp-l a{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 6px;border-radius:12px;text-decoration:none;color:inherit;min-height:44px}
-.smp-l a:hover,.smp-l a:focus{background:rgba(0,0,0,.045)}
-.smp-l a:before{content:"";flex:none;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--gc);margin-inline:8px 2px;z-index:1}
+.smp-l a{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 8px;margin:6px 0;border-radius:14px;background:var(--card,#fff);border-inline-end:4px solid var(--gc);box-shadow:0 1px 5px rgba(0,0,0,.07);text-decoration:none;color:inherit;min-height:44px}
+.smp-l a:hover,.smp-l a:focus{box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.smp-l a:before{content:attr(data-n);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gc);color:#fff;font-weight:700;font-size:.85rem;margin-inline:0 2px;z-index:1}
 .smp-l a div{flex:1;min-width:0}
 .smp-l a b{display:block;font-size:.98rem}
 .smp-l a span{display:block;font-size:.8rem;opacity:.72;line-height:1.6}
 .smp-l a em{flex:none;font-style:normal;font-size:.8rem;font-weight:700;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparent);border-radius:99px;padding:2px 9px}
 .smp-new .smp-gh{background:#5b6670}
 .smp-foot{margin:18px 4px 0;font-size:.82rem;opacity:.75;line-height:1.9;text-align:center}
-@media (prefers-color-scheme:dark){.smp-l a:before{background:#1a1f1d}}
 `;
     document.head.appendChild(s);
   }
@@ -154,7 +153,7 @@ const SMAP = (() => {
     const nPages = BOOKS().filter(b => vis(b)).reduce((s, b) => s + (b.n || 0), 0);
     const nums = [[cnt.dawah + cnt.turath, "كتاب"], [cnt.arts + cnt.fatwas, "مقال وفتوى"], [cnt.authors, "مؤلف"]].filter(x => x[0] > 0);
     const gs = GROUPS.map(g => Object.assign({}, g)), ex = extra();
-    const row = ([r, n, d, c]) => `<li><a href="#/${esc(r)}"><div><b>${esc(n)}</b>${d ? `<span>${esc(d)}</span>` : ""}</div>${c && cnt[c] > 0 ? `<em>${num(cnt[c])}</em>` : ""}</a></li>`;
+    const row = ([r, n, d, c], i) => `<li><a data-n="${num(i + 1)}" href="#/${esc(r)}"><div><b>${esc(n)}</b>${d ? `<span>${esc(d)}</span>` : ""}</div>${c && cnt[c] > 0 ? `<em>${num(cnt[c])}</em>` : ""}</a></li>`;
     const grp = g => `<section class="smp-g" id="smp-${g.k}" style="--gc:${g.c}"><div class="smp-gh"><i>${g.i}</i><div><b>${esc(g.t)}</b><span>${esc(g.d)}</span></div><em>${num(g.p.length)}</em></div><ul class="smp-l">${g.p.map(row).join("")}</ul></section>`;
     const exg = ex.length ? `<section class="smp-g smp-new" id="smp-new" style="--gc:#5b6670"><div class="smp-gh"><i>✨</i><div><b>جديد الموقع</b><span>خدمات أُضيفت حديثًا وتُصنَّف قريبًا</span></div><em>${num(ex.length)}</em></div><ul class="smp-l">${ex.map(row).join("")}</ul></section>` : "";
     const total = gs.reduce((s, g) => s + g.p.length, 0) + ex.length;
