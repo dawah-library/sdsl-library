@@ -229,6 +229,9 @@
 /sharh.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/shubuhat.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /side.js
   Cache-Control: public, max-age=60, must-revalidate
 
