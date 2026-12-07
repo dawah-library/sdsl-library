@@ -104,7 +104,7 @@ def ocr_book(bid):
     reocr = start > n and not rescan and bool(meta.get("reocr"))
     if start > n and not rescan and not reocr:
         print(bid, "مكتمل سلفًا"); return
-    url = api_get("prep=" + bid)
+    url = api_get(("pdf=" if meta.get("sitepdf") else "prep=") + bid)  # sitepdf: كتاب مصور مسجل في الموقع (books/<id>/book.pdf) مخفيًا
     tmp = tempfile.mkdtemp()
     pdf = os.path.join(tmp, "book.pdf")
     print("تنزيل", bid, meta.get("title"), n, "صفحة، البدء من", start, "(طبقة نص)" if meta.get("textLayer") else "(OCR)")
