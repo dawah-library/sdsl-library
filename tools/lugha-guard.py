@@ -27,9 +27,12 @@ def main():
         if not iid or iid in seen:
             bad.append(f"معرّف مكرر أو فارغ: {iid!r}"); continue
         seen.add(iid)
-        for f in ("title", "author", "edition", "status", "bytes", "r2"):
+        epub = it.get("format") == "epub"  # نص رقمي بلا أصل مصور: لا يُطالب بحقل r2
+        for f in ("title", "author", "edition", "status", "bytes") + (() if epub else ("r2",)):
             if not it.get(f):
                 bad.append(f"{iid}: حقل ناقص {f}")
+        if epub:
+            continue
         if not r2.startswith("prep/") or not r2.endswith("/book.pdf"):
             bad.append(f"{iid}: موضع غير قياسي {r2}"); continue
         try:
