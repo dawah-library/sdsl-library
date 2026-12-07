@@ -1,5 +1,6 @@
--- فحص للقراءة فقط: حالة RLS وسياسات الجداول العامة
-select c.relname as tbl, c.relrowsecurity as rls,
- coalesce((select string_agg(p.cmd||':'||array_to_string(p.roles,'/')||':'||coalesce(left(p.qual,70),'-')||'|'||coalesce(left(p.with_check,50),'-'), ' ## ' order by p.cmd) from pg_policies p where p.schemaname='public' and p.tablename=c.relname),'(بلا سياسة)') as pol,
- (select string_agg(distinct g.grantee||'.'||g.privilege_type, ',') from information_schema.role_table_grants g where g.table_schema='public' and g.table_name=c.relname and g.grantee in ('anon','authenticated') and g.privilege_type in ('INSERT','UPDATE','DELETE')) as w
-from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' order by c.relrowsecurity, c.relname;
+-- read-only: risky spots only (compact). n_rls_off: tables without RLS; open_w: write policies open to anon/public with qual true or null
+select (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity) as rls_off_n,
+ (select string_agg(c.relname,',') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity) as rls_off,
+ (select string_agg(tablename||'.'||cmd||'.'||array_to_string(roles,'/'),',') from pg_policies where schemaname='public' and cmd in ('INSERT','UPDATE','DELETE','ALL') and (roles && array['anon','public']::name[]) ) as anon_write_pol,
+ (select string_agg(tablename||'.'||cmd,',') from pg_policies where schemaname='public' and cmd in ('INSERT','UPDATE','DELETE','ALL') and coalesce(qual,'true') in ('true','(true)') and coalesce(with_check,'true') in ('true','(true)')) as open_write_pol,
+ (select string_agg(tablename||'.'||policyname,',') from pg_policies where schemaname='public' and cmd in ('SELECT','ALL') and qual in ('true','(true)') and (roles && array['anon','public']::name[])) as anon_read_all;
