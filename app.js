@@ -7,6 +7,13 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const SS=window.SDSLSearch,strip=SS.strip,norm=SS.norm,plain=SS.plain;
 try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("ios-browser")}catch(e){}
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* حجم الخط للفتاوى وشبهات وردود: أ− / أ+ ويُحفظ لكل مستخدم (إعدادات الحساب إن وُجد وإلا الجهاز) */
+const FZ={min:.85,max:1.6,step:.1,get(){let v=+((typeof S!=="undefined"&&S&&S.fzr)||ls.get("fzr",1));return v>=this.min-.001&&v<=this.max+.001?v:1},
+ apply(v){document.documentElement.style.setProperty("--fzs",String(v==null?this.get():v))},
+ set(v){v=Math.round(Math.min(this.max,Math.max(this.min,v))*100)/100;ls.set("fzr",v);try{if(typeof S!=="undefined"&&S){S.fzr=v;if(typeof saveS==="function")saveS()}}catch(e){}this.apply(v);document.querySelectorAll(".fzc .fzv").forEach(x=>x.textContent=Math.round(v*100)+"%")},
+ html(){const v=this.get();return`<div class="fzc" role="group" aria-label="حجم الخط"><span>حجم الخط</span><button type="button" data-fz="-" aria-label="تصغير الخط">أ−</button><button type="button" class="fzv" data-fz="0" aria-label="إرجاع الحجم الأصلي">${Math.round(v*100)}%</button><button type="button" data-fz="+" aria-label="تكبير الخط">أ+</button></div>`}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fz]");if(!b)return;e.preventDefault();const k=b.dataset.fz;FZ.set(k==="0"?1:FZ.get()+(k==="+"?FZ.step:-FZ.step))});
+try{FZ.apply()}catch(e){}
 /* الأداء (٧ ديسمبر ٢٠٢٦): في سفاري الآيفون قد لا يستجيب indexedDB.open أبدًا (عطل WebKit معروف) فكان الإقلاع يتوقف على «جارٍ تحميل المكتبة»؛ صار لفتحه سقف ٢٫٥ث ثم يُرجَع إلى localStorage */
 const DB={open(){if(DB.bad)return Promise.reject(new Error("idb-off"));return new Promise((res,rej)=>{let done=0;const to=setTimeout(()=>{if(!done){done=1;DB.bad=true/* بقية الجلسة على localStorage بلا انتظار */;rej(new Error("idb-timeout"))}},2500);try{const r=indexedDB.open("sdsl",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{clearTimeout(to);if(done){try{r.result.close()}catch(e){}return}done=1;res(r.result)};r.onerror=()=>{clearTimeout(to);if(!done){done=1;rej(r.error)}}}catch(e){clearTimeout(to);done=1;rej(e)}})},
  async get(k){try{const d=await this.open();return await new Promise(r=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)})}catch(e){return ls.get("db_"+k)}},
@@ -1269,7 +1276,7 @@ async function vBook(id,p,h){
  document.body.classList.toggle("reading-full",!!S.full);rfUi();setProg(b,p);
  if(scroll){scrWire(b);if(p>1&&!same){const s0=$(`.spg[data-p="${p}"]`);if(s0){const y=s0.getBoundingClientRect().top+scrollY-(S.full?8:96);scrollTo(0,y)}}}
  if(pv!=="text")renderPdf(b,p);if(S.tr)renderTr(b,p);
- paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);
+ paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);if(art&&fatwa&&["a1","a2","a3","a4","a5","a6"].includes(b.authorId)&&window.MODS&&MODS.one)MODS.one("app-late.js").then(()=>MODS.one("fatwa.js")).then(()=>{if(typeof FATW!=="undefined"&&parse().p[1]===b.id)FATW.mount(b,p)});
  if(h&&!scroll)setTimeout(()=>{const rb=$("#rb");if(!rb||rb.dataset.id!==id)return;const hit=rb.querySelector(".w.hit");if(hit){hit.scrollIntoView({block:"center"});return}if(!rb.querySelector(".w.hit")&&!$("#hmiss")){const n0=document.createElement("p");n0.id="hmiss";n0.className="note";n0.textContent="تعذّر إيجاد المقتطف المحال إليه في هذه الصفحة؛ ربما تغيّر موضعه بتغيّر الطبعة أو بتصحيح النص.";rb.parentElement.insertBefore(n0,rb)}},150);if(typeof READLOG!=="undefined")READLOG.track(B(id),p);if(typeof RDASH!=="undefined")RDASH.page(B(id),p);if(typeof GRP!=="undefined")GRP.onPage(B(id),p);
  if(TTS.cont){TTS.cont=false;setTimeout(()=>TTS.next(),400)}else if(TTS.on&&!same)TTS.stop();
  if(same){const pp=$("#paper");if(pp){const y=pp.getBoundingClientRect().top+window.scrollY-(S.full?8:110);if(window.scrollY>y)window.scrollTo(0,y)}}
