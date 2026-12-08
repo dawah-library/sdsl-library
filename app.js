@@ -1276,7 +1276,7 @@ async function vBook(id,p,h){
  document.body.classList.toggle("reading-full",!!S.full);rfUi();setProg(b,p);
  if(scroll){scrWire(b);if(p>1&&!same){const s0=$(`.spg[data-p="${p}"]`);if(s0){const y=s0.getBoundingClientRect().top+scrollY-(S.full?8:96);scrollTo(0,y)}}}
  if(pv!=="text")renderPdf(b,p);if(S.tr)renderTr(b,p);
- paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);if(art&&fatwa&&["a1","a2","a3","a4","a5","a6"].includes(b.authorId)&&window.MODS&&MODS.one)MODS.one("app-late.js").then(()=>MODS.one("fatwa.js")).then(()=>{if(typeof FATW!=="undefined"&&parse().p[1]===b.id)FATW.mount(b,p)});
+ paintMark();$$(".rd[data-id]").forEach(r=>paintNotes(r));Mine.touch(id,p);if(art&&fatwa&&window.MODS&&MODS.one)MODS.one("app-late.js").then(()=>MODS.one("fatwa.js")).then(()=>{if(typeof FATW!=="undefined"&&parse().p[1]===b.id)FATW.mount(b,p)});
  if(h&&!scroll)setTimeout(()=>{const rb=$("#rb");if(!rb||rb.dataset.id!==id)return;const hit=rb.querySelector(".w.hit");if(hit){hit.scrollIntoView({block:"center"});return}if(!rb.querySelector(".w.hit")&&!$("#hmiss")){const n0=document.createElement("p");n0.id="hmiss";n0.className="note";n0.textContent="تعذّر إيجاد المقتطف المحال إليه في هذه الصفحة؛ ربما تغيّر موضعه بتغيّر الطبعة أو بتصحيح النص.";rb.parentElement.insertBefore(n0,rb)}},150);if(typeof READLOG!=="undefined")READLOG.track(B(id),p);if(typeof RDASH!=="undefined")RDASH.page(B(id),p);if(typeof GRP!=="undefined")GRP.onPage(B(id),p);
  if(TTS.cont){TTS.cont=false;setTimeout(()=>TTS.next(),400)}else if(TTS.on&&!same)TTS.stop();
  if(same){const pp=$("#paper");if(pp){const y=pp.getBoundingClientRect().top+window.scrollY-(S.full?8:110);if(window.scrollY>y)window.scrollTo(0,y)}}
