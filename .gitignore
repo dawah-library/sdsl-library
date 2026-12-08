@@ -16,3 +16,7 @@ prep-inbox/*.pdf
 _t*.html
 watched/
 dist/
+
+# تقارير الإشعارات تُنتَج في كل تشغيل ولا تُلتزم (وإلا أُعيد إرسال القديم)
+.tio-batch-report.txt
+.tio-report.txt
