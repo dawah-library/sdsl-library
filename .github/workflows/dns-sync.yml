@@ -34,7 +34,8 @@ jobs:
           fi
           jq -c '.[]' tools/dns-extra.json | while read -r rec; do
             nm=$(echo "$rec" | jq -r .name); ty=$(echo "$rec" | jq -r .type); ct=$(echo "$rec" | jq -r .content)
-            cur=$(curl -s "$CF/zones/$z/dns_records?name=$nm.dawahlibrary.org&type=$ty" -H "$H")
+            fq="$nm.dawahlibrary.org"; [ "$nm" = "@" ] && fq="dawahlibrary.org"
+            cur=$(curl -s "$CF/zones/$z/dns_records?name=$fq&type=$ty" -H "$H")
             same=$(echo "$cur" | jq --arg c "$ct" '[.result[]|select((.content|gsub("^\"|\"$";""))==$c)]|length')
             if [ "$same" = 0 ]; then
               case "$nm" in resend._domainkey.*) for id in $(echo "$cur" | jq -r '.result[].id'); do curl -s -X DELETE "$CF/zones/$z/dns_records/$id" -H "$H" | jq -r '"::notice::حذف القديم: \(.success)"'; done;; esac
