@@ -134,12 +134,13 @@ def gate(task=None):
     base = base_usage(); bt = base.get(task, 0); bsum = sum(v for k, v in base.items() if k != "_keys")
     rt = routing(); borrowed = 0
     left_t = quota - bt; left_total = total - bsum  # ما بقي بعد استهلاك التشغيلات السابقة اليوم
-    if left_t <= 0 and rt.get("redistribute", True) and time.gmtime().tm_hour >= int(rt.get("borrow_after_utc", 18)):
+    prio = pol.get("priority_tasks") or []
+    if left_t <= 0 and rt.get("redistribute", True) and (task in prio or time.gmtime().tm_hour >= int(rt.get("borrow_after_utc", 18))):
         # إعادة توزيع: يقترض غير المستخدم من حصص المهام الأخرى بعد نافذتها، بالأولوية، ولا يتجاوز الإجمالي ولا يمس الاحتياطي
         order = [t for t in ["review", "sharh"] if t != task] + [t for t in shares if t not in ("review", "sharh", task)]
         for t in order:
             sh = int(total * float(shares.get(t, 0)) / 100) - base.get(t, 0)
-            if sh > 0 and t not in (rt.get("no_lend") or []): borrowed += sh
+            if sh > 0 and t not in (rt.get("no_lend") or []) and (task in prio or t not in prio): borrowed += sh
         borrowed = max(0, min(borrowed, left_total))
         left_t += borrowed
     allow = max(0, left_t // dv) if dv > 1 else max(0, left_t)
