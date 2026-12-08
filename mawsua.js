@@ -153,7 +153,15 @@ const MAWS = (() => {
       <div class="row"><button class="btn s" data-mw="copy">نسخ المادة بالعزو</button>${adm() && !(E.ok || m.ok) ? `<button class="btn s p" data-mw="ok" data-k="${k}" data-id="${esc(id)}">✓ اعتماد المادة ونشرها</button>` : ""}${adm() ? `<button class="btn s" data-mw="redo" data-k="${k}" data-id="${esc(id)}">إعادة التحرير</button><button class="btn s" data-mw="edit">✎ تعديل يدوي</button>` : ""} <span class="mwst mut"></span></div>
       ${adm() ? `<div class="mwedit card" hidden><p class="mut">تعديل المادة (JSON): lead التمهيد، s الأقسام وفقراتها (t النص، c رموز المصادر)، q النصوص المختارة، src المصادر. المادة المعدلة يدويًّا لا يغيرها التحرير التلقائي، بل يقترح تحديثها بجوارها.</p><textarea rows="18" dir="rtl" style="width:100%;font-family:monospace">${esc(JSON.stringify(E, null, 1))}</textarea><div class="row"><button class="btn s p" data-mw="esave" data-k="${k}" data-id="${esc(id)}">حفظ ونشر</button> <span class="mwst mut"></span></div></div>` : ""}
       <nav class="mwnav">${prev ? `<a href="#/mawsua/${k}/${prev.id}">→ ${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="#/mawsua/${k}/${next.id}">${esc(next.t)} ←</a>` : ""}</nav></article>`);
-    window.__mwE = E; window.__mwNE = NE;
+    window.__mwE = E; window.__mwNE = NE; toc();
+  }
+  // محتويات المادة (روابط قفز إلى أقسامها) وزر نسخ الرابط: للمواد الطويلة فقط (٤ أقسام فأكثر)
+  function toc() {
+    const A = document.querySelector(".mwart"); if (!A) return; const H = [...A.querySelectorAll("h3")].filter(h => !h.closest(".mwedit"));
+    const row = A.querySelector(".row:last-of-type"); if (row && !row.querySelector('[data-mw="link"]')) row.insertAdjacentHTML("afterbegin", '<button class="btn s" data-mw="link">نسخ الرابط</button> ');
+    if (H.length < 4 || A.querySelector(".mwtoc")) return; H.forEach((h, n) => h.id = "mws-" + n);
+    const tgt = A.querySelector(".mwlead") || A.querySelector("h2");
+    tgt.insertAdjacentHTML("afterend", `<details class="mwtoc"><summary>محتويات المادة</summary><ol>${H.map((h, n) => `<li><a href="#" data-mw="jump" data-n="${n}">${esc(h.textContent)}</a></li>`).join("")}</ol></details>`);
   }
   // ---------- عرض المسألة الفقهية بالهيكل التسعي (E.fq) ----------
   const FQN = [0]; // ترقيم أقسام المسألة متتابعًا بحسب ما وُجد منها
@@ -235,6 +243,8 @@ const MAWS = (() => {
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-mw]"); if (!el) return; const a = el.dataset.mw, k = el.dataset.k, st = el.parentNode.querySelector(".mwst") || { textContent: "" };
     if (a === "fn") { fnPop(el); return; }
+    if (a === "jump") { e.preventDefault(); const t = document.getElementById("mws-" + el.dataset.n); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (a === "link") return navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => toast("نُسخ الرابط"));
     if (a === "fnall") { closePop(); const t = document.getElementById("mwsrc-" + el.dataset.n); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("hl"); setTimeout(() => t.classList.remove("hl"), 1800); } return; }
     if (a === "edit") { const b = document.querySelector(".mwedit"); if (b) { b.hidden = !b.hidden; if (!b.hidden) b.querySelector("textarea").focus(); } return; }
     if (a === "copy") { const E = window.__mwE; if (!E) return; const tg = Object.keys(E.src || {}), n = Object.fromEntries(tg.map((g, i) => [g, i + 1]));
