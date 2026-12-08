@@ -1378,7 +1378,7 @@
 "prep_n": 164,
 "scripts": 18,
 "deferred": 17,
-"js_kb": 664,
+"js_kb": 665,
 "app_kb": 489,
 "fonts": 6,
 "services": 127,
@@ -1394,7 +1394,7 @@
 "server_search": false,
 "workflows": 143,
 "api": 14,
-"sw": "sdsl-v787",
+"sw": "sdsl-v788",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
