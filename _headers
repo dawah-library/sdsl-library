@@ -109,6 +109,9 @@
 /fmt.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/goto.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /groups.js
   Cache-Control: public, max-age=60, must-revalidate
 
