@@ -1370,7 +1370,7 @@
 "pdf": 153,
 "card": 68,
 "tash": 14,
-"lite": 22,
+"lite": 23,
 "unrev": 83,
 "pending": 3067,
 "prep_avg": 71.6,
@@ -1394,7 +1394,7 @@
 "server_search": false,
 "workflows": 142,
 "api": 14,
-"sw": "sdsl-v783",
+"sw": "sdsl-v784",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
