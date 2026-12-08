@@ -28,10 +28,12 @@ jobs:
         run: |
           ids=$(python3 tools/drive-intake.py --plan | python3 -c "import sys,json;print(' '.join(json.load(sys.stdin)))")
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          rm -f /tmp/drive-ids.txt
           for b in $ids; do python3 tools/drive-intake.py --one "$b"; done
+          echo "done=$(cat /tmp/drive-ids.txt 2>/dev/null | xargs)" >> "$GITHUB_OUTPUT"
       - run: 'bash tools/git-save.sh "استقبال كتاب من رابط Drive" data/catalog.json data/books prep-queue drive-inbox'
       - name: بدء OCR
         if: ${{ steps.go.outputs.ids != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run prep-ocr.yml -f books="$(echo '${{ steps.go.outputs.ids }}' | tr ' ' ',')"
+        run: gh workflow run prep-ocr.yml -f books="$(echo '${{ steps.go.outputs.done || steps.go.outputs.ids }}' | tr ' ' ',')"
