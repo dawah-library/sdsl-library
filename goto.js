@@ -151,6 +151,10 @@
     fab = mk("gofab", "gofab", "أين أذهب؟ ابحث عن أي مكان في الموقع", ICO, function () { open("pub"); });
     afab = mk("goadm", "gofab gadm", "بحث الإدارة: كل صفحة وقسم وركن", ICA, openAdm); afab.hidden = true;
     syncAdm(); setInterval(syncAdm, 2000);
+    // لا يحجب المحتوى: يختفي أثناء التمرير ويعود بعد توقفه، وهو خافت حتى يُلمس (طلب المالك 79168542)
+    var st = null, bd = document.body;
+    function quiet() { bd.classList.add("gq"); clearTimeout(st); st = setTimeout(function () { bd.classList.remove("gq"); }, 1400); }
+    addEventListener("scroll", quiet, { passive: true, capture: true }); addEventListener("touchmove", quiet, { passive: true });
     addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); root && !root.hidden ? close() : open("pub"); }
       else if (e.key === "Escape" && root && !root.hidden) close();
