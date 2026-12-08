@@ -25,6 +25,14 @@ module.exports = async (req, res) => {
   const out = (c, o) => { res.statusCode = c; res.setHeader("content-type", "application/json; charset=utf-8"); res.setHeader("cache-control", "no-store"); res.end(JSON.stringify(o)); };
   // GET ?f=<اسم الملف>: رابط تنزيل مؤقت (10 دقائق) لكتاب في صندوق الرفع الخاص (Supabase Storage)، لمهام التحويل فقط.
   // (دُمج هنا لأن خطة Vercel المجانية تسمح باثنتي عشرة دالة فقط)
+  if (req.method === "GET" && /[?&]pv(pdf)?=/.test(req.url || "")) {
+    // قارئ المراجعة الخاص: نص صفحة أو رابط مصورة من prep/ للمشرفين فقط (admin/editor برمز دخول الموقع)؛ لا يُنسخ إلى المستودع العام.
+    const u = await require("../lib/auth").userOf(req); if (!u || !/^(admin|editor)$/.test(u.role || "")) return out(401, { message: "staff only" });
+    const sp = new URL(req.url, "http://x").searchParams, pdf = sp.get("pvpdf") || "", pv = sp.get("pv") || "";
+    if (pdf) { if (!/^[A-Za-z0-9_-]{1,40}$/.test(pdf)) return out(400, { message: "bad id" }); return out(200, { url: presignGet("prep/" + pdf + "/book.pdf", 900) }); }
+    const m = /^([A-Za-z0-9_-]{1,40}):(\d{1,4})$/.exec(pv); if (!m) return out(400, { message: "bad page" });
+    try { const r = await fetch(presignGet("prep/" + m[1] + "/txt/p" + m[2].padStart(4, "0") + ".txt", 300)); if (!r.ok) return out(404, { message: "no page" }); return out(200, { text: await r.text() }); } catch (e) { return out(502, { message: "fetch failed" }); }
+  }
   if (req.method === "GET") {
     try { await verifyOidc(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); } catch (e) { return out(403, { message: "forbidden" }); }
     const bk = new URL(req.url, "http://x").searchParams.get("pdf") || "";
