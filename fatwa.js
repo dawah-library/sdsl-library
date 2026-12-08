@@ -25,6 +25,14 @@ const FATW = (() => {
       const f0 = ans.querySelector("p"); if (f0 && /^الحمد لله/.test(txt(f0)) && txt(f0).length < 160) f0.classList.add("fkh");
       rb.appendChild(ans);
       if (vs.length) { const ev = document.createElement("aside"); ev.className = "fev"; ev.innerHTML = '<h3>الدليل</h3>' + vs.map(v => '<p class="fay">﴿' + esc(v.t) + '﴾ <span class="fref">[' + esc(v.r) + ']</span></p>').join(""); rb.appendChild(ev); }
+    } else if (kids.length) {
+      /* لا سطرا «السؤال»/«الجواب» في النص (قرار المالك 76881885): العنوان في صندوق «السؤال» (عنوان تحريري موجز لا لفظ السائل) والنص كله في «الجواب»؛ عرض فقط، لا يُغيَّر حرف من النص المخزَّن */
+      const q = document.createElement("section"); q.className = "fq"; q.innerHTML = '<span class="ftag">السؤال</span>'; const qp = document.createElement("p"); qp.textContent = b.title || ""; q.appendChild(qp);
+      const lab = Object.assign(document.createElement("div"), { className: "flab", textContent: "الجواب" });
+      const ans = document.createElement("div"); ans.className = "fa"; kids.forEach(x => ans.appendChild(x));
+      const f0 = ans.querySelector("p"); if (f0 && /^الحمد لله/.test(txt(f0)) && txt(f0).length < 160) f0.classList.add("fkh");
+      rb.appendChild(q); rb.appendChild(lab); rb.appendChild(ans);
+      if (vs.length) { const ev = document.createElement("aside"); ev.className = "fev"; ev.innerHTML = '<h3>الدليل</h3>' + vs.map(v => '<p class="fay">﴿' + esc(v.t) + '﴾ <span class="fref">[' + esc(v.r) + ']</span></p>').join(""); rb.appendChild(ev); }
     }
     const ctl = document.createElement("div"); ctl.className = "fctl"; ctl.innerHTML = FZ.html(); rb.parentNode.insertBefore(ctl, rb);
     const a = typeof A === "function" ? A(b.authorId) : null, srcL = b.url && /^https?:/.test(b.url) ? ' · <a href="' + esc(b.url) + '" target="_blank" rel="noopener">الأصل على الموقع</a>' : "";
