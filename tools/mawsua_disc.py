@@ -149,6 +149,8 @@ DISC_ENTRY = """أنت محرر علمي محقق في «{name}»، تحرر م�
 
 {cur}المواضع:
 {ctx}"""
+from mawsua_rule import STANDING
+DISC_ENTRY += STANDING
 
 
 def flatten(fq):

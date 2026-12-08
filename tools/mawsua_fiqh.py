@@ -397,6 +397,8 @@ FIQH_ENTRY = """أنت محرر فقهي محقق في «موسوعة الفقه
 
 {cur}المواضع:
 {ctx}"""
+from mawsua_rule import STANDING
+FIQH_ENTRY += STANDING
 
 
 def _fmt_date(d): return (d or "")[:10]
