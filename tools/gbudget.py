@@ -54,6 +54,42 @@ def _leader():
     except ValueError: return True
 
 
+_BASE = None
+
+
+def base_usage():
+    """استهلاك اليوم (UTC) من تشغيلات سابقة انتهت وحُفظت في data/usage (حقل task): العدّاد اليومي المشترك بين التشغيلات.
+    يُقرأ مرة لكل عملية عند أول طلب (لقطة وقت الإقلاع). يعيد {task: عدد، "_keys": {فهرس_المفتاح: [ok, 429]}}."""
+    global _BASE
+    if _BASE is not None: return _BASE
+    out = {"_keys": {}}
+    try:
+        day = time.strftime("%Y%m%d", time.gmtime()); dd = os.path.join(ROOT, "data", "usage")
+        for fn in os.listdir(dd):
+            if not fn.startswith(day) or not fn.endswith(".json"): continue
+            r = _j(os.path.join(dd, fn), {})
+            t = r.get("task")
+            if not t: continue
+            out[t] = out.get(t, 0) + int(r.get("total", 0) or 0)
+            for k, v in (r.get("by_key") or {}).items():
+                i, _, code = k.split("|")[0], 0, k.split("|")[-1]
+                a = out["_keys"].setdefault(i, [0, 0])
+                if code == "200": a[0] += v
+                elif code == "429": a[1] += v
+    except Exception:
+        pass
+    _BASE = out; return out
+
+
+def routing():
+    return _j(os.path.join(ROOT, "data", "gemini-routing.json"), {})
+
+
+def exhausted_keys():
+    """مفاتيح منهكة اليوم: ١٠ رفضات 429 فأكثر وصفر نجاح في سجل اليوم (استدلال، لا قراءة من Google). تعود تلقائيًا عند 00:00 UTC."""
+    return {i for i, (ok, r) in base_usage()["_keys"].items() if r >= 10 and ok == 0}
+
+
 def _state():
     d = _j(STATE, {})
     day = time.strftime("%Y-%m-%d", time.gmtime())
@@ -95,19 +131,24 @@ def gate(task=None):
     shares = pol.get("shares_pct") or {}
     quota = int(total * float(shares.get(task, shares.get("other", 0))) / 100)
     dv = _div()
-    if dv > 1: quota = max(1, quota // dv); total = max(1, total // dv)  # حصة هذا الجهاز من حصة المهمة والإجمالي
+    base = base_usage(); bt = base.get(task, 0); bsum = sum(v for k, v in base.items() if k != "_keys")
+    rt = routing(); borrowed = 0
+    left_t = quota - bt; left_total = total - bsum  # ما بقي بعد استهلاك التشغيلات السابقة اليوم
+    if left_t <= 0 and rt.get("redistribute", True) and time.gmtime().tm_hour >= int(rt.get("borrow_after_utc", 18)):
+        # إعادة توزيع: يقترض غير المستخدم من حصص المهام الأخرى بعد نافذتها، بالأولوية، ولا يتجاوز الإجمالي ولا يمس الاحتياطي
+        order = [t for t in ["review", "sharh"] if t != task] + [t for t in shares if t not in ("review", "sharh", task)]
+        for t in order:
+            sh = int(total * float(shares.get(t, 0)) / 100) - base.get(t, 0)
+            if sh > 0 and t not in (rt.get("no_lend") or []): borrowed += sh
+        borrowed = max(0, min(borrowed, left_total))
+        left_t += borrowed
+    allow = max(0, left_t // dv) if dv > 1 else max(0, left_t)
+    allow_total = max(0, left_total // dv) if dv > 1 else max(0, left_total)
+    d["_borrowed"] = borrowed
     used = sum(d["n"].values())
     mine = d["n"].get(task, 0)
-    reserve = int(total * float(pol.get("reserve_pct", 0)) / 100)
-    if used >= total:
-        raise Blocked("بلغ الإجمالي اليومي (%d)" % total)
-    pr = pol.get("reserve_for") or []
-    if task in pr:
-        quota += reserve // max(1, len(pr))  # مهام الأولوية تضيف نصيبها من الاحتياطي إلى حصتها، لا أكثر
-    elif used >= total - reserve:
-        raise Blocked("ما بقي محجوز للأولوية (%s)" % "، ".join(pr))
-    if mine >= quota:
-        raise Blocked("بلغت مهمة %s حصتها اليومية (%d)" % (task, quota))
+    if used >= allow_total: raise Blocked("بلغ الإجمالي اليومي (%d)" % total)
+    if mine >= allow: raise Blocked("بلغت مهمة %s حصتها اليومية (%d%s)" % (task, quota, "، بعد الاقتراض %d" % borrowed if borrowed else ""))
     return d, task
 
 
@@ -125,10 +166,12 @@ def record(st):
     if dv > 1: quota = max(1, quota // dv); total = max(1, total // dv)
     if dv > 1 and not _leader():  # أجهزة المصفوفة الأخرى لا تنبّه
         _save(d); return
-    if quota and d["n"][task] >= quota * wp / 100:
-        _warn(d, "t:" + task, "⚠️ <b>ميزانية Gemini</b>: مهمة %s بلغت %d%% من حصتها اليومية (%d من %d)" % (task, wp, d["n"][task], quota))
-    used = sum(d["n"].values())
-    if total and used >= total * wp / 100:
+    base = base_usage(); bt = base.get(task, 0); bsum = sum(v for k, v in base.items() if k != "_keys")
+    eff = bt + d["n"][task] * dv  # تقدير: استهلاك التشغيلات السابقة + نصيب هذا الجهاز مضروبًا في عدد الأجهزة
+    if quota and eff >= quota * wp / 100 and bt < quota * wp / 100:  # العتبة تُعبَر في هذه التشغيلة فقط، فلا تتكرر في كل تشغيلة لاحقة
+        _warn(d, "t:" + task, "⚠️ <b>ميزانية Gemini</b>: مهمة %s بلغت %d%% من حصتها اليومية (%d من %d)" % (task, wp, eff, quota))
+    used = bsum + sum(d["n"].values()) * dv
+    if total and used >= total * wp / 100 and bsum < total * wp / 100:
         _warn(d, "total", "⚠️ <b>ميزانية Gemini</b>: الإجمالي بلغ %d%% (%d من %d طلبًا)" % (wp, used, total))
     _save(d)
 

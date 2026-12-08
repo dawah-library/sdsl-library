@@ -192,6 +192,44 @@ const MG = (() => {
     ["واجهة الموقع: الإحصاءات والعبارات", [["home_quotes", "عبارات فضل القراءة والعلم في الرئيسية"], ["ws_brand", "إلزام هوية الموقع في قوالب الوصايا (أوقفه ليتاح للعضو إخفاؤها)"], ["stat_books", "إحصاء: عدد الكتب"], ["stat_pages", "إحصاء: عدد الصفحات"], ["stat_arts", "إحصاء: المقالات والفتاوى"], ["stat_authors", "إحصاء: عدد المؤلفين"], ["stat_sections", "إحصاء: الأقسام والخدمات"], ["stat_new", "إحصاء: جديد الكتب هذا الشهر"], ["stat_members", "إحصاء: عدد الأعضاء"], ["stat_visits", "إحصاء: عدد الزيارات"], ["stat_paths", "إحصاء: المشاركون في المسارات العلمية"]]],
     ["سجل القراءة وصفحة «إحصاءات المكتبة»", [["track", "تسجيل القراءة (الصفحات المقروءة وسجل العضو)"], ["guide_btn", "زر «دليل الموقع» للأعضاء والزوار"], ["statp_totals", "الإحصاءات: المجاميع والرسم اليومي"], ["statp_opens", "الإحصاءات: الأكثر مشاهدة"], ["statp_pages", "الإحصاءات: الأكثر تصفحًا"], ["statp_readers", "الإحصاءات: الأكثر قراءة"], ["statp_pct", "الإحصاءات: الأكثر إتمامًا للقراءة"]]],
     ["المهام الآلية (GitHub Actions)", [["all_jobs", "كل المهام الآلية (المفتاح الرئيسي)"], ["bidaya", "منهج البداية للطلائع (١٥–٢٠): صياغة الدروس من نصوص المكتبة"], ["import_salafvoice", "استيراد مقالات صوت السلف اليومي"], ["ocr", "تحويل الكتب المصورة إلى نص"], ["tashkeel", "التشكيل"], ["curate", "انتقاء منشورات المشايخ وتدقيق سؤال وجواب"], ["majalla_news", "الركن الإخباري للمجلة (كل ثلاث ساعات)"], ["athar", "موسوعة آثار السلف: مراجعة الآثار ونشرها يوميًا"], ["brain", "العقل المتعلم للمساعد: القراءة الآلية للمكتبة والتعلم من المحادثات والاختبار الذاتي (كل ٦ ساعات)"], ["dev_agent", "المساعد التقني: الوكيل البرمجي"], ["proof_auto", "تطبيق تصحيحات التدقيق الصغيرة تلقائيًّا بعد ثلاثة أيام بلا مراجعة"], ["auto_gen", "الإضافة التلقائية للكتب الجديدة إلى طوابير التشجير والاختبارات والمختصرات والكراسات والصوت (موقوفة بطلب المدير: الإضافة يدوية)"], ["enrich", "إثراء الأقسام من الكتب الجديدة (القصص للطلائع، والخرائط والاختبارات لكتب الدعوة)"], ["edition", "ربط كتب التراث بمصورات طبعاتها يوميًّا"], ["tashjir", "تشجير الكتب"], ["study_ai", "الاختبارات والاختصارات المحرَّرة"], ["edu_ai", "كراسات المكتبة وتجهيز التفريغات"], ["tala_qasas", "قصص القدوات للطلائع من كتب الباشا ومصطفى دياب"], ["edit", "خدمة التنسيق وإعادة الصياغة"], ["import_turath", "استيراد كتب المكتبة العامة (OpenITI وturath.io)"], ["i18n", "ترجمة الأسماء والعناوين للواجهة الإنجليزية"], ["tts", "تحويل النص إلى صوت"], ["cards", "بطاقات تعريف الكتب"], ["gloss", "فهرس معاني الكلمات"], ["alam", "فهرس الأعلام والرواة"], ["import_sources", "الاستجلاب الدوري من المصادر (أنا السلفي، الفتح، الإثرائية…)"], ["fb_harvest", "منشورات فيسبوك كل ساعة (الزائر بلا حساب)"], ["review", "مراجعة الصفحات"]]]];
+  // ===== مفاتيح Gemini: استهلاك اليوم وتوجيه المالك (إيقاف/استئناف/تحويل لمهمة) =====
+  const GTASKS = [["review", "التدقيق والمراجعة والتحويل"], ["sharh", "رحلة شرح السنة"], ["mawsua", "الموسوعات"], ["enrich", "الإثراء والبطاقات"], ["tala", "الطلائع"], ["kurrasa", "الكراسات"], ["tqs", "التفريغ الصوتي"], ["voice", "الصوت والفيديو"], ["other", "أخرى"]];
+  async function gemCard() {
+    let rt = {}; try { rt = JSON.parse((await GH.get("data/gemini-routing.json")).text) || {}; } catch (e) { rt = {}; }
+    let pol = {}; try { pol = JSON.parse((await GH.get("data/gemini-budget.json")).text) || {}; } catch (e) { pol = {}; }
+    const day = new Date().toISOString().slice(0, 10).replace(/-/g, ""), total = +pol.total_daily || 0, sh = pol.shares_pct || {};
+    const by = {}, keys = {}; let files = 0, err = "";
+    try {
+      const tr = await (await GH.api("/git/trees/" + GH.branch + ":data/usage")).json();
+      const names = (tr.tree || []).map(x => x.path).filter(n => n.startsWith(day) && /\.json$/.test(n)).slice(0, 120);
+      for (let i = 0; i < names.length; i += 8) await Promise.all(names.slice(i, i + 8).map(async n => {
+        try { const r = JSON.parse((await GH.get("data/usage/" + n)).text); files++; const t = r.task || "غير مصنَّف"; const a = by[t] = by[t] || { n: 0, ok: 0 }; a.n += +r.total || 0; a.ok += +r.ok || 0;
+          Object.entries(r.by_key || {}).forEach(([k, v]) => { const [i2, , c] = k.split("|"); const x = keys[i2] = keys[i2] || { ok: 0, r429: 0, other: 0, t: {} }; if (c === "200") x.ok += v; else if (c === "429") x.r429 += v; else x.other += v; x.t[t] = (x.t[t] || 0) + v; }); } catch (e) { }
+      }));
+    } catch (e) { err = e.message; }
+    const rk = rt.keys || {}, tot = Object.values(by).reduce((a, x) => a + x.n, 0);
+    const taskRows = GTASKS.map(([id, nm]) => { const q = Math.floor(total * (+sh[id] || 0) / 100), u = (by[id] || {}).n || 0, ok = (by[id] || {}).ok || 0; return `<tr><td>${esc(nm)}</td><td>${toAr(u)} / ${toAr(q)}</td><td>${q ? toAr(Math.round(100 * u / q)) + "٪" : "-"}</td><td>${u ? toAr(Math.round(100 * ok / u)) + "٪" : "-"}</td></tr>`; }).join("");
+    const keyRows = Array.from({ length: 20 }, (_, i) => String(i + 1)).map(i => { const x = keys[i] || { ok: 0, r429: 0, other: 0, t: {} }, c = rk[i] || {}, ex = x.r429 >= 10 && !x.ok;
+      return `<tr><td>${toAr(i)}${ex ? ' <em class="tag off">منهك اليوم</em>' : ""}</td><td>${toAr(x.ok)}</td><td>${toAr(x.r429)}</td><td class="mut">${esc(Object.entries(x.t).map(([t, v]) => t + " " + v).join("، ") || "-")}</td><td><input type="checkbox" name="p${i}"${c.paused ? " checked" : ""} aria-label="إيقاف المفتاح ${i}"></td><td><select name="t${i}" aria-label="مهمة المفتاح ${i}"><option value="">تلقائي</option>${GTASKS.map(([id, nm]) => `<option value="${id}"${c.task === id ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select></td></tr>`; }).join("");
+    return `<form data-form="mggem" class="card"><b>🔑 مفاتيح Gemini: الاستهلاك والتوجيه (للمدير فقط)</b>
+     <p class="mut">الاستهلاك من سجلات التشغيلات المنتهية اليوم (${toAr(files)} ملفًا، توقيت UTC) وهو عدد المحاولات لا حصة Google نفسها (لا تُتاح). الإجمالي ${toAr(tot)} من سقف ${toAr(total)}. أرقام المفاتيح هي ترتيب الأسرار GEMINI_API_KEY..٢٠ (لا تُعرض قيمها). ${err ? "تعذّر قراءة السجل: " + esc(err) : ""}</p>
+     <table class="mgt"><thead><tr><th>المهمة</th><th>اليوم / الحصة</th><th>النسبة</th><th>نجاح</th></tr></thead><tbody>${taskRows}</tbody></table>
+     <table class="mgt"><thead><tr><th>مفتاح</th><th>نجح</th><th>رُفض 429</th><th>المهام</th><th>إيقاف</th><th>تخصيص لمهمة</th></tr></thead><tbody>${keyRows}</tbody></table>
+     <label class="swrow"><input type="checkbox" name="redist"${rt.redistribute === false ? "" : " checked"}> <span>إعادة التوزيع التلقائي: اقتراض غير المستخدم بعد الساعة ${toAr(rt.borrow_after_utc || 18)}:٠٠ UTC بالأولوية (review ثم sharh ثم الباقي) دون تجاوز السقف، واستبعاد المفتاح المنهك حتى ٠٠:٠٠ UTC</span></label>
+     <p class="mut">يسري التغيير من أول تشغيلة تبدأ بعد الحفظ (لا يقطع تشغيلة جارية). كل تعديل يُسجَّل في «سجل التعديلات».</p>
+     <div class="savebar"><button class="btn p">حفظ التوجيه</button> <span id="gemst" class="mut" role="status"></span></div></form>`;
+  }
+  async function gemSave(f) {
+    const st = $("#gemst"); if (!GH.on) { st.textContent = "يحتاج حساب مشرف."; return; }
+    const keys = {}; for (let i = 1; i <= 20; i++) { const p = f["p" + i].checked, t = f["t" + i].value; if (p || t) keys[i] = Object.assign(p ? { paused: true } : {}, t ? { task: t } : {}); }
+    const v = { v: 1, redistribute: f.redist.checked, borrow_after_utc: 18, keys };
+    st.textContent = "جارٍ الحفظ…";
+    try {
+      let before = {}; await GH.editJSON("data/gemini-routing.json", o => { before = o || {}; return Object.assign({ at: new Date().toISOString(), by: who().role }, v); }, "توجيه مفاتيح Gemini", false);
+      await log({ op: "switch", kind: "settings", ids: ["gemini_routing"], changes: [{ id: "gemini_routing", kind: "settings", field: "routing", from: before, to: v }], note: "توجيه مفاتيح Gemini" });
+      toast("حُفظ التوجيه: يسري من التشغيلة التالية."); swBody();
+    } catch (e) { st.textContent = e.message; }
+  }
   async function swBody() {
     const box = $("#mgsw"); if (!box) return;
     let o; try { o = JSON.parse((await GH.get(SW)).text) || {}; } catch (e) { o = {}; }
@@ -205,7 +243,8 @@ const MG = (() => {
      <label>نماذج Groq البديلة (تُجرب بالترتيب، افصل بينها بفاصلة)</label><input name="groq_edit_models" dir="ltr" value="${esc((Array.isArray(ai.groq_edit_models) ? ai.groq_edit_models : []).join(", "))}" placeholder="openai/gpt-oss-120b, qwen/qwen3-32b">
      <label>نموذج Cloudflare AI</label><input name="cf_ai_model" dir="ltr" value="${esc(ai.cf_ai_model || "")}" placeholder="@cf/meta/llama-3.3-70b-instruct-fp8-fast">
      <div class="savebar"><button class="btn p">حفظ النماذج</button> <span id="aist" class="mut" role="status"></span></div></form>`;
-    box.innerHTML = fontCard + aiCard + `<p class="mut">أوقف أي خدمة أو مهمة آلية مؤقتًا وأعد تشغيلها متى شئت. يسري التغيير خلال دقائق دون إعادة نشر. المهمة الموقوفة تُتخطى في كل تشغيل (المجدول واليدوي) حتى تعيد تفعيلها هنا. ${o.at ? "آخر تعديل: " + new Date(o.at).toLocaleString("ar-EG") : ""}</p>
+    let gemHtml = ""; try { gemHtml = await gemCard(); } catch (e) { gemHtml = `<p class="mut">تعذّر تحميل مفاتيح Gemini: ${esc(e.message)}</p>`; }
+    box.innerHTML = fontCard + aiCard + gemHtml + `<p class="mut">أوقف أي خدمة أو مهمة آلية مؤقتًا وأعد تشغيلها متى شئت. يسري التغيير خلال دقائق دون إعادة نشر. المهمة الموقوفة تُتخطى في كل تشغيل (المجدول واليدوي) حتى تعيد تفعيلها هنا. ${o.at ? "آخر تعديل: " + new Date(o.at).toLocaleString("ar-EG") : ""}</p>
      ${(() => { const on = s.translate !== false || s.i18n !== false; /* زر واحد لخدمة الترجمة كلها (طلب المدير ١٤ نوفمبر: موقوفة مؤقتًا حتى تكتمل أقسام الموقع) */
        return `<div class="card trsw"><b>🌐 خدمة الترجمة</b> <em class="tag ${on ? "on" : "off"}">${on ? "تعمل" : "موقوفة"}</em><p class="mut">الترجمة السياقية وترجمة الصفحات والأسماء والعناوين. تستهلك من حصة Gemini التي يحتاجها تدقيق الكتب.</p><button type="button" class="btn ${on ? "" : "p"}" data-act="mgtrsw" data-on="${on ? 0 : 1}">${on ? "إيقاف خدمة الترجمة" : "تفعيل خدمة الترجمة"}</button></div>`; })()}
      <form data-form="mgsw">${SWITCHES.map(([g, l]) => `<h3>${g}</h3>${l.map(([k, n]) => `<label class="swrow"><input type="checkbox" name="${k}"${s[k] === false ? "" : " checked"}> <span>${esc(n)}</span> <em class="tag ${s[k] === false ? "off" : "on"}">${s[k] === false ? "موقوفة" : "تعمل"}</em></label>`).join("")}`).join("")}
@@ -843,6 +882,7 @@ const MG = (() => {
     else if (f.dataset.form === "mgsave") saveForm(f);
     else if (f.dataset.form === "mgsw") swSave(f);
     else if (f.dataset.form === "mgai") aiSave(f);
+    else if (f.dataset.form === "mggem") gemSave(f);
     else if (f.dataset.form === "mgfont") fontSave(f);
     else if (f.dataset.form === "mgvnew") newWork(f);
     else if (f.dataset.form === "mgvadd") addVol(f);

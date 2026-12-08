@@ -66,7 +66,7 @@ def _rev_n(total):
     return max(0, min(n, total - 2)) if total > 4 else 0
 
 
-def keys(role="bulk"):
+def _keys0(role="bulk"):
     """role="bulk": التحويل والتشكيل ونحوهما — بلا المفاتيح المحجوزة.
     role="study": خدمات الكتب (ومنها شرح السنة العام) — المحجوزة أولًا ثم البقية.
     role="jawami": مفاتيح جوامع الكلم وحدها.
@@ -113,6 +113,30 @@ def keys(role="bulk"):
     return _rot(body)
 
 
+def keys(role="bulk"):
+    """المفاتيح بعد توجيه المالك (data/gemini-routing.json، من صفحة الإدارة) والمفاتيح المنهكة اليوم:
+    الموقوف يُستبعد؛ المعيَّن لمهمة أخرى يُستبعد من هذه المهمة؛ المعيَّن لهذه المهمة يُقدَّم؛ المنهك اليوم يُؤخَّر (لا يُحذف)."""
+    ks = _keys0(role)
+    try:
+        import gbudget
+        rt = gbudget.routing(); kmap = rt.get("keys") or {}
+        idx = {v: str(i + 1) for i, (n, v) in enumerate(_all())}
+        names = {n: str(i + 1) for i, (n, v) in enumerate(_all())}
+        pos = {v: names[n] for n, v in _all()}
+        task = gbudget.task_of()
+        keep, front = [], []
+        for k in ks:
+            i = pos.get(k, ""); c = kmap.get(i) or {}
+            if c.get("paused"): continue
+            if c.get("task") and c["task"] != task: continue
+            (front if c.get("task") == task else keep).append(k)
+        ex = gbudget.exhausted_keys() if rt.get("redistribute", True) else set()
+        rest = [k for k in front + keep if pos.get(k, "") not in ex] + [k for k in front + keep if pos.get(k, "") in ex]
+        return rest or ks
+    except Exception:
+        return ks
+
+
 class Pool:
     """توزيع الطلبات على المفاتيح بانتظام واستقرار داخل المهمة:
     - pace(k): فاصل أدنى بين طلبين على المفتاح نفسه (GKEYS_GAP ثوانٍ، الافتراضي ٤ ≈ ١٥ طلبًا في الدقيقة، حد الطبقة المجانية).
@@ -154,7 +178,8 @@ def _install_usage_counter():
     import atexit, json, urllib.request, urllib.error
     if getattr(urllib.request, "_sdsl_usage", False): return
     urllib.request._sdsl_usage = True
-    stats = {}
+    stats = {}; kstats = {}
+    _kix = {v: str(i + 1) for i, (n, v) in enumerate(_all())}
     orig = urllib.request.urlopen
 
     def _count(req, code):
@@ -164,6 +189,11 @@ def _install_usage_counter():
             m = u.split("/models/")[-1].split(":")[0].split("?")[0] if "/models/" in u else "other"
             k = "%s|%s" % (m, code)
             stats[k] = stats.get(k, 0) + 1
+            kk = ""
+            if hasattr(req, "headers"): kk = req.headers.get("X-goog-api-key") or req.headers.get("x-goog-api-key") or ""
+            if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
+            ki = _kix.get(kk, "?")
+            k2 = "%s|%s|%s" % (ki, m, code); kstats[k2] = kstats.get(k2, 0) + 1
         except Exception:
             pass
 
@@ -249,7 +279,10 @@ def _install_usage_counter():
             wf = os.environ.get("GITHUB_WORKFLOW", "local")
             tot = sum(stats.values()); ok = sum(v for k, v in stats.items() if k.endswith("|200"))
             rec = {"workflow": wf, "run": os.environ.get("GITHUB_RUN_ID", ""), "at": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()),
-                   "total": tot, "ok": ok, "by_model_status": stats}
+                   "total": tot, "ok": ok, "by_model_status": stats, "by_key": kstats}
+            try:
+                import gbudget as _g; rec["task"] = _g.task_of()
+            except Exception: pass
             print("USAGE " + json.dumps(rec, ensure_ascii=False))
             d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "usage")
             os.makedirs(d, exist_ok=True)
