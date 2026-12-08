@@ -2958,3 +2958,5 @@ table.mgt{width:100%;border-collapse:collapse;font-size:.76rem;margin:8px 0;tabl
 @media (min-width:1600px){main{max-width:1320px}}
 @media (min-width:2000px){main{max-width:1480px}}
 @media (min-width:1100px){.shbk,.majissue{max-width:860px;margin-inline:auto}}
+@media (min-width:1400px){.ptrack{gap:22px}.ptile{flex-basis:330px;min-height:350px}.ptile.pt-dawah{flex-basis:370px}.ptile b{font-size:2rem}.ptile small{font-size:.92rem;max-width:30ch}}
+@media (min-width:1800px){.ptrack{gap:28px}.ptile{flex-basis:380px;min-height:380px}.ptile.pt-dawah{flex-basis:420px}}
