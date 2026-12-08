@@ -2971,3 +2971,4 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 @media (min-width:900px){#gdbtn{width:48px;height:48px;opacity:.9;inset-inline-start:14px}#gdbtn svg{width:22px;height:22px}}
 
 .mwtoc{margin:12px 0;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 14px}.mwtoc summary{cursor:pointer;font-weight:700;color:var(--ac)}.mwtoc ol{margin:8px 0 2px;padding-inline-start:22px;line-height:2.1}.mwtoc a{text-decoration:none}
+.top .pshare{display:flex;align-items:center;justify-content:center;min-width:34px}

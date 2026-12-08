@@ -2518,3 +2518,18 @@ function group2(ps){
    x.textContent="";x.append(t.slice(0,j));const k2=document.createElement("i");k2.className="ksh";k2.setAttribute("aria-hidden","true");k2.textContent="ـ".repeat(c);x.append(k2,t.slice(j))})}))}
 const run=()=>{document.querySelectorAll(".rd p.bayt:not([data-ks])").forEach(p=>{if(p.dataset.ks)return;const g=[p];let n=p.nextElementSibling;while(n&&n.classList.contains("bayt")&&!n.dataset.ks){g.push(n);n=n.nextElementSibling}group(g)})};
 new MutationObserver(()=>{clearTimeout(run.t);run.t=setTimeout(()=>(document.fonts&&document.fonts.ready||Promise.resolve()).then(run),60)}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* زر «مشاركة هذه الصفحة» في وضع التطبيق المثبّت (PWA) فقط (80621923): شريط التطبيق بلا شريط المتصفح فلا سبيل لنسخ الرابط.
+   يشارك الصفحة المفتوحة الآن (عنوان المادة نفسها + رابطها) عبر Web Share، وإلا ينسخ الرابط. لا يظهر في المتصفح العادي ولا يغيّر شيئًا فيه. */
+(()=>{const ALONE=()=>{try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch(e){return false}};
+ if(!ALONE())return;
+ const SITE="مكتبة الدعوة السلفية الرقمية";
+ const title=()=>{if(location.pathname==="/"&&(location.hash===""||location.hash==="#/"))return SITE;const h=document.querySelector("#app h1:not(.callig), #app h2");let t=h&&h.textContent.replace(/\s+/g," ").trim();
+  if(!t||t.length<2){t=(document.title||"").split("|")[0].trim()}return (t||SITE).slice(0,140)};
+ const add=()=>{const tools=document.querySelector(".top .tools");if(!tools||tools.querySelector(".pshare"))return;
+  const b=document.createElement("button");b.type="button";b.className="ic pshare";b.setAttribute("aria-label","مشاركة هذه الصفحة");b.title="مشاركة هذه الصفحة";
+  b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+  b.addEventListener("click",async()=>{const t=title(),u=location.href;
+   if(navigator.share){try{await navigator.share({title:t,text:t+" — "+SITE,url:u})}catch(x){}return}
+   try{await navigator.clipboard.writeText(u);toast("نُسخ رابط: "+t)}catch(x){openDlg('<h3>رابط الصفحة</h3><p>انسخ الرابط:</p><input id="sharl" readonly value="'+esc(u)+'" style="width:100%;direction:ltr">');const i=$("#sharl");if(i){i.focus();i.select()}}});
+  const m=tools.querySelector(".modeb");tools.insertBefore(b,m||null)};
+ add();new MutationObserver(add).observe(document.body,{childList:true,subtree:false});setTimeout(add,1500)})();
