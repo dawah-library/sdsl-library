@@ -2953,3 +2953,10 @@ body.reading main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 body.reading #selq{bottom:calc(84px + env(safe-area-inset-bottom))}
 /* لوحة مفاتيح Gemini في الإدارة */
 table.mgt{width:100%;border-collapse:collapse;font-size:.76rem;margin:8px 0;table-layout:auto}table.mgt th,table.mgt td{border-bottom:1px solid var(--line);padding:4px 3px;text-align:right}table.mgt td.mut{font-size:.68rem;word-break:break-word}table.mgt select{max-width:96px;font-size:.72rem}table.mgt input[type=checkbox]{width:20px;height:20px}
+/* الشاشات العريضة: توسيع الحاوية فقط من 1100px فأعلى؛ الهاتف واللوحي دونها بلا تغيير. نصوص القراءة الطويلة تبقى بعرض سطر مريح (65–75 حرفًا). */
+@media (min-width:1100px){main{max-width:1120px}}
+@media (min-width:1600px){main{max-width:1320px}}
+@media (min-width:2000px){main{max-width:1480px}}
+@media (min-width:1100px){.shbk,.majissue{max-width:860px;margin-inline:auto}}
+@media (min-width:1400px){.ptrack{gap:22px}.ptile{flex-basis:330px;min-height:350px}.ptile.pt-dawah{flex-basis:370px}.ptile b{font-size:2rem}.ptile small{font-size:.92rem;max-width:30ch}}
+@media (min-width:1800px){.ptrack{gap:28px}.ptile{flex-basis:380px;min-height:380px}.ptile.pt-dawah{flex-basis:420px}}
