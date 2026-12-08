@@ -116,10 +116,11 @@
   function ensure() {
     if (root) return;
     root = document.createElement("div"); root.id = "gopal"; root.hidden = true;
-    root.innerHTML = '<div class="gob" data-x="1"></div><div class="gop" role="dialog" aria-modal="true" aria-label="أين أذهب؟"><div class="goh"><input id="gtq" type="search" autocomplete="off" enterkeyhint="go" placeholder="اكتب أي كلمة: قسم، كتاب، مؤلف…" aria-label="ابحث عن مكان في الموقع" role="combobox" aria-expanded="true" aria-controls="gtl"><button type="button" data-x="1" class="gox" aria-label="إغلاق">×</button></div><ul id="gtl" role="listbox"></ul><div class="gof"><span id="gtmode"></span><kbd>Esc</kbd> للإغلاق</div></div>';
+    root.innerHTML = '<div class="gob" data-x="1"></div><div class="gop" role="dialog" aria-modal="true" aria-label="أين أذهب؟"><div class="goh"><input id="gtq" type="search" autocomplete="off" enterkeyhint="go" placeholder="اكتب أي كلمة: قسم، كتاب، مؤلف…" aria-label="ابحث عن مكان في الموقع" role="combobox" aria-expanded="true" aria-controls="gtl"><button type="button" data-x="1" class="gox" aria-label="إغلاق">×</button></div><ul id="gtl" role="listbox"></ul><div class="gof"><span id="gtmode"></span><button type="button" id="gtask" class="gask">اسأل الدليل: أين أجد…؟</button><kbd>Esc</kbd> للإغلاق</div></div>';
     document.body.appendChild(root); inp = $("#gtq", root); list = $("#gtl", root);
     root.addEventListener("click", function (e) { if (e.target.closest("[data-x]")) return close(); var li = e.target.closest("li[data-i]"); if (li) go(cur[+li.dataset.i]); });
     inp.addEventListener("input", refresh);
+    $("#gtask", root).addEventListener("click", function () { close(); if (window.GUIDE_OPEN) window.GUIDE_OPEN(); });
     inp.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); move(1); } else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); } else if (e.key === "Enter") { e.preventDefault(); go(cur[sel]); } });
   }
   var lastFocus = null;
@@ -135,31 +136,22 @@
     if (!ADM) {
       try {
         var r = await fetch("/api/r2put?adx=1", { headers: { Authorization: "Bearer " + (safe(function () { return Auth.token; }, "") || "") } });
-        if (r.status === 401) { afab.hidden = true; return; }
+        if (r.status === 401) { open("pub"); return; }
         var j = await r.json();
         ADM = (j.items || []).map(function (x) { return { k: x.hid ? "hid" : "adm", t: x.t, h: x.h, hint: x.hint || "", n: norm(x.t), nk: norm((x.hint || "") + " " + (x.kw || "")), w: 4 }; });
       } catch (e) { ADM = null; return; }
     }
     open("adm");
   }
-  function mk(id, cls, label, svg, fn) { var b = document.createElement("button"); b.id = id; b.type = "button"; b.className = cls; b.setAttribute("aria-label", label); b.title = label; b.innerHTML = svg; b.addEventListener("click", fn); document.body.appendChild(b); return b; }
-  var ICO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8.5 11h5M11 8.5v5" opacity=".0"/></svg>';
-  var ICA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>';
-  function syncAdm() { if (afab) afab.hidden = !staffRole(); }
+  // زر واحد: زر «دليل الموقع» في guide.js يفتح هذه اللوحة؛ المدير أو عضو الإدارة يفتحها بوضع الإدارة (الخادم يتحقق عبر adx)
+  function launch() { if (staffRole()) openAdm(); else open("pub"); }
+  window.GOTO = { launch: launch, open: open, staff: staffRole };
   function init() {
-    if (document.getElementById("gofab")) return;
-    fab = mk("gofab", "gofab", "أين أذهب؟ ابحث عن أي مكان في الموقع", ICO, function () { open("pub"); });
-    afab = mk("goadm", "gofab gadm", "بحث الإدارة: كل صفحة وقسم وركن", ICA, openAdm); afab.hidden = true;
-    syncAdm(); setInterval(syncAdm, 2000);
-    // لا يحجب المحتوى: يختفي أثناء التمرير ويعود بعد توقفه، وهو خافت حتى يُلمس (طلب المالك 79168542)
-    var st = null, bd = document.body;
-    function quiet() { bd.classList.add("gq"); clearTimeout(st); st = setTimeout(function () { bd.classList.remove("gq"); }, 1400); }
-    addEventListener("scroll", quiet, { passive: true, capture: true }); addEventListener("touchmove", quiet, { passive: true });
     addEventListener("keydown", function (e) {
-      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); root && !root.hidden ? close() : open("pub"); }
+      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); root && !root.hidden ? close() : launch(); }
       else if (e.key === "Escape" && root && !root.hidden) close();
     });
-    if (!window.SMAP && !document.querySelector('script[src^="sitemap.js"]')) { /* يُحمَّل عند أول فتح إن لم يكن محمّلًا */ var o = open; open = function (m) { if (typeof SMAP === "undefined") { var s = document.createElement("script"); s.src = "sitemap.js"; s.onload = function () { IDX = null; }; document.head.appendChild(s); } open = o; o(m); }; }
+    if (!window.SMAP && !document.querySelector('script[src^="sitemap.js"]')) { var o = open; open = function (m) { if (typeof SMAP === "undefined") { var s = document.createElement("script"); s.src = "sitemap.js"; s.onload = function () { IDX = null; }; document.head.appendChild(s); } open = o; o(m); }; }
   }
   if (document.body) init(); else addEventListener("DOMContentLoaded", init);
 })();

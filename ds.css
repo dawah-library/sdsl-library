@@ -230,16 +230,6 @@ body.reading #nightfab{bottom:90px}
 :root:not([data-ds="0"]) .tabs [aria-selected=true] b{background:rgba(255,255,255,.28);color:inherit}
 
 /* «أين أذهب؟» (goto.js): زر عائم للزوار وزر إدارة، ولوحة بحث سريعة */
-.gofab{position:fixed;inset-inline-end:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:44;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);background:var(--ac);color:var(--on);display:grid;place-items:center;box-shadow:var(--ds-sh-2,0 4px 14px rgba(0,0,0,.25));cursor:pointer;padding:0;transition:width .15s,height .15s,opacity .15s,bottom .15s}
-.gofab:hover,.gofab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.gofab.gadm{bottom:calc(142px + env(safe-area-inset-bottom));width:40px;height:40px;background:var(--sf);color:var(--ink)}
-.gofab[hidden]{display:none}
-@media (min-width:900px){.gofab{bottom:24px}.gofab.gadm{bottom:80px}}
-body.reading .gofab{width:34px;height:34px;opacity:.72;bottom:calc(96px + env(safe-area-inset-bottom))}
-body.reading .gofab svg{width:17px;height:17px}
-body.reading .gofab.gadm{bottom:calc(138px + env(safe-area-inset-bottom));width:30px;height:30px}
-body.reading-full .gofab,body.rt-mushaf .gofab{display:none!important}
-body.reading-full.rf-ui .gofab{display:grid!important}
 #gopal{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 10px 10px}
 #gopal[hidden]{display:none}
 #gopal .gob{position:absolute;inset:0;background:rgba(10,18,15,.55)}
@@ -258,14 +248,9 @@ body.reading-full.rf-ui .gofab{display:grid!important}
 #gopal .gof{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:.78rem}
 #gopal kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.72rem}
 html.gt-open{overflow:hidden}
-@media (prefers-reduced-motion:reduce){.gofab{transition:none}}
-body:has(#instbar:not([hidden])) .gofab{bottom:calc(176px + env(safe-area-inset-bottom))}
-body:has(#instbar:not([hidden])) .gofab.gadm{bottom:calc(228px + env(safe-area-inset-bottom))}
-@media (min-width:900px){body:has(#instbar:not([hidden])) .gofab{bottom:24px}body:has(#instbar:not([hidden])) .gofab.gadm{bottom:80px}}
 
 /* زر «أين أذهب؟»: صغير وخافت ولا يحجب النص، ويختفي أثناء التمرير */
-.gofab{width:38px;height:38px;opacity:.5;inset-inline-end:8px;transition:opacity .25s,transform .25s}
-.gofab:hover,.gofab:focus-visible,.gofab:active{opacity:1}
-.gofab svg{width:19px;height:19px}
-body.gq .gofab{opacity:0;pointer-events:none;transform:scale(.8)}
-@media (min-width:900px){.gofab{opacity:.85;width:46px;height:46px;inset-inline-end:14px}.gofab svg{width:22px;height:22px}}
+
+.gask{border:1px solid var(--line,#ccc);background:var(--sf);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer;margin-inline-end:auto}
+#gopal .gof{flex-wrap:wrap;align-items:center}#gopal #gtmode{flex:1 1 100%}#gopal .gask{white-space:nowrap}
+@media (hover:none){#gopal .gof kbd{display:none}}
