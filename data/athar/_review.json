@@ -141,6 +141,61 @@
 "old": [
 "ilm"
 ]
+},
+"ibnabishayba-v07-15": {
+"k": [
+"akhlaq",
+"dawa"
+],
+"fit": 0.0,
+"why": "الحديث يتناول مخاوف على النساء وأخلاق الحذر، لا علاقة له بالترغيب بل بالأخلاق والدعوة إلى الحماية",
+"old": [
+"targhib"
+]
+},
+"ibnabishayba-v07-43": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف التفصيلي للكوثر يتعلق بالآخرة وليس بمفهوم العقيدة الأساسية",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-45": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف الفخم لأشجار الجنة يندرج تحت ذكر الآخرة والزرع الروحي لا تحت العقيدة",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-47": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يصف معاناة أهل النار، وهو تذكير بالآخرة لا تعريف بالعقيدة",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-49": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف التفصيلي لعذاب الجهنم يهدف إلى الزهد وتذكير بالآخرة وليس إلى تعريف العقيدة",
+"old": [
+"aqeeda"
+]
 }
 },
 "fitted": [
@@ -209,12 +264,24 @@
 "darimi-3440",
 "darimi-3441",
 "darimi-3450",
+"darimi-3455",
+"darimi-3458",
+"darimi-3466",
+"darimi-3487",
+"darimi-3492",
+"darimi-3501",
+"darimi-3520",
 "darimi-909",
 "darimi-910",
 "darimi-919",
 "darimi-927",
 "darimi-931",
 "darimi-934",
-"darimi-937"
+"darimi-937",
+"ibnabishayba-v07-15",
+"ibnabishayba-v07-43",
+"ibnabishayba-v07-45",
+"ibnabishayba-v07-47",
+"ibnabishayba-v07-49"
 ]
 }
