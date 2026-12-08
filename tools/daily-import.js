@@ -122,7 +122,7 @@ async function main() {
       const g = /^\d{4}-\d{2}/.test(a.date) ? a.date.slice(0, 7) : "undated";
       const text = a.text.length > 7000 ? a.text.split(/\n/).reduce((ps, l) => { const last = ps[ps.length - 1]; if (last.length + l.length > 5000) ps.push(l); else ps[ps.length - 1] = last ? last + "\n" + l : l; return ps; }, [""]) : [a.text];
       loadGroup(g)[sid] = { pages: text };
-      const aid0 = authorId(a.author), fat = st.fatwaAuthor && aid0 === "a8" && isFatwa(a.category) && isQA(a.text);
+      const aid0 = authorId(a.author), fat = st.fatwaAuthor && aid0 === "a8" && isFatwa(a.category);
       const iss = aid0 === "a8" && !fat ? require("./issuer.js").issuer(a.title) : null;  // الجهة المصدرة المعلنة لا «صوت السلف»
       idx.items.push({ id: sid, t: a.title, a: fat ? st.fatwaAuthor : iss ? iss.a : aid0, ...(iss ? { iss: "a8" } : {}), ...(iss && iss.co ? { co: iss.co } : {}), ...(fat ? { fa: 1 } : {}), tp: topicId(a.category, a.title, a.text), c: a.category || "", d: a.date || "", u: url, f: g, n: text.length, ad: new Date().toISOString().slice(0, 10) });
       have.add(sid); got++; log(`${id}: ✓ ${a.title} — ${a.author || "؟"} [${a.category || "بلا قسم"}]`);
