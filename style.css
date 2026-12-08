@@ -2951,3 +2951,5 @@ body.reading .rbar2{left:0;right:0;bottom:0;transform:none;width:100%;max-width:
 body.reading .rbar2 button{flex:1 1 0;max-width:92px}
 body.reading main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 body.reading #selq{bottom:calc(84px + env(safe-area-inset-bottom))}
+/* لوحة مفاتيح Gemini في الإدارة */
+table.mgt{width:100%;border-collapse:collapse;font-size:.76rem;margin:8px 0;table-layout:auto}table.mgt th,table.mgt td{border-bottom:1px solid var(--line);padding:4px 3px;text-align:right}table.mgt td.mut{font-size:.68rem;word-break:break-word}table.mgt select{max-width:96px;font-size:.72rem}table.mgt input[type=checkbox]{width:20px;height:20px}
