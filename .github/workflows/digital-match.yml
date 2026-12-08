@@ -1,0 +1,35 @@
+name: قياس المطابقة بالطبعة الرقمية (دون تطبيق)
+# يدوي فقط. pairs = "معرفنا:رقم_turath" مفصولة بفواصل. يقيس فقط ويكتب data/match/digital-<id>.json؛ لا يمس الكتب ولا الفهرس (DM_APPLY غير مفعّل أبدًا هنا).
+on:
+  workflow_dispatch:
+    inputs:
+      pairs: { description: "id:tid,id:tid", required: true }
+permissions:
+  contents: write
+concurrency:
+  group: digital-match
+  cancel-in-progress: false
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: القياس
+        env:
+          PAIRS: ${{ github.event.inputs.pairs }}
+          DM_MAXPG: "0"
+        run: |
+          IFS=',' read -ra P <<< "$PAIRS"
+          for x in "${P[@]}"; do
+            b="${x%%:*}"; t="${x##*:}"
+            echo "== $b $t"
+            DM_BOOK="$b" DM_TID="$t" python3 tools/digital-match.py || echo "تعذر $b"
+          done
+      - run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/match
+          git diff --cached --quiet && exit 0
+          git commit -qm "قياس المطابقة بالطبعة الرقمية (دون تطبيق)"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
