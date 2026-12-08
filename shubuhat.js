@@ -35,7 +35,7 @@ const SHB = (() => {
      الحقل في البطاقة: cites:[{n,kind:"library|external|video",id,q,t,a,d,l,note}]؛ library: العنوان والشيخ والتاريخ تُشتق من الكتاب ويُحدَّد موضع q (مقاطع تفصلها «...» تُظلَّل كلٌّ منها)؛ external وvideo: تُعرض q وnote والرابط. */
   /* معايير الرد: للإدارة فقط الآن؛ يُمنح لاحقًا للفريق العلمي المشرف بإضافة الصلاحية "shbstd" لدوره (can) دون تعديل هنا */
   const canStd = () => typeof can === "function" && can("shbstd");
-  const mk = (h, x) => h.replace(/\[\[(\d+)\]\]/g, (m, n) => (x.cites || []).some(c => String(c.n) === n) ? `<button type="button" class="shc-n" data-cite="${n}" data-sid="${esc(x.id)}" aria-label="المصدر ${toAr(+n)}">${toAr(+n)}</button>` : "");
+  const mk = (h, x) => h.replace(/\s*\(\s*من نص الجواب\s*:\s*((?:\[\[\d+\]\][\s،,؛]*)+)\)/g, " $1").replace(/\[\[(\d+)\]\]/g, (m, n) => (x.cites || []).some(c => String(c.n) === n) ? `<button type="button" class="shc-n" data-cite="${n}" data-sid="${esc(x.id)}" aria-label="المصدر ${toAr(+n)}">${toAr(+n)}</button>` : "");
   const nm = t => { let o = "", map = []; const s = String(t || ""); for (let i = 0; i < s.length; i++) { const c = s[i]; if (!/[\p{L}\p{N}]/u.test(c) || /[\u064B-\u0652\u0640\u0670]/.test(c)) continue; o += c.replace(/[إأآٱ]/, "ا").replace("ى", "ي"); map.push(i); } return { o, map }; };
   async function citeOpen(x, n) {
     const c = (x.cites || []).find(k => String(k.n) === String(n)); if (!c) return; closeCite();
