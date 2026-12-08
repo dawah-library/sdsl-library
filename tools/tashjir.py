@@ -33,6 +33,14 @@ def norm(s):
 # (gemini-2.5-flash أُوقف ٤٠٤ في ٢١ نوفمبر فحُذف من البدائل) gemini-2.5-flash لا يستعمله التحويل فحصته كاملة لخدمات الكتب؛ ثم بقية نماذج flash (لا النماذج الخفيفة حفاظًا على الدقة).
 # لكل نموذج حصة يومية مستقلة لكل مفتاح: تُوزَّع الخدمات على نماذج مختلفة (TJ_MODEL لكل مهمة) ويُنتقل إلى البديل عند نفاد الحصة
 MODELS = list(dict.fromkeys([MODEL] + [x.strip() for x in os.environ.get("TJ_FALLBACK", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3-flash-preview,gemini-flash-lite-latest,gemini-3.1-flash-lite").split(",") if x.strip()]))
+# أولوية الأقسام المولَّدة (قرار المالك 76952579، 76955088): مهام priority_tasks تبدأ بأقوى النماذج (TJ_PRIORITY_MODELS) ثم تنزل تلقائيًا إلى سلسلة flash
+try:
+    import gbudget as _gb
+    if _gb.task_of() in (_gb._j(_gb.POLICY, {}).get("priority_tasks") or []) and os.environ.get("TJ_PRIORITY") != "0":
+        MODELS = list(dict.fromkeys([x.strip() for x in os.environ.get("TJ_PRIORITY_MODELS", "gemini-pro-latest,gemini-2.5-pro").split(",") if x.strip()] + MODELS))
+except Exception:
+    pass
+PRIO_N = len([m for m in MODELS if "pro" in m and "flash" not in m])
 MEXH = set()  # (مفتاح، نموذج) نفدت حصته اليومية أو النموذج غير متاح
 
 
@@ -92,7 +100,10 @@ def gemini(prompt, schema_hint=""):
                     print("  Gemini", model, "مفتاح#%d" % (k + 1), e.code, msg[:100], flush=True)
                     # نفاد الحصة اليومية (رسالته «exceeded your current quota» وتفصيلها PerDay في آخرها) أو نموذج غير متاح: إلى البديل فورًا
                     if (e.code == 429 and re.search(r"PerDay|per day|exceeded your current quota", msg, re.I) and not re.search(r"PerMinute", msg)) or e.code in (400, 403, 404):
-                        MEXH.add((k, model)); continue
+                        MEXH.add((k, model))
+                        if "pro" in model and "flash" not in model and sum(1 for (_k, _m) in MEXH if _m == model) >= 2:
+                            for _k in range(len(KEYS)): MEXH.add((_k, model))  # لا حصة مجانية لهذا النموذج الأقوى: يُترك لبقية التشغيل ولا يستهلك محاولات
+                        continue
                     POOL.cool(k, 45 if e.code == 429 else 15); break  # حد الدقيقة أو خطأ الخادم: تهدئة المفتاح والانتقال إلى غيره
                 except Exception as e:
                     print("  خطأ", str(e)[:120], flush=True)
