@@ -40,6 +40,20 @@ def task_of(pol=None):
     return "other"
 
 
+def _div():
+    """عدد الأجهزة المتوازية التي تتقاسم الحصة (GBUDGET_DIV أو OCR_NBOOKS): كل جهاز مصفوفة يبدأ بعدّاد صفر خاص به
+    فكانت كل مهمة تبلغ حصة المهمة كاملة (٢٤ جهازًا × ١٢٠). فتُقسم الحصة على عدد الأجهزة فيبقى المجموع ضمن السقف."""
+    try: n = int(os.environ.get("GBUDGET_DIV") or os.environ.get("OCR_NBOOKS") or 1)
+    except ValueError: n = 1
+    return max(1, n)
+
+
+def _leader():
+    """الجهاز الأول وحده يرسل التنبيه (GEMINI_KEY_START = رقم الجهاز في المصفوفة): تنبيه واحد بدل واحد لكل جهاز."""
+    try: return int(os.environ.get("GEMINI_KEY_START") or 0) == 0
+    except ValueError: return True
+
+
 def _state():
     d = _j(STATE, {})
     day = time.strftime("%Y-%m-%d", time.gmtime())
@@ -80,6 +94,9 @@ def gate(task=None):
     used = sum(d["n"].values())
     shares = pol.get("shares_pct") or {}
     quota = int(total * float(shares.get(task, shares.get("other", 0))) / 100)
+    dv = _div()
+    if dv > 1: quota = max(1, quota // dv); total = max(1, total // dv)  # حصة هذا الجهاز من حصة المهمة والإجمالي
+    used = sum(d["n"].values())
     mine = d["n"].get(task, 0)
     reserve = int(total * float(pol.get("reserve_pct", 0)) / 100)
     if used >= total:
@@ -104,6 +121,10 @@ def record(st):
     wp = float(pol.get("warn_pct", 80))
     shares = pol.get("shares_pct") or {}
     quota = int(total * float(shares.get(task, shares.get("other", 0))) / 100)
+    dv = _div()
+    if dv > 1: quota = max(1, quota // dv); total = max(1, total // dv)
+    if dv > 1 and not _leader():  # أجهزة المصفوفة الأخرى لا تنبّه
+        _save(d); return
     if quota and d["n"][task] >= quota * wp / 100:
         _warn(d, "t:" + task, "⚠️ <b>ميزانية Gemini</b>: مهمة %s بلغت %d%% من حصتها اليومية (%d من %d)" % (task, wp, d["n"][task], quota))
     used = sum(d["n"].values())
