@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
   // (دُمج هنا لأن خطة Vercel المجانية تسمح باثنتي عشرة دالة فقط)
   if (req.method === "GET" && /[?&]adx=1/.test(req.url || "")) {
     // فهرس بحث الإدارة (الصفحات الإدارية والكتب المخفية): للمشرفين فقط (admin/editor) وبتحقق الخادم من الدور، ولا يوجد في أي ملف عام.
-    const u = await require("../lib/auth").userOf(req); if (!u || !/^(admin|editor)$/.test(u.role || "")) return out(401, { message: "staff only" });
+    const u = await require("../lib/auth").userOf(req).catch(() => null); if (!u || !/^(admin|editor)$/.test(u.role || "")) return out(401, { message: "staff only" });
     try { return out(200, { items: await require("../lib/adminidx").build() }); } catch (e) { return out(502, { message: "adx failed" }); }
   }
   if (req.method === "GET" && /[?&]pv(pdf)?=/.test(req.url || "")) {
