@@ -11,6 +11,7 @@ const plain = s => String(s || "").replace(/^# /gm, "").replace(/\s+\n/g, "\n").
 const cut = (s, n) => { s = plain(s).replace(/\s+/g, " "); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 function cat() { if (!CAT) { CAT = read("data/catalog.json"); CAT.books = CAT.books.filter(b => !b.hidden); } return CAT; } // المخفي لا يُعرض لمحركات البحث
 function aidx() { if (!AIDX) { try { AIDX = (read("data/articles/index.json").items || []).filter(x => !x.h); } catch (e) { return []; } } return AIDX; }
+let OGSM = null; const OGS = () => { if (!OGSM) { try { OGSM = read("data/og-sections.json"); } catch (e) { OGSM = {}; } } return OGSM; }; // بطاقات الأقسام من tools/og_text_cards.py
 const author = id => (cat().authors.find(a => a.id === id) || {});
 const topic = id => (cat().topics.find(t => t.id === id) || {});
 const COL = () => { const L = cat().labels || {}; return { dawah: L.col_dawah || "مكتبة الدعوة السلفية", turath: L.col_turath || "المكتبة العامة", ithra: L.col_ithra || "المصادر الإثرائية" }; };
@@ -92,6 +93,7 @@ async function build(p, q, base) {
     try { // صورة المعاينة: بطاقة (غلاف هذا الكتاب + شعار الموقع واسمه) من tools/og_cards.py
       const ids = read("data/og-ids.json"), k = [b.id, b.set].find(x => x && ids.includes(x));
       if (k) r.image = base + "assets/og/" + k + ".jpg?v=2";
+      else r.image = base + "assets/og/s-kind-" + (art ? (b.fa ? "fatwa" : "article") : "book") + ".jpg?v=1";
     } catch (e) { }
     r.ld = art ? { "@context": "https://schema.org", "@type": "Article", headline: b.title, author: { "@type": "Person", name: a.name }, datePublished: b.date || undefined, inLanguage: "ar", isPartOf: { "@type": "WebSite", name: SITE } }
       : { "@context": "https://schema.org", "@type": "Book", name: b.setTitle || b.title, author: { "@type": "Person", name: a.name }, inLanguage: "ar", genre: topic(b.topicId).name, publisher: b.source || undefined };
@@ -146,7 +148,8 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Bool
     return r;
   }
   if (v === "library" && q.c) { const c = COL()[q.c] || "المكتبة"; r.title = c + " — " + SITE; const list = cat().books.filter(b => (b.col || "dawah") === q.c && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))); r.desc = q.c === "turath" ? "المكتبة العامة: كتب التراث الإسلامي في الحديث والتفسير والعقيدة والفقه بترقيم الطبعات المطبوعة، وكتب العلماء والباحثين من خارج الدعوة السلفية." : "كتب مشايخ الدعوة السلفية بمصر."; r.body = `<h1>${esc(c)}</h1><ul>${list.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a> — ${esc(author(b.authorId).name || "")}</li>`).join("")}</ul>`; return r; }
-  if (SECTIONS[v]) { r.title = SECTIONS[v][0] + " — " + SITE; r.desc = SECTIONS[v][1]; r.body = `<h1>${esc(SECTIONS[v][0])}</h1><p>${esc(SECTIONS[v][1])}</p>`; if (["account", "admin", "favs"].includes(v)) r.noindex = true; else r.ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: SECTIONS[v][0], description: SECTIONS[v][1], inLanguage: "ar", url: base + v, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; return r; }
+  if (!SECTIONS[v] && OGS()[v]) { const o = OGS()[v]; r.title = o.t + " — " + SITE; r.desc = o.d || r.desc; r.image = base + "assets/og/s-" + v + ".jpg?v=1"; r.body = `<h1>${esc(o.t)}</h1><p>${esc(o.d || "")}</p>`; return r; }
+  if (SECTIONS[v]) { try { if (OGS()[v]) r.image = base + "assets/og/s-" + v + ".jpg?v=1"; } catch (e) { } r.title = SECTIONS[v][0] + " — " + SITE; r.desc = SECTIONS[v][1]; r.body = `<h1>${esc(SECTIONS[v][0])}</h1><p>${esc(SECTIONS[v][1])}</p>`; if (["account", "admin", "favs"].includes(v)) r.noindex = true; else r.ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: SECTIONS[v][0], description: SECTIONS[v][1], inLanguage: "ar", url: base + v, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; return r; }
   if (["account", "admin", "favs"].includes(v)) { r.noindex = true; r.title = SITE; return r; }
   return r;
 }

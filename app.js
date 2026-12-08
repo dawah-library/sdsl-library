@@ -246,7 +246,7 @@ async function homeExtras(){const sw=await swx(),on=k=>sw[k]!==false;hitVisit();
  // عند انتهاء المدة: إلى موضع الساعة (مع الإزاحة اليدوية)، وإن طال التوقف عند المرور فالتالية مباشرة
  const tick=()=>{if(!document.body.contains(el))return clearInterval(rt);const n=clk()+off,syn=n>i;i=syn?n:i+1;show(syn)};
  bar.onanimationend=tick;const rt=matchMedia("(prefers-reduced-motion:reduce)").matches?setInterval(tick,PER):0;
- const line=q=>`${head(q)?head(q)+"\n":""}${txt(q)}${q.ref?"\n"+q.ref:""}\n[${q.title}${q.author?"، "+q.author:""}، ص ${q.p}]\n${location.origin}/#/book/${q.b}/${q.p}`;
+ const line=q=>`${head(q)?head(q)+"\n":""}${txt(q)}${q.ref?"\n"+q.ref:""}\n[${q.title}${q.author?"، "+q.author:""}، ص ${q.p}]\n${siteLink(`#/book/${q.b}/${q.p}`)}`;
  el.onclick=e=>{const c=e.target.closest("[data-hqc]");if(c){cat=c.dataset.hqc;try{localStorage.setItem("hqcat",cat)}catch(x){}pick();show(1);return}
   const b=e.target.closest("[data-hq]");if(!b)return;const q=L[((i%L.length)+L.length)%L.length],a=b.dataset.hq;
   if(a==="next"){i++;off=i-clk();show()}else if(a==="prev"){i--;off=i-clk();show()}
@@ -1988,7 +1988,7 @@ const PGN={PQ:"✎",
  async exp(b,f){let l;try{delete Mine.notes[b.id];l=(await Mine.notesOf(b.id)).slice().sort((x,y)=>x.page-y.page||String(x.created_at).localeCompare(String(y.created_at)))}catch(e){return toast("تعذّر التحميل")}
   if(!l.length)return toast("لا ملاحظات في هذا الكتاب بعد.");
   const k=b.card||{},au=A(b.authorId).name||k.author||"",t=b.setTitle||b.title,who=(Auth.user&&Auth.user.name)||"",dt=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
-  const info=[["الكتاب",t],["المؤلف",au],["الناشر",k.publisher||""],["المصدر",b.source||""],["عدد الصفحات",b.n?String(b.n):""],["الرابط",location.origin+"/#/book/"+b.id+"/1"]].filter(x=>x[1]);
+  const info=[["الكتاب",t],["المؤلف",au],["الناشر",k.publisher||""],["المصدر",b.source||""],["عدد الصفحات",b.n?String(b.n):""],["الرابط",siteLink("#/book/"+b.id+"/1")]].filter(x=>x[1]);
   const ref=n=>PL(b,n.page-1)||"ص "+n.page,body=n=>n.kind==="pg"?{q:"",c:n.note||""}:{q:expTash(n.quote),c:n.note||""};
   if(f==="txt"){const tx=`مفكرة: ${t}${who?" — "+who:""}\n${dt}\n\n`+info.map(x=>x[0]+": "+x[1]).join("\n")+"\n\n————\n\n"+l.map(n=>{const o=body(n);return`[${ref(n)}]\n${o.q?"«"+o.q+"»\n":""}${o.c}`}).join("\n\n")+`\n\n${SITENAME}`;return dl("مفكرة-"+t.slice(0,40)+".txt",tx,"text/plain")}
   if(f==="md"){const tx=`# مفكرة: ${t}\n\n${who?"**"+who+"** — ":""}${dt}\n\n`+info.map(x=>`- **${x[0]}:** ${x[1]}`).join("\n")+"\n\n---\n\n"+l.map(n=>{const o=body(n);return`### ${ref(n)}\n\n${o.q?"> "+o.q+"\n\n":""}${o.c}`}).join("\n\n")+`\n\n---\n${SITENAME}\n`;return dl("مفكرة-"+t.slice(0,40)+".md",tx,"text/markdown")}

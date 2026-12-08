@@ -143,11 +143,11 @@
       "destination": "/api/sitemap?robots=1"
     },
     {
-      "source": "/:first(book|mushaf|hadith|library|articles|fatawa|bayanat|posts|post|author|authors|furqan|tafrighat|about|dawah|history|contact|search|qabasat|favs|admin|ask|ai|tarajim|tarjama|account|topics|topic)",
+      "source": "/:first(book|mushaf|hadith|library|articles|fatawa|bayanat|posts|post|author|authors|furqan|tafrighat|about|dawah|history|contact|search|qabasat|favs|admin|ask|ai|tarajim|tarjama|account|topics|topic|releases|majalla|ithra|qa|athar|lexicon|masala|paths|quizzes|summary|kurrasat|tashjir|hifz|misbar|mawsua|sharh|arabic|timeline|alam|talaea|videos|khutab|community|certs|standards|stats|shubuhat|radio|audio|video|tamarin|weekly|awael|newsletter|challenges|challenge|group|takhrij|editions|dirasa|tahrir|verify|translate|tasmee|sitemap|member)",
       "destination": "/api/page?__p=/:first"
     },
     {
-      "source": "/:first(book|mushaf|hadith|library|articles|fatawa|bayanat|posts|post|author|authors|furqan|tafrighat|about|dawah|history|contact|search|qabasat|favs|admin|ask|ai|tarajim|tarjama|account|topics|topic)/:rest*",
+      "source": "/:first(book|mushaf|hadith|library|articles|fatawa|bayanat|posts|post|author|authors|furqan|tafrighat|about|dawah|history|contact|search|qabasat|favs|admin|ask|ai|tarajim|tarjama|account|topics|topic|releases|majalla|ithra|qa|athar|lexicon|masala|paths|quizzes|summary|kurrasat|tashjir|hifz|misbar|mawsua|sharh|arabic|timeline|alam|talaea|videos|khutab|community|certs|standards|stats|shubuhat|radio|audio|video|tamarin|weekly|awael|newsletter|challenges|challenge|group|takhrij|editions|dirasa|tahrir|verify|translate|tasmee|sitemap|member)/:rest*",
       "destination": "/api/page?__p=/:first/:rest*"
     },
     {
