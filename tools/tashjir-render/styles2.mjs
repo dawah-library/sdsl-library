@@ -59,3 +59,15 @@ export function infoUnits(tree){const U=[];tree.c.forEach((c,i)=>{
   return [cc]};
  const mk=(cc,cont)=>{const u={html:cardHTML(cc,i,cont)};const parts=splitDeep(cc);if(parts.length>1)u.split=()=>parts.map((pp,j)=>mk(pp,j===0?cont:true));return u};
  U.push(mk(c,false))});return U}
+// صفحة فهرس البطاقات
+export const CIDX=`.idx{height:100%;overflow:hidden;padding:4px 2px}
+.idx .ixt{font-weight:800;font-size:16px;color:#0f4c3a;margin:2px 0 8px}
+.idx .cols{column-count:2;column-gap:22px}
+.idx .ig{break-inside:avoid;margin-bottom:7px;background:#fff;border:1px solid #0001;border-radius:10px;padding:5px 10px;box-shadow:0 1px 4px #0001}
+.idx .gh{display:flex;gap:8px;align-items:baseline;font-weight:700;font-size:13.5px;border-bottom:1px solid #0001;padding-bottom:2px;margin-bottom:2px}
+.idx .gh .n{background:var(--c);color:#fff;border-radius:6px;padding:0 7px;font-size:13px}
+.idx .gh a{flex:1}
+.idx .ir{display:flex;gap:8px;padding:.5px 0;font-size:11.5px;line-height:1.35}
+.idx .ir a{flex:1}
+.idx .pn{color:#7a5a12;font-size:11.5px;white-space:nowrap}
+.idx a{color:inherit;text-decoration:none}`;

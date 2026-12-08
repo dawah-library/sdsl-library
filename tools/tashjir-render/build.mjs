@@ -1,14 +1,14 @@
 import fs from 'fs';import puppeteer from 'puppeteer-core';
 import {CSS,treePages,radialPages} from './styles.mjs';
-import {CSSP,CSSI,outlineUnits,outlineHead,infoUnits} from './styles2.mjs';
-import {AR,esc,setTashjirId,tjprep} from './common.mjs';
+import {CSSP,CSSI,CIDX,outlineUnits,outlineHead,infoUnits} from './styles2.mjs';
+import {AR,esc,setTashjirId,tjprep,kc,nlink} from './common.mjs';
 let [,, jsonPath, style, out, title, book, foot, bid]=process.argv;
 style=style||'info'; // النمط المعتمد: بطاقات الفهرس
 const tree=tjprep(JSON.parse(fs.readFileSync(jsonPath,'utf8')));
 setTashjirId(bid||'');
 (function P(n,path){n._path=path;(n.c||[]).forEach((c,i)=>P(c,path===''?''+i:path+'.'+i))})(tree,'');
 const meta={title,book,foot:foot||'عناوين العقد تحريرية مختصرة، والنص بين « » حرفي من الكتاب بصفحته'};
-const css=CSS+CSSP+CSSI;
+const css=CSS+CSSP+CSSI+CIDX;
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
 const p=await b.newPage();
 async function measure(htmls,width){
@@ -52,11 +52,20 @@ else if(style==='outline'){
   if(!over){console.error('info layout verified at cap',cap);break}
   cap-=40;
  }
- pages=P.map((cols,i)=>`<section class="pgL"><div class="hd k"><span class="t">${esc(meta.title)}</span><span class="s">${esc(meta.book)}</span></div><div class="body"><div style="display:flex;gap:12px;height:100%">${cols.map(c=>`<div style="flex:1">${c.map(x=>`<div style="margin-bottom:12px">${x}</div>`).join('')}</div>`).join('')}</div></div><div class="ft k"><span>${esc(meta.foot)}</span><span>صفحة ${AR(i+1)} من ${AR(P.length)}</span></div></section>`);
+ // فهرس البطاقات: صفحة أولى بروابط عميقة وأرقام صفحات كل بطاقة وعناصرها داخل الملف
+ const hrefsOf=cols=>new Set([...cols.flat().join('').matchAll(/href="([^"]+)"/g)].map(m=>m[1]));
+ const pageSets=P.map(hrefsOf);
+ const findPg=href=>{for(let i=0;i<pageSets.length;i++)if(pageSets[i].has(href))return i+2;return ''};
+ const TOT=P.length+1;
+ const grp=tree.c.map((c,i)=>`<div class="ig" style="--c:${kc(c.k)}"><div class="gh"><span class="n">${AR(i+1)}</span><a href="${nlink(c)}">${esc(c.t)}</a><span class="pn">صفحة ${AR(findPg(nlink(c)))}</span></div>${(c.c||[]).map(a=>`<div class="ir"><a href="${nlink(a)}">${esc(a.t)}</a><span class="pn">${AR(findPg(nlink(a)))}</span></div>`).join('')}</div>`).join('');
+ const idx=`<section class="pgL"><div class="hd k"><span class="t">${esc(meta.title)}</span><span class="s">${esc(meta.book)}</span></div><div class="body"><div class="idx"><div class="ixt">فهرس البطاقات وعناصرها</div><div class="cols">${grp}</div></div></div><div class="ft k"><span>${esc(meta.foot)}</span><span>صفحة ${AR(1)} من ${AR(TOT)}</span></div></section>`;
+ pages=[idx,...P.map((cols,i)=>`<section class="pgL"><div class="hd k"><span class="t">${esc(meta.title)}</span><span class="s">${esc(meta.book)}</span></div><div class="body"><div style="display:flex;gap:12px;height:100%">${cols.map(c=>`<div style="flex:1">${c.map(x=>`<div style="margin-bottom:12px">${x}</div>`).join('')}</div>`).join('')}</div></div><div class="ft k"><span>${esc(meta.foot)}</span><span>صفحة ${AR(i+2)} من ${AR(TOT)}</span></div></section>`)];
 }
 const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(meta.title)} - ${esc(meta.book)}</title><style>${css}</style><body>${pages.join('')}</body></html>`;
 fs.writeFileSync(out+'.html',html);
 await p.setContent(html,{waitUntil:'networkidle0'});await p.evaluateHandle('document.fonts.ready');
+const ixOver=await p.evaluate(()=>[...document.querySelectorAll('.idx .cols')].some(e=>e.scrollHeight>e.clientHeight+2));
+if(ixOver){console.error('FATAL: index page overflows');process.exit(3)}
 const land=style!=='outline';
 await p.pdf({path:out+'.pdf',width:land?'1123px':'794px',height:land?'794px':'1123px',printBackground:true,preferCSSPageSize:true});
 await b.close();console.log(style,'pages',pages.length);
