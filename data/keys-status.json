@@ -4,28 +4,83 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261207",
-  "ok": 3,
-  "rej": 2,
-  "rej_pct": 40,
+  "day": "20261208",
+  "ok": 317,
+  "rej": 430,
+  "rej_pct": 58,
   "models": [
    {
+    "n": "gemini-flash-lite-latest",
+    "ok": 176,
+    "rej": 1
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 51,
+    "rej": 76
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 44,
+    "rej": 44
+   },
+   {
     "n": "gemini-flash-latest",
-    "ok": 3,
-    "rej": 2
+    "ok": 0,
+    "rej": 83
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 0,
+    "rej": 79
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 13,
+    "rej": 61
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 0,
+    "rej": 66
+   },
+   {
+    "n": "gemini-3.5-flash-lite",
+    "ok": 20,
+    "rej": 0
+   },
+   {
+    "n": "m",
+    "ok": 0,
+    "rej": 20
+   },
+   {
+    "n": "gemini-3.1-flash-lite",
+    "ok": 13,
+    "rej": 0
    }
   ],
   "jobs": [
    {
-    "n": "الموسوعات العلمية المتخصصة",
-    "ok": 3,
-    "rej": 2
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 317,
+    "rej": 405
+   },
+   {
+    "n": "local",
+    "ok": 0,
+    "rej": 20
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 0,
+    "rej": 5
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-07T11:00Z",
+ "at": "2026-12-08T18:09Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -49,12 +104,12 @@
   },
   {
    "name": "GEMINI_API_KEY_5",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ"
   },
   {
@@ -128,5 +183,5 @@
    "type": "AQ"
   }
  ],
- "working": 20
+ "working": 18
 }
