@@ -132,6 +132,13 @@ def keys(role="bulk"):
             (front if c.get("task") == task else keep).append(k)
         ex = gbudget.exhausted_keys() if rt.get("redistribute", True) else set()
         rest = [k for k in front + keep if pos.get(k, "") not in ex] + [k for k in front + keep if pos.get(k, "") in ex]
+        # أولوية الأقسام المولَّدة (قرار المالك 76952579): آخر PRIO_KEYS مفاتيح (الافتراضي 3) تُحجز لها وتتقدّم عندها؛ وتُحجب عن غيرها ما بقي ٨ مفاتيح فأكثر
+        try: nres = int(os.environ.get("PRIO_KEYS", "3") or 0)
+        except ValueError: nres = 3
+        prio = task in (gbudget._j(gbudget.POLICY, {}).get("priority_tasks") or [])
+        if nres > 0 and len(rest) >= 8:
+            tail = rest[-nres:]
+            rest = (tail + [k for k in rest if k not in tail]) if prio else rest[:-nres]
         return rest or ks
     except Exception:
         return ks
