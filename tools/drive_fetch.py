@@ -43,7 +43,7 @@ def _open(opener, url, tries=3):
     raise DriveError("تعذر الاتصال بـ Google Drive: %s" % str(last)[:120])
 
 
-def download(url, dest, head_only=False):
+def download(url, dest, head_only=False, allow_zip=False):
     fid = file_id(url)
     cj = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
@@ -64,7 +64,7 @@ def download(url, dest, head_only=False):
     else:
         raise DriveError("تعذر تجاوز صفحة التأكيد في Google Drive؛ جرّب رفع الملف يدويًا أو شارك الملف بصلاحية أوسع.")
     first = r.read(1024)
-    if not first.startswith(b"%PDF"):
+    if not (first.startswith(b"%PDF") or (allow_zip and first.startswith(b"PK"))):
         raise DriveError("الملف المجلوب ليس PDF (النوع: %s). هذه الخانة تدعم ملفات PDF فقط." % (ct.split(";")[0] or "غير معروف"))
     n = len(first)
     if head_only:
