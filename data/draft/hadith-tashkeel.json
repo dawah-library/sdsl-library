@@ -5747,20 +5747,429 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-07"
+  },
+  "bulugh-561": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-562": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-563": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-564": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-565": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-566": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-567": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-568": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-569": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-570": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-571": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-572": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-573": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-574": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-575": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-576": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-577": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-578": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-579": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-580": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-581": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-582": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-583": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-584": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-585": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-586": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-587": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-588": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-589": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-590": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-591": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-592": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-593": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-594": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-595": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-596": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-597": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-599": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-600": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
+  },
+  "bulugh-601": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-08"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 325
+  "fail": 365
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|200": 172,
-  "groq|qwen/qwen3.8-27b|200": 23,
-  "groq|qwen/qwen3.8-27b|429": 4,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|200": 100,
-  "groq|qwen/qwen3.8-27b|skipped": 96,
-  "cf|@cf/google/gemma-4-26b-a4b-it|err:TimeoutError": 1
+  "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
+  "groq|qwen/qwen3.8-27b|429": 1,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
+  "groq|qwen/qwen3.8-27b|200": 2,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 160,
+  "groq|qwen/qwen3.8-27b|skipped": 160,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 160,
+  "groq|openai/gpt-oss-120b|200": 10,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
+  "cf|@cf/openai/gpt-oss-120b|429": 2,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 157,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 155,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 2,
+  "groq|openai/gpt-oss-120b|429": 2,
+  "groq|openai/gpt-oss-120b|skipped": 146
  },
  "books": {
   "p6c9b38fc": {
@@ -16494,12 +16903,63 @@
     "agree": 1,
     "of": 3,
     "at": "2026-12-07"
+   },
+   "12": {
+    "chunks": [
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "على الفيل، وعبدوا الله عشر سنين لا يعبده غيرهم، وأنزل الله فيهم سورةً من القرآن لم تنزل في أحد غيرهم»(١).\nكما فُضِّلُوا أيضًا بالخلافة؛ كما قال النبي ﷺ: «الأَئِمَّةُ مِنْ قُرَيْشٍ»(٢).\n## قصي ودوره:\nوقبيلة قريش كانت متفرقة في أطراف مكة، حتى جاء قصي بن كلاب فتولى الكعبة، وجمع قريشًا وأسكنها مكة، فكان قصي ومن معه من قريش حُجَّابًا للبيت وسدنة له، وأنشأ قصي أيضًا السقاية والرفادة؛ ومعنى السقاية أنهم كانوا يأتون بالنبيذ أو بالعسل أو بالزبيب ويضعون عليه الماء وينقعونه، ويعطونه لحجيج البيت يشربون منه، والمقصود بالرفادة أنهم كانوا يطعمون الطعام كلَّ زوار البيت الحرام.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "□ وهنا وقفة: أن قصيًّا كان صاحب قضية ففكر لها وابتكر من أجلها فابتكر السقاية والرفادة فكُتِبَ له ذكر في التاريخ، بعيدًا عن كونها قضية حق أم باطل، وهذه نقطة مهمة لطالب العلم والداعية إلى الله تعالى ولكل مسلم أن يكون صاحب قضية واضحة ويفكر ويبتكر ويبذل من أجل نصرة قضيته.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "fail",
+      "why": "pass1",
+      "draft": null,
+      "alt": null,
+      "src": "كان قصي هو أول من أصاب ملكًا في بني كعب بن لؤي فأطاع قومه وكانت له الحجابة والسقاية والرفادة واللواء فحاز شرف مكة كله(٣)، وبنى دارًا وسماها (دار الندوة)، وهي دار شورى قريش، وكانت هذه الدار مركزًا لتحركات واجتماعات قريش، ولا يعقد أي اجتماع إلا فيها وكان قصي يعقد اللواء ولا يتم أمر إلا بمشورته، وكان لا يدخل دار الندوة إلا صاحب عقل راجح، وأصغر مَنْ انضم لدار الندوة هو حكيم بن حزام رضي الله عنه وأرضاه، وكان قصي يعقد لواء الحرب، وكان رجلًا كريمًا وافر العقل.\n______\n(١) السقاية: أي سقاية حجيج بيت الله.\n(٢) أخرجه أحمد (١٢٣٠٧)، والحاكم في المستدرك (٨٥٢٨)، وصححه الألباني في الإرواء (٥٢٠).",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "no-independent-pass2",
+      "draft": "(٣) السِّيرةُ النَّبَوِيَّةُ لِابْنِ هِشَامٍ (١/ ٢٥٦).",
+      "alt": null,
+      "src": "(٣) السيرة النبوية لابن هشام (١/ ٢٥٦).",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 4,
+    "at": "2026-12-08"
    }
   }
  },
  "books_stats": {
-  "pages": 241,
+  "pages": 242,
   "chunks_agree": 320,
-  "chunks": 836
+  "chunks": 840
  }
 }
