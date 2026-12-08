@@ -1,9 +1,11 @@
 name: قياس المطابقة بالطبعة الرقمية (دون تطبيق)
-# يدوي فقط. pairs = "معرفنا:رقم_turath" مفصولة بفواصل. يقيس فقط ويكتب data/match/digital-<id>.json؛ لا يمس الكتب ولا الفهرس (DM_APPLY غير مفعّل أبدًا هنا).
+# يدوي فقط. القياس افتراضيًا؛ apply_limit>0 يرفع علامة «غير مدققة» عن أول N صفحة بلغت العتبة ويكتب undo قابلًا للاسترجاع (undo=المسار). pairs = "معرفنا:رقم_turath" مفصولة بفواصل. يقيس فقط ويكتب data/match/digital-<id>.json؛ لا يمس الكتب ولا الفهرس (DM_APPLY غير مفعّل أبدًا هنا).
 on:
   workflow_dispatch:
     inputs:
-      pairs: { description: "id:tid,id:tid", required: true }
+      pairs: { description: "id:tid,id:tid (فارغ عند الاسترجاع)", required: false, default: "" }
+      apply_limit: { description: "تطبيق (رفع علامة التدقيق) على أول N صفحة بلغت العتبة؛ 0 = قياس فقط", required: false, default: "0" }
+      undo: { description: "مسار ملف undo لاسترجاع دفعة (data/match/undo-*.json)", required: false, default: "" }
 permissions:
   contents: write
 concurrency:
@@ -19,17 +21,21 @@ jobs:
         env:
           PAIRS: ${{ github.event.inputs.pairs }}
           DM_MAXPG: "0"
+          APPLY_LIMIT: ${{ github.event.inputs.apply_limit }}
+          UNDO: ${{ github.event.inputs.undo }}
         run: |
+          if [ -n "$UNDO" ]; then DM_UNDO="$UNDO" python3 tools/digital-match.py; exit 0; fi
           IFS=',' read -ra P <<< "$PAIRS"
           for x in "${P[@]}"; do
             b="${x%%:*}"; t="${x##*:}"
             echo "== $b $t"
+            if [ "${APPLY_LIMIT:-0}" != "0" ]; then export DM_APPLY=1 DM_LIMIT="$APPLY_LIMIT"; fi
             DM_BOOK="$b" DM_TID="$t" python3 tools/digital-match.py || echo "تعذر $b"
           done
       - run: |
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/match
+          git add data/match data/books data/catalog.json
           git diff --cached --quiet && exit 0
           git commit -qm "قياس المطابقة بالطبعة الرقمية (دون تطبيق)"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done

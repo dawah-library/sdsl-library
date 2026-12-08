@@ -10,7 +10,7 @@
            [DM_APPLY=1 ليرفع علامة «خفيفة/غير مدققة» عن الصفحات التي بلغت العتبة] [DM_MIN=0.985] [DM_MAXMISS=3]"""
 import difflib, json, os, re, sys, time, urllib.request, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BID, TID = os.environ["DM_BOOK"], os.environ["DM_TID"]
+BID, TID = os.environ.get("DM_BOOK", ""), os.environ.get("DM_TID", "0")
 ALL = os.environ.get("DM_ALL") == "1"; APPLY = os.environ.get("DM_APPLY") == "1"
 MIN = float(os.environ.get("DM_MIN", "0.985")); MAXMISS = int(os.environ.get("DM_MAXMISS", "3"))
 CACHE = os.environ.get("DM_CACHE", "/tmp/dm-cache"); os.makedirs(os.path.join(CACHE, TID), exist_ok=True)
@@ -57,6 +57,18 @@ def load_digital():
             pages.append({"pg": pg, "page": m.get("page"), "vol": m.get("vol"), "w": norm(t)})
         pg += 1
     return pages
+
+def undo_main(path):
+    u = json.load(open(path, encoding="utf-8")); bid = u["book"]
+    p = os.path.join(ROOT, "data", "books", bid + ".json"); shard = json.load(open(p, encoding="utf-8"))
+    shard["lite"] = sorted(set(shard.get("lite") or []) | set(u["lite_removed"])); shard["unrev"] = sorted(set(shard.get("unrev") or []) | set(u["unrev_removed"]))
+    for i in u["lite_removed"] + u["unrev_removed"]: (shard.get("dverified") or {}).pop(str(i), None)
+    json.dump(shard, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    cat = json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))
+    b = next(x for x in cat["books"] if x["id"] == bid); b["lite"] = len(shard["lite"]); b["unrev"] = len(shard["unrev"]); b["dmatch"] = {"t": u["turath"], "n": len(shard.get("dverified") or {})}
+    cat["version"] = int(time.time() * 1000)
+    json.dump(cat, open(os.path.join(ROOT, "data", "catalog.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("استُرجع:", len(u["lite_removed"]) + len(u["unrev_removed"]), "صفحة للكتاب", bid)
 
 def main():
     shard = json.load(open(os.path.join(ROOT, "data", "books", BID + ".json"), encoding="utf-8"))
@@ -116,6 +128,10 @@ def main():
     if APPLY and ok:
         flagged = set(shard.get("lite") or []) | set(shard.get("unrev") or [])
         done = [i for i in ok if i in flagged]
+        lim = int(os.environ.get("DM_LIMIT", "0") or 0)
+        if lim: done = sorted(done)[:lim]  # دفعة صغيرة: أول lim صفحة بلغت العتبة
+        undo = {"book": BID, "turath": TID, "at": time.strftime("%Y-%m-%d %H:%M"), "lite_removed": [i for i in done if i in set(shard.get("lite") or [])], "unrev_removed": [i for i in done if i in set(shard.get("unrev") or [])], "pl_before": {str(i): (shard.get("pl") or [None] * (i + 1))[i] for i in done}}
+        json.dump(undo, open(os.path.join(ROOT, "data", "match", "undo-%s-%s.json" % (BID, time.strftime("%Y%m%d%H%M"))), "w", encoding="utf-8"), ensure_ascii=False)
         shard["lite"] = sorted(set(shard.get("lite") or []) - set(done)); shard["unrev"] = sorted(set(shard.get("unrev") or []) - set(done))
         shard.setdefault("dverified", {}); 
         for i in done: shard["dverified"][str(i)] = {"t": TID, "cov": res[i]["cov"]}
@@ -128,4 +144,4 @@ def main():
         print("رُفعت العلامة عن %d صفحة" % len(done))
 
 if __name__ == "__main__":
-    main()
+    undo_main(os.environ["DM_UNDO"]) if os.environ.get("DM_UNDO") else main()
