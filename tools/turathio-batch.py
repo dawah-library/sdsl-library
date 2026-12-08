@@ -111,6 +111,9 @@ def expand(q, cat):
 
 
 def main():
+    for _f in (".tio-batch-report.txt", ".tio-report.txt"):  # تقرير تشغيل سابق (أو مُلتزم بالخطأ) لا يُرسل من جديد
+        try: os.remove(os.path.join(ROOT, _f))
+        except OSError: pass
     inc = os.path.join(ROOT, ".tio-incomplete")
     if os.path.exists(inc): os.remove(inc)
     q = json.load(open(QP, encoding="utf-8"))
