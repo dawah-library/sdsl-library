@@ -33,7 +33,7 @@ def wrap(d, text, f, maxw, maxlines):
         else: lines.append(cur); cur = w
     if cur: lines.append(cur)
     if len(lines) > maxlines:
-        lines = lines[:maxlines]; lines[-1] = lines[-1].rstrip(" ،.") + "…"
+        lines = lines[:maxlines]; lines[-1] = lines[-1].rstrip(" ،.") + "..."
     return lines
 def card(kind, title, sub, color, path):
     clean = lambda s: re.sub(r"\s+", " ", re.sub(r"[()\[\]«»]", "", re.sub(r"\s*[—–]\s*", " - " if False else " ", s or ""))).strip()  # خط كايرو العربي بلا أقواس لاتينية
@@ -56,7 +56,7 @@ def card(kind, title, sub, color, path):
         d.text((1136, y), ln, font=tf, fill=CREAM, anchor="ra", direction="rtl", language="ar"); y += int(size * 1.3)
     if sub and y < 520:
         sf = font(N, 54)
-        for ln in wrap(d, sub, sf, 1070, 1):
+        for ln in wrap(d, sub, sf, 1070, 2 if y < 440 else 1):
             d.text((1136, y + 2), ln, font=sf, fill=GOLD, anchor="ra", direction="rtl", language="ar"); y += 64
     bg.save(path, quality=70, optimize=True)
 # أقسام وأركان عامة لا ترد في GROUPS (من about.js وبطاقات الرئيسية)؛ المسارات الإدارية لا تدخل هنا أبدًا
