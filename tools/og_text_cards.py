@@ -13,11 +13,10 @@ def ttf(name):
     if not os.path.exists(out):
         f = TTFont(J("assets/fonts", name + ".woff2")); f.flavor = None; f.save(out)
     return out
-B, N = ttf("amiri-700"), ttf("amiri-400")
+B, N = "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf", "/usr/share/fonts/truetype/noto/NotoSansArabic-Medium.ttf"  # نوتو سانس عربي: خط حديث واضح بأرقام وعلامات كاملة
 home = Image.open(J("assets/og.jpg")).convert("RGB")
 C1 = home.getpixel((60, 60)); C2 = home.getpixel((1140, 570)); GOLD = (201, 162, 74); CREAM = (250, 245, 232); SOFT = (205, 224, 216)
-logo = home.crop((668, 88, 1112, 532)).convert("RGB")
-m = Image.new("L", logo.size, 0); ImageDraw.Draw(m).ellipse((0, 0) + logo.size, fill=255); logo.putalpha(m)
+LOGO = Image.open(J("assets/logo-sdsl.png")).convert("RGBA")  # شعار ترويسة الموقع نفسه
 def font(p, s): return ImageFont.truetype(p, s, layout_engine=ImageFont.Layout.RAQM)
 def gradient():
     g = Image.new("RGB", (1200, 630)); px = g.load()
@@ -37,26 +36,28 @@ def wrap(d, text, f, maxw, maxlines):
         lines = lines[:maxlines]; lines[-1] = lines[-1].rstrip(" ،.") + "…"
     return lines
 def card(kind, title, sub, color, path):
+    clean = lambda s: re.sub(r"\s+", " ", re.sub(r"[()\[\]«»]", "", re.sub(r"\s*[—–]\s*", " - " if False else " ", s or ""))).strip()  # خط كايرو العربي بلا أقواس لاتينية
+    title, sub = clean(title), clean(sub)
     bg = BG.copy(); d = ImageDraw.Draw(bg)
-    d.rectangle((24, 24, 1176, 606), outline=GOLD, width=3); d.rectangle((36, 36, 1164, 594), outline=(150, 130, 70), width=1)
-    lg = logo.copy(); lg.thumbnail((150, 150)); bg.paste(lg, (1200 - 70 - lg.width, 62), lg)
-    d.text((1200 - 70 - 150 - 22, 137), "مكتبة الدعوة السلفية الرقمية", font=font(B, 34), fill=CREAM, anchor="rm", direction="rtl", language="ar")
-    kf = font(B, 30); kw = d.textlength(kind, font=kf, direction="rtl", language="ar")
-    d.rounded_rectangle((1130 - kw - 44, 245, 1130, 297), 26, fill=GOLD)
-    d.text((1130 - 22, 271), kind, font=kf, fill=(20, 50, 42), anchor="rm", direction="rtl", language="ar")
-    size = 74
+    d.rectangle((22, 22, 1178, 608), outline=GOLD, width=4)
+    D = 230; disc = Image.new("RGBA", (D, D), (0, 0, 0, 0)); ImageDraw.Draw(disc).ellipse((0, 0, D - 1, D - 1), fill=CREAM)
+    lg = LOGO.copy(); lg.thumbnail((178, 178)); disc.paste(lg, ((D - lg.width) // 2, (D - lg.height) // 2), lg)
+    bg.paste(disc, (1200 - 64 - D, 56), disc)
+    kf = font(B, 48); kw = d.textlength(kind, font=kf, direction="rtl", language="ar")
+    d.rounded_rectangle((1200 - 64 - D - 36 - kw - 56, 112, 1200 - 64 - D - 36, 112 + 80), 40, fill=GOLD)
+    d.text((1200 - 64 - D - 36 - 28, 152), kind, font=kf, fill=(18, 48, 40), anchor="rm", direction="rtl", language="ar")
+    size = 108
     while True:
-        tf = font(B, size); lines = wrap(d, title, tf, 1040, 3)
-        if len(lines) <= 2 or size <= 54: break
+        tf = font(B, size); lines = wrap(d, title, tf, 1070, 3)
+        if len(lines) <= 2 or size <= 72: break
         size -= 6
-    lines = lines[:3]; y = 318
+    lines = lines[:3]; y = 300
     for ln in lines:
-        d.text((1130, y), ln, font=tf, fill=CREAM, anchor="ra", direction="rtl", language="ar"); y += int(size * 1.3)
-    if sub and y < 530:
-        sf = font(N, 34)
-        for ln in wrap(d, sub, sf, 1040, 1 if y > 500 else 2):
-            d.text((1130, y + 4), ln, font=sf, fill=SOFT, anchor="ra", direction="rtl", language="ar"); y += 46
-    d.text((70, 560), "dawahlibrary.org", font=font(N, 30), fill=GOLD, anchor="ls")
+        d.text((1136, y), ln, font=tf, fill=CREAM, anchor="ra", direction="rtl", language="ar"); y += int(size * 1.3)
+    if sub and y < 520:
+        sf = font(N, 54)
+        for ln in wrap(d, sub, sf, 1070, 1):
+            d.text((1136, y + 2), ln, font=sf, fill=GOLD, anchor="ra", direction="rtl", language="ar"); y += 64
     bg.save(path, quality=70, optimize=True)
 # أقسام وأركان عامة لا ترد في GROUPS (من about.js وبطاقات الرئيسية)؛ المسارات الإدارية لا تدخل هنا أبدًا
 EXTRA = {"shubuhat": ("شبهات وردود", "أجوبة مشايخ الدعوة عن الشبهات المثارة، موثقة بالمصدر"), "furqan": ("الفرقان", "قضايا الفرقان والتفريغات والبيانات"),
