@@ -349,6 +349,13 @@
 "c": "#5b6670",
 "img": "s-contact"
 },
+"library": {
+"r": "library",
+"t": "المكتبة",
+"d": "كتب مشايخ الدعوة والمكتبة العامة",
+"c": "#0f5c4d",
+"img": "s-library"
+},
 "shubuhat": {
 "r": "shubuhat",
 "t": "شبهات وردود",

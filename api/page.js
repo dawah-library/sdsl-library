@@ -88,6 +88,7 @@ async function build(p, q, base) {
     const pg = Math.min(Math.max(1, parseInt(seg[2]) || 1), n), lbl = it.pl && it.pl[pg - 1] && !/^(?:ج\s*0\s*)?ص\s*0$/.test(String(it.pl[pg - 1]).trim()) ? it.pl[pg - 1] : (art ? "" : "ص " + pg);
     const name = b.setTitle ? b.title : b.title, txt = it.pages ? it.pages[pg - 1] : "";
     r.title = name + (lbl && n > 1 ? " — " + lbl : "") + (a.name ? " | " + a.name : "");
+    r.ogt = name + (pg > 1 && lbl && n > 1 ? " — " + lbl : "");
     r.desc = (pg === 1 && b.card && b.card.summary ? cut(b.card.summary, 180) : (plain(txt).length > 25 ? cut(txt, 180) : "")) || [b.setTitle || name, a.name, b.source].filter(Boolean).join(" — ");
     r.type = art ? "article" : "book";
     try { // صورة المعاينة: بطاقة (غلاف هذا الكتاب + شعار الموقع واسمه) من tools/og_cards.py
@@ -111,14 +112,14 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Bool
     let Q = null; try { Q = read("data/quran/quran.json"); } catch (e) { }
     const sn = +seg[1], su = Q && Q.suras[sn - 1]; if (!su) { r.noindex = true; return r; }
     const nm = String(su.name).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
-    r.title = nm + " — المصحف | " + SITE; r.desc = cut(nm + ": " + su.ayat.slice(0, 3).join(" "), 180); r.type = "article";
+    r.title = nm + " — المصحف | " + SITE; r.ogt = nm; r.image = base + "assets/og/s-kind-quran.jpg?v=1"; r.desc = cut(nm + ": " + su.ayat.slice(0, 3).join(" "), 180); r.type = "article";
     r.ld = { "@context": "https://schema.org", "@type": "Chapter", name: nm, position: sn, inLanguage: "ar", isPartOf: { "@type": "Book", name: "القرآن الكريم", inLanguage: "ar" }, url: base + "mushaf/" + sn };
     r.body = `<article><h1>${esc(nm)}</h1><p>${su.ayat.map((a, i) => esc(a) + " ﴿" + (i + 1) + "﴾").join(" ")}</p><p>${sn > 1 ? `<a href="/mushaf/${sn - 1}">السورة السابقة</a> ` : ""}${sn < 114 ? `<a href="/mushaf/${sn + 1}">السورة التالية</a>` : ""}</p></article>`;
     return r;
   }
   // الحديث: الأربعون ورياض الصالحين وبلوغ المرام (في النشر)، وكتب السنة (من المستودع)، بيانات Quotation
   if (v === "hadith" && (seg[1] === "x" || seg[1] === "k") && seg[2]) {
-    const hq = (m, src, who, extra) => { r.title = cut(m, 70) + " — " + src + " | " + SITE; r.desc = cut((who ? "عن " + who + ": " : "") + m, 180); r.type = "article";
+    const hq = (m, src, who, extra) => { r.ogt = cut(m, 70); r.image = base + "assets/og/s-kind-hadith.jpg?v=1"; r.title = cut(m, 70) + " — " + src + " | " + SITE; r.desc = cut((who ? "عن " + who + ": " : "") + m, 180); r.type = "article";
       r.ld = { "@context": "https://schema.org", "@type": "Quotation", text: cut(m, 1000), inLanguage: "ar", spokenByCharacter: { "@type": "Person", name: "محمد رسول الله ﷺ" }, isPartOf: { "@type": "Book", name: src, inLanguage: "ar" } };
       r.body = `<article><h1>${esc(cut(m, 90))}</h1>${who ? `<p>عن ${esc(who)}</p>` : ""}<blockquote>«${esc(m)}»</blockquote><p>${esc(src)}${extra ? " — " + esc(extra) : ""}</p></article>`; return r; };
     if (seg[1] === "x") { const bk = seg[2].split("-")[0]; if (!/^(arbain|riyad|bulugh)$/.test(bk)) { r.noindex = true; return r; }
@@ -135,7 +136,7 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Bool
   if (v === "author" && seg[1]) {
     let a = author(seg[1]); if (a.mergedInto) { a = author(a.mergedInto); r.canon = "author/" + a.id; } if (!a.name) { r.noindex = true; return r; } // المدموج يعرض المؤلف الموحَّد برابطه المعتمد
     const books = cat().books.filter(b => b.authorId === a.id && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))), arts = aidx().filter(x => x.a === a.id || (x.co || []).includes(a.id));
-    r.title = a.name + " — " + SITE; r.desc = cut(a.bio || `كتب ${a.name} ومقالاته في ${SITE}: ${books.length} كتابًا و${arts.length} مقالًا وفتوى.`, 180); r.type = "profile";
+    r.title = a.name + " — " + SITE; r.ogt = a.name; r.image = base + "assets/og/s-kind-author.jpg?v=1"; r.desc = cut(a.bio || `كتب ${a.name} ومقالاته في ${SITE}: ${books.length} كتابًا و${arts.length} مقالًا وفتوى.`, 180); r.type = "profile";
     const ph = a.photo ? base + String(a.photo).replace(/^\//, "") : undefined; if (ph) r.image = ph; try { if (ph && read("data/og-ids.json").includes("a-" + a.id)) r.image = base + "assets/og/a-" + a.id + ".jpg?v=2"; } catch (e) { }
     r.ld = { "@context": "https://schema.org", "@type": "Person", name: a.name, description: a.bio || undefined, image: ph };
     r.body = `<h1>${esc(a.name)}</h1>${a.bio ? `<p>${esc(a.bio)}</p>` : ""}<h2>الكتب</h2><ul>${books.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a></li>`).join("")}</ul><h2>المقالات والفتاوى</h2><ul>${arts.slice(0, 200).map(x => `<li><a href="/book/${x.id}/1">${esc(x.t)}</a></li>`).join("")}</ul>`;
@@ -144,12 +145,12 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Bool
   if (v === "post" && seg[1]) {
     let posts = []; try { posts = read("data/posts.json").items || []; } catch (e) { }
     const x = posts.find(y => y.id === seg[1] && !y.hide);
-    if (x) { const a = author(x.authorId); r.title = (a.name || SITE) + ": " + cut(x.text, 60); r.desc = cut(x.text, 180); r.type = "article"; r.ld = { "@context": "https://schema.org", "@type": "SocialMediaPosting", headline: cut(x.text, 100), articleBody: cut(x.text, 1500), author: { "@type": "Person", name: a.name || SITE }, datePublished: x.date || undefined, inLanguage: "ar", url: base + "post/" + x.id, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; if (x.image) r.image = /^https?:/.test(x.image) ? x.image : base + x.image.replace(/^\//, ""); r.body = `<article><h1>${esc(a.name || SITE)}</h1>${plain(x.text).split("\n").map(l => `<p>${esc(l)}</p>`).join("")}</article>`; }
+    if (x) { const a = author(x.authorId); r.title = (a.name || SITE) + ": " + cut(x.text, 60); r.image = base + "assets/og/s-kind-post.jpg?v=1"; r.desc = cut(x.text, 180); r.type = "article"; r.ld = { "@context": "https://schema.org", "@type": "SocialMediaPosting", headline: cut(x.text, 100), articleBody: cut(x.text, 1500), author: { "@type": "Person", name: a.name || SITE }, datePublished: x.date || undefined, inLanguage: "ar", url: base + "post/" + x.id, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; if (x.image) r.image = /^https?:/.test(x.image) ? x.image : base + x.image.replace(/^\//, ""); r.body = `<article><h1>${esc(a.name || SITE)}</h1>${plain(x.text).split("\n").map(l => `<p>${esc(l)}</p>`).join("")}</article>`; }
     return r;
   }
-  if (v === "library" && q.c) { const c = COL()[q.c] || "المكتبة"; r.title = c + " — " + SITE; const list = cat().books.filter(b => (b.col || "dawah") === q.c && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))); r.desc = q.c === "turath" ? "المكتبة العامة: كتب التراث الإسلامي في الحديث والتفسير والعقيدة والفقه بترقيم الطبعات المطبوعة، وكتب العلماء والباحثين من خارج الدعوة السلفية." : "كتب مشايخ الدعوة السلفية بمصر."; r.body = `<h1>${esc(c)}</h1><ul>${list.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a> — ${esc(author(b.authorId).name || "")}</li>`).join("")}</ul>`; return r; }
-  if (!SECTIONS[v] && OGS()[v]) { const o = OGS()[v]; r.title = o.t + " — " + SITE; r.desc = o.d || r.desc; r.image = base + "assets/og/s-" + v + ".jpg?v=1"; r.body = `<h1>${esc(o.t)}</h1><p>${esc(o.d || "")}</p>`; return r; }
-  if (SECTIONS[v]) { try { if (OGS()[v]) r.image = base + "assets/og/s-" + v + ".jpg?v=1"; } catch (e) { } r.title = SECTIONS[v][0] + " — " + SITE; r.desc = SECTIONS[v][1]; r.body = `<h1>${esc(SECTIONS[v][0])}</h1><p>${esc(SECTIONS[v][1])}</p>`; if (["account", "admin", "favs"].includes(v)) r.noindex = true; else r.ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: SECTIONS[v][0], description: SECTIONS[v][1], inLanguage: "ar", url: base + v, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; return r; }
+  if (v === "library" && q.c) { const c = COL()[q.c] || "المكتبة"; r.title = c + " — " + SITE; r.ogt = c; const list = cat().books.filter(b => (b.col || "dawah") === q.c && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))); r.desc = q.c === "turath" ? "المكتبة العامة: كتب التراث الإسلامي في الحديث والتفسير والعقيدة والفقه بترقيم الطبعات المطبوعة، وكتب العلماء والباحثين من خارج الدعوة السلفية." : "كتب مشايخ الدعوة السلفية بمصر."; r.body = `<h1>${esc(c)}</h1><ul>${list.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a> — ${esc(author(b.authorId).name || "")}</li>`).join("")}</ul>`; return r; }
+  if (!SECTIONS[v] && OGS()[v]) { const o = OGS()[v]; r.title = o.t + " — " + SITE; r.ogt = o.t; r.desc = o.d || r.desc; r.image = base + "assets/og/s-" + v + ".jpg?v=2"; r.body = `<h1>${esc(o.t)}</h1><p>${esc(o.d || "")}</p>`; return r; }
+  if (SECTIONS[v]) { try { if (OGS()[v]) r.image = base + "assets/og/s-" + v + ".jpg?v=2"; } catch (e) { } r.title = SECTIONS[v][0] + " — " + SITE; r.ogt = SECTIONS[v][0]; r.desc = SECTIONS[v][1]; r.body = `<h1>${esc(SECTIONS[v][0])}</h1><p>${esc(SECTIONS[v][1])}</p>`; if (["account", "admin", "favs"].includes(v)) r.noindex = true; else r.ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: SECTIONS[v][0], description: SECTIONS[v][1], inLanguage: "ar", url: base + v, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; return r; }
   if (["account", "admin", "favs"].includes(v)) { r.noindex = true; r.title = SITE; return r; }
   return r;
 }
@@ -161,7 +162,7 @@ module.exports = async (req, res) => {
     const r = await build(p, q, base), canon = base + (r.canon || p.replace(/^\//, "")) + (qs && !/^\/book\//.test(p) ? "?" + qs : "");
     r.desc = r.desc || "المكتبة الرقمية للدعوة السلفية بمصر: كتب المشايخ ومقالاتهم وفتاواهم، والمكتبة العامة لكتب التراث، والمصادر الإثرائية، مع البحث والقراءة والتشجير والأعلام والمساعد العلمي وقسم الطلائع.";
     const img = r.image || base + "assets/og.jpg?v=3";
-    const ogT = r.title.includes(SITE) ? r.title : r.title + " | " + SITE; // اسم الموقع في عنوان المعاينة دائمًا
+    const ogT = r.ogt || r.title; // عنوان المعاينة: عنوان العنصر نفسه (قسم/كتاب/مقال/فتوى/مؤلف/سورة)، واسم الموقع في og:site_name
     const head = `<link rel="canonical" href="${esc(canon)}">
 <meta property="og:site_name" content="${esc(SITE)}"><meta property="og:locale" content="ar_AR"><meta property="og:type" content="${r.type}">
 <meta property="og:title" content="${esc(ogT)}"><meta property="og:description" content="${esc(r.desc)}"><meta property="og:url" content="${esc(canon)}">
