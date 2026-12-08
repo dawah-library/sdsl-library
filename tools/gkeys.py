@@ -171,6 +171,11 @@ def _install_usage_counter():
     # (٨٥٪ من طلبات 29 نوفمبر رُفضت). لا يعمل في التحويل الضوئي (ocr-pdf) ولا مع BREAKER=0.
     import io, hashlib as _h
     brk = {}
+    # قاطع على مستوى التشغيلة: إن رُفض أكثر من BREAKER_RUN_PCT% (الافتراضي ٦٠) من آخر ٢٠ طلبًا (429/503) يتوقف
+    # هذا الجهاز عن الإرسال BREAKER_RUN_MIN دقيقة (الافتراضي ١٥) بدل إحراق الحصة بلا ناتج (٥ ديسمبر: ٨٩٪ فشل)
+    import collections as _c
+    win = _c.deque(maxlen=20); trip = [0.0]
+    RP = float(os.environ.get("BREAKER_RUN_PCT", "60")); RM = float(os.environ.get("BREAKER_RUN_MIN", "15")) * 60
     on = os.environ.get("BREAKER", "1") != "0" and "ocr-pdf" not in (sys.argv[0] if sys.argv else "")
     COOL = float(os.environ.get("BREAKER_MIN", "10")) * 60
 
@@ -183,6 +188,13 @@ def _install_usage_counter():
             if hasattr(req, "headers"): kk = req.headers.get("X-goog-api-key") or req.headers.get("x-goog-api-key") or ""
             if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
             return m + "|" + _h.sha1(kk.encode()).hexdigest()[:8]
+        except Exception:
+            return None
+
+    def _bk_any(req):  # قاطع التشغيلة يعمل أيضًا في ocr-pdf (التحويل الضوئي) المستثنى من قاطع النموذج|المفتاح
+        try:
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            return "g" if "generativelanguage.googleapis.com" in u and ":generateContent" in u else None
         except Exception:
             return None
 
@@ -203,6 +215,10 @@ def _install_usage_counter():
             try: gbudget.record(gb)
             except Exception: pass
         bk = _bk(req) if on else None
+        rb = bk or _bk_any(req)
+        if rb and time.time() < trip[0]:
+            _count(req, "skipped429")
+            raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "run circuit open", {}, io.BytesIO(b'{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"run circuit open"}}'))
         if bk:
             st = brk.get(bk)
             if st and st[0] >= 2 and time.time() < st[1]:
@@ -211,7 +227,11 @@ def _install_usage_counter():
         try:
             r = orig(req, *a, **kw)
             if bk: brk.pop(bk, None)
+            if rb: win.append(0)
         except urllib.error.HTTPError as e:
+            if rb:
+                win.append(1 if e.code in (429, 503) else 0)
+                if len(win) >= 20 and 100.0 * sum(win) / len(win) >= RP and os.environ.get("BREAKER_RUN", "1") != "0": trip[0] = time.time() + RM; win.clear()
             if bk:
                 if e.code == 429:
                     c = (brk.get(bk) or [0, 0])[0] + 1; brk[bk] = [c, time.time() + COOL]
