@@ -25,6 +25,11 @@ module.exports = async (req, res) => {
   const out = (c, o) => { res.statusCode = c; res.setHeader("content-type", "application/json; charset=utf-8"); res.setHeader("cache-control", "no-store"); res.end(JSON.stringify(o)); };
   // GET ?f=<اسم الملف>: رابط تنزيل مؤقت (10 دقائق) لكتاب في صندوق الرفع الخاص (Supabase Storage)، لمهام التحويل فقط.
   // (دُمج هنا لأن خطة Vercel المجانية تسمح باثنتي عشرة دالة فقط)
+  if (req.method === "GET" && /[?&]adx=1/.test(req.url || "")) {
+    // فهرس بحث الإدارة (الصفحات الإدارية والكتب المخفية): للمشرفين فقط (admin/editor) وبتحقق الخادم من الدور، ولا يوجد في أي ملف عام.
+    const u = await require("../lib/auth").userOf(req); if (!u || !/^(admin|editor)$/.test(u.role || "")) return out(401, { message: "staff only" });
+    try { return out(200, { items: await require("../lib/adminidx").build() }); } catch (e) { return out(502, { message: "adx failed" }); }
+  }
   if (req.method === "GET" && /[?&]pv(pdf)?=/.test(req.url || "")) {
     // قارئ المراجعة الخاص: نص صفحة أو رابط مصورة من prep/ للمشرفين فقط (admin/editor برمز دخول الموقع)؛ لا يُنسخ إلى المستودع العام.
     const u = await require("../lib/auth").userOf(req); if (!u || !/^(admin|editor)$/.test(u.role || "")) return out(401, { message: "staff only" });
