@@ -2,6 +2,14 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-100001283101619",
+   "k": "p02767052682672",
+   "u": "https://www.facebook.com/permalink.php",
+   "t": 1796726110,
+   "text": "قال عبد الله بن مسعود رضي الله عنه:\n«لا يزال الناس بخير ما أخذوا العلم عن أكابرهم وعن علمائهم وأمنائهم، فإذا أخذوه من أصاغرهم وشرارهم هلكوا»\n[الآداب الشرعية، ابن مفلح، ص 146]\n\n#وصايا_العلم",
+   "at": "2026-12-08T11:57:47.486Z"
+  },
+  {
    "src": "fb-zeinkamel101000",
    "k": "p45393991005308",
    "u": "https://www.facebook.com/zein.kamel101000/posts/pfbid06KxzZYjaJ6TSvV6FVX3ewujnNYtXhKNFYgXuzuzrq2ah7jWm9YjE9Mnvtb7opeVfl",
@@ -2555,9 +2563,20 @@
    "n": 1,
    "lastNew": "2026-12-07T22:32:41.003Z",
    "lastSeen": "2026-12-07T22:32:41.003Z"
+  },
+  "fb-100001283101619": {
+   "wn": 0,
+   "at": "2026-12-08T11:57:47.486Z",
+   "n": 1,
+   "lastNew": "2026-12-08T11:57:47.486Z",
+   "lastSeen": "2026-12-08T11:57:47.486Z"
+  },
+  "fb-ibrahimaabaza": {
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   }
  },
- "wall": "2026-12-08T10:33:55.494Z",
+ "wall": "2026-12-08T11:58:03.487Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2570,8 +2589,9 @@
   "fb-mhmwdbdalhmydalsqlany",
   "fb-ahmedalhamdon",
   "fb-musabamingaber",
-  "fb-saidabdelfattahkhairy"
+  "fb-saidabdelfattahkhairy",
+  "fb-ibrahimaabaza"
  ],
- "lastRun": "2026-12-08T10:33:55.560Z",
- "lastAdded": 0
+ "lastRun": "2026-12-08T11:58:03.542Z",
+ "lastAdded": 1
 }
