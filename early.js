@@ -13,6 +13,6 @@ rs.then(function(){return window.caches?caches.keys().then(function(k){return Pr
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#fupd,#fupd2,#fupd3");if(!b)return;b.disabled=true;if(b.id!=="fupd3")b.textContent="يجري التحديث…";else b.style.opacity=".5";
 var go=function(){var u=new URL(location.href);u.searchParams.set("_r",Date.now());location.replace(u.pathname+u.search+u.hash)};
 var rs=navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):Promise.resolve();
-rs.catch(function(){}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).map(function(x){return caches.delete(x)}))}):0}).catch(function(){}).then(go)});
+rs.catch(function(){}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(x){return/^sdsl-v\d+$/.test(x)}).map(function(x){return caches.delete(x)}))}):0}).catch(function(){}).then(function(){/* يتجاوز كاش المتصفح (HTTP) للأصول الأساسية أيضًا، لا كاش الـservice worker وحده */return Promise.all(["style.css","app.js","early.js","sw.js","./"].map(function(f){return fetch(f,{cache:"reload"}).catch(function(){})}))}).then(go)});
 ver();document.addEventListener("DOMContentLoaded",ver);window.addEventListener("load",ver);setInterval(ver,15000)})();
 
