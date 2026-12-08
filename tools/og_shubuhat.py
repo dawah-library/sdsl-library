@@ -10,7 +10,7 @@ im = Image.open(src).convert("RGB"); W, H = 1200, 630
 s = H / im.height; im = im.resize((round(im.width * s), H), Image.LANCZOS); x = (im.width - W) // 2; bg = im.crop((x, 0, x + W, H))
 ov = Image.new("RGBA", (W, H)); px = ov.load()
 for y in range(H):
-    a = int(min(1, max(0, (y - 170) / (H - 300))) * 240)
+    a = int(min(1, max(0, (y - 140) / 260)) * 240)
     for xx in range(W): px[xx, y] = (8, 30, 25, a)
 bg = Image.alpha_composite(bg.convert("RGBA"), ov); d = ImageDraw.Draw(bg)
 GOLD = (201, 162, 74); CREAM = (250, 245, 232)
@@ -30,6 +30,7 @@ F = lambda p, n: ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoSansArab
 k = F("Bold", 44); kw = d.textlength("قسم", font=k, direction="rtl", language="ar")
 d.rounded_rectangle((1200 - 56 - D - 28 - kw - 52, 92, 1200 - 56 - D - 28, 92 + 72), 36, fill=GOLD)
 d.text((1200 - 56 - D - 28 - 26, 128), "قسم", font=k, fill=(18, 48, 40), anchor="rm", direction="rtl", language="ar")
-d.text((1136, 330), "شبهات وردود", font=ImageFont.truetype(TT(TITLE), 150, layout_engine=ImageFont.Layout.RAQM), fill=CREAM, anchor="ra", direction="rtl", language="ar")
-d.text((1136, 508), "أجوبة مشايخ الدعوة عن الشبهات", font=F("Medium", 50), fill=GOLD, anchor="ra", direction="rtl", language="ar")
+TF = ImageFont.truetype(TT(TITLE), 150, layout_engine=ImageFont.Layout.RAQM); print("title bbox", d.textbbox((1136, 418), "شبهات وردود", font=TF, anchor="rs", direction="rtl", language="ar"))
+d.text((1136, 418), "شبهات وردود", font=TF, anchor="rs", fill=CREAM, direction="rtl", language="ar")
+d.text((1136, 522), "أجوبة مشايخ الدعوة عن الشبهات", font=F("Medium", 42), fill=GOLD, anchor="ra", direction="rtl", language="ar")
 bg.convert("RGB").save(OUT, quality=78, optimize=True)
