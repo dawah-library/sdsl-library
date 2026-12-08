@@ -37,7 +37,7 @@ const SHB = (() => {
     </div>
     ${hasN ? `<section class="shnar"><div class="shnb">${x.narr.map(para).join("")}</div></section>` : ""}
     ${(x.closing || []).length ? `<section class="shc"><h2><span class="shn">${toAr(nnC)}</span>نقاط ختامية</h2><ul>${x.closing.map(c => `<li>${esc(c)}</li>`).join("")}</ul></section>` : ""}
-    <footer class="shl"><span>${rel.length || (x.relx || []).length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).concat((x.relx || []).map(esc)).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer>${(x.std || []).length && canStd() ? `<section class="shsd"><h2>معايير الرد المنطبقة على هذه البطاقة</h2><p>${x.std.map(i => `<a href="#/shubuhat?std=${i}" class="shsd-a">${toAr(i)}</a>`).join("")}</p><p class="mut">كل رقم يفتح المعيار في بطاقة التعريف بالقسم.</p></section>` : ""}</article>`, x);
+    <footer class="shl"><span>${rel.length || (x.relx || []).length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).concat((x.relx || []).map(esc)).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer>${canStd() ? `<section class="shsd" id="shsd" data-sid="${esc(x.id)}" hidden></section>` : ""}</article>`, x);
   };
   /* بطاقة التعريف بالقسم (نص المالك المعتمد حرفيًّا في data/shubuhat.json → intro)، بجزأين: ركن لكل جزء */
   const introH = d => { const n = d.intro; if (!n) return ""; return `<section class="shb-in"><h3 class="shb-int">${esc(n.title)}</h3><p class="shb-inl">${esc(n.lead)}</p><div class="shb-inc">${(n.corners || []).map(c => `<div class="shb-ink"><h4>${esc(c.h)}</h4>${(c.p || []).map(p => `<p>${esc(p)}</p>`).join("")}${(d.items||[]).some(x => x.corner === c.id) ? `<a class="btn s p" href="#/shubuhat?c=${esc(c.id)}">تصفّح بطاقات هذا الركن</a>` : `<span class="btn s" aria-disabled="true" style="opacity:.6;cursor:default">لا بطاقات منشورة في هذا الركن بعد</span>`}</div>`).join("")}</div>${n.std ? `<details class="shb-std" id="shb-std"><summary>${esc(n.std.h)} <i>▾</i></summary><p>${esc(n.std.lead)}</p><ol class="shb-stl">${n.std.items.map(i => `<li id="std-${i.id}"><b>${toAr(+i.id)}. ${esc(i.t)}:</b> ${esc(i.p)}</li>`).join("")}</ol></details>` : ""}<p class="shb-inr">${esc(n.rules)}</p></section>`; };
@@ -45,6 +45,10 @@ const SHB = (() => {
      الحقل في البطاقة: cites:[{n,kind:"library|external|video",id,q,t,a,d,l,note}]؛ library: العنوان والشيخ والتاريخ تُشتق من الكتاب ويُحدَّد موضع q (مقاطع تفصلها «...» تُظلَّل كلٌّ منها)؛ external وvideo: تُعرض q وnote والرابط. */
   /* معايير الرد: للإدارة فقط الآن؛ يُمنح لاحقًا للفريق العلمي المشرف بإضافة الصلاحية "shbstd" لدوره (can) دون تعديل هنا */
   const canStd = () => typeof can === "function" && can("shbstd");
+  /* أرقام معايير الرد لكل بطاقة لا تُنشر في data/shubuhat.json العام: تُقرأ من جدول shubuhat_std المحمي بسياسة is_staff() ولا تُجلب إلا لمن يملك الصلاحية shbstd */
+  let stdMap = null;
+  const stdLoad = async () => { if (stdMap) return stdMap; try { if (typeof Auth === "undefined" || !Auth.sb) return {}; const r = await Auth.sb.from("shubuhat_std").select("id,std"); if (r.error) return {}; stdMap = Object.fromEntries((r.data || []).map(o => [o.id, o.std || []])); } catch (e) { return {}; } return stdMap; };
+  const stdFill = async id => { if (!canStd()) return; const m = await stdLoad(); for (let i = 0; i < 20; i++) { const el = document.getElementById("shsd"); if (el && el.dataset.sid === id) { const L = m[id] || []; if (L.length) { el.innerHTML = `<h2>معايير الرد المنطبقة على هذه البطاقة</h2><p>${L.map(i => `<a href="#/shubuhat?std=${i}" class="shsd-a">${toAr(i)}</a>`).join("")}</p><p class="mut">كل رقم يفتح المعيار في بطاقة التعريف بالقسم.</p>`; el.hidden = false; } return; } await new Promise(r => setTimeout(r, 150)); } };
   const mk = (h, x) => h.replace(/\s*\(\s*من نص الجواب\s*:\s*((?:\[\[\d+\]\][\s،,؛]*)+)\)/g, " $1").replace(/\[\[(\d+)\]\]/g, (m, n) => (x.cites || []).some(c => String(c.n) === n) ? `<button type="button" class="shc-n" data-cite="${n}" data-sid="${esc(x.id)}" aria-label="المصدر ${toAr(+n)}">${toAr(+n)}</button>` : "");
   const nm = t => { let o = "", map = []; const s = String(t || ""); for (let i = 0; i < s.length; i++) { const c = s[i]; if (!/[\p{L}\p{N}]/u.test(c) || /[\u064B-\u0652\u0640\u0670]/.test(c)) continue; o += c.replace(/[إأآٱ]/, "ا").replace("ى", "ي"); map.push(i); } return { o, map }; };
   async function citeOpen(x, n) {
@@ -92,7 +96,7 @@ const SHB = (() => {
   async function show(q, id) {
     css(); const d = await load(); if (d) window.__shbItems = d.items;
     if (!d) return view(`<h2>شبهات وردود</h2><p class="mut">تعذر تحميل القسم. أعد المحاولة.</p>`);
-    if (id) { const x = d.items.find(i => i.id === decodeURIComponent(id)); if (!x) return view(`<h2>شبهات وردود</h2><p class="mut">لم نجد البطاقة.</p><p><a class="btn" href="#/shubuhat">كل البطاقات</a></p>`); return view(card(x, d, Object.fromEntries(d.items.map(i => [i.id, i])))); }
+    if (id) { const x = d.items.find(i => i.id === decodeURIComponent(id)); if (!x) return view(`<h2>شبهات وردود</h2><p class="mut">لم نجد البطاقة.</p><p><a class="btn" href="#/shubuhat">كل البطاقات</a></p>`); const rv = view(card(x, d, Object.fromEntries(d.items.map(i => [i.id, i])))); stdFill(x.id); return rv; }
     const ax = q.ax || "", cn = q.c || "", corners = d.corners || [], axes = [...new Set(d.items.flatMap(x => x.ax))];
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
     const nz = t => String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
