@@ -1,0 +1,21 @@
+{
+ "id": "p69369cf8",
+ "pages": {
+  "251": {
+   "h": "c77afef312",
+   "fx": [
+    {
+     "p": 251,
+     "k": "آية",
+     "from": "أن يضعن ثابهن غير",
+     "to": "أن يضعن ثيابهن غير",
+     "why": "النور 60: ﴿ثِيَابَهُنَّ﴾ — ياء محذوفة"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunks 3-5, manual review)"
+  }
+ }
+}
