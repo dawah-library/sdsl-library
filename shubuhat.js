@@ -113,11 +113,27 @@ const SHB = (() => {
     ${corners.length ? `<div class="shb-f shb-cn"><a class="btn s${cn ? "" : " p"}" href="${href({ c: "" })}">كل الأركان</a>${corners.map(c => `<a class="btn s${cn === c.id ? " p" : ""}" href="${href({ c: c.id })}">${esc(c.t)}</a>`).join("")}</div>` : ""}
     <div class="shb-f"><a class="btn s${ax ? "" : " p"}" href="${href({ ax: "" })}">الكل (${toAr(d.items.filter(x => !cn || x.corner === cn).length)})</a>${axes.map(a => `<a class="btn s${ax === a ? " p" : ""}" href="${href({ ax: a })}">${esc(a)}</a>`).join("")}</div>
     ${FZ.html()}<div class="shb-s"><input id="shbq" type="search" placeholder="ابحث في الشبهات والردود" aria-label="ابحث في الشبهات والردود" autocomplete="off"><span id="shbn" class="mut"></span></div>
-    <div class="shb-g" id="shbg"></div><div class="shb-more"><button type="button" class="btn s" id="shbm" hidden>عرض المزيد</button></div>`);
+    <div class="shb-g" id="shbg"></div><div class="shb-more"><button type="button" class="btn s" id="shbm" hidden>عرض المزيد</button></div><div class="card" style="margin-top:18px"><b>ضع سؤالًا أو شبهة</b>
+    <p class="mut">اكتب ما ورد إليك من شبهة على الدعوة السلفية ككيان ورموزها، أو على المنهج السلفي، أو على التشريع والدين عمومًا؛ تصل إلى فريق القسم وتُدرس للرد عليها، ولا تُعرض للزائرين.</p>
+    <form data-form="shbask"><input name="hp" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea name="t" rows="3" required maxlength="2000" data-voice placeholder="اكتب الشبهة أو السؤال هنا — يمكن إملاؤه صوتيًا بزر 🎤"></textarea><div class="row" style="margin-top:8px"><button class="btn p">أرسل</button><span id="shbaskst" class="mut"></span></div></form></div>`);
     const run = async () => { await html; const g = document.getElementById("shbg"), qi = document.getElementById("shbq"), mb = document.getElementById("shbm"), nn = document.getElementById("shbn"); if (!g || !qi) return; if (q.std) { const dt = document.getElementById("shb-std"), li = document.getElementById("std-" + q.std); if (dt) dt.open = true; if (li) { li.classList.add("on"); setTimeout(() => li.scrollIntoView({ block: "center" }), 300); } } let n = PG, w = ""; if ((q.c || q.ax) && !q.std) setTimeout(() => { const f = document.querySelector(".shb-cn"); if (f) f.scrollIntoView({ block: "start" }); }, 150);
       const draw = () => { const L = base.filter(x => !w || nz([x.q, nb(x.brief), (x.ax || []).join(" "), (x.chips || []).join(" ")].join(" ")).includes(w)); g.innerHTML = L.slice(0, n).map(cardH).join("") || (!w && !base.length ? '<p class="mut">لا بطاقات منشورة في هذا الركن حتى الآن. تُنشر البطاقات دفعةً دفعةً بعد المراجعة.</p>' : '<p class="mut">لا نتائج مطابقة.</p>'); mb.hidden = L.length <= n; nn.textContent = w ? toAr(L.length) + " نتيجة" : ""; };
       qi.oninput = () => { w = nz(qi.value).trim(); n = PG; draw(); }; mb.onclick = () => { n += PG; draw(); }; draw(); };
     run(); return html;
   }
+  // خانة «ضع سؤالًا أو شبهة» المفتوحة للجميع (طلب المالك 82828170): تُدخل إلى سجل الشبهات الخاص (kind=public) ولا تُعرض إلا للإدارة
+  document.addEventListener("submit", async e => {
+    const f = e.target.closest('[data-form="shbask"]'); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
+    const st = f.querySelector("#shbaskst");
+    if (f.hp && f.hp.value) { f.reset(); return; }
+    const t = f.t.value.trim(); if (!t) return;
+    if (!(window.Auth && Auth.sb)) { if (st) st.textContent = "تعذّر الإرسال الآن؛ أعد المحاولة لاحقًا."; return; }
+    try {
+      if (st) st.textContent = "جارٍ الإرسال…";
+      const { error } = await Auth.sb.from("shubuhat_intake").insert({ id: "i-pub-" + Date.now().toString(36), kind: "public", t: t.slice(0, 2000), x: "", ax: "", st: "new", by: "زائر" });
+      if (error) throw error;
+      f.reset(); if (st) st.textContent = "✓ وصلت إلى فريق القسم؛ تُدرس للرد عليها بإذن الله.";
+    } catch (x) { if (st) st.textContent = "تعذّر الإرسال؛ أعد المحاولة لاحقًا."; }
+  }, true);
   return { view: show };
 })();
