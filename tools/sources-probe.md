@@ -1,4 +1,4 @@
-# استكشاف المصادر — 2026-12-08 09:58
+# استكشاف المصادر — 2026-12-09 08:22
 
 ## https://fath-news.com
 - الحالة: 403 ← https://fath-news.com/
@@ -172,7 +172,7 @@
 ## https://usus.org.sa
 - الحالة: 200 ← https://usus.org.sa/
 - العنوان: Home | My Website
-- sitemap.xml: متاح (28 رابط) — https://usus.org.sa/profile/ranks_badges ، https://usus.org.sa/profile/users ، https://usus.org.sa/website/info ، https://usus.org.sa/program_beneficiary_registration
+- sitemap.xml: متاح (28 رابط) — https://usus.nasaq.modeem.org.sa/profile/ranks_badges ، https://usus.nasaq.modeem.org.sa/profile/users ، https://usus.nasaq.modeem.org.sa/website/info ، https://usus.nasaq.modeem.org.sa/program_beneficiary_registration
 - خلاصات: لا توجد
 - أقسام محتملة:
 - أنماط الروابط الأكثر:
@@ -262,7 +262,7 @@
   - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%AF%D8%A9 | العقيدة
   - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1 | التفسير
 - أنماط الروابط الأكثر:
-  - /ar/SLUG (197)
+  - /ar/SLUG (199)
   - /ar/category/SLUG (77)
   - /ar/author/SLUG (42)
   - /ar/tags/SLUG (17)
