@@ -1,0 +1,21 @@
+{
+ "id": "tibyanirab",
+ "pages": {
+  "967": {
+   "h": "adc71f3ed9",
+   "fx": [
+    {
+     "p": 967,
+     "k": "آية",
+     "from": "ومن يكرهن فإن الله",
+     "to": "ومن يكرههن فإن الله",
+     "why": "النور 33: ﴿وَمَن يُكْرِهْهُنَّ﴾ — هاء محذوفة"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunks 3-5, manual review)"
+  }
+ }
+}
