@@ -257,7 +257,7 @@ def _install_usage_counter():
         gb = None
         try:
             u_ = req.full_url if hasattr(req, "full_url") else str(req)
-            if "generativelanguage.googleapis.com" in u_ and ":generateContent" in u_ and os.environ.get("GBUDGET", "1") != "0":
+            if "generativelanguage.googleapis.com" in u_ and (":generateContent" in u_ or ":predict" in u_) and os.environ.get("GBUDGET", "1") != "0":
                 import gbudget
                 try: gb = gbudget.gate()
                 except gbudget.Blocked as be:

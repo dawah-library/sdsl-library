@@ -2,6 +2,8 @@
 """فحص مفاتيح Gemini (GEMINI_API_KEY … _20): يجرّب كل مفتاح بطلب صغير ويكتب حالته في data/keys-status.json
 بالاسم فقط (لا يُكتب المفتاح ولا جزء منه)، فيرى المدير في الإدارة أي المفاتيح تعمل وأيها نفدت حصته أو تعطّل."""
 import json, os, urllib.request, urllib.error, datetime
+import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]
 out, seen, models = [], {}, []

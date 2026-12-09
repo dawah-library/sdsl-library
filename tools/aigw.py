@@ -6,6 +6,8 @@
 التشكيل مرحلتان: مرور أول بمزوّد، ومرور ثانٍ مستقل بمزوّد آخر؛ أي حرف أصلي تغيّر أو اختلاف بين المرورين ← علامة مراجعة.
 """
 import json, os, sys, time, unicodedata, urllib.request, urllib.error
+import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 
 ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
     "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b"), ("gh", "openai/gpt-4o-mini")],

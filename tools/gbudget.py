@@ -127,6 +127,8 @@ def gate(task=None):
     if sw.get("gemini") is False:
         raise Blocked("قاطع الطوارئ: data/switches.json يوقف Gemini")
     task = task or task_of(pol)
+    if task in (pol.get("local_only") or []):
+        raise Blocked("مهمة %s محلية مجانية فقط (82704017): لا تستهلك حصة Gemini" % task)
     d = _state()
     total = int(pol.get("total_daily", 0) or 0)
     used = sum(d["n"].values())
