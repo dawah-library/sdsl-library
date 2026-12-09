@@ -199,6 +199,59 @@ def main():
             print("== عينة", bid, "صفحة", pg, "==")
             print(txt[:800])
         return
+    if args[:1] == ["--verify"]:
+        # تحقق رقمي من جودة OCR بلا إظهار محتوى: ثقة tesseract من TSV + نسبة اتفاق النص المخزن مع OCR جديد + مؤشرات التشوه
+        import re, unicodedata
+        bid, spec = args[1], args[2]
+        meta = json.load(open(os.path.join(QUEUE, bid + ".json"), encoding="utf-8"))
+        n = int(meta["n"])
+        if spec == "auto":
+            pages = sorted({max(2, min(n - 1, int(round(n * f)))) for f in (0.05, 0.25, 0.5, 0.75, 0.95)})
+        else:
+            pages = [int(x) for x in spec.split(",") if x.strip()]
+        url = api_get(("pdf=" if meta.get("sitepdf") else "prep=") + bid)
+        tmp = tempfile.mkdtemp(); pdf = os.path.join(tmp, "book.pdf")
+        urllib.request.urlretrieve(url, pdf)
+        def wset(t):
+            t = unicodedata.normalize("NFKC", t)
+            t = re.sub(r"[\u064b-\u0652\u0670\u0640]", "", t)
+            return set(w for w in re.split(r"\s+", t) if sum(1 for c in w if "\u0621" <= c <= "\u064a") >= 3)
+        sums = []
+        for p in pages:
+            try:
+                turl = api_get("prept=%s:%d" % (bid, p))
+                stored = urllib.request.urlopen(urllib.request.Request(turl, headers=UA), timeout=60).read().decode("utf-8", "replace")
+            except Exception as e:
+                print("== verify", bid, p, "لا نص مخزن:", e); continue
+            prefix = os.path.join(tmp, "pg%06d" % p)
+            subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "300", "-gray", "-png", "-singlefile", pdf, prefix],
+                           check=True, capture_output=True)
+            img = prefix + ".png"
+            r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", "4", "tsv"], capture_output=True, text=True)
+            os.remove(img)
+            confs, words = [], []
+            for l in (r.stdout or "").splitlines()[1:]:
+                c = l.split("\t")
+                if len(c) > 11 and c[0] == "5" and c[11].strip():
+                    words.append(c[11])
+                    try:
+                        cf = float(c[10])
+                        if cf >= 0: confs.append(cf)
+                    except ValueError:
+                        pass
+            conf = sum(confs) / len(confs) if confs else 0
+            sw, fw = wset(stored), wset(" ".join(words))
+            agree = len(sw & fw) / max(len(sw), 1)
+            ar = sum(1 for c in stored if "\u0600" <= c <= "\u06ff") / max(len(stored), 1)
+            g = garbled(stored)
+            sums.append((conf, agree, ar, g))
+            print("== verify", bid, "صفحة", p, "— ثقة %.1f، اتفاق %.2f، عربية %.2f%s" % (conf, agree, ar, "، مشوه!" if g else ""))
+        if sums:
+            mc = sum(x[0] for x in sums) / len(sums); ma = sum(x[1] for x in sums) / len(sums)
+            ng = sum(1 for x in sums if x[3])
+            print("== VERIFY-SUMMARY", bid, meta.get("title"), "— صفحات", len(sums), "، ثقة %.1f، اتفاق %.2f، مشوه %d، %s" %
+                  (mc, ma, ng, "مقبول مبدئيًا" if mc >= 80 and ma >= 0.8 and ng == 0 else "يحتاج مراجعة"))
+        return
     if args[:1] == ["--grep"]:
         # بحث في النص المخزن بـ R2: يطبع نص أي صفحة تطابق أي لفظ (بعد التطبيع) مع رقمها — لتحديد مواضع الاستشهاد الحرفي
         bid = args[1]
