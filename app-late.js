@@ -432,14 +432,14 @@ async function wsAdmin(){const el=$("#wsadm");if(!el)return;
   else if(a==="doc"){dl(nm+".doc",html(l),"application/msword");msg("حُفظ ملف Word.")}
   else{const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0";document.body.appendChild(f);f.srcdoc=html(l);f.onload=()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)};msg("اختر «حفظ بصيغة PDF» من نافذة الطباعة.")}}}
 /* شبكة أيقونات الإدارة في مجموعات بدل الصف الأفقي الطويل من التبويبات (طلب المدير، ٢٧ نوفمبر) — الوظائف نفسها كلها، ولا يُحذف منها شيء */
-const ADMG=[["إضافة المحتوى",["book","tafrigh","sharhin","pdf","edition","article","post","import","srcbooks"]],["المواد والفهرسة",["items","vols","dups","imports","reports","struct","bauth","log"]],["التحويل والتدقيق",["review","tashkeel","prog","corr","status"]],["الأقسام والخدمات",["health","mstudio","releases","majalla","quizzes","talaea","welcome","support","wasaya","audio","radioadm","switches"]],["الأعضاء والتواصل",["sheikhs","tarajim","claims","notify","msgs","community"]],["أدوات",["offline"]]];
-const ADMI={support:"🤲",health:"🩺",mstudio:"🎬",welcome:"🔊",book:"📕",tafrigh:"🎙️",sharhin:"🔗",pdf:"🖨️",edition:"🆕",article:"📰",post:"✍️",import:"⤵️",srcbooks:"📖",items:"🗂️",vols:"📚",tarajim:"👤",dups:"🧬",imports:"📥",reports:"📊",struct:"🧱",log:"🕘",review:"🔍",tashkeel:"ـَ",prog:"📈",corr:"✏️",status:"🚦",releases:"🗞️",majalla:"📘",quizzes:"❓",talaea:"🌱",wasaya:"📜",audio:"🎧",radioadm:"📻",switches:"🎛️",sheikhs:"🕌",notify:"🔔",msgs:"✉️",claims:"🪪",community:"👥",offline:"📴"};
+const ADMG=[["إضافة المحتوى",["book","tafrigh","sharhin","pdf","edition","article","post","import","srcbooks"]],["المواد والفهرسة",["items","vols","dups","imports","reports","struct","bauth","log"]],["التحويل والتدقيق",["review","tashkeel","prog","corr","status"]],["الأقسام والخدمات",["health","mstudio","releases","majalla","quizzes","talaea","welcome","support","wasaya","audio","radioadm","switches"]],["الأعضاء والتواصل",["sheikhs","tarajim","claims","notify","msgs","community"]],["الشبهات والردود",["shubuhat","shbres"]],["أدوات",["offline"]]];
+const ADMI={support:"🤲",health:"🩺",mstudio:"🎬",welcome:"🔊",book:"📕",tafrigh:"🎙️",sharhin:"🔗",pdf:"🖨️",edition:"🆕",article:"📰",post:"✍️",import:"⤵️",srcbooks:"📖",items:"🗂️",vols:"📚",tarajim:"👤",dups:"🧬",imports:"📥",reports:"📊",struct:"🧱",log:"🕘",review:"🔍",tashkeel:"ـَ",prog:"📈",corr:"✏️",status:"🚦",releases:"🗞️",majalla:"📘",quizzes:"❓",talaea:"🌱",wasaya:"📜",audio:"🎧",radioadm:"📻",switches:"🎛️",sheikhs:"🕌",notify:"🔔",msgs:"✉️",claims:"🪪",community:"👥",shubuhat:"🛡️",shbres:"📎",offline:"📴"};
 function admGrid(T_,tab,open,up){const have=new Map(T_),used=new Set(),tile=k=>{used.add(k);return`<a class="admt${tab===k?" on":""}" href="${up?"#/uploads":"#/admin"}?t=${k}"${tab===k?' aria-current="page"':""}><i aria-hidden="true">${ADMI[k]||"⚙️"}</i><span>${esc(have.get(k))}</span></a>`};
  const groups=ADMG.map(([g,ks])=>{const l=ks.filter(k=>have.has(k));return l.length?`<section class="admg"><h3>${g}</h3><div class="admgrid">${l.map(tile).join("")}</div></section>`:""}).join("");
  const rest=T_.filter(([k])=>!used.has(k));const all=groups+(rest.length?`<section class="admg"><h3>أخرى</h3><div class="admgrid">${rest.map(([k])=>tile(k)).join("")}</div></section>`:"");
  const cur=have.get(tab);return`<details class="admnav"${open||!cur?" open":""}><summary>${cur?`<span class="admcur">${ADMI[tab]||"⚙️"} ${esc(cur)}</span><span class="mut">كل أدوات الإدارة ▾</span>`:"<b>أدوات الإدارة</b>"}</summary>${all}</details>`}
 function vAdmin(q){const UPT=["book","tafrigh","sharhin","pdf","edition","article","post","srcbooks","vols"],up=!!q.u||UPT.includes(q.t);let tab=q.t||(up?"book":Cloud.role==="admin"||GH.token?"health":"__first");const opt=(a,v)=>a.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name)}</option>`).join("");
- const T0_=(isAdmin()?[["book","إضافة كتاب"],["tafrigh","رفع تفريغات"],["sharhin","درس أو شرح لكتاب قائم"],["pdf","كتاب مصور"],["edition","طبعة جديدة لكتاب"],["article","إضافة مقال"],["post","إضافة منشور"],["srcbooks","كتاب من المصادر"],["offline","دون إنترنت"],["health","صحة النظام"]]:can("upload")?[["book","إضافة كتاب"],["tafrigh","رفع تفريغات"],["sharhin","درس أو شرح لكتاب قائم"],["pdf","كتاب مصور"],["edition","طبعة جديدة لكتاب"],["article","إضافة مقال"]]:can("tafrigh_upload")?[["tafrigh","رفع تفريغات"],["sharhin","درس أو شرح لكتاب قائم"],["pdf","تفريغ مصور (PDF)"]]:[]).concat(!isAdmin()&&can("convert")?[["review","مراجعة التحويل"]]:[]).concat(isAdmin()?[["struct","الأقسام والأسماء"],["review","مراجعة التحويل"],["tashkeel","التشكيل"],["bauth","مؤلفو الكتب"],["tarajim","تراجم المشايخ"],["sheikhs","حسابات المشايخ والمراسلة"]]:[]).concat(!Cloud.staff()&&!GH.token&&can("upload")?[["vols","كتاب متعدد المجلدات"]]:[]).concat(Cloud.staff()||GH.token?MG.tabs().concat([["mstudio","استوديو الموقع"],["releases","جديد الإصدارات"],["majalla","مجلة المكتبة"],["quizzes","اختبارات الكتب"],["talaea","الطلائع"],["welcome","الترحيب الصوتي"],["support","دعم الموقع"]]):[]).concat(Cloud.staff()||GH.token||can("wasaya")?[["wasaya","وصايا الأسبوع"]]:[]).concat(Cloud.staff()?[["prog","متابعة إنجاز الكتب"],["corr","تصحيحات القراء"],["notify","إشعار للأعضاء"],["msgs","رسائل الأعضاء"],["claims","ربط الأعضاء بصفحاتهم"],["community","مراقبة المجتمع"],["audio","إدارة الصوتيات"],["radioadm","إدارة الراديو"],["status","حالة النشر والتحويل"]]:[]);
+ const T0_=(isAdmin()?[["book","إضافة كتاب"],["tafrigh","رفع تفريغات"],["sharhin","درس أو شرح لكتاب قائم"],["pdf","كتاب مصور"],["edition","طبعة جديدة لكتاب"],["article","إضافة مقال"],["post","إضافة منشور"],["srcbooks","كتاب من المصادر"],["offline","دون إنترنت"],["health","صحة النظام"]]:can("upload")?[["book","إضافة كتاب"],["tafrigh","رفع تفريغات"],["sharhin","درس أو شرح لكتاب قائم"],["pdf","كتاب مصور"],["edition","طبعة جديدة لكتاب"],["article","إضافة مقال"]]:can("tafrigh_upload")?[["tafrigh","رفع تفريغات"],["sharhin","درس أو شرح لكتاب قائم"],["pdf","تفريغ مصور (PDF)"]]:[]).concat(!isAdmin()&&can("convert")?[["review","مراجعة التحويل"]]:[]).concat(isAdmin()?[["struct","الأقسام والأسماء"],["review","مراجعة التحويل"],["tashkeel","التشكيل"],["bauth","مؤلفو الكتب"],["tarajim","تراجم المشايخ"],["sheikhs","حسابات المشايخ والمراسلة"]]:[]).concat(!Cloud.staff()&&!GH.token&&can("upload")?[["vols","كتاب متعدد المجلدات"]]:[]).concat(Cloud.staff()||GH.token?MG.tabs().concat([["mstudio","استوديو الموقع"],["releases","جديد الإصدارات"],["majalla","مجلة المكتبة"],["quizzes","اختبارات الكتب"],["talaea","الطلائع"],["welcome","الترحيب الصوتي"],["support","دعم الموقع"]]):[]).concat(Cloud.staff()||GH.token||can("wasaya")?[["wasaya","وصايا الأسبوع"]]:[]).concat(Cloud.staff()?[["prog","متابعة إنجاز الكتب"],["corr","تصحيحات القراء"],["notify","إشعار للأعضاء"],["msgs","رسائل الأعضاء"],["claims","ربط الأعضاء بصفحاتهم"],["community","مراقبة المجتمع"],["audio","إدارة الصوتيات"],["radioadm","إدارة الراديو"],["status","حالة النشر والتحويل"]]:[]).concat(isAdmin()||can("shubuhat")?[["shubuhat","تسجيل الشبهات"],["shbres","موارد الردود"]]:[]);
  const T_=T0_.filter(([k])=>up?UPT.includes(k):!UPT.includes(k));if(tab==="__first"){if(!T_.length){location.hash="#/uploads";return}tab=T_[0][0]}
  const authSel=(name,col)=>`<select name="${name}">${opt(lib.authors.filter(a=>!col||bc(a)===col))}<option value="__new">+ مؤلف جديد</option></select><input name="${name}new" placeholder="اسم المؤلف الجديد (عند اختيار «مؤلف جديد»)" style="margin-top:4px">`;
  let body="";
@@ -519,6 +519,31 @@ function vAdmin(q){const UPT=["book","tafrigh","sharhin","pdf","edition","articl
  else if(tab==="notify")body=`<p class="mut">يظهر الإشعار في جرس الإشعارات لكل الأعضاء، ويصل إلى أجهزة من فعّل إشعارات الجهاز خلال ساعة.</p><form data-form="bcast"><label>العنوان</label><input name="title" required maxlength="200" placeholder="مثال: صدر كتاب جديد للشيخ…"><label>نص مختصر (اختياري)</label><textarea name="body" style="min-height:80px"></textarea><label>رابط داخل المكتبة (اختياري)</label><input name="url" placeholder="#/book/… أو #/posts" dir="ltr"><button class="btn p" style="margin-top:8px">إرسال الإشعار</button> <span id="bcst" class="mut"></span></form><h3>آخر الإشعارات</h3><div id="bclist" class="mut">جارٍ التحميل…</div>`;
  else if(tab==="claims"&&Cloud.staff()){body='<div id="clmadm" class="mut">جارٍ التحميل…</div>';setTimeout(async()=>{if(typeof CLM==="undefined"&&typeof MODS!=="undefined"){MODS.start();await MODS.ready}if(typeof CLM!=="undefined")CLM.admin($("#clmadm"))},0)}
  else if(tab==="corr")body=`<p class="mut">تصحيحات أرسلها القراء. راجع النص المقترح وعدّله إن لزم، ثم اعتمده فيُنشر مباشرة (يحتاج مفتاح الإدارة المباشرة).</p><div id="corrs"><p class="mut">جارٍ التحميل…</p></div>`;
+ else if(tab==="shubuhat")body=`<div class="card"><b>تسجيل شبهة جديدة</b>
+  <form data-form="shbadd">
+   <label>عنوان الشبهة</label><input name="t" required maxlength="200" placeholder="صيغة الشبهة كما وردت">
+   <label>نص الشبهة أو تفصيلها — يمكن إملاؤه صوتيًا بزر 🎤 على الخانة</label><textarea name="x" data-voice rows="4" maxlength="6000" placeholder="اختياري: نص الشبهة كاملًا، أو مصدرها ومن قالها"></textarea>
+   <div class="row"><div><label>المحور (اختياري)</label><select name="ax"><option value="">—</option>${SHBADM.AXES.map(a=>`<option>${a}</option>`).join("")}</select></div>
+   <div><label>الركن (اختياري)</label><select name="cn"><option value="">—</option><option value="1">١: الدعوة وحزب النور ورموزها</option><option value="2">٢: الإسلام والسنة والمنهج السلفي</option></select></div></div>
+   <button class="btn p">سجّل وأدخل أخرى</button> <span id="shbst" class="mut"></span>
+  </form></div>
+  <div class="card"><b>🎙️ تسجيل صوتي — يُحفظ المقطع ويُفرَّغ</b>
+   <p class="mut">سجّل الشبهة بصوتك؛ يُحفظ المقطع في أرشيف الإدارة ويُفرَّغ نصه تلقائيًا لمراجعته قبل الحفظ.</p>
+   <div class="row" style="align-items:center"><button type="button" class="btn" id="shbrec">🎙️ ابدأ التسجيل</button><span id="shbrecst" class="mut"></span></div>
+   <div id="shbrecbox"></div></div>
+  <h3 style="margin-top:14px">الشبهات المسجلة</h3><div id="shblist"><p class="mut">جارٍ التحميل…</p></div>`;
+ else if(tab==="shbres")body=`<div class="card"><b>إضافة مورد للردود</b>
+  <p class="mut">رابط (Drive أو PDF أو فيديو أو صوت أو YouTube) أو ملف مرفوع، مربوط بشبهة مسجلة أو بموضوع. يتولى الوكيل تفريغه والبحث فيه وتوزيع الاستفادة منه دون نشر.</p>
+  <form data-form="shbresadd">
+   <label>عنوان المورد</label><input name="t" required maxlength="200" placeholder="مثل: ملفات جهود حزب النور">
+   <label>رابط</label><input name="u" type="url" dir="ltr" placeholder="https://">
+   <label>أو ارفع ملفات (حتى ٤٥ ميجابايت للملف — الأكبر ارفعه إلى Drive والصق رابطه)</label><input type="file" name="f" multiple accept=".pdf,.doc,.docx,.txt,.md,.mp3,.m4a,.wav,.ogg,.webm,.mp4,.png,.jpg,.jpeg">
+   <div class="row"><div><label>يرتبط بشبهة مسجلة (اختياري)</label><select name="to" id="shbresto"><option value="">—</option></select></div>
+   <div><label>أو موضوع (اختياري)</label><input name="tp" maxlength="120" placeholder="مثل: شبهات حزب النور"></div></div>
+   <label>ملاحظة (اختياري)</label><input name="n" maxlength="300">
+   <button class="btn p">حفظ المورد</button> <span id="shbresst" class="mut"></span>
+  </form></div>
+  <h3 style="margin-top:14px">الموارد المسجلة</h3><div id="shbreslist"><p class="mut">جارٍ التحميل…</p></div>`;
  else body=`<h3>ملف التحديث</h3><p class="mut">كل ما تضيفه أو تعدّله هنا يُحفظ على هذا الجهاز. لنشره للجميع: نزّل «ملف التحديث» وارفعه إلى مجلد <code>updates</code> في مستودع GitHub، فيدمجه الموقع تلقائيًا ويُعاد نشره (التفاصيل في دليل التفعيل).</p>
   <div class="row"><button class="btn p nf" data-act="expUpd">تنزيل ملف التحديث</button><label class="btn nf" style="margin:0">استيراد ملف تحديث<input type="file" id="impf" accept=".json" hidden></label></div>
   <h3 style="margin-top:14px">المضاف والمعدَّل على هذا الجهاز</h3>${LOCAL.catalog.books.map(b=>`<div class="bk"><b>${esc(b.title||b.id)}</b><span>${isArt(b)?"مقال":"كتاب"}${b.edited?" • معدَّل "+b.edited:""}</span> <button class="btn s" data-act="delb" data-id="${b.id}">حذف من الجهاز</button></div>`).join("")||'<p class="mut">لا يوجد.</p>'}<h3 style="margin-top:18px">العمل دون إنترنت</h3><p class="mut">نزّل نصوص المكتبة كلها على هذا الجهاز لتعمل دون إنترنت، وتتحدث تلقائيًا عند الاتصال. الحجم الكلي نحو ${Math.round(lib.books.reduce((s,b)=>s+(b.size||0),0)/1048576)} ميجابايت.</p><button class="btn p" data-act="offline">تنزيل المكتبة للعمل دون إنترنت</button><div id="offst"></div>`;
@@ -529,7 +554,7 @@ function vAdmin(q){const UPT=["book","tafrigh","sharhin","pdf","edition","articl
  $("#adm").onchange=e=>{S.admin=e.target.checked;saveS()};
  if(tab==="tafrigh"&&(q.cont||q.sharh||q.aid)){const F=document.querySelector('[data-form="addtfg"]');if(F){["cont","aid","sharh"].forEach(k=>{if(q[k]&&F.elements[k]&&[...F.elements[k].options||[]].some(o=>o.value===q[k]))F.elements[k].value=q[k]});const n=document.createElement("p");n.className="note";n.textContent="مُعبَّأ من مشروع الشرح: الكتاب المشروح"+(q.cont?" وتكملة السلسلة":"")+(q.aid?" والشيخ":"")+"؛ ارفع التفريغ أو الصقه ثم احفظ.";F.prepend(n)}}
  const impf=$("#impf");if(impf)impf.onchange=async e=>{try{await applyUpdate(JSON.parse(await e.target.files[0].text()));alert("تم الاستيراد");route()}catch(x){alert("ملف غير صالح")}};
- if(tab==="corr"&&Cloud.staff())corrList();if(tab==="notify"&&Cloud.staff())bcList();if(tab==="struct")wireStruct();if(tab==="sharhin")shiInit()}
+ if(tab==="corr"&&Cloud.staff())corrList();if(tab==="notify"&&Cloud.staff())bcList();if(tab==="struct")wireStruct();if(tab==="sharhin")shiInit();if(tab==="shubuhat"||tab==="shbres")SHBADM.init(tab)}
 async function newAuthor(fd,key,col){let aid=fd.get(key);if(aid!=="__new")return aid;const n=String(fd.get(key+"new")||"").trim();if(!n)throw new Error("اكتب اسم المؤلف الجديد");
  const ex=lib.authors.find(a=>[a.name].concat(a.aliases||[]).some(x=>norm(x)===norm(n)));if(ex)return ex.id;
  // منع التكرار (ب2-16): اسم قريب من مؤلف قائم يُعرض للتأكيد قبل إنشاء سجل جديد
@@ -859,3 +884,140 @@ function authEnh(sel){try{if(sel.dataset.asx||sel.multiple||sel.size>1||typeof l
   trail.forEach(o=>sel.appendChild(o.cloneNode(true)));if([...sel.options].some(o=>o.value===prev))sel.value=prev;else if(w){const f=[...sel.options].find(o=>ids.has(o.value));if(f)sel.value=f.value}};
  inp.oninput=()=>build(norm(inp.value).trim());build("")}catch(e){}}
 try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;(n.tagName==="SELECT"?[n]:[...n.querySelectorAll("select")]).forEach(authEnh)}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+
+/* ---------- أدوات الشبهات والردود (إدارة خاصة — طلب المدير ٩ ديسمبر ٢٠٢٥) ----------
+   أداتان داخل لوحة الإدارة للمالك وفريق الشبهات (صلاحية shubuhat)، لا واجهة عامة:
+   ١) تسجيل الشبهات: نص أو إملاء صوتي (🎤 على الخانة) أو تسجيل مقطع يُحفظ ويُفرَّغ، وحالة كل شبهة ظاهرة.
+   ٢) موارد الردود: روابط (Drive/PDF/فيديو/صوت/YouTube) أو ملفات مرفوعة، مربوطة بشبهة أو موضوع.
+   التخزين خاص (اختيار المالك 82822524 «افعل الأفضل»): جدولا Supabase ‏shubuhat_intake و shubuhat_resources
+   بسياسات RLS (is_staff أو has_perm('shubuhat'))، والمقاطع والملفات في صندوق التخزين الخاص inbox.
+   الترحيل: supabase/migrations/2026-12-09-shubuhat-intake.sql. */
+const SHBADM=(()=>{
+ const ST={new:"جديد",doing:"قيد المعالجة",answered:"فيه رد",unanswered:"بلا رد"};
+ const AXES=["سياسية","منهجية عقدية","علمية","فقهية","شخصية","سياسية منهجية"];
+ const T_I="shubuhat_intake",T_R="shubuhat_resources",BUCKET="inbox",MAXF=45*1024*1024;
+ const db=()=>{if(!(window.Auth&&Auth.sb))throw new Error("تحتاج الأداتان تسجيل الدخول بحساب الإدارة؛ التخزين في قاعدة بيانات خاصة لا بمفتاح المستودع.");return Auth.sb};
+ const needMsg='<p class="note">هاتان الأداتان تحفظان في قاعدة بيانات خاصة: سجّل الدخول بحساب الإدارة أو حساب فريق الشبهات من <a href="#/account">صفحة الحساب</a>.</p>';
+ const who=()=>isAdmin()?"المدير":"الفريق";
+ const chip=s=>`<span class="shbst shbst-${s}">${ST[s]||esc(s||"")}</span>`;
+ const dAr=t=>{try{return new Date(t).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})}catch(e){return""}};
+ const fname=u=>{try{return decodeURIComponent(String(u).split("/").pop())}catch(e){return u}};
+ const kindOf=u=>{u=(u||"").toLowerCase();if(/youtube\.com|youtu\.be/.test(u))return"يوتيوب";if(/drive\.google\.|docs\.google\./.test(u))return"Drive";if(/\.pdf(\?|$)/.test(u))return"PDF";if(/\.(docx?|txt|md)(\?|$)/.test(u))return"ملف نصي";if(/\.(mp3|m4a|wav|ogg|webm)(\?|$)/.test(u))return"صوت";if(/\.(mp4|mov)(\?|$)/.test(u))return"فيديو";return"رابط"};
+ const stSel=x=>`<select name="st">${Object.keys(ST).map(v=>`<option value="${v}"${x.st===v?" selected":""}>${ST[v]}</option>`).join("")}</select>`;
+ async function listAll(t){const{data,error}=await db().from(t).select("*").order("at",{ascending:false});if(error)throw new Error(error.message);return data||[]}
+ async function openFile(path){try{const{data,error}=await db().storage.from(BUCKET).createSignedUrl(path,3600);if(error)throw error;if(data&&data.signedUrl)window.open(data.signedUrl,"_blank","noopener")}catch(e){toast("تعذّر فتح الملف: "+(e.message||e))}}
+ const fileA=(p,label)=>`<a href="#" data-shbfile="${esc(p)}">${esc(label||fname(p))}</a>`;
+ const itH=(x,k)=>`<div class="card shb-it">
+  <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${chip(x.st)}<b style="flex:1;min-width:180px">${esc(x.t)}</b><span class="mut">${dAr(x.at)}${x.by?" • "+esc(x.by):""}</span></div>
+  <div class="mut" style="margin:2px 0">${x.ax?esc(x.ax)+" — ":""}${x.cn?"الركن "+toAr(x.cn)+" — ":""}${x.kind==="voice"?"🎙️ مقطع صوتي":x.kind==="file"?"📎 ملف مرفوع":x.kind==="public"?"📨 وردت من الزائرين":k==="r"?"🔗 "+esc(x.kd||"رابط"):"📝 نص"}</div>
+  <details><summary>التفصيل والمتابعة</summary>
+   ${x.x?`<p style="white-space:pre-line;margin:8px 0">${esc(x.x)}</p>`:""}
+   ${x.audio?`<p style="margin:4px 0">🎙️ ${fileA(x.audio,"تشغيل المقطع الصوتي")}</p>`:""}
+   ${(x.links||[]).map(u=>`<p style="margin:4px 0">🔗 <a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a></p>`).join("")}
+   ${(x.files||[]).map(u=>`<p style="margin:4px 0">📎 ${fileA(u)}</p>`).join("")}
+   ${x.to_ref||x.tp?`<p class="mut">يرتبط بـ: ${esc(x.tp||x.to_title||x.to_ref||"")}</p>`:""}
+   ${x.n?`<p class="mut">ملاحظة: ${esc(x.n)}</p>`:""}
+   <form data-form="shbupd" data-k="${k}" data-id="${esc(x.id)}">
+    <div class="row" style="align-items:end"><div><label>الحالة</label>${stSel(x)}</div>
+    <div style="flex:2;min-width:200px"><label>${k==="i"?"خلاصة الرد وأين وُجد (يملؤها فريق المعالجة)":"نتيجة المعالجة"}</label><input name="ans" value="${esc(x.ans||"")}" maxlength="500"></div></div>
+    <button class="btn s p">حفظ المتابعة</button> <span class="mut shbupdst"></span>
+   </form>
+  </details></div>`;
+ const listH=(items,k,flt)=>{const l=items.filter(x=>!flt||x.st===flt);
+  return l.length?l.map(x=>itH(x,k)).join(""):'<p class="mut">لا عناصر بهذه الحالة.</p>'};
+ const fltH=(id)=>`<div class="row" style="align-items:center;margin:6px 0"><label for="${id}" style="margin:0">العرض:</label><select id="${id}" style="width:auto"><option value="">الكل</option>${Object.keys(ST).map(v=>`<option value="${v}">${ST[v]}</option>`).join("")}</select></div>`;
+ // تسجيل مقطع صوتي: يُرفع إلى صندوق التخزين الخاص ويُفرَّغ بخادم الموقع (VOICE.stt) ثم تُراجَع الفراغ قبل الحفظ
+ const rec={mr:null,chunks:[],stream:null,blob:null,t0:0};
+ const recExt=t=>/mp4|m4a/.test(t||"")?".m4a":/ogg/.test(t||"")?".ogg":".webm";
+ async function recToggle(){
+  const b=$("#shbrec"),st=$("#shbrecst");if(!b)return;
+  if(rec.mr&&rec.mr.state==="recording"){rec.mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){st.textContent="هذا المتصفح لا يدعم التسجيل؛ استخدم زر 🎤 على خانة النص للإملاء.";return}
+  try{if(window.MODS&&MODS.one)MODS.one("voice.js")}catch(e){}
+  try{rec.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){st.textContent="لم يُسمح بالميكروفون.";return}
+  rec.chunks=[];rec.mr=new MediaRecorder(rec.stream);rec.mr.ondataavailable=e=>rec.chunks.push(e.data);
+  rec.mr.onstop=()=>{rec.stream.getTracks().forEach(t=>t.stop());rec.blob=new Blob(rec.chunks,{type:rec.mr.mimeType||"audio/webm"});b.textContent="🎙️ تسجيل جديد";st.textContent="";
+   const secs=Math.round((Date.now()-rec.t0)/1000);
+   $("#shbrecbox").innerHTML=`<div class="note">مقطع محفوظ مؤقتًا (${toAr(secs)} ث). راجِع التفريغ ثم احفظ.</div>
+    <audio controls src="${URL.createObjectURL(rec.blob)}" style="width:100%"></audio>
+    <form data-form="shbvoice">
+     <label>عنوان الشبهة</label><input name="t" required maxlength="200">
+     <label>التفريغ (يُملأ تلقائيًا خلال لحظات — راجعه وصححه)</label><textarea name="x" id="shbvtext" rows="4" maxlength="6000"></textarea>
+     <div class="row"><div><label>المحور (اختياري)</label><select name="ax"><option value="">—</option>${AXES.map(a=>`<option>${a}</option>`).join("")}</select></div>
+     <div><label>الركن (اختياري)</label><select name="cn"><option value="">—</option><option value="1">١: الدعوة وحزب النور ورموزها</option><option value="2">٢: الإسلام والسنة والمنهج السلفي</option></select></div></div>
+     <button class="btn p">حفظ الشبهة الصوتية</button> <span id="shbvst" class="mut"></span>
+    </form>`;
+   (async()=>{try{if(!window.VOICE&&window.MODS&&MODS.one)await MODS.one("voice.js");
+    if(window.VOICE&&VOICE.stt){const t=await VOICE.stt(rec.blob,"شبهة من الشبهات الواردة على الدعوة السلفية");const ta=$("#shbvtext");if(ta&&t)ta.value=t}
+    else{const ta=$("#shbvtext");if(ta)ta.placeholder="التفريغ الآلي غير متاح الآن؛ اكتب نص الشبهة أو دعه ليُفرَّغ لاحقًا."}}catch(e){}})()};
+  rec.mr.start();rec.t0=Date.now();b.textContent="⏹ إنهاء التسجيل";st.textContent="يسجّل…";
+ }
+ async function saveVoice(f){
+  const st=$("#shbvst");st.textContent="جارٍ الحفظ…";
+  const id="i"+Date.now().toString(36),t=f.t.value.trim(),x=f.x.value.trim();
+  let audio="";
+  if(rec.blob){if(rec.blob.size>MAXF)throw new Error("المقطع أكبر من ٤٥ ميجابايت؛ قسّمه أو ارفعه إلى Drive وأضفه من أداة الموارد.");
+   const path="shb-voice/"+id+recExt(rec.blob.type);
+   const{error:ue}=await db().storage.from(BUCKET).upload(path,rec.blob,{contentType:rec.blob.type||"audio/webm"});if(ue)throw new Error("تعذّر حفظ المقطع: "+ue.message);audio=path}
+  const{error}=await db().from(T_I).insert({id,kind:"voice",t,x,ax:f.ax.value,cn:f.cn.value||null,st:"new",by:who(),audio});if(error)throw new Error(error.message);
+  rec.blob=null;$("#shbrecbox").innerHTML="";toast("سُجّلت الشبهة الصوتية");intake()
+ }
+ async function addIntake(f){
+  const st=$("#shbst");st.textContent="جارٍ الحفظ…";
+  const t=f.t.value.trim(),x=f.x.value.trim();if(!t)return;
+  const{error}=await db().from(T_I).insert({id:"i"+Date.now().toString(36),kind:"text",t,x,ax:f.ax.value,cn:f.cn.value||null,st:"new",by:who()});if(error)throw new Error(error.message);
+  f.reset();f.t.focus();st.textContent="✓ سُجّلت — أدخل التالية";setTimeout(()=>{if(st.textContent[0]==="✓")st.textContent=""},2500);intake()
+ }
+ async function addRes(f){
+  const st=$("#shbresst");st.textContent="جارٍ الحفظ…";
+  const id="r"+Date.now().toString(36),t=f.t.value.trim(),u=f.u.value.trim(),files=[];
+  const fs=[...(f.f.files||[])];
+  for(const fl of fs){if(fl.size>MAXF)throw new Error("الملف «"+fl.name+"» أكبر من ٤٥ ميجابايت؛ ارفعه إلى Drive والصق رابطه بدلًا منه.")}
+  for(const fl of fs){const safe=fl.name.replace(/[^\w؀-ۿ.-]+/g,"-");const path="shb-files/"+id+"-"+safe;
+   const{error:ue}=await db().storage.from(BUCKET).upload(path,fl,{contentType:fl.type||"application/octet-stream"});if(ue)throw new Error("تعذّر رفع «"+fl.name+"»: "+ue.message);files.push(path)}
+  if(!u&&!files.length)throw new Error("أضف رابطًا أو ملفًا واحدًا على الأقل.");
+  const to=f.to.value,toTitle=to?(f.to.options[f.to.selectedIndex]||{}).textContent:"";
+  const{error}=await db().from(T_R).insert({id,kind:files.length?"file":"link",t,u,links:u?[u]:[],files,to_ref:to||null,to_title:toTitle,tp:f.tp.value.trim(),n:f.n.value.trim(),kd:kindOf(u||files[0]||""),st:"new",by:who()});if(error)throw new Error(error.message);
+  f.reset();st.textContent="✓ حُفظ المورد";setTimeout(()=>{if(st.textContent[0]==="✓")st.textContent=""},2500);res()
+ }
+ async function upd(f){
+  const st=f.querySelector(".shbupdst"),k=f.dataset.k;
+  const{error}=await db().from(k==="i"?T_I:T_R).update({st:f.st.value,ans:f.ans.value.trim()}).eq("id",f.dataset.id);if(error)throw new Error(error.message);
+  if(st)st.textContent="✓";setTimeout(()=>{if(st)st.textContent=""},2000)
+ }
+ async function intake(){
+  const box=$("#shblist");if(!box)return;
+  if(!(window.Auth&&Auth.sb)){box.innerHTML=needMsg;return}
+  try{const items=await listAll(T_I),flt=($("#shbflt")||{}).value||"";
+   box.innerHTML=`<p class="mut">${toAr(items.length)} شبهة مسجلة.</p>`+fltH("shbflt")+listH(items,"i",flt);
+   $("#shbflt").onchange=intake
+  }catch(e){box.innerHTML=`<p class="note">تعذّر تحميل السجل: ${esc(e.message||e)}</p>`}
+ }
+ async function res(){
+  const box=$("#shbreslist");if(!box)return;
+  if(!(window.Auth&&Auth.sb)){box.innerHTML=needMsg;return}
+  try{
+   const[items,intk]=await Promise.all([listAll(T_R),listAll(T_I)]);
+   const sel=$("#shbresto");
+   if(sel)sel.innerHTML='<option value="">—</option>'+intk.map(x=>`<option value="${esc(x.id)}">${esc(x.t.slice(0,60))}</option>`).join("");
+   const flt=($("#shbrflt")||{}).value||"";
+   box.innerHTML=`<p class="mut">${toAr(items.length)} موردًا مسجلًا.</p>`+fltH("shbrflt")+listH(items,"r",flt);
+   $("#shbrflt").onchange=res
+  }catch(e){box.innerHTML=`<p class="note">تعذّر تحميل السجل: ${esc(e.message||e)}</p>`}
+ }
+ function init(tab){
+  if(tab==="shubuhat"){try{if(window.MODS&&MODS.one)MODS.one("voice.js")}catch(e){}intake();const b=$("#shbrec");if(b)b.onclick=()=>recToggle().catch(e=>{const st=$("#shbrecst");if(st)st.textContent=e.message||String(e)})}
+  else if(tab==="shbres")res()
+ }
+ document.addEventListener("submit",async e=>{
+  const f=e.target.closest('[data-form="shbadd"],[data-form="shbresadd"],[data-form="shbupd"],[data-form="shbvoice"]');if(!f)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  try{const k=f.dataset.form;
+   if(k==="shbadd")await addIntake(f);else if(k==="shbresadd")await addRes(f);else if(k==="shbupd")await upd(f);else await saveVoice(f)
+  }catch(x){alert(x.message||x)}
+ },true);
+ document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-shbfile]");if(!a)return;e.preventDefault();openFile(a.dataset.shbfile)
+ },true);
+ return{init,ST,AXES};
+})();
