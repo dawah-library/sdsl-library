@@ -13,7 +13,7 @@ const PRAISE = (() => {
   const scholarCard = x => `<div class="przcard">${x.doc_url ? `<div class="przdoc">${isImg(x.doc_url) ? `<img loading="lazy" src="${esc(x.doc_url)}" alt="وثيقة التزكية">` : `<a href="${esc(x.doc_url)}" target="_blank" rel="noopener">📄 وثيقة التقريظ</a>`}</div>` : ""}${x.body ? `<blockquote>${esc(x.body)}</blockquote>` : ""}<div class="przwho"><b>${esc(x.scholar_name || "")}</b>${x.scholar_title ? `<span>${esc(x.scholar_title)}</span>` : ""}</div>${x.source ? `<div class="przsrc">المصدر: ${esc(x.source)}</div>` : ""}</div>`;
   const visitorCard = x => `<div class="przcard"><blockquote>${esc(x.body || "")}</blockquote><div class="przwho"><b>${esc(x.user_name || "زائر")}</b><span>${esc(String(x.created_at || "").slice(0, 10))}${x.source ? " • " + esc(x.source) : ""}</span></div></div>`;
   async function myOpinion() { if (!ok() || !Auth.user) return null; const { data } = await Auth.sb.from("site_testimonials").select("*").eq("kind", "visitor").eq("user_id", Auth.user.id).order("created_at", { ascending: false }).limit(1); return (data || [])[0] || null; }
-  async function view() {
+  async function render() {
     css();
     view(`<h2>قالوا عن الموقع</h2>
       <h3 class="przsec">تزكيات المشايخ والعلماء</h3><div id="przsch" class="przgrid"><p class="mut">جارٍ التحميل…</p></div>
@@ -35,7 +35,7 @@ const PRAISE = (() => {
       if (mine) await Auth.sb.from("site_testimonials").delete().eq("id", mine.id);
       const { error } = await Auth.sb.from("site_testimonials").insert({ kind: "visitor", user_id: Auth.user.id, user_name: nm, body, status: "pending" });
       st.textContent = error ? "تعذّر: " + error.message : "✓ وصل رأيك، ويُنشر بعد اعتماد الإدارة";
-      if (!error) setTimeout(() => view(), 1200);
+      if (!error) setTimeout(() => render(), 1200);
     };
   }
   async function admin() {
@@ -75,5 +75,5 @@ const PRAISE = (() => {
     }
     load();
   }
-  return { view, admin };
+  return { view: render, admin };
 })();
