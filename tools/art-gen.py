@@ -7,6 +7,8 @@
 """
 import base64, io, json, os, sys, urllib.request, urllib.error
 from PIL import Image
+import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 
 STYLE = ("Photorealistic cinematic 3D render. Setting: a classic Islamic scholarly library interior, softly blurred "
          "background of dark wooden bookshelves with navy-blue and gold leather-bound books, a brass globe, warm window "
