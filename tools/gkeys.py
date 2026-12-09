@@ -265,9 +265,6 @@ def _install_usage_counter():
                     raise urllib.error.HTTPError(u_, 403, "gemini budget", {}, io.BytesIO(('{"error":{"code":403,"status":"PERMISSION_DENIED","message":"gemini budget: %s"}}' % be).encode()))
         except urllib.error.HTTPError: raise
         except Exception: gb = None
-        if gb:
-            try: gbudget.record(gb)
-            except Exception: pass
         bk = _bk(req) if on else None
         rb = bk or _bk_any(req)
         if rb and time.time() < trip[0]:
@@ -278,6 +275,12 @@ def _install_usage_counter():
             if st and st[0] >= 2 and time.time() < st[1]:
                 _count(req, "skipped429")
                 raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "circuit open", {}, io.BytesIO(b'{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"circuit open"}}'))
+        # يُسجَّل الطلب في ميزانية اليوم بعد القواطع المحلية فقط: الطلب المحجوب محليًا بلا شبكة (skipped429)
+        # لا يستهلك عدّاد المهمة اليومي؛ الشبكي المرفوض (429 حقيقي) يستهلك كما كانت السياسة (إصلاح تسريب 9 ديسمبر:
+        # تشغيلة قبل تجدد الحصة حرقت ~30 من عدّاد sharh على طلبات لم تغادر الجهاز فتوقف الشرح يومًا كاملًا)
+        if gb:
+            try: gbudget.record(gb)
+            except Exception: pass
         try:
             r = orig(req, *a, **kw)
             if bk: brk.pop(bk, None)
