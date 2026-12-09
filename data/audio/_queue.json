@@ -1,20 +1,10 @@
 {
- "items": [
-  {
-   "id": "aclamsalaf",
-   "voice": "gemini:Iapetus",
-   "from": 1,
-   "to": 8
-  },
-  {
-   "id": "p24c16cf5",
-   "refresh": 1,
-   "voice": "gemini:Enceladus"
-  },
-  {
-   "id": "p0d9227b8",
-   "voice": "gemini:Sadaltager",
-   "rate": "-5%"
-  }
- ]
+  "items": [
+    {
+      "id": "aclamsalaf",
+      "voice": "gemini:Charon",
+      "from": 1,
+      "to": 8
+    }
+  ]
 }
