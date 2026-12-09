@@ -1,10 +1,70 @@
 {
-  "items": [
-    {
-      "id": "aclamsalaf",
-      "voice": "gemini:Charon",
-      "from": 1,
-      "to": 8
-    }
-  ]
+ "items": [
+  {
+   "id": "aclamsalaf",
+   "voice": "gemini:Charon",
+   "from": 1,
+   "to": 8
+  },
+  {
+   "id": "p00b5595d",
+   "new": 1
+  },
+  {
+   "id": "p12cfcdaa",
+   "new": 1
+  },
+  {
+   "id": "p09757eec",
+   "new": 1
+  },
+  {
+   "id": "p10c590e7",
+   "new": 1
+  },
+  {
+   "id": "p141e3add",
+   "new": 1
+  },
+  {
+   "id": "p349fd979",
+   "new": 1
+  },
+  {
+   "id": "p0e48fa2e",
+   "new": 1
+  },
+  {
+   "id": "p1ca33acd",
+   "new": 1
+  },
+  {
+   "id": "p57541976",
+   "new": 1
+  },
+  {
+   "id": "p55661c88",
+   "new": 1
+  },
+  {
+   "id": "p3a3c462c",
+   "new": 1
+  },
+  {
+   "id": "p3976b9b3",
+   "new": 1
+  },
+  {
+   "id": "p58c77910",
+   "new": 1
+  },
+  {
+   "id": "p39ed0dda",
+   "new": 1
+  },
+  {
+   "id": "p5d530ade",
+   "new": 1
+  }
+ ]
 }
