@@ -201,6 +201,23 @@ def _install_usage_counter():
             if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
             ki = _kix.get(kk, "?")
             k2 = "%s|%s|%s" % (ki, m, code); kstats[k2] = kstats.get(k2, 0) + 1
+            _logline(ki, m, code)
+        except Exception:
+            pass
+
+    # سجل يومي لكل طلب: المفتاح (فهرسه لا نصه) والنموذج والمهمة والنتيجة (سياسة الحصص 82704017 بند 1)
+    _logc = {}
+    def _logline(ki, m, code):
+        try:
+            d = time.strftime("%Y%m%d", time.gmtime())
+            if "task" not in _logc:
+                try:
+                    import gbudget as _g; _logc["task"] = _g.task_of()
+                except Exception: _logc["task"] = ""
+            lp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "aigw-state", "gemini-log-%s.jsonl" % d)
+            os.makedirs(os.path.dirname(lp), exist_ok=True)
+            with open(lp, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"ts": time.strftime("%H:%M:%S", time.gmtime()), "k": ki, "m": m, "s": str(code), "t": _logc["task"], "r": os.environ.get("GITHUB_RUN_ID", "")}, ensure_ascii=False) + "\n")
         except Exception:
             pass
 

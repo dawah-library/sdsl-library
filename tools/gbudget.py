@@ -5,7 +5,9 @@
   ١) ban=true في data/gemini-budget.json أو data/switches.json s.gemini=false  → قاطع طوارئ: يُمنع كل طلب.
   ٢) حصة المهمة = total_daily × نسبتها؛ تبلغها فتُمنع وإن بقي لغيرها.
   ٣) احتياطي reserve_pct من الإجمالي لا يمسه إلا review وsharh (أولوية).
-  ٤) عند warn_pct من حصة المهمة أو من الإجمالي يُرسل إنذار تليجرام مرة واحدة في اليوم.
+  ٤) stop_pct (الافتراضي = warn_pct = 80): قاطع صلب — تُمنع المهمة عند 80% من حصتها، ويُمنع الإجمالي عند 80% من السقف اليومي،
+     محسوبًا على التقدير المجمع لكل أجهزة المصفوفة لا على عدّاد الجهاز وحده (سياسة المالك 82704017).
+  ٥) عند warn_pct يُرسل إنذار تليجرام مرة واحدة في اليوم (إن كان أدنى من stop_pct).
 المنع يُرجع HTTP 403 برسالة «gemini budget» فتعدّه المحوّلات القائمة نفاد نموذج وتنهي جولتها سريعًا بلا تدوير.
 العدّاد: tools/aigw-state/gemini-budget.json (يوم UTC → عدد لكل مهمة)، يُحفظ مع مخرجات المهام كعدّاد gemguard.
 هذا الملف لا يفعّل Gemini أبدًا: يقيّد فقط."""
@@ -150,6 +152,15 @@ def gate(task=None):
     mine = d["n"].get(task, 0)
     if used >= allow_total: raise Blocked("بلغ الإجمالي اليومي (%d)" % total)
     if mine >= allow: raise Blocked("بلغت مهمة %s حصتها اليومية (%d%s)" % (task, quota, "، بعد الاقتراض %d" % borrowed if borrowed else ""))
+    # قاطع صلب عند stop_pct من الحصة والإجمالي (سياسة 82704017): التقدير مجمع على كل الأجهزة، فلا تتجاوزه المصفوفة
+    sp = float(pol.get("stop_pct", pol.get("warn_pct", 80)) or 80)
+    eff_task = bt + mine * dv
+    eff_total = bsum + used * dv
+    if total and eff_total >= total * sp / 100:
+        raise Blocked("قاطع %d%%: الإجمالي اليومي بلغ %d من %d" % (sp, eff_total, total))
+    eff_quota = quota + borrowed  # الحصة الفعلية بعد إعادة التوزيع، فيبقى الاقتراض ممكنًا ضمن قاطع الإجمالي
+    if eff_quota and eff_task >= eff_quota * sp / 100:
+        raise Blocked("قاطع %d%%: مهمة %s بلغت %d من حصتها الفعلية (%d)" % (sp, task, eff_task, eff_quota))
     return d, task
 
 
