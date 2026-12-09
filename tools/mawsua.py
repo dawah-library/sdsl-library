@@ -357,9 +357,9 @@ def build(e, n=20, ids=None, boost=None, why=""):
             if not m.get("e"): m["skip"] = "لم تُعزَ الفقرات"
             continue
         src = {tg: dict({"k": h[0], "s": h[7], "b": h[1], "t": h[2], "a": h[3], "p": h[4]}, **({"v": (BOOKS.get(h[1]) or {}).get("vol")} if (BOOKS.get(h[1]) or {}).get("vol") else {})) for tg, h in tags.items() if tg in used}
-        # الاعتماد والنشر تلقائيان (طلب المدير، ٢١ نوفمبر): المادة تُنشر فور تحريرها، وتبقى للإدارة المراجعة والتعديل اليدوي
+        # الاعتماد قبل النشر (طلب المدير الأحدث: لا نشر لدفعة دون اعتمادها): المادة الجديدة مسودة ok=0 حتى تعتمدها الإدارة من #/mawsua
         ent = {"id": m["id"], "t": m["t"], "bab": b["t"], "fasl": f["t"], "lead": unname(r.get("lead", ""), [h[3] for h in tags.values()]), "s": secs, "q": qs, "src": src,
-               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:6], "built": str(datetime.date.today()), "ok": 1, "auto": 1, "v2": 1, "v": 2}
+               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:6], "built": str(datetime.date.today()), "ok": 0, "auto": 1, "v2": 1, "v": 2}
         nvl = [x for x in (r.get("nv") or []) if isinstance(x, str) and x.strip()][:10]
         if nvl: ent["nv"] = nvl
         old = old or jl(ep)
@@ -374,7 +374,7 @@ def build(e, n=20, ids=None, boost=None, why=""):
             glog({"k": k, "id": m["id"], "t": m["t"], "do": "rev", "b": nb}); jw(tp, tree); continue
         if old: jw(os.path.join(OUT, k, "e", m["id"] + ".prev.json"), old)  # النسخة السابقة محفوظة للمقارنة والاسترجاع
         jw(ep, ent)
-        m["e"] = 1; m["ok"] = 1; m.pop("skip", None); m.pop("rev", None); done += 1; print("  ✓", m["t"], "— مواضع", len(src), flush=True)
+        m["e"] = 1; m["ok"] = 0; m.pop("skip", None); m.pop("rev", None); done += 1; print("  ✓ مسودة:", m["t"], "— مواضع", len(src), flush=True)
         if nb or m.get("add"): glog({"k": k, "id": m["id"], "t": m["t"], "do": "upd" if old else "new", "b": nb})
         jw(tp, tree)
     jw(tp, tree); return done
