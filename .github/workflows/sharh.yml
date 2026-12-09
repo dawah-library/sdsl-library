@@ -45,7 +45,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: أحدث حالة عدّاد Gemini قبل أي طلب
         run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
+      - name: جس نبض Gemini قبل حرق عدّاد الحصة
+        id: probe
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/gemini-probe.py && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
       - name: الشرح
+        if: steps.probe.outputs.ok == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
@@ -60,7 +66,7 @@ jobs:
         if: always()
         run: python3 tools/fn-asl.py
       - name: فوائد شروح مشايخ الدعوة وترجيحاتهم (مسودات للاعتماد)
-        if: always()
+        if: always() && steps.probe.outputs.ok == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
