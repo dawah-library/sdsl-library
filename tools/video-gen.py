@@ -10,6 +10,7 @@
 data/video/_gen-usage.json، والتكلفة التقديرية تُعرض في الواجهة قبل الطلب (video.js) من COST هنا.
 """
 import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("video")  # يدوي فقط
+import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
 import json, os, time, urllib.request, urllib.error, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
