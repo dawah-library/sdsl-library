@@ -10,6 +10,14 @@
    "at": "2026-12-09T16:25:31.190Z"
   },
   {
+   "src": "fb-dashrfalshryf",
+   "k": "p47306808907428",
+   "u": "https://www.facebook.com/d.ashrf.alshryf/posts/pfbid0rxuEmE7z4odKvNX3WRH79sGYhAc5PnRuYJMeRfD3dkfxYodayHyaWJUs26njxyfzl",
+   "t": 1796830437,
+   "text": "مَن يرافقنا إلى رحاب البيت الحرام؟ 🌙عمرة ( شعبان- رمضان) عمرتين في عمرة،  ( آخر شعبان وأول رمضان).\nقال النبي ﷺ: «عمرة في رمضان تعدل حجة». والتواصل مع الأستاذ الفاضل الخلوق حسن حجازي ( 01000442942 )",
+   "at": "2026-12-09T18:11:20.973Z"
+  },
+  {
    "src": "fb-samhmhmdbsywny",
    "k": "p14868344823679",
    "u": "https://www.facebook.com/samh.mhmd.bsywny/posts/pfbid02rKmZ96cSzC6PemT3HZmnLfPb8vre1JZ2Xc9MTps5yHni8PeyEpcaD3pV8UCNKT9Cl",
@@ -2424,10 +2432,10 @@
    "wn": 0
   },
   "fb-dashrfalshryf": {
-   "at": "2026-12-08T08:47:46.862Z",
+   "at": "2026-12-09T18:11:20.973Z",
    "n": 1,
-   "lastNew": "2026-12-08T08:47:46.862Z",
-   "lastSeen": "2026-12-08T08:47:46.862Z",
+   "lastNew": "2026-12-09T18:11:20.973Z",
+   "lastSeen": "2026-12-09T18:11:20.973Z",
    "wn": 0
   },
   "fb-dlarmdan": {
@@ -2435,7 +2443,8 @@
    "n": 2,
    "lastNew": "2026-12-07T01:57:11.968Z",
    "lastSeen": "2026-12-08T08:48:13.175Z",
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-zeinkamel101000": {
    "at": "2026-12-08T08:48:30.237Z",
@@ -2686,10 +2695,10 @@
   },
   "fb-mohamedismailabugamil": {
    "wn": 0,
-   "at": "2026-12-08T07:02:24.891Z",
+   "at": "2026-12-09T18:11:03.373Z",
    "n": 1,
    "lastNew": "2026-12-02T10:18:38.276Z",
-   "lastSeen": "2026-12-08T07:02:24.891Z"
+   "lastSeen": "2026-12-09T18:11:03.373Z"
   },
   "fb-ta7tel20": {
    "wn": 0,
@@ -2712,7 +2721,7 @@
    "n": 0
   }
  },
- "wall": "2026-12-09T14:34:24.110Z",
+ "wall": "2026-12-09T18:11:37.648Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2728,6 +2737,6 @@
   "fb-saidabdelfattahkhairy",
   "fb-ibrahimaabaza"
  ],
- "lastRun": "2026-12-09T16:25:43.247Z",
- "lastAdded": 3
+ "lastRun": "2026-12-09T18:11:37.726Z",
+ "lastAdded": 1
 }
