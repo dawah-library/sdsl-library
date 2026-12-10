@@ -1,4 +1,4 @@
-# استكشاف المصادر — 2026-12-09 08:22
+# استكشاف المصادر — 2026-12-10 09:38
 
 ## https://fath-news.com
 - الحالة: 403 ← https://fath-news.com/
@@ -59,8 +59,8 @@
 
 ## https://www.alnourparty.org
 - الحالة: 200 ← https://untung88.top/
-- العنوان: UNTUNG88: Solusi Jual Beli dan Tukar Tambah Smartphone Terpercaya dengan Pengecekan Unit Ketat
-- sitemap.xml: متاح (2 رابط) — https://untung88.top/ ، https://phonevip.untung88.top/
+- العنوان: UNTUNG88: Rumah Makan dengan Hidangan Lezat, Bahan Segar, dan Pelayanan Ramah
+- sitemap.xml: متاح (2 رابط) — https://untung88.top/ ، https://rm.untung88.top/
 - خلاصات: لا توجد
 - أقسام محتملة:
   - https://untung88.top/ | BLOG
@@ -172,7 +172,7 @@
 ## https://usus.org.sa
 - الحالة: 200 ← https://usus.org.sa/
 - العنوان: Home | My Website
-- sitemap.xml: متاح (28 رابط) — https://usus.nasaq.modeem.org.sa/profile/ranks_badges ، https://usus.nasaq.modeem.org.sa/profile/users ، https://usus.nasaq.modeem.org.sa/website/info ، https://usus.nasaq.modeem.org.sa/program_beneficiary_registration
+- sitemap.xml: متاح (28 رابط) — https://usus.org.sa/profile/ranks_badges ، https://usus.org.sa/profile/users ، https://usus.org.sa/website/info ، https://usus.org.sa/program_beneficiary_registration
 - خلاصات: لا توجد
 - أقسام محتملة:
 - أنماط الروابط الأكثر:
@@ -264,7 +264,7 @@
 - أنماط الروابط الأكثر:
   - /ar/SLUG (199)
   - /ar/category/SLUG (77)
-  - /ar/author/SLUG (42)
+  - /ar/author/SLUG (44)
   - /ar/tags/SLUG (17)
   - /ar (4)
   - /ar/search (2)
