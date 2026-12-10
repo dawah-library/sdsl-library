@@ -1,0 +1,6 @@
+{"id": "tazkiya-1-1-5", "mawsua": "tmp", "hash": "479b2b7227363608", "stage": "auto", "agent": "library-agent", "result": "pass", "note": "", "at": "2026-12-10T05:51Z"}
+{"id": "tazkiya-1-4-4", "mawsua": "tmp", "hash": "b7d1dbb2cdea04af", "stage": "auto", "agent": "library-agent", "result": "pass", "note": "", "at": "2026-12-10T05:51Z"}
+{"id": "tazkiya-3-1-2", "mawsua": "tmp", "hash": "2abba269e166872f", "stage": "auto", "agent": "library-agent", "result": "pass", "note": "", "at": "2026-12-10T05:51Z"}
+{"id": "aqeeda-1-2-11", "mawsua": "tmp", "hash": "833fa6c6af06a8ed", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T05:51Z"}
+{"id": "aqeeda-1-2-12", "mawsua": "tmp", "hash": "622cf648a8fd2480", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T05:51Z"}
+{"id": "aqeeda-1-2-13", "mawsua": "tmp", "hash": "a2de24121f5b65af", "stage": "auto", "agent": "feeding-agent", "result": "fail", "note": "مصدر صوتي غير مكتوب: د3 (الرد على مَن ينكر حجية الإجماع!)؛ لا نص للمصدر: د3 (sv9435)", "at": "2026-12-10T05:51Z"}
