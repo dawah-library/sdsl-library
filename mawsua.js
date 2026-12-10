@@ -105,7 +105,7 @@ const MAWS = (() => {
     document.querySelectorAll("[data-mwv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mwv === m));
     box.innerHTML = m === "list"
       ? `<div class="mwrows">${T.map(x => `<a class="mwrow" href="${x.h}" style="--h:${MWH(x.k)}">${mwaiOf(x.k, 22, ic(MWI[x.k] || "book-marked", 24))}<span class="mwrt"><b>${esc(x.n)}</b><span>${esc(x.d)}</span><small>${x.meta}</small></span>${x.p ? `<em style="--p:${x.p}%"></em>` : ""}</a>`).join("")}</div>`
-      : `<div class="mwapps">${T.map(x => `<a class="mwapp" href="${x.h}" style="--h:${MWH(x.k)}" title="${esc(x.d)}">${mwaiOf(x.k, 30, ic(MWI[x.k] || "book-marked", 30))}<b>${esc(x.n.replace(/^موسوعة\s+/, ""))}</b></a>`).join("")}</div>`;
+      : `<div class="mwapps">${T.map(x => { const full = /^موسوعة\s+/.test(x.n), short = full ? x.n.replace(/^موسوعة\s+/, "") : x.n; return `<a class="mwapp" href="${x.h}" style="--h:${MWH(x.k)}" title="${esc(x.n)} — ${esc(x.d)}" aria-label="${esc(x.n)}">${mwaiOf(x.k, 30, ic(MWI[x.k] || "book-marked", 30))}<span class="mwname">${full ? `<small>موسوعة</small>` : ""}<b>${esc(short)}</b></span></a>`; }).join("")}</div>`;
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-mwv]"); if (!b) return; try { localStorage.setItem("mw_view", b.dataset.mwv); } catch (x) { } tiles(b.dataset.mwv); });
   async function search(term, I) {
