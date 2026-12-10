@@ -5,6 +5,7 @@
 const TALA = (() => {
   const P = "data/tala.json";
   const DEF = { tracks: [["t1", "المستكشفون الصغار", "٦–٨ سنوات • الأساس (المستويان ١–٢)"], ["t2", "براعم المعرفة", "٩–١٢ سنة • الأساس (المستويات العليا)"], ["t3", "رواد العلم", "١٢–١٥ سنة • البنيان (الإعدادية)"], ["t4", "الناشئة", "١٥–١٨ سنة فما فوق • البداية (الثانوية)"]], facts: [], books: {} };
+  const TRACKIC = { t1: "🧸", t2: "🌱", t3: "🧭", t4: "🎓" };  // أيقونات المراحل الثابتة (مثل talahome.js) لتمييزها باللون والأيقونة قبل القراءة
   let D = null, Q = null, BANK = null;
   // بنك الأسئلة المتجدد (tools/tala-bank.py ← data/tala-bank.json): أسئلة من مصادر الموقع الجديدة، تظهر للأطفال بعد اعتماد الإدارة (ok=1)
   const loadBank = async () => BANK || (BANK = await fetch("data/tala-bank.json").then(r => r.ok ? r.json() : { items: [] }).catch(() => ({ items: [] })));
@@ -114,19 +115,20 @@ const TALA = (() => {
     if (sub === "mag" && typeof TMAG !== "undefined") return TMAG.view(q, { head, view_, star, kid, sx });
     if (sub === "video" && typeof TVID !== "undefined") return TVID.view(q, { head, view_, kid, sx });
     if (sub === "qasas" && typeof TQS !== "undefined") return TQS.view(q, { head, view_, star, kid, sx, vis, own, st });
+    if (sub === "print" && typeof TPRT !== "undefined") return TPRT.view(q, { head, view_ });
     // الواجهة الجديدة (talahome.js، البند ١٦): «القادم لك» وأزرار كبيرة وسؤال اليوم؛ والصفحة الكاملة في «كل محتوى القسم» (?all=1)
     if (!sub && !q.all && !q.s && typeof TLH !== "undefined") return TLH.home(q, { head, view_, kid });
     const sg = GEN[q.s] ? q.s : (q.s === "all" ? "" : ((kid() || {}).g || "")), sq = sg ? "&s=" + sg : "";
     view_(head(sg ? GEN[sg].n : "تربيةٌ على صحيح الدين، وعلمٌ نافع يبني جيلًا ربانيًّا") + (sg ? "" : HERO) + `<h2 class="talat">${sg ? GEN[sg].ic + " " + GEN[sg].n : "مرحبًا بك في قسم «طلائع الدعوة السلفية»"}</h2><p>${sg ? esc(GEN[sg].d) : "«جيلٌ سلفيٌّ ربانيٌّ متميز»: نتربّى على صحيح الدين عقيدةً وعبادةً وخُلُقًا وسلوكًا، ونتعلّم القرآن والسنة والمعرفة النافعة من كتب مشايخنا."}</p>
       ${regCard()}${kid() ? await daily() : ""}
-      <h3>📚 أنشطة وقراءة</h3><div class="talag tgames"><a class="talac game tmcard" href="#/talaea/mag"><i aria-hidden="true">📰</i><b>مجلة «تحت العشرين»</b><span>عدد شهري للشباب والفتيات: توجيهات المشايخ ووصايا السلف وحدث الشهر ومسابقات</span></a><a class="talac game" href="#/talaea/qasas"><i aria-hidden="true">📚</i><b>قصص الأنبياء والصحابة والتابعين</b><span>قصص ممتعة لكل مرحلة، وأسئلة وألعاب ونشاط عملي</span></a><a class="talac game" href="#/talaea/video"><i aria-hidden="true">🎬</i><b>المقاطع المرئية</b><span>قصص وموضوعات علمية في مقاطع مرئية بإخراج يناسب مرحلتك</span></a><a class="talac game" href="#/tamarin"><i aria-hidden="true">✏️</i><b>دفتر تمارين الأساس والبنيان</b><span>تمارين كل درس بحسب مستواك مع إجاباتها</span></a></div>
+      <h3>📚 أنشطة وقراءة</h3><div class="talag tgames"><a class="talac game tmcard" href="#/talaea/mag"><i aria-hidden="true">📰</i><b>مجلة «تحت العشرين»</b><span>عدد شهري للشباب والفتيات: توجيهات المشايخ ووصايا السلف وحدث الشهر ومسابقات</span></a><a class="talac game" href="#/talaea/qasas"><i aria-hidden="true">📚</i><b>قصص الأنبياء والصحابة والتابعين</b><span>قصص ممتعة لكل مرحلة، وأسئلة وألعاب ونشاط عملي</span></a><a class="talac game" href="#/talaea/video"><i aria-hidden="true">🎬</i><b>المقاطع المرئية</b><span>قصص وموضوعات علمية في مقاطع مرئية بإخراج يناسب مرحلتك</span></a><a class="talac game" href="#/tamarin"><i aria-hidden="true">✏️</i><b>دفتر تمارين الأساس والبنيان</b><span>تمارين كل درس بحسب مستواك مع إجاباتها</span></a><a class="talac game" href="#/talaea/print"><i aria-hidden="true">🖨️</i><b>مطبوعات الطلائع</b><span>أوراق تلوين وعمل تُطبع للبيت والمسجد، من آيات المصحف ومحتوى القسم</span></a></div>
       <h3>🎮 الألعاب والمسابقات</h3>${gamesHtml()}
       ${intro()}
       ${await manhajHome()}
       ${!locked() || /^t[34]$/.test(kid().track) ? FQ_CARD : ""}
       <div class="talag talagen">${Object.entries(GEN).map(([k, x]) => `<a class="talac gen-${k}${sg === k ? " on" : ""}" href="#/talaea?s=${k}"><i aria-hidden="true">${x.ic}</i><b>${x.n}</b><span>${esc(x.d)}</span></a>`).join("")}</div>
       ${sg ? models(sg) : ""}
-      <h3>${locked() ? "مرحلتك" : "اختر مرحلتك"}${sg ? " — " + GEN[sg].n : ""}</h3>${kid() ? "" : '<p class="note">👪 أنشئ ملف طفلك من <a href="#/talaea/parents">ركن الوالدين</a> بعمره، فلا يظهر له إلا المستوى المناسب له.</p>'}<div class="talag">${vis().map(([k, n, a]) => `<a class="talac tk-${k}" href="#/talaea/track?k=${k}${sq}"><b>${esc(n)}</b><span>${esc(a)}</span></a>`).join("")}</div>
+      <h3>${locked() ? "مرحلتك" : "اختر مرحلتك"}${sg ? " — " + GEN[sg].n : ""}</h3>${kid() ? "" : '<p class="note">👪 أنشئ ملف طفلك من <a href="#/talaea/parents">ركن الوالدين</a> بعمره، فلا يظهر له إلا المستوى المناسب له.</p>'}<div class="talag">${vis().map(([k, n, a]) => `<a class="talac tk-${k}" href="#/talaea/track?k=${k}${sq}"><i aria-hidden="true">${TRACKIC[k] || "🌟"}</i><b>${esc(n)}</b><span>${esc(a)}</span></a>`).join("")}</div>
       ${await todayCard()}
       <h3>سُلّم القراءة</h3><p class="mut">كتب ومقالات مختارة من المكتبة لكل مرحلة، مرتبة مستويات من الأسهل إلى الأصعب، ولكل قراءة سؤال تأمل ونجوم.</p><div class="talag">${vis().map(([k, n, a]) => `<a class="talac tk-${k}" href="#/talaea/ladder?k=${k}"><i aria-hidden="true">📚</i><b>${esc(n)}</b><span>${esc(a)}</span></a>`).join("")}</div>
       <p><a class="btn" href="#/talaea/parents">👪 ركن الوالدين: المنهجية ومتابعة القراءة</a></p>
@@ -545,6 +547,7 @@ const TALA = (() => {
         <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>
         ${Object.entries(p.notes).slice(-8).map(([kk, v]) => `<p class="mut talanote">💭 «${esc(v)}» — ${esc(itTitle(kk.startsWith("a:") ? { a: kk.slice(2) } : { b: kk.split(":")[1], p: +kk.split(":")[2] }) || "")}</p>`).join("")}`; }).join("");
     view_(head("ركن الوالدين", true) + `<h2 class="talat">👪 ركن الوالدين</h2>
+      <div class="talag tpromise"><div class="talac game"><i aria-hidden="true">🛡️</i><b>آمن لطفلك</b><span>بلا روابط خارجية ولا تعليقات ولا مراسلة مع الغرباء</span></div><div class="talac game"><i aria-hidden="true">🚫</i><b>بلا إعلانات</b><span>ولا أدوات تتبع إعلانية في الموقع كله</span></div><div class="talac game"><i aria-hidden="true">🎁</i><b>أغلب الخدمات مجانية</b><span><a href="/privacy">سياسة الخصوصية</a> تشرح ما نحفظه ولماذا</span></div></div>
       <h3>منهجية القراءة</h3><div class="card talameth">${esc(P_.method || "").split("\n").map(l => `<p>${l.trim()}</p>`).join("")}<p>يُفتح كل مستوى بعد إتمام ثلاثة أرباع ما قبله، والقراءة اليومية القصيرة المنتظمة خير من الطويلة المتقطعة؛ ويحسن أن يحاور الوالد الطفل فيما قرأ وأن يطّلع على تأملاته أدناه.</p></div>
       <label class="inl"><input type="checkbox" data-act="talaunlock"${st().unlock ? " checked" : ""}> فتح كل المستويات (يقرر الوالد)</label>
       <label class="inl"><input type="checkbox" data-act="talaallst"${st().allst ? " checked" : ""}> إظهار المراحل الأخرى للطفل (الأصل: لا يرى إلا مرحلة عمره)</label>
