@@ -23,7 +23,8 @@
  "route": {
   "sharh": [
    "sharh.yml",
-   "sharh-mark.yml"
+   "sharh-mark.yml",
+   "jawami-merge.yml"
   ],
   "review": [
    "proof.yml",
