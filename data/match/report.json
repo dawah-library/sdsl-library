@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08 14:59",
+ "at": "2026-12-09 19:27",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -3114,6 +3114,267 @@
     "خريطة صفحات (139 صفحة خارج الترتيب البسيط)",
     "20 صفحة لا تشبه صورتها ← إعادة القراءة"
    ]
+  },
+  "maratibijma": {
+   "t": "مراتب الإجماع",
+   "textPages": 168,
+   "pdfPages": 181,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.481,
+   "shift": 4,
+   "linear": false,
+   "weak": [
+    1
+   ],
+   "nweak": 1,
+   "fixed": [
+    "خريطة صفحات (21 صفحة خارج الترتيب البسيط)",
+    "1 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
+  },
+  "awasim": {
+   "t": "العواصم من القواصم",
+   "textPages": 370,
+   "pdfPages": 424,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.601,
+   "shift": 6,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→6"
+   ]
+  },
+  "p00b5595d": {
+   "t": "الحضرة الصوفية حقيقتها ومفاسدها",
+   "textPages": 23,
+   "pdfPages": 23,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.45,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p12cfcdaa": {
+   "t": "تاريخ الدعوة السلفية",
+   "textPages": 43,
+   "pdfPages": 43,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.515,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "عُلّم «بلا مقابلة صفحات» (متوسط التطابق 28٪) — يُراجع ويُصلح ولا يُتجاوز"
+   ]
+  },
+  "p09757eec": {
+   "t": "مختصر النصيحة في الأذكار والأدعية الصحيحة",
+   "textPages": 240,
+   "pdfPages": 240,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.275,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p10c590e7": {
+   "t": "فطرية الدين",
+   "textPages": 228,
+   "pdfPages": 228,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.681,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "عُلّم «بلا مقابلة صفحات» (متوسط التطابق 24٪) — يُراجع ويُصلح ولا يُتجاوز"
+   ]
+  },
+  "p141e3add": {
+   "t": "حوار هادئ حول كتاب «قراءة نقدية في ظاهرة الإرجاء» وما حوله من اعتراضات",
+   "textPages": 321,
+   "pdfPages": 321,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.238,
+   "shift": 0,
+   "linear": true,
+   "weak": [
+    202,
+    205,
+    221,
+    222,
+    223
+   ],
+   "nweak": 5,
+   "fixed": [
+    "5 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
+  },
+  "p349fd979": {
+   "t": "فضل الغني الحميد — تعليقات هامة على كتاب التوحيد",
+   "textPages": 216,
+   "pdfPages": 216,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.707,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p0e48fa2e": {
+   "t": "من أعلام السلف",
+   "textPages": 429,
+   "pdfPages": 429,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.447,
+   "shift": 0,
+   "linear": false,
+   "weak": [
+    421,
+    423
+   ],
+   "nweak": 2,
+   "fixed": [
+    "خريطة صفحات (2 صفحة خارج الترتيب البسيط)",
+    "2 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
+  },
+  "p1ca33acd": {
+   "t": "البحر الرائق في الزهد والرقائق",
+   "textPages": 336,
+   "pdfPages": 336,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.751,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p57541976": {
+   "t": "معالم على طريق النور",
+   "textPages": 53,
+   "pdfPages": 53,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.654,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "عُلّم «بلا مقابلة صفحات» (متوسط التطابق 26٪) — يُراجع ويُصلح ولا يُتجاوز"
+   ]
+  },
+  "p55661c88": {
+   "t": "فقه الصيام وأعمال شهر رمضان",
+   "textPages": 50,
+   "pdfPages": 50,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.26,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p3a3c462c": {
+   "t": "أسئلة وأجوبة حول السلفية",
+   "textPages": 180,
+   "pdfPages": 180,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.756,
+   "shift": 0,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (4 صفحة خارج الترتيب البسيط)"
+   ]
+  },
+  "p3976b9b3": {
+   "t": "مواقف إيمانية",
+   "textPages": 506,
+   "pdfPages": 506,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.611,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p58c77910": {
+   "t": "عقل مع إيقاف التنفيذ",
+   "textPages": 216,
+   "pdfPages": 216,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.732,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "p39ed0dda": {
+   "t": "تيسير المنان في قصص القرآن",
+   "textPages": 524,
+   "pdfPages": 524,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.594,
+   "shift": 0,
+   "linear": true,
+   "weak": [
+    4,
+    353,
+    391,
+    471
+   ],
+   "nweak": 4,
+   "fixed": [
+    "4 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
+  },
+  "p5d530ade": {
+   "t": "طاقة ورد في فقه الورد",
+   "textPages": 225,
+   "pdfPages": 225,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.66,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "umdaahkam": {
+   "t": "عمدة الأحكام من كلام خير الأنام",
+   "err": "max() iterable argument is empty"
   }
  }
 }

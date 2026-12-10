@@ -1,0 +1,21 @@
+{
+ "id": "p8eb73902",
+ "pages": {
+  "78": {
+   "h": "ab6182bbd5",
+   "fx": [
+    {
+     "p": 78,
+     "k": "آية",
+     "from": "ثم لم يبرلوها كمثل",
+     "to": "ثم لم يحملوها كمثل",
+     "why": "الجمعة 5: ﴿ثُمَّ لَمْ يَحْمِلُوهَا﴾ — تحريف"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunks 3-5, manual review)"
+  }
+ }
+}

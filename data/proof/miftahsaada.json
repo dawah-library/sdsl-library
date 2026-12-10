@@ -1,0 +1,133 @@
+{
+ "id": "miftahsaada",
+ "pages": {
+  "70": {
+   "h": "53d0f176e9",
+   "fx": [
+    {
+     "p": 70,
+     "k": "آية",
+     "from": "الكتاب واميزان ليقوم",
+     "to": "الكتاب والميزان ليقوم",
+     "why": "الحديد 25: ﴿وَالْمِيزَانَ﴾ — لام محذوفة"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "175": {
+   "h": "62bb49a626",
+   "fx": [
+    {
+     "p": 175,
+     "k": "آية",
+     "from": "موطئا بغيظ الكفار",
+     "to": "موطئا يغيظ الكفار",
+     "why": "التوبة 120: ﴿يَغِيظُ الْكُفَّارَ﴾ — ب بدل ي"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "206": {
+   "h": "616d0f8815",
+   "fx": [
+    {
+     "p": 206,
+     "k": "آية",
+     "from": "خضرا فنخرج منه حبا",
+     "to": "خضرا نخرج منه حبا",
+     "why": "الأنعام 99: ﴿نُّخْرِجُ مِنْهُ حَبًّا﴾ — فاء زائدة"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "310": {
+   "h": "817750afb8",
+   "fx": [
+    {
+     "p": 310,
+     "k": "آية",
+     "from": "في التوارة والإنجيل",
+     "to": "في التوراة والإنجيل",
+     "why": "الأعراف 157: ﴿فِي التَّوْرَاةِ﴾"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "312": {
+   "h": "71ed11e620",
+   "fx": [
+    {
+     "p": 312,
+     "k": "آية",
+     "from": "إن يردني الرحمن بضر",
+     "to": "إن يردن الرحمن بضر",
+     "why": "يس 23: ﴿إِن يُرِدْنِ الرَّحْمَٰنُ﴾ — ياء زائدة"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "358": {
+   "h": "ec8d6c824b",
+   "fx": [
+    {
+     "p": 358,
+     "k": "آية",
+     "from": "لا تمنوا على إسلامكم",
+     "to": "لا تمنوا علي إسلامكم",
+     "why": "الحجرات 17: ﴿لَّا تَمُنُّوا عَلَيَّ إِسْلَامَكُم﴾"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "397": {
+   "h": "e902d7a071",
+   "fx": [
+    {
+     "p": 397,
+     "k": "آية",
+     "from": "لا تمنوا على إسلامكم",
+     "to": "لا تمنوا علي إسلامكم",
+     "why": "الحجرات 17 — الموضع الثاني"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  },
+  "489": {
+   "h": "1ee3924b73",
+   "fx": [
+    {
+     "p": 489,
+     "k": "آية",
+     "from": "وذله في الحياة الدنيا",
+     "to": "وذلة في الحياة الدنيا",
+     "why": "الأعراف 152: ﴿وَذِلَّةٌ فِي الْحَيَاةِ الدُّنْيَا﴾ — ه بدل ة"
+    }
+   ],
+   "scan": 0,
+   "at": "2026-12-09",
+   "by": "agent-local",
+   "src": "vscan4 آية-check vs stored mushaf (sweep chunk 2, manual review)"
+  }
+ }
+}

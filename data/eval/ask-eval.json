@@ -1,7 +1,7 @@
 {
- "at": "2026-12-08T11:33:09.558Z",
+ "at": "2026-12-10T03:00:17.165Z",
  "n": 100,
- "pagesIndexed": 967396,
+ "pagesIndexed": 971026,
  "summary": {
   "full": {
    "book_at8": 98,
@@ -749,18 +749,18 @@
    "page": 1,
    "full": {
     "terms": 8,
-    "bookRank": 806,
-    "pageRank": 872
+    "bookRank": 808,
+    "pageRank": 873
    },
    "short": {
     "terms": 3,
-    "bookRank": 362,
-    "pageRank": 378
+    "bookRank": 363,
+    "pageRank": 379
    },
    "relaxed": {
     "terms": 8,
-    "bookRank": 806,
-    "pageRank": 872
+    "bookRank": 808,
+    "pageRank": 873
    }
   },
   {
@@ -1035,7 +1035,7 @@
    "short": {
     "terms": 3,
     "bookRank": 57,
-    "pageRank": 50
+    "pageRank": 51
    },
    "relaxed": {
     "terms": 5,
