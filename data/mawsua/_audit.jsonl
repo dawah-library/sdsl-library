@@ -36,3 +36,4 @@
 {"id": "s30", "mawsua": "shubuhat", "hash": "1e380b856cc393d2", "stage": "review", "agent": "dev-agent", "result": "pass", "note": "مراجعة مستقلة: موضوعات حساسة بمصادر مكتوبة موثقة (88726916)، صياغة علمية أمينة، إحالات سليمة", "at": "2026-12-10T06:37Z"}
 {"id": "aqeeda-2-2-4", "mawsua": "e", "hash": "bbe6944b11d0d051", "stage": "auto", "agent": "library-agent", "result": "pass", "note": "", "at": "2026-12-10T06:39Z"}
 {"id": "aqeeda-2-2-4", "mawsua": "e", "hash": "bbe6944b11d0d051", "stage": "review", "agent": "dev-agent", "result": "pass", "note": "مراجعة بعد إصلاح «وحالهم على ما وصفه الشيخ:» في s وfq.extra؛ آلي أخضر", "at": "2026-12-10T06:39Z"}
+{"id": "s30", "mawsua": "shubuhat", "hash": "79455566f403de6a", "stage": "review", "agent": "dev-agent", "result": "pass", "note": "مراجعة مستقلة للنسخة المصلحة: الإحالة [[3]] صحيحة الآن، بنية ومصادر مكتوبة وصياغة أمينة", "at": "2026-12-10T06:39Z"}
