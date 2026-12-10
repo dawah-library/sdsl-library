@@ -2,6 +2,14 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-yasserabdrabelrasol",
+   "k": "p43112558681011",
+   "u": "https://www.facebook.com/yasser.abd.rab.elrasol/posts/pfbid02tfJL55Wxmp1Dnr2dHj9CmgABGttE8CAymjf6PsvyGaKLAfdgdTNtnV93XGUoqFGZl",
+   "t": 1796906003,
+   "text": "شهر #رجب من الأشهر الحرم، فهو من الأزمنة الفاضلة.",
+   "at": "2026-12-10T16:33:00.663Z"
+  },
+  {
    "src": "fb-mohamadalazhary1",
    "k": "p42549331269960",
    "u": "https://www.facebook.com/mohamad.alazhary.1/posts/pfbid02Rm87tXjYF9qSUbBxgRH7ynC7fajsx5woTxsNgW9pubfbsDM1p6gXSktXWRqsXEA7l",
@@ -2682,30 +2690,29 @@
    "wn": 0
   },
   "fb-abwhatmlabdaltwab": {
-   "at": "2026-12-09T07:14:20.741Z",
+   "at": "2026-12-10T16:32:26.614Z",
    "n": 0,
    "lastNew": "2026-11-21T23:18:08.930Z",
    "lastSeen": "2026-11-29T09:15:53.376Z",
    "wn": 0
   },
   "fb-amarhelal": {
-   "at": "2026-12-09T07:14:37.968Z",
+   "at": "2026-12-10T16:32:43.611Z",
    "n": 1,
    "lastNew": "2026-12-07T20:45:19.869Z",
-   "lastSeen": "2026-12-09T07:14:37.968Z",
+   "lastSeen": "2026-12-10T16:32:43.611Z",
    "wn": 0
   },
   "fb-yasserabdrabelrasol": {
-   "at": "2026-12-09T08:59:52.695Z",
-   "n": 0,
-   "lastNew": "2026-12-05T10:38:20.638Z",
-   "lastSeen": "2026-12-07T20:45:46.004Z",
-   "wn": 0,
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "at": "2026-12-10T16:33:00.663Z",
+   "n": 1,
+   "lastNew": "2026-12-10T16:33:00.663Z",
+   "lastSeen": "2026-12-10T16:33:00.663Z",
+   "wn": 0
   },
   "fb-ahmdbdalslammady": {
-   "at": "2026-12-09T12:47:31.161Z",
-   "n": 1,
+   "at": "2026-12-10T16:33:26.934Z",
+   "n": 0,
    "lastNew": "2026-12-09T12:47:31.161Z",
    "lastSeen": "2026-12-09T12:47:31.161Z",
    "wn": 0
@@ -2769,14 +2776,15 @@
    "lastSeen": "2026-12-10T08:24:18.774Z"
   },
   "fb-mhmwdbdalhmydalsqlany": {
-   "at": "2026-12-09T12:47:57.394Z",
+   "at": "2026-12-10T16:33:43.821Z",
    "n": 0,
    "wn": 0
   },
   "fb-ahmedalhamdon": {
    "at": "2026-12-09T12:48:14.814Z",
    "n": 0,
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-musabamingaber": {
    "at": "2026-12-09T14:34:24.110Z",
@@ -2847,7 +2855,7 @@
    "lastSeen": "2026-12-09T22:30:22.580Z"
   }
  },
- "wall": "2026-12-10T13:00:02.186Z",
+ "wall": "2026-12-10T16:33:51.040Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2862,6 +2870,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-10T14:47:08.646Z",
- "lastAdded": 2
+ "lastRun": "2026-12-10T16:33:51.109Z",
+ "lastAdded": 1
 }
