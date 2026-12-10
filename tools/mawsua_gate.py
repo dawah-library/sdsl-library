@@ -88,7 +88,9 @@ def check_entry(path, author):
     for tg, s in src.items():
         bid = str(s.get("b", ""))
         if s.get("s") in AUDIO_S or bid.startswith("sv"):
-            probs.append("مصدر صوتي غير مكتوب: %s (%s)" % (tg, s.get("t", bid)))
+            # مقال/فتوى مكتوبة على صوت السلف (s=a/f) تُقبل إن وجد نصها حيًا؛ الدرس الصوتي بلا نص مكتوب مرفوض
+            if page_text(bid, s.get("p") if isinstance(s.get("p"), int) else 1) is None:
+                probs.append("مصدر صوتي غير مكتوب: %s (%s)" % (tg, s.get("t", bid)))
         bt = (cat.get(bid) or {}).get("title", "")
         if "تفريغ" in bt and "الرحيق" not in bt:
             probs.append("تفريغ محظور: %s (%s)" % (tg, bt[:40]))

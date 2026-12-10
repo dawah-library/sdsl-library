@@ -72,3 +72,8 @@
 {"id": "s18", "mawsua": "shubuhat", "hash": "37d4761e23ecd681", "stage": "proof", "agent": "proofing-agent", "result": "pass", "note": "تدقيق: اجتاز مشروطًا بإصلاح «المقتنعة بكفاءته»؛ طُبق وتحقق.", "at": "2026-12-10T06:20Z"}
 {"id": "s19", "mawsua": "shubuhat", "hash": "9825d3ca1b189c50", "stage": "proof", "agent": "proofing-agent", "result": "pass", "note": "تدقيق: ok=1 بلا إصلاحات.", "at": "2026-12-10T06:20Z"}
 {"id": "s20", "mawsua": "shubuhat", "hash": "74ba8118c552b762", "stage": "proof", "agent": "proofing-agent", "result": "pass", "note": "تدقيق: اجتاز مشروطًا بإصلاحي «وأكرر دعوته» و«تحوِّل»؛ طبقا وتحققا.", "at": "2026-12-10T06:20Z"}
+{"id": "aqeeda-1-2-13", "mawsua": "e", "hash": "5a73d40e70af64ed", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T06:21Z"}
+{"id": "aqeeda-1-2-15", "mawsua": "e", "hash": "fb6df7218395f70e", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T06:21Z"}
+{"id": "aqeeda-k1-3-3", "mawsua": "e", "hash": "73c45d9762c18a39", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T06:21Z"}
+{"id": "aqeeda-k2-1-3", "mawsua": "e", "hash": "6475dc195e9f4d0e", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T06:21Z"}
+{"id": "aqeeda-k2-2-2", "mawsua": "e", "hash": "d6115107f430e27f", "stage": "auto", "agent": "feeding-agent", "result": "pass", "note": "", "at": "2026-12-10T06:21Z"}
