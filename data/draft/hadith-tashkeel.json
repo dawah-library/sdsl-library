@@ -6547,21 +6547,427 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-09"
+  },
+  "bulugh-644": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-645": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-646": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-647": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-648": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-649": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-650": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-651": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-652": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-653": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-654": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-655": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-656": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-658": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-659": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-660": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-661": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-662": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-663": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-664": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-665": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-666": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-667": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-669": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-670": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-671": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-673": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-674": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-676": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-677": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-679": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-680": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-681": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-682": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-683": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-684": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-685": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-687": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-688": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
+  },
+  "bulugh-689": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-10"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 405
+  "fail": 445
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|200": 135,
-  "groq|qwen/qwen3.8-27b|200": 8,
+  "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
   "groq|qwen/qwen3.8-27b|429": 1,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|200": 87,
-  "groq|qwen/qwen3.8-27b|skipped": 87,
-  "cf|@cf/google/gemma-4-26b-a4b-it|err:TimeoutError": 1,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|200": 1
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
+  "groq|qwen/qwen3.8-27b|200": 2,
+  "groq|openai/gpt-oss-120b|200": 10,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 160,
+  "groq|qwen/qwen3.8-27b|skipped": 160,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 160,
+  "cf|@cf/openai/gpt-oss-120b|429": 1,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 156,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 155,
+  "groq|openai/gpt-oss-120b|429": 1,
+  "groq|openai/gpt-oss-120b|skipped": 150
  },
  "books": {
   "p6c9b38fc": {
@@ -21903,12 +22309,92 @@
     "agree": 1,
     "of": 4,
     "at": "2026-12-09"
+   },
+   "125": {
+    "chunks": [
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "«أفرغت؟»، قال: نعم، فقرأ رسول الله ﷺ: «بسم الله الرحمن الرحيم ﴿حَمَّ ۝ تَنْزِيلٌ مِنَ الرَّحْمَنِ الرَّحِيمِ﴾ حتى بلغ: ﴿فَإِنْ أَعْرَضُوا فَقُلْ أَنْذَرْتُكُمْ صَاعِقَةً مِثْلَ صَاعِقَةِ عَادٍ وَثَمُودَ﴾»، فقال له عتبة: حسبك حسبك، ما عندك غير هذا؟ قال: «لا»، فرجع إلى قريش، فقالوا: ما وراءك؟ قال: ما تركت شيئًا أرى أنكم تكلمونه به إلا وقد كلمته به، فقالوا: فهل أجابك؟ قال: نعم؛ قال: لا، والذي نصبها بينة ما فهمت شيئًا مما قال، غير أنه أنذركم صاعقة مثل صاعقة عاد وثمود، قالوا: ويلك، يكلمك رجل بالعربية لا تدري ما قال، قال: لا والله، ما فهمت شيئًا مما قال غير ذكر الصاعقة (١).",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "هذا المقطع يبين أن النبي ﷺ كان صاحب سعة صدر وحلم يترك الخصم يتحدث دون مقاطعة، ثم يتحاور ويتحدث بل وكان رسول الله ﷺ يتكلم بأدب جم مع الصغير والكبير حتى لو كان كافرًا؛ فعتيبة يقول ما يقول للنبي ﷺ بهذا الأسلوب الفظ إلا أن النبي ﷺ لا يكف عن تكريم محاوره ويناديه: «يا أبا الوليد»، ولم يقل له مثلًا: يا عتبة؛ فإن صاحب الحق قد يضيع الحق الذي معه بكلمة سلبية فيها من السب أو التنقص من الخصم ما فيها فيستغلها الخصم في التشويش على صاحب الحق، ثم اختار النبي ﷺ الآيات المناسبة للموقف.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "@@ □ وهنا فائدة أخرى: وهي أنه إذا تحول أهل الحق إلى كتلة ضاغطة مؤثرة في المجتمع؛ فستجد الجميع هم الذين يبادرون إلى التحدث معهم والسماع منهم؛ لذا يجب على أهل الحق -في أي زمان ومكان- أن يتحدوا حتى يسمع لهم أهل الباطل وحتى يُملوا ما يريدون.\nوفي رواية أخرى: أن النبي ﷺ لما قرأ الآيات أمسك عتبة على النبي ﷺ وناشده بالرحم أن يكف (٢)، فعتيبة استمع إلى النبي ﷺ كما استمع النبي ﷺ له؛ ولما وصل إلى\n______\n(١) أخرجه ابن أبي شيبة في مصنفه (١٤ / ٢٩٧).\n(٢) أخرجه البيهقي في الدلائل (٢ / ٢٠٢).",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 3,
+    "at": "2026-12-10"
+   },
+   "126": {
+    "chunks": [
+     {
+      "status": "fail",
+      "why": "pass1",
+      "draft": null,
+      "alt": null,
+      "src": "هذا الموطن توسل للنبي ﷺ أن يكف؛ فإذا أردت من خصمك أن يسمعك حتى لو كان كافرًا فاسمع منه أولًا بلا مقاطعة، ثم رد عليه.\nثم يختم النبي ﷺ الكلام بدون تعليق أو تعنيف فيقول له النبي ﷺ: «أنت وذاك» أي أنت الذي تحتاج إلى الإسلام والإسلام لا يحتاج إلى أحد، والذي على الدعاة إلى الله أن يبلغوا الناس الحجة لكن الاستجابة ليست بأيدينا؛ فالدعاة إلى الله لا يطالبون بالنتائج وإنما يطالبون بالصدع بالحق وأن يتكلموا بما يعتقدون بكل موضوعية وهدوء وحلم فإن استجاب الناس فالخير كل الخير وإلا فأمرهم إلى الله.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "فلما رأى كفار قريش عتبة قادمًا من بعيد قالوا: «نحلف بالله لقد جاء أبو الوليد بغير الوجه الذي ذهب به»، فلما جلس إليهم قالوا: ما وراءك يا أبا الوليد؟ قال: ورائي أني قد سمعت قولًا والله ما سمعت مثله قط، والله ما هو بالشعر ولا بالسحر ولا بالكهانة يا معشر قريش، أطيعوني واجعلوها بي، وخلوا بين هذا الرجل وبين ما هو فيه، فاعتزلوه فوالله ليكونن لقوله الذي سمعت منه نبأ عظيم؛ فإن تصبه العرب فقد كفيتموه بغيركم، وإن يظهر على العرب فملكه ملككم وعزه عزكم وكنتم أسعد الناس به، قالوا: سحرك والله يا أبا الوليد بلسانه، قال: هذا رأيي فيه فاصنعوا ما بدا لكم (١).\n@@ السؤال الآن: لماذا لم يسلم عتبة؟",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "لأن هناك عوائق عند الملأ والزعماء تحول بينهم وبين الاستجابة؛ من هذه العوائق:\n- صعوبة مخالفة القوم والعشيرة.\n- ضغط التيار العام وصعوبة التصدي لمخالفيه.\n- حرص الزعماء والسادة على الزعامة؛ والشريعة الإسلامية عالجت هذا الأمر\n______\n(١) السيرة النبوية لابن هشام (١ / ٢٩٤).",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 3,
+    "at": "2026-12-10"
    }
   }
  },
  "books_stats": {
-  "pages": 354,
+  "pages": 356,
   "chunks_agree": 455,
-  "chunks": 1183
+  "chunks": 1189
  }
 }
