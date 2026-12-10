@@ -610,7 +610,7 @@ def flatten(fq):
     for a in fq.get("aqwal") or []:
         md = "، ".join("%s (%s)" % (MDH[x["m"]], x["lvl"]) for x in a["mdh"])
         by = "، ".join("%s %s" % (x["kind"], x["who"]) for x in a["by"])
-        ql.append({"t": "%s: %s%s%s" % (a["n"], a["t"], (" — " + md) if md else "", ("؛ وهو " + by) if by else ""), "c": sorted(set(a["c"] + [g for x in a["mdh"] for g in x["c"]])), "ty": "تلخيص"})
+        ql.append({"t": "%s: %s%s%s" % (a["n"], a["t"].rstrip().rstrip("."), (" — " + md) if md else "", ("؛ وهو " + by) if by else ""), "c": sorted(set(a["c"] + [g for x in a["mdh"] for g in x["c"]])), "ty": "تلخيص"})
     for x in fq.get("dakhil") or []: ql.append({"t": "الخلاف داخل مذهب %s: %s" % (MDH.get(x["m"], ""), x["t"]) if x["m"] else x["t"], "c": x["c"], "ty": "تلخيص"})
     sec(SECS3[2], ql)
     sec(SECS3[3], [{"t": "%s — %s: %s%s" % (a["n"], d["ty"], d["t"], (" (" + d["takh"] + ")") if d.get("takh") else ""), "c": d["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] for d in a["adl"]])

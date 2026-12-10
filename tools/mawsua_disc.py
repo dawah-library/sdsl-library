@@ -155,7 +155,7 @@ DISC_ENTRY += STANDING
 
 def flatten(fq):
     S = [x for x in fq.get("extra") or []]
-    ql = [{"t": "%s: %s%s" % (a["n"], a["t"], ("؛ " + "، ".join("%s: %s" % (x["kind"], x["who"]) for x in a["by"])) if a["by"] else ""), "c": a["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] if a["c"]]
+    ql = [{"t": "%s: %s%s" % (a["n"], a["t"].rstrip().rstrip("."), ("؛ " + "، ".join("%s: %s" % (x["kind"], x["who"]) for x in a["by"])) if a["by"] else ""), "c": a["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] if a["c"]]
     ql += [{"t": "%s — %s: %s" % (a["n"], d["ty"], d["t"]), "c": d["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] for d in a["adl"]]
     ql += [dict(p, t=a["n"] + ": " + p["t"], ty=("تلخيص" if p.get("ty") == "نقل" else (p.get("ty") if p.get("ty") in ("نقل", "تلخيص", "تحرير") else "تحرير"))) for a in fq.get("aqwal") or [] for p in a["wajh"] + a["mun"]]
     if ql: S.insert(min(2, len(S)), {"h": "الأقوال وأدلتها ومناقشتها", "p": ql})
