@@ -1,0 +1,299 @@
+{
+"dec": {},
+"prop": {
+"darimi-1165": {
+"k": [
+"aqeeda",
+"sunna"
+],
+"fit": 0.0,
+"why": "الحديث يتناول ادعاءات اليهود حول المسلمين ولا يختص بالأخلاق بل يتعلق بالاعتقاد والرد على البدع",
+"old": [
+"akhlaq"
+]
+},
+"darimi-1187": {
+"k": [
+"akhlaq"
+],
+"fit": 0.0,
+"why": "النصيحة تتعلق بالعناية الشخصية وليس بالهمة أو السعي، لذا لا تتناسب مع باب الهمة",
+"old": [
+"himma"
+]
+},
+"darimi-3168": {
+"k": [
+"ibadat"
+],
+"fit": 1.0,
+"why": "نصيحة حول الميراث والدعاء للطفل، يمكن اعتبارها حكمة (hikma) أو عبادة (ibadat). الباب الحالي حكمة مقبول.",
+"old": [
+"hikam"
+]
+},
+"darimi-3174": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يتناول أحكام الميراث ولا يختص بالترغيب أو التحفيز",
+"old": [
+"targhib"
+]
+},
+"darimi-3282": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الترتيب المذكور يتعلق بالدفن والديون والوصية، ليس بالعبادات",
+"old": [
+"ibadat"
+]
+},
+"darimi-3297": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يتناول حكم الوصية (الحدّ بالثلث) وهو موضوع فقهى لا يندرج تحت الحكمة العامة",
+"old": [
+"hikam"
+]
+},
+"darimi-3311": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يتحدث عن الوصية للقرابة، وهو موضوع وراثي لا علاقة له بالعبادات",
+"old": [
+"ibadat"
+]
+},
+"darimi-3319": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "العبارة تتعلق بحصة المعتقة في الميراث، وهو حكم فقهى لا يخص الحكمة",
+"old": [
+"hikam"
+]
+},
+"darimi-3322": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يوضح حكم المقتطع من المال، وهو موضوع مادي لا يخص الزهد",
+"old": [
+"zuhd"
+]
+},
+"darimi-3331": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يتناول حدود وصية الصبي في المال، وهو مسألة فقهية لا علاقة لها بالزهد",
+"old": [
+"zuhd"
+]
+},
+"darimi-3335": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "العبارة تتعلق بشرعية الوصية غير الضارة، وهو حكم فقهى لا يندرج تحت الحكمة",
+"old": [
+"hikam"
+]
+},
+"darimi-3439": {
+"k": [
+"ibadat"
+],
+"fit": 0.0,
+"why": "الحديث يركز على فضل قراءة سورة آل عمران كعبادة لا على طلب العلم",
+"old": [
+"ilm"
+]
+},
+"darimi-3440": {
+"k": [
+"ibadat"
+],
+"fit": 0.0,
+"why": "يتحدث عن أجر قراءة سورة آل عمران يوم الجمعة كعبادة وليس كعلم",
+"old": [
+"ilm"
+]
+},
+"darimi-3441": {
+"k": [
+"ibadat"
+],
+"fit": 0.0,
+"why": "يُبرز قيمة قراءة سورة آل عمران في الليل كعمل عبادي",
+"old": [
+"ilm"
+]
+},
+"ibnabishayba-v07-15": {
+"k": [
+"akhlaq",
+"dawa"
+],
+"fit": 0.0,
+"why": "الحديث يتناول مخاوف على النساء وأخلاق الحذر، لا علاقة له بالترغيب بل بالأخلاق والدعوة إلى الحماية",
+"old": [
+"targhib"
+]
+},
+"ibnabishayba-v07-43": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف التفصيلي للكوثر يتعلق بالآخرة وليس بمفهوم العقيدة الأساسية",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-45": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف الفخم لأشجار الجنة يندرج تحت ذكر الآخرة والزرع الروحي لا تحت العقيدة",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-47": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يصف معاناة أهل النار، وهو تذكير بالآخرة لا تعريف بالعقيدة",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-49": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف التفصيلي لعذاب الجهنم يهدف إلى الزهد وتذكير بالآخرة وليس إلى تعريف العقيدة",
+"old": [
+"aqeeda"
+]
+}
+},
+"fitted": [
+"darimi-1015",
+"darimi-1133",
+"darimi-1135",
+"darimi-1138",
+"darimi-1157",
+"darimi-1165",
+"darimi-1187",
+"darimi-1197",
+"darimi-1202",
+"darimi-1205",
+"darimi-1206",
+"darimi-1219",
+"darimi-1357",
+"darimi-1550",
+"darimi-1705",
+"darimi-1723",
+"darimi-1895",
+"darimi-1975",
+"darimi-2110",
+"darimi-2124",
+"darimi-2196",
+"darimi-2873",
+"darimi-2898",
+"darimi-2903",
+"darimi-2917",
+"darimi-2955",
+"darimi-3093",
+"darimi-3168",
+"darimi-3170",
+"darimi-3174",
+"darimi-3176",
+"darimi-3220",
+"darimi-3246",
+"darimi-3254",
+"darimi-3282",
+"darimi-3286",
+"darimi-3288",
+"darimi-3289",
+"darimi-3290",
+"darimi-3291",
+"darimi-3294",
+"darimi-3297",
+"darimi-3304",
+"darimi-3311",
+"darimi-3319",
+"darimi-3322",
+"darimi-3323",
+"darimi-3331",
+"darimi-3335",
+"darimi-3355",
+"darimi-3362",
+"darimi-3364",
+"darimi-3368",
+"darimi-3379",
+"darimi-3385",
+"darimi-3386",
+"darimi-3387",
+"darimi-3389",
+"darimi-3395",
+"darimi-3410",
+"darimi-3426",
+"darimi-3439",
+"darimi-3440",
+"darimi-3441",
+"darimi-3450",
+"darimi-3455",
+"darimi-3458",
+"darimi-3466",
+"darimi-3487",
+"darimi-3492",
+"darimi-3501",
+"darimi-3520",
+"darimi-909",
+"darimi-910",
+"darimi-919",
+"darimi-927",
+"darimi-931",
+"darimi-934",
+"darimi-937",
+"ibnabishayba-v07-15",
+"ibnabishayba-v07-43",
+"ibnabishayba-v07-45",
+"ibnabishayba-v07-47",
+"ibnabishayba-v07-49",
+"ibnabishayba-v07-50",
+"ibnabishayba-v07-51",
+"ibnabishayba-v07-52",
+"ibnabishayba-v07-56",
+"ibnabishayba-v07-57",
+"ibnabishayba-v07-60",
+"ibnabishayba-v07-66",
+"ibnabishayba-v07-72",
+"ibnabishayba-v07-79",
+"ibnabishayba-v07-87",
+"ibnabishayba-v07-91",
+"ibnabishayba-v07-94"
+]
+}

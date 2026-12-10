@@ -1,0 +1,187 @@
+{
+ "eleven": {
+  "status": "ok",
+  "voices": 21
+ },
+ "quota": {
+  "day": "20261208",
+  "ok": 317,
+  "rej": 430,
+  "rej_pct": 58,
+  "models": [
+   {
+    "n": "gemini-flash-lite-latest",
+    "ok": 176,
+    "rej": 1
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 51,
+    "rej": 76
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 44,
+    "rej": 44
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 0,
+    "rej": 83
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 0,
+    "rej": 79
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 13,
+    "rej": 61
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 0,
+    "rej": 66
+   },
+   {
+    "n": "gemini-3.5-flash-lite",
+    "ok": 20,
+    "rej": 0
+   },
+   {
+    "n": "m",
+    "ok": 0,
+    "rej": 20
+   },
+   {
+    "n": "gemini-3.1-flash-lite",
+    "ok": 13,
+    "rej": 0
+   }
+  ],
+  "jobs": [
+   {
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 317,
+    "rej": 405
+   },
+   {
+    "n": "local",
+    "ok": 0,
+    "rej": 20
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 0,
+    "rej": 5
+   }
+  ]
+ },
+ "tts": {},
+ "models": [],
+ "at": "2026-12-08T18:09Z",
+ "keys": [
+  {
+   "name": "GEMINI_API_KEY",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_2",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_3",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_4",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_5",
+   "status": "http503",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_6",
+   "status": "http503",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_7",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_8",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_9",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_10",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_11",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_12",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_13",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_14",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_15",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_16",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_17",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_18",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_19",
+   "status": "ok",
+   "type": "AQ"
+  },
+  {
+   "name": "GEMINI_API_KEY_20",
+   "status": "ok",
+   "type": "AQ"
+  }
+ ],
+ "working": 18
+}

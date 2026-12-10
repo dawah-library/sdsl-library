@@ -1,0 +1,87 @@
+name: رحلة شرح السنة
+# شرح موجز شامل لكل حديث برواياته في الكتب التسعة من الشروح المعتمدة في المكتبة (tools/sharh-ai.py)، يوميًّا آليًّا:
+# البخاري، ثم زوائد مسلم، فأبي داود، فالنسائي، فالترمذي، فابن ماجه، فمسند أحمد، فالموطأ. مفتاح الإيقاف: sharh_ai.
+on:
+  # أُعيدت الجدولة بعد رفع المالك إيقاف Gemini (72499360)، ضمن حصة sharh في gbudget (10% من 400) والقاطع.
+  schedule:
+    - cron: "20 8 * * *"    # جولة بعد تجدد حصة Gemini (00:00 المحيط الهادئ = 08:00 UTC = 11:00 الكويت)
+    - cron: "20 12 * * *"   # وجولة ثانية ظهرًا التقاطًا لما فات
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "عدد الأحاديث (العناقيد) في هذا التشغيل"
+        required: false
+        default: "30"
+      only:
+        description: "حديث بعينه، مثل bukhari:1 (اختياري)"
+        required: false
+        default: ""
+permissions:
+  id-token: write   # إشعار تيليجرام (tools/notify.py) عبر OIDC
+  contents: write
+concurrency:
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة (63170100)
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.s.outputs.on }}
+    steps:
+      - id: s
+        run: |
+          j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
+          on=$(python3 -c 'import json,sys
+          try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" sharh_ai)
+          echo "on=$on" >> "$GITHUB_OUTPUT"; echo "المفتاح sharh_ai: $on"
+  sharh:
+    needs: gate
+    if: ${{ needs.gate.outputs.on == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
+      - name: جس نبض Gemini قبل حرق عدّاد الحصة
+        id: probe
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/gemini-probe.py && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+      - name: الشرح
+        if: steps.probe.outputs.ok == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
+          GEMINI_DAILY_CAP: "40"
+          GEMINI_MIN_GAP: "8"
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap-sharh.json"  # عدّاد sharh المستقل: حصته 10% من 400 = 40 (72396701) ولا يستهلك من حصص غيره
+          SHARH_MAX: ${{ github.event.inputs.max || '7' }}
+          SHARH_ONLY: ${{ github.event.inputs.only }}
+          SHARH_MINUTES: "90"
+        run: python3 tools/sharh-ai.py
+      - name: تمييز حواشي الأصل (أسانيد الكتاب المشروح) عن تعليق الشارح — بلا نموذج
+        if: always()
+        run: python3 tools/fn-asl.py
+      - name: فوائد شروح مشايخ الدعوة وترجيحاتهم (مسودات للاعتماد)
+        if: always() && steps.probe.outputs.ok == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
+          GEMINI_DAILY_CAP: "40"
+          GEMINI_MIN_GAP: "8"
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap-sharh.json"  # عدّاد sharh المستقل: حصته 10% من 400 = 40 (72396701) ولا يستهلك من حصص غيره
+          DAWAH_MAX: "8"
+        run: python3 tools/sharh-dawah.py
+      - name: الحفظ
+        if: always()
+        run: bash tools/git-save.sh "رحلة شرح السنة" data/sharh data/hadith/links tools/sharh-report.md data/books data/shp data/catalog.json tools/aigw-state
+      - name: إشعار
+        if: always()
+        run: '[ -s .sharh-report.txt ] && python3 tools/notify.py "$(cat .sharh-report.txt)" || true'
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state

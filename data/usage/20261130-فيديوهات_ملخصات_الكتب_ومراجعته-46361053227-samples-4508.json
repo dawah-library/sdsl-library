@@ -1,0 +1,1 @@
+{"workflow": "فيديوهات ملخصات الكتب ومراجعتها", "run": "46361053227", "at": "2026-11-30T05:43Z", "total": 49, "ok": 22, "by_model_status": {"gemini-3.8-flash-tts|429": 12, "gemini-3.8-flash-tts|200": 4, "gemini-3.8-flash-tts|400": 8, "gemini-3.1-flash-tts-preview|200": 13, "gemini-3.1-flash-tts-preview|429": 7, "gemini-2.5-flash-preview-tts|200": 5}}

@@ -1,0 +1,21 @@
+{
+ "runs": [
+  {
+   "at": "2026-12-04",
+   "sample": 30,
+   "same": 28,
+   "diff": 1,
+   "flag": 1,
+   "fail": 0,
+   "agree_pct": 93.3,
+   "pulled": [
+    "bulugh-47",
+    "bulugh-105"
+   ],
+   "usage": {
+    "cf|@cf/google/gemma-4-26b-a4b-it|200": 30,
+    "groq|qwen/qwen3.8-27b|200": 30
+   }
+  }
+ ]
+}

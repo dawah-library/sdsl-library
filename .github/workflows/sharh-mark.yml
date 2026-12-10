@@ -1,0 +1,52 @@
+name: تمييز المتن من الشرح في كتب الشروح
+# طلب المدير (٢٠ نوفمبر ٢٠٢٦): للكتب والتفريغات المنجزة قبل التمييز الآلي؛ تُسبق أسطر المتن المشروح بـ «%% » ولا يُغيَّر غيرها.
+# يعمل عند إضافة كتاب إلى طابوره (data/sharh-mark/_queue.json) من الإدارة، أو يدويًّا، وجولة يومية تكمل ما بقي فيه فقط.
+on:
+  # الجولة المجدولة والتشغيل عند الإيداع معطّلان تحت قواعد استعادة Gemini (63170100: إطلاق يدوي فقط):
+  # schedule:
+  #   - cron: "5 18 * * *"
+  # push:
+  #   branches: [main]
+  #   paths: ["data/sharh-mark/_queue.json"]
+  workflow_dispatch:
+    inputs:
+      books:
+        description: "معرّفات كتب (اختياري)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: gemini-single   # قفل Gemini المشترك (63170100). ملاحظة: كان «ocr» لمنع التزاحم على ملف الكتاب — وocr معطل حاليًا؛ عند عودته يُراجع هذا التعارض
+  cancel-in-progress: false
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
+      - name: التمييز
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
+          GEMINI_DAILY_CAP: "40"
+          GEMINI_MIN_GAP: "8"
+          GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap-sharh.json"  # عدّاد حصة sharh (40) مشترك بين sharh وsharh-mark فقط
+          GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
+          SM_ONLY: ${{ github.event.inputs.books }}
+          SM_COMMIT: "1"
+          SM_MINUTES: "150"
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          python3 tools/sharh-mark.py
+      - name: إشعار
+        if: always()
+        run: '[ -s .sm-report.txt ] && python3 tools/notify.py "$(cat .sm-report.txt)" || true'
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state

@@ -1,0 +1,44 @@
+name: استوديو القوالب الحديثة (موشن)
+# أوامر #/videos/studio?st=modern ← tools/motion-video.py (motionkit.js نفسه الذي في المعاينة) ← إصدار video-motion والسجل data/video/_list.json بانتظار الاعتماد
+on:
+  push:
+    branches: [main]
+    paths: ["data/motion/_orders.json"]
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات أوامر بعينها (اختياري، مفصولة بمسافة) — لإعادة أمر خرج بلا راوٍ"
+        required: false
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
+      - name: الأدوات
+        run: |
+          npm i -s --no-save playwright@1.48.2 >/dev/null 2>&1 && npx -y playwright@1.48.2 install --with-deps chromium >/dev/null 2>&1
+          which ffprobe || sudo apt-get install -y -qq ffmpeg
+      - name: التصيير
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_SINGLE: "1"  # خطة الاستعادة المعتمدة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY_2 || secrets.ELEVENLABS_API_KEY }}
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 tools/motion-video.py $(echo "$IDS" | tr -cd 'a-z0-9 ')
+          python3 tools/notify-new.py video || true
+          bash tools/git-save.sh "استوديو القوالب الحديثة" data/motion data/video/_list.json tools/aigw-state
+      # عدّاد gemguard اليومي المشترك (tools/aigw-state/gemini-cap.json) يُحفظ حتى عند فشل التصيير (QuotaStop) وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state

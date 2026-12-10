@@ -1,0 +1,47 @@
+name: تدقيق الكتب النصية (اقتراحات تصحيح)
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "معرّفات كتب للتدقيق وحدها (مفصولة بفواصل)، فارغ = الجولة المعتادة"
+        required: false
+        default: ""
+  push:
+    branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
+    paths: ["data/proof/_queue.json"]
+  schedule:
+    - cron: "5 8 * * *"    # بعد تجدد حصة Gemini اليومية (منتصف الليل بتوقيت المحيط الهادئ)، بالمفاتيح المحجوزة لخدمات الكتب
+    - cron: "29 3 * * *"    # جولة ثانية لما بقي
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
+  cancel-in-progress: false
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
+      - name: التدقيق
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، عدّاد مشترك tools/aigw-state/gemini-cap.json؛ الأسرار الأخرى محفوظة ولا تُقرأ
+        run: |
+          PROOF_ONLY="${{ github.event.inputs.only }}" PROOF_PAGES=400 PROOF_MINUTES=80 python3 tools/proof.py
+          # الكتب النصية المربوطة بمصورات طبعاتها: الصفحات التي خالفت صورتها تُقرأ مع الصورة (tools/scan-proof.py)
+          sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
+          SP_ONLY="${{ github.event.inputs.only }}" SP_PAGES=400 python3 tools/scan-proof.py || echo "::warning::تعذّر التدقيق على المصورة"
+          # ما لم تراجعه الإدارة خلال ثلاثة أيام من التصحيحات الصغيرة الآمنة يُطبَّق تلقائيًّا بسجل (tools/proof-auto.py)
+          [ -n "${{ github.event.inputs.only }}" ] || python3 tools/proof-auto.py   # التشغيل المستهدف: اقتراحات فقط بلا تطبيق آلي
+          # المصدر الواحد: ما تغيّر نصه يُعاد اشتقاق مخرجاته (الاختصار والتشجير والكراسة والاختبار؛ والصوت في جولته) — tools/derived-sync.py
+          [ -n "${{ github.event.inputs.only }}" ] || python3 tools/derived-sync.py --changed --apply || echo "::warning::تعذّر فحص المشتقات"
+      - run: |
+          bash tools/git-save.sh "تدقيق الكتب النصية: اقتراحات تصحيح تنتظر الاعتماد" data/proof data/catalog.json data/books vols data/audit data/study-queue.json data/tashjir/_queue.json data/kurrasa/_queue.json tools/aigw-state
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state

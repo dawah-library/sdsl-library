@@ -1,0 +1,24 @@
+name: تذكير القراء بوردهم وإرسال الإشعارات
+on:
+  schedule:
+    - cron: "3 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: remind
+  cancel-in-progress: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: استدعاء خدمة التذكير
+        run: curl -sS -A "Mozilla/5.0 (X11; Linux x86_64) Chrome/126.0 sdsl-bot" --max-time 120 https://dawahlibrary.org/api/remind || true
+      - uses: actions/checkout@v4
+        if: failure()
+      - name: إشعار عند التعثر
+        if: failure()
+        run: |
+          python3 tools/notify.py "⚠️ <b>تعثّر: ${{ github.workflow }}</b>"

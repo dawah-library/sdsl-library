@@ -1,0 +1,28 @@
+name: تحديث التعريف بالمكتبة تلقائيًّا مع كل خدمة جديدة
+# (52486432) أي خدمة جديدة تُدرج في صفحة التعريف بالمكتبة تلقائيًّا ضمن العمل نفسه، بلا إشعار:
+# يُصلح check-about.py --fix النقص (الوحدات إلى ABOUT_MODULES والمسارات إلى «خدمات إضافية») ويُودَع الإصلاح،
+# ثم يُعاد الفحص صارمًا (بما فيه سلامة بنية ABOUT_SECS). لا إشعارات لهذا النوع نهائيًّا.
+on:
+  push:
+    branches: [main]
+    paths: ["*.js", "index.html"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - id: fix
+        run: python3 tools/check-about.py --fix
+        continue-on-error: true
+      - name: إيداع الإدراج التلقائي إن وُجد
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add about.js
+          git diff --cached --quiet || (git commit -m "إدراج الخدمات الجديدة في التعريف بالمكتبة آليًّا" && git push)
+      - name: الفحص الصارم بعد الإصلاح
+        run: python3 tools/check-about.py

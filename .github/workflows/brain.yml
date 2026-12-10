@@ -1,0 +1,50 @@
+name: العقل المتعلم للمساعد العلمي
+# يقرأ المكتبة آليًّا فيستخرج بطاقات علمية موثقة، ويتعلم من محادثات الأعضاء وتقييمهم (دروس، أسئلة متكررة، فجوات)، ويختبر نفسه.
+# tools/brain.py — المخرجات في data/brain (يقرؤها المساعد من المستودع مباشرة). مفتاح الإيقاف: brain.
+on:
+  schedule:
+    - cron: "13 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      cmds: { description: "الأعمال: learn read eval", required: false, default: "learn read eval" }
+      chunks: { description: "حد المقاطع المقروءة في الجولة", required: false, default: "160" }
+permissions:
+  contents: write
+concurrency:
+  group: brain
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.s.outputs.on }}
+    steps:
+      - id: s
+        run: |
+          j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
+          on=$(python3 -c 'import json,sys
+          try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" brain)
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+  run:
+    needs: gate
+    if: ${{ needs.gate.outputs.on == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - name: القراءة والتعلّم والاختبار
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://nqxkkdexpodjjwfdkxoq.supabase.co' }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BRAIN_CHUNKS: ${{ github.event.inputs.chunks || '160' }}
+          BRAIN_MINUTES: "140"
+          BRAIN_ENGINES: groq
+          GROQ_MODELS: openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b
+        run: python3 tools/brain.py ${{ github.event.inputs.cmds || 'review learn read eval' }}
+      - name: الحفظ
+        if: always()
+        run: |
+          bash tools/git-save.sh "العقل المتعلم: قراءة وتعلّم" data/brain

@@ -1,0 +1,1 @@
+{"workflow": "تحويل الكتب المصورة إلى نص", "run": "46516664228", "at": "2026-11-30T21:50Z", "total": 54, "ok": 0, "by_model_status": {"gemini-flash-latest|429": 8, "gemini-3.7-flash|429": 9, "gemini-3.6-flash|429": 9, "gemini-3.8-flash|429": 9, "gemini-3.5-flash|429": 9, "gemini-3-flash-preview|429": 9, "gemini-3.7-flash|503": 1}}

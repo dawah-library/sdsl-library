@@ -1,0 +1,54 @@
+name: تفريغ الصوتيات والمرئيات إلى كتب
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
+    paths: ["data/transcribe/_queue.json"]
+  schedule:
+    - cron: "13 11 * * *"   # يوميًا 14:13 كويت: نافذة التفريغ بعد نافذة OCR/التشكيل (11:00–14:00 كويت) فلا تتزاحمان على الحصة المتجددة (فصل النوافذ، ٤ ديسمبر ٢٠٢٦)
+permissions:
+  contents: write
+  id-token: write   # رابط مؤقت لملفات صندوق الرفع (api/r2put)
+concurrency:
+  group: transcribe
+  cancel-in-progress: false
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q yt-dlp faster-whisper "av<16"
+      - name: التفريغ
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          TR_MINUTES: "300"
+          TR_PUBLISH_RAW: "1"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # محرك احتياطي مجاني للتفريغ والتصحيح عند نفاد حصة Gemini (لا مفتاح جديد)
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python3 tools/transcribe.py
+      - name: إسناد الدروس الجديدة إلى مجلدات الطبعة وأبوابها (مقيس، وما لم يثبت يُسجَّل للمراجعة)
+        run: python3 tools/fq-assign.py
+      - run: |
+          bash tools/git-save.sh "تفريغ الصوتيات والمرئيات إلى كتب" data/books data/catalog.json data/transcribe data/tfedit data/fq-index.json data/fq-review.json

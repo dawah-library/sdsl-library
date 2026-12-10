@@ -1,0 +1,45 @@
+name: مزامنة سجلات DNS للبريد
+# يضيف أو يحدّث سجلات tools/dns-extra.json في منطقة dawahlibrary.org على Cloudflare (توكن CLOUDFLARE_API_TOKEN الموجود).
+# سجلات مفتاح DKIM (resend._domainkey.*) تُستبدل بالجديد، وغيرها يُضاف إن لم يوجد بالمحتوى نفسه. لا يُحذف شيء آخر.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/dns-extra.json", "tools/dns-delete.json", ".github/workflows/dns-sync.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: dns-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: مزامنة
+        run: |
+          CF=https://api.cloudflare.com/client/v4; H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          z=$(curl -s "$CF/zones?name=dawahlibrary.org" -H "$H" | jq -r '.result[0].id // empty')
+          [ -n "$z" ] || { echo "::warning::المنطقة غير ظاهرة للتوكن"; exit 1; }
+          if [ -f tools/dns-delete.json ]; then
+            jq -c '.[]' tools/dns-delete.json | while read -r rec; do
+              nm=$(echo "$rec" | jq -r .name); ty=$(echo "$rec" | jq -r .type); ct=$(echo "$rec" | jq -r .content)
+              cur=$(curl -s "$CF/zones/$z/dns_records?name=$nm.dawahlibrary.org&type=$ty" -H "$H")
+              for id in $(echo "$cur" | jq -r --arg c "$ct" '.result[]|select((.content|gsub("^\"|\"$";""))==$c)|.id'); do
+                curl -s -X DELETE "$CF/zones/$z/dns_records/$id" -H "$H" | jq -r --arg n "$nm" '"::notice::حذف مصرّح \($n): \(.success)"'
+              done
+            done
+          fi
+          jq -c '.[]' tools/dns-extra.json | while read -r rec; do
+            nm=$(echo "$rec" | jq -r .name); ty=$(echo "$rec" | jq -r .type); ct=$(echo "$rec" | jq -r .content)
+            fq="$nm.dawahlibrary.org"; [ "$nm" = "@" ] && fq="dawahlibrary.org"
+            cur=$(curl -s "$CF/zones/$z/dns_records?name=$fq&type=$ty" -H "$H")
+            same=$(echo "$cur" | jq --arg c "$ct" '[.result[]|select((.content|gsub("^\"|\"$";""))==$c)]|length')
+            if [ "$same" = 0 ]; then
+              case "$nm" in resend._domainkey.*) for id in $(echo "$cur" | jq -r '.result[].id'); do curl -s -X DELETE "$CF/zones/$z/dns_records/$id" -H "$H" | jq -r '"::notice::حذف القديم: \(.success)"'; done;; esac
+              body=$(echo "$rec" | jq -c '{name,type,content} + (if .priority then {priority} else {} end)')
+              curl -s -X POST "$CF/zones/$z/dns_records" -H "$H" -H "content-type: application/json" -d "$body" | jq -r --arg n "$nm" '"::notice::\($n): \(.success) \(.errors[0].message // "")"'
+            else echo "::notice::$nm $ty موجود"; fi
+          done

@@ -1,0 +1,20 @@
+# إعداد Cloudflare Pages (يُقرأ آليًا عند ربط المستودع). المفاتيح السرية لا توضع هنا أبدًا:
+# تُضاف من لوحة Cloudflare ← المشروع ← Settings ← Variables and Secrets (نوع Secret).
+name = "sdsl-library"
+pages_build_output_dir = "."
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers AI: حصة مجانية يومية، يستعملها المساعد العلمي لتوسيع صيغ البحث (api/ask.js)
+[ai]
+binding = "AI"
+
+[vars]
+SITE_URL = "https://dawahlibrary.org"
+GITHUB_REPO = "dawah-library/sdsl-library"
+SUPABASE_URL = "https://nqxkkdexpodjjwfdkxoq.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_ymAoBjctO_eEeVPJPSuS_Q_jjHOLaHy"
+R2_ACCOUNT_ID = "e54869c38d968d8f54d1a011d6cacca4"
+R2_BUCKET = "dawah-books"
+# المفاتيح السرية المطلوبة (Secret): GITHUB_WRITE_TOKEN، SUPABASE_SECRET_KEY، GEMINI_API_KEY،
+# R2_ACCESS_KEY_ID، R2_SECRET_ACCESS_KEY، RESEND_API_KEY

@@ -1,0 +1,16 @@
+{
+ "v": 2,
+ "at": "2026-12-07T13:45:00.000Z",
+ "by": "agent: أعلام voicelist وvrotate بقيمة studio (للمدير فقط) بقرار المالك عبر الوكيل الرئيسي 18:45",
+ "s": {
+  "translate": true,
+  "i18n": true,
+  "ask_review": true,
+  "auto_gen": true,
+  "ask": true,
+  "gemini": true,
+  "downloads": false,
+  "voicelist": "studio",
+  "vrotate": "studio"
+ }
+}

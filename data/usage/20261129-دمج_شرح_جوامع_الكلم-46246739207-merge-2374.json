@@ -1,0 +1,1 @@
+{"workflow": "دمج شرح جوامع الكلم", "run": "46246739207", "at": "2026-11-29T09:24Z", "total": 6, "ok": 2, "by_model_status": {"gemini-3.7-flash|503": 2, "gemini-3.7-flash|err": 1, "gemini-3.7-flash|429": 1, "gemini-3.5-flash|200": 2}}

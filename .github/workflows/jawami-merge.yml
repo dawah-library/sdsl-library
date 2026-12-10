@@ -1,0 +1,59 @@
+name: دمج شرح جوامع الكلم
+# دمج شروح العلماء في شرح موحد لكل حديث (tools/jawami_merge.py) بمفاتيح Gemini المحجوزة لجوامع الكلم (دور jawami في tools/gkeys.py)، يدويًا.
+on:
+  push:
+    branches: [main]
+    paths: [data/hadith/jawami-merge-req.txt]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "أرقام الأحاديث، مثل 5 أو 1,3,5 (فارغ: كل ما لم يُدمج بعد)"
+        required: false
+        default: ""
+      force:
+        description: "1 لإعادة دمج ما سبق"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: jawami-merge
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: الدمج
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          JM_ONLY: ${{ github.event.inputs.only }}
+          JM_REQ: data/hadith/jawami-merge-req.txt
+          JM_FORCE: ${{ github.event.inputs.force }}
+          JM_MINUTES: "20"
+          JM_KEYS_N: "1"
+          TJ_MODEL: "gemini-3.7-flash"
+        run: python3 tools/jawami_merge.py
+      - name: الحفظ
+        if: always()
+        run: bash tools/git-save.sh "دمج شرح جوامع الكلم" data/hadith/jawami-merge.json data/usage

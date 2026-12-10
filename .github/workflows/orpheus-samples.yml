@@ -1,0 +1,29 @@
+name: عينات أصوات Orpheus
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "أصوات بعينها (فارغ = الستة كلها)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: orpheus-samples
+  cancel-in-progress: false
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: توليد العينات ورفعها إلى إصدار audio-voices
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ORPHEUS_ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python3 tools/orpheus-samples.py
+          ls -la .orpheus/
+          gh release view audio-voices -R ${{ github.repository }} >/dev/null 2>&1 || gh release create audio-voices -R ${{ github.repository }} --title "عينات أصوات الصوتيات" --notes "عينات الأصوات للاختيار والاعتماد"
+          cd .orpheus && for f in *.wav; do [ -e "$f" ] || continue; gh release upload audio-voices "$f" -R ${{ github.repository }} --clobber; done
