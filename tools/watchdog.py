@@ -6,6 +6,11 @@
 import glob, json, os, re, subprocess, datetime
 REPO = os.environ.get('GITHUB_REPOSITORY', 'dawah-library/sdsl-library'); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {'watchdog.yml', 'turathio-batch.yml'}
+def gemini_banned():
+    """حظر Gemini يُقرأ من ملف الميزانية المركزي (data/gemini-budget.json) الذي نُقل إليه القرار (72210152)، لا من متغير بيئة؛ فقد كان شرط GEMINI_BAN_LIFTED البيئي يتخطى كل مهام Gemini دائمًا لأن المتغير لا يُضبط في الحارس أصلًا."""
+    try: return bool(json.load(open(os.path.join(ROOT, 'data', 'gemini-budget.json'), encoding='utf-8')).get('ban', True))
+    except Exception: return True
+BAN = gemini_banned()
 def manual_keys():
     try: return set(json.load(open(os.path.join(ROOT, 'data', 'manual-only.json'), encoding='utf-8')).get('keys', []))
     except Exception: return set()
@@ -42,7 +47,7 @@ now = datetime.datetime.now(datetime.timezone.utc); fired = []
 for f in sorted(glob.glob(os.path.join(ROOT, '.github', 'workflows', '*.yml'))):
     name = os.path.basename(f); src = open(f, encoding='utf-8').read()
     if name in SKIP or 'workflow_dispatch' not in src: continue
-    if 'GEMINI_API_KEY' in src and not os.environ.get('GEMINI_BAN_LIFTED'): continue  # حظر Gemini (63169125): لا يُشغَّل بالحارس أي سير يستعمل مفتاحه حتى يُرفع الحظر رسميًا
+    if 'GEMINI_API_KEY' in src and BAN: continue  # حظر Gemini (63169125): لا يُشغَّل بالحارس أي سير يستعمل مفتاحه حتى يُرفع الحظر رسميًا
     if MANUAL & set(re.findall(r'"\$j"\s+(\w+)', src) + re.findall(r'guard\("(\w+)"', src)): continue
     crons = re.findall(r'cron:\s*"([^"]+)"', src); g = gap_hours(crons)
     if not g: continue
