@@ -2153,7 +2153,10 @@ html[data-theme=dark] .rd.fmtd .w.vcard{color:#8fd0b2}html[data-theme=dark] .rd.
 svg.sci{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mic svg.sci{width:1em;height:1em;color:var(--green,#0f5d46)}.mic.big svg.sci{stroke-width:1.5}
 /* جلسة الورد: مظهر قابل للتخصيص وزر تشغيل لكل فقرة */
-.mtext{font-size:var(--hfs,1.25rem);line-height:var(--hlh,2.3)}
+.mtext{font-family:var(--hff,var(--rf));font-size:var(--hfs,1.25rem);line-height:var(--hlh,2.3)}
+.mtext.hall .mt{filter:blur(8px);transition:filter .25s;cursor:pointer;user-select:none}
+.mtext.hall .mt.rv{filter:none;user-select:auto}
+.hzlook select[data-mt="font"]{max-width:150px}
 .mtext p.mu{display:flex;gap:10px;align-items:flex-start;padding:4px 6px;border-radius:10px;transition:background .2s}
 .mtext p.mu .mt{flex:1}
 .mtext p.mu.sp{background:color-mix(in srgb,var(--gold,#b8892b) 18%,transparent)}
