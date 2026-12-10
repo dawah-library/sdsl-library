@@ -133,3 +133,9 @@
 {"id": "s28", "mawsua": "shubuhat", "hash": "985df12c01cbaaba", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
 {"id": "s29", "mawsua": "shubuhat", "hash": "16e7829b00e4aabb", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
 {"id": "s30", "mawsua": "shubuhat", "hash": "79455566f403de6a", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s31", "mawsua": "shubuhat", "hash": "c36ab5a2e489dd87", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:51Z"}
+{"id": "s32", "mawsua": "shubuhat", "hash": "af7107c63cc69ca8", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:51Z"}
+{"id": "s33", "mawsua": "shubuhat", "hash": "ebb77e5e480ebbcc", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:51Z"}
+{"id": "s31", "mawsua": "shubuhat", "hash": "c36ab5a2e489dd87", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:51Z"}
+{"id": "s32", "mawsua": "shubuhat", "hash": "af7107c63cc69ca8", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:51Z"}
+{"id": "s33", "mawsua": "shubuhat", "hash": "ebb77e5e480ebbcc", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:51Z"}
