@@ -18,6 +18,14 @@
    "at": "2026-12-09T22:30:48.752Z"
   },
   {
+   "src": "fb-shryfth600832",
+   "k": "p96620734676078",
+   "u": "https://www.facebook.com/shryf.th.600832/posts/pfbid024FBQ1t1yc2q9wDRaAfHcGssQVHPx1EEQchhxin9VD2Koxoi7U1DVPrHDiFDf7jFpl",
+   "t": 1796840271,
+   "text": "مقال جديد في العدد الجديد من مجلة مدارك",
+   "at": "2026-12-10T06:35:56.204Z"
+  },
+  {
    "src": "fb-zeinkamel101000",
    "k": "p45435056111910",
    "u": "https://www.facebook.com/zein.kamel101000/posts/pfbid0nZEucnHakTyEUZFZxX2vCnQukYc9TRgK35MvJfqHV7LXTLzoqFx4SWCpkynn4m54l",
@@ -2583,10 +2591,10 @@
    "wn": 0
   },
   "fb-shryfth600832": {
-   "at": "2026-12-09T00:31:33.793Z",
-   "n": 2,
-   "lastNew": "2026-12-09T00:31:33.793Z",
-   "lastSeen": "2026-12-09T00:31:33.793Z",
+   "at": "2026-12-10T06:35:56.204Z",
+   "n": 1,
+   "lastNew": "2026-12-10T06:35:56.204Z",
+   "lastSeen": "2026-12-10T06:35:56.204Z",
    "wn": 0
   },
   "fb-abobakrelkady": {
@@ -2594,7 +2602,8 @@
    "n": 1,
    "lastNew": "2026-12-09T00:32:00.097Z",
    "lastSeen": "2026-12-09T00:32:00.097Z",
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-ehabalsharef": {
    "at": "2026-12-10T00:18:04.186Z",
@@ -2809,7 +2818,7 @@
    "lastSeen": "2026-12-09T22:30:22.580Z"
   }
  },
- "wall": "2026-12-09T20:44:38.475Z",
+ "wall": "2026-12-10T06:36:12.185Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2824,6 +2833,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-10T04:50:36.092Z",
- "lastAdded": 2
+ "lastRun": "2026-12-10T06:36:12.257Z",
+ "lastAdded": 1
 }
