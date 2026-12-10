@@ -10,6 +10,16 @@
    "at": "2026-12-10T04:49:23.179Z"
   },
   {
+   "src": "fb-abobakrelkady",
+   "k": "p18121784495744",
+   "u": "https://www.facebook.com/abobakrelkady",
+   "t": 1796849417,
+   "text": "مسمار في الحيطة بيرد على الملحد! || د. أبو بكر القاضي",
+   "video": true,
+   "shared": true,
+   "at": "2026-12-10T08:23:52.321Z"
+  },
+  {
    "src": "fb-memara60",
    "k": "p36716479795545",
    "u": "https://www.facebook.com/memara60/posts/pfbid0rt6ZMYZ14GzHEYN3X811Jv2qRpE8Xu3uRMBmvAeJz8BwXHfGkR5h8USSWRu2RHCml",
@@ -23,7 +33,7 @@
    "u": "https://www.facebook.com/shryf.th.600832/posts/pfbid024FBQ1t1yc2q9wDRaAfHcGssQVHPx1EEQchhxin9VD2Koxoi7U1DVPrHDiFDf7jFpl",
    "t": 1796840271,
    "text": "مقال جديد في العدد الجديد من مجلة مدارك",
-   "at": "2026-12-10T06:35:56.204Z"
+   "at": "2026-12-10T08:23:25.321Z"
   },
   {
    "src": "fb-zeinkamel101000",
@@ -2591,17 +2601,17 @@
    "wn": 0
   },
   "fb-shryfth600832": {
-   "at": "2026-12-10T06:35:56.204Z",
+   "at": "2026-12-10T08:23:25.321Z",
    "n": 1,
-   "lastNew": "2026-12-10T06:35:56.204Z",
-   "lastSeen": "2026-12-10T06:35:56.204Z",
+   "lastNew": "2026-12-10T08:23:25.321Z",
+   "lastSeen": "2026-12-10T08:23:25.321Z",
    "wn": 0
   },
   "fb-abobakrelkady": {
-   "at": "2026-12-10T08:21:20.594Z",
+   "at": "2026-12-10T08:23:52.321Z",
    "n": 0,
-   "lastNew": "2026-12-09T00:32:00.097Z",
-   "lastSeen": "2026-12-09T00:32:00.097Z",
+   "lastNew": "2026-12-10T08:23:52.321Z",
+   "lastSeen": "2026-12-10T08:23:52.321Z",
    "wn": 0,
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
@@ -2697,7 +2707,7 @@
    "at": "2026-12-09T04:02:47.526Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 0
+   "wn": 1
   },
   "fb-ahmdalshryf927085": {
    "at": "2026-12-10T00:18:30.137Z",
@@ -2733,11 +2743,11 @@
    "wn": 0
   },
   "fb-drmdanalnjdy": {
-   "at": "2026-12-09T02:17:31.376Z",
+   "at": "2026-12-10T08:24:18.774Z",
    "n": 1,
    "wn": 0,
    "lastNew": "2026-12-06T10:17:20.132Z",
-   "lastSeen": "2026-12-09T02:17:31.376Z"
+   "lastSeen": "2026-12-10T08:24:18.774Z"
   },
   "fb-mhmwdbdalhmydalsqlany": {
    "at": "2026-12-09T12:47:57.394Z",
@@ -2818,7 +2828,7 @@
    "lastSeen": "2026-12-09T22:30:22.580Z"
   }
  },
- "wall": "2026-12-10T08:21:20.594Z",
+ "wall": "2026-12-10T08:24:25.772Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2833,6 +2843,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-10T08:21:20.655Z",
+ "lastRun": "2026-12-10T08:24:25.882Z",
  "lastAdded": 0
 }
