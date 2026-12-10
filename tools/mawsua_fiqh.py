@@ -735,7 +735,7 @@ def build(e, tree, todo, boost=None, why="", P=None):
             src[tg] = s_
         mo = [{"b": h[1], "t": h[2], "a": h[3], "p": h[4], "tr": h[8]["tr"], "m": h[8]["m"], "v": h[8]["vol"]} for h in more if (h[1], h[4]) not in {(v["b"], v["p"]) for v in src.values()}][:16]
         ent = {"id": m["id"], "t": m["t"], "bab": b["t"], "fasl": f["t"], "lead": M.unname(r.get("lead", ""), [], keep=[h[3] for h in tags.values()]), "fq": fq, "s": S, "q": qs, "src": src, "more": mo,
-               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:8], "built": today(), "ok": 1, "auto": 1, "v": 3, "meth": P["meth"]}
+               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:8], "built": today(), "ok": 0, "auto": 1, "v": 3, "meth": P["meth"]}  # الاعتماد قبل النشر (طلب المدير الأحدث): مسودة حتى تعتمدها الإدارة من #/mawsua
         nb = sorted({h["b"] for h in src.values()} & set(boost or []))
         if nb: ent["upd"] = today(); ent["new"] = nb
         w = why or ("مصدر جديد" if nb else (("ترقية إلى منهج الموسوعة الفقهية المقارنة" if P["fiqh"] else "ترقية إلى المنهج العلمي الموسع") if old else "التحرير الأول"))
@@ -750,8 +750,8 @@ def build(e, tree, todo, boost=None, why="", P=None):
         else:
             ent["hist"] = hist(None, ent, w)
         M.jw(ep, ent)
-        m["e"] = 1; m["ok"] = 1; m["v"] = 3; m.pop("skip", None); m.pop("rev", None); done += 1
-        print("  ✓", m["t"], "— مواضع", len(src), "(أقسام %d، أقوال %d، مذاهب ثابتة %d، الدعوة %d)" % (len(S), len(fq["aqwal"]), len({x["m"] for a in fq["aqwal"] for x in a["mdh"] if x["v"]}), len(fq["dawah"])), flush=True)
+        m["e"] = 1; m["ok"] = 0; m["v"] = 3; m.pop("skip", None); m.pop("rev", None); done += 1
+        print("  ✓ مسودة:", m["t"], "— مواضع", len(src), "(أقسام %d، أقوال %d، مذاهب ثابتة %d، الدعوة %d)" % (len(S), len(fq["aqwal"]), len({x["m"] for a in fq["aqwal"] for x in a["mdh"] if x["v"]}), len(fq["dawah"])), flush=True)
         if nb or m.get("add") or not old: M.glog({"k": e[0], "id": m["id"], "t": m["t"], "do": "upd" if old else "new", "b": nb})
         M.jw(tp, tree)
     M.jw(tp, tree)
