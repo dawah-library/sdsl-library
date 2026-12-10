@@ -2,6 +2,14 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-abdalrahmansoliman568",
+   "k": "p93121464193854",
+   "u": "https://www.facebook.com/abdalrahman.soliman.568/posts/pfbid02NLubXvXh6XnpxpYr1eTFKqwj8sv4FHGJ1LG9P57Sf3tfWW8AMoZDAYRfF94ovnAvl",
+   "t": 1796919854,
+   "text": "\"وَاللَّهُ يُرِيدُ أَن يَتُوبَ عَلَيْكُمْ وَيُرِيدُ الَّذِينَ يَتَّبِعُونَ الشَّهَوَاتِ أَن تَمِيلُوا مَيْلًا عَظِيمًا\" 👌🏻",
+   "at": "2026-12-10T23:14:02.760Z"
+  },
+  {
    "src": "fb-yasserabdrabelrasol",
    "k": "p43112558681011",
    "u": "https://www.facebook.com/yasser.abd.rab.elrasol/posts/pfbid02tfJL55Wxmp1Dnr2dHj9CmgABGttE8CAymjf6PsvyGaKLAfdgdTNtnV93XGUoqFGZl",
@@ -2781,16 +2789,15 @@
    "wn": 0
   },
   "fb-ahmedalhamdon": {
-   "at": "2026-12-09T12:48:14.814Z",
+   "at": "2026-12-10T23:13:45.622Z",
    "n": 0,
-   "wn": 1,
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "wn": 0
   },
   "fb-musabamingaber": {
    "at": "2026-12-09T14:34:24.110Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 0
+   "wn": 1
   },
   "fb-saidabdelfattahkhairy": {
    "at": "2026-12-09T20:44:38.475Z",
@@ -2814,10 +2821,10 @@
   },
   "fb-abdalrahmansoliman568": {
    "wn": 0,
-   "at": "2026-12-09T12:48:32.066Z",
+   "at": "2026-12-10T23:14:02.760Z",
    "n": 1,
-   "lastNew": "2026-12-09T12:48:32.066Z",
-   "lastSeen": "2026-12-09T12:48:32.066Z"
+   "lastNew": "2026-12-10T23:14:02.760Z",
+   "lastSeen": "2026-12-10T23:14:02.760Z"
   },
   "fb-rsaa2l": {
    "wn": 0,
@@ -2835,8 +2842,8 @@
   },
   "fb-ta7tel20": {
    "wn": 0,
-   "at": "2026-12-09T12:48:58.702Z",
-   "n": 1,
+   "at": "2026-12-10T23:14:28.943Z",
+   "n": 0,
    "lastNew": "2026-12-09T12:48:58.702Z",
    "lastSeen": "2026-12-09T12:48:58.702Z"
   },
@@ -2855,7 +2862,7 @@
    "lastSeen": "2026-12-09T22:30:22.580Z"
   }
  },
- "wall": "2026-12-10T16:33:51.040Z",
+ "wall": "2026-12-10T23:14:36.370Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -2870,6 +2877,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-10T16:33:51.109Z",
+ "lastRun": "2026-12-10T23:14:36.437Z",
  "lastAdded": 1
 }
