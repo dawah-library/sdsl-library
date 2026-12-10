@@ -1,1 +1,0 @@
-{"workflow": "تدقيق الكتب النصية (اقتراحات تصحيح)", "run": "47499253738", "at": "2026-12-05T08:59Z", "total": 27, "ok": 22, "by_model_status": {"gemini-flash-latest|200": 22, "gemini-flash-latest|err": 2, "gemini-flash-latest|503": 3}}

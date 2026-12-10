@@ -1,8 +1,0 @@
-name = "dawah-uptime"
-main = "uptime.js"
-compatibility_date = "2025-09-01"
-account_id = "e54869c38d968d8f54d1a011d6cacca4"
-workers_dev = true
-
-[triggers]
-crons = ["*/5 * * * *"]

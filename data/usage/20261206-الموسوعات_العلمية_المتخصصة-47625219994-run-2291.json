@@ -1,1 +1,0 @@
-{"workflow": "الموسوعات العلمية المتخصصة", "run": "47625219994", "at": "2026-12-06T08:25Z", "total": 16, "ok": 12, "by_model_status": {"gemini-flash-latest|200": 12, "gemini-flash-latest|503": 3, "gemini-flash-latest|err": 1}}

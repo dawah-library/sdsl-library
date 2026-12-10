@@ -45,6 +45,27 @@ def audit_state(eid, h):
                 st[r["stage"]] = r  # آخر سجل لكل مرحلة على هذه البصمة
     return st
 
+_PGCACHE = {}
+def page_text(bid, p):
+    """نص صفحة بعينها: من المستودع إن وُجد، وإلا من الصفحة الحية (الكتب الكبيرة تُقدَّم من R2 ولا تكون في data/books)."""
+    key = (bid, p)
+    if key in _PGCACHE: return _PGCACHE[key]
+    pgs = pages_of(bid)
+    txt = None
+    if pgs is not None:
+        if isinstance(p, int) and 1 <= p <= len(pgs): txt = pgs[p - 1]
+    elif isinstance(p, int) and p >= 1:
+        import urllib.request
+        try:
+            rq = urllib.request.Request("https://dawahlibrary.org/book/%s/%d" % (bid, p), headers={"User-Agent": "Mozilla/5.0 (gate-check)"})
+            h = urllib.request.urlopen(rq, timeout=25).read().decode("utf-8", "replace")
+            t = flat(_strip_html(h))
+            if "الصفحة غير موجودة" not in t: txt = t
+        except Exception:
+            txt = None
+    _PGCACHE[key] = txt
+    return txt
+
 def check_entry(path, author):
     """المرحلة 1: الفحوص الآلية. يعيد (ok, problems)."""
     e = _j(path)
@@ -71,21 +92,22 @@ def check_entry(path, author):
         bt = (cat.get(bid) or {}).get("title", "")
         if "تفريغ" in bt and "الرحيق" not in bt:
             probs.append("تفريغ محظور: %s (%s)" % (tg, bt[:40]))
-    # صفحات صحيحة + الاقتباسات حرفية
+    # صفحات صحيحة + الاقتباسات حرفية (نص المستودع أو الصفحة الحية لكتب R2)
     for tg, s in src.items():
-        pgs = pages_of(str(s.get("b", "")))
-        if pgs is None:
-            probs.append("لا نص للمصدر: %s (%s)" % (tg, s.get("b"))); continue
-        p = s.get("p")
-        if not isinstance(p, int) or not (1 <= p <= len(pgs)):
-            probs.append("صفحة غير صحيحة: %s p=%s (الكتاب %d صفحة)" % (tg, p, len(pgs)))
+        bid = str(s.get("b", "")); p = s.get("p")
+        pgs = pages_of(bid)
+        if pgs is not None and (not isinstance(p, int) or not (1 <= p <= len(pgs))):
+            probs.append("صفحة غير صحيحة: %s p=%s (الكتاب %d صفحة)" % (tg, p, len(pgs))); continue
+        if not isinstance(p, int) or p < 1:
+            probs.append("صفحة غير صحيحة: %s p=%s" % (tg, p)); continue
+        if page_text(bid, p) is None:
+            probs.append("لا نص للمصدر: %s (%s)" % (tg, bid))
     for qq in e["q"]:
         s = src.get(qq.get("c", ""))
         if not s: probs.append("اقتباس بوسم غير موجود: " + str(qq.get("c"))); continue
-        pgs = pages_of(str(s.get("b", "")))
-        if pgs and isinstance(s.get("p"), int) and 1 <= s["p"] <= len(pgs):
-            if flat(qq.get("t", "")) not in flat(pgs[s["p"] - 1]):
-                probs.append("اقتباس غير حرفي: %s «%s…»" % (qq.get("c"), flat(qq.get("t", ""))[:40]))
+        t = page_text(str(s.get("b", "")), s.get("p"))
+        if t is not None and unquote(flat(qq.get("t", ""))) not in unquote(t):
+            probs.append("اقتباس غير حرفي: %s «%s…»" % (qq.get("c"), flat(qq.get("t", ""))[:40]))
     return not probs, probs
 
 def _strip_html(h):
