@@ -39,7 +39,7 @@ def extract(text):
             break
 
     pubs = re.findall(r"((?:دار|مكتبة|مطابع|مطبعة|مؤسسة|مجمع|مركز|الهيئة|وزارة|جامعة|المعهد)\s[ء-ي][ء-ي\s]{2,45})", head)
-    pubs = [clean(p) for p in pubs if not BAD.search(p)]
+    pubs = [clean(p) for p in pubs if not BAD.search(p) and not re.search(r"(أنا|قلت|قال|وهو|وهي)$", p)]
     pubs = [re.split(r"\s(?:الطبعة|ط\d|بيروت|القاهرة|الرياض|جدة|دمشق|الكويت|عمّان|مصر)\b", p)[0].strip() or p for p in pubs]
     if pubs:
         pubs.sort(key=len, reverse=True)
