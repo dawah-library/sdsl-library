@@ -217,3 +217,5 @@
 {"id": "s36", "mawsua": "shubuhat", "hash": "801f50cfeedccfa5", "stage": "proof", "agent": "proofing-agent", "result": "pass", "note": "حكم التدقيق المستقل منقولًا (مرحلة 3، إعادة فحص): PASS — مسألتا الفشل مُصلحتان ومتحقق منهما على المصادر", "at": "2026-12-10T07:08Z"}
 {"id": "s37", "mawsua": "shubuhat", "hash": "24e5ed4094d6ae42", "stage": "proof", "agent": "proofing-agent", "result": "pass", "note": "حكم التدقيق المستقل منقولًا (مرحلة 3، إعادة فحص): PASS — مسألتا الفشل مُصلحتان ومتحقق منهما على المصادر", "at": "2026-12-10T07:08Z"}
 {"id": "s38", "mawsua": "shubuhat", "hash": "cac0d7e5852e4821", "stage": "proof", "agent": "proofing-agent", "result": "pass", "note": "حكم التدقيق المستقل منقولًا (مرحلة 3، إعادة فحص): PASS — التاريخ صحيح في المواضع الثلاثة، العنوان سليم، التنصيص مستقيم", "at": "2026-12-10T07:08Z"}
+{"id": "s40", "mawsua": "shubuhat", "hash": "e881ce9f3168dced", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T07:11Z"}
+{"id": "s41", "mawsua": "shubuhat", "hash": "ba5d69d9515d987f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T07:11Z"}
