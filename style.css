@@ -2972,3 +2972,19 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 
 .mwtoc{margin:12px 0;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 14px}.mwtoc summary{cursor:pointer;font-weight:700;color:var(--ac)}.mwtoc ol{margin:8px 0 2px;padding-inline-start:22px;line-height:2.1}.mwtoc a{text-decoration:none}
 .top .pshare{display:flex;align-items:center;justify-content:center;min-width:34px}
+/* مطبوعات الطلائع */
+.tpsheet{background:#fff;border:2px dashed #ffd99a;border-radius:18px;padding:28px 22px;margin:12px 0;max-width:640px}
+.tpt{color:#0f5c4d;font-size:1.5em;margin:0 0 10px}
+.tpn{color:#5b6b66;margin:0 0 14px}
+.tpb{margin-top:14px;color:#5b6b66;font-size:.95em}
+.tpcolor{font-size:3.2em;line-height:2.2;text-align:center;color:transparent;-webkit-text-stroke:1.5px #14231f;margin:14px 0}
+.tpcomp{font-size:1.9em;line-height:2.6}
+.tpmatch{margin:10px 0}
+.tpmrow{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1.25em}
+.tpma{min-width:160px;font-weight:700}
+.tpmb{min-width:200px}
+.tpmd{flex:1;border-bottom:2px dotted #94a3b8;height:1em}
+.tpchart{border-collapse:collapse;width:100%;margin:10px 0}
+.tpchart th,.tpchart td{border:1.5px solid #94a3b8;padding:10px 6px;text-align:center;font-size:1.05em}
+.tpft{margin-top:18px;color:#94a3b8;font-size:.8em;text-align:left;direction:ltr}
+@media print{body.tprinting header,body.tprinting footer,body.tprinting nav,body.tprinting .mega,body.tprinting .tpno,body.tprinting .tstar,body.tprinting #fupd,body.tprinting .toast{display:none!important}body.tprinting .tpsheet{border:0;border-radius:0;max-width:none}body.tprinting{background:#fff}}
