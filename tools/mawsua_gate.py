@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""بوابة نشر مواد الموسوعات (قرار المالك 88669411): النشر التلقائي للموقع الحي بعد ثلاث بوابات:
+  1) فحوص آلية: كل اقتباس حرفي في صفحة مصدره، وأنواع المصادر مكتوبة فقط (لا صوتيات sv ولا تفريغات برهامي/المنهاج إلا الرحيق).
+  2) مراجعة مستقلة من وكيل غير المؤلف: صياغة واقتباسات وأسلوب وسياق (تُسجل بأمر review).
+  3) تدقيق نصي (يُسجل بأمر proof).
+لا يُقلب ok=1 إلا باجتياز الثلاث على بصمة المحتوى الحالية؛ كل مرحلة تُسجل في data/mawsua/_audit.jsonl.
+الاستثناءات الثابتة: حساس يبقى مسودة ويُصعَّد؛ لا حذف؛ نصوص الكتب مجمدة (البوابة تقرأ فقط)."""
+import json, os, re, sys, hashlib, datetime, glob
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AUDIT = os.path.join(ROOT, "data", "mawsua", "_audit.jsonl")
+LANES = {"tazkiya","quran","usra","siyasa","aqeeda","tafsir","dawa","adab","tarbiya"}
+AUDIO_S = {"a", "f"}  # sv* = دروس صوت السلف الصوتية: ليست مصادر مكتوبة
+
+def _j(p, default=None):
+    try: return json.load(open(p, encoding="utf-8"))
+    except Exception: return default
+
+def pages_of(bid):
+    for base in ("data/books/", "vols/"):
+        d = _j(os.path.join(ROOT, base + bid + ".json"))
+        if d and isinstance(d.get("pages"), list): return d["pages"]
+    return None
+
+def flat(s): return re.sub(r"\s+", " ", s or "").strip()
+
+def ehash(e):
+    return hashlib.sha256(json.dumps(e, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+def catalog():
+    c = _j(os.path.join(ROOT, "data", "catalog.json")) or {}
+    return {b["id"]: b for b in c.get("books", [])}
+
+def audit(rec):
+    rec = dict(rec); rec["at"] = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")
+    with open(AUDIT, "a", encoding="utf-8") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+def audit_state(eid, h):
+    st = {}
+    if os.path.exists(AUDIT):
+        for line in open(AUDIT, encoding="utf-8"):
+            try: r = json.loads(line)
+            except Exception: continue
+            if r.get("id") == eid and r.get("hash") == h:
+                st[r["stage"]] = r  # آخر سجل لكل مرحلة على هذه البصمة
+    return st
+
+def check_entry(path, author):
+    """المرحلة 1: الفحوص الآلية. يعيد (ok, problems)."""
+    e = _j(path)
+    if not e: return False, ["تعذر قراءة JSON"]
+    probs = []
+    for k in ("id", "t", "bab", "fasl", "lead", "s", "src", "q"):
+        if k not in e: probs.append("حقل ناقص: " + k)
+    if probs: return False, probs
+    if e.get("ok") not in (0, None): probs.append("ok ليس 0 (المسودات فقط تدخل البوابة)")
+    cat = catalog()
+    src = e["src"]
+    # كل وسم فقرة له مصدر، وكل مصدر مكتمل الحقول
+    tags = {c for sec in e["s"] for p in sec.get("p", []) for c in (p.get("c") or [])}
+    missing = tags - set(src)
+    if missing: probs.append("أوسمة بلا مصدر: " + ",".join(sorted(missing)))
+    for tg, s in src.items():
+        for k in ("b", "t", "a", "p"):
+            if k not in s: probs.append("مصدر %s ناقص %s" % (tg, k))
+    # أنواع مكتوبة فقط + استثناء التفريغات
+    for tg, s in src.items():
+        bid = str(s.get("b", ""))
+        if s.get("s") in AUDIO_S or bid.startswith("sv"):
+            probs.append("مصدر صوتي غير مكتوب: %s (%s)" % (tg, s.get("t", bid)))
+        bt = (cat.get(bid) or {}).get("title", "")
+        if "تفريغ" in bt and "الرحيق" not in bt:
+            probs.append("تفريغ محظور: %s (%s)" % (tg, bt[:40]))
+    # صفحات صحيحة + الاقتباسات حرفية
+    for tg, s in src.items():
+        pgs = pages_of(str(s.get("b", "")))
+        if pgs is None:
+            probs.append("لا نص للمصدر: %s (%s)" % (tg, s.get("b"))); continue
+        p = s.get("p")
+        if not isinstance(p, int) or not (1 <= p <= len(pgs)):
+            probs.append("صفحة غير صحيحة: %s p=%s (الكتاب %d صفحة)" % (tg, p, len(pgs)))
+    for qq in e["q"]:
+        s = src.get(qq.get("c", ""))
+        if not s: probs.append("اقتباس بوسم غير موجود: " + str(qq.get("c"))); continue
+        pgs = pages_of(str(s.get("b", "")))
+        if pgs and isinstance(s.get("p"), int) and 1 <= s["p"] <= len(pgs):
+            if flat(qq.get("t", "")) not in flat(pgs[s["p"] - 1]):
+                probs.append("اقتباس غير حرفي: %s «%s…»" % (qq.get("c"), flat(qq.get("t", ""))[:40]))
+    return not probs, probs
+
+def main():
+    args = sys.argv[1:]
+    if not args: print(__doc__); return 2
+    cmd = args[0]
+    if cmd == "check":
+        author = "library-agent"
+        paths = []
+        i = 1
+        while i < len(args):
+            if args[i] == "--author": author = args[i + 1]; i += 2
+            else: paths.append(args[i]); i += 1
+        rc = 0
+        for path in paths:
+            e = _j(path) or {}
+            h = ehash(e)
+            ok, probs = check_entry(path, author)
+            audit({"id": e.get("id"), "mawsua": path.split("/")[-2], "hash": h, "stage": "auto", "agent": author, "result": "pass" if ok else "fail", "note": "؛ ".join(probs)[:400]})
+            print(("✓" if ok else "✗"), e.get("id"), "—", "اجتاز الفحوص الآلية" if ok else " | ".join(probs))
+            rc |= 0 if ok else 1
+        return rc
+    if cmd in ("review", "proof"):
+        stage = {"review": "review", "proof": "proof"}[cmd]
+        path = args[1]; agent = None; result = None; note = ""
+        i = 2
+        while i < len(args):
+            if args[i] == "--agent": agent = args[i + 1]; i += 2
+            elif args[i] == "--pass": result = "pass"; i += 1
+            elif args[i] == "--fail": result = "fail"; i += 1
+            elif args[i] == "--note": note = args[i + 1]; i += 2
+        e = _j(path) or {}
+        if not (agent and result): print("يلزم --agent و--pass/--fail"); return 2
+        audit({"id": e.get("id"), "mawsua": path.split("/")[-2], "hash": ehash(e), "stage": stage, "agent": agent, "result": result, "note": note[:400]})
+        print("سُجل", stage, result, "على", e.get("id"), "بواسطة", agent)
+        return 0
+    if cmd == "publish":
+        # يقلب ok=1 لما اجتاز الثلاث على البصمة الحالية، ويحدّث الشجرة
+        done, held = [], []
+        for path in args[1:]:
+            e = _j(path) or {}
+            h = ehash(e); st = audit_state(e.get("id"), h)
+            ok1, probs = check_entry(path, st.get("auto", {}).get("agent", "library-agent"))
+            if not ok1: held.append((e.get("id"), "آلي: " + " | ".join(probs)[:200])); continue
+            rev, prf = st.get("review"), st.get("proof")
+            if not rev or rev.get("result") != "pass": held.append((e.get("id"), "بلا مراجعة مستقلة")); continue
+            if rev.get("agent") == st.get("auto", {}).get("agent"): held.append((e.get("id"), "المراجع هو المؤلف نفسه")); continue
+            if not prf or prf.get("result") != "pass": held.append((e.get("id"), "بلا تدقيق نصي")); continue
+            e["ok"] = 1
+            json.dump(e, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            audit({"id": e.get("id"), "mawsua": path.split("/")[-2], "hash": h, "stage": "publish", "agent": "library-agent", "result": "pass", "note": "قُلب ok=1 بعد الثلاث"})
+            done.append(e.get("id"))
+        for eid in done: print("نُشر:", eid)
+        for eid, why in held: print("احتُجز:", eid, "—", why)
+        return 0 if not held else 1
+    if cmd == "digest":
+        since = args[1] if len(args) > 1 else datetime.datetime.utcnow().strftime("%Y-%m-%d")
+        pub, held_ = [], []
+        if os.path.exists(AUDIT):
+            for line in open(AUDIT, encoding="utf-8"):
+                try: r = json.loads(line)
+                except Exception: continue
+                if r.get("at", "")[:10] >= since:
+                    if r["stage"] == "publish": pub.append(r)
+                    if r["stage"] in ("auto", "review", "proof") and r["result"] == "fail": held_.append(r)
+        print(json.dumps({"since": since, "published": len(pub), "failures": len(held_),
+                          "pub_ids": [r["id"] for r in pub],
+                          "held": [{"id": r["id"], "stage": r["stage"], "note": r.get("note", "")[:120]} for r in held_]}, ensure_ascii=False, indent=1))
+        return 0
+    print("أوامر: check | review | proof | publish | digest")
+    return 2
+
+if __name__ == "__main__":
+    sys.exit(main())
