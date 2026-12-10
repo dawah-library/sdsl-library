@@ -108,7 +108,7 @@ def check_entry(path, author):
         s = src.get(qq.get("c", ""))
         if not s: probs.append("اقتباس بوسم غير موجود: " + str(qq.get("c"))); continue
         t = page_text(str(s.get("b", "")), s.get("p"))
-        if t is not None and unquote(flat(qq.get("t", ""))) not in unquote(t):
+        if t is not None and unquote(flat(qq.get("t", ""))) not in unquote(flat(t)):
             probs.append("اقتباس غير حرفي: %s «%s…»" % (qq.get("c"), flat(qq.get("t", ""))[:40]))
     return not probs, probs
 
@@ -121,7 +121,7 @@ _QUOTES = '«»"„“”’\'`‘'
 import unicodedata as _ud
 def unquote(s):
     s = "".join(ch for ch in s if ch not in _QUOTES and ch != "ـ")
-    s = "".join(c for c in s if not _ud.combining(c))
+    s = "".join(c for c in s if not _ud.combining(c) and c not in "‌‍‎‏﻿")
     for a, b in (("أ","ا"),("إ","ا"),("آ","ا"),("ٱ","ا"),("ى","ي"),("ة","ه"),
                  ("٠","0"),("١","1"),("٢","2"),("٣","3"),("٤","4"),("٥","5"),("٦","6"),("٧","7"),("٨","8"),("٩","9"),("٪","%")):
         s = s.replace(a, b)
@@ -179,7 +179,7 @@ def check_shubuhat_card(card):
         if not txt:
             probs.append("تعذر جلب نص المصدر %s (مصدر %s)" % (c["id"], c.get("n"))); continue
         frags = [f.strip().rstrip(".،؛: ") for f in re.split(r"\.{3}|…", unquote(flat(c["q"]))) if len(f.strip()) >= 10]
-        bad = [f.strip()[:40] for f in frags if f.strip() not in unquote(txt)]
+        bad = [f.strip()[:40] for f in frags if f.strip() not in unquote(flat(txt))]
         if bad:
             probs.append("اقتباس غير حرفي في المصدر %s (مصدر %s): «%s…»" % (c["id"], c.get("n"), bad[0]))
     return probs

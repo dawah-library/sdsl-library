@@ -92,3 +92,44 @@
 {"id": "aqeeda-k2-2-3", "mawsua": "e", "hash": "ded9d79cd0d804f2", "stage": "auto", "agent": "feeding-agent", "result": "fail", "note": "اقتباس غير حرفي: م1 «بيان الأدلة على أن المشركين الذين قاتلهم…»؛ اقتباس غير حرفي: م2 «ولا يأمركم أن تتخذوا الملائكة والنبيين أ…»", "at": "2026-12-10T06:22Z"}
 {"id": "s23", "mawsua": "shubuhat", "hash": "2ee9ac765304fb16", "stage": "review", "agent": "library-agent", "result": "pass", "note": "مراجعة مستقلة: نقول القرضاوي موثقة ببرنامج مؤرخ ومنقولة عن مقال الشحات المكتوب؛ الصياغة منضبطة («نص عليها»، «سجل المقال نقولًا»)؛ الاقتباسات اجتازت الحرفي.", "at": "2026-12-10T06:23Z"}
 {"id": "s24", "mawsua": "shubuhat", "hash": "0dcf4059ca0dc510", "stage": "review", "agent": "library-agent", "result": "pass", "note": "مراجعة مستقلة: تصريحات خالد منتصر موثقة عبر مقال الرد المكتوب المؤرخ (٢٠١٦) لا ادعاءً بلا مصدر؛ الصياغة منضبطة؛ الاقتباسات اجتازت الحرفي.", "at": "2026-12-10T06:23Z"}
+{"id": "s12", "mawsua": "shubuhat", "hash": "52d94b6f2ed04822", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:39Z"}
+{"id": "s13", "mawsua": "shubuhat", "hash": "1f4b0a2de89859f3", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:39Z"}
+{"id": "s14", "mawsua": "shubuhat", "hash": "9662def9cfd876d7", "stage": "auto", "agent": "shubuhat-agent", "result": "fail", "note": "اقتباس غير حرفي في المصدر sv24666 (مصدر 1): «اما والله اني لاخشاكم لله واتقاكم له، لك…»", "at": "2026-12-10T06:39Z"}
+{"id": "s23", "mawsua": "shubuhat", "hash": "2ee9ac765304fb16", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:39Z"}
+{"id": "s24", "mawsua": "shubuhat", "hash": "3ed3ce38dc58812a", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s25", "mawsua": "shubuhat", "hash": "e881e819e14c2a1f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s26", "mawsua": "shubuhat", "hash": "c64704d5dd38db3f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s27", "mawsua": "shubuhat", "hash": "2c41c838d9fb03a1", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s28", "mawsua": "shubuhat", "hash": "985df12c01cbaaba", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s29", "mawsua": "shubuhat", "hash": "16e7829b00e4aabb", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s12", "mawsua": "shubuhat", "hash": "52d94b6f2ed04822", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s13", "mawsua": "shubuhat", "hash": "1f4b0a2de89859f3", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s14", "mawsua": "shubuhat", "hash": "9662def9cfd876d7", "stage": "auto", "agent": "shubuhat-agent", "result": "fail", "note": "اقتباس غير حرفي في المصدر sv24666 (مصدر 1): «اما والله اني لاخشاكم لله واتقاكم له، لك…»", "at": "2026-12-10T06:40Z"}
+{"id": "s23", "mawsua": "shubuhat", "hash": "2ee9ac765304fb16", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s24", "mawsua": "shubuhat", "hash": "3ed3ce38dc58812a", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s25", "mawsua": "shubuhat", "hash": "e881e819e14c2a1f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s26", "mawsua": "shubuhat", "hash": "c64704d5dd38db3f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s27", "mawsua": "shubuhat", "hash": "2c41c838d9fb03a1", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s28", "mawsua": "shubuhat", "hash": "985df12c01cbaaba", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s29", "mawsua": "shubuhat", "hash": "16e7829b00e4aabb", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s12", "mawsua": "shubuhat", "hash": "52d94b6f2ed04822", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s13", "mawsua": "shubuhat", "hash": "1f4b0a2de89859f3", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s14", "mawsua": "shubuhat", "hash": "9662def9cfd876d7", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s23", "mawsua": "shubuhat", "hash": "2ee9ac765304fb16", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s24", "mawsua": "shubuhat", "hash": "3ed3ce38dc58812a", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s25", "mawsua": "shubuhat", "hash": "e881e819e14c2a1f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s26", "mawsua": "shubuhat", "hash": "c64704d5dd38db3f", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s27", "mawsua": "shubuhat", "hash": "2c41c838d9fb03a1", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s28", "mawsua": "shubuhat", "hash": "985df12c01cbaaba", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s29", "mawsua": "shubuhat", "hash": "16e7829b00e4aabb", "stage": "auto", "agent": "shubuhat-agent", "result": "pass", "note": "", "at": "2026-12-10T06:40Z"}
+{"id": "s12", "mawsua": "shubuhat", "hash": "52d94b6f2ed04822", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s13", "mawsua": "shubuhat", "hash": "1f4b0a2de89859f3", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s14", "mawsua": "shubuhat", "hash": "9662def9cfd876d7", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s23", "mawsua": "shubuhat", "hash": "2ee9ac765304fb16", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s24", "mawsua": "shubuhat", "hash": "3ed3ce38dc58812a", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s25", "mawsua": "shubuhat", "hash": "e881e819e14c2a1f", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s26", "mawsua": "shubuhat", "hash": "c64704d5dd38db3f", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s27", "mawsua": "shubuhat", "hash": "2c41c838d9fb03a1", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s28", "mawsua": "shubuhat", "hash": "985df12c01cbaaba", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s29", "mawsua": "shubuhat", "hash": "16e7829b00e4aabb", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
+{"id": "s30", "mawsua": "shubuhat", "hash": "79455566f403de6a", "stage": "publish", "agent": "dev-agent", "result": "pass", "note": "نشر بعد اكتمال البوابة: آلي+مراجعة مستقلة+تدقيق على نفس البصمة", "at": "2026-12-10T06:41Z"}
