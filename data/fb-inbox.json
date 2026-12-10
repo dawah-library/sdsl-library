@@ -28,6 +28,16 @@
    "at": "2026-12-09T22:30:48.752Z"
   },
   {
+   "src": "fb-ragababomo3awya",
+   "k": "p82585504728657",
+   "u": "https://www.facebook.com/Ragab.abobsesa/videos/1111695928530257/",
+   "t": 1796848259,
+   "text": "محاضرة بعنوان : ثلاثية الإصلاح",
+   "video": true,
+   "shared": true,
+   "at": "2026-12-10T14:45:20.972Z"
+  },
+  {
    "src": "fb-shryfth600832",
    "k": "p96620734676078",
    "u": "https://www.facebook.com/shryf.th.600832/posts/pfbid024FBQ1t1yc2q9wDRaAfHcGssQVHPx1EEQchhxin9VD2Koxoi7U1DVPrHDiFDf7jFpl",
@@ -165,6 +175,15 @@
    "text": "رحله الى الدار الآخرة :  الشيخ مصطفى دياب",
    "video": true,
    "at": "2026-12-09T12:48:58.702Z"
+  },
+  {
+   "src": "fb-tltmrzwq",
+   "k": "p61314864095000",
+   "u": "https://www.facebook.com/tl.t.mrzwq/posts/pfbid02UYY57JsYDNYM5qeDevJdFgk9QpXWB61UCDqBNSR6i46DbB8Mohr39bW6CHvQL7L7l",
+   "t": 1796749569,
+   "text": "مقال صوتى: الأساس والمرجعية الدينية.",
+   "video": true,
+   "at": "2026-12-10T14:46:21.955Z"
   },
   {
    "src": "fb-alnourpartyofficialpage",
@@ -2623,14 +2642,14 @@
    "wn": 0
   },
   "fb-ragababomo3awya": {
-   "at": "2026-12-09T05:27:16.024Z",
+   "at": "2026-12-10T14:45:20.972Z",
    "n": 1,
-   "lastNew": "2026-12-09T05:27:16.024Z",
-   "lastSeen": "2026-12-09T05:27:16.024Z",
+   "lastNew": "2026-12-10T14:45:20.972Z",
+   "lastSeen": "2026-12-10T14:45:20.972Z",
    "wn": 0
   },
   "fb-engahmedtaherme": {
-   "at": "2026-12-09T05:27:42.355Z",
+   "at": "2026-12-10T14:45:47.214Z",
    "n": 0,
    "wn": 0
   },
@@ -2649,17 +2668,17 @@
    "wn": 0
   },
   "fb-aye7ia": {
-   "at": "2026-12-09T05:28:33.101Z",
+   "at": "2026-12-10T14:46:48.496Z",
    "n": 1,
    "lastNew": "2026-12-09T05:28:33.101Z",
-   "lastSeen": "2026-12-09T05:28:33.101Z",
+   "lastSeen": "2026-12-10T14:46:48.496Z",
    "wn": 0
   },
   "fb-ghrybabwalhsn2025": {
-   "at": "2026-12-09T05:28:58.981Z",
+   "at": "2026-12-10T14:47:05.586Z",
    "n": 1,
    "lastNew": "2026-12-06T20:14:22.464Z",
-   "lastSeen": "2026-12-09T05:28:58.981Z",
+   "lastSeen": "2026-12-10T14:47:05.586Z",
    "wn": 0
   },
   "fb-abwhatmlabdaltwab": {
@@ -2692,15 +2711,15 @@
    "wn": 0
   },
   "fb-drelsayedabdelhady7": {
-   "at": "2026-12-09T05:27:59.110Z",
+   "at": "2026-12-10T14:46:04.279Z",
    "n": 0,
    "wn": 0
   },
   "fb-tltmrzwq": {
-   "at": "2026-12-09T05:28:16.086Z",
-   "n": 1,
-   "lastNew": "2026-12-06T13:48:57.993Z",
-   "lastSeen": "2026-12-09T05:28:16.086Z",
+   "at": "2026-12-10T14:46:21.955Z",
+   "n": 2,
+   "lastNew": "2026-12-10T14:46:21.955Z",
+   "lastSeen": "2026-12-10T14:46:21.955Z",
    "wn": 0
   },
   "fb-waellramadan": {
@@ -2843,6 +2862,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-10T13:00:02.314Z",
- "lastAdded": 0
+ "lastRun": "2026-12-10T14:47:08.646Z",
+ "lastAdded": 2
 }
