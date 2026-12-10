@@ -121,7 +121,7 @@ _QUOTES = '«»"„“”’\'`‘'
 import unicodedata as _ud
 def unquote(s):
     s = "".join(ch for ch in s if ch not in _QUOTES and ch != "ـ")
-    s = "".join(c for c in s if not _ud.combining(c))
+    s = "".join(c for c in s if not _ud.combining(c) and c not in "‌‍‎‏﻿")
     for a, b in (("أ","ا"),("إ","ا"),("آ","ا"),("ٱ","ا"),("ى","ي"),("ة","ه"),
                  ("٠","0"),("١","1"),("٢","2"),("٣","3"),("٤","4"),("٥","5"),("٦","6"),("٧","7"),("٨","8"),("٩","9"),("٪","%")):
         s = s.replace(a, b)
