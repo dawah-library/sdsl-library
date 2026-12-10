@@ -88,6 +88,78 @@ def check_entry(path, author):
                 probs.append("اقتباس غير حرفي: %s «%s…»" % (qq.get("c"), flat(qq.get("t", ""))[:40]))
     return not probs, probs
 
+def _strip_html(h):
+    import html as _h
+    h = re.sub(r"<script.*?</script>|<style.*?</style>", " ", h, flags=re.S)
+    return _h.unescape(re.sub(r"<[^>]+>", " ", h))
+
+_QUOTES = '«»"„“”’\'`‘'
+import unicodedata as _ud
+def unquote(s):
+    s = "".join(ch for ch in s if ch not in _QUOTES and ch != "ـ")
+    s = "".join(c for c in s if not _ud.combining(c))
+    for a, b in (("أ","ا"),("إ","ا"),("آ","ا"),("ٱ","ا"),("ى","ي"),("ة","ه"),
+                 ("٠","0"),("١","1"),("٢","2"),("٣","3"),("٤","4"),("٥","5"),("٦","6"),("٧","7"),("٨","8"),("٩","9"),("٪","%")):
+        s = s.replace(a, b)
+    return s
+
+_SVCACHE = {}
+def fatwa_text(bid):
+    """نص الفتوى المكتوبة: من المستودع إن وجد وإلا من الصفحة الحية."""
+    if bid in _SVCACHE: return _SVCACHE[bid]
+    pgs = pages_of(bid)
+    if pgs: txt = flat(" ".join(pgs))
+    else:
+        import urllib.request
+        parts = []
+        for pg in range(1, 9):
+            try:
+                rq = urllib.request.Request("https://dawahlibrary.org/book/%s/%d" % (bid, pg), headers={"User-Agent": "Mozilla/5.0 (gate-check)"})
+                h = urllib.request.urlopen(rq, timeout=25).read().decode("utf-8", "replace")
+                t = flat(_strip_html(h))
+                if "الصفحة غير موجودة" in t: break
+                parts.append(t)
+            except Exception:
+                break
+        txt = " ".join(parts)
+    _SVCACHE[bid] = txt
+    return txt
+
+FORBIDDEN = ["سواعد النصر"]
+
+def check_shubuhat_card(card):
+    """المرحلة 1 لبطاقات الشبهات: بنية + مصادر مكتوبة + اقتباسات حرفية + لا محظورات."""
+    probs = []
+    for k in ("id", "num", "q", "brief", "folds", "closing", "cites"):
+        if k not in card: probs.append("حقل ناقص: " + k)
+    if probs: return probs
+    blob = json.dumps(card, ensure_ascii=False)
+    for f in FORBIDDEN:
+        if f in blob: probs.append("عبارة محظورة: " + f)
+    nums = {c.get("n") for c in card["cites"]}
+    for fold in card.get("folds", []):
+        for p in fold.get("p", []):
+            for m in re.findall(r"\[\[(\d+)\]\]", p):
+                if int(m) not in nums: probs.append("إحالة [[%s]] بلا مصدر في cites" % m)
+    for c in card["cites"]:
+        kind = c.get("kind", "library")
+        if not c.get("q"): probs.append("مصدر ناقص q: " + str(c.get("n"))); continue
+        if kind != "library":
+            if not c.get("t"): probs.append("مصدر %s (%s) بلا عنوان" % (c.get("n"), kind))
+            continue  # الفيديو والمصادر الخارجية توثّق وقائع لا نصوصًا شرعية: فحص بنيوي فقط
+        if not c.get("id"): probs.append("مصدر مكتبة بلا id: " + str(c.get("n"))); continue
+        note = c.get("note") or ""
+        if "ملخص" in note or "لم يُقتطف" in note or "لا حرفية" in note:
+            continue  # مصرّح من المؤلف أنه تلخيص لا اقتباس حرفي
+        txt = fatwa_text(str(c["id"]))
+        if not txt:
+            probs.append("تعذر جلب نص المصدر %s (مصدر %s)" % (c["id"], c.get("n"))); continue
+        frags = [f.strip().rstrip(".،؛: ") for f in re.split(r"\.{3}|…", unquote(flat(c["q"]))) if len(f.strip()) >= 10]
+        bad = [f.strip()[:40] for f in frags if f.strip() not in unquote(txt)]
+        if bad:
+            probs.append("اقتباس غير حرفي في المصدر %s (مصدر %s): «%s…»" % (c["id"], c.get("n"), bad[0]))
+    return probs
+
 def main():
     args = sys.argv[1:]
     if not args: print(__doc__); return 2
@@ -107,6 +179,27 @@ def main():
             audit({"id": e.get("id"), "mawsua": path.split("/")[-2], "hash": h, "stage": "auto", "agent": author, "result": "pass" if ok else "fail", "note": "؛ ".join(probs)[:400]})
             print(("✓" if ok else "✗"), e.get("id"), "—", "اجتاز الفحوص الآلية" if ok else " | ".join(probs))
             rc |= 0 if ok else 1
+        return rc
+    if cmd == "check-shubuhat":
+        author = "shubuhat-agent"
+        paths = []; only = None
+        i = 1
+        while i < len(args):
+            if args[i] == "--author": author = args[i + 1]; i += 2
+            elif args[i] == "--cards": only = set(args[i + 1].split(",")); i += 2
+            else: paths.append(args[i]); i += 1
+        rc = 0
+        for path in paths:
+            d = _j(path) or {}
+            cards = d.get("items") or d.get("cards") or []
+            if isinstance(cards, dict): cards = list(cards.values())
+            for card in cards:
+                if only and card.get("id") not in only: continue
+                h = ehash(card)
+                probs = check_shubuhat_card(card)
+                audit({"id": card.get("id"), "mawsua": "shubuhat", "hash": h, "stage": "auto", "agent": author, "result": "pass" if not probs else "fail", "note": "؛ ".join(probs)[:400]})
+                print(("✓" if not probs else "✗"), card.get("id"), (card.get("q") or "")[:40], "—", "اجتاز" if not probs else " | ".join(probs))
+                rc |= 0 if not probs else 1
         return rc
     if cmd in ("review", "proof"):
         stage = {"review": "review", "proof": "proof"}[cmd]
