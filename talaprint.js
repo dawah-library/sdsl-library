@@ -4,24 +4,24 @@
    البيانات: data/tala-print.json — كل ورقة: id, k (t1..t4 أو "" للكل)، kind (color/complete/match/chart)، t (العنوان)، n (سطر وصف)، وجسم بحسب النوع. */
 const TPRT = (() => {
   let D = null;
-  const load = async () => D || (D = await fetch("data/tala-print.json").then(r => r.ok ? r.json() : null).catch(() => null) || { items: [], kinds: {} });
+  const load = async () => { if (D) return D; const d = await fetch("data/tala-print.json").then(r => r.ok ? r.json() : null).catch(() => null); if (d) D = d; return d || { items: [], kinds: {} }; };
   const KIND = k => ((D.kinds || {})[k] || { n: k, ic: "📄" });
   const trackN = k => ({ t1: "المستكشفون الصغار", t2: "براعم المعرفة", t3: "رواد العلم", t4: "الناشئة" })[k] || "كل المراحل";
   // نص التلوين: حروف مجوفة كبيرة (تُطبع بلا حبر داخلي فتلوّنها اليد)
   const colorTxt = t => `<div class="tpcolor quran" dir="rtl">${esc(t)}</div>`;
-  const doPrint = () => { document.body.classList.add("tprinting"); const done = () => { document.body.classList.remove("tprinting"); window.removeEventListener("afterprint", done); }; window.addEventListener("afterprint", done); window.print(); setTimeout(done, 3000); };
+  const doPrint = () => window.print();
 
   function sheet(x) {
     let body = "";
     if (x.kind === "color") body = `<p class="tpn">${esc(x.n || "لوّن الحروف الجميلة")}</p>` + (x.lines || []).map(colorTxt).join("") + (x.b ? `<p class="tpb">${esc(x.b)}</p>` : "");
     else if (x.kind === "complete") body = `<p class="tpn">${esc(x.n || "أكمل الفراغ من حفظك")}</p><div class="tpcomp quran" dir="rtl">${(x.lines || []).map(l => `<p>${esc(l)}</p>`).join("")}</div>${x.b ? `<p class="tpb">${esc(x.b)}</p>` : ""}`;
-    else if (x.kind === "match") body = `<p class="tpn">${esc(x.n || "صِل كل ذكر بموقفه بخط")}</p><div class="tpmatch">${(x.rows || []).map(([a, b], i) => `<div class="tpmrow"><span class="tpma">${esc(a)}</span><span class="tpmd"></span><span class="tpmb">${toAr(i + 1)}. ${esc(b)}</span></div>`).join("")}</div>`;
-    else if (x.kind === "chart") body = `<p class="tpn">${esc(x.n || "أعطِ نفسك نجمة كل يوم تنجز فيه")}</p><table class="tpchart"><tr><th>النشاط</th>${["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"].map(d => `<th>${d}</th>`).join("")}</tr>${(x.rows || []).map(r => `<tr><td>${esc(r)}</td>${"<td>⭐</td>".repeat(7)}</tr>`).join("")}</table><p class="tpb">الاسم: ــــــــــــــــــــــ • الأسبوع: ــــــــــــــــــــــ</p>`;
+    else if (x.kind === "match") { const R = x.rows || []; const sh = Math.ceil(R.length / 2); const B = R.map((_, i) => R[(i + sh) % R.length][1]); body = `<p class="tpn">${esc(x.n || "صِل كل موقف بذكره بخط")}</p><div class="tpmatch">${R.map(([a], i) => `<div class="tpmrow"><span class="tpma">${esc(a)}</span><span class="tpmd"></span><span class="tpmb">${toAr(i + 1)}. ${esc(B[i])}</span></div>`).join("")}</div>`; }
+    else if (x.kind === "chart") body = `<p class="tpn">${esc(x.n || "أعطِ نفسك نجمة كل يوم تنجز فيه")}</p><table class="tpchart"><tr><th>النشاط</th>${["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"].map(d => `<th>${d}</th>`).join("")}</tr>${(x.rows || []).map(r => `<tr><td>${esc(r)}</td>${"<td>&nbsp;</td>".repeat(7)}</tr>`).join("")}</table><p class="tpb">الاسم: ــــــــــــــــــــــ • الأسبوع: ــــــــــــــــــــــ</p>`;
     return `<h2 class="tpt">${KIND(x.kind).ic} ${esc(x.t)}</h2>${body}<p class="tpft">مكتبة الدعوة السلفية الرقمية — ركن الطلائع • dawahlibrary.org/#/talaea</p>`;
   }
 
   async function view(q, ctx) {
-    const D0 = await load(); D = D0;
+    const D0 = await load();
     const items = D0.items || [];
     if (q.p) {
       const x = items.find(i => i.id === q.p);

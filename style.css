@@ -2987,4 +2987,4 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .tpchart{border-collapse:collapse;width:100%;margin:10px 0}
 .tpchart th,.tpchart td{border:1.5px solid #94a3b8;padding:10px 6px;text-align:center;font-size:1.05em}
 .tpft{margin-top:18px;color:#94a3b8;font-size:.8em;text-align:left;direction:ltr}
-@media print{body.tprinting header,body.tprinting footer,body.tprinting nav,body.tprinting .mega,body.tprinting .tpno,body.tprinting .tstar,body.tprinting #fupd,body.tprinting .toast{display:none!important}body.tprinting .tpsheet{border:0;border-radius:0;max-width:none}body.tprinting{background:#fff}}
+@media print{body:has(.tpsheet) header,body:has(.tpsheet) footer,body:has(.tpsheet) nav,body:has(.tpsheet) .mega,body:has(.tpsheet) .tpno,body:has(.tpsheet) .tstar,body:has(.tpsheet) #fupd,body:has(.tpsheet) .toast{display:none!important}body:has(.tpsheet) .tpsheet{border:0;border-radius:0;max-width:none}body:has(.tpsheet){background:#fff}}
