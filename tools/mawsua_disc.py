@@ -155,14 +155,14 @@ DISC_ENTRY += STANDING
 
 def flatten(fq):
     S = [x for x in fq.get("extra") or []]
-    ql = [{"t": "%s: %s%s" % (a["n"], a["t"], ("؛ " + "، ".join("%s: %s" % (x["kind"], x["who"]) for x in a["by"])) if a["by"] else ""), "c": a["c"]} for a in fq.get("aqwal") or [] if a["c"]]
-    ql += [{"t": "%s — %s: %s" % (a["n"], d["ty"], d["t"]), "c": d["c"]} for a in fq.get("aqwal") or [] for d in a["adl"]]
-    ql += [dict(p, t=a["n"] + ": " + p["t"]) for a in fq.get("aqwal") or [] for p in a["wajh"] + a["mun"]]
+    ql = [{"t": "%s: %s%s" % (a["n"], a["t"].rstrip().rstrip("."), ("؛ " + "، ".join("%s: %s" % (x["kind"], x["who"]) for x in a["by"])) if a["by"] else ""), "c": a["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] if a["c"]]
+    ql += [{"t": "%s — %s: %s" % (a["n"], d["ty"], d["t"]), "c": d["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] for d in a["adl"]]
+    ql += [dict(p, t=a["n"] + ": " + p["t"], ty=("تلخيص" if p.get("ty") == "نقل" else (p.get("ty") if p.get("ty") in ("نقل", "تلخيص", "تحرير") else "تحرير"))) for a in fq.get("aqwal") or [] for p in a["wajh"] + a["mun"]]
     if ql: S.insert(min(2, len(S)), {"h": "الأقوال وأدلتها ومناقشتها", "p": ql})
-    tj = [{"t": "رجّح %s: %s — «%s»" % (x["who"], x["t"], x["nass"]), "c": x["c"]} for x in fq.get("tarjih") or []]
+    tj = [{"t": "رجّح %s: %s — «%s»" % (x["who"], x["t"], x["nass"]), "c": x["c"], "ty": "تحرير"} for x in fq.get("tarjih") or []]
     if tj: S.append({"h": "الترجيح", "p": tj})
-    dw = [{"t": "%s (%s%s): %s%s" % (x["who"], {"صريح": "اختيار صريح", "ظاهر": "ظاهر اختياره", "عرض": "عرض دون ترجيح صريح"}[x["kind"]], ("، " + x["d"]) if x.get("d") else "", x["t"], (" — «" + x["nass"] + "»") if x.get("nass") else ""), "c": x["c"]} for x in fq.get("dawah") or []]
-    if fq.get("dawah_diff"): dw.append({"t": fq["dawah_diff"]["t"], "c": fq["dawah_diff"]["c"]})
+    dw = [{"t": "%s (%s%s): %s%s" % (x["who"], {"صريح": "اختيار صريح", "ظاهر": "ظاهر اختياره", "عرض": "عرض دون ترجيح صريح"}[x["kind"]], ("، " + x["d"]) if x.get("d") else "", x["t"], (" — «" + x["nass"] + "»") if x.get("nass") else ""), "c": x["c"], "ty": "تحرير"} for x in fq.get("dawah") or []]
+    if fq.get("dawah_diff"): dw.append({"t": fq["dawah_diff"]["t"], "c": fq["dawah_diff"]["c"], "ty": "تحرير"})
     if dw: S.append({"h": "تقريرات مشايخ الدعوة السلفية واختياراتهم", "p": dw})
     return S
 

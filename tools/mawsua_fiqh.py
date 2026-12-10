@@ -605,20 +605,20 @@ def flatten(fq):
         if ps: S.append({"h": h, "p": ps})
     sec(SECS3[0], fq.get("tasw") or []); sec(SECS3[1], fq.get("hukm") or [])
     sec("الإجماع", [{"t": "%s [%s] — %s" % (x["t"], x["st"], "؛ ".join("%s (%s): «%s»" % (q["who"], q["f"] or "حكاية", q["nass"]) for q in x["naql"])) + ((" — " + x["khilaf"]["t"]) if x.get("khilaf") else ""),
-                     "c": sorted({g for q in x["naql"] for g in q["c"]} | set((x.get("khilaf") or {}).get("c") or []))} for x in fq.get("ijma") or []])
+                     "c": sorted({g for q in x["naql"] for g in q["c"]} | set((x.get("khilaf") or {}).get("c") or [])), "ty": "تحرير"} for x in fq.get("ijma") or []])
     ql = []
     for a in fq.get("aqwal") or []:
         md = "، ".join("%s (%s)" % (MDH[x["m"]], x["lvl"]) for x in a["mdh"])
         by = "، ".join("%s %s" % (x["kind"], x["who"]) for x in a["by"])
-        ql.append({"t": "%s: %s%s%s" % (a["n"], a["t"], (" — " + md) if md else "", ("؛ وهو " + by) if by else ""), "c": sorted(set(a["c"] + [g for x in a["mdh"] for g in x["c"]]))})
-    for x in fq.get("dakhil") or []: ql.append({"t": "الخلاف داخل مذهب %s: %s" % (MDH.get(x["m"], ""), x["t"]) if x["m"] else x["t"], "c": x["c"]})
+        ql.append({"t": "%s: %s%s%s" % (a["n"], a["t"].rstrip().rstrip("."), (" — " + md) if md else "", ("؛ وهو " + by) if by else ""), "c": sorted(set(a["c"] + [g for x in a["mdh"] for g in x["c"]])), "ty": "تلخيص"})
+    for x in fq.get("dakhil") or []: ql.append({"t": "الخلاف داخل مذهب %s: %s" % (MDH.get(x["m"], ""), x["t"]) if x["m"] else x["t"], "c": x["c"], "ty": "تلخيص"})
     sec(SECS3[2], ql)
-    sec(SECS3[3], [{"t": "%s — %s: %s%s" % (a["n"], d["ty"], d["t"], (" (" + d["takh"] + ")") if d.get("takh") else ""), "c": d["c"]} for a in fq.get("aqwal") or [] for d in a["adl"]])
-    sec(SECS3[4], [dict(p, t=a["n"] + ": " + p["t"]) for a in fq.get("aqwal") or [] for p in a["wajh"] + a["mun"]])
+    sec(SECS3[3], [{"t": "%s — %s: %s%s" % (a["n"], d["ty"], d["t"], (" (" + d["takh"] + ")") if d.get("takh") else ""), "c": d["c"], "ty": "تلخيص"} for a in fq.get("aqwal") or [] for d in a["adl"]])
+    sec(SECS3[4], [dict(p, t=a["n"] + ": " + p["t"], ty=("تلخيص" if p.get("ty") == "نقل" else (p.get("ty") if p.get("ty") in TY else "تحرير"))) for a in fq.get("aqwal") or [] for p in a["wajh"] + a["mun"]])
     sec(SECS3[5], fq.get("sabab") or [])
-    sec(SECS3[6], [{"t": "رجّح %s: %s — «%s»" % (x["who"], x["t"], x["nass"]), "c": x["c"]} for x in fq.get("tarjih") or []])
-    dw = [{"t": "%s (%s%s): %s%s" % (x["who"], {"صريح": "اختيار صريح", "ظاهر": "ظاهر اختياره", "عرض": "عرض للمسألة دون ترجيح صريح"}[x["kind"]], ("، " + x["d"]) if x.get("d") else "", x["t"], (" — «" + x["nass"] + "»") if x.get("nass") else ""), "c": x["c"]} for x in fq.get("dawah") or []]
-    if fq.get("dawah_diff"): dw.append({"t": fq["dawah_diff"]["t"], "c": fq["dawah_diff"]["c"]})
+    sec(SECS3[6], [{"t": "رجّح %s: %s — «%s»" % (x["who"], x["t"], x["nass"]), "c": x["c"], "ty": "تحرير"} for x in fq.get("tarjih") or []])
+    dw = [{"t": "%s (%s%s): %s%s" % (x["who"], {"صريح": "اختيار صريح", "ظاهر": "ظاهر اختياره", "عرض": "عرض للمسألة دون ترجيح صريح"}[x["kind"]], ("، " + x["d"]) if x.get("d") else "", x["t"], (" — «" + x["nass"] + "»") if x.get("nass") else ""), "c": x["c"], "ty": "تحرير"} for x in fq.get("dawah") or []]
+    if fq.get("dawah_diff"): dw.append({"t": fq["dawah_diff"]["t"], "c": fq["dawah_diff"]["c"], "ty": "تحرير"})
     sec(SECS3[7], dw)
     for x in fq.get("extra") or []: sec(x["h"], x["p"])
     return S
@@ -735,7 +735,7 @@ def build(e, tree, todo, boost=None, why="", P=None):
             src[tg] = s_
         mo = [{"b": h[1], "t": h[2], "a": h[3], "p": h[4], "tr": h[8]["tr"], "m": h[8]["m"], "v": h[8]["vol"]} for h in more if (h[1], h[4]) not in {(v["b"], v["p"]) for v in src.values()}][:16]
         ent = {"id": m["id"], "t": m["t"], "bab": b["t"], "fasl": f["t"], "lead": M.unname(r.get("lead", ""), [], keep=[h[3] for h in tags.values()]), "fq": fq, "s": S, "q": qs, "src": src, "more": mo,
-               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:8], "built": today(), "ok": 1, "auto": 1, "v": 3, "meth": P["meth"]}
+               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:8], "built": today(), "ok": 0, "auto": 1, "v": 3, "meth": P["meth"]}  # الاعتماد قبل النشر (طلب المدير الأحدث): مسودة حتى تعتمدها الإدارة من #/mawsua
         nb = sorted({h["b"] for h in src.values()} & set(boost or []))
         if nb: ent["upd"] = today(); ent["new"] = nb
         w = why or ("مصدر جديد" if nb else (("ترقية إلى منهج الموسوعة الفقهية المقارنة" if P["fiqh"] else "ترقية إلى المنهج العلمي الموسع") if old else "التحرير الأول"))
@@ -750,8 +750,8 @@ def build(e, tree, todo, boost=None, why="", P=None):
         else:
             ent["hist"] = hist(None, ent, w)
         M.jw(ep, ent)
-        m["e"] = 1; m["ok"] = 1; m["v"] = 3; m.pop("skip", None); m.pop("rev", None); done += 1
-        print("  ✓", m["t"], "— مواضع", len(src), "(أقسام %d، أقوال %d، مذاهب ثابتة %d، الدعوة %d)" % (len(S), len(fq["aqwal"]), len({x["m"] for a in fq["aqwal"] for x in a["mdh"] if x["v"]}), len(fq["dawah"])), flush=True)
+        m["e"] = 1; m["ok"] = 0; m["v"] = 3; m.pop("skip", None); m.pop("rev", None); done += 1
+        print("  ✓ مسودة:", m["t"], "— مواضع", len(src), "(أقسام %d، أقوال %d، مذاهب ثابتة %d، الدعوة %d)" % (len(S), len(fq["aqwal"]), len({x["m"] for a in fq["aqwal"] for x in a["mdh"] if x["v"]}), len(fq["dawah"])), flush=True)
         if nb or m.get("add") or not old: M.glog({"k": e[0], "id": m["id"], "t": m["t"], "do": "upd" if old else "new", "b": nb})
         M.jw(tp, tree)
     M.jw(tp, tree)
