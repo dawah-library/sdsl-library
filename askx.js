@@ -210,7 +210,7 @@ function quoteCheck(ans, pool) {
   return bad.length ? "\n\n> تنبيه توثيق: لم تُطابَق حرفيًّا في النصوص المسترجعة " + (bad.length === 1 ? "العبارة" : "العبارات") + ": " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ". تحقق منها في الكتاب قبل الاعتماد عليها." : "";
 }
 AI.viaServer = async function (o) {
-  let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
+  let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const XO = typeof ASKX !== "undefined" ? ASKX.take() : { att: [], body: {} };  // مرفقات السؤال الأخير وخيارات النموذج والمصادر والأسلوب
   XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL;  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة

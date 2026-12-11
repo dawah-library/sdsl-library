@@ -2976,3 +2976,16 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 
 .mwtoc{margin:12px 0;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 14px}.mwtoc summary{cursor:pointer;font-weight:700;color:var(--ac)}.mwtoc ol{margin:8px 0 2px;padding-inline-start:22px;line-height:2.1}.mwtoc a{text-decoration:none}
 .top .pshare{display:flex;align-items:center;justify-content:center;min-width:34px}
+
+/* ركن صياغة المنشورات (#/draft) */
+.drft{max-width:760px;margin:0 auto;padding:0 12px 30px}
+.drff{display:grid;gap:12px;margin:16px 0}
+.drff label{display:grid;gap:6px;font-weight:600}
+.drff input,.drff textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--sf);color:inherit}
+.drfc{border:1px solid var(--line);border-radius:14px;margin:14px 0;background:var(--sf)}
+.drfh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.drfh b{font-size:1.05rem}
+.drfh .mut{margin-inline-start:auto;font-size:.85rem}
+.drfb{padding:12px 14px;line-height:2}
+.drfrefs{margin:14px 0}
+.drfsrc{font-size:.85rem}
