@@ -440,7 +440,7 @@ const VIDS = (() => {
       chips.push(`<span class="vtchip">المقاس: <b>${t.asp}</b></span>`);
       chips.push(`<span class="vtchip">الصوت: <b>${t.type === "majlis" ? "صوت الكتاب الموجود — لا توليد" : ct === "ayah" ? "يُقرأ التمهيد فقط ولا تُتلى الآية" : "تلقائي ← Iapetus"}</b></span>`);
       if (txt) chips.push(`<span class="vtchip">حجم الخط: <b>${vtFit(txt.length)}</b> (${txt.length} حرفًا)</span>`);
-      if (slides.length > 1) chips.push(`<span class="vtchip">تقسيم: <b>${slides.length} شرائح</b> بحد ${lim} حرفًا للشريحة</span>`);
+      if (slides.length > 1) chips.push(`<span class="vtchip">تقسيم: <b>${slides.length} شرائح</b> بحد ${lim} حرفًا للشريحة — العزو يظهر مع كل شريحة</span>`);
       if (ct === "maqula" && !src) chips.push('<span class="vtchip" style="background:#fde8e8;color:#b42318">⚠ العزو إلزامي للمقولة</span>');
       if ((ct === "faida" || ct === "hadith") && !src) chips.push('<span class="vtchip" style="background:#fde8e8;color:#b42318">⚠ لا يُنشر اقتباس بلا مصدر</span>');
       if (ct === "ayah") chips.push('<span class="vtchip">نص الآية يُؤخذ من مصدر موثق عند التصيير</span>');
@@ -453,7 +453,7 @@ const VIDS = (() => {
       if (ct === "ayah") { L.push(`@آية ${tn}`, `- ${txt}`, `! ${src || "[السورة: الرقم]"}`, ""); }
       else if (ct === "tanbih") { L.push(`@نقاط ${tn}`, `> ${txt}`, ...txt.split(/[.!؟?\n]+/).map(x => x.trim()).filter(Boolean).map(x => "- " + x), src ? `! ${src}` : "", ""); }
       else { const slides = vtSlides(txt, t.split || 110);
-        slides.forEach((s2, i) => { L.push(`@اقتباس ${tn}`, `> ${s2}`, `- «${s2}»`); if (i === slides.length - 1) L.push(`! ${src || "أضف العزو هنا"}`); L.push(""); }); }
+        slides.forEach(s2 => { L.push(`@اقتباس ${tn}`, `> ${s2}`, `- «${s2}»`, `! ${src || "أضف العزو هنا"}`); L.push(""); }); }
       L.push("@دعوة", "> زوروا مكتبة الدعوة", "! dawahlibrary.org");
       return L.join("\n"); };
     el.addEventListener("input", e => { if (e.target.name && /^vt/.test(e.target.name)) adapt(); });
