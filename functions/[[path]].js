@@ -6,6 +6,7 @@ import { secure } from "./_lib/sec.js";
 import page from "../api/page.js";
 import sitemap from "../api/sitemap.js";
 import feed from "../api/feed.js";
+import privacy from "../api/privacy.js";
 
 const SCAN = /(?:\.(?:php|asp|aspx|jsp|cgi|env|ini|bak|sql)$|^\/(?:wp-|\.git|\.env|cgi-bin|xmlrpc))/i;
 const REDIR = [[/^\/author\/w73\/?$/, "/author/w53", 301], [/^\/book\/umda(?:\/.*)?$/, "/book/umdafiqh/1", 302]];
@@ -43,6 +44,7 @@ async function handle(ctx) {
   if (SCAN.test(p)) { const r = await ctx.env.ASSETS.fetch(new URL("/404.html", u)); return new Response(r.body, { status: 404, headers: r.headers }); }
   if (p === "/sitemap.xml") return run(sitemap, ctx, { url: "/api/sitemap", preload: ["data/catalog.json"], retry: true });
   if (p === "/feed.xml") return run(feed, ctx, { url: "/api/feed", preload: ["data/catalog.json"], retry: true });
+  if (p === "/privacy" || p === "/privacy.html") return run(privacy, ctx, { url: "/api/privacy", preload: ["privacy.html"], retry: true });
   if (/\.[a-z0-9]{2,5}$/i.test(p)) return ctx.next(); // ملف ثابت غير مستثنى صراحة
   const sub = p.replace(/^\/+/, "/");
   const r = await run(page, ctx, { url: "/api/page?__p=" + encodeURIComponent(sub) + (u.search ? "&" + u.search.slice(1) : ""), preload: ["index.html", "data/catalog.json", "data/covers.json", "data/og-ids.json", "data/og-sections.json"], retry: true });
