@@ -86,6 +86,7 @@ async function batch(req, res, who) {
   for (const f of files) {
     const p = String(f.path || "");
     if (p === "data/dev-requests.json" && who.role !== "admin" && !(who.teams || []).length) return res.status(403).json({ message: "طلبات المساعد التقني للمدير وحده." });
+    if (p === "data/audio/_queue.json" && !(who.role === "admin" && !who.partner)) return res.status(403).json({ message: "طلبات التحويل الصوتي للمالك وحده، بطلب مباشر منه (94763311)." });
     if (!ALLOWED.test("/contents/" + p) || !delegateOk(who, p) || /(^|\/)\.\.(\/|$)/.test(p) || (typeof f.text !== "string" && typeof f.b64 !== "string"))
       return res.status(400).json({ message: "مسار غير مسموح: " + p });
     const ft = typeof f.text === "string" ? f.text : b64t(f.b64), pg = await partnerGuard(who, p, ft) || await teamGuard(who, p, ft); if (pg) return res.status(403).json({ message: pg });
@@ -126,6 +127,7 @@ const handler = async (req, res) => {
     if (req.method === "PUT" && !delegateOk(who, path)) return res.status(403).json({ message: "صلاحيتك المفوَّضة لا تشمل هذا الملف." });
     // طلبات المساعد التقني (الوكيل البرمجي) يكتبها المدير وشركاؤه وحدهم
     if (req.method !== "GET" && /^\/contents\/data\/dev-requests\.json/.test(path) && who.role !== "admin" && !(who.role === "delegate" && (who.teams || []).length && req.method === "PUT")) return res.status(403).json({ message: "طلبات المساعد التقني للمدير وحده." });
+    if (req.method !== "GET" && /^\/contents\/data\/audio\/_queue\.json/.test(path) && !(who.role === "admin" && !who.partner)) return res.status(403).json({ message: "طلبات التحويل الصوتي للمالك وحده، بطلب مباشر منه (94763311)." });
     if (!["GET", "PUT", "DELETE"].includes(req.method)) return res.status(405).json({ message: "طريقة غير مسموحة." });
     // الحذف النهائي: للمدير الأصلي، ولمن منحه صلاحية «manage» في ملفات المحتوى التعليمي وحدها (نص الكتاب، والكراسة، والتشجير، والاختصار، والاختبار، والأسئلة، والتشكيل، والترجمة)
     if (req.method === "DELETE" && !(who.role === "admin" && !who.partner) && !((who.perms || []).includes("manage") && DEL_OK.test(cleanP(path)))) return res.status(403).json({ message: "الحذف النهائي للمدير ولمن يفوّضه بصلاحية إدارة المحتوى." });
