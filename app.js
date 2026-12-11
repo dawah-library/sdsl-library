@@ -296,8 +296,8 @@ const CITE={
    ${F.map(([n,v],i)=>`<div class="citef"><div class="row"><b>${n}</b><button class="btn s" data-cite="${i}">نسخ</button></div><pre dir="${/BibTeX|RIS/.test(n)?"ltr":"rtl"}">${esc(v)}</pre></div>`).join("")}`,
    ()=>{$("#sheetB").onclick=async e=>{const x=e.target.closest("[data-cite]");if(!x)return;try{await navigator.clipboard.writeText(F[+x.dataset.cite][1]);x.textContent="✓ نُسخ"}catch(err){x.textContent="تعذر النسخ"}}})}
 };
-const HLAY={D:null,NAMES:{start:"ابدأ من هنا",quote:"عبارات فضل العلم",study:"هدف اليوم",resume:"أكمل القراءة",cols:"المكتبات الرئيسة",stats:"المكتبة بالأرقام",ask:"اسأل المكتبة",newsec:"أقسام جديدة",services:"كل الأقسام والخدمات",sugg:"مختارات اليوم",news:"جديد المكتبة",topics:"أقسام الكتب بالموضوع"},
- DEF:[["start",1,0],["quote",1,0],["resume",1,0],["study",1,0],["cols",1,0],["stats",1,0],["ask",1,0],["news",1,0],["services",1,1],["newsec",1,1],["sugg",1,1],["topics",1,1]],
+const HLAY={D:null,NAMES:{start:"ابدأ من هنا",quote:"عبارات فضل العلم",study:"هدف اليوم",resume:"أكمل القراءة",dq:"سؤال اليوم",cols:"المكتبات الرئيسة",stats:"المكتبة بالأرقام",ask:"اسأل المكتبة",newsec:"أقسام جديدة",services:"كل الأقسام والخدمات",sugg:"مختارات اليوم",news:"جديد المكتبة",topics:"أقسام الكتب بالموضوع"},
+ DEF:[["start",1,0],["quote",1,0],["resume",1,0],["dq",1,0],["study",1,0],["cols",1,0],["stats",1,0],["ask",1,0],["news",1,0],["services",1,1],["newsec",1,1],["sugg",1,1],["topics",1,1]],
  async load(){if(this.D)return this.D;try{const r=await fetch("https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/data/layout.json?t="+Math.floor(Date.now()/300e3));this.D=r.ok?await r.json():null}catch(e){}
   if(!this.D){try{const r=await fetch("data/layout.json");this.D=r.ok?await r.json():{}}catch(e){this.D={}}}return this.D},
  list(){const h=(this.D&&this.D.home)||[],seen=new Set(h.map(x=>x.k)),m=this.DEF.filter(x=>!seen.has(x[0])).map(([k,show,fold])=>({k,show:!!show,fold:!!fold}));return m.filter(x=>x.k==="start").concat(h,m.filter(x=>x.k!=="start"))}, // «ابدأ من هنا» الجديد يتصدر حتى لو سبقه ترتيب محفوظ
@@ -321,6 +321,7 @@ const HX={DEF:[
  {k:"wkhome",sel:"#wkhome",t:"بطاقة كتاب الأسبوع"},
  {k:"study",sel:'[data-hs="study"]',t:"هدف اليوم"},
  {k:"resume",sel:'[data-hs="resume"]',t:"أكمل القراءة"},
+ {k:"dq",sel:'[data-hs="dq"]',t:"بطاقة سؤال اليوم"},
  {k:"sugg",sel:'[data-hs="sugg"]',t:"مختارات اليوم"},
  {k:"news",sel:'[data-hs="news"]',t:"قوائم جديد المكتبة"}],
  hid(){return S.hxhide||{}},
@@ -356,6 +357,7 @@ function vHome(){const arts=ARTS().sort((x,y)=>(y.date||"").localeCompare(x.date
  <form class="sbox gobox" data-form="quick"><input name="q" id="goq" type="search" autocomplete="off" placeholder="إلى أين تريد الذهاب؟" aria-label="إلى أين تريد أن تذهب؟"><button class="btn p">اذهب</button></form></section>${typeof PORTAL!=="undefined"?PORTAL.home():""}
  <div data-hs="start"> <nav class="doors" aria-label="ابدأ من هنا"><a href="#/library?c=dawah"><b>أقرأ</b><span>كتب مشايخ الدعوة بالنص والمصورة، والتراث المعتمد</span></a><a href="#/search"><b>أبحث في مسألة</b><span>في نصوص الكتب والمقالات والفتاوى، أو اسأل المكتبة</span></a><a href="#/paths"><b>أتعلم بمسار</b><span>مسارات علمية متدرجة، واختبارات، وحفظ المتون</span></a></nav></div>
  <div data-hs="quote"> <section id="hquote" class="hquote" hidden aria-live="polite"></section></div>
+ <div data-hs="dq"> ${(()=>{const F=FATWAS().filter(b=>!b.hidden&&!b.demo);if(!F.length)return "";const d=Math.floor(Date.now()/864e5),b=F.slice().sort((x,y)=>x.id<y.id?-1:1)[d%F.length];return `<section class="resume"><h2>سؤال اليوم</h2><div class="resl"><a class="bk ar" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}</b><span>${esc(A(b.authorId).name)}${b.date?" • "+fmtDate(b.date):""} • اقرأ الجواب ←</span></a></div></section>`})()}</div>
  <div data-hs="study"> <div id="studyhome"></div></div>
  <div data-hs="resume"> <div id="rdash"></div>${(()=>{const r=Object.entries(S.lastBy||{}).reverse().map(([id,p])=>[B(id),p]).filter(([b,p],i,a)=>b&&p>1&&a.findIndex(([c])=>c&&(c.set||c.id)===(b.set||b.id))===i).slice(0,4);return r.length?`<section class="resume"><h2>أكمل القراءة</h2><div class="resl">${r.map(([b,p])=>`<a class="bk" href="#/book/${b.id}/${p}"><b>${esc(b.setTitle?b.title:b.title)}</b><span>${esc(A(b.authorId).name)} • ${isArt(b)?"":"صفحة "+toAr(p)+(b.n?" من "+toAr(b.n):"")}</span>${b.n>1?`<i class="prog" style="--w:${Math.round(p/b.n*100)}%"></i>`:""}</a>`).join("")}</div></section>`:""})()}</div>
  <div data-hs="cols"> <div class="cols"><a class="col" href="#/library?c=dawah"><b>مكتبة الدعوة السلفية</b><span>كتب مشايخ الدعوة السلفية بمصر وكتب حزب النور</span></a>
