@@ -4,7 +4,8 @@
 - لا يُغيَّر حرف: يُقبل التشكيل فقط إذا طابق النصُّ بعد نزع الحركات النصَّ الأصلي بعد نزعها؛ وإلا بقي الأصل.
 - ما كان مشكولًا (نسبة الحركات إلى الحروف ≥ ٠٫٣) لا يُعاد.
 - الحالة: data/hadith/k/_tashkeel.json {"done": {"<كتاب>": [أرقام الأجزاء المكتملة]}, "n": المشكول, "upd"}.
-- المحرك: Gemini بمفاتيح المهام الكبيرة موزَّعة (gkeys.Pool). الحد: HT_MAX طلبًا في الجولة (٣٠٠)، وHT_MINUTES.
+- المحرك (94267749، ١١ ديسمبر): الإنتاج لـ CATT-EO المحلي المجاني، وTashkeel-v3 محركًا أول بديلًا لما تعذّر عليه؛ ولا إنتاج بـGemini إطلاقًا.
+  Gemini مراجعٌ ومصححٌ فقط من حصة التدقيق (gkeys "review") حيث تسمح الحصة؛ لا يُقبل منه إلا ما طابق حروف الأصل. الحد: HT_MAX طلب مراجعة في الجولة (٣٠٠)، وHT_MINUTES.
 - (تعديل ٢٨ نوفمبر بطلب المدير: «التشكيل كان للإسناد فقط لا لنص الحديث ومتنه») المتن أولًا: ما كان إسنادًا وحده
   («وحدثني… بمثله/بنحوه/بهذا الإسناد») يؤجَّل إلى ما بعد متون الكتب كلها (HT_ISNAD=1 يقدّمه)؛ والنص الذي لم يُقبل تشكيله مرتين
   لا يُعاد في كل جولة (كان يحبس المهمة في أجزاء مسلم نفسها فلا تبلغ بقية الكتب)؛ ومختارات القسم (الأربعون، رياض الصالحين،
@@ -18,7 +19,7 @@ import datetime, json, os, re, sys, time, urllib.request, urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE); K = os.path.join(ROOT, "data", "hadith", "k"); SP = os.path.join(K, "_tashkeel.json")
 from gkeys import keys as _gkeys, Pool as _Pool  # noqa: E402
-KEYS = _gkeys("bulk"); POOL = _Pool(KEYS); EXH = set()
+KEYS = _gkeys("review"); POOL = _Pool(KEYS); EXH = set()  # 94267749: لا مفاتيح للإنتاج؛ مفاتيح حصة التدقيق للمراجعة فقط
 # نماذج flash كلها (لكل نموذج حصة يومية مستقلة لكل مفتاح)، لا الخفيفة حفاظًا على دقة الإعراب
 MODELS = [m.strip() for m in os.environ.get("HT_MODELS", "gemini-3-flash-preview,gemini-flash-latest,gemini-3.5-flash,gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash").split(",") if m.strip()]
 STAT = {"req": 0, "ok": 0, "day": 0, "min": 0, "err": 0, "bad": 0}
@@ -30,6 +31,14 @@ PROMPT = """أنت عالم بالعربية والحديث متقن للنحو 
 - اضبط أواخر الكلمات بإعرابها وبنية الكلمات، وضع الشدة والتنوين، وأسماء الرواة والصحابة بضبطها المشهور.
 - لا تغيّر أي حرف ولا كلمة ولا علامة ترقيم ولا رقمًا، ولا تضف ولا تحذف شيئًا، ولا تصحح الإملاء؛ و«ﷺ» تبقى كما هي.
 أعد JSON بالمفاتيح نفسها: {{"المفتاح": "النص مشكولًا"}}
+
+{items}"""
+
+
+REVIEW_PROMPT = """أنت مدقق لغوي متقن للنحو والصرف. راجع تشكيل كل نص من نصوص الأحاديث الآتية وصحّح أخطاء الإعراب والضبط (أواخر الكلمات، الشدة، التنوين، ضبط أسماء الرواة والصحابة) تصحيحًا لغويًا فقط:
+- لا تغيّر أي حرف ولا كلمة ولا علامة ترقيم ولا رقمًا، ولا تضف ولا تحذف شيئًا؛ مهمتك الحركات فقط، و«ﷺ» تبقى كما هي.
+- إن كان تشكيل النص صحيحًا فأعده كما هو.
+أعد JSON بالمفاتيح نفسها: {{"المفتاح": "النص بعد مراجعة تشكيله"}}
 
 {items}"""
 
@@ -103,32 +112,59 @@ def gemini(prompt):
 
 
 def run(todo, apply):
-    """يرسل النصوص دفعات ويطبّق المقبول بـ apply(t, k, نص)؛ يعيد (المقبول، المرفوض) أو None إن نفدت الحصة قبل الإتمام."""
+    """يرسل النصوص دفعات ويطبّق المقبول بـ apply(t, k, نص)؛ يعيد (المقبول، المرفوض) أو None إن نفدت الحصة قبل الإتمام.
+    (94267749) الإنتاج: CATT-EO ثم Tashkeel-v3 بديلًا لما تعذّر — محركان محليان بلا حصة؛ المراجعة: Gemini من حصة التدقيق حيث تسمح،
+    ولا يُقبل من المراجعة إلا ما طابق حروف الأصل، وما تعذّرت مراجعته يُعتمد بمخرج المحرك المحلي."""
     ok = 0; bad = []; i = 0
     while i < len(todo):
         part, size = [], 0
         while i < len(todo) and len(part) < 16 and size < 4500:  # دفعات أصغر: الرد المشكول نحو ضعف النص، والطويل كان يُقطع
             part.append(todo[i]); size += len(head_tail(todo[i][2])[0]); i += 1
+        accepted = []  # (t, k, head, tail, vocalized_head)
+        rest = list(part)
         try:
-            import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني، توجيه المالك 56775911)؛ ما رُفض حرفيًّا أو تعذّر يُدرج في المرفوضات ولا يمضي إلى Gemini
+            import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني، توجيه المالك 56775911)
             if catt_engine.enabled():
                 hs = [head_tail(v)[0] for _, _, v in part]
                 co = catt_engine.diacritize_lines(hs)
                 if co is not None and len(co) == len(part):
                     rest = []
                     for (t, k, v), h, nv in zip(part, hs, co):
-                        tail = head_tail(v)[1]
                         if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
-                            apply(t, k, nv + tail); ok += 1; STAT["catt"] = STAT.get("catt", 0) + 1
+                            accepted.append((t, k, h, head_tail(v)[1], nv)); STAT["catt"] = STAT.get("catt", 0) + 1
                         else: rest.append((t, k, v))
-                    part = rest
-                    if not part:
-                        apply(None, None, None); continue
         except ImportError:
             pass
-        # لا إنتاج عبر Gemini (توجيه المالك 56775911، ٤ ديسمبر ٢٠٢٦): ما لم يقبله CATT يُدرج في المرفوضات للمراجعة البشرية
-        for t, k, v in part:
+        if rest:  # ما تعذّر على CATT: Tashkeel-v3 محركًا أول بديلًا (اعتماد المالك 62767314)
+            try:
+                import catt_engine
+                hs = [head_tail(v)[0] for _, _, v in rest]
+                vv = catt_engine.v3_lines(hs)
+                if vv is not None and len(vv) == len(rest):
+                    rest2 = []
+                    for (t, k, v), h, nv in zip(rest, hs, vv):
+                        if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
+                            accepted.append((t, k, h, head_tail(v)[1], nv)); STAT["v3"] = STAT.get("v3", 0) + 1
+                        else: rest2.append((t, k, v))
+                    rest = rest2
+            except ImportError:
+                pass
+        # لا إنتاج عبر Gemini (56775911 و94267749): ما لم يقبله المحركان المحليان يُدرج في المرفوضات للمراجعة البشرية
+        for t, k, v in rest:
             bad.append(t + ":" + k)
+        if accepted:
+            rev = None
+            if BUDGET[0] > 0 and time.time() < DEADLINE:  # مراجعة Gemini من حصة التدقيق حيث تسمح الحصة
+                items = {str(n): h for n, (_, _, h, _, _) in enumerate(accepted)}
+                r = gemini(REVIEW_PROMPT.replace("{items}", json.dumps(items, ensure_ascii=False)))
+                if isinstance(r, dict) and r: rev = r
+            for n, (t, k, h, tail, nv) in enumerate(accepted):
+                fin = nv
+                rr = rev.get(str(n)) if rev else None
+                if isinstance(rr, str) and skel(rr) == skel(h) and ratio(rr) >= 0.25:  # لا يُقبل من المراجعة إلا ما طابق حروف الأصل
+                    if rr != nv: STAT["corrected"] = STAT.get("corrected", 0) + 1
+                    fin = rr; STAT["reviewed"] = STAT.get("reviewed", 0) + 1
+                apply(t, k, fin + tail); ok += 1
         apply(None, None, None)  # حفظ بعد كل دفعة
     return ok, bad, True
 
@@ -219,7 +255,9 @@ def main():
         key = "done_mis" if phase == "mis" else "done_isn" if phase else "done"; S.setdefault(key, {})
         for b in ([b for n, b in mis_bs if n] if phase == "mis" else bs):
             if b not in LST: continue
-            n = (LST[b].get("n", 0) + 499) // 500; done = set(S[key].get(b, []))
+            nd = len([f for f in os.listdir(os.path.join(K, b)) if re.match(r"m\d+\.json$", f)]) if os.path.isdir(os.path.join(K, b)) else 0
+            n = max((LST[b].get("n", 0) + 499) // 500, nd)  # القائمة قد تتأخر عن الملفات الفعلية (abdrazzaq وابن حبان وابن ماجه ومسند الشافعي)؛ العد من الملفات
+            done = set(S[key].get(b, []))
             for c in range(n):
                 if c in done or not os.path.exists(os.path.join(K, b, "m%d.json" % c)): continue
                 r = chunk(b, c, S, isnad=phase is True, mis=phase == "mis")
@@ -230,6 +268,7 @@ def main():
     S["upd"] = str(datetime.date.today()); json.dump(S, open(SP, "w", encoding="utf-8"), ensure_ascii=False)
     full = sum(len(v) for v in S.get("done", {}).values()); tot = sum((x.get("n", 0) + 499) // 500 for x in LST.values())
     print("الطلبات %(req)d، مرفوض بحد اليوم أو غير متاح %(day)d، بحد الدقيقة %(min)d، أخطاء خادم %(err)d، ردود غير مكتملة %(bad)d" % STAT, flush=True)
+    print("إنتاج CATT-EO: %d، Tashkeel-v3 بديلًا: %d؛ مراجعة Gemini: %d (صحّح منها %d)" % (STAT.get("catt", 0), STAT.get("v3", 0), STAT.get("reviewed", 0), STAT.get("corrected", 0)), flush=True)
     msg = "✍️ <b>تشكيل أحاديث قسم الحديث</b>: شُكّل في هذه الجولة %d نصًّا (متون الأحاديث ومطالعها، والمختارات أولًا). الأجزاء المكتملة متونها %d من %d (كل جزء ٥٠٠ حديث)." % (S["n"] - start, full, tot)
     print(msg); open(os.path.join(ROOT, ".ht-report.txt"), "w", encoding="utf-8").write(msg)
 
