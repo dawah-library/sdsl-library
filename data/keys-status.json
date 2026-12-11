@@ -4,184 +4,185 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261208",
-  "ok": 317,
-  "rej": 430,
-  "rej_pct": 58,
+  "day": "20261211",
+  "ok": 45,
+  "rej": 11,
+  "rej_pct": 20,
   "models": [
    {
-    "n": "gemini-flash-lite-latest",
-    "ok": 176,
-    "rej": 1
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 51,
-    "rej": 76
+    "n": "gemini-flash-latest",
+    "ok": 35,
+    "rej": 9
    },
    {
     "n": "gemini-3-flash-preview",
-    "ok": 44,
-    "rej": 44
+    "ok": 4,
+    "rej": 0
    },
    {
-    "n": "gemini-flash-latest",
-    "ok": 0,
-    "rej": 83
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 0,
-    "rej": 79
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 13,
-    "rej": 61
+    "n": "gemini-3.6-flash",
+    "ok": 4,
+    "rej": 0
    },
    {
     "n": "gemini-3.8-flash",
-    "ok": 0,
-    "rej": 66
+    "ok": 1,
+    "rej": 1
    },
    {
-    "n": "gemini-3.5-flash-lite",
-    "ok": 20,
-    "rej": 0
-   },
-   {
-    "n": "m",
-    "ok": 0,
-    "rej": 20
-   },
-   {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 13,
-    "rej": 0
+    "n": "gemini-3.7-flash",
+    "ok": 1,
+    "rej": 1
    }
   ],
   "jobs": [
    {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 16,
+    "rej": 1
+   },
+   {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 317,
-    "rej": 405
+    "ok": 9,
+    "rej": 1
    },
    {
-    "n": "local",
-    "ok": 0,
-    "rej": 20
+    "n": "بطاقات التعريف بالكتب",
+    "ok": 6,
+    "rej": 2
    },
    {
-    "n": "رحلة شرح السنة",
-    "ok": 0,
-    "rej": 5
+    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
+    "ok": 1,
+    "rej": 4
+   },
+   {
+    "n": "تشكيل أحاديث قسم الحديث",
+    "ok": 4,
+    "rej": 0
+   },
+   {
+    "n": "تمارين الطلائع (إجابات مقترحة من الدروس)",
+    "ok": 3,
+    "rej": 1
+   },
+   {
+    "n": "تمييز المتن من الشرح في كتب الشروح",
+    "ok": 2,
+    "rej": 2
+   },
+   {
+    "n": "المسبار - اختبارات أقسام الموسوعات",
+    "ok": 4,
+    "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-08T18:09Z",
+ "at": "2026-12-11T07:32Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_2",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_3",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_4",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_5",
-   "status": "http503",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "http503",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_7",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_8",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_9",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_10",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_11",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_12",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_13",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_15",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "ok",
+   "status": "budget_blocked",
    "type": "AQ"
   }
  ],
- "working": 18
+ "working": 0,
+ "untested_budget": 20
 }
