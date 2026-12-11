@@ -1,8 +1,8 @@
 # ربط الكتب بمصورات طبعاتها
 
-## muqaddimasalah
-- muqaddimasalah ← https://files.turath.io/pdf/%D8%B9%D9%84%D9%88%D9%85%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AB/%D9%85%D9%82%D8%AF%D9%85%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD%20%D9%88%D9%85%D8%AD%D8%A7%D8%B3%D9%86%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%84%D8%A7%D8%AD%20-%20%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD%20-%20%D8%AA%20%D8%A8%D9%86%D8%AA%20%D8%A7%D9%84%D8%B4%D8%A7%D8%B7%D8%A6%20-%20%D8%B7%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B1%D9%81/48801.pdf (18 م.ب)
-## fatawasalah
-- fatawasalah ← https://files.turath.io/pdf/%D9%81%D9%82%D9%87%20%D8%B4%D8%A7%D9%81%D8%B9%D9%8A/%D9%81%D8%AA%D8%A7%D9%88%D9%89%20%D9%88%D9%85%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%AD%20%D9%88%D9%85%D8%B9%D9%87%20%D8%A3%D8%AF%D8%A8%20%D8%A7%D9%84%D9%85%D9%81%D8%AA%D9%8A%20%D9%88%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%81%D8%AA%D9%8A%20-%20%D8%AA%20%D9%82%D9%84%D8%B9%D8%AC%D9%8A%20-%20%D8%B7%20%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%201-2/16823.pdf (13 م.ب)
-## tarikhbaghdad
-- لم يُربط: مجلدات المكتبة مقسمة بالحجم لا بأجزاء المطبوع؛ يُعاد استيراده من تراث (TIO) ليُربط جزءًا جزءًا
+## kifayakhatib
+- kifayakhatib ← https://files.turath.io/pdf/waq15224/15224.pdf (12 م.ب)
+## faqihmutafaqqih
+- لم يُربط: عدد الملفات (3) لا يوافق المجلدات (1): famu0.pdf، famu1.pdf، famu2.pdf
+## iqtidailm
+- iqtidailm ← https://files.turath.io/pdf/emnbdalb/17864.pdf (1 م.ب)
