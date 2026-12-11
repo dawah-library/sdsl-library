@@ -40,8 +40,52 @@ function extractSalafvoice(html, url) {
   return { url, title: title.replace(/\s+/g, " "), author: author || "صوت السلف", date, category: crumbs.join(" › "), text, structured: true };
 }
 
+
+// النسخة الجديدة من صوت السلف (Next.js، ديسمبر 2026): كل صفحة تحمل JSON-LD منظمًا —
+// Article للمقالات (عنوان/كاتب/تاريخ/قسم) وQAPage للفتاوى (سؤال وجواب كاملان)، مع BreadcrumbList للمسار.
+function extractSVJsonLd(html) {
+  let art = null, qa = null, crumbs = [];
+  for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let arr; try { arr = JSON.parse(m[1]); } catch (e) { continue; }
+    for (const o of [].concat(arr || [])) {
+      if (!o || typeof o !== "object") continue;
+      if (o["@type"] === "Article") art = o;
+      else if (o["@type"] === "QAPage") qa = o;
+      else if (o["@type"] === "BreadcrumbList") crumbs = [].concat(o.itemListElement || []).map(x => x && x.name).filter(Boolean);
+    }
+  }
+  if (!art && !qa) return null;
+  const cleanName = s => String(s || "").replace(/\s+/g, " ").trim();
+  let title = "", author = "", date = "", text = "";
+  if (art) {
+    title = cleanName(art.headline || art.name);
+    const au = [].concat(art.author || [])[0];
+    author = cleanName(au && (typeof au === "string" ? au : au.name));
+    date = String(art.datePublished || "").slice(0, 10);
+    text = textOf(String(art.articleBody || ""));
+  } else {
+    const q = qa.mainEntity || {};
+    title = cleanName(q.name);
+    date = String(q.datePublished || q.dateCreated || "").slice(0, 10);
+    const qt = textOf(String(q.text || ""));
+    const at = textOf(String((q.acceptedAnswer || {}).text || ""));
+    text = (qt && qt !== title ? qt + "\n" : "") + at;
+  }
+  const pathCrumbs = crumbs.filter(n => {
+    const c = cleanName(n);
+    if (!c || c === "الرئيسية" || c === title) return false;
+    if (c.length >= 25 && title.includes(c.slice(0, 25))) return false;  // فتات يحمل عنوان المادة نفسها (صفحات السلاسل)
+    if (title.length >= 25 && c.includes(title.slice(0, 25))) return false;
+    return true;
+  });
+  const category = pathCrumbs.join(" › ") || (art && typeof art.articleSection === "string" ? art.articleSection : "");
+  return { title, author, date, category, text, qa: !!qa };
+}
+
 function extract(html, url) {
   if (html.includes("ContentPlaceHolder1_lblTitle")) { const r = extractSalafvoice(html, url); if (r && r.text.length > 0) return r; }
+  // JSON-LD قبل تعرية الوسوم (التعرية تحذف script)
+  const ld = /(^|\.)salafvoice\.com$/i.test((url.match(/https?:\/\/([^/]+)/i) || [])[1] || "") ? extractSVJsonLd(html) : null;
   html = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|noscript|svg|iframe|select|button)\b[\s\S]*?<\/\1>/gi, " ");
   const og = (html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i) || [])[1];
   const tt = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1];
@@ -93,7 +137,20 @@ function extract(html, url) {
   if (dm) date = `${dm[3]}-${String(MONTHS[dm[2]]).padStart(2, "0")}-${dm[1].padStart(2, "0")}`;
   else { const im = all.match(/(20\d\d)[-/](\d{1,2})[-/](\d{1,2})/); if (im) date = `${im[1]}-${im[2].padStart(2, "0")}-${im[3].padStart(2, "0")}`; }
   const cm = headText.match(/([^\n›»]{2,30})\s*[›»]\s*([^\n›»]{2,30})(?=\s|$)/);
-  const category = cm && arabic(cm[1]) >= 3 && arabic(cm[2]) >= 3 && !/الرئيسية/.test(cm[2]) ? (cm[1].trim() + " › " + cm[2].trim()) : "";
+  let category = cm && arabic(cm[1]) >= 3 && arabic(cm[2]) >= 3 && !/الرئيسية/.test(cm[2]) ? (cm[1].trim() + " › " + cm[2].trim()) : "";
+  // أولوية بيانات JSON-LD المنظمة في النسخة الجديدة من صوت السلف (تصلح القسم والكاتب وكشف الفتوى)
+  if (ld) {
+    if (ld.title) title = ld.title;
+    if (ld.author) author = ld.author;
+    if (ld.date) date = ld.date;
+    if (ld.category) category = ld.category;
+    if (ld.qa && ld.text.length >= 200) text = ld.text;
+    // تنظيف رأس النص المستخرج من صفحات Next.js: سطر بيانات المادة وأزرار المشاركة
+    let L = text.split("\n");
+    while (L.length && (L[0] === title || L[0] === author || /قراءة دقيقة|رقم المادة|حجم الخط|^واتساب\s|^استمع/.test(L[0]))) L.shift();
+    text = L.join("\n").trim();
+    return { url, title, author, date, category, text, qa: ld.qa };
+  }
   return { url, title, author, date, category, text };
 }
 
