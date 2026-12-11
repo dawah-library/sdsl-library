@@ -2,6 +2,23 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-yasserborhamy",
+   "k": "p39183307573975",
+   "u": "https://www.facebook.com/yasserborhamy/posts/pfbid0GZxhwZf5DXAaHxqv45mQs24LWxhxSFDMeVyg4XEJjnJFtbyin9SqyzJA4vKohV9cl",
+   "t": 1796938014,
+   "text": "قال النبي ﷺ: \"أَكثِروا الصَّلاةَ عليَّ يومَ الجمعةِ وليلةَ الجمعةِ فمن صلَّى عليَّ صلاةً صلَّى اللَّهُ عليْهِ عشرًا\" رواه البيهقي",
+   "at": "2026-12-11T02:45:19.123Z"
+  },
+  {
+   "src": "fb-rsaa2l",
+   "k": "p64556739178285",
+   "u": "https://www.facebook.com/Rsaa2l",
+   "t": 1796931274,
+   "text": "حياتك لما تبقى الصلاة رقم 1 فيها 💙💛\n\n#ارجع_صلي #حملة_عائد #رسايل",
+   "video": true,
+   "at": "2026-12-11T02:46:44.933Z"
+  },
+  {
    "src": "fb-abdalrahmansoliman568",
    "k": "p93121464193854",
    "u": "https://www.facebook.com/abdalrahman.soliman.568/posts/pfbid02NLubXvXh6XnpxpYr1eTFKqwj8sv4FHGJ1LG9P57Sf3tfWW8AMoZDAYRfF94ovnAvl",
@@ -16,6 +33,15 @@
    "t": 1796906003,
    "text": "شهر #رجب من الأشهر الحرم، فهو من الأزمنة الفاضلة.",
    "at": "2026-12-10T16:33:00.663Z"
+  },
+  {
+   "src": "fb-samhmhmdbsywny",
+   "k": "p30141279963052",
+   "u": "https://www.facebook.com/samh.mhmd.bsywny",
+   "t": 1796886984,
+   "text": "انتبهوا .. رجب بداية المسار \nم. سامح بسيوني\n\n#بصائر\n#سامح_بسيوني",
+   "video": true,
+   "at": "2026-12-11T02:46:01.657Z"
   },
   {
    "src": "fb-mohamadalazhary1",
@@ -2542,33 +2568,33 @@
  ],
  "st": {
   "fb-salafiacall": {
-   "at": "2026-12-09T16:23:47.726Z",
+   "at": "2026-12-11T02:45:01.929Z",
    "n": 0,
    "lastNew": "2026-11-26T10:14:36.161Z",
    "lastSeen": "2026-12-05T19:25:37.665Z",
    "wn": 0
   },
   "fb-yasserborhamy": {
-   "at": "2026-12-09T16:24:05.360Z",
+   "at": "2026-12-11T02:45:19.123Z",
    "n": 1,
-   "lastNew": "2026-12-09T16:24:05.360Z",
-   "lastSeen": "2026-12-09T16:24:05.360Z",
+   "lastNew": "2026-12-11T02:45:19.123Z",
+   "lastSeen": "2026-12-11T02:45:19.123Z",
    "wn": 0
   },
   "fb-100010404454280": {
-   "at": "2026-12-09T16:24:30.726Z",
+   "at": "2026-12-11T02:45:44.376Z",
    "n": 0,
    "wn": 0
   },
   "fb-samhmhmdbsywny": {
-   "at": "2026-12-09T16:24:47.926Z",
+   "at": "2026-12-11T02:46:01.657Z",
    "n": 1,
-   "lastNew": "2026-12-09T16:24:47.926Z",
-   "lastSeen": "2026-12-09T16:24:47.926Z",
+   "lastNew": "2026-12-11T02:46:01.657Z",
+   "lastSeen": "2026-12-11T02:46:01.657Z",
    "wn": 0
   },
   "fb-ywnsmkhywn152345": {
-   "at": "2026-12-09T16:25:14.019Z",
+   "at": "2026-12-11T02:46:27.684Z",
    "n": 0,
    "wn": 0
   },
@@ -2828,10 +2854,10 @@
   },
   "fb-rsaa2l": {
    "wn": 0,
-   "at": "2026-12-09T16:25:31.190Z",
+   "at": "2026-12-11T02:46:44.933Z",
    "n": 1,
-   "lastNew": "2026-12-09T16:25:31.190Z",
-   "lastSeen": "2026-12-09T16:25:31.190Z"
+   "lastNew": "2026-12-11T02:46:44.933Z",
+   "lastSeen": "2026-12-11T02:46:44.933Z"
   },
   "fb-mohamedismailabugamil": {
    "wn": 0,
@@ -2877,6 +2903,6 @@
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy"
  ],
- "lastRun": "2026-12-11T00:59:44.637Z",
- "lastAdded": 0
+ "lastRun": "2026-12-11T02:46:56.992Z",
+ "lastAdded": 3
 }
