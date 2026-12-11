@@ -40,7 +40,7 @@ by = {}
 rej = 0
 for x in Q['items']:
     if x.get('st') == 'pending' and is_junk(x.get('t')): x['st'] = 'rejected'; x['why'] = 'صفحة ملاحية/قانونية لا مادة علمية'; rej += 1; continue
-    if auto.get(x.get('src')) and x.get('st') == 'pending' and x['id'] not in have and len(x.get('text', '')) >= 300:
+    if auto.get(x.get('src')) and x.get('st') == 'pending' and x['id'] not in have and (len(x.get('text', '')) >= 300 or (auto[x['src']].get('lic') == 'link' and x.get('t') and x.get('u'))):
         by.setdefault(x['src'], []).append(x)
 order = []
 for i in range(PER_SRC):
@@ -49,17 +49,20 @@ for i in range(PER_SRC):
 for x in order:
     s = auto.get(x.get('src'))
     text = x.get('text', '')
-    if len(text) < 300: continue
+    link_only = s.get('lic') == 'link'
+    if len(text) < 300 and not link_only: continue
     aid = author(clean_author(x.get('author')) or s['name'])
     g = x['d'][:7] if re.match(r'\d{4}-\d{2}', x.get('d') or '') else 'undated'
     if g not in groups: groups[g] = load(D('articles', g + '.json'), {})
-    full = s.get('lic') != 'link'  # النشر كاملًا مع بيان المصدر ورابطه (قرار المدير ٣١ أكتوبر)، أو ملخصًا ورابطًا
-    pages = split_pages(text) if full else [text[:900] + '…\n\n[النص كاملًا في مصدره الأصلي]']
-    body = '\n'.join(pages)
-    groups[g][x['id']] = {'pages': pages}
+    full = not link_only  # النشر كاملًا مع بيان المصدر ورابطه (قرار المدير ٣١ أكتوبر)؛ ومصدر lic=link يُنشر عنوانًا وبيانات ورابطًا فقط بلا أي مقطع نصي
+    body = ''
+    if full:
+        pages = split_pages(text); body = '\n'.join(pages)
+        groups[g][x['id']] = {'pages': pages}
     item = {'id': x['id'], 't': x['t'], 'a': aid, 'tp': topic(x['t'] + ' ' + text[:400], x.get('src', '')), 'c': x.get('srcName', ''), 'd': x.get('d', ''), 'u': x['u'], 'f': g,
-            'n': len(body), 'ad': datetime.date.today().isoformat(), 'src': x['src'], 'col': 'ithra', 'sum': text[:400], 'ik': kind(x)}
-    if not full: item['lic'] = 'link'
+            'n': len(body), 'ad': datetime.date.today().isoformat(), 'src': x['src'], 'col': 'ithra', 'ik': kind(x)}
+    if full: item['sum'] = text[:400]
+    else: item['lic'] = 'link'
     idx['items'].append(item); x['st'] = 'approved'; x['aid'] = aid; x.pop('text', None); n += 1
 for g, o in groups.items(): json.dump(o, open(D('articles', g + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 if n:
