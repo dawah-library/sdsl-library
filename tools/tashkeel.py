@@ -359,7 +359,7 @@ def main():
     # كتب الدعوة تُشكَّل تلقائيًا، والطابور يقدّم بعضها على بعض؛ ومع TK_ALLOW_ALL=1 (توجيه 94257088) يغطي التلقائي كل الأقسام بترتيب ready_books
     auto = [i for i, b in books.items() if (os.environ.get("TK_ALLOW_ALL", "0") == "1" or b.get("col") == "dawah" or b.get("upl")) and i not in pri]
     order = [i for i in (only or pri) if i in books] + ([] if only else auto)
-    if not GKEYS and not GHM:
+    if not GKEYS and not GHM and not _catt_on():  # 94267749: لا إنتاج بـGemini إطلاقًا؛ CATT-EO يكفي محركًا بلا مفاتيح، وGemini مراجع فقط حين تتوفر مفاتيحه
         log("لا محرك متاح")
         return
     budget = MAX_PAGES
