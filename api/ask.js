@@ -264,7 +264,7 @@ module.exports = async (req, res) => {
   const t0 = Date.now();
   const ENG = cfg.engines || {}, engine = allowed(cfg, "models", prof, "ask_models") && ["claude", "gemini", "groq"].includes(body.engine) && ENG[body.engine] !== false ? body.engine : (ENG[cfg.defaultEngine] !== false && cfg.defaultEngine !== "auto" ? cfg.defaultEngine : "auto");
   const mode = S.MODES[body.mode] ? body.mode : "ask", col = String(body.col || "").split(",").filter(c => ["dawah", "turath", "ithra"].includes(c)).join(","), bookId = typeof body.bookId === "string" ? body.bookId.slice(0, 80) : "";
-  const deep = ["research", "compare", "gather", "summarize", "plan", "quiz"].includes(mode);
+  const deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(mode);
   let system = S.SYSTEM + "\n\nالمهمة: " + S.MODES[mode] +
     (col ? "\nنطاق البحث: " + col.split(",").map(c => ({ dawah: "مكتبة الدعوة السلفية كاملة (كتب مشايخ الدعوة السلفية بمصر ومقالاتهم وفتاواهم)", turath: "المكتبة العامة", ithra: "المصادر الإثرائية" })[c]).join("، و") + " فقط." : "") +
     (bookId ? "\nنطاق البحث: كتاب واحد معرفه " + bookId + "." : "") +

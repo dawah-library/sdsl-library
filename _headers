@@ -85,6 +85,9 @@
 /docx.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/draft.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /ds.css
   Cache-Control: public, max-age=60, must-revalidate
 
