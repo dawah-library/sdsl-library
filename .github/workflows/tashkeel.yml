@@ -89,13 +89,8 @@ jobs:
       - name: الحفظ
         if: always()
         run: |
-          git config user.name "sdsl-bot"
-          git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/tashkeel data/gemini-budget.json
-          git status --porcelain | head -20
-          git diff --cached --quiet && exit 0
-          git commit -qm "تشكيل الكتب: جولة $(date -u +%F)"
-          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          git status --porcelain | head -30
+          bash tools/git-save.sh "تشكيل الكتب: جولة $(date -u +%F)" data/tashkeel data/gemini-budget.json
       - name: إشعار الإدارة
         if: always()
         run: |
