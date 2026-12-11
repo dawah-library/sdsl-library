@@ -42,4 +42,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/keys-status.json
-          git diff --cached --quiet || { git commit -m "حالة مفاتيح Gemini"; for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 5; done; }
+          git diff --cached --quiet || { git commit -m "حالة مفاتيح Gemini"; ok=; for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "::error::فشل دفع keys-status.json بعد ثلاث محاولات"; exit 1; }; }
