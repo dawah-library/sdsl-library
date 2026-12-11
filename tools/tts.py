@@ -625,12 +625,16 @@ async def tts_book(item, lst):
     if not sh or not b:
         REPORT.append("%s: الكتاب غير موجود" % bid)
         return True
-    voice = item.get("voice") or VOICE
     rate = item.get("rate") or "-5%"
     tag = "audio-" + bid
     mp = os.path.join(AUD, bid + ".json")
-    man = jload(mp, {"id": bid, "v": voice, "rel": tag, "pages": {}, "rec": []})
-    if not item.get("voice") and man.get("pages") and man.get("v"): voice = man["v"]  # كتاب بدأ بصوت يكمل به فلا تختلط الأصوات
+    man = jload(mp, {"id": bid, "v": "", "rel": tag, "pages": {}, "rec": []})
+    # قرار المالك 94760417: لا تسجيل بالصوت الافتراضي إطلاقًا. الصوت هو ما اختير صراحة في الطلب،
+    # أو صوت الكتاب الثابت من تسجيل سابق له صفحات منجزة؛ وما عداه يبقى الطلب معلقًا بلا حذف ولا تعيين آلي.
+    voice = item.get("voice") or (man.get("v") if man.get("pages") else "") or ""
+    if not voice:
+        REPORT.append("%s «%s»: بلا صوت مختار صراحة — يبقى الطلب معلقًا بلا تسجيل (لا صوت افتراضي، 94760417)" % (bid, b.get("setTitle") or b["title"]))
+        return False
     if man.get("v") != voice and item.get("force"):
         man["pages"] = {}
     man["v"] = voice
@@ -858,7 +862,7 @@ async def main():
             VV = {v[0] for v in jload(os.path.join(AUD, "_voices.json"), {}).get("gemini", [])}
             if not vsel.startswith("gemini:") or vsel.split(":", 1)[1] not in VV: vsel = ""  # لا صوت خارج بنك الأصوات المعتمد
         items = [dict({"id": x}, **({"voice": vsel} if vsel else {})) for x in only] + [i for i in items if i["id"] not in only]
-    if os.environ.get("TTS_AUTO") == "1" and not only:  # التحويل التلقائي (قرار المدير ٣١ أكتوبر): كتب مكتبة الدعوة أولًا، الأقصر فالأطول، ثم المختار من المكتبة العامة
+    if False and os.environ.get("TTS_AUTO") == "1" and not only:  # ملغى بقرار المالك 94763311: التحويل الجديد بطلب مباشر من المالك فقط، لا إضافة تلقائية
         cat = catalog(); have = {i["id"] for i in items}
         pick = set(jload(os.path.join(AUD, "_auto.json"), {}).get("turath") or [])
         skip = set(jload(os.path.join(AUD, "_settings.json"), {}).get("skip") or [])
@@ -878,9 +882,6 @@ async def main():
         chosen = {i.get("id") for i in q.get("items", [])} | set(only)
         items = [i for i in items if i.get("id") in ONLY or i.get("id") in chosen or i.get("del")]
         cb = {b["id"]: b for b in catalog()["books"]}
-        for k in ONLY:  # يُسجَّل بعد اكتمال تدقيق نصه فقط (لا يُسجَّل نص لم يُراجَع على الصور)
-            ready = not (cb.get(k, {}).get("ocr") and (cb[k].get("unrev") or cb[k].get("lite")))
-            if ready and not any(i.get("id") == k for i in items): items.append({"id": k, "voice": (lst.get(k) or {}).get("v")})
         items = [i for i in items if i.get("del") or i.get("now") or not (cb.get(i["id"], {}).get("ocr") and (cb[i["id"]].get("unrev") or cb[i["id"]].get("lite")))]  # now=1: بطلب المدير دون انتظار التدقيق
     # كل ما يُطلب تحويله صوتيًّا (كتابًا أو مقالًا، من أي قسم) يُجهَّز أولًا: تدقيق النص على الصور، ثم التشكيل، ثم التسجيل (طلب المدير ١٤ نوفمبر)
     cbk = {b["id"]: b for b in catalog()["books"]}
