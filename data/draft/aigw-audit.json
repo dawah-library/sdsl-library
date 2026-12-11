@@ -16,6 +16,58 @@
     "cf|@cf/google/gemma-4-26b-a4b-it|200": 30,
     "groq|qwen/qwen3.8-27b|200": 30
    }
+  },
+  {
+   "at": "2026-12-11",
+   "sample": 30,
+   "same": 0,
+   "diff": 0,
+   "flag": 24,
+   "fail": 6,
+   "agree_pct": 0.0,
+   "pulled": [
+    "bulugh-3",
+    "bulugh-91",
+    "bulugh-158",
+    "bulugh-86",
+    "bulugh-169",
+    "bulugh-8",
+    "bulugh-108",
+    "bulugh-198",
+    "arbain-22",
+    "bulugh-49",
+    "arbain-16",
+    "bulugh-175",
+    "bulugh-15",
+    "bulugh-193",
+    "bulugh-54",
+    "bulugh-149",
+    "bulugh-52",
+    "bulugh-92",
+    "bulugh-81",
+    "bulugh-207",
+    "bulugh-140",
+    "bulugh-155",
+    "bulugh-99",
+    "bulugh-9"
+   ],
+   "usage": {
+    "cf|@cf/google/gemma-4-26b-a4b-it|429": 1,
+    "groq|qwen/qwen3.8-27b|200": 24,
+    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
+    "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
+    "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 47,
+    "groq|openai/gpt-oss-120b|200": 11,
+    "cf|@cf/openai/gpt-oss-120b|429": 1,
+    "gh|openai/gpt-4o-mini|nokey": 23,
+    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 23,
+    "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 17,
+    "cf|@cf/openai/gpt-oss-120b|skipped": 22,
+    "groq|openai/gpt-oss-120b|429": 1,
+    "groq|openai/gpt-oss-120b|skipped": 12,
+    "groq|qwen/qwen3.8-27b|429": 1,
+    "groq|qwen/qwen3.8-27b|skipped": 5
+   }
   }
  ]
 }
