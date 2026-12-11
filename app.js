@@ -1090,8 +1090,8 @@ const GH={repo:CFG.repo||"dawah-library/sdsl-library",branch:CFG.branch||"main",
    const c=await j("/git/commits",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg+part,tree:t.sha,parents:[ref.object.sha]})});
    await this.api("/git/refs/heads/"+this.branch,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({sha:c.sha})})}},
  // يعدّل ملف JSON بأمان: يقرأ آخر نسخة ثم يطبق التعديل ثم يحفظ، ويعيد المحاولة عند التعارض
- async editJSON(path,fn,msg,compact){for(let t=0;t<3;t++){let cur;try{cur=await this.get(path)}catch(e){cur={sha:null,text:"null"}}
-   const obj=fn(JSON.parse(cur.text));try{return await this.put(path,JSON.stringify(obj,null,compact?0:1),msg,cur.sha||null)}catch(e){if(!/تعارض/.test(e.message)||t===2)throw e}}}};
+ async editJSON(path,fn,msg,compact){const ind=typeof compact==="number"?compact:(compact?0:1);for(let t=0;t<3;t++){let cur;try{cur=await this.get(path)}catch(e){cur={sha:null,text:"null"}}
+   const obj=fn(JSON.parse(cur.text));try{return await this.put(path,JSON.stringify(obj,null,ind),msg,cur.sha||null)}catch(e){if(!/تعارض/.test(e.message)||t===2)throw e}}}};
 async function ghSaveBook(meta,pages,toc){const sh={id:meta.id,pages,toc:toc||[]};const s=JSON.stringify(sh);meta.n=pages.length;meta.size=s.length;meta.added=meta.added||today();
  await GH.put("data/books/"+meta.id+".json",s,"إضافة: "+meta.title);
  await GH.editJSON("data/catalog.json",c=>{c.books=c.books.filter(b=>b.id!==meta.id);if(meta.cont&&!meta.set)volCont(c,meta.cont,meta,meta.contVol);delete meta.contVol;c.books.push(meta);c.version=Date.now();return c},"فهرس: "+meta.title,true);

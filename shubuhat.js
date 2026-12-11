@@ -22,8 +22,8 @@ const SHB = (() => {
     }
     const rel = (x.related || []).map(id => byId[id]).filter(Boolean);
     let nnC = 2; const hasN = Array.isArray(x.narr) && x.narr.length, mode = hasN && (() => { try { return localStorage.getItem("shbmode"); } catch (er) { return ""; } })() === "narr" ? "narr" : "str";
-    return mk(`<article class="shbk" data-mode="${mode}"><header class="shv"><div class="shr"><a href="#/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</div><div class="shr0">${+x.num > 0 ? `<span class="shnum">بطاقة ${toAr(+x.num)}</span>` : ""}الشبهة</div><h1>«${esc(x.q)}»</h1>${x.claim ? `<p class="shcl">${esc(x.claim)}</p>` : ""}${x.circ ? `<p class="shcir"><b>ملابسات الشبهة:</b> ${esc(x.circ)}</p>` : ""}<div class="shh">${(x.chips || x.ax || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="chip rev">قيد المراجعة على الصوت</span>' : ""}${d.beta ? '<span class="chip beta">نسخة تجريبية قيد التحسين</span>' : ""}</div></header>
-    ${FZ.html()}<div class="shs"><button type="button" class="btn s" data-shb="copy" data-id="${esc(x.id)}">نسخ الشبهة وردّها</button><button type="button" class="btn s" data-shb="share" data-id="${esc(x.id)}">مشاركة</button></div>
+    return mk(`<article class="shbk" data-mode="${mode}"><header class="shv"><div class="shr"><a href="#/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</div><div class="shr0">${+x.num > 0 ? `<span class="shnum">بطاقة ${toAr(+x.num)}</span>` : ""}الشبهة</div><h1>«${esc(x.q)}»</h1>${x.claim ? `<p class="shcl">${esc(x.claim)}</p>` : ""}${x.circ ? `<p class="shcir"><b>ملابسات الشبهة:</b> ${esc(x.circ)}</p>` : ""}<div class="shh">${(x.chips || x.ax || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="chip rev">قيد المراجعة على الصوت</span>' : ""}${x.hidden ? '<span class="chip rev">محجوبة عن الزوار</span>' : ""}${d.beta ? '<span class="chip beta">نسخة تجريبية قيد التحسين</span>' : ""}</div></header>
+    ${FZ.html()}<div class="shs"><button type="button" class="btn s" data-shb="copy" data-id="${esc(x.id)}">نسخ الشبهة وردّها</button><button type="button" class="btn s" data-shb="share" data-id="${esc(x.id)}">مشاركة</button>${canEdit() ? `<button type="button" class="btn s" data-shbe="edit" data-id="${esc(x.id)}">تحرير</button>` : ""}</div>
     ${hasN ? `<div class="shmode" role="group" aria-label="نمط العرض"><button type="button" data-shb="mode" data-m="str" aria-pressed="${mode === "str"}">العرض المنظَّم</button><button type="button" data-shb="mode" data-m="narr" aria-pressed="${mode === "narr"}">العرض السردي</button></div>` : ""}
     <div class="shstr">
     <section class="shq"><div class="shql"><span class="shn">${toAr(1)}</span>⚡ الرد الموجز</div><p>${esc(x.brief)}</p></section>
@@ -99,20 +99,20 @@ const SHB = (() => {
   async function show(q, id) {
     css(); const d = await load(); if (d) window.__shbItems = d.items;
     if (!d) return view(`<h2>شبهات وردود</h2><p class="mut">تعذر تحميل القسم. أعد المحاولة.</p>`);
-    if (id) { const x = d.items.find(i => i.id === decodeURIComponent(id)); if (!x) return view(`<h2>شبهات وردود</h2><p class="mut">لم نجد البطاقة.</p><p><a class="btn" href="#/shubuhat">كل البطاقات</a></p>`); const rv = view(card(x, d, Object.fromEntries(d.items.map(i => [i.id, i])))); stdFill(x.id); return rv; }
+    if (id) { let x = d.items.find(i => i.id === decodeURIComponent(id)); if (x && x.hidden && !canEdit()) x = null; if (!x) return view(`<h2>شبهات وردود</h2><p class="mut">لم نجد البطاقة.</p><p><a class="btn" href="#/shubuhat">كل البطاقات</a></p>`); const rv = view(card(x, d, Object.fromEntries(d.items.map(i => [i.id, i])))); stdFill(x.id); return rv; }
     const ax = q.ax || "", cn = q.c || "", corners = d.corners || [], axes = [...new Set(d.items.flatMap(x => x.ax))];
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
     const nz = t => String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
-    const base = d.items.filter(x => (!ax || x.ax.includes(ax)) && (!cn || x.corner === cn));
+    const base = d.items.filter(x => (canEdit() || !x.hidden) && (!ax || x.ax.includes(ax)) && (!cn || x.corner === cn));
     const href = (o) => { const p = Object.assign({}, { c: cn, ax }, o), u = Object.entries(p).filter(e => e[1]).map(e => e[0] + "=" + encodeURIComponent(e[1])).join("&"); return "#/shubuhat" + (u ? "?" + u : ""); };
-    const cardH = x => `<article class="shb-c"><div>${x.ax.map(a => `<span class="shb-ax">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="shb-ax" style="background:#b4530922;color:#b45309">قيد المراجعة على الصوت</span>' : ""}</div><h3><a href="#/shubuhat/${esc(x.id)}" style="color:inherit;text-decoration:none">${+x.num > 0 ? `<span class="shnum">بطاقة ${toAr(+x.num)}</span> ` : ""}${esc(x.q)}</a></h3><p><b>الرد المختصر:</b> ${esc(nb(x.brief))}</p>
+    const cardH = x => `<article class="shb-c"><div>${x.ax.map(a => `<span class="shb-ax">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="shb-ax" style="background:#b4530922;color:#b45309">قيد المراجعة على الصوت</span>' : ""}${x.hidden && canEdit() ? '<span class="shb-ax" style="background:#7f1d1d22;color:#7f1d1d">محجوبة عن الزوار</span>' : ""}</div><h3><a href="#/shubuhat/${esc(x.id)}" style="color:inherit;text-decoration:none">${+x.num > 0 ? `<span class="shnum">بطاقة ${toAr(+x.num)}</span> ` : ""}${esc(x.q)}</a></h3><p><b>الرد المختصر:</b> ${esc(nb(x.brief))}</p>
       <div class="shb-l"><a class="btn p s" href="#/shubuhat/${esc(x.id)}">افتح البطاقة</a>${x.detail ? `<a class="btn s" href="#/book/${esc(x.detail)}/1">الجواب المنشور</a>` : ""}${(x.confirm || []).length ? "<span>روابط تأكيدية:</span>" + x.confirm.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(" • ") : ""}</div>${x.refs && x.refs.length ? `<details class="shb-r"><summary>ثبت المراجع</summary><ol>${x.refs.map(r => `<li>${esc(r)}</li>`).join("")}</ol></details>` : ""}</article>`;
     const PG = 12, nb = t => String(t || "").replace(/\s*\((?:من نص الجواب|من المصدر):[^)]*\)/g, "");
     const html = view(`<div class="shb-cover"><img src="assets/shubuhat-cover-1200.webp" srcset="assets/shubuhat-cover-640.webp 640w, assets/shubuhat-cover-1200.webp 1200w" sizes="(max-width:700px) 100vw, 760px" width="1200" height="300" alt="" decoding="async" fetchpriority="high"></div>${d.beta ? '<span class="shb-beta">نسخة تجريبية قيد التحسين</span>' : ""}<h2>${esc(d.title)}</h2><p>${esc(d.lead)}</p>
     ${introH(d)}
     ${corners.length ? `<div class="shb-f shb-cn"><a class="btn s${cn ? "" : " p"}" href="${href({ c: "" })}">كل الأركان</a>${corners.map(c => `<a class="btn s${cn === c.id ? " p" : ""}" href="${href({ c: c.id })}">${esc(c.t)}</a>`).join("")}</div>` : ""}
     <div class="shb-f"><a class="btn s${ax ? "" : " p"}" href="${href({ ax: "" })}">الكل (${toAr(d.items.filter(x => !cn || x.corner === cn).length)})</a>${axes.map(a => `<a class="btn s${ax === a ? " p" : ""}" href="${href({ ax: a })}">${esc(a)}</a>`).join("")}</div>
-    ${FZ.html()}<div class="shb-s"><input id="shbq" type="search" placeholder="ابحث في الشبهات والردود" aria-label="ابحث في الشبهات والردود" autocomplete="off"><span id="shbn" class="mut"></span></div>
+    ${FZ.html()}<div class="shb-s"><input id="shbq" type="search" placeholder="ابحث في الشبهات والردود" aria-label="ابحث في الشبهات والردود" autocomplete="off"><span id="shbn" class="mut"></span>${canEdit() ? ' <button type="button" class="btn s" data-shbe="new">＋ بطاقة جديدة</button>' : ""}</div>
     <div class="shb-g" id="shbg"></div><div class="shb-more"><button type="button" class="btn s" id="shbm" hidden>عرض المزيد</button></div><div class="card" style="margin-top:18px"><b>ضع سؤالًا أو شبهة</b>
     <p class="mut">اكتب ما ورد إليك من شبهة على الدعوة السلفية ككيان ورموزها، أو على المنهج السلفي، أو على التشريع والدين عمومًا؛ تصل إلى فريق القسم وتُدرس للرد عليها، ولا تُعرض للزائرين.</p>
     <form data-form="shbask"><input name="hp" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true"><textarea name="t" rows="3" required maxlength="2000" data-voice placeholder="اكتب الشبهة أو السؤال هنا — يمكن إملاؤه صوتيًا بزر 🎤"></textarea><div class="row" style="margin-top:8px"><button class="btn p">أرسل</button><span id="shbaskst" class="mut"></span></div></form></div>`);
@@ -135,5 +135,133 @@ const SHB = (() => {
       f.reset(); if (st) st.textContent = "✓ وصلت إلى فريق القسم؛ تُدرس للرد عليها بإذن الله.";
     } catch (x) { if (st) st.textContent = "تعذّر الإرسال؛ أعد المحاولة لاحقًا."; }
   }, true);
+  /* ===== محرر البطاقات اليدوي (إدارة فقط) — قرار المالك 94351992؛ تنسيق مع قائد المكتبة ===== */
+  const canEdit = () => { try { return (typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff()); } catch (e) { return false; } };
+  const edCss = () => { if (document.getElementById("shb-edcss")) return; const s = document.createElement("style"); s.id = "shb-edcss";
+    s.textContent = ".shb-em{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}" +
+      ".shb-ep{background:var(--card,#fff);color:inherit;border-radius:14px;max-width:820px;width:100%;padding:18px 18px 12px;box-shadow:0 12px 40px #0004}" +
+      ".shb-ep h3{margin:0 0 4px}.shb-ep fieldset{border:1px solid #94a3b855;border-radius:10px;margin:10px 0;padding:10px 12px}" +
+      ".shb-ep legend{font-weight:700;padding:0 6px}.shb-ep label{display:block;font-size:.9rem;margin:8px 0 3px;font-weight:600}" +
+      ".shb-ep input[type=text],.shb-ep textarea,.shb-ep select{width:100%;box-sizing:border-box;border:1px solid #94a3b866;border-radius:8px;padding:7px 9px;font:inherit;background:transparent;color:inherit}" +
+      ".shb-ep textarea{resize:vertical}.shb-ep .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}" +
+      ".shb-ep .rw>*{flex:1 1 120px}.shb-ep .rw>input[type=checkbox]{flex:0 0 auto}" +
+      ".shb-ep .fd{border:1px dashed #94a3b866;border-radius:8px;padding:8px;margin:8px 0}" +
+      ".shb-ep .ct{border:1px dashed #94a3b866;border-radius:8px;padding:8px;margin:8px 0}" +
+      ".shb-ep .hint{font-size:.8rem;opacity:.75;font-weight:400}" +
+      ".shb-ep .bar{position:sticky;bottom:0;background:inherit;padding-top:8px;display:flex;gap:8px;align-items:center;border-top:1px solid #94a3b833}" +
+      ".shb-ep .danger{color:#b91c1c;font-weight:700}";
+    document.head.appendChild(s); };
+  const AR_M = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const arToday = () => { const n = new Date(); return toAr(n.getDate()) + " " + AR_M[n.getMonth()] + " " + toAr(n.getFullYear()); };
+  const csv = s => String(s || "").split(/[،,]/).map(t => t.trim()).filter(Boolean);
+  const lines = s => String(s || "").split("\n").map(t => t.trim()).filter(Boolean);
+  const escA = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const pSer = p => typeof p === "string" ? p : (p && p.t ? p.t + (p.a ? " | " + p.a + (p.l ? " | " + p.l : "") : "") : "");
+  const pParse = s => { const ps = s.split(" | ").map(t => t.trim()); if (ps.length >= 2 && /^(#\/|https?:)/.test(ps[1])) { const o = { t: ps[0], a: ps[1] }; if (ps[2]) o.l = ps.slice(2).join(" | "); return o; } return s; };
+  const fSer = f => (typeof f === "string" ? f : (f.h ? f.h + "::" : "") + (f.t || ""));
+  const fParse = s => { const i = s.indexOf("::"); if (i > 0) return { h: s.slice(0, i).trim(), t: s.slice(i + 2).trim() }; return { t: s }; };
+  const fldH = (id, t, rows, ph, hint) => `<label for="${id}">${t}</label><textarea id="${id}" rows="${rows || 2}" placeholder="${escA(ph || "")}"></textarea>${hint ? `<div class="hint">${hint}</div>` : ""}`;
+  const foldEdH = (f, i) => `<div class="fd" data-fd><div class="rw"><input type="text" data-fdt value="${escA(f.t || "")}" placeholder="عنوان الطية"><label style="margin:0"><input type="checkbox" data-fdo${f.open ? " checked" : ""}> مفتوحة ابتداءً</label><button type="button" class="btn s" data-shbe-rmfd>إزالة الطية</button></div><label>الفقرات (سطر لكل فقرة؛ للرابط: نص | رابط | وصف اختياري)</label><textarea data-fdp rows="4">${escA((f.p || []).map(pSer).join("\n"))}</textarea><label>سطر المصدر (اختياري، يظهر أسفل الطية)</label><input type="text" data-fds value="${escA(f.src || "")}"></div>`;
+  const citeEdH = (c) => `<div class="ct" data-ct><div class="rw"><input type="text" data-ctn value="${escA(c.n || "")}" placeholder="رقم" style="max-width:70px"><select data-ctk>${["library", "external", "video"].map(k => `<option value="${k}"${c.kind === k ? " selected" : ""}>${k === "library" ? "مكتبة" : k === "video" ? "مرئي" : "خارجي"}</option>`).join("")}</select><input type="text" data-cti value="${escA(c.id || "")}" placeholder="معرف الكتاب sv… (للمكتبة)"><button type="button" class="btn s" data-shbe-rmct>إزالة الاقتباس</button></div><label>النص المقتبس حرفيًا</label><textarea data-ctq rows="2">${escA(c.q || "")}</textarea><div class="rw"><input type="text" data-ctnote value="${escA(c.note || "")}" placeholder="ملاحظة (مثل: النوع: نص مقال)"></div><div class="rw"><input type="text" data-ctt value="${escA(c.t || "")}" placeholder="العنوان (خارجي)"><input type="text" data-cta2 value="${escA(c.a || "")}" placeholder="المؤلف (خارجي)"><input type="text" data-ctd value="${escA(c.d || "")}" placeholder="التاريخ (خارجي)"></div><input type="text" data-ctl value="${escA(c.l || "")}" placeholder="الرابط الخارجي (واجب للخارجي/المرئي)"></div>`;
+  const edOpen = (d, x) => {
+    edCss(); const isNew = !x; if (isNew) { const mx = d.items.reduce((m, i) => Math.max(m, +(String(i.id).replace(/^s/, "")) || 0), 0); x = { id: "s" + (mx + 1), num: mx + 1, q: "", brief: "", flaws: [], folds: [], closing: [], cites: [], ax: [], chips: [], refs: [], confirm: [], related: [], relx: [] }; }
+    const corners = d.corners || [];
+    const m = document.createElement("div"); m.className = "shb-em"; m.id = "shbed";
+    m.innerHTML = `<div class="shb-ep" role="dialog" aria-modal="true" aria-label="محرر البطاقة">
+      <h3>${isNew ? "بطاقة جديدة" : "تحرير البطاقة «" + escA(x.q).slice(0, 60) + "…»"} <span class="hint">(${escA(x.id)}) — تُحفَظ مباشرة في data/shubuhat.json وتُنشر خلال دقائق</span></h3>
+      <fieldset><legend>الشبهة والخلاصة</legend>
+        ${fldH("shbe-q", "نص الشبهة", 2)}${fldH("shbe-claim", "عرض الشبهة (claim)", 2)}${fldH("shbe-circ", "ملابسات الشبهة (circ)", 2)}${fldH("shbe-brief", "الرد الموجز (الخلاصة)", 3)}
+      </fieldset>
+      <fieldset><legend>المآخذ</legend><div class="hint">سطر لكل مأخذ؛ صيغة العنوان المميَّز: «العنوان::النص»</div><textarea id="shbe-flaws" rows="4"></textarea></fieldset>
+      <fieldset><legend>المتن الكامل (الطيات)</legend><div id="shbe-folds"></div><button type="button" class="btn s" data-shbe-addfd>＋ أضف طية</button></fieldset>
+      <fieldset><legend>نصوص مضافة</legend><div class="hint">ما تكتبه هنا يُلحق بالبطاقة طيةً جديدة بعنوان «نصوص مضافة» دون مساس بالمتن القائم — هذا هو مسار إضافة النصوص. سطر لكل نص.</div><textarea id="shbe-added" rows="3" placeholder="نص جديد يُضاف إلى البطاقة…"></textarea><label>مصدر النصوص المضافة (اختياري)</label><input type="text" id="shbe-addsrc"></fieldset>
+      <fieldset><legend>نقاط ختامية والسرد</legend><label>الختام (سطر لكل نقطة)</label><textarea id="shbe-closing" rows="2"></textarea><label>السرد البديل narr (سطر لكل فقرة)</label><textarea id="shbe-narr" rows="2"></textarea></fieldset>
+      <fieldset><legend>المحاور والوسوم</legend>
+        <div class="rw"><span><label>المحاور ax (فاصلة ،)</label><input type="text" id="shbe-ax"></span><span><label>الوسوم chips (فاصلة ،)</label><input type="text" id="shbe-chips"></span></div>
+        <div class="rw"><span><label>السياق axis</label><input type="text" id="shbe-axis"></span><span><label>الركن corner</label><select id="shbe-corner"><option value="">—</option>${corners.map(c => `<option value="${escA(c.id)}">${escA(c.t)}</option>`).join("")}</select></span></div>
+      </fieldset>
+      <fieldset><legend>المصادر والاقتباسات</legend>
+        <div class="rw"><span><label>الجواب المنشور detail (sv…)</label><input type="text" id="shbe-detail"></span><span><label>روابط تأكيدية confirm (سطر لكل رابط)</label><textarea id="shbe-confirm" rows="2"></textarea></span></div>
+        <label>ثبت المراجع refs (سطر لكل مرجع)</label><textarea id="shbe-refs" rows="2"></textarea>
+        <label>بطاقات ذات صلة related (معرفات بفاصلة)</label><input type="text" id="shbe-related">
+        <div id="shbe-cites"></div><button type="button" class="btn s" data-shbe-addct>＋ أضف اقتباسًا موثقًا</button>
+      </fieldset>
+      <fieldset><legend>الحالة</legend>
+        <label style="font-weight:400"><input type="checkbox" id="shbe-hidden"> <span class="danger">إحجاب البطاقة عن الزوار</span> — بديل الحذف؛ الحذف ممنوع بلا إذن صريح من المالك</label>
+        <label style="font-weight:400"><input type="checkbox" id="shbe-st"> قيد المراجعة على الصوت (st=review)</label>
+      </fieldset>
+      <div class="bar"><button type="button" class="btn p" data-shbe-save>${isNew ? "احفظ البطاقة الجديدة" : "احفظ التعديلات"}</button><button type="button" class="btn" data-shbe-x>إلغاء</button><span id="shbe-st2" class="mut"></span></div>
+    </div>`;
+    const g = id => m.querySelector("#" + id);
+    g("shbe-q").value = x.q || ""; g("shbe-claim").value = x.claim || ""; g("shbe-circ").value = x.circ || ""; g("shbe-brief").value = x.brief || "";
+    g("shbe-flaws").value = (x.flaws || []).map(fSer).join("\n");
+    g("shbe-folds").innerHTML = (x.folds || []).map(foldEdH).join("");
+    g("shbe-closing").value = (x.closing || []).join("\n"); g("shbe-narr").value = (x.narr || []).join("\n");
+    g("shbe-ax").value = (x.ax || []).join("، "); g("shbe-chips").value = (x.chips || []).join("، "); g("shbe-axis").value = x.axis || ""; g("shbe-corner").value = x.corner || "";
+    g("shbe-detail").value = x.detail || ""; g("shbe-confirm").value = (x.confirm || []).join("\n"); g("shbe-refs").value = (x.refs || []).join("\n"); g("shbe-related").value = (x.related || []).join("، ");
+    g("shbe-cites").innerHTML = (x.cites || []).map(citeEdH).join("");
+    g("shbe-hidden").checked = !!x.hidden; g("shbe-st").checked = x.st === "review";
+    m.addEventListener("click", e => {
+      if (e.target === m || e.target.closest("[data-shbe-x]")) { m.remove(); return; }
+      if (e.target.closest("[data-shbe-addfd]")) { g("shbe-folds").insertAdjacentHTML("beforeend", foldEdH({ t: "", p: [] }, 0)); return; }
+      if (e.target.closest("[data-shbe-addct]")) { g("shbe-cites").insertAdjacentHTML("beforeend", citeEdH({ kind: "library" })); return; }
+      const rmf = e.target.closest("[data-shbe-rmfd]"); if (rmf) { if (confirm("إزالة هذه الطية من البطاقة؟")) rmf.closest("[data-fd]").remove(); return; }
+      const rmc = e.target.closest("[data-shbe-rmct]"); if (rmc) { if (confirm("إزالة هذا الاقتباس من البطاقة؟")) rmc.closest("[data-ct]").remove(); return; }
+      if (!e.target.closest("[data-shbe-save]")) return;
+      const st2 = g("shbe-st2");
+      const q2 = g("shbe-q").value.trim(), br = g("shbe-brief").value.trim();
+      if (!q2 || !br) { st2.textContent = "نص الشبهة والرد الموجز إلزاميان."; return; }
+      if (!(typeof GH !== "undefined" && GH.on)) { st2.textContent = "الإدارة المباشرة غير مفعّلة: سجّل دخول الإدارة أو فعّل مفتاح الكتابة ثم أعد المحاولة."; return; }
+      const o = Object.assign({}, x);
+      o.q = q2; o.brief = br;
+      const st = (id, k) => { const v = g(id).value.trim(); if (v) o[k] = v; else delete o[k]; };
+      st("shbe-claim", "claim"); st("shbe-circ", "circ"); st("shbe-axis", "axis"); st("shbe-corner", "corner"); st("shbe-detail", "detail");
+      o.flaws = lines(g("shbe-flaws").value).map(fParse); if (!o.flaws.length) delete o.flaws;
+      o.folds = [...m.querySelectorAll("[data-fd]")].map(fd => {
+        const t = fd.querySelector("[data-fdt]").value.trim(), ps = lines(fd.querySelector("[data-fdp]").value).map(pParse), s = fd.querySelector("[data-fds]").value.trim(), op = fd.querySelector("[data-fdo]").checked;
+        if (!t && !ps.length) return null; const f = { t: t || "تتمة", p: ps }; if (op) f.open = true; if (s) f.src = s; return f;
+      }).filter(Boolean); if (!o.folds.length) delete o.folds;
+      const addT = lines(g("shbe-added").value), addS = g("shbe-addsrc").value.trim();
+      if (addT.length) { const ex = (o.folds || []).find(f => f.t === "نصوص مضافة"); if (ex) { ex.p = (ex.p || []).concat(addT); if (addS) ex.src = addS; } else { const f = { t: "نصوص مضافة", p: addT }; if (addS) f.src = addS; o.folds = (o.folds || []).concat([f]); } }
+      const L = (id, k) => { const v = lines(g(id).value); if (v.length) o[k] = v; else delete o[k]; };
+      L("shbe-closing", "closing"); L("shbe-narr", "narr"); L("shbe-confirm", "confirm"); L("shbe-refs", "refs");
+      const C = (id, k) => { const v = csv(g(id).value); if (v.length) o[k] = v; else delete o[k]; };
+      C("shbe-ax", "ax"); C("shbe-chips", "chips"); C("shbe-related", "related");
+      o.cites = [...m.querySelectorAll("[data-ct]")].map(cd => {
+        const n = +cd.querySelector("[data-ctn]").value || 0, k = cd.querySelector("[data-ctk]").value, idv = cd.querySelector("[data-cti]").value.trim(), qq = cd.querySelector("[data-ctq]").value.trim();
+        if (!qq) return null; const c = { n: n || 0, kind: k }; if (idv) c.id = idv; c.q = qq;
+        const nt = cd.querySelector("[data-ctnote]").value.trim(); if (nt) c.note = nt;
+        const tv = cd.querySelector("[data-ctt]").value.trim(), av = cd.querySelector("[data-cta2]").value.trim(), dv = cd.querySelector("[data-ctd]").value.trim(), lv = cd.querySelector("[data-ctl]").value.trim();
+        if (tv) c.t = tv; if (av) c.a = av; if (dv) c.d = dv; if (lv) c.l = lv; return c;
+      }).filter(Boolean); if (!o.cites.length) delete o.cites; else o.cites.forEach((c, i) => { if (!c.n) c.n = i + 1; });
+      if (g("shbe-hidden").checked) o.hidden = true; else delete o.hidden;
+      if (g("shbe-st").checked) o.st = "review"; else delete o.st;
+      o.upd = arToday();
+      st2.textContent = "جارٍ الحفظ…";
+      GH.editJSON("data/shubuhat.json", doc => {
+        doc.items = doc.items || [];
+        const i = doc.items.findIndex(it => it.id === o.id);
+        if (isNew && i >= 0) throw new Error("المعرف مستخدم: " + o.id);
+        if (i >= 0) doc.items[i] = o; else doc.items.push(o);
+        doc.updated = arToday(); return doc;
+      }, "شبهات: " + (isNew ? "بطاقة جديدة يدوية " : "تحرير يدوي ") + o.id, 2).then(() => {
+        const i = (window.__shbItems || []).findIndex(it => it.id === o.id);
+        if (window.__shbItems) { if (i >= 0) window.__shbItems[i] = o; else window.__shbItems.push(o); }
+        m.remove(); const tt = typeof toast === "function" ? toast : () => {}; tt("✓ حُفظت البطاقة " + o.id + "؛ يظهر التعديل للزوار بعد اكتمال النشر (دقائق).");
+        if (isNew) location.hash = "#/shubuhat/" + encodeURIComponent(o.id); else if (typeof show === "function") show({}, o.id);
+      }).catch(err => { st2.textContent = "تعذر الحفظ: " + (err && err.message ? err.message : err); });
+    });
+    document.body.appendChild(m); g("shbe-q").focus();
+  };
+  if (!window.__shbEdit) { window.__shbEdit = 1; document.addEventListener("click", async e => {
+    const b = e.target.closest && e.target.closest("[data-shbe]"); if (!b) return;
+    if (!canEdit()) return;
+    const d = await load(); if (!d) return;
+    if (b.dataset.shbe === "new") { edOpen(d, null); return; }
+    if (b.dataset.shbe === "edit") { const x = d.items.find(i => i.id === b.dataset.id); if (x) edOpen(d, x); }
+  }); }
+  /* ===== نهاية محرر البطاقات ===== */
+
   return { view: show };
 })();
+
