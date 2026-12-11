@@ -31,7 +31,8 @@ jobs:
           echo "::notice::token: $r"; [ "$r" = active ] && echo "ok=1" >> $GITHUB_OUTPUT || echo "ok=0" >> $GITHUB_OUTPUT
       - if: steps.tok.outputs.ok == '1'
         uses: actions/checkout@v4
-        with: { ref: ${{ inputs.preview || 'main' }} }  # معاينة فرع: السحب من فرع المعاينة نفسه لا من main
+        with:
+          ref: ${{ inputs.preview || 'main' }}  # معاينة فرع: السحب من فرع المعاينة نفسه لا من main
       - if: steps.tok.outputs.ok == '1'
         uses: actions/setup-node@v4
         with: { node-version: 22 }
