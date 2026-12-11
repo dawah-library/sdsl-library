@@ -328,6 +328,9 @@
 /words.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/write.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /wsx.js
   Cache-Control: public, max-age=60, must-revalidate
 
