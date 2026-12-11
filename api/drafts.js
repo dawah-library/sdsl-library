@@ -1,6 +1,8 @@
 // مسودات «اكتب في المكتبة» (#/write): تخزين خاص بفريق التحرير في Supabase (مفاتيح draft:* في notify_state) لا في المستودع العام —
 // نصوص المؤلفين قبل نشرها ليست للعموم، والمستودع عام وكل ما فيه مكشوف (قرار الخصوصية قبل فتح المسار).
 // الوصول من الخادم بمفتاح الخدمة بعد التحقق من أن الطالب مدير أو محرر (نمط staffOf في api/gh.js). المفوَّضون غير مشمولين.
+// الاعتماد إجراء خادمي صريح (act=approve) يسجله محرر مخوّل بعد موافقة المؤلف على المهيأ، ولا تقبل الواجهة رفع الحالة بنفسها.
+// تعديل العنوان أو النص بعد التجهيز أو الاعتماد يعيد المسودة خادميًّا إلى «مسودة» ويسقط تجهيزها واعتمادها.
 // النشر من هنا حصرًا (act=publish): يشترط الخادم أن تكون المسودة المحفوظة عنده بحالة approved (اعتماد المؤلف) قبل كتابة
 // المقال إلى data/articles — لا اعتمادًا على حالة يبعثها العميل — قرار المالك: اعتماد المؤلف شرط والناشر الأخير المحرر البشري (94702755).
 const REPO = process.env.GITHUB_REPO || "dawah-library/sdsl-library";
@@ -47,9 +49,30 @@ module.exports = async (req, res) => {
       const r0 = await fetch(base + "?select=v&k=eq." + encodeURIComponent(K), { headers: sbH() }); const j0 = await r0.json();
       const old = j0[0] && j0[0].v;
       d.id = id; d.staff = who.id;
-      if (old && old.pub) { d.pub = old.pub; d.pubAt = old.pubAt; d.status = "published"; } else delete d.pub; // وسم «نُشرت» لا يصنعه العميل ولا يمحوه؛ النشر عبر act=publish فقط
+      if (old && old.pub) return out(409, { message: "هذه المسودة منشورة (" + old.pub + ")؛ للتعديل أنشئ مسودة جديدة من نصها." });
+      delete d.pub; // وسم «نُشرت» لا يصنعه العميل؛ النشر عبر act=publish فقط
+      if (old && String(d.text) === String(old.text || "") && String(d.title) === String(old.title || "")) {
+        // النص دون تغيير: الاعتماد الخادمي السابق يبقى، ولا يقبل العميل رفع الحالة إلى «معتمدة» بنفسه
+        if (old.status === "approved") { d.status = "approved"; d.approvedAt = old.approvedAt; d.approvedBy = old.approvedBy; }
+        else if (d.status === "approved") d.status = old.status || "draft";
+      } else {
+        // نص أو عنوان جديد: يسقط التجهيز والاعتماد — يعاد التجهيز ويعتمد المؤلف من جديد (94702755)
+        if (d.status === "approved" || d.status === "prepped") d.status = "draft";
+        delete d.prep; delete d.approvedAt; delete d.approvedBy;
+      }
       const r = await put(d);
       if (!r.ok) return out(502, { message: "تعذر الحفظ: " + r.status });
+      return out(200, { ok: true });
+    }
+    if (req.method === "POST" && q.act === "approve") {
+      if (!id) return out(400, { message: "معرّف المسودة مطلوب." });
+      const r0 = await fetch(base + "?select=v&k=eq." + encodeURIComponent(K), { headers: sbH() }); const j0 = await r0.json();
+      const d = j0[0] && j0[0].v;
+      if (!d) return out(404, { message: "المسودة غير موجودة." });
+      if (d.pub) return out(409, { message: "نُشرت هذه المسودة من قبل: " + d.pub });
+      if (d.status !== "prepped") return out(403, { message: "الاعتماد يكون على النص المهيأ المعروض على المؤلف (حالة المسودة: " + (d.status || "draft") + ")." });
+      const r = await put(Object.assign({}, d, { status: "approved", approvedAt: today(), approvedBy: String(who.id).slice(0, 8), approvedRole: who.role }));
+      if (!r.ok) return out(502, { message: "تعذر تسجيل الاعتماد: " + r.status });
       return out(200, { ok: true });
     }
     if (req.method === "POST" && q.act === "publish") {
