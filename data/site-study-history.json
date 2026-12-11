@@ -1536,7 +1536,7 @@
 "authors": 523,
 "topics": 123,
 "pdf": 157,
-"card": 83,
+"card": 85,
 "tash": 14,
 "lite": 21,
 "unrev": 84,
@@ -1562,7 +1562,7 @@
 "server_search": false,
 "workflows": 147,
 "api": 14,
-"sw": "sdsl-v797",
+"sw": "sdsl-v798",
 "plan_done": 5,
 "plan_n": 27,
 "search_console": false
