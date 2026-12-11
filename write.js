@@ -5,7 +5,9 @@
    (فتعمل الخريطة والخلاصة وSEO تلقائيًّا). المقالات الوليدة تُوسم علنًا «من إنتاج المكتبة».
    M2 لاحقًا: بوابة ذاتية للمشايخ المسجلين بحساباتهم. */
 const WRITE = (() => {
-  const FILE = "data/drafts.json";
+  // تخزين المسودات خاص على الخادم (api/drafts): نصوص المؤلفين قبل نشرها ليست في المستودع العام،
+  // والنشر ينفذه الخادم بعد التحقق من اعتماد المؤلف المحفوظ عنده (94702755).
+  const api = (p, opt) => fetch("api/drafts" + (p || ""), Object.assign({ headers: { "Content-Type": "application/json", Authorization: "Bearer " + (typeof Auth !== "undefined" && Auth.token || "") } }, opt || {})).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || ("تعذّر الاتصال بالخادم " + r.status)); return j; });
   const staff = () => (typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff());
   const KINDS = [["article", "مقال"], ["fatwa", "فتوى"], ["research", "بحث"]];
   const STAT = { draft: "مسودة", prepped: "مهيأة — تُعرض على المؤلف", approved: "اعتمدها المؤلف — جاهزة للنشر", published: "منشورة", archived: "مؤرشفة" };
@@ -13,11 +15,10 @@ const WRITE = (() => {
   let D = null;
   async function load(fresh) {
     if (D && !fresh) return D;
-    try { const r = await fetch(FILE + "?t=" + Date.now(), { cache: "no-cache" }); D = r.ok ? await r.json() : { v: 1, items: [] }; } catch (e) { D = { v: 1, items: [] }; }
-    if (!D || !Array.isArray(D.items)) D = { v: 1, items: [] };
+    try { const j = await api(""); D = { v: 1, items: j.items || [] }; } catch (e) { toast("تعذّر تحميل المسودات: " + (e.message || e)); D = { v: 1, items: [] }; }
     return D;
   }
-  const save = (fn, msg) => GH.editJSON(FILE, o => { o = o && Array.isArray(o.items) ? o : { v: 1, items: [] }; fn(o); return o; }, msg, true).then(() => { D = null; });
+  const saveItem = x => api("?id=" + encodeURIComponent(x.id), { method: "PUT", body: JSON.stringify({ draft: x }) }).then(() => { D = null; });
 
   /* التجهيز الآلي: تنظيف + كشف عناوين + تقسيم صفحات (~4500 حرف كالاستيراد) + ملخص */
   const HPAT = /^(?:\(?[0-9٠-٩]{1,3}\)?[\s:.\-–]|أولًا|ثانيًا|ثالثًا|رابعًا|خامسًا|سادسًا|سابعًا|ثامنًا|تاسعًا|عاشرًا|الحكم|المطلب|المسألة|الفائدة|الفوائد|القاعدة|الفصل|الباب|المبحث|المقدمة|تمهيد|السؤال|الجواب|خاتمة|أولاً|ثانياً|ثالثاً|رابعاً|خامساً)/;
@@ -82,11 +83,8 @@ ${x ? `<input type="hidden" name="id" value="${esc(x.id)}">` : ""}
       e.preventDefault(); const st = $("#wrst"), fd = new FormData(e.target), id = fd.get("id") || ("d" + Date.now().toString(36));
       st.textContent = "يحفظ…";
       try {
-        await save(o => {
-          const it = { id, title: String(fd.get("title")).trim(), authorId: fd.get("authorId"), kind: fd.get("kind"), topicId: fd.get("topicId"), date: fd.get("date") || today(), text: String(fd.get("text")), at: today() };
-          const i = o.items.findIndex(x => x.id === id);
-          if (i >= 0) o.items[i] = Object.assign({}, o.items[i], it, { status: "draft", prep: null }); else o.items.push(Object.assign({ status: "draft" }, it));
-        }, "مسودة مؤلف: «" + String(fd.get("title")).trim().slice(0, 60) + "»");
+        const old = D && D.items.find(z => z.id === id) || {};
+        await saveItem(Object.assign({}, old, { id, title: String(fd.get("title")).trim(), authorId: fd.get("authorId"), kind: fd.get("kind"), topicId: fd.get("topicId"), date: fd.get("date") || today(), text: String(fd.get("text")), at: old.at || today(), status: "draft", prep: null }));
         st.textContent = "✓ حُفظت"; setTimeout(() => { location.hash = "#/write"; }, 600);
       } catch (e2) { st.textContent = "تعذّر: " + (e2.message || e2); }
     });
@@ -103,33 +101,24 @@ ${x ? `<input type="hidden" name="id" value="${esc(x.id)}">` : ""}
     if (a === "edit") { location.hash = "#/write?t=new"; setTimeout(() => form(x), 700); return; }
     if (a === "prev") { if (!x.prep) { toast("جهّزها أولًا."); return; } openSheet("معاينة بقالب المقال — «" + x.title + "»", previewHtml(x)); return; }
     if (a === "copy") { try { await navigator.clipboard.writeText(x.prep.pages.join("\n")); toast("نُسخ النص المنسق — أرسله للمؤلف للاعتماد"); } catch (e) { toast("تعذّر النسخ"); } return; }
-    if (a === "arch") { if (!confirm("أرشفة المسودة؟")) return; await save(o => { const z = o.items.find(z => z.id === id); if (z) z.status = "archived"; }, "أرشفة مسودة «" + x.title.slice(0, 60) + "»"); list(); return; }
+    if (a === "arch") { if (!confirm("أرشفة المسودة؟")) return; await saveItem(Object.assign({}, x, { status: "archived" })); list(); return; }
     if (a === "prep") {
       el.disabled = true; el.textContent = "يجهّز…";
-      try { const p = prep(x.text); await save(o => { const z = o.items.find(z => z.id === id); if (z) { z.prep = p; z.status = "prepped"; } }, "تجهيز مسودة «" + x.title.slice(0, 60) + "» (" + p.heads + " عناوين)"); toast("جُهّزت: " + toAr(p.heads) + " عناوين داخلية، " + toAr(p.pages.length) + " صفحة"); list(); }
+      try { const p = prep(x.text); await saveItem(Object.assign({}, x, { prep: p, status: "prepped" })); toast("جُهّزت: " + toAr(p.heads) + " عناوين داخلية، " + toAr(p.pages.length) + " صفحة"); list(); }
       catch (e) { el.disabled = false; el.textContent = "جهّز"; toast("تعذّر: " + (e.message || e)); }
       return;
     }
     if (a === "sent") {
       if (!confirm("تأكيد أن المؤلف اعتمد النص المعروض عليه؟ لا نشر قبل هذا الاعتماد.")) return;
-      await save(o => { const z = o.items.find(z => z.id === id); if (z) { z.status = "approved"; z.approvedAt = today(); } }, "اعتماد المؤلف لمسودة «" + x.title.slice(0, 60) + "»"); list(); return;
+      await saveItem(Object.assign({}, x, { status: "approved", approvedAt: today() })); list(); return;
     }
     if (a === "pub") {
       if (x.status !== "approved") { toast("النشر يتطلب اعتماد المؤلف أولًا."); return; }
       if (!confirm("نشر «" + x.title + "» للجمهور؟ القرار الأخير للمحرر.")) return;
       el.disabled = true; el.textContent = "ينشر…";
       try {
-        const f = (x.date || today()).slice(0, 7), idx = await fetch("data/articles/index.json?t=" + Date.now(), { cache: "no-cache" }).then(r => r.ok ? r.json() : { items: [] });
-        let nid; do { nid = "az" + Date.now().toString(36).slice(-5) + Math.floor(Math.random() * 36).toString(36); } while ((idx.items || []).some(i => i.id === nid));
-        const t0 = today();
-        await GH.editJSON("data/articles/" + f + ".json", o => { o = o || {}; o[nid] = { pages: x.prep.pages }; return o; }, "نشر مادة مؤلف «" + x.title.slice(0, 60) + "»", true);
-        await GH.editJSON("data/articles/index.json", o => {
-          o = o || { v: 1, items: [] }; o.items = o.items || [];
-          o.items.push(Object.assign({ id: nid, t: x.title, a: x.authorId, tp: x.topicId, c: "من إنتاج المكتبة", d: x.date || t0, f, n: x.prep.pages.length, ad: t0, sum: x.prep.summary || undefined }, x.kind === "fatwa" ? { fa: 1 } : {}));
-          return o;
-        }, "فهرسة مادة مؤلف «" + x.title.slice(0, 60) + "»", true);
-        await save(o => { const z = o.items.find(z => z.id === id); if (z) { z.status = "published"; z.pub = nid; } }, "إغلاق مسودة منشورة «" + x.title.slice(0, 60) + "»");
-        toast("نُشرت: " + nid); list();
+        const j = await api("?act=publish&id=" + encodeURIComponent(id), { method: "POST", body: "{}" });
+        toast("نُشرت: " + j.pub); D = null; list();
       } catch (e) { el.disabled = false; el.textContent = "نشر"; toast("تعذّر النشر: " + (e.message || e)); }
       return;
     }

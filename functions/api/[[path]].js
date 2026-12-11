@@ -14,10 +14,11 @@ import sitemap from "../../api/sitemap.js";
 import tglink from "../../api/tglink.js";
 import translate from "../../api/translate.js";
 import edit from "../../api/edit.js";
+import drafts from "../../api/drafts.js";
 import fbr from "../../api/fbr.js";
 
 // المساعد العلمي: وسيط خفيف، والبحث في المتصفح على الفهرس المقلوب data/sx (انظر askx.js)
-const H = { gh, import: imp, mpost, notify, page, pages, r2put, remind, sitemap, tglink, translate, ask, edit, fbr };
+const H = { gh, import: imp, mpost, notify, page, pages, r2put, remind, sitemap, tglink, translate, ask, edit, fbr, drafts };
 const DATA = { pages: ["data/catalog.json", "data/switches.json"], page: ["index.html", "data/catalog.json"], sitemap: ["data/catalog.json"], translate: ["data/catalog.json"], mpost: ["data/catalog.json"] };
 
 // تحديد معدل عام لكل عنوان IP (بذاكرة العملية: أفضل جهد لا حصر دقيق). سقف سخي لا يمس الزائر العادي؛ محركات البحث الكبرى مستثناة.
