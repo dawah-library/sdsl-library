@@ -31,7 +31,7 @@ const ITHRA = (() => {
   const mini0 = b => `<a class="ithmi" href="#/book/${encodeURIComponent(b.id)}/1"><b>${esc(b.title)}</b><span>${esc(A(b.authorId).name || "")}${b.date ? " • " + esc(typeof fmtDate === "function" ? fmtDate(b.date) : b.date) : ""}</span></a>`;
   // للمشرفين: زر حذف ظاهر على كل مادة (خارج الرابط فلا يفتحها الضغط)، وللمخفية «استعادة» (طلب المدير ٢٩ نوفمبر)
   const canDel = () => typeof MG !== "undefined" && MG.cardMenu && MG.cardMenu();
-  const delBtn = b => !canDel() ? "" : b.hidden ? `<button class="ithdel" data-act="mghide1" data-id="${esc(b.id)}" data-v="0" title="إظهار المادة للزوار">↺ استعادة</button>` : `<button class="ithdel" data-act="mgdel1" data-id="${esc(b.id)}" title="حذف المادة من الموقع">🗑 حذف</button>`;
+  const delBtn = b => !canDel() ? "" : b.hidden ? `<button class="ithdel" data-act="mghide1" data-id="${esc(b.id)}" data-v="0" title="إظهار المادة للزوار">↺ استعادة</button>` : `<button class="ithdel" data-act="mgdel1" data-id="${esc(b.id)}" title="إخفاء المادة عن الزوار؛ تبقى للمشرفين وقابلة للاستعادة">⊘ إخفاء</button>`;
   const wrap = (h, b) => canDel() ? `<div class="ithc${b.hidden ? " hid" : ""}">${h}${delBtn(b)}</div>` : h;
   const card = b => wrap(card0(b), b), mini = b => wrap(mini0(b), b);
   const newest = l => l.slice().sort((x, y) => (y.date || y.added || "").localeCompare(x.date || x.added || ""));

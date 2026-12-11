@@ -134,7 +134,7 @@ const MG = (() => {
   // مخفيًّا، فلا يعيد الاستجلاب الدوري جلبه (منع التكرار بالعنوان)، ويُستعاد من «سجل التعديلات» أو من قائمة البطاقة
   async function del1(id) {
     const it = raw().find(b => b.id === id); if (!it) return toast("المادة غير موجودة.");
-    if (!confirm("حذف «" + it.title + "» من الموقع؟\nيختفي عن الزوار فورًا ولا يُعاد استجلابه، ويمكن استعادته من «الإدارة ← سجل التعديلات».")) return;
+    if (!confirm("إخفاء «" + it.title + "» عن الزوار؟\nيختفي فورًا ولا يُعاد استجلابه، ويبقى للمشرفين ويمكن استعادته من «الإدارة ← سجل التعديلات».")) return;
     try { await apply([{ id, field: "hidden", to: true }], "hide", "حذف «" + it.title.slice(0, 60) + "»");
       toast("حُذف، ويختفي عند الزوار خلال دقيقة."); if (parse().p[0] === "book") go(it.col === "ithra" ? "#/ithra" : "#/"); else route(); } catch (e) { alert(e.message); }
   }
