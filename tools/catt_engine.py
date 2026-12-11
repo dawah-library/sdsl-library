@@ -17,7 +17,7 @@ def _model():
                 _M[0] = CATTEncoderOnly()
             except Exception as e:  # الحزمة غير مثبتة أو تعذر تنزيل الوزن
                 _FAILED[0] = True
-                print("  CATT غير متاح، يُستعمل Gemini:", str(e)[:100], flush=True)
+                print("  CATT غير متاح في هذه الجولة (لا إنتاج بـGemini؛ 94267749):", str(e)[:100], flush=True)
         return _M[0]
 
 
