@@ -36,7 +36,7 @@ const WRITE = (() => {
     return { pages, words, summary: first.slice(0, 180).trim(), heads: ls.filter(l => l.startsWith("## ")).length };
   }
 
-  function view(q) {
+  function wview(q) {
     if (!staff()) { view('<section class="drft"><h1>📝 اكتب في المكتبة</h1><p class="mut">هذا الركن خاص بالإدارة وفريق التحرير: إدخال مقالات المؤلفين وتجهيزها ونشرها بعد اعتمادها. سجّل الدخول بحساب الإدارة من <a href="#/account">حسابي</a>.</p></section>'); return; }
     const tab = (q && q.t) || "list";
     view(`<section class="drft"><h1>📝 اكتب في المكتبة</h1>
@@ -125,6 +125,6 @@ ${x ? `<input type="hidden" name="id" value="${esc(x.id)}">` : ""}
   }
 
   document.addEventListener("click", e => { const el = e.target.closest("[data-wr]"); if (el) act(el.dataset.wr, el.dataset.id, el); });
-  return { view };
+  return { view: wview };
 })();
 if (typeof window !== "undefined") window.WRITE = WRITE;
