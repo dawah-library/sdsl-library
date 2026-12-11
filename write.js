@@ -110,7 +110,7 @@ ${x ? `<input type="hidden" name="id" value="${esc(x.id)}">` : ""}
     }
     if (a === "sent") {
       if (!confirm("تأكيد أن المؤلف اعتمد النص المعروض عليه؟ لا نشر قبل هذا الاعتماد.")) return;
-      await saveItem(Object.assign({}, x, { status: "approved", approvedAt: today() })); list(); return;
+      await api("?act=approve&id=" + encodeURIComponent(id), { method: "POST", body: "{}" }); D = null; list(); return;
     }
     if (a === "pub") {
       if (x.status !== "approved") { toast("النشر يتطلب اعتماد المؤلف أولًا."); return; }
