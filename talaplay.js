@@ -63,7 +63,7 @@ const TSFX = (() => {
 })();
 
 const TPLAY = (() => {
-  const GAMES = [["daily", "مسابقة اليوم", "عشرة أسئلة جديدة كل يوم من كتب المكتبة — الجميع يجيب الأسئلة نفسها", "🎯"],
+  const GAMES = [["story", "رحلة في القصة", "رتّب أحداث قصة البذرة خطوة خطوة ثم تحقّق", "🌱"], ["daily", "مسابقة اليوم", "عشرة أسئلة جديدة كل يوم من كتب المكتبة — الجميع يجيب الأسئلة نفسها", "🎯"],
     ["race", "سباق الدقيقة", "أجب أكبر عدد من الأسئلة في ٦٠ ثانية!", "⏱️"],
     ["hadith", "أكمل الحديث", "من الأربعين النووية ورياض الصالحين: اختر تكملة الحديث", "📜"],
     ["rawi", "راوي الحديث", "من الصحابي الذي روى هذا الحديث؟", "👤"],
@@ -284,7 +284,7 @@ const TPLAY = (() => {
   const name = g => g === "mine" ? "أسئلة اليوم" : (GAMES.find(x => x[0] === g) || [])[1] || "";
   function font() { if (document.getElementById("kidfont")) return; const l = document.createElement("link"); l.id = "kidfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap"; document.head.appendChild(l); }
   async function run(g, q, ctx) {
-    font(); CTX = ctx; clearInterval(TM); clearInterval(TMQ); const k = q.k || ctx.k || "t2", day = new Date().toISOString().slice(0, 10);
+    font(); CTX = ctx; clearInterval(TM); clearInterval(TMQ); if (g === "story") return storyRound(ctx); const k = q.k || ctx.k || "t2", day = new Date().toISOString().slice(0, 10);
     rnd = g === "daily" ? seeded(day + k) : Math.random;
     view(ctx.head(name(g), true) + '<div class="tpload">🎈 جارٍ تجهيز الأسئلة…</div></div>');
     // الأسئلة التي سبق أن أجابها الطفل (لكل ملف طفل) تؤخَّر، فيجد جديدًا في كل لعبة وكل زيارة
@@ -488,5 +488,41 @@ const TPLAY = (() => {
       <div class="row" style="justify-content:center">${G.g !== "daily" ? `<a class="btn p" href="#/talaea/games?g=${G.g}&k=${G.k}&r=${Date.now()}">🔁 مرة أخرى</a>` : ""}<a class="btn" href="#/talaea/games">🌟 كل الألعاب</a></div></div></div>`);
   }
   document.addEventListener("click", e => { const el = e.target.closest("[data-act^=tp-]"); if (!el || !G) return; if (el.dataset.act === "tp-ans") answer(el); else if (el.dataset.act === "tp-next") { G.i++; draw(); } else if (el.dataset.act === "tp-ml" || el.dataset.act === "tp-mr") matchTap(el); else if (el.dataset.act === "tp-chk") orderCheck(); else if (el.dataset.act === "tp-mem") memTap(el); else if (el.dataset.act === "tp-typ") typeCheck(); });
+  // ---------- «رحلة في القصة» (اعتماد المالك 95885236/95886513): جولة ترتيب أحداث أصلية مستقلة ----------
+  // منقولة عن المصدر المعتمد حرفيًّا (النص والترتيب الصحيح والتعليل) إلى محرك الموقع بلا React:
+  // بلا حساب ولا مؤقت ولا تخزين ولا إرسال نتائج — تفاعل محلي فقط، بأزرار فعلية ونقل تركيز بعد كل خطوة.
+  const STORY = {
+    title: "رحلة في القصة", site: "الطلائع", skill: "ترتيب أحداث قصة • من ٦ إلى ١٠ سنوات",
+    prompt: "ما ترتيب الأحداث في قصة البذرة؟", hint: "ابحث عن العبارة التي توضح ما حدث قبل غيره.",
+    cards: [{ text: "بعد أيامٍ ظهرت ورقةٌ خضراء فوق التراب.", icon: "leaf" }, { text: "وضعت مريمُ بذرةً في أصيصٍ وغطَّتها بالتراب.", icon: "seed" }, { text: "بعد أن غطَّت البذرةَ بالتراب، سَقَتْها بقليلٍ من الماء.", icon: "water" }],
+    answer: [1, 2, 0],
+    why: "أولًا غطّت مريم البذرة بالتراب. ثم جاء السقي؛ ودليل ذلك «بعد أن غطَّت البذرة». وأخيرًا ظهرت الورقة، لأن النص يقول «بعد أيامٍ»."
+  };
+  const SGNUM = ["١", "٢", "٣"];
+  const storyMark = kind => `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="sg-ic">${kind === "leaf" ? '<path d="M10 29c0-13 7-20 22-22 1 13-7 22-22 22Z"/><path d="m7 33 17-17"/>' : kind === "seed" ? '<path d="M8 22h24l-4 11H12zM20 21V11"/><ellipse cx="20" cy="9" rx="3" ry="2"/>' : '<path d="M20 6c5 8 10 13 10 19a10 10 0 0 1-20 0c0-6 5-11 10-19Z"/>'}</svg>`;
+  function storyRound(ctx) {
+    const R = STORY; let picked = [], result = null, focusNext = null;
+    const html = () => `<section class="game-round" aria-label="${esc(R.title)}">
+      <p class="game-kicker">${esc(R.site)}</p><h2 class="talat">🌱 ${esc(R.title)}</h2>
+      <p class="game-skill mut">${esc(R.skill)}</p>
+      <p class="game-prompt"><b>${esc(R.prompt)}</b></p><p>${esc(R.hint)}</p>
+      <p class="game-hint mut">انقر على البطاقات بالترتيب، أو تنقّل بـ Tab واختر بـ Enter أو مفتاح المسافة.</p>
+      <div class="game-options sg-opts" role="group" aria-label="البطاقات المتاحة">${R.cards.map((c, i) => `<button class="game-choice sg-choice${picked.includes(i) ? " picked" : ""}" type="button" data-i="${i}" ${picked.includes(i) || result !== null ? "disabled" : ""}>${storyMark(c.icon)}<span>${esc(c.text)}</span>${picked.includes(i) ? '<span class="game-done sg-done" aria-hidden="true">✓</span>' : ""}</button>`).join("")}</div>
+      <div class="game-order sg-order"><h3>ترتيبك</h3><ol>${SGNUM.map((n, i) => `<li><span class="game-slot-num sg-num" aria-hidden="true">${n}</span> <span>${picked[i] === undefined ? "لم تختر بعد" : esc(R.cards[picked[i]].text)}</span></li>`).join("")}</ol></div>
+      <div class="game-actions row" style="justify-content:center;gap:8px"><button type="button" class="btn p sg-check" ${picked.length !== 3 || result !== null ? "disabled" : ""}>تحقَّق</button><button type="button" class="btn sg-undo" ${!picked.length || result !== null ? "disabled" : ""}>تراجع خطوة</button>${result !== null ? '<button type="button" class="btn sg-restart">ابدأ من جديد</button>' : ""}</div>
+      <p role="status" class="game-status mut">${picked.length === 0 ? "اختر البطاقة الأولى." : picked.length === 3 ? "اكتمل الترتيب." : "اخترت " + SGNUM[picked.length - 1] + " من ٣."}</p>
+      ${result !== null ? `<div class="game-result sg-result${result ? "" : " no"}"><h3 class="sg-outcome" tabindex="-1">${result ? "أحسنت، ترتيبك صحيح." : "لنرَ الترتيب الصحيح."}</h3><ol>${R.answer.map(i => `<li>${esc(R.cards[i].text)}</li>`).join("")}</ol><p><strong>لماذا؟</strong> ${esc(R.why)}</p></div>` : ""}
+      </section>`;
+    function draw() {
+      view(ctx.head(R.title, true) + html() + "</div>");
+      const q0 = sel => document.querySelector(sel);
+      document.querySelectorAll(".sg-choice").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i; if (result !== null || picked.includes(i)) return; picked.push(i); TSFX.tap && TSFX.tap(); focusNext = () => { const j = R.cards.findIndex((_, x) => !picked.includes(x)); return j === -1 ? q0(".sg-check") : document.querySelectorAll(".sg-choice")[j]; }; draw(); }));
+      const un = q0(".sg-undo"); if (un) un.addEventListener("click", () => { if (!picked.length || result !== null) return; picked = picked.slice(0, -1); focusNext = () => { const j = R.cards.findIndex((_, x) => !picked.includes(x)); return j === -1 ? q0(".sg-check") : document.querySelectorAll(".sg-choice")[j]; }; draw(); });
+      const ck = q0(".sg-check"); if (ck) ck.addEventListener("click", () => { if (picked.length !== 3 || result !== null) return; result = picked.every((x, i) => x === R.answer[i]); if (result) { TSFX.chime && TSFX.chime(); } else { TSFX.soft && TSFX.soft(); } focusNext = () => q0(".sg-outcome"); draw(); });
+      const rs = q0(".sg-restart"); if (rs) rs.addEventListener("click", () => { result = null; picked = []; focusNext = () => document.querySelectorAll(".sg-choice")[0]; draw(); });
+      if (focusNext) { const t = focusNext; focusNext = null; const el = t(); if (el) el.focus(); }
+    }
+    draw();
+  }
   return { GAMES, has, run, font, streak: dayStreak };
 })();

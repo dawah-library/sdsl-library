@@ -3003,3 +3003,17 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .drfb{padding:12px 14px;line-height:2}
 .drfrefs{margin:14px 0}
 .drfsrc{font-size:.85rem}
+/* «رحلة في القصة» (الطلائع): بطاقات ترتيب الأحداث — بألوان الموقع وخطه، حد تركيز واضح ومساحة لمس مريحة */
+.game-round .game-kicker{color:var(--gold-t);font-weight:700;margin:0}
+.sg-opts{display:grid;gap:10px;margin:14px 0}
+.sg-choice{font:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--sf);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px;min-height:56px;cursor:pointer;line-height:1.7}
+.sg-choice .sg-ic{color:var(--ac);flex:none}
+.sg-choice.picked{border-color:var(--ac);opacity:.65}
+.sg-choice:disabled{cursor:default}
+.sg-done{color:var(--ac);font-weight:800;margin-inline-start:auto}
+.sg-order ol{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.sg-order li{background:var(--sf);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;min-height:44px}
+.sg-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on);font-weight:800;margin-inline-end:8px}
+.sg-result{margin-top:14px;border:2px solid var(--ac);border-radius:16px;padding:12px 16px;background:var(--sf)}
+.sg-result.no{border-color:#c0392b}
+.sg-outcome{margin-top:0}
