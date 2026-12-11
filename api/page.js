@@ -148,6 +148,23 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${plain(txt).split("\n").filter(Bool
     if (x) { const a = author(x.authorId); r.title = (a.name || SITE) + ": " + cut(x.text, 60); r.image = base + "assets/og/s-kind-post.jpg?v=1"; r.desc = cut(x.text, 180); r.type = "article"; r.ld = { "@context": "https://schema.org", "@type": "SocialMediaPosting", headline: cut(x.text, 100), articleBody: cut(x.text, 1500), author: { "@type": "Person", name: a.name || SITE }, datePublished: x.date || undefined, inLanguage: "ar", url: base + "post/" + x.id, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; if (x.image) r.image = /^https?:/.test(x.image) ? x.image : base + x.image.replace(/^\//, ""); r.body = `<article><h1>${esc(a.name || SITE)}</h1>${plain(x.text).split("\n").map(l => `<p>${esc(l)}</p>`).join("")}</article>`; }
     return r;
   }
+  if (v === "shubuhat" && seg[1]) { // بطاقات شبهات بمسار نظيف — بموافقة القسم 94439071/1: المحجوبة بلا صفحة إطلاقًا، وقيد المراجعة تُعرض بلا فهرسة، والمصدر data/shubuhat.json المنشور
+    let cards = []; try { cards = read("data/shubuhat.json").items || []; } catch (e) { }
+    const x = cards.find(y => y.id === seg[1]);
+    if (!x || x.hidden) { r.noindex = true; r.title = "شبهات وردود — " + SITE; return r; }
+    if (x.st === "review") r.noindex = true;
+    r.title = x.q + " — شبهات وردود | " + SITE; r.ogt = x.q; r.type = "article";
+    r.desc = cut(plain(x.brief || "") || x.q, 180);
+    try { if (OGS().shubuhat) r.image = base + "assets/og/s-shubuhat.jpg?v=2"; } catch (e) { }
+    r.ld = [{ "@context": "https://schema.org", "@type": "Article", headline: x.q, about: x.axis || undefined, inLanguage: "ar", isPartOf: { "@type": "WebSite", name: SITE, url: base } },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: SITE, item: base }, { "@type": "ListItem", position: 2, name: "شبهات وردود", item: base + "shubuhat" }, { "@type": "ListItem", position: 3, name: x.q, item: base + "shubuhat/" + x.id }] }];
+    const fl = (x.flaws || []).map(f => `<li>${esc(f.t || f)}</li>`).join("");
+    const fo = (x.folds || []).map(f => `<h2>${esc(f.t)}</h2>${(f.p || []).map(pp => `<p>${esc(typeof pp === "string" ? pp : (pp.t || ""))}</p>`).join("\n")}`).join("\n");
+    const cl = (x.closing || []).map(c => `<li>${esc(c)}</li>`).join("");
+    r.body = `<article><p><a href="/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</p><h1>«${esc(x.q)}»</h1>
+${x.brief ? `<p>${esc(x.brief)}</p>` : ""}${fl ? `<h2>نقاط تكشف خطأ الشبهة ومغالطاتها</h2><ol>${fl}</ol>` : ""}${fo}${cl ? `<h2>نقاط ختامية</h2><ul>${cl}</ul>` : ""}${x.detail ? `<p><a href="/book/${esc(x.detail)}/1">الرد التفصيلي: المادة كاملة في الموقع</a></p>` : ""}</article>`;
+    return r;
+  }
   if (v === "library" && q.c) { const c = COL()[q.c] || "المكتبة"; r.title = c + " — " + SITE; r.ogt = c; const list = cat().books.filter(b => (b.col || "dawah") === q.c && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))); r.desc = q.c === "turath" ? "المكتبة العامة: كتب التراث الإسلامي في الحديث والتفسير والعقيدة والفقه بترقيم الطبعات المطبوعة، وكتب العلماء والباحثين من خارج الدعوة السلفية." : "كتب مشايخ الدعوة السلفية بمصر."; r.body = `<h1>${esc(c)}</h1><ul>${list.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a> — ${esc(author(b.authorId).name || "")}</li>`).join("")}</ul>`; return r; }
   if (!SECTIONS[v] && OGS()[v]) { const o = OGS()[v]; r.title = o.t + " — " + SITE; r.ogt = o.t; r.desc = o.d || r.desc; r.image = base + "assets/og/s-" + v + ".jpg?v=2"; r.body = `<h1>${esc(o.t)}</h1><p>${esc(o.d || "")}</p>`; return r; }
   if (SECTIONS[v]) { try { if (OGS()[v]) r.image = base + "assets/og/s-" + v + ".jpg?v=2"; } catch (e) { } r.title = SECTIONS[v][0] + " — " + SITE; r.ogt = SECTIONS[v][0]; r.desc = SECTIONS[v][1]; r.body = `<h1>${esc(SECTIONS[v][0])}</h1><p>${esc(SECTIONS[v][1])}</p>`; if (["account", "admin", "favs"].includes(v)) r.noindex = true; else r.ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: SECTIONS[v][0], description: SECTIONS[v][1], inLanguage: "ar", url: base + v, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; return r; }
