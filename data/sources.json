@@ -634,9 +634,9 @@
    "name": "مركز سلف للبحوث والدراسات",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "lists": [],
-   "note": "إثرائي (lic=link): من واجهة ووردبريس، تصنيفات: أوراق علمية، المقالات، مقالات المشرف، كلمات في العقيدة والمنهج، الكتب عرض وتعريف، الأعلام والتراجم — يُنشر كاملًا مع بيان المصدر ورابطه (قرار المدير ٣١ أكتوبر)",
+   "note": "إيقاف مؤقت: لم يثبت إذن بإعادة نشر النص الكامل (حقوق محفوظة بلا نص سماح) — يُعاد بإذن موثق",
    "base": "https://salafcenter.org",
    "perRun": 30,
    "delayMs": 2000,
@@ -706,7 +706,7 @@
    "name": "مجلة الفرقان الكويتية",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "lists": [
     "https://al-forqan.net/%d8%a7%d9%84%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa/",
     "https://al-forqan.net/researchs/",
@@ -720,7 +720,7 @@
    "perRun": 30,
    "delayMs": 2000,
    "siteSuffix": "الفرقان",
-   "note": "موقع المجلة al-forqan.net (حُدد بالاستكشاف ٣١ أكتوبر): المقالات والأبحاث والفتاوى؛ يُعرض الملخص والرابط حتى تأذن المجلة — يُنشر كاملًا مع بيان المصدر ورابطه (قرار المدير ٣١ أكتوبر)",
+   "note": "إيقاف مؤقت: لم يثبت إذن بإعادة نشر النص الكامل — يُعاد بإذن موثق",
    "state": {
     "mode": "html",
     "seen": [
@@ -2961,7 +2961,7 @@
    "name": "إسلام ويب — المقالات",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "auto": true,
    "mode": "html",
    "base": "https://www.islamweb.net",
@@ -2980,7 +2980,7 @@
    "minChars": 800,
    "perRun": 30,
    "delayMs": 2500,
-   "note": "طلب المدير ١٣ نوفمبر: مقالات إسلام ويب الشرعية (العقيدة، الحديث، الأخلاق والتزكية، السيرة، الأسرة، الدعوة) — حُددت الأقسام بالاستكشاف",
+   "note": "إيقاف مؤقت: حقوق محفوظة بلا إذن نقل مثبت — يُعاد بإذن موثق",
    "state": {
     "mode": "html",
     "seen": [
@@ -3130,7 +3130,7 @@
    "name": "شبكة الألوكة — آفاق الشريعة",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "auto": true,
    "mode": "html",
    "base": "https://www.alukah.net",
@@ -3148,7 +3148,7 @@
    "minChars": 800,
    "perRun": 30,
    "delayMs": 2500,
-   "note": "طلب المدير ١٣ نوفمبر: المقالات والدراسات الشرعية (العقيدة، الحديث، الفقه وأصوله، السيرة) — ٣٠ نوفمبر: الموقع يحجب خوادم GitHub (403 للأقسام وخلاصات RSS معًا)؛ يعود وحده متى رُفع الحجب",
+   "note": "إيقاف مؤقت: بيان الألوكة 2021 يحفظ الحقوق ولا يأذن بإعادة النشر — يُعاد بإذن موثق",
    "state": {
     "seen": [],
     "lastRun": "2026-12-11T03:53:44.242Z",
@@ -3166,7 +3166,7 @@
    "name": "شبكة الألوكة — حضارة الكلمة (الأدب واللغة)",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "auto": true,
    "mode": "html",
    "base": "https://www.alukah.net",
@@ -3183,7 +3183,7 @@
    "minChars": 600,
    "perRun": 30,
    "delayMs": 2500,
-   "note": "طلب المدير ١٣ نوفمبر: المقالات الأدبية واللغوية (اللغة والقلم، أدبنا، الدراسات النقدية، من روائع الماضي، فن الكتابة) — ٣٠ نوفمبر: الموقع يحجب خوادم GitHub (403 للأقسام وخلاصات RSS معًا)؛ يعود وحده متى رُفع الحجب",
+   "note": "إيقاف مؤقت: بيان الألوكة 2021 يحفظ الحقوق ولا يأذن بإعادة النشر — يُعاد بإذن موثق",
    "state": {
     "seen": [],
     "lastRun": "2026-12-11T03:53:44.058Z",
@@ -3201,7 +3201,7 @@
    "name": "مجلة مدارك",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "auto": true,
    "mode": "html",
    "base": "https://www.mdarek.net",
@@ -3220,7 +3220,7 @@
    "minChars": 700,
    "perRun": 40,
    "delayMs": 2000,
-   "note": "طلب المدير dmwb1xru8: مجلة علمية في بيان حقيقة التصوف (مقالات، شبهات، محطات تاريخية، شخصيات، قاموس المصطلحات)",
+   "note": "موقوف: شروط mdarek.net/terms تمنع نسخ المحتوى كاملًا أو جزئيًا دون إذن مسبق وتسمح بمشاركة الروابط — لا نصوص جديدة دون إذن موثق",
    "state": {
     "mode": "html",
     "seen": [
@@ -3393,7 +3393,7 @@
    "name": "مركز رواق للأبحاث والرؤى والدراسات",
    "col": "ithra",
    "lic": "",
-   "on": true,
+   "on": false,
    "auto": true,
    "mode": "html",
    "base": "https://rwaqcenter.net",
@@ -3409,7 +3409,7 @@
    "minChars": 900,
    "perRun": 30,
    "delayMs": 2000,
-   "note": "طلب المدير dmwb1xru8: الدراسات والرؤى والتقارير — ٣٠ نوفمبر: الموقع أُعيد بناؤه (Next.js) وصفحة /articles فيها مقالات قالب تجريبية فقط (Hello World)؛ يُعاد ضبطه متى نُشرت المواد",
+   "note": "إيقاف مؤقت: لم يثبت إذن بإعادة نشر النص الكامل — يُعاد بإذن موثق",
    "state": {
     "seen": [],
     "lastRun": "2026-12-11T03:53:40.935Z",
@@ -4034,7 +4034,8 @@
      "errs": 0
     },
     "links": 238
-   }
+   },
+   "note": "إذن نصي موثق: binbaz.org.sa/about «جميع الحقوق محفوظة والنقل متاح لكل مسلم بشرط ذكر المصدر» — النص الكامل مع العزو"
   },
   {
    "id": "e-binothaimeen",
@@ -4072,7 +4073,7 @@
    "id": "e-alabbad",
    "name": "موقع الشيخ عبد المحسن العباد",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://al-abbaad.com",
    "lists": [
@@ -4086,7 +4087,7 @@
    "auto": true,
    "linkRx": "(?:https://al-abbaad\\.com)?/articles/\\d{4,}",
    "minChars": 500,
-   "note": "فُعّل ٣٠ نوفمبر بعد الاستكشاف: المقالات /articles/N",
+   "note": "إيقاف مؤقت: حقوق محفوظة بلا إذن نقل مثبت — يُعاد بإذن موثق",
    "state": {
     "links": 16,
     "seen": [
@@ -4120,7 +4121,7 @@
    "id": "e-albarrak",
    "name": "موقع الشيخ عبد الرحمن البراك",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://sh-albarrak.com",
    "lists": [
@@ -4136,7 +4137,7 @@
    "auto": true,
    "linkRx": "(?:https://sh-albarrak\\.com)?/(?:articles|scientific-researches|fatwas)/\\d{3,}",
    "minChars": 300,
-   "note": "فُعّل ٣٠ نوفمبر: المقالات والمباحث العلمية والفتاوى (لا الدروس الصوتية والمرئيات)",
+   "note": "إيقاف مؤقت: حقوق محفوظة بلا إذن نقل مثبت — يُعاد بإذن موثق",
    "state": {
     "mode": "html",
     "links": 24,
@@ -4195,7 +4196,7 @@
    "id": "e-albadr",
    "name": "موقع الشيخ عبد الرزاق البدر",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://al-badr.net",
    "lists": [],
@@ -4243,13 +4244,14 @@
     },
     "links": 12
    },
-   "skipRx": "^/sub/"
+   "skipRx": "^/sub/",
+   "note": "إيقاف مؤقت: لم يُعثر على نص شروط — يُعاد بإذن موثق"
   },
   {
    "id": "e-alshathri",
    "name": "موقع الشيخ سعد الشثري",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://alshathri.net",
    "lists": [
@@ -4264,7 +4266,7 @@
    "key": "url",
    "linkRx": "(?:https://alshathri\\.net)?/articles/%[^\"'\\s<>#?]{12,}",
    "minChars": 600,
-   "note": "فُعّل ٣٠ نوفمبر: مقالات وبحوث (روابطها بعناوين عربية)",
+   "note": "إيقاف مؤقت: لم يُعثر على نص شروط — يُعاد بإذن موثق",
    "state": {
     "mode": "sitemap",
     "links": 20,
@@ -4302,7 +4304,7 @@
    "id": "e-alkhudheir",
    "name": "موقع الشيخ عبد الله الخضير",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://shkhudheir.com",
    "lists": [
@@ -4317,7 +4319,7 @@
    "auto": true,
    "linkRx": "(?:https://shkhudheir\\.com)?/(?:index\\.php/)?(?:fatwa|fatawa|pearls-of-benefits|faeda)/\\d{3,}",
    "minChars": 300,
-   "note": "فُعّل ٣٠ نوفمبر: الفتاوى والفوائد",
+   "note": "إيقاف مؤقت: لم يُعثر على نص شروط — يُعاد بإذن موثق",
    "state": {
     "mode": "html",
     "links": 18,
@@ -4353,7 +4355,7 @@
    "id": "e-alkhathlan",
    "name": "موقع الشيخ سعد الخثلان",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://saadalkhathlan.com",
    "lists": [
@@ -4367,7 +4369,7 @@
    "auto": true,
    "linkRx": "(?:https://saadalkhathlan\\.com)?/(?:fatwas|articles)/\\d{3,}",
    "minChars": 300,
-   "note": "فُعّل ٣٠ نوفمبر: الفتاوى المكتوبة",
+   "note": "إيقاف مؤقت: حقوق محفوظة بلا إذن نقل مثبت — يُعاد بإذن موثق",
    "state": {
     "mode": "html",
     "links": 10,
@@ -4475,7 +4477,7 @@
    "id": "e-islamqa",
    "name": "الإسلام سؤال وجواب",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://islamqa.info/ar",
    "lists": [],
@@ -4592,7 +4594,8 @@
      "errs": 0
     },
     "links": 23
-   }
+   },
+   "note": "إيقاف مؤقت: حقوق محفوظة بلا إذن نقل مثبت — يُعاد بإذن موثق"
   },
   {
    "id": "e-dorar",
@@ -4614,7 +4617,7 @@
    "id": "e-saaid",
    "name": "صيد الفوائد",
    "col": "ithra",
-   "on": true,
+   "on": false,
    "lic": "",
    "base": "https://saaid.org",
    "lists": [
@@ -4630,7 +4633,7 @@
    "linkRx": "(?:https://saaid\\.org)?/(?:Doat/[A-Za-z]+|afkar)/\\d{2,}\\.htm",
    "key": "url",
    "minChars": 600,
-   "note": "فُعّل ٣٠ نوفمبر: مقالات الدعاة والبحوث (صفحات .htm؛ PDF مستبعد)",
+   "note": "إيقاف مؤقت: لم يُعثر على نص شروط — يُعاد بإذن موثق",
    "state": {
     "links": 0,
     "seen": [],
