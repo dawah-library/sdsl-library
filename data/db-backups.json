@@ -58,6 +58,14 @@
    "rows": 10440,
    "tables": 62,
    "errors": {}
+  },
+  {
+   "d": "2026-12-11",
+   "key": "backups/db/2026-12-11.json.gz",
+   "kb": 2457.3,
+   "rows": 108312,
+   "tables": 65,
+   "errors": {}
   }
  ]
 }
