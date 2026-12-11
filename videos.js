@@ -406,10 +406,10 @@ const VIDS = (() => {
     { id: "T08b", type: "majlis", n: "مجلس كتاب · كحلي", pal: ["night"], asp: "16:9", books: 1 },
     { id: "T08c", type: "majlis", n: "مجلس كتاب · أخضر", pal: ["sage"], asp: "16:9", books: 1 },
     { id: "T08d", type: "majlis", n: "مجلس كتاب · رملي", pal: ["sand"], asp: "16:9", books: 1 },
-    { id: "T09", type: "title", n: "عنوان (شعار + لوحة قطرية + كشف كلمات)", pal: ["night"], asp: "16:9", map: "M07" },
-    { id: "T10", type: "quote", n: "اقتباس (علامة اقتباس + عزو + حبيبة موضوع)", pal: ["night"], asp: "9:16", map: "M02", split: 110 },
-    { id: "T11", type: "promo", n: "إعلان (فسيفساء أغلفة + عنوان + دعوة)", pal: ["night"], asp: "16:9", map: "M07" },
-    { id: "T12", type: "story", n: "قصة (بطاقة مؤطرة + عنوان)", pal: ["night"], asp: "9:16", map: "M05", split: 110 }];
+    { id: "T09", priv: "T09_title", type: "title", n: "عنوان (شعار + لوحة قطرية + كشف كلمات)", pal: ["night"], asp: "16:9", map: "M07" },
+    { id: "T10", priv: "T10_quote", type: "quote", n: "اقتباس (علامة اقتباس + عزو + حبيبة موضوع)", pal: ["night"], asp: "9:16", map: "M02", split: 110 },
+    { id: "T11", priv: "T11_promo", type: "promo", n: "إعلان (فسيفساء أغلفة + عنوان + دعوة)", pal: ["night"], asp: "16:9", map: "M07" },
+    { id: "T12", priv: "T12_story", type: "story", n: "قصة (بطاقة مؤطرة + عنوان)", pal: ["night"], asp: "9:16", map: "M05", split: 110 }];
   const VTBYTYPE = { faida: "T01", ayah: "T02", hadith: "T03", maqula: "T04", tanbih: "T05", audiobook: "T06", majlis: "T08a", scenes: "T07" };
   const vtGuess = t => /^\s*[﴿﴾]/.test(t) || /سورة\s/.test(t) ? "ayah" : /ﷺ|رسول الله|حديث/.test(t) ? "hadith" : "faida";
   const vtFit = n => n <= 40 ? "1.0" : n <= 80 ? "0.85" : n <= 120 ? "0.7" : "0.6";
@@ -424,7 +424,7 @@ const VIDS = (() => {
       <div style="flex:1"><label>عنوان المقطع (اختياري)</label><input name="vttitle"></div></div>
       <label>النص</label><textarea name="vttext" rows="4" spellcheck="false" placeholder="الصق الفائدة أو الآية أو الحديث أو المقولة هنا…"></textarea>
       <label>العزو / المصدر (إلزامي للمقولة والحديث والفائدة)</label><input name="vtsrc" placeholder="مثل: الفوائد لابن القيم ص ١٤١"></div>
-    <b>٢) القالب</b><div class="vtgal"><figure data-vt="auto"><div class="vtauto">✨</div><figcaption><b>تلقائي</b><span class="mut">يختار القالب واللوحة والمقاس والصوت من نوع المحتوى</span></figcaption></figure>${VTCAT.map(t => `<figure data-vt="${t.id}"><img loading="lazy" src="assets/vt/thumb_${t.id}.jpg" alt=""><figcaption><b>${t.id} • ${esc(t.n)}</b><span class="mut">${t.pal.map(p => VTPAL[p]).join(" / ")} • ${t.asp}</span></figcaption></figure>`).join("")}</div>
+    <b>٢) القالب</b><div class="vtgal"><figure data-vt="auto"><div class="vtauto">✨</div><figcaption><b>تلقائي</b><span class="mut">يختار القالب واللوحة والمقاس والصوت من نوع المحتوى</span></figcaption></figure>${VTCAT.map(t => `<figure data-vt="${t.id}">${t.priv ? `<img loading="lazy" data-tplimg="${t.priv}" alt=""><button type="button" class="btn s vtplay" data-tplv="${t.priv}" hidden>▶ معاينة القالب</button>` : `<img loading="lazy" src="assets/vt/thumb_${t.id}.jpg" alt="">`}<figcaption><b>${t.id} • ${esc(t.n)}</b><span class="mut">${t.pal.map(p => VTPAL[p]).join(" / ")} • ${t.asp}</span></figcaption></figure>`).join("")}</div>
     <div class="card" style="margin-top:10px"><b>٣) التكييف الآلي</b> <span class="mut">— يُحدَّث مع كل حرف</span><div id="vtadapt" class="mut">اكتب نصًّا ليظهر التكييف.</div></div>
     <div class="savebar"><button type="button" class="btn p" data-vtgo="1">٤) افتح المعاينة في المحرر</button> <span id="vtst" class="mut" role="status"></span> <a class="btn s" href="#/videos/studio?st=books" id="vtbooks" style="display:none">مجالس الكتب تُنتج من «فيديوهات الكتب» ‹</a></div>`);
     const el = document.getElementById("app"), q = n => el.querySelector(`[name=${n}]`);
@@ -456,6 +456,11 @@ const VIDS = (() => {
         slides.forEach(s2 => { L.push(`@اقتباس ${tn}`, `> ${s2}`, `- «${s2}»`, `! ${src || "أضف العزو هنا"}`); L.push(""); }); }
       L.push("@دعوة", "> زوروا مكتبة الدعوة", "! dawahlibrary.org");
       return L.join("\n"); };
+    // أصول القوالب الخاصة (T09–T12): روابط موقعة قصيرة من /api/tpl لطاقم التحرير فقط؛ لا تُنشر ولا تُدرج في مكتبة المرئيات
+    (async () => { try { const r = await fetch("api/tpl", { headers: { Authorization: "Bearer " + (typeof Auth !== "undefined" && Auth.token || "") } }); if (!r.ok) return; const j = await r.json();
+      el.querySelectorAll("[data-tplimg]").forEach(img => { const it = j.items && j.items[img.dataset.tplimg]; if (it && it.thumb) img.src = it.thumb; });
+      el.querySelectorAll("[data-tplv]").forEach(btn => { const it = j.items && j.items[btn.dataset.tplv]; if (it && it.preview) { btn.hidden = false; btn.addEventListener("click", ev => { ev.stopPropagation(); openSheet("معاينة القالب (داخلي)", `<video controls autoplay muted playsinline style="width:100%;max-height:75vh;border-radius:12px;background:#0d1f1a" src="${it.preview}"></video>`); }); } });
+    } catch (e) { } })();
     el.addEventListener("input", e => { if (e.target.name && /^vt/.test(e.target.name)) adapt(); });
     el.addEventListener("click", e => { if (!q("vttext")) return; const f = e.target.closest("[data-vt]"); if (f) { sel = f.dataset.vt; el.querySelectorAll(".vtgal figure").forEach(x => x.classList.toggle("on", x === f)); adapt(); return; }
       if (!e.target.closest("[data-vtgo]")) return; const { t } = resolve(), mst = el.querySelector("#vtst"); if (!t || !mst) return;
