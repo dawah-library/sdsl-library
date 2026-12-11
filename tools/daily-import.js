@@ -100,7 +100,7 @@ async function main() {
     if (have.has(sid)) return "have";
     try {
       const html = await getHtml(url);
-      if (html) { const isF = /أسئلة|الاستفتاء/.test((html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/i) || [""])[0]); const key = isF ? "fatwa" : "article";
+      if (html) { const isF = /"@type"\s*:\s*"QAPage"/.test(html) || /أسئلة|الاستفتاء/.test((html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/i) || [""])[0]); const key = isF ? "fatwa" : "article";
         if (!sampled[key]) { sampled[key] = true; fs.mkdirSync(path.join(ROOT, "tools", "samples"), { recursive: true }); fs.writeFileSync(path.join(ROOT, "tools", "samples", "last-" + key + ".html"), html); } }
       const a = html ? extract(html, url) : null;
       await sleep(st.delayMs);
