@@ -3003,3 +3003,9 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .drfb{padding:12px 14px;line-height:2}
 .drfrefs{margin:14px 0}
 .drfsrc{font-size:.85rem}
+
+/* زر إجراءات المادة على البطاقة (للطاقم): إخفاء/استعادة وإدارة — ظاهر للجوال وقابل للتركيز بلوحة المفاتيح */
+a.bk,a.acard2,a.majcard,a.card[href^="#/paths/"]{position:relative}
+.mgcardbtn{position:absolute;inset-inline-end:6px;top:6px;z-index:2;min-width:30px;min-height:30px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ac);font-size:1.05rem;line-height:1;cursor:pointer;opacity:.85}
+.mgcardbtn:hover{opacity:1}
+.mgcardbtn:focus-visible{outline:2px solid var(--ac);outline-offset:1px;opacity:1}

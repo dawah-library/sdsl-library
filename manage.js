@@ -773,6 +773,28 @@ const MG = (() => {
   document.addEventListener("click", e => { if (lpFired && e.target.closest(CARD)) { e.preventDefault(); e.stopImmediatePropagation(); lpFired = false; } }, true);
   document.addEventListener("contextmenu", e => { const a = e.target.closest(CARD); if (!a || !staff()) return; const t = target(a); if (!t) return; e.preventDefault(); menu(t); });
 
+  // زر إجراءات ظاهر على بطاقة المادة (طلب المدير 94672653: أمام اسمها في القوائم): الضغط المطول والزر الأيمن وحدهما لا يكفيان
+  // للجوال ولوحة المفاتيح؛ زر «⋮» حقيقي يُرى ويُركَّز بالتبويب ويفتح قائمة الإجراءات نفسها. للطاقم فقط.
+  const btnScan = () => {
+    if (!staff()) return;
+    $$(CARD).forEach(a => {
+      if (a.querySelector(":scope > .mgcardbtn") || (a.classList.contains("qacard") && !mgr()) || !target(a)) return;
+      const bt = document.createElement("button");
+      bt.type = "button"; bt.className = "mgcardbtn"; bt.textContent = "⋮";
+      bt.setAttribute("aria-label", "إجراءات المادة: إخفاء وإدارة");
+      a.appendChild(bt);
+    });
+  };
+  let scanT = 0; const btnScanQ = () => { clearTimeout(scanT); scanT = setTimeout(btnScan, 150); };
+  new MutationObserver(btnScanQ).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", e => {
+    const bt = e.target.closest(".mgcardbtn"); if (!bt) return;
+    const a = bt.closest(CARD); if (!a) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    const t = target(a); if (t && staff()) menu(t);
+  }, true);
+  btnScan();
+
   const qPush = (path, item, msg) => GH.editJSON(path, o => { o = o && o.items ? o : { items: [] }; o.items = [item].concat(o.items.filter(y => (y.id || y) !== item.id)); return o; }, msg);
   const nameOf = (kind, id) => { const x = raw().find(b => b.id === id) || (lib.books || []).find(b => b.id === id); return (x && (x.setTitle || x.title)) || id; };
   // إعادة التدقيق والتنسيق والتشكيل والتوليد: طلب في طابور المهمة الآلية المختصة، يُنفَّذ في جولتها القادمة
