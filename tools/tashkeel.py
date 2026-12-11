@@ -315,17 +315,30 @@ def tashkeel_page(src, slot):
 
 
 def ready_books(cat):
-    """الكتب المؤهلة للتشكيل: نصها غير مشكول. والمحوّلة آليًا تُشكَّل صفحاتها المدققة وحدها، وتُعاد الصفحة إن تغيّر نصها بعد التدقيق (بصمة FNV)."""
+    """الكتب المؤهلة للتشكيل: نصها غير مشكول. والمحوّلة آليًا تُشكَّل صفحاتها المدققة وحدها، وتُعاد الصفحة إن تغيّر نصها بعد التدقيق (بصمة FNV).
+    (94257088، ١١ ديسمبر ٢٠٢٦: «نصوص ومقالات وفتاوى وكتب كثيرة في عدة أقسام لم تُحوَّل آليًا تحتاج فقط تشكيلًا») تُضاف وحدات المقالات
+    والفتاوى من فهرس data/articles/index.json ككتب ظاهرية (col=articles)، وتُشكَّل من ملفها الشهري data/articles/<f>.json مباشرة."""
     out = []
     for b in cat["books"]:
         if b.get("demo") or b.get("type") in ("article", "fatwa", "statement"):
             continue
         out.append(b)  # المحوّل آليًا يُشكَّل صفحةً صفحة: الصفحات المدققة فقط (انظر main)، فلا ينتظر الكتاب اكتمال تدقيقه كله
-    out.sort(key=lambda b: (0 if b.get("col") == "dawah" else 1, b.get("n") or 9999))
+    try:
+        idx = jload(os.path.join(ROOT, "data", "articles", "index.json"), {})
+        for it in idx.get("items", []):
+            if it.get("f") and it.get("id"):
+                out.append({"id": it["id"], "f": it["f"], "col": "articles", "n": 1})
+    except Exception:
+        pass
+    out.sort(key=lambda b: (0 if b.get("col") == "dawah" else (1 if b.get("col") == "articles" else 2), b.get("n") or 9999))
     return out
 
 
-def shard(bid):
+def shard(bid, b=None):
+    if b and b.get("f"):  # وحدة مقال/فتوى: صفحاتها في ملفها الشهري data/articles/<f>.json
+        d = jload(os.path.join(ROOT, "data", "articles", b["f"] + ".json"), {})
+        e = d.get(bid) or {}
+        return {"pages": e.get("pages") or []} if e.get("pages") else None
     for p in (os.path.join(ROOT, "data", "books", bid + ".json"), os.path.join(ROOT, "vols", bid + ".json")):
         if os.path.exists(p):
             return jload(p, None)
@@ -343,8 +356,8 @@ def main():
     books = {b["id"]: b for b in ready_books(cat)}
     if os.environ.get("TK_ALLOW_ALL", "0") != "1":  # بقرار الإدارة: خدمة التشكيل لكتب مكتبة الدعوة وحدها في هذه المرحلة
         books = {i: b for i, b in books.items() if b.get("col") == "dawah" or b.get("upl") or i in pri or i in only}  # ما طلبته الإدارة (ومنه التحويل الصوتي) يُشكَّل من أي قسم
-    # كتب الدعوة تُشكَّل تلقائيًا، والطابور يقدّم بعضها على بعض
-    auto = [i for i, b in books.items() if (b.get("col") == "dawah" or b.get("upl")) and i not in pri]
+    # كتب الدعوة تُشكَّل تلقائيًا، والطابور يقدّم بعضها على بعض؛ ومع TK_ALLOW_ALL=1 (توجيه 94257088) يغطي التلقائي كل الأقسام بترتيب ready_books
+    auto = [i for i, b in books.items() if (os.environ.get("TK_ALLOW_ALL", "0") == "1" or b.get("col") == "dawah" or b.get("upl")) and i not in pri]
     order = [i for i in (only or pri) if i in books] + ([] if only else auto)
     if not GKEYS and not GHM:
         log("لا محرك متاح")
@@ -353,8 +366,11 @@ def main():
     for bid in order:
         if budget <= 0 or left() < 300 or (len(EXH) >= len(GKEYS) + (1 if GHM else 0) and GKEYS and not _catt_on()):
             break
-        sh = shard(bid)
+        sh = shard(bid, books.get(bid))
         if not sh or not sh.get("pages"):
+            continue
+        if (books.get(bid) or {}).get("ocr") and (sh.get("lite") or sh.get("unrev") or sh.get("unc")):  # 94257088: المحوّل آليًا يُشكَّل بعد اكتمال تدقيقه كتابًا كاملًا
+            log("تأجيل (تحويل آلي لم يكتمل تدقيقه):", bid)
             continue
         pages = sh["pages"]
         sample = " ".join(pages[: min(len(pages), 40)])
