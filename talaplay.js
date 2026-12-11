@@ -491,26 +491,34 @@ const TPLAY = (() => {
   // ---------- «رحلة في القصة» (اعتماد المالك 95885236/95886513): جولة ترتيب أحداث أصلية مستقلة ----------
   // منقولة عن المصدر المعتمد حرفيًّا (النص والترتيب الصحيح والتعليل) إلى محرك الموقع بلا React:
   // بلا حساب ولا مؤقت ولا تخزين ولا إرسال نتائج — تفاعل محلي فقط، بأزرار فعلية ونقل تركيز بعد كل خطوة.
-  const STORY = {
+  // الجولة الأولى «قصة البذرة» من الأصل المعتمد حرفيًّا؛ والجولة الثانية «يوم المطر» جولة أصلية جديدة (توجيه 96240713):
+  // تنمي المهارة نفسها بأربع بطاقات بدل ثلاث وتدريبًا على كلمات الدلالة الزمنية («قبل», «بعد ساعة»).
+  const STORY_ROUNDS = [{
     title: "رحلة في القصة", site: "الطلائع", skill: "ترتيب أحداث قصة • من ٦ إلى ١٠ سنوات",
     prompt: "ما ترتيب الأحداث في قصة البذرة؟", hint: "ابحث عن العبارة التي توضح ما حدث قبل غيره.",
     cards: [{ text: "بعد أيامٍ ظهرت ورقةٌ خضراء فوق التراب.", icon: "leaf" }, { text: "وضعت مريمُ بذرةً في أصيصٍ وغطَّتها بالتراب.", icon: "seed" }, { text: "بعد أن غطَّت البذرةَ بالتراب، سَقَتْها بقليلٍ من الماء.", icon: "water" }],
     answer: [1, 2, 0],
     why: "أولًا غطّت مريم البذرة بالتراب. ثم جاء السقي؛ ودليل ذلك «بعد أن غطَّت البذرة». وأخيرًا ظهرت الورقة، لأن النص يقول «بعد أيامٍ»."
-  };
-  const SGNUM = ["١", "٢", "٣"];
-  const storyMark = kind => `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="sg-ic">${kind === "leaf" ? '<path d="M10 29c0-13 7-20 22-22 1 13-7 22-22 22Z"/><path d="m7 33 17-17"/>' : kind === "seed" ? '<path d="M8 22h24l-4 11H12zM20 21V11"/><ellipse cx="20" cy="9" rx="3" ry="2"/>' : '<path d="M20 6c5 8 10 13 10 19a10 10 0 0 1-20 0c0-6 5-11 10-19Z"/>'}</svg>`;
+  }, {
+    title: "رحلة في القصة", site: "الطلائع", skill: "ترتيب أحداث قصة • من ٦ إلى ١٠ سنوات",
+    prompt: "ما ترتيب الأحداث في قصة يوم المطر؟", hint: "ابحث عن كلمات تدل على الزمن مثل «قبل» و«بعد ساعة».",
+    cards: [{ text: "نزلت قطراتُ المطرِ الأولى على الأرض الجافة.", icon: "water" }, { text: "اجتمعت في السماء غيومٌ رماديةٌ كثيفة.", icon: "cloud" }, { text: "بعد ساعةٍ أشرقت الشمسُ وظهر قوسُ قزح في السماء.", icon: "sun" }, { text: "وقبل المطر هبّت رياحٌ باردةٌ تحمل رائحة الغيث.", icon: "wind" }],
+    answer: [1, 3, 0, 2],
+    why: "أولًا اجتمعت الغيوم. ثم هبّت الرياح لأن النص يقول «وقبل المطر». ثم نزلت القطرات. وأخيرًا أشرقت الشمس وظهر قوس قزح، لأن النص يقول «بعد ساعة»."
+  }];
+  const SGNUM = ["١", "٢", "٣", "٤"];
+  const storyMark = kind => `<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="sg-ic">${kind === "leaf" ? '<path d="M10 29c0-13 7-20 22-22 1 13-7 22-22 22Z"/><path d="m7 33 17-17"/>' : kind === "seed" ? '<path d="M8 22h24l-4 11H12zM20 21V11"/><ellipse cx="20" cy="9" rx="3" ry="2"/>' : kind === "cloud" ? '<path d="M11 30a6 6 0 0 1-1-12 9 9 0 0 1 17-2 6.5 6.5 0 0 1 4 14Z"/>' : kind === "wind" ? '<path d="M4 14h18a4 4 0 1 0-4-4M4 22h24a4 4 0 1 1-4 4M4 30h10"/>' : kind === "sun" ? '<circle cx="20" cy="20" r="7"/><path d="M20 6v4M20 30v4M6 20h4M30 20h4M10 10l3 3M27 27l3 3M30 10l-3 3M13 27l-3 3"/>' : '<path d="M20 6c5 8 10 13 10 19a10 10 0 0 1-20 0c0-6 5-11 10-19Z"/>'}</svg>`;
   function storyRound(ctx) {
-    const R = STORY; let picked = [], result = null, focusNext = null;
+    const R = STORY_ROUNDS[Math.floor(Math.random() * STORY_ROUNDS.length)]; let picked = [], result = null, focusNext = null;
     const html = () => `<section class="game-round" aria-label="${esc(R.title)}">
       <p class="game-kicker">${esc(R.site)}</p><h2 class="talat">🌱 ${esc(R.title)}</h2>
       <p class="game-skill mut">${esc(R.skill)}</p>
       <p class="game-prompt"><b>${esc(R.prompt)}</b></p><p>${esc(R.hint)}</p>
       <p class="game-hint mut">انقر على البطاقات بالترتيب، أو تنقّل بـ Tab واختر بـ Enter أو مفتاح المسافة.</p>
       <div class="game-options sg-opts" role="group" aria-label="البطاقات المتاحة">${R.cards.map((c, i) => `<button class="game-choice sg-choice${picked.includes(i) ? " picked" : ""}" type="button" data-i="${i}" ${picked.includes(i) || result !== null ? "disabled" : ""}>${storyMark(c.icon)}<span>${esc(c.text)}</span>${picked.includes(i) ? '<span class="game-done sg-done" aria-hidden="true">✓</span>' : ""}</button>`).join("")}</div>
-      <div class="game-order sg-order"><h3>ترتيبك</h3><ol>${SGNUM.map((n, i) => `<li><span class="game-slot-num sg-num" aria-hidden="true">${n}</span> <span>${picked[i] === undefined ? "لم تختر بعد" : esc(R.cards[picked[i]].text)}</span></li>`).join("")}</ol></div>
-      <div class="game-actions row" style="justify-content:center;gap:8px"><button type="button" class="btn p sg-check" ${picked.length !== 3 || result !== null ? "disabled" : ""}>تحقَّق</button><button type="button" class="btn sg-undo" ${!picked.length || result !== null ? "disabled" : ""}>تراجع خطوة</button></div>
-      <p role="status" class="game-status mut">${picked.length === 0 ? "اختر البطاقة الأولى." : picked.length === 3 ? "اكتمل الترتيب." : "اخترت " + SGNUM[picked.length - 1] + " من ٣."}</p>
+      <div class="game-order sg-order"><h3>ترتيبك</h3><ol>${R.cards.map((_, i) => `<li><span class="game-slot-num sg-num" aria-hidden="true">${SGNUM[i]}</span> <span>${picked[i] === undefined ? "لم تختر بعد" : esc(R.cards[picked[i]].text)}</span></li>`).join("")}</ol></div>
+      <div class="game-actions row" style="justify-content:center;gap:8px"><button type="button" class="btn p sg-check" ${picked.length !== R.cards.length || result !== null ? "disabled" : ""}>تحقَّق</button><button type="button" class="btn sg-undo" ${!picked.length || result !== null ? "disabled" : ""}>تراجع خطوة</button></div>
+      <p role="status" class="game-status mut">${picked.length === 0 ? "اختر البطاقة الأولى." : picked.length === R.cards.length ? "اكتمل الترتيب." : "اخترت " + SGNUM[picked.length - 1] + " من " + SGNUM[R.cards.length - 1] + "."}</p>
       ${result !== null ? `<div class="game-result sg-result${result ? "" : " no"}"><h3 class="sg-outcome" tabindex="-1">${result ? "أحسنت، ترتيبك صحيح." : "لنرَ الترتيب الصحيح."}</h3><ol>${R.answer.map(i => `<li>${esc(R.cards[i].text)}</li>`).join("")}</ol><p><strong>لماذا؟</strong> ${esc(R.why)}</p><p style="margin-bottom:0"><button type="button" class="btn p sg-restart">ابدأ من جديد</button></p></div>` : ""}
       </section>`;
     function draw() {
@@ -518,7 +526,7 @@ const TPLAY = (() => {
       const q0 = sel => document.querySelector(sel);
       document.querySelectorAll(".sg-choice").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i; if (result !== null || picked.includes(i)) return; picked.push(i); TSFX.tap && TSFX.tap(); focusNext = () => { const j = R.cards.findIndex((_, x) => !picked.includes(x)); return j === -1 ? q0(".sg-check") : document.querySelectorAll(".sg-choice")[j]; }; draw(); }));
       const un = q0(".sg-undo"); if (un) un.addEventListener("click", () => { if (!picked.length || result !== null) return; picked = picked.slice(0, -1); focusNext = () => { const j = R.cards.findIndex((_, x) => !picked.includes(x)); return j === -1 ? q0(".sg-check") : document.querySelectorAll(".sg-choice")[j]; }; draw(); });
-      const ck = q0(".sg-check"); if (ck) ck.addEventListener("click", () => { if (picked.length !== 3 || result !== null) return; result = picked.every((x, i) => x === R.answer[i]); if (result) { TSFX.chime && TSFX.chime(); } else { TSFX.soft && TSFX.soft(); } focusNext = () => q0(".sg-outcome"); draw(); });
+      const ck = q0(".sg-check"); if (ck) ck.addEventListener("click", () => { if (picked.length !== R.cards.length || result !== null) return; result = picked.every((x, i) => x === R.answer[i]); if (result) { TSFX.chime && TSFX.chime(); } else { TSFX.soft && TSFX.soft(); } focusNext = () => q0(".sg-outcome"); draw(); });
       const rs = q0(".sg-restart"); if (rs) rs.addEventListener("click", () => { result = null; picked = []; focusNext = () => document.querySelectorAll(".sg-choice")[0]; draw(); });
       if (focusNext) { const t = focusNext; focusNext = null; const el = t(); if (el) el.focus(); }
     }
