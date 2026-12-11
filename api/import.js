@@ -90,6 +90,8 @@ function extract(html, url) {
   const og = (html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i) || [])[1];
   const tt = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1];
   const hs = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi)].map(m => m[1]);
+  // حفظ العناوين الداخلية (h2–h4) علامةً نصية «§H§ » يحوّلها القارئ إلى «## » فتُعرض عناوين فعلية
+  html = html.replace(/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/gi, (m, c) => "\n<p>§H§ " + c + "</p>\n");
   const cand = [og, ...hs, tt].filter(Boolean).map(textOf).map(t => t.replace(/\s*[-|–]\s*(صوت السلف|موقع أنا السلفي|أنا السلفي).*$/, "").replace(/^(صوت السلف|أنا السلفي)\s*[-|–]\s*/, "").trim())
     .filter(t => arabic(t) >= 4 && !/^(صوت السلف|أنا السلفي|الرئيسية)$/.test(t));
   let title = (cand[0] || "").replace(/\s*[-|–]\s*(صوت السلف|موقع أنا السلفي|أنا السلفي).*$/, "").replace(/^(صوت السلف|أنا السلفي)\s*[-|–]\s*/, "").trim();
@@ -102,7 +104,7 @@ function extract(html, url) {
   // أطول سلسلة متصلة من الكتل العربية الطويلة (نص المقال)
   let best = [0, -1, 0], cur = [0, -1, 0], gap = 0;
   blocks.forEach((b, i) => {
-    const good = arabic(b) >= 25 && b.length >= 40;
+    const good = b.startsWith("§H§ ") || (arabic(b) >= 25 && b.length >= 40);
     if (good) { if (cur[1] < 0) cur = [i, i, 0]; cur[1] = i; cur[2] += b.length; gap = 0; }
     else if (cur[1] >= 0 && ++gap > 3) { if (cur[2] > best[2]) best = cur; cur = [0, -1, 0]; gap = 0; }
   });
@@ -110,19 +112,19 @@ function extract(html, url) {
   let lines = best[1] >= 0 ? blocks.slice(best[0], best[1] + 1) : [];
   // إزالة السطور المكررة وسطور الواجهة
   const seen = new Set();
-  lines = lines.filter(l => { const k = l.slice(0, 80); if (seen.has(k)) return false; seen.add(k); return !/^(شارك|مشاركة|طباعة|أرسل لصديق|تعليقات|اقرأ أيضا|المزيد|كتبه|بقلم)/.test(l) && l !== title; });
+  lines = lines.filter(l => { if (l.startsWith("§H§ ")) return arabic(l) >= 4 && !/^(§H§ )?(أحدث|آخر|المزيد|اقرأ|مقالات|تعليقات|مواضيع|موضوعات)/.test(l); const k = l.slice(0, 80); if (seen.has(k)) return false; seen.add(k); return !/^(شارك|مشاركة|طباعة|أرسل لصديق|تعليقات|اقرأ أيضا|المزيد|كتبه|بقلم)/.test(l) && l !== title; });
   const DATE_LINE = /^(السبت|الأحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)?\s*\d{1,2}\s+\S+\s+\d{4}/;
   let text = lines.join("\n").replace(/\\r\\n|\\n|\r\n/g, "\n");
   // يقطع ما بعد نهاية المقال: روابط الموقع وقوائم المقالات الأخرى
   const cut = text.search(/www\.salafvoice\.com|salafvoice\.com|موقع أنا السلفي|\n\s*\d{4}-\d{2}-\d{2}\b/);
   if (cut > 200) text = text.slice(0, cut);
   let tl = text.split("\n").map(l => l.trim()).filter(Boolean);
-  const okTitle = l => l && arabic(l) >= 4 && l.length < 110 && !/[.،؛:]\s*$/.test(l) && !(DATE_LINE.test(l) || /هـ\s*$/.test(l)) && !/^(صوت السلف|الرئيسية|المقالات)$/.test(l) && !/^(كتبه|بقلم|الكاتب|المؤلف)/.test(l);
+  const okTitle = l => l && !l.startsWith("§H§ ") && arabic(l) >= 4 && l.length < 110 && !/[.،؛:]\s*$/.test(l) && !(DATE_LINE.test(l) || /هـ\s*$/.test(l)) && !/^(صوت السلف|الرئيسية|المقالات)$/.test(l) && !/^(كتبه|بقلم|الكاتب|المؤلف)/.test(l);
   if (!title) title = tl.slice(0, 3).find(okTitle) || blocks.slice(Math.max(0, best[0] - 4), best[0]).reverse().find(okTitle) || "";
   const isDate = l => (DATE_LINE.test(l) || /هـ\s*$/.test(l)) && l.length < 90;
   while (tl.length && (tl[0] === title || isDate(tl[0]))) tl.shift();
   while (tl.length && (/^(صوت السلف|موقع أنا السلفي|أنا السلفي)$/.test(tl[tl.length - 1]) || arabic(tl[tl.length - 1]) < 3)) tl.pop();
-  text = tl.join("\n").trim();
+  text = tl.map(l => l.startsWith("§H§ ") ? "## " + l.slice(4).trim() : l).join("\n").trim();
 
   // الكاتب والتاريخ والقسم من رأس الصفحة (قبل النص)
   const headText = blocks.slice(Math.max(0, best[0] - 25), best[0] + 1).join(" \n ");

@@ -129,6 +129,14 @@ mark{background:var(--gold);color:#000;border-radius:3px;padding:0 2px}
 .turn{display:flex;justify-content:space-between;align-items:center;max-width:40em;margin:10px auto}
 .turn input{width:76px;text-align:center}
 .paper.art .ahead{text-align:center;border-bottom:1px solid var(--pgline);padding-bottom:10px;margin-bottom:14px}
+.acrumb{text-align:right;font-size:.8rem;color:var(--mut);margin:0 0 8px;font-family:"IBM Plex Sans Arabic",sans-serif}
+.acrumb a{color:inherit;text-decoration:none}
+.acrumb a:hover{color:var(--ac);text-decoration:underline}
+.atoc{border:1px solid var(--line);border-radius:10px;background:var(--sf);padding:10px 14px;margin:0 0 14px;font-size:.92rem;text-align:right}
+.atoc b{color:var(--ac)}
+.atoc ol{margin:6px 0 0;padding:0 22px 0 0}
+.atoc li{margin:3px 0}
+.atoc a{color:inherit}
 .paper.art .ahead h1{font-family:var(--rf);font-size:1.7rem;margin:0 0 4px;line-height:1.5}
 .paper.art .ahead div{font-size:.85rem;opacity:.8;font-family:"IBM Plex Sans Arabic",sans-serif}
 .slide-l{animation:sl .22s ease}.slide-r{animation:sr .22s ease}
@@ -2653,7 +2661,7 @@ p.blgd{display:flex;flex-wrap:wrap;gap:.4em .9em;font-size:.82em;padding:0 1em;c
 @media (max-width:600px){.mwapp .mwai.mwv2{width:58px;height:58px;border-radius:12px}.mwapp b{font-size:.78rem}}
 
 /* وضع القراءة الصافي (ملء الشاشة): نص الصفحة وحده؛ الخدمات أيقونات شفافة تظهر بلمسة أعلى/أسفل الشاشة */
-body.reading-full .run,body.reading-full .foot,body.reading-full .ibsin,body.reading-full .ribbon,body.reading-full .markgo,body.reading-full .pgbad,body.reading-full .ocrb,body.reading-full .shxbar,body.reading-full .shnote,body.reading-full .blgd,body.reading-full .ahead,body.reading-full #chbar,body.reading-full .note,body.reading-full .nextup,body.reading-full .pvseg{display:none!important}
+body.reading-full .run,body.reading-full .foot,body.reading-full .ibsin,body.reading-full .ribbon,body.reading-full .markgo,body.reading-full .pgbad,body.reading-full .ocrb,body.reading-full .shxbar,body.reading-full .shnote,body.reading-full .blgd,body.reading-full .ahead,body.reading-full .atoc,body.reading-full #chbar,body.reading-full .note,body.reading-full .nextup,body.reading-full .pvseg{display:none!important}
 body.reading-full .rbar2{opacity:.2;transition:opacity .25s;background:rgba(255,255,255,.3)!important;box-shadow:none;backdrop-filter:blur(2px)}
 body.reading-full .rbar2 button span{display:none}
 body.reading-full.rf-ui .rbar2,body.reading-full .rbar2:hover,body.reading-full .rbar2:focus-within{opacity:1;background:var(--card,#fff)!important}
