@@ -177,7 +177,7 @@ async function runSource_(s, ctx) {
         const pp = path.join(DATA, "posts.json"), P = readJSON(pp, { items: [] }), pid = "fb" + s.id.replace(/^fb-/, "").slice(0, 12) + key;
         if (!P.items.some(x => x.id === pid || (x.url && x.url === u))) { P.items.unshift(Object.assign({ id: pid, date: date || new Date().toISOString().slice(0, 10), text: text.slice(0, 20000), url: u, src: "فيس بوك" }, (s.aid || fbAuthor(s)) ? { authorId: s.aid } : {})); fs.writeFileSync(pp, JSON.stringify(P)); }
         added++; L(`+ نُشر في المنشورات: ${title}`); continue; }
-      ctx.q.items.push({ id: s.id + key, src: s.id, srcName: s.name, col: s.col || "dawah", u, t: title, author, d: date, text: text.slice(0, 60000), st: "pending", at: new Date().toISOString(), lic: s.lic || "", to: s.type === "facebook" ? (s.to || "posts") : "" });
+      ctx.q.items.push({ id: s.id + key, src: s.id, srcName: s.name, col: s.col || "dawah", u, t: title, author, d: date, text: s.perm === "doc" ? text.slice(0, 60000) : "", st: "pending", at: new Date().toISOString(), lic: s.lic || "", to: s.type === "facebook" ? (s.to || "posts") : "" }); // بلا إذن موثق (perm:"doc"): عنوان وصاحب نص ورابط فقط — لا يُكتب النص ولا مقطع منه في أي ملف عام حتى في طابور المراجعة (توجيه 95826884 وقيد المنسق)
       added++; L(`+ للمراجعة: ${title}${author ? " — " + author : ""}`);
     } catch (e) { errs++; ctx.errors.push({ src: s.id, url: u, err: e.message }); L(`خطأ ${u}: ${e.message}`); if (/HTTP 4(03|29)/.test(e.message)) { L("المصدر يرفض الطلبات الآلية الآن؛ توقف."); break; } }
   }
@@ -205,7 +205,7 @@ const srcOk = x => { const st = x.state || {}; return x.on !== false && !!st.las
   await Promise.all(lanes.map(f => f()));
   ctx.q.items = ctx.q.items.slice(-3000); ctx.q.errors = ctx.errors.slice(-200); ctx.q.lastRun = new Date().toISOString(); ctx.q.results = res;
   // ترقية المنشور ملخصًا إلى النص الكامل حين يصير مصدره «كاملًا» (lic فارغ): يُجلب نص كل مادة من رابطها مرة واحدة
-  const full = new Map(conf.sources.filter(s => s.col === "ithra" && s.lic !== "link" && s.on !== false).map(s => [s.id, s])); let up = 0;
+  const full = new Map(conf.sources.filter(s => s.col === "ithra" && s.lic !== "link" && s.on !== false && s.perm === "doc").map(s => [s.id, s])); let up = 0; // الترقية للنص الكامل للمصادر ذات الإذن الموثق فقط
   for (const it of ctx.idx.items) { const s = full.get(it.src); if (only || !ithraDue || !s || it.lic !== "link" || up >= 60) continue;
     try { let text = ""; const get = u => ALS.run(s, () => get0(u)); // احترام robots ومهلة الموقع هنا أيضًا
       const wp = (it.id.match(/wp(\d+)$/) || [])[1];

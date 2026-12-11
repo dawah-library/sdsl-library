@@ -7,7 +7,7 @@ import json, re, os, datetime
 ROOT = os.path.join(os.path.dirname(__file__), '..'); D = lambda *p: os.path.join(ROOT, 'data', *p)
 load = lambda p, d=None: json.load(open(p)) if os.path.exists(p) else d
 src = load(D('sources.json')); Q = load(D('import-review.json')); idx = load(D('articles', 'index.json')); cat = load(D('catalog.json'))
-auto = {s['id']: s for s in src['sources'] if s.get('auto') and s.get('col') == 'ithra'}
+auto = {s['id']: s for s in src['sources'] if s.get('auto') and s.get('col') == 'ithra' and s.get('perm') == 'doc'}  # النشر التلقائي للنص الكامل للمصادر ذات الإذن الموثق فقط
 # التصنيف الموضوعي بقواعد مشتركة (tools/ithra_topics.py): حدود كلمة للألفاظ العامة، والافتراضي «منوعات»
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(__file__))
