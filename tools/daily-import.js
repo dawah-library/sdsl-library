@@ -94,9 +94,11 @@ async function main() {
   const isQA = t => /السؤال|الجواب|[؟?]|يسأل|سائل|الرسالة\s*:/.test(String(t || "").slice(0, 500));
   const groups = {}; const loadGroup = g => groups[g] || (groups[g] = readJSON(path.join(ADIR, g + ".json"), {}));
   let got = 0, errs = 0, stop = false;
+  const DEADLINE = Date.now() + (+process.env.IMPORT_BUDGET_MIN || 48) * 60000;  // قبل حد المهمة (٦٠ دقيقة) ليُحفظ الموضع
   // معالجة رقم واحد: "ok" أو "miss" أو "have" أو "err"
   async function one(id) {
     const sid = "sv" + id, url = BASE + id;
+    if (Date.now() > DEADLINE) { if (!stop) log("توقف: انتهت الميزانية الزمنية للتشغيل (يُحفظ الموضع ويُستكمل في التشغيل القادم)."); stop = true; return "err"; }
     if (have.has(sid)) return "have";
     try {
       const html = await getHtml(url);
@@ -105,6 +107,8 @@ async function main() {
       const a = html ? extract(html, url) : null;
       await sleep(st.delayMs);
       if (!a || !a.text || a.text.length < 200 || !a.title) { log(`${id}: لا يوجد مقال`); return "miss"; }
+      // الموقع يعيد صفحته العامة (عنوانها شعاره) لأي رقم لم يُنشر بعد: ليست مقالًا
+      if (/^صوت السلف\s*[—–-]\s*معًا على طريق الجنة/.test(a.title.trim())) { log(`${id}: لا يوجد مقال (الصفحة العامة للموقع)`); return "miss"; }
       { // صفحة بلا نص مقال: التُقط شريط «مواد ذات صلة» (أسطر تبدأ بتاريخ) أو مسار التنقل بدل العنوان
         const ls = a.text.split(/\n/).filter(l => l.trim()), dl = ls.filter(l => /^\d{4}-\d{2}-\d{2} /.test(l.trim())).length;
         if (/^الرئيسية\s*»/.test(a.title) || (ls.length && dl / ls.length > 0.4)) { log(`${id}: لا يوجد مقال (شريط مواد ذات صلة)`); return "miss"; }
@@ -131,7 +135,7 @@ async function main() {
   }
   // ١) الجديد المنشور بعد آخر رقم معروف (فتاوى وبيانات ومقالات اليوم)
   let h = (st.headNext || st.latestHint + 1), hm = 0;
-  while (!stop && hm < 25) { const r = await one(h); if (r === "ok" || r === "have") { hm = 0; st.headNext = h + 1; } else hm++; h++; }
+  while (!stop && hm < 25) { const r = await one(h); if (r === "ok") { hm = 0; st.headNext = h + 1; } else { if (r === "have") st.headNext = h + 1; hm++; } h++; }
   // ٢) من الأحدث إلى الأقدم: نصف الدفعة، حتى يظهر الحديث من الفتاوى والبيانات أولًا
   let back = st.backNext || st.latestHint, bGot = got, bTried = 0;
   while (!stop && got - bGot < Math.ceil(want / 2) && bTried < want * 3 && back > st.next) { await one(back); back--; bTried++; }
