@@ -23,7 +23,9 @@ for n in names:
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", data=body, headers={"content-type": "application/json", "x-goog-api-key": k})
         try: urllib.request.urlopen(req, timeout=40).read()
         except urllib.error.HTTPError as e:
-            st = {429: "quota", 400: "invalid", 401: "invalid", 403: "denied"}.get(e.code, "http%d" % e.code)
+            _b = e.read()[:300].decode("utf-8", "ignore")
+            # حظر بوابة الميزانية المحلية يأتي 403 كمنع API لكن المفتاح لم يُختبر — يظهر منفصلًا ولا يُحتسب مفتاحًا معطلًا
+            st = "budget_blocked" if "gemini budget" in _b else {429: "quota", 400: "invalid", 401: "invalid", 403: "denied"}.get(e.code, "http%d" % e.code)
         except Exception as e: st = "error"
     out.append({"name": n, "status": st, "type": "AQ" if k.startswith("AQ.") else "AIza" if k.startswith("AIza") else "other"})
     print(n, st)
@@ -67,6 +69,6 @@ def _quota_today():
     top = lambda D: [{"n": k, "ok": v[0], "rej": v[1]} for k, v in sorted(D.items(), key=lambda x: -(x[1][0] + x[1][1]))[:12]]
     return {"day": day, "ok": ok, "rej": rej, "rej_pct": round(100 * rej / (ok + rej)) if ok + rej else 0, "models": top(bym), "jobs": top(byw)}
 quota = _quota_today(); print("الحصة اليوم:", quota["ok"], "مقبول،", quota["rej"], "مرفوض (429)")
-res = {"eleven": eleven, "quota": quota, "tts": tts, "models": [m for m in models if "gemini" in m], "at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "keys": out, "working": sum(1 for x in out if x["status"] in ("ok", "quota"))}
+res = {"eleven": eleven, "quota": quota, "tts": tts, "models": [m for m in models if "gemini" in m], "at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "keys": out, "working": sum(1 for x in out if x["status"] in ("ok", "quota")), "untested_budget": sum(1 for x in out if x["status"] == "budget_blocked")}
 json.dump(res, open(os.path.join(R, "data", "keys-status.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("العاملة:", res["working"], "من", len(out))
+print("العاملة:", res["working"], "من", len(out), "— لم تُختبر بسبب سقف الحصة:", res["untested_budget"])
