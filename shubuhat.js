@@ -85,7 +85,7 @@ const SHB = (() => {
     (x.folds || []).forEach(f => { o.push((/^(الرد العكسي|طرق الرد)$/.test(f.t) ? "طرق الرد" : f.t) + ":"); (f.p || []).forEach(p => o.push(pt(p))); if (f.src) o.push(/^المصدر/.test(f.src) ? f.src : "المصدر: " + f.src); o.push(""); });
     if ((x.closing || []).length) { o.push("نقاط ختامية:"); x.closing.forEach(c => o.push("- " + c)); o.push(""); }
     if ((x.cites || []).length) { o.push("مصادر الاقتباسات:"); x.cites.forEach(c => { const bb = typeof B === "function" ? B(c.id) : null; o.push("[" + toAr(+c.n) + "] " + (bb && bb.title ? bb.title + " " : "") + "https://dawahlibrary.org/#/book/" + c.id + "/1"); }); o.push(""); }
-    o.push("المصدر: مكتبة الدعوة السلفية الرقمية (نسخة تجريبية قيد التحسين)", "https://dawahlibrary.org/#/shubuhat/" + x.id);
+    o.push("المصدر: مكتبة الدعوة السلفية الرقمية (نسخة تجريبية قيد التحسين)", "https://dawahlibrary.org/shubuhat/" + x.id);
     return o.join("\n").replace(/\s*\[\[(\d+)\]\]/g, (m, n) => " [" + toAr(+n) + "]");
   };
   if (!window.__shbClick) { window.__shbClick = 1; document.addEventListener("click", async e => {
