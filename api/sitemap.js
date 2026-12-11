@@ -21,6 +21,7 @@ module.exports = (req, res) => {
   arts.filter(a => !a.h).forEach(a => add("book/" + a.id + "/1", a.d || (a.ad ? a.ad : upd), "0.6"));
   cat.authors.filter(a => !a.mergedInto).forEach(a => add("author/" + a.id, upd, "0.6")); // المدموج يُفهرس بالسجل الموحَّد
   posts.filter(p => !p.demo).forEach(p => add("post/" + p.id, p.date || upd, "0.4"));
+  try { (read("data/shubuhat.json").items || []).filter(c => !c.hidden && c.st !== "review").forEach(c => add("shubuhat/" + c.id, null, "0.6")); } catch (e) { } // بطاقات شبهات: المنشورة فقط (المحجوبة وقيد المراجعة مستثناة بشرط القسم)
   for (let i = 1; i <= 114; i++) add("mushaf/" + i, null, "0.7"); // سور المصحف
   try { (read("data/hadith/index.json").items || []).forEach(h => add("hadith/x/" + h[0], null, "0.5")); } catch (e) { } // الأربعون ورياض الصالحين وبلوغ المرام
   res.setHeader("content-type", "application/xml; charset=utf-8");
