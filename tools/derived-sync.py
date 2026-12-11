@@ -142,11 +142,8 @@ def main():
             r["stale"].append("الصوت والإذاعة (الصفحات المتغيرة)")
             if not reviewed: r["note"].append("الصوت: يُعاد بعد اكتمال مراجعة النص على المصورة")
             elif apply:
-                q = jl(os.path.join(D, "audio", "_queue.json"), {"items": []}) or {"items": []}
-                e = next((x for x in q["items"] if x.get("id") == bid), None)
-                if e: e["refresh"] = 1
-                else: q["items"].insert(0, {"id": bid, "refresh": 1, "voice": man.get("v")})
-                js(os.path.join(D, "audio", "_queue.json"), q, 1); r["queued"].append("الصوت")
+                # 94763311: لا إضافة تلقائية لطابور الصوت — إعادة التسجيل تبدأ بطلب مباشر من المالك فقط.
+                r["note"].append("الصوت: أصبح قديمًا ويحتاج إعادة تسجيل بطلب مباشر من المالك (94763311)؛ لا إدراج آلي في الطابور")
         elif man and not changed:
             sa = stale_audio(bid, man)
             if sa: r["stale"].append("الصوت: نحو %d صفحة بتقدير محلي (والإذاعة تبعًا له)" % len(sa)); r["note"].append("الصوت يُعاد آليًّا في الجولة المجدولة (TTS_REFRESH)" + ("" if reviewed else " بعد اكتمال مراجعة النص"))
