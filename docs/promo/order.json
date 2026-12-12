@@ -1,5 +1,5 @@
 {
- "n": 3,
+ "n": 4,
  "versions": [
   {
    "name": "daniel-v3",
@@ -33,7 +33,7 @@
   "4x5"
  ],
  "pace": {
-  "tempo": 1.25,
-  "pause": 0.16
+  "pause": 0.12,
+  "tempo": 1.12
  }
 }
