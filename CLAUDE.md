@@ -39,6 +39,7 @@
 - سجل الخبراء والوكلاء (منجز ١٢ ديسمبر، طلب المدير): data/experts.json (٣٨ خبيرًا، هوية منهجية واحدة)، lib/experts.js وtools/experts.py، في api/ask.js وapi/edit.js وtashjir.gemini وkhutab.py، صفحة #/experts، الفحص tools/check-experts.py — docs/experts.md، ق-١٨.
 - موزّع الخبراء (منجز ١٢ ديسمبر، طلب المدير): tools/dispatch.py (experts-dispatch.yml، بلا نموذج)، tools/shubuhat-mine.py (shubuhat-mine.yml، مسودات data/shubuhat/drafts.json للإدارة في #/shubuhat)، mawsua.yml مجدولة ١٣:٤٧ بالمحرك المجاني، وbidaya.yml بالمحرك المجاني أولًا (AIGW_PRIMARY في tashjir.gemini) — لا طلب Gemini جديدًا؛ ق-١٩، docs/experts.md.
 - «البداية» المستوى الثاني (منجز ١٢ ديسمبر، طلب المدير): data/bidaya/level2.json عمود المرحلة الكبرى، والكتاب يُستقبل بـdrive-intake.yml (drive_url مُقنَّع)؛ وركنا الشبهات بالمصنف المحلي، و«الناقد» AIGW_CRITIC، ومزوّدات مجانية بمفاتيحها — ق-٢٠، docs/free-ai-alternatives.md.
+- الحصر الشامل لجودة الكتب المصورة (منجز ١٢ ديسمبر، طلب المدير قبل التدشين): tools/scan-qa.py (درجة حقيقية، إصلاح الفهارس، إدخال النص الخام طابور التدقيق، focus بالنموذج الأساسي، أولوية review-requests، نسبة إنجاز صادقة في progress.py)، tools/scan-pnum.py (ترقيم المطبوع من الصور)، scan-qa.yml — docs/scan-qa.md وdocs/scan-qa-report.md، ق-٢١.
 
 ## المهارات مفعّلة دائمًا (طلب المدير، ٦ ديسمبر ٢٠٢٦)
 استعمل المهارة المناسبة من تلقاء نفسك في كل عمل مع المدير، واذكر في الرد أيّها استعملت. وعند التشابه بين مهارتين تُقدَّم مهارة المشروع، ثم الأقوى والأحدث:

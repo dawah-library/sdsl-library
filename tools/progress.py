@@ -97,6 +97,8 @@ def main():
     qc = jl(D("quran-check", "_list.json"), {})
     paths = jl(D("paths.json"), {"paths": []})
     old = jl(D("progress.json"), {"books": {}})
+    # الحصر الشامل للجودة (tools/scan-qa.py): النسبة تتبع الجودة الحقيقية لا مجرد مرور الصفحات بمراحل التحويل (طلب المدير ١٢ ديسمبر)
+    sqa = {r["id"]: r for r in (jl(D("qa", "scan-qa.json"), {}) or {}).get("books", [])}
     qa_books = {}
     for it in qa.get("items", []):
         if len(it) > 2:
@@ -127,11 +129,18 @@ def main():
         add("up", "الرفع والظهور في القسم", 5, 1.0)
         add("ocr", "التحويل الأولي إلى نص", 15, (n - unrev) / n if ocr else 1.0, ("%d صفحة لم تُقرأ بالذكاء الاصطناعي" % unrev) if unrev else "")
         add("rev", "التدقيق على صور الصفحات", 25, (n - lite - unrev) / n if ocr else 1.0, ("بقي %d صفحة" % (lite + unrev)) if (lite or unrev) else "")
+        g = sqa.get(bid)
+        if g and g.get("kind") == "image":  # مصورة بلا نص: لا تُحسب مرحلتا التحويل والتدقيق منجزتين
+            st[-2].update(f=0.0, note="مصورة فقط بلا نص"); st[-1].update(f=0.0, note="لا نص يُدقَّق")
+        elif g and g.get("parts"):  # الجودة الحقيقية تحدّ نسبة التدقيق: نص مليء بالأخطاء ليس «مدققًا» وإن مر بالمراحل
+            q = g["parts"]["text"] * 0.7 + g["parts"]["pages"] * 0.3
+            if q < st[-1]["f"]: st[-1].update(f=round(q, 3), note=(st[-1]["note"] + "؛ " if st[-1]["note"] else "") + "الحصر الشامل: الدرجة %s" % g["score"])
         add("unc", "مواضع الشك", 5, 1.0 if not unc else max(0.0, 1 - unc / max(10.0, n * 0.3)), ("%d موضعًا" % unc) if unc else "")
         q = qc.get(bid)
         add("quran", "فحص الآيات", 5, 0.0 if q is None else (1.0 if not q.get("bad") else max(0.0, 1 - q["bad"] / max(1, q.get("n", 1)))),
             "لم يُفحص بعد" if q is None else ("%d آية، %d موضع خلل" % (q.get("n", 0), q.get("bad", 0))))
-        add("card", "بطاقة التعريف والفهرس", 5, 1.0 if b.get("card") else 0.5, "" if b.get("card") else "البطاقة لم تُعدّ بعد")
+        add("card", "بطاقة التعريف والفهرس", 5, (1.0 if b.get("card") else 0.5) * (g["parts"]["toc"] if g and g.get("parts") else 1.0),
+            "" if b.get("card") else "البطاقة لم تُعدّ بعد")
         t = tk.get(bid) or {}
         add("tash", "التشكيل المدقق", 15, (t.get("n", 0) / max(1, t.get("of", n))) if t else 0.0, ("%d من %d صفحة" % (t.get("n", 0), t.get("of", n))) if t else "يبدأ بعد اكتمال التدقيق")
         add("tashok", "اعتماد التشكيل من الإدارة", 5, 1.0 if t.get("ok") else 0.0, "" if t.get("ok") else "ينتظر «اعتماد العرض»")
