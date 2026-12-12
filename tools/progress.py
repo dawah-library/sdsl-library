@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """متابعة إنجاز الكتب من رفعها حتى اكتمال كل خدماتها، بنسبة مئوية ووقت متوقع (data/progress.json)، وتقديمها آليًا إلى الخدمات.
 
-لكل كتاب من كتب مكتبة الدعوة (والكتب المرفوعة في صندوق التحويل) مراحل بأوزان مجموعها ١٠٠:
-  الرفع والظهور في القسم ٥ | التحويل الأولي ١٥ | التدقيق على الصور ٢٥ | مواضع الشك ٥ | فحص الآيات ٥ | البطاقة والفهرس ٥
-  التشكيل ١٥ | اعتماد التشكيل ٥ | فوائد المشايخ ٤ | سؤال وجواب ٣ | التشجير ٤ | الفهارس الفنية ٣ | الصوتيات ٦
+لكل كتاب من كتب مكتبة الدعوة مراحل بأوزان مجموعها ١٠٠ (المعايير المنضبطة، طلب المدير ١٢ ديسمبر ٢٠٢٦، ق-٢٢):
+  (أ) سلامة النص ومطابقته للمصورة ٧٥: الرفع ٢ | التحويل ٨ | التدقيق على الصور بالنموذج الأساسي ٢٥ | صحة الألفاظ ١٥ |
+      سلامة الصفحات وترتيبها ٧ | أرقام صفحات المطبوع ٦ | العناوين والفهرس ٦ | مواضع الشك ٣ | فحص الآيات ٣
+      (المقاييس من الحصر الشامل tools/scan-qa.py، data/qa/scan-qa.json)
+  (ب) الخدمات ٢٥: التشكيل الآلي ٦ | اعتماده ٢ | البطاقة ٢ | الفوائد ٣ | سؤال وجواب ٢ | التشجير ٤ | الفهارس ٢ | الصوتيات ٤
+      ولا تُحتسب إلا بعد اعتماد النص (درجة الحصر ٩٠ فأكثر؛ ٧٥–٩٠ نصفها)، ونسبة الكتاب لا تتجاوز نسبة سلامة نصه.
 والوقت المتوقع من سرعة تقدم الكتاب في الأيام الماضية (يُحفظ سجل يومي)، وإلا من سرعة التدقيق العامة.
 
 التقديم الآلي (حين يكتمل تدقيق نص الكتاب): التشجير، والصوتيات بعد اعتماد الإدارة لتشكيله.
@@ -126,35 +129,58 @@ def main():
             frac = max(0.0, min(1.0, frac))
             st.append({"k": key, "t": label, "w": w, "f": round(frac, 3), "note": note})
 
-        add("up", "الرفع والظهور في القسم", 5, 1.0)
-        add("ocr", "التحويل الأولي إلى نص", 15, (n - unrev) / n if ocr else 1.0, ("%d صفحة لم تُقرأ بالذكاء الاصطناعي" % unrev) if unrev else "")
-        add("rev", "التدقيق على صور الصفحات", 25, (n - lite - unrev) / n if ocr else 1.0, ("بقي %d صفحة" % (lite + unrev)) if (lite or unrev) else "")
-        g = sqa.get(bid)
-        if g and g.get("kind") == "image":  # مصورة بلا نص: لا تُحسب مرحلتا التحويل والتدقيق منجزتين
-            st[-2].update(f=0.0, note="مصورة فقط بلا نص"); st[-1].update(f=0.0, note="لا نص يُدقَّق")
-        elif g and g.get("parts"):  # الجودة الحقيقية تحدّ نسبة التدقيق: نص مليء بالأخطاء ليس «مدققًا» وإن مر بالمراحل
-            q = g["parts"]["text"] * 0.7 + g["parts"]["pages"] * 0.3
-            if q < st[-1]["f"]: st[-1].update(f=round(q, 3), note=(st[-1]["note"] + "؛ " if st[-1]["note"] else "") + "الحصر الشامل: الدرجة %s" % g["score"])
-        add("unc", "مواضع الشك", 5, 1.0 if not unc else max(0.0, 1 - unc / max(10.0, n * 0.3)), ("%d موضعًا" % unc) if unc else "")
+        # ===== المعايير المنضبطة (طلب المدير ١٢ ديسمبر ٢٠٢٦، ق-٢٢) =====
+        # (أ) سلامة النص ومطابقته للمصورة: ٧٥ نقطة، وهي الإنجاز الحقيقي. (ب) الخدمات: ٢٥ نقطة، ولا تُحتسب إلا بعد اعتماد النص،
+        # فالتشكيل الآلي والصوت والتشجير على نص فيه أخطاء ليست إنجازًا. ونسبة الكتاب لا تتجاوز نسبة سلامة نصه.
+        g = sqa.get(bid) or {}
+        P_ = g.get("parts") or {}
+        img_only = g.get("kind") == "image"
+        scanned = g.get("kind") in ("text", "image")  # كتاب له مصورة (tools/scan-qa.py)؛ وغيره: نص إلكتروني (digital) أو تفريغ صوتي (tafrigh)
+        tfa = g.get("kind") == "tafrigh" or bool(b.get("tfauto"))
+        NA = "لا مصورة يُطابَق عليها"
+        add("up", "الرفع والظهور في القسم", 2, 1.0)
+        add("ocr", "التحويل إلى نص بنموذج ذكاء اصطناعي", 8, 0.0 if img_only else ((n - unrev) / n if ocr else 1.0),
+            "مصورة فقط بلا نص" if img_only else (("%d صفحة لم تُقرأ من صورتها" % unrev) if unrev else ""))
+        add("rev", "مراجعة التفريغ الآلي على الصوت" if tfa else "التدقيق على صور الصفحات بالنموذج الأساسي", 25,
+            0.0 if img_only else ((n - lite - unrev) / n if (ocr or unrev or lite) else (0.0 if g.get("raw") else 1.0)),
+            "لا نص يُدقَّق" if img_only else ("نص خام لم يُدقَّق على الصور" if g.get("raw") and not ocr else (("بقي %d صفحة" % (lite + unrev)) if (lite or unrev) else "")))
+        if P_ and P_.get("text", 1) < st[-1]["f"]:  # المرور بالمراحل لا يعني التدقيق: لا يتجاوز صحة الألفاظ المقيسة
+            st[-1].update(f=round(P_["text"], 3), note=(st[-1]["note"] + "؛ " if st[-1]["note"] else "") + "محدود بصحة الألفاظ المقيسة")
+        add("words", "صحة الألفاظ (مقيسة بمعجم المكتبة الموثوق)", 15, 0.0 if img_only else P_.get("text", 1.0),
+            ("الكلمات غير المعروفة %s٪" % g.get("unk")) if g.get("unk") is not None else ("" if scanned else NA))
+        add("pages", "سلامة الصفحات وترتيبها (لا تشوه ولا تكرار ولا سقط)", 7, 0.0 if img_only else P_.get("pages", 1.0),
+            "؛ ".join(x for x in ("%d مشوهة" % len(g["bad"]) if g.get("bad") else "", "%d تكرر سابقتها" % len(g["dup"]) if g.get("dup") else "", "%d فارغة" % len(g["empty"]) if g.get("empty") else "") if x) if P_ else ("" if scanned else NA))
+        add("num", "مطابقة أرقام الصفحات للطبعة المطبوعة", 6, 0.0 if img_only else P_.get("num", 1.0),
+            ("الترقيم المعروض ترتيب المصورة لا رقم المطبوع" if g.get("pl_default") and P_.get("num", 1) < 1 else ("%d موضعًا غير تصاعدي" % len(g["pl_nonmono"]) if g.get("pl_nonmono") else "")) if P_ else ("" if scanned else NA))
+        add("toc", "العناوين والفهرس مطابقة لصفحاتها", 6, 0.0 if img_only else P_.get("toc", 1.0 if not scanned else 0.0),
+            ("%d عنوانًا معيبًا من %d" % (g.get("toc_bad", 0), g.get("toc_n", 0)) if g.get("toc_bad") else ("لا فهرس" if P_ and not g.get("toc_n") else "")) if P_ else ("" if scanned else NA))
+        add("unc", "مواضع الشك", 3, 1.0 if not unc else max(0.0, 1 - unc / max(10.0, n * 0.3)), ("%d موضعًا" % unc) if unc else "")
         q = qc.get(bid)
-        add("quran", "فحص الآيات", 5, 0.0 if q is None else (1.0 if not q.get("bad") else max(0.0, 1 - q["bad"] / max(1, q.get("n", 1)))),
+        add("quran", "فحص الآيات", 3, 0.0 if q is None else (1.0 if not q.get("bad") else max(0.0, 1 - q["bad"] / max(1, q.get("n", 1)))),
             "لم يُفحص بعد" if q is None else ("%d آية، %d موضع خلل" % (q.get("n", 0), q.get("bad", 0))))
-        add("card", "بطاقة التعريف والفهرس", 5, (1.0 if b.get("card") else 0.5) * (g["parts"]["toc"] if g and g.get("parts") else 1.0),
-            "" if b.get("card") else "البطاقة لم تُعدّ بعد")
+        text_w = sum(x["w"] for x in st); text_pts = sum(x["w"] * x["f"] for x in st)
+        text_pct = 100.0 * text_pts / text_w
+        # بوابة الخدمات: درجة الحصر ٩٠ فأكثر (جاهز للإطلاق) ← تُحتسب كاملة؛ ٧٥–٩٠ ← نصفها؛ دون ذلك ← لا شيء
+        sc = g.get("score")
+        gate = 1.0 if not g else (0.0 if img_only or g.get("raw") or sc is None else (1.0 if sc >= 90 else 0.5 if sc >= 75 else 0.0))
+        gnote = "" if gate >= 1 else ("نصف القيمة حتى يُعتمد النص (درجة %s من ٩٠)" % sc if gate else "لا تُحتسب حتى يُعتمد النص")
+        def svc(key, label, w, frac, note=""):
+            add(key, label, w, frac * gate, "؛ ".join(x for x in (note, gnote if frac > 0 else "") if x))
         t = tk.get(bid) or {}
-        add("tash", "التشكيل المدقق", 15, (t.get("n", 0) / max(1, t.get("of", n))) if t else 0.0, ("%d من %d صفحة" % (t.get("n", 0), t.get("of", n))) if t else "يبدأ بعد اكتمال التدقيق")
-        add("tashok", "اعتماد التشكيل من الإدارة", 5, 1.0 if t.get("ok") else 0.0, "" if t.get("ok") else "ينتظر «اعتماد العرض»")
+        svc("tash", "التشكيل (آلي، لا يدل على صحة النص)", 6, (t.get("n", 0) / max(1, t.get("of", n))) if t else 0.0, ("%d من %d صفحة" % (t.get("n", 0), t.get("of", n))) if t else "يبدأ بعد اكتمال التدقيق")
+        svc("tashok", "اعتماد التشكيل من الإدارة", 2, 1.0 if t.get("ok") else 0.0, "" if t.get("ok") else "ينتظر «اعتماد العرض»")
+        svc("card", "بطاقة التعريف", 2, 1.0 if b.get("card") else 0.0, "" if b.get("card") else "البطاقة لم تُعدّ بعد")
         done_fw = fw.get("done", {}).get(bid, 0)
-        add("fawaid", "انتقاء فوائد المشايخ", 4, done_fw / n, ("%d فائدة" % fw_n.get(bid, 0)) if done_fw else "")
+        svc("fawaid", "انتقاء فوائد المشايخ", 3, done_fw / n, ("%d فائدة" % fw_n.get(bid, 0)) if done_fw else "")
         text_ready = (not ocr) or (unrev == 0 and lite == 0)
-        add("qa", "سؤال وجواب", 3, 1.0 if (qa_books.get(bid) or text_ready) else 0.0, ("%d سؤالًا" % qa_books.get(bid, 0)) if qa_books.get(bid) else ("لا أسئلة صريحة في نص الكتاب" if text_ready else "بعد اكتمال التدقيق"))
+        svc("qa", "سؤال وجواب", 2, 1.0 if (qa_books.get(bid) or text_ready) else 0.0, ("%d سؤالًا" % qa_books.get(bid, 0)) if qa_books.get(bid) else ("لا أسئلة صريحة في نص الكتاب" if text_ready else "بعد اكتمال التدقيق"))
         j = tj.get(bid) or {}
-        add("tashjir", "التشجير", 4, 1.0 if j.get("ok") else (0.7 if j else (0.1 if bid in tj_have else 0.0)), "معتمد" if j.get("ok") else ("جاهز ينتظر الاعتماد" if j else ("في الطابور" if bid in tj_have else "")))
-        add("idx", "الفهارس الفنية", 3, 1.0 if bid in idx else 0.0)
+        svc("tashjir", "التشجير", 4, 1.0 if j.get("ok") else (0.7 if j else 0.0), "معتمد" if j.get("ok") else ("جاهز ينتظر الاعتماد" if j else ("في الطابور" if bid in tj_have else "")))
+        svc("idx", "الفهارس الفنية", 2, 1.0 if bid in idx else 0.0)
         a = au.get(bid) or {}
-        add("audio", "الصوتيات", 6, (a.get("n", 0) / max(1, a.get("of", n)) * (1.0 if a.get("ok") else 0.8)) if a else (0.05 if bid in au_have else 0.0),
+        svc("audio", "الصوتيات", 4, (a.get("n", 0) / max(1, a.get("of", n)) * (1.0 if a.get("ok") else 0.8)) if a else 0.0,
             ("%d من %d صفحة" % (a.get("n", 0), a.get("of", n))) if a else "بعد اعتماد التشكيل")
-        pct = round(sum(s["w"] * s["f"] for s in st), 1)
+        pct = round(min(sum(s["w"] * s["f"] for s in st), text_pct), 1)  # لا تتجاوز نسبة الكتاب نسبة سلامة نصه
         nxt = next((s for s in st if s["f"] < 1.0), None)
 
         hist = [h for h in (old.get("books", {}).get(bid, {}).get("h") or []) if h[0] != TODAY][-20:] + [[TODAY, pct]]
@@ -166,7 +192,7 @@ def main():
             if rate > 0.05:
                 eta = round((100 - pct) / rate, 1)
         out[bid] = {"t": b.get("setTitle") or b.get("title"), "a": b.get("authorId"), "topic": b.get("topicId"), "added": b.get("added"), "n": n,
-                    "pct": pct, "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
+                    "pct": pct, "text": round(text_pct, 1), "q": sc, "grade": g.get("grade") or ("" if scanned else "نص بلا مصورة"), "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
 
         # (أُلغي التقديم الآلي إلى طابوري التشجير والصوتيات بقرار المدير ٢٠ نوفمبر: تُضاف الكتب إليهما من الإدارة يدويًّا)
 
