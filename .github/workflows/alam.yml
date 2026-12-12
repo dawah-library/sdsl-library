@@ -7,7 +7,7 @@ on:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
     paths: ["tools/alam.py"]
   workflow_run:
-    workflows: ["استيراد كتب التراث من OpenITI", "الفهارس الفنية (الآيات والأحاديث والأعلام)"]
+    workflows: ["استيراد كتب التراث من OpenITI", "الفهارس الفنية (الآيات والأحاديث والأعلام)", "مواضع الأعلام والأماكن بنموذج الكيانات"]
     types: [completed]
 permissions:
   contents: write
