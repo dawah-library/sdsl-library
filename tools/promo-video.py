@@ -31,10 +31,10 @@ def released():
     return set(r.stdout.split())
 
 
-def upload(files):
-    if subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True).returncode:
-        subprocess.run(["gh", "release", "create", TAG, "-R", REPO, "--title", "فيديو: التعريف بالمكتبة", "--notes", "الفيديو التعريفي بمكتبة الدعوة السلفية الرقمية بمقاساته (docs/promo)، وعينات الأصوات.", "--latest=false"], check=True)
-    subprocess.run(["gh", "release", "upload", TAG, "-R", REPO, "--clobber"] + files, check=True)
+def upload(files, tag=TAG, title="فيديو: التعريف بالمكتبة"):
+    if subprocess.run(["gh", "release", "view", tag, "-R", REPO], capture_output=True).returncode:
+        subprocess.run(["gh", "release", "create", tag, "-R", REPO, "--title", title, "--notes", "الفيديو التعريفي بمكتبة الدعوة السلفية الرقمية (docs/promo).", "--latest=false"], check=True)
+    subprocess.run(["gh", "release", "upload", tag, "-R", REPO, "--clobber"] + files, check=True)
 
 
 def samples(O, S, lex, tmp, have):
@@ -82,14 +82,14 @@ def versions(O, S):
     return vs
 
 
-def produce(V, S, aspects, lex, tmp, have, first):
+def produce(V, S, aspects, lex, tmp, have, first, partial=False, done=None):
     """نسخة واحدة: صوت المشاهد ← توقيتها على صوته ← التصيير بكل المقاسات ← المزج والرفع. تعيد 3 إن نقص صوت."""
     voice, name = V["voice"], V.get("name") or ""; st = V.get("eleven") if voice.startswith("eleven:") else None
     lead, tail, P = S.get("lead", .45), S.get("tail", .55), V.get("pace")
     sig = hashlib.sha1(json.dumps([voice, st, S["scenes"], P, SFXV, lead, tail], ensure_ascii=False).encode()).hexdigest()[:8]
     pre = "promo-%s%s" % (name + "-" if name else "", sig)
     names = {a: "%s-%s.mp4" % (pre, a) for a in aspects}
-    if "--skip-if-done" in sys.argv and all(n in have for n in names.values()): print("مرفوع من قبل:", pre); return 0
+    if not partial and "--skip-if-done" in sys.argv and all(n in have for n in names.values()): print("مرفوع من قبل:", pre); return 0
     os.makedirs(VD, exist_ok=True); timing, parts, missing, t = {}, [], 0, 0.0
     for sc in S["scenes"]:
         f, v = None, 0.0
@@ -108,7 +108,8 @@ def produce(V, S, aspects, lex, tmp, have, first):
     tf = os.path.join(PD, "timing-%s.json" % name if name else "timing.json")
     for x in {tf, os.path.join(PD, "timing.json")} if first else {tf}:  # timing.json للمعاينة: توقيت النسخة الأولى
         json.dump(timing, open(x, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    if missing and voice != "none":
+    if done is not None: done.update(sig=sig, missing=missing, total=round(t, 1))
+    if missing and voice != "none" and not partial:
         print("ينقص صوت %d مشهدًا في %s؛ يُكمل في التشغيل التالي" % (missing, pre)); return 3
     od = arg("--out-dir", tmp); os.makedirs(od, exist_ok=True); audio = None; outs = []
     for a in aspects:
@@ -119,7 +120,8 @@ def produce(V, S, aspects, lex, tmp, have, first):
         out = os.path.join(od, names[a])
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", out], check=True)
         print("الفيديو:", a, out, "%.1fث" % MV.secs(out)); outs += [out, poster]
-    if "--upload" in sys.argv:
+        if done is not None: done.setdefault("files", {})[a] = (out, poster)
+    if "--upload" in sys.argv and not partial:
         upload(outs)
         for a in aspects: print("رُفع:", "https://github.com/%s/releases/download/%s/%s" % (REPO, TAG, names[a]))
     return 0
@@ -132,7 +134,42 @@ def main():
     have = released() if ("--upload" in sys.argv or "--skip-if-done" in sys.argv) else set()
     if "--upload" in sys.argv and O.get("samples"): samples(O, S, lex, tmp, have)
     rc = [produce(V, S, aspects, lex, tmp, have, i == 0) for i, V in enumerate(vs)]
+    if O.get("publish") and "--upload" in sys.argv: publish(O, S, vs, lex, tmp)
     return 3 if 3 in rc else 0
+
+
+LIST = os.path.join(ROOT, "data", "video", "_list.json")
+
+
+def publish(O, S, vs, lex, tmp):
+    """النشر في «مرئيات المكتبة» (#/videos): نسخة ومقاس من order.json → publish، بجودته الكاملة و480p و360p،
+    إلى إصدار video-<bid> وسطر في data/video/_list.json. يُنشر ولو نقص صوت مشهد (معاينة)، ويُحدَّث تلقائيًّا متى اكتمل."""
+    P = O["publish"]; bid = P["bid"]; a = P.get("aspect", "9x16")
+    V = next((x for x in vs if x.get("name") == P.get("version")), vs[0])
+    L = json.load(open(LIST, encoding="utf-8")) if os.path.exists(LIST) else {}
+    cur = (L.get(bid) or [{}])[0]; info = {}
+    od = os.path.join(tmp, "pub"); os.makedirs(od, exist_ok=True); sys.argv += ["--out-dir", od] if "--out-dir" not in sys.argv else []
+    # التوقيت والصوت أولًا لمعرفة البصمة واكتمال الصوت، ثم التصيير إن تغيّر شيء عن المنشور
+    probe = {}; produce(V, S, [], lex, tmp, set(), False, partial=True, done=probe)
+    key = "%s%s" % (probe["sig"], "-partial" if probe["missing"] else "")
+    if cur.get("key") == key: print("منشور في المرئيات من قبل:", bid, key); return
+    produce(V, S, [a], lex, tmp, set(), False, partial=True, done=info)
+    mp4, jpg = info["files"][a]; base = "%s-%s" % (bid, a); files = {}
+    for k, src in (("", mp4), ("jpg", jpg)):
+        dst = os.path.join(od, base + (".jpg" if k else ".mp4")); os.replace(src, dst); files[k or "mp4"] = dst
+    q, qb = {}, {"1080": os.path.getsize(files["mp4"])}
+    for r in (480, 360):
+        dst = os.path.join(od, "%s-%dp.mp4" % (base, r))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", files["mp4"], "-vf", "scale=%d:-2" % r, "-c:v", "libx264", "-preset", "slow", "-crf", "27",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "80k", "-movflags", "+faststart", dst], check=True)
+        q[str(r)] = os.path.basename(dst); qb[str(r)] = os.path.getsize(dst); files[r] = dst
+    upload(list(files.values()), "video-" + bid, "فيديو: " + P["t"])
+    import datetime
+    L[bid] = [{"f": base + ".mp4", "t": P["t"], "style": "promo", "aspect": a.replace("x", ":"), "d": round(info["total"]), "voice": V["voice"],
+               "at": cur.get("at") or str(datetime.date.today()), "scenes": P.get("scenes", []), "ok": 1, "sec": P.get("sec", "tarif"), "ser": P.get("ser", ""),
+               "ep": 1, "q": q, "qb": qb, "th": base + ".jpg", "key": key}]
+    json.dump(L, open(LIST, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("نُشر في المرئيات:", bid, key)
 
 
 if __name__ == "__main__":

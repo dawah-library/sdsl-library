@@ -35,4 +35,4 @@ jobs:
         run: python3 tools/promo-video.py --upload --skip-if-done
       - name: حفظ الصوت والتوقيت وعدّاد الحصة
         if: always()
-        run: bash tools/git-save.sh "الفيديو التعريفي — صوت الراوي" docs/promo/voice docs/promo/timing*.json data/audio/_eleven-usage.json tools/aigw-state
+        run: bash tools/git-save.sh "الفيديو التعريفي — صوت الراوي" docs/promo/voice docs/promo/timing*.json data/video/_list.json data/audio/_eleven-usage.json tools/aigw-state
