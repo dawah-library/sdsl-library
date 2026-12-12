@@ -40,7 +40,7 @@ jobs:
       - id: vplan
         name: الكتب التي تحتاج قياس مطابقتها للمصورة (ق-٢٣)
         env:
-          VERIFY_MAX: "25"
+          VERIFY_MAX: "6"   # ٦ كتب × ٤ طلبات = ٢٤ من حصة review في السقف اليومي
           BOOKS: ${{ github.event.inputs.vbooks }}
           VERIFY: ${{ github.event.inputs.verify || '1' }}
         run: |
