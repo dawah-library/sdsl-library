@@ -9,6 +9,13 @@ for p in "$@" data/usage; do [ -e "$p" ] && git add -A "$p"; done
 git diff --cached --quiet && { echo "لا تغييرات"; exit 0; }
 git commit -q -m "$msg"
 for i in 1 2 3 4 5 6; do
+  # بقايا تعارض من استرجاع autostash (ملف تشغيل غير محفوظ عدّله main أيضًا، كسجل tools/aigw-state) تترك الفهرس «غير مدموج»
+  # فتفشل كل محاولة تالية بـ«Cannot autostash» ويضيع ناتج التشغيل (١٢ ديسمبر)؛ فتُعاد هذه الملفات إلى نسخة الإيداع، ونسختها المحلية باقية في stash
+  if ! git status | grep -q "rebase in progress"; then
+    git -c core.quotepath=off diff -z --name-only --diff-filter=U | while IFS= read -r -d '' f; do
+      git checkout -q HEAD -- "$f" 2>/dev/null || { git rm -q --cached -- "$f" >/dev/null 2>&1; rm -f -- "$f"; }
+    done
+  fi
   git fetch -q origin main
   # ملف غير متتبع هنا صار متتبعًا في main أثناء التشغيل (عدّاد tools/aigw-state، ٧ ديسمبر) يُفشل rebase لأن autostash لا يشمل غير المتتبع؛ فيُضمّ إلى إيداعنا ويُدمج تعارضه كسائر الملفات
   ov=$(git ls-files -z --others --exclude-standard | while IFS= read -r -d '' f; do git cat-file -e "origin/main:$f" 2>/dev/null && printf '%s\0' "$f"; done | xargs -0 -r printf '%s\n')
