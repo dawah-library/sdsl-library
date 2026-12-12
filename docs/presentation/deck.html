@@ -37,6 +37,12 @@ p,li{font-size:21px;line-height:1.75;color:var(--ink-2)}
 .lead{font-size:24px;max-width:1000px;margin-top:14px}
 .kicker{font-family:var(--f-body);font-size:20px;color:var(--gold-600);font-weight:600;margin-bottom:6px}
 .dark .kicker{color:var(--gold-300)}
+a{color:inherit;text-decoration:none}
+.ln{display:block}
+.go{position:absolute;top:84px;left:88px;font-size:17px;color:var(--gold-600);border:1px solid var(--gold-300);background:var(--gold-100);padding:7px 16px;border-radius:999px;font-weight:500}
+.dark .go{color:var(--gold-300);background:rgba(220,192,122,.1);border-color:rgba(220,192,122,.4)}
+.go span{font-family:var(--f-num);font-weight:600}
+.chip{text-decoration:none}
 .rule{width:96px;height:4px;background:var(--gold-500);border-radius:4px;margin:18px 0 0}
 .pn{position:absolute;bottom:26px;left:88px;font-family:var(--f-num);font-size:16px;color:var(--ink-2);opacity:.75}
 .dark .pn{color:#bcd0c6}
@@ -46,17 +52,17 @@ p,li{font-size:21px;line-height:1.75;color:var(--ink-2)}
 .row{display:flex;gap:48px;align-items:center;flex:1;min-height:0}
 .col{flex:1;min-width:0}
 /* الأجهزة */
-.laptop{position:relative;filter:drop-shadow(0 30px 40px rgba(8,43,33,.28))}
-.laptop .lid{background:var(--bezel);border-radius:18px 18px 6px 6px;padding:16px 16px 22px}
+.laptop{position:relative}
+.laptop .lid{box-shadow:0 26px 48px rgba(8,43,33,.26);background:var(--bezel);border-radius:18px 18px 6px 6px;padding:16px 16px 22px}
 .laptop .lid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:4px}
 .laptop .base{height:18px;background:linear-gradient(#cfd3d1,#9aa09d);border-radius:0 0 22px 22px;margin:0 -44px;position:relative}
 .laptop .base::after{content:"";position:absolute;top:0;left:50%;width:160px;height:8px;margin-left:-80px;background:#8a908d;border-radius:0 0 10px 10px}
-.monitor{filter:drop-shadow(0 24px 34px rgba(8,43,33,.25))}
+.monitor .scr{box-shadow:0 24px 44px rgba(8,43,33,.28)}
 .monitor .scr{background:var(--bezel);border-radius:14px;padding:12px}
 .monitor .scr img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:4px}
 .monitor .neck{width:90px;height:44px;margin:0 auto;background:linear-gradient(#b9bebb,#8d9390)}
 .monitor .foot{width:240px;height:12px;margin:0 auto;background:#8d9390;border-radius:8px 8px 4px 4px}
-.phone{width:250px;flex:none;background:var(--bezel);border-radius:42px;padding:10px;position:relative;filter:drop-shadow(0 26px 32px rgba(8,43,33,.3))}
+.phone{width:250px;flex:none;background:var(--bezel);border-radius:42px;padding:10px;position:relative;box-shadow:0 22px 40px rgba(8,43,33,.32)}
 .phone::before{content:"";position:absolute;top:20px;left:50%;width:78px;height:22px;margin-left:-39px;background:var(--bezel);border-radius:14px;z-index:2}
 .phone img{display:block;width:100%;aspect-ratio:393/852;object-fit:cover;object-position:top;border-radius:33px}
 .phone.sm{width:200px;border-radius:34px;padding:8px}
@@ -96,6 +102,15 @@ p,li{font-size:21px;line-height:1.75;color:var(--ink-2)}
 .cover .sub{font-size:27px;color:#d6e2dc;margin-top:22px;max-width:620px;line-height:1.7}
 .cover .meta{margin-top:40px;font-size:19px;color:var(--gold-300)}
 .cover .emb{width:92px;height:92px;margin-bottom:26px}
+.combo{position:relative}
+.combo>.phone{position:absolute;left:-34px;bottom:-26px;z-index:3}
+.phone.xs{width:150px;border-radius:26px;padding:6px}
+.phone.xs img{border-radius:21px}
+.phone.xs::before{top:12px;width:44px;height:13px;margin-left:-22px}
+.combo>.phone.xxs{bottom:46px;left:-22px}
+.phone.xxs{width:112px;border-radius:20px;padding:5px}
+.phone.xxs img{border-radius:16px}
+.phone.xxs::before{top:9px;width:34px;height:10px;margin-left:-17px}
 .stage{position:relative;width:820px;height:640px;flex:none}
 .stage .laptop{position:absolute;left:0;top:70px;width:720px}
 .stage .phone{position:absolute;right:0;bottom:0;width:220px}
@@ -136,8 +151,8 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
       <p class="meta">عرض تعريفي مقدَّم إلى اللجنة العلمية · رجب ١٤٤٨هـ · ديسمبر ٢٠٢٦م</p>
     </div>
     <div class="stage">
-      <div class="laptop"><div class="lid"><img src="img/d-home.jpg" alt="الواجهة الرئيسية"></div><div class="base"></div></div>
-      <div class="phone"><img src="img/m-home.jpg" alt="الواجهة على الهاتف"></div>
+      <div class="laptop"><div class="lid"><a class="ln" href="https://dawahlibrary.org/#/"><img src="img/d-home.jpg" alt="الواجهة الرئيسية"></a></div><div class="base"></div></div>
+      <div class="phone"><a class="ln" href="https://dawahlibrary.org/#/"><img src="img/m-home.jpg" alt="الواجهة على الهاتف"></a></div>
     </div>
   </div>
 </section>
@@ -145,8 +160,9 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
 <!-- ٢ الرسالة -->
 <section class="s tile">
   <p class="kicker">الرسالة والغاية</p>
-  <h2>لماذا هذه المكتبة؟</h2>
+  <h2><a href="https://dawahlibrary.org/#/about">لماذا هذه المكتبة؟</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/about">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/about</span></a>
   <div class="row" style="align-items:stretch;margin-top:34px">
     <div class="col" style="flex:1.1">
       <p class="quote">خدمة تراث الدعوة السلفية في المقام الأول، وإبرازه في أحسن صورة، وتيسير الانتفاع به لكل شرائح المتعلمين من أبناء الدعوة وفي العالم كله.</p>
@@ -160,14 +176,15 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
       </div>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٢</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٢</div>
 </section>
 
 <!-- ٣ بالأرقام -->
 <section class="s dark">
   <p class="kicker">المكتبة بالأرقام</p>
-  <h2>غزارة في المادة، وتنوع في الخدمة</h2>
+  <h2><a href="https://dawahlibrary.org/#/stats">غزارة في المادة، وتنوع في الخدمة</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/stats">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/stats</span></a>
   <div class="grid4" style="margin-top:40px;row-gap:34px">
     <div><div class="n">١٬٩٨٠</div><p>كتابًا في الفهرس، منها ١٦٣ لمشايخ الدعوة</p></div>
     <div><div class="n">+٩٣٠ ألف</div><p>صفحة من النصوص المرقمنة</p></div>
@@ -185,64 +202,68 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
 <!-- ٤ الأركان الثلاثة -->
 <section class="s tile">
   <p class="kicker">البنية</p>
-  <h2>ثلاثة أركان تجمع الموقع كله</h2>
+  <h2><a href="https://dawahlibrary.org/">ثلاثة أركان تجمع الموقع كله</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/</span></a>
   <div class="row" style="margin-top:30px;gap:40px">
     <div class="grid3" style="flex:1.35">
-      <div class="pillar p1"><span class="k">الركن الأول</span><h3>الوحي</h3><p>الكتاب والسنة</p><ul><li>المصحف الشريف</li><li>التفاسير</li><li>الحديث النبوي</li><li>التخريج والشروح</li></ul></div>
-      <div class="pillar p2"><span class="k">الركن الثاني</span><h3>مكتبة الدعوة</h3><p>أعمال مشايخ الدعوة السلفية بمصر</p><ul><li>الكتب</li><li>المقالات</li><li>الفتاوى</li><li>التفريغات</li><li>البيانات</li><li>قضايا الفرقان</li><li>+٩ أقسام</li></ul></div>
-      <div class="pillar p3"><span class="k">الركن الثالث</span><h3>المكتبة العامة</h3><p>والخدمات العلمية</p><ul><li>التراث</li><li>الموسوعات</li><li>البحث</li><li>المسارات</li><li>الحفظ</li><li>الصوتيات</li><li>+٢٤ قسمًا</li></ul></div>
+      <div class="pillar p1"><span class="k">الركن الأول</span><h3><a href="https://dawahlibrary.org/#/hub/wahy">الوحي</a></h3><p>الكتاب والسنة</p><ul><li>المصحف الشريف</li><li>التفاسير</li><li>الحديث النبوي</li><li>التخريج والشروح</li></ul></div>
+      <div class="pillar p2"><span class="k">الركن الثاني</span><h3><a href="https://dawahlibrary.org/#/hub/dawah">مكتبة الدعوة</a></h3><p>أعمال مشايخ الدعوة السلفية بمصر</p><ul><li>الكتب</li><li>المقالات</li><li>الفتاوى</li><li>التفريغات</li><li>البيانات</li><li>قضايا الفرقان</li><li>+٩ أقسام</li></ul></div>
+      <div class="pillar p3"><span class="k">الركن الثالث</span><h3><a href="https://dawahlibrary.org/#/library?c=turath">المكتبة العامة</a></h3><p>والخدمات العلمية</p><ul><li>التراث</li><li>الموسوعات</li><li>البحث</li><li>المسارات</li><li>الحفظ</li><li>الصوتيات</li><li>+٢٤ قسمًا</li></ul></div>
     </div>
     <div class="col" style="flex:.9">
-      <div class="laptop"><div class="lid"><img src="img/d-home.jpg" alt=""></div><div class="base"></div></div>
+      <div class="laptop"><div class="lid"><a class="ln" href="https://dawahlibrary.org/#/"><img src="img/d-home.jpg" alt=""></a></div><div class="base"></div></div>
       <p class="cap">الواجهة: ثلاث بطاقات زجاجية تُقلَّب بالسحب، ولكل ركن صفحة بأيقونات أقسامه</p>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٤</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٤</div>
 </section>
 
 <!-- ٥ الوحي -->
 <section class="s">
   <p class="kicker">الركن الأول</p>
-  <h2>الوحي: الكتاب والسنة</h2>
+  <h2><a href="https://dawahlibrary.org/#/hub/wahy">الوحي: الكتاب والسنة</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/hub/wahy">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/hub/wahy</span></a>
   <div class="row" style="margin-top:26px">
     <div class="col" style="flex:.95">
-      <h3>المصحف الشريف</h3>
+      <h3><a href="https://dawahlibrary.org/#/mushaf">المصحف الشريف</a></h3>
       <ul class="feat">
-        <li><b>الرسم العثماني</b> بصفحات المصحف، مع التلاوة والتكرار للحفظ.</li>
-        <li><b>ثلاثة تفاسير مطولة</b> لكل صفحة: ابن كثير والطبري والقرطبي، ويتقدمها المختصر.</li>
+        <li><a href="https://dawahlibrary.org/#/mushaf"><b>الرسم العثماني</b></a> بصفحات المصحف، مع التلاوة والتكرار للحفظ.</li>
+        <li><a href="https://dawahlibrary.org/#/mushaf"><b>ثلاثة تفاسير مطولة</b></a> لكل صفحة: ابن كثير والطبري والقرطبي، ويتقدمها المختصر.</li>
       </ul>
       <h3 style="margin-top:26px">الحديث النبوي</h3>
       <ul class="feat">
-        <li><b>٣٤ ديوانًا</b>: الصحيحان والسنن والمسانيد، بالتخريج والحكم.</li>
-        <li><b>«من شروح مشايخ الدعوة»</b> في صفحة الحديث، بنص الشيخ وإحالته.</li>
+        <li><a href="https://dawahlibrary.org/#/hadith"><b>٣٤ ديوانًا</b></a>: الصحيحان والسنن والمسانيد، بالتخريج والحكم.</li>
+        <li><a href="https://dawahlibrary.org/#/hadith"><b>«من شروح مشايخ الدعوة»</b></a> في صفحة الحديث، بنص الشيخ وإحالته.</li>
         <li>تصفح موضوعي، وبحث بطرف الحديث أو الصحابي.</li>
       </ul>
     </div>
     <div class="col" style="flex:1.25;position:relative;height:560px">
-      <div class="shot" style="position:absolute;top:0;left:0;width:640px"><img src="img/d-hadith.jpg" alt=""></div>
-      <div class="shot" style="position:absolute;bottom:0;left:120px;width:560px"><img src="img/d-mushafp.jpg" alt=""></div>
-      <div class="phone sm" style="position:absolute;right:0;top:60px"><img src="img/m-mushafp.jpg" alt=""></div>
+      <div class="shot" style="position:absolute;top:0;left:0;width:640px"><a class="ln" href="https://dawahlibrary.org/#/hadith"><img src="img/d-hadith.jpg" alt=""></a></div>
+      <div class="shot" style="position:absolute;bottom:0;left:120px;width:560px"><a class="ln" href="https://dawahlibrary.org/#/mushaf/1"><img src="img/d-mushafp.jpg" alt=""></a></div>
+      <div class="phone sm" style="position:absolute;right:0;top:60px"><a class="ln" href="https://dawahlibrary.org/#/mushaf/1"><img src="img/m-mushafp.jpg" alt=""></a></div>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٥</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٥</div>
 </section>
 
 <!-- ٦ مكتبة الدعوة -->
 <section class="s dark">
   <p class="kicker">الركن الثاني · قلب المكتبة</p>
-  <h2>مكتبة الدعوة السلفية</h2>
+  <h2><a href="https://dawahlibrary.org/#/hub/dawah">مكتبة الدعوة السلفية</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/hub/dawah">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/hub/dawah</span></a>
   <div class="row" style="margin-top:26px;gap:44px">
     <div class="col" style="flex:1">
       <p style="font-size:22px">كل ما كتبه مشايخ الدعوة السلفية بمصر وقالوه، مجموعًا ومبوبًا ومخدومًا، في خمسة عشر قسمًا:</p>
       <div class="chips">
-        <span class="chip">كتب مشايخ الدعوة</span><span class="chip">المقالات</span><span class="chip">الفتاوى بتقسيمها الفني</span><span class="chip">شبهات وردود</span><span class="chip">التفريغات والشروح</span><span class="chip">بيانات الدعوة</span><span class="chip">منشورات المشايخ</span><span class="chip">قضايا الفرقان</span><span class="chip">المشايخ والمؤلفون</span><span class="chip">مجلة المكتبة</span><span class="chip">تنسيق التفريغ للقراءة</span><span class="chip">صف التفريغ للطباعة</span><span class="chip">التعريف بالدعوة</span><span class="chip">تاريخ الدعوة</span><span class="chip">معايير التحرير</span>
+        <a class="chip" href="https://dawahlibrary.org/#/library?c=dawah">كتب مشايخ الدعوة</a><a class="chip" href="https://dawahlibrary.org/#/articles">المقالات</a><a class="chip" href="https://dawahlibrary.org/#/fatawa">الفتاوى بتقسيمها الفني</a><a class="chip" href="https://dawahlibrary.org/#/shubuhat">شبهات وردود</a><a class="chip" href="https://dawahlibrary.org/#/tafrighat">التفريغات والشروح</a><a class="chip" href="https://dawahlibrary.org/#/bayanat">بيانات الدعوة</a><a class="chip" href="https://dawahlibrary.org/#/posts">منشورات المشايخ</a><a class="chip" href="https://dawahlibrary.org/#/furqan">قضايا الفرقان</a><a class="chip" href="https://dawahlibrary.org/#/authors">المشايخ والمؤلفون</a><a class="chip" href="https://dawahlibrary.org/#/majalla">مجلة المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/tahrir">تنسيق التفريغ للقراءة</a><a class="chip" href="https://dawahlibrary.org/#/saff">صف التفريغ للطباعة</a><a class="chip" href="https://dawahlibrary.org/#/dawah">التعريف بالدعوة</a><a class="chip" href="https://dawahlibrary.org/#/history">تاريخ الدعوة</a><a class="chip" href="https://dawahlibrary.org/#/standards">معايير التحرير</a>
       </div>
     </div>
-    <div class="col" style="flex:1.1">
-      <div class="monitor"><div class="scr"><img src="img/d-dawah.jpg" alt=""></div><div class="neck"></div><div class="foot"></div></div>
+    <div class="col combo" style="flex:1.1">
+      <div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/hub/dawah"><img src="img/m-dawah.jpg" alt=""></a></div>
+      <div class="monitor"><div class="scr"><a class="ln" href="https://dawahlibrary.org/#/hub/dawah"><img src="img/d-dawah.jpg" alt=""></a></div><div class="neck"></div><div class="foot"></div></div>
     </div>
   </div>
   <div class="pn">٦</div>
@@ -251,208 +272,259 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
 <!-- ٧ القارئ -->
 <section class="s">
   <p class="kicker">تجربة القراءة</p>
-  <h2>قارئ يليق بكتب أهل العلم</h2>
+  <h2><a href="https://dawahlibrary.org/#/book/p25133794">قارئ يليق بكتب أهل العلم</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/book/p25133794">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/book/p25133794</span></a>
   <div class="row" style="margin-top:24px">
     <div class="col" style="flex:1.3">
-      <div class="laptop"><div class="lid"><img src="img/d-book.jpg" alt="قارئ الكتاب"></div><div class="base"></div></div>
+      <div class="laptop"><div class="lid"><a class="ln" href="https://dawahlibrary.org/#/book/p25133794"><img src="img/d-book.jpg" alt="قارئ الكتاب"></a></div><div class="base"></div></div>
     </div>
-    <div class="phone" style="width:210px"><img src="img/m-book.jpg" alt=""></div>
+    <div class="phone" style="width:210px"><a class="ln" href="https://dawahlibrary.org/#/book/p25133794"><img src="img/m-book.jpg" alt=""></a></div>
     <div class="col" style="flex:.85">
       <ul class="feat">
-        <li><b>النص والمصورة</b> جنبًا إلى جنب، للمقابلة والتوثيق.</li>
-        <li><b>ترقيم الطبعة المطبوعة</b> والطبعة المرجعية، فيُحال إلى الصفحة كما في الورق.</li>
+        <li><a href="https://dawahlibrary.org/#/book/p25133794"><b>النص والمصورة</b></a> جنبًا إلى جنب، للمقابلة والتوثيق.</li>
+        <li><a href="https://dawahlibrary.org/#/book/p25133794"><b>ترقيم الطبعة المطبوعة</b></a> والطبعة المرجعية، فيُحال إلى الصفحة كما في الورق.</li>
         <li><b>«أكمل القراءة»</b> من حيث توقفت، على أي جهاز.</li>
         <li>فهرس تفاعلي، وعلامات وتظليل، وخطوط قراءة متعددة.</li>
         <li>استماع للكتاب بصوت مضبوط الأسماء والتشكيل.</li>
       </ul>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٧</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٧</div>
 </section>
 
 <!-- ٨ التفريغات والفتاوى -->
 <section class="s tile">
   <p class="kicker">من الدرس إلى الكتاب</p>
-  <h2>التفريغات والفتاوى والمقالات</h2>
+  <h2><a href="https://dawahlibrary.org/#/tafrighat">التفريغات والفتاوى والمقالات</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/tafrighat">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/tafrighat</span></a>
   <div class="flow">
     <span>درس مسجَّل</span><i>←</i><span>تفريغ نصي</span><i>←</i><span>تنسيق وتدقيق بأسلوب كتابي</span><i>←</i><span>صف للطباعة كإصدارات دور النشر</span>
   </div>
   <div class="grid3" style="margin-top:30px;flex:1;min-height:0">
-    <div><div class="shot"><img src="img/d-tafrighat.jpg" alt=""></div><p class="cap">التفريغات والشروح مفرّغة نصيًّا</p></div>
-    <div><div class="shot"><img src="img/d-fatawa.jpg" alt=""></div><p class="cap">الفتاوى بتقسيمها الفني وبحسب الشيخ</p></div>
-    <div><div class="shot"><img src="img/d-articles.jpg" alt=""></div><p class="cap">المقالات حسب الكاتب والموضوع والتاريخ</p></div>
+    <div class="combo"><div class="phone xxs"><a class="ln" href="https://dawahlibrary.org/#/tafrighat"><img src="img/m-tafrighat.jpg" alt=""></a></div><div class="shot"><a class="ln" href="https://dawahlibrary.org/#/tafrighat"><img src="img/d-tafrighat.jpg" alt=""></a></div><p class="cap">التفريغات والشروح مفرّغة نصيًّا</p></div>
+    <div class="combo"><div class="phone xxs"><a class="ln" href="https://dawahlibrary.org/#/fatawa"><img src="img/m-fatawa.jpg" alt=""></a></div><div class="shot"><a class="ln" href="https://dawahlibrary.org/#/fatawa"><img src="img/d-fatawa.jpg" alt=""></a></div><p class="cap">الفتاوى بتقسيمها الفني وبحسب الشيخ</p></div>
+    <div class="combo"><div class="phone xxs"><a class="ln" href="https://dawahlibrary.org/#/articles"><img src="img/m-articles.jpg" alt=""></a></div><div class="shot"><a class="ln" href="https://dawahlibrary.org/#/articles"><img src="img/d-articles.jpg" alt=""></a></div><p class="cap">المقالات حسب الكاتب والموضوع والتاريخ</p></div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٨</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٨</div>
 </section>
 
 <!-- ٩ المكتبة العامة -->
 <section class="s">
   <p class="kicker">الركن الثالث</p>
-  <h2>المكتبة العامة والخدمات العلمية</h2>
+  <h2><a href="https://dawahlibrary.org/#/hub/aam">المكتبة العامة والخدمات العلمية</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/hub/aam">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/hub/aam</span></a>
   <div class="row" style="margin-top:26px;gap:44px">
-    <div class="col" style="flex:1.05">
-      <div class="monitor"><div class="scr"><img src="img/d-aam.jpg" alt=""></div><div class="neck"></div><div class="foot"></div></div>
+    <div class="col combo" style="flex:1.05">
+      <div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/hub/aam"><img src="img/m-aam.jpg" alt=""></a></div>
+      <div class="monitor"><div class="scr"><a class="ln" href="https://dawahlibrary.org/#/hub/aam"><img src="img/d-aam.jpg" alt=""></a></div><div class="neck"></div><div class="foot"></div></div>
     </div>
     <div class="col">
       <p style="font-size:21px">كتب التراث والمراجع المعتمدة، وحولها ثلاثون خدمة علمية:</p>
       <div class="chips">
-        <span class="chip">المكتبة العامة</span><span class="chip">موسوعات الموقع</span><span class="chip">المصادر الإثرائية</span><span class="chip">البحث المتقدم</span><span class="chip">اسأل المكتبة</span><span class="chip">المسارات العلمية</span><span class="chip">أدوات الدراسة</span><span class="chip">حفظ المتون</span><span class="chip">اختبارات الكتب</span><span class="chip">اختصار الكتب</span><span class="chip">كراسات المكتبة</span><span class="chip">تشجير الكتب</span><span class="chip">سؤال وجواب</span><span class="chip">معجم المصطلحات</span><span class="chip">التراجم والأعلام</span><span class="chip">الخط الزمني</span><span class="chip">قارن بين كتابين</span><span class="chip">قبسات</span><span class="chip">العربية لغير الناطقين</span><span class="chip">صوتيات المكتبة</span><span class="chip">راديو المكتبة</span><span class="chip">مراجعات بالفيديو</span><span class="chip">القراءة الجماعية</span><span class="chip">تحدي القراءة</span><span class="chip">مجتمع المكتبة</span><span class="chip">جديد الإصدارات</span><span class="chip">إحصاءات المكتبة</span><span class="chip">الطلائع</span>
+        <a class="chip" href="https://dawahlibrary.org/#/library?c=turath">المكتبة العامة</a><a class="chip" href="https://dawahlibrary.org/#/mawsua">موسوعات الموقع</a><a class="chip" href="https://dawahlibrary.org/#/ithra">المصادر الإثرائية</a><a class="chip" href="https://dawahlibrary.org/#/search">البحث المتقدم</a><a class="chip" href="https://dawahlibrary.org/#/ask">اسأل المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/paths">المسارات العلمية</a><a class="chip" href="https://dawahlibrary.org/#/dirasa">أدوات الدراسة</a><a class="chip" href="https://dawahlibrary.org/#/hifz">حفظ المتون</a><a class="chip" href="https://dawahlibrary.org/#/quizzes">اختبارات الكتب</a><a class="chip" href="https://dawahlibrary.org/#/summary">اختصار الكتب</a><a class="chip" href="https://dawahlibrary.org/#/kurrasat">كراسات المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/tashjir">تشجير الكتب</a><a class="chip" href="https://dawahlibrary.org/#/qa">سؤال وجواب</a><a class="chip" href="https://dawahlibrary.org/#/lexicon">معجم المصطلحات</a><a class="chip" href="https://dawahlibrary.org/#/tarajim">التراجم والأعلام</a><a class="chip" href="https://dawahlibrary.org/#/timeline">الخط الزمني</a><a class="chip" href="https://dawahlibrary.org/#/compare">قارن بين كتابين</a><a class="chip" href="https://dawahlibrary.org/#/qabasat">قبسات</a><a class="chip" href="https://dawahlibrary.org/#/arabic">العربية لغير الناطقين</a><a class="chip" href="https://dawahlibrary.org/#/audio">صوتيات المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/radio">راديو المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/video">مراجعات بالفيديو</a><a class="chip" href="https://dawahlibrary.org/#/groups">القراءة الجماعية</a><a class="chip" href="https://dawahlibrary.org/#/challenges">تحدي القراءة</a><a class="chip" href="https://dawahlibrary.org/#/community">مجتمع المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/releases">جديد الإصدارات</a><a class="chip" href="https://dawahlibrary.org/#/stats">إحصاءات المكتبة</a><a class="chip" href="https://dawahlibrary.org/#/talaea">الطلائع</a>
       </div>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٩</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٩</div>
 </section>
 
 <!-- ١٠ الموسوعات -->
 <section class="s dark">
   <p class="kicker">الموسوعات العلمية</p>
-  <h2>أربع عشرة موسوعة بمنهج واحد</h2>
+  <h2><a href="https://dawahlibrary.org/#/mawsua">أربع عشرة موسوعة بمنهج واحد</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/mawsua">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/mawsua</span></a>
   <div class="row" style="margin-top:24px;gap:44px">
     <div class="col">
       <p>كل مسألة تُعرض في خمسة أبواب ثابتة، تتقدمها تقريرات مشايخ الدعوة من كتبهم وبياناتهم وفتاواهم:</p>
       <div class="flow"><span>التعريف</span><i>←</i><span>التأصيل والأدلة</span><i>←</i><span>تقريرات مشايخ الدعوة</span><i>←</i><span>أقوال أهل العلم</span><i>←</i><span>الخلاصة</span></div>
       <div class="chips" style="margin-top:26px">
-        <span class="chip">العقيدة</span><span class="chip">الفقه</span><span class="chip">الفقهية المقارنة</span><span class="chip">التفسير</span><span class="chip">علوم القرآن</span><span class="chip">آثار السلف</span><span class="chip">الدعوة</span><span class="chip">الفكر والمذاهب</span><span class="chip">التزكية</span><span class="chip">الأسرة</span><span class="chip">التربية</span><span class="chip">التاريخ والسير</span><span class="chip">اللغة العربية</span><span class="chip">السياسة الشرعية</span>
+        <a class="chip" href="https://dawahlibrary.org/#/mawsua/aqeeda">العقيدة</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/fiqh">الفقه</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/adab">الآداب والأخلاق</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/tafsir">التفسير</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/quran">علوم القرآن</a><a class="chip" href="https://dawahlibrary.org/#/athar">آثار السلف</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/dawa">الدعوة</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/fikr">الفكر والمذاهب</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/tazkiya">التزكية</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/usra">الأسرة</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/tarbiya">التربية</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/tarikh">التاريخ والسير</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/lugha">اللغة العربية</a><a class="chip" href="https://dawahlibrary.org/#/mawsua/siyasa">السياسة الشرعية</a>
       </div>
     </div>
-    <div class="col" style="flex:1.05">
-      <div class="shot"><img src="img/d-mawsua.jpg" alt=""></div>
+    <div class="col combo" style="flex:1.05">
+      <div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/mawsua"><img src="img/m-mawsua.jpg" alt=""></a></div>
+      <div class="shot"><a class="ln" href="https://dawahlibrary.org/#/mawsua"><img src="img/d-mawsua.jpg" alt=""></a></div>
     </div>
   </div>
   <div class="pn">١٠</div>
 </section>
 
 <!-- ١١ الخدمات التعليمية -->
-<section class="s tile tight">
+<section class="s tile">
   <p class="kicker">الخدمات التعليمية</p>
-  <h2>من القراءة إلى الإتقان</h2>
+  <h2><a href="https://dawahlibrary.org/#/paths">من القراءة إلى الإتقان</a></h2>
   <div class="rule"></div>
-  <div class="grid4" style="margin-top:22px;gap:14px">
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h8"/></svg></div><h3>المسارات العلمية</h3><p>برامج متدرجة: مبتدئ ومتوسط ومتقدم في كل فن.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.5 1.5 4 2.5 5v3h7v-3c1-1 2.5-2.5 2.5-5a6 6 0 0 0-6-6z"/><path d="M9.5 21h5"/></svg></div><h3>حفظ المتون</h3><p>مراجعة متباعدة تذكّرك بما يوشك أن يُنسى.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg></div><h3>اختبارات الكتب</h3><p>بثلاثة مستويات لكل كتاب، تقيس الفهم لا الحفظ وحده.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg></div><h3>اختصار الكتب</h3><p>مختصر بألفاظ المؤلف نفسه، مع تشجير كل فصل.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></svg></div><h3>تشجير الكتب</h3><p>خرائط ذهنية للأبواب والمسائل، قابلة للتصدير.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg></div><h3>الكراسات</h3><p>كراسات مذاكرة جاهزة للطباعة لكتب المناهج.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M9 7h6"/></svg></div><h3>معجم المصطلحات</h3><p>المصطلحات الشرعية معرّفة من كتب أهلها.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></div><h3>قارن بين كتابين</h3><p>مقارنة علمية للموضوعات بين مؤلَّفين.</p></div>
+  <a class="go" href="https://dawahlibrary.org/#/paths">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/paths</span></a>
+  <div class="grid4" style="margin-top:44px;gap:22px;row-gap:26px">
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h8"/></svg></div><h3><a href="https://dawahlibrary.org/#/paths">المسارات العلمية</a></h3><p>برامج متدرجة: مبتدئ ومتوسط ومتقدم في كل فن.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.5 1.5 4 2.5 5v3h7v-3c1-1 2.5-2.5 2.5-5a6 6 0 0 0-6-6z"/><path d="M9.5 21h5"/></svg></div><h3><a href="https://dawahlibrary.org/#/hifz">حفظ المتون</a></h3><p>مراجعة متباعدة تذكّرك بما يوشك أن يُنسى.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg></div><h3><a href="https://dawahlibrary.org/#/quizzes">اختبارات الكتب</a></h3><p>بثلاثة مستويات لكل كتاب، تقيس الفهم لا الحفظ وحده.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg></div><h3><a href="https://dawahlibrary.org/#/summary">اختصار الكتب</a></h3><p>مختصر بألفاظ المؤلف نفسه، مع تشجير كل فصل.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></svg></div><h3><a href="https://dawahlibrary.org/#/tashjir">تشجير الكتب</a></h3><p>خرائط ذهنية للأبواب والمسائل، قابلة للتصدير.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg></div><h3><a href="https://dawahlibrary.org/#/kurrasat">الكراسات</a></h3><p>كراسات مذاكرة جاهزة للطباعة لكتب المناهج.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M9 7h6"/></svg></div><h3><a href="https://dawahlibrary.org/#/lexicon">معجم المصطلحات</a></h3><p>المصطلحات الشرعية معرّفة من كتب أهلها.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></div><h3><a href="https://dawahlibrary.org/#/compare">قارن بين كتابين</a></h3><p>مقارنة علمية للموضوعات بين مؤلَّفين.</p></div>
   </div>
-  <div class="grid3" style="margin-top:18px;grid-template-columns:repeat(3,minmax(0,1fr))">
-    <div class="shot" style="height:130px"><img src="img/d-paths.jpg" alt=""></div>
-    <div class="shot" style="height:130px"><img src="img/d-quizzes.jpg" alt=""></div>
-    <div class="shot" style="height:130px"><img src="img/d-hifz.jpg" alt=""></div>
+    </div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">١١</div>
+</section>
+
+<!-- ١١ب التعلم على كل شاشة -->
+<section class="s dark">
+  <p class="kicker">الخدمات التعليمية على كل جهاز</p>
+  <h2><a href="https://dawahlibrary.org/#/paths">على الشاشة الكبيرة وفي الجيب</a></h2>
+  <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/paths">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/paths</span></a>
+  <div class="row" style="margin-top:20px;gap:90px;align-items:flex-start;padding:10px 40px 0">
+    <div class="col combo"><div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/paths"><img src="img/m-paths.jpg" alt=""></a></div>
+      <div class="monitor"><div class="scr"><a class="ln" href="https://dawahlibrary.org/#/paths"><img src="img/d-paths.jpg" alt=""></a></div><div class="neck"></div><div class="foot"></div></div>
+      <p class="cap"><a href="https://dawahlibrary.org/#/paths">المسارات العلمية المتدرجة</a></p></div>
+    <div class="col combo"><div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/hifz"><img src="img/m-hifz.jpg" alt=""></a></div>
+      <div class="laptop"><div class="lid"><a class="ln" href="https://dawahlibrary.org/#/quizzes"><img src="img/d-quizzes.jpg" alt=""></a></div><div class="base"></div></div>
+      <p class="cap" style="margin-top:30px"><a href="https://dawahlibrary.org/#/quizzes">اختبارات الكتب</a> على الحاسوب، و<a href="https://dawahlibrary.org/#/hifz">حفظ المتون</a> على الهاتف</p></div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">١١</div>
+  <div class="pn">١٢</div>
 </section>
 
 <!-- ١٢ البحث والمساعد -->
 <section class="s">
   <p class="kicker">التميز الرقمي</p>
-  <h2>بحث يفهم العربية، ومساعد يُحيل إلى المصدر</h2>
+  <h2><a href="https://dawahlibrary.org/#/search">بحث يفهم العربية، ومساعد يُحيل إلى المصدر</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/search">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/search</span></a>
   <div class="row" style="margin-top:26px">
     <div class="col">
       <ul class="feat">
-        <li><b>البحث الصرفي اللحظي</b> في نصوص الكتب كلها: يجد الكلمة بجذرها وتصاريفها، ويُرشّح بالقرن والسياق.</li>
-        <li><b>اسأل المكتبة</b>: مساعد بحثي يجيب من كتب المكتبة نفسها، ويذكر الكتاب والصفحة.</li>
-        <li><b>سجل الخبراء</b>: ٣٨ خبيرًا في سبعة مجالات بهوية منهجية واحدة، تُراجع بها الخدمات العلمية.</li>
-        <li><b>التشكيل الدقيق</b> للنصوص، والمقارنة العلمية، والتدقيق الآلي لجودة النص.</li>
+        <li><a href="https://dawahlibrary.org/#/search"><b>البحث الصرفي اللحظي</b></a> في نصوص الكتب كلها: يجد الكلمة بجذرها وتصاريفها، ويُرشّح بالقرن والسياق.</li>
+        <li><a href="https://dawahlibrary.org/#/ask"><b>اسأل المكتبة</b></a>: مساعد بحثي يجيب من كتب المكتبة نفسها، ويذكر الكتاب والصفحة.</li>
+        <li><a href="https://dawahlibrary.org/#/experts"><b>سجل الخبراء</b></a>: ٣٨ خبيرًا في سبعة مجالات بهوية منهجية واحدة، تُراجع بها الخدمات العلمية.</li>
+        <li><a href="https://dawahlibrary.org/#/tahrir"><b>التشكيل الدقيق</b></a> للنصوص، والمقارنة العلمية، والتدقيق الآلي لجودة النص.</li>
       </ul>
     </div>
     <div class="col" style="position:relative;height:540px;flex:1.15">
-      <div class="shot" style="position:absolute;top:0;right:0;width:600px"><img src="img/d-ask.jpg" alt=""></div>
-      <div class="shot" style="position:absolute;bottom:0;left:0;width:520px"><img src="img/d-experts.jpg" alt=""></div>
+      <div class="shot" style="position:absolute;top:20px;right:0;width:620px"><a class="ln" href="https://dawahlibrary.org/#/ask"><img src="img/d-ask.jpg" alt=""></a></div>
+      <div class="phone sm" style="position:absolute;bottom:0;left:0"><a class="ln" href="https://dawahlibrary.org/#/experts"><img src="img/m-experts.jpg" alt=""></a></div>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">١٢</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">١٣</div>
 </section>
 
 <!-- ١٣ الصوت والمرئي -->
 <section class="s dark">
   <p class="kicker">مسموع ومرئي</p>
-  <h2>العلم بالصوت والصورة، بلا معازف</h2>
+  <h2><a href="https://dawahlibrary.org/#/audio">العلم بالصوت والصورة، بلا معازف</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/audio">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/audio</span></a>
   <div class="row" style="margin-top:24px;gap:36px">
-    <div class="phone sm"><img src="img/m-audio.jpg" alt=""></div>
-    <div class="phone sm"><img src="img/m-radio.jpg" alt=""></div>
+    <div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/audio"><img src="img/m-audio.jpg" alt=""></a></div>
+    <div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/radio"><img src="img/m-radio.jpg" alt=""></a></div>
     <div class="col">
       <ul class="feat">
-        <li><b>صوتيات المكتبة</b>: كتب مسموعة بضوابط مكتوبة للنطق وأسماء الرواة المشكولة.</li>
-        <li><b>راديو المكتبة</b>: بث متواصل لدروس وكتب مختارة.</li>
-        <li><b>استوديو الإنتاج</b>: عشرة أنواع من المقاطع مربوطة بالكتب والمقالات، دون تصوير ذوات الأرواح.</li>
-        <li><b>خطب الجمعة</b>: مادة علمية مرتبة بالموضوعات والمواسم.</li>
+        <li><a href="https://dawahlibrary.org/#/audio"><b>صوتيات المكتبة</b></a>: كتب مسموعة بضوابط مكتوبة للنطق وأسماء الرواة المشكولة.</li>
+        <li><a href="https://dawahlibrary.org/#/radio"><b>راديو المكتبة</b></a>: بث متواصل لدروس وكتب مختارة.</li>
+        <li><a href="https://dawahlibrary.org/#/videos/studio"><b>استوديو الإنتاج</b></a>: عشرة أنواع من المقاطع مربوطة بالكتب والمقالات، دون تصوير ذوات الأرواح.</li>
+        <li><a href="https://dawahlibrary.org/#/khutab"><b>خطب الجمعة</b></a>: مادة علمية مرتبة بالموضوعات والمواسم.</li>
       </ul>
-      <div class="shot" style="margin-top:24px"><img src="img/d-khutab.jpg" alt="" style="aspect-ratio:16/6"></div><p class="cap">قسم خطب الجمعة</p>
+      <div class="shot" style="margin-top:24px"><a class="ln" href="https://dawahlibrary.org/#/khutab"><img src="img/d-khutab.jpg" alt="" style="aspect-ratio:16/6"></a></div><p class="cap">قسم خطب الجمعة</p>
     </div>
   </div>
-  <div class="pn">١٣</div>
+  <div class="pn">١٤</div>
 </section>
 
 <!-- ١٤ الطلائع -->
 <section class="s" style="background:linear-gradient(135deg,#fdf6e6,#eef6f1)">
   <p class="kicker">الناشئة</p>
-  <h2>الطلائع: عالم الأطفال والفتيان</h2>
+  <h2><a href="https://dawahlibrary.org/#/talaea">الطلائع: عالم الأطفال والفتيان</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/talaea">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/talaea</span></a>
   <div class="row" style="margin-top:24px;gap:40px">
     <div class="col">
       <p class="lead">بوابة خاصة بالصغار بتصميم مستقل يناسب أعمارهم: قصص وحفظ ومسابقات وألغاز، مأخوذة من مادة المشايخ ومراجعة علميًّا.</p>
       <ul class="feat">
-        <li><b>مجلة «تحت العشرين»</b>: عدد شهري للفتيان، تعدّه الأدوات وتعتمده الإدارة.</li>
+        <li><a href="https://dawahlibrary.org/#/talaea/mag"><b>مجلة «تحت العشرين»</b></a>: عدد شهري للفتيان، تعدّه الأدوات وتعتمده الإدارة.</li>
         <li>برامج للحفظ والقصص والأنشطة، بخطة متدرجة.</li>
         <li>لا صور لذوات الأرواح، ولا موسيقى.</li>
       </ul>
     </div>
-    <div class="phone"><img src="img/m-talaea.jpg" alt=""></div>
-    <div class="phone"><img src="img/m-mag.jpg" alt=""></div>
+    <div class="col combo" style="flex:1.1"><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/talaea"><img src="img/m-talaea.jpg" alt=""></a></div>
+      <div class="laptop"><div class="lid"><a class="ln" href="https://dawahlibrary.org/#/talaea"><img src="img/d-talaea.jpg" alt=""></a></div><div class="base"></div></div></div>
+    <div class="phone" style="width:210px"><a class="ln" href="https://dawahlibrary.org/#/talaea/mag"><img src="img/m-mag.jpg" alt=""></a></div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">١٤</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">١٥</div>
 </section>
 
 <!-- ١٥ المجتمع -->
 <section class="s tile">
   <p class="kicker">المجتمع والتواصل</p>
-  <h2>القراءة لا تكون وحدها</h2>
+  <h2><a href="https://dawahlibrary.org/#/community">القراءة لا تكون وحدها</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/community">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/community</span></a>
   <div class="row" style="margin-top:26px">
     <div class="grid3" style="flex:1.2;grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="card"><h3>القراءة الجماعية</h3><p>حلقات تقرأ كتابًا واحدًا بخطة مشتركة.</p></div>
-      <div class="card"><h3>تحدي القراءة</h3><p>أهداف شخصية ومنافسة محفّزة.</p></div>
-      <div class="card"><h3>المسألة والأسبوعي</h3><p>مسألة علمية ومختارات أسبوعية دورية.</p></div>
-      <div class="card"><h3>النشرة البريدية</h3><p>جديد المكتبة يصل المشتركين بانتظام.</p></div>
+      <div class="card"><h3><a href="https://dawahlibrary.org/#/groups">القراءة الجماعية</a></h3><p>حلقات تقرأ كتابًا واحدًا بخطة مشتركة.</p></div>
+      <div class="card"><h3><a href="https://dawahlibrary.org/#/challenges">تحدي القراءة</a></h3><p>أهداف شخصية ومنافسة محفّزة.</p></div>
+      <div class="card"><h3><a href="https://dawahlibrary.org/#/weekly">المسألة والأسبوعي</a></h3><p>مسألة علمية ومختارات أسبوعية دورية.</p></div>
+      <div class="card"><h3><a href="https://dawahlibrary.org/#/newsletter">النشرة البريدية</a></h3><p>جديد المكتبة يصل المشتركين بانتظام.</p></div>
     </div>
-    <div class="col">
-      <div class="shot"><img src="img/d-weekly.jpg" alt=""></div>
+    <div class="col combo">
+      <div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/weekly"><img src="img/m-weekly.jpg" alt=""></a></div>
+      <div class="shot"><a class="ln" href="https://dawahlibrary.org/#/weekly"><img src="img/d-weekly.jpg" alt=""></a></div>
       <p class="cap">المختارات الأسبوعية</p>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">١٥</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">١٦</div>
 </section>
 
 <!-- ١٦ على الهاتف -->
 <section class="s dark">
   <p class="kicker">في كل جيب</p>
-  <h2>تطبيق يُثبَّت على الهاتف ويعمل دون اتصال</h2>
+  <h2><a href="https://dawahlibrary.org/">تطبيق يُثبَّت على الهاتف ويعمل دون اتصال</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/</span></a>
   <div class="row" style="justify-content:space-between;margin-top:30px;gap:26px">
-    <div><div class="phone sm"><img src="img/m-home.jpg" alt=""></div><p class="cap">الرئيسية</p></div>
-    <div><div class="phone sm"><img src="img/m-dawah.jpg" alt=""></div><p class="cap">مكتبة الدعوة</p></div>
-    <div><div class="phone sm"><img src="img/m-hadith.jpg" alt=""></div><p class="cap">الحديث النبوي</p></div>
-    <div><div class="phone sm"><img src="img/m-mawsua.jpg" alt=""></div><p class="cap">الموسوعات</p></div>
-    <div><div class="phone sm"><img src="img/m-quizzes.jpg" alt=""></div><p class="cap">الاختبارات</p></div>
-    <div><div class="phone sm"><img src="img/m-book.jpg" alt=""></div><p class="cap">القارئ</p></div>
+    <div><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/"><img src="img/m-home.jpg" alt=""></a></div><p class="cap">الرئيسية</p></div>
+    <div><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/hub/dawah"><img src="img/m-dawah.jpg" alt=""></a></div><p class="cap">مكتبة الدعوة</p></div>
+    <div><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/hadith"><img src="img/m-hadith.jpg" alt=""></a></div><p class="cap">الحديث النبوي</p></div>
+    <div><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/mawsua"><img src="img/m-mawsua.jpg" alt=""></a></div><p class="cap">الموسوعات</p></div>
+    <div><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/quizzes"><img src="img/m-quizzes.jpg" alt=""></a></div><p class="cap">الاختبارات</p></div>
+    <div><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/book/p25133794"><img src="img/m-book.jpg" alt=""></a></div><p class="cap">القارئ</p></div>
   </div>
-  <div class="pn">١٦</div>
+  <div class="pn">١٧</div>
+</section>
+
+<!-- ١٦ب تطبيق ويب -->
+<section class="s tile">
+  <p class="kicker">تطبيق ويب متكامل</p>
+  <h2><a href="https://dawahlibrary.org/">موقع واحد يتكيف مع كل شاشة</a></h2>
+  <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/">افتحه في الموقع: <span dir="ltr">dawahlibrary.org</span></a>
+  <div class="row" style="margin-top:20px;gap:56px">
+    <div class="col">
+      <ul class="feat">
+        <li><b>يُثبَّت من المتصفح مباشرة</b> على الهاتف والحاسوب كأي تطبيق، دون متجر تطبيقات.</li>
+        <li><b>يعمل دون اتصال</b> للكتب والصفحات المحفوظة على الجهاز.</li>
+        <li><b>إشعارات</b> بجديد المكتبة والمتابعات.</li>
+        <li>الواجهة نفسها تتكيف تلقائيًّا: أعمدة وقائمة جانبية على الشاشة العريضة، وشريط تنقل سفلي على الهاتف.</li>
+      </ul>
+    </div>
+    <div class="col combo" style="flex:1.35"><div class="phone sm"><a class="ln" href="https://dawahlibrary.org/#/hub/wahy"><img src="img/m-wahy.jpg" alt=""></a></div>
+      <div class="monitor"><div class="scr"><a class="ln" href="https://dawahlibrary.org/#/hub/wahy"><img src="img/d-wahy.jpg" alt=""></a></div><div class="neck"></div><div class="foot"></div></div>
+      <p class="cap">قسم «الوحي» نفسه على شاشة عريضة وعلى الهاتف</p>
+    </div>
+  </div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">١٨</div>
 </section>
 
 <!-- ١٧ الضبط العلمي -->
 <section class="s">
   <p class="kicker">المنهج والضبط</p>
-  <h2>الأمانة العلمية قبل التقنية</h2>
+  <h2><a href="https://dawahlibrary.org/#/standards">الأمانة العلمية قبل التقنية</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/standards">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/standards</span></a>
   <div class="grid3" style="margin-top:34px">
     <div class="card"><span class="tag">التدقيق العلمي</span><h3 style="margin-top:12px">مراجعة النص</h3><p>يُقابَل النص بالمصورة، وتُرصد أخطاء التعرف الضوئي، وتُقترح التصويبات لتعتمدها الإدارة.</p></div>
     <div class="card"><span class="tag">المصدر الواحد</span><h3 style="margin-top:12px">تصحيح يسري في كل مكان</h3><p>إذا صُحح الأصل أعيد بناء كل ما يتفرع عنه: التشكيل والصوت والاختصار والاختبارات.</p></div>
@@ -461,21 +533,22 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
     <div class="card"><span class="tag">الضوابط الشرعية</span><h3 style="margin-top:12px">في الإعلام والمرئيات</h3><p>لا موسيقى، ولا تصوير لذوات الأرواح، والآية تُعرض ولا تُتلى بصوت مصنَّع.</p></div>
     <div class="card"><span class="tag">المراجعة البشرية</span><h3 style="margin-top:12px">الإدارة تعتمد</h3><p>ما تولده الأدوات يبقى مسودة حتى تعتمده الإدارة العلمية.</p></div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">١٧</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">١٩</div>
 </section>
 
 <!-- ١٨ الظهور العالمي -->
 <section class="s dark">
   <p class="kicker">الوصول العالمي</p>
-  <h2>أن تكون المكتبة هي الجواب</h2>
+  <h2><a href="https://dawahlibrary.org/#/about">أن تكون المكتبة هي الجواب</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/about">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/about</span></a>
   <div class="row" style="margin-top:26px;gap:50px">
     <div class="col">
       <p class="lead">الغاية أن تظهر المكتبة في مقدمة النتائج كلما سُئل في محركات البحث أو مساعدات الذكاء الاصطناعي عن مسألة كتب فيها مشايخ الدعوة.</p>
       <ul class="feat">
         <li><b>صفحات مفهرسة</b> لكل كتاب ومؤلف وموضوع، ببيانات منظَّمة تفهمها المحركات.</li>
         <li><b>ملف llms.txt</b> يعرّف مساعدات الذكاء بالموقع ويضبط ما يجوز لها.</li>
-        <li><b>واجهة إنجليزية</b> للفهرس، والعربية لغير الناطقين بها.</li>
+        <li><a href="https://dawahlibrary.org/#/library"><b>واجهة إنجليزية</b></a> للفهرس، والعربية لغير الناطقين بها.</li>
         <li>سرعة تحميل عالية، وتثبيت على الهاتف، وعمل دون اتصال.</li>
       </ul>
     </div>
@@ -492,14 +565,15 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
       </div>
     </div>
   </div>
-  <div class="pn">١٨</div>
+  <div class="pn">٢٠</div>
 </section>
 
 <!-- ١٩ ما يميزها -->
 <section class="s tile">
   <p class="kicker">ما يميز المكتبة</p>
-  <h2>أكثر من مستودع للكتب</h2>
+  <h2><a href="https://dawahlibrary.org/">أكثر من مستودع للكتب</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/</span></a>
   <table class="cmp">
     <tr><th>الجانب</th><th>المكتبات الرقمية المعتادة</th><th>المكتبة الرقمية للدعوة السلفية</th></tr>
     <tr><td>المحتوى</td><td>كتب عامة متفرقة</td><td>تراث مشايخ الدعوة كاملًا: كتب ومقالات وفتاوى وتفريغات وبيانات، مع التراث المعتمد</td></tr>
@@ -510,14 +584,15 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
     <tr><td>الشرائح</td><td>المتخصص غالبًا</td><td>الطفل والفتى والطالب والباحث وغير الناطق بالعربية</td></tr>
     <tr><td>التكامل</td><td>أقسام منفصلة</td><td>كل خدمة تنطلق من الكتاب وتعود إليه</td></tr>
   </table>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">١٩</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٢١</div>
 </section>
 
 <!-- ٢٠ المرحلة القادمة -->
 <section class="s">
   <p class="kicker">ما بعد اكتمال البناء</p>
-  <h2>المرحلة القادمة: الإثراء</h2>
+  <h2><a href="https://dawahlibrary.org/#/library?c=dawah">المرحلة القادمة: الإثراء</a></h2>
   <div class="rule"></div>
+  <a class="go" href="https://dawahlibrary.org/#/library?c=dawah">افتحه في الموقع: <span dir="ltr">dawahlibrary.org/#/library?c=dawah</span></a>
   <div class="row" style="margin-top:22px;gap:48px">
     <div class="col">
       <p class="lead" style="margin-top:0">استقرت أركان الموقع وأقسامه وخدماته؛ والعمل الآن على ملء هذه الأوعية بالمادة العلمية.</p>
@@ -528,12 +603,13 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
         <div class="card"><div class="n" style="font-size:40px">٤</div><h3>المراجعة العلمية</h3><p>مشاركة اللجنة العلمية في الاعتماد والتوجيه.</p></div>
       </div>
     </div>
-    <div class="col" style="flex:.85">
-      <div class="laptop"><div class="lid"><img src="img/d-lib.jpg" alt="فهرس مكتبة الدعوة"></div><div class="base"></div></div>
+    <div class="col combo" style="flex:.85">
+      <div class="phone xs"><a class="ln" href="https://dawahlibrary.org/#/library?c=dawah"><img src="img/m-lib.jpg" alt=""></a></div>
+      <div class="laptop"><div class="lid"><a class="ln" href="https://dawahlibrary.org/#/library?c=dawah"><img src="img/d-lib.jpg" alt="فهرس مكتبة الدعوة"></a></div><div class="base"></div></div>
       <p class="cap">فهرس مكتبة الدعوة: الوعاء الذي ينتظر الإثراء</p>
     </div>
   </div>
-  <div class="brand"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</div><div class="pn">٢٠</div>
+  <a class="brand" href="https://dawahlibrary.org/"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><div class="pn">٢٢</div>
 </section>
 
 <!-- ٢١ الختام -->
@@ -543,10 +619,10 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:30px;f
       <img class="emb" src="../../assets/emblem.svg" alt="">
       <h1 style="font-size:78px">جزاكم الله خيرًا</h1>
       <p class="sub">نرحب بتوجيهات اللجنة العلمية وملاحظاتها، فهي أساس المرحلة القادمة.</p>
-      <p class="meta" style="font-family:var(--f-num);font-size:30px;margin-top:34px">dawahlibrary.org</p>
+      <p class="meta" style="font-family:var(--f-num);font-size:30px;margin-top:34px"><a href="https://dawahlibrary.org/">dawahlibrary.org</a></p>
     </div>
     <div style="background:var(--white);padding:26px;border-radius:26px;text-align:center">
-      <img src="img/qr.svg" alt="رمز الموقع" style="width:260px;height:260px;display:block">
+      <a class="ln" href="https://dawahlibrary.org/"><img src="img/qr.svg" alt="رمز الموقع" style="width:260px;height:260px;display:block"></a>
       <p style="color:var(--green-800);font-size:18px;margin-top:10px">امسح الرمز لفتح المكتبة</p>
     </div>
   </div>
