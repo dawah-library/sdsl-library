@@ -57,6 +57,10 @@ def _leader():
 
 
 _BASE = None
+LOCAL = ("budget_blocked", "skipped429", "skipped_day")  # حالات لا تصل إلى Google
+# عدّاد هذه العملية وحدها: ما سبقها اليوم يأتي من base_usage (data/usage). كان gate يجمع معه d["n"] من ملف الحالة المحفوظ في المستودع
+# (يتراكم عبر التشغيلات) فيُحسب كل طلب سابق مرتين (١٢ ديسمبر: review ٣٣ حقيقيًّا + ٢٠ من الملف = ٥٣). الملف يبقى للعرض فقط.
+_PROC = {}
 
 
 def base_usage():
@@ -72,7 +76,11 @@ def base_usage():
             r = _j(os.path.join(dd, fn), {})
             t = r.get("task")
             if not t: continue
-            out[t] = out.get(t, 0) + int(r.get("total", 0) or 0)
+            # الطلبات الشبكية فقط: المحجوب محليًا (budget_blocked/skipped429/skipped_day) لم يغادر الجهاز فلا يُحتسب استهلاكًا.
+            # كان يُجمع حقل total كله فيتضخم العدّاد بالمحجوب نفسه (١٢ ديسمبر: ٦٧٦ محسوبًا مقابل ٣٨ طلبًا حقيقيًّا) فيُغلق اليوم بعد أول حجب.
+            bms = r.get("by_model_status")
+            n = sum(v for k, v in bms.items() if k.rpartition("|")[2] not in LOCAL) if isinstance(bms, dict) else int(r.get("total", 0) or 0)
+            out[t] = out.get(t, 0) + n
             for k, v in (r.get("by_key") or {}).items():
                 i, _, code = k.split("|")[0], 0, k.split("|")[-1]
                 a = out["_keys"].setdefault(i, [0, 0])
@@ -150,8 +158,8 @@ def gate(task=None):
     allow = max(0, left_t // dv) if dv > 1 else max(0, left_t)
     allow_total = max(0, left_total // dv) if dv > 1 else max(0, left_total)
     d["_borrowed"] = borrowed
-    used = sum(d["n"].values())
-    mine = d["n"].get(task, 0)
+    used = sum(_PROC.values())
+    mine = _PROC.get(task, 0)
     if used >= allow_total: raise Blocked("بلغ الإجمالي اليومي (%d)" % total)
     if mine >= allow: raise Blocked("بلغت مهمة %s حصتها اليومية (%d%s)" % (task, quota, "، بعد الاقتراض %d" % borrowed if borrowed else ""))
     # قاطع صلب عند stop_pct من الحصة والإجمالي (سياسة 82704017): التقدير مجمع على كل الأجهزة، فلا تتجاوزه المصفوفة
@@ -171,6 +179,7 @@ def record(st):
         return
     d, task = st
     d["n"][task] = d["n"].get(task, 0) + 1
+    _PROC[task] = _PROC.get(task, 0) + 1
     pol = _j(POLICY, {})
     total = int(pol.get("total_daily", 0) or 0)
     wp = float(pol.get("warn_pct", 80))
@@ -181,10 +190,10 @@ def record(st):
     if dv > 1 and not _leader():  # أجهزة المصفوفة الأخرى لا تنبّه
         _save(d); return
     base = base_usage(); bt = base.get(task, 0); bsum = sum(v for k, v in base.items() if k != "_keys")
-    eff = bt + d["n"][task] * dv  # تقدير: استهلاك التشغيلات السابقة + نصيب هذا الجهاز مضروبًا في عدد الأجهزة
+    eff = bt + _PROC[task] * dv  # تقدير: استهلاك التشغيلات السابقة + نصيب هذا الجهاز مضروبًا في عدد الأجهزة
     if quota and eff >= quota * wp / 100 and bt < quota * wp / 100:  # العتبة تُعبَر في هذه التشغيلة فقط، فلا تتكرر في كل تشغيلة لاحقة
         _warn(d, "t:" + task, "⚠️ <b>ميزانية Gemini</b>: مهمة %s بلغت %d%% من حصتها اليومية (%d من %d)" % (task, wp, eff, quota))
-    used = bsum + sum(d["n"].values()) * dv
+    used = bsum + sum(_PROC.values()) * dv
     if total and used >= total * wp / 100 and bsum < total * wp / 100:
         _warn(d, "total", "⚠️ <b>ميزانية Gemini</b>: الإجمالي بلغ %d%% (%d من %d طلبًا)" % (wp, used, total))
     _save(d)

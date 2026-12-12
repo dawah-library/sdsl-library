@@ -37,6 +37,7 @@ jobs:
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
+          GBUDGET: "0"  # فحص صحة المفاتيح (٢٠ طلبًا خفيفًا) خارج سقف الميزانية، وإلا ظهرت كلها budget_blocked «غير مختبرة» (١٢ ديسمبر ٢٠٢٦)
         run: python3 tools/keys-check.py
       - name: حفظ الحالة
         run: |
