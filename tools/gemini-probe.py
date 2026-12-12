@@ -9,11 +9,39 @@
 """
 import json, os, sys, urllib.request, urllib.error
 
+def _candidates():
+    """مفتاح واحد من كل مشروع Google (data/gemini-projects.json) ثم المجاهيل: الحصة لكل مشروع، فنفاد مشروع المفتاح الأول
+    لا يعني نفاد الحصة كلها (١٢ ديسمبر ٢٠٢٦). بلا خريطة: المفتاح الأول وحده كما كان."""
+    names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]
+    ks = [(str(i + 1), os.environ.get(n, "").strip()) for i, n in enumerate(names)]
+    ks = [(i, k) for i, k in ks if k]
+    try:
+        m = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini-projects.json"), encoding="utf-8")).get("keys") or {}
+    except Exception:
+        m = {}
+    if not m: return [k for _, k in ks[:1]]
+    out, seen = [], set()
+    for i, k in ks:
+        g = m.get(i) or ("k" + i)
+        if g in seen: continue
+        seen.add(g); out.append(k)
+    return out[:int(os.environ.get("GEMINI_PROBE_MAX", "8") or 8)]
+
+
 def main():
-    key = os.environ.get("GEMINI_API_KEY") or ""
-    if not key:
+    cands = _candidates()
+    if not cands:
         print("probe: لا مفتاح GEMINI_API_KEY")
         return 1
+    for n, key in enumerate(cands):
+        r = _probe(key)
+        if r == 0:
+            if n: print("probe: وُجدت الحصة في مشروع آخر (المحاولة %d)" % (n + 1))
+            return 0
+    return 1
+
+
+def _probe(key):
     model = os.environ.get("GEMINI_PROBE_MODEL") or "gemini-flash-latest"
     url = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model
     body = json.dumps({

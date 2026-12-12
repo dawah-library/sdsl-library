@@ -7,6 +7,25 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]
 out, seen, models = [], {}, []
+
+
+def project_of(k):
+    """مشروع Google للمفتاح آليًّا (١٢ ديسمبر ٢٠٢٦): الحصة لكل مشروع لا لكل مفتاح، فيلزم gkeys أن يعرف أي المفاتيح تتقاسم حصة.
+    يُسأل بالمفتاح طلبُ قراءة مجاني من خدمة أخرى (الترجمة ثم النطق)، فيرد Google برفض يذكر رقم المشروع المستهلك
+    (consumer: projects/N أو «used in project N»). لا يُكتب الرقم ولا المفتاح: يُكتب وسم ثابت مشتق (p + ٦ من sha1 الرقم)."""
+    import hashlib, re
+    for u in ("https://translation.googleapis.com/language/translate/v2/languages", "https://texttospeech.googleapis.com/v1/voices?languageCode=ar"):
+        try:
+            b = urllib.request.urlopen(urllib.request.Request(u, headers={"x-goog-api-key": k}), timeout=30).read().decode("utf-8", "ignore")
+        except urllib.error.HTTPError as e:
+            try: b = e.read().decode("utf-8", "ignore")
+            except Exception: b = ""
+        except Exception:
+            continue
+        m = re.search(r"projects/(\d{5,})", b) or re.search(r"project (?:number )?#?(\d{5,})", b)
+        if m:
+            return "p" + hashlib.sha1(m.group(1).encode()).hexdigest()[:6]
+    return ""
 for n in names:
     k = os.environ.get(n, "").strip()
     if not k: continue
@@ -27,7 +46,8 @@ for n in names:
             # حظر بوابة الميزانية المحلية يأتي 403 كمنع API لكن المفتاح لم يُختبر — يظهر منفصلًا ولا يُحتسب مفتاحًا معطلًا
             st = "budget_blocked" if "gemini budget" in _b else {429: "quota", 400: "invalid", 401: "invalid", 403: "denied"}.get(e.code, "http%d" % e.code)
         except Exception as e: st = "error"
-    out.append({"name": n, "status": st, "type": "AQ" if k.startswith("AQ.") else "AIza" if k.startswith("AIza") else "other"})
+    pj = project_of(k)
+    out.append({"name": n, "status": st, "type": "AQ" if k.startswith("AQ.") else "AIza" if k.startswith("AIza") else "other", "project": pj})
     print(n, st)
 # تجربة نماذج الصوت بأول مفتاح يعمل
 tts = {}
@@ -70,5 +90,13 @@ def _quota_today():
     return {"day": day, "ok": ok, "rej": rej, "rej_pct": round(100 * rej / (ok + rej)) if ok + rej else 0, "models": top(bym), "jobs": top(byw)}
 quota = _quota_today(); print("الحصة اليوم:", quota["ok"], "مقبول،", quota["rej"], "مرفوض (429)")
 res = {"eleven": eleven, "quota": quota, "tts": tts, "models": [m for m in models if "gemini" in m], "at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "keys": out, "working": sum(1 for x in out if x["status"] in ("ok", "quota")), "untested_budget": sum(1 for x in out if x["status"] == "budget_blocked")}
+res["projects"] = len({x["project"] for x in out if x.get("project")})
 json.dump(res, open(os.path.join(R, "data", "keys-status.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+# خريطة المفتاح ← مشروعه لـ gkeys (توزيع متوازن على المشروعات ونفاد مشترك داخل المشروع). المجهول لا يُكتب فيُعامل مفتاحًا منفردًا.
+_pm = {x["name"]: x["project"] for x in out if x.get("project")}
+if _pm:
+    _idx = {n: str(i + 1) for i, n in enumerate(names)}
+    json.dump({"at": res["at"], "keys": {_idx[n]: v for n, v in _pm.items()}, "n_projects": res["projects"]},
+              open(os.path.join(R, "data", "gemini-projects.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("المشروعات المكتشفة:", res["projects"], "—", ", ".join("%s:%s" % (n.replace("GEMINI_API_KEY", "K") or "K", v) for n, v in _pm.items()))
 print("العاملة:", res["working"], "من", len(out), "— لم تُختبر بسبب سقف الحصة:", res["untested_budget"])
