@@ -22,6 +22,9 @@ D = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 _sp = importlib.util.spec_from_file_location("ocr_quality", os.path.join(ROOT, "tools", "ocr-quality.py"))
 OQ = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(OQ)
+_sv = importlib.util.spec_from_file_location("scan_verify", os.path.join(ROOT, "tools", "scan-verify.py"))
+SV = importlib.util.module_from_spec(_sv); _sv.loader.exec_module(SV)  # القياس بالعينة على المصورة (ق-٢٣)
+VER_READY = float(os.environ.get("QA_VER_READY", "2"))  # أقصى معدل خطأ لكل ألف كلمة للحكم «جاهز للإطلاق»
 
 AR = re.compile(r"[ء-ي]+")
 DI = re.compile(r"[ً-ْٰـ]")
@@ -213,20 +216,34 @@ def audit_book(b, sh):
     if scan and not li["len_ok"]: issues.append("عدد أرقام الصفحات لا يساوي عدد الصفحات")
     if b.get("imgN") and abs(int(b["imgN"]) - n) > 0 and not b.get("pmap") and not b.get("dual") and not b.get("spread"): issues.append("صفحات النص %d والمصورة %d بلا خريطة مطابقة" % (n, b["imgN"]))
     if (unrev or lite) and not tfa: issues.append("بقي في طابور التدقيق: %d لم تُراجَع، %d بالنموذج الخفيف" % (unrev, lite))
-    # الدرجة: النص ٥٠، سلامة الصفحات ١٥، الفهرس ١٥، الترقيم ١٠، اكتمال التدقيق ١٠
+    # المطابقة المقيسة (ق-٢٣): المرور بمراحل التحويل لا يثبت المطابقة، فلا تُعطى إلا بقياس العينة على الصور (tools/scan-verify.py)؛
+    # والنص الإلكتروني بلا مصورة بحسب مصدره: نسخة منضدة من طبعة (الشاملة/OpenITI) ٠٫٧، ونص مركب آليًّا أو تفريغ آلي أو محوَّل من مصورة غير مربوطة به ٠٫٣، وما اعتمدته الإدارة ١
+    vs = SV.status(b["id"], sh) if scan else None
+    src = (b.get("source") or "") + " " + (b.get("license") or "")
+    if b.get("verified"): s_ver = 1.0
+    elif scan: s_ver = 0.0 if not vs else max(0.0, min(1.0, 1 - (vs["rate"] - 1) / 9))
+    elif tfa or b.get("ocr") or re.search(r"الوضع آلي|آليًا|آليًّا|آلي،|تفريغ آلي|محوَّل|محول", src): s_ver = 0.3
+    else: s_ver = 0.7
+    if scan and not vs: issues.append("لم تُقَس مطابقة النص للمصورة بعد (المرور بمراحل التحويل لا يثبتها)")
+    elif vs: issues.append("المطابقة على المصورة (عينة %d صفحة): %.1f خطأ لكل ألف كلمة%s" % (vs["n"], vs["rate"], "، أُصلحت صفحات منها وينتظر إعادة القياس" if vs["stale"] else ""))
+    elif s_ver < 0.7: issues.append("نص مركب أو مفرغ آليًّا لم يُطابَق على أصل مطبوع")
+    # الدرجة: الألفاظ ٤٠، المطابقة المقيسة ١٥، سلامة الصفحات ١٥، الفهرس ١٠، الترقيم ١٠، اكتمال التدقيق ١٠
     s_text = max(0.0, min(1.0, 1 - (unk - 0.01) / 0.07))
     if raw or raw_q: s_text = min(s_text, 0.3)
     s_pages = max(0.0, 1 - (len(bad) + 2 * len(dup) + len(empty)) / max(1, n) * 4)
     s_toc = 0.0 if not toc else max(0.0, 1 - len(tb) / len(toc) * 1.5 - min(0.3, torder * 0.05))
     s_num = 1.0 if not scan else (0.4 if li["default"] and not no_print else 1.0) * (1 - min(0.5, len(li["nonmono"]) / max(1, n) * 10)) * (1 if li["len_ok"] else 0.5)
     s_rev = 0.0 if raw else max(0.0, 1 - (unrev + 0.5 * lite) / max(1, n))
-    score = round(50 * s_text + 15 * s_pages + 15 * s_toc + 10 * s_num + 10 * s_rev, 1)
+    score = round(40 * s_text + 15 * s_ver + 15 * s_pages + 10 * s_toc + 10 * s_num + 10 * s_rev, 1)
     done = not (raw or raw_q) and not unrev and not lite  # لا «جاهز» قبل أن تُراجَع كل صفحة
+    if scan: done = done and bool(vs) and vs["rate"] <= VER_READY  # ولا قبل أن تُقاس مطابقته فتثبت
+    elif s_ver < 0.7: done = False
     grade = "جاهز للإطلاق" if score >= 90 and done else "مقبول يحتاج مراجعة" if score >= 75 and not (raw or raw_q) else "غير جاهز"
     r.update(kind="text" if scan else ("tafrigh" if tfa else "digital"), score=score, grade=grade, unk=round(unk * 100, 2), raw=raw or raw_q, bad=bad, dup=dup, empty=empty,
              toc_n=len(toc), toc_bad=len(tb), toc_bad_k=[k for k, _ in tb][:400], toc_order=torder, pl_default=li["default"],
              pl_nonmono=li["nonmono"][:200], unrev=unrev, lite=lite, issues=issues,
-             parts={"text": round(s_text, 2), "pages": round(s_pages, 2), "toc": round(s_toc, 2), "num": round(s_num, 2), "rev": round(s_rev, 2)})
+             ver=(None if not vs else {"rate": vs["rate"], "stale": vs["stale"], "date": vs["date"], "n": vs["n"]}), verified=bool(vs) or bool(b.get("verified")),
+             parts={"text": round(s_text, 2), "ver": round(s_ver, 2), "pages": round(s_pages, 2), "toc": round(s_toc, 2), "num": round(s_num, 2), "rev": round(s_rev, 2)})
     return r
 
 
@@ -271,7 +288,9 @@ def main():
                 log.append("أُدخل التدقيق على الصور: %s «%s» (%d صفحة)" % (b["id"], r["t"], len(sh["unrev"])))
             # ج) الصفحات المعيبة أولًا بالنموذج الأساسي
             if b.get("ocr"):
-                want = [i for i in r["dup"] + r["bad"] + r["empty"]]
+                vs = SV.status(b["id"], sh)  # صفحات العينة المخالفة للصورة (لم يتغير نصها بعد)
+                vbad = [] if not vs else [p["i"] for p in (SV.jl(os.path.join(SV.OUT, b["id"] + ".json"), {}).get("pages") or []) if p["errs"] and p["sig"] == SV.sig(sh["pages"][p["i"]] if p["i"] < len(sh["pages"]) else "")]
+                want = [i for i in vbad + r["dup"] + r["bad"] + r["empty"]]
                 cur = list(sh.get("focus") or [])
                 tries = {int(k): v for k, v in (sh.get("qaTry") or {}).items()}  # محاولتان لكل صفحة: ما بقي معيبًا بعدهما يُترك للمراجعة البشرية
                 add = [i for i in dict.fromkeys(want) if i not in cur and tries.get(i, 0) < 2][:max(0, FOCUS_MAX - len(cur))]
@@ -310,7 +329,8 @@ def main():
             "not_ready": sum(1 for r in txt if r["grade"] == "غير جاهز"), "raw": sum(1 for r in txt if r.get("raw")),
             "bad_pages": sum(len(r["bad"]) for r in txt), "dup_pages": sum(len(r["dup"]) for r in txt), "empty_pages": sum(len(r["empty"]) for r in txt),
             "toc_bad": sum(r["toc_bad"] for r in txt), "toc_n": sum(r["toc_n"] for r in txt), "pl_default": sum(1 for r in txt if r["pl_default"]),
-            "pending": sum(r["unrev"] + r["lite"] for r in txt), "avg": round(sum(r["score"] for r in txt) / max(1, len(txt)), 1)}
+            "pending": sum(r["unrev"] + r["lite"] for r in txt), "verified": sum(1 for r in txt if r.get("ver")),
+            "ver_ok": sum(1 for r in txt if r.get("ver") and r["ver"]["rate"] <= VER_READY), "avg": round(sum(r["score"] for r in txt) / max(1, len(txt)), 1)}
     os.makedirs(os.path.join(D, "qa"), exist_ok=True)
     json.dump({"upd": today, "summary": summ, "fix_log": log, "books": sorted(res, key=lambda r: (r["score"] is None, r["score"] or 0))},
               open(os.path.join(D, "qa", "scan-qa.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -330,6 +350,7 @@ def write_report(s, res, log):
          "| عناوين فهارس معيبة | %d من %d |" % (s["toc_bad"], s["toc_n"]),
          "| كتب لم تُقرأ أرقام مطبوعها | %d |" % s["pl_default"],
          "| صفحات تنتظر التدقيق على الصور | %d |" % s["pending"],
+         "| كتب قيست مطابقتها للمصورة بالعينة / ثبتت مطابقتها (≤ %s خطأ لكل ألف كلمة) | %d / %d من %d |" % (VER_READY, s["verified"], s["ver_ok"], s["text"]),
          "| متوسط الدرجة الحقيقية | %s |" % s["avg"], "",
          "### كتب الدعوة بلا مصورة (نص إلكتروني أو تفريغ صوتي)", "",
          "| البند | العدد |", "|---|---|",

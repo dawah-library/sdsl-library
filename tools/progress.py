@@ -141,11 +141,16 @@ def main():
         add("up", "الرفع والظهور في القسم", 2, 1.0)
         add("ocr", "التحويل إلى نص بنموذج ذكاء اصطناعي", 8, 0.0 if img_only else ((n - unrev) / n if ocr else 1.0),
             "مصورة فقط بلا نص" if img_only else (("%d صفحة لم تُقرأ من صورتها" % unrev) if unrev else ""))
-        add("rev", "مراجعة التفريغ الآلي على الصوت" if tfa else "التدقيق على صور الصفحات بالنموذج الأساسي", 25,
+        add("rev", "مراجعة التفريغ الآلي على الصوت" if tfa else "مرور الصفحات بالتدقيق على صورها", 15,
             0.0 if img_only else ((n - lite - unrev) / n if (ocr or unrev or lite) else (0.0 if g.get("raw") else 1.0)),
             "لا نص يُدقَّق" if img_only else ("نص خام لم يُدقَّق على الصور" if g.get("raw") and not ocr else (("بقي %d صفحة" % (lite + unrev)) if (lite or unrev) else "")))
         if P_ and P_.get("text", 1) < st[-1]["f"]:  # المرور بالمراحل لا يعني التدقيق: لا يتجاوز صحة الألفاظ المقيسة
             st[-1].update(f=round(P_["text"], 3), note=(st[-1]["note"] + "؛ " if st[-1]["note"] else "") + "محدود بصحة الألفاظ المقيسة")
+        # المطابقة المقيسة (ق-٢٣): لا تُفترض من مرور الصفحات بالمراحل، بل تُقاس بعينة على الصور (tools/scan-verify.py)
+        vv = g.get("ver")
+        add("ver", "المطابقة المقيسة للمصورة (عينة بالنموذج الأساسي)" if scanned else "موثوقية مصدر النص", 10, 0.0 if img_only else P_.get("ver", 0.0 if scanned else 0.7),
+            ("%s خطأ لكل ألف كلمة في عينة %d صفحة%s" % (vv["rate"], vv["n"], "، أُصلحت صفحات وينتظر إعادة القياس" if vv.get("stale") else "")) if vv else
+            ("لم تُقس بعد: المرور بمراحل التحويل لا يثبت المطابقة" if scanned else ("نص مركب أو مفرغ آليًّا لم يُطابَق على أصل" if P_.get("ver", 0.7) < 0.7 else "نسخة منضدة من طبعة، لم تُطابَق على مصورة")))
         add("words", "صحة الألفاظ (مقيسة بمعجم المكتبة الموثوق)", 15, 0.0 if img_only else P_.get("text", 1.0),
             ("الكلمات غير المعروفة %s٪" % g.get("unk")) if g.get("unk") is not None else ("" if scanned else NA))
         add("pages", "سلامة الصفحات وترتيبها (لا تشوه ولا تكرار ولا سقط)", 7, 0.0 if img_only else P_.get("pages", 1.0),
@@ -160,6 +165,9 @@ def main():
             "لم يُفحص بعد" if q is None else ("%d آية، %d موضع خلل" % (q.get("n", 0), q.get("bad", 0))))
         text_w = sum(x["w"] for x in st); text_pts = sum(x["w"] * x["f"] for x in st)
         text_pct = 100.0 * text_pts / text_w
+        # سقف ٦٠٪ لما لم تثبت مطابقته: كتاب مصور لم تُقس عينته، أو نص مركب/مفرغ آليًّا (طلب المدير ١٢ ديسمبر، ق-٢٣)
+        unproven = (scanned and not img_only and not g.get("verified")) or (not scanned and P_.get("ver", 0.7) < 0.7 and not b.get("verified"))
+        if unproven: text_pct = min(text_pct, 60.0)
         # بوابة الخدمات: درجة الحصر ٩٠ فأكثر (جاهز للإطلاق) ← تُحتسب كاملة؛ ٧٥–٩٠ ← نصفها؛ دون ذلك ← لا شيء
         sc = g.get("score")
         gate = 1.0 if not g else (0.0 if img_only or g.get("raw") or sc is None else (1.0 if sc >= 90 else 0.5 if sc >= 75 else 0.0))
@@ -192,7 +200,7 @@ def main():
             if rate > 0.05:
                 eta = round((100 - pct) / rate, 1)
         out[bid] = {"t": b.get("setTitle") or b.get("title"), "a": b.get("authorId"), "topic": b.get("topicId"), "added": b.get("added"), "n": n,
-                    "pct": pct, "text": round(text_pct, 1), "q": sc, "grade": g.get("grade") or ("" if scanned else "نص بلا مصورة"), "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
+                    "pct": pct, "text": round(text_pct, 1), "q": sc, "grade": g.get("grade") or ("" if scanned else "نص بلا مصورة"), "ver": (g.get("ver") or {}).get("rate"), "unproven": unproven, "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
 
         # (أُلغي التقديم الآلي إلى طابوري التشجير والصوتيات بقرار المدير ٢٠ نوفمبر: تُضاف الكتب إليهما من الإدارة يدويًّا)
 
