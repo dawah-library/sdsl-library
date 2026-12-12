@@ -55,18 +55,37 @@ def samples(O, S, lex, tmp, have):
     if out and "--upload" in sys.argv: upload(out)
 
 
+SFXV = 2  # إصدار المؤثرات (نقرات رقمية مع ظهور العناصر)؛ يدخل في البصمة فيُعاد التصيير عند تغييرها
+
+
+def pace(f, P, tmp):
+    """إيقاع الراوي بلا إعادة تسجيل: تقصير الوقفات الطويلة إلى P.pause ثانية، ثم تسريع P.tempo بـ rubberband
+    (يحفظ طبقة الصوت وخصائص الحنجرة، فلا يصير الصوت حادًّا ولا آليًّا)."""
+    if not P or (P.get("tempo", 1) == 1 and not P.get("pause")): return f
+    af = []
+    if P.get("pause"):
+        ps = float(P["pause"])
+        af.append("silenceremove=start_periods=1:start_threshold=-35dB:start_silence=0.04:stop_periods=-1:stop_duration=%.2f:stop_threshold=-35dB:stop_silence=%.2f" % (ps + .04, ps))
+    if P.get("tempo", 1) != 1:
+        af.append("rubberband=tempo=%.3f:pitchq=quality:formant=preserved:window=standard" % float(P["tempo"]))
+    o = os.path.join(tmp, "paced-" + os.path.basename(f).replace(".mp3", ".wav"))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, "-af", ",".join(af), "-ar", "44100", o], check=True)
+    return o
+
+
 def versions(O, S):
     """نسخ الفيديو: لكل نسخة صوتها وإعداداتها (order.json → versions)، وإلا نسخة واحدة من voice/eleven."""
     vs = O.get("versions") or [{"name": "", "voice": O.get("voice") or S.get("voice", "gemini:Charon"), "eleven": O.get("eleven")}]
     if "--voice" in sys.argv: vs = [{"name": "", "voice": arg("--voice"), "eleven": O.get("eleven")}]
+    for V in vs: V.setdefault("pace", O.get("pace"))  # الإيقاع العام ما لم تحدد النسخة غيره
     return vs
 
 
 def produce(V, S, aspects, lex, tmp, have, first):
     """نسخة واحدة: صوت المشاهد ← توقيتها على صوته ← التصيير بكل المقاسات ← المزج والرفع. تعيد 3 إن نقص صوت."""
     voice, name = V["voice"], V.get("name") or ""; st = V.get("eleven") if voice.startswith("eleven:") else None
-    lead, tail = S.get("lead", .45), S.get("tail", .55)
-    sig = hashlib.sha1(json.dumps([voice, st, S["scenes"]], ensure_ascii=False).encode()).hexdigest()[:8]
+    lead, tail, P = S.get("lead", .45), S.get("tail", .55), V.get("pace")
+    sig = hashlib.sha1(json.dumps([voice, st, S["scenes"], P, SFXV, lead, tail], ensure_ascii=False).encode()).hexdigest()[:8]
     pre = "promo-%s%s" % (name + "-" if name else "", sig)
     names = {a: "%s-%s.mp4" % (pre, a) for a in aspects}
     if "--skip-if-done" in sys.argv and all(n in have for n in names.values()): print("مرفوع من قبل:", pre); return 0
@@ -79,8 +98,9 @@ def produce(V, S, aspects, lex, tmp, have, first):
             if not os.path.exists(f):
                 try: say(MV.spoken(sc["say"], lex), voice, st, f); print("صوت:", name, sc["id"], "%.1fث" % MV.secs(f))
                 except Exception as e: print("تعذر صوت", name, sc["id"], "—", str(e)[:160]); missing += 1; f = None
+            if f and os.path.exists(f): f = pace(f, P, tmp)
             v = MV.secs(f) if f and os.path.exists(f) else 0.0
-        d = max(sc["d"] * .85, lead + v + tail) if v else sc["d"]
+        d = max(sc["d"] * S.get("floor", .85), lead + v + tail) if v else sc["d"]
         timing[sc["id"]] = {"d": round(d, 3), **({"v": round(v, 3)} if v else {})}
         if v: parts.append((f, t + lead))
         t += d

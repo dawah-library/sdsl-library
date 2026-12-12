@@ -1,10 +1,39 @@
 {
- "n": 2,
+ "n": 3,
  "versions": [
-  {"name": "daniel-v3", "voice": "eleven:onwK4e9ZLuTAKqWW03F9",
-   "eleven": {"model": "eleven_v3", "stability": 0.5, "similarity": 0.8, "style": 0.2, "speed": 0.95, "boost": true}},
-  {"name": "bill-v2", "voice": "eleven:pqHfZKP75CvOlQylNhV4",
-   "eleven": {"model": "eleven_multilingual_v2", "stability": 0.45, "similarity": 0.8, "style": 0.2, "speed": 0.95, "boost": true}}
+  {
+   "name": "daniel-v3",
+   "voice": "eleven:onwK4e9ZLuTAKqWW03F9",
+   "eleven": {
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "similarity": 0.8,
+    "style": 0.2,
+    "speed": 0.95,
+    "boost": true
+   }
+  },
+  {
+   "name": "bill-v2",
+   "voice": "eleven:pqHfZKP75CvOlQylNhV4",
+   "eleven": {
+    "model": "eleven_multilingual_v2",
+    "stability": 0.45,
+    "similarity": 0.8,
+    "style": 0.2,
+    "speed": 0.95,
+    "boost": true
+   }
+  }
  ],
- "aspects": ["16x9", "9x16", "1x1", "4x5"]
+ "aspects": [
+  "16x9",
+  "9x16",
+  "1x1",
+  "4x5"
+ ],
+ "pace": {
+  "tempo": 1.25,
+  "pause": 0.16
+ }
 }
