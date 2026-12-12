@@ -14,18 +14,35 @@ def project_of(k):
     يُسأل بالمفتاح طلبُ قراءة مجاني من خدمة أخرى (الترجمة ثم النطق)، فيرد Google برفض يذكر رقم المشروع المستهلك
     (consumer: projects/N أو «used in project N»). لا يُكتب الرقم ولا المفتاح: يُكتب وسم ثابت مشتق (p + ٦ من sha1 الرقم)."""
     import hashlib, re
-    for u in ("https://translation.googleapis.com/language/translate/v2/languages", "https://texttospeech.googleapis.com/v1/voices?languageCode=ar"):
+    dbg = os.environ.get("KC_PDEBUG") == "1" and not _PDBG
+    for u in PROBES:
+        code = 200
         try:
             b = urllib.request.urlopen(urllib.request.Request(u, headers={"x-goog-api-key": k}), timeout=30).read().decode("utf-8", "ignore")
         except urllib.error.HTTPError as e:
+            code = e.code
             try: b = e.read().decode("utf-8", "ignore")
             except Exception: b = ""
-        except Exception:
+        except Exception as e:
+            if dbg: print("  probe", u.split("/")[2], "ERR", type(e).__name__)
             continue
-        m = re.search(r"projects/(\d{5,})", b) or re.search(r"project (?:number )?#?(\d{5,})", b)
+        if dbg:  # بنية الرد فقط: الأرقام مقنَّعة ولا يُطبع المفتاح
+            print("  probe", u.split("/")[2], code, re.sub(r"\d", "N", re.sub(r"\s+", " ", b))[:400])
+        m = re.search(r"projects/(\d{5,})", b) or re.search(r"project[ _-]?(?:number|id)?[\"': #]*(\d{5,})", b, re.I)
         if m:
+            if dbg: _PDBG.append(1)
             return "p" + hashlib.sha1(m.group(1).encode()).hexdigest()[:6]
+    if dbg: _PDBG.append(1)
     return ""
+
+
+_PDBG = []
+PROBES = ("https://translation.googleapis.com/language/translate/v2/languages",
+          "https://texttospeech.googleapis.com/v1/voices?languageCode=ar",
+          "https://generativelanguage.googleapis.com/v1beta/corpora",
+          "https://generativelanguage.googleapis.com/v1beta/tunedModels",
+          "https://youtube.googleapis.com/youtube/v3/videos?part=id&id=x",
+          "https://vision.googleapis.com/v1/images:annotate")
 for n in names:
     k = os.environ.get(n, "").strip()
     if not k: continue
