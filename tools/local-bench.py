@@ -70,7 +70,8 @@ def books(col="dawah"):
 def embed():
     from rank_bm25 import BM25Okapi
     import numpy as np
-    MAXP, NQ = int(env("EMB_MAX", "6000")), int(env("EMB_Q", "300"))
+    MAXP, NQ = int(env("EMB_MAX", "3000")), int(env("EMB_Q", "300"))
+    T0, BUDGET = time.time(), int(env("EMB_BUDGET_MIN", "55")) * 60  # تشغيل ١٢ ديسمبر تجاوز ٧٥ دقيقة بلا نتيجة: حدّ زمني وحفظ جزئي
     MODELS = [m for m in env("EMB_MODELS", "intfloat/multilingual-e5-small,intfloat/multilingual-e5-base").split(",") if m]
     docs, keys, qs = [], [], []
     for b, d in books():
@@ -109,9 +110,10 @@ def embed():
     print("bm25", res["methods"]["bm25"], flush=True)
     best = None
     for m in MODELS:
+        if time.time() - T0 > BUDGET * 0.6: res["methods"][m] = {"skipped": "الوقت"}; continue
         try:
             from sentence_transformers import SentenceTransformer
-            t0 = time.time(); st = SentenceTransformer(m, device="cpu"); st.max_seq_length = int(env("EMB_SEQ", "512")); tl = time.time() - t0
+            t0 = time.time(); st = SentenceTransformer(m, device="cpu"); st.max_seq_length = int(env("EMB_SEQ", "256")); tl = time.time() - t0
             pre_q, pre_d = ("query: ", "passage: ") if "e5" in m else ("", "")
             t1 = time.time(); D = st.encode([pre_d + x for x in docs], batch_size=16, normalize_embeddings=True, show_progress_bar=False); te = time.time() - t1
             Q = st.encode([pre_q + q for q, _, _ in qs], normalize_embeddings=True)
@@ -138,16 +140,18 @@ def embed():
             for k in (short, short + "+binary", "hybrid(bm25+" + short + ")"): print(k, res["methods"][k], flush=True)
             if best is None or res["methods"]["hybrid(bm25+" + short + ")"]["recall@10"] >= best[0]: best = (res["methods"]["hybrid(bm25+" + short + ")"]["recall@10"], short, rrf)
             del st, D
+            save("embed", res)  # حفظ جزئي بعد كل نموذج
         except Exception as e:
             res["methods"][m] = {"error": str(e)[:300]}; print(m, "ERR", e, flush=True)
     rr = env("EMB_RERANK", "BAAI/bge-reranker-v2-m3")
     if rr != "off" and best:
         try:
             from sentence_transformers import CrossEncoder
-            n, top = int(env("RR_Q", "100")), int(env("RR_TOP", "20"))
+            n, top = int(env("RR_Q", "60")), int(env("RR_TOP", "20"))
             t0 = time.time(); ce = CrossEncoder(rr, device="cpu", max_length=512); tl = time.time() - t0
             t1 = time.time(); out = []
             for qi in range(min(n, len(qs))):
+                if time.time() - T0 > BUDGET: break
                 cand = best[2][qi][:top]
                 sc = ce.predict([(qs[qi][0], docs[c]) for c in cand], batch_size=10)
                 out.append([cand[i] for i in np.argsort(-sc)] + best[2][qi][top:])
