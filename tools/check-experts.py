@@ -58,6 +58,7 @@ CASES = [("ما حكم صيام الحامل والمرضع؟", "fatwa", "", "fa
          ("ما معنى الإيمان بالأسماء والصفات عند أهل السنة؟", "ask", "", "aqadi"), ("لخّص كتاب رياض الصالحين", "summarize", "", "mulakhkhis"),
          ("اختبرني في أحكام الطهارة", "quiz", "", "muqawwim"), ("عندي مشكلة في الفتور عن طلب العلم", "solve", "", "murabbi"),
          ("من قائل هذا البيت وأين ورد؟", "ask", "", "azw"), ("اشرح هذه الصفحة", "explain", "sharh", "sharih"),
+         ("هل هذا من الأخطاء الشائعة أم له وجه فصيح؟", "ask", "", "musawwib"), ("ما الصواب لغة في كتابة همزة القطع هنا؟", "ask", "", "musawwib"),
          ("سؤال عام عن المكتبة", "ask", "", R.get("default"))]
 rt = subprocess.run(["node", "-e", """const X=require('./lib/experts.js'),R=require('./data/experts.json');const C=JSON.parse(process.argv[1]);const out=C.map(([q,m,s])=>X.route(R,{q,mode:m,section:s}).id);let ev=[];try{ev=require('./data/eval/ask-questions.json').items.map(x=>X.route(R,{q:x.q,mode:'ask'}).id)}catch(e){}process.stdout.write(JSON.stringify({out,ev}))""", json.dumps([c[:3] for c in CASES], ensure_ascii=False)], cwd=ROOT, capture_output=True, text=True)
 try:
