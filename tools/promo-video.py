@@ -59,15 +59,16 @@ SFXV = 2  # إصدار المؤثرات (نقرات رقمية مع ظهور ا�
 
 
 def pace(f, P, tmp):
-    """إيقاع الراوي بلا إعادة تسجيل: تقصير الوقفات الطويلة إلى P.pause ثانية، ثم تسريع P.tempo بـ rubberband
-    (يحفظ طبقة الصوت وخصائص الحنجرة، فلا يصير الصوت حادًّا ولا آليًّا)."""
+    """إيقاع الراوي بلا إعادة تسجيل: تقصير الوقفات الطويلة إلى P.pause ثانية (لا يمس الصوت نفسه)، ثم تسريع خفيف P.tempo
+    بـ atempo؛ فمعظم السرعة من الوقفات، والتسريع لا يتجاوز ما تحتمله نبرة الراوي (≈١٫١٢)."""
     if not P or (P.get("tempo", 1) == 1 and not P.get("pause")): return f
     af = []
     if P.get("pause"):
         ps = float(P["pause"])
         af.append("silenceremove=start_periods=1:start_threshold=-35dB:start_silence=0.04:stop_periods=-1:stop_duration=%.2f:stop_threshold=-35dB:stop_silence=%.2f" % (ps + .04, ps))
     if P.get("tempo", 1) != 1:
-        af.append("rubberband=tempo=%.3f:pitchq=quality:formant=preserved:window=standard" % float(P["tempo"]))
+        # atempo (WSOLA في مجال الزمن) يحفظ نبرة الكلام عند النسب الخفيفة؛ وrubberband (مرحلي) يغيّر طبقة الصوت ويُسمع معدنيًّا عند ×١٫٢٥ (ملاحظة المدير ١٢ ديسمبر)
+        af.append(("rubberband=tempo=%.3f:pitchq=quality:formant=preserved" if P.get("method") == "rubberband" else "atempo=%.3f") % float(P["tempo"]))
     o = os.path.join(tmp, "paced-" + os.path.basename(f).replace(".mp3", ".wav"))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, "-af", ",".join(af), "-ar", "44100", o], check=True)
     return o
