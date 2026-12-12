@@ -232,6 +232,26 @@ def _install_usage_counter():
     RP = float(os.environ.get("BREAKER_RUN_PCT", "60")); RM = float(os.environ.get("BREAKER_RUN_MIN", "15")) * 60
     on = os.environ.get("BREAKER", "1") != "0" and "ocr-pdf" not in (sys.argv[0] if sys.argv else "")
     COOL = float(os.environ.get("BREAKER_MIN", "10")) * 60
+    # نفاد يومي مشترك (دراسة ١٢ ديسمبر ٢٠٢٦): الحصة لكل مشروع Google لا لكل مفتاح، وكانت سلسلة البدائل تجرّب النموذج المنفد
+    # على كل مفتاح فتُرفض ستة نماذج كبيرة قبل كل نجاح بالخفيف (~١٢٠٠ رفض متطابق لكل نموذج يوميًّا). فإذا رُفض نموذج برفض يومي (PerDay)
+    # على GKEYS_DAY_SPREAD مفاتيح مختلفة (الافتراضي ٣) في هذا التشغيل، يُعامل منفدًا على كل المفاتيح بقية التشغيل: يُرد محليًا 429 يومي
+    # بلا شبكة، فتنتقل الأدوات إلى بديلها فورًا. GKEYS_DAY_SPREAD=0 يلغيه.
+    dayx = {}
+    try: DAYN = int(os.environ.get("GKEYS_DAY_SPREAD", "3") or 0)
+    except ValueError: DAYN = 3
+    import re as _re
+    _DAYRE = _re.compile(r"PerDay|per day", _re.I)
+
+    def _mk(req):
+        try:
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            if "generativelanguage.googleapis.com" not in u or ":generateContent" not in u: return None, None
+            kk = ""
+            if hasattr(req, "headers"): kk = req.headers.get("X-goog-api-key") or req.headers.get("x-goog-api-key") or ""
+            if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
+            return u.split("/models/")[-1].split(":")[0], _h.sha1(kk.encode()).hexdigest()[:8]
+        except Exception:
+            return None, None
 
     def _bk(req):
         try:
@@ -265,6 +285,10 @@ def _install_usage_counter():
                     raise urllib.error.HTTPError(u_, 403, "gemini budget", {}, io.BytesIO(('{"error":{"code":403,"status":"PERMISSION_DENIED","message":"gemini budget: %s"}}' % be).encode()))
         except urllib.error.HTTPError: raise
         except Exception: gb = None
+        dm, dk = _mk(req) if DAYN > 0 else (None, None)
+        if dm and len(dayx.get(dm, ())) >= DAYN and dk not in dayx[dm]:
+            _count(req, "skipped_day")
+            raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "model day quota exhausted", {}, io.BytesIO(('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"local: %s exhausted PerDay on %d keys (shared project quota)"}}' % (dm, len(dayx[dm]))).encode()))
         bk = _bk(req) if on else None
         rb = bk or _bk_any(req)
         if rb and time.time() < trip[0]:
@@ -286,6 +310,14 @@ def _install_usage_counter():
             if bk: brk.pop(bk, None)
             if rb: win.append(0)
         except urllib.error.HTTPError as e:
+            if dm and e.code == 429:  # الجسم يُقرأ مرة: يُفحص ثم يُعاد في خطأ جديد مطابق فتقرؤه الأداة كما كان
+                try: body = e.read()
+                except Exception: body = b""
+                if _DAYRE.search(body.decode("utf-8", "ignore")) and not _re.search(r"PerMinute", body.decode("utf-8", "ignore")):
+                    dayx.setdefault(dm, set()).add(dk)
+                e2 = urllib.error.HTTPError(e.url if hasattr(e, "url") else getattr(req, "full_url", ""), e.code, e.msg, e.hdrs, io.BytesIO(body))
+            else:
+                e2 = e
             if rb:
                 win.append(1 if e.code in (429, 503) else 0)
                 if len(win) >= 20 and 100.0 * sum(win) / len(win) >= RP and os.environ.get("BREAKER_RUN", "1") != "0": trip[0] = time.time() + RM; win.clear()
@@ -293,7 +325,9 @@ def _install_usage_counter():
                 if e.code == 429:
                     c = (brk.get(bk) or [0, 0])[0] + 1; brk[bk] = [c, time.time() + COOL]
                 else: brk.pop(bk, None)
-            _count(req, e.code); raise
+            _count(req, e.code)
+            if e2 is e: raise
+            raise e2
         except Exception:
             _count(req, "err"); raise
         _count(req, getattr(r, "status", 200))
