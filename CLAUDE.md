@@ -37,6 +37,7 @@
 - مهارات الوكلاء الخارجية (منجز ٦ ديسمبر، طلب المدير): ٣٢ مهارة في .claude/skills بالسكربت tools/vendor-skills.py، وعند التشابه يُختار الأقوى والأحدث — docs/claude-skills.md.
 
 - سجل الخبراء والوكلاء (منجز ١٢ ديسمبر، طلب المدير): data/experts.json (٣٨ خبيرًا، هوية منهجية واحدة)، lib/experts.js وtools/experts.py، في api/ask.js وapi/edit.js وtashjir.gemini وkhutab.py، صفحة #/experts، الفحص tools/check-experts.py — docs/experts.md، ق-١٨.
+- موزّع الخبراء (منجز ١٢ ديسمبر، طلب المدير): tools/dispatch.py (experts-dispatch.yml، بلا نموذج)، tools/shubuhat-mine.py (shubuhat-mine.yml، مسودات data/shubuhat/drafts.json للإدارة في #/shubuhat)، mawsua.yml مجدولة ١٣:٤٧ بالمحرك المجاني، وbidaya.yml بالمحرك المجاني أولًا (AIGW_PRIMARY في tashjir.gemini) — لا طلب Gemini جديدًا؛ ق-١٩، docs/experts.md.
 
 ## المهارات مفعّلة دائمًا (طلب المدير، ٦ ديسمبر ٢٠٢٦)
 استعمل المهارة المناسبة من تلقاء نفسك في كل عمل مع المدير، واذكر في الرد أيّها استعملت. وعند التشابه بين مهارتين تُقدَّم مهارة المشروع، ثم الأقوى والأحدث:

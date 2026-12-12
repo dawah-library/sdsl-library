@@ -17,7 +17,17 @@ const EXPS = (() => {
       <details class="xpm"><summary>${esc((R.manhaj || {}).title || "الهوية المنهجية")}</summary><ol>${li((R.manhaj || {}).rules)}</ol></details>
       <nav class="tmnav" aria-label="الميادين">${D.map(d => `<a class="chip" href="#xd-${esc(d.id)}">${esc(d.name)}</a>`).join("")}</nav>
       ${D.map(d => { const L = (R.experts || []).filter(e => e.domain === d.id); return L.length ? `<h3 id="xd-${esc(d.id)}" class="xph">${esc(d.name)}</h3><div class="xpg">${L.map(card).join("")}</div>` : ""; }).join("")}
+      <details class="xpm" id="xpdisp"><summary>موزّع الخبراء: آخر الكتب الجديدة وخبراؤها</summary><p>جارٍ التحميل…</p></details>
     </section>`);
+    disp(R);
+  }
+  /* موزّع الخبراء (tools/dispatch.py، طلب المدير ١٢ ديسمبر ٢٠٢٦): كل كتاب جديد يُعرض على السجل فيُعرف خبراؤه والأقسام التي يغذيها */
+  async function disp(R) {
+    let L = []; try { const r = await fetch(RAWGH + "data/experts/dispatch.json?t=" + Math.floor(Date.now() / 3e5)); if (r.ok) L = (await r.json()).log || []; } catch (e) { }
+    const el = document.getElementById("xpdisp"); if (!el) return;
+    const nm = id => ((R.experts || []).find(e => e.id === id) || {}).name || id;
+    el.innerHTML = `<summary>موزّع الخبراء: آخر الكتب الجديدة وخبراؤها</summary><p>يُعرض كل كتاب جديد على السجل مرتين يوميًّا بلا نموذج، فيوضع في طابور القسم الذي يعنيه: كتب الدعوة لاستخراج الشبهات وأجوبتها، وكتب التربية مرشحة لمنهج «البداية»، والموسوعات وشرح السنة بمهامهما اليومية. وخدمات الدراسة بطلب بشري.</p>` +
+      (L.length ? `<ul>${L.slice(0, 30).map(x => `<li><a href="#/book/${esc(x.id)}">${esc(x.t)}</a>: ${(x.x || []).map(y => `<a href="#/experts/${esc(y.id)}">${esc(nm(y.id))}</a>`).join("، ") || "—"}${(x.feeds || []).length ? " ← " + x.feeds.map(f => esc(f.t)).join("، ") : ""}</li>`).join("")}</ul>` : "<p>لم يوزَّع شيء بعد.</p>");
   }
   function one(R, id) {
     const e = (R.experts || []).find(x => x.id === id); if (!e) return view(`<p class="note">لا خبير بهذا المعرف. <a href="#/experts">سجل الخبراء</a></p>`);

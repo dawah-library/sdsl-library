@@ -71,9 +71,66 @@ def system_for_tool(tool=None):
     return prompt(i, authors(), no_output=True) + "\nالتزم صيغة الإخراج المطلوبة في الطلب نفسه حرفيًّا (JSON أو غيره)، فهي مقدَّمة على كل شكل آخر."
 
 
+# ===== الموجّه (نظير route في lib/experts.js حرفًا بحرف؛ يفحص تطابقهما tools/check-experts.py) =====
+def norm(s):
+    s = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", str(s or ""))
+    s = re.sub(r"[أإآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
+    s = re.sub(r"[^\u0621-\u064Aa-zA-Z0-9 ]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def canon(w):
+    return re.sub(r"^(?:[وف]?[بك]?ال|[وف]?لل)(?=..)", "", w)
+
+
+def _vars(w):
+    v = {w, canon(w)}
+    if re.match(r"^[وف]..", w):
+        v.add(w[1:]); v.add(canon(w[1:]))
+    return v
+
+
+def _toks(s):
+    return [t for t in norm(s).split(" ") if t]
+
+
+def scores(q="", mode="", section="", tool=""):
+    """درجات الخبراء كلهم مرتبة: [(درجة، معرف، أسباب)]؛ الأداة ١٠ ثم الخدمة ٥ ثم القسم ٣ ثم الكلمات (حتى ٦)."""
+    qt = _toks(str(q or "")[:1500]); qv = [_vars(t) for t in qt]; qc = " " + " ".join(canon(t) for t in qt) + " "
+    def hit(w):
+        k = [canon(t) for t in _toks(w)]
+        if not k: return 0
+        if len(k) > 1: return 2 if (" " + " ".join(k) + " ") in qc else 0
+        c = k[0]
+        return 1.5 if any(x == c or (len(c) >= 4 and x.startswith(c) and len(x) - len(c) <= 2) for v in qv for x in v) else 0
+    out = []
+    for e in reg().get("experts", []):
+        s, why = 0, []
+        if tool and tool in (e.get("tools") or []): s += 10; why.append("الأداة")
+        if mode and mode != "ask" and mode in (e.get("modes") or []): s += 5; why.append("الخدمة")
+        if section and section in (e.get("sections") or []): s += 3; why.append("القسم")
+        k = sum(hit(w) for w in e.get("kw") or [])
+        if k: s += min(k, 6); why.append("الموضوع")
+        out.append((s, e["id"], why))
+    out.sort(key=lambda x: -x[0])  # ترتيب مستقر كترتيب sort في JS
+    return out
+
+
+def route(q="", mode="", section="", tool=""):
+    sc = scores(q, mode, section, tool)
+    if sc and sc[0][0] >= 1.5:
+        return {"id": sc[0][1], "s": sc[0][0], "why": sc[0][2], "alts": [x[1] for x in sc[1:3] if x[0] >= 1.5]}
+    t = " " + norm(q) + " "
+    for f in reg().get("fallback") or []:
+        if re.search(f["rx"], t): return {"id": f["id"], "s": 1, "why": ["صيغة السؤال"], "alts": [x[1] for x in sc[1:3] if x[0] >= 1.5]}
+    return {"id": reg().get("default", "bahith"), "s": 0, "why": ["افتراضي"], "alts": []}
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if "--json" in a:  # للمطابقة مع lib/experts.js
+    if "--route" in a:  # للمطابقة مع route في lib/experts.js: [[q, mode, section], …] من stdin
+        print(json.dumps([route(q, m, sec)["id"] for q, m, sec in json.load(sys.stdin)], ensure_ascii=False))
+    elif "--json" in a:  # للمطابقة مع lib/experts.js
         print(json.dumps({e["id"]: prompt(e["id"], ["أ", "ب"]) for e in reg().get("experts", [])}, ensure_ascii=False))
     elif a:
         print(prompt(a[0], authors()) or "لا خبير بهذا المعرف")

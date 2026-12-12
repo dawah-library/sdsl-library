@@ -381,7 +381,8 @@
     "discuss"
    ],
    "tools": [
-    "og_shubuhat.py"
+    "og_shubuhat.py",
+    "shubuhat-mine.py"
    ],
    "col": "dawah",
    "kw": [
@@ -2131,7 +2132,8 @@
     "sx-morph.js",
     "derived-sync.py",
     "ask-eval.js",
-    "ask-eval-gate.py"
+    "ask-eval-gate.py",
+    "dispatch.py"
    ],
    "col": "",
    "kw": [

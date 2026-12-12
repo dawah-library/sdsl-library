@@ -1,0 +1,58 @@
+name: شبهات وردود — استخراج الشبهات من مكتبة الدعوة وجمع الردود من كل المحتوى
+# tools/shubuhat-mine.py (طلب المدير، ١٢ ديسمبر ٢٠٢٦، خبير radd): الاستخراج والشواهد بلا نموذج، والصياغة بالمحرك المجاني وحده
+# (aigw: Cloudflare وGroq) — لا Gemini، فلا مساس بحصة التحويل والتدقيق وشرح السنة. الناتج مسودات data/shubuhat/drafts.json
+# لا يراها الزوار؛ تفتحها الإدارة من #/shubuhat في المحرر محجوبةً وتنشرها بعد المراجعة. مفتاح الإيقاف: shubuhat_mine.
+on:
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+    inputs:
+      max: { description: "عدد المسودات في الجولة", required: false, default: "6" }
+      only: { description: "معرف مصدر من مكتبة الدعوة (اختياري)", required: false, default: "" }
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: shubuhat-mine
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.s.outputs.on }}
+    steps:
+      - id: s
+        run: |
+          j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
+          on=$(python3 -c 'import json,sys
+          try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" shubuhat_mine)
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+  run:
+    needs: gate
+    if: ${{ needs.gate.outputs.on == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: الاستخراج والشواهد والصياغة
+        env:
+          AIGW_PRIMARY: "1"
+          AIGW_THEN_GEMINI: "0"
+          SDSL_EXPERT: radd
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHB_MAX: ${{ github.event.inputs.max || '6' }}
+          SHB_MINE_MIN: "15"
+          SHB_SCAN_MIN: "30"
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then python3 tools/shubuhat-mine.py --only "$ONLY"; else python3 tools/shubuhat-mine.py; fi
+      - name: الحفظ
+        if: always()
+        run: bash tools/git-save.sh "شبهات وردود — مسودات مستخرجة [queue-pause]" data/shubuhat tools/aigw-state
+      - name: إشعار
+        if: always()
+        run: '[ -s .shubuhat-report.txt ] && python3 tools/notify.py "$(cat .shubuhat-report.txt)" || true'

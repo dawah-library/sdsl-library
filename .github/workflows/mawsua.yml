@@ -3,16 +3,17 @@ name: الموسوعات العلمية المتخصصة
 # بعزو كل فقرة إلى موضعها؛ وكل مادة مسودة حتى تعتمدها الإدارة من #/mawsua. ينفّذ ما تضعه الإدارة في data/mawsua/_queue.json فقط.
 # يوميًّا: grow (النمو بالجديد من مصادر مشايخ الدعوة، واستكمال المخططات والمسائل) ثم الطابور. مفتاح الإيقاف: mawsua.
 on:
-  # التشغيل عند الإيداع والجولتان المجدولتان معطلة تحت قواعد استعادة Gemini (63170100: إطلاق يدوي فقط):
+  # أُعيدت الجدولة بطلب المدير (١٢ ديسمبر ٢٠٢٦) دون مساس بحصة Gemini: الجولة المجدولة بالمحرك المجاني وحده (aigw: Cloudflare وGroq)
+  # بعد جولات التدقيق والتحويل وشرح السنة والبداية؛ وGemini لا يُستعمل إلا في التشغيل اليدوي إذا اختير (gemini=yes) وبالسقف المشترك.
   # push:
   #   branches: [main]
   #   paths: ["data/mawsua/_queue.json"]
-  # schedule:
-  #   - cron: "47 12 * * *"
-  #   - cron: "47 21 * * *"
+  schedule:
+    - cron: "47 13 * * *"
   workflow_dispatch:
     inputs:
       args: { description: "اختياري: plan [k] | build <k> [n] (فارغ = الطابور)", required: false, default: "" }
+      gemini: { description: "يدوي فقط: yes = Gemini بعد المحرك المجاني (بالسقف المشترك ٢٠/يوم)", required: false, default: "no" }
 permissions:
   contents: write
   id-token: write   # إشعار تليجرام بما حُرِّر
@@ -46,7 +47,13 @@ jobs:
         run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: التحرير
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # المحرك المجاني أولًا ووحده في الجدولة (موزّع الخبراء، ١٢ ديسمبر): تعليمات الخبير من data/experts.json
+          AIGW_PRIMARY: "1"
+          AIGW_THEN_GEMINI: ${{ github.event.inputs.gemini == 'yes' && '1' || '0' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY || '' }}
           GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
           GEMINI_DAILY_CAP: "20"
           GEMINI_MIN_GAP: "8"
