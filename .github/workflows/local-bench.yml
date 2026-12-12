@@ -46,7 +46,7 @@ jobs:
         env:
           EMB_MODELS: ${{ github.event.inputs.emb_models }}
           OCR_BOOK: ${{ github.event.inputs.ocr_book }}
-        run: python3 tools/local-bench.py ${{ matrix.task }} 2>&1 | grep -v -i "warn" | tail -200
+        run: python3 -u tools/local-bench.py ${{ matrix.task }} 2>&1 | grep --line-buffered -v -i "warn"
       - if: matrix.task == 'tts' && always()
         uses: actions/upload-artifact@v4
         with: { name: tts-samples, path: /tmp/tts/*.wav, retention-days: 14, if-no-files-found: ignore }
