@@ -71,6 +71,19 @@ def system_for_tool(tool=None):
     return prompt(i, authors(), no_output=True) + "\nالتزم صيغة الإخراج المطلوبة في الطلب نفسه حرفيًّا (JSON أو غيره)، فهي مقدَّمة على كل شكل آخر."
 
 
+def critic(i):
+    """تعليمات الناقد (مرحلة critic؛ نظير critic في lib/experts.js حرفيًّا): جولة ثانية تراجع مسودة الخبير بقائمة فحصه."""
+    e = by_id(i)
+    if not e: return ""
+    return ("أنت ناقد علمي يراجع ما كتبه «" + e["name"] + "». افحص المسودة بهذه القائمة: " + "؛ ".join((e.get("checklist") or []) + ["الالتزام بالهوية المنهجية لمكتبة الدعوة السلفية", "لا نقل بين «» إلا بحروفه من مصدره", "لا قول بلا قائل وموضع"])
+            + ". أعد المسودة مصححة كاملة، ثم قائمة قصيرة بما صححته وسببه. لا تضف معلومة ليس لها مصدر في المسودة أو المادة.")
+
+
+def expert_for_tool(tool=None):
+    if os.environ.get("SDSL_EXPERTS") == "0": return ""
+    return os.environ.get("SDSL_EXPERT") or for_tool(tool or (sys.argv[0] if sys.argv else ""))
+
+
 # ===== الموجّه (نظير route في lib/experts.js حرفًا بحرف؛ يفحص تطابقهما tools/check-experts.py) =====
 def norm(s):
     s = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", str(s or ""))

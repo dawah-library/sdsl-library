@@ -24,6 +24,16 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
     "review": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
     "translate": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
 }
+# بدائل مجانية تكمل Gemini (بحث ١٢ ديسمبر ٢٠٢٦؛ docs/free-ai-alternatives.md): تُضاف في ذيل المسارات فلا تتقدم على المجرَّب،
+# ويرتبها قياس ai-bench متى اجتازته؛ وأسماء نماذجها قابلة للتغيير بمتغيرات البيئة لأن قوائم المجاني تتبدل.
+OAI = {"nv": ("https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_API_KEY"),            # NVIDIA NIM: نماذج مفتوحة كبيرة
+       "co": ("https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_API_KEY"),          # Cohere Command A: عربية قوية (مفتاح تجربة محدود)
+       "fanar": ("https://api.fanar.qa/v1/chat/completions", "FANAR_API_KEY")}                      # فنار (QCRI قطر): نموذج عربي أولًا
+EXTRA = [("co", os.environ.get("AIGW_CO_MODEL", "command-a-03-2025")), ("fanar", os.environ.get("AIGW_FANAR_MODEL", "Fanar")),
+         ("nv", os.environ.get("AIGW_NV_MODEL", "qwen/qwen3-235b-a22b")), ("or", os.environ.get("AIGW_OR_MODEL", "qwen/qwen3-235b-a22b:free"))]
+for _t in ("general", "summary", "review", "audit", "check", "translate", "classify"):
+    ROUTES[_t] = ROUTES[_t] + [x for x in EXTRA if x not in ROUTES[_t]]
+
 _open = {}  # (مزوّد، نموذج) ← وقت إعادة الفتح
 _use = {}
 COOL = 120  # 429 في Groq غالبًا حد الدقيقة؛ 10 دقائق كانت تعطّل المرور الثاني كله
@@ -73,6 +83,10 @@ def _chat(p, m, system, user, max_tokens):
         k = os.environ.get("OPENROUTER_API_KEY", "").strip()
         if not k: raise KeyError("no openrouter key")
         d = _post("https://openrouter.ai/api/v1/chat/completions", {"Authorization": "Bearer " + k}, {"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens})
+    elif p in OAI:  # مزوّدون مجانيون إضافيون بواجهة OpenAI (ديسمبر ٢٠٢٦): لا يعمل أحدهم إلا إذا وُجد مفتاحه في أسرار المستودع
+        url, env = OAI[p]; k = os.environ.get(env, "").strip()
+        if not k: raise KeyError("no %s key" % p)
+        d = _post(url, {"Authorization": "Bearer " + k}, {"model": m, "messages": msgs, "temperature": 0, "max_tokens": max_tokens})
     elif p == "gemini":
         k = os.environ.get("GEMINI_API_KEY", "").strip()
         if not k: raise KeyError("no gemini key")

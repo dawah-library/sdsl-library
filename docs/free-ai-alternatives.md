@@ -1,0 +1,35 @@
+# بدائل مجانية تكمل مفاتيح Gemini (بحث ١٢ ديسمبر ٢٠٢٦)
+
+طلب المدير: «ابحث عن بدائل دقيقة وجيدة مجانية تساعد وتكمل أعمال مفاتيح جيميناي».
+
+## ما يعمل الآن (بلا تغيير)
+| المزوّد | السر | الاستعمال |
+|---|---|---|
+| Cloudflare Workers AI (gemma-4، qwen3.8، gpt-oss-120b، llama-3.3) | `CLOUDFLARE_AI_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | المحرك الأول للموسوعات والشبهات و«البداية» والتشكيل |
+| Groq (qwen3.8، gpt-oss-120b) | `GROQ_API_KEY` | المحرك الثاني، و«الناقد» حين يكتب Cloudflare المسودة |
+| Mistral OCR | `MISTRAL_API_KEY` | فحص التحويل فقط |
+
+## ما أُضيف إلى البوابة (`tools/aigw.py`) وينتظر مفاتيحه
+كل مزوّد هنا لا يعمل إلا إذا وُجد سره في أسرار المستودع (GitHub Secrets)؛ ويأتي في ذيل المسارات بعد المجرَّب، فلا يتقدم إلا إذا اجتاز قياس `ai-bench.yml` (أو جُرّب أولًا بوضع الظل `AIGW_SHADOW`).
+
+| المزوّد | السر | لماذا | تنبيه |
+|---|---|---|---|
+| **فنار** (QCRI، قطر) `api.fanar.qa` | `FANAR_API_KEY` | نموذج عربي أولًا (Fanar 2.0، مارس ٢٠٢٦)، أقرب النماذج المتاحة إلى العربية الفصحى والمحتوى الإسلامي | يحتاج طلب حساب API من موقع فنار؛ شروط المجانية لم تُنشر بوضوح |
+| **Cohere** Command A | `COHERE_API_KEY` | عربية قوية ودقة في الالتزام بالمصادر | مفتاح التجربة: نحو ١٠٠٠ طلب شهريًّا و٢٠ في الدقيقة، «للتقييم» |
+| **NVIDIA NIM** `build.nvidia.com` | `NVIDIA_API_KEY` | نماذج مفتوحة كبيرة (qwen3-235b وغيرها) بالبريد وحده | الحدود تتغير؛ تُراجع في صفحة المزوّد |
+| **OpenRouter** (نماذج `:free`) | `OPENROUTER_API_KEY` | منفذ واحد لنماذج مجانية متجددة | ٥٠ طلبًا يوميًّا (١٠٠٠ بشحن ١٠ دولارات مرة)، وقائمة المجاني تتبدل؛ اسم النموذج في `AIGW_OR_MODEL` |
+
+أسماء النماذج قابلة للتغيير بلا تعديل الشيفرة: `AIGW_CO_MODEL`، `AIGW_FANAR_MODEL`، `AIGW_NV_MODEL`، `AIGW_OR_MODEL`.
+
+## ما لم يعد مجانيًّا (لا يُعتمد عليه)
+- GitHub Models: أُوقف في ٣٠ يوليو ٢٠٢٦.
+- Cerebras: لا طبقة مجانية دائمة منذ يوليو ٢٠٢٦ (تجربة مؤقتة).
+- Mistral وHugging Face: تقارير بإيقاف واجهات الحسابات المجانية في نوفمبر ٢٠٢٦.
+
+## «الناقد»: تقوية النماذج المجانية بالخبراء
+`AIGW_CRITIC=1` (مفعّل في الشبهات و«البداية»): بعد أن يكتب مزوّد المسودة يراجعها مزوّد آخر بتعليمات «الناقد» للخبير نفسه (قائمة فحصه والهوية المنهجية: `experts.critic` المطابقة لـ `lib/experts.js`)، ويعيدها مصححة بالصيغة نفسها، وتُسجَّل ملاحظاته في تنبيهات المسودة. ثم تسري بوابات التحقق الآلي (الاقتباس الحرفي والعزو والآيات) كما هي، ثم اعتماد الإدارة.
+
+## خطوة المدير
+لتفعيل أي مزوّد: أنشئ حسابًا مجانيًّا عنده، وأضف مفتاحه في GitHub ← Settings ← Secrets and variables ← Actions باسم السر المذكور. لا يُلصق المفتاح في المحادثة ولا في ملف.
+
+المصادر: [OpenRouter: Free LLM APIs compared](https://openrouter.ai/blog/tutorials/free-llm-apis-compared/)، [Free LLM API Limits (Nov 2026)](https://plugsky.com/free-llm-api)، [klymentiev: tested nightly](https://klymentiev.com/blog/free-llm-api)، [Fanar 2.0 (QCRI)](https://qcai.qcri.org/?p=5258)، [Fanar GenAI Platform](https://qcai.qcri.org/research/fanar-genai-platform)، [Free LLM API Hub (Dec 2026)](https://freellmapihub.com/guides/free-llm-api-without-credit-card).

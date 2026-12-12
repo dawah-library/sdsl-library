@@ -64,9 +64,12 @@ def fail(base, msg):
 
 def one(base):
     cfg = json.load(open(os.path.join(INBOX, base + ".json"), encoding="utf-8"))
-    su = direct_url(base + ".drive.txt")
-    if not su: fail(base, "تعذر الوصول إلى رابط Drive المحفوظ في صندوق الموقع.")
-    url = urllib.request.urlopen(su, timeout=60).read().decode("utf-8").strip()
+    # التشغيل اليدوي بمدخل drive_url (طلب المدير في المحادثة): الرابط في متغير بيئة مُقنَّع في السجل، لا في المستودع ولا في الصندوق
+    url = os.environ.get("DRIVE_URL", "").strip()
+    if not url:
+        su = direct_url(base + ".drive.txt")
+        if not su: fail(base, "تعذر الوصول إلى رابط Drive المحفوظ في صندوق الموقع.")
+        url = urllib.request.urlopen(su, timeout=60).read().decode("utf-8").strip()
     os.makedirs(IS.PDFDIR, exist_ok=True)
     dest = os.path.join(IS.PDFDIR, base + ".pdf")
     try:
@@ -117,6 +120,10 @@ def core(base, cfg, dest, nbytes=0):
             for b in vs: b["vols"] = max(len(vs), max(int(x.get("vol") or 0) for x in vs), max(int(x.get("vols") or 0) for x in vs), int(cfg.get("vols") or 0))
     elif e.get("set") and e.get("vol"):
         e["title"] = "%s — ج %d" % (e["setTitle"], e["vol"])
+    if cfg.get("vtitle"):  # عنوان المجلد كما طُبع (مثل «المستوى الثاني») بدل «ج ٢»
+        e["title"] = cfg["vtitle"]
+    for k in ("printed", "pdfOffset"):  # ترقيم المطبوع يطابق صفحات المصورة (اختياري)
+        if k in cfg: e[k] = cfg[k]
     e["source"] = cfg.get("source") or "رابط Google Drive من الإدارة — نسخة مصورة، النص قيد التحويل"
     cat["version"] = int(datetime.datetime.now().timestamp() * 1000)
     json.dump(cat, open(IS.CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

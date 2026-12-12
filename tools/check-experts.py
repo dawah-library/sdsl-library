@@ -73,6 +73,11 @@ try:
     dif = [i for i, (a, b) in enumerate(zip(O["out"] + O["ev"], PY)) if a != b]
     if len(PY) != len(O["out"]) + len(O["ev"]) or dif:
         err.append("موجّه Python يخالف موجّه JS في %d حالة (أولها رقم %s) %s" % (len(dif), dif[:1], pr.stderr[:200]))
+    # تعليمات الناقد (مرحلة critic) في Python تطابق JS لكل الخبراء
+    cj = subprocess.run(["node", "-e", "const X=require('./lib/experts.js'),R=require('./data/experts.json');process.stdout.write(JSON.stringify(Object.fromEntries(R.experts.map(e=>[e.id,X.critic(R,e.id)]))))"], cwd=ROOT, capture_output=True, text=True)
+    sys.path.insert(0, os.path.join(ROOT, "tools")); import experts as _XP
+    CJ = json.loads(cj.stdout or "{}"); bad = [i for i, t in CJ.items() if _XP.critic(i) != t]
+    if not CJ or bad: err.append("تعليمات الناقد في Python تخالف JS: %s" % (bad[:5] or "تعذر التشغيل"))
     from collections import Counter
     c = Counter(O["ev"])
     print("توزيع أسئلة التقييم (%d) على الخبراء: %s" % (len(O["ev"]), "، ".join("%s %d" % (k, v) for k, v in c.most_common())))
