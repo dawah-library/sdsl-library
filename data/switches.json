@@ -6,7 +6,7 @@
   "translate": true,
   "i18n": true,
   "ask_review": true,
-  "auto_gen": true,
+  "auto_gen": false,
   "ask": true,
   "gemini": true,
   "downloads": false,
