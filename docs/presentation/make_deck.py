@@ -15,12 +15,15 @@ def a(text, r, cls=""): return f'<a{f" class={chr(34)}{cls}{chr(34)}" if cls els
 def phone(img, r, w=270, cap=None):
     c = f'<p class="cap">{a(cap, r)}</p>' if cap else ""
     return f'<figure class="dev" style="width:{w}px"><a class="phone" href="{url(r)}"><img src="img/m-{img}.jpg" alt=""></a>{c}</figure>'
+SCALE = 1.22  # تكبير إطارات الشاشات العريضة
 def laptop(img, r, w=760, cap=None):
+    w = int(w * SCALE)
     c = f'<p class="cap">{a(cap, r)}</p>' if cap else ""
-    return f'<figure class="dev" style="width:{w}px"><a class="laptop" href="{url(r)}"><span class="lid"><img src="img/d-{img}.jpg" alt=""></span><span class="base"></span></a>{c}</figure>'
-def monitor(img, r, w=760, cap=None):
+    return f'<figure class="dev" style="width:{w}px"><a class="laptop" href="{url(r)}"><span class="lid"><img src="img/w-{img}.jpg" alt=""></span><span class="base"></span></a>{c}</figure>'
+def monitor(img, r, w=760, cap=None, scale=True):
+    w = int(w * SCALE) if scale else w
     c = f'<p class="cap">{a(cap, r)}</p>' if cap else ""
-    return f'<figure class="dev" style="width:{w}px"><a class="monitor" href="{url(r)}"><span class="scr"><img src="img/d-{img}.jpg" alt=""></span><span class="neck"></span><span class="foot"></span></a>{c}</figure>'
+    return f'<figure class="dev" style="width:{w}px"><a class="monitor" href="{url(r)}"><span class="scr"><img src="img/w-{img}.jpg" alt=""></span><span class="neck"></span><span class="foot"></span></a>{c}</figure>'
 
 def chips(items):  # [(نص، مسار)]
     return '<div class="chips">' + "".join(a(t, r, "chip") for t, r in items) + "</div>"
@@ -38,16 +41,22 @@ def nums(items, cols=4):  # [(رقم، وصف، مسار)]
         f'<a class="num" href="{url(r)}"><b>{n}</b><span>{d}</span></a>' for n, d, r in items) + "</div>"
 
 SL = []
+def showcase(img, r, kicker, title, text, cap):
+    slide(f'''<div class="show"><div class="stxt"><p class="body" style="margin-top:0">{text}</p><p class="wide">على الشاشة العريضة</p></div>
+{monitor(img, r, 960, cap, scale=False)}</div>''', kicker=kicker, title=title, r=r)
 def slide(body, cls="", kicker="", title="", r=None, go=True):
     head = ""
+    if r is not None:
+        body = re.sub(r'<p class="(body|lead)"( style="[^"]*")?>(.*?)</p>', lambda m: f'<p class="{m.group(1)}"{m.group(2) or ""}><a href="{url(r)}">{m.group(3)}</a></p>' if "<a " not in m.group(3) else m.group(0), body, flags=re.S)
     if title:
         t = a(title, r) if r is not None else title
         pill = f'<a class="go" href="{url(r)}">افتحه في الموقع <span dir="ltr">{url(r).replace("https://", "")}</span></a>' if (go and r is not None) else ""
-        head = f'<header>{f"<p class=kicker>{kicker}</p>" if kicker else ""}<h2>{t}</h2>{pill}</header>'
+        head = f'<header>{f"<p class=kicker>{a(kicker, r)}</p>" if kicker else ""}<h2>{t}</h2>{pill}</header>'
     SL.append((cls, head + body))
 ORD = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع"]
 def divider(n, title, sub, items):
-    SL.append(("dark divider", f'<div class="dv"><p class="dn">الباب {ORD[n]}</p><h2>{title}</h2><p class="lead">{sub}</p>{chips(items)}</div>'))
+    r = items[0][1]
+    SL.append(("dark divider", f'<div class="dv"><p class="dn">الباب {ORD[n]}</p><h2>{a(title, r)}</h2><p class="lead">{a(sub, r)}</p>{chips(items)}</div>'))
 
 # ——————————————————— الشرائح ———————————————————
 # ١ الغلاف
@@ -96,6 +105,7 @@ slide(f'''<div class="split"><div class="txt">
 <div class="devs">{laptop("home", "", 520)}{phone("home", "", 190)}</div></div>''',
       kicker="البنية", title="ثلاثة أركان تجمع الموقع", r="")
 
+showcase("home", "", "على الشاشة العريضة", "الواجهة الأولى", "ثلاث بطاقات زجاجية تُقلَّب بالسحب، وتحتها شريط التنقل؛ هادئة على الهاتف، رحبة على الشاشة الواسعة.", "الرئيسية")
 # ——— الوحي ———
 divider(1, "الوحي: الكتاب والسنة", "أصل كل علم، فهو أول أركان المكتبة.",
         [("المصحف الشريف", "mushaf"), ("التفاسير", "mushaf/3"), ("الحديث النبوي", "hadith"), ("الشروح والتخريج", "hadith")])
@@ -105,6 +115,7 @@ slide(f'''<div class="split"><div class="txt">{feats([
     ("من الآية إلى المكتبة", "مواضع تفسير الآية وما ورد عنها في كتب المكتبة.", "mushaf")])}</div>
 <div class="devs">{laptop("mushafp", "mushaf/3", 600)}{phone("mushafp", "mushaf/3", 220)}</div></div>''',
       kicker="الوحي", title="المصحف الشريف", r="mushaf")
+showcase("mushafp", "mushaf/3", "الوحي", "صفحة المصحف كاملة", "الصفحة بالرسم العثماني على عرض الشاشة، والتفسير والتلاوة في متناول اليد.", "المصحف: سورة آل عمران")
 slide(f'''<div class="split"><div class="txt">{feats([
     ("نحو مئة ألف حديث", "الصحيحان والسنن والموطأ والمسند وغيرها، مرتبة على الكتب والأبواب.", "hadith"),
     ("الشرح والتخريج والحكم", "موضع شرح كل حديث، وتخريجه، وأحكام المحدثين.", "hadith"),
@@ -122,6 +133,7 @@ slide(f'''<div class="split"><div class="txt">{chips([
     ("التعريف بالدعوة", "dawah"), ("تاريخ الدعوة", "history"), ("معايير التحرير", "standards")])}</div>
 <div class="devs">{phone("dawah", "hub/dawah", 230)}</div></div>''',
       kicker="مكتبة الدعوة", title="خمسة عشر قسمًا", r="hub/dawah")
+showcase("dawah", "hub/dawah", "مكتبة الدعوة", "أقسام الدعوة بنظرة واحدة", "كل أقسام مكتبة الدعوة بأيقوناتها، والشريط الجانبي يجمع الموقع كله.", "مكتبة الدعوة السلفية")
 slide(f'''<div class="split"><div class="txt">{feats([
     ("نص ومصورة", "كل كتاب نصًّا قابلًا للبحث، وبجواره صورة الطبعة حين تتوفر.", "library?c=dawah"),
     ("مبوبة ومفهرسة", "بالموضوع والمؤلف، مع كتب حزب النور.", "library?c=dawah"),
@@ -133,7 +145,7 @@ slide(f'''<div class="split"><div class="txt">{nums([("٩٬٣٤٧", "مقالً�
 <div class="devs">{phone("articles", "articles", 230, "المقالات")}{phone("fatawa", "fatawa", 230, "الفتاوى")}</div></div>''',
       kicker="مكتبة الدعوة", title="المقالات والفتاوى", r="articles")
 slide(f'''<div class="flow"><span>درس مسجَّل</span><i>←</i><span>تفريغ نصي</span><i>←</i><span>تنسيق وتدقيق بأسلوب كتابي</span><i>←</i><span>صف للطباعة كإصدارات دور النشر</span></div>
-<div class="devs row2">{laptop("tafrighat", "tafrighat", 560, "التفريغات والشروح")}{laptop("saff", "saff", 560, "صف التفريغ للطباعة")}</div>''',
+<div class="devs row2">{laptop("tafrighat", "tafrighat", 520, "التفريغات والشروح")}{laptop("saff", "saff", 520, "صف التفريغ للطباعة")}</div>''',
       kicker="مكتبة الدعوة", title="من الدرس إلى الكتاب", r="tafrighat")
 slide(cards([("بيانات الدعوة", "البيانات الرسمية للدعوة السلفية وحزب النور.", "bayanat"),
              ("قضايا الفرقان", "المؤلفات المنهجية في القضايا الكبرى.", "furqan"),
@@ -160,6 +172,7 @@ slide(f'''<div class="split"><div class="txt"><p class="body" style="margin-top:
 <div class="flow v"><span>التعريف</span><span>التأصيل والأدلة</span><span class="hi">تقريرات مشايخ الدعوة</span><span>أقوال أهل العلم</span><span>الخلاصة</span></div></div>
 <div class="devs">{laptop("aqeeda", "mawsua/aqeeda", 600)}</div></div>''',
       kicker="المكتبة العامة", title="الموسوعات: منهج واحد", r="mawsua/aqeeda")
+showcase("aqeeda", "mawsua/aqeeda", "المكتبة العامة", "موسوعة العقيدة", "الأبواب والمسائل في عمود، والنص معزوًّا في عمود؛ قراءة مريحة على الشاشة الواسعة.", "موسوعة العقيدة")
 slide(f'''<div class="split"><div class="txt">{chips([("العقيدة", "mawsua/aqeeda"), ("الفقه", "mawsua/fiqh"), ("التفسير", "mawsua/tafsir"), ("علوم القرآن", "mawsua/quran"), ("الفكر والمذاهب", "mawsua/fikr"), ("الدعوة", "mawsua/dawa"), ("اللغة العربية", "mawsua/lugha"), ("التاريخ والسيرة", "mawsua/tarikh"), ("الآداب والأخلاق", "mawsua/adab"), ("التربية", "mawsua/tarbiya"), ("التزكية", "mawsua/tazkiya"), ("الأسرة", "mawsua/usra"), ("السياسة الشرعية", "mawsua/siyasa"), ("آثار السلف", "athar")])}
 <p class="body">ولكل موسوعة اختبار «المِسبار» يقيس مستوى القارئ في علمها.</p></div>
 <div class="devs">{phone("mawsua", "mawsua", 240)}</div></div>''',
@@ -178,7 +191,7 @@ slide(f'''<div class="split"><div class="txt">{cards([
 
 # ——— القراءة ———
 divider(4, "تجربة القراءة", "قارئ صُمّم لكتب أهل العلم: يقرّب النص، ويوثّقه، ويخدمه.",
-        [("القارئ", "book/p10c590e7"), ("النص والمصورة", "book/p10c590e7"), ("القراءة دون إنترنت", "")])
+        [("القارئ", "book/p10c590e7"), ("النص والمصورة", "book/p10c590e7"), ("القراءة دون إنترنت", "about")])
 slide(f'''<div class="split"><div class="txt">{feats([
     ("النص والمصورة معًا", "النص يمينًا وصورة الطبعة يسارًا للمقابلة.", "book/p10c590e7"),
     ("ترقيم المطبوع", "كل موضع منسوب إلى صفحته في الطبعة الورقية.", "book/p10c590e7"),
@@ -197,7 +210,7 @@ slide(cards([("توثيق المرجع", "بالتوثيق العربي وAPA و
              ("الفهارس الفنية", "فهرس الموقع وفهرس المطبوع لكل كتاب.", "book/p10c590e7"),
              ("دفتري وإنجازي", "الفوائد والتعليقات مصنفة، ورفوف شخصية.", "book/p10c590e7"),
              ("الترجمة", "قراءة الكتب والمقالات بلغات متعددة.", "library"),
-             ("قوالب العرض", "خمسة قوالب وخطوط وأحجام وألوان ووضع ليلي.", "")], 3),
+             ("قوالب العرض", "خمسة قوالب وخطوط وأحجام وألوان ووضع ليلي.", "book/p10c590e7")], 3),
       kicker="القراءة", title="التوثيق والتخصيص", r="book/p10c590e7")
 
 # ——— البحث ———
@@ -227,6 +240,7 @@ slide(f'''<div class="split"><div class="txt">{nums([("٢١", "كراسة مذا
 <p class="body">تُقرأ في الموقع وتُحمَّل: PDF للطباعة، وWord للتحرير، وHTML يعمل دون إنترنت، وبطاقات حفظ.</p></div>
 <div class="devs">{laptop("dirasa", "dirasa", 560)}{phone("kurrasat", "kurrasat", 200)}</div></div>''',
       kicker="التعلّم", title="أدوات الدراسة", r="dirasa")
+showcase("dirasa", "dirasa", "التعلّم", "أدوات الدراسة كاملة", "الكراسات والتشجير والاختبارات والمختصرات بأغلفتها، جاهزة للقراءة والتحميل.", "أدوات الدراسة")
 slide(f'''<div class="split"><div class="txt">{nums([("١٥", "سؤالًا في السهل", "quizzes"), ("٣٠", "في المتوسط", "quizzes"), ("٥٠", "في المتقدم", "quizzes")], 3)}
 {feats([("لكل سؤال صفحته", "يرجع القارئ إلى الموضع في الكتاب.", "quizzes"), ("شهادة إتمام", "لمن أنهى الكتاب واجتاز اختباره.", "quizzes")])}</div>
 <div class="devs">{laptop("quizzes", "quizzes", 560)}</div></div>''',
@@ -276,6 +290,7 @@ slide(f'''<div class="split"><div class="txt">{feats([
     ("منهج «البداية»", "منهج متدرج للشباب من ١٥ إلى ٢٠ سنة.", "talaea")])}</div>
 <div class="devs">{laptop("talaea", "talaea", 520)}{phone("mag", "talaea/mag", 200)}</div></div>''',
       kicker="الناشئة", title="الطلائع", r="talaea")
+showcase("talaea", "talaea", "الناشئة", "عالم الطلائع", "تصميم مستقل للصغار بألوانه وبطاقاته الكبيرة، على الحاسوب واللوح والهاتف.", "الطلائع")
 slide(f'''<div class="split"><div class="txt">{feats([
     ("من الحروف إلى النص", "منهج يبدأ بالحروف والحركات وينتهي بقراءة القرآن والحديث.", "arabic"),
     ("تمارين الأساس والبنيان", "نحو ٣٢٠٠ سؤال من كتابي الشيخ مصطفى دياب.", "arabic"),
@@ -290,9 +305,9 @@ slide(cards([("القراءة الجماعية", "حلقات تقرأ كتابً
              ("جديد الإصدارات", "جديد كتب المشايخ ودور النشر.", "releases")], 3),
       kicker="المجتمع", title="القراءة لا تكون وحدها", r="community")
 slide(f'''<div class="split"><div class="txt">{feats([
-    ("يُثبَّت كتطبيق", "على Windows وmacOS وAndroid وiPhone من المتصفح مباشرة.", ""),
-    ("يعمل دون إنترنت", "احفظ أي كتاب على جهازك واقرأه بلا اتصال.", ""),
-    ("واجهة تتكيف", "أعمدة على الشاشة العريضة، وشريط سفلي على الهاتف، وبالعربية والإنجليزية.", "")])}</div>
+    ("يُثبَّت كتطبيق", "على Windows وmacOS وAndroid وiPhone من المتصفح مباشرة.", "about"),
+    ("يعمل دون إنترنت", "احفظ أي كتاب على جهازك واقرأه بلا اتصال.", "about"),
+    ("واجهة تتكيف", "أعمدة على الشاشة العريضة، وشريط سفلي على الهاتف، وبالعربية والإنجليزية.", "about")])}</div>
 <div class="devs">{monitor("wahy", "hub/wahy", 560)}{phone("wahy", "hub/wahy", 200)}</div></div>''',
       kicker="على كل جهاز", title="تطبيق ويب متكامل", r="")
 
@@ -326,7 +341,7 @@ slide('''<table class="cmp chk"><thead><tr><th>الخدمة</th><th>المكتب
       kicker="المقارنة", title="ما اجتمع فيها", r="")
 slide(f'''<div class="split"><div class="txt"><p class="body">الغاية أن تكون المكتبة الجواب الأول كلما سُئل في محركات البحث أو مساعدات الذكاء عن مسألة كتب فيها مشايخ الدعوة.</p>
 {feats([("صفحة لكل كتاب ومؤلف ومقال", "ببيانات منظمة تفهمها المحركات.", "library?c=dawah"),
-        ("دليل لمساعدات الذكاء", "ملف llms.txt يعرّفها بالموقع ويضبط ما يجوز لها.", "")])}</div>
+        ("دليل لمساعدات الذكاء", "ملف llms.txt يعرّفها بالموقع ويضبط ما يجوز لها.", "https://dawahlibrary.org/llms.txt")])}</div>
 <div class="ask"><p class="k">سؤال يطرحه باحث</p><p class="q">ما موقف الدعوة السلفية بمصر من العمل السياسي؟</p><p class="k">فيجد في المكتبة</p>
 {feats([("كتاب «الدعوة السلفية والعمل السياسي»", "بنصه ومصورته وصوته.", "book/p2d64fddf"), ("بيانات الدعوة ومقالات المشايخ", "", "bayanat"), ("موسوعة السياسة الشرعية", "باب «تقريرات مشايخ الدعوة».", "mawsua/siyasa")])}</div></div>''',
       cls="dark", kicker="الوصول العالمي", title="أن تكون المكتبة هي الجواب", r="about")
