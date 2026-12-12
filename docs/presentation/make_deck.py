@@ -60,12 +60,14 @@ def divider(n, title, sub, items):
 
 # ——————————————————— الشرائح ———————————————————
 # ١ الغلاف
-SL.append(("dark cover", f'''<div class="cv">
-  <div class="cvt"><img class="emb" src="../../assets/emblem.svg" alt=""><h1>{a("مكتبة الدعوة السلفية<br><em>الرقمية</em>", "")}</h1>
+SL.append(("cover light", f'''<div class="cv2">
+  <div class="brand"><img src="img/logo-sdsl.png" alt="شعار مكتبة الدعوة السلفية الرقمية"><h1 class="cname">{a("مَكْتَبَةُ الدَّعْوَةِ السَّلَفِيَّةِ الرَّقْمِيَّةُ", "")}</h1></div>
+  <div class="cvt">
   <p class="lead">تراث مشايخ الدعوة السلفية بمصر، مقروءًا ومسموعًا ومخدومًا علميًّا، في منصة واحدة لطالب العلم في كل مكان.</p>
   <p class="meta">عرض تعريفي · رجب ١٤٤٨هـ · ديسمبر ٢٠٢٦م</p>
-  <p class="hint">كل عنوان وقسم وصورة في هذا الملف رابط يفتح صفحته في الموقع.</p></div>
-  <div class="cvd">{laptop("home", "", 480)}{phone("home", "", 160)}</div></div>'''))
+  <p class="hint">كل عنوان وفقرة وصورة في هذا الملف رابط يفتح مكانه في الموقع.</p></div>
+  <div class="cvd">{laptop("home", "", 400)}{phone("home", "", 150)}</div>
+  <div class="dband"><span class="k">خدمةً لتراث</span><img class="dl" src="img/dawah-logo.png" alt="شعار الدعوة السلفية"><img class="dn2" src="img/dawah-name-g.png" alt="الدعوة السلفية بمصر"></div></div>'''))
 
 # ٢ الرسالة
 slide(f'''<div class="mission"><p class="quote">خدمة تراث الدعوة السلفية في المقام الأول، وإبرازه في أحسن صورة، وتيسير الانتفاع به لكل شرائح المتعلمين، في مصر وفي العالم كله.</p>
@@ -355,22 +357,29 @@ slide(f'''<div class="split"><div class="txt">{cards([
 <div class="devs">{laptop("libdawah", "library?c=dawah", 520)}</div></div>''',
       kicker="ما بعد البناء", title="المرحلة القادمة: الإثراء", r="library?c=dawah")
 
-SL.append(("dark cover end", f'''<div class="cv"><div class="cvt"><img class="emb" src="../../assets/emblem.svg" alt="">
-<h1>{a("جزاكم الله خيرًا", "")}</h1><p class="lead">المكتبة مفتوحة للجميع ومجانية. ابدأ من أي قسم، أو امسح الرمز.</p>
-<p class="meta big">{a("dawahlibrary.org", "")}</p></div>
-<a class="qr" href="{SITE}"><img src="img/qr.svg" alt="رمز الموقع"><span>امسح الرمز لفتح المكتبة</span></a></div>'''))
+SL.append(("cover light end", f'''<div class="cv2">
+  <div class="brand"><img src="img/logo-sdsl.png" alt="شعار مكتبة الدعوة السلفية الرقمية"><h1 class="cname">{a("جَزَاكُمُ اللَّهُ خَيْرًا", "")}</h1></div>
+  <div class="cvt">
+  <p class="lead">المكتبة مفتوحة للجميع ومجانية. ابدأ من أي قسم، أو امسح الرمز.</p>
+  <p class="meta" style="font-family:var(--fn);font-size:44px">{a("dawahlibrary.org", "")}</p></div>
+  <div class="cvd endq"><a class="qr" href="{SITE}"><img src="img/qr.svg" alt="رمز الموقع"><span>امسح الرمز لفتح المكتبة</span></a></div>
+  <div class="dband"><span class="k">خدمةً لتراث</span><img class="dl" src="img/dawah-logo.png" alt="شعار الدعوة السلفية"><img class="dn2" src="img/dawah-name-g.png" alt="الدعوة السلفية بمصر"></div></div>'''))
 
 # ——— الإخراج ———
 CSS = open(os.path.join(os.path.dirname(__file__), "deck.css"), encoding="utf-8").read()
 total = len(SL)
 parts = []
 for i, (cls, body) in enumerate(SL, 1):
-    foot = "" if "cover" in cls else f'<footer><a href="{SITE}"><img src="../../assets/emblem.svg" alt="">dawahlibrary.org</a><span>{ar(i)} / {ar(total)}</span></footer>'
+    foot = "" if "cover" in cls else f'<footer><a href="{SITE}"><img src="img/logo-sdsl.png" alt="">dawahlibrary.org</a><span>{ar(i)} / {ar(total)}</span></footer>'
     parts.append(f'<section class="s {cls}">{body}{foot}</section>')
 html = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مكتبة الدعوة السلفية الرقمية — عرض تعريفي</title>
 <style>{CSS}</style></head><body>
 {chr(10).join(parts)}
 </body></html>'''
-open(os.path.join(os.path.dirname(__file__), "deck.html"), "w", encoding="utf-8").write(html)
+D = os.path.dirname(__file__)
+open(os.path.join(D, "deck.html"), "w", encoding="utf-8").write(html)
+# نسخة الهاتف: المحتوى نفسه بصفحات طولية
+MCSS = open(os.path.join(D, "deck-m.css"), encoding="utf-8").read()
+open(os.path.join(D, "deck-m.html"), "w", encoding="utf-8").write(html.replace("</style>", MCSS + "</style>", 1).replace("عرض تعريفي</title>", "عرض تعريفي (نسخة الهاتف)</title>"))
 print(total, "slides,", html.count("href="), "links")
