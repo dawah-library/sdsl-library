@@ -389,6 +389,7 @@ def main():
         sh = shard(bid, books.get(bid))
         if not sh or not sh.get("pages"):
             continue
+        pages = sh["pages"]
         gemini_full = False
         if (books.get(bid) or {}).get("ocr"):
             if sh.get("lite") or sh.get("unrev") or sh.get("unc"):  # 94257088: المحوّل آليًا يُشكَّل بعد اكتمال تدقيقه كتابًا كاملًا
