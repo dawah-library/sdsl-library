@@ -34,4 +34,4 @@ jobs:
           AIGW_ONLY: ${{ github.event.inputs.providers }}
         run: python3 tools/aigw-tashkeel.py
       - run: python3 tools/aigw-publish.py
-      - run: bash tools/git-save.sh "تشكيل الأحاديث بمرورين (aigw) مسودات ونشر المتفق عليه" data/draft/hadith-tashkeel.json data/draft/hadith-tashkeel-pub.js tools/aigw-stateon data/hadith/arbain.json data/hadith/bulugh.json
+      - run: bash tools/git-save.sh "تشكيل الأحاديث بمرورين (aigw) مسودات ونشر المتفق عليه" data/draft/hadith-tashkeel.json data/draft/hadith-tashkeel-pub.js tools/aigw-state data/hadith/arbain.json data/hadith/bulugh.json
