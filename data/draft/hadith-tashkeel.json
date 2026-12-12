@@ -7347,28 +7347,428 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-11"
+  },
+  "bulugh-736": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-737": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-738": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-739": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-740": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-741": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-744": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-745": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-746": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-747": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-748": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-749": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-750": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-751": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-752": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-753": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-754": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-755": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-756": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-757": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-758": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-759": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-760": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-761": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-762": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-763": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-764": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-765": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-766": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-767": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-768": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-769": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-770": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-771": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-772": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-773": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-774": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-775": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-776": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
+  },
+  "bulugh-777": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-12"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 485
+  "fail": 525
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
   "groq|qwen/qwen3.8-27b|200": 4,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 121,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 115,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "groq|openai/gpt-oss-120b|200": 10,
+  "groq|openai/gpt-oss-120b|200": 9,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 120,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 114,
   "groq|qwen/qwen3.8-27b|429": 3,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 119,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 119,
-  "groq|qwen/qwen3.8-27b|skipped": 116,
-  "groq|openai/gpt-oss-120b|429": 1,
-  "groq|openai/gpt-oss-120b|skipped": 109
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 113,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 113,
+  "groq|qwen/qwen3.8-27b|skipped": 110,
+  "groq|openai/gpt-oss-120b|429": 2,
+  "groq|openai/gpt-oss-120b|skipped": 103
  },
  "books": {
   "p6c9b38fc": {
@@ -25019,7 +25419,7 @@
     ],
     "agree": 0,
     "of": 4,
-    "at": "2026-12-11"
+    "at": "2026-12-12"
    }
   }
  },
