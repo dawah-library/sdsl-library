@@ -1580,7 +1580,7 @@
 "community": 6.5,
 "search": 6.0,
 "content": 8.5,
-"reliab": 5.5,
+"reliab": 5.1,
 "arch": 5.2,
 "seo": 5.0,
 "perf": 8.7
@@ -1597,7 +1597,7 @@
 "lite": 21,
 "unrev": 99,
 "pending": 6159,
-"prep_avg": 47.6,
+"prep_avg": 41.4,
 "prep_done": 0,
 "prep_n": 165,
 "scripts": 19,
