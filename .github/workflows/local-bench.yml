@@ -38,7 +38,7 @@ jobs:
             ner)   pip install -q camel-tools && camel_data -i light && (camel_data -i ner-arabert || { camel_data -l; exit 1; }) ;;
             asr)   pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q "nemo_toolkit[asr]" ;;
             tts)   pip install -q piper-tts faster-whisper ;;
-            ocr)   pip install -q paddlepaddle paddleocr rapidfuzz pillow ;;
+            ocr)   pip install -q "paddlepaddle==3.0.0" "paddleocr>=3.0,<3.1" rapidfuzz pillow ;;
           esac
           df -h / | tail -1
       - name: القياس
