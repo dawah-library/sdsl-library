@@ -232,7 +232,7 @@ AI.viaServer = async function (o) {
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", calls = null, parts = null, err = null; acc = "";
     try { for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let nl;
       while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line) continue; let ev; try { ev = JSON.parse(line); } catch (e) { continue; }
-        if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v); else if (ev.t === "done" && (ev.engine || ev.model)) meta = Object.assign(meta || {}, { engine: ev.engine || "", model: ev.model || "" }); else if (ev.t === "meta") meta = Object.assign(meta || {}, { ms: ev.ms || 0 });
+        if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v); else if (ev.t === "expert") { meta = Object.assign(meta || {}, { expert: { id: ev.id, name: ev.name } }); o.onStatus(ev.name + " — " + (ev.title || "") + " يتولى الجواب…"); } else if (ev.t === "done" && (ev.engine || ev.model)) meta = Object.assign(meta || {}, { engine: ev.engine || "", model: ev.model || "" }); else if (ev.t === "meta") meta = Object.assign(meta || {}, { ms: ev.ms || 0 });
         else if (ev.t === "error") { err = ev; } } } }
     catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } if (acc) throw { text: acc };
       if (retries < 2) { retries++; o.onStatus("انقطع الاتصال، يعيد المحاولة تلقائيًا (" + toAr(retries) + ")…"); round--; continue; }
@@ -266,11 +266,14 @@ AI.ensure = async function (o) { const ids = new Set(); if (o.bookId) ids.add(o.
    ولوحة «إعدادات المساعد» للمدير (data/ask-config.json): الخدمات المتاحة لكل فئة، والنماذج، والمواقع المأذونة، وحدود الاستخدام. */
 const ASKX = (() => {
   let ATT = [], CFG_ = null; const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("askx_" + k) || "null"); localStorage.setItem("askx_" + k, JSON.stringify(v)); } catch (e) { return null; } };
-  const O = () => Object.assign({ engine: "auto", basis: "mix", form: "generated", sites: "", urls: "", src: "auto" }, ls("o") || {});
+  // القسم الذي فُتح منه المساعد (يرجّح خبيره): ?s=<قسم> في رابط المساعد، أو الصفحة السابقة
+  const ASKSEC = () => { try { const m = /[?&]s=([a-z-]+)/.exec(location.hash) || /^#\/([a-z-]+)/.exec(document.referrer.split(location.host)[1] || ""); return m ? m[1] : ""; } catch (e) { return ""; } };
+  let XR_ = null; const xreg = async () => { if (XR_) return XR_; try { const r = await fetch("data/experts.json"); if (r.ok) XR_ = await r.json(); } catch (e) { } return XR_ || { experts: [] }; };
+  const O = () => Object.assign({ expert: "auto", engine: "auto", basis: "mix", form: "generated", sites: "", urls: "", src: "auto" }, ls("o") || {});
   const cfg = async () => { if (CFG_) return CFG_; for (const u of [RAWGH + "data/ask-config.json?t=" + Math.floor(Date.now() / 120e3), "data/ask-config.json"]) { try { const r = await fetch(u); if (r.ok) return (CFG_ = await r.json()); } catch (e) { } } return (CFG_ = { features: {} }); };
   const perms = () => (typeof Cloud !== "undefined" && Cloud.perms) || [];
   const may = (c, f, p) => { const v = (c.features || {})[f] || "perm"; if (v === "off") return false; if (isAdmin()) return true; if (v === "all") return !!Auth.user; if (v === "staff") return false; return perms().includes(p); };
-  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form } }; if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
+  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form }, expert: o.expert || "auto", sec: ASKSEC() }; if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
     const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
     if (sites.length || urls.length) body.web = { sites, urls }; const att = ATT; ATT = []; paint(); return { att, body }; }
   const paint = () => { const b = document.getElementById("axatt"); if (b) b.innerHTML = ATT.map((a, i) => `<span class="axchip">${/^image/.test(a.mime) ? `<img src="data:${a.mime};base64,${a.data}" alt="">` : "📄"} ${esc(a.name)} <button type="button" data-act="axrm" data-i="${i}" aria-label="إزالة">×</button></span>`).join(""); };
@@ -290,11 +293,12 @@ const ASKX = (() => {
   }
   // شريط الأدوات تحت خانة السؤال
   async function arm(form) {
-    if (form.dataset.ax) return; form.dataset.ax = 1; const c = await cfg(), o = O(), so = (v, l, s) => `<option value="${v}"${s === v ? " selected" : ""}>${l}</option>`;
+    if (form.dataset.ax) return; form.dataset.ax = 1; const c = await cfg(), XR = await xreg(), o = O(), so = (v, l, s) => `<option value="${v}"${s === v ? " selected" : ""}>${l}</option>`;
     const vis = may(c, "vision", "ask_vision"), web = may(c, "web", "ask_web"), mdl = may(c, "models", "ask_models"), E = c.engines || {};
     form.insertAdjacentHTML("beforeend", `<div id="axatt" class="axatt"></div><div class="axbar">
       ${vis ? `<label class="btn s" title="إرفاق صورة أو ملف PDF أو نص أو صوت">📎 إرفاق<input type="file" id="axf" multiple accept="image/*,application/pdf,text/plain,.md,audio/*" hidden></label>` : `<label class="btn s" title="إرفاق ملف صوتي يُفرَّغ إلى نص">🎙 ملف صوتي<input type="file" id="axf" accept="audio/*" hidden></label>`}
       <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
+        <label>الخبير <a href="#/experts" class="mut" style="font-size:.85em">(سجل الخبراء)</a></label><select data-o="expert">${so("auto", "تلقائي (يُختار بحسب السؤال)", o.expert)}${(XR.experts || []).map(x => so(x.id, x.name + " — " + x.title, o.expert)).join("")}${so("off", "بلا خبير (المساعد العام)", o.expert)}</select>
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
         <label>مصادر الإجابة</label><select data-o="src">${so("auto", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}${so("all", "كل المكتبة بلا تقديم", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
@@ -345,7 +349,7 @@ const ASKX = (() => {
         P.querySelectorAll("[data-f]").forEach(x => F[x.dataset.f] = x.value); P.querySelectorAll("[data-e]").forEach(x => E[x.dataset.e] = x.checked); P.querySelectorAll("[data-l]").forEach(x => L[x.dataset.l] = +x.value || 20);
         Object.assign(c, { features: F, engines: E, limits: L, defaultEngine: document.getElementById("axde").value, webDomains: document.getElementById("axwd").value.split(/\s+/).filter(Boolean), webAnyDomain: document.getElementById("axany").checked, extra: document.getElementById("axex").value.trim() });
         const st = document.getElementById("axst"); st.textContent = "جارٍ الحفظ…"; try { await GH.editJSON("data/ask-config.json", () => c, "المساعد العلمي: تحديث الإعدادات"); CFG_ = c; st.textContent = "✓ حُفظ"; } catch (e) { st.textContent = "تعذّر: " + (e.message || e); } }; }); }
-  return { take, addFiles, cfg };
+  return { take, addFiles, cfg, xreg };
 })();
 
 /* التعلّم من المحادثات (ASKL): يُرسل السؤال والجواب ومراجعه بلا هوية العضو، ثم تقييمه 👍/👎 وتصحيحه إن شاء؛

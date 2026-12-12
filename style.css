@@ -3017,3 +3017,11 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .sg-result{margin-top:14px;border:2px solid var(--ac);border-radius:16px;padding:12px 16px;background:var(--sf)}
 .sg-result.no{border-color:#c0392b}
 .sg-outcome{margin-top:0}
+/* سجل الخبراء (#/experts) وشارة الخبير في جواب المساعد */
+.xpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.xpc{display:flex;flex-direction:column;gap:4px;color:var(--ink)}.xpc b{color:var(--ac)}.xpc .xpa{font-size:.9rem;line-height:1.7;color:var(--ink)}
+.xpc:hover{border-color:var(--ac)}.xpc:focus-visible,.xpb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.xph{margin:18px 0 8px;color:var(--ink)}.xpm{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.xpm summary{cursor:pointer;font-weight:600}.xpm ol{line-height:1.9;margin:8px 0 0}
+.xpcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 20px}.xpcols ol,.xpcols ul{line-height:1.9}
+.xpchips{display:flex;flex-wrap:wrap;gap:6px}.xpp{display:flex;flex-wrap:wrap;gap:6px 22px;padding-inline-start:20px}
+.xpb{display:inline-block;font-size:.82rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:6px;text-decoration:none}

@@ -30,6 +30,8 @@ jobs:
           done
       - name: شمول صفحة التعريف
         run: python3 tools/check-about.py
+      - name: سجل الخبراء (الشمول والتطابق والموجّه)
+        run: python3 tools/check-experts.py
       - name: فحص الأسرار
         run: |
           base="${{ github.event.pull_request.base.sha }}"

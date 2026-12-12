@@ -40,6 +40,13 @@ async function cfFallback(sys, prompt) {
   const AI = globalThis.__CF_AI; if (!AI) return null;
   try { const r = await AI.run((await aiCfg()).cf_ai_model || process.env.CF_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], max_tokens: 8000 }); return String((r && r.response) || "").trim() || null; } catch (e) { return null; }
 }
+// خبير الخدمة من سجل الخبراء (data/experts.json، lib/experts.js): يُلحق بتعليمات النظام الهويةَ المنهجية ومنهجَ الخبير وقائمة فحصه
+// (دون «شكل الناتج»، فصيغة كل خدمة مقدَّمة). مفتاح «experts» يوقفه، ويبقى النص الأصلي للتعليمات كما هو.
+const XMODE = { compare: "muqarin", tmag: "qass", tashkeel: "mudaqqiq", proof: "mudaqqiq", fmt: "mudaqqiq", rw: "mudaqqiq", short: "mulakhkhis", qcheck: "muqawwim" };
+async function xsys(mode, base) {
+  try { const SW = require("../lib/switch"); if (!XMODE[mode] || !(await SW.on("experts"))) return base; const REG = await SW.json("data/experts.json", null); if (!REG || !Array.isArray(REG.experts)) return base;
+    const t = require("../lib/experts.js").prompt(REG, XMODE[mode], { noOutput: true }); return t ? base + "\n\n" + t + "\nالتزم صيغة الإخراج المطلوبة في الطلب حرفيًّا، فهي مقدَّمة على كل شكل آخر." : base; } catch (e) { return base; }
+}
 async function gem(models, sys, prompt) {
   let status = 502, err = "تعذر الاتصال بالخدمة الآن.";
   const gemOn = await require("../lib/switch").on("gemini");
@@ -76,7 +83,7 @@ async function compare(req, res, body) {
   const prompt = CMP.replace("{n}", books.length).replace("{axes}", axes.join("، ") || "مقارنة عامة شاملة").replace("{topic}", topic ? `\nالمسألة المتتبَّعة: «${topic}» — قارن معالجة كل كتاب لها وفق المحاور.` : "")
     .replace("{books}", books.map(b => `=== الكتاب ${b.id}: «${b.title}» — ${b.author}${b.died ? " (ت " + b.died + "هـ)" : ""} ===\n${b.text}`).join("\n\n"));
   const models = [process.env.GEMINI_COMPARE_MODEL, (await aiCfg()).gemini_compare, "gemini-pro-latest", process.env.GEMINI_MODEL, "gemini-flash-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
-  let out; try { out = await gem(models, "أنت باحث علمي أمين، تخرج JSON صحيحًا فقط.", prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
+  let out; try { out = await gem(models, await xsys("compare", "أنت باحث علمي أمين، تخرج JSON صحيحًا فقط."), prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
   let r; try { r = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch (e) { return res.status(502).json({ error: "تعذر تنظيم النتيجة؛ أعد المحاولة." }); }
   const ok = new Set(), ids = new Set(books.map(b => b.id)); books.forEach(b => (b.text.match(/\[[^\]:\s]+:\d+\]/g) || []).forEach(t => ok.add(t.slice(1, -1))));
   const fr = a => (Array.isArray(a) ? a : []).map(String).filter(x => ok.has(x)).slice(0, 6);  // إحالة لم ترد في المادة تُحذف
@@ -162,7 +169,7 @@ ${text ? "المادة (التزمها: لا تضف معلومة شرعية لي
 ${topic && text ? "زاوية العرض المطلوبة: " + topic : ""}
 أخرج JSON فقط: {"title": "اسم الفقرة (مثل: قاعدة، كبسولة النجاح، حكاية صورة…)", "hl": "عنوان جاذب ٢–٦ كلمات", "hook": "جملة مدخل حتى ٢٥ كلمة", ${TMAG_D[d]}}`;
   const models = await editModels();
-  let out; try { out = await gem(models, "أنت محرر أمين مبدع، تخرج JSON صحيحًا فقط.", prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
+  let out; try { out = await gem(models, await xsys("tmag", "أنت محرر أمين مبدع، تخرج JSON صحيحًا فقط."), prompt); } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
   let r; try { r = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch (e) { return res.status(502).json({ error: "تعذر تنظيم النتيجة؛ أعد المحاولة." }); }
   res.setHeader("cache-control", "no-store");
   return res.status(200).json({ block: Object.assign({}, r, { t: d }) });
@@ -188,13 +195,13 @@ module.exports = async (req, res) => {
     const H = require("../lib/harakat");
     try {
       const sys = "أنت عالم بالعربية ونحوها وصرفها، تضبط النصوص الشرعية والحديثية واللغوية والأدبية ضبطًا دقيقًا دون أن تغيّر حرفًا منها.";
-      const one = H.transfer(text, await gem(models, sys, TK1 + text));
-      let fin = one; try { const two = H.transfer(text, await gem(models, sys, TK2 + one.text)); if (two.cover >= one.cover * 0.95) fin = two; } catch (e) { }  // جولة التدقيق اختيارية إن نفدت الحصة
+      const xs = await xsys("tashkeel", sys), one = H.transfer(text, await gem(models, xs, TK1 + text));
+      let fin = one; try { const two = H.transfer(text, await gem(models, xs, TK2 + one.text)); if (two.cover >= one.cover * 0.95) fin = two; } catch (e) { }  // جولة التدقيق اختيارية إن نفدت الحصة
       res.setHeader("cache-control", "no-store");
       return res.status(200).json({ text: body.part ? H.partial(fin.text, text) : fin.text, mode, cover: Math.round(fin.cover * 100) });
     } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
   }
-  try { const out = await gem(models, "أنت محرر لغوي متقن للنصوص الشرعية العربية. " + RULES, MODES[mode] + "\n\nالنص:\n" + text);
+  try { const out = await gem(models, await xsys(mode, "أنت محرر لغوي متقن للنصوص الشرعية العربية. " + RULES), MODES[mode] + "\n\nالنص:\n" + text);
     res.setHeader("cache-control", "no-store");
     return res.status(200).json({ text: out, mode });
   } catch (e) { return res.status(e.status || 502).json({ error: e.message }); }
