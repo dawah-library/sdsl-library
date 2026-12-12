@@ -5,6 +5,8 @@ on:
     inputs:
       pnum: { description: "قراءة أرقام المطبوع من الصور (1/0)", required: false, default: "1" }
       books: { description: "معرّفات لقراءة أرقامها (اختياري)", required: false, default: "" }
+      verify: { description: "قياس مطابقة النص للمصورة بالعينة (1/0)", required: false, default: "1" }
+      vbooks: { description: "معرّفات لقياس مطابقتها (اختياري)", required: false, default: "" }
   schedule:
     - cron: "23 5 * * *"   # يوميًّا قبل جولة التحويل الصباحية: الحصر والإصلاحات الحتمية وترتيب الأولوية
 permissions:
@@ -19,6 +21,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       pnum: ${{ steps.plan.outputs.ids }}
+      verify: ${{ steps.vplan.outputs.ids }}
     steps:
       - uses: actions/checkout@v4
       - name: الحصر والإصلاحات الآمنة
@@ -33,6 +36,16 @@ jobs:
         run: |
           if [ -n "$BOOKS" ]; then ids=$(python3 -c "import json,os;print(json.dumps(os.environ['BOOKS'].replace(',',' ').split()))")
           elif [ "$PNUM" = "1" ]; then ids=$(python3 tools/scan-pnum.py --plan); else ids='[]'; fi
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"; echo "$ids"
+      - id: vplan
+        name: الكتب التي تحتاج قياس مطابقتها للمصورة (ق-٢٣)
+        env:
+          VERIFY_MAX: "25"
+          BOOKS: ${{ github.event.inputs.vbooks }}
+          VERIFY: ${{ github.event.inputs.verify || '1' }}
+        run: |
+          if [ -n "$BOOKS" ]; then ids=$(python3 -c "import json,os;print(json.dumps(os.environ['BOOKS'].replace(',',' ').split()))")
+          elif [ "$VERIFY" = "1" ]; then ids=$(python3 tools/scan-verify.py --plan); else ids='[]'; fi
           echo "ids=$ids" >> "$GITHUB_OUTPUT"; echo "$ids"
       - if: always()
         run: |
@@ -81,9 +94,52 @@ jobs:
           name: pnum-${{ matrix.book }}
           path: data/qa/pnum/${{ matrix.book }}.json
           if-no-files-found: ignore
+  verify:
+    needs: qa
+    if: ${{ needs.qa.outputs.verify != '[]' && needs.qa.outputs.verify != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        book: ${{ fromJSON(needs.qa.outputs.verify) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pillow
+      - name: قياس مطابقة النص للمصورة بعينة ١٢ صفحة
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          OCR_KEY_ROLE: bulk
+          GEMINI_KEY_START: ${{ strategy.job-index }}
+        run: python3 tools/scan-verify.py --read ${{ matrix.book }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verify-${{ matrix.book }}
+          path: data/qa/verify/${{ matrix.book }}.json
+          if-no-files-found: ignore
   apply:
-    needs: pnum
-    if: ${{ !cancelled() && needs.pnum.result != 'skipped' }}
+    needs: [pnum, verify]
+    if: ${{ !cancelled() && (needs.pnum.result != 'skipped' || needs.verify.result != 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +149,15 @@ jobs:
           pattern: pnum-*
           path: data/qa/pnum
           merge-multiple: true
-      - run: python3 tools/scan-pnum.py --apply && python3 tools/scan-qa.py
-      - run: bash tools/git-save.sh "ترقيم المطبوع من صور الصفحات" data/qa data/books data/catalog.json docs/scan-qa-report.md
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: verify-*
+          path: data/qa/verify
+          merge-multiple: true
+      - run: python3 tools/scan-pnum.py --apply && python3 tools/scan-verify.py --report && python3 tools/scan-qa.py --fix && python3 tools/progress.py
+      - run: bash tools/git-save.sh "ترقيم المطبوع ومطابقة النص للمصورة بالعينة" data/qa data/books data/catalog.json data/review-requests.json data/progress.json docs/scan-qa-report.md
       - if: always()
-        run: '[ -s .pnum-report.txt ] && python3 tools/notify.py "$(cat .pnum-report.txt)" || true'
+        run: |
+          [ -s .pnum-report.txt ] && python3 tools/notify.py "$(cat .pnum-report.txt)" || true
+          [ -s .verify-report.txt ] && python3 tools/notify.py "$(cat .verify-report.txt)" || true
