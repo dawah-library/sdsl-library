@@ -9,12 +9,14 @@
 وتدخل الصفحات المخالفة طابور إعادة القراءة بالنموذج الأساسي (focus)، ثم يُعاد القياس على العينة نفسها بعد تغير نصها.
   python3 tools/scan-verify.py --read <id>...   يقيس ويكتب data/qa/verify/<id>.json (على خوادم GitHub؛ المصورة من R2)
   python3 tools/scan-verify.py --plan           يطبع JSON بالكتب التي تحتاج القياس، الأعلى نسبة إنجاز أولًا
-الكلفة: ١٢ طلبًا للكتاب (VERIFY_N)، والمهمة اليومية تقيس ٢٥ كتابًا (VERIFY_MAX) = نحو ٣٠٠ طلب من حصة النماذج الأساسية."""
+الكلفة: ١٢ صفحة للكتاب (VERIFY_N)، ثلاث في الطلب الواحد (VERIFY_PER_CALL) = ٤ طلبات؛ وكل ذلك داخل السقف اليومي الذي يضعه المالك
+في data/gemini-budget.json (tools/gbudget.py)، والمهمة تابعة لمجموعة review فيه. فإذا أُغلق السقف توقفت بعد محاولتين بلا تكرار."""
 import datetime, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data"); OUT = os.path.join(D, "qa", "verify")
 N = int(os.environ.get("VERIFY_N", "12"))
+PER_CALL = max(1, int(os.environ.get("VERIFY_PER_CALL", "3")))  # صفحات الطلب الواحد: ٣ ← ٤ طلبات للكتاب بدل ١٢
 jl = lambda p, d: json.load(open(p, encoding="utf-8")) if os.path.exists(p) else d
 AR = re.compile(r"[ء-يٱ-ۓ]+")
 
@@ -59,14 +61,9 @@ PROMPT = """أمامك صورة صفحة من كتاب عربي مطبوع، و�
 >>>"""
 
 
-def check_page(O, img, text):
-    t = O.gemini_call([O.img_part(img), {"text": PROMPT % text[:9000]}], max_tokens=4096, models=O.GMODELS_FULL or None)
-    if not t: return None
-    t = re.sub(r"^```(?:json)?|```$", "", t.strip(), flags=re.M).strip()
-    try: j = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
-    except Exception: return None
+def _errs(j):
     errs = []
-    for e in j.get("errs") or []:
+    for e in (j or {}).get("errs") or []:
         if not isinstance(e, dict): continue
         k = e.get("t") if e.get("t") in ("sub", "miss", "add", "line", "order") else "sub"
         img_s, txt_s = str(e.get("img") or "")[:200], str(e.get("txt") or "")[:200]
@@ -74,9 +71,43 @@ def check_page(O, img, text):
         try: cnt = max(1, min(400, int(e.get("n") or 1)))
         except Exception: cnt = 1
         errs.append({"t": k, "img": img_s, "txt": txt_s, "n": cnt if k in ("miss", "line") else 1})
-    try: iw = int(j.get("img_words") or 0)
+    try: iw = int((j or {}).get("img_words") or 0)
     except Exception: iw = 0
     return {"errs": errs, "img_words": iw}
+
+
+def _json(t):
+    t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip(), flags=re.M).strip()
+    try: return json.loads(re.search(r"\{.*\}", t, re.S).group(0))
+    except Exception: return None
+
+
+def check_page(O, img, text):
+    j = _json(O.gemini_call([O.img_part(img), {"text": PROMPT % text[:9000]}], max_tokens=4096, models=O.GMODELS_FULL or None))
+    return None if j is None else _errs(j)
+
+
+MULTI = """أمامك صفحات من كتاب عربي مطبوع: لكل صفحة سطر «صفحة K» ثم صورتها ثم نصها المنشور على موقعنا بين <<< و>>>.
+قارن نص كل صفحة بصورتها هي وحدها، كلمةً كلمة، بالقواعد الآتية:
+""" + PROMPT.split("\n", 2)[2].split("أخرج JSON")[0] + """أخرج JSON وحده، مفتاحه رقم الصفحة K: {"K":{"errs":[{"t":"sub|miss|add|line|order","img":"...","txt":"...","n":1}],"img_words":...}, ...}"""
+
+
+def check_pages(O, items):
+    """عدة صفحات في طلب واحد (VERIFY_PER_CALL) توفيرًا لحصة Gemini: items=[(k, img, text)] ← {k: نتيجة} أو None."""
+    if len(items) == 1:
+        k, img, text = items[0]; r = check_page(O, img, text)
+        return None if r is None else {k: r}
+    parts = []
+    for k, img, text in items:
+        parts += [{"text": "صفحة %d" % k}, O.img_part(img), {"text": "<<<\n%s\n>>>" % text[:7000]}]
+    parts.append({"text": MULTI})
+    j = _json(O.gemini_call(parts, max_tokens=8192, models=O.GMODELS_FULL or None))
+    if not isinstance(j, dict): return None
+    out = {}
+    for k, _, _ in items:
+        v = j.get(str(k))
+        if isinstance(v, dict): out[k] = _errs(v)
+    return out
 
 
 def load_ocr():
@@ -97,20 +128,27 @@ def read(bid, O):
     idx = [int(p["i"]) for p in old.get("pages", [])] or sample(P)  # العينة نفسها في إعادة القياس، ليُقارن الأثر
     res, fails = [], 0
     with tempfile.TemporaryDirectory() as td:
+        ready = []
         for i in idx:
             if i >= len(P): continue
             base = os.path.join(td, "p%d" % i)
             try:
                 subprocess.run(["pdftoppm", "-r", "170", "-gray", "-jpeg", "-f", str(pn(i)), "-l", str(pn(i)), "-singlefile", pdf, base], check=True, capture_output=True, timeout=120)
+                ready.append((i, base + ".jpg", P[i]))
             except Exception as e:
-                print("  تعذرت الصفحة", i + 1, e); continue
-            r = check_page(O, base + ".jpg", P[i])
-            if r is None: fails += 1; continue
-            res.append({"i": i, "w": len(words(P[i])), "sig": sig(P[i]), "errs": r["errs"], "iw": r["img_words"]})
+                print("  تعذرت الصفحة", i + 1, e)
+        for c in range(0, len(ready), PER_CALL):
+            grp = ready[c:c + PER_CALL]
+            got = check_pages(O, grp)
+            if got is None: fails += 1
+            if got is None and fails >= 2 and not res: break  # الحصة مغلقة (السقف اليومي): لا تُكرر المحاولة بلا فائدة
+            for i, _, _ in grp:
+                r = (got or {}).get(i)
+                if r is not None: res.append({"i": i, "w": len(words(P[i])), "sig": sig(P[i]), "errs": r["errs"], "iw": r["img_words"]})
     if len(res) < max(3, len(idx) // 2):
         print(bid, "تعذر القياس (أخطاء النموذج %d)" % fails); return
     w = sum(p["w"] for p in res); e = sum(x["n"] for p in res for x in p["errs"])
-    out = {"id": bid, "date": datetime.date.today().isoformat(), "model": "flash", "pages": res, "words": w, "errs": e,
+    out = {"id": bid, "date": datetime.date.today().isoformat(), "model": "flash", "per_call": PER_CALL, "pages": res, "words": w, "errs": e,
            "rate": round(1000.0 * e / max(1, w), 2), "bad_pages": [p["i"] for p in res if p["errs"]], "fail": fails,
            "hist": (old.get("hist") or [])[-10:] + ([[old["date"], old["rate"]]] if old.get("rate") is not None else [])}
     os.makedirs(OUT, exist_ok=True)

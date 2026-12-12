@@ -34,7 +34,8 @@
    "prep-ocr.yml",
    "prep-text.yml",
    "pdf-match.yml",
-   "keys-check.yml"
+   "keys-check.yml",
+   "scan-qa.yml"
   ],
   "mawsua": [
    "mawsua.yml",
