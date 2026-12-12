@@ -1196,6 +1196,7 @@ def rereview(bid):
     pn = lambda i: (pmap[i] if i < len(pmap) and pmap[i] else i + 1)
     # كل صفحة خفيفة (ولو فيها مواضع شك) لا تخرج من الطابور إلا بقراءة أساسية؛ وما فاتته المراجعة يقبل الخفيف (أفضل من Tesseract)
     NOLITE.clear(); NOLITE.update(pn(i) for i in idx if i in set(lite) and i not in set(unrev))
+    NOLITE.update(pn(i) for i in idx if i in set(focus))  # صفحات الأولوية (طلب الإدارة أو الحصر الشامل scan-qa) لا تُقبل قراءتها بالنموذج الخفيف
     new = ocr(pdf, only=[pn(i) for i in idx], prior={pn(i): sh["pages"][i] for i in idx})
     left, lite2, unc = set(unrev), set(lite), dict(unc0)
     fixed = 0
@@ -1221,7 +1222,7 @@ def rereview(bid):
     for key, val in (("unrev", sorted(left)), ("lite", sorted(lite2)), ("unc", unc)):
         if val: sh[key] = val
         else: sh.pop(key, None)
-    if not sh.get("tocManual") and not left:  # بعد اكتمال التدقيق تكون العناوين مصححة فيُعاد بناء الفهرس منها (ما لم يضبطه المشرف يدويًا)
+    if not sh.get("tocManual") and not sh.get("tocQA") and not left:  # (tocQA: فهرس أعاد بناءه الحصر الشامل tools/scan-qa.py ويتابعه يوميًّا) بعد اكتمال التدقيق تكون العناوين مصححة فيُعاد بناء الفهرس منها (ما لم يضبطه المشرف يدويًا)
         nt = fresh_toc(sh.get("pages") or [], sh.get("pl"))
         if len(nt) >= 3: sh["toc"] = nt
     s_ = json.dumps(sh, ensure_ascii=False, separators=(",", ":")); open(sp, "w", encoding="utf-8").write(s_)
