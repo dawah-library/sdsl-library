@@ -47,3 +47,21 @@ table.cmp{font-size:26px}.cmp th{font-size:25px}.cmp th,.cmp td{padding:14px 12p
 .s:not(.cover):not(.divider)>header+*{margin-top:auto}
 .s:not(.cover):not(.divider)>*:nth-last-child(2){margin-bottom:auto}
 .split,.show{flex:none}
+/* الإصدار الرابع */
+.go{font-size:19px;padding:5px 14px;white-space:nowrap}
+.chips.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips.g3 .chip{font-size:25px;padding:8px 6px}
+.chips.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feat{gap:20px}
+.trio{grid-template-columns:minmax(0,1fr);gap:14px}
+.tcol ul{display:flex;flex-wrap:wrap;gap:8px 30px}
+.chips.g4 .chip{font-size:28px;padding:10px 12px}
+.trio{gap:12px}
+.tcol{padding:16px 16px 18px;border-radius:20px}
+.tcol h3{font-size:36px}
+.tcol li{font-size:26px;padding-right:18px}
+.tcol li::before{top:13px;width:9px;height:9px}
+.edge .card h3{font-size:38px}.edge .card p{font-size:29px}
+.chips.g4 .chip{padding:8px 10px}
+.split:has(.trio) .dev{width:200px!important}
+.go span{display:none}.go{font-size:21px}

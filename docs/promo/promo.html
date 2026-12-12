@@ -179,15 +179,15 @@ S.dawah = { tone: "paper", html: `<div class="ctr" style="gap:40px">
     [...$("d3").children].forEach((c, i) => pop(c, t, d * .45 + i * .35)); } };
 S.nums = { tone: "dark", html: `<div class="lay">${head("n0", "المكتبة بالأرقام", "غزارة في المادة")}
   <div class="row"><div class="grid g4" id="ng">
-    <div class="num"><b data-v="15147">٠</b><span>مادة في مكتبة الدعوة</span></div><div class="num"><b data-v="9347">٠</b><span>مقالًا</span></div>
-    <div class="num"><b data-v="7723">٠</b><span>فتوى</span></div><div class="num"><b data-v="228">٠</b><span>شيخًا وكاتبًا وجهة</span></div></div></div>
-  <div id="n9"><span class="p" style="font-size:28px;color:#a9c2b6">من عدّادات الموقع الحي، ديسمبر ٢٠٢٦</span></div></div>`,
+    <div class="num"><b data-v="15147">٠</b><span>مادة في مكتبة الدعوة</span></div><div class="num"><b data-v="163">٠</b><span>كتابًا لمشايخ الدعوة</span></div>
+    <div class="num"><b data-v="9347">٠</b><span>مقالًا</span></div><div class="num"><b data-v="7723">٠</b><span>فتوى</span></div></div></div>
+  <div id="n9" style="text-align:center"><span class="p" style="font-size:${COL ? 40 : 44}px;color:var(--au3);font-weight:700">كثير منها لا تجده نصًّا في موقع آخر</span><br><span class="p" style="font-size:26px;color:#a9c2b6">من عدّادات الموقع، ديسمبر ٢٠٢٦</span></div></div>`,
   cues: d => [["rise", .4], ["pop", 1.0], ["pop", 1.35], ["pop", 1.7], ["pop", 2.05]],
   up(t, d, $) { rise($("n0"), t, 0); [...$("ng").children].forEach((c, i) => { const a = 1 + i * .35; rise(c, t, a, .6, 60); const b = c.querySelector("b"); b.textContent = grp(+b.dataset.v * pr(t, a, a + 1.8, E.oe)); }); rise($("n9"), t, 3); } };
 S.pillars = { tone: "paper", html: `<div class="lay">${head("p0", "البنية", "ثلاثة أركان تجمع الموقع")}
   <div class="row"><div class="txt pills" id="pp">
-    <div class="pill" style="background:#1f6b53"><b>الوحي</b><span>المصحف والحديث</span></div>
-    <div class="pill" style="background:#1d5675"><b>مكتبة الدعوة</b><span>١٥ قسمًا</span></div>
+    <div class="pill" style="background:#1f6b53"><b>مكتبة الدعوة</b><span>١٥ قسمًا</span></div>
+    <div class="pill" style="background:#1d5675"><b>الوحي</b><span>المصحف والحديث</span></div>
     <div class="pill" style="background:#8f6119"><b>المكتبة العامة</b><span>٣٠ خدمة</span></div></div>
   <div class="vis" id="pd">${laptop(PI + "w-home.jpg", SQ ? 620 : P45 ? 760 : 980)}</div></div></div>`,
   cues: d => [["whoosh", .3], ["swish", 1.4], ["swish", 1.8], ["swish", 2.2]],
@@ -201,6 +201,22 @@ S.reader = { tone: "paper", html: devScene("r0", "تجربة القراءة", "�
     $("rl").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .08}) translateY(${-pr(t, 1, d, E.io) * 3}%)`;
     $("rp").querySelector("img").style.transform = `translateY(${-pr(t, 2, d, E.io) * 18}%)`;
     [...$("r0f").children].forEach((c, i) => rise(c, t, 1.6 + i * .6, .6, 30)); } };
+S.textsvc = { tone: "dark", html: devScene("x0", "ما تنفرد به المكتبة", "خدمة النص من داخله",
+  `<div id="xp">${phone(PI + "m-sel.jpg", 240)}</div><div id="xl">${laptop(PI + "w-sel.jpg", 800)}</div>`,
+  feat("type", "الكلمة: معناها وجذرها") + feat("quote", "العبارة: الآية والحديث") + feat("file-text", "الفقرة: توثيق وحفظ")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ["pop", d * .3], ["pop", d * .3 + .9], ["pop", d * .3 + 1.8]],
+  up(t, d, $) { rise($("x0"), t, 0); slideIn($("xl"), t, .2, .8, -80); slideIn($("xp"), t, .8, .8, -200);
+    $("xl").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .07})`;
+    $("xp").querySelector("img").style.transform = `scale(${1 + pr(t, 1.5, d, E.io) * .12}) translateY(${-pr(t, 1.5, d, E.io) * 4}%)`;
+    [...$("x0f").children].forEach((c, i) => rise(c, t, d * .3 + i * .9, .6, 30)); } };
+S.publish = { tone: "paper", html: devScene("q0", "تيسير النشر", "قبسات وقوالب جاهزة",
+  `<div id="qp">${phone(PI + "m-qabasat.jpg", 240)}</div><div id="ql">${laptop(PI + "w-qabasat.jpg", 800)}</div>`,
+  feat("quote", "من أي كتاب بضغطة") + feat("image", "للمنشورات والحالات") + feat("book-marked", "مقرونة بمصدرها") + feat("users", "وبهوية جهتك")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ["pop", 1.8], ["pop", 2.5], ["pop", 3.2], ["pop", 3.9]],
+  up(t, d, $) { rise($("q0"), t, 0); slideIn($("ql"), t, .2, .8, -80); slideIn($("qp"), t, .8, .8, -200);
+    $("ql").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .06})`;
+    $("qp").querySelector("img").style.transform = `translateY(${-pr(t, 2, d, E.io) * 10}%)`;
+    [...$("q0f").children].forEach((c, i) => rise(c, t, 1.8 + i * .7, .6, 30)); } };
 S.wahy = { tone: "dark", html: devScene("w0", "الوحي", "الكتاب والسنة",
   `<div id="wp">${phone(PI + "m-hadith.jpg", 230, "الحديث")}</div><div id="wm">${monitor(PI + "w-mushafp.jpg", 820, "المصحف بالرسم العثماني")}</div>`,
   feat("book-open", "التفاسير لكل صفحة") + feat("library", "نحو مئة ألف حديث") + feat("network", "الشروح والتخريج")),
@@ -291,7 +307,7 @@ function build(script, timing) {
 function chunks(say) {
   const max = COL ? 5 : 7, clean = say.replace(/[ً-ْٰ]/g, "").replace(/…/g, "، ").replace(/\s+/g, " ").trim();
   const words = clean.split(" "), out = []; let cur = [];
-  words.forEach((w, i) => { cur.push(w); const end = /[،.؟:؛]$/.test(w); if ((end && cur.length >= 3) || cur.length >= max || i === words.length - 1) { out.push(cur.join(" ").replace(/[،:؛]$/, "")); cur = []; } });
+  words.forEach((w, i) => { cur.push(w); const end = /[،.؟:؛]$/.test(w); const left = words.length - 1 - i; if (((end && cur.length >= 3) || cur.length >= max) && (left === 0 || left > 2) || i === words.length - 1) { out.push(cur.join(" ").replace(/[،:؛]$/, "")); cur = []; } });
   const tot = out.reduce((a, x) => a + x.length, 0); let acc = 0; return out.map(x => { const r = { a: acc / tot, x }; acc += x.length; return r; });
 }
 function seek(t) {
