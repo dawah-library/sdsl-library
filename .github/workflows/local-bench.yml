@@ -1,0 +1,66 @@
+name: قياس النماذج المحلية على runner (دراسة جدوى، يدوي)
+# طلب المدير ١٢ ديسمبر ٢٠٢٦: قياس النماذج المفتوحة المرشحة في docs/local-models-research.md على كتب الموقع ودروسه قبل اعتماد أيٍّ منها.
+# لا يغيّر شيئًا قائمًا: يكتب data/bench/local-*.json وdata/bench/local-bench.md فقط. لا مفاتيح خارجية (إلا OIDC لتنزيل المصورة).
+on:
+  workflow_dispatch:
+    inputs:
+      tasks: { description: "المهام (embed,ner,asr,tts,ocr)", required: false, default: "embed,ner,asr,tts,ocr" }
+      emb_models: { description: "نماذج التضمين", required: false, default: "intfloat/multilingual-e5-small,intfloat/multilingual-e5-base" }
+      ocr_book: { description: "كتاب مصور منشور نصه", required: false, default: "p2d64fddf" }
+permissions:
+  contents: write
+  id-token: write
+concurrency: { group: local-bench, cancel-in-progress: false }
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [embed, ner, asr, tts, ocr]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.task == 'ner' && '3.10' || '3.11' }}" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.camel_tools
+          key: local-bench-${{ matrix.task }}-v1
+      - name: التثبيت
+        if: contains(github.event.inputs.tasks, matrix.task)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null
+          case "${{ matrix.task }}" in
+            embed) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q sentence-transformers rank_bm25 numpy ;;
+            ner)   pip install -q camel-tools && camel_data -i light && camel_data -i ner ;;
+            asr)   pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q "nemo_toolkit[asr]" ;;
+            tts)   pip install -q piper-tts faster-whisper ;;
+            ocr)   pip install -q paddlepaddle paddleocr rapidfuzz pillow ;;
+          esac
+          df -h / | tail -1
+      - name: القياس
+        if: contains(github.event.inputs.tasks, matrix.task)
+        env:
+          EMB_MODELS: ${{ github.event.inputs.emb_models }}
+          OCR_BOOK: ${{ github.event.inputs.ocr_book }}
+        run: python3 tools/local-bench.py ${{ matrix.task }} 2>&1 | grep -v -i "warn" | tail -200
+      - if: matrix.task == 'tts' && always()
+        uses: actions/upload-artifact@v4
+        with: { name: tts-samples, path: /tmp/tts/*.wav, retention-days: 14, if-no-files-found: ignore }
+      - name: الحفظ
+        if: always() && contains(github.event.inputs.tasks, matrix.task)
+        run: 'bash tools/git-save.sh "قياس النماذج المحلية — ${{ matrix.task }}" data/bench/local-${{ matrix.task }}.json'
+  report:
+    needs: bench
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: |
+          git pull -q origin main
+          python3 tools/local-bench.py report
+          bash tools/git-save.sh "تقرير قياس النماذج المحلية" data/bench/local-bench.md
