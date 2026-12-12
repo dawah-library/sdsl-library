@@ -273,6 +273,15 @@ module.exports = async (req, res) => {
   system += "\nميّز في جوابك بين النقل (بين «» مع الإحالة) والتحليل والاستنتاج، ونسّق الجواب بعناوين وقوائم وجداول عند الحاجة، بعربية فصيحة سليمة النحو والإملاء." + (cfg.extra ? "\nتوجيه الإدارة: " + String(cfg.extra).slice(0, 2000) : "");
   // دروس «العقل المتعلّم» المستخلصة من تقييم الأعضاء (data/brain/lessons.json، وللإدارة إيقاف أي درس)
   try { const LS = await SW().json("data/brain/lessons.json", null), ls = ((LS || {}).items || []).filter(l => l && l.on !== false && l.t).slice(-25); if (ls.length) system += "\nدروس مستفادة من مراجعة محادثات سابقة مع الأعضاء (التزمها):\n" + ls.map(l => "- " + String(l.t).slice(0, 260)).join("\n"); } catch (e) { }
+  // خبير السؤال (سجل data/experts.json، محرك lib/experts.js): يختاره العضو، أو يُختار آليًّا بالخدمة والقسم وموضوع السؤال،
+  // فتُضاف الهوية المنهجية المشتركة ومنهج الخبير وقائمة فحصه وشكل ناتجه. يوقفه مفتاح «experts» أو expert="off".
+  let XP = null;
+  try { if (body.expert !== "off" && await SW().on("experts")) { const [REG, SRC] = await Promise.all([SW().json("data/experts.json", null), SW().json("data/mawsua/_sources.json", null)]);
+    if (REG && Array.isArray(REG.experts) && REG.experts.length) { const EX = require("../lib/experts.js");
+      const lastT = (contents.slice().reverse().find(c => c.role === "user" && c.parts.some(p => p.text)) || { parts: [] }).parts.filter(p => p.text).map(p => p.text).join(" ");
+      const want = typeof body.expert === "string" && body.expert !== "auto" && EX.byId(REG, body.expert) ? body.expert : "";
+      XP = want ? { id: want, why: ["اختيار العضو"] } : EX.route(REG, { q: lastT, mode, section: String(body.sec || "").slice(0, 30) });
+      const xe = XP && EX.byId(REG, XP.id); if (xe) { XP.name = xe.name; XP.title = xe.title; system += "\n\n" + EX.prompt(REG, XP.id, { authors: ((SRC || {}).opinion_authors || []).slice(0, 12) }); } else XP = null; } } } catch (e) { XP = null; }
   if (contents.some(c => c.parts.some(p => p.inlineData))) system += "\nفي المحادثة مرفقات (صور أو ملفات أو صوت) من العضو: اقرأها وحلّلها بحسب سؤاله، وإن كانت نصًّا مصوّرًا فانقل نصه بدقة قبل التعليق عليه.";
   // قاعدة ملزمة (توجيه الإدارة ٢٠٢٦-١٢-٠١): مكتبة الدعوة السلفية أولًا في كل جواب، ثم سواها مع التصريح
   system += "\n\nقاعدة مقدَّمة على كل ما سبق: ابدأ كل بحث من مكتبة الدعوة السلفية في هذا الموقع (فتاوى مشايخ الدعوة السلفية بمصر ومقالاتهم وكتبهم؛ الأدوات بـ collection=dawah)، وخذ منها المواقف العلمية والمنهجية والفكرية والفقهية والعقدية والسياسية أولًا قبل أي مصدر آخر، فهي أصل الموقع ومرجعه الأول. ولا تنتقل إلى المكتبة العامة أو المصادر الإثرائية أو المواقع الخارجية إلا بعد استيفاء البحث فيها، وإن استندت إلى شيء منها فصرّح بذلك في سطر مستقل (مثل: «ومن خارج مكتبة الدعوة: …»). وإن لم تجد في المصادر المسترجعة ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، ولا تملأ الفراغ من ذاكرتك.";
@@ -285,6 +294,7 @@ module.exports = async (req, res) => {
   // نبضة كل ٨ ثوانٍ: تفكير النماذج في الأسئلة الثقيلة قد يطول فيقطع الوسيط الاتصال الصامت (نحو ١٠٠ ثانية) قبل أول نص
   const hb = setInterval(() => { try { send({ t: "ping" }); } catch (e) { } }, 8000), _end = res.end.bind(res); res.end = (...a) => { clearInterval(hb); return _end(...a); };
   if (dropped) send({ t: "status", v: "تحليل المرفقات غير مفعّل لحسابك؛ أُرسل السؤال بلا مرفقات." });
+  if (XP && !body.round) send({ t: "expert", id: XP.id, name: XP.name, title: XP.title, why: XP.why || [] });
   const META = { t0 };
   if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
   if (engine !== "gemini" && engine !== "groq" && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude")) {

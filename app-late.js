@@ -198,7 +198,7 @@ function aiSplit(t){const m=/\n#{1,4}\s*للمتابعة\s*\n([\s\S]*)$/.exec(t|
 function addMsg(m){const d=document.createElement("div");d.className="msg "+(m.role==="user"?"u":"a");
  if(m.role==="user")d.textContent=m.display||m.content;else fillAnswer(d,m);
  const box=$("#msgs");box.appendChild(d);return d}
-function fillAnswer(d,m){const {body,follow}=aiSplit(m.content);d.classList.add("aimd");d.innerHTML=md(body)+(m.searches&&m.searches.length?`<details class="srch"><summary>بحث في المكتبة ${toAr(m.searches.length)} مرة</summary>${m.searches.map(s=>`<span>${esc(s)}</span>`).join("")}</details>`:"")+(follow.length?`<div class="aifollow">${follow.map(f=>`<button data-act="aifollow">${esc(f)}</button>`).join("")}</div>`:"");
+function fillAnswer(d,m){const {body,follow}=aiSplit(m.content);d.classList.add("aimd");d.innerHTML=(m.expert&&m.expert.name?`<a class="xpb" href="#/experts/${esc(m.expert.id)}" title="الخبير الذي أجاب (سجل الخبراء)">أجاب: ${esc(m.expert.name)}</a>`:"")+md(body)+(m.searches&&m.searches.length?`<details class="srch"><summary>بحث في المكتبة ${toAr(m.searches.length)} مرة</summary>${m.searches.map(s=>`<span>${esc(s)}</span>`).join("")}</details>`:"")+(follow.length?`<div class="aifollow">${follow.map(f=>`<button data-act="aifollow">${esc(f)}</button>`).join("")}</div>`:"");
  const bar=document.createElement("div");bar.className="mact";const c=document.createElement("button");c.className="btn s";c.textContent="نسخ";
  c.onclick=async()=>{try{await navigator.clipboard.writeText(body.replace(/\[\[([^\]\s]+?):(\d+)\]\]/g,(x,id,p)=>{const b=B(id);return b?`(${b.title}${PL(b,+p-1)?"، "+PL(b,+p-1):""})`:""})+"\n— "+SITENAME);c.textContent="تم النسخ"}catch(e){}};
  const q=document.createElement("button");q.className="btn s";q.textContent="صمّم الاقتباس";q.onclick=()=>{const t=plain(body.replace(/\[\[[^\]]+\]\]/g,"").replace(/^#+\s*/gm,"").replace(/\*\*/g,"")).trim();pendingQ={t:t.length>600?t.slice(0,600)+"…":t,src:"المساعد العلمي — "+SITENAME};location.hash="#/qabasat"};
@@ -215,7 +215,7 @@ async function askSubmit(f){const ta=f.querySelector("[name=m]"),text=ta.value.t
  const turns=CONV.messages.slice(-10).map(m=>({role:m.role,content:m.content}));while(turns.length&&turns[0].role!=="user")turns.shift();
  const o={turns,mode:CONV.mode,col:CONV.col,bookId:CONV.bookId,signal:ASKCTL.signal,onStatus:status,
   onText:t=>{if(!t.trim())return;live=true;clearInterval(tick);st.textContent="";out.classList.add("aimd");out.innerHTML=md(aiSplit(t).body)+'<span class="caret"></span>'}};
- try{const ans=await AI.ask(o);const am={role:"assistant",content:ans||"لم تصل إجابة، أعد المحاولة.",searches:o.searches||[]};if(ans&&typeof ASKL!=="undefined")ASKL.log(am,text,o);CONV.messages.push(am);out.classList.add("done");fillAnswer(out,am);await Chats.save(CONV)}
+ try{const ans=await AI.ask(o);const am={role:"assistant",content:ans||"لم تصل إجابة، أعد المحاولة.",searches:o.searches||[]};if(o.meta&&o.meta.expert)am.expert=o.meta.expert;if(ans&&typeof ASKL!=="undefined")ASKL.log(am,text,o);CONV.messages.push(am);out.classList.add("done");fillAnswer(out,am);await Chats.save(CONV)}
  catch(e){const part=e&&e.text;if(part){const am={role:"assistant",content:part+"\n\n(انقطعت الإجابة)"};CONV.messages.push(am);fillAnswer(out,am)}
   else if(e&&e.code==="cancelled")out.innerHTML='<span class="mut">أُوقفت الإجابة.</span>';
   else out.innerHTML=`<span class="mut">${esc((e&&(AIERR[e.code]||e.message))||"تعذرت الإجابة، حاول مرة أخرى.")}</span>`}

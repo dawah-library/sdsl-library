@@ -44,6 +44,24 @@ PRIO_N = len([m for m in MODELS if "pro" in m and "flash" not in m])
 MEXH = set()  # (مفتاح، نموذج) نفدت حصته اليومية أو النموذج غير متاح
 
 
+_SYSI = [None]
+
+
+def _sysi():
+    """تعليمات خبير الأداة (data/experts.json عبر tools/experts.py): الهوية المنهجية ومنهج الخبير وقائمة فحصه، تُرسل
+    systemInstruction لكل طلب؛ فتسري على كل الأدوات التي تستعمل هذا المحرك. SDSL_EXPERTS=0 يوقفها."""
+    if _SYSI[0] is None:
+        try:
+            import experts as _ex
+            t = _ex.system_for_tool()
+        except Exception:
+            t = ""
+        _SYSI[0] = {"systemInstruction": {"parts": [{"text": t}]}} if t else {}
+        if t:
+            print("  الخبير:", t.split("## الخبير المكلَّف: ")[-1].split("\n")[0], flush=True)
+    return _SYSI[0]
+
+
 def gemini(prompt, schema_hint=""):
     """طلب Gemini موزَّع على المفاتيح (gkeys.Pool): يبدأ كل طلب بالمفتاح التالي، وبفاصل أدنى على المفتاح الواحد، والمرفوض بحد الدقيقة
     يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي.
@@ -59,7 +77,7 @@ def gemini(prompt, schema_hint=""):
         except gg.CapReached as e:
             print("  حارس Gemini:", e, flush=True); return None
         try:
-            body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            body = json.dumps({**_sysi(), "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                                "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 30000}}).encode()
             req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODEL, data=body,
                                          headers={"content-type": "application/json", "x-goog-api-key": key})
@@ -87,7 +105,7 @@ def gemini(prompt, schema_hint=""):
                     return None
                 POOL.pace(k)
                 try:
-                    body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                    body = json.dumps({**_sysi(), "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                                        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 30000}}).encode()
                     req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, data=body,
                                                  headers={"content-type": "application/json", "x-goog-api-key": KEYS[k]})
