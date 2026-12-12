@@ -77,6 +77,10 @@ SFX = {
     "key": "anoisesrc=color=white:amplitude=0.6:d=0.03:r=44100|highpass=f=2500,afade=t=out:st=0.002:d=0.028:curve=exp,volume=0.16",
     "rise": "anoisesrc=color=pink:amplitude=0.6:d=0.8:r=44100|highpass=f=200,lowpass=f=1800,afade=t=in:d=0.7:curve=exp,afade=t=out:st=0.7:d=0.1,volume=0.14",
     "thud": "anoisesrc=color=brown:amplitude=0.9:d=0.32:r=44100|lowpass=f=170,afade=t=out:st=0.02:d=0.3:curve=exp,volume=0.75",
+    # نقرات رقمية كأزرار الواجهة: دفقة ضوضاء قصيرة جدًّا عبر مرشح ضيق (لا نغمة مولَّدة)، تقع مع ظهور العنصر نفسه
+    "tap": "anoisesrc=color=white:amplitude=0.9:d=0.05:r=44100|bandpass=f=2300:width_type=q:w=5,afade=t=out:st=0.002:d=0.045:curve=exp,volume=0.75",
+    "soft": "anoisesrc=color=white:amplitude=0.9:d=0.08:r=44100|bandpass=f=1100:width_type=q:w=4,lowpass=f=2600,afade=t=out:st=0.003:d=0.075:curve=exp,volume=1.2",
+    "tick": "anoisesrc=color=white:amplitude=0.8:d=0.03:r=44100|bandpass=f=4200:width_type=q:w=5,afade=t=out:st=0.001:d=0.028:curve=exp,volume=0.5",
 }
 
 
