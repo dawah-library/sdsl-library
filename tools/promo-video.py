@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""الفيديو التعريفي بالمكتبة (docs/promo): الراوي ← توقيت المشاهد على صوته ← التصيير ← المؤثرات (ضوضاء مشكَّلة بلا موسيقى) ← المزج −16 LUFS.
+"""الفيديو التعريفي بالمكتبة (docs/promo): الراوي ← توقيت المشاهد على صوته ← التصيير بكل المقاسات ← المؤثرات (ضوضاء مشكَّلة بلا موسيقى) ← المزج −16 LUFS.
 الاستعمال:
-  python3 tools/promo-video.py [--voice gemini:Charon|none] [--out out.mp4] [--upload] [--skip-if-done]
-- النص والمدد الدنيا: docs/promo/script.json؛ والصوت يُحفظ في docs/promo/voice/<المشهد>-<بصمة>.mp3 فلا يُطلب مرتين،
+  python3 tools/promo-video.py [--voice eleven:<id>|gemini:Charon|none] [--aspects 16x9,9x16,1x1,4x5] [--out-dir dir] [--upload] [--skip-if-done]
+- الطلب docs/promo/order.json: الصوت وإعدادات ElevenLabs والمقاسات، وعينات اختيارية لأصوات عدة (تُرفع إلى الإصدار للمقارنة).
+  تعديله في main يشغّل promo-video.yml.
+- النص والمدد الدنيا: docs/promo/script.json. صوت كل مشهد يُحفظ في docs/promo/voice/ ببصمة (الصوت+الإعدادات+النص) فلا يُطلب مرتين،
   والتوقيت المحسوب في docs/promo/timing.json (تقرؤه المعاينة promo.html أيضًا).
-- بلا حصة صوت اليوم: ما سُجّل يُحفظ، ويُكمَل في التشغيل التالي (promo-video.yml مجدول يوميًّا حتى يكتمل).
-- --upload: يرفع promo-<بصمة>.mp4 وغلافه إلى إصدار video-promo؛ و--skip-if-done يخرج إن كان مرفوعًا للنص نفسه."""
+- المقاسات من خط زمني واحد وصوت واحد: 16x9 (يوتيوب)، 9x16 (ريلز وشورتس وتيك توك والحالة)، 1x1 (المنشورات)، 4x5 (منشورات إنستغرام وفيسبوك).
+- --upload: يرفع promo-<بصمة>-<مقاس>.mp4 وأغلفتها إلى إصدار video-promo؛ و--skip-if-done يخرج إن كانت كلها مرفوعة للنص والصوت نفسيهما."""
 import hashlib, importlib.util, json, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,23 +15,64 @@ PD = os.path.join(ROOT, "docs", "promo"); VD = os.path.join(PD, "voice"); TAG = 
 REPO = os.environ.get("GITHUB_REPOSITORY", "dawah-library/sdsl-library")
 sp = importlib.util.spec_from_file_location("mv", os.path.join(ROOT, "tools", "motion-video.py")); MV = importlib.util.module_from_spec(sp); sp.loader.exec_module(MV)
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
+jl = lambda p, d: json.load(open(p, encoding="utf-8")) if os.path.exists(p) else d
+
+
+def say(text, voice, settings, path):
+    """صوت مشهد واحد: ElevenLabs بإعدادات الطلب، أو Gemini عبر motion-video."""
+    if voice.startswith("eleven:"):
+        T = MV.tts(); T.ELS.clear(); T.ELS.update(settings or {}); T.speak_eleven(text, voice.split(":", 1)[1], path)
+    else:
+        MV.speak(text, voice, path)
+
+
+def released():
+    r = subprocess.run(["gh", "release", "view", TAG, "-R", REPO, "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True)
+    return set(r.stdout.split())
+
+
+def upload(files):
+    if subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True).returncode:
+        subprocess.run(["gh", "release", "create", TAG, "-R", REPO, "--title", "فيديو: التعريف بالمكتبة", "--notes", "الفيديو التعريفي بمكتبة الدعوة السلفية الرقمية بمقاساته (docs/promo)، وعينات الأصوات.", "--latest=false"], check=True)
+    subprocess.run(["gh", "release", "upload", TAG, "-R", REPO, "--clobber"] + files, check=True)
+
+
+def samples(O, S, lex, tmp, have):
+    """عينات للمقارنة: جملة مشهد واحد بكل صوت ونموذج؛ تُرفع مرة واحدة لكل بصمة."""
+    sm = O.get("samples") or {}
+    if not sm.get("voices"): return
+    sc = next((x for x in S["scenes"] if x["id"] == sm.get("scene", "hook")), S["scenes"][0])
+    out = []
+    for model in sm.get("models") or [O.get("eleven", {}).get("model", "eleven_multilingual_v2")]:
+        for name, vid in sm["voices"]:
+            st = dict(O.get("eleven") or {}, model=model)
+            h = hashlib.sha1(json.dumps([vid, st, sc["say"]], ensure_ascii=False).encode()).hexdigest()[:6]
+            fn = "sample-%s-%s-%s.mp3" % (name, model.replace("eleven_", "").replace("_", ""), h)
+            if fn in have: continue
+            f = os.path.join(tmp, fn)
+            try: say(MV.spoken(sc["say"], lex), "eleven:" + vid, st, f); out.append(f); print("عينة:", fn)
+            except Exception as e: print("تعذرت عينة", fn, "—", str(e)[:160])
+    if out and "--upload" in sys.argv: upload(out)
 
 
 def main():
-    S = json.load(open(os.path.join(PD, "script.json"), encoding="utf-8"))
-    voice = arg("--voice", S.get("voice", "gemini:Charon")); lead, tail = S.get("lead", .45), S.get("tail", .55)
-    sig = hashlib.sha1(json.dumps([voice, S["scenes"]], ensure_ascii=False).encode()).hexdigest()[:8]
-    name = "promo-%s.mp4" % sig
-    if "--skip-if-done" in sys.argv:
-        r = subprocess.run(["gh", "release", "view", TAG, "-R", REPO, "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True)
-        if name in r.stdout.split(): print("مرفوع من قبل:", name); return 0
-    os.makedirs(VD, exist_ok=True); lex = MV.lexicon(); timing, parts, missing, t = {}, [], 0, 0.0
+    S = jl(os.path.join(PD, "script.json"), {}); O = jl(os.path.join(PD, "order.json"), {})
+    voice = arg("--voice", O.get("voice") or S.get("voice", "gemini:Charon")); st = O.get("eleven") if voice.startswith("eleven:") else None
+    aspects = (arg("--aspects") or ",".join(O.get("aspects") or ["16x9"])).split(",")
+    lead, tail = S.get("lead", .45), S.get("tail", .55); lex = MV.lexicon(); tmp = tempfile.mkdtemp()
+    have = released() if ("--upload" in sys.argv or "--skip-if-done" in sys.argv) else set()
+    if voice.startswith("eleven:") and "--upload" in sys.argv: samples(O, S, lex, tmp, have)
+    sig = hashlib.sha1(json.dumps([voice, st, S["scenes"]], ensure_ascii=False).encode()).hexdigest()[:8]
+    names = {a: "promo-%s-%s.mp4" % (sig, a) for a in aspects}
+    if "--skip-if-done" in sys.argv and all(n in have for n in names.values()): print("مرفوع من قبل:", sig); return 0
+    os.makedirs(VD, exist_ok=True); timing, parts, missing, t = {}, [], 0, 0.0
     for sc in S["scenes"]:
         f, v = None, 0.0
         if voice != "none":
-            f = os.path.join(VD, "%s-%s.mp3" % (sc["id"], hashlib.sha1((voice + sc["say"]).encode()).hexdigest()[:8]))
+            h = hashlib.sha1(json.dumps([voice, st, sc["say"]], ensure_ascii=False).encode()).hexdigest()[:8]
+            f = os.path.join(VD, "%s-%s.mp3" % (sc["id"], h))
             if not os.path.exists(f):
-                try: MV.speak(MV.spoken(sc["say"], lex), voice, f); print("صوت:", sc["id"], "%.1fث" % MV.secs(f))
+                try: say(MV.spoken(sc["say"], lex), voice, st, f); print("صوت:", sc["id"], "%.1fث" % MV.secs(f))
                 except Exception as e: print("تعذر صوت", sc["id"], "—", str(e)[:160]); missing += 1; f = None
             v = MV.secs(f) if f and os.path.exists(f) else 0.0
         d = max(sc["d"] * .85, lead + v + tail) if v else sc["d"]
@@ -39,20 +82,18 @@ def main():
     json.dump(timing, open(os.path.join(PD, "timing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if missing and voice != "none":
         print("ينقص صوت %d مشهدًا؛ يُكمل في التشغيل التالي" % missing); return 3
-    tmp = tempfile.mkdtemp(); silent = os.path.join(tmp, "silent.mp4"); poster = os.path.join(tmp, "poster.jpg")
-    subprocess.run(["node", os.path.join(PD, "render.js"), silent, "--timing", os.path.join(PD, "timing.json"), "--poster", poster], check=True)
-    meta = json.load(open(silent + ".cues.json", encoding="utf-8"))
-    audio = os.path.join(tmp, "mix.m4a"); MV.mix(meta["total"], parts, meta["cues"], tmp, audio)
-    out = arg("--out", os.path.join(tmp, name))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", out], check=True)
-    print("الفيديو:", out, "%.1fث" % MV.secs(out))
+    od = arg("--out-dir", tmp); os.makedirs(od, exist_ok=True); audio = None; outs = []
+    for a in aspects:
+        silent = os.path.join(tmp, "silent-%s.mp4" % a); poster = os.path.join(od, names[a].replace(".mp4", ".jpg"))
+        subprocess.run(["node", os.path.join(PD, "render.js"), silent, "--ar", a, "--timing", os.path.join(PD, "timing.json"), "--poster", poster], check=True)
+        if audio is None:  # الصوت واحد لكل المقاسات: الخط الزمني نفسه
+            meta = json.load(open(silent + ".cues.json", encoding="utf-8")); audio = os.path.join(tmp, "mix.m4a"); MV.mix(meta["total"], parts, meta["cues"], tmp, audio)
+        out = os.path.join(od, names[a])
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", out], check=True)
+        print("الفيديو:", a, out, "%.1fث" % MV.secs(out)); outs += [out, poster]
     if "--upload" in sys.argv:
-        if subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True).returncode:
-            subprocess.run(["gh", "release", "create", TAG, "-R", REPO, "--title", "فيديو: التعريف بالمكتبة", "--notes", "الفيديو التعريفي بمكتبة الدعوة السلفية الرقمية (docs/promo).", "--latest=false"], check=True)
-        if out != os.path.join(tmp, name): subprocess.run(["cp", out, os.path.join(tmp, name)], check=True); out = os.path.join(tmp, name)
-        pp = os.path.join(tmp, name.replace(".mp4", ".jpg")); os.replace(poster, pp)
-        subprocess.run(["gh", "release", "upload", TAG, "-R", REPO, "--clobber", out, pp], check=True)
-        print("رُفع:", "https://github.com/%s/releases/download/%s/%s" % (REPO, TAG, name))
+        upload(outs)
+        for a in aspects: print("رُفع:", "https://github.com/%s/releases/download/%s/%s" % (REPO, TAG, names[a]))
     return 0
 
 
