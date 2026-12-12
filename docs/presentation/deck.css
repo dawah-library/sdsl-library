@@ -177,3 +177,35 @@ h2 a,.card h3 a,.feat a b,.kicker a,.dv .lead a,.body a,.lead a{text-decoration:
 .endq{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
 .endq .qr{border:3px solid var(--au3)}
 .mission .card{padding:22px 26px}.mission .card p{font-size:26px}.mission .quote{font-size:46px}
+
+/* الإصدار الرابع: ترويسة منتظمة (العنوان وزر الموقع على سطر واحد)، وشبكات أزرار متساوية، وأعمدة خدمات النص */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k go" "t t";align-items:center;column-gap:28px}
+header .kicker{grid-area:k;margin-bottom:6px}
+header h2{grid-area:t}
+.go{grid-area:go;margin:0 0 6px;font-size:20px;padding:6px 18px}
+table.cmp.chk{font-size:25px}
+.cmp.chk th{padding:12px 20px}
+.cmp.chk td{padding:6px 20px;font-size:25px;line-height:1.4}
+.cmp.chk td.y{font-size:32px}
+.cmp+.note{margin-top:14px;padding-top:0}
+.chips.g3,.chips.g4{display:grid;gap:12px}
+.chips.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;margin-top:6px}
+.chips.g3 .chip,.chips.g4 .chip{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+.chips.g4 .chip{font-size:28px;padding:13px 16px}
+.split .txt>.chips.g3+.body{margin-top:22px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tcol{background:var(--white);border:2px solid rgba(13,59,46,.12);border-top:6px solid var(--au5);border-radius:24px;padding:20px 24px 24px}
+.tcol h3{font-size:40px;color:var(--g8);margin-bottom:12px}
+.tcol ul{list-style:none;display:grid;gap:12px}
+.tcol li{font-size:26px;line-height:1.4;color:var(--ink2);padding-right:24px;position:relative}
+.tcol li::before{content:"";position:absolute;right:2px;top:14px;width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:var(--au5)}
+.trio+.note{margin-top:22px}
+.edge .cards{gap:22px}
+.edge .card{padding:24px 28px}
+.edge .card h3{font-size:38px}
+.edge .card p{font-size:27px}
+.chips.g4 .chip{padding:10px 16px}
+.feat:has(li:nth-child(4)){gap:16px}
+.chips.g4{gap:12px 18px}.s:has(.chips.g4)>header{margin-bottom:22px}
+.pill3 b{white-space:nowrap;font-size:40px}.pill3 a{padding:14px 24px}.pill3 span{font-size:24px}

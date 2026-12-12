@@ -2,12 +2,12 @@
 """الفيديو التعريفي بالمكتبة (docs/promo): الراوي ← توقيت المشاهد على صوته ← التصيير بكل المقاسات ← المؤثرات (ضوضاء مشكَّلة بلا موسيقى) ← المزج −16 LUFS.
 الاستعمال:
   python3 tools/promo-video.py [--voice eleven:<id>|gemini:Charon|none] [--aspects 16x9,9x16,1x1,4x5] [--out-dir dir] [--upload] [--skip-if-done]
-- الطلب docs/promo/order.json: الصوت وإعدادات ElevenLabs والمقاسات، وعينات اختيارية لأصوات عدة (تُرفع إلى الإصدار للمقارنة).
+- الطلب docs/promo/order.json: نسخ الفيديو (versions: اسم وصوت وإعدادات ElevenLabs لكل نسخة) والمقاسات، وعينات اختيارية لأصوات عدة.
   تعديله في main يشغّل promo-video.yml.
 - النص والمدد الدنيا: docs/promo/script.json. صوت كل مشهد يُحفظ في docs/promo/voice/ ببصمة (الصوت+الإعدادات+النص) فلا يُطلب مرتين،
-  والتوقيت المحسوب في docs/promo/timing.json (تقرؤه المعاينة promo.html أيضًا).
+  والتوقيت المحسوب في docs/promo/timing-<نسخة>.json، وtiming.json توقيت النسخة الأولى (تقرؤه المعاينة promo.html).
 - المقاسات من خط زمني واحد وصوت واحد: 16x9 (يوتيوب)، 9x16 (ريلز وشورتس وتيك توك والحالة)، 1x1 (المنشورات)، 4x5 (منشورات إنستغرام وفيسبوك).
-- --upload: يرفع promo-<بصمة>-<مقاس>.mp4 وأغلفتها إلى إصدار video-promo؛ و--skip-if-done يخرج إن كانت كلها مرفوعة للنص والصوت نفسيهما."""
+- --upload: يرفع promo-<نسخة>-<بصمة>-<مقاس>.mp4 وأغلفتها إلى إصدار video-promo؛ و--skip-if-done يخرج إن كانت كلها مرفوعة للنص والصوت نفسيهما."""
 import hashlib, importlib.util, json, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,16 +55,21 @@ def samples(O, S, lex, tmp, have):
     if out and "--upload" in sys.argv: upload(out)
 
 
-def main():
-    S = jl(os.path.join(PD, "script.json"), {}); O = jl(os.path.join(PD, "order.json"), {})
-    voice = arg("--voice", O.get("voice") or S.get("voice", "gemini:Charon")); st = O.get("eleven") if voice.startswith("eleven:") else None
-    aspects = (arg("--aspects") or ",".join(O.get("aspects") or ["16x9"])).split(",")
-    lead, tail = S.get("lead", .45), S.get("tail", .55); lex = MV.lexicon(); tmp = tempfile.mkdtemp()
-    have = released() if ("--upload" in sys.argv or "--skip-if-done" in sys.argv) else set()
-    if voice.startswith("eleven:") and "--upload" in sys.argv: samples(O, S, lex, tmp, have)
+def versions(O, S):
+    """نسخ الفيديو: لكل نسخة صوتها وإعداداتها (order.json → versions)، وإلا نسخة واحدة من voice/eleven."""
+    vs = O.get("versions") or [{"name": "", "voice": O.get("voice") or S.get("voice", "gemini:Charon"), "eleven": O.get("eleven")}]
+    if "--voice" in sys.argv: vs = [{"name": "", "voice": arg("--voice"), "eleven": O.get("eleven")}]
+    return vs
+
+
+def produce(V, S, aspects, lex, tmp, have, first):
+    """نسخة واحدة: صوت المشاهد ← توقيتها على صوته ← التصيير بكل المقاسات ← المزج والرفع. تعيد 3 إن نقص صوت."""
+    voice, name = V["voice"], V.get("name") or ""; st = V.get("eleven") if voice.startswith("eleven:") else None
+    lead, tail = S.get("lead", .45), S.get("tail", .55)
     sig = hashlib.sha1(json.dumps([voice, st, S["scenes"]], ensure_ascii=False).encode()).hexdigest()[:8]
-    names = {a: "promo-%s-%s.mp4" % (sig, a) for a in aspects}
-    if "--skip-if-done" in sys.argv and all(n in have for n in names.values()): print("مرفوع من قبل:", sig); return 0
+    pre = "promo-%s%s" % (name + "-" if name else "", sig)
+    names = {a: "%s-%s.mp4" % (pre, a) for a in aspects}
+    if "--skip-if-done" in sys.argv and all(n in have for n in names.values()): print("مرفوع من قبل:", pre); return 0
     os.makedirs(VD, exist_ok=True); timing, parts, missing, t = {}, [], 0, 0.0
     for sc in S["scenes"]:
         f, v = None, 0.0
@@ -72,22 +77,24 @@ def main():
             h = hashlib.sha1(json.dumps([voice, st, sc["say"]], ensure_ascii=False).encode()).hexdigest()[:8]
             f = os.path.join(VD, "%s-%s.mp3" % (sc["id"], h))
             if not os.path.exists(f):
-                try: say(MV.spoken(sc["say"], lex), voice, st, f); print("صوت:", sc["id"], "%.1fث" % MV.secs(f))
-                except Exception as e: print("تعذر صوت", sc["id"], "—", str(e)[:160]); missing += 1; f = None
+                try: say(MV.spoken(sc["say"], lex), voice, st, f); print("صوت:", name, sc["id"], "%.1fث" % MV.secs(f))
+                except Exception as e: print("تعذر صوت", name, sc["id"], "—", str(e)[:160]); missing += 1; f = None
             v = MV.secs(f) if f and os.path.exists(f) else 0.0
         d = max(sc["d"] * .85, lead + v + tail) if v else sc["d"]
         timing[sc["id"]] = {"d": round(d, 3), **({"v": round(v, 3)} if v else {})}
         if v: parts.append((f, t + lead))
         t += d
-    json.dump(timing, open(os.path.join(PD, "timing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    tf = os.path.join(PD, "timing-%s.json" % name if name else "timing.json")
+    for x in {tf, os.path.join(PD, "timing.json")} if first else {tf}:  # timing.json للمعاينة: توقيت النسخة الأولى
+        json.dump(timing, open(x, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if missing and voice != "none":
-        print("ينقص صوت %d مشهدًا؛ يُكمل في التشغيل التالي" % missing); return 3
+        print("ينقص صوت %d مشهدًا في %s؛ يُكمل في التشغيل التالي" % (missing, pre)); return 3
     od = arg("--out-dir", tmp); os.makedirs(od, exist_ok=True); audio = None; outs = []
     for a in aspects:
         silent = os.path.join(tmp, "silent-%s.mp4" % a); poster = os.path.join(od, names[a].replace(".mp4", ".jpg"))
-        subprocess.run(["node", os.path.join(PD, "render.js"), silent, "--ar", a, "--timing", os.path.join(PD, "timing.json"), "--poster", poster], check=True)
+        subprocess.run(["node", os.path.join(PD, "render.js"), silent, "--ar", a, "--timing", tf, "--poster", poster], check=True)
         if audio is None:  # الصوت واحد لكل المقاسات: الخط الزمني نفسه
-            meta = json.load(open(silent + ".cues.json", encoding="utf-8")); audio = os.path.join(tmp, "mix.m4a"); MV.mix(meta["total"], parts, meta["cues"], tmp, audio)
+            meta = json.load(open(silent + ".cues.json", encoding="utf-8")); audio = os.path.join(tmp, "mix-%s.m4a" % sig); MV.mix(meta["total"], parts, meta["cues"], tmp, audio)
         out = os.path.join(od, names[a])
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", out], check=True)
         print("الفيديو:", a, out, "%.1fث" % MV.secs(out)); outs += [out, poster]
@@ -95,6 +102,16 @@ def main():
         upload(outs)
         for a in aspects: print("رُفع:", "https://github.com/%s/releases/download/%s/%s" % (REPO, TAG, names[a]))
     return 0
+
+
+def main():
+    S = jl(os.path.join(PD, "script.json"), {}); O = jl(os.path.join(PD, "order.json"), {})
+    aspects = (arg("--aspects") or ",".join(O.get("aspects") or ["16x9"])).split(",")
+    lex = MV.lexicon(); tmp = tempfile.mkdtemp(); vs = versions(O, S)
+    have = released() if ("--upload" in sys.argv or "--skip-if-done" in sys.argv) else set()
+    if "--upload" in sys.argv and O.get("samples"): samples(O, S, lex, tmp, have)
+    rc = [produce(V, S, aspects, lex, tmp, have, i == 0) for i, V in enumerate(vs)]
+    return 3 if 3 in rc else 0
 
 
 if __name__ == "__main__":

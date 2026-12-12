@@ -1,11 +1,10 @@
 {
- "n": 1,
- "voice": "eleven:onwK4e9ZLuTAKqWW03F9",
- "eleven": {"model": "eleven_multilingual_v2", "stability": 0.45, "similarity": 0.8, "style": 0.2, "speed": 0.95, "boost": true},
- "aspects": ["16x9", "9x16", "1x1", "4x5"],
- "samples": {
-  "scene": "hook",
-  "models": ["eleven_multilingual_v2", "eleven_v3"],
-  "voices": [["daniel", "onwK4e9ZLuTAKqWW03F9"], ["george", "JBFqnCBsd6RMkjVDRZzb"], ["brian", "nPczCjzI2devNBz1zQrb"], ["bill", "pqHfZKP75CvOlQylNhV4"]]
- }
+ "n": 2,
+ "versions": [
+  {"name": "daniel-v3", "voice": "eleven:onwK4e9ZLuTAKqWW03F9",
+   "eleven": {"model": "eleven_v3", "stability": 0.5, "similarity": 0.8, "style": 0.2, "speed": 0.95, "boost": true}},
+  {"name": "bill-v2", "voice": "eleven:pqHfZKP75CvOlQylNhV4",
+   "eleven": {"model": "eleven_multilingual_v2", "stability": 0.45, "similarity": 0.8, "style": 0.2, "speed": 0.95, "boost": true}}
+ ],
+ "aspects": ["16x9", "9x16", "1x1", "4x5"]
 }
