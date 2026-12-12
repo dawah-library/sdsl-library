@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12 18:55",
+ "at": "2026-12-12 21:23",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -3571,6 +3571,43 @@
    "fixed": [
     "خريطة صفحات (8 صفحة خارج الترتيب البسيط)"
    ]
+  },
+  "tawilmushkil": {
+   "t": "تأويل مشكل القرآن",
+   "textPages": 299,
+   "pdfPages": 366,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.411,
+   "shift": 10,
+   "linear": false,
+   "weak": [
+    145
+   ],
+   "nweak": 1,
+   "fixed": [
+    "pdfOffset 0→10",
+    "1 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
+  },
+  "maarifqutayba": {
+   "t": "المعارف",
+   "textPages": 666,
+   "pdfPages": 817,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.465,
+   "shift": 1,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (7 صفحة خارج الترتيب البسيط)"
+   ]
+  },
+  "daliltalib": {
+   "t": "دليل الطالب لنيل المطالب",
+   "err": "max() iterable argument is empty"
   }
  }
 }
