@@ -65,6 +65,14 @@ try:
     O = json.loads(rt.stdout)
     for (q, m, s, want), got in zip(CASES, O["out"]):
         if got != want: err.append("الموجّه: «%s» ذهب إلى %s والمتوقع %s" % (q, got, want))
+    # الموجّه في Python (tools/experts.py route، يستعمله موزّع الخبراء) يطابق موجّه JS في كل الحالات وأسئلة التقييم
+    try: EVQ = [[x["q"], "ask", ""] for x in json.load(open(os.path.join(ROOT, "data", "eval", "ask-questions.json"), encoding="utf-8"))["items"]]
+    except Exception: EVQ = []
+    pr = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "experts.py"), "--route"], input=json.dumps([list(c[:3]) for c in CASES] + EVQ, ensure_ascii=False), capture_output=True, text=True)
+    PY = json.loads(pr.stdout or "[]")
+    dif = [i for i, (a, b) in enumerate(zip(O["out"] + O["ev"], PY)) if a != b]
+    if len(PY) != len(O["out"]) + len(O["ev"]) or dif:
+        err.append("موجّه Python يخالف موجّه JS في %d حالة (أولها رقم %s) %s" % (len(dif), dif[:1], pr.stderr[:200]))
     from collections import Counter
     c = Counter(O["ev"])
     print("توزيع أسئلة التقييم (%d) على الخبراء: %s" % (len(O["ev"]), "، ".join("%s %d" % (k, v) for k, v in c.most_common())))

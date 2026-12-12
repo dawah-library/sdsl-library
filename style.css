@@ -3025,3 +3025,4 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .xpcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 20px}.xpcols ol,.xpcols ul{line-height:1.9}
 .xpchips{display:flex;flex-wrap:wrap;gap:6px}.xpp{display:flex;flex-wrap:wrap;gap:6px 22px;padding-inline-start:20px}
 .xpb{display:inline-block;font-size:.82rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:6px;text-decoration:none}
+.shb-dr{padding:10px 0;border-top:1px solid var(--line);line-height:1.8}#xpdisp ul{line-height:1.9;padding-inline-start:20px}

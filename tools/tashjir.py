@@ -67,7 +67,18 @@ def gemini(prompt, schema_hint=""):
     يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي.
     وضع الاستعادة GEMINI_SINGLE=1 (63170100): مفتاح واحد ونموذج واحد ومحاولة واحدة عبر حارس gemguard — سقف يومي مشترك
     (tools/aigw-state/gemini-cap.json) وتباعد إلزامي، وعند 429/403 أو بلوغ السقف تنتهي الجولة (None) بلا إعادة ولا تدوير ولا بديل."""
+    if os.environ.get("AIGW_PRIMARY") == "1":  # المحرك المجاني أولًا (موزع الخبراء والموسوعات والبداية): لا يُمس Gemini إلا إن أُذن به بعده
+        r = aigw_fallback(prompt)
+        if r is not None or os.environ.get("AIGW_THEN_GEMINI") != "1":
+            return r
     if os.environ.get("GEMINI_SINGLE") == "1":
+        r = _gemini_single(prompt)
+        return r if r is not None else aigw_fallback(prompt)  # aigw_fallback لا يعمل إلا بـ AIGW_FALLBACK=1
+    return _gemini_pool(prompt)
+
+
+def _gemini_single(prompt):
+    if True:
         import gemguard as gg
         key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not key:
@@ -94,6 +105,9 @@ def gemini(prompt, schema_hint=""):
             if g is not None: gg.after(g)
             print("  حارس Gemini: خطأ", str(e)[:120], flush=True)
             return None
+
+
+def _gemini_pool(prompt):
     for rnd in range(8):
         for k in POOL.order(EXH):
             if not POOL.ready(k): continue
@@ -143,7 +157,7 @@ GHM_MODELS = [m for m in os.environ.get("GHM_MODELS", "openai/gpt-4.1,openai/gpt
 GHM_EXH = set()
 
 
-AIGW_FB = os.environ.get("AIGW_FALLBACK", "0") == "1"  # اختياري لكل مهمة؛ مغلق افتراضيًا (mawsua وغيرها لا تتأثر)
+AIGW_FB = os.environ.get("AIGW_FALLBACK", "0") == "1" or os.environ.get("AIGW_PRIMARY") == "1"  # اختياري لكل مهمة؛ مغلق افتراضيًا
 AIGW_STAT = {"ok": 0, "bad": 0}
 
 
@@ -158,12 +172,19 @@ def aigw_fallback(prompt):
         return None
     if getattr(aigw, "STOP", False):
         return None
-    p = prompt if len(prompt) <= 24000 else prompt[:23000] + "\n…"
-    out, prov, model = aigw.call("general", "أنت مساعد دقيق. أخرج JSON صالحًا فقط بلا شرح ولا أسوار شيفرة.", p, max_tokens=6000)
+    # الطويل يُختصر من وسطه (المصادر) لا من آخره: صيغة الإخراج والشروط في ذيل الطلب
+    lim = int(os.environ.get("AIGW_MAX_CHARS", "24000"))
+    p = prompt if len(prompt) <= lim else prompt[:lim - 7000] + "\n…\n" + prompt[-6500:]
+    # تعليمات الخبير نفسها (data/experts.json) لا تعليمات عامة: الهوية المنهجية ومنهج الخبير وقائمة فحصه
+    xs = ((_sysi().get("systemInstruction") or {}).get("parts") or [{}])[0].get("text") or ""
+    sysm = (xs + "\n\n" if xs else "") + "أخرج JSON صالحًا فقط بلا شرح ولا أسوار شيفرة."
+    out, prov, model = aigw.call(os.environ.get("AIGW_TASK", "general"), sysm, p, max_tokens=int(os.environ.get("AIGW_MAX_TOKENS", "6000")))
     if not out:
         return None
     try:
-        r = json.loads(re.sub(r"^```json|```$", "", out.strip()))
+        t = re.sub(r"^```(?:json)?|```$", "", re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()).strip()
+        if not t.startswith(("{", "[")) and "{" in t: t = t[t.index("{"):t.rindex("}") + 1]
+        r = json.loads(t)
     except ValueError:
         AIGW_STAT["bad"] += 1
         return None

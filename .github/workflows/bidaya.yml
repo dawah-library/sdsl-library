@@ -40,6 +40,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: الصياغة
         env:
+          # المحرك المجاني أولًا (طلب المدير، ١٢ ديسمبر: تكميل المرحلة الكبرى دون مساس بحصة Gemini)، بتعليمات خبير المناهج mumanhij؛
+          # وGemini بعده بحصة الطلائع وحدها في gemini-budget (صفر حاليًّا) فلا يُمس نصيب التدقيق والتحويل وشرح السنة
+          AIGW_PRIMARY: "1"
+          AIGW_THEN_GEMINI: "1"
+          AIGW_MAX_CHARS: "26000"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -61,7 +69,7 @@ jobs:
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
           BD_MAX: ${{ github.event.inputs.max || '8' }}
-          BD_MINUTES: "45"
+          BD_MINUTES: "50"
           ONLY: ${{ github.event.inputs.only }}
         run: |
           if [ -n "$ONLY" ]; then python3 tools/bidaya.py --only "$ONLY"; else python3 tools/bidaya.py; fi
