@@ -716,7 +716,9 @@ def build(e, tree, todo, boost=None, why="", P=None):
         S = P["flat"](fq)
         qs = []
         for q in r.get("q") or []:
-            c = q.get("c") if isinstance(q, dict) else None; t = ((q or {}).get("t") or "").strip(" «»\"") if isinstance(q, dict) else ""
+            c = q.get("c") if isinstance(q, dict) else None
+            if not isinstance(c, (str, int)): c = None  # رد النموذج قد يجعل الرمز قائمة؛ لا يصلح مفتاحًا
+            t = ((q or {}).get("t") or "").strip(" «»\"") if isinstance(q, dict) else ""
             if c in tags and t and M.nz(t) in tags[c][6]: qs.append({"t": t, "c": c}); used.add(c)
         if not P["accept"](fq, S):
             if not m.get("e"): m["skip"] = "لم تُعزَ الفقرات"
