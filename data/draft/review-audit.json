@@ -30,6 +30,16 @@
    "tf_flag": 7,
    "tf_fail": 11,
    "tf_rejected_quote": 1
+  },
+  {
+   "at": "2026-12-12",
+   "tr_ok": 18,
+   "tr_flag": 2,
+   "tr_fail": 20,
+   "tf_checked": 0,
+   "tf_flag": 0,
+   "tf_fail": 12,
+   "tf_rejected_quote": 0
   }
  ],
  "queue": [
@@ -266,6 +276,24 @@
    "why": "خطأ سماعي، والصواب: صلاة إمام ومأموم (أو صلاة إمام ومأمومين).",
    "by": "groq",
    "at": "2026-12-05"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "وإلى ذلك الحين تستطيع الاستماع إلى أي كتاب بصوت جهازك: افتح الكتاب ثم «أدوات القراءة",
+   "en": "Until then you can listen to any book with your device’s voice: open the book, then “Reading tools",
+   "why": "Incomplete sentence and missing closing quote in English; 'device's voice' is unnatural for TTS context.",
+   "by": "groq",
+   "at": "2026-12-12"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "تشجير الكتب",
+   "en": "Book Mind Maps",
+   "why": "تشجير الكتب تعني عادةً 'Book Genealogy' أو 'Book Tree' (شجرة العائلة/التراتبية)، بينما 'Mind Maps' تعني خرائط ذهنية وهي مفهوم مختلف تماماً.",
+   "by": "groq",
+   "at": "2026-12-12"
   }
  ]
 }
