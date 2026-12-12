@@ -79,7 +79,7 @@ def base_usage():
             # الطلبات الشبكية فقط: المحجوب محليًا (budget_blocked/skipped429/skipped_day) لم يغادر الجهاز فلا يُحتسب استهلاكًا.
             # كان يُجمع حقل total كله فيتضخم العدّاد بالمحجوب نفسه (١٢ ديسمبر: ٦٧٦ محسوبًا مقابل ٣٨ طلبًا حقيقيًّا) فيُغلق اليوم بعد أول حجب.
             bms = r.get("by_model_status")
-            n = sum(v for k, v in bms.items() if k.rpartition("|")[2] not in LOCAL) if isinstance(bms, dict) else int(r.get("total", 0) or 0)
+            n = sum(v for k, v in bms.items() if k.rpartition("|")[2] not in LOCAL and not k.startswith("other|")) if isinstance(bms, dict) else int(r.get("total", 0) or 0)  # other = طلبات غير توليد (الملفات)
             out[t] = out.get(t, 0) + n
             for k, v in (r.get("by_key") or {}).items():
                 i, _, code = k.split("|")[0], 0, k.split("|")[-1]
