@@ -35,109 +35,130 @@
  },
  "tts": {},
  "models": [],
- "at": "2026-12-12T09:16Z",
+ "at": "2026-12-12T21:35Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p1"
   },
   {
    "name": "GEMINI_API_KEY_2",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p2"
   },
   {
    "name": "GEMINI_API_KEY_3",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p3"
   },
   {
    "name": "GEMINI_API_KEY_4",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p1"
   },
   {
    "name": "GEMINI_API_KEY_5",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_7",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_8",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_9",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_10",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_11",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_12",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_13",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_15",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "budget_blocked",
-   "type": "AQ"
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
   }
  ],
- "working": 0,
- "untested_budget": 20
+ "working": 20,
+ "untested_budget": 0,
+ "projects": 5
 }

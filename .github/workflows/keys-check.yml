@@ -37,10 +37,11 @@ jobs:
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
+          KC_PDEBUG: "0"  # 1 يطبع تفاصيل تجميع المفاتيح بمشروعاتها في السجل
           GBUDGET: "0"  # فحص صحة المفاتيح (٢٠ طلبًا خفيفًا) خارج سقف الميزانية، وإلا ظهرت كلها budget_blocked «غير مختبرة» (١٢ ديسمبر ٢٠٢٦)
         run: python3 tools/keys-check.py
       - name: حفظ الحالة
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/keys-status.json
+          git add data/keys-status.json; [ -f data/gemini-projects.json ] && git add data/gemini-projects.json || true
           git diff --cached --quiet || { git commit -m "حالة مفاتيح Gemini"; ok=; for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "::error::فشل دفع keys-status.json بعد ثلاث محاولات"; exit 1; }; }

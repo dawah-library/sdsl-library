@@ -113,10 +113,55 @@ def _keys0(role="bulk"):
     return _rot(body)
 
 
+_PG = None
+
+
+def groups():
+    """مشروع Google لكل مفتاح {قيمة المفتاح: وسم المشروع} من data/gemini-projects.json (يكتبها فحص المفاتيح اليومي آليًّا).
+    المفتاح المجهول لا يظهر فيُعامل مشروعًا منفردًا."""
+    global _PG
+    if _PG is None:
+        _PG = {}
+        try:
+            import json as _json
+            m = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini-projects.json"), encoding="utf-8")).get("keys") or {}
+            for i, (n, v) in enumerate(_all()):
+                if m.get(str(i + 1)): _PG[v] = m[str(i + 1)]
+        except Exception:
+            pass
+    return _PG
+
+
+def _spread(ks):
+    """توزيع متوازن على المشروعات (١٢ ديسمبر ٢٠٢٦): الحصة لكل مشروع، وكانت ثمانية مفاتيح متتالية من مشروع واحد
+    فيُستنفد مشروع بينما غيره خامل. يُعاد الترتيب دورًا على المشروعات (مفتاح من كل مشروع ثم التالي) مع حفظ الترتيب داخل كل مشروع.
+    GKEYS_SPREAD=0 يلغيه."""
+    if len(ks) < 3 or os.environ.get("GKEYS_SPREAD", "1") == "0": return ks
+    g = groups()
+    if not g: return ks
+    b = {}
+    for k in ks: b.setdefault(g.get(k, "k:" + k[-6:]), []).append(k)
+    out, q = [], list(b.values())
+    while q:
+        for lst in q: out.append(lst.pop(0))
+        q = [l for l in q if l]
+    return out
+
+
 def keys(role="bulk"):
     """المفاتيح بعد توجيه المالك (data/gemini-routing.json، من صفحة الإدارة) والمفاتيح المنهكة اليوم:
     الموقوف يُستبعد؛ المعيَّن لمهمة أخرى يُستبعد من هذه المهمة؛ المعيَّن لهذه المهمة يُقدَّم؛ المنهك اليوم يُؤخَّر (لا يُحذف)."""
     ks = _keys0(role)
+    # الخريطة معروفة (data/gemini-projects.json): الحجز بالمفاتيح لا معنى له لأن مفاتيح المشروع الواحد تتقاسم حصة واحدة، وكان يحجب مشروعات كاملة
+    # عن بعض المهام (خدمات الكتب لا تصل إلى أكبر مشروع مثلًا). فتصل كل مهمة إلى كل المشروعات موزعةً بالتساوي، وتُضبط الأولوية بحصص
+    # الميزانية (gbudget) لا بالمفاتيح (طلب المدير ١٢ ديسمبر ٢٠٢٦: الحصص كاملة بأقصى طاقة وتوزيع متوازن). GKEYS_ROLES=1 يعيد الحجز القديم.
+    pmode = role != "dev" and bool(groups()) and os.environ.get("GKEYS_ROLES", "0") != "1"
+    if pmode:
+        ks = [v for _, v in _all()]
+        try: _site = int(os.environ.get("SITE_KEYS", "0") or 0)
+        except ValueError: _site = 0
+        if _site and len(ks) > 5: ks = ks[_site:]
+        ks = _rot(ks)
     try:
         import gbudget
         rt = gbudget.routing(); kmap = rt.get("keys") or {}
@@ -136,12 +181,12 @@ def keys(role="bulk"):
         try: nres = int(os.environ.get("PRIO_KEYS", "3") or 0)
         except ValueError: nres = 3
         prio = task in (gbudget._j(gbudget.POLICY, {}).get("priority_tasks") or [])
-        if nres > 0 and len(rest) >= 8:
+        if nres > 0 and len(rest) >= 8 and not pmode:
             tail = rest[-nres:]
             rest = (tail + [k for k in rest if k not in tail]) if prio else rest[:-nres]
-        return rest or ks
+        return _spread(rest or ks)
     except Exception:
-        return ks
+        return _spread(ks)
 
 
 class Pool:
@@ -232,26 +277,58 @@ def _install_usage_counter():
     RP = float(os.environ.get("BREAKER_RUN_PCT", "60")); RM = float(os.environ.get("BREAKER_RUN_MIN", "15")) * 60
     on = os.environ.get("BREAKER", "1") != "0" and "ocr-pdf" not in (sys.argv[0] if sys.argv else "")
     COOL = float(os.environ.get("BREAKER_MIN", "10")) * 60
-    # نفاد يومي مشترك (دراسة ١٢ ديسمبر ٢٠٢٦): الحصة لكل مشروع Google لا لكل مفتاح، وكانت سلسلة البدائل تجرّب النموذج المنفد
-    # على كل مفتاح فتُرفض ستة نماذج كبيرة قبل كل نجاح بالخفيف (~١٢٠٠ رفض متطابق لكل نموذج يوميًّا). فإذا رُفض نموذج برفض يومي (PerDay)
-    # على GKEYS_DAY_SPREAD مفاتيح مختلفة (الافتراضي ٣) في هذا التشغيل، يُعامل منفدًا على كل المفاتيح بقية التشغيل: يُرد محليًا 429 يومي
-    # بلا شبكة، فتنتقل الأدوات إلى بديلها فورًا. GKEYS_DAY_SPREAD=0 يلغيه.
-    dayx = {}
+    # نفاد يومي على مستوى المشروع (دراسة ١٢ ديسمبر ٢٠٢٦): الحصة اليومية لكل مشروع Google ولكل نموذج، والمفاتيح العشرون في بضعة مشروعات،
+    # وكانت سلسلة البدائل تجرّب النموذج المنفد على كل مفتاح (~١٢٠٠ رفض متطابق لكل نموذج يوميًّا). فإذا رُفض نموذج برفض يومي (PerDay)
+    # على مفتاح، عُدّ منفدًا على كل مفاتيح مشروعه (من data/gemini-projects.json) حتى تجدد الحصة، ويُرد محليًا 429 يومي بلا شبكة
+    # فتنتقل الأدوات إلى بديلها أو إلى مفتاح من مشروع آخر فورًا. ويُحفظ النفاد في سجل التشغيل (dayx) فتبدأ به التشغيلات التالية في يوم الحصة نفسه.
+    # المفتاح المجهول مشروعه: يُعامل منفردًا، ويُعمَّم النفاد على المجاهيل بعد GKEYS_DAY_SPREAD مفاتيح (الافتراضي ٣). GKEYS_DAY_SPREAD=0 يلغي التعميم.
     try: DAYN = int(os.environ.get("GKEYS_DAY_SPREAD", "3") or 0)
     except ValueError: DAYN = 3
     import re as _re
     _DAYRE = _re.compile(r"PerDay|per day", _re.I)
+    PG = groups()
+
+    def _last_reset():  # تتجدد الحصة منتصف الليل بتوقيت المحيط الهادئ
+        try:
+            from zoneinfo import ZoneInfo; import datetime as _dt
+            n = _dt.datetime.now(ZoneInfo("America/Los_Angeles"))
+            return n.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        except Exception:
+            t = time.time(); return t - ((t - 8 * 3600) % 86400)
+
+    dayx = {}
+    if os.environ.get("GKEYS_DAY_CARRY", "1") != "0":
+        try:
+            import glob as _g
+            lr = _last_reset(); dd = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "usage")
+            for d in {time.strftime("%Y%m%d", time.gmtime(lr)), time.strftime("%Y%m%d", time.gmtime())}:
+                for f in _g.glob(os.path.join(dd, d + "*.json")):
+                    try: r0 = json.load(open(f, encoding="utf-8"))
+                    except Exception: continue
+                    if float(r0.get("dts", 0) or 0) < lr: continue
+                    for m0, gs in (r0.get("dayx") or {}).items(): dayx.setdefault(m0, set()).update(gs)
+        except Exception:
+            pass
 
     def _mk(req):
+        """(النموذج، وسم المشروع، معروف؟) لطلب generateContent."""
         try:
             u = req.full_url if hasattr(req, "full_url") else str(req)
-            if "generativelanguage.googleapis.com" not in u or ":generateContent" not in u: return None, None
+            if "generativelanguage.googleapis.com" not in u or ":generateContent" not in u: return None, None, False
             kk = ""
             if hasattr(req, "headers"): kk = req.headers.get("X-goog-api-key") or req.headers.get("x-goog-api-key") or ""
             if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
-            return u.split("/models/")[-1].split(":")[0], _h.sha1(kk.encode()).hexdigest()[:8]
+            m = u.split("/models/")[-1].split(":")[0]
+            if kk in PG: return m, PG[kk], True
+            return m, "k" + _h.sha1(kk.encode()).hexdigest()[:8], False
         except Exception:
-            return None, None
+            return None, None, False
+
+    def _dayblocked(m, g, known):
+        ex = dayx.get(m)
+        if not ex: return False
+        if g in ex: return True
+        return (not known) and DAYN > 0 and sum(1 for x in ex if x.startswith("k")) >= DAYN
 
     def _bk(req):
         try:
@@ -273,6 +350,11 @@ def _install_usage_counter():
             return None
 
     def wrapped(req, *a, **kw):
+        # النفاد اليومي المعروف أولًا: لا يمر بالميزانية ولا الشبكة
+        dm, dk, dknown = _mk(req)
+        if dm and _dayblocked(dm, dk, dknown):
+            _count(req, "skipped_day")
+            raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "model day quota exhausted", {}, io.BytesIO(('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"local: %s quota exhausted PerDay for project %s (shared project quota)"}}' % (dm, dk)).encode()))
         # ميزانية Gemini المركزية (72210152): حظر/قاطع طوارئ/حصة لكل مهمة قبل أي طلب generateContent؛ المنع 403 فتنهي المحوّلات جولتها سريعًا
         gb = None
         try:
@@ -285,10 +367,6 @@ def _install_usage_counter():
                     raise urllib.error.HTTPError(u_, 403, "gemini budget", {}, io.BytesIO(('{"error":{"code":403,"status":"PERMISSION_DENIED","message":"gemini budget: %s"}}' % be).encode()))
         except urllib.error.HTTPError: raise
         except Exception: gb = None
-        dm, dk = _mk(req) if DAYN > 0 else (None, None)
-        if dm and len(dayx.get(dm, ())) >= DAYN and dk not in dayx[dm]:
-            _count(req, "skipped_day")
-            raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "model day quota exhausted", {}, io.BytesIO(('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"local: %s exhausted PerDay on %d keys (shared project quota)"}}' % (dm, len(dayx[dm]))).encode()))
         bk = _bk(req) if on else None
         rb = bk or _bk_any(req)
         if rb and time.time() < trip[0]:
@@ -340,7 +418,8 @@ def _install_usage_counter():
             wf = os.environ.get("GITHUB_WORKFLOW", "local")
             tot = sum(stats.values()); ok = sum(v for k, v in stats.items() if k.endswith("|200"))
             rec = {"workflow": wf, "run": os.environ.get("GITHUB_RUN_ID", ""), "at": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()),
-                   "total": tot, "ok": ok, "by_model_status": stats, "by_key": kstats}
+                   "total": tot, "ok": ok, "by_model_status": stats, "by_key": kstats,
+                   "dts": time.time(), "dayx": {m: sorted(g) for m, g in dayx.items()}}
             try:
                 import gbudget as _g; rec["task"] = _g.task_of()
             except Exception: pass
