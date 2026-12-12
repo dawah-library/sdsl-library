@@ -190,7 +190,39 @@ def aigw_fallback(prompt):
         return None
     AIGW_STAT["ok"] += 1
     print("  بديل aigw:", prov, model, flush=True)
+    if os.environ.get("AIGW_CRITIC") == "1" and isinstance(r, dict):
+        r = _critic(p, r, prov)
     return r
+
+
+CRITIC_LAST = []  # ملاحظات الناقد على آخر مسودة (يضيفها المستدعي إلى تنبيهات المراجعة)
+
+
+def _critic(prompt, draft, prov):
+    """مرحلة «الناقد» من خط الخبير (draft ← critic ← verify ← approve): مزوّد مختلف عن كاتب المسودة يراجعها بقائمة فحص الخبير
+    والهوية المنهجية على المادة نفسها، ويعيدها مصححة بالصيغة نفسها. لا يُقبل التصحيح إلا إن حفظ مفاتيح المسودة؛ وتبقى بوابات التحقق
+    في المستدعي (الاقتباس الحرفي والعزو والآيات) تسري على الناتج كما هي."""
+    del CRITIC_LAST[:]
+    try:
+        import aigw, experts as _ex
+        xid = _ex.expert_for_tool()
+        if not xid: return draft
+        sysm = _ex.critic(xid) + "\nأخرج JSON وحده: {\"fixed\": المسودة المصححة بالمفاتيح نفسها, \"notes\": [\"ما صححته وسببه\"]}"
+        mat = prompt if len(prompt) <= 14000 else prompt[:8000] + "\n…\n" + prompt[-5000:]
+        out, p2, m2 = aigw.call("review", sysm, "المادة والطلب الأصلي:\n" + mat + "\n\nالمسودة:\n" + json.dumps(draft, ensure_ascii=False)[:12000], max_tokens=6000, exclude=(prov,))
+        if not out: return draft
+        t = re.sub(r"^```(?:json)?|```$", "", re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()).strip()
+        if not t.startswith("{") and "{" in t: t = t[t.index("{"):t.rindex("}") + 1]
+        j = json.loads(t); fx = j.get("fixed")
+        notes = [str(x)[:200] for x in (j.get("notes") or []) if x][:8]
+        if isinstance(fx, dict) and len(set(fx) & set(draft)) >= .8 * len(draft):
+            CRITIC_LAST.extend("الناقد (%s): %s" % (p2, n) for n in notes); AIGW_STAT["critic"] = AIGW_STAT.get("critic", 0) + 1
+            print("  الناقد:", p2, m2, "—", len(notes), "ملاحظة", flush=True)
+            return {**draft, **fx}
+        CRITIC_LAST.append("الناقد (%s): رد بصيغة مخالفة فبقيت المسودة كما هي" % p2)
+    except Exception as e:
+        print("  الناقد: تعذر", str(e)[:100], flush=True)
+    return draft
 
 
 def ghm(prompt):

@@ -135,7 +135,18 @@ def extract(L):
         elif "hadith" in s: pack += hadith(s["hadith"])
         elif "b" in s: pack += search_books(s["b"], s.get("q") or [L["t"]])
         elif "art" in s: pack += search_arts(s["art"])
+        elif "bp" in s: pack += book_pages(*s["bp"])
     return pack
+
+def book_pages(bid, p0, p1, cap=26000):
+    """نص الكتاب المعتمد نفسه (المستوى الثاني) صفحة صفحة بمرجعها؛ فارغ قبل اكتمال تحويله إلى نص."""
+    pages = book(bid).get("pages") or []; out, n = [], 0
+    for i in range(p0 - 1, min(p1, len(pages))):
+        t = plain(pages[i])
+        if len(t) < 40: continue
+        out.append({"ref": "%s:%d" % (bid, i + 1), "src": label(bid, i), "text": t}); n += len(t)
+        if n > cap: break
+    return out
 
 STYLE = {"aqida": "درس عقيدة على منهج أهل السنة والجماعة كما في «المنة شرح اعتقاد أهل السنة»: تعريف المسألة، وأدلتها من الكتاب والسنة، وأقوال السلف، والرد المختصر على المخالف، وأثر المسألة في السلوك.",
          "tafsir": "درس تفسير وتدبر: معاني المفردات، والمعنى الإجمالي للآيات مقطعًا مقطعًا، وهدايات الآيات وما يستفيده الشاب منها في حياته.",
@@ -183,6 +194,10 @@ PROMPT = """أنت معدّ مناهج تربوية علمية على منهج �
  "qs": [{{"k": "tf", "q": "عبارة", "a": true, "w": "التعليل [[مرجع]]"}}, {{"k": "mcq", "q": "سؤال", "o": ["أ", "ب", "ج", "د"], "a": 0, "w": "…"}}, {{"k": "open", "q": "سؤال مقالي", "a": "عناصر الإجابة"}}]}}
 اكتب ٣–٦ مقاطع في «sharh»، و٤–٨ فوائد، و٦–٨ أسئلة متنوعة."""
 
+OFFSTYLE = ("هذا الدرس من الكتاب المعتمد نفسه («البداية لمن سلك طريق الهداية» المستوى الثاني للشيخ مصطفى دياب)، والنصوص أدناه صفحاته. "
+            "لا تُعد كتابة الدرس ولا تخالفه ولا تزد عليه حكمًا: أعدّ عليه بطاقة مذاكرة للطالب — تمهيد، وأهداف، وأهم نصوصه حرفيًّا، "
+            "وتلخيص مقاطعه في «sharh» بعبارة الكتاب ما أمكن معزوًّا إلى صفحاته، وفوائده، ونشاط تطبيقي، وأسئلة مراجعة من مضمونه.")
+
 QN = None
 def qnorm():
     global QN
@@ -221,7 +236,23 @@ def official():
         if b.get("type") == "article" or not t.startswith("البدايه") or "النهايه" in t: continue  # لا «البداية والنهاية» لابن كثير
         if "الهدايه" in t or b.get("authorId") == "w5" or "سلك" in t: out.append(b)
     return sorted(out, key=lambda b: (b.get("set") or b["id"], b.get("vol") or 0))
+L2P = os.path.join(D, "level2.json")
+def level2():
+    """فهرس المستوى الثاني (data/bidaya/level2.json) مع معرّف كتابه في الكتالوج (المجموعة sbidaya والجزء ٢)، أو None قبل رفعه."""
+    if not os.path.exists(L2P): return None
+    o = J(L2P); bk = o.get("book") or {}
+    b = next((x for x in cat()["b"].values() if (x.get("set") == bk.get("set") and int(x.get("vol") or 0) == bk.get("vol")) or x["id"] == bk.get("req")), None)
+    return dict(o, bid=b["id"], hidden=bool(b.get("hidden")), text=bool([p for p in (book(b["id"]).get("pages") or [])[10:40] if len(plain(p)) > 200])) if b else None
+def l2_lessons():
+    """دروس المستوى الثاني بصيغة دروس الخطة: مصدرها صفحات الكتاب نفسه."""
+    o = level2()
+    if not o: return []
+    return [{"id": x["id"], "u": x["u"], "t": x["t"], "bab": x["bab"], "off": 1, "src": [{"bp": [o["bid"], x["p"], x["q"]]}]} for x in o["lessons"]]
+
 def off_lessons(books):
+    o = level2()
+    if o:  # الفهرس المحقق من الكتاب نفسه مقدَّم على فهرس التحويل الآلي وعلى التمارين
+        return [{"b": o["bid"], "p": x["p"], "l": x["t"], "v": 2, "id": x["id"], "u": x["u"], "bab": x["bab"], "h": 0 if (o["text"] and not o["hidden"]) else 1} for x in o["lessons"]]
     ids = {b["id"] for b in books}; L, seen = [], set()
     try: ex = J(os.path.join(ROOT, "data", "tala-ex.json"))["items"]
     except Exception: ex = []
@@ -238,16 +269,22 @@ def merge(plan):
         if os.path.exists(mp): os.remove(mp)
         return {}
     OL = off_lessons(books); dup = {}
+    HON = toks("رضي الله عنه عنها عنهم رحمه عليه السلام عليهما سورة سورتا الإيمان")
     for pt in plan["parts"]:
         for L in pt["lessons"]:
-            a = toks(L["t"]); best = (0, None)
-            for o in OL:
-                b_ = toks(o["l"] or ""); sc = len(a & b_) / max(1, min(len(a), len(b_))) if a and b_ else 0
-                sura = next((s_.get("ayat") for s_ in L["src"] if "ayat" in s_), None)
-                if sura:  # درس تفسير: السورة نفسها في الكتاب الرسمي
-                    nm = norm(quran()["suras"][sura[0] - 1].get("name", "")).replace("سوره", "").strip()
-                    if nm and nm in norm(o["l"] or ""): sc = max(sc, .9)
-                if sc > best[0]: best = (sc, o)
+            sura = next((s_.get("ayat") for s_ in L["src"] if "ayat" in s_), None)
+            best = (0, None)
+            if sura:  # درس تفسير: السورة نفسها باسمها كاملًا في وحدات التفسير من الكتاب المعتمد
+                nm = norm(quran()["suras"][sura[0] - 1].get("name", "")).replace("سوره", "").strip()
+                for o in OL:
+                    if o.get("u", "tafsir") == "tafsir" and nm and re.search(r"(^|\s)" + re.escape(nm) + r"(\s|$)", norm(o["l"] or "")): best = (1.0, o); break
+            else:
+                a = toks(L["t"]) - HON
+                for o in OL:
+                    if o.get("u") and o["u"] != L["u"] and not (o["u"] == "alam" and L["u"] in ("alam", "adab")): continue
+                    b_ = toks(o["l"] or "") - HON; k = len(a & b_)
+                    sc = k / max(1, len(a)) if k >= min(2, len(a)) else 0  # ما يغطيه الكتاب من عنوان الدرس المولَّد
+                    if sc > best[0]: best = (sc, o)
             if best[0] >= .6: dup[L["id"]] = dict(best[1], score=round(best[0], 2))
     W(mp, {"note": "دروس «البداية» المولَّدة التي يغطيها الكتاب الرسمي (tools/bidaya.py --merge)؛ لا تُصاغ، وصفحتها تحيل إلى الرسمي، والمصوغ منها قبلُ يبقى «إثراء»",
            "at": time.strftime("%Y-%m-%d"), "books": [b["id"] for b in books], "official": OL, "dup": dup})
@@ -293,6 +330,12 @@ def main():
     mx = int(args[args.index("--max") + 1]) if "--max" in args else int(os.environ.get("BD_MAX", "6"))
     LS = [(pi, pt, L) for pi, pt in enumerate(plan["parts"]) for L in pt["lessons"] if not only or L["id"] == only]
     LS.sort(key=lambda x: not x[1].get("prio"))  # الأجزاء المقدَّمة بطلب المدير (prio) تُصاغ أولًا
+    # المستوى الثاني من الكتاب المعتمد أولًا (طلب المدير، ١٢ ديسمبر): بطاقة لكل وحدة من نص الكتاب نفسه بعد تحويله
+    L2 = level2(); P2 = {"t": "المستوى الثاني من «البداية» (الكتاب المعتمد)", "age": "١٥–١٨ سنة"}
+    if L2 and L2["text"]:
+        LS = [(-1, P2, L) for L in l2_lessons() if not only or L["id"] == only] + LS
+    elif L2:
+        print("المستوى الثاني مسجَّل (%s) ولم يكتمل تحويله إلى نص بعد؛ تُعدّ بطاقاته بعد التحويل" % L2["bid"])
     idxp = os.path.join(D, "index.json"); idx = J(idxp) if os.path.exists(idxp) else {"lessons": {}}
     made, rep, t0 = 0, [], time.time()
     for pi, pt, L in LS:
@@ -311,14 +354,14 @@ def main():
         if not pack: rep.append("- %s: لا مصادر؛ تُراجع كلمات البحث في الخطة" % L["id"]); continue
         import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "tala")  # حصة الأداة من المفاتيح
         import tashjir as T  # مفاتيح خدمات الكتب وبدائل النماذج
-        prompt = PROMPT.format(fard=fard_block(L["id"]), t=L["t"], u=plan["units"][L["u"]][0], style=STYLE.get(L["u"], STYLE["adab"]), part=pt["t"], age=pt["age"],
+        prompt = PROMPT.format(fard=fard_block(L["id"]), t=L["t"], u=plan["units"][L["u"]][0], style=(OFFSTYLE + " " if L.get("off") else "") + STYLE.get(L["u"], STYLE["adab"]), part=pt["t"], age=pt["age"],
                                src="\n\n".join("[[%s]] (%s)\n%s" % (p["ref"], p["src"], p["text"]) for p in pack)[:60000])
         out = T.gemini(prompt)
         if out is None: rep.append("- تعذر الوصول إلى النموذج (حصة)؛ يُستكمل في الجولة التالية"); break
         if not isinstance(out, dict) or not out.get("sharh"): rep.append("- %s: رد غير صالح" % L["id"]); continue
-        out, warn = check(out, pack)
+        out, warn = check(out, pack); warn += list(getattr(T, "CRITIC_LAST", []))  # ملاحظات الناقد تُعرض في المسودة للمراجعة
         if not fard_of(L["id"]): out.pop("fard", None)  # لا يوصف بـ«ما لا يسعك جهله» إلا درس في خريطة فرض العين
-        rec = {"id": L["id"], "t": L["t"], "u": L["u"], "part": pi + 1, "src": [{"ref": p["ref"], "src": p["src"]} for p in pack], **out,
+        rec = {"id": L["id"], "t": L["t"], "u": L["u"], "part": pi + 1, **({"off": 1, "bab": L.get("bab", "")} if L.get("off") else {}), "src": [{"ref": p["ref"], "src": p["src"]} for p in pack], **out,
                "fardi": [x["id"] for x in fard_of(L["id"])], "warn": warn, "st": "draft", "at": time.strftime("%Y-%m-%d")}
         W(lp, rec); idx["lessons"][L["id"]] = {"st": "draft", "at": rec["at"], "w": len(warn), "na": (out.get("nashat") or "")[:400], "oq": next((x.get("q") for x in out.get("qs") or [] if x.get("k") == "open"), "")[:300]}; made += 1
         rep.append("- %s «%s»: %d مقاطع، %d سؤالًا%s" % (L["id"], L["t"], len(out.get("sharh") or []), len(out.get("qs") or []), "، %d تنبيهًا" % len(warn) if warn else ""))

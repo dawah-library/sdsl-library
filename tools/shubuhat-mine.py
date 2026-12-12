@@ -26,7 +26,7 @@ def W(p, o):
 
 DIAC = re.compile(r"[ً-ْٰـ]")
 def norm(s):
-    s = DIAC.sub("", str(s or "")); s = re.sub(r"[أإآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
+    s = re.sub(r"[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", DIAC.sub("", str(s or ""))); s = re.sub(r"[أإآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
     return re.sub(r"\s+", " ", re.sub(r"[^ء-ي0-9 ]", " ", s)).strip()
 def plain(s): return re.sub(r"[ \t]+", " ", re.sub(r"<[^>]+>|^#+\s*|@@\s*|\[\^?\d+\]", "", str(s or ""), flags=re.M)).strip()
 
@@ -90,6 +90,25 @@ STRONG = re.compile(r"شبه|يزعم|زعم|يشغب|يتهم|يعترض|اعت
 def relevant(claim):
     # إشكالات الشروح («فإن قيل» في معنى حديث) ليست شبهات: لا بد من صيغة شبهة صريحة وموضوع من موضوعات القسم
     return bool(STRONG.search(claim)) and bool(TOPIC.search(norm(claim)))
+
+# الركنان المعمول بهما في القسم (data/shubuhat.json corners؛ توجيه المدير ١٢ ديسمبر ٢٠٢٦):
+#   dawah: شبهات حول كيان الدعوة السلفية ورموزها ومواقفها (الدعوة وحزب النور ومشايخها ومواقفها السياسية والعلمية)
+#   islam: شبهات تتعلق بالإسلام والسنة والشريعة والصحابة ومنهج السلف والفرق (ولو ذُكرت «السلفية» منهجًا عامًّا)
+def _wpat(w):
+    """كلمة/عبارة كاملة مع سوابقها (و، ف، ب، ك، ل، لل) لا جزءًا من كلمة أخرى (فلا تطابق «المقدم» «المقدمة»)."""
+    w = norm(w); core = w[2:] if w.startswith("ال") else w; pre = r"(?:[وف]?(?:[بك]?ال|لل))" if w.startswith("ال") else r"[وفبكل]{0,2}"
+    return r"(?:^|\s)" + pre + re.escape(core) + r"(?=\s|$)"
+DAWAH_RX = re.compile("|".join(_wpat(w) for w in (
+    "الدعوة السلفية|الدعوه السلفيه|دعوتنا|حزب النور|ابناء الدعوة|مشايخ الدعوة|شيوخ الدعوة|رموز الدعوة|الشيخ ياسر|برهامي|المقدم|حطيبة|"
+    "عبد المنعم الشحات|الشحات|سعيد عبد العظيم|أحمد فريد|احمد فريد|أبو إدريس|ابو ادريس|محمد إسماعيل|نائب رئيس الدعوة|موقع أنا السلفي|انا السلفي|"
+    "صوت السلف|المدرسة السلفية بالإسكندرية|سلفيو الإسكندرية|سلفيي الاسكندرية|30 يونيو|٣٠ يونيو|رابعة|الانتخابات|الترشح|البرلمان|الدستور|"
+    "المادة الثانية|مرسي|السيسي|الإخوان|الاخوان|المشاركة السياسية").split("|")))
+CORNER_HINT = ("dawah: شبهة حول كيان الدعوة السلفية ورموزها ومشايخها ومواقفها (ومنها حزب النور ومواقفه السياسية)؛ "
+               "islam: شبهة تتعلق بالإسلام أو السنة أو الشريعة أو الصحابة أو منهج السلف عمومًا أو الفرق والأفكار المخالفة")
+def corner(c):
+    """تصنيف محلي بلا نموذج: ذكر كيان الدعوة أو رموزها أو مواقفها في الشبهة (وزن ٢) أو جوابها (وزن ١)."""
+    k = 2 * len(DAWAH_RX.findall(norm(c["claim"]))) + len(DAWAH_RX.findall(norm(c.get("ans", ""))))
+    return "dawah" if k >= 2 else "islam"
 
 def stem(w):
     if len(w) > 5 and w[0] in "وف" and w[1:3] == "ال": w = w[1:]
@@ -172,7 +191,7 @@ DRAFT = """المطلوب: بطاقة «شبهة ورد» لقسم «شبهات 
 اكتب بعربية علمية هادئة، بلا سباب ولا تهويل، ولا تضف قولًا ولا حديثًا ولا حكمًا من عندك، وأتبع كل معلومة بمرجعها [[…]] كما ورد.
 أخرج JSON وحده:
 {{"q": "الشبهة بصيغة سؤال قصير كما يقولها صاحبها (≤ ٢٠ كلمة)",
- "corner": "dawah إن كانت على الدعوة السلفية ورموزها، أو islam إن كانت على الإسلام والسنة ومنهج السلف",
+ "corner": "dawah أو islam — {hint}",
  "ax": ["محور أو محوران"],
  "brief": "الرد المختصر (٢–٣ جمل) [[مرجع]]",
  "flaws": [{{"t": "وجه من وجوه الخلل في الشبهة [[مرجع]]"}}],
@@ -182,7 +201,7 @@ DRAFT = """المطلوب: بطاقة «شبهة ورد» لقسم «شبهات 
 def draft(c, refs):
     import tashjir as T
     ev = "\n\n".join("[[E%d]] %s\n%s" % (i + 1, refs["E%d" % (i + 1)][0], e["q"]) for i, e in enumerate(c["ev"][:5]))
-    out = T.gemini(DRAFT.format(claim=c["claim"], ans=c["ans"], ev=ev or "(لا شواهد)"))
+    out = T.gemini(DRAFT.format(claim=c["claim"], ans=c["ans"], ev=ev or "(لا شواهد)", hint=CORNER_HINT))
     if not isinstance(out, dict) or not out.get("q"): return None, ["رد غير صالح من المحرك"]
     texts = {"S": norm(c["claim"] + " " + c["ans"]), **{"E%d" % (i + 1): norm(e["q"]) for i, e in enumerate(c["ev"][:5])}}
     warn = []
@@ -191,6 +210,7 @@ def draft(c, refs):
         if isinstance(v, list): return [y for y in (clean(z) for z in v) if y not in ("", None, [], {})]
         if isinstance(v, dict): return {k: clean(z) for k, z in v.items()}
         return v
+    warn += list(getattr(T, "CRITIC_LAST", []))  # ملاحظات الناقد (مزوّد مختلف بقائمة فحص الخبير radd)
     out = clean(out); cites = []
     for x in out.get("cites") or []:
         r, q = (x or {}).get("ref", "").strip("[] "), norm((x or {}).get("q"))
@@ -209,11 +229,11 @@ def to_item(c, out, refs):
     for i, x in enumerate(cites): x["n"] = i + 1
     sub = lambda s: re.sub(r"\[\[(S|E\d+)\]\]", lambda m: "[" + str(next((x["n"] for x in cites if x["id"] == refs[m.group(1)][1][1]), "")) + "]", s or "")
     det = [sub(p) for p in (out or {}).get("detail") or []] or [c["ans"]]
-    q0 = re.sub(r"\s+", " ", re.sub(r"^(?:ال)?شبهة(?: \S+)?\s*[:：]\s*(?:قولهم\s*[:：]\s*)?", "", c["claim"])).strip()
+    q0 = re.sub(r"\s+", " ", re.sub(r"^[\u200e\u200f\s]*(?:ال)?شبهة(?: \S+)?\s*[:：]\s*(?:قولهم\s*[:：]\s*)?", "", c["claim"])).strip()
     return {"q": (out or {}).get("q") or q0[:160], "claim": c["claim"], "brief": sub((out or {}).get("brief", "")),
             "flaws": [{"t": sub(f.get("t", ""))} for f in (out or {}).get("flaws") or [] if isinstance(f, dict)],
             "folds": [{"t": "الرد التفصيلي", "p": det}, {"t": "الروابط والشواهد", "p": ["%s — %s" % (refs["E%d" % (i + 1)][0], e["q"][:240]) for i, e in enumerate(c["ev"][:5])]}],
-            "cites": cites, "corner": (out or {}).get("corner") if (out or {}).get("corner") in ("dawah", "islam") else "",
+            "cites": cites, "corner": c["corner"],
             "ax": (out or {}).get("ax") or [], "chips": [], "closing": [], "refs": [], "confirm": [], "related": [], "relx": []}
 
 def main():
@@ -224,6 +244,9 @@ def main():
     sp, qp, dp = os.path.join(D, "mine-state.json"), os.path.join(D, "queue.json"), os.path.join(D, "drafts.json")
     st = J(sp) if os.path.exists(sp) else {"done": []}; qu = J(qp) if os.path.exists(qp) else {"q": []}
     dr = J(dp) if os.path.exists(dp) else {"note": "مسودات «شبهات وردود» المستخرجة آليًّا (tools/shubuhat-mine.py): لا تظهر للزوار؛ تُفتح في محرر #/shubuhat محجوبةً، وتنشرها الإدارة بعد المراجعة.", "items": []}
+    for x in dr["items"]:  # المسودات السابقة لتصنيف الركنين تُصنَّف محليًّا
+        if not x.get("corner"):
+            it = x.get("item") or {}; x["corner"] = it["corner"] = it.get("corner") or corner({"claim": it.get("claim", ""), "ans": " ".join((it.get("folds") or [{}])[0].get("p") or [])})
     done = set(st["done"]); pub = published(); have = [x["kw"] for x in dr["items"]]
     srcs = [(k, i) for k, i in dawah_sources() if (only and i == only) or (not only and i not in done)]
     qd = [x["id"] for x in qu["q"]]; srcs.sort(key=lambda s: (s[1] not in qd, s[0] != "b"))
@@ -243,9 +266,12 @@ def main():
         for i, e in enumerate(c["ev"][:5]):
             et, ea = label(e["k"], e["id"]); refs["E%d" % (i + 1)] = ("%s — ص %d" % (et, e["p"]), (e["k"], e["id"], e["p"]), ea)
         out, warn = (draft(c, refs) if dodraft else (None, []))
+        loc = corner(c); ai = (out or {}).get("corner")
+        c["corner"] = "dawah" if loc == "dawah" else (ai if ai in ("dawah", "islam") else "islam")
+        if ai in ("dawah", "islam") and ai != c["corner"]: warn.append("اقترح المحرك الركن «%s» وصنّفها الفحص المحلي «%s»؛ تُراجع" % (ai, c["corner"]))
         item = to_item(c, out, refs)
         did = "d%s-%d-%d" % (s["id"], s["p"], len(dr["items"]) + 1)
-        dr["items"].append({"did": did, "st": "draft", "at": time.strftime("%Y-%m-%d"), "x": "radd", "kw": c["kw"],
+        dr["items"].append({"did": did, "st": "draft", "corner": c["corner"], "at": time.strftime("%Y-%m-%d"), "x": "radd", "kw": c["kw"],
                             "src": {**s, "t": t, "a": au}, "nev": len(c["ev"]), "eng": "aigw" if out else "texts", "warn": warn, "item": item})
         made += 1; rep.append("- «%s» (%s ص %d)، %d شاهدًا%s" % (item["q"][:70], t[:40], s["p"], len(c["ev"]), "، صياغة مسودة" if out else ""))
         print(rep[-1], flush=True)
