@@ -316,9 +316,11 @@ def ocr():
     import paddleocr
     eng = {}
     t0 = time.time()
+    # oneDNN في paddlepaddle 3.x على المعالج يفشل بـ ConvertPirAttribute2RuntimeAttribute (تشغيل ١٢ ديسمبر)، فيُعطَّل
+    os.environ.setdefault("FLAGS_use_mkldnn", "0")
     try:
-        po = PaddleOCR(lang="ar", use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False)
-    except TypeError:
+        po = PaddleOCR(lang="ar", use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False, enable_mkldnn=False)
+    except (TypeError, ValueError):
         po = PaddleOCR(lang="ar")
     eng["paddle_load_s"] = round(time.time() - t0, 1)
 
