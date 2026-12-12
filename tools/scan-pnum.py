@@ -91,10 +91,11 @@ def read(bid):
     pn = lambda i: (pmap[i] if i < len(pmap) and pmap[i] else i + 1 + off)
     cands, use_g = {}, bool(O.GKEYS) and os.environ.get("PNUM_ENGINE", "gemini") == "gemini"
     with tempfile.TemporaryDirectory() as td:
-        batch = []
+        batch, fails = [], [0]
         def flush():
             if not batch: return
             r = gem_nums(O, batch) if use_g else None
+            if use_g and r is None: fails[0] += 1
             for k, fs in batch: cands[k] = r.get(k, []) if r is not None else tess_nums(fs)
             batch.clear()
         for i in range(n):
@@ -108,7 +109,7 @@ def read(bid):
         flush()
     lab, got, agree = solve(cands, n)
     os.makedirs(OUT, exist_ok=True)
-    res = {"id": bid, "date": datetime.date.today().isoformat(), "n": n, "read": got, "agree": round(agree, 3),
+    res = {"id": bid, "date": datetime.date.today().isoformat(), "n": n, "engine": "gemini" if use_g else "tesseract", "fail": fails[0], "read": got, "agree": round(agree, 3),
            "cover": round(sum(1 for x in lab if x) / max(1, n), 3), "labels": lab, "raw": {str(k): v for k, v in cands.items() if v}}
     json.dump(res, open(os.path.join(OUT, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(bid, "قُرئ", got, "من", n, "الاتفاق", res["agree"], "التغطية", res["cover"])

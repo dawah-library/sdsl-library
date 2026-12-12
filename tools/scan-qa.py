@@ -191,7 +191,11 @@ def audit_book(b, sh):
     toc = sh.get("toc") or []
     li = labels_info(sh)
     unrev, lite = len(sh.get("unrev") or []), len(sh.get("lite") or [])
-    raw = (not b.get("ocr")) and unk > 0.04  # نص Tesseract خام لم يدخل التدقيق على الصور
+    scan = bool(b.get("img") or b.get("pdf"))  # له مصورة يُطابَق عليها؛ وغيره (نص إلكتروني أو تفريغ صوتي) تُفحص ألفاظه وصفحاته وفهرسه فقط
+    tfa = bool(b.get("tfauto"))  # تفريغ آلي من الصوت
+    raw = scan and (not b.get("ocr")) and unk > 0.04  # نص Tesseract خام لم يدخل التدقيق على الصور
+    pn = jl(os.path.join(D, "qa", "pnum", b["id"] + ".json"), {})
+    no_print = bool(pn) and pn.get("engine") == "gemini" and not pn.get("fail") and pn.get("read", 0) < max(8, n * 0.1)  # قُرئت الصور فلا أرقام مطبوعة أصلًا
     raw_q = b.get("ocrEngine") == "tesseract" and unrev_n(sh) > n * 0.5  # أُدخل التدقيق ولم يكتمل بعد
     issues = []
     if raw: issues.append("نص خام من التحويل المجاني (Tesseract) لم يُدقَّق على الصور قط")
@@ -203,21 +207,23 @@ def audit_book(b, sh):
     if toc and len(tb) / len(toc) >= 0.1: issues.append("الفهرس: %d عنوانًا معيبًا من %d (%s)" % (len(tb), len(toc), "، ".join("%s %d" % kv for kv in collections.Counter(w for _, w in tb).most_common())))
     if not toc: issues.append("لا فهرس للكتاب")
     if torder: issues.append("الفهرس غير مرتب بالصفحات في %d موضعًا" % torder)
-    if li["default"] and b.get("printed") is not False: issues.append("أرقام صفحات المطبوع لم تُقرأ: الترقيم المعروض هو ترتيب المصورة")
-    if li["nonmono"]: issues.append("ترقيم المطبوع غير تصاعدي في %d موضعًا" % len(li["nonmono"]))
-    if not li["len_ok"]: issues.append("عدد أرقام الصفحات لا يساوي عدد الصفحات")
+    if tfa and unrev: issues.append("تفريغ آلي من الصوت لم يُراجَع: %d صفحة" % unrev)
+    if scan and li["default"] and not no_print and b.get("printed") is not False: issues.append("أرقام صفحات المطبوع لم تُقرأ: الترقيم المعروض هو ترتيب المصورة")
+    if scan and li["nonmono"]: issues.append("ترقيم المطبوع غير تصاعدي في %d موضعًا" % len(li["nonmono"]))
+    if scan and not li["len_ok"]: issues.append("عدد أرقام الصفحات لا يساوي عدد الصفحات")
     if b.get("imgN") and abs(int(b["imgN"]) - n) > 0 and not b.get("pmap") and not b.get("dual") and not b.get("spread"): issues.append("صفحات النص %d والمصورة %d بلا خريطة مطابقة" % (n, b["imgN"]))
-    if unrev or lite: issues.append("بقي في طابور التدقيق: %d لم تُراجَع، %d بالنموذج الخفيف" % (unrev, lite))
+    if (unrev or lite) and not tfa: issues.append("بقي في طابور التدقيق: %d لم تُراجَع، %d بالنموذج الخفيف" % (unrev, lite))
     # الدرجة: النص ٥٠، سلامة الصفحات ١٥، الفهرس ١٥، الترقيم ١٠، اكتمال التدقيق ١٠
     s_text = max(0.0, min(1.0, 1 - (unk - 0.01) / 0.07))
     if raw or raw_q: s_text = min(s_text, 0.3)
     s_pages = max(0.0, 1 - (len(bad) + 2 * len(dup) + len(empty)) / max(1, n) * 4)
     s_toc = 0.0 if not toc else max(0.0, 1 - len(tb) / len(toc) * 1.5 - min(0.3, torder * 0.05))
-    s_num = (0.4 if li["default"] else 1.0) * (1 - min(0.5, len(li["nonmono"]) / max(1, n) * 10)) * (1 if li["len_ok"] else 0.5)
+    s_num = 1.0 if not scan else (0.4 if li["default"] and not no_print else 1.0) * (1 - min(0.5, len(li["nonmono"]) / max(1, n) * 10)) * (1 if li["len_ok"] else 0.5)
     s_rev = 0.0 if raw else max(0.0, 1 - (unrev + 0.5 * lite) / max(1, n))
     score = round(50 * s_text + 15 * s_pages + 15 * s_toc + 10 * s_num + 10 * s_rev, 1)
-    grade = "جاهز للإطلاق" if score >= 90 and not (raw or raw_q) else "مقبول يحتاج مراجعة" if score >= 75 and not (raw or raw_q) else "غير جاهز"
-    r.update(kind="text", score=score, grade=grade, unk=round(unk * 100, 2), raw=raw or raw_q, bad=bad, dup=dup, empty=empty,
+    done = not (raw or raw_q) and not unrev and not lite  # لا «جاهز» قبل أن تُراجَع كل صفحة
+    grade = "جاهز للإطلاق" if score >= 90 and done else "مقبول يحتاج مراجعة" if score >= 75 and not (raw or raw_q) else "غير جاهز"
+    r.update(kind="text" if scan else ("tafrigh" if tfa else "digital"), score=score, grade=grade, unk=round(unk * 100, 2), raw=raw or raw_q, bad=bad, dup=dup, empty=empty,
              toc_n=len(toc), toc_bad=len(tb), toc_bad_k=[k for k, _ in tb][:400], toc_order=torder, pl_default=li["default"],
              pl_nonmono=li["nonmono"][:200], unrev=unrev, lite=lite, issues=issues,
              parts={"text": round(s_text, 2), "pages": round(s_pages, 2), "toc": round(s_toc, 2), "num": round(s_num, 2), "rev": round(s_rev, 2)})
@@ -235,13 +241,14 @@ def main():
     fix = "--fix" in sys.argv
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
     cp = os.path.join(D, "catalog.json"); cat = json.load(open(cp, encoding="utf-8"))
-    books = [b for b in cat["books"] if (b.get("col") or "dawah") == "dawah" and (b.get("img") or b.get("pdf") or b.get("ocr")) and b.get("type", "book") == "book" and (not only or b["id"] in only)]
+    books = [b for b in cat["books"] if ((b.get("col") or "dawah") == "dawah" or b.get("upl")) and b.get("type", "book") == "book" and not b.get("demo") and (not only or b["id"] in only)]
     O = load_ocr() if fix else None
     today = datetime.date.today().isoformat()
     res, log, cat_changed = [], [], False
     rq_path = os.path.join(D, "review-requests.json"); rq = jl(rq_path, {"items": []})
     for b in books:
         sp = os.path.join(D, "books", b["id"] + ".json")
+        if not os.path.exists(sp): sp = os.path.join(ROOT, "vols", b["id"] + ".json")  # الكتب الكبيرة متعددة المجلدات
         sh = jl(sp, None)
         if not sh: continue
         r = audit_book(b, sh)
@@ -292,7 +299,13 @@ def main():
         for r in res: print(json.dumps({k: v for k, v in r.items() if k not in ("bad", "dup", "empty", "toc_bad_k", "pl_nonmono")}, ensure_ascii=False))
         print("\n".join(log)); return
     txt = [r for r in res if r["kind"] == "text"]
-    summ = {"date": today, "books": len(res), "text": len(txt), "image_only": len(res) - len(txt),
+    oth = [r for r in res if r["kind"] in ("digital", "tafrigh")]
+    sc = [r for r in res if r["kind"] in ("text", "image")]
+    grade = lambda L, g: sum(1 for r in L if r["grade"] == g)
+    summ = {"date": today, "books": len(sc), "text": len(txt), "image_only": len(sc) - len(txt),
+            "other": len(oth), "tafrigh": sum(1 for r in oth if r["kind"] == "tafrigh"), "other_ready": grade(oth, "جاهز للإطلاق"),
+            "other_ok": grade(oth, "مقبول يحتاج مراجعة"), "other_not": grade(oth, "غير جاهز"),
+            "other_avg": round(sum(r["score"] for r in oth) / max(1, len(oth)), 1),
             "ready": sum(1 for r in txt if r["grade"] == "جاهز للإطلاق"), "ok": sum(1 for r in txt if r["grade"] == "مقبول يحتاج مراجعة"),
             "not_ready": sum(1 for r in txt if r["grade"] == "غير جاهز"), "raw": sum(1 for r in txt if r.get("raw")),
             "bad_pages": sum(len(r["bad"]) for r in txt), "dup_pages": sum(len(r["dup"]) for r in txt), "empty_pages": sum(len(r["empty"]) for r in txt),
@@ -317,10 +330,16 @@ def write_report(s, res, log):
          "| عناوين فهارس معيبة | %d من %d |" % (s["toc_bad"], s["toc_n"]),
          "| كتب لم تُقرأ أرقام مطبوعها | %d |" % s["pl_default"],
          "| صفحات تنتظر التدقيق على الصور | %d |" % s["pending"],
-         "| متوسط الدرجة الحقيقية | %s |" % s["avg"], ""]
+         "| متوسط الدرجة الحقيقية | %s |" % s["avg"], "",
+         "### كتب الدعوة بلا مصورة (نص إلكتروني أو تفريغ صوتي)", "",
+         "| البند | العدد |", "|---|---|",
+         "| الكتب | %d (منها تفريغ آلي من الصوت %d) |" % (s["other"], s["tafrigh"]),
+         "| جاهز / مقبول / غير جاهز | %d / %d / %d |" % (s["other_ready"], s["other_ok"], s["other_not"]),
+         "| متوسط الدرجة | %s |" % s["other_avg"], ""]
     if log: L += ["## ما أُصلح في آخر تشغيل", ""] + ["- " + x for x in log] + [""]
-    L += ["## الكتب مرتبة من الأسوأ", "", "| الدرجة | الحكم | الكتاب | المعرّف | المشكلات |", "|---|---|---|---|---|"]
-    for r in sorted(res, key=lambda r: (r["score"] is None, r["score"] or 0)):
+    for head, kinds in (("الكتب المصورة مرتبة من الأسوأ", ("text", "image")), ("كتب بلا مصورة مرتبة من الأسوأ", ("digital", "tafrigh"))):
+      L += ["", "## " + head, "", "| الدرجة | الحكم | الكتاب | المعرّف | المشكلات |", "|---|---|---|---|---|"]
+      for r in sorted([r for r in res if r["kind"] in kinds], key=lambda r: (r["score"] is None, r["score"] or 0)):
         L.append("| %s | %s | %s | `%s` | %s |" % ("—" if r["score"] is None else r["score"], r["grade"], (r["t"] or "").replace("|", "/"), r["id"], "؛ ".join(r["issues"]) or "—"))
     open(os.path.join(ROOT, "docs", "scan-qa-report.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
 
