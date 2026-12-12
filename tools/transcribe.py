@@ -217,22 +217,82 @@ def gemini_audio_old(path):
             except Exception as e: err = str(e)[:120]; continue
     raise RuntimeError("Gemini: %s" % err)
 
-def whisper(path):
+def _fw_segments(path):
     from faster_whisper import WhisperModel
     global WM
     try: WM
     except NameError: WM = WhisperModel(os.environ.get("TR_WHISPER", "large-v3-turbo"), device="cpu", compute_type="int8")
     segs, _ = WM.transcribe(path, language="ar", vad_filter=True, beam_size=5, condition_on_previous_text=True,
                             initial_prompt="درس علمي شرعي باللغة العربية الفصحى: بسم الله الرحمن الرحيم، الحمد لله، قال الله تعالى، قال رسول الله صلى الله عليه وسلم، رضي الله عنه، رحمه الله.")
+    return [(sg.start, sg.end, sg.text.strip()) for sg in segs if sg.text.strip()]
+
+
+# المحرك المحلي الثاني (قياس data/bench/local-asr.json، ١٢ ديسمبر ٢٠٢٦): NVIDIA FastConformer العربي، أسرع من faster-whisper
+# ثماني مرات بتوافق مقارب (0.607 مقابل 0.611)، ورخصته CC-BY-4.0. يعمل بجوار faster-whisper لا بدلًا منه:
+# النص الأساسي من faster-whisper، وكل نافذة (٢٠ ثانية) يختلف فيها المحركان تُحفظ بقراءتيها في "alt" للمراجعة.
+# TR_LOCAL: dual (الافتراضي) | whisper | fc (الأسرع وحده). يُثبَّت nemo عند الحاجة فقط فلا يبطئ التشغيلات المعتادة.
+TR_LOCAL = os.environ.get("TR_LOCAL", "dual")
+FC_MODEL = os.environ.get("TR_FC_MODEL", "nvidia/stt_ar_fastconformer_hybrid_large_pc_v1.0")
+FC_WIN, FC_MIN = 20, float(os.environ.get("TR_FC_AGREE", "0.45"))
+LAST_ALT = []
+
+
+def _fc_windows(path):
+    """تفريغ FastConformer لكل نافذة ٢٠ ثانية: [(بداية النافذة، النص)]، أو None إن تعذّر المحرك."""
+    global FCM
+    try: FCM
+    except NameError:
+        FCM = None
+        try:
+            try: import nemo.collections.asr  # noqa: F401
+            except ImportError:
+                print("  تثبيت FastConformer (nemo)…", flush=True)
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch", "torchaudio", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True)
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "nemo_toolkit[asr]"], check=True)
+            import nemo.collections.asr as nemo_asr
+            FCM = nemo_asr.models.ASRModel.from_pretrained(FC_MODEL, map_location="cpu"); FCM.eval()
+        except Exception as e:
+            print("  FastConformer غير متاح:", str(e)[:150], flush=True)
+    if FCM is None: return None
+    with tempfile.TemporaryDirectory() as d:
+        sh("ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "segment", "-segment_time", str(FC_WIN), os.path.join(d, "%05d.wav"))
+        ch = sorted(glob.glob(os.path.join(d, "*.wav")))
+        if not ch: return None
+        out = FCM.transcribe(ch, batch_size=4)
+        if isinstance(out, tuple): out = out[0]
+        return [(i * FC_WIN, (o.text if hasattr(o, "text") else str(o)).strip()) for i, o in enumerate(out)]
+
+
+def _agree(a, b):
+    import difflib
+    n = lambda t: re.sub(r"[\u064B-\u0652\u0640]", "", re.sub(r"[^\u0621-\u064A\s]", " ", t)).split()
+    return difflib.SequenceMatcher(None, n(a), n(b), autojunk=False).ratio()
+
+
+def _paras(segs):
     # المقاطع جمل قصيرة متقطعة: تُجمع فقرات عند الوقفات الطويلة (أكثر من ثانيتين) أو كل نحو ٦٠٠ حرف
     paras, cur, last = [], "", 0.0
-    for sg in segs:
-        t = sg.text.strip()
-        if not t: continue
-        if cur and (sg.start - last > 2.0 or len(cur) > 600): paras.append(cur.strip()); cur = ""
-        cur += " " + t; last = sg.end
+    for st, en, t in segs:
+        if cur and (st - last > 2.0 or len(cur) > 600): paras.append(cur.strip()); cur = ""
+        cur += " " + t; last = en
     if cur.strip(): paras.append(cur.strip())
     return "\n\n".join(paras)
+
+
+def whisper(path):
+    """المحرك المحلي (آخر بديل بعد Gemini وGroq): faster-whisper وFastConformer معًا بحسب TR_LOCAL."""
+    LAST_ALT.clear()
+    fc = _fc_windows(path) if TR_LOCAL in ("dual", "fc") else None
+    if TR_LOCAL == "fc" and fc:
+        return "\n\n".join(t for _, t in fc if t)
+    segs = _fw_segments(path)
+    if fc:
+        for w0, ft in fc:
+            wt = " ".join(t for st, _, t in segs if w0 <= st < w0 + FC_WIN)
+            if (wt or ft) and _agree(wt, ft) < FC_MIN:
+                LAST_ALT.append({"s": w0, "w": wt[:600], "f": ft[:600]})
+        print("  المحركان المحليان: %d نافذة من %d يختلفان فيها (تُحفظ للمراجعة)" % (len(LAST_ALT), len(fc)), flush=True)
+    return _paras(segs)
 
 def _multipart(fields, filefield, path, ctype):
     """بناء طلب multipart/form-data بلا مكتبات خارجية."""
@@ -353,13 +413,13 @@ def main():
             for n, url in enumerate(it.get("src") or []):
                 if str(n) in W["parts"]: continue
                 try:
-                    parts, dur = fetch_audio(url, tmp, n); texts = []; eng = "gemini"
+                    parts, dur = fetch_audio(url, tmp, n); texts = []; eng = "gemini"; ALTS = []
                     for p in parts:
                         if time.time() > DEADLINE: raise TimeoutError()
                         try:
                             if KEYS: texts.append(gemini_audio(p, ctx, texts[-1] if texts else ""))
                             elif GROQ_KEY: texts.append(groq_whisper(p)); eng = "groq-whisper"
-                            else: texts.append(whisper(p)); eng = "whisper"
+                            else: texts.append(whisper(p)); eng = "whisper"; ALTS += [dict(a, p=len(texts) - 1) for a in LAST_ALT]
                         except Defer as e:
                             if GROQ_KEY:
                                 try:
@@ -368,8 +428,10 @@ def main():
                                 except Exception as ge:
                                     print("  Groq Whisper:", str(ge)[:150], flush=True)
                             if not allow_whisper: raise Defer("تعذّر Gemini وGroq معًا" if GROQ_KEY else "تعذّر Gemini")
-                            print("  ← faster-whisper (large)", flush=True); texts.append(whisper(p)); eng = "whisper"
-                    W["parts"][str(n)] = {"u": url, "d": round(dur), "t": "\n\n".join(texts), "e": eng}; js(work, W)
+                            print("  ← المحرك المحلي (faster-whisper + FastConformer)", flush=True); texts.append(whisper(p)); eng = "whisper"; ALTS += [dict(a, p=len(texts) - 1) for a in LAST_ALT]
+                    W["parts"][str(n)] = {"u": url, "d": round(dur), "t": "\n\n".join(texts), "e": eng}
+                    if eng == "whisper" and ALTS: W["parts"][str(n)]["alt"] = ALTS[:200]; W["parts"][str(n)]["e"] = "whisper+fastconformer"
+                    js(work, W)
                     print("  الجزء %d: %d دقيقة (%s)" % (n + 1, dur // 60, eng), flush=True)
                 except TimeoutError:
                     break
