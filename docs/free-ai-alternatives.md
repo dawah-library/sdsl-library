@@ -33,3 +33,6 @@
 لتفعيل أي مزوّد: أنشئ حسابًا مجانيًّا عنده، وأضف مفتاحه في GitHub ← Settings ← Secrets and variables ← Actions باسم السر المذكور. لا يُلصق المفتاح في المحادثة ولا في ملف.
 
 المصادر: [OpenRouter: Free LLM APIs compared](https://openrouter.ai/blog/tutorials/free-llm-apis-compared/)، [Free LLM API Limits (Nov 2026)](https://plugsky.com/free-llm-api)، [klymentiev: tested nightly](https://klymentiev.com/blog/free-llm-api)، [Fanar 2.0 (QCRI)](https://qcai.qcri.org/?p=5258)، [Fanar GenAI Platform](https://qcai.qcri.org/research/fanar-genai-platform)، [Free LLM API Hub (Dec 2026)](https://freellmapihub.com/guides/free-llm-api-without-credit-card).
+
+
+> بحث مكمّل (١٢ ديسمبر ٢٠٢٦): النماذج المفتوحة العاملة على خوادم GitHub بلا مفاتيح — docs/local-models-research.md
