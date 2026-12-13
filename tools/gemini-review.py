@@ -67,6 +67,7 @@ def targets():
     for i, it in enumerate(dd.get("items") or []):
         if it.get("st") != "draft" or not free(it.get("eng"), it.get("at")) or reviewed(it): continue
         out.append({"kind": "shubuhat", "f": dp, "i": i, "id": it.get("did"), "t": ((it.get("item") or {}).get("q") or "")[:80], "pri": 2, "x": "radd"})
+    out += had_targets() + ra_targets()
     return sorted(out, key=lambda r: (r["pri"], r["kind"] != "mawsua"))
 
 
@@ -102,8 +103,10 @@ PROMPT = """أنت المدقق العلمي الأخير في مكتبة الد
 ٢) الآيات بحروفها وأرقامها وسورها، والأحاديث بألفاظها وعزوها ودرجتها؛ ولا تقبل حديثًا بلا عزو ولا تصحيحًا بلا مستند.
 ٣) الأخطاء العقدية والمنهجية المخالفة لمنهج أهل السنة والجماعة، والتعميم والمبالغة، وما لا يصح نسبته إلى مشايخ الدعوة.
 ٤) الأخطاء اللغوية والنحوية الظاهرة، والكلام الركيك أو المكرر أو المبتور.
+٥) ما فات المادة: كلمة سقطت فاختل المعنى، أو تتمة آية أو حديث أو قول مبتورة، أو قيد لازم من نص المصدر المرفق أغفلته.
 لا تعيد كتابة المادة، ولا تصحح ما هو صواب، ولا تضف معلومة بلا مصدر. اذكر كل خطأ بنصه الخطأ منقولًا بحروفه كما في المادة
-(عبارة قصيرة تكفي لتعيينها، لا تتجاوز سطرين)، والصواب الذي يحل محله، وسببه.
+(عبارة قصيرة تكفي لتعيينها، لا تتجاوز سطرين)، والصواب الذي يحل محله، وسببه. وللإضافة: اجعل old عبارة قصيرة من المادة بحروفها
+يقع الناقص بعدها، وnew العبارة نفسها متبوعة بالمضاف (ولا تضف إلا ما في المصدر المرفق أو ما تقطع بصحته من نص آية أو حديث).
 أخرج JSON وحده:
 {{"v":"ok|fix|reject","why":"خلاصة الحكم في سطر","fix":[{{"old":"النص الخطأ بحروفه","new":"الصواب","why":"السبب"}}],"note":["ملاحظات لا تُصحح بتبديل نص (مثل مصدر لا يدل على المعزو إليه)"]}}
 reject: إذا كانت المادة في جملتها لا تصلح للنشر (خطأ عقدي جوهري، أو مادة بلا مستند، أو مخالفة لموضوعها).
@@ -165,6 +168,9 @@ def stamp(o, r, n):
 
 
 def review_one(T, t):
+    if t["kind"] == "hadith": return review_hadith(T, t)
+    if t["kind"] == "tr": return review_tr(T, t)
+    if t["kind"] == "tf": return review_tf(T, t)
     if t["kind"] == "mawsua":
         o = jl(t["f"], {}); body = strip_meta(o)
         r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src")))
@@ -207,6 +213,174 @@ def review_one(T, t):
         it["warn"] = list(it.get("warn") or []) + ["مدقق Gemini: " + x for x in left + [str(n)[:300] for n in r.get("note") or []]] + (["مدقق Gemini يوصي بعدم النشر: " + str(r.get("why") or "")] if r["v"] == "reject" else [])
         stamp(it, r, len(done)); jw(t["f"], dd)
         return "%s شبهة «%s»: %d تصحيحًا، %d للمراجعة" % ("⛔" if r["v"] == "reject" else "✓" if r["v"] == "ok" and not (done or left or r.get("note")) else "✎", t["t"][:60], len(done), len(left) + len(r.get("note") or []))
+
+
+# ---------- محولات إضافية (ق-٢٥، طلب المدير ١٣ ديسمبر: «أي مهمة يقوم بها غير مفاتيح جيميني» تراجعها Gemini وتصححها) ----------
+HAD = ("arbain", "bulugh")
+HAD_BATCH = int(os.environ.get("GR_HADITH_BATCH", "10"))
+FIXLOG = os.path.join(D, "qa", "gemini-fixes.jsonl")  # سجل كل تبديل طُبق على نص منشور (قبل/بعد) للتراجع
+
+
+def hsig(d):
+    return hashlib.md5((d.get("m", "") + "|" + d.get("mv", "")).encode()).hexdigest()[:12]
+
+
+def logfix(**kw):
+    os.makedirs(os.path.dirname(FIXLOG), exist_ok=True)
+    with open(FIXLOG, "a", encoding="utf-8") as fh: fh.write(json.dumps(dict(at=TODAY, **kw), ensure_ascii=False) + "\n")
+
+
+def had_targets():
+    out = []
+    for f in HAD:
+        p = os.path.join(D, "hadith", f + ".json"); Dd = jl(p, {}) or {}
+        ids = [k for k, d in Dd.items() if isinstance(d, dict) and d.get("mva") and d.get("mv") and (d.get("mvg") or {}).get("sig") != hsig(d)]
+        for i in range(0, len(ids), HAD_BATCH):
+            ch = ids[i:i + HAD_BATCH]
+            out.append({"kind": "hadith", "f": p, "ids": ch, "id": ch[0], "t": "%d حديثًا من %s" % (len(ch), f), "pri": 1, "x": "nahwi"})
+    return out
+
+
+HPROMPT = """أنت خبير النحو والضبط في مكتبة الدعوة السلفية. هذه متون أحاديث شكّلها محرك آلي أضعف منك (m: المتن بلا تشكيل، mv: تشكيله).
+دقق تشكيل كل متن كلمةً كلمة بحسب الإعراب والصرف واللغة والضبط المشهور في الرواية، وصحح الخطأ وأكمل ما نقص ضبطه من الكلمات.
+القيد الصارم: لا تغيّر حرفًا ولا همزة ولا علامة ترقيم ولا مسافة ولا ترتيبًا؛ الحركات (والشدة والسكون والتنوين) وحدها.
+أخرج JSON وحده: [{{"id":"…","v":"ok|fix","mv":"المتن كاملًا بتشكيله المصحح (مع fix وحده)","why":"مواضع التصحيح باختصار"}}]
+
+{items}"""
+
+
+def review_hadith(T, t):
+    import aigw
+    Dd = jl(t["f"], {}); items = [{"id": k, "m": Dd[k]["m"], "mv": Dd[k]["mv"]} for k in t["ids"] if k in Dd]
+    os.environ["SDSL_EXPERT"] = t["x"]; T._SYSI[0] = None
+    r = T.gemini(HPROMPT.format(items=json.dumps(items, ensure_ascii=False, indent=0)))
+    if T.LAST_ENG[0] != "gemini": return None
+    if isinstance(r, dict): r = r.get("items") or [r]
+    if not isinstance(r, list): return None
+    by = {str(x.get("id")): x for x in r if isinstance(x, dict)}
+    nfix = nok = nbad = 0
+    for k in t["ids"]:
+        d = Dd.get(k); x = by.get(k)
+        if not d or not x: continue
+        v = x.get("v"); nv = str(x.get("mv") or "").strip()
+        if v == "fix" and nv and nv != d["mv"]:
+            if aigw.strip(nv) == aigw.strip(d["m"]):  # الحروف كما في الأصل حرفًا حرفًا
+                logfix(kind="hadith-tashkeel", id=k, old=d["mv"], new=nv, why=str(x.get("why") or "")[:200])
+                d["mv"] = nv; d["mvg"] = {"at": TODAY, "v": "fix", "why": str(x.get("why") or "")[:200]}; nfix += 1
+            else:
+                d["mvg"] = {"at": TODAY, "v": "err", "why": "اقترح Gemini تشكيلًا غيّر الحروف فرُفض"}; nbad += 1
+        elif v in ("ok", "fix"):
+            d["mvg"] = {"at": TODAY, "v": "ok"}; nok += 1
+        else: continue
+        d["mvg"]["sig"] = hsig(d)
+    json.dump(Dd, open(t["f"], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    return "%s تشكيل %s: %d سليمًا، %d صُحح، %d رُفض تصحيحه (غيّر الحروف)" % ("✎" if nfix else "✓", t["t"], nok, nfix, nbad)
+
+
+RA = os.path.join(D, "draft", "review-audit.json")
+
+
+def ra_targets():
+    q = (jl(RA, {}) or {}).get("queue") or []
+    tr = [i for i, x in enumerate(q) if x.get("kind") == "tr" and not x.get("void") and not x.get("gx")]
+    tf = {}
+    for i, x in enumerate(q):
+        if x.get("kind") == "tf" and not x.get("gx") and x.get("book"): tf.setdefault((x["book"], x.get("page")), []).append(i)
+    out = []
+    if tr: out.append({"kind": "tr", "f": RA, "ix": tr[:15], "id": "tr", "t": "%d ترجمة أنذر بها المراجع المجاني" % len(tr[:15]), "pri": 2, "x": "mutarjim"})
+    for (b, pg), ix in tf.items():
+        out.append({"kind": "tf", "f": RA, "ix": ix, "b": b, "p": pg, "id": "%s:%s" % (b, pg), "t": "تفريغ %s ص %s" % (b, pg), "pri": 2, "x": "mudaqqiq"})
+    return out
+
+
+TRPROMPT = """أنت مراجع الترجمة الإنجليزية في مكتبة الدعوة السلفية. مراجع آلي أضعف أنذر بأن هذه الترجمات لا تؤدي العربية؛ احكم أنت:
+ok إن كانت الترجمة سليمة (والإنذار خاطئ)، أو fix مع الترجمة الصحيحة. أسماء الكتب: نقحرة الاسم العربي ثم معناه بين قوسين كسائر الفهرس.
+أخرج JSON وحده: [{{"i":رقم,"v":"ok|fix","en":"الترجمة الصحيحة (مع fix)","why":"السبب"}}]
+
+{items}"""
+
+
+def review_tr(T, t):
+    ra = jl(RA, {}); q = ra["queue"]
+    ui = jl(os.path.join(D, "i18n-en.json"), {}); ca = jl(os.path.join(D, "i18n-cat-en.json"), {})
+    titles = {b["id"]: b.get("title", "") for b in (jl(os.path.join(D, "catalog.json"), {}) or {}).get("books", [])}
+    byt = {v: k for k, v in titles.items()}
+    rows = []
+    for j, i in enumerate(t["ix"]):
+        x = q[i]; ar = x.get("ar", "")
+        rows.append("%d) %s\n   الحالية: %s\n   الإنذار: %s" % (j, ("(عنوان كتاب) " + titles.get(ar, ar)) if x.get("src") == "cat" else ar, x.get("en", ""), x.get("why", "")))
+    os.environ["SDSL_EXPERT"] = t["x"]; T._SYSI[0] = None
+    r = T.gemini(TRPROMPT.format(items="\n".join(rows)))
+    if T.LAST_ENG[0] != "gemini": return None
+    if isinstance(r, dict): r = r.get("items") or [r]
+    if not isinstance(r, list): return None
+    nf = no = 0; chu = chc = False
+    for y in r:
+        if not isinstance(y, dict): continue
+        try: j = int(y.get("i"))
+        except Exception: continue
+        if not (0 <= j < len(t["ix"])): continue
+        x = q[t["ix"][j]]; v = y.get("v"); en = str(y.get("en") or "").strip()
+        if v == "fix" and en and en != x.get("en"):
+            if x.get("src") == "ui" and x.get("ar") in (ui.get("ui") or {}):
+                logfix(kind="tr-ui", id=x["ar"][:80], old=ui["ui"][x["ar"]], new=en, why=str(y.get("why") or "")[:200]); ui["ui"][x["ar"]] = en; chu = True
+            else:
+                bid = x["ar"] if x["ar"] in (ca.get("books") or {}) else byt.get(x["ar"])
+                if not bid or bid not in (ca.get("books") or {}): continue
+                logfix(kind="tr-cat", id=bid, old=ca["books"][bid], new=en, why=str(y.get("why") or "")[:200]); ca["books"][bid] = en; chc = True
+            x["gx"] = {"at": TODAY, "v": "fix", "en": en}; nf += 1
+        elif v in ("ok", "fix"):
+            x["gx"] = {"at": TODAY, "v": "ok", "why": str(y.get("why") or "")[:160]}; no += 1
+    if chu: jw(os.path.join(D, "i18n-en.json"), ui, indent=0)
+    if chc: json.dump(ca, open(os.path.join(D, "i18n-cat-en.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    jw(RA, ra)
+    return "%s الترجمات: %d صُححت، %d سليمة (إنذار خاطئ)" % ("✎" if nf else "✓", nf, no)
+
+
+TFPROMPT = """أنت مدقق التفريغ في مكتبة الدعوة السلفية. هذه صفحة من تفريغ آلي لدرس صوتي، وأنذر مراجع آلي أضعف بمواضع يشك أنها خطأ سماع أو إملاء.
+احكم في كل موضع: ok إن كان صوابًا، أو fix إن قطعت بالخطأ من السياق (آية أو حديث أو مصطلح أو تركيب لا يستقيم)، فاذكر old نصًّا قصيرًا
+من الصفحة بحروفه يحوي الخطأ، وnew صوابه. لا تحسّن الأسلوب ولا تغير كلام الشيخ العامي ما دام صحيح السماع.
+أخرج JSON وحده: [{{"q":"الموضع كما ورد","v":"ok|fix","old":"…","new":"…","why":"…"}}]
+
+المواضع:
+{sus}
+
+الصفحة:
+<<<
+{page}
+>>>"""
+
+
+def review_tf(T, t):
+    ra = jl(RA, {}); q = ra["queue"]
+    bp = None
+    for cand in (os.path.join(D, "books", t["b"] + ".json"), os.path.join(ROOT, "vols", t["b"] + ".json")):
+        if os.path.exists(cand): bp = cand; break
+    B = jl(bp, {}) if bp else {}
+    P = B.get("pages") or []
+    try: pi = int(t["p"]) - 1
+    except Exception: pi = -1
+    if not (0 <= pi < len(P)):
+        for i in t["ix"]: q[i]["gx"] = {"at": TODAY, "v": "skip", "why": "الصفحة غير موجودة"}
+        jw(RA, ra); return "· تفريغ %s: الصفحة غير موجودة" % t["id"]
+    sus = "\n".join("- «%s»: %s" % (q[i].get("q", ""), q[i].get("why", "")) for i in t["ix"])
+    os.environ["SDSL_EXPERT"] = t["x"]; T._SYSI[0] = None
+    r = T.gemini(TFPROMPT.format(sus=sus, page=P[pi][:12000]))
+    if T.LAST_ENG[0] != "gemini": return None
+    if isinstance(r, dict): r = r.get("items") or [r]
+    if not isinstance(r, list): return None
+    page = P[pi]; nf = 0
+    for y in r:
+        if not isinstance(y, dict) or y.get("v") != "fix": continue
+        old, new = str(y.get("old") or "").strip(), str(y.get("new") or "").strip()
+        if old and new and old != new and page.count(old) == 1 and len(new) <= 2 * len(old) + 20:
+            page = page.replace(old, new); nf += 1
+            logfix(kind="tafrigh", id=t["id"], old=old, new=new, why=str(y.get("why") or "")[:200])
+    if nf:
+        P[pi] = page; json.dump(B, open(bp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    for i in t["ix"]: q[i]["gx"] = {"at": TODAY, "v": "fix" if nf else "ok"}
+    jw(RA, ra)
+    return "%s تفريغ %s: %d تصحيحًا" % ("✎" if nf else "✓", t["id"], nf)
 
 
 def main():

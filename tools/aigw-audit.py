@@ -9,7 +9,7 @@ pub = json.load(open(PUB, encoding="utf-8"))
 N = int(os.environ.get("AUDIT_N", "30"))
 D = {}
 for f in ("arbain", "bulugh"): D.update(json.load(open("data/hadith/%s.json" % f, encoding="utf-8")))
-keys = [k for k in pub["published"] if k not in pub["pulled"] and D.get(k, {}).get("mva")]
+keys = [k for k in pub["published"] if k not in pub["pulled"] and D.get(k, {}).get("mva") and (D.get(k, {}).get("mvg") or {}).get("v") not in ("ok", "fix")]  # ما راجعه Gemini لا يُسحب بمرورين أضعف
 random.shuffle(keys)
 res = {"same": 0, "diff": 0, "flag": 0, "fail": 0}; pulled = []
 for k in keys[:N]:

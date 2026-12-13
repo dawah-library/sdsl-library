@@ -394,16 +394,22 @@ def _install_usage_counter():
             if bk: brk.pop(bk, None)
             if rb: win.append(0)
         except urllib.error.HTTPError as e:
+            dayq = False
             if dm and e.code == 429:  # الجسم يُقرأ مرة: يُفحص ثم يُعاد في خطأ جديد مطابق فتقرؤه الأداة كما كان
                 try: body = e.read()
                 except Exception: body = b""
-                if _DAYRE.search(body.decode("utf-8", "ignore")) and not _re.search(r"PerMinute", body.decode("utf-8", "ignore")):
-                    dayx.setdefault(dm, set()).add(dk)
+                _bt = body.decode("utf-8", "ignore")
+                # «limit: 0»: النموذج بلا حصة مجانية أصلًا في هذا المشروع (مثل pro في الطبقة المجانية، قياس ١٣ ديسمبر: ١٦٠ رفضًا شبكيًّا
+                # في تشغيلتين)؛ ويُذكر معه PerMinute فكان الشرط الأول يفوته. فيُعد منفدًا لليوم كالنفاد اليومي.
+                if (_DAYRE.search(_bt) and not _re.search(r"PerMinute", _bt)) or _re.search(r"limit:\s*0\b", _bt):
+                    dayx.setdefault(dm, set()).add(dk); dayq = True
                 e2 = urllib.error.HTTPError(e.url if hasattr(e, "url") else getattr(req, "full_url", ""), e.code, e.msg, e.hdrs, io.BytesIO(body))
             else:
                 e2 = e
             if rb:
-                win.append(1 if e.code in (429, 503) else 0)
+                # النفاد اليومي لنموذج بعينه (عولج بالحجب المحلي dayx) لا يُحسب في قاطع التشغيلة: كان رفض pro المتكرر يملأ النافذة
+                # فيوقف التشغيلة كلها ١٥ دقيقة ويحجب نماذج flash العاملة (٢٤٨٥ طلبًا محجوبًا في ١٣ ديسمبر بلا سبب حقيقي)
+                win.append(1 if e.code in (429, 503) and not dayq else 0)
                 if len(win) >= 20 and 100.0 * sum(win) / len(win) >= RP and os.environ.get("BREAKER_RUN", "1") != "0": trip[0] = time.time() + RM; win.clear()
             if bk:
                 if e.code == 429:

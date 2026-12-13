@@ -4,7 +4,7 @@ name: مدقق Gemini لما كتبه المحرك المجاني وأسماء �
 on:
   workflow_dispatch:
     inputs:
-      max: { description: "أقصى عدد من المواد في الجولة", required: false, default: "20" }
+      max: { description: "أقصى عدد من المواد في الجولة", required: false, default: "40" }
   schedule:
     - cron: "41 16 * * *"   # يوميًّا بعد جولات الموسوعات و«البداية» (المحرك المجاني) وقبل الاحتياطي الليلي
 permissions:
@@ -65,12 +65,12 @@ jobs:
           TJ_KEY_ROLE: study
           TJ_PRIORITY: "0"   # لا محاولات على نماذج Pro المدفوعة
           TJ_FALLBACK: "gemini-3.8-flash,gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3-flash-preview"   # بلا النماذج الخفيفة: المدقق أدق من المدقَّق
-          GEMINI_REVIEW_MAX: ${{ github.event.inputs.max || '20' }}
+          GEMINI_REVIEW_MAX: ${{ github.event.inputs.max || '40' }}
           AUTHOR_VERIFY_MAX: "15"
         run: |
           python3 tools/gemini-review.py
           python3 tools/author-verify.py || echo "تعذر تدقيق أسماء المؤلفين في هذه الجولة"
-      - run: bash tools/git-save.sh "مدقق Gemini لما كتبه المحرك المجاني" data/mawsua data/bidaya data/shubuhat data/qa/authors-verify.json docs/authors-verify-report.md
+      - run: bash tools/git-save.sh "مدقق Gemini لما كتبه المحرك المجاني" data/mawsua data/bidaya data/shubuhat data/qa/authors-verify.json docs/authors-verify-report.md data/hadith/arbain.json data/hadith/bulugh.json data/i18n-en.json data/i18n-cat-en.json data/draft/review-audit.json data/qa/gemini-fixes.jsonl data/books
       - if: always()
         run: |
           [ -s .gemini-review.txt ] && python3 tools/notify.py "$(cat .gemini-review.txt)" || true

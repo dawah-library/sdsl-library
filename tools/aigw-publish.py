@@ -20,6 +20,7 @@ for f in ("arbain", "bulugh"):
             continue
         if not it or it["status"] != "agree" or not it.get("draft"): continue
         if d.get("mv") and not d.get("mva"): continue  # تشكيل سابق لا نستبدله
+        if (d.get("mvg") or {}).get("v") in ("ok", "fix"): continue  # راجعه Gemini (tools/gemini-review.py، ق-٢٥): لا يُستبدل بمسودة المحرك المجاني
         base = d.get("m", "")
         if aigw.strip(it["draft"]) != aigw.strip(base) or d.get("mv") == it["draft"]: continue
         if n_add >= MAXN: continue
