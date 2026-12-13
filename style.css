@@ -3065,3 +3065,37 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .fhsub{border-top:1px dashed var(--line);padding:6px 4px}
 .fhocc{margin:6px 0;padding-inline-start:18px;line-height:2}
 .fhocc a{white-space:nowrap}
+
+/* قالب «الفجر العصري» (طلب المدير ١٣ ديسمبر ٢٠٢٦، استفادةً من بساطة الواجهات الحديثة): ورق دافئ ونقش نجمي خفيف،
+   بنّي ذهبي، عناوين بخط الرقعة ونص بخط القاهرة، رأس زجاجي عائم، أزرار حبّية متدرجة، وبطاقات بيضاء بحافة ذهبية رقيقة. */
+:root[data-skin=fajr]:not([data-theme=dark]){--bg:#fbf8f0;--sf:#fffdf8;--ink:#2d2215;--mut:#62513b;--line:#eadcc0;--ac:#6f4312;--on:#fff;--gold:#b8862f;--gold-t:#7d5510;--tr:#5a3f12;--pg:#fffaf0;--pgink:#2a241a}
+:root[data-skin=fajr][data-theme=dark]{--ac:#d6a85a;--gold:#d6a85a;--gold-t:#e0b56a}
+:root[data-skin=fajr]:not([data-theme=dark]) body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23b8862f' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M44 10l9 21 21 9-21 9-9 21-9-21-21-9 21-9z'/%3E%3Crect x='30' y='26' width='28' height='28' transform='rotate(45 44 40)'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 50% -10%,#fff4dc,transparent 60%),var(--bg)}
+:root[data-skin=fajr] body{font-family:"SDSL Cairo",Cairo,"IBM Plex Sans Arabic",system-ui,sans-serif}
+:root[data-skin=fajr] main h1,:root[data-skin=fajr] main h2,:root[data-skin=fajr] #sheet h2{font-family:"SDSL Ruqaa","Aref Ruqaa",Amiri,serif;font-weight:700;letter-spacing:0;line-height:1.55}
+:root[data-skin=fajr] main h3{font-family:"SDSL Cairo",Cairo,"IBM Plex Sans Arabic",sans-serif;font-weight:800}:root[data-skin=fajr] main h2::before{content:none}:root[data-skin=fajr] main h2{padding-inline-start:0}
+:root[data-skin=fajr] .btn,:root[data-skin=fajr] .tabs a,:root[data-skin=fajr] .chip{font-family:"SDSL Cairo",Cairo,"IBM Plex Sans Arabic",sans-serif}
+/* الرأس الزجاجي العائم */
+:root[data-skin=fajr]:not([data-theme=dark]) .top{top:8px;margin:8px auto 0;max-width:min(1180px,calc(100% - 16px));border-radius:22px;background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);color:var(--ink);border:1px solid rgba(184,134,47,.28);box-shadow:0 10px 30px rgba(94,67,26,.10)}
+:root[data-skin=fajr]:not([data-theme=dark]) .top .ic{background:transparent;color:var(--ink);border:1px solid transparent;border-radius:999px}
+:root[data-skin=fajr]:not([data-theme=dark]) .top .ic:hover{background:rgba(184,134,47,.12)}
+:root[data-skin=fajr]:not([data-theme=dark]) .top nav a{color:var(--ink);border-radius:999px;position:relative}
+:root[data-skin=fajr]:not([data-theme=dark]) .top nav a:hover{background:rgba(184,134,47,.12)}
+:root[data-skin=fajr]:not([data-theme=dark]) .top nav a[aria-current=page]::after{content:"";position:absolute;inset-inline:30%;bottom:-2px;height:3px;border-radius:3px;background:var(--gold)}
+:root[data-skin=fajr]:not([data-theme=dark]) .hsearch input{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px}
+:root[data-skin=fajr]:not([data-theme=dark]) .hsearch .ic{background:linear-gradient(135deg,#b8862f,#6f4312);color:#fff;border-radius:50%}
+:root[data-skin=fajr] .brand img{background:#fff;box-shadow:0 0 0 1px rgba(184,134,47,.35)}
+/* الأزرار الحبّية */
+:root[data-skin=fajr] .btn{border-radius:999px;padding-inline:18px;transition:transform .15s,box-shadow .15s,background .15s}
+:root[data-skin=fajr]:not([data-theme=dark]) .btn:not(.p):not(.danger){background:#fff;color:var(--ink);border:1px solid #e2cfa6}
+:root[data-skin=fajr]:not([data-theme=dark]) .btn:not(.p):not(.danger):hover{border-color:var(--gold);background:#fffaf0}
+:root[data-skin=fajr]:not([data-theme=dark]) .btn.p{background:#6f4312 linear-gradient(135deg,#9a6a16,#6f4312);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(111,67,18,.22)}
+:root[data-skin=fajr][data-theme=dark] .btn.p{background:#d6a85a linear-gradient(135deg,#e2b96e,#c8954a);color:#1b1405;border-color:transparent}
+:root[data-skin=fajr] .btn.p:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(111,67,18,.28)}
+@media (prefers-reduced-motion:reduce){:root[data-skin=fajr] .btn.p:hover{transform:none}}
+/* البطاقات والحقول */
+:root[data-skin=fajr]:not([data-theme=dark]) .card,:root[data-skin=fajr]:not([data-theme=dark]) .col{background:var(--sf);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 22px rgba(94,67,26,.06)}
+:root[data-skin=fajr]:not([data-theme=dark]) .chip{border-radius:999px;border-color:#e2cfa6}
+:root[data-skin=fajr]:not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-skin=fajr]:not([data-theme=dark]) select,:root[data-skin=fajr]:not([data-theme=dark]) textarea{border-radius:14px;border-color:var(--line)}
+:root[data-skin=fajr] input:focus-visible,:root[data-skin=fajr] select:focus-visible,:root[data-skin=fajr] textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+:root[data-skin=fajr]:not([data-theme=dark]) footer{background:transparent;border-top:1px solid var(--line)}
