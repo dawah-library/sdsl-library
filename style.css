@@ -3148,3 +3148,9 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .mdrtool:hover,.mdrtool:focus-visible{border-color:var(--gold)}
 .mdrnav{display:flex;justify-content:space-between;gap:8px;margin:18px 0;flex-wrap:wrap}
 .mdr .mut,.mdrhero p{color:color-mix(in srgb,var(--mut) 75%,var(--ink))}
+
+/* التعريف بالرواة (rijal.js) */
+.hisnad button.rawi{background:none;border:0;padding:0;margin:0;font:inherit;color:var(--ink);border-bottom:1px dotted var(--ac);cursor:pointer;line-height:inherit}
+.hisnad button.rawi:hover,.hisnad button.rawi:focus-visible{color:var(--ac);outline:none;border-bottom-style:solid}
+.rjc{border-bottom:1px solid var(--line);padding:.4em 0}.rjc h4{margin:.2em 0;color:var(--ac)}.rjc p{margin:.3em 0;line-height:1.8}
+.rjo summary{cursor:pointer;margin:.6em 0;color:var(--ac)}.rjn{font-size:.85em;margin-top:.8em}

@@ -82,3 +82,4 @@
 | رابط فيديو للمشاهدة أو التلخيص أو التعلم منه أو تحويله إلى مهارة | `watch-video` (مثبتة للعمل عمومًا؛ docs/claude-skills.md) |
 | مستند أو عرض أو جدول | `anthropic-skills:docs/pptx/xlsx/pdf` |
 | مهارة جديدة للمشروع | `anthropic-skills:skill-creator`، ثم أضفها إلى tools/vendor-skills.py إن كانت خارجية |
+- قرارات المدير ١٣ ديسمبر (ق-Q16): البشرى مؤجلة، ونشرة Resend الدورية بجديد المنصة وقسم بالتناوب (data/site-news.json، تنتظر RESEND_API_KEY في أسرار GitHub)؛ ولا رفع PDF من الأعضاء (MEMBER_UPLOADS)؛ وأحكام الحويني (tools/hadith-huwaini.py ← grades/huwaini)؛ والتعريف بالرواة (rijal.js، tools/rijal-index.py ← data/rijal، «تهذيب الكمال» أول طابور turath.io) — docs/rijal.md؛ وبوت تليجرام العام مؤجل.
