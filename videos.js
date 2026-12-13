@@ -320,7 +320,8 @@ const VIDS = (() => {
       <h3>٣) الإخراج</h3><div class="card"><div class="row">
         <div><label>المقاسات</label><span class="row">${["9:16", "16:9", "1:1", "4:5"].map(a => `<label><input type="checkbox" name="asp" value="${a}"${a === "9:16" ? " checked" : ""}> ${a}</label>`).join("")}</span></div>
         <div><label>صوت الراوي</label><select name="voice">${opt(MKVOICES, "gemini:Iapetus")}</select></div>
-        <div><label>المؤثرات (هوائية ونقرات بلا موسيقى)</label><select name="sfx">${opt([["1", "تشغيل"], ["0", "إيقاف"]], "1")}</select></div></div>
+        <div><label>المؤثرات (هوائية ونقرات بلا موسيقى)</label><select name="sfx">${opt([["1", "تشغيل"], ["0", "إيقاف"]], "1")}</select></div>
+        <div><label>خلفية طبيعية خافتة تحت الراوي (يختارها صانع المقطع)</label><select name="amb">${opt([["", "بلا خلفية (الافتراضي)"], ["rain", "مطر خفيف"], ["wind", "ريح هادئة"], ["sea", "موج البحر"], ["stream", "ماء جارٍ"]], "")}</select></div></div>
         <div class="row"><div><label>القسم</label><select name="sec">${SECS.filter(x => x[0] !== "bookvids").map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div><div><label>السلسلة</label><input name="ser"></div><div><label>رقم الحلقة</label><input name="ep" type="number" min="1" style="width:80px"></div></div>
         <fieldset class="mkgate"><legend>مراجعة المدير قبل الإصدار (إلزامية)</legend>
           <label><input type="checkbox" name="g1"> كل نص منقول (آية، حديث، أثر، مقولة) بلفظه وعزوه كاملًا، ولا أقواس [ ] باقية</label>
@@ -377,7 +378,7 @@ const VIDS = (() => {
       if (/\[[^\]\n]{1,60}\]/.test(f.elements.script.value.replace(/\[[^\]:]+:\s*[\d٠-٩–-]+\]/g, ""))) { mst.textContent = "في النص أقواس [ ] لم تُملأ بعد (عدا أرقام الآيات)؛ أكملها أو احذفها قبل الإصدار."; return; }
       if (!["g1", "g2", "g3"].every(k => f.elements[k].checked)) { mst.textContent = "أكمل مراجعة المدير (الخانات الثلاث) قبل الإصدار."; f.querySelector(".mkgate").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
       const v = k => String(f.elements[k].value || "").trim();
-      const o = { title: v("title"), tpl, skin: v("skin"), kind: META.kind || "", src: META.src || null, style: v("style"), digits: v("digits"), aspects: asp, voice: v("voice"), sfx: v("sfx") !== "0", script: f.elements.script.value, scenes: M.parse(f.elements.script.value), sec: v("sec"), ser: v("ser") };
+      const o = { title: v("title"), tpl, skin: v("skin"), kind: META.kind || "", src: META.src || null, style: v("style"), digits: v("digits"), aspects: asp, voice: v("voice"), sfx: v("sfx") !== "0", amb: v("amb") || "", script: f.elements.script.value, scenes: M.parse(f.elements.script.value), sec: v("sec"), ser: v("ser") };
       if (v("ep")) o.ep = +v("ep"); mst.textContent = "جارٍ الإصدار…";
       try { if (await send(o, "صدر أمر التصيير؛ يظهر المقطع في «الاعتماد والنشر» خلال دقائق.")) setTimeout(() => modernView(head), 1200); } catch (x) { mst.textContent = "تعذر: " + (x.message || x); } }, true);
     el.addEventListener("click", async e => { const b = e.target.closest("[data-mk]"); if (!b) return;
