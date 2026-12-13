@@ -5,61 +5,86 @@
  },
  "quota": {
   "day": "20261213",
-  "ok": 405,
-  "rej": 178,
-  "rej_pct": 31,
+  "ok": 1039,
+  "rej": 209,
+  "rej_pct": 17,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 281,
-    "rej": 0
+    "ok": 739,
+    "rej": 3
    },
    {
     "n": "gemini-pro-latest",
     "ok": 0,
-    "rej": 160
+    "rej": 166
    },
    {
     "n": "gemini-flash-latest",
-    "ok": 58,
-    "rej": 6
+    "ok": 94,
+    "rej": 8
    },
    {
-    "n": "gemini-3.6-flash",
-    "ok": 39,
-    "rej": 4
+    "n": "gemini-3.1-flash-lite",
+    "ok": 72,
+    "rej": 0
    },
    {
     "n": "gemini-3-flash-preview",
-    "ok": 22,
-    "rej": 3
+    "ok": 63,
+    "rej": 8
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 42,
+    "rej": 8
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 18,
+    "rej": 5
    },
    {
     "n": "gemini-3.7-flash",
-    "ok": 2,
-    "rej": 3
+    "ok": 4,
+    "rej": 5
    },
    {
     "n": "gemini-3.8-flash",
     "ok": 2,
-    "rej": 1
+    "rej": 5
    },
    {
-    "n": "gemini-3.5-flash",
-    "ok": 1,
+    "n": "gemini-3.5-flash-lite",
+    "ok": 5,
     "rej": 1
    }
   ],
   "jobs": [
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 400,
-    "rej": 98
+    "ok": 852,
+    "rej": 103
    },
    {
     "n": "رحلة شرح السنة",
-    "ok": 0,
-    "rej": 80
+    "ok": 12,
+    "rej": 86
+   },
+   {
+    "n": "المسبار - اختبارات أقسام الموسوعات",
+    "ok": 76,
+    "rej": 2
+   },
+   {
+    "n": "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين",
+    "ok": 48,
+    "rej": 9
+   },
+   {
+    "n": "بطاقات التعريف بالكتب",
+    "ok": 46,
+    "rej": 9
    },
    {
     "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
@@ -70,7 +95,7 @@
  },
  "tts": {},
  "models": [],
- "at": "2026-12-13T03:52Z",
+ "at": "2026-12-13T08:47Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -212,13 +237,13 @@
   },
   {
    "name": "GEMINI_API_KEY_24",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_25",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
@@ -230,7 +255,7 @@
   },
   {
    "name": "GEMINI_API_KEY_27",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
