@@ -3115,3 +3115,36 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 :root:not([data-skin]):not([data-look=plain]) .hsearch .ic{background:linear-gradient(135deg,#d2a64a,#b88a2e);color:#1b1405;border-radius:50%}
 :root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) .card,:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) .col{border-radius:18px;box-shadow:0 6px 22px rgba(11,58,49,.06)}
 :root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) select,:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) textarea{border-radius:14px}
+/* مجلس المدارسة (madarasa.js) */
+.mdr{max-width:1180px;margin-inline:auto}
+.mdrhero{padding:18px 0 4px}.mdrhero p{max-width:70ch;color:var(--mut);line-height:1.9}
+.mdrsteps{display:flex;gap:8px;list-style:none;padding:0;margin:10px 0 18px;flex-wrap:wrap}
+.mdrsteps li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--sf);color:var(--mut);font-size:.92rem}
+.mdrsteps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-size:.8rem}
+.mdrsteps li[aria-current=step]{border-color:var(--ac);color:var(--ink);font-weight:700}.mdrsteps li[aria-current=step] b{background:var(--ac);color:var(--on)}
+.mdrsteps li.ok b{background:var(--gold);color:#1b1405}
+.mdrfind{display:flex;gap:8px;margin:0 0 14px}.mdrfind input{flex:1;min-width:0}
+.mdrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:18px}
+.mdrbk{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--sf);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.mdrbk:hover,.mdrbk:focus-visible{border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.mdrbk small{color:var(--mut)}.mdrtag{color:var(--gold-t)!important;font-weight:600}
+.mdrbar{display:block;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.mdrbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--ac));border-radius:6px}
+.mdrbh{margin-bottom:14px}.mdrbh .mdrbar{max-width:420px;margin:8px 0 4px}
+.mdrplan{border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--sf);margin-bottom:16px}.mdrplan summary{cursor:pointer;font-weight:700}
+.mdrdays{padding-inline-start:0;list-style:none;display:grid;gap:6px;margin:10px 0}.mdrdays li{padding:6px 10px;border-radius:10px}.mdrdays li.now{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.mdrdays a.ok,.mdrch li.ok a span{text-decoration:line-through;text-decoration-color:var(--gold)}
+.mdrch{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;counter-reset:ch}
+.mdrch li{counter-increment:ch}.mdrch a{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);text-decoration:none}
+.mdrch a::before{content:counter(ch,arabic-indic);color:var(--gold-t);font-weight:700;min-width:1.6em}
+.mdrch a span{flex:1}.mdrch a small{color:var(--mut);white-space:nowrap}.mdrch li.ok a{border-color:var(--gold)}
+.mdrch a:hover,.mdrch a:focus-visible{border-color:var(--ac)}
+.mdrsess{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:860px){.mdrsess{grid-template-columns:1fr}}
+.mdrtext{background:var(--pg,var(--sf));border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.mdrbody{font-family:var(--rf,inherit);font-size:1.12rem;line-height:2.1;max-height:70vh;overflow:auto;color:var(--pgink,var(--ink))}
+.mdrtools{display:grid;gap:8px;position:sticky;top:90px}.mdrtools h2,.mdrtools h3{margin:4px 0}
+.mdrtool{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--sf);color:var(--ink);text-decoration:none}
+.mdrtool span{grid-row:1/3;font-size:1.4rem;align-self:center}.mdrtool small{color:var(--mut)}
+.mdrtool:hover,.mdrtool:focus-visible{border-color:var(--gold)}
+.mdrnav{display:flex;justify-content:space-between;gap:8px;margin:18px 0;flex-wrap:wrap}
+.mdr .mut,.mdrhero p{color:color-mix(in srgb,var(--mut) 75%,var(--ink))}
