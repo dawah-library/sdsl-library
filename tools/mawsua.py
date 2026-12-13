@@ -335,6 +335,7 @@ def build(e, n=20, ids=None, boost=None, why=""):
             newt = sorted({tg for tg, h in tags.items() if h[1] in set(boost)})
             if newt: cur += "المواضع الجديدة المطلوب إدخالها: " + "، ".join(newt) + "\n\n"
         r = T.gemini(ENTRY.format(name=e[1], t=m["t"], bab=b["t"], fasl=f["t"], secs="، ".join(SX), dsec=SX[2], msec=SX[3], cur=cur, ctx="\n\n".join(ctx)))
+        eng = T.LAST_ENG[0]  # مصدر المسودة: ما كتبه المحرك المجاني يدققه Gemini (tools/gemini-review.py)
         if not r: break  # نفدت الحصة
         if r.get("skip"):
             if not m.get("e"): m["skip"] = "المواضع لا تتعلق بالمسألة"
@@ -359,7 +360,7 @@ def build(e, n=20, ids=None, boost=None, why=""):
         src = {tg: dict({"k": h[0], "s": h[7], "b": h[1], "t": h[2], "a": h[3], "p": h[4]}, **({"v": (BOOKS.get(h[1]) or {}).get("vol")} if (BOOKS.get(h[1]) or {}).get("vol") else {})) for tg, h in tags.items() if tg in used}
         # الاعتماد قبل النشر (طلب المدير الأحدث: لا نشر لدفعة دون اعتمادها): المادة الجديدة مسودة ok=0 حتى تعتمدها الإدارة من #/mawsua
         ent = {"id": m["id"], "t": m["t"], "bab": b["t"], "fasl": f["t"], "lead": unname(r.get("lead", ""), [h[3] for h in tags.values()]), "s": secs, "q": qs, "src": src,
-               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:6], "built": str(datetime.date.today()), "ok": 0, "auto": 1, "v2": 1, "v": 2}
+               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:6], "built": str(datetime.date.today()), "ok": 0, "auto": 1, "v2": 1, "v": 2, "eng": eng}
         nvl = [x for x in (r.get("nv") or []) if isinstance(x, str) and x.strip()][:10]
         if nvl: ent["nv"] = nvl
         old = old or jl(ep)

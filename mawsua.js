@@ -215,7 +215,7 @@ const MAWS = (() => {
   // سجل التغيير في التحديث المقترح: ما أُضيف وما تغير وسببه (للمراجعة قبل الاعتماد)
   function chgHtml(c) {
     if (!c) return ""; const L = (t, a) => (a || []).length ? `<li><b>${t}:</b> ${a.map(esc).join("؛ ")}</li>` : "";
-    return `<ul class="mwchg"><li><b>السبب:</b> ${esc(c.why || "")}${c.p ? ` <small class="mut">(الفقرات: ${toAr(c.p[0])} ← ${toAr(c.p[1])})</small>` : ""}</li>${L("مصادر أُضيفت", c.add)}${L("أقسام أُضيفت", c.secs_add)}${L("مذاهب أُضيفت", c.mdh_add)}${c.dawah_add ? `<li><b>أقوال لمشايخ الدعوة أُضيفت:</b> ${toAr(c.dawah_add)}</li>` : ""}${(c.drop || []).length ? `<li class="mwwarn"><b>مصادر في المنشور لم يُعزَ إليها في التحديث (راجعها قبل الاعتماد):</b> ${c.drop.map(esc).join("؛ ")}</li>` : ""}${L("أقسام لم تعد", c.secs_drop)}</ul>`;
+    return `<ul class="mwchg"><li><b>السبب:</b> ${esc(c.why || "")}${c.p ? ` <small class="mut">(الفقرات: ${toAr(c.p[0])} ← ${toAr(c.p[1])})</small>` : ""}</li>${L("مصادر أُضيفت", c.add)}${L("أقسام أُضيفت", c.secs_add)}${L("مذاهب أُضيفت", c.mdh_add)}${c.dawah_add ? `<li><b>أقوال لمشايخ الدعوة أُضيفت:</b> ${toAr(c.dawah_add)}</li>` : ""}${(c.drop || []).length ? `<li class="mwwarn"><b>مصادر في المنشور لم يُعزَ إليها في التحديث (راجعها قبل الاعتماد):</b> ${c.drop.map(esc).join("؛ ")}</li>` : ""}${L("أقسام لم تعد", c.secs_drop)}${L("تصحيحات مدقق Gemini (طُبقت في التحديث)", c.fix)}${(c.gnote || []).length ? `<li class="mwwarn"><b>ملاحظات مدقق Gemini للمراجعة (لم تُطبق آليًّا):</b> ${c.gnote.map(esc).join("؛ ")}</li>` : ""}</ul>`;
   }
   // بطاقة المرجع المختصرة عند الضغط على رقم العزو؛ والحواشي الكاملة باقية في آخر المادة (طلب المدير، ٢١ نوفمبر)
   function closePop() { const p = document.getElementById("mwpop"); if (p) p.remove(); }

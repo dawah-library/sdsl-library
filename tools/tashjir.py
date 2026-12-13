@@ -62,7 +62,17 @@ def _sysi():
     return _SYSI[0]
 
 
+LAST_ENG = [None]  # مصدر آخر رد: "gemini" أو "aigw:<مزود>|<نموذج>" — يُختم به المولَّد (eng) فيُعرف ما كتبه المحرك المجاني فيدققه Gemini (tools/gemini-review.py)
+
+
 def gemini(prompt, schema_hint=""):
+    LAST_ENG[0] = None
+    r = _gemini_route(prompt, schema_hint)
+    if r is not None and LAST_ENG[0] is None: LAST_ENG[0] = "gemini"
+    return r
+
+
+def _gemini_route(prompt, schema_hint=""):
     """طلب Gemini موزَّع على المفاتيح (gkeys.Pool): يبدأ كل طلب بالمفتاح التالي، وبفاصل أدنى على المفتاح الواحد، والمرفوض بحد الدقيقة
     يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي.
     وضع الاستعادة GEMINI_SINGLE=1 (63170100): مفتاح واحد ونموذج واحد ومحاولة واحدة عبر حارس gemguard — سقف يومي مشترك
@@ -190,6 +200,7 @@ def aigw_fallback(prompt):
         return None
     AIGW_STAT["ok"] += 1
     print("  بديل aigw:", prov, model, flush=True)
+    LAST_ENG[0] = "aigw:%s|%s" % (prov, model)
     if os.environ.get("AIGW_CRITIC") == "1" and isinstance(r, dict):
         r = _critic(p, r, prov)
     return r

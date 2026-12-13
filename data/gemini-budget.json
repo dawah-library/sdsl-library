@@ -45,7 +45,8 @@
    "majalla-pdf.yml",
    "mawsua-feed.yml",
    "mawsua-link.yml",
-   "shb-std-seed.yml"
+   "shb-std-seed.yml",
+   "gemini-review.yml"
   ],
   "kurrasa": [
    "study-ai.yml",
