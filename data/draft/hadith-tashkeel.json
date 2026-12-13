@@ -8147,28 +8147,428 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-13"
+  },
+  "bulugh-822": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-823": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-824": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-825": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-826": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-827": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-828": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-829": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-830": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-832": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-833": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-834": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-835": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-836": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-837": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-838": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-839": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-840": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-841": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-842": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-843": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-844": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-845": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-846": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-847": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-848": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-849": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-850": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-851": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-852": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-853": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-854": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-855": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-856": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-857": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-858": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-859": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-860": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-861": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
+  },
+  "bulugh-862": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-13"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 565
+  "fail": 605
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
-  "groq|qwen/qwen3.8-27b|429": 1,
-  "groq|qwen/qwen3.8-27b|skipped": 99,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 2,
-  "groq|qwen/qwen3.8-27b|200": 1,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 99,
+  "groq|qwen/qwen3.8-27b|200": 4,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
   "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 99,
   "groq|openai/gpt-oss-120b|200": 4,
-  "cf|@cf/openai/gpt-oss-120b|429": 2,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 101,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 99,
+  "cf|@cf/openai/gpt-oss-120b|429": 1,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 98,
+  "groq|qwen/qwen3.8-27b|429": 2,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 97,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 97,
+  "groq|qwen/qwen3.8-27b|skipped": 95,
   "groq|openai/gpt-oss-120b|429": 2,
-  "groq|openai/gpt-oss-120b|skipped": 95
+  "groq|openai/gpt-oss-120b|skipped": 92
  },
  "books": {
   "p6c9b38fc": {
@@ -28145,12 +28545,52 @@
     "agree": 0,
     "of": 3,
     "at": "2026-12-12"
+   },
+   "235": {
+    "chunks": [
+     {
+      "status": "flag",
+      "why": "no-independent-pass2",
+      "draft": "وَبَعْدَ أَيَّامٍ مِنْ وُصُولِ النَّبِيِّ لِلْمَدِينَةِ أَتَتْ زَوْجَتُهُ سَوْدَةُ بِنْتُ زَمْعَةَ -تَزَوَّجَهَا النَّبِيُّ ﷺ بَعْدَ خَدِيجَةَ-، وَأَتَتْ بِنْتَاهُ فَاطِمَةُ وَأُمُّ كُلْثُومٍ، وَأُمُّ أَيْمَنَ، وَأَتَى أُسَامَةُ بْنُ زَيْدٍ، وَخَرَجَ مَعَهُمْ عَبْدُ اللَّهِ بْنُ أَبِي بَكْرٍ، بِعِيَالِ أَبِي بَكْرٍ، وَمِنْهُمْ عَائِشَةُ، وَبَقِيَتْ زَيْنَبُ بِنْتُ النَّبِيِّ ﷺ عِنْدَ زَوْجِهَا أَبِي الْعَاصِ، وَلَمْ يُمْكِنَهَا مِنَ الْخُرُوجِ حَتَّى هَاجَرَتْ بَعْدَ بَدْرٍ.\nوَلَكِنْ بَعْدَ اسْتِقْرَارِ الصَّحَابَةِ فِي الْمَدِينَةِ أَصَابَتْهُمْ أَمْرَاضٌ لِكَثْرَةِ الْأَوْبِئَةِ.\nتَقُولُ عَائِشَةُ رَضِيَ اللَّهُ عَنْهَا: «قَدِمْنَا الْمَدِينَةَ وَهِيَ أَوْبَأُ أَرْضِ اللَّهِ، قَالَتْ: فَكَانَ بَطْحَانُ يَجْرِي نَجْلًا -تَعْنِي مَاءَ آجِنَا-».",
+      "alt": null,
+      "src": "وبعد أيام من وصول النبي للمدينة أتت زوجته سَوْدَة بنت زمعة -تزوجها النبي ﷺ بعد خديجة-، وأتت بنتاه فاطمة وأم كلثوم، وأم أيمن، وأتى أسامة بن زيد، وخرج معهم عبد الله بن أبي بكر، بعيال أبي بكر، ومنهم عائشة، وبقيت زينب بنت النبي ﷺ عند زوجها أبي العاص، ولم يمكنها من الخروج حتى هاجرت بعد بدر.\nولكن بعد استقرار الصحابة في المدينة أصابتهم أمراض لكثرة الأوبئة.\nتقول عائشة رضي الله عنها: «قدمنا المدينة وهي أوبأ أرض الله، قالت: فكان بُطحانُ يجري نَجْلًا -تعني ماءً آجِنًا-».",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "أي أنهم حين أتوا المدينة كانت أكثر أرض الله وباءً، حتى إن وادي بُطحانَ الذي في جنوب المدينة قُرْب المسجد النبوي الشريف كان يَجْرِي طوال العام «نَجْلًا»، أي: يجري بالمياه المُتغيّرة المتعفّنة التي تَتَركّد فيه كثيرًا، فينشأ عن ذلك كثرة الحمى والأوبئة، وكان أهل المدينة لا يستطيبون ماءها لمرارته، فاشترى لهم النبي ﷺ بِئْرًا.\nتقول عائشة رضي الله عنها: «لما قدم رسول الله ﷺ المدينة، وُعِك أبو بكر، وبلال، فكان أبو بكر إذا أخذته الحمى يقول:\n@@ كل امرئ مُصَبَّحٌ في أهله... والموت أدنى من شراك نَعْلِهِ\nوكان بلال إذا أُقلع عنه الحمى يرفع عقيرته يقول:",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "@@ ألا ليت شعري هل أبيتنّ ليلة... ببوادٍ وحولي إذخرٌ وجليلُ\n@@ وهل أردن يوما مياه مجنّة... وهل يبدون لي شامة وطفيلُ\nوكان يقول: اللهم العن شيبة بن ربيعة، وعتبة بن ربيعة، وأمية بن خلف كما أخرجونا من أرضنا إلى أرض الوباء».\nفالهجرة كانت شديدة على الصحابة رضي الله عنهم، واجهوا فيها صعوبات كثيرة، لكن لنعلم أن صعوبات الأمس هي سبب انتصارات اليوم، وصعوبات اليوم هي ثمن انتصارات الغد، ولكن لمن يصبر؟",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 3,
+    "at": "2026-12-13"
    }
   }
  },
  "books_stats": {
-  "pages": 464,
+  "pages": 465,
   "chunks_agree": 596,
-  "chunks": 1534
+  "chunks": 1537
  }
 }
