@@ -70,7 +70,7 @@
  },
  "tts": {},
  "models": [],
- "at": "2026-12-13T03:06Z",
+ "at": "2026-12-13T03:32Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -221,9 +221,87 @@
    "status": "ok",
    "type": "AQ",
    "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_26",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_27",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_30",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_31",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_32",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_33",
+   "status": "dup:GEMINI_API_KEY_32",
+   "type": "AQ",
+   "project": ""
+  },
+  {
+   "name": "GEMINI_API_KEY_34",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_35",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_36",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_37",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_38",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_39",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_40",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p30"
   }
  ],
- "working": 25,
+ "working": 37,
  "untested_budget": 0,
- "projects": 5
+ "projects": 6
 }
