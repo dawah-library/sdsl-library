@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""فحص مفاتيح Gemini (GEMINI_API_KEY … _25): يجرّب كل مفتاح بطلب صغير ويكتب حالته في data/keys-status.json
+"""فحص مفاتيح Gemini (GEMINI_API_KEY … _40): يجرّب كل مفتاح بطلب صغير ويكتب حالته في data/keys-status.json
 بالاسم فقط (لا يُكتب المفتاح ولا جزء منه)، فيرى المدير في الإدارة أي المفاتيح تعمل وأيها نفدت حصته أو تعطّل."""
 import json, os, urllib.request, urllib.error, datetime
 import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 26)]
+names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 41)]  # الحصر يشمل ما بعد ٢٥ (أسرار قديمة في المستودع) ليُعرف العامل منها والمعطل والمكرر؛ الاستعمال حتى ٢٥ (gkeys)
 out, seen, models = [], {}, []
 
 
