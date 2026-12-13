@@ -22,8 +22,20 @@ def bare(s):
     s = re.sub(r"\(.*?\)|\[.*?\]", " ", s)
     s = re.sub(r"(حفظه|رحمه|غفر|عفا) ?الله[^،\s]*( ?تعالي)?|رضي الله عنه", " ", s)
     s = re.sub(r"[^ء-ي ]", " ", s)
+    s = re.sub(r"\b(عبد|ابو|أبو) (ال)", r"\1\2", s)  # «عبد العظيم» = «عبدالعظيم» (مخالفة كاذبة في أول جولة)
     w = [x for x in s.split() if not re.fullmatch(TITLES.replace("أ", "ا"), x)]
     return w
+
+
+def matches(rec, an):
+    """يطابق المسجلُ المطبوعَ إذا وافق صاحبَ الكتاب، أو اسمًا مطبوعًا بدور الجمع أو الإعداد أو الترتيب
+    (كتب الجمع تُطبع على غلافها أسماء من جُمع كلامهم، كـ«تزكية النفوس» لأحمد فريد من كلام ابن رجب وابن القيم)."""
+    main_n = rec.get("main")
+    if not main_n: return None
+    if same(main_n, an): return True
+    for x in rec.get("names") or []:
+        if isinstance(x, dict) and re.search(r"جمع|إعداد|اعداد|ترتيب|تأليف|انتقاء|اختيار", x.get("role") or "") and same(x.get("n") or "", an): return True
+    return False
 
 
 def same(a, b):
@@ -102,7 +114,8 @@ def report(R):
 def main():
     a = sys.argv[1:]
     R = jl(OUT, {}) or {}
-    if "--report" in a: report(R); return
+    for r0 in R.values(): r0["match"] = matches(r0, r0.get("cat") or "")  # يعاد الحكم على المحفوظ بقواعد المطابقة الحالية
+    if "--report" in a: report(R); json.dump(R, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1); return
     mx = int(a[a.index("--max") + 1]) if "--max" in a else int(os.environ.get("AUTHOR_VERIFY_MAX", "15"))
     only = [x for x in a if not x.startswith("--") and not x.isdigit()]
     todo = [(b, an) for b, an in books() if (b["id"] in only if only else b["id"] not in R)]
@@ -113,7 +126,7 @@ def main():
         if j is None:
             lines.append("- توقف: حصة Gemini أو تعذر تنزيل المصورة (%s)" % b["id"]); break
         main_n = j.get("main")
-        m = None if not main_n else same(main_n, an)
+        m = matches(j, an)
         R[b["id"]] = {"id": b["id"], "at": TODAY, "title": j.get("title"), "names": (j.get("names") or [])[:8], "main": main_n, "cat": an, "match": m}
         n += 1
         if m is False: lines.append("- «%s» `%s`: المسجل «%s» والمطبوع «%s»" % (b.get("title", ""), b["id"], an, main_n))
