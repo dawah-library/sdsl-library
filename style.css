@@ -868,7 +868,7 @@ ul.tj.mm{display:inline-block;min-width:max-content}
 .kurtext section{margin:14px 0}.kurtext h4{color:var(--ac);margin:10px 0 4px}.kurtb{width:100%;border-collapse:collapse}.kurtb th{background:var(--ac);color:#fff}.kurtb td,.kurtb th{border:1px solid var(--line);padding:5px 8px}
 .tfseg{margin:0 0 8px}.tahout{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--rf);line-height:2;margin:8px 0}.tahout h4{color:var(--ac)}
 .tfpair{margin:-6px 0 14px;display:flex;gap:6px;flex-wrap:wrap}.tflink{margin:4px 0 10px;font-size:.9rem}.tfbtools{gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.tfbtools .seg a{padding:4px 12px;text-decoration:none;color:inherit}.tfbtools .seg a[aria-checked=true]{background:var(--ac);color:#fff;border-radius:8px}
-.tfbook{max-width:760px;margin:10px auto;background:var(--paper,#fffdf7);border:1px solid var(--line);border-radius:14px;padding:28px 34px;font-family:Amiri,serif;font-size:1.12rem;line-height:2.05;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.tfbook{max-width:760px;margin:10px auto;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:28px 34px;font-family:Amiri,serif;font-size:1.12rem;line-height:2.05;box-shadow:0 6px 24px rgba(0,0,0,.06)}
 .tfb-title{text-align:center;padding:30px 0 40px;border-bottom:2px double var(--gold,#b88a2e)}.tfb-title h1{color:var(--ac);font-size:2rem;margin:12px 0}.tfb-site,.tfb-src{color:var(--mut);font-size:.9rem}.tfb-au{font-size:1.2rem}.tfb-sub{color:var(--ac)}
 .tfb-note{font-size:.95rem;background:color-mix(in srgb,var(--gold,#b88a2e) 10%,transparent);border-radius:10px;padding:6px 16px;margin:18px 0}.tfb-note h2,.tfb-toc h2{font-size:1.2rem;color:var(--ac)}
 .tfb-toc ol{line-height:2.1}.tfb-ch h2{color:var(--ac);text-align:center;border-bottom:1px solid var(--gold,#b88a2e);padding-bottom:6px;margin-top:34px}.tfb-ch p{text-align:justify;text-indent:1.5em;margin:0 0 6px}.tfb-raw{opacity:.8;border-inline-start:3px solid #e6a700;padding-inline-start:8px}.tfb-ref,a.tfb-ref{color:var(--mut);font-size:.72rem;text-decoration:none}.tfb-site a,.tfb-end a{color:inherit;text-decoration:none}.tfb-end{text-align:center;margin-top:30px}
@@ -3047,3 +3047,15 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .pmode{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:.88rem}.pmode .btn{min-height:30px;padding:2px 12px}
 .homeold .portal .ptrack,.homeold .portal .pdots,.homeold .portal .popts,.homeold .portal .pmore,.homeold .portal #wkhome{display:none!important}
 .sumtag{display:inline-block;font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--ac);color:var(--on)}.shcmatn{color:var(--ink)}.shcsel label{color:var(--ink)}
+/* مراجعة المؤلف للتفريغ (ARV في app.js): الأصل «لم يراجعه المؤلف» */
+.arvline{margin:.3em 0;font-size:.9rem}
+.arvb{display:inline-block;padding:.1em .65em;border-radius:999px;border:1px solid var(--line);font-size:.85rem;line-height:1.7}
+.arvb.ok{color:var(--on,#fff);background:var(--ac);border-color:var(--ac);font-weight:600}
+.arvb.no{color:var(--ink);background:var(--sf)}
+.arvn{color:var(--ink);opacity:.85}
+.tfb-arv{text-align:center;margin:.4em 0 0}
+/* النسخة المحررة للتفريغ: تمييز الآيات والأحاديث والآثار بقواعد القارئ */
+.tfbook .qv{color:var(--mkq,#0b6b45);font-family:"Amiri Quran","Amiri",serif}
+.tfbook .hd{color:var(--mkh,#8a4b00);font-weight:600}
+.tfbook .at{color:var(--mka,#8a4b1f)}
+.tfbook .qt{color:var(--mkp,#6a3d9a)}

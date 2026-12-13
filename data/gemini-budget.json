@@ -142,7 +142,8 @@
    "shubuhat-mine.yml",
    "keys-check.yml",
    "gemini-probe.yml",
-   "ai-bench.yml"
+   "ai-bench.yml",
+   "tafrigh-fmt.yml"
   ]
  }
 }
