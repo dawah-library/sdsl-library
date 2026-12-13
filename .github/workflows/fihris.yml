@@ -1,0 +1,24 @@
+name: الفهرس العام لكتب مكتبة الدعوة
+# يعيد توليد الفهرس العام (#/fihris): الآيات والأحاديث والأعلام والأماكن والموضوعات في كل كتب مكتبة الدعوة،
+# بالأداة tools/fihris.py (بلا نموذج ولا مفاتيح، نحو دقيقة). يوميًّا لأن تصحيحات النصوص تودعها المهام الآلية
+# (وإيداعاتها لا تشغّل المهام بالدفع)، وعند تغيّر الفهرس أو الأداة بإيداع بشري، ويدويًّا.
+on:
+  schedule:
+    - cron: "29 3 * * *"   # 03:29 UTC (06:29 الكويت)
+  push:
+    branches: [main]
+    paths: ["data/catalog.json", "tools/fihris.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fihris
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fihris.py --stats
+      - run: bash tools/git-save.sh "تحديث الفهرس العام لكتب مكتبة الدعوة" data/fihris

@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
     paths-ignore: ["data/audio/**", "data/tashkeel/**", "data/switches.json", "data/admin-log.json", "data/cf-usage.json", "tools/**", "*.md", ".github/**", "worker/**"]
+  # نشر استدراكي (١٣ ديسمبر): إيداعات المهام الآلية بـGITHUB_TOKEN لا تشغّل النشر، فكانت مخرجاتها تتأخر حتى أول إيداع بشري.
+  # كل ٣ ساعات يُقارن إصدار الموقع الحي (deploy.json) بآخر إيداع في main، ولا يُنشر إلا إذا اختلفا.
+  schedule:
+    - cron: "37 */3 * * *"
   workflow_dispatch:
     inputs:
       setup: { description: "تهيئة المشروع والمفاتيح", type: boolean, default: false }
@@ -28,7 +32,14 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::لم يُضف السر CLOUDFLARE_API_TOKEN في GitHub بعد؛ لا نشر."; echo "ok=0" >> $GITHUB_OUTPUT; exit 0; fi
           r=$(curl -s "$CF/user/tokens/verify" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result.status // .errors[0].message')
-          echo "::notice::token: $r"; [ "$r" = active ] && echo "ok=1" >> $GITHUB_OUTPUT || echo "ok=0" >> $GITHUB_OUTPUT
+          echo "::notice::token: $r"; [ "$r" = active ] || { echo "ok=0" >> $GITHUB_OUTPUT; exit 0; }
+          if [ "${{ github.event_name }}" = schedule ]; then
+            live=$(curl -s "https://dawahlibrary.org/deploy.json?t=$(date +%s)" | jq -r '.sha // empty' 2>/dev/null || true)
+            head=$(curl -s "https://api.github.com/repos/${{ github.repository }}/commits/main" -H "Authorization: Bearer ${{ github.token }}" | jq -r '.sha // empty')
+            if [ -n "$live" ] && [ "$live" = "$head" ]; then echo "::notice::الموقع الحي على آخر إيداع ($head): لا حاجة للنشر"; echo "ok=0" >> $GITHUB_OUTPUT; exit 0; fi
+            echo "::notice::نشر استدراكي: الحي ${live:-غير معروف} ← main $head"
+          fi
+          echo "ok=1" >> $GITHUB_OUTPUT
       - if: steps.tok.outputs.ok == '1'
         uses: actions/checkout@v4
         with:
@@ -80,6 +91,7 @@ jobs:
           mkdir -p /tmp/aside-f; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "$f" ] && mv "$f" "/tmp/aside-f/$f"; done
           mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
           restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
+          printf '{"sha":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
           echo "::notice::ملفات النشر: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l)"
           npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
           restore
