@@ -88,7 +88,12 @@ def chat(p, m, system, user, max_tokens=1400):
             raise
     if _POOL is None or not _POOL.ks: raise KeyError("no gemini key")
     last = None
-    for i in _POOL.order(_gx):  # order يعيد فهارس المفاتيح لا المفاتيح نفسها
+    _order = []
+    for _ in range(3):  # كل المفاتيح في التهدئة (بعد 503 «ضغط مؤقت» مثلًا): انتظار أقربها بدل KeyError كاذب أسقط مرجع Gemini كله (قياس ١٣ ديسمبر)
+        _order = [i for i in _POOL.order(_gx) if _POOL.ready(i)]
+        if _order or not [i for i in range(len(_POOL.ks)) if i not in _gx]: break
+        time.sleep(min(60.0, _POOL.wait(_gx) + 0.5))
+    for i in _order:  # order يعيد فهارس المفاتيح لا المفاتيح نفسها
         k = _POOL.ks[i]
         if not _POOL.ready(i): continue
         os.environ["GEMINI_API_KEY"] = k
@@ -100,6 +105,7 @@ def chat(p, m, system, user, max_tokens=1400):
             last = e
             if e.code == 429:
                 _gx.add(i); _POOL.cool(i, 45); continue
+            if e.code in (500, 502, 503, 504): _POOL.cool(i, 15); continue  # ضغط مؤقت على النموذج: المفتاح التالي
             _POOL.cool(i, 15); raise
     if last is not None and last.code == 429: _dead.add((p, m)); raise QuotaStop(p + "/" + m)
     raise last if last else KeyError("no gemini key")
