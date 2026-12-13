@@ -6,7 +6,7 @@
 process.env.GEMINI_API_KEY = "test"; process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "anon"; process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
 require("../search.js");
 const S = globalThis.SDSLSearch, AG = require("../lib/ask-guard.js");
-let modelCalls = 0, modelSystem = "", modelReply = "", todayRows = [];
+let claudeCalls = 0, modelCalls = 0, modelSystem = "", modelReply = "", todayRows = [];
 global.fetch = async (url, opt = {}) => {
   url = String(url);
   const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
@@ -14,6 +14,7 @@ global.fetch = async (url, opt = {}) => {
   if (url.includes("/auth/v1/user")) return J({ id: "u1" });
   if (url.includes("/rest/v1/profiles")) return J([{ role: "member", perms: [] }]);
   if (url.includes("/rest/v1/notify_state")) return (opt.method || "GET") === "GET" ? J(url.includes("ask%3A") || url.includes("ask:") ? todayRows : []) : new Response("", { status: 201 });
+  if (url.includes("anthropic.com")) { claudeCalls++; return J({}, 500); }
   if (url.includes("generativelanguage")) {
     modelCalls++; modelSystem = JSON.parse(opt.body).systemInstruction.parts[0].text;
     const chunks = modelReply.match(/[\s\S]{1,60}/g) || [];
@@ -22,6 +23,8 @@ global.fetch = async (url, opt = {}) => {
   }
   return J({}, 404);
 };
+// أي محاولة لتحميل مكتبة Claude تُعدّ استدعاءً له (المكتبة غير مثبتة في الاختبار، فكان الفشل يمر صامتًا إلى Gemini)
+{ const M = require("module"), ld = M._load; M._load = function (req) { if (req === "@anthropic-ai/sdk") { claudeCalls++; throw new Error("claude mock"); } return ld.apply(this, arguments); }; }
 const handler = require("../api/ask.js");
 function call(q, extra) {
   return new Promise(done => {
@@ -52,6 +55,11 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("✗ " + m); 
   ok(!r.evs.some(e => e.t === "error" && e.detail), "تفاصيل أخطاء المحرك لا تظهر للعضو");
   r = await call("س".repeat(5000));
   ok(r.status === 413, "السؤال الأطول من الحد: ٤١٣");
+  // الوضع المجاني (قرار المدير ١٣ ديسمبر): Claude معطّل في الإعدادات ← لا يُستدعى في الوضع التلقائي ولو وُجد مفتاحه
+  process.env.ANTHROPIC_API_KEY = "test"; const before = modelCalls;
+  r = await call("ما حكم الوتر؟", { engine: "auto" });
+  ok(claudeCalls === 0 && modelCalls === before + 1 && r.shown === modelReply, "Claude معطّل: الوضع التلقائي يجيب بالمحرك المجاني ولا يستدعي Claude");
+  delete process.env.ANTHROPIC_API_KEY;
   todayRows = Array.from({ length: 60 }, (_, i) => ({ k: "ask:x:u1:" + i, v: { q: 1 } }));
   r = await call("ما حكم الوتر؟");
   ok(r.status === 429 && /اليومي/.test((r.json || {}).error || ""), "الحد اليومي (٦٠ للعضو): ٤٢٩");

@@ -321,7 +321,7 @@ module.exports = async (req, res) => {
   const META = { t0, uid: user.id };
   if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
   // Claude مدفوع: لا يُستعمل إذا بلغ إنفاق اليوم أو الشهر سقفه (ASK_DAILY_USD/ASK_MONTHLY_USD)، فيجيب المحرك المجاني
-  if (engine !== "gemini" && engine !== "groq" && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude") && await AG.claudeAllowed().catch(() => true)) {
+  if (engine !== "gemini" && engine !== "groq" && ENG.claude !== false && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude") && await AG.claudeAllowed().catch(() => true)) {
     if (await viaClaude(system, contents, body, deep, send, META)) return res.end();
     if (!process.env.GEMINI_API_KEY) { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); }
     send({ t: "status", v: "يجرّب نموذجًا بديلًا…" });
