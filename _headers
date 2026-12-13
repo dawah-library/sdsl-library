@@ -112,6 +112,9 @@
 /fbin.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/fihris.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /fmt.js
   Cache-Control: public, max-age=60, must-revalidate
 

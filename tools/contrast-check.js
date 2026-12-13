@@ -10,6 +10,7 @@ const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["#/talaea
   try {
     for (const scheme of ["light", "dark"]) {
       const c = await b.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 1, colorScheme: scheme }), p = await c.newPage();
+      if (process.env.SKIN) await p.addInitScript(k => { try { const o = JSON.parse(localStorage.getItem("set") || "{}"); o.skin = k; localStorage.setItem("set", JSON.stringify(o)); } catch (e) { } }, process.env.SKIN); // SKIN=fajr لفحص قالب
       for (const r of routes) {
         await p.goto("http://localhost:8766/" + r); await p.waitForTimeout(3500);
         await p.evaluate(() => document.querySelectorAll(".tmmore[hidden],details").forEach(e => { if (e.tagName === "DETAILS") e.open = true; else e.hidden = false; }));

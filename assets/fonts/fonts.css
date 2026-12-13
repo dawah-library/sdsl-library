@@ -9,3 +9,7 @@
 @font-face{font-family:"SDSL Lateef";font-weight:700;font-display:swap;src:url(lat-700.woff2) format("woff2")}
 @font-face{font-family:"SDSL Noto Naskh Arabic";font-weight:400 700;font-display:swap;src:url(noto-var.woff2) format("woff2")}
 @font-face{font-family:"SDSL Markazi Text";font-weight:400 700;font-display:swap;src:url(mar-var.woff2) format("woff2")}
+@font-face{font-family:"SDSL Cairo";font-weight:200 1000;font-display:swap;src:url(cairo-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+0660-0669}
+@font-face{font-family:"SDSL Cairo";font-weight:200 1000;font-display:swap;src:url(cairo-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"SDSL Ruqaa";font-weight:400;font-display:swap;src:url(aref-4.woff2) format("woff2")}
+@font-face{font-family:"SDSL Ruqaa";font-weight:700;font-display:swap;src:url(aref-7.woff2) format("woff2")}
