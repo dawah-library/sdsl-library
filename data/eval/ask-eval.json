@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T15:15:33.644Z",
+ "at": "2026-12-13T03:30:40.171Z",
  "n": 100,
  "pagesIndexed": 971084,
  "summary": {
@@ -749,18 +749,18 @@
    "page": 1,
    "full": {
     "terms": 8,
-    "bookRank": 808,
-    "pageRank": 873
+    "bookRank": 807,
+    "pageRank": 872
    },
    "short": {
     "terms": 3,
-    "bookRank": 363,
-    "pageRank": 379
+    "bookRank": 362,
+    "pageRank": 378
    },
    "relaxed": {
     "terms": 8,
-    "bookRank": 808,
-    "pageRank": 873
+    "bookRank": 807,
+    "pageRank": 872
    }
   },
   {
