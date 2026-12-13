@@ -304,17 +304,17 @@ const ASKX = (() => {
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
         <label>الصياغة</label><select data-o="form">${so("generated", "مولّدة بأسلوب علمي", o.form)}${so("composed", "مركّبة من النقول منسّقة", o.form)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
-      </div></details>${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
+      </div></details>${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
     form.addEventListener("change", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } if (e.target.id === "axf") { addFiles([...e.target.files]); e.target.value = ""; } });
     form.addEventListener("input", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } });
     const ta = form.querySelector("[name=m]"); if (ta && vis) { ta.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); addFiles(f); } });
       form.addEventListener("dragover", e => e.preventDefault()); form.addEventListener("drop", e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); }); }
   }
   // قراءة الإجابة وتصديرها
-  function speak(t, btn) { if (!window.speechSynthesis) return toast("القراءة الصوتية غير مدعومة في هذا المتصفح");
+  function speak(t, btn, after) { if (!window.speechSynthesis) return toast("القراءة الصوتية غير مدعومة في هذا المتصفح");
     if (speechSynthesis.speaking) { speechSynthesis.cancel(); btn.textContent = "🔊 استمع"; return; }
     const parts = plainT(t).match(/[^.!؟\n]{1,220}[.!؟\n]?/g) || []; const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
-    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "ar-SA"; if (v) u.voice = v; u.rate = .95; if (i === parts.length - 1) u.onend = () => btn.textContent = "🔊 استمع"; speechSynthesis.speak(u); }); btn.textContent = "⏹ إيقاف"; }
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "ar-SA"; if (v) u.voice = v; u.rate = .95; if (i === parts.length - 1) u.onend = () => { btn.textContent = "🔊 استمع"; after && after(); }; speechSynthesis.speak(u); }); btn.textContent = "⏹ إيقاف"; if (!parts.length && after) after(); }
   const plainT = t => String(t).replace(/\[\[([^\]\s]+?):(\d+)\]\]/g, (x, id, p) => { const b = B(id); return b ? "(" + b.title + "، ص " + p + ")" : ""; }).replace(/[#*|`]/g, "").replace(/\n{3,}/g, "\n\n");
   function exportAns(t, kind) { const txt = plainT(t), name = "إجابة-المساعد-" + (MKT ? MKT.day() : "") ;
     if (kind === "md") return dl(name + ".md", t.replace(/\[\[([^\]\s]+?):(\d+)\]\]/g, (x, id, p) => { const b = B(id); return b ? `([${b.title}، ص ${p}](${location.origin}/#/book/${id}/${p}))` : ""; }), "text/markdown");
@@ -323,15 +323,30 @@ const ASKX = (() => {
     navigator.clipboard.writeText(txt).then(() => toast("نُسخ النص"));
   }
   // يُضاف إلى شريط كل إجابة: استمع، وتصدير Word وMarkdown
-  new MutationObserver(() => { document.querySelectorAll(".msg.a .mact:not([data-ax])").forEach(bar => { bar.dataset.ax = 1; const m = bar.closest(".msg"), idx = [...document.querySelectorAll("#msgs .msg")].indexOf(m), msg = (typeof CONV !== "undefined" && CONV && CONV.messages[idx]) || null, t = msg ? msg.content : m.innerText;
-      bar.insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button><button class="btn s" data-act="axdoc">⬇ Word</button><button class="btn s" data-act="axmd">⬇ Markdown</button>`); bar._t = t; });
+  new MutationObserver(() => { document.querySelectorAll(".msg.a .mact:not([data-ax])").forEach(bar => { bar.dataset.ax = 1; const m = bar.closest(".msg"), idx = [...document.querySelectorAll("#msgs .msg")].indexOf(m), msg = (typeof CONV !== "undefined" && CONV && CONV.messages[idx]) || null, t = msg ? msg.content : (() => { const k = m.cloneNode(true); k.querySelectorAll(".mact,.xpb,button").forEach(x => x.remove()); return k.innerText; })();
+      if (TALK) talkAns(bar); bar.insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button><button class="btn s" data-act="axdoc">⬇ Word</button><button class="btn s" data-act="axmd">⬇ Markdown</button>`); bar._t = t; });
     document.querySelectorAll("form.askbox:not([data-ax])").forEach(arm); }).observe(document.documentElement, { childList: true, subtree: true });
   let MIC = null;
+  /* الحوار الصوتي (من أفكار «زاد»، docs/zad-study.md): دمج «اسأل بصوتك» و«🔊 استمع» القائمَين في حلقة واحدة:
+     إملاء يُرسل السؤال بعد سكوت ثانيتين ← انتظار استقرار الجواب ← قراءته ← عودة الميكروفون؛ ويوقفه الزر نفسه أو مغادرة الصفحة. */
+  let TALK = false, TT = null;
+  const talkBtn = () => document.querySelector('[data-act="axtalk"]');
+  function talkSet(on) { TALK = on; const b = talkBtn(); if (b) { b.setAttribute("aria-pressed", on); b.classList.toggle("p", on); b.textContent = on ? "⏹ أنهِ الحوار" : "🗣 حوار صوتي"; }
+    if (!on) { clearTimeout(TT); if (MIC) { MIC.stop(); MIC = null; } if (window.speechSynthesis) speechSynthesis.cancel(); } }
+  function talkListen() { if (!TALK) return; const ta = document.querySelector(".askbox [name=m]"); if (!ta || typeof VOICE === "undefined") return talkSet(false);
+    if (!ta.isConnected || !document.querySelector("#msgs")) return talkSet(false);
+    toast("🎤 تكلّم بسؤالك…"); MIC = VOICE.dictate(ta, { submit: true, silence: 2000, wait: 15000, onError: m => { toast("🎤 " + m); talkSet(false); }, onEnd: () => { MIC = null; } }); }
+  function talkAns(bar) { clearTimeout(TT); const m0 = bar.closest(".msg"); let last = m0 ? m0.innerText.length : 0;
+    const chk = () => { if (!TALK) return; const all = document.querySelectorAll("#msgs .msg.a .mact"), b = all[all.length - 1], m = b && b.closest(".msg"), n = m ? m.innerText.length : 0;
+      if (n !== last) { last = n; TT = setTimeout(chk, 1200); return; } const sb = b && b.querySelector('[data-act="axsay"]'); if (!sb) return talkListen(); speak(b._t, sb, () => setTimeout(talkListen, 400)); };
+    TT = setTimeout(chk, 1200); }
+  addEventListener("popstate", () => TALK && talkSet(false)); addEventListener("hashchange", () => TALK && talkSet(false));
   document.addEventListener("click", async e => { const el = e.target.closest("[data-act^=ax]"); if (!el) return; const a = el.dataset.act;
     if (a === "axrm") { ATT.splice(+el.dataset.i, 1); paint(); }
     else if (a === "axsay") speak(el.parentElement._t, el); else if (a === "axdoc") exportAns(el.parentElement._t, "doc"); else if (a === "axmd") exportAns(el.parentElement._t, "md");
     else if (a === "axmic") { const ta = document.querySelector(".askbox [name=m]"); if (MIC) { MIC.stop(); return; } el.classList.add("on"); el.innerHTML = `<span class="vmic on">${VOICE.MIC}</span> أنهِ التسجيل`;
       MIC = VOICE.dictate(ta, { append: true, onError: m => toast("🎤 " + m), onEnd: () => { MIC = null; el.classList.remove("on"); el.innerHTML = `<span class="vmic">${VOICE.MIC}</span> اسأل بصوتك`; } }); }
+    else if (a === "axtalk") { if (TALK) return talkSet(false); if (typeof VOICE === "undefined" && window.MODS && MODS.one) await MODS.one("voice.js"); talkSet(true); talkListen(); }
     else if (a === "axcfg") panel(); });
   // لوحة إعدادات المساعد (للمدير)
   async function panel() { const c = JSON.parse(JSON.stringify(await cfg())), F = c.features || {}, L = c.limits || {}, E = c.engines || {};
