@@ -56,9 +56,9 @@ const kids = [];
 let i = 0, numId = 0;
 // صفحة العنوان
 kids.push(new Paragraph({ spacing: { before: 2400 }, children: [] }));
-kids.push(P("دليل خطوط العمل الآلية في مكتبة الدعوة", { p: { alignment: AlignmentType.CENTER, spacing: { after: 300 } }, r: { size: 48, bold: true, color: ACC } }));
-kids.push(P("التكوين والإثراء والتحسين والمراجعة والتصحيح في كل أقسام الموقع", { p: { alignment: AlignmentType.CENTER, spacing: { after: 600 } }, r: { size: 30, color: "444444" } }));
-kids.push(P("مع تفصيل موارد الشبهات والردود وآليتها، وصياغة الشروح ودمجها", { p: { alignment: AlignmentType.CENTER, spacing: { after: 1200 } }, r: { size: 26, color: "444444" } }));
+kids.push(P("دليل التشغيل الآلي في مكتبة الدعوة", { p: { alignment: AlignmentType.CENTER, spacing: { after: 300 } }, r: { size: 48, bold: true, color: ACC } }));
+kids.push(P("ما يعمل فعلًا، وكيف يُكوَّن المحتوى ويُثرى ويُحسَّن ويُراجَع ويُصحَّح", { p: { alignment: AlignmentType.CENTER, spacing: { after: 600 } }, r: { size: 30, color: "444444" } }));
+kids.push(P("الإصدار الثاني: بعد مراجعة الشريك المبرمج والتحقق منها وتدقيق جديد", { p: { alignment: AlignmentType.CENTER, spacing: { after: 1200 } }, r: { size: 26, color: "444444" } }));
 kids.push(P("١٣ ديسمبر ٢٠٢٦", { p: { alignment: AlignmentType.CENTER }, r: { size: 24, color: "666666" } }));
 kids.push(new Paragraph({ pageBreakBefore: true, bidirectional: true, children: runs("المحتويات", { size: 32, bold: true, color: ACC }) }));
 kids.push(new TableOfContents("المحتويات", { hyperlink: true, headingStyleRange: "1-3" }));
