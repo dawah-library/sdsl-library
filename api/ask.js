@@ -9,6 +9,8 @@
 // (ومنه كتل التفكير) يُعاد إلى المتصفح جزءًا معتمًا {cl} ليُرسل كما هو في الجولة التالية.
 require("../search.js");
 const S = globalThis.SDSLSearch;
+// حارس الأمان والنطاق والتكلفة (خطة ١٣ ديسمبر ٢٠٢٦): lib/ask-guard.js، واختباره tools/test-ask-guard.js
+const AG = require("../lib/ask-guard.js");
 const hits = new Map();
 function limited(id, first, lim) {
   const now = Date.now(), win = 36e5, max = +(lim || process.env.SDSL_HOURLY_LIMIT || 20), arr = (hits.get(id) || []).filter(t => now - t.at < win);
@@ -128,7 +130,7 @@ async function viaClaude(system, contents, body, deep, send, meta) {
   try {
     const stream = claudeClient().beta.messages.stream({
       model: process.env.ASK_CLAUDE_MODEL || "claude-opus-5-5",
-      max_tokens: deep ? 32000 : 12000,
+      max_tokens: deep ? +(process.env.ASK_CLAUDE_MAX_DEEP || 16000) : +(process.env.ASK_CLAUDE_MAX || 8000),  // سقف الجواب (ومعه التفكير)
       system,
       messages: toClaude(contents),
       tools: body.last ? undefined : CL_TOOLS(),
@@ -140,6 +142,7 @@ async function viaClaude(system, contents, body, deep, send, meta) {
       if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta" && ev.delta.text) { sent = true; send({ t: "text", v: ev.delta.text }); }
     }
     const msg = await stream.finalMessage();
+    if (meta && meta.uid) AG.record(meta.uid, { usd: +AG.claudeUsd(msg.model || process.env.ASK_CLAUDE_MODEL || "claude-opus-5-5", msg.usage).toFixed(5), e: "claude" });  // تكلفة الجولة لسقف الإنفاق
     if (msg.stop_reason === "refusal") { if (!sent) return false; send({ t: "done" }); return true; }
     const uses = msg.content.filter(b => b.type === "tool_use");
     if (uses.length) {
@@ -261,6 +264,22 @@ module.exports = async (req, res) => {
   if (!visOk) contents.forEach(c => { const n = c.parts.length; c.parts = c.parts.filter(p => !p.inlineData); if (c.parts.length < n) dropped = true; if (!c.parts.length) c.parts.push({ text: "(مرفق)" }); });
   const lim = (cfg.limits || {})[STAFF(prof.role) ? "staff" : (prof.perms || []).some(x => /^ask_/.test(x)) ? "perm" : "member"];
   if (limited(user.id, !body.round, lim)) return res.status(429).json({ error: "بلغت حد الأسئلة في الساعة، حاول بعد قليل." });
+  // السؤال الجديد: طول أقصى، وحد يومي دائم لكل عضو، وفحص محاولات كشف التعليمات والخارج عن النطاق قبل أي نموذج
+  const lastUser = (contents.slice().reverse().find(c => c.role === "user") || { parts: [] }).parts.filter(p => typeof p.text === "string").map(p => p.text).join("\n");
+  if (!body.round) {
+    const maxQ = +(process.env.ASK_MAX_Q || 4000) * (["explain", "irab", "lugha", "balagha", "draft", "solve"].includes(body.mode) ? 2 : 1);
+    if (lastUser.length > maxQ) return res.status(413).json({ error: "السؤال أطول من الحد (" + maxQ + " حرف). اختصره أو قسّمه إلى أسئلة." });
+    const tier = STAFF(prof.role) ? "staff" : (prof.perms || []).some(x => /^ask_/.test(x)) ? "perm" : "member";
+    const dmax = +(((cfg.daily || {})[tier]) || { member: 60, perm: 150, staff: 1000 }[tier]), qn = await AG.questionsToday(user.id).catch(() => null);
+    if (qn !== null && qn >= dmax) return res.status(429).json({ error: "بلغت حد الأسئلة اليومي (" + dmax + ")، يتجدد غدًا إن شاء الله." });
+    const fixed = AG.isExtraction(lastUser) ? ["secret", AG.REFUSE_SECRET] : AG.isOffTopic(lastUser) ? ["scope", AG.REFUSE_SCOPE] : null;
+    if (fixed) {
+      AG.record(user.id, { q: 1, x: fixed[0] });
+      res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" });
+      res.write(JSON.stringify({ t: "text", v: fixed[1] }) + "\n"); res.write(JSON.stringify({ t: "done", engine: "guard" }) + "\n"); return res.end();
+    }
+    AG.record(user.id, { q: 1, m: String(body.mode || "ask").slice(0, 12) });
+  }
   const t0 = Date.now();
   const ENG = cfg.engines || {}, engine = allowed(cfg, "models", prof, "ask_models") && ["claude", "gemini", "groq"].includes(body.engine) && ENG[body.engine] !== false ? body.engine : (ENG[cfg.defaultEngine] !== false && cfg.defaultEngine !== "auto" ? cfg.defaultEngine : "auto");
   const mode = S.MODES[body.mode] ? body.mode : "ask", col = String(body.col || "").split(",").filter(c => ["dawah", "turath", "ithra"].includes(c)).join(","), bookId = typeof body.bookId === "string" ? body.bookId.slice(0, 80) : "";
@@ -285,19 +304,24 @@ module.exports = async (req, res) => {
   if (contents.some(c => c.parts.some(p => p.inlineData))) system += "\nفي المحادثة مرفقات (صور أو ملفات أو صوت) من العضو: اقرأها وحلّلها بحسب سؤاله، وإن كانت نصًّا مصوّرًا فانقل نصه بدقة قبل التعليق عليه.";
   // قاعدة ملزمة (توجيه الإدارة ٢٠٢٦-١٢-٠١): مكتبة الدعوة السلفية أولًا في كل جواب، ثم سواها مع التصريح
   system += "\n\nقاعدة مقدَّمة على كل ما سبق: ابدأ كل بحث من مكتبة الدعوة السلفية في هذا الموقع (فتاوى مشايخ الدعوة السلفية بمصر ومقالاتهم وكتبهم؛ الأدوات بـ collection=dawah)، وخذ منها المواقف العلمية والمنهجية والفكرية والفقهية والعقدية والسياسية أولًا قبل أي مصدر آخر، فهي أصل الموقع ومرجعه الأول. ولا تنتقل إلى المكتبة العامة أو المصادر الإثرائية أو المواقع الخارجية إلا بعد استيفاء البحث فيها، وإن استندت إلى شيء منها فصرّح بذلك في سطر مستقل (مثل: «ومن خارج مكتبة الدعوة: …»). وإن لم تجد في المصادر المسترجعة ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، ولا تملأ الفراغ من ذاكرتك.";
+  let webTxt = "";  // نتائج المصادر الخارجية: تُلحق بالموجّه ولا تدخل مرشّح التسريب (الجواب ينقل منها مشروعًا)
   if (!body.round) { const lastQ = (contents[contents.length - 1].parts.find(x => x.text) || {}).text; system += await expand(lastQ);
-    if (body.web && allowed(cfg, "web", prof, "ask_web")) system += await webContext(lastQ, body.web, cfg); }
+    if (body.web && allowed(cfg, "web", prof, "ask_web")) webTxt = await webContext(lastQ, body.web, cfg); }
   // لكل نموذج في كل مفتاح حصة يومية مستقلة: نجرّب نماذج كثيرة (والمفاتيح الإضافية إن ضُبطت) ونتذكر النافد مؤقتًا فلا يُعاد
+  const secret = AG.wrapSystem(system);  // قواعد السرية والنطاق في رأس الموجّه وذيله، مقدَّمة على كل ما سبق
+  system = webTxt ? AG.wrapSystem(system + webTxt) : secret;
   const tries = await askTries();
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
-  const send = o => res.write(JSON.stringify(o) + "\n");
+  // كل ما يخرج إلى المتصفح يمر بمرشّح التسريب: يُستبدل الجواب بالرد الثابت إن ظهر فيه شيء من الموجّه، وتُحذف أسماء الأدوات
+  const send = AG.guardStream(o => res.write(JSON.stringify(o) + "\n"), secret);
   // نبضة كل ٨ ثوانٍ: تفكير النماذج في الأسئلة الثقيلة قد يطول فيقطع الوسيط الاتصال الصامت (نحو ١٠٠ ثانية) قبل أول نص
   const hb = setInterval(() => { try { send({ t: "ping" }); } catch (e) { } }, 8000), _end = res.end.bind(res); res.end = (...a) => { clearInterval(hb); return _end(...a); };
   if (dropped) send({ t: "status", v: "تحليل المرفقات غير مفعّل لحسابك؛ أُرسل السؤال بلا مرفقات." });
   if (XP && !body.round) send({ t: "expert", id: XP.id, name: XP.name, title: XP.title, why: XP.why || [] });
-  const META = { t0 };
+  const META = { t0, uid: user.id };
   if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
-  if (engine !== "gemini" && engine !== "groq" && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude")) {
+  // Claude مدفوع: لا يُستعمل إذا بلغ إنفاق اليوم أو الشهر سقفه (ASK_DAILY_USD/ASK_MONTHLY_USD)، فيجيب المحرك المجاني
+  if (engine !== "gemini" && engine !== "groq" && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude") && await AG.claudeAllowed().catch(() => true)) {
     if (await viaClaude(system, contents, body, deep, send, META)) return res.end();
     if (!process.env.GEMINI_API_KEY) { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); }
     send({ t: "status", v: "يجرّب نموذجًا بديلًا…" });
@@ -319,7 +343,7 @@ module.exports = async (req, res) => {
       if (k < tries.length - 1 && (st === 429 || st >= 500 || st === 404 || !r)) { if (k < 2) send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
       if (process.env.GROQ_API_KEY && await require("../lib/switch").on("ask_groq")) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
       let gm = ""; try { const e = JSON.parse(t).error || {}; gm = (e.status || "") + " " + String(e.message || "").slice(0, 160); } catch (x) { gm = String(t).slice(0, 160); }
-      send({ t: "error", code: st === 429 ? "quota" : "server", detail: "Gemini " + st + " " + gm.trim(), v: st === 429 ? "نفدت الحصة المجانية للمساعد مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بنموذج الذكاء الاصطناعي." });
+      send({ t: "error", code: st === 429 ? "quota" : "server", detail: STAFF(prof.role) ? "Gemini " + st + " " + gm.trim() : undefined, v: st === 429 ? "نفدت الحصة المجانية للمساعد مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بنموذج الذكاء الاصطناعي." });
       return res.end();
     }
     const parts = [], calls = []; let buf = ""; const dec = new TextDecoder(); let broke = false;

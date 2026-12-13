@@ -315,7 +315,7 @@ const HLAY={D:null,NAMES:{start:"ابدأ من هنا",quote:"عبارات فض�
    آلية عامة قابلة لإعادة الاستخدام: سجّل أي قسم في DEF بمحدده واسمه فيُدار إخفاؤه من هنا.
    طرق الإخفاء: زر ✕ على القسم (يظهر بالتحويم/التركيز، قابل للوحة المفاتيح)، ضغط مطوّل يفتح قائمة تأكيد، سحب القسم من مقبضه نحو الطرف، أو من شاشة «أقسام الرئيسية». */
 const HX={DEF:[
- {k:"ticker",sel:"#ticker",t:"شريط جديد المكتبة",noBtn:1},
+ {k:"ticker",sel:"#ticker",t:"شريط جديد المكتبة",noBtn:1,off:1},/* off: الشريط متقاعد (renderTicker يخفيه)؛ كان apply يعيد إظهاره فارغًا فيزيح الصفحة ٥٠ بكسلًا بعد التحميل (خطة ١٣ ديسمبر: CLS ٠٫٨) */
  {k:"clk",sel:"#clk",t:"شريط الساعة",noBtn:1,noLP:1},
  {k:"quote",sel:'[data-hs="quote"]',t:"بطاقة وصايا العلم والقراءة"},
  {k:"wkhome",sel:"#wkhome",t:"بطاقة كتاب الأسبوع"},
@@ -326,9 +326,9 @@ const HX={DEF:[
  {k:"news",sel:'[data-hs="news"]',t:"قوائم جديد المكتبة"}],
  hid(){return S.hxhide||{}},
  isH(k){return !!this.hid()[k]},
- set(k,v){S.hxhide=Object.assign({},S.hxhide);if(v)S.hxhide[k]=1;else delete S.hxhide[k];saveS();Prefs.push();const d=this.DEF.find(x=>x.k===k);$$(d.sel).forEach(el=>{el.hidden=v});if(v)this.undoBar(d)},
+ set(k,v){S.hxhide=Object.assign({},S.hxhide);if(v)S.hxhide[k]=1;else delete S.hxhide[k];saveS();Prefs.push();const d=this.DEF.find(x=>x.k===k);$$(d.sel).forEach(el=>{el.hidden=v||!!d.off});if(v)this.undoBar(d)},
  apply(){const hh=S.hxhide;if(hh&&hh.heroname){delete hh.heroname;saveS();Prefs.push()}/* اسم المكتبة ثابت لا يُخفى: يُحذف أي إخفاء مخزّن ويُظهر دائمًا */$$(".hero h1.callig").forEach(el=>{el.hidden=false});
-  this.DEF.forEach(d=>$$(d.sel).forEach(el=>{el.hidden=this.isH(d.k);
+  this.DEF.forEach(d=>$$(d.sel).forEach(el=>{el.hidden=!!d.off||this.isH(d.k);
   if(el.hidden||d.noBtn||el.querySelector(":scope>.hxb"))return;
   el.classList.add("hxw");
   const b=document.createElement("button");b.type="button";b.className="hxb";b.title="إخفاء: "+d.t;b.setAttribute("aria-label","إخفاء قسم: "+d.t);b.textContent="✕";b.onclick=()=>this.set(d.k,true);el.prepend(b);
@@ -340,7 +340,7 @@ const HX={DEF:[
   g.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-sx;el.style.transform=`translate3d(${dx}px,0,0)`;el.style.opacity=1-Math.min(.7,Math.abs(dx)/220)});
   const end=()=>{if(!on)return;on=false;el.classList.remove("hxdrag");if(Math.abs(dx)>90){const s=Math.sign(dx);el.classList.add("hxgo");el.style.transform=`translate3d(${s*140}px,0,0)`;el.style.opacity=0;setTimeout(()=>{el.style.transform=el.style.opacity="";el.classList.remove("hxgo");this.set(d.k,true)},240)}else{el.classList.add("hxgo");el.style.transform=el.style.opacity="";setTimeout(()=>el.classList.remove("hxgo"),260)}};
   g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end)},
- sheet(){openSheet("أقسام الرئيسية",`<p class="mut">اختر ما يظهر لك في الصفحة الرئيسية؛ يُحفظ اختيارك في حسابك إن سجّلت، وعلى جهازك إن لم تسجّل. ويمكنك أيضًا إخفاء أي قسم من زر ✕ عليه، أو بالضغط المطوّل عليه، أو بسحبه من مقبضه ⁝⁝ نحو الطرف.</p><div class="hxl">${this.DEF.map(d=>`<label class="inl hxrow"><input type="checkbox" data-hxk="${d.k}"${this.isH(d.k)?"":" checked"}> ${esc(d.t)}</label>`).join("")}</div><button type="button" class="btn s" id="hxall">إظهار الكل</button>`,()=>{const sb=$("#sheetB");
+ sheet(){openSheet("أقسام الرئيسية",`<p class="mut">اختر ما يظهر لك في الصفحة الرئيسية؛ يُحفظ اختيارك في حسابك إن سجّلت، وعلى جهازك إن لم تسجّل. ويمكنك أيضًا إخفاء أي قسم من زر ✕ عليه، أو بالضغط المطوّل عليه، أو بسحبه من مقبضه ⁝⁝ نحو الطرف.</p><div class="hxl">${this.DEF.filter(d=>!d.off).map(d=>`<label class="inl hxrow"><input type="checkbox" data-hxk="${d.k}"${this.isH(d.k)?"":" checked"}> ${esc(d.t)}</label>`).join("")}</div><button type="button" class="btn s" id="hxall">إظهار الكل</button>`,()=>{const sb=$("#sheetB");
   sb.addEventListener("change",e=>{const c=e.target.closest("[data-hxk]");if(c)this.set(c.dataset.hxk,!c.checked)});
   $("#hxall").onclick=()=>{S.hxhide={};saveS();Prefs.push();closeSheet();this.apply();toast("تظهر كل الأقسام الآن")}})},
  init(){document.addEventListener("click",e=>{const b=e.target.closest('[data-act="hxprefs"]');if(b)this.sheet()});
