@@ -32,7 +32,7 @@ def jw(p, o, indent=1):
 
 def free(eng, built):
     """كتبه محرك مجاني (أو جُمع بلا نموذج)، أو بُني في عهد المحرك المجاني ولا ختم له."""
-    if eng: return str(eng).startswith("aigw") or eng == "texts"
+    if eng: return (str(eng).startswith("aigw") and not str(eng).endswith("+gx")) or eng == "texts"  # +gx: حكم Gemini بصحتها عند كتابتها (ق-٢٦)
     return (built or "") >= FREE_SINCE
 
 

@@ -45,6 +45,13 @@ jobs:
           git config user.email "sdsl-bot@users.noreply.github.com"
       - name: الاختبارات والاختصارات
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          FANAR_API_KEY: ${{ secrets.FANAR_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -97,7 +104,7 @@ jobs:
         run: |
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
-          git add $(ls -d data/quizzes data/summ data/study-queue.json 2>/dev/null)
+          git add $(ls -d data/quizzes data/summ data/study-queue.json tools/aigw-state/free-first.json 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -qm "اختبارات واختصارات محرَّرة: تحديث"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
