@@ -7,5 +7,6 @@
  "webAnyDomain": false,
  "styles": { "naql": true, "tahlil": true, "istintaj": true },
  "limits": { "member": 20, "perm": 60, "staff": 200 },
+ "daily": { "member": 60, "perm": 150, "staff": 1000 },
  "extra": ""
 }

@@ -38,6 +38,7 @@
 | P4 | خطة المدير — المرحلة ٤: شرح الكتب والمتون | sharh.js، tools/sharh-align.py، data/shp، shp.yml | منجزة | مشروع الطحاوية مسودة للمراجعة |
 | P5 | خطة المدير — المرحلة ٥: ElevenLabs | tools/tts.py، eleven.js، api/edit.js | منجزة (تنتظر ELEVENLABS_API_KEY) | |
 | P6 | خطة المدير — المرحلة ٦: صانع الفيديو | video.js، tools/book-video.py، tools/video-gen.py، tools/video-slides.js، openmontage.yml | منجزة | التوليد بالمفاتيح |
+| P13 | خطة ١٣ ديسمبر: أمان المساعد (التعليمات، النطاق، الأسرار، التكلفة)، قياس الأداء وعلاجه، تصنيف مصادر الكتب واختبار دقة المساعد | lib/ask-guard.js، api/ask.js، app.js، style.css، tools/source-class.py، tools/ask-gold.js | المرحلة ١ منجزة؛ ٢ و٣ جارية (claude/library-website-development-oy21on) | docs/plan-2026-12-13.md؛ التالي: بحث المقالات بلا تنزيل الفهرس كله، ومقارنة أدوات OCR |
 | P8 | خطة المدير — المرحلة ٨: موسوعة الآثار | tools/athar.py، tools/athar-ai.py، athar.js، athar.yml | منجزة | |
 | P9 | خطة المدير — المرحلة ٩: المجتمع والتواصل | outreach.js، api/notify.js، tools/weekly.py، tools/newsletter.py | منجزة | تطبيق جدول subscribers |
 | م٢٠-٢ | كتاب الأسبوع استعراضًا شاملًا؛ المِسبار (اختبارات الأقسام)؛ الاشتراك التلقائي للأعضاء وتذكيراتهم؛ الموسوعات العلمية المتخصصة؛ تمرير الوصايا على مدار الساعة | outreach.js، tools/weekly-dossier.py، api/remind.js، tools/newsletter.py، mawsua.js، tools/mawsua.py، app.js | منجزة | تطبيق 2026-11-20-member-notify.sql؛ مراجعة مخططات الموسوعات واعتمادها |
