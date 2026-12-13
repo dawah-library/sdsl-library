@@ -733,6 +733,8 @@ async function sxVerify(r,f,out,tok,pre){
  if(ids.length)progress(out,0,ids.length,"جارٍ التحقق في نصوص المواضع المرشحة");
  await Promise.all([...Array(8)].map(step));if(tok!==SXTOK)return null;
  if(fail.length)console.warn("sxVerify تعذر:",fail.length,fail.slice(0,5));return{...r,total:keep.length,hits:keep,vfail:fail.length,vcut:all.length>ids.length?all.length-ids.length:0}}
+/* تسخين البحث (١٣ ديسمبر): أداة الفهرس وجدول وثائقه تُجلب مع فتح صفحة البحث، فلا ينتظرهما الزائر بعد ضغط «ابحث» */
+function sxWarm(){const d=()=>{try{SX.docs()}catch(e){}};if(typeof SX!=="undefined"){if(SX.docs)d();return}if(typeof MODS==="undefined")return;(MODS.one?MODS.one("askx.js"):Promise.resolve(MODS.start())).then(()=>{if(typeof SX!=="undefined"&&SX.docs)d()}).catch(()=>{})}
 async function sxAllRun(f,q,out,head,tok){
  const vmode=f.mode==="phrase"||f.ex==="1";/* العبارة الكاملة والتشكيل الحرفي: المرشحون من الفهرس فورًا ثم التحقق من نصوص صفحاتهم وحدها */
  if(f.scope==="meta"||q.full==="1"||(vmode&&f.mo))return false;
@@ -744,15 +746,21 @@ async function sxAllRun(f,q,out,head,tok){
    r=await sxVerify(r,f,out,tok,b=>b&&!b.hidden&&!b.demo&&(!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(!f.cy||cy0(b)===+f.cy)&&(!f.b||b.id===f.b||b.set===f.b));if(!r)return true}R=SXR={key,...r,ms,vms:vmode?Math.round(performance.now()-t0):0}}
  for(let i=0;i<30&&lib.books.length<8000&&R.hits.slice(0,300).some(h=>!B(h.id));i++)await new Promise(r=>setTimeout(r,100));/* فهرس المقالات يُدمج متأخرًا عند الفتح المباشر */
  if(tok!==SXTOK)return true;
- const cy=b=>typeof ARMORPH!=="undefined"?ARMORPH.century(A(b.authorId).died):0;
- const pass=(b,skip)=>b&&!b.hidden&&!b.demo&&(skip==="c"||!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(skip==="cy"||!f.cy||cy(b)===+f.cy)&&(skip==="b"||!f.b||b.id===f.b||b.set===f.b);
- const all=R.hits.map(h=>(h.b=B(h.id),h)),H=all.filter(h=>pass(h.b));
+ /* الأداء (١٣ ديسمبر): أوصاف الكتاب تُحسب مرة لكل كتاب لا لكل موضع (١١٠ آلاف موضع في ١٦ ألف كتاب لكلمة شائعة) */
+ const CYM=new Map(),cy=b=>{let v=CYM.get(b.id);if(v===undefined){v=typeof ARMORPH!=="undefined"?ARMORPH.century(A(b.authorId).died):0;CYM.set(b.id,v)}return v};
+ const PM=new Map(),pass=(b,skip)=>{if(!b)return false;const k=b.id+"|"+(skip||"");let v=PM.get(k);if(v===undefined){v=pass0(b,skip);PM.set(k,v)}return v};
+ const pass0=(b,skip)=>b&&!b.hidden&&!b.demo&&(skip==="c"||!f.c||bc(b)===f.c)&&(!f.a||byAu(b,f.a))&&(!f.t||inTopic(b,f.t))&&(!f.k||(b.type||"book")===f.k)&&(!f.kd||b.kind===f.kd)&&(skip==="cy"||!f.cy||cy(b)===+f.cy)&&(skip==="b"||!f.b||b.id===f.b||b.set===f.b);
+ const all=R.hits.map(h=>(h.b=B(h.id),h));const H=all.filter(h=>pass(h.b));
  const tn=b=>{const s=norm((b.setTitle||"")+" "+(b.title||""));return R.terms.filter(t=>s.includes(t)).length/(R.terms.length||1)};
  const TF=new Map(),tf=b=>TF.has(b.id)?TF.get(b.id):(TF.set(b.id,tn(b)),TF.get(b.id));
- const died=b=>+(A(b.authorId).died||1500);
- const so=f.so||"";if(so==="old"||so==="new")H.sort((x,y)=>(died(x.b)-died(y.b))*(so==="old"?1:-1)||x.c-y.c);else if(so==="book")H.sort((x,y)=>x.c-y.c);else H.sort((x,y)=>y.s*(1+2*tf(y.b))-x.s*(1+2*tf(x.b))||x.c-y.c);
- const cnt=(arr,k)=>{const m=new Map();arr.forEach(h=>{const v=k(h);if(v!=null&&v!=="")m.set(v,(m.get(v)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1])};
- const wk=work=>work.b.set||work.b.id,books=cnt(H,wk),cols=cnt(all.filter(h=>pass(h.b,"c")),h=>bc(h.b)),cys=cnt(all.filter(h=>pass(h.b,"cy")),h=>cy(h.b)||""),aus=cnt(H,h=>h.b.authorId);
+ const DM=new Map(),died=b=>{let v=DM.get(b.id);if(v===undefined){v=+(A(b.authorId).died||1500);DM.set(b.id,v)}return v};
+ const so=f.so||"";if(so==="old"||so==="new"){H.forEach(h=>h.k=died(h.b));H.sort((x,y)=>(x.k-y.k)*(so==="old"?1:-1)||x.c-y.c)}else if(so==="book")H.sort((x,y)=>x.c-y.c);else{H.forEach(h=>h.k=h.s*(1+2*tf(h.b)));H.sort((x,y)=>y.k-x.k||x.c-y.c)}
+ 
+ /* الأداء (١٣ ديسمبر): التجميع لكل كتاب مرة ثم الجمع بالعدد (النتيجة نفسها، وكان يمر على كل المواضع أربع مرات) */
+ const perB=arr=>{const m=new Map();arr.forEach(h=>{if(!h.b)return;const e=m.get(h.b.id);if(e)e.n++;else m.set(h.b.id,{b:h.b,n:1})});return m};
+ const PBH=perB(H),PBA=perB(all);/* ترتيب الإدراج كالسابق: الكتب والمؤلفون بترتيب النتائج، والأقسام والقرون بترتيب الفهرس (يحسم التساوي) */
+ const cntB=(PB,ok,k)=>{const m=new Map();PB.forEach(({b,n})=>{if(!ok(b))return;const v=k(b);if(v!=null&&v!=="")m.set(v,(m.get(v)||0)+n)});return[...m].sort((a,b)=>b[1]-a[1])};
+ const wk=work=>work.b.set||work.b.id,books=cntB(PBH,()=>true,b=>b.set||b.id),cols=cntB(PBA,b=>pass(b,"c"),b=>bc(b)),cys=cntB(PBA,b=>pass(b,"cy"),b=>cy(b)||""),aus=cntB(PBH,()=>true,b=>b.authorId);
  const link=(o)=>"#/search?"+new URLSearchParams(Object.fromEntries(Object.entries({...f,...o}).filter(([k,v])=>v))).toString();
  const chip=(on,href,txt,n)=>`<a class="chip${on?" x":""}" href="${href}">${txt}${n!=null?` <span class="mut">${toAr(n)}</span>`:""}</a>`;
  const wtitle=id=>{const b=B(id);return b?(b.setTitle||b.title):id};
@@ -798,6 +806,7 @@ async function vSearch(q){
  <label class="inl"><input type="checkbox" name="ex" value="1"${f.ex==="1"?" checked":""}> مطابقة التشكيل والهمزات حرفيًا</label><br>${lib.books.some(b=>b.big)?`<label class="inl"><input type="checkbox" name="big" value="1"${f.big==="1"?" checked":""}> البحث في الموسوعات الكبيرة متعددة المجلدات أيضًا (أبطأ؛ أو اختر المؤلف)</label><br>`:""}
  <button class="btn p" style="margin-top:10px">ابحث</button></form><div id="sres"></div>`,true);
  /* البحث أثناء الكتابة: النتائج الكاملة تتجدد مع كل كلمة (من الفهرس وحده؛ لا يُطلق مسح النصوص البطيء أثناء الكتابة) */
+ sxWarm();
  const fm=document.querySelector('form[data-form="search"]'),qi=fm&&fm.querySelector('input[name="q"]');let lt=0;
  if(qi)qi.addEventListener("input",()=>{clearTimeout(lt);lt=setTimeout(()=>{const v=qi.value.trim();if(v.length<2||norm(v)===norm(f.q))return;const fd=new FormData(fm),o={};fd.forEach((x,k)=>{if(x)o[k]=String(x)});history.replaceState(null,"","#/search?"+new URLSearchParams(o).toString());f.q=v;searchBody({...f,b:"",...o,q:v},{...o,live:"1"})},350)});
  return searchBody(f,q)}
@@ -2309,13 +2318,16 @@ function go(h,replace){if(history.state&&history.state.m&&NAV.skip){addEventList
    فتُحوَّل قبل الطباعة إلى روابط مسار مطلقة (تعمل على Cloudflare Pages بفضل التوجيه) وتُعاد بعدها */
 addEventListener("beforeprint",()=>{document.querySelectorAll('a[href^="#/"]').forEach(a=>{a.dataset.pf=a.getAttribute("href");a.setAttribute("href",location.origin+"/"+a.getAttribute("href").slice(2))})});
 addEventListener("afterprint",()=>{document.querySelectorAll("a[data-pf]").forEach(a=>{a.setAttribute("href",a.dataset.pf);delete a.dataset.pf})});
-window.addEventListener("hashchange",()=>{if(NAV.skip&&location.hash.startsWith("#/")){const h=location.hash;addEventListener("popstate",()=>setTimeout(()=>go(h),0),{once:true});return}if(location.hash.startsWith("#/")){if(SWU.nav(location.hash))return;SWU.dirty=false;history.replaceState({i:NAV.next()},"",toPath(location.hash))}route();NAV.ui()});
+/* تغيير الوسم «#/…» (نموذج البحث مثلًا) يطلق popstate وhashchange معًا للصفحة نفسها؛ فتُرسم مرة واحدة (كانت تُرسم ويُنفَّذ البحث مرتين).
+   المفتاح من parse() لأن hashchange يحوّل الوسم إلى مسار قبل الرسم؛ وصفحة مختلفة أو بعد ٣٠٠ م.ث تُرسم كالعادة */
+let RT1={k:"",t:0};function routeOnce(){const k=JSON.stringify(parse()),t=performance.now();if(k===RT1.k&&t-RT1.t<300)return;RT1={k,t};route()}
+window.addEventListener("hashchange",()=>{if(NAV.skip&&location.hash.startsWith("#/")){const h=location.hash;addEventListener("popstate",()=>setTimeout(()=>go(h),0),{once:true});return}if(location.hash.startsWith("#/")){if(SWU.nav(location.hash))return;SWU.dirty=false;history.replaceState({i:NAV.next()},"",toPath(location.hash))}routeOnce();NAV.ui()});
 window.addEventListener("popstate",()=>{
  if(NAV.skip){NAV.skip=false;NAV.mark();return}
  // زر رجوع الجهاز مع نافذة مفتوحة: تُغلق النافذة؛ فإن كانت الخطوة خطوتها (m) انتهى الأمر، وإلا أُعيد الرابط كما كان
  NAV.popping=true;const had=NAV.overlay();NAV.popping=false;
  if(had){const c=NAV.cur;if(c&&c.s&&c.s.m&&history.state&&history.state.i===c.s.i){NAV.mark();return}if(c)NAV.rawPush(c.s,c.u);return}
- const y=NAV.ys()[NAV.i()];NAV.restoring=true;NAV.mark();route();NAV.ui();
+ const y=NAV.ys()[NAV.i()];NAV.restoring=true;NAV.mark();routeOnce();NAV.ui();
  if(parse().p[0]!=="book"&&y>0)NAV.restore(y);else setTimeout(()=>{NAV.restoring=false},150)});
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#/"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank")return;e.preventDefault();const h=a.getAttribute("href");if(toPath(h)!==location.pathname+location.search)go(h);else route()});
 document.addEventListener("click",async e=>{const el=e.target.closest("[data-act]"),w=e.target.closest(".rd .w");
@@ -2456,7 +2468,7 @@ applyLook();/* لا تنتظر الصفحة قاعدة الجهاز أكثر م�
  const tgP=fetch("data/text-gate.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{TGATE=j}).catch(()=>{});const covP=fetch("data/covers.json").then(r=>r.ok?r.json():{}).then(j=>{COVERS=new Map((j.ids||[]).map(i=>[i,(j.v||{})[i]||""]));COVX=new Set(j.webp||[]);COVALT=new Map(Object.entries(j.alt||{}))}).catch(()=>{});
  try{let r=window.__P&&await window.__P.cat;window.__P=null;if(!r||!r.ok){let cv=null;try{cv=await fetch("data/catalog-v.json",{cache:"no-cache"}).then(x=>x.ok?x.json():null)}catch(_){}r=await fetch("data/catalog.json"+(cv&&cv.v?"?v="+cv.v:""),cv&&cv.v?undefined:{cache:"no-cache"})}if(!r.ok)throw 0;CAT=await r.json()}catch(e){CAT=window.__CAT__||CAT}await Promise.race([Promise.all([covP,tgP]),new Promise(r=>setTimeout(r,800))]);await Promise.race([phP.then(m=>{(CAT.authors||[]).forEach(a=>{const f=m&&m[a.id];if(f&&a.photo!==f)a.photo=/^https?:/.test(f)?f:RAWGH+f.replace(/^\.?\//,"")});if(m&&typeof m==="object")window.__PHOTOS__=m}).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
  const homeH=!location.hash||/^#\/?(home)?$/.test(location.hash);let idxLate=false;
- if(homeH){idxLate=true;ai.then(j=>{ARTS_IDX=(j.items||[]).map(artFromIdx);merge();const h=location.hash;if(!h||/^#\/?(home)?$/.test(h))route()})}else if(_late){idxLate=true;ai.then(j=>{ARTS_IDX=(j.items||[]).map(artFromIdx);merge()})}else ARTS_IDX=((await ai).items||[]).map(artFromIdx);
+ if(homeH){idxLate=true;ai.then(j=>{ARTS_IDX=(j.items||[]).map(artFromIdx);merge();/* المسار لا الوسم: الموقع يحوّل «#/…» إلى مسار، فكان location.hash فارغًا دائمًا وتُعاد الصفحة الحاضرة كلها (البحث مثلًا) عند وصول فهرس المقالات */const v=parse().p[0]||"";if(v===""||v==="home")route()})}else if(_late){idxLate=true;ai.then(j=>{ARTS_IDX=(j.items||[]).map(artFromIdx);merge()})}else ARTS_IDX=((await ai).items||[]).map(artFromIdx);
  {const j=await tjP;if(j)TJ=j}
  merge();
  // شريط «تم تحديث المكتبة بمحتوى جديد» أُلغي بطلب المالك (46200777): يكرر الإشعارات (الجرس)
