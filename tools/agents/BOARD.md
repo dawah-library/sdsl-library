@@ -70,3 +70,4 @@
 | Q5 | مراجعة Gemini لكل مخرجات المحركات غير Gemini وإزالة معطلات الحصة | tools/gemini-review.py، tools/gkeys.py، aigw-publish/audit، hadith.js، ٤ مسارات | منجزة (١٣ ديسمبر، ق-٢٥) |
 | Q6 | المجاني أولًا بتحكيم Gemini على عينة (الدقة القريبة) | data/ai-routing.json، tools/tashjir.py، ٦ مسارات، ai-bench.yml | منجزة (١٣ ديسمبر، ق-٢٦) |
 | Q7 | المدفوع احتياطًا بسقف ١٠ دولارات شهريًّا | tools/gkeys.py، data/gemini-budget.json (paid) | منجزة (١٣ ديسمبر، ق-٢٧)، تنتظر المفاتيح ٢٨ و٢٩ |
+| Q8 | الحصة الأدق للمهام الدقيقة (ومنها الموسوعات والشبهات) وflash-lite للبقية | tools/gkeys.py (_downgrade)، data/gemini-budget.json (precise)، mawsua.yml، shubuhat-mine.yml | منجزة (١٣ ديسمبر، ق-٢٨) |

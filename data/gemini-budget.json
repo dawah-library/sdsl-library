@@ -47,7 +47,8 @@
    "mawsua-feed.yml",
    "mawsua-link.yml",
    "shb-std-seed.yml",
-   "gemini-review.yml"
+   "gemini-review.yml",
+   "shubuhat-mine.yml"
   ],
   "kurrasa": [
    "study-ai.yml",
@@ -119,5 +120,29 @@
    ]
   },
   "note": "ق-٢٧ معطَّل بقرار المدير (١٣ ديسمبر ٢٠٢٦: «تكيف الآن مع الوضع المجاني»): لا مشروع مدفوع، فالخانتان ٢٨ و٢٩ تعودان مجانيتين كسائر الخانات. والآلية جاهزة: لتفعيلها تُعاد slots [\"28\",\"29\"] بعد ربط مشروع بالفوترة. ق-٢٧ (طلب المدير ١٣ ديسمبر ٢٠٢٦): المجاني أولًا والمدفوع احتياطًا بما لا يزيد عن ١٠ دولارات شهريًّا. مفاتيح الخانتين ٢٨ و٢٩ (المشروع المدفوع) آخر الترتيب دائمًا، ولا يُطلب منها إلا نماذج flash. سقف اليوم = (الشهري − المنفق قبل اليوم) ÷ الأيام الباقية، والمنفق يُجمع من data/usage (paid_usd). الأسعار بالدولار لكل مليون رمز (إدخال، إخراج)، وهي متحفظة أعلى من الرسمية عمدًا فلا يتجاوز الإنفاق الحقيقي السقف؛ تُراجع من ai.google.dev/pricing."
+ },
+ "precise": {
+  "note": "ق-٢٨ (طلب المدير ١٣ ديسمبر ٢٠٢٦): نماذج flash الكاملة (أدق ما في الطبقة المجانية، ونحو ٢٠ طلبًا لكل نموذج في كل مشروع يوميًّا) محجوزة للمطابقة والتدقيق على المصورة، ومدقق Gemini وتحكيمه، وشرح السنة، والموسوعات، والشبهات والردود. وما سواها يُحوَّل طلبه للنموذج الكامل تلقائيًّا إلى flash-lite (حصته نحو ٣٠٠ لكل مشروع)، فلا تستهلك المهام الكبيرة الحصة الأدق. ولا Pro في الطبقة المجانية.",
+  "full_re": "^gemini-(flash-latest|\\d+(\\.\\d+)?-flash(-preview)?|\\d+-flash-preview)$",
+  "lite": "gemini-flash-lite-latest",
+  "workflows": [
+   "scan-qa.yml",
+   "pdf-match.yml",
+   "prep-ocr.yml",
+   "prep-text.yml",
+   "ocr.yml",
+   "gemini-review.yml",
+   "sharh.yml",
+   "sharh-mark.yml",
+   "jawami-merge.yml",
+   "mawsua.yml",
+   "mawsua-feed.yml",
+   "mawsua-link.yml",
+   "shb-std-seed.yml",
+   "shubuhat-mine.yml",
+   "keys-check.yml",
+   "gemini-probe.yml",
+   "ai-bench.yml"
+  ]
  }
 }
