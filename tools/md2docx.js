@@ -13,13 +13,13 @@ function runs(text, base = {}) {
   const out = [];
   const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
   let last = 0, m;
-  const push = (t, o) => t && out.push(new TextRun({ text: t, font: FONT, rightToLeft: true, size: base.size || 22, sizeComplexScript: base.size || 22,
+  const push = (t, o) => t && out.push(new TextRun({ text: o.code ? "\u2066" + t + "\u2069" : t, font: FONT, rightToLeft: !o.code, size: base.size || 22, sizeComplexScript: base.size || 22,
     bold: !!(o.bold || base.bold), boldComplexScript: !!(o.bold || base.bold), color: o.color || base.color }));
   while ((m = re.exec(text))) {
     push(text.slice(last, m.index), {});
     const t = m[0];
     if (t.startsWith("**")) push(t.slice(2, -2), { bold: true });
-    else push(t.slice(1, -1), { color: CODE });
+    else push(t.slice(1, -1), { color: CODE, code: true });
     last = m.index + t.length;
   }
   push(text.slice(last), {});
@@ -56,9 +56,9 @@ const kids = [];
 let i = 0, numId = 0;
 // صفحة العنوان
 kids.push(new Paragraph({ spacing: { before: 2400 }, children: [] }));
-kids.push(P("دليل التشغيل الآلي في مكتبة الدعوة", { p: { alignment: AlignmentType.CENTER, spacing: { after: 300 } }, r: { size: 48, bold: true, color: ACC } }));
-kids.push(P("ما يعمل فعلًا، وكيف يُكوَّن المحتوى ويُثرى ويُحسَّن ويُراجَع ويُصحَّح", { p: { alignment: AlignmentType.CENTER, spacing: { after: 600 } }, r: { size: 30, color: "444444" } }));
-kids.push(P("الإصدار الثاني: بعد مراجعة الشريك المبرمج والتحقق منها وتدقيق جديد", { p: { alignment: AlignmentType.CENTER, spacing: { after: 1200 } }, r: { size: 26, color: "444444" } }));
+kids.push(P("الدليل الشامل لموقع مكتبة الدعوة السلفية الرقمية", { p: { alignment: AlignmentType.CENTER, spacing: { after: 300 } }, r: { size: 48, bold: true, color: ACC } }));
+kids.push(P("التعريف والقصة، والخريطة والأقسام، والمنصات والحسابات، والتشغيل الآلي والبشري", { p: { alignment: AlignmentType.CENTER, spacing: { after: 600 } }, r: { size: 30, color: "444444" } }));
+kids.push(P("الإصدار الثالث: لأي فريق برمجة أو إدارة جديد", { p: { alignment: AlignmentType.CENTER, spacing: { after: 1200 } }, r: { size: 26, color: "444444" } }));
 kids.push(P("١٣ ديسمبر ٢٠٢٦", { p: { alignment: AlignmentType.CENTER }, r: { size: 24, color: "666666" } }));
 kids.push(new Paragraph({ pageBreakBefore: true, bidirectional: true, children: runs("المحتويات", { size: 32, bold: true, color: ACC }) }));
 kids.push(new TableOfContents("المحتويات", { hyperlink: true, headingStyleRange: "1-3" }));
