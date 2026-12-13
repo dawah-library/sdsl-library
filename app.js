@@ -1250,7 +1250,7 @@ async function moreSheet(){const c=cur();if(!c)return;const b=c.b,art=isArt(b),f
   <button data-act="offbook" data-id="${b.id}">${(ls.get("offbooks",[])).includes(b.set||b.id)?"✓ محفوظ دون إنترنت":"⇩ حفظ للقراءة دون إنترنت"}</button>
   <button data-act="copyp">نسخ ${art?"المقال":"الصفحة"}</button>
   ${art?"":'<button data-act="card">بطاقة الكتاب</button>'}
-  ${art||b.pages.length<3?"":`<a class="btn" href="#/summary?b=${encodeURIComponent(b.id)}&r=20" data-act="closeSheet">اختصار هذا الكتاب</a><a class="btn" href="#/quizzes/${encodeURIComponent(b.id)}?l=easy" data-act="closeSheet">اختبر فهمك للكتاب</a>`}
+  ${art||b.pages.length<3?"":`<a class="btn" href="#/madarasa/${encodeURIComponent(b.id)}" data-act="closeSheet">ادرسه بابًا بابًا</a><a class="btn" href="#/summary?b=${encodeURIComponent(b.id)}&r=20" data-act="closeSheet">اختصار هذا الكتاب</a><a class="btn" href="#/quizzes/${encodeURIComponent(b.id)}?l=easy" data-act="closeSheet">اختبر فهمك للكتاب</a>`}
   <button data-act="mark">علامة على هذه الصفحة</button>
   <button data-act="plan">مشروع قراءة وتذكير</button>
   ${au?`${au.linkOnly?"":`<button data-act="applay" data-id="${b.id}" data-p="${c.p}">🎧 استمع لهذه الصفحة <small class="mut">(بصوت عصبي)</small></button>${au.last?`<button data-act="applay" data-id="${b.id}" data-p="${au.last.p}" data-t="${au.last.t||0}">▶ أكمل الاستماع من حيث توقفت <small class="mut">(${esc(PL(b,au.last.p-1)||"صفحة "+toAr(au.last.p))})</small></button>`:""}`}<a class="btn" href="#/audio/${b.id}" data-act="closeSheet">🎧 صفحة الكتاب المسموع</a>`:""}

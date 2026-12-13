@@ -180,7 +180,7 @@ const STUDY = (() => {
     const id = b.set || b.id, a = A(b.authorId), it = [];
     const sharh = BOOKS().filter(x => x.sharh && (x.sharh === b.id || x.sharh === b.set) && !x.hidden && !VOL2(x));
     const others = BOOKS().filter(x => x.authorId === b.authorId && (x.set || x.id) !== id && !x.hidden && !VOL2(x) && !isArt(x));
-    it.push(`<a href="#/summary?b=${encodeURIComponent(b.id)}&r=20">🧾 الخلاصة</a>`, `<a href="#/quizzes/${encodeURIComponent(b.id)}?l=easy">✅ اختبر فهمك</a>`);
+    it.push(`<a href="#/madarasa/${encodeURIComponent(b.id)}">📖 مجلس المدارسة</a>`, `<a href="#/summary?b=${encodeURIComponent(b.id)}&r=20">🧾 الخلاصة</a>`, `<a href="#/quizzes/${encodeURIComponent(b.id)}?l=easy">✅ اختبر فهمك</a>`);
     if (sharh.length) it.push(`<a href="#/book/${encodeURIComponent(sharh[0].id)}/1">🎙 ${sharh.length > 1 ? toAr(sharh.length) + " شروح وتفريغات" : "شرح صوتي مفرَّغ"}</a>`);
     if (b.sharh && B(b.sharh)) it.push(`<a href="#/book/${encodeURIComponent(b.sharh)}/1">📘 الكتاب المشروح: ${esc((B(b.sharh).setTitle || B(b.sharh).title).slice(0, 40))}</a>`);
     if (others.length) it.push(`<a href="#/author/${esc(b.authorId)}">📚 ${others.length === 1 ? "كتاب آخر" : others.length === 2 ? "كتابان آخران" : toAr(others.length) + (others.length > 10 ? " كتابًا آخر" : " كتب أخرى")} لـ${esc(a.name.replace(/^(الشيخ|الإمام|د\.)\s*/, "").split(" ").slice(0, 3).join(" "))}</a>`);

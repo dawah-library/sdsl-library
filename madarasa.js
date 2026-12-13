@@ -17,8 +17,17 @@ const MDR = (() => {
     tj: new Set(Object.entries(t || {}).filter(([, v]) => v && v.ok).map(x => x[0])),
     qz: new Set(((q || {}).items || []).filter(x => x.n > 0).map(x => x.b))
   })));
-  // الشروح المربوطة بالمتن: كتاب شرحه يشير إليه بـ sharh، أو تفريغ يشير إليه بـ matn
-  const sharhOf = id => books().filter(x => x.id !== id && (x.sharh === id || x.matn === id));
+  // الشروح المربوطة بالمتن: كتاب يشير إليه بـ sharh (معرّفه)، أو شرح/تفريغ يشير إليه بـ matn (عنوانه)
+  const nt = t => (typeof norm === "function" ? norm(t) : String(t || "")).replace(/\s*[—-]\s*ج\s*\S+$/, "").trim();
+  const sharhOf = id => { const b = B(id) || {}, ts = [nt(b.title), nt(b.setTitle)].filter(Boolean);
+    return books().filter(x => x.id !== id && (x.sharh === id || (b.set && x.sharh === b.set) || (x.matn && ts.includes(nt(x.matn))))); };
+  // مشاريع «شرح الكتب والمتون» المنشورة (data/shp): المتن ← المشاريع، لربط الجلسة بمقارن الشروح في موضع الباب
+  let SHP = null;
+  const shp = async () => SHP || (SHP = (async () => { const M = {}; try {
+    const L = await fetch("data/shp/_list.json").then(r => r.ok ? r.json() : {});
+    for (const [pid, v] of Object.entries(L || {})) { if (!v || v.st !== "published") continue; (v.matn || []).forEach(m => (M[m] = M[m] || []).push([pid, v.t]));
+      if (!(v.matn || []).length) { const P = await fetch("data/shp/" + pid + ".json").then(r => r.ok ? r.json() : null).catch(() => null); ((P || {}).matn || []).forEach(m => (M[m] = M[m] || []).push([pid, v.t])); } }
+  } catch (e) { } return M; })());
   // أبواب الكتاب من فهرسه (أعلى مستوى إن كان الفهرس متدرجًا)، وحدود صفحات كل باب
   function chapters(b) {
     let toc = (b.toc || []).filter(x => x && x.t && +x.p > 0);
@@ -36,8 +45,10 @@ const MDR = (() => {
   async function home(q) {
     const L = await lists(), O = st(), all = books();
     const mine = Object.entries(O).filter(([k, v]) => v && v.t && B(k)).sort((a, c) => c[1].t - a[1].t).slice(0, 8);
-    const seen = new Set(), withSh = [];
-    all.forEach(x => { const m = x.sharh || x.matn; if (m && !seen.has(m) && B(m)) { seen.add(m); withSh.push(B(m)); } });
+    const SP = await shp(), seen = new Set(), withSh = [];
+    const addM = b => { if (!b) return; const k = b.set || b.id; if (seen.has(k)) return; seen.add(k); withSh.push(b); };
+    Object.keys(SP).sort().forEach(m => addM(B(m)));
+    all.forEach(x => { if (x.sharh) addM(B(x.sharh)); });
     const full = all.filter(x => L.kr.has(x.id) && L.tj.has(x.id) && L.qz.has(x.id)).slice(0, 12);
     const qs = (q.s || "").trim(), hits = qs ? all.filter(x => (x.title || "").includes(qs) || au(x).includes(qs)).slice(0, 30) : [];
     document.title = "مجلس المدارسة — " + (typeof SITE !== "undefined" ? SITE : "المكتبة");
@@ -45,7 +56,7 @@ const MDR = (() => {
       <form class="mdrfind" role="search" onsubmit="event.preventDefault();location.hash='#/madarasa?s='+encodeURIComponent(this.s.value)"><input name="s" value="${esc(qs)}" placeholder="ابحث عن كتاب أو مؤلف" aria-label="ابحث عن كتاب للمدارسة"><button class="btn p">ابحث</button></form>
       ${qs ? `<h2>نتائج «${esc(qs)}»</h2>${hits.length ? `<div class="mdrgrid">${hits.map(x => bcard(x)).join("")}</div>` : `<p class="note">لا كتاب بهذا الاسم.</p>`}` : ""}
       ${mine.length ? `<h2>مدارساتي</h2><div class="mdrgrid">${mine.map(([k, v]) => { const b = B(k); return bcard(b, `${v.pc != null ? bar(v.pc) + `<small>${toAr(v.pc)}٪ • ` : "<small>"}${v.last != null ? "آخر باب: " + esc(T(v.lt || "", 40)) : "لم تبدأ بعد"}</small>`) }).join("")}</div>` : ""}
-      ${withSh.length ? `<h2>المدارسة مع الشروح</h2><p class="mut">متون في المكتبة مربوطة بشروحها؛ تقرأ الباب ثم شرحه في الجلسة نفسها.</p><div class="mdrgrid">${withSh.slice(0, 12).map(x => bcard(x, `<small class="mdrtag">${toAr(sharhOf(x.id).length)} شرح</small>`)).join("")}</div>` : ""}
+      ${withSh.length ? `<h2>المدارسة مع الشروح</h2><p class="mut">متون في المكتبة مربوطة بشروحها؛ تقرأ الباب ثم شرحه في الجلسة نفسها.</p><div class="mdrgrid">${withSh.slice(0, 12).map(x => bcard(x, `<small class="mdrtag">${SP[x.id] ? "مقارن الشروح" + (sharhOf(x.id).length ? " • " + toAr(sharhOf(x.id).length) + " شرح" : "") : toAr(sharhOf(x.id).length) + " شرح"}</small>`)).join("")}</div>` : ""}
       ${full.length ? `<h2>كتب اكتملت أدواتها</h2><p class="mut">لها كراسة وتشجير واختبار محرَّرة.</p><div class="mdrgrid">${full.map(x => bcard(x, '<small class="mdrtag">كراسة • تشجير • اختبار</small>')).join("")}</div>` : ""}
     </section>`);
   }
@@ -73,7 +84,7 @@ const MDR = (() => {
     let b; try { b = await loadBook(id) } catch (e) { return view(`<p class="note">تعذر فتح الكتاب: ${esc(e.message)}</p>`) }
     const C = chapters(b), i = Math.max(0, Math.min(C.length - 1, n - 1)), c = C[i]; if (!c) return book(id, {});
     const O = rec(id), R = O[id]; R.t = Date.now(); R.last = i; R.lt = c.t; R.pc = pct(C, R.done); put(O);
-    const L = await lists(), sh = sharhOf(id), eid = encodeURIComponent(id);
+    const [L, SP] = await Promise.all([lists(), shp()]), sh = sharhOf(id), eid = encodeURIComponent(id), pj = SP[id] || [];
     const txt = plain((b.pages || []).slice(c.p - 1, Math.min(c.q, c.p + 2)).join("\n\n")), cut = txt.length > 3500;
     const tool = (u, ic, t, d) => `<a class="mdrtool" href="${u}"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></a>`;
     const ask = s => `#/ask?q=${encodeURIComponent(s)}`;
@@ -90,7 +101,8 @@ const MDR = (() => {
         ${L.kr.has(id) ? tool(`#/kurrasat/${eid}`, "📒", "الكراسة", "مذاكرة ومراجعة الكتاب") : ""}
         ${tool(ask(`ضع لي خطة مذاكرة لباب «${c.t}» من كتاب «${b0.title}»: مسائله وترتيب دراستها وما يُحفظ منها`), "🧭", "خطة مذاكرة الباب", "مسائله وترتيبها وما يُحفظ")}
         ${tool("#/mine", "🗒", "دفتري", "فوائدك وتعليقاتك على الكتب")}
-        ${sh.length ? `<h3>شروح الباب</h3>${sh.slice(0, 6).map(x => tool(`#/book/${encodeURIComponent(x.id)}/1`, "🎓", esc(T(x.title, 40)), esc(au(x) || "شرح مربوط بالمتن"))).join("")}` : ""}
+        ${pj.length ? `<h3>شروح الباب</h3>${tool(`#/sharh/cmp?b=${eid}&p=${c.p}`, "⚖️", "الشروح على هذا الموضع", "ما قاله كل شارح في الباب، متقابلًا")}${pj.map(([k, t]) => tool(`#/sharh/${encodeURIComponent(k)}`, "🎓", esc(T(t, 40)), "مشروع الشرح كاملًا")).join("")}` : ""}
+        ${sh.length ? `<h3>${pj.length ? "كتب الشروح والتفريغات" : "شروح الباب"}</h3>${(() => { const G = new Map(); sh.forEach(x => { const k = x.set || x.id; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }); return [...G.values()].slice(0, 6).map(g => { const x = g[0], t = g.length > 1 ? (x.setTitle || String(x.title).replace(/\s*[—-].*$/, "")) : x.title; return tool(`#/book/${encodeURIComponent(x.id)}/1`, (x.tags || []).includes("tafrigh") ? "🎙" : "🎓", esc(T(t, 40)), esc((au(x) || "شرح مربوط بالمتن") + (g.length > 1 ? " • " + toAr(g.length) + " درسًا" : ""))); }).join(""); })()}` : ""}
       </aside></div>
       <nav class="mdrnav">${i > 0 ? `<a class="btn" href="#/madarasa/${eid}/${i}">→ الباب السابق</a>` : "<span></span>"}
         <button class="btn ${R.done.includes(i) ? "" : "p"}" onclick="MDR.mark('${esc(id)}',${i})">${R.done.includes(i) ? "✓ أتممته (إلغاء)" : "أتممت مدارسة الباب"}</button>
