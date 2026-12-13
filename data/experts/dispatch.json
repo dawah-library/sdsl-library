@@ -385,6 +385,34 @@
   "ikhtiyarmawsili-v03",
   "ikhtiyarmawsili-v04",
   "ikhtiyarmawsili-v05",
+  "ilalahmadabdullah-v01",
+  "ilalahmadabdullah-v02",
+  "ilalahmadabdullah-v03",
+  "ilalahmadmarrudhi-v01",
+  "ilaldaraqutni-v01",
+  "ilaldaraqutni-v02",
+  "ilaldaraqutni-v03",
+  "ilaldaraqutni-v04",
+  "ilaldaraqutni-v05",
+  "ilaldaraqutni-v06",
+  "ilaldaraqutni-v07",
+  "ilaldaraqutni-v08",
+  "ilaldaraqutni-v09",
+  "ilaldaraqutni-v10",
+  "ilaldaraqutni-v11",
+  "ilaldaraqutni-v12",
+  "ilaldaraqutni-v13",
+  "ilaldaraqutni-v14",
+  "ilaldaraqutni-v15",
+  "ilalibnabihatim-v01",
+  "ilalibnabihatim-v02",
+  "ilalibnabihatim-v03",
+  "ilalibnabihatim-v04",
+  "ilalibnabihatim-v05",
+  "ilalibnabihatim-v06",
+  "ilalibnmadini-v01",
+  "ilalkabirtirmidhi-v01",
+  "ilalsaghirtirmidhi-v01",
   "ilam-v00",
   "ilam-v01",
   "ilam-v02",
@@ -1096,6 +1124,8 @@
   "shafiiumm-v08",
   "shamail",
   "sharafashabhadith-v01",
+  "sharhilaltirmidhi-v01",
+  "sharhilaltirmidhi-v02",
   "sharhmuntaha-v00",
   "sharhmuntaha-v01",
   "sharhmuntaha-v02",
@@ -1993,6 +2023,182 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "ilalibnmadini-v01",
+   "t": "العلل لابن المديني — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalahmadmarrudhi-v01",
+   "t": "العلل ومعرفة الرجال (رواية المروذي وغيره) — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalahmadabdullah-v01",
+   "t": "العلل ومعرفة الرجال (رواية عبد الله) — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 4.5
+    },
+    {
+     "id": "mutarjim_lugha",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "sharhilaltirmidhi-v01",
+   "t": "شرح علل الترمذي — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 9.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalsaghirtirmidhi-v01",
+   "t": "كتاب العلل الصغير (آخر جامع الترمذي) — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalkabirtirmidhi-v01",
+   "t": "العلل الكبير للترمذي (ترتيب أبي طالب القاضي) — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 10.5
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilaldaraqutni-v01",
+   "t": "العلل الواردة في الأحاديث النبوية — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "mutarjim_lugha",
+     "s": 3.0
+    },
+    {
+     "id": "mutarjim",
+     "s": 3.0
+    },
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalibnabihatim-v01",
+   "t": "العلل لابن أبي حاتم — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-13",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "dvbidaya-l2",
    "t": "البداية لمن سلك طريق الهداية — المستوى الثاني",
