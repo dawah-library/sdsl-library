@@ -77,6 +77,8 @@ def _gemini_route(prompt, schema_hint=""):
     يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي.
     وضع الاستعادة GEMINI_SINGLE=1 (63170100): مفتاح واحد ونموذج واحد ومحاولة واحدة عبر حارس gemguard — سقف يومي مشترك
     (tools/aigw-state/gemini-cap.json) وتباعد إلزامي، وعند 429/403 أو بلوغ السقف تنتهي الجولة (None) بلا إعادة ولا تدوير ولا بديل."""
+    sm = _smart_route(prompt)
+    if sm is not None: return sm
     if os.environ.get("AIGW_PRIMARY") == "1":  # المحرك المجاني أولًا (موزع الخبراء والموسوعات والبداية): لا يُمس Gemini إلا إن أُذن به بعده
         r = aigw_fallback(prompt)
         if r is not None or os.environ.get("AIGW_THEN_GEMINI") != "1":
@@ -171,10 +173,103 @@ AIGW_FB = os.environ.get("AIGW_FALLBACK", "0") == "1" or os.environ.get("AIGW_PR
 AIGW_STAT = {"ok": 0, "bad": 0}
 
 
-def aigw_fallback(prompt):
+# ---- المجاني أولًا مع تحقق Gemini بالعينة (ق-٢٦، طلب المدير ١٣ ديسمبر: «الاستفادة القصوى من المفاتيح الأخرى ما دامت دقتها قريبة») ----
+# المهام المدرجة في data/ai-routing.json (free_first) تكتب مسودتها بالمحركات المجانية (Groq وCloudflare وNVIDIA وOpenRouter…) توفيرًا
+# لحصة Gemini ووقته، ثم يحكم Gemini على عينة منها (sample_pct) فيقبلها أو يعيدها مصححة بالصيغة نفسها؛ والمصحح يحل محل المسودة.
+# ودقة المجاني تُقاس باستمرار: إذا نزلت نسبة القبول في آخر window حكمًا عن close (الافتراضي ٠٫٨٥) عادت المهمة إلى Gemini أولًا
+# بقية اليوم، وإذا علت عن relax خُفضت العينة. وما لم يُحكم فيه يبقى مختومًا eng=aigw فيلحقه مدقق gemini-review حيث يغطي نوعه.
+_SM = {}
+
+
+def _smart_pol():
+    if "pol" not in _SM:
+        pol = {}
+        try:
+            import gbudget as _g
+            m = re.search(r"workflows/([^@/]+\.ya?ml)", os.environ.get("GITHUB_WORKFLOW_REF", ""))
+            wf = m.group(1) if m else (os.environ.get("AI_ROUTE_WF") or "")
+            P = json.load(open(os.path.join(ROOT, "data", "ai-routing.json"), encoding="utf-8"))
+            if wf and wf in (P.get("free_first") or {}) and os.environ.get("AI_SMART", "1") != "0" and os.environ.get("AIGW_PRIMARY") != "1":
+                pol = dict(P.get("defaults") or {}, **(P["free_first"][wf] or {})); pol["wf"] = wf
+        except Exception:
+            pol = {}
+        _SM["pol"] = pol
+        _SM["st_p"] = os.path.join(ROOT, "tools", "aigw-state", "free-first.json")
+        try: _SM["st"] = json.load(open(_SM["st_p"], encoding="utf-8"))
+        except Exception: _SM["st"] = {}
+    return _SM["pol"]
+
+
+def _smart_state():
+    pol = _smart_pol(); st = _SM["st"].setdefault(pol["wf"], {"h": [], "off": ""})
+    return pol, st
+
+
+def _smart_save():
+    try:
+        os.makedirs(os.path.dirname(_SM["st_p"]), exist_ok=True)
+        json.dump(_SM["st"], open(_SM["st_p"], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception: pass
+
+
+JUDGE = """أنت المحكّم الأخير (Gemini). هذه مهمة من مكتبة الدعوة السلفية، وأجاب عنها محرك أضعف منك. احكم على إجابته بدقة:
+صحة المعلومات والنقول والعزو والآيات والأحاديث، والتزام الطلب وصيغته، وسلامة اللغة والمنهج.
+إن كانت صحيحة يُعتمد عليها فأخرج {"ok": true}. وإن كان فيها خطأ أو نقص مؤثر فأخرج {"ok": false, "why": "السبب باختصار",
+"fixed": الإجابة كاملة مصححة بالصيغة نفسها المطلوبة في المهمة (المفاتيح نفسها)}. أخرج JSON وحده.
+
+المهمة:
+<<<
+%s
+>>>
+
+إجابة المحرك الأضعف:
+<<<
+%s
+>>>"""
+
+
+def _smart_route(prompt):
+    pol = _smart_pol()
+    if not pol: return None
+    pol, st = _smart_state()
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    if st.get("off") == today: return None  # نزلت الدقة اليوم: Gemini أولًا
+    r = aigw_fallback(prompt, force=True)
+    if r is None: return None  # المجاني لم يُجب: Gemini كالمعتاد
+    eng = LAST_ENG[0]
+    h = st["h"]; win = int(pol.get("window", 30))
+    acc = (sum(h[-win:]) / len(h[-win:])) if h else 1.0
+    pct = float(pol.get("sample_pct", 30))
+    if len(h) >= win and acc >= float(pol.get("relax", 0.95)): pct = float(pol.get("sample_min", 10))
+    if len(h) < int(pol.get("warmup", 10)): pct = 100.0  # أول الأحكام كلها تُحكَّم لقياس الدقة
+    import random as _r
+    if _r.random() * 100 >= pct: return r  # بلا تحكيم: يبقى مختومًا aigw
+    mat = prompt if len(prompt) <= 30000 else prompt[:20000] + "\n…\n" + prompt[-9000:]
+    j = _gemini_pool(JUDGE % (mat, json.dumps(r, ensure_ascii=False)[:20000]))
+    if not isinstance(j, dict) or "ok" not in j:
+        LAST_ENG[0] = eng; return r  # تعذر التحكيم (حصة): تبقى المسودة مختومة aigw فيلحقها المدقق
+    ok = bool(j.get("ok")); h.append(1 if ok else 0); del h[:-100]
+    AIGW_STAT["judged"] = AIGW_STAT.get("judged", 0) + 1; AIGW_STAT["judged_ok"] = AIGW_STAT.get("judged_ok", 0) + (1 if ok else 0)
+    acc = sum(h[-win:]) / len(h[-win:])
+    if len(h) >= int(pol.get("warmup", 10)) and acc < float(pol.get("close", 0.85)):
+        st["off"] = today; print("  المجاني أولًا: نزلت الدقة إلى %.0f%% فعادت المهمة إلى Gemini أولًا بقية اليوم" % (acc * 100), flush=True)
+    _smart_save()
+    if ok:
+        LAST_ENG[0] = eng + "+gx"; return r  # حكم Gemini بصحتها
+    fx = j.get("fixed")
+    if isinstance(r, dict) and isinstance(fx, dict) and len(set(fx) & set(r)) >= .8 * len(r):
+        LAST_ENG[0] = "gemini"; return fx  # صححها Gemini بالصيغة نفسها
+    if isinstance(r, list) and isinstance(fx, list) and fx:
+        LAST_ENG[0] = "gemini"; return fx
+    g = _gemini_pool(prompt)  # رفضها ولم يُعد صيغة صالحة: Gemini يكتبها بنفسه
+    if g is not None: LAST_ENG[0] = "gemini"; return g
+    LAST_ENG[0] = eng; return r
+
+
+def aigw_fallback(prompt, force=False):
     """بديل مجاني عند نفاد Gemini: بوابة aigw (Groq وCloudflare Workers AI). المخرج JSON مسودة، وتبقى بوابات التحقق في المستدعي (اقتباس حرفي، صحة الصفحات...).
     حدودها المجانية لها سقف يومي ودقيقي أيضًا؛ وعند أول 429 تتوقف البوابة عن ضغط الحصة (aigw.STOP)."""
-    if not AIGW_FB:
+    if not (AIGW_FB or force):
         return None
     try:
         import aigw

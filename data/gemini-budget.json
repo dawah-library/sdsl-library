@@ -35,7 +35,8 @@
    "prep-text.yml",
    "pdf-match.yml",
    "keys-check.yml",
-   "scan-qa.yml"
+   "scan-qa.yml",
+   "ai-bench.yml"
   ],
   "mawsua": [
    "mawsua.yml",

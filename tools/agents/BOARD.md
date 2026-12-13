@@ -68,3 +68,4 @@
 | Q3 | المطابقة المقيسة على المصورة بعينة (لا تُفترض من مرور المراحل)، وسقف ٦٠٪ لغير المثبت | tools/scan-verify.py، scan-qa.py، progress.py، scan-qa.yml | منجزة (١٢ ديسمبر، claude/blissful-knuth-koc84f) — يعمل آليًّا | docs/scan-qa.md، ق-٢٣ |
 | Q4 | مدقق Gemini لمخرجات المحركات المجانية وأسماء المؤلفين | tools/gemini-review.py، tools/author-verify.py، gemini-review.yml | منجزة (١٣ ديسمبر، claude/blissful-knuth-koc84f) — يعمل آليًّا | docs/gemini-review.md، ق-٢٤ |
 | Q5 | مراجعة Gemini لكل مخرجات المحركات غير Gemini وإزالة معطلات الحصة | tools/gemini-review.py، tools/gkeys.py، aigw-publish/audit، hadith.js، ٤ مسارات | منجزة (١٣ ديسمبر، ق-٢٥) |
+| Q6 | المجاني أولًا بتحكيم Gemini على عينة (الدقة القريبة) | data/ai-routing.json، tools/tashjir.py، ٦ مسارات، ai-bench.yml | منجزة (١٣ ديسمبر، ق-٢٦) |
