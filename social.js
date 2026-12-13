@@ -252,6 +252,13 @@ async function tgPanel() {
   const paint = j => { el.innerHTML = j.linked ? `<p>✅ إشعارات تليجرام مربوطة${j.name ? " بحساب " + esc(j.name) : ""} عبر البوت @${esc(j.bot || "")}.</p><button class="btn s" data-act="tglink">إعادة الربط</button>`
     : `<p class="mut">${esc(j.message || (j.token ? "البوت جاهز. افتحه في تليجرام واضغط Start ثم اضغط «ربط تليجرام»." : "أضف TELEGRAM_BOT_TOKEN في إعدادات Cloudflare Pages (Settings ← Variables and Secrets) ثم أعد النشر."))}</p>${j.token ? `<button class="btn s p" data-act="tglink">ربط تليجرام</button>` : ""}`; };
   try { paint(await call("GET")); } catch (e) { el.textContent = "تعذر جلب حالة تليجرام."; }
+  // بوت المكتبة العام (api/tgbot.js): بوت مستقل يجيب الناس بأقرب مواضع المكتبة؛ يفعّله المدير بعد إضافة رمزه
+  const qb = async setup => { const r = await fetch("/api/tgbot" + (setup ? "?setup=1" : ""), { headers: { authorization: "Bearer " + Auth.token } }); return r.json(); };
+  const qpaint = j => { let d = document.getElementById("tgqa"); if (!d) { d = document.createElement("div"); d.id = "tgqa"; el.after(d); }
+    d.innerHTML = `<h4>بوت المكتبة العام في تليجرام</h4>` + (j.ok && j.webhook ? `<p>✅ يعمل: <a href="https://t.me/${esc(j.bot)}" target="_blank" rel="noopener">@${esc(j.bot)}</a> — يجيب السائلين بأقرب المواضع في المكتبة.</p><button class="btn s" data-act="tgqa">إعادة الضبط</button>`
+      : `<p class="mut">${esc(j.message || "البوت جاهز للتفعيل.")}</p>${j.ok || j.bot ? '<button class="btn s p" data-act="tgqa">تفعيل بوت المكتبة</button>' : ""}`); };
+  try { qpaint(await qb(0)); } catch (e) { }
   if (window.__tgBound) return; window.__tgBound = 1;
+  document.addEventListener("click", async e => { const b = e.target.closest('[data-act="tgqa"]'); if (!b) return; b.disabled = true; try { const j = await qb(1); toast(j.message || "تم"); qpaint(await qb(0)); } catch (x) { toast(x.message); } b.disabled = false; });
   document.addEventListener("click", async e => { const b = e.target.closest('[data-act="tglink"]'); if (!b) return; b.disabled = true; try { paint(await call("POST")); } catch (x) { toast(x.message); } b.disabled = false; });
 }

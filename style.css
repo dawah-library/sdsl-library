@@ -3026,3 +3026,24 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .xpchips{display:flex;flex-wrap:wrap;gap:6px}.xpp{display:flex;flex-wrap:wrap;gap:6px 22px;padding-inline-start:20px}
 .xpb{display:inline-block;font-size:.82rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:6px;text-decoration:none}
 .shb-dr{padding:10px 0;border-top:1px solid var(--line);line-height:1.8}#xpdisp ul{line-height:1.9;padding-inline-start:20px}
+/* الناقل الموثّق (#/naql) */
+.naqf{flex-wrap:wrap;gap:8px}.naqf input[type=search]{flex:1 1 100%;min-width:0}.naqf label{display:flex;align-items:center;gap:4px}
+.naqls{padding-inline-start:1.4em}.naqls li{margin:0 0 18px}.naqls blockquote{margin:0 0 6px;padding:10px 14px;border-inline-start:3px solid var(--ac);background:var(--sf);border-radius:8px;line-height:1.9}
+.naqsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.92em}.naqtools{margin:6px 0 12px}
+/* مقارن الشروح (#/sharh/cmp) */
+.shcsel fieldset{display:flex;flex-wrap:wrap;gap:8px 14px;border:1px solid var(--line);border-radius:10px}.shcsel label{border-inline-start:4px solid var(--shc,#888);padding-inline-start:6px}
+.shcnav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.shcgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(220px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px}
+.shch{font-weight:700;padding:8px;border-bottom:3px solid var(--ac);position:sticky;top:0;background:var(--bg)}
+.shcmatn{padding:10px;background:var(--sf);border-radius:8px;line-height:1.9;font-family:Amiri,serif}
+.shcc{padding:8px;border-inline-start:3px solid #888;line-height:1.85;font-size:.95em}.shccell+.shccell{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+/* مؤشر مراجعة التفريغات */
+.tfrev{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:inherit}.tfrevb{display:inline-block;width:70px;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.tfrevb i{display:block;height:100%;background:var(--ac)}
+.tfrev.big .tfrevb{width:160px;height:10px}.tfsum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:6px 0 10px;border:1px solid var(--line);border-radius:10px}
+/* الملخص بطبقات ثلاث (#/summary?r=L) */
+.sumL{padding-inline-start:1.3em}.sumL>li{margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}.sumL h4{margin:0 0 6px}.sumL1{font-weight:600;line-height:1.9}
+.sumL details{margin:6px 0 0;padding-inline-start:10px;border-inline-start:3px solid var(--ac)}.sumL details details{border-color:var(--gold)}.sumL summary{cursor:pointer;margin:4px 0}.sumL p{line-height:1.9}
+/* نمطا عرض الرئيسية (portal.js: home_mode) */
+.pmode{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:.88rem}.pmode .btn{min-height:30px;padding:2px 12px}
+.homeold .portal .ptrack,.homeold .portal .pdots,.homeold .portal .popts,.homeold .portal .pmore,.homeold .portal #wkhome{display:none!important}
+.sumtag{display:inline-block;font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--ac);color:var(--on)}.shcmatn{color:var(--ink)}.shcsel label{color:var(--ink)}

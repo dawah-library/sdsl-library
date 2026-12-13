@@ -7,7 +7,7 @@ const QA = {
   async index() { if (!this.idx) { const net = async () => { let j = null; try { const r = await fetch(this.raw("_index.json?t=" + Math.floor(Date.now() / (6 * 36e5)))); j = r.ok ? await r.json() : null; } catch (e) {} if (!j) j = await fetch("data/qa/_index.json").then(r => r.ok ? r.json() : null).catch(() => null); if (j && j.items) { DB.set("qa_idx", { at: Date.now(), items: j.items }); return j.items; } return null; };
       const c = await DB.get("qa_idx").catch(() => null);
       if (c && c.items && c.items.length) { this.idx = c.items; if (Date.now() - (c.at || 0) > 6 * 36e5) net().then(l => { if (l) this.idx = l; }); }
-      else { const l = await net(); if (!l) return null; this.idx = l; } } await this.review(); return this.idx.filter(r => !(this.rev[r[0]] && this.rev[r[0]].s === "hide")); },
+      else { const l = await net(); if (!l) return null; this.idx = l; } } await this.review(); return this.idx.filter(r => { const s = (this.rev[r[0]] || {}).s; return !(s === "hide" || (s === "held" && !isAdmin())); }); },
   async review() { if (this.rev) return this.rev; try { const r = await fetch(this.raw("_review.json") + "?t=" + Math.floor(Date.now() / 300e3)); this.rev = r.ok ? await r.json() : {}; } catch (e) { this.rev = {}; } return this.rev; },
   async item(bid, id) {
     if (!this.files.has(bid)) this.files.set(bid, (async () => { for (const u of [this.raw(encodeURIComponent(bid) + ".json"), "data/qa/" + encodeURIComponent(bid) + ".json"]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {} } return null; })());
@@ -31,7 +31,7 @@ async function vQA(q, bid) {
   let L = await QA.index();
   if (!L) { $("#qalist").innerHTML = '<p class="warn">تعذّر تحميل الأسئلة من المستودع. <button class="btn s" data-act="qareload">أعد المحاولة</button></p>'; return; }
   if (bid) L = L.filter(r => r[2] === bid || r[2].startsWith(bid + "-v"));
-  if (f === "flag") L = L.filter(r => (QA.rev[r[0]] || {}).s === "flag"); else if (f) L = L.filter(r => qcol(r[2]) === f);
+  if (f === "flag") L = L.filter(r => /^(flag|held)$/.test((QA.rev[r[0]] || {}).s || "")); else if (f) L = L.filter(r => qcol(r[2]) === f);
   if (s) { const ws = norm(s).split(/\s+/).filter(Boolean); QA.nz = QA.nz || new Map(); L = L.filter(r => { let n = QA.nz.get(r[0]); if (n === undefined) { n = norm(r[1]); QA.nz.set(r[0], n); } return ws.every(w => n.includes(w)); }); }
   // كتب الدعوة ومقالاتها أولًا، ثم المُراجَع؛ وبلا بحث يتجدد الترتيب يوميًا فتظهر أسئلة جديدة كل يوم
   const day = (typeof today === "function" ? today() : new Date().toISOString().slice(0, 10)), rot = id => { let h = 2166136261; for (const c of day + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -43,7 +43,7 @@ async function vQA(q, bid) {
 function qaRow(r) {
   const b = B(r[2]), on = QA.sel.has(r[2] + "|" + r[0]);
   return `<div class="qacard" data-id="${r[0]}" data-b="${esc(r[2])}"><button class="qaq" data-act="qaopen"><span class="qs">س</span><b>${esc(r[1])}</b></button>
-  <div class="qameta mut">${b ? `<a href="#/book/${esc(r[2])}/${r[3]}">${esc(b.setTitle || b.title)}</a> • ${esc(PL(b, r[3] - 1) || "ص " + toAr(r[3]))}` : esc(r[2])} • ${QAK[r[4]] || ""}${r[5] || (QA.rev[r[0]] || {}).s === "ok" ? ' • <span class="ok">✓ مُراجَع</span>' : ""}${isAdmin() && (QA.rev[r[0]] || {}).s === "flag" ? ` • <span class="warn">🚩 ${esc(QA.rev[r[0]].why || "للمراجعة")}</span>` : ""}<label class="qachk"><input type="checkbox" data-act="qasel" ${on ? "checked" : ""}> للتصدير</label></div><div class="qaa" hidden></div></div>`;
+  <div class="qameta mut">${b ? `<a href="#/book/${esc(r[2])}/${r[3]}">${esc(b.setTitle || b.title)}</a> • ${esc(PL(b, r[3] - 1) || "ص " + toAr(r[3]))}` : esc(r[2])} • ${QAK[r[4]] || ""}${r[5] || (QA.rev[r[0]] || {}).s === "ok" ? ' • <span class="ok">✓ مُراجَع</span>' : ""}${isAdmin() && /^(flag|held)$/.test((QA.rev[r[0]] || {}).s || "") ? ` • <span class="warn">${QA.rev[r[0]].s === "held" ? "⛔ محجوز عن القراء" : "🚩"} ${esc(QA.rev[r[0]].why || "للمراجعة")}</span>` : ""}<label class="qachk"><input type="checkbox" data-act="qasel" ${on ? "checked" : ""}> للتصدير</label></div><div class="qaa" hidden></div></div>`;
 }
 function qaPage(k) {
   const L = window.__qaL || [], box = $("#qalist"); if (!box) return; const page = L.slice(k, k + 30);
