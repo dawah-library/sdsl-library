@@ -196,7 +196,7 @@ jobs:
           path: data/qa/verify
           merge-multiple: true
       - run: python3 tools/scan-pnum.py --apply && python3 tools/scan-verify.py --report && python3 tools/scan-qa.py --fix && python3 tools/progress.py
-      - run: bash tools/git-save.sh "ترقيم المطبوع ومطابقة النص للمصورة بالعينة" data/qa data/books data/catalog.json data/review-requests.json data/progress.json docs/scan-qa-report.md
+      - run: bash tools/git-save.sh "ترقيم المطبوع ومطابقة النص للمصورة بالعينة" data/qa data/books data/catalog.json data/review-requests.json data/progress.json data/text-gate.json docs/scan-qa-report.md
       - if: always()
         run: |
           [ -s .pnum-report.txt ] && python3 tools/notify.py "$(cat .pnum-report.txt)" || true

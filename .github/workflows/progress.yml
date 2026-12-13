@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/progress.py
-      - run: bash tools/git-save.sh "متابعة إنجاز الكتب" data/progress.json
+      - run: bash tools/git-save.sh "متابعة إنجاز الكتب" data/progress.json data/text-gate.json
       # تنبيه جاهزية الرفع عند تغيّر مستواه (أخضر/أصفر/أحمر) — tools/progress.py readiness()
       - if: always()
         run: '[ -s .ready-change ] && python3 tools/notify.py "$(cat .ready-change)" || true'
