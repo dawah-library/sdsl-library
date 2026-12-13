@@ -998,7 +998,7 @@ const pvOpen=b=>!b.hidden||isAdmin();
 /* بوابة ظهور النص (ق-٣٠، اقتراح المدير ١٣ ديسمبر ٢٠٢٦): الكتاب المصور الذي لم يبلغ تدقيقه على صوره ٨٠٪ يُعرض للزائر بمصورته وحدها،
    والإدارة والمحررون يرون النص ليراجعوه. القائمة data/text-gate.json يكتبها tools/progress.py */
 let TGATE=null;const tgated=b=>!!(TGATE&&b&&b.pdf&&TGATE.b&&(b.id in TGATE.b)&&pvOpen(b)&&!canEditText());
-const tgateNote=b=>`<p class="note tgate">📖 نص هذا الكتاب قيد التدقيق على صوره (أُنجز ${toAr(TGATE.b[b.id]||0)}٪)، فيُعرض الآن بنسخته المصورة، ويظهر النص حين يبلغ تدقيقه ${toAr(TGATE.th||80)}٪.</p>`;
+const tgateNote=b=>`<p class="note tgate">📖 نص هذا الكتاب قيد التدقيق على صوره (أُنجز ${toAr(TGATE.b[b.id]||0)}٪)، فيُعرض الآن بنسخته المصورة${Auth.user?"":" لأعضاء المكتبة"}، ويظهر النص بجوار المصورة حين يبلغ تدقيقه ${toAr(TGATE.th||80)}٪.</p>`;
 const pubOf=b=>{const e=b.edInfo||(B(b.set?(lib.books.find(x=>x.set===b.set&&x.edInfo)||{}).id:"")||{}).edInfo;if(!e)return"";const m=(e.info||"").match(/^الناشر\s*:\s*(.+)$/m);return((m&&m[1])||e.pub||"").trim()};
 const pvCredit=b=>{const pu=pubOf(b),au=A(b.authorId).name;return`<p class="mut pdfcredit" style="margin:6px 0 0;font-size:.82rem;line-height:1.8">صورة من الطبعة المطبوعة${pu?" • الناشر: "+esc(pu):""}${au&&au!=="—"?" • المؤلف: "+esc(au):""}. الحقوق لأصحابها، وتُعرض هنا لينتفع بها طلاب العلم دون نسبتها إلى المكتبة.</p>`};
 function pdfPageFor(b,p){const off=+b.pdfOffset||0;if(b.pmap&&b.pmap[p-1])return b.pmap[p-1]+off;const m=b.pdfByLabel&&b.pl&&/(\d+)\s*$/.exec(b.pl[p-1]||"");return(m?+m[1]:p)+off}
@@ -1052,7 +1052,7 @@ async function renderPdf(b,p){const box=$("#pdfv");if(!box)return;box.innerHTML=
  if(b.nomatch&&b.img){ // نسخة مصورة من طبعة أخرى لا تطابق النص: تُتصفح استقلالًا بترتيبها الأصلي، وتُلغى المقابلة صفحةً بصفحة (52119256)
   const N=+b.imgN||0;window.__nm=window.__nm||{};const st=window.__nm[b.id]=window.__nm[b.id]||{n:1};if(N&&st.n>N)st.n=N;
   const draw=async()=>{box.innerHTML='<p class="mut" style="text-align:center;padding:30px 0">جارٍ تحميل الصفحة المصورة…</p>';
-   if(!Auth.user&&b.hidden){box.innerHTML='<p class="note">النسخة المصورة لأعضاء المكتبة. <a href="#/account">سجّل الدخول</a>.</p>';return}
+   if(!Auth.user){box.innerHTML=tgated(b)?'<p class="note">لقراءة هذا الكتاب بنسخته المصورة سجّل الدخول عضوًا في المكتبة. <a class="btn p s" href="#/account">تسجيل الدخول</a></p>':'<p class="note">النسخة المصورة لأعضاء المكتبة. <a href="#/account">سجّل الدخول</a>.</p>';return}
    const im=new Image();im.alt="الصفحة المصورة "+st.n;im.decoding="async";im.className="pimg";
    im.onload=()=>{if(!$("#pdfv"))return;box.innerHTML="";box.appendChild(im);box.insertAdjacentHTML("beforeend",`<div class="pfcap"><p class="note">نسخة مصورة مستقلة (من طبعة أخرى)، تُتصفح بترتيبها الأصلي — بلا مقابلة صفحة بصفحة مع النص.</p><div class="row" style="justify-content:center;align-items:center"><button class="btn s" data-nm="-1"${st.n<=1?" disabled":""}>‹ السابقة</button><b>${toAr(st.n)} من ${toAr(N||st.n)}</b><button class="btn s" data-nm="1"${N&&st.n>=N?" disabled":""}>التالية ›</button></div></div>`);zoomify(box)};
    im.onerror=()=>{const el=$("#pdfv");if(el)el.innerHTML='<p class="note">تعذر تحميل الصفحة المصورة. تحقق من الاتصال.</p>'};
@@ -1064,7 +1064,7 @@ async function renderPdf(b,p){const box=$("#pdfv");if(!box)return;box.innerHTML=
   const im=new Image();im.alt="الصفحة المصورة "+n;im.decoding="async";im.className="pimg";
   im.onload=()=>{if(!$("#pdfv"))return;box.innerHTML="";box.appendChild(im);box.insertAdjacentHTML("beforeend",pdfCap(b,n,N||n,p));zoomify(box)};
   im.onerror=()=>{const el=$("#pdfv");if(el)el.innerHTML='<p class="note">تعذر تحميل الصفحة المصورة. تحقق من الاتصال.</p>'};
-  if(!Auth.user&&b.hidden){box.innerHTML='<p class="note">النسخة المصورة لأعضاء المكتبة. <a href="#/account">سجّل الدخول</a>.</p>';return}
+  if(!Auth.user){box.innerHTML=tgated(b)?'<p class="note">لقراءة هذا الكتاب بنسخته المصورة سجّل الدخول عضوًا في المكتبة. <a class="btn p s" href="#/account">تسجيل الدخول</a></p>':'<p class="note">النسخة المصورة لأعضاء المكتبة. <a href="#/account">سجّل الدخول</a>.</p>';return}
   try{im.src=await pimgUrl(b,n);[n+1,n+2].forEach(k=>{if(!N||k<=N)pimgUrl(b,k).then(u=>{new Image().src=u}).catch(()=>{})})}catch(e){box.innerHTML='<p class="note">'+esc(e.message)+'</p>'}return}
  try{const doc=await pdfDoc(b.pdf),n=pdfPageFor(b,p);if(!$("#pdfv"))return;if(n<1||n>doc.numPages){box.innerHTML='<p class="note">لا توجد صفحة مصورة مقابلة لهذه الصفحة.</p>';return}
   const pg=await doc.getPage(n),w=Math.max(280,box.clientWidth||600),vp0=pg.getViewport({scale:1}),sc=w/vp0.width*Math.min(2,window.devicePixelRatio||1),vp=pg.getViewport({scale:sc});
