@@ -356,13 +356,13 @@ def main():
         import tashjir as T  # مفاتيح خدمات الكتب وبدائل النماذج
         prompt = PROMPT.format(fard=fard_block(L["id"]), t=L["t"], u=plan["units"][L["u"]][0], style=(OFFSTYLE + " " if L.get("off") else "") + STYLE.get(L["u"], STYLE["adab"]), part=pt["t"], age=pt["age"],
                                src="\n\n".join("[[%s]] (%s)\n%s" % (p["ref"], p["src"], p["text"]) for p in pack)[:60000])
-        out = T.gemini(prompt)
+        out = T.gemini(prompt); eng = T.LAST_ENG[0]  # مصدر المسودة (tools/gemini-review.py)
         if out is None: rep.append("- تعذر الوصول إلى النموذج (حصة)؛ يُستكمل في الجولة التالية"); break
         if not isinstance(out, dict) or not out.get("sharh"): rep.append("- %s: رد غير صالح" % L["id"]); continue
         out, warn = check(out, pack); warn += list(getattr(T, "CRITIC_LAST", []))  # ملاحظات الناقد تُعرض في المسودة للمراجعة
         if not fard_of(L["id"]): out.pop("fard", None)  # لا يوصف بـ«ما لا يسعك جهله» إلا درس في خريطة فرض العين
         rec = {"id": L["id"], "t": L["t"], "u": L["u"], "part": pi + 1, **({"off": 1, "bab": L.get("bab", "")} if L.get("off") else {}), "src": [{"ref": p["ref"], "src": p["src"]} for p in pack], **out,
-               "fardi": [x["id"] for x in fard_of(L["id"])], "warn": warn, "st": "draft", "at": time.strftime("%Y-%m-%d")}
+               "fardi": [x["id"] for x in fard_of(L["id"])], "warn": warn, "st": "draft", "at": time.strftime("%Y-%m-%d"), "eng": eng}
         W(lp, rec); idx["lessons"][L["id"]] = {"st": "draft", "at": rec["at"], "w": len(warn), "na": (out.get("nashat") or "")[:400], "oq": next((x.get("q") for x in out.get("qs") or [] if x.get("k") == "open"), "")[:300]}; made += 1
         rep.append("- %s «%s»: %d مقاطع، %d سؤالًا%s" % (L["id"], L["t"], len(out.get("sharh") or []), len(out.get("qs") or []), "، %d تنبيهًا" % len(warn) if warn else ""))
         print(rep[-1], flush=True)

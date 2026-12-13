@@ -703,7 +703,7 @@ def build(e, tree, todo, boost=None, why="", P=None):
             newt = sorted({tg for tg, h in tags.items() if h[1] in set(boost or [])})
             if newt: cur += "المواضع الجديدة المطلوب إدخالها: " + "، ".join(newt) + "\n\n"
         prompt = P["prompt"](m, b, f, cur, "\n\n".join(ctx))
-        r = M.T.gemini(prompt)
+        r = M.T.gemini(prompt); eng = M.T.LAST_ENG[0]  # مصدر المسودة (tools/gemini-review.py)
         if not r: return done, True
         if isinstance(r, list): r = next((x for x in r if isinstance(x, dict)), None)
         if not isinstance(r, dict): continue  # رد بصيغة غير متوقعة: تُترك المسألة لجولة تالية
@@ -737,7 +737,7 @@ def build(e, tree, todo, boost=None, why="", P=None):
             src[tg] = s_
         mo = [{"b": h[1], "t": h[2], "a": h[3], "p": h[4], "tr": h[8]["tr"], "m": h[8]["m"], "v": h[8]["vol"]} for h in more if (h[1], h[4]) not in {(v["b"], v["p"]) for v in src.values()}][:16]
         ent = {"id": m["id"], "t": m["t"], "bab": b["t"], "fasl": f["t"], "lead": M.unname(r.get("lead", ""), [], keep=[h[3] for h in tags.values()]), "fq": fq, "s": S, "q": qs, "src": src, "more": mo,
-               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:8], "built": today(), "ok": 0, "auto": 1, "v": 3, "meth": P["meth"]}  # الاعتماد قبل النشر (طلب المدير الأحدث): مسودة حتى تعتمدها الإدارة من #/mawsua
+               "see": [x for x in (r.get("see") or []) if isinstance(x, str)][:8], "built": today(), "ok": 0, "auto": 1, "v": 3, "meth": P["meth"], "eng": eng}  # الاعتماد قبل النشر (طلب المدير الأحدث): مسودة حتى تعتمدها الإدارة من #/mawsua
         nb = sorted({h["b"] for h in src.values()} & set(boost or []))
         if nb: ent["upd"] = today(); ent["new"] = nb
         w = why or ("مصدر جديد" if nb else (("ترقية إلى منهج الموسوعة الفقهية المقارنة" if P["fiqh"] else "ترقية إلى المنهج العلمي الموسع") if old else "التحرير الأول"))
