@@ -69,3 +69,9 @@ for f in sorted(glob.glob(os.path.join(ROOT, '.github', 'workflows', '*.yml'))):
     if age > g * 1.5 + 0.5 or missed:
         (os.environ.get('DRY') or gh('workflow', 'run', name, '-R', REPO, '--ref', 'main')); fired.append(f'{name} (آخر تشغيل قبل {age:.1f} ساعة، والمتوقع كل {g:g}' + ('، فاتها موعد مجدول' if missed else '') + ')')
 print('شُغّل:' if fired else 'كل المهام في مواعيدها.', *fired, sep='\n')
+# مهام لا يعمل الموقع بدونها: إن عُطّلت يدويًّا يُنبَّه في كل دورة حتى تُعاد (عُطّل النشر يومًا دون أن يُلاحَظ، ١٣ ديسمبر ٢٠٢٦)
+ESSENTIAL = {'cf-deploy.yml': 'النشر على الموقع'}
+for wf, label in ESSENTIAL.items():
+    st = gh('api', f'repos/{REPO}/actions/workflows/{wf}', '-q', '.state').strip()
+    if st and st != 'active':
+        print(f'::error::مهمة «{label}» ({wf}) حالتها {st}: ما يُدمج في main لا يصل إلى الموقع. أعد تفعيلها من GitHub ← Actions، أو بالأمر: gh workflow enable {wf}')

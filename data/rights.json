@@ -1,0 +1,222 @@
+{
+ "note": "سجل حقوق كتب مكتبة الدعوة (إطار الحوكمة docs/governance.md، القسم ٤). لكل مؤلف أو جهة: status = granted (إذن ثابت) أو pending (طُلب ولم يُرد) أو unknown (لم يُطلب بعد) أو refused (رُفض: تُحجب كتبه). evidence: وصف الإذن ومكان حفظه (لا تُرفع صورة الإذن هنا: المستودع عام). by: من سجّله، وdate: تاريخه. ويقرؤه tools/rights-audit.py.",
+ "updated": "2026-12-13",
+ "authors": {
+  "a2": {
+   "name": "الشيخ ياسر برهامي",
+   "books": 105,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w5": {
+   "name": "الشيخ مصطفى دياب",
+   "books": 11,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "a1": {
+   "name": "الشيخ محمد إسماعيل المقدم",
+   "books": 10,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "a4": {
+   "name": "الشيخ أحمد فريد",
+   "books": 10,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "a5": {
+   "name": "الشيخ سعيد عبدالعظيم",
+   "books": 5,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w121": {
+   "name": "هيثم توفيق",
+   "books": 2,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w163": {
+   "name": "رضا ثابت",
+   "books": 2,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w63": {
+   "name": "أبو بكر القاضي",
+   "books": 2,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w224": {
+   "name": "اللجنة العلمية",
+   "books": 2,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w-adelnasr": {
+   "name": "الشيخ عادل نصر",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w12": {
+   "name": "محمد إبراهيم منصور",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "a3": {
+   "name": "الشيخ أحمد حطيبة",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w52": {
+   "name": "وائل رمضان",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "u_amvnp7e1d": {
+   "name": "أحمد رشوان",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w1": {
+   "name": "الشيخ سعيد السواح",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "u_amvnp7oih": {
+   "name": "محمد سرحان",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w88": {
+   "name": "الشيخ أبو إدريس محمد بن عبدالفتاح",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w53": {
+   "name": "رجب أبو بسيسة",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w99": {
+   "name": "هشام عزمي",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w31": {
+   "name": "شحاتة صقر",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w69": {
+   "name": "أحمد الشحات",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w18": {
+   "name": "طلعت مرزوق",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "a11": {
+   "name": "الشيخ سعيد محمود",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w221": {
+   "name": "الشيخ شريف الهواري",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "ix1a190b3e31a": {
+   "name": "مركز سلف للبحوث والدراسات",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "a12": {
+   "name": "الشيخ علاء بكر",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  },
+  "w68": {
+   "name": "إيهاب شاهين",
+   "books": 1,
+   "status": "unknown",
+   "evidence": "",
+   "by": "",
+   "date": ""
+  }
+ }
+}
