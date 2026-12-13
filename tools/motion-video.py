@@ -84,6 +84,27 @@ SFX = {
 }
 
 
+# ———— الخلفية الطبيعية (اختيار صانع الفيديو لكل مقطع، طلب المدير ١٣ ديسمبر ٢٠٢٦؛ الافتراضي بلا خلفية) ————
+# ضوضاء مشكَّلة كصوت المطر والريح والموج والماء الجاري، لا نغمة فيها ولا إيقاع ولا ملف خارجي، وتبقى تحت الراوي بنحو ‎20 dB (قرابة ‎-40 dB قبل التسوية)
+AMB = {
+    "rain": ("anoisesrc=color=white:amplitude=0.5:r=44100", "highpass=f=1200,lowpass=f=7000,volume=0.11"),
+    "wind": ("anoisesrc=color=pink:amplitude=0.6:r=44100", "bandpass=f=420:width_type=h:w=500,tremolo=f=0.15:d=0.6,volume=0.6"),
+    "sea": ("anoisesrc=color=brown:amplitude=0.8:r=44100", "lowpass=f=900,tremolo=f=0.11:d=0.8,volume=0.19"),
+    "stream": ("anoisesrc=color=pink:amplitude=0.5:r=44100", "bandpass=f=1800:width_type=h:w=2400,tremolo=f=7:d=0.25,volume=0.5"),
+}
+AMB_NAMES = {"rain": "مطر خفيف", "wind": "ريح هادئة", "sea": "موج البحر", "stream": "ماء جارٍ"}
+
+
+def amb_file(tmp, k, total):
+    """ملف الخلفية بطول الفيديو، يدخل ويخرج بتلاشٍ ناعم."""
+    f = os.path.join(tmp, "amb-%s.wav" % k)
+    src, af = AMB[k]
+    fo = max(0.0, total - 1.5)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-t", "%.3f" % total, "-i", src,
+                    "-af", af + ",afade=t=in:d=1.2,afade=t=out:st=%.3f:d=1.5" % fo, "-ac", "2", f], check=True)
+    return f
+
+
 def sfx_file(tmp, k):
     f = os.path.join(tmp, "sfx-" + k + ".wav")
     if not os.path.exists(f):
@@ -92,9 +113,11 @@ def sfx_file(tmp, k):
     return f
 
 
-def mix(total, voice_parts, cues, tmp, outp, sfx_on=True):
-    """مزج الراوي والمؤثرات على خط زمني واحد بطول الفيديو، ثم تسوية الجهارة للمنصات (‎-16 LUFS، ذروة ‎-1.5)."""
+def mix(total, voice_parts, cues, tmp, outp, sfx_on=True, amb=""):
+    """مزج الراوي والمؤثرات والخلفية الطبيعية المختارة على خط زمني واحد بطول الفيديو، ثم تسوية الجهارة للمنصات (‎-16 LUFS، ذروة ‎-1.5)."""
     ins, fl, n = ["-f", "lavfi", "-t", "%.3f" % total, "-i", "anullsrc=r=44100:cl=stereo"], [], 1
+    if amb in AMB:
+        ins += ["-i", amb_file(tmp, amb, total)]; fl.append("[%d:a]anull[a%d]" % (n, n)); n += 1
     for f, t in voice_parts:
         ins += ["-i", f]; ms = int(t * 1000); fl.append("[%d:a]aresample=44100,aformat=channel_layouts=stereo,adelay=%d|%d[a%d]" % (n, ms, ms, n)); n += 1
     if sfx_on:
@@ -257,7 +280,7 @@ def produce(o, tmp, upload=True, voice_override=None, outdir=None):
         parts = []
         for s, m in zip(sc, meta.get("scenes", [])):
             if s.get("_audio"): parts.append((s["_audio"], m["t0"] + LEAD))
-        aud = os.path.join(tmp, stem + ".m4a"); mix(total, parts, meta.get("cues", []), tmp, aud, o.get("sfx", True) is not False)
+        aud = os.path.join(tmp, stem + ".m4a"); mix(total, parts, meta.get("cues", []), tmp, aud, o.get("sfx", True) is not False, str(o.get("amb") or ""))
         outp = os.path.join(outdir or tmp, stem + ".mp4")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", aud, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", outp], check=True)
         files.append({"f": os.path.basename(outp), "th": os.path.basename(poster), "aspect": a, "d": round(secs(outp)), "path": outp, "poster": poster})
