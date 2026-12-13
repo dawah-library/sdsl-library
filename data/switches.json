@@ -1,7 +1,7 @@
 {
  "v": 2,
- "at": "2026-12-07T13:45:00.000Z",
- "by": "agent: أعلام voicelist وvrotate بقيمة studio (للمدير فقط) بقرار المالك عبر الوكيل الرئيسي 18:45",
+ "at": "2026-12-13T19:00:00.000Z",
+ "by": "agent: إيقاف المحرك المدفوع (Claude) للمساعد بقرار المدير ١٣ ديسمبر «سنكتفي بالنماذج المجانية هذه الفترة»",
  "s": {
   "translate": true,
   "i18n": true,
@@ -11,6 +11,7 @@
   "gemini": true,
   "downloads": false,
   "voicelist": "studio",
-  "vrotate": "studio"
+  "vrotate": "studio",
+  "ask_claude": false
  }
 }
