@@ -63,7 +63,8 @@ const SAFF = (() => {
     return chs.map((c, i) => Object.assign(c, { t: c.t || (i === 0 ? "تمهيد" : "تابع"), id: "c" + (i + 1), lv: dense ? 0 : 1 }));
   }
   // فقرة مصفوفة: الآيات بخط المصحف، والحواشي في مواضعها
-  const para = x => X(x.t).replace(/﴿[^﴾]{1,900}﴾/g, m => `<span class="q">${m}</span>`).replace(/\u0001(\d+)\u0002/g, (m, g) => `<span class="fn">${X(x.f[+g] || "")}</span>`);
+  // الآيات ﴿…﴾ والأحاديث «…» بعد ذكر النبي ﷺ والآثار والاقتباسات: بقواعد التمييز نفسها في القارئ (markSpans في app.js)
+  const para = x => (typeof markSpans === "function" ? markSpans(x.t).replace(/<span class="qv">/g, '<span class="q">') : X(x.t).replace(/﴿[^﴾]{1,900}﴾/g, m => `<span class="q">${m}</span>`)).replace(/\u0001(\d+)\u0002/g, (m, g) => `<span class="fn">${X(x.f[+g] || "")}</span>`);
 
   function bookHtml(b, d, o, chs) {
     const a = A(b.authorId), title = b.setTitle || b.title, kind = { o: "تفريغ الدروس كما أُلقيت", f: "تفريغ منسَّق ومدقَّق", r: "تفريغ محرَّر بأسلوب كتابي" }[o.src];
@@ -71,7 +72,7 @@ const SAFF = (() => {
     const toc = `<section class="toc"><h2 class="fh">الفهرس</h2><ol>${chs.map(c => `<li><a href="#${c.id}"><span>${X(c.t)}</span><span class="dl"></span><span class="pn"></span></a></li>`).join("")}</ol></section>`;
     return `${o.cover ? `<section class="cover"><div class="cv-site"><img src="${org}/assets/logo-sdsl.png" alt=""><p>${X(SITENAME)}</p></div><div class="cv-mid"><h1>${X(title)}</h1><p class="cv-kind">${X(kind)}</p></div><div class="cv-au"><p>${X(a.name || "")}</p></div></section>` : ""}
 ${o.rights ? `<section class="rights"><h1 class="rt">${X(title)}</h1><p class="rau">${X(a.name || "")}</p><dl>
-  <dt>أصل الكتاب</dt><dd>${X(b.source || "تفريغ دروس صوتية")}</dd><dt>نوع النص</dt><dd>${X(kind)}</dd><dt>الصف والإخراج</dt><dd>${X(SITENAME)} — خدمة «صف التفريغ»</dd><dt>تاريخ الصف</dt><dd>${X(date)}</dd><dt>رابط النسخة</dt><dd dir="ltr">${X(url)}</dd></dl>
+  <dt>أصل الكتاب</dt><dd>${X(b.source || "تفريغ دروس صوتية")}</dd><dt>نوع النص</dt><dd>${X(kind)}</dd><dt>مراجعة المؤلف</dt><dd>${typeof ARV !== "undefined" && ARV.ok(b) ? "راجعه المؤلف" + ((ARV.get(b) || {}).note ? " (" + X(ARV.get(b).note) + ")" : "") : "لم يراجعه المؤلف"}</dd><dt>الصف والإخراج</dt><dd>${X(SITENAME)} — خدمة «صف التفريغ»</dd><dt>تاريخ الصف</dt><dd>${X(date)}</dd><dt>رابط النسخة</dt><dd dir="ltr">${X(url)}</dd></dl>
   <p class="rnote">الحقوق محفوظة لأصحابها. يُؤذن بطباعة هذه النسخة ونشرها لغرض دعوي غير تجاري، مع ذكر المصدر وعدم التغيير في النص.</p></section>` : ""}
 ${o.src !== "o" ? `<section class="note"><h2 class="fh">تنبيه</h2><p>${o.src === "r" ? "هذه النسخة صياغة كتابية أعدّتها المكتبة لكلام الشيخ في دروسه المفرّغة، بلا زيادة في المعنى ولا نقص ولا تغيير لرأي أو ترجيح، مع حذف ما لا يناسب الكتابة من التكرار والاستطراد الشفهي؛ فالعبارات عبارات المكتبة والمضمون مضمون الشيخ، ويُرجع إلى النص كما أُلقي عند النقل الحرفي." : "هذه النسخة ألفاظ الشيخ نفسها بعد تصحيح أخطاء التفريغ الظاهرة، ووضع علامات الترقيم والفقرات والعناوين، وحذف الحشو الكلامي والتكرار اللفظي الذي لا يضيف معنى."}</p></section>` : ""}
 ${o.toc === "start" ? toc : ""}
@@ -103,7 +104,8 @@ html{direction:rtl}.pagedjs_page_content{direction:ltr}.pagedjs_page_content>div
 h3{font-size:${o.fs + 1.5}pt;margin:4mm 0 1.5mm;break-after:avoid;text-align:right}
 p{margin:0;text-indent:1.4em;orphans:2;widows:2}h2+p,h3+p{text-indent:0}
 section[data-align-last-split-element],div[data-align-last-split-element],h2,h3,.ct{text-align-last:auto!important}
-.q{font-family:"Amiri Quran","Amiri",serif;font-size:.97em}
+.q{font-family:"Amiri Quran","Amiri",serif;font-size:.97em;color:#0b5d3b}
+.hd{font-weight:700;color:#7a3e00}.at{color:#5b3a1a}.qt{font-style:normal;color:#3d2a6a}
 .fn{float:footnote;font-size:${small + 1}pt;line-height:1.55;text-indent:0;text-align:justify}
 .fn::footnote-call{content:"(" counter(footnote,arabic-indic) ")";font-size:.72em;vertical-align:super;line-height:0}
 .fn::footnote-marker{content:"(" counter(footnote-marker,arabic-indic) ") "}
@@ -134,6 +136,7 @@ section[data-align-last-split-element],div[data-align-last-split-element],h2,h3,
     const b0 = B(id); if (!b0) return view('<p class="note">التفريغ غير موجود. <a href="#/saff">← صف التفريغ</a></p>');
     view('<p class="mut" style="padding:30px;text-align:center">جارٍ تحميل التفريغ…</p>');
     let b; try { b = await loadBook(id); } catch (e) { return view(`<p class="note">${esc(e.message)}</p>`); }
+    if (typeof ARV !== "undefined") { try { await ARV.load(); } catch (e) { } }
     const d = await tf(id), has = !!(d && d.pages && Object.keys(d.pages).length), o = load(); if (!has && o.src !== "o") o.src = "o";
     const ed = has ? Object.keys(d.pages).length : 0, n = b.pages.length, title = b.setTitle || b.title;
     const sel = (k, L) => `<select name="${k}">${L.map(([v, t]) => `<option value="${v}"${String(o[k]) === String(v) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
