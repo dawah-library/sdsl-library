@@ -257,17 +257,17 @@ const SHB = (() => {
   /* مسودات الاستخراج الآلي (tools/shubuhat-mine.py، خبير radd، طلب المدير ١٢ ديسمبر ٢٠٢٦): شبهات من مكتبة الدعوة بأجوبتها وشواهد الرد من كل المحتوى؛
      للإدارة وحدها، تُفتح في المحرر محجوبةً ولا تظهر للزوار حتى تُراجع وتُنشر */
   let DR = null; const drLoad = async () => { if (DR) return DR; try { const r = await fetch(RAWGH + "data/shubuhat/drafts.json?t=" + Math.floor(Date.now() / 3e5)); DR = r.ok ? await r.json() : { items: [] }; } catch (e) { DR = { items: [] }; } return DR; };
-  const drPanel = async (d, cn) => { if (!canEdit()) return; const el = document.getElementById("shbdr"); if (!el) return; const L = ((await drLoad()).items || []).filter(x => x.st === "draft" && !d.items.some(i => i.q === (x.item || {}).q) && (!cn || (x.corner || (x.item || {}).corner) === cn));
+  const drPanel = async (d, cn) => { if (!canEdit()) return; const el = document.getElementById("shbdr"); if (!el) return; const L = ((await drLoad()).items || []).filter(x => x.st === "draft" && (x.of || !d.items.some(i => i.q === (x.item || {}).q)) && (!cn || (x.corner || (x.item || {}).corner) === cn));
     const cnT = id => { const c = (d.corners || []).find(k => k.id === id); return c ? c.t.split(":")[0] : ""; };
     if (!L.length) { el.remove(); return; }
     el.hidden = false; el.innerHTML = `<summary><b>مسودات مستخرجة من مكتبة الدعوة (${toAr(L.length)})</b> — للإدارة وحدها</summary><p class="mut">مصنفة على الركنين: الأول شبهات حول كيان الدعوة السلفية ورموزها ومواقفها، والثاني شبهات تتعلق بالإسلام والسنة والشريعة والصحابة. كل مسودة شبهة وردت في كتاب أو مقال لمشايخ الدعوة بجوابها في الموضع نفسه، مع شواهد الرد من محتوى الموقع؛ تُفتح في المحرر محجوبةً عن الزوار، فتُراجع وتُصاغ ثم تُنشر بإلغاء الحجب.</p>` +
-      L.slice(0, 40).map(x => `<div class="shb-dr"><b>${esc((x.item || {}).q || "")}</b><br><span class="mut">${cnT(x.corner || (x.item || {}).corner) ? esc(cnT(x.corner || (x.item || {}).corner)) + " • " : ""}${esc((x.src || {}).t || "")} — ص ${toAr((x.src || {}).p || 0)} • ${toAr(x.nev || 0)} شاهدًا${x.eng === "aigw" ? " • صياغة أولية" : ""}${(x.warn || []).length ? " • " + toAr(x.warn.length) + " تنبيهًا" : ""}</span> <button type="button" class="btn s" data-shbe="draft" data-did="${escA(x.did)}">افتح في المحرر</button></div>`).join(""); };
+      L.slice(0, 40).map(x => `<div class="shb-dr"><b>${esc((x.item || {}).q || "")}</b><br><span class="mut">${cnT(x.corner || (x.item || {}).corner) ? esc(cnT(x.corner || (x.item || {}).corner)) + " • " : ""}${esc((x.src || {}).t || "")} — ص ${toAr((x.src || {}).p || 0)} • ${toAr(x.nev || 0)} شاهدًا${x.eng === "aigw" ? " • صياغة أولية" : ""}${(x.warn || []).length ? " • " + toAr(x.warn.length) + " تنبيهًا" : ""}${x.of ? " • تحسين مقترح للبطاقة المنشورة " + esc(x.of) : ""}</span>${(x.warn || []).length ? `<details><summary class="mut">ملاحظات المدقق</summary><ul>${x.warn.slice(0, 12).map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""} <button type="button" class="btn s" data-shbe="draft" data-did="${escA(x.did)}">افتح في المحرر</button></div>`).join(""); };
   if (!window.__shbEdit) { window.__shbEdit = 1; document.addEventListener("click", async e => {
     const b = e.target.closest && e.target.closest("[data-shbe]"); if (!b) return;
     if (!canEdit()) return;
     const d = await load(); if (!d) return;
     if (b.dataset.shbe === "new") { edOpen(d, null); return; }
-    if (b.dataset.shbe === "draft") { const x = ((await drLoad()).items || []).find(i => i.did === b.dataset.did); if (x) edOpen(d, null, x.item); return; }
+    if (b.dataset.shbe === "draft") { const x = ((await drLoad()).items || []).find(i => i.did === b.dataset.did); if (x) { const pub = x.of && d.items.find(i => i.id === x.of); if (pub) edOpen(d, Object.assign({}, pub, x.item, { id: pub.id, num: pub.num })); else edOpen(d, null, x.item); } return; }
     if (b.dataset.shbe === "edit") { const x = d.items.find(i => i.id === b.dataset.id); if (x) edOpen(d, x); }
   }); }
   /* ===== نهاية محرر البطاقات ===== */
