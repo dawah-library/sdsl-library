@@ -440,7 +440,31 @@ def _install_usage_counter():
         if not u: i, o = 20000.0, 4000.0  # لم يُقرأ الاستهلاك: تقدير متحفظ مرتفع
         paid["run"] += (i * row[0] + o * row[1]) / 1e6; paid["n"] += 1
 
+    # ---- الحصة الأدق للمهام الدقيقة (ق-٢٨): طلب النموذج الكامل من مهمة غير مدرجة في precise.workflows يُحوَّل إلى flash-lite ----
+    try:
+        import json as _jj
+        PRE = (_jj.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini-budget.json"), encoding="utf-8")).get("precise") or {})
+    except Exception:
+        PRE = {}
+    _wfm = _re.search(r"workflows/([^@/]+\.ya?ml)", os.environ.get("GITHUB_WORKFLOW_REF", ""))
+    _WF = _wfm.group(1) if _wfm else ""
+    _FULL = _re.compile(PRE.get("full_re") or r"^$")
+    PRECISE_WF = (not _WF) or _WF in (PRE.get("workflows") or []) or os.environ.get("GEMINI_PRECISE_ALL") == "1"
+
+    def _downgrade(req):
+        if not PRE or PRECISE_WF or os.environ.get("GEMINI_PRECISE") == "1": return
+        try:
+            u = req.full_url
+            if "generativelanguage.googleapis.com" not in u or ":generateContent" not in u: return
+            m = u.split("/models/")[-1].split(":")[0]
+            if _FULL.search(m):
+                req.full_url = u.replace("/models/%s:" % m, "/models/%s:" % PRE.get("lite", "gemini-flash-lite-latest"), 1)
+                _count(req, "downgraded")
+        except Exception:
+            pass
+
     def wrapped(req, *a, **kw):
+        _downgrade(req)
         # النفاد اليومي المعروف أولًا: لا يمر بالميزانية ولا الشبكة
         dm, dk, dknown = _mk(req)
         if dm and _dayblocked(dm, dk, dknown):

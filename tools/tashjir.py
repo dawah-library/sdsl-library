@@ -245,7 +245,9 @@ def _smart_route(prompt):
     import random as _r
     if _r.random() * 100 >= pct: return r  # بلا تحكيم: يبقى مختومًا aigw
     mat = prompt if len(prompt) <= 30000 else prompt[:20000] + "\n…\n" + prompt[-9000:]
-    j = _gemini_pool(JUDGE % (mat, json.dumps(r, ensure_ascii=False)[:20000]))
+    os.environ["GEMINI_PRECISE"] = "1"  # التحكيم من الحصة الأدق ولو كانت المهمة نفسها على flash-lite (ق-٢٨)
+    try: j = _gemini_pool(JUDGE % (mat, json.dumps(r, ensure_ascii=False)[:20000]))
+    finally: os.environ.pop("GEMINI_PRECISE", None)
     if not isinstance(j, dict) or "ok" not in j:
         LAST_ENG[0] = eng; return r  # تعذر التحكيم (حصة): تبقى المسودة مختومة aigw فيلحقها المدقق
     ok = bool(j.get("ok")); h.append(1 if ok else 0); del h[:-100]
