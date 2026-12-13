@@ -69,3 +69,4 @@
 | Q4 | مدقق Gemini لمخرجات المحركات المجانية وأسماء المؤلفين | tools/gemini-review.py، tools/author-verify.py، gemini-review.yml | منجزة (١٣ ديسمبر، claude/blissful-knuth-koc84f) — يعمل آليًّا | docs/gemini-review.md، ق-٢٤ |
 | Q5 | مراجعة Gemini لكل مخرجات المحركات غير Gemini وإزالة معطلات الحصة | tools/gemini-review.py، tools/gkeys.py، aigw-publish/audit، hadith.js، ٤ مسارات | منجزة (١٣ ديسمبر، ق-٢٥) |
 | Q6 | المجاني أولًا بتحكيم Gemini على عينة (الدقة القريبة) | data/ai-routing.json، tools/tashjir.py، ٦ مسارات، ai-bench.yml | منجزة (١٣ ديسمبر، ق-٢٦) |
+| Q7 | المدفوع احتياطًا بسقف ١٠ دولارات شهريًّا | tools/gkeys.py، data/gemini-budget.json (paid) | منجزة (١٣ ديسمبر، ق-٢٧)، تنتظر المفاتيح ٢٨ و٢٩ |

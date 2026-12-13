@@ -21,6 +21,35 @@ def _all():
     return [(n, os.environ.get(n, "").strip()) for n in NAMES if os.environ.get(n, "").strip()]
 
 
+
+# ---- المجاني أولًا والمدفوع احتياطًا (ق-٢٧، طلب المدير ١٣ ديسمبر ٢٠٢٦: «بسقف يومي يوزع على الشهر بما لا يزيد عن ١٠ دولار») ----
+# خانات المشروع المدفوع في data/gemini-budget.json (paid.slots). مفاتيحها آخر القائمة دائمًا وآخر ترتيب Pool، فلا تُطلب إلا بعد
+# أن ترد المشروعات المجانية كلها (نفاد يومي محجوب محليًّا بلا شبكة)؛ وتكلفة كل طلب تُحسب من usageMetadata بجدول أسعار متحفظ،
+# ويُوقف المدفوع محليًّا متى بلغ إنفاق اليوم سقفه: (الشهري − المنفق قبل اليوم) ÷ الأيام الباقية من الشهر. والمنفق يُجمع من
+# data/usage (paid_usd لكل تشغيلة) مع إنفاق التشغيلة الحالية.
+_PAIDC = None
+
+
+def paid_cfg():
+    global _PAIDC
+    if _PAIDC is None:
+        try:
+            import json as _json
+            _PAIDC = (_json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini-budget.json"), encoding="utf-8")).get("paid") or {})
+        except Exception:
+            _PAIDC = {}
+    return _PAIDC
+
+
+def paid_values():
+    sl = {str(x) for x in (paid_cfg().get("slots") or [])}
+    return {v for n, v in _all() if _slot(n) in sl}
+
+
+def paid_last(ks):
+    pv = paid_values()
+    return [k for k in ks if k not in pv] + [k for k in ks if k in pv] if pv else ks
+
 def _reserved_n(total):
     try:
         n = int(os.environ.get("STUDY_KEYS", "6") or 0)
@@ -190,9 +219,9 @@ def keys(role="bulk"):
         if nres > 0 and len(rest) >= 8 and not pmode:
             tail = rest[-nres:]
             rest = (tail + [k for k in rest if k not in tail]) if prio else rest[:-nres]
-        return _spread(rest or ks)
+        return paid_last(_spread(rest or ks))
     except Exception:
-        return _spread(ks)
+        return paid_last(_spread(ks))
 
 
 class Pool:
@@ -209,7 +238,9 @@ class Pool:
 
     def order(self, skip=()):
         n = len(self.ks); st = self.i % max(1, n); self.i += 1
-        return [k for k in [(st + j) % n for j in range(n)] if k not in skip]
+        o = [k for k in [(st + j) % n for j in range(n)] if k not in skip]
+        pv = paid_values()
+        return [k for k in o if self.ks[k] not in pv] + [k for k in o if self.ks[k] in pv] if pv else o  # المدفوع احتياطًا: آخرًا دائمًا
 
     def ready(self, k): return time.time() >= self.until.get(k, 0)
 
@@ -232,6 +263,20 @@ class Pool:
 # ---- قياس الاستهلاك (للقياس فقط: لا يغيّر الطلبات ولا نتائجها) ----
 # يعدّ طلبات generativelanguage لكل نموذج وحالة في هذا التشغيل، ويطبع سطر «USAGE {…}» في سجل التشغيل عند الخروج،
 # ويكتب data/usage/<تاريخ>-<مهمة>-<رقم التشغيل>.json (يُثبَّت في المستودع فقط حيث تضيف خطوة الحفظ data/usage).
+class _Resp:
+    """رد مقروء يُعاد كما كان (read وwith وstatus) بعد قراءة usageMetadata لحساب تكلفة المدفوع."""
+    def __init__(self, raw, orig):
+        import io as _io
+        self._b = _io.BytesIO(raw); self.status = getattr(orig, "status", 200); self.headers = getattr(orig, "headers", {}); self.url = getattr(orig, "url", "")
+    def read(self, *a): return self._b.read(*a)
+    def readline(self, *a): return self._b.readline(*a)
+    def getcode(self): return self.status
+    def close(self): pass
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def __iter__(self): return iter(self._b)
+
+
 def _install_usage_counter():
     import atexit, json, urllib.request, urllib.error
     if getattr(urllib.request, "_sdsl_usage", False): return
@@ -355,12 +400,63 @@ def _install_usage_counter():
         except Exception:
             return None
 
+    def _reqkey(req):
+        try:
+            kk = req.headers.get("X-goog-api-key") or req.headers.get("x-goog-api-key") or "" if hasattr(req, "headers") else ""
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            if not kk and "key=" in u: kk = u.split("key=")[-1].split("&")[0]
+            return kk
+        except Exception:
+            return ""
+
+    PC = paid_cfg(); PAIDV = paid_values()
+    paid = {"run": 0.0, "n": 0, "prior_month": 0.0, "today_saved": 0.0}
+    if PAIDV:
+        try:
+            import glob as _g2
+            dd = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "usage")
+            today = time.strftime("%Y%m%d", time.gmtime()); mon = today[:6]
+            for f in _g2.glob(os.path.join(dd, mon + "*.json")):
+                try: v = float((json.load(open(f, encoding="utf-8")) or {}).get("paid_usd") or 0)
+                except Exception: continue
+                if os.path.basename(f).startswith(today): paid["today_saved"] += v
+                else: paid["prior_month"] += v
+        except Exception:
+            pass
+
+    def paid_spent():
+        return paid["today_saved"] + paid["run"]
+
+    def paid_cap_today():
+        import calendar
+        t = time.gmtime(); left = calendar.monthrange(t.tm_year, t.tm_mon)[1] - t.tm_mday + 1
+        rem = max(0.0, float(PC.get("monthly_usd", 10)) - paid["prior_month"])
+        return rem / max(1, left)
+
+    def paid_add(model, u):
+        pr = PC.get("price_per_m") or {}
+        row = next((pr[k] for k in sorted(pr, key=len, reverse=True) if k in model), pr.get("default") or [1.0, 6.0])
+        i = float(u.get("promptTokenCount") or 0); o = float(u.get("candidatesTokenCount") or 0) + float(u.get("thoughtsTokenCount") or 0)
+        if not u: i, o = 20000.0, 4000.0  # لم يُقرأ الاستهلاك: تقدير متحفظ مرتفع
+        paid["run"] += (i * row[0] + o * row[1]) / 1e6; paid["n"] += 1
+
     def wrapped(req, *a, **kw):
         # النفاد اليومي المعروف أولًا: لا يمر بالميزانية ولا الشبكة
         dm, dk, dknown = _mk(req)
         if dm and _dayblocked(dm, dk, dknown):
             _count(req, "skipped_day")
             raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "model day quota exhausted", {}, io.BytesIO(('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"local: %s quota exhausted PerDay for project %s (shared project quota)"}}' % (dm, dk)).encode()))
+        # المدفوع احتياطًا (ق-٢٧): نموذج غير مأذون أو بلوغ سقف اليوم ← رفض محلي «يومي» فتنتقل الأداة كما تنتقل عند نفاد المجاني
+        pkey = _reqkey(req) if PAIDV else ""
+        if pkey in PAIDV and dm:
+            why = None
+            if not _re.search(PC.get("models_allow", r"flash"), dm) or _re.search(PC.get("models_deny", r"pro|tts|image|live|veo|imagen"), dm):
+                why = "paid project: model %s not allowed" % dm
+            elif paid_spent() >= paid_cap_today():
+                why = "paid project daily budget reached (%.3f of %.3f USD)" % (paid_spent(), paid_cap_today())
+            if why:
+                _count(req, "paid_blocked")
+                raise urllib.error.HTTPError(getattr(req, "full_url", ""), 429, "paid budget", {}, io.BytesIO(('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"local: %s; quota exceeded PerDay"}}' % why).encode()))
         # ميزانية Gemini المركزية (72210152): حظر/قاطع طوارئ/حصة لكل مهمة قبل أي طلب generateContent؛ المنع 403 فتنهي المحوّلات جولتها سريعًا
         gb = None
         try:
@@ -421,6 +517,12 @@ def _install_usage_counter():
         except Exception:
             _count(req, "err"); raise
         _count(req, getattr(r, "status", 200))
+        if pkey in PAIDV and dm:
+            try:
+                raw = r.read(); u = (json.loads(raw.decode("utf-8", "ignore")) or {}).get("usageMetadata") or {}
+                paid_add(dm, u); r = _Resp(raw, r)
+            except Exception:
+                paid_add(dm, {}); 
         return r
     urllib.request.urlopen = wrapped
 
@@ -432,6 +534,7 @@ def _install_usage_counter():
             rec = {"workflow": wf, "run": os.environ.get("GITHUB_RUN_ID", ""), "at": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()),
                    "total": tot, "ok": ok, "by_model_status": stats, "by_key": kstats,
                    "dts": time.time(), "dayx": {m: sorted(g) for m, g in dayx.items()}}
+            if paid["n"]: rec["paid_usd"] = round(paid["run"], 5); rec["paid_n"] = paid["n"]
             try:
                 import gbudget as _g; rec["task"] = _g.task_of()
             except Exception: pass
