@@ -421,7 +421,7 @@ def main():
             continue
         todo = todo[:budget]
         b = books[bid]
-        log("%s «%s»: %d صفحة للتشكيل" % (bid, b.get("setTitle") or b["title"], len(todo)))
+        log("%s «%s»: %d صفحة للتشكيل" % (bid, b.get("setTitle") or b.get("title") or bid, len(todo)))
         done = 0
 
         def work(job):
@@ -455,11 +455,11 @@ def main():
         jsave(os.path.join(OUT, "_list.json"), lst)
         budget -= done
         if done and have >= n_all:  # إشعار واحد نهائي عند اكتمال تشكيل الكتاب كله فقط (طلب المالك 43306697/43307643)
-            REPORT.append("✅ اكتمل تشكيل كتاب «%s»" % (b.get("setTitle") or b["title"]))
+            REPORT.append("✅ اكتمل تشكيل كتاب «%s»" % (b.get("setTitle") or b.get("title") or bid))
         elif done:
             PARTIAL.append(b.get("title"))
         else:
-            FAILED.append("«%s»: لم تُشكَّل أي صفحة من %d" % (b.get("setTitle") or b["title"], len(todo)))
+            FAILED.append("«%s»: لم تُشكَّل أي صفحة من %d" % (b.get("setTitle") or b.get("title") or bid, len(todo)))
     rep = "\n".join(REPORT[:20])
     # لا إشعار إلا لكتاب اكتمل تشكيله؛ وما عداه (جزئي أو توقف بنفاد الحصة) صامت ويُستأنف تلقائيًا
     open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if REPORT else "")
