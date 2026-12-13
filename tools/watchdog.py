@@ -43,6 +43,14 @@ def last_due(crons, now, grace_min=75):
                 t = (now - datetime.timedelta(days=d)).replace(hour=hh, minute=int(m), second=0, microsecond=0)
                 if t <= now - datetime.timedelta(minutes=grace_min) and (best is None or t > best): best = t
     return best
+# النشر على Cloudflare آلي دائمًا (طلب المدير ١٣ ديسمبر ٢٠٢٦): إن أُوقفت مهمة النشر يدويًّا أعادها الحارس ونشر آخر main فورًا.
+# (أُوقفت ٦:٥٤ صباح ١٣ ديسمبر بلا سبب مدوَّن، فبقي الموقع الحي على إصدار قديم.)
+CF_DEPLOY = 'cf-deploy.yml'
+_st = gh('api', f'repos/{REPO}/actions/workflows/{CF_DEPLOY}', '-q', '.state').strip()
+if _st and _st != 'active':
+    subprocess.run(['gh', 'api', '-X', 'PUT', f'repos/{REPO}/actions/workflows/{CF_DEPLOY}/enable'])
+    subprocess.run(['gh', 'workflow', 'run', CF_DEPLOY, '-R', REPO, '--ref', 'main'])
+    print(f'أُعيد تفعيل {CF_DEPLOY} (كانت {_st}) ونُشر آخر main')
 now = datetime.datetime.now(datetime.timezone.utc); fired = []
 for f in sorted(glob.glob(os.path.join(ROOT, '.github', 'workflows', '*.yml'))):
     name = os.path.basename(f); src = open(f, encoding='utf-8').read()
