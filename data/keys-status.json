@@ -5,23 +5,23 @@
  },
  "quota": {
   "day": "20261213",
-  "ok": 400,
-  "rej": 98,
-  "rej_pct": 20,
+  "ok": 405,
+  "rej": 178,
+  "rej_pct": 31,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 280,
+    "ok": 281,
     "rej": 0
    },
    {
     "n": "gemini-pro-latest",
     "ok": 0,
-    "rej": 80
+    "rej": 160
    },
    {
     "n": "gemini-flash-latest",
-    "ok": 56,
+    "ok": 58,
     "rej": 6
    },
    {
@@ -40,13 +40,13 @@
     "rej": 3
    },
    {
-    "n": "gemini-3.5-flash",
-    "ok": 1,
+    "n": "gemini-3.8-flash",
+    "ok": 2,
     "rej": 1
    },
    {
-    "n": "gemini-3.8-flash",
-    "ok": 0,
+    "n": "gemini-3.5-flash",
+    "ok": 1,
     "rej": 1
    }
   ],
@@ -55,12 +55,22 @@
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
     "ok": 400,
     "rej": 98
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 0,
+    "rej": 80
+   },
+   {
+    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
+    "ok": 5,
+    "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-13T02:16Z",
+ "at": "2026-12-13T03:01Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -181,9 +191,39 @@
    "status": "ok",
    "type": "AQ",
    "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_21",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_22",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_23",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_24",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_25",
+   "status": "ok",
+   "type": "AQ",
+   "project": "p16"
   }
  ],
- "working": 20,
+ "working": 25,
  "untested_budget": 0,
  "projects": 5
 }
