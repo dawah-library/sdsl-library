@@ -82,7 +82,7 @@ def clean_page(t):
 
 
 # ---------- التحويل بالذكاء الاصطناعي (Gemini) إن وُجد المفتاح، وإلا Tesseract ----------
-# يمكن إضافة مفاتيح Gemini أخرى من حسابات Google مختلفة (GEMINI_API_KEY_2 … _25) فتتضاعف الحصة اليومية المجانية
+# يمكن إضافة مفاتيح Gemini أخرى من حسابات Google مختلفة (GEMINI_API_KEY_2 … _40) فتتضاعف الحصة اليومية المجانية
 from gkeys import keys as _gkeys  # noqa: E402  المفاتيح المحجوزة لخدمات الكتب لا يمسها التحويل (tools/gkeys.py)
 GKEYS = _gkeys(os.environ.get("OCR_KEY_ROLE", "bulk"))  # scan-proof (تدقيق) يأخذ حصة خدمات الكتب
 # محرك إضافي مجاني: GitHub Models (نماذج OpenAI عبر رمز GitHub Actions نفسه، بلا حساب ولا مفتاح جديد) — يعمل بجوار Gemini

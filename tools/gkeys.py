@@ -8,7 +8,13 @@ STUDY_KEYS=0 يلغي الحجز.
 """
 import hashlib, os, sys, time
 
-NAMES = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 26)]
+NAMES = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 41)]
+
+
+def _slot(n):
+    """رقم الخانة من اسم السر (GEMINI_API_KEY ← 1، GEMINI_API_KEY_30 ← 30): ثابت ولو غابت خانات قبله (٢٨ و٢٩ مثلًا)،
+    فيطابق خريطة المشروعات (keys-check) وتوجيه الإدارة وسجلات الاستهلاك."""
+    return "1" if n == "GEMINI_API_KEY" else n.rsplit("_", 1)[-1]
 
 
 def _all():
@@ -125,8 +131,8 @@ def groups():
         try:
             import json as _json
             m = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini-projects.json"), encoding="utf-8")).get("keys") or {}
-            for i, (n, v) in enumerate(_all()):
-                if m.get(str(i + 1)): _PG[v] = m[str(i + 1)]
+            for n, v in _all():
+                if m.get(_slot(n)): _PG[v] = m[_slot(n)]
         except Exception:
             pass
     return _PG
@@ -165,8 +171,8 @@ def keys(role="bulk"):
     try:
         import gbudget
         rt = gbudget.routing(); kmap = rt.get("keys") or {}
-        idx = {v: str(i + 1) for i, (n, v) in enumerate(_all())}
-        names = {n: str(i + 1) for i, (n, v) in enumerate(_all())}
+        idx = {v: _slot(n) for n, v in _all()}
+        names = {n: _slot(n) for n, v in _all()}
         pos = {v: names[n] for n, v in _all()}
         task = gbudget.task_of()
         keep, front = [], []
@@ -231,7 +237,7 @@ def _install_usage_counter():
     if getattr(urllib.request, "_sdsl_usage", False): return
     urllib.request._sdsl_usage = True
     stats = {}; kstats = {}
-    _kix = {v: str(i + 1) for i, (n, v) in enumerate(_all())}
+    _kix = {v: _slot(n) for n, v in _all()}
     orig = urllib.request.urlopen
 
     def _count(req, code):

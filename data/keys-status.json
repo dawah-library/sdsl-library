@@ -70,7 +70,7 @@
  },
  "tts": {},
  "models": [],
- "at": "2026-12-13T03:37Z",
+ "at": "2026-12-13T03:43Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -152,7 +152,7 @@
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },

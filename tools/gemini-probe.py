@@ -12,7 +12,7 @@ import json, os, sys, urllib.request, urllib.error
 def _candidates():
     """مفتاح واحد من كل مشروع Google (data/gemini-projects.json) ثم المجاهيل: الحصة لكل مشروع، فنفاد مشروع المفتاح الأول
     لا يعني نفاد الحصة كلها (١٢ ديسمبر ٢٠٢٦). بلا خريطة: المفتاح الأول وحده كما كان."""
-    names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 26)]
+    names = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 41)]
     ks = [(str(i + 1), os.environ.get(n, "").strip()) for i, n in enumerate(names)]
     ks = [(i, k) for i, k in ks if k]
     try:
