@@ -67,7 +67,7 @@ def targets():
     for i, it in enumerate(dd.get("items") or []):
         if it.get("st") != "draft" or not free(it.get("eng"), it.get("at")) or reviewed(it): continue
         out.append({"kind": "shubuhat", "f": dp, "i": i, "id": it.get("did"), "t": ((it.get("item") or {}).get("q") or "")[:80], "pri": 2, "x": "radd"})
-    out += had_targets() + ra_targets()
+    out += had_targets() + ra_targets() + improve_targets()
     return sorted(out, key=lambda r: (r["pri"], r["kind"] != "mawsua"))
 
 
@@ -107,6 +107,8 @@ PROMPT = """أنت المدقق العلمي الأخير في مكتبة الد
 لا تعيد كتابة المادة، ولا تصحح ما هو صواب، ولا تضف معلومة بلا مصدر. اذكر كل خطأ بنصه الخطأ منقولًا بحروفه كما في المادة
 (عبارة قصيرة تكفي لتعيينها، لا تتجاوز سطرين)، والصواب الذي يحل محله، وسببه. وللإضافة: اجعل old عبارة قصيرة من المادة بحروفها
 يقع الناقص بعدها، وnew العبارة نفسها متبوعة بالمضاف (ولا تضف إلا ما في المصدر المرفق أو ما تقطع بصحته من نص آية أو حديث).
+٦) الإثراء والتحسين: فائدة لازمة أو دليل أو قول معتبر في نصوص المصادر المرفقة لم تذكره المادة، وعبارة ركيكة تُحسَّن بلا تغيير معناها؛
+بالطريقة نفسها (مرساة فريدة ثم المضاف)، ولا تزد على ثلاث إضافات، ولا تُضف شيئًا لا يدل عليه مصدر.
 أخرج JSON وحده:
 {{"v":"ok|fix|reject","why":"خلاصة الحكم في سطر","fix":[{{"old":"النص الخطأ بحروفه","new":"الصواب","why":"السبب"}}],"note":["ملاحظات لا تُصحح بتبديل نص (مثل مصدر لا يدل على المعزو إليه)"]}}
 reject: إذا كانت المادة في جملتها لا تصلح للنشر (خطأ عقدي جوهري، أو مادة بلا مستند، أو مخالفة لموضوعها).
@@ -171,6 +173,7 @@ def review_one(T, t):
     if t["kind"] == "hadith": return review_hadith(T, t)
     if t["kind"] == "tr": return review_tr(T, t)
     if t["kind"] == "tf": return review_tf(T, t)
+    if t["kind"] == "shbpub": return review_shbpub(T, t)
     if t["kind"] == "mawsua":
         o = jl(t["f"], {}); body = strip_meta(o)
         r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src")))
@@ -181,7 +184,7 @@ def review_one(T, t):
         new = json.loads(json.dumps(o)); done, left = apply_fixes(new, r.get("fix"))
         isnew = t["f"].endswith(".new.json")
         c = new.get("chg") if isnew and isinstance(new.get("chg"), dict) else {"at": TODAY, "why": "تدقيق Gemini لما كتبه المحرك المجاني"}
-        if not isnew: c = {"at": TODAY, "why": "تدقيق Gemini لما كتبه المحرك المجاني" + ("؛ يوصي بعدم النشر: " + str(r.get("why") or "") if r["v"] == "reject" else "")}
+        if not isnew: c = {"at": TODAY, "why": ("تحسين Gemini الدوري للمنشور (تصحيح وتكميل وإثراء)" if t.get("imp") else "تدقيق Gemini لما كتبه المحرك المجاني") + ("؛ يوصي بعدم النشر: " + str(r.get("why") or "") if r["v"] == "reject" else "")}
         elif r["v"] == "reject": c["why"] = (c.get("why") or "") + "؛ Gemini يوصي بعدم النشر: " + str(r.get("why") or "")
         c["fix"] = done; c["gnote"] = left + notes
         new["chg"] = c; new["ok"] = 0; stamp(new, r, len(done))
@@ -381,6 +384,58 @@ def review_tf(T, t):
     for i in t["ix"]: q[i]["gx"] = {"at": TODAY, "v": "fix" if nf else "ok"}
     jw(RA, ra)
     return "%s تفريغ %s: %d تصحيحًا" % ("✎" if nf else "✓", t["id"], nf)
+
+
+# ---------- إثراء المنشور وتصحيحه وتكميله وتحسينه (ق-٢٩، طلب المدير ١٣ ديسمبر: «إثراءً وتغذيةً وتصحيحًا وتكميلًا وتحسينًا») ----------
+# ما كتبه Gemini قديمًا من الموسوعات، وبطاقات الشبهات والردود المنشورة، تُعرض على Gemini الأدق دوريًّا (الأقدم أولًا، ولا يُعاد ما لم يتغير)،
+# فيخرج تحسينًا مقترحًا: الموسوعات تحديثًا مقترحًا .new.json كسائر التحديثات المحافظة، والشبهات مسودة تحسين في data/shubuhat/drafts.json
+# (of = معرف البطاقة) تفتحها الإدارة في محرر البطاقة نفسها فتعتمدها أو تتركها. المنشور لا يُمس.
+IMPROVE_MAX = int(os.environ.get("GR_IMPROVE_MAX", "15"))
+SHB = os.path.join(D, "shubuhat.json"); SHB_ST = os.path.join(D, "shubuhat", "improve-state.json")
+
+
+def improve_targets():
+    out = []
+    for f in sorted(glob.glob(os.path.join(D, "mawsua", "*", "e", "*.json"))):
+        if f.endswith((".prev.json", ".new.json")) or os.path.exists(f[:-5] + ".new.json"): continue
+        k = f.split(os.sep)[-3]; o = jl(f, {}) or {}
+        if not isinstance(o, dict) or not o.get("s") or free(o.get("eng"), o.get("built")) or reviewed(o): continue
+        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": 3, "imp": 1, "built": o.get("built") or "",
+                    "x": "faqih" if o.get("meth") == "fiqh3" else ("aqadi" if o.get("meth") == "disc3" else "bahith")})
+    st = jl(SHB_ST, {}) or {}
+    for it in (jl(SHB, {}) or {}).get("items") or []:
+        if it.get("hidden") or st.get(it.get("id")) == sig(it): continue
+        out.append({"kind": "shbpub", "f": SHB, "id": it.get("id"), "t": (it.get("q") or "")[:80], "pri": 3, "imp": 1, "built": "", "x": "radd"})
+    out.sort(key=lambda r: r["built"])  # الأقدم أولًا
+    m = [r for r in out if r["kind"] == "mawsua"][:max(1, IMPROVE_MAX * 2 // 3)]
+    return m + [r for r in out if r["kind"] == "shbpub"][:max(1, IMPROVE_MAX - len(m))]
+
+
+def review_shbpub(T, t):
+    d = jl(SHB, {}); it = next((x for x in d.get("items") or [] if x.get("id") == t["id"]), None)
+    if not it: return "· بطاقة %s غير موجودة" % t["id"]
+    body = {k: v for k, v in it.items() if k not in ("id", "num", "hidden", "st", "gx", "related", "relx", "chips", "ax", "axis", "corner")}
+    src = []
+    for c in (it.get("cites") or [])[:6]:
+        if c.get("kind") == "library" and c.get("id") and c.get("p"):
+            tx = page_text(c["id"], c["p"])
+            if tx: src.append("[%s] %s ص %s:\n%s" % (c.get("n", ""), c["id"], c["p"], tx[:1500]))
+    r = ask(T, t["x"], "بطاقة شبهة ورد منشورة: «%s»" % (it.get("q") or ""), body, "\n\n".join(src))
+    if r is None: return None
+    new = json.loads(json.dumps(it)); done, left = apply_fixes(new, r.get("fix"))
+    notes = [str(n)[:300] for n in r.get("note") or [] if n]
+    stt = jl(SHB_ST, {}) or {}; stt[t["id"]] = sig(it); jw(SHB_ST, stt)
+    if not (done or left or notes) and r["v"] == "ok": return "✓ بطاقة %s «%s»: سليمة" % (t["id"], t["t"][:50])
+    dp = os.path.join(D, "shubuhat", "drafts.json"); dd = jl(dp, {"items": []}) or {"items": []}
+    dd.setdefault("items", [])
+    dd["items"] = [x for x in dd["items"] if not (x.get("of") == t["id"] and x.get("st") == "draft")]  # مسودة تحسين واحدة لكل بطاقة: الأحدث
+    new.pop("hidden", None)
+    dd["items"].append({"did": "imp-%s-%s" % (t["id"], TODAY), "st": "draft", "of": t["id"], "at": TODAY, "eng": "gemini", "kind": "improve",
+                        "item": new, "src": {"t": "تحسين مدقق Gemini للبطاقة المنشورة %s" % t["id"]}, "nev": 0,
+                        "warn": ["تصحيح مطبق في المسودة: " + x for x in done] + ["للمراجعة: " + x for x in left + notes] + (["Gemini يرى البطاقة بحاجة إلى مراجعة جوهرية: " + str(r.get("why") or "")] if r["v"] == "reject" else []),
+                        "gx": {"at": TODAY, "v": r["v"], "n": len(done), "why": str(r.get("why") or "")[:300]}})
+    jw(dp, dd)
+    return "✎ بطاقة %s «%s»: مسودة تحسين (%d تصحيحًا، %d للمراجعة)" % (t["id"], t["t"][:50], len(done), len(left) + len(notes))
 
 
 def main():
