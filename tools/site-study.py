@@ -155,7 +155,6 @@ def tracks(m):
         ("فهرسة صفحات الكتب الداخلية", "مسموحة" if m["seo_internal"] else ("بالتدريج: الصفحة الأولى لكل كتاب و%s كتابًا كاملًا" % ar(m["seo_batches"]) if m["seo_first"] else "ممنوعة"), "مسموحة للمعتمد", m["seo_internal"], False),
         ("Google Search Console", "مفعّلة" if m["search_console"] else "غير مفعّلة", "مفعّلة", m["search_console"], False),
         ("بحث شامل على الخادم", "قائم" if m["server_search"] else "غير قائم", "قائم", m["server_search"], False),
-        ("شروط الاستخدام وسياسة الحقوق", "قائمة" if m["terms"] else "غير قائمة", "قائمة", m["terms"], False),
         ("توثيق المرجع بالصيغ المعيارية", "قائم" if m["cite"] else "غير قائم", "قائم", m["cite"], False),
         ("خطة التدشين", f'{num(m["plan_done"])} من {num(m["plan_n"])}', "كلها", m["plan_n"] and m["plan_done"] == m["plan_n"], m["plan_done"] >= m["plan_n"] / 2),
     ]

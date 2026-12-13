@@ -22,11 +22,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/guide-refresh.py --live
-      - name: تقرير حقوق كتب مكتبة الدعوة (docs/governance.md القسم ٤)
-        run: python3 tools/rights-audit.py
       - name: نسخة Word
         run: |
           npm install --prefix "$RUNNER_TEMP/nd" --no-save --no-audit --no-fund docx@9.7.1 >/dev/null
           NODE_PATH="$RUNNER_TEMP/nd/node_modules" node tools/md2docx.js docs/pipelines-guide.md docs/pipelines-guide.docx
           zip -qd docs/pipelines-guide.docx '*/' || true
-      - run: bash tools/git-save.sh "التحديث الأسبوعي للدليل الشامل وصفحة التعريف" docs/pipelines-guide.md docs/pipelines-guide.docx data/about-live.json docs/rights-report.md data/rights.json
+      - run: bash tools/git-save.sh "التحديث الأسبوعي للدليل الشامل وصفحة التعريف" docs/pipelines-guide.md docs/pipelines-guide.docx data/about-live.json
