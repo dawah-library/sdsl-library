@@ -159,7 +159,7 @@ def gem_keys():
     try:
         import gkeys; return [k for _, k in gkeys.keys("study")] or [k for _, k in gkeys.keys()]
     except Exception:
-        return [os.environ[k] for k in ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)] if os.environ.get(k)]
+        return [os.environ[k] for k in ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 26)] if os.environ.get(k)]
 
 
 KEYS = gem_keys(); KI = [0]
