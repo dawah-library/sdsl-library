@@ -1,0 +1,23 @@
+{
+  "note": "المواقع المقارنة في دراسة الموقع (#/sitestudy، القسم ٥). يراجعها tools/rivals-watch.py أسبوعيًّا ويسجل ما تغيّر في data/rivals-history.json. لإضافة موقع: أضف عنصرًا بالاسم والصفحات. known: تحديثات موثقة يدويًّا بمصدرها.",
+  "sites": [
+    {"id": "shamela", "name": "المكتبة الشاملة", "urls": ["https://shamela.ws/", "https://shamela.ws/page/download"],
+     "known": [
+       {"date": "مايو ٢٠٢٦", "text": "الإصدار الرسمي الأول للشاملة على نظام ماك (إعلان حسابها الرسمي على X)", "src": "https://x.com/ShamelaOfficial/status/2051853053712588826"},
+       {"date": "ذو القعدة ١٤٤٧هـ", "text": "إصدار جديد في ذي القعدة ١٤٤٧هـ يدعم ماك ولينكس إلى جانب ويندوز", "src": "https://en.wikipedia.org/wiki/Al-Maktaba_al-Shamela"}
+     ]},
+    {"id": "islamweb-lib", "name": "مكتبة إسلام ويب", "urls": ["https://www.islamweb.net/ar/library/", "https://www.islamweb.net/ar/library/index.php?page=library_description"],
+     "known": [
+       {"date": "ديسمبر ٢٠٢٦ (تاريخ التوثيق)", "text": "فهرس عام لكل الكتب (الآيات والأحاديث والبلدان والأماكن والشخصيات)، ومطابقة تامة وجزئية، وتخريج الأحاديث، وفهرسة موضوعية", "src": "https://www.islamweb.org/ar/library/index.php?page=library_description"},
+       {"date": "ديسمبر ٢٠٢٦ (تاريخ التوثيق)", "text": "تطبيق المكتبة: نحو ٧٠٠ ألف صفحة، و٣٠ ألف عنوان موضوعي، ومليونا ربط موضوعي، ونحو ٤٠٠ ألف تخريج (أرقام المطوّر)، وربط الآيات بالتفاسير ومقارنتها، وربط الأعلام بالتراجم", "src": "https://apps.apple.com/us/app/id1614780957"}
+     ]},
+    {"id": "turath", "name": "تراث", "urls": ["https://turath.io/", "https://app.turath.io/"], "known": []},
+    {"id": "ketabonline", "name": "جامع الكتب الإسلامية", "urls": ["https://ketabonline.com/ar"], "known": []},
+    {"id": "dorar", "name": "الدرر السنية", "urls": ["https://dorar.net/"], "known": []},
+    {"id": "waqfeya", "name": "المكتبة الوقفية", "urls": ["https://waqfeya.net/"], "known": []},
+    {"id": "quran", "name": "Quran.com", "urls": ["https://quran.com/"], "known": []},
+    {"id": "sunnah", "name": "Sunnah.com", "urls": ["https://sunnah.com/"], "known": []},
+    {"id": "sefaria", "name": "Sefaria", "urls": ["https://www.sefaria.org/"], "known": []},
+    {"id": "archive", "name": "Internet Archive", "urls": ["https://archive.org/"], "known": []}
+  ]
+}
