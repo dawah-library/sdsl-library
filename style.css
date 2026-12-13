@@ -3099,19 +3099,19 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 :root[data-skin=fajr]:not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-skin=fajr]:not([data-theme=dark]) select,:root[data-skin=fajr]:not([data-theme=dark]) textarea{border-radius:14px;border-color:var(--line)}
 :root[data-skin=fajr] input:focus-visible,:root[data-skin=fajr] select:focus-visible,:root[data-skin=fajr] textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 :root[data-skin=fajr]:not([data-theme=dark]) footer{background:transparent;border-top:1px solid var(--line)}
-/* اللمسة العصرية للقالب الأخضر الافتراضي (١٣ ديسمبر ٢٠٢٦، docs/zad-study.md): هوية خضراء ذهبية كما هي، مع عناوين الرقعة والأزرار الحبّية والرأس العائم */
-:root:not([data-skin])[data-hf=modern] main h1,:root:not([data-skin])[data-hf=modern] main h2,:root:not([data-skin])[data-hf=modern] #sheet h2{font-family:"SDSL Ruqaa","Aref Ruqaa",Amiri,serif;font-weight:700;letter-spacing:0;line-height:1.55}
-:root:not([data-skin]) .btn{border-radius:999px;padding-inline:18px;transition:transform .15s,box-shadow .15s,background .15s}
-:root:not([data-skin]) .btn:not(.p):not(.danger){border:1px solid var(--line)}
-:root:not([data-skin]):not([data-theme=dark]) .btn:not(.p):not(.danger):hover{border-color:var(--gold)}
-:root:not([data-skin])[data-theme=light] .btn.p{background:#0f5c4d linear-gradient(135deg,#17705f,#0b4a3e);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(15,92,77,.22)}
-:root:not([data-skin]) .btn.p:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(15,92,77,.28)}
-@media (prefers-color-scheme:light){:root:not([data-skin]):not([data-theme]) .btn.p{background:#0f5c4d linear-gradient(135deg,#17705f,#0b4a3e);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(15,92,77,.22)}}
-@media (prefers-reduced-motion:reduce){:root:not([data-skin]) .btn.p:hover{transform:none}}
-:root:not([data-skin]) .chip{border-radius:999px}
-@media (min-width:641px){:root:not([data-skin]) .top{top:8px;margin:8px auto 0;max-width:min(1180px,calc(100% - 16px));border-radius:22px;box-shadow:0 10px 30px rgba(11,58,49,.18)}}
-:root:not([data-skin]) .top nav a{border-radius:999px;position:relative}
-:root:not([data-skin]) .top nav a[aria-current=page]::after{content:"";position:absolute;inset-inline:30%;bottom:-2px;height:3px;border-radius:3px;background:var(--gold)}
-:root:not([data-skin]) .hsearch .ic{background:linear-gradient(135deg,#d2a64a,#b88a2e);color:#1b1405;border-radius:50%}
-:root:not([data-skin]):not([data-theme=dark]) .card,:root:not([data-skin]):not([data-theme=dark]) .col{border-radius:18px;box-shadow:0 6px 22px rgba(11,58,49,.06)}
-:root:not([data-skin]):not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:root:not([data-skin]):not([data-theme=dark]) select,:root:not([data-skin]):not([data-theme=dark]) textarea{border-radius:14px}
+/* اللمسة العصرية للقالب الأخضر الافتراضي (١٣ ديسمبر ٢٠٢٦، docs/zad-study.md؛ «المعتاد» data-look=plain يعيد الشكل السابق): هوية خضراء ذهبية كما هي، مع عناوين الرقعة والأزرار الحبّية والرأس العائم */
+:root:not([data-skin]):not([data-look=plain])[data-hf=modern] main h1,:root:not([data-skin]):not([data-look=plain])[data-hf=modern] main h2,:root:not([data-skin]):not([data-look=plain])[data-hf=modern] #sheet h2{font-family:"SDSL Ruqaa","Aref Ruqaa",Amiri,serif;font-weight:700;letter-spacing:0;line-height:1.55}
+:root:not([data-skin]):not([data-look=plain]) .btn{border-radius:999px;padding-inline:18px;transition:transform .15s,box-shadow .15s,background .15s}
+:root:not([data-skin]):not([data-look=plain]) .btn:not(.p):not(.danger){border:1px solid var(--line)}
+:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) .btn:not(.p):not(.danger):hover{border-color:var(--gold)}
+:root:not([data-skin]):not([data-look=plain])[data-theme=light] .btn.p{background:#0f5c4d linear-gradient(135deg,#17705f,#0b4a3e);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(15,92,77,.22)}
+:root:not([data-skin]):not([data-look=plain]) .btn.p:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(15,92,77,.28)}
+@media (prefers-color-scheme:light){:root:not([data-skin]):not([data-look=plain]):not([data-theme]) .btn.p{background:#0f5c4d linear-gradient(135deg,#17705f,#0b4a3e);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(15,92,77,.22)}}
+@media (prefers-reduced-motion:reduce){:root:not([data-skin]):not([data-look=plain]) .btn.p:hover{transform:none}}
+:root:not([data-skin]):not([data-look=plain]) .chip{border-radius:999px}
+@media (min-width:641px){:root:not([data-skin]):not([data-look=plain]) .top{top:8px;margin:8px auto 0;max-width:min(1180px,calc(100% - 16px));border-radius:22px;box-shadow:0 10px 30px rgba(11,58,49,.18)}}
+:root:not([data-skin]):not([data-look=plain]) .top nav a{border-radius:999px;position:relative}
+:root:not([data-skin]):not([data-look=plain]) .top nav a[aria-current=page]::after{content:"";position:absolute;inset-inline:30%;bottom:-2px;height:3px;border-radius:3px;background:var(--gold)}
+:root:not([data-skin]):not([data-look=plain]) .hsearch .ic{background:linear-gradient(135deg,#d2a64a,#b88a2e);color:#1b1405;border-radius:50%}
+:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) .card,:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) .col{border-radius:18px;box-shadow:0 6px 22px rgba(11,58,49,.06)}
+:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) select,:root:not([data-skin]):not([data-look=plain]):not([data-theme=dark]) textarea{border-radius:14px}
