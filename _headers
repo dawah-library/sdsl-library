@@ -187,6 +187,9 @@
 /mutun.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/naql.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /nightfab.js
   Cache-Control: public, max-age=60, must-revalidate
 
