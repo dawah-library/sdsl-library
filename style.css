@@ -3148,3 +3148,18 @@ body.gdq #gdbtn{opacity:0;pointer-events:none;transform:scale(.8)}
 .mdrtool:hover,.mdrtool:focus-visible{border-color:var(--gold)}
 .mdrnav{display:flex;justify-content:space-between;gap:8px;margin:18px 0;flex-wrap:wrap}
 .mdr .mut,.mdrhero p{color:color-mix(in srgb,var(--mut) 75%,var(--ink))}
+/* منشورات «تشجير باب» و«اختبار قصير» في مجتمع المكتبة (social.js kindHtml) */
+.pkind{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--pg,var(--sf));color:var(--ink)}
+.pkind .pkh{font-size:1.05rem}.pkind .pksrc{color:var(--mut);font-size:.9rem}.pkind>.btn{justify-self:start}
+.pktree{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:360px;overflow:auto}
+.pktree li{padding-inline-start:calc(var(--d,0) * 18px);position:relative}
+.pktree li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:8px;background:var(--gold);vertical-align:middle}
+.pktree li[style*="--d:0"]{font-weight:700}.pktree li[style*="--d:0"]::before{background:var(--ac)}
+.pktree a{color:inherit;text-decoration:none}.pktree a:hover{text-decoration:underline}
+.pkq{border-top:1px dashed var(--line);padding-top:8px}.pkq p{margin:0 0 6px;line-height:1.8}
+.pkopts{display:flex;flex-wrap:wrap;gap:6px}.pkopts .btn{white-space:normal;text-align:start}
+.pkq .btn.ok{background:#1f7a4d;color:#fff;border-color:#1f7a4d}.pkq .btn.no{background:#a33a2e;color:#fff;border-color:#a33a2e}
+.pkq .pkref{display:none}.pkq.done .pkref{display:block;margin-top:4px}
+button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
+.mdrcm{margin-top:10px}.mdrcmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.mdrcmi p{margin:0 0 4px}
+.feedend{color:color-mix(in srgb,var(--mut) 75%,var(--ink))}
