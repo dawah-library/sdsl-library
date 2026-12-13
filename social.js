@@ -30,6 +30,14 @@ const Members = {
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || "تعذر النشر الآن.");
     const x = this.toPost(j.post); x.pending = !!j.pending; return x;
   },
+  // تشجير باب أو اختبار قصير: يُرسل الكتاب والنطاق أو المستوى، والخادم يبني المحتوى من أدوات المكتبة (api/mpost.js)
+  async publishKind(o) {
+    if (!Auth.user) throw new Error("سجّل الدخول أولًا."); if (!this.on()) throw new Error("النشر يحتاج تفعيل قاعدة الحسابات.");
+    const { data: ses } = await Auth.sb.auth.getSession(), tok = ses && ses.session && ses.session.access_token;
+    const r = await fetch("/api/mpost", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (tok || "") }, body: JSON.stringify(o) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || "تعذر النشر الآن.");
+    const x = this.toPost(j.post); x.pending = !!j.pending; return x;
+  },
   async publishFree(text) {
     const { data: ses } = await Auth.sb.auth.getSession(), tok = ses && ses.session && ses.session.access_token;
     const r = await fetch("/api/mpost", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (tok || "") }, body: JSON.stringify({ free: 1, text }) });
@@ -75,9 +83,32 @@ async function paintFollowBtns(root) {
 /* بطاقة الاقتباس من كتاب داخل المنشور */
 function quoteHtml(q) {
   if (!q || !q.t) return "";
+  if (q.k === "tj" || q.k === "qz") return kindHtml(q);
   const b = q.b && typeof B === "function" ? B(q.b) : null, title = q.title || (b && (b.setTitle || b.title)) || "", au = q.au || (b && A(b.authorId).name) || "";
   return `<a class="pquote" href="#/book/${esc(q.b || "")}/${+q.p || 1}"><blockquote>${esc(q.t)}</blockquote><span>📖 ${esc(title)}${au ? " — " + esc(au) : ""}${q.pl ? " • " + esc(q.pl) : q.p ? " • ص " + toAr(q.p) : ""}</span></a>`;
 }
+
+/* منشورات «تشجير باب» و«اختبار قصير» (من أفكار «زاد»، docs/zad-study.md): يبنيها الخادم من التشجير المنشور وبنك الاختبارات المحرَّر */
+function kindHtml(q) {
+  const b = q.b && typeof B === "function" ? B(q.b) : null, title = q.title || (b && (b.setTitle || b.title)) || "", au = q.au || (b && A(b.authorId).name) || "", eb = encodeURIComponent(q.b || "");
+  const src = `<span class="pksrc">📖 ${esc(title)}${au ? " — " + esc(au) : ""}</span>`;
+  if (q.k === "tj") { const o = Array.isArray(q.o) ? q.o : [], u = `#/tashjir/${eb}?lvl=${+q.lvl || 2}${q.p && (q.to || q.p > 1) ? "&from=" + (+q.p) : ""}${q.to ? "&to=" + (+q.to) : ""}`;
+    return `<div class="pkind pktj"><b class="pkh">🌳 ${esc(q.t)}</b><ul class="pktree">${o.slice(0, 60).map(([d, t, p]) => `<li style="--d:${Math.min(3, +d || 0)}"><a href="#/book/${eb}/${+p || 1}">${esc(t)}</a></li>`).join("")}</ul>${src}<a class="btn s" href="${u}">افتح التشجير كاملًا</a></div>`; }
+  const qs = Array.isArray(q.qs) ? q.qs : [];
+  return `<div class="pkind pkqz" data-qz="1"><b class="pkh">✅ ${esc(q.t)}</b>${qs.map((x, i) => `<div class="pkq" data-a="${+x.a}"><p>${toAr(i + 1)}. ${esc(x.q)}</p><div class="pkopts">${(x.o || []).map((v, j) => `<button type="button" class="btn s" data-act="pkans" data-j="${j}">${esc(v)}</button>`).join("")}</div>${x.p ? `<small class="mut pkref">الجواب في <a href="#/book/${eb}/${+x.p}">ص ${toAr(x.p)}</a></small>` : ""}</div>`).join("")}${src}<a class="btn s" href="#/quizzes/${eb}?l=${esc(q.l || "easy")}">الاختبار كاملًا</a></div>`;
+}
+async function publishKind(o) {
+  if (!Auth.user) return needLogin("النشر في مجتمع المكتبة متاح للأعضاء المسجلين.");
+  if (!confirm(o.kind === "tj" ? "يُنشر هذا التشجير في «مجتمع المكتبة» باسمك، مأخوذًا من التشجير المنشور في المكتبة. أتنشره؟" : "يُنشر اختبار قصير من خمسة أسئلة من بنك أسئلة هذا الكتاب في «مجتمع المكتبة» باسمك ليختبر زملاؤك فهمهم. أتنشره؟")) return;
+  try { const x = await Members.publishKind(o); toast(x.pending ? "أُرسل منشورك، ويظهر للأعضاء بعد مراجعة الإدارة." : "نُشر في مجتمع المكتبة ✓"); }
+  catch (e) { toast(e.message); }
+}
+document.addEventListener("click", e => {
+  const pk = e.target.closest("[data-mpkind]"); if (pk) { e.preventDefault(); const d = pk.dataset; return publishKind({ kind: d.mpkind, b: d.b, lvl: d.lvl, from: d.from, to: d.to, l: d.l }); }
+  const an = e.target.closest('[data-act="pkans"]'); if (!an) return; e.preventDefault(); const box = an.closest(".pkq"); if (!box || box.classList.contains("done")) return;
+  const ok = +an.dataset.j === +box.dataset.a; box.classList.add("done", ok ? "ok" : "no"); an.classList.add(ok ? "ok" : "no");
+  if (!ok) { const r = box.querySelectorAll('[data-act="pkans"]')[+box.dataset.a]; if (r) r.classList.add("ok"); }
+});
 
 /* نشر «مختارة» من كتاب: النشر مقصور على نصوص الكتب، بلا كلام شخصي */
 function composeDlg(quote) {
