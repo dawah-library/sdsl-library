@@ -1,0 +1,18 @@
+# إعداد فحص الأسرار (gitleaks): القواعد الافتراضية كاملة، مع استثناء ما ثبت أنه ليس سرًّا.
+# يعمل في agent-ci.yml على كل PR، وفي secret-scan.yml أسبوعيًّا على السجل كله (خطة ١٣ ديسمبر ٢٠٢٦، المرحلة الأولى).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "ليست أسرارًا"
+paths = [
+  # صفحات مواقع خارجية محفوظة للتحليل: رموز CSRF عامة تتغير كل زيارة
+  '''tools/samples/src/.*''',
+  # مهارات خارجية مثبتة: أمثلة توثيقية فيها YOUR_API_KEY
+  '''\.claude/skills/.*''',
+  '''vendor/.*''',
+]
+regexes = [
+  # المفتاح العام (publishable) لـ Supabase مكانه الواجهة بطبيعته
+  '''sb_publishable_[A-Za-z0-9_-]+''',
+]

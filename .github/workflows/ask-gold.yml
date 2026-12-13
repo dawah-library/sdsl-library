@@ -1,0 +1,31 @@
+name: اختبار دقة المساعد بالأسئلة الذهبية
+# tools/ask-gold.js (خطة ١٣ ديسمبر ٢٠٢٦، المرحلة الثالثة): ١٢٩ سؤالًا ثابتًا معروف الجواب والصفحة من كتب المكتبة.
+# retrieval بلا مفتاح؛ وmodel يُجيب فيه المساعد بموجّهه وأدواته (Gemini المجاني). يُشغَّل يدويًّا بعد كل تحسين للنصوص، والاسترجاع شهريًّا.
+# مكمّل لـ ask-eval.yml (استرجاع ١٠٠ فتوى ليلًا على data/sx). النتائج في docs/ask-gold.md للمقارنة بالقياس الأول.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "retrieval أو model"
+        default: retrieval
+  schedule:
+    - cron: "41 2 1 * *"
+permissions:
+  contents: write
+concurrency:
+  group: gemini-single
+  cancel-in-progress: false
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: القياس
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node tools/ask-gold.js ${{ github.event.inputs.mode == 'model' && '--model' || '' }}
+      - run: bash tools/git-save.sh "اختبار دقة المساعد بالأسئلة الذهبية (${{ github.event.inputs.mode || 'retrieval' }})" data/qa/ask-eval docs/ask-gold.md
