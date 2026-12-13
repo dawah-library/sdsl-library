@@ -2,7 +2,7 @@
 """توليد صورة فنية لغلاف قسم (art/heads/head-<k>.webp شريط ١٢٠٠×٣٠٠، وart/pages/cover-<k>.webp بطاقة ٨٠٠×٨٠٠)
 بنمط أغلفة الأقسام القائمة: مكتبة علمية ضبابية الخلفية، وقطعة مركزية ذهبية، بألوان الكحلي والذهبي والبني.
 
-يجرّب نماذج الصور بالترتيب (Imagen ثم Gemini للصور) على مفاتيح GEMINI_API_KEY…_20 حتى تنجح واحدة.
+يجرّب نماذج الصور بالترتيب (Imagen ثم Gemini للصور) على مفاتيح GEMINI_API_KEY…_25 حتى تنجح واحدة.
 الاستخدام: python3 tools/art-gen.py <k> "<وصف القطعة المركزية بالإنجليزية>"
 """
 import base64, io, json, os, sys, urllib.request, urllib.error
@@ -15,7 +15,7 @@ STYLE = ("Photorealistic cinematic 3D render. Setting: a classic Islamic scholar
          "light, shallow depth of field, polished dark wooden desk in the foreground. Warm golden glow, subtle light rays, "
          "rich navy blue, gold and warm brown palette, elegant and calm, high detail. The centerpiece is centered and "
          "fully inside the middle horizontal band of the frame. No text, no letters, no writing, no people, no faces, no logos. Centerpiece: ")
-KEYS = [os.environ.get(n, "").strip() for n in ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]]
+KEYS = [os.environ.get(n, "").strip() for n in ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 26)]]
 KEYS = [k for k in KEYS if k]
 API = "https://generativelanguage.googleapis.com/v1beta/models/"
 

@@ -8,7 +8,7 @@ STUDY_KEYS=0 يلغي الحجز.
 """
 import hashlib, os, sys, time
 
-NAMES = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 21)]
+NAMES = ["GEMINI_API_KEY"] + ["GEMINI_API_KEY_%d" % i for i in range(2, 26)]
 
 
 def _all():

@@ -16,7 +16,7 @@
 العينة ثابتة: البذرة SEED نفسها تختار العناصر نفسها من بيانات المستودع المُنسَّخة.
 
 الاستعمال: python3 tools/ai-bench.py [--task all|tashkeel|ocrfix|summary] [--n 8] [--engines groq/openai/gpt-oss-120b,...]
-مفاتيح البيئة: GROQ_API_KEY، CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID، OPENROUTER_API_KEY، GEMINI_API_KEY..GEMINI_API_KEY_20.
+مفاتيح البيئة: GROQ_API_KEY، CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID، OPENROUTER_API_KEY، GEMINI_API_KEY..GEMINI_API_KEY_25.
 """
 import argparse, difflib, glob, json, os, random, re, sys, time, urllib.error, zlib
 
