@@ -58,9 +58,45 @@ jobs:
           FANAR_API_KEY: ${{ secrets.FANAR_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY || '' }}
-          GEMINI_SINGLE: "1"  # حارس الاستعادة (63170100): مفتاح ونموذج ومحاولة واحدة، سقف ٢٠/يوم عبر tools/gemguard.py؛ الأسرار الأخرى محفوظة ولا تُقرأ
-          GEMINI_DAILY_CAP: "20"
-          GEMINI_MIN_GAP: "8"
+          GEMINI_API_KEY_2: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_2 || '' }}
+          GEMINI_API_KEY_3: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_3 || '' }}
+          GEMINI_API_KEY_4: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_4 || '' }}
+          GEMINI_API_KEY_5: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_5 || '' }}
+          GEMINI_API_KEY_6: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_6 || '' }}
+          GEMINI_API_KEY_7: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_7 || '' }}
+          GEMINI_API_KEY_8: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_8 || '' }}
+          GEMINI_API_KEY_9: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_9 || '' }}
+          GEMINI_API_KEY_10: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_10 || '' }}
+          GEMINI_API_KEY_11: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_11 || '' }}
+          GEMINI_API_KEY_12: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_12 || '' }}
+          GEMINI_API_KEY_13: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_13 || '' }}
+          GEMINI_API_KEY_14: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_14 || '' }}
+          GEMINI_API_KEY_15: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_15 || '' }}
+          GEMINI_API_KEY_16: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_16 || '' }}
+          GEMINI_API_KEY_17: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_17 || '' }}
+          GEMINI_API_KEY_18: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_18 || '' }}
+          GEMINI_API_KEY_19: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_19 || '' }}
+          GEMINI_API_KEY_20: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_20 || '' }}
+          GEMINI_API_KEY_21: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_21 || '' }}
+          GEMINI_API_KEY_22: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_22 || '' }}
+          GEMINI_API_KEY_23: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_23 || '' }}
+          GEMINI_API_KEY_24: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_24 || '' }}
+          GEMINI_API_KEY_25: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_25 || '' }}
+          GEMINI_API_KEY_26: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_26 || '' }}
+          GEMINI_API_KEY_27: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_27 || '' }}
+          GEMINI_API_KEY_28: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_28 || '' }}
+          GEMINI_API_KEY_29: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_29 || '' }}
+          GEMINI_API_KEY_30: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_30 || '' }}
+          GEMINI_API_KEY_31: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_31 || '' }}
+          GEMINI_API_KEY_32: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_32 || '' }}
+          GEMINI_API_KEY_33: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_33 || '' }}
+          GEMINI_API_KEY_34: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_34 || '' }}
+          GEMINI_API_KEY_35: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_35 || '' }}
+          GEMINI_API_KEY_36: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_36 || '' }}
+          GEMINI_API_KEY_37: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_37 || '' }}
+          GEMINI_API_KEY_38: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_38 || '' }}
+          GEMINI_API_KEY_39: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_39 || '' }}
+          GEMINI_API_KEY_40: ${{ github.event.inputs.gemini == 'yes' && secrets.GEMINI_API_KEY_40 || '' }}
           GEMINI_CAP_FILE: "tools/aigw-state/gemini-cap.json"  # عدّاد مشترك مع كل مسارات Gemini
           MAWSUA_MINUTES: "170"
         run: |
