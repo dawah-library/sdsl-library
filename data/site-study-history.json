@@ -1636,7 +1636,7 @@
 "community": 6.5,
 "search": 6.0,
 "content": 8.5,
-"reliab": 5.3,
+"reliab": 5.4,
 "arch": 5.2,
 "seo": 5.0,
 "perf": 8.7
@@ -1652,7 +1652,7 @@
 "tash": 14,
 "lite": 21,
 "unrev": 99,
-"pending": 4334,
+"pending": 4129,
 "prep_avg": 43.7,
 "prep_done": 0,
 "prep_n": 165,
