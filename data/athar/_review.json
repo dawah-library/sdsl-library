@@ -196,6 +196,28 @@
 "old": [
 "aqeeda"
 ]
+},
+"darimi-300": {
+"k": [
+"akhlaq",
+"ilm"
+],
+"fit": 0.0,
+"why": "يُشدد على صفات الأخلاق للعلماء أكثر من محتوى العلم نفسه",
+"old": [
+"ilm"
+]
+},
+"darimi-301": {
+"k": [
+"akhlaq",
+"ilm"
+],
+"fit": 0.0,
+"why": "يركّز على تواضع العالم وممارسته للعلم، وهو أقرب للأخلاق",
+"old": [
+"ilm"
+]
 }
 },
 "fitted": [
@@ -215,20 +237,44 @@
 "darimi-1219",
 "darimi-1357",
 "darimi-139",
+"darimi-143",
 "darimi-1550",
+"darimi-162",
+"darimi-167",
 "darimi-1705",
 "darimi-1723",
+"darimi-176",
+"darimi-177",
+"darimi-178",
 "darimi-1895",
+"darimi-190",
+"darimi-195",
 "darimi-1975",
+"darimi-198",
 "darimi-2110",
 "darimi-2124",
+"darimi-213",
+"darimi-214",
 "darimi-2196",
+"darimi-222",
+"darimi-224",
+"darimi-226",
+"darimi-248",
+"darimi-249",
+"darimi-251",
+"darimi-253",
 "darimi-2873",
 "darimi-2898",
 "darimi-2903",
 "darimi-2917",
 "darimi-2955",
+"darimi-300",
+"darimi-301",
+"darimi-304",
+"darimi-305",
+"darimi-309",
 "darimi-3093",
+"darimi-314",
 "darimi-3168",
 "darimi-3170",
 "darimi-3174",
