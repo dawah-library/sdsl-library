@@ -121,6 +121,28 @@ def register(cat, cfg, bid, n):
     return entry
 
 
+def save_cat(cat):
+    """كتابة الفهرس ذرّيًا: نسخة احتياطية ثم ملف مؤقت ثم استبدال — عطل في الاستقبال لا يفسد فهرس الكتب المرفوعة (بند 46)."""
+    import shutil
+    if os.path.exists(CATP):
+        shutil.copy2(CATP, CATP + ".bak")
+    tmp = CATP + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(cat, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, CATP)
+
+
+def edition_guess(pdf):
+    """تحليل آلي لبيانات الطبعة من صفحات العنوان (tools/prep-edition.py)؛ فشله لا يعطل الاستقبال."""
+    try:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "prep-edition.py"), "--pdf", pdf],
+                           capture_output=True, text=True, timeout=120)
+        d = json.loads(r.stdout or "{}")
+        return d.get("source") or ""
+    except Exception:
+        return ""
+
+
 def cleanup(base):
     for f in os.listdir(INBOX):
         if f == base + ".json" or f == base + ".ready" or f.startswith(base + ".part"):
@@ -147,18 +169,28 @@ def main():
         n = pages_count(pdf)
         if not n:
             print("::warning::تعذر قراءة", bid); continue
+        if not (cfg.get("source") or "").strip():
+            auto = edition_guess(pdf)
+            if auto:
+                cfg["source"], cfg["sourceAuto"] = auto, True
+                print("== بيانات الطبعة استُخرجت آليًا:", auto)
         e = register(cat, cfg, bid, n)
+        if cfg.get("sourceAuto"):
+            e["sourceAuto"] = True
         print("== سُجل:", bid, e["title"], n, "صفحة")
         cat["version"] = int(datetime.datetime.now().timestamp() * 1000)
-        json.dump(cat, open(CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        save_cat(cat)
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "r2-store.py"), bid])
         if r.returncode != 0:
-            print("::warning::تعذر رفع المصورة إلى R2 للكتاب", bid, "— يبقى مسجلًا ويُستكمل رفعه لاحقًا"); continue
+            e.pop("pdf", None); e.pop("pdfOffset", None)  # لا رابط مصورة ميت: تُحذف الإشارة حتى ينجح الرفع في تكرار لاحق
+            cat["version"] = int(datetime.datetime.now().timestamp() * 1000)
+            save_cat(cat)
+            print("::warning::تعذر رفع المصورة إلى R2 للكتاب", bid, "— يبقى مسجلًا بلا مصورة ويُستكمل رفعه لاحقًا"); continue
         cat = json.load(open(CATP, encoding="utf-8"))  # r2-store حدّث الفهرس (img/imgN/pdf)
         cleanup(bid)
         done.append(bid)
     cat["version"] = int(datetime.datetime.now().timestamp() * 1000)
-    json.dump(cat, open(CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    save_cat(cat)
     print("اكتمل:", len(done), "كتب")
 
 
