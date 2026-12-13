@@ -101,14 +101,23 @@ const MDR = (() => {
         ${L.kr.has(id) ? tool(`#/kurrasat/${eid}`, "📒", "الكراسة", "مذاكرة ومراجعة الكتاب") : ""}
         ${tool(ask(`ضع لي خطة مذاكرة لباب «${c.t}» من كتاب «${b0.title}»: مسائله وترتيب دراستها وما يُحفظ منها`), "🧭", "خطة مذاكرة الباب", "مسائله وترتيبها وما يُحفظ")}
         ${tool("#/mine", "🗒", "دفتري", "فوائدك وتعليقاتك على الكتب")}
+        ${L.tj.has(id) || L.qz.has(id) ? `<h3>مجتمع المدارسة</h3>` : ""}${L.tj.has(id) ? `<button type="button" class="mdrtool" data-mpkind="tj" data-b="${esc(id)}" data-lvl="3" data-from="${c.p}" data-to="${c.q}"><span aria-hidden="true">🌍</span><b>انشر تشجير الباب</b><small>في مجتمع المكتبة لزملائك</small></button>` : ""}${L.qz.has(id) ? `<button type="button" class="mdrtool" data-mpkind="qz" data-b="${esc(id)}" data-l="mid"><span aria-hidden="true">🌍</span><b>شارك اختبارًا قصيرًا</b><small>خمسة أسئلة من بنك الكتاب</small></button>` : ""}
         ${pj.length ? `<h3>شروح الباب</h3>${tool(`#/sharh/cmp?b=${eid}&p=${c.p}`, "⚖️", "الشروح على هذا الموضع", "ما قاله كل شارح في الباب، متقابلًا")}${pj.map(([k, t]) => tool(`#/sharh/${encodeURIComponent(k)}`, "🎓", esc(T(t, 40)), "مشروع الشرح كاملًا")).join("")}` : ""}
         ${sh.length ? `<h3>${pj.length ? "كتب الشروح والتفريغات" : "شروح الباب"}</h3>${(() => { const G = new Map(); sh.forEach(x => { const k = x.set || x.id; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }); return [...G.values()].slice(0, 6).map(g => { const x = g[0], t = g.length > 1 ? (x.setTitle || String(x.title).replace(/\s*[—-].*$/, "")) : x.title; return tool(`#/book/${encodeURIComponent(x.id)}/1`, (x.tags || []).includes("tafrigh") ? "🎙" : "🎓", esc(T(t, 40)), esc((au(x) || "شرح مربوط بالمتن") + (g.length > 1 ? " • " + toAr(g.length) + " درسًا" : ""))); }).join(""); })()}` : ""}
       </aside></div>
       <nav class="mdrnav">${i > 0 ? `<a class="btn" href="#/madarasa/${eid}/${i}">→ الباب السابق</a>` : "<span></span>"}
         <button class="btn ${R.done.includes(i) ? "" : "p"}" onclick="MDR.mark('${esc(id)}',${i})">${R.done.includes(i) ? "✓ أتممته (إلغاء)" : "أتممت مدارسة الباب"}</button>
-        ${i < C.length - 1 ? `<a class="btn" href="#/madarasa/${eid}/${i + 2}">الباب التالي ←</a>` : "<span></span>"}</nav></section>`);
+        ${i < C.length - 1 ? `<a class="btn" href="#/madarasa/${eid}/${i + 2}">الباب التالي ←</a>` : "<span></span>"}</nav><section class="mdrcm" id="mdrcm" hidden><h2>من مدارسات الزملاء في هذا الكتاب</h2><div class="mdrcmg"></div><p><a href="#/community?k=study">كل التشجيرات والاختبارات في مجتمع المكتبة ←</a></p></section></section>`);
+    feed(id);
   }
 
+  // «مجتمع المدارسة»: ما نشره الأعضاء على هذا الكتاب (تشجير، اختبار قصير، مختارات) في مجتمع المكتبة، الظاهر منه فقط
+  async function feed(id) {
+    try { if (typeof Members === "undefined" || !Members.on() || typeof quoteHtml !== "function") return;
+      const L = (await Members.posts({ book: id, visible: true, limit: 12 })).slice(0, 6), box = document.getElementById("mdrcm"); if (!box || !L.length) return;
+      box.querySelector(".mdrcmg").innerHTML = L.map(x => `<article class="mdrcmi"><p class="mut">${x.uid ? `<a href="#/member/${esc(x.uid)}">${esc(x.name)}</a>` : esc(x.name)}</p>${quoteHtml(x.quote)}</article>`).join(""); box.hidden = false;
+    } catch (e) { }
+  }
   async function mark(id, i) {
     const O = rec(id), R = O[id], k = R.done.indexOf(i); if (k >= 0) R.done.splice(k, 1); else R.done.push(i);
     try { const b = await loadBook(id); R.pc = pct(chapters(b), R.done) } catch (e) { }

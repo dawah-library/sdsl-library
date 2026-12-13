@@ -3,7 +3,7 @@
    مع صلاحيات واسعة للإدارة: معايير المجتمع، والمراجعة قبل النشر، والإخفاء والتثبيت والحذف، وإيقاف العضو عن النشر أو المشاركة، والبلاغات.
    يعمل فوق app.js وsocial.js ويحتاج قاعدة الحسابات (Supabase). */
 const CM_RULES_DEFAULT = `مجتمع المكتبة مساحة لتبادل الفوائد من كتب المكتبة، وشرط النشر فيه:
-١. النشر مقصور على المختارات من كتب المكتبة بنصها وتوثيقها، ولا يُقبل الكلام الشخصي في المنشورات.
+١. النشر مقصور على المختارات من كتب المكتبة بنصها وتوثيقها، وعلى تشجير الأبواب والاختبارات القصيرة من أدوات المكتبة المحرَّرة؛ ولا يُقبل الكلام الشخصي في المنشورات.
 ٢. التعليق بأدب العلم: لا سبّ ولا طعن ولا تجريح للأشخاص والهيئات، ولا جدال بغير علم.
 ٣. لا روابط دعائية، ولا تكرار للمنشور نفسه، ولا إغراق.
 ٤. الأمانة في النقل: لا يُقتطع النص بما يغيّر مراد المؤلف.
@@ -29,7 +29,7 @@ async function vCommunity(q) {
   const k = q.k || "", staff = Cloud.staff();
   document.body.classList.toggle("cm-admin", staff && k === "admin");
   if (!Members.on()) return view(`<h2>مجتمع المكتبة</h2><p class="note">مجتمع المكتبة يحتاج تفعيل قاعدة الحسابات.</p>`);
-  const tabs = [["", "الأحدث"], ["top", "الأكثر تفاعلًا"], ["follow", "متابَعاتي"], ["saved", "محفوظاتي"], ["mine", "منشوراتي"], ["rules", "معايير المجتمع"]].concat(staff ? [["admin", "🛡 المراقبة"], ["reports", "🚩 البلاغات"], ["bans", "⛔ الموقوفون"]] : []);
+  const tabs = [["", "الأحدث"], ["study", "🌳 تشجيرات واختبارات"], ["top", "الأكثر تفاعلًا"], ["follow", "متابَعاتي"], ["saved", "محفوظاتي"], ["mine", "منشوراتي"], ["rules", "معايير المجتمع"]].concat(staff ? [["admin", "🛡 المراقبة"], ["reports", "🚩 البلاغات"], ["bans", "⛔ الموقوفون"]] : []);
   const set = await CM.settings(), ban = await CM.myBan();
   view(`<div class="cmhero"><div>${SecDef.head("community")}</div>
   <div class="row">${Auth.user ? `${set.closed && !staff ? "" : `<button class="btn p" data-act="compose">✍️ انشر مختارة</button>`}<a class="btn" href="#/member/${Auth.user.id}">صفحتي</a><button class="btn" data-act="cmexport">⇩ تصدير</button><a class="btn" href="#/messages">مراسلة الإدارة</a>` : `<a class="btn p" href="#/account?m=signup&next=%23%2Fcommunity">انضم إلى المجتمع</a><a class="btn" href="#/account?next=%23%2Fcommunity">لدي حساب</a>`}</div></div>
@@ -49,10 +49,11 @@ async function vCommunity(q) {
     else if (k === "follow") { const fs = await Members.myFollows(), uids = [...fs].filter(x => x[0] === "u").map(x => x.slice(2)); top.innerHTML = await followingStrip(); if (!uids.length) { end.innerHTML = "لا تتابع أحدًا من الأعضاء بعد. افتح صفحة عضو واضغط «متابعة»."; return; } list = await Members.posts({ uids, limit: 200 }); }
     else if (k === "top") { const since = new Date(Date.now() - 30 * 864e5).toISOString(); list = await Members.posts({ since, limit: 300, visible: true }); const st = await Social.state(list.map(x => x.id)); const sc = x => { const s = st.stats[x.id] || {}; return (s.likes || 0) + 2 * (s.comments || 0); }; list.sort((a, b) => sc(b) - sc(a)); top.innerHTML = '<p class="mut">أكثر مختارات الأعضاء تفاعلًا في آخر ثلاثين يومًا.</p>'; }
     else if (k === "admin") { list = await Members.posts({ limit: 300 }); await cmAdminHead(top, list); }
+    else if (k === "study") { list = (await Members.posts({ limit: 300, visible: true })).filter(x => x.quote && (x.quote.k === "tj" || x.quote.k === "qz")); }
     else { list = await Members.posts({ limit: 200 }); list.sort((a, b) => (b.pinned - a.pinned) || String(b.date).localeCompare(String(a.date))); }
     window.__cmList = list;
     Object.assign(FEED, { list, pos: 0, busy: false }); if (FEED.obs) FEED.obs.disconnect();
-    if (!list.length) { end.innerHTML = k === "" ? `لا توجد منشورات بعد. كن أول من ينشر: افتح كتابًا، وحدّد فقرة، ثم «انشر مختارة».` : "لا يوجد ما يُعرض هنا بعد."; return; }
+    if (!list.length) { end.innerHTML = k === "study" ? `لا تشجيرات ولا اختبارات منشورة بعد. افتح تشجير كتاب أو اختباره، أو باب كتاب في <a href="#/madarasa">مجلس المدارسة</a>، ثم «انشر في المجتمع».` : k === "" ? `لا توجد منشورات بعد. كن أول من ينشر: افتح كتابًا، وحدّد فقرة، ثم «انشر مختارة».` : "لا يوجد ما يُعرض هنا بعد."; return; }
     if ("IntersectionObserver" in window) { FEED.obs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) feedMore(); }, { rootMargin: "700px" }); FEED.obs.observe(end); }
     feedMore();
   } catch (e) { end.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
