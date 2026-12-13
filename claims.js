@@ -3,6 +3,9 @@
    - على صفحة المؤلف: «🪪 هذه صفحتي» بدليل الهوية ووسيلة التواصل؛ والطلب يُراجَع يدويًّا (لا ربط بتطابق الاسم).
    - بعد القبول، على صفحته وحدها: تغيير الصورة والنبذة، ونشر المنشورات (دور «حساب شيخ» القائم)، ورفع كتب تبقى مسودة حتى تعتمدها الإدارة.
    - الإدارة (#/admin?t=claims): الطلبات بانتظار المراجعة، والروابط المعتمدة وسحبها، والمسودات المرفوعة واعتمادها أو ردها. */
+// قرار المدير (١٣ ديسمبر ٢٠٢٦): لا يرفع الأعضاء ملفات (PDF وغيرها) في هذه المرحلة، ويعملون على الكتب الموجودة في الموقع فقط.
+// المسودات المرفوعة سابقًا باقية للإدارة كما هي. لإعادة الرفع: true.
+const MEMBER_UPLOADS = false;
 const CLM = (() => {
   const on = () => typeof Cloud !== "undefined" && Cloud.on() && Auth.sb;
   const sb = () => Auth.sb;
@@ -30,7 +33,7 @@ const CLM = (() => {
     const eid = ent.querySelector(".eid"); if (st.ok.length && eid && !eid.querySelector(".ebadge.ver")) eid.insertAdjacentHTML("beforeend", ' <span class="ebadge ver" title="ربطت الإدارة هذه الصفحة بحساب صاحبها بعد التحقق من هويته">✔ صفحة موثّقة يديرها صاحبها</span>');
     const act = ent.querySelector(".eact"); if (!act) return;
     let h = "";
-    if (owner(st)) h = `<button class="btn s p" data-clm="edit" data-id="${aid}">✏️ تعديل صفحتي</button><button class="btn s" data-clm="draft" data-id="${aid}">📤 رفع كتاب (مسودة)</button><a class="btn s" href="#/posts?k=posts">✍️ منشور جديد</a><button class="btn s" data-clm="mydrafts" data-id="${aid}">مسوداتي</button>`;
+    if (owner(st)) h = `<button class="btn s p" data-clm="edit" data-id="${aid}">✏️ تعديل صفحتي</button>${MEMBER_UPLOADS ? `<button class="btn s" data-clm="draft" data-id="${aid}">📤 رفع كتاب (مسودة)</button>` : ""}<a class="btn s" href="#/posts?k=posts">✍️ منشور جديد</a><button class="btn s" data-clm="mydrafts" data-id="${aid}">مسوداتي</button>`;
     else if (st.mine && st.mine.status === "pending") h = `<em class="tag">🪪 طلبك ربط هذه الصفحة بحسابك قيد المراجعة</em> <button class="lnk" data-clm="withdraw" data-id="${aid}" data-c="${st.mine.id}">سحب الطلب</button>`;
     else if (!st.ok.length || !Auth.user) h = `<button class="btn s" data-clm="claim" data-id="${aid}">🪪 هذه صفحتي</button>${st.mine && st.mine.status === "rejected" ? ` <span class="mut">رُدّ طلبك السابق${st.mine.note ? ": " + esc(st.mine.note) : ""}</span>` : ""}`;
     if (h) act.insertAdjacentHTML("beforeend", `<span class="clmbar">${h}</span>`);
@@ -67,6 +70,7 @@ const CLM = (() => {
         closeSheet(); toast("حُفظت صفحتك"); C.delete(aid); route(); } catch (x) { s.textContent = x.message; } };
   }
   function draftForm(aid) {
+    if (!MEMBER_UPLOADS) return toast("رفع الملفات من الأعضاء متوقف في هذه المرحلة؛ ويمكنك العمل على كتبك الموجودة في الموقع.");
     openSheet("رفع كتاب (مسودة)", `<form id="clmd" data-form="noop"><p class="mut">يبقى ما ترفعه مسودة لا يظهر لأحد حتى تراجعه الإدارة وتعتمده، ثم تضيفه إلى صفحتك.</p>
       <label>العنوان</label><input name="t" required minlength="2" maxlength="200"><label>النوع</label><select name="k"><option value="book">كتاب</option><option value="article">مقال</option><option value="tafrigh">تفريغ درس</option></select>
       <label>الملف (PDF أو Word أو نص أو EPUB، حتى ٥٠ م.ب)</label><input type="file" name="f" required accept=".pdf,.doc,.docx,.txt,.epub,application/pdf">

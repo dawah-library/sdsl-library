@@ -14,6 +14,27 @@ jl = lambda p, d=None: json.load(open(p, encoding="utf-8")) if os.path.exists(p)
 E = html.escape
 
 
+def about_secs():
+    """أقسام المكتبة من صفحة التعريف (about.js: ABOUT_SECS) — [العنوان، الوصف، المسار]؛ للتعريف بقسم في كل عدد بالتناوب."""
+    try:
+        s = open(os.path.join(ROOT, "about.js"), encoding="utf-8").read(); i = s.index("const ABOUT_SECS = ["); j = s.index("\n];", i)
+        rows = re.findall(r'^\s*\[("(?:[^"\\]|\\.)*"),\s*("(?:[^"\\]|\\.)*")(?:,\s*("(?:[^"\\]|\\.)*"))?\]', s[i:j], re.M)
+        out = []
+        for a, b, c in rows:
+            r = (re.match(r"[a-z][\w/-]*", json.loads(c) if c else "") or [None])[0]; d = json.loads(b)
+            # للقارئ لا للفريق: يُتخطى القسم الذي يغلب على وصفه أسماء تقنية (Gemini، GitHub…) أو بلا مسار
+            if r and len(re.findall(r"[A-Za-z]{4,}", d)) <= 2: out.append({"t": json.loads(a), "d": d, "r": r})
+        return out
+    except Exception:
+        return []
+
+
+def site_news(today, days=14):
+    """جديد المنصة بلغة القارئ من data/site-news.json (يُضاف إليه مع كل ميزة يراها الزائر): ما جدّ في آخر أسبوعين."""
+    since = str(today - datetime.timedelta(days=days))
+    return [x for x in (jl(os.path.join(D, "site-news.json"), {}) or {}).get("items", []) if str(x.get("d") or "") >= since][:6]
+
+
 def build(today):
     cat = jl(os.path.join(D, "catalog.json")); A = {a["id"]: a for a in cat["authors"]}; since = str(today - datetime.timedelta(days=7))
     new = [b for b in cat["books"] if (b.get("added") or "") >= since and not b.get("hidden") and not (b.get("vol") or 0) > 1][:12]
@@ -25,12 +46,14 @@ def build(today):
     qs = [q for q in (jl(os.path.join(D, "quotes.json"), {}) or {}).get("items", []) if q.get("c") in ("ilm", "qiraa", "adab", "wasaya")]
     mq = qs[(today.toordinal() // 7) % len(qs)] if qs else None
     dev = []
+    news = site_news(today)
     ab = os.path.join(ROOT, "docs", "requirements-2026-11.md")
-    if os.path.exists(ab): dev = [re.sub(r"\s+", " ", m).strip() for m in re.findall(r"^\| ([^|]{6,90}) \| [^|]+ \| منجز", open(ab, encoding="utf-8").read(), re.M)][:5]
+    if not news and os.path.exists(ab): dev = [re.sub(r"\s+", " ", m).strip() for m in re.findall(r"^\| ([^|]{6,90}) \| [^|]+ \| منجز", open(ab, encoding="utf-8").read(), re.M)][:5]
     return {"date": str(today), "new": [{"id": b["id"], "t": b.get("setTitle") or b["title"], "a": A.get(b.get("authorId"), {}).get("name", "")} for b in new],
             "rel": [{"t": x.get("t") or x.get("title"), "u": x.get("u") or x.get("url")} for x in rel],
             "faida": {"t": f["text"].strip("() "), "b": f["b"], "p": f["p"], "bt": next((b.get("setTitle") or b["title"] for b in cat["books"] if b["id"] == f["b"]), "")} if f else None,
-            "week": {"b": cur["b"], "t": cur["t"], "a": cur["a"], "sn": cur["sn"][0]} if cur else None, "dev": dev,
+            "week": {"b": cur["b"], "t": cur["t"], "a": cur["a"], "sn": cur["sn"][0]} if cur else None, "dev": dev, "news": news,
+            "sec": (lambda L: L[(today.toordinal() // 7) % len(L)] if L else None)(about_secs()),
             "audio": [{"id": k, "t": x.get("t", "")} for k, x in au],
             "motiv": {"t": mq["t"], "k": mq.get("k", ""), "ref": mq.get("ref", ""), "b": mq["b"], "p": mq["p"], "bt": mq.get("title", ""), "who": mq.get("who") or mq.get("author", "")} if mq else None}
 
@@ -44,7 +67,9 @@ def html_of(N, unsub):
     if N["new"]: h.append('<h3 style="color:#0f5c4d">🆕 جديد الكتب</h3><ul>%s</ul>' % li('<a href="%s/book/%s/1">%s</a> — %s' % (SITE, E(b["id"]), E(b["t"]), E(b["a"])) for b in N["new"]))
     if N.get("audio"): h.append('<h3 style="color:#0f5c4d">🎧 جديد الصوتيات والإذاعة</h3><ul>%s</ul>' % li('<a href="%s/audio/%s">%s</a>' % (SITE, E(x["id"]), E(x["t"])) for x in N["audio"]))
     if N["rel"]: h.append('<h3 style="color:#0f5c4d">📚 جديد الإصدارات</h3><ul>%s</ul>' % li(E(r["t"] or "") for r in N["rel"]))
-    if N["dev"]: h.append('<h3 style="color:#0f5c4d">🛠️ جديد المنصة</h3><ul>%s</ul>' % li(E(x) for x in N["dev"]))
+    if N.get("news"): h.append('<h3 style="color:#0f5c4d">🛠️ جديد المنصة</h3><ul>%s</ul>' % li('<b>%s</b>: %s%s' % (E(x["t"]), E(x.get("s") or ""), (' <a href="%s/%s">جرّبه</a>' % (SITE, E(x["u"].lstrip("#/")))) if x.get("u") else "") for x in N["news"]))
+    elif N["dev"]: h.append('<h3 style="color:#0f5c4d">🛠️ جديد المنصة</h3><ul>%s</ul>' % li(E(x) for x in N["dev"]))
+    if N.get("sec"): x = N["sec"]; h.append('<h3 style="color:#0f5c4d">🧭 تعرّف على قسم من المكتبة: %s</h3><p>%s</p><p><a href="%s/%s">افتح القسم</a> • <a href="%s/about">كل أقسام المكتبة</a></p>' % (E(x["t"]), E(x["d"]), SITE, E(x["r"]), SITE))
     if N.get("faida"): f = N["faida"]; h.append('<h3 style="color:#0f5c4d">💡 فائدة علمية</h3><p>«%s»</p><p style="font-size:13px;color:#666">— %s، ص %s • <a href="%s/book/%s/%s">موضعها</a></p>' % (E(f["t"]), E(f["bt"]), f["p"], SITE, E(f["b"]), f["p"]))
     if N.get("motiv"): m = N["motiv"]; h.append('<h3 style="color:#0f5c4d">✦ من وصايا طلب العلم وعلو الهمة</h3><blockquote style="border-right:4px solid #b88a2e;margin:0;padding:6px 12px;background:#f7f1e3;font-size:17px">%s%s</blockquote><p style="font-size:13px;color:#666">— %s، ص %s</p><p>اجعل لك هذا الأسبوع وردًا ثابتًا من القراءة، وشارك في <a href="%s/groups">القراءة الجماعية</a>.</p>' % (E(m["t"]) if m["k"] != "آية" else "﴿%s﴾" % E(m["t"]), (" " + E(m["ref"])) if m["ref"] else "", E(m["bt"]), m["p"], SITE))
     h.append('<p style="font-size:12px;color:#999;margin-top:22px">وصلتك هذه الرسالة لاشتراكك في النشرة. <a href="%s">إلغاء الاشتراك بضغطة</a> • <a href="%s/newsletter">الأرشيف</a></p></div>' % (unsub, SITE))
