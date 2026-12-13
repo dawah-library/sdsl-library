@@ -91,7 +91,21 @@ const LRN = (() => {
   }
   // المختصر المحرَّر (tools/study-ai.py): لكل مقطع ثلاث درجات بعبارات قريبة جدًا من ألفاظ المؤلف، مع التنبيه على التصرف
   const AIR = [[50, "نحو النصف"], [25, "نحو الربع"], [10, "نحو العُشر"], [1, "الأفكار المحورية"]];
+  /* الملخص بطبقات ثلاث (البند ٧٨): لكل باب فكرته في سطر (k)، ثم موجزه (r10)، ثم مختصره الموسع (r25، وإلا r50)، يتدرج القارئ فيها بالفتح،
+     مع صفحات الباب في الأصل؛ والتنبيه نفسه على أن العبارة بتصرف يسير. */
+  function layers(b, AI, intro, tabs) {
+    const id = encodeURIComponent(b.id), lines = (t, p) => sumLines(t, p).map(x => `<p>${esc(x.t)}${x.p ? ` <a class="mut" href="#/book/${id}/${x.p}">[ص ${toAr(x.p)}]</a>` : ""}</p>`).join("");
+    const chs = AI.chs.filter(c => c.k || c.r10 || c.r25);
+    view(intro + `<h3 style="margin-top:14px">${esc(b.setTitle && b.vol ? b.setTitle + " — " + b.title : b.title)} <span class="mut">— ${esc(A_(b))}</span></h3>${tabs}
+     <div class="chips" role="radiogroup" aria-label="درجة الاختصار">${AIR.map(([v, l]) => `<a class="chip" role="radio" aria-checked="false" href="#/summary?b=${id}&r=${v}">${v > 1 ? toAr(v) + "٪ — " : ""}${l}</a>`).join("")}<a class="chip x" role="radio" aria-checked="true" href="#/summary?b=${id}&r=L">الطبقات الثلاث</a></div>
+     <div class="note sumwarn">⚠️ ثلاث طبقات لكل باب: <b>الفكرة</b> في سطر، ثم <b>الموجز</b>، ثم <b>المختصر الموسع</b>؛ افتح الطبقة التالية متى احتجت إلى تفصيل أكثر. والعبارة بتصرف يسير قريب من ألفاظ المؤلف، فارجع إلى الأصل عند النقل.</div>
+     <div class="row" style="gap:6px;margin:6px 0 12px"><button class="btn s" type="button" onclick="document.querySelectorAll('.sumL details').forEach(d=>d.open=true)">افتح الطبقات كلها</button><button class="btn s" type="button" onclick="document.querySelectorAll('.sumL details').forEach(d=>d.open=false)">الأفكار وحدها</button></div>
+     <ol class="sumL">${chs.map(c => { const l2 = c.r10 || "", l3 = c.r25 || c.r50 || "";
+       return `<li><h4>${esc(c.t)} <a class="mut" href="#/book/${id}/${c.p[0]}">ص ${toAr(c.p[0])}${c.p[1] && c.p[1] !== c.p[0] ? "–" + toAr(c.p[1]) : ""}</a></h4><p class="sumL1"><span class="sumtag">١ الفكرة</span> ${esc(c.k || "")}</p>
+         ${l2 ? `<details><summary><span class="sumtag">٢ الموجز</span></summary>${lines(l2, c.p[0])}${l3 && l3 !== l2 ? `<details><summary><span class="sumtag">٣ المختصر الموسع</span></summary>${lines(l3, c.p[0])}</details>` : ""}</details>` : ""}</li>`; }).join("")}</ol>`);
+  }
   function aiSummary(b, AI, q, intro, tabs) {
+    if (q.r === "L") return layers(b, AI, intro, tabs);
     const r = AIR.some(x => String(x[0]) === q.r) ? +q.r : (+q.r >= 40 ? 50 : +q.r >= 15 ? 25 : +q.r > 1 ? 10 : +q.r === 1 ? 1 : 25);
     const res = AI.chs.map(c => ({ h: c.t, p: c.p[0], pr: c.p, s: r === 1 ? (c.k ? [{ t: c.k, p: c.p[0], key: true }] : []) : sumLines(c["r" + r], c.p[0]) })).filter(x => x.s.length);
     const nw = t => t.split(/\s+/).length, sw = res.reduce((n, sc) => n + sc.s.reduce((m, x) => m + nw(x.t), 0), 0), ow = AI.chs.reduce((n, c) => n + (c.ow || 0), 0);
@@ -99,7 +113,7 @@ const LRN = (() => {
     const A = { res, sw, ow, all: 0, total: 0, secs: [] }; window.__sum = { b, A, ai: true, r, lit };
     const deg = lit == null ? "" : lit >= .8 ? "وأغلب عباراته بألفاظ المؤلف نفسها" : lit >= .55 ? "وكثير من عباراته بألفاظ المؤلف، وبعضها بتصرف" : "وعباراته بتصرف من المكتبة في أكثرها مع المحافظة على المضمون";
     view(intro + `<h3 style="margin-top:14px">${esc(b.setTitle && b.vol ? b.setTitle + " — " + b.title : b.title)} <span class="mut">— ${esc(A_(b))}</span></h3>${tabs}
-     <div class="chips" role="radiogroup" aria-label="درجة الاختصار">${AIR.map(([v, l]) => `<a class="chip${v === r ? " x" : ""}" role="radio" aria-checked="${v === r}" href="#/summary?b=${encodeURIComponent(b.id)}&r=${v}">${v > 1 ? toAr(v) + "٪ — " : ""}${l}</a>`).join("")}</div>
+     <div class="chips" role="radiogroup" aria-label="درجة الاختصار">${AIR.map(([v, l]) => `<a class="chip${v === r ? " x" : ""}" role="radio" aria-checked="${v === r}" href="#/summary?b=${encodeURIComponent(b.id)}&r=${v}">${v > 1 ? toAr(v) + "٪ — " : ""}${l}</a>`).join("")}<a class="chip" role="radio" aria-checked="false" href="#/summary?b=${encodeURIComponent(b.id)}&r=L">الطبقات الثلاث</a></div>
      <div class="note sumwarn">⚠️ <b>تنبيه:</b> هذا مختصر أعدّته المكتبة بتصرف يسير، قريب جدًا من ألفاظ المؤلف وليس بنصها كاملًا${deg ? "، " + deg : ""}${lit != null ? ` (نحو ${toAr(Math.round(lit * 100))}٪ من ألفاظه منقولة من الأصل بترتيبها)` : ""}. فارجع إلى الأصل عند النقل والاستشهاد، ولكل فقرة رقم صفحتها.</div>
      <p class="mut">المختصر: ${toAr(sw)} كلمة من ${toAr(ow)} (${toAr(Math.round(sw * 100 / Math.max(1, ow)))}٪)، في ${toAr(res.length)} مقطعًا • مدة القراءة نحو ${toAr(Math.max(1, Math.round(sw / 180)))} دقيقة.</p>
      <div class="row" style="margin:6px 0 12px;gap:6px;flex-wrap:wrap"><button class="btn p" data-act="sumpdf" data-b="${esc(b.id)}" data-r="${r}">تحميل المختصر PDF</button><button class="btn" data-act="sumword">Word</button><button class="btn" data-act="sumcopy">نسخ المختصر</button>${typeof prBtn==="function"?prBtn("ملخص"):""} <a class="btn" href="#/book/${esc(b.id)}/1">قراءة الأصل</a></div>

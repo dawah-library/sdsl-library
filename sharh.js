@@ -38,6 +38,7 @@ const SHRH = (() => {
     const L = await list(), mine = Object.entries(L);
     view(`<h2>شرح الكتب والمتون</h2><p class="mut">نسخ مشروحة يتميّز فيها كلام المؤلف عن كلام الشارح، وكل شرح مربوط بموضعه من الكتاب. اختر كتابًا مشروحًا لتقرأه بشروحه، ${admin() ? "أو أنشئ مشروع شرح جديدًا." : ""}</p>
       ${mine.filter(([, v]) => v.st === "published" || admin()).map(([k, v]) => `<div class="bk"><a href="${v.st === "published" && v.matn ? "#/book/" + esc(v.matn[0]) + "/1?shx=1" : "#/sharh/" + esc(k)}"><b>${esc(v.t)}</b></a><span>${toAr(v.works || 0)} شرح • الإنجاز ${toAr(v.prog || 0)}٪${v.rev ? " • للمراجعة " + toAr(v.rev) : ""} • ${v.st === "published" ? "منشور" : "<em class=\"tag\">مسودة</em>"}${admin() ? ` • <a href="#/sharh/${esc(k)}">السجل والإدارة</a>` : ""}</span></div>`).join("") || '<p class="mut">لا مشاريع بعد.</p>'}
+      <p><a class="btn s" href="#/sharh/cmp">⚖ مقارن الشروح جنبًا إلى جنب</a></p>
       ${admin() ? newForm() : ""}`);
   }
   function newForm() {
@@ -245,5 +246,43 @@ const SHRH = (() => {
   });
   document.addEventListener("click", e => { const el = e.target.closest("[data-shx]"); if (!el || !window.__shxb) return; e.preventDefault(); exportAll(el.dataset.shx, window.__shxb).catch(x => toast(x.message)); });
   document.addEventListener("submit", e => { const f = e.target.closest("[data-form=shnew]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation(); create(f); }, true);
-  return { view: page, reader, unitsOf, parasOf };
+  /* ---------- مقارن الشروح (#/sharh/cmp?b=<مجلد المتن>&p=<صفحة>&w=<أعمال مختارة>): البند ٨٠ من «ما بقي من أفكار المكتبة» ----------
+     كل الشروح والحواشي والتفريغات المربوطة بالمتن نفسه (من كل المشاريع) في أعمدة متقابلة حتى أربعة، صفًّا لكل فقرة من المتن،
+     فيرى القارئ ما قاله كل شارح في الموضع نفسه؛ والمقاطع غير المطابقة (none/moved) لا تُعرض. */
+  async function cmpWorks(b) {
+    const L = await list(), out = [];
+    for (const [pid, v] of Object.entries(L)) { if (!(v.st === "published" || admin())) continue; const P = await proj(pid); if (!P || !(P.matn || []).includes(b)) continue;
+      (P.works || []).forEach((w, i) => out.push({ key: pid + "~" + w.w, pid, w, col: w.col || COLORS[out.length % COLORS.length] })); }
+    return out;
+  }
+  async function cmp(q) {
+    const b = q.b, p = Math.max(1, +q.p || 1), mb = b && typeof B === "function" ? B(b) : null;
+    if (!b || !mb) { const L = await list(), ms = [];
+      for (const [pid, v] of Object.entries(L)) { if (!(v.st === "published" || admin())) continue; const P = await proj(pid); (P && P.matn || []).forEach(m => { if (!ms.includes(m)) ms.push(m); }); }
+      return view(`<section class="shcmp"><h2>مقارن الشروح</h2><p class="mut">اختر متنًا لتقارن ما قاله شُرّاحه في كل فقرة منه، جنبًا إلى جنب حتى أربعة شروح.</p>
+        <ul>${ms.map(m => B(m)).filter(Boolean).map(x => `<li><a href="#/sharh/cmp?b=${esc(x.id)}&p=1">${esc(x.title)}</a></li>`).join("") || '<li class="mut">لا متون مشروحة منشورة بعد.</li>'}</ul></section>`); }
+    view('<p class="mut" style="padding:30px;text-align:center">جارٍ جمع الشروح…</p>');
+    const W = await cmpWorks(b); const sel = (q.w ? String(q.w).split(",") : W.slice(0, 4).map(x => x.key)).filter(k => W.some(x => x.key === k)).slice(0, 4);
+    const mbk = await loadBook(b).catch(() => null); if (!mbk) return view('<p class="mut">تعذر تحميل المتن.</p>');
+    const units = unitsOf(mbk.pages).filter(u => u[0].startsWith(p + ".")), np = mbk.pages.length;
+    const cols = await Promise.all(sel.map(async k => { const x = W.find(y => y.key === k), A = await anchors(x.pid, x.w.w), cells = {};
+      for (const [vid, V] of Object.entries((A && A.vols) || {})) { const segs = (V.segs || []).filter(s => s.m === b && s.u && s.u.startsWith(p + ".") && !/^(none|moved)$/.test(s.st || "")); if (!segs.length) continue;
+        const cb = await loadBook(vid).catch(() => null); if (!cb) continue; const pr = parasOf(cb.pages);
+        segs.forEach(s => (cells[s.u] = cells[s.u] || []).push({ t: segText(cb, pr, s), vid, pg: s.p || (pr[s.a] || [])[0] || 1, c: s.c, st: s.st })); }
+      return { x, cells }; }));
+    const nav = `<nav class="shcnav">${p > 1 ? `<a class="btn s" href="#/sharh/cmp?b=${esc(b)}&p=${p - 1}${q.w ? "&w=" + esc(q.w) : ""}">→ الصفحة السابقة</a>` : ""}<span>صفحة ${toAr(p)} من ${toAr(np)}</span>${p < np ? `<a class="btn s" href="#/sharh/cmp?b=${esc(b)}&p=${p + 1}${q.w ? "&w=" + esc(q.w) : ""}">الصفحة التالية ←</a>` : ""}</nav>`;
+    const cell = (c, u) => (c.cells[u] || []).map(z => `<div class="shccell">${z.t.split("\n").filter(Boolean).map(shLine).join("")}<a class="mut" href="#/book/${esc(z.vid)}/${esc(z.pg)}">موضعه في الشرح</a>${z.st === "auto" && z.c < .5 ? ' <span class="chip">ربط آلي غير مؤكد</span>' : ""}</div>`).join("") || '<span class="mut">—</span>';
+    const any = units.some(([u]) => cols.some(c => c.cells[u]));
+    view(`<section class="shcmp"><h2>مقارن الشروح: ${esc(title(mb))}</h2>
+      <form class="shcsel" data-form="shcmp"><input type="hidden" name="b" value="${esc(b)}"><input type="hidden" name="p" value="${p}">
+        <fieldset><legend>الشروح المقارنة (حتى أربعة)</legend>${W.map(x => `<label style="--shc:${esc(x.col)}"><input type="checkbox" name="w" value="${esc(x.key)}"${sel.includes(x.key) ? " checked" : ""}> ${esc(x.w.t || KINDS[x.w.kind] || x.w.w)}</label>`).join("") || '<span class="mut">لا شروح مربوطة بهذا المتن.</span>'}</fieldset>
+        <button class="btn s">قارن</button> <a class="btn s" href="#/book/${esc(b)}/${p}?shx=1">اقرأ الصفحة بشروحها</a></form>${nav}
+      ${any ? "" : '<p class="mut">لا شرح مربوط بفقرات هذه الصفحة في الشروح المختارة؛ انتقل إلى صفحة أخرى.</p>'}
+      <div class="shcgrid" style="--n:${cols.length + 1}"><div class="shch">المتن</div>${cols.map(c => `<div class="shch" style="border-color:${esc(c.x.col)}">${esc(c.x.w.t || c.x.w.w)}</div>`).join("")}
+        ${units.filter(([u]) => cols.some(c => c.cells[u])).map(([u, t]) => `<div class="shcmatn" id="u${esc(u.replace(".", "_"))}">${esc(t)}</div>${cols.map(c => `<div class="shcc" style="border-color:${esc(c.x.col)}">${cell(c, u)}</div>`).join("")}`).join("")}</div>${nav}</section>`);
+  }
+  document.addEventListener("submit", e => { const f = e.target.closest("[data-form=shcmp]"); if (!f) return; e.preventDefault(); e.stopImmediatePropagation();
+    const w = [...f.querySelectorAll("input[name=w]:checked")].map(x => x.value); if (w.length > 4) return toast("اختر أربعة شروح على الأكثر");
+    location.hash = "#/sharh/cmp?b=" + encodeURIComponent(f.b.value) + "&p=" + f.p.value + (w.length ? "&w=" + encodeURIComponent(w.join(",")) : ""); }, true);
+  return { view: (q, id, sub) => id === "cmp" ? cmp(q || {}) : page(q, id, sub), reader, unitsOf, parasOf };
 })();

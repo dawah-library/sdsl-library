@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: استخراج سؤال وجواب من النصوص
-        run: python3 tools/qa.py
+        run: python3 tools/qa.py && python3 tools/qa-garbled.py
       - name: الانتقاء والتدقيق
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -90,7 +90,7 @@ jobs:
           CUR_MINUTES: "200"
         run: python3 tools/curate.py
       - name: دمج الأسئلة الجديدة في القسم
-        run: python3 tools/qa.py
+        run: python3 tools/qa.py && python3 tools/qa-garbled.py
       - name: الحفظ
         if: always()
         run: |

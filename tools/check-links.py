@@ -19,7 +19,7 @@ if len(_sw) < 5000 or "const V=" not in _sw: bad.append(("sw-js-broken", "sw.js"
 for k, v in rb.items():
     if v is not None and v not in ids: bad.append(("redirect-target", k, v))
     if k in ids: bad.append(("redirect-source-still-live", k, k))
-sharh = {f[:-5] for f in os.listdir(f"{R}/data/shp") if f.endswith(".json") and not f.startswith("_")}
+sharh = {f[:-5] for f in os.listdir(f"{R}/data/shp") if f.endswith(".json") and not f.startswith("_")} | {"cmp"}  # مسار «مقارن الشروح» (#/sharh/cmp) لا مشروع
 pat = re.compile(r"#/(book|sharh)/([A-Za-z][A-Za-z0-9_-]{2,})")
 for d, ds, fs in os.walk(R):
     ds[:] = [x for x in ds if x not in SKIP]

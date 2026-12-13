@@ -72,3 +72,4 @@
 | Q7 | المدفوع احتياطًا بسقف ١٠ دولارات شهريًّا | tools/gkeys.py، data/gemini-budget.json (paid) | منجزة (١٣ ديسمبر، ق-٢٧)، تنتظر المفاتيح ٢٨ و٢٩ |
 | Q8 | الحصة الأدق للمهام الدقيقة (ومنها الموسوعات والشبهات) وflash-lite للبقية | tools/gkeys.py (_downgrade)، data/gemini-budget.json (precise)، mawsua.yml، shubuhat-mine.yml | منجزة (١٣ ديسمبر، ق-٢٨) |
 | Q9 | إثراء المنشور (الموسوعات والشبهات) وتصحيحه وتكميله وتحسينه | tools/gemini-review.py (improve_targets، review_shbpub)، shubuhat.js | منجزة (١٣ ديسمبر، ق-٢٩) |
+| Q10 | «ما بقي من أفكار المكتبة» (١٠٥ بنود): مطابقة كاملة وتنفيذ الناقص — الناقل الموثّق، مقارن الشروح، مؤشر مراجعة التفريغات، الملخص بطبقات ثلاث، كاشف الأسئلة المشوهة، بوت تليجرام العام، نمطا العرض | naql.js، sharh.js، learn.js، app.js، portal.js، qa.js، tools/qa-garbled.py، api/tgbot.js | منجزة (١٣ ديسمبر، claude/serene-maxwell-fgw9hi)؛ البوت ينتظر TGQA_BOT_TOKEN | docs/remaining-ideas-2026-12.md |
