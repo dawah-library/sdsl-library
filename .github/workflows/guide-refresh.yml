@@ -1,0 +1,30 @@
+name: التحديث الأسبوعي للدليل الشامل وصفحة التعريف
+# يعيد توليد «المكتبة بالأرقام» وملحق «كل المهام» في docs/pipelines-guide.md ونسخة Word منه،
+# ويحدّث data/about-live.json التي تعرضها صفحة التعريف (#/about) في «المكتبة اليوم» (الأرقام وما أُضيف حديثًا).
+# tools/guide-refresh.py وtools/pipelines-appendix.py وtools/md2docx.js — بلا نموذج ذكاء اصطناعي ولا مفاتيح.
+on:
+  schedule:
+    - cron: "23 1 * * 5"   # الجمعة 01:23 UTC (04:23 الكويت)
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: guide-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: الأرقام والملحق والتعريف
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/guide-refresh.py --live
+      - name: نسخة Word
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nd" --no-save --no-audit --no-fund docx@9.7.1 >/dev/null
+          NODE_PATH="$RUNNER_TEMP/nd/node_modules" node tools/md2docx.js docs/pipelines-guide.md docs/pipelines-guide.docx
+          zip -qd docs/pipelines-guide.docx '*/' || true
+      - run: bash tools/git-save.sh "التحديث الأسبوعي للدليل الشامل وصفحة التعريف" docs/pipelines-guide.md docs/pipelines-guide.docx data/about-live.json

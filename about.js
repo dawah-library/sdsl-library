@@ -202,6 +202,7 @@ function vAbout() {
   <p>ولا تقف المكتبة عند الجمع، بل تخدم العلم بالبحث والقراءة والاستماع وأدوات التعلم والمراجعة، وتضم إلى تراث المشايخ طائفة واسعة من عيون التراث الإسلامي ومراجعه؛ لتكون بيئة علمية متكاملة تغني الباحث عن التنقل بين المنصات. بدأت فكرةً للأخ <b>عبد الرحمن راضي العماري</b>، وبُنيت بالاستعانة بنماذج الذكاء الاصطناعي ومشورة المتخصصين.</p>
   <details class="abart"><summary><span class="abmore">اقرأ التعريف كاملًا: فكرة المكتبة وأهدافها ورسالتها</span><span class="abless">طيّ التعريف</span></summary>
   <article>${ABOUT_ARTICLE}</article></details>
+  <div id="ablive"></div>
 
   ${typeof STORY !== "undefined" ? STORY.brief() : ""}
 
@@ -217,4 +218,23 @@ function vAbout() {
   <p>كتب التراث وبعض كتب المشايخ من المكتبة الشاملة عبر مشروع OpenITI المفتوح ومن موقع تراث، والمقالات والفتاوى من موقع صوت السلف، وكتب المشايخ من نسخها المطبوعة؛ مع ذكر المصدر في كل كتاب ومقال.</p>
 
   <div class="row" style="margin-top:12px"><a class="btn p" href="#/contact">تواصل معنا واقترح خدمة</a><a class="btn" href="#/dawah">التعريف بالدعوة السلفية</a><button class="btn" data-act="tour">الجولة التعريفية بالمكتبة</button></div></div>`);
+  abLive();
+}
+
+/* «المكتبة اليوم»: أرقام المكتبة وما أُضيف حديثًا من خدمات وكتب، من data/about-live.json التي تولّدها
+   المهمة الأسبوعية guide-refresh.yml (tools/guide-refresh.py)؛ فيتجدد التعريف بكل مستجد دون مساس بمقال المدير. */
+async function abLive() {
+  let L = null;
+  try { L = await (await fetch("data/about-live.json", { cache: "no-cache" })).json(); } catch (e) { return; }
+  const box = document.getElementById("ablive"); if (!box || !L || !L.numbers) return;
+  const n = L.numbers, f = x => Number(x || 0).toLocaleString("ar-EG");
+  const d = s => { try { return new Date(s + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return s; } };
+  const stats = [["كتابًا ومجلدًا في الفهرس", n.books], ["من كتب مكتبة الدعوة", n.dawah], ["كتابًا بمصوراتها", n.pdf], ["مؤلفًا وجهة", n.authors],
+    ["مادة في الموسوعات", n.mawsua], ["بطاقة في الشبهات والردود", n.shubuhat], ["كتابًا في قسم الحديث", n.hadith_books], ["خدمة في الموقع", L.services]].filter(x => x[1]);
+  const sv = (L.new_services || []).filter(x => x.date).slice(0, 6), bk = (L.new_books || []).slice(0, 6);
+  box.innerHTML = `<h3>المكتبة اليوم</h3>
+  <div class="dwgrid">${stats.map(([t, v]) => `<div class="dwc"><b>${f(v)}</b><p>${esc(t)}</p></div>`).join("")}</div>
+  ${sv.length ? `<h4>أُضيف إلى خدمات المكتبة حديثًا</h4><div class="dwgrid">${sv.map(x => `<div class="dwc"><b>${x.route ? `<a href="#/${esc(x.route)}">${esc(x.name)}</a>` : esc(x.name)}</b><p>${esc(x.desc)}${/[.؛،]$/.test(x.desc) ? "" : "…"}</p><p class="mut">${esc(x.sec)} · ${d(x.date)}</p></div>`).join("")}</div>` : ""}
+  ${bk.length ? `<h4>أحدث ما أُضيف من كتب مكتبة الدعوة</h4><ul>${bk.map(b => `<li><a href="#/book/${esc(b.id)}">${esc(b.title)}</a>${b.author ? ` — ${esc(b.author)}` : ""}</li>`).join("")}</ul>` : ""}
+  <p class="mut">يُحدَّث هذا الجزء آليًّا كل أسبوع؛ آخر تحديث ${d(L.updated)}.</p>`;
 }
