@@ -89,10 +89,10 @@ jobs:
           # .claude (مهارات الوكلاء، نحو ٢٢٠٠ ملف) لا يحتاجها الموقع: تُخرج كذلك
           # حماية: وثائق التشغيل الداخلية وإعدادات المنصة لا تُخدَّم للعموم (كانت HANDOFF.md وDECISIONS.md وAGENTS.md وvercel.json تُقرأ من الموقع)
           mkdir -p /tmp/aside-f; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "$f" ] && mv "$f" "/tmp/aside-f/$f"; done
-          mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
           # حجب المسودات غير المعتمدة عن النشر (قرار المدير بعد انكشاف ١٣ ديسمبر): لا يُنشر درس «بداية» إلا باعتماده st=ok في data/bidaya/index.json؛
-          # الفشل هنا يوقف النشر كله حتى لا تنكشف المسودات، والقائمة تُكتب في /tmp/excluded.txt لفحص الحجب بعد النشر
+          # الفشل هنا يوقف النشر كله حتى لا تنكشف المسودات، والقائمة تُكتب في /tmp/excluded.txt لفحص الحجب بعد النشر. يُستدعى قبل إزاحة tools/ جانبًا
           python3 tools/deploy-exclude.py || exit 1
+          mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
           restore() { [ -d /tmp/excluded-aside ] && cp -r /tmp/excluded-aside/. .; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
           printf '{"sha":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
           echo "::notice::ملفات النشر: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l)"
