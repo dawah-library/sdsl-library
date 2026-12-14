@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14 05:59",
+ "at": "2026-12-14 07:08",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -3608,6 +3608,25 @@
   "daliltalib": {
    "t": "دليل الطالب لنيل المطالب",
    "err": "max() iterable argument is empty"
+  },
+  "tawilmukhtalif": {
+   "t": "تأويل مختلف الحديث",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tuhfatmawdud": {
+   "t": "تحفة المودود بأحكام المولود",
+   "textPages": 310,
+   "pdfPages": 315,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.551,
+   "shift": 1,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→1"
+   ]
   }
  }
 }
