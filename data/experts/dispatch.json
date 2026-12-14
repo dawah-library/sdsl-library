@@ -283,6 +283,7 @@
   "fathwadud-v03",
   "fathwadud-v04",
   "fawaid",
+  "fawaidmuallala-v01",
   "faydjalil-v01",
   "faydjalil-v02",
   "faydjalil-v03",
@@ -404,6 +405,7 @@
   "ilaldaraqutni-v13",
   "ilaldaraqutni-v14",
   "ilaldaraqutni-v15",
+  "ilalfallas-v01",
   "ilalibnabihatim-v01",
   "ilalibnabihatim-v02",
   "ilalibnabihatim-v03",
@@ -2065,6 +2067,66 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "ilalfallas-v01",
+   "t": "علل الحديث للفلاس — ج 1",
+   "col": "turath",
+   "added": "2026-12-14",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 4.5
+    },
+    {
+     "id": "mutarjim_lugha",
+     "s": 3.0
+    },
+    {
+     "id": "mudaqqiq",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "fawaidmuallala-v01",
+   "t": "الفوائد المعللة — ج 1",
+   "col": "turath",
+   "added": "2026-12-14",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "mustanbit",
+     "s": 4.5
+    },
+    {
+     "id": "faqih",
+     "s": 4.5
+    },
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "muntakhabkhallal-v01",
    "t": "المنتخب من علل الخلال — ج 1",
