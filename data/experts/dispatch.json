@@ -1,6 +1,6 @@
 {
  "note": "سجل موزّع الخبراء (tools/dispatch.py): لكل كتاب جديد خبراؤه والأقسام التي يغذيها وما وُضع له في الطوابير.",
- "at": "2026-12-13",
+ "at": "2026-12-14",
  "seen": [
   "abdrazzaq-v01",
   "abdrazzaq-v02",
@@ -410,8 +410,11 @@
   "ilalibnabihatim-v04",
   "ilalibnabihatim-v05",
   "ilalibnabihatim-v06",
+  "ilalibnammar-v01",
   "ilalibnmadini-v01",
   "ilalkabirtirmidhi-v01",
+  "ilalmutanahiya-v01",
+  "ilalmutanahiya-v02",
   "ilalsaghirtirmidhi-v01",
   "ilam-v00",
   "ilam-v01",
@@ -419,6 +422,7 @@
   "ilam-v03",
   "ilam-v04",
   "ilmuthaymin-v01",
+  "ilzamattatabbu-v01",
   "imantay",
   "iqdfarid-v01",
   "iqdfarid-v02",
@@ -801,6 +805,8 @@
   "mukhtasarminhaj",
   "mukhtasarquduri",
   "mulha",
+  "muntakhabkhallal-v01",
+  "muntakhabkhallal-v02",
   "muqaddimasalah",
   "muqniqudama",
   "muqusul",
@@ -1281,6 +1287,41 @@
   "tahawimaani-v03",
   "tahawimaani-v04",
   "tahawiyya",
+  "tahdhibkamal-v01",
+  "tahdhibkamal-v02",
+  "tahdhibkamal-v03",
+  "tahdhibkamal-v04",
+  "tahdhibkamal-v05",
+  "tahdhibkamal-v06",
+  "tahdhibkamal-v07",
+  "tahdhibkamal-v08",
+  "tahdhibkamal-v09",
+  "tahdhibkamal-v10",
+  "tahdhibkamal-v11",
+  "tahdhibkamal-v12",
+  "tahdhibkamal-v13",
+  "tahdhibkamal-v14",
+  "tahdhibkamal-v15",
+  "tahdhibkamal-v16",
+  "tahdhibkamal-v17",
+  "tahdhibkamal-v18",
+  "tahdhibkamal-v19",
+  "tahdhibkamal-v20",
+  "tahdhibkamal-v21",
+  "tahdhibkamal-v22",
+  "tahdhibkamal-v23",
+  "tahdhibkamal-v24",
+  "tahdhibkamal-v25",
+  "tahdhibkamal-v26",
+  "tahdhibkamal-v27",
+  "tahdhibkamal-v28",
+  "tahdhibkamal-v29",
+  "tahdhibkamal-v30",
+  "tahdhibkamal-v31",
+  "tahdhibkamal-v32",
+  "tahdhibkamal-v33",
+  "tahdhibkamal-v34",
+  "tahdhibkamal-v35",
   "tahdhibsunan-v01",
   "tahdhibsunan-v02",
   "tahdhibsunan-v03",
@@ -1328,6 +1369,7 @@
   "tamhid-v22",
   "tamhid-v23",
   "tamhid-v24",
+  "tamyizmuslim-v01",
   "tanbih-v01",
   "tanbih-v02",
   "taqrib",
@@ -2023,6 +2065,158 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "muntakhabkhallal-v01",
+   "t": "المنتخب من علل الخلال — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "mufassir",
+     "s": 4.5
+    },
+    {
+     "id": "faqih",
+     "s": 4.5
+    },
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "tafsir",
+     "t": "التفسير"
+    },
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalmutanahiya-v01",
+   "t": "العلل المتناهية في الأحاديث الواهية — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "faqih",
+     "s": 6
+    },
+    {
+     "id": "muhaddith",
+     "s": 4.5
+    },
+    {
+     "id": "aqadi",
+     "s": 4.5
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilzamattatabbu-v01",
+   "t": "الإلزامات والتتبع — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalibnammar-v01",
+   "t": "علل الأحاديث في صحيح مسلم — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 7.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "tamyizmuslim-v01",
+   "t": "التمييز — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "tahdhibkamal-v01",
+   "t": "تهذيب الكمال في أسماء الرجال — ج 1",
+   "col": "turath",
+   "added": "2026-12-13",
+   "at": "2026-12-14",
+   "x": [
+    {
+     "id": "mutarjim",
+     "s": 3.0
+    },
+    {
+     "id": "muarrikh",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "ilalibnmadini-v01",
    "t": "العلل لابن المديني — ج 1",
