@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""يستبعد مسودات «بداية» غير المعتمدة وكتاب dvbidaya-l2 من حزمة النشر قبل رفعها (يُنقلها جانبًا ولا يحذفها من المستودع).
+الاعتماد: درس يُنشر فقط إذا كان st='ok' في data/bidaya/index.json. الفشل في قراءة الفهرس يوقف النشر (فشل مغلقًا).
+يُشغَّل من جذر الموقع داخل مهمة cf-deploy بعد البناء وقبل wrangler pages deploy؛ يكتب القائمة في /tmp/excluded.txt للفحص اللاحق."""
+import json, os, shutil, sys
+from pathlib import Path
+OMIT = ('data/books/dvbidaya-l2.json', 'drive-inbox/dvbidaya-l2.json', 'prep-queue/dvbidaya-l2.json')
+ASIDE = Path('/tmp/excluded-aside')
+try:
+    ix = json.loads(Path('data/bidaya/index.json').read_text(encoding='utf-8'))
+    approved = {k for k, v in ix['lessons'].items() if isinstance(v, dict) and v.get('st') == 'ok'}
+except Exception as e:
+    print(f'::error::تعذر قراءة data/bidaya/index.json أو دروسه ({e}) — أُوقف النشر حتى لا تُنشر المسودات كلها')
+    sys.exit(1)
+moved = []
+def aside(p):
+    dst = ASIDE / p
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(p, dst)
+    moved.append(p)
+for pat in ('data/bidaya/src/*', 'data/bidaya/l/*'):
+    for f in sorted(Path('.').glob(pat)):
+        if not f.is_file():
+            continue
+        p = str(f)
+        if pat.endswith('src/*') or f.stem not in approved:
+            aside(p)
+for p in OMIT:
+    if Path(p).is_file():
+        aside(p)
+if not moved:
+    print('::error::لم يُستبعد أي ملف رغم غياب دروس معتمدة — حالة غير متوقعة، أُوقف النشر')
+    sys.exit(1)
+# إثبات ما قبل الرفع: كل مسار حُسب للاستبعاد يجب أن يغيب فعلًا عن شجرة النشر، وإلا أُوقف النشر
+leftover = [p for p in moved if Path(p).exists()]
+if leftover:
+    print(f'::error::بقيت {len(leftover)} مسارات كان يجب استبعادها: {leftover[:5]} — أُوقف النشر')
+    sys.exit(1)
+Path('/tmp/excluded.txt').write_text('\n'.join(moved) + '\n', encoding='utf-8')
+print(f'::notice::استُبعد من النشر {len(moved)} ملفًا غير معتمد (دروس معتمدة تُنشر: {len(approved)})')
