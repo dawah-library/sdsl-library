@@ -90,7 +90,10 @@ jobs:
           # حماية: وثائق التشغيل الداخلية وإعدادات المنصة لا تُخدَّم للعموم (كانت HANDOFF.md وDECISIONS.md وAGENTS.md وvercel.json تُقرأ من الموقع)
           mkdir -p /tmp/aside-f; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "$f" ] && mv "$f" "/tmp/aside-f/$f"; done
           mkdir -p /tmp/aside; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
-          restore() { for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
+          # حجب المسودات غير المعتمدة عن النشر (قرار المدير بعد انكشاف ١٣ ديسمبر): لا يُنشر درس «بداية» إلا باعتماده st=ok في data/bidaya/index.json؛
+          # الفشل هنا يوقف النشر كله حتى لا تنكشف المسودات، والقائمة تُكتب في /tmp/excluded.txt لفحص الحجب بعد النشر
+          python3 tools/deploy-exclude.py || exit 1
+          restore() { [ -d /tmp/excluded-aside ] && cp -r /tmp/excluded-aside/. .; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa tools docs supabase prep-inbox .claude; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
           printf '{"sha":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
           echo "::notice::ملفات النشر: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l)"
           npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
@@ -102,9 +105,11 @@ jobs:
         run: |
           B="https://${{ steps.dep.outputs.sub }}"; fail=0; sleep 15
           chk(){ c=$(curl -s -o /tmp/b -w "%{http_code}" "$B$1"); echo "::notice::$1 → $c $(grep -o '<title>[^<]*' /tmp/b | head -1)"; [ "$c" = "$2" ] || fail=1; }
+          while read xp; do [ -n "$xp" ] || continue; c=$(curl -s -o /dev/null -w "%{http_code}" "$B/$xp?t=$(date +%s)"); [ "$c" = 404 ] || { echo "::error::$B/$xp عاد $c وكان يجب حجبه"; fail=1; }; done < /tmp/excluded.txt
           chk / 200; chk /quizzes 200; chk /summary 200; chk /talaea 200; chk /releases 200; chk /learn.js 200; chk /tala.js 200; chk /data/sx/_docs.json 200; chk /book/umdafiqh/3 200; chk /book/sv2562 200; chk /author/w53 200; chk /app.js 200; chk /data/catalog.json 200; chk /sitemap.xml 200
           c=$(curl -s -o /dev/null -w "%{http_code}" "$B/api/pages?check=1"); [ "$c" = 200 ] || echo "::warning::الكتب المصورة: مفاتيح R2 ناقصة ($c)"
           L=https://dawahlibrary.org
+          while read xp; do [ -n "$xp" ] || continue; c=$(curl -s -o /dev/null -w "%{http_code}" "$L/$xp?t=$(date +%s)"); [ "$c" = 404 ] || { echo "::error::حي: $L/$xp عاد $c وكان يجب حجبه"; fail=1; }; done < /tmp/excluded.txt
           VR=""; v(){ curl -sL "$L/$1" | grep -q "$2" && VR="$VR ✓$3" || VR="$VR ✗$3"; }
           v "" 'aria-label="مكتبة الدعوة السلفية الرقمية — الرئيسية"' "الرأس بلا اسم"
           v app.js 'class="callig"' "العنوان المشكول"
