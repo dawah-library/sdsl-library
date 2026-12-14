@@ -211,6 +211,38 @@
     "err": 174,
     "skip": 0
    }
+  },
+  "2026-12-14": {
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 7
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 1,
+    "429": 1,
+    "err": 0,
+    "skip": 4
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 5
+   },
+   "or|qwen/qwen3-235b-a22b:free": {
+    "ok": 0,
+    "429": 0,
+    "err": 6,
+    "skip": 0
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 1,
+    "429": 1,
+    "err": 0,
+    "skip": 3
+   }
   }
  }
 }
