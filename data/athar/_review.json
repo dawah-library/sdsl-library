@@ -218,6 +218,17 @@
 "old": [
 "ilm"
 ]
+},
+"darimi-317": {
+"k": [
+"aqeeda",
+"zuhd"
+],
+"fit": 0.0,
+"why": "الحديث يتحدث عن نعمة الهداية إلى الإسلام وتجنب الأهواء، وهو مرتبط بالعقيدة والزهد أكثر من السنة.",
+"old": [
+"sunna"
+]
 }
 },
 "fitted": [
@@ -276,9 +287,12 @@
 "darimi-3093",
 "darimi-314",
 "darimi-3168",
+"darimi-317",
 "darimi-3170",
 "darimi-3174",
 "darimi-3176",
+"darimi-321",
+"darimi-322",
 "darimi-3220",
 "darimi-3246",
 "darimi-3254",
@@ -297,6 +311,7 @@
 "darimi-3323",
 "darimi-3331",
 "darimi-3335",
+"darimi-334",
 "darimi-3355",
 "darimi-3362",
 "darimi-3364",
@@ -307,19 +322,27 @@
 "darimi-3387",
 "darimi-3389",
 "darimi-3395",
+"darimi-341",
 "darimi-3410",
+"darimi-342",
 "darimi-3426",
+"darimi-343",
 "darimi-3439",
 "darimi-3440",
 "darimi-3441",
 "darimi-3450",
 "darimi-3455",
 "darimi-3458",
+"darimi-346",
 "darimi-3466",
 "darimi-3487",
 "darimi-3492",
 "darimi-3501",
+"darimi-351",
 "darimi-3520",
+"darimi-355",
+"darimi-357",
+"darimi-364",
 "darimi-909",
 "darimi-910",
 "darimi-919",
