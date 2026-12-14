@@ -8947,28 +8947,428 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-14"
+  },
+  "bulugh-904": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-905": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-906": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-907": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-908": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-909": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-910": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-911": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-912": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-913": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-914": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-916": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-917": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-918": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-919": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-920": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-921": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-922": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-923": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-924": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-925": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-926": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-928": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-929": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-930": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-931": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-932": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-933": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-934": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-935": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-936": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-937": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-938": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-939": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-940": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-941": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-942": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-943": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-944": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
+  },
+  "bulugh-945": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-14"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 645
+  "fail": 685
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
-  "groq|qwen/qwen3.8-27b|200": 3,
+  "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
+  "groq|qwen/qwen3.8-27b|200": 4,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 93,
-  "groq|openai/gpt-oss-120b|200": 4,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 90,
+  "groq|openai/gpt-oss-120b|200": 7,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 93,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 87,
   "groq|qwen/qwen3.8-27b|429": 3,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 92,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 92,
-  "groq|qwen/qwen3.8-27b|skipped": 89,
-  "groq|openai/gpt-oss-120b|429": 2,
-  "groq|openai/gpt-oss-120b|skipped": 87
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 87,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 86,
+  "groq|qwen/qwen3.8-27b|skipped": 84,
+  "groq|openai/gpt-oss-120b|429": 1,
+  "groq|openai/gpt-oss-120b|skipped": 80
  },
  "books": {
   "p6c9b38fc": {
@@ -29026,11 +29426,71 @@
     "of": 3,
     "at": "2026-12-14"
    }
+  },
+  "p1f54e4fb": {
+   "34": {
+    "chunks": [
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "الالعاد الجديد فا الغرب:\nا) الذغوة النضطة\nانتقاله من\nالإطار الفلفي\nوفيديوية موجهة للثاب\nالاستخدائم\nخلال\nالأفلام\nالشفئ\nمقالات\nه)\nوالمسلسلات\nوحتى\nوالوثائمات\nنحو\nترجمة\nوالفضب\n(الإلطذ\nالحربن\nالسخرية\nوالبرامج الفض ئية،-\n)7الائتفماذ\nاسخلاذ\nمن\n\"\" عر\nصالح\nالمبرى،\nالممدر\nا\nا،\nال!مدر\n!\nا؟\nهـ)\nدن\nا!يق\nلممدر\nاللغة العربية -يهب،\nوايطولي\nوالغص\nهذا\nفي\nالدين أفك\nعطيا،\nلهز قداسة\nالدين -فى\nخزغه\nمن\nالعلويم ايجريبئة\nناسببما\nالممدر\nالإلحادية إلى\nأول)، ويطقز\nلا\nا!يق\nالسخرية\nالكثي! لأطروخة م!فحة\n-ال!جرة\n\"\nالإلطدية\nافلام ال!رتون.\nالأديان وكثافة الشمث\n5+أء!43اول1،\nوزيادة\nبالعلم\nأ\nالأطروحات\nمن\nبارزأ\nكك\nاللفظئ\nحتى",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "no-independent-pass2",
+      "draft": "عناوين الكتب\nالشرور، كي!\nئنفغ\nشيء))91(0\nاستخدائم\nافه\nوتسريب\nالأعمال\n(وفئم الاله، نهاية الايمان، اللة ليز\nالشعية، وثائقيات.-\nنبرة الحنق\nالقاعدة\n-اعماذ\nمحماشة\nوالمراهمن والأطظل.-\nالمكثئث\nالمحموئم\nالذين كك\nإلى\nللإعلام والإعلانات، محاضرات\nيسموه\nالنخبوفي\nا\nالمحمومة\nإلى الالحاد)18(.\nأ\nسمات\nع!3\nيو\nيق\n8،\nميئا\nالالحاد،\nمذ\nالحدثه\nأطروحات\nمركر\nالأديان\nالإزهاب\nوالكشوفي\n-خصومئا\nالحوارات..\nالأعمال\nالدين\nيلىدلي\nوا، ولث\nالعية )0102\n)21(.\nالإلحاد\nنظرية ايطور)22(.\nدكوين للدراطت.\nفي\nوال!ظرات\nوالوثائقات\nص\nأ. 2\nوثرويج!\nلأي!",
+      "alt": null,
+      "src": "عناوين الكتب\nالشرور، كي!\nئنفغ\nشيء))91(0\nاستخدائم\nافه\nوتسريب\nالأعمال\n(وفئم الاله، نهاية الايمان، اللة ليز\nالشعية، وثائقيات.-\nنبرة الحنق\nالقاعدة\n-اعماذ\nمحماشة\nوالمراهمن والأطظل.-\nالمكثئث\nالمحموئم\nالذين كك\nإلى\nللإعلام والإعلانات، محاضرات\nيسموه\nالنخبوفي\nا\nالمحمومة\nإلى الالحاد)18(.\nأ\nسمات\nع!3\nيو\nيق\n8،\nميئا\nالالحاد،\nمذ\nالحدثه\nأطروحات\nمركر\nالأديان\nالإزهاب\nوالكشوفي\n-خصومئا\nالحوارات..\nالأعمال\nالدين\nيلىدلي\nوا، ولث\nالعية )0102\n)21(.\nالإلحاد\nنظرية ايطور)22(.\nدكوين للدراطت.\nفي\nوال!ظرات\nوالوثائقات\nص\nأ. 2\nوثرويج!\nلأي!",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 2,
+    "at": "2026-12-14"
+   },
+   "133": {
+    "chunks": [
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "قمين:\nالإلحاد سنقوم\nمحاور العمل في ملف\nحيفيلأ\nبعد يان اهمية كناول ملف\nتفاول ملف\nاهلعاد\nببيان\nيهفية تاول هذا الملف على\nالإلحاد، وتوصيات\nمنهجية فرورية للعاملمن في\nهذا الملف.\nأولا\nمعاوراسل:\nففلت\nالالعاد:\nفى ملف\nفي هذا الق!م أن ايتعمل\nخى\nالأف!ر وتجدها(،)1\nنموذج\nد.جاسم\nفي ثجمر\nسلطن\nالالطد\nنتمكن من تحويل اف!رنا في مواجهة ملف\nإلى واقع فعلي.\nبحب\nهذا ابموذج ناك\nأ)\nالمظعات\nمجال\nالعلمية\nواطروحاته\nالالطد\nالتجريبي او المسعوى\nللخوض\nنوعئا\nدراسة\nترجمة\nالأعمال\nوالتعيظت\nايى\nوريت!ثارد\nسويبرج\nيوتير!خ\nا\nلما\nع\nبالبحث\nوالدرايعة\nالعميقين سواء\nالفلسفي\nوباخين\nأيدكلط خبراء مخصين\nثحير\n!\nهو\nالعلمي\nمؤهلين\nتأيلأ\nمؤصلة.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "هذا المإك:\nالالطد\nللا!\nعلى\nالمشوى\nعلى\nعلى\nهذه\nالمراكز\nالبحئية\nتاول\nفي ه!ه القغايا، واخراج نتائج بنية على دراسات عمقة\nواهم موضوعات\nالقعلق\nالواء،\nالجديد\nالفربية التي ترد على\nتبر\nعن\nوتجدما\nبر\nع\nا،\nللا\nالإلحاد واطروحلاله مع\nمؤلظت\nألفين بلاتيجا\n/\n+\nنشرها،\nوجون لينوكس.\nد حا-ع\nواهم رموزه.\nإثرانها بالحواثي\nرؤيتا الدينية ثم\nوويم ديبسكي\nالأف!ر\nفي\nالغرب\nوأطروحلاله\nططن\n5لما\nد\nلأ.\nاف!ر\nوالثرعة\nالقيلة،\nوهو\nبمراكز\nالأبحاث\nومهمة\nوالدراسات\nثلاث مجالات\nالفكرية\nللعمل فى هذا الملف:\nسلملا\nمثل",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 2,
+    "at": "2026-12-14"
+   }
   }
  },
  "books_stats": {
-  "pages": 466,
+  "pages": 468,
   "chunks_agree": 596,
-  "chunks": 1540
+  "chunks": 1544
  }
 }
