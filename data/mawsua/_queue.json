@@ -6,24 +6,19 @@
    "n": 1
   },
   {
-   "k": "dawa",
-   "do": "build",
-   "n": 3
-  },
-  {
    "k": "lugha",
    "do": "build",
-   "n": 20
+   "n": 11
   },
   {
    "k": "tarikh",
    "do": "build",
-   "n": 19
+   "n": 1
   },
   {
    "k": "adab",
    "do": "build",
-   "n": 14
+   "n": 1
   },
   {
    "k": "tarbiya",
@@ -38,7 +33,7 @@
   {
    "k": "siyasa",
    "do": "build",
-   "n": 8
+   "n": 7
   },
   {
    "k": "tazkiya",
@@ -363,66 +358,6 @@
     "pc64ccc07",
     "tfqab1fs",
     "tfqab2fs"
-   ],
-   "grow": "2026-12-04"
-  },
-  {
-   "k": "lugha",
-   "do": "build",
-   "n": 25,
-   "ids": [
-    "lugha-2-3-1",
-    "lugha-1-1-2",
-    "lugha-2-1-1",
-    "lugha-2-1-2",
-    "lugha-2-1-3",
-    "lugha-2-2-3",
-    "lugha-2-2-2",
-    "lugha-2-3-3",
-    "lugha-2-4-1",
-    "lugha-3-1-1",
-    "lugha-3-1-3",
-    "lugha-3-2-2",
-    "lugha-3-2-3",
-    "lugha-4-1-1",
-    "lugha-4-1-3",
-    "lugha-4-2-1",
-    "lugha-4-2-2",
-    "lugha-4-2-3",
-    "lugha-4-3-1",
-    "lugha-4-3-2",
-    "lugha-4-3-3",
-    "lugha-5-1-1",
-    "lugha-5-1-2",
-    "lugha-5-3-1",
-    "lugha-6-1-1"
-   ],
-   "boost": [
-    "mulha",
-    "p8f81a716",
-    "tio10018-v01",
-    "tio10018-v02",
-    "tio10281-v01",
-    "tio10281-v03",
-    "tio10281-v04",
-    "tio10545-v01",
-    "tio10641-v01",
-    "tio10641-v02",
-    "tio10641-v03",
-    "tio10641-v04",
-    "tio11151-v01",
-    "tio11151-v02",
-    "tio11539-v01",
-    "tio11539-v02",
-    "tio11539-v03",
-    "tio11742-v01",
-    "tio122234-v01",
-    "tio12732-v04",
-    "tio12732-v05",
-    "tio18115-v01",
-    "tio6936-v01",
-    "tio6975-v02",
-    "tio9985-v01"
    ],
    "grow": "2026-12-04"
   },
@@ -761,109 +696,6 @@
     "tio26183-v03",
     "tio489-v01",
     "tio6738-v01"
-   ],
-   "grow": "2026-12-04"
-  },
-  {
-   "k": "aqeeda",
-   "do": "build",
-   "n": 27,
-   "ids": [
-    "aqeeda-1-2-5",
-    "aqeeda-1-2-6",
-    "aqeeda-1-2-13",
-    "aqeeda-6-1-5",
-    "aqeeda-1-1-11",
-    "aqeeda-1-1-12",
-    "aqeeda-1-1-14",
-    "aqeeda-1-2-9",
-    "aqeeda-1-2-10",
-    "aqeeda-1-2-11",
-    "aqeeda-1-2-12",
-    "aqeeda-1-2-15",
-    "aqeeda-2-3-4",
-    "aqeeda-3-3-6",
-    "aqeeda-3-3-8",
-    "aqeeda-3-2-2",
-    "aqeeda-3-2-3",
-    "aqeeda-5-1-2",
-    "aqeeda-6-1-6",
-    "aqeeda-5-2-2",
-    "aqeeda-6-1-3",
-    "aqeeda-6-2-1",
-    "aqeeda-8-2-3",
-    "aqeeda-6-2-3",
-    "aqeeda-6-2-4",
-    "aqeeda-1-1-15",
-    "aqeeda-1-1-16"
-   ],
-   "boost": [
-    "nawawiburhami-v01",
-    "nawawiburhami-v02",
-    "nawawiburhami-v03",
-    "nawawiburhami-v04",
-    "nawawiburhami-v05",
-    "nawawiburhami-v06",
-    "nawawiburhami-v07",
-    "nawawiburhami-v09",
-    "nawawiburhami-v10",
-    "nawawiburhami-v11",
-    "nawawiburhami-v12",
-    "nawawiburhami-v13",
-    "nawawiburhami-v14",
-    "nawawiburhami-v15",
-    "nawawiburhami-v16"
-   ],
-   "grow": "2026-12-04"
-  },
-  {
-   "k": "fiqh",
-   "do": "build",
-   "n": 28,
-   "ids": [
-    "fiqh-1-1-7",
-    "fiqh-1-1-2",
-    "fiqh-1-2-3",
-    "fiqh-2-2-6",
-    "fiqh-2-1-1",
-    "fiqh-2-1-2",
-    "fiqh-2-2-1",
-    "fiqh-2-2-2",
-    "fiqh-2-2-3",
-    "fiqh-2-2-5",
-    "fiqh-3-1-2",
-    "fiqh-3-2-2",
-    "fiqh-4-1-1",
-    "fiqh-5-2-1",
-    "fiqh-6-1-2",
-    "fiqh-6-1-3",
-    "fiqh-6-2-1",
-    "fiqh-7-2-1",
-    "fiqh-8-1-2",
-    "fiqh-9-1-1",
-    "fiqh-9-2-1",
-    "fiqh-9-2-2",
-    "fiqh-k1-1-3",
-    "fiqh-k1-1-4",
-    "fiqh-1-1-8",
-    "fiqh-11-4-6",
-    "fiqh-2-2-8",
-    "fiqh-1-1-9"
-   ],
-   "boost": [
-    "nawawiburhami-v01",
-    "nawawiburhami-v02",
-    "nawawiburhami-v03",
-    "nawawiburhami-v04",
-    "nawawiburhami-v05",
-    "nawawiburhami-v06",
-    "nawawiburhami-v07",
-    "nawawiburhami-v08",
-    "nawawiburhami-v09",
-    "nawawiburhami-v10",
-    "nawawiburhami-v11",
-    "nawawiburhami-v12",
-    "nawawiburhami-v14"
    ],
    "grow": "2026-12-04"
   },
@@ -1687,6 +1519,297 @@
    "k": "fikr",
    "do": "build",
    "n": 40
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 13,
+   "ids": [
+    "aqeeda-3-1-1",
+    "aqeeda-3-1-2",
+    "aqeeda-k3-3-3",
+    "aqeeda-k5-3-1",
+    "aqeeda-k6-3-3",
+    "aqeeda-k11-3-2",
+    "aqeeda-k11-4-1",
+    "aqeeda-k13-1-2",
+    "aqeeda-k14-1-1",
+    "aqeeda-1-1-18",
+    "aqeeda-1-1-19",
+    "aqeeda-14-1-4",
+    "aqeeda-15-2-4"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "fiqh",
+   "do": "build",
+   "n": 31,
+   "ids": [
+    "fiqh-1-2-3",
+    "fiqh-6-2-3",
+    "fiqh-11-4-6",
+    "fiqh-7-2-3",
+    "fiqh-k1-1-3",
+    "fiqh-k1-1-4",
+    "fiqh-k1-3-3",
+    "fiqh-k1-3-5",
+    "fiqh-k1-3-6",
+    "fiqh-k1-4-1",
+    "fiqh-k1-4-3",
+    "fiqh-k1-5-2",
+    "fiqh-k1-5-3",
+    "fiqh-k1-5-4",
+    "fiqh-k1-6-5",
+    "fiqh-k1-6-7",
+    "fiqh-k1-6-8",
+    "fiqh-k1-6-10",
+    "fiqh-k1-6-11",
+    "fiqh-k1-6-12",
+    "fiqh-k1-6-13",
+    "fiqh-k1-7-1",
+    "fiqh-k1-7-6",
+    "fiqh-k1-8-3",
+    "fiqh-k1-8-4",
+    "fiqh-1-1-11",
+    "fiqh-1-1-12",
+    "fiqh-1-1-13",
+    "fiqh-1-6-16",
+    "fiqh-1-8-5",
+    "fiqh-1-10-8"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "tafsir",
+   "do": "build",
+   "n": 5,
+   "ids": [
+    "tafsir-1-1-1",
+    "tafsir-2-2-3",
+    "tafsir-8-1-2",
+    "tafsir-4-2-2",
+    "tafsir-k1-3-4"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "quran",
+   "do": "build",
+   "n": 2,
+   "ids": [
+    "quran-5-1-2",
+    "quran-k9-2-1"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "fikr",
+   "do": "build",
+   "n": 7,
+   "ids": [
+    "fikr-8-1-3",
+    "fikr-k3-2-4",
+    "fikr-k6-2-2",
+    "fikr-k13-2-2",
+    "fikr-1-1-13",
+    "fikr-1-2-6",
+    "fikr-14-2-5"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "dawa",
+   "do": "build",
+   "n": 11,
+   "ids": [
+    "dawa-3-3-6",
+    "dawa-3-3-9",
+    "dawa-2-1-3",
+    "dawa-6-2-1",
+    "dawa-k3-3-4",
+    "dawa-k8-3-1",
+    "dawa-2-2-8",
+    "dawa-4-1-4",
+    "dawa-6-1-6",
+    "dawa-11-1-5",
+    "dawa-2-2-9"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "lugha",
+   "do": "build",
+   "n": 7,
+   "ids": [
+    "lugha-1-2-5",
+    "lugha-10-2-6",
+    "lugha-11-1-4",
+    "lugha-1-1-7",
+    "lugha-1-1-8",
+    "lugha-10-1-8",
+    "lugha-14-2-5"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "tarikh",
+   "do": "build",
+   "n": 7,
+   "ids": [
+    "tarikh-7-2-1",
+    "tarikh-7-2-2",
+    "tarikh-k5-2-2",
+    "tarikh-k14-3-1",
+    "tarikh-1-1-14",
+    "tarikh-5-1-4",
+    "tarikh-15-1-5"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "adab",
+   "do": "build",
+   "n": 18,
+   "ids": [
+    "adab-3-1-1",
+    "adab-2-1-1",
+    "adab-2-1-2",
+    "adab-2-2-2",
+    "adab-2-2-8",
+    "adab-3-1-3",
+    "adab-3-2-1",
+    "adab-4-1-3",
+    "adab-k1-3-2",
+    "adab-k1-3-3",
+    "adab-k3-1-4",
+    "adab-k3-3-2",
+    "adab-k4-2-2",
+    "adab-k4-2-3",
+    "adab-k4-2-4",
+    "adab-k6-2-1",
+    "adab-k7-2-3",
+    "adab-k11-1-1"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "tarbiya",
+   "do": "build",
+   "n": 7,
+   "ids": [
+    "tarbiya-2-2-9",
+    "tarbiya-2-3-5",
+    "tarbiya-4-3-3",
+    "tarbiya-k3-1-2",
+    "tarbiya-k3-1-3",
+    "tarbiya-k3-2-1",
+    "tarbiya-k10-1-2"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "tazkiya",
+   "do": "build",
+   "n": 26,
+   "ids": [
+    "tazkiya-7-1-5",
+    "tazkiya-2-3-2",
+    "tazkiya-3-1-1",
+    "tazkiya-3-2-1",
+    "tazkiya-4-4-3",
+    "tazkiya-5-1-1",
+    "tazkiya-5-2-1",
+    "tazkiya-6-2-2",
+    "tazkiya-6-3-2",
+    "tazkiya-6-4-1",
+    "tazkiya-6-4-3",
+    "tazkiya-7-1-1",
+    "tazkiya-7-2-1",
+    "tazkiya-7-2-4",
+    "tazkiya-7-4-3",
+    "tazkiya-8-1-2",
+    "tazkiya-9-1-1",
+    "tazkiya-9-1-2",
+    "tazkiya-9-2-1",
+    "tazkiya-10-1-1",
+    "tazkiya-10-1-2",
+    "tazkiya-10-3-2",
+    "tazkiya-11-1-3",
+    "tazkiya-11-2-2",
+    "tazkiya-11-2-3",
+    "tazkiya-2-2-4"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "usra",
+   "do": "build",
+   "n": 7,
+   "ids": [
+    "usra-2-3-1",
+    "usra-4-3-1",
+    "usra-5-2-2",
+    "usra-6-1-1",
+    "usra-6-1-2",
+    "usra-k6-1-2",
+    "usra-k8-1-5"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
+  },
+  {
+   "k": "siyasa",
+   "do": "build",
+   "n": 7,
+   "ids": [
+    "siyasa-2-3-3",
+    "siyasa-k10-2-3",
+    "siyasa-1-1-7",
+    "siyasa-12-1-4",
+    "siyasa-12-2-4",
+    "siyasa-14-1-5",
+    "siyasa-14-2-4"
+   ],
+   "boost": [
+    "p69369cf8"
+   ],
+   "grow": "2026-12-15"
   }
  ]
 }
