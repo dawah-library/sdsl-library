@@ -73,7 +73,8 @@
        "from": "nawawiburhami-v03",
        "e": 1,
        "ok": 0,
-       "v": 3
+       "v": 3,
+       "rev": 1
       },
       {
        "id": "lugha-1-1-6",
@@ -88,7 +89,8 @@
        "from": "nawawiburhami-v04",
        "e": 1,
        "ok": 0,
-       "v": 3
+       "v": 3,
+       "rev": 1
       }
      ]
     },
