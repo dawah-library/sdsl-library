@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15 13:05",
+ "at": "2026-12-15 13:20",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -3704,6 +3704,25 @@
   "amalyawm": {
    "t": "عمل اليوم والليلة",
    "err": "max() iterable argument is empty"
+  },
+  "saydkhatir": {
+   "t": "صيد الخاطر",
+   "err": "max() iterable argument is empty"
+  },
+  "mukhtasarminhaj": {
+   "t": "مختصر منهاج القاصدين",
+   "textPages": 400,
+   "pdfPages": 416,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.844,
+   "shift": 8,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→8"
+   ]
   }
  }
 }
