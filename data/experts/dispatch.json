@@ -390,6 +390,7 @@
   "ilalahmadabdullah-v02",
   "ilalahmadabdullah-v03",
   "ilalahmadmarrudhi-v01",
+  "ilalbukhariibnmubarrad-v01",
   "ilaldaraqutni-v01",
   "ilaldaraqutni-v02",
   "ilaldaraqutni-v03",
@@ -527,6 +528,7 @@
   "jamikamil-v10",
   "jamikamil-v11",
   "jamikamil-v12",
+  "jamitahsil-v01",
   "jamiulum",
   "jamiusul-v00",
   "jamiusul-v01",
@@ -2067,6 +2069,54 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "jamitahsil-v01",
+   "t": "جامع التحصيل في أحكام المراسيل — ج 1",
+   "col": "turath",
+   "added": "2026-12-15",
+   "at": "2026-12-15",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "ilalbukhariibnmubarrad-v01",
+   "t": "العلل الواقعة في كتاب الجامع الصحيح للبخاري — ج 1",
+   "col": "turath",
+   "added": "2026-12-15",
+   "at": "2026-12-15",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 10.0
+    },
+    {
+     "id": "faqih",
+     "s": 6
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    },
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "ilalfallas-v01",
    "t": "علل الحديث للفلاس — ج 1",
