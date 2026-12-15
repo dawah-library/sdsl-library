@@ -4,93 +4,16 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261214",
-  "ok": 723,
-  "rej": 28,
-  "rej_pct": 4,
-  "models": [
-   {
-    "n": "gemini-flash-lite-latest",
-    "ok": 525,
-    "rej": 4
-   },
-   {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 111,
-    "rej": 0
-   },
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 24,
-    "rej": 5
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 23,
-    "rej": 4
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 17,
-    "rej": 4
-   },
-   {
-    "n": "gemini-3.5-flash-lite",
-    "ok": 14,
-    "rej": 4
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 4,
-    "rej": 3
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 3,
-    "rej": 2
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 2,
-    "rej": 2
-   }
-  ],
-  "jobs": [
-   {
-    "n": "الموسوعات العلمية المتخصصة",
-    "ok": 339,
-    "rej": 2
-   },
-   {
-    "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 257,
-    "rej": 21
-   },
-   {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 64,
-    "rej": 2
-   },
-   {
-    "n": "بطاقات التعريف بالكتب",
-    "ok": 39,
-    "rej": 0
-   },
-   {
-    "n": "رحلة شرح السنة",
-    "ok": 20,
-    "rej": 3
-   },
-   {
-    "n": "شبهات وردود — استخراج الشبهات من مكتبة الدعوة وجمع الردود من كل المحتوى",
-    "ok": 4,
-    "rej": 0
-   }
-  ]
+  "day": "20261215",
+  "ok": 0,
+  "rej": 0,
+  "rej_pct": 0,
+  "models": [],
+  "jobs": []
  },
  "tts": {},
  "models": [],
- "at": "2026-12-14T07:27Z",
+ "at": "2026-12-15T01:25Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -118,157 +41,157 @@
   },
   {
    "name": "GEMINI_API_KEY_5",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_7",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_8",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_9",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_10",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_11",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_12",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_13",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_15",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_21",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_22",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_23",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_24",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_25",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_26",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_27",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_30",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_31",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_32",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
@@ -280,43 +203,43 @@
   },
   {
    "name": "GEMINI_API_KEY_34",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_35",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_36",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_37",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_38",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_39",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_40",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   }
