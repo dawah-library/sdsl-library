@@ -5,15 +5,82 @@
  },
  "quota": {
   "day": "20261215",
-  "ok": 0,
-  "rej": 0,
-  "rej_pct": 0,
-  "models": [],
-  "jobs": []
+  "ok": 920,
+  "rej": 58,
+  "rej_pct": 6,
+  "models": [
+   {
+    "n": "gemini-flash-lite-latest",
+    "ok": 654,
+    "rej": 2
+   },
+   {
+    "n": "gemini-3.1-flash-lite",
+    "ok": 100,
+    "rej": 0
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 64,
+    "rej": 11
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 42,
+    "rej": 16
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 31,
+    "rej": 6
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 22,
+    "rej": 15
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 4,
+    "rej": 3
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 0,
+    "rej": 4
+   },
+   {
+    "n": "gemini-3.5-flash-lite",
+    "ok": 3,
+    "rej": 1
+   }
+  ],
+  "jobs": [
+   {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 419,
+    "rej": 2
+   },
+   {
+    "n": "تمييز المتن من الشرح في كتب الشروح",
+    "ok": 347,
+    "rej": 19
+   },
+   {
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 99,
+    "rej": 19
+   },
+   {
+    "n": "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين",
+    "ok": 55,
+    "rej": 18
+   }
+  ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-15T01:25Z",
+ "at": "2026-12-15T13:04Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -113,7 +180,7 @@
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ",
    "project": "p16"
   },
@@ -244,7 +311,7 @@
    "project": "p30"
   }
  ],
- "working": 37,
+ "working": 36,
  "untested_budget": 0,
  "projects": 6
 }
