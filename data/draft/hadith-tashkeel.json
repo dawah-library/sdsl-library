@@ -9347,28 +9347,428 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-14"
+  },
+  "bulugh-946": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-947": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-948": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-949": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-950": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-951": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-952": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-953": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-954": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-955": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-956": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-957": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-958": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-959": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-960": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-961": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-962": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-963": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-964": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-965": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-966": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-968": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-969": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-970": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-971": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-972": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-973": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-974": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-975": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-976": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-977": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-978": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-979": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-980": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-981": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-982": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-983": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-984": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-985": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-986": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 685
+  "fail": 725
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
-  "groq|qwen/qwen3.8-27b|200": 4,
+  "groq|qwen/qwen3.8-27b|200": 3,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
   "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 90,
-  "groq|openai/gpt-oss-120b|200": 7,
+  "groq|openai/gpt-oss-120b|200": 10,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 87,
-  "groq|qwen/qwen3.8-27b|429": 3,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 87,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 86,
-  "groq|qwen/qwen3.8-27b|skipped": 84,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 88,
+  "groq|qwen/qwen3.8-27b|429": 2,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 88,
+  "groq|qwen/qwen3.8-27b|skipped": 86,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 87,
   "groq|openai/gpt-oss-120b|429": 1,
-  "groq|openai/gpt-oss-120b|skipped": 80
+  "groq|openai/gpt-oss-120b|skipped": 78
  },
  "books": {
   "p6c9b38fc": {
@@ -29455,7 +29855,7 @@
     ],
     "agree": 0,
     "of": 2,
-    "at": "2026-12-14"
+    "at": "2026-12-15"
    },
    "133": {
     "chunks": [
@@ -29486,11 +29886,64 @@
     "of": 2,
     "at": "2026-12-14"
    }
+  },
+  "p88e55c72": {
+   "46": {
+    "chunks": [
+     {
+      "status": "fail",
+      "why": "pass1",
+      "draft": null,
+      "alt": null,
+      "src": "(٢) لم يكن غرض قوات الأمن القتل، ولكن كان غرضها الفض، والدليل على ذلك أنها ناشدت المعتصمين مغادرة الميدان من خلال الممر الآمن، وبالفعل خرج معظم من كان بالميدان عبر هذا الممر الآمن، وعادوا إلى محافظاتهم، بل خرج كثيرٌ من القادة والرموز والشباب المنتمين للجماعة(١).",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "fail",
+      "why": "pass1",
+      "draft": null,
+      "alt": null,
+      "src": "(٣) كما كان للمنصة الدورُ الأبرز في تثوير المعتصمين طوال ٥٠ يومًا من عمر الاعتصام، كان لها أيضًا دورٌ مباشرٌ في الإبقاء على مجموعة من المعتصمين لكي يواجهوا الموت بصدور عارية؛ فقد كانت المنصة تقرع أسماعهم بالآيات التي تحث على الثبات أمام الكفار، مثل قوله تعالى: ﴿ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ إِذَا لَقِيتُمُ ٱلَّذِينَ كَفَرُواْ زَحۡفٗا فَلَا تُوَلُّوهُمُ ٱلۡأَدۡبَارَ ﴿١٥﴾ وَمَن يُوَلِّهِمۡ يَوۡمَئِذٖ دُبُرَهُۥٓ إِلَّا مُتَحَرِّفٗا لِّقِتَالٍ أَوۡ مُتَحَيِّزًا إِلَىٰ فِئَةٖ فَقَدۡ بَآءَ بِغَضَبٖ مِّنَ ٱللَّهِ وَمَأۡوَىٰهُ جَهَنَّمُۖ وَبِئۡسَ ٱلۡمَصِيرُ ﴾ (الأنفال)، وغيرها من الآيات التي تحث على الصبر والثبات وفضل الشهادة.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "ورغم أن هؤلاء قد شاهدوا الموت بأعينهم، وكان يمكنهم الخروج وترك الميدان؛ إلا أن المنصة جرَّتهم على المواجهة، وحبَّبت إليهم الشهادة، ولو لم تكن هذه المنصة متواجدة؛ لخرج كل أو أغلب مَن بالاعتصام، ولما وقع قتْلٌ مِن الأساس!\n(٤) هل التزم الإخوان وشبابهم بتعليمات المنصة الآمرة لهم بالبقاء أم بتعليمات قادة الجماعة بالمغادرة وترك الميدان؟\n## الحقيقة:\nأن كل مَن له صلة تنظيمية بالجماعة أتت له الأوامر بالخروج من الميدان ومغادرته إلى أقرب مكانٍ آمن، ولم يتبقَّ إلا المغرَّر بهم مِن شباب التيار الإسلامي، وكذلك مِن المكلَّفين من جانب الجماعة بالبقاء من أجل المواجهة الخشنة(٢).\n______",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "(١) خروج حسن نجل خيرت الشاطر من اعتصام رابعة العدوية:\nhttps: //www. youtube. com/watch؟v=Jco_ouieM8I\n(٢) بالفيديو: مؤيدو الإخوان يغادرون ميدان رابعة في حماية قوات الأمن:\nhttps: //www. youtube. com/watch؟v=_FcyEqdfWo4",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 4,
+    "at": "2026-12-15"
+   }
   }
  },
  "books_stats": {
-  "pages": 468,
+  "pages": 469,
   "chunks_agree": 596,
-  "chunks": 1544
+  "chunks": 1548
  }
 }
