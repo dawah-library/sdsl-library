@@ -9747,28 +9747,429 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-15"
+  },
+  "bulugh-987": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-988": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-989": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-990": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-991": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-992": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-993": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-994": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-995": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-996": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-997": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-998": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-999": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1000": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1001": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1002": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1003": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1004": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1005": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1006": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1007": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1008": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1009": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1010": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1011": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1012": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1013": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1015": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1016": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1017": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1018": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1019": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1020": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1021": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1022": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1023": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1024": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1025": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1026": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
+  },
+  "bulugh-1027": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-15"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 725
+  "fail": 765
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
-  "groq|qwen/qwen3.8-27b|200": 3,
+  "groq|qwen/qwen3.8-27b|200": 5,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
   "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 90,
   "groq|openai/gpt-oss-120b|200": 10,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 88,
-  "groq|qwen/qwen3.8-27b|429": 2,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 88,
-  "groq|qwen/qwen3.8-27b|skipped": 86,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 87,
-  "groq|openai/gpt-oss-120b|429": 1,
-  "groq|openai/gpt-oss-120b|skipped": 78
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 86,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 86,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
+  "groq|qwen/qwen3.8-27b|429": 1,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 85,
+  "groq|qwen/qwen3.8-27b|skipped": 84,
+  "groq|openai/gpt-oss-120b|429": 3,
+  "groq|openai/gpt-oss-120b|skipped": 74
  },
  "books": {
   "p6c9b38fc": {
@@ -29891,9 +30292,9 @@
    "46": {
     "chunks": [
      {
-      "status": "fail",
-      "why": "pass1",
-      "draft": null,
+      "status": "flag",
+      "why": "no-independent-pass2",
+      "draft": "(٢) لَمْ يَكُنْ غَرَضُ قُوَّاتِ الأَمْنِ القَتْلَ، وَلَكِنْ كَانَ غَرَضُهَا الفَضَّ، وَالدَّلِيلُ عَلَى ذَلِكَ أَنَّهَا نَاشَدَتِ المُعْتَصِمِينَ مُغَادِرَةَ المَيْدَانِ مِنْ خِلَالِ المَمَرِّ الآمِنِ، وَبِالفِعْلِ خَرَجَ مُعْظَمُ مَنْ كَانَ بِالمَيْدَانِ عَبْرَ هَذَا المَمَرِّ الآمِنِ، وَعَادُوا إِلَى مَحَافِظَاتِهِمْ، بَلْ خَرَجَ كَثِيرٌ مِنَ القَادَةِ وَالرُّمُوزِ وَالشَّبَابِ المُنْتَمِينَ لِلْجَمَاعَةِ(١).",
       "alt": null,
       "src": "(٢) لم يكن غرض قوات الأمن القتل، ولكن كان غرضها الفض، والدليل على ذلك أنها ناشدت المعتصمين مغادرة الميدان من خلال الممر الآمن، وبالفعل خرج معظم من كان بالميدان عبر هذا الممر الآمن، وعادوا إلى محافظاتهم، بل خرج كثيرٌ من القادة والرموز والشباب المنتمين للجماعة(١).",
       "m": [
@@ -29902,8 +30303,8 @@
       ]
      },
      {
-      "status": "fail",
-      "why": "pass1",
+      "status": "flag",
+      "why": "letters-changed-pass1",
       "draft": null,
       "alt": null,
       "src": "(٣) كما كان للمنصة الدورُ الأبرز في تثوير المعتصمين طوال ٥٠ يومًا من عمر الاعتصام، كان لها أيضًا دورٌ مباشرٌ في الإبقاء على مجموعة من المعتصمين لكي يواجهوا الموت بصدور عارية؛ فقد كانت المنصة تقرع أسماعهم بالآيات التي تحث على الثبات أمام الكفار، مثل قوله تعالى: ﴿ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ إِذَا لَقِيتُمُ ٱلَّذِينَ كَفَرُواْ زَحۡفٗا فَلَا تُوَلُّوهُمُ ٱلۡأَدۡبَارَ ﴿١٥﴾ وَمَن يُوَلِّهِمۡ يَوۡمَئِذٖ دُبُرَهُۥٓ إِلَّا مُتَحَرِّفٗا لِّقِتَالٍ أَوۡ مُتَحَيِّزًا إِلَىٰ فِئَةٖ فَقَدۡ بَآءَ بِغَضَبٖ مِّنَ ٱللَّهِ وَمَأۡوَىٰهُ جَهَنَّمُۖ وَبِئۡسَ ٱلۡمَصِيرُ ﴾ (الأنفال)، وغيرها من الآيات التي تحث على الصبر والثبات وفضل الشهادة.",
