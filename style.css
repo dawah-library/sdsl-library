@@ -3169,3 +3169,14 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 .hisnad button.rawi:hover,.hisnad button.rawi:focus-visible{color:var(--ac);outline:none;border-bottom-style:solid}
 .rjc{border-bottom:1px solid var(--line);padding:.4em 0}.rjc h4{margin:.2em 0;color:var(--ac)}.rjc p{margin:.3em 0;line-height:1.8}
 .rjo summary{cursor:pointer;margin:.6em 0;color:var(--ac)}.rjn{font-size:.85em;margin-top:.8em}
+
+/* التسميع الذاتي فقط (١٦ ديسمبر، مفصول عن تعديلات لوحة الميكروفون): اللوحة لا تحجب الصفحة، وتصغير بزر، وإخفاء الكلمات مع بقاء رقم الآية للضغط */
+.srpanel .tsmh button{min-width:36px;min-height:36px}
+.srpanel.min .srbody{display:none}
+.srrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.srrow select{min-height:36px}
+.sr-on .srh{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ac) 14%,transparent) 0 70%,transparent 70% 100%);border-radius:4px}
+.sr-on .srn{cursor:pointer;outline:2px dashed color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:2px;border-radius:50%}
+.sr-on .qe,.sr-on .mno{cursor:pointer}
+html.tsm-dock body{height:calc(100dvh - var(--tsm-h,0px));overflow-y:auto;padding-bottom:0!important}
+html.tsm-dock .srpanel{bottom:0;inset-inline:0;max-width:none;margin:0;border-radius:16px 16px 0 0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.sr-on .qe,.sr-on .mno{position:relative}.sr-on .qe::after,.sr-on .mno::after{content:"";position:absolute;inset:-12px;min-width:44px;min-height:44px}
