@@ -3179,3 +3179,9 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 .sr-on .qe,.sr-on .mno{cursor:pointer}
 @media (max-width:640px){.tsmpanel{bottom:8px;padding:8px 10px}.tsmpanel .tsmb{gap:6px;flex-wrap:wrap}}
 .tsmpanel.compact [data-act=tsm-back],.tsmpanel.compact [data-act=tsm-reset],.tsmpanel.compact [data-act=tsm-peek],.tsmpanel.compact .tsmtype{display:none}
+
+/* لوحات التسميع مثبتة في أسفل الشاشة بمساحة محجوزة فعلًا: ينكمش مجال التمرير فوقها فلا تُرسم على المصحف */
+html.tsm-dock body{height:calc(100dvh - var(--tsm-h,0px));overflow-y:auto;padding-bottom:0!important}
+html.tsm-dock .tsmpanel{bottom:0;inset-inline:0;max-width:none;margin:0;border-radius:16px 16px 0 0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.tsmnote{font-size:.85em;margin:4px 0}.tsmnote summary{cursor:pointer;opacity:.85}.tsmnote p{margin:6px 0 0;line-height:1.7}
+.sr-on .qe,.sr-on .mno{position:relative}.sr-on .qe::after,.sr-on .mno::after{content:"";position:absolute;inset:-12px;min-width:44px;min-height:44px;transform:translate(0,0)}
