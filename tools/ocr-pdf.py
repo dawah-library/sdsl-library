@@ -1137,6 +1137,10 @@ def plan():
                 except Exception: nbad[b["id"]] = 0
             # كل كتاب محوَّل يُدقَّق تلقائيًا دون انتظار طلب الإدارة (طلب المدير ٦ نوفمبر)؛ والطلب المباشر يقدّمه في الترتيب
             need = [b for b in cat["books"] if b.get("ocr") and (b.get("unrev") or b.get("lite") or b.get("unc") or nbad.get(b["id"]) or b["id"] in req) and (b.get("img") == "r2" or os.path.exists(os.path.join(ROOT, b.get("pdfLocal") or "pdf/%s.pdf" % b["id"])))]
+            skip_p = os.path.join(DATA, "review-skip.json")
+            if os.path.exists(skip_p):  # كتب موقوفة بقرار إداري (مثل من أعلام السلف: لا محاولة إلا بلقطة معتمدة مؤرخة)
+                skip = set((json.load(open(skip_p, encoding="utf-8")) or {}).get("items") or [])
+                if skip: need = [b for b in need if b["id"] not in skip]
             # الإنجاز أولًا: الأقرب إلى الاكتمال يُتم قبل غيره ليتأهل للنشر المدقق والتسجيل الصوتي، بدل توزيع الحصة على كل الكتب فلا يكتمل منها شيء
             rem = lambda b: (b.get("unrev") or 0) + (b.get("lite") or 0) + (b.get("unc") or 0) + nbad.get(b["id"], 0)
             need.sort(key=lambda b: (reql.index(b["id"]) if b["id"] in req else len(reql), 0 if b.get("unc") else 1, 0 if (b.get("col") or "dawah") == "dawah" or b.get("upl") else 1, rem(b)))  # الكتب التي فيها مواضع شك أولًا
