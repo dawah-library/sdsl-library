@@ -10155,21 +10155,18 @@
   "fail": 765
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
-  "groq|qwen/qwen3.8-27b|200": 5,
+  "cf|@cf/google/gemma-4-26b-a4b-it|429": 1,
+  "groq|qwen/qwen3.8-27b|200": 2,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 90,
-  "groq|openai/gpt-oss-120b|200": 10,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 9,
+  "groq|openai/gpt-oss-120b|200": 8,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 86,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 86,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 7,
   "groq|qwen/qwen3.8-27b|429": 1,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 85,
-  "groq|qwen/qwen3.8-27b|skipped": 84,
-  "groq|openai/gpt-oss-120b|429": 3,
-  "groq|openai/gpt-oss-120b|skipped": 74
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 7,
+  "groq|qwen/qwen3.8-27b|skipped": 6,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 6
  },
  "books": {
   "p6c9b38fc": {
