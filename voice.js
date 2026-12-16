@@ -154,14 +154,15 @@ const TASMEE = (() => {
         setTimeout(rec, 250 + S.fast * 350); } }); }
   document.addEventListener("visibilitychange", () => { if (document.hidden && S && S.h) { S.auto = false; clearInterval(S.wd); S.h.stop(); micOff(); } });
   /* لوحة التسميع لا تحجب الصفحة: تُضاف مساحة سفلية بقدر ارتفاعها لتبقى آخر الصفحة قابلة للوصول بالتمرير */
-  function padSync() { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"); document.body.style.paddingBottom = p ? (p.offsetHeight + 28) + "px" : ""; }
-  new MutationObserver(() => { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"); if (!p && document.body.style.paddingBottom) document.body.style.paddingBottom = ""; }).observe(document.body, { childList: true });
+  function padSync() { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"), d = document.documentElement; if (p) { d.style.setProperty("--tsm-h", p.offsetHeight + "px"); d.classList.add("tsm-dock"); } else { d.style.removeProperty("--tsm-h"); d.classList.remove("tsm-dock"); } }
+  new MutationObserver(() => { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"); if (!p && document.documentElement.classList.contains("tsm-dock")) padSync(); }).observe(document.body, { childList: true });
   function panel() { document.getElementById("tsmpanel") && document.getElementById("tsmpanel").remove();
     document.body.insertAdjacentHTML("beforeend", `<div id="tsmpanel" class="tsmpanel${innerWidth <= 480 ? " compact" : ""}" role="region" aria-label="وضع التسميع"><div class="tsmh"><b>🎙 التسميع: ${esc(S.title || "")}</b><button data-act="tsm-more" aria-label="خيارات أكثر" title="خيارات أكثر">⋯</button><button data-act="tsm-min" aria-label="تصغير اللوحة" title="تصغير/تكبير">▾</button><button data-act="tsm-x" aria-label="إنهاء">✕</button></div>
       <div id="tsmp" class="tsmp"><b>٠٪</b><em><i></i></em><span></span></div><p id="tsmm" class="tsmm" aria-live="polite">${VOICE.ok ? "اضغط «ابدأ التسميع» واقرأ من حفظك؛ تظهر الكلمة بعد قراءتها صحيحة." : "المتصفح لا يدعم التعرف على الصوت؛ اكتب ما تحفظه في الخانة."}</p>
+      ${VOICE.ok ? `<details class="tsmnote" id="tsmnote"><summary>ℹ️ قد يُعالَج صوتك عبر خدمة تعرف خارجية بحسب متصفحك</summary><p>عند «ابدأ التسميع» قد يرسل متصفحك صوتك إلى خدمة التعرف الخاصة به (جوجل في Chrome، أبل في Safari). وإن لم يدعم متصفحك ذلك سجّل المتصفح صوتك وأرسلته المكتبة إلى مزوّد تفريغ خارجي. لا تحفظ المكتبة تسجيلك. التسميع الذاتي وخانة الكتابة لا يستعملان الصوت ولا يطلبان إذن الميكروفون.</p></details>` : ""}
       <div class="tsmb">${VOICE.ok ? `<button class="btn p s" id="tsmmic" data-act="tsm-mic">🎤 ابدأ التسميع</button>` : ""}<button class="btn s" data-act="tsm-skip" title="تجاوز الكلمة الحالية وتعليمها فائتة">⏭ تخطَّ</button><button class="btn s" data-act="tsm-hint" title="إظهار الكلمة التالية">💡 تلميح</button><button class="btn s" data-act="tsm-back" title="إعادة الكلمات الأخيرة">↶ أعد موضع الخطأ</button><button class="btn s" data-act="tsm-reset">⟲ من البداية</button><button class="btn s" data-act="tsm-peek">👁 أظهر الكل</button></div>
       <form class="tsmtype" data-form="noop"><input id="tsmt" placeholder="أو اكتب ما تحفظه هنا ثم Enter" autocomplete="off" data-novoice></form></div>`);
-    document.querySelector("#tsmpanel .tsmtype").addEventListener("submit", e => { e.preventDefault(); const x = document.getElementById("tsmt"); feed(x.value.split(/\s+/).filter(Boolean)); x.value = ""; }); prog(); padSync(); }
+    document.querySelector("#tsmpanel .tsmtype").addEventListener("submit", e => { e.preventDefault(); const x = document.getElementById("tsmt"); feed(x.value.split(/\s+/).filter(Boolean)); x.value = ""; }); prog(); padSync(); const nt = document.getElementById("tsmnote"); if (nt) nt.addEventListener("toggle", padSync); }
   function done() { if (S.fin) return; S.fin = true; if (S.h) { S.auto = false; S.h.stop(); }
     clearInterval(S.wd); S.W.forEach((w, i) => { if (S.gap && S.gap[i]) { show(i); delete S.gap[i]; w.e.classList.remove("tsw-gap"); } }); const sec = Math.round((Date.now() - S.t0) / 1000), acc = Math.max(0, Math.round(100 - S.err * 100 / S.W.length)), M = LS("tsm_v1") || {}, r = M[S.key] = M[S.key] || { n: 0, best: 0, errs: {} };
     r.n++; r.last = MKT.day(); r.best = Math.max(r.best, acc); r.acc = acc; Object.entries(S.errs).forEach(([i, c]) => r.errs[i] = (r.errs[i] || 0) + c); r.t = S.title; LS("tsm_v1", M);
@@ -213,10 +214,11 @@ const SELFREC = (() => {
       <div class="srrow"><button class="btn p s" data-act="sr-hide">إخفاء النطاق</button><button class="btn s" data-act="sr-hideall">إخفاء كل الصفحة</button><button class="btn s" data-act="sr-showall">👁 أظهر الكل</button></div>
       <p id="srinfo" class="tsmm" aria-live="polite"></p></div></div>`);
     document.getElementById("srto").value = String(A.length - 1); A.forEach(x => hide(x, true)); sync(); padSync(); }
-  function close() { if (!R) return; R.root.classList.remove("sr-on"); R.A.forEach(x => hide(x, false)); const p = document.getElementById("srpanel"); if (p) p.remove(); R = null; document.body.style.paddingBottom = ""; }
-  function padSync() { const p = document.getElementById("srpanel"); document.body.style.paddingBottom = p ? (p.offsetHeight + 28) + "px" : ""; }
+  function close() { if (!R) return; R.root.classList.remove("sr-on"); R.A.forEach(x => hide(x, false)); const p = document.getElementById("srpanel"); if (p) p.remove(); R = null; padSync(); }
+  function padSync() { const p = document.getElementById("srpanel"), d = document.documentElement; if (p) { d.style.setProperty("--tsm-h", p.offsetHeight + "px"); d.classList.add("tsm-dock"); } else { d.style.removeProperty("--tsm-h"); d.classList.remove("tsm-dock"); } }
   // الضغط على رقم الآية (في خط المصحف أو النص العادي) يبدّل كشفها دون فتح لوحة الآية
   document.addEventListener("click", e => { if (!R) return;
+    const wd = e.target.closest(".qg[data-a]:not(.qe),.qw[data-a]"); if (wd && R.root.contains(wd)) { e.preventDefault(); e.stopPropagation(); return; }
     const nb = e.target.closest(".qe[data-a],.mno[data-a]"); if (nb && R.root.contains(nb)) { e.preventDefault(); e.stopPropagation(); const x = R.A.find(y => y.k === keyOf(nb)); if (x) { hide(x, !x.hidden); sync(); } return; }
     const el = e.target.closest("[data-act^=sr-]"); if (!el) return; e.preventDefault(); const a = el.dataset.act;
     if (a === "sr-x") close();
