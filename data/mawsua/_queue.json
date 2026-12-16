@@ -49,6 +49,16 @@
    "k": "usra",
    "do": "build",
    "n": 40
+  },
+  {
+   "k": "fiqh",
+   "do": "build",
+   "n": 40
+  },
+  {
+   "k": "lugha",
+   "do": "build",
+   "n": 40
   }
  ]
 }
