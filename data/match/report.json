@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16 06:44",
+ "at": "2026-12-16 08:21",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -3722,6 +3722,55 @@
    "nweak": 0,
    "fixed": [
     "pdfOffset 0→8"
+   ]
+  },
+  "umdathuffaz-v01": {
+   "t": "عمدة الحفاظ — ج ١",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "umdathuffaz-v02": {
+   "t": "عمدة الحفاظ — ج ٢",
+   "textPages": 430,
+   "pdfPages": 437,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.524,
+   "shift": 2,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→2"
+   ]
+  },
+  "umdathuffaz-v03": {
+   "t": "عمدة الحفاظ — ج ٣",
+   "textPages": 447,
+   "pdfPages": 452,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.523,
+   "shift": 2,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→2"
+   ]
+  },
+  "umdathuffaz-v04": {
+   "t": "عمدة الحفاظ — ج ٤",
+   "textPages": 358,
+   "pdfPages": 458,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.496,
+   "shift": 2,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "pdfOffset 0→2"
    ]
   }
  }
