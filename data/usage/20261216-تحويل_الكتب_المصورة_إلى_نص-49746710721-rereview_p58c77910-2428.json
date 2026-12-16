@@ -1,0 +1,1 @@
+{"workflow": "تحويل الكتب المصورة إلى نص", "run": "49746710721", "at": "2026-12-16T08:03Z", "total": 2, "ok": 1, "by_model_status": {"gemini-flash-latest|503": 1, "gemini-flash-latest|200": 1}, "by_key": {"35|gemini-flash-latest|503": 1, "4|gemini-flash-latest|200": 1}, "dts": 1797408223.4948528, "dayx": {}, "task": "review"}
