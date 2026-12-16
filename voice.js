@@ -113,7 +113,8 @@ const TASMEE = (() => {
     panel(); cur(); }
   const show = j => { const w = S.W[j]; if (w) { w.e.classList.remove("tsw-h", "tsw-x"); w.e.classList.add("tsw-ok"); } };
   function cur() { S.W.forEach(w => w.e.classList.remove("tsw-cur")); const w = S.W[S.i]; if (w) { w.e.classList.add("tsw-cur"); if (!inView(w.e)) w.e.scrollIntoView({ block: "center", behavior: "smooth" }); } prog(); if (S.i >= S.W.length) done(); }
-  const inView = e => { const r = e.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 120; };
+  const phh = () => { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"); return p ? p.offsetHeight + 24 : 120; };
+  const inView = e => { const r = e.getBoundingClientRect(); return r.top > 90 && r.bottom < innerHeight - phh(); };
   function prog() { const el = document.getElementById("tsmp"); if (!el) return; const p = Math.round(S.i * 100 / S.W.length); el.querySelector("i").style.width = p + "%"; el.querySelector("b").textContent = toAr(p) + "٪"; el.querySelector("span").textContent = toAr(S.i) + " من " + toAr(S.W.length) + " كلمة" + (S.err ? " • تعثّر " + toAr(S.err) : ""); }
   // مطابقة مرنة للكلمة: تساوٍ بعد التطبيع، أو قرب في الرسم (فرق حرف لكل ٤ أحرف)، أو كلمة مقطوعة منها (بداية الكلمة)
   const fuzzy = (r, t) => { if (same(r, t)) return true; r = N(r); t = N(t); if (r.length < 3 || t.length < 4) return false;
@@ -152,12 +153,15 @@ const TASMEE = (() => {
         if (S.fast >= 6) { S.auto = false; micOff(); msg("تعذّر استمرار الاستماع على هذا المتصفح. اضغط «ابدأ التسميع» للاستئناف، أو اكتب ما تحفظه في الخانة."); return; }
         setTimeout(rec, 250 + S.fast * 350); } }); }
   document.addEventListener("visibilitychange", () => { if (document.hidden && S && S.h) { S.auto = false; clearInterval(S.wd); S.h.stop(); micOff(); } });
+  /* لوحة التسميع لا تحجب الصفحة: تُضاف مساحة سفلية بقدر ارتفاعها لتبقى آخر الصفحة قابلة للوصول بالتمرير */
+  function padSync() { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"); document.body.style.paddingBottom = p ? (p.offsetHeight + 28) + "px" : ""; }
+  new MutationObserver(() => { const p = document.getElementById("tsmpanel") || document.getElementById("srpanel"); if (!p && document.body.style.paddingBottom) document.body.style.paddingBottom = ""; }).observe(document.body, { childList: true });
   function panel() { document.getElementById("tsmpanel") && document.getElementById("tsmpanel").remove();
-    document.body.insertAdjacentHTML("beforeend", `<div id="tsmpanel" class="tsmpanel" role="region" aria-label="وضع التسميع"><div class="tsmh"><b>🎙 التسميع: ${esc(S.title || "")}</b><button data-act="tsm-x" aria-label="إنهاء">✕</button></div>
+    document.body.insertAdjacentHTML("beforeend", `<div id="tsmpanel" class="tsmpanel" role="region" aria-label="وضع التسميع"><div class="tsmh"><b>🎙 التسميع: ${esc(S.title || "")}</b><button data-act="tsm-min" aria-label="تصغير اللوحة" title="تصغير/تكبير">▾</button><button data-act="tsm-x" aria-label="إنهاء">✕</button></div>
       <div id="tsmp" class="tsmp"><b>٠٪</b><em><i></i></em><span></span></div><p id="tsmm" class="tsmm" aria-live="polite">${VOICE.ok ? "اضغط «ابدأ التسميع» واقرأ من حفظك؛ تظهر الكلمة بعد قراءتها صحيحة." : "المتصفح لا يدعم التعرف على الصوت؛ اكتب ما تحفظه في الخانة."}</p>
       <div class="tsmb">${VOICE.ok ? `<button class="btn p s" id="tsmmic" data-act="tsm-mic">🎤 ابدأ التسميع</button>` : ""}<button class="btn s" data-act="tsm-skip" title="تجاوز الكلمة الحالية وتعليمها فائتة">⏭ تخطَّ</button><button class="btn s" data-act="tsm-hint" title="إظهار الكلمة التالية">💡 تلميح</button><button class="btn s" data-act="tsm-back" title="إعادة الكلمات الأخيرة">↶ أعد موضع الخطأ</button><button class="btn s" data-act="tsm-reset">⟲ من البداية</button><button class="btn s" data-act="tsm-peek">👁 أظهر الكل</button></div>
       <form class="tsmtype" data-form="noop"><input id="tsmt" placeholder="أو اكتب ما تحفظه هنا ثم Enter" autocomplete="off" data-novoice></form></div>`);
-    document.querySelector("#tsmpanel .tsmtype").addEventListener("submit", e => { e.preventDefault(); const x = document.getElementById("tsmt"); feed(x.value.split(/\s+/).filter(Boolean)); x.value = ""; }); prog(); }
+    document.querySelector("#tsmpanel .tsmtype").addEventListener("submit", e => { e.preventDefault(); const x = document.getElementById("tsmt"); feed(x.value.split(/\s+/).filter(Boolean)); x.value = ""; }); prog(); padSync(); }
   function done() { if (S.fin) return; S.fin = true; if (S.h) { S.auto = false; S.h.stop(); }
     clearInterval(S.wd); S.W.forEach((w, i) => { if (S.gap && S.gap[i]) { show(i); delete S.gap[i]; w.e.classList.remove("tsw-gap"); } }); const sec = Math.round((Date.now() - S.t0) / 1000), acc = Math.max(0, Math.round(100 - S.err * 100 / S.W.length)), M = LS("tsm_v1") || {}, r = M[S.key] = M[S.key] || { n: 0, best: 0, errs: {} };
     r.n++; r.last = MKT.day(); r.best = Math.max(r.best, acc); r.acc = acc; Object.entries(S.errs).forEach(([i, c]) => r.errs[i] = (r.errs[i] || 0) + c); r.t = S.title; LS("tsm_v1", M);
@@ -170,7 +174,7 @@ const TASMEE = (() => {
       if (S && S.root.contains(e.target) && !S.started) { const w = S.W.findIndex(x => x.e === e.target || x.e.contains(e.target)); if (w >= 0 && S.i === 0 && e.altKey) { for (let j = 0; j < w; j++) show(j); S.i = w; cur(); } } return; }
     e.preventDefault(); const a = el.dataset.act;
     if (a === "tsm-start") { const root = el.closest("[data-tsm]") || document.querySelector(el.dataset.root || "#app"); start(document.querySelector(el.dataset.root) || root, el.dataset.key, el.dataset.title); if (S && VOICE.ok) { S.started = 1; msg("سيطلب المتصفح إذنَ الميكروفون: اختر «سماح» ثم اقرأ من حفظك."); micPerm().then(ok => { if (S && ok) listen(); }); } }
-    else if (!S) return; else if (a === "tsm-x") stop(); else if (a === "tsm-mic") { S.started = 1; listen(); }
+    else if (!S) return; else if (a === "tsm-x") stop(); else if (a === "tsm-min") { const pn = document.getElementById("tsmpanel"); pn.classList.toggle("min"); el.textContent = pn.classList.contains("min") ? "▴" : "▾"; padSync(); } else if (a === "tsm-mic") { S.started = 1; listen(); }
     else if (a === "tsm-skip") { if (S.W[S.i]) { markGap(S.i); S.i++; S.unk = 0; cur(); } }
     else if (a === "tsm-hint") { if (S.W[S.i]) { S.W[S.i].e.classList.add("tsw-hint"); S.err += .5; show(S.i); S.i++; cur(); } }
     else if (a === "tsm-back") { const k = Math.max(0, S.i - 3); for (let j = k; j < S.i; j++) { S.W[j].e.classList.remove("tsw-ok"); S.W[j].e.classList.add("tsw-h"); } S.i = k; S.fin = false; cur(); }
@@ -188,4 +192,40 @@ const TASMEE = (() => {
   // آيات/أحاديث يكثر فيها التعثر (لبرنامج المراجعة)
   const weak = () => Object.entries(LS("tsm_v1") || {}).filter(([, r]) => r.acc < 90 || Object.keys(r.errs || {}).length).sort((a, b) => a[1].acc - b[1].acc).slice(0, 10);
   return { start, stop, same, fuzzy, feedTest: w => feed(w), weak };
+})();
+
+/* ---------- التسميع الذاتي (بلا صوت): إخفاء آيات الصفحة أو نطاق «من آية إلى آية»، ورقم الآية يبقى ظاهرًا؛
+   الضغط على الرقم يكشف الآية أو يعيد إخفاءها ليتأكد العضو من صحة قراءته. لا تسجيل ولا إرسال أي شيء. ---------- */
+const SELFREC = (() => {
+  let R = null;
+  const wordsIn = root => [...root.querySelectorAll(".qg[data-a]:not(.qe),.qw[data-a]")];
+  const numsIn = root => [...root.querySelectorAll(".qe[data-a],.mno[data-a]")];
+  const keyOf = e => e.dataset.s + ":" + e.dataset.a;
+  const ayahs = root => { const m = new Map(); [...wordsIn(root), ...numsIn(root)].forEach(e => { const k = keyOf(e); if (!m.has(k)) m.set(k, { k, s: +e.dataset.s, a: +e.dataset.a, w: [], n: [] }); });
+    wordsIn(root).forEach(e => m.get(keyOf(e)).w.push(e)); numsIn(root).forEach(e => m.get(keyOf(e)).n.push(e)); return [...m.values()]; };
+  const arn = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const hide = (x, on) => { x.w.forEach(e => e.classList.toggle("srh", on)); x.n.forEach(e => e.classList.toggle("srn", on)); x.hidden = on; };
+  function sync() { const p = document.getElementById("srpanel"); if (!p || !R) return; const h = R.A.filter(x => x.hidden).length; p.querySelector("#srinfo").textContent = h ? `مخفي ${arn(h)} من ${arn(R.A.length)} آية — اضغط رقم الآية لكشفها` : "كل الآيات ظاهرة"; }
+  function open(root) { close(); const A = ayahs(root); if (!A.length) return toast("لا آيات هنا للتسميع الذاتي");
+    R = { root, A }; root.classList.add("sr-on"); const opts = A.map((x, i) => `<option value="${i}">${arn(x.a)}${A.some(y => y.s !== x.s) ? " (" + arn(x.s) + ")" : ""}</option>`).join("");
+    document.body.insertAdjacentHTML("beforeend", `<div id="srpanel" class="tsmpanel srpanel" role="region" aria-label="التسميع الذاتي"><div class="tsmh"><b>🙈 تسميع ذاتي</b><button data-act="sr-min" aria-label="تصغير">▾</button><button data-act="sr-x" aria-label="إنهاء">✕</button></div>
+      <div class="srbody"><div class="srrow"><label>من آية <select id="srfrom">${opts}</select></label><label>إلى <select id="srto">${opts}</select></label></div>
+      <div class="srrow"><button class="btn p s" data-act="sr-hide">إخفاء النطاق</button><button class="btn s" data-act="sr-hideall">إخفاء كل الصفحة</button><button class="btn s" data-act="sr-showall">👁 أظهر الكل</button></div>
+      <p id="srinfo" class="tsmm" aria-live="polite"></p></div></div>`);
+    document.getElementById("srto").value = String(A.length - 1); A.forEach(x => hide(x, true)); sync(); padSync(); }
+  function close() { if (!R) return; R.root.classList.remove("sr-on"); R.A.forEach(x => hide(x, false)); const p = document.getElementById("srpanel"); if (p) p.remove(); R = null; document.body.style.paddingBottom = ""; }
+  function padSync() { const p = document.getElementById("srpanel"); document.body.style.paddingBottom = p ? (p.offsetHeight + 28) + "px" : ""; }
+  // الضغط على رقم الآية (في خط المصحف أو النص العادي) يبدّل كشفها دون فتح لوحة الآية
+  document.addEventListener("click", e => { if (!R) return;
+    const nb = e.target.closest(".qe[data-a],.mno[data-a]"); if (nb && R.root.contains(nb)) { e.preventDefault(); e.stopPropagation(); const x = R.A.find(y => y.k === keyOf(nb)); if (x) { hide(x, !x.hidden); sync(); } return; }
+    const el = e.target.closest("[data-act^=sr-]"); if (!el) return; e.preventDefault(); const a = el.dataset.act;
+    if (a === "sr-x") close();
+    else if (a === "sr-min") { const p = document.getElementById("srpanel"); p.classList.toggle("min"); el.textContent = p.classList.contains("min") ? "▴" : "▾"; padSync(); }
+    else if (a === "sr-showall") { R.A.forEach(x => hide(x, false)); sync(); }
+    else if (a === "sr-hideall") { R.A.forEach(x => hide(x, true)); sync(); }
+    else if (a === "sr-hide") { let f = +document.getElementById("srfrom").value, t = +document.getElementById("srto").value; if (f > t) [f, t] = [t, f]; R.A.forEach((x, i) => hide(x, i >= f && i <= t)); sync(); } }, true);
+  addEventListener("hashchange", close); addEventListener("popstate", close);
+  new MutationObserver(() => { const mp = document.querySelector(".mpage:not([data-srb])"); if (mp) { mp.dataset.srb = 1; const nav = document.querySelector(".mnav"); if (nav) nav.insertAdjacentHTML("beforeend", `<button class="btn s srbtn" data-act="sr-open">🙈 تسميع ذاتي (بلا صوت)</button>`); } }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-act=sr-open]"); if (b) { e.preventDefault(); const t = typeof TASMEE !== "undefined" && TASMEE.stop; if (t) TASMEE.stop(); open(document.querySelector(".mpage")); } });
+  return { open, close };
 })();
