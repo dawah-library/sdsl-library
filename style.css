@@ -3169,3 +3169,12 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 .hisnad button.rawi:hover,.hisnad button.rawi:focus-visible{color:var(--ac);outline:none;border-bottom-style:solid}
 .rjc{border-bottom:1px solid var(--line);padding:.4em 0}.rjc h4{margin:.2em 0;color:var(--ac)}.rjc p{margin:.3em 0;line-height:1.8}
 .rjo summary{cursor:pointer;margin:.6em 0;color:var(--ac)}.rjn{font-size:.85em;margin-top:.8em}
+
+/* وضعا التسميع (١٦ ديسمبر): اللوحة لا تحجب الصفحة؛ تصغير بزر، والتسميع الذاتي يُخفي الكلمات ويُبقي رقم الآية للضغط */
+.tsmpanel.min .tsmp,.tsmpanel.min .tsmm,.tsmpanel.min .tsmb,.tsmpanel.min .tsmtype,.tsmpanel.min .srbody{display:none}
+.tsmh{display:flex;align-items:center;gap:6px}.tsmh b{flex:1}.tsmh button{min-width:36px;min-height:36px}
+.srrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.srrow select{min-height:36px}
+.sr-on .srh{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ac) 14%,transparent) 0 70%,transparent 70% 100%);border-radius:4px}
+.sr-on .srn{cursor:pointer;outline:2px dashed color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:2px;border-radius:50%}
+.sr-on .qe,.sr-on .mno{cursor:pointer}
+@media (max-width:640px){.tsmpanel{bottom:8px;padding:8px 10px}.tsmpanel .tsmb{gap:6px;flex-wrap:wrap}}
