@@ -46,7 +46,9 @@ def main(bid):
             n += 1
             aid = "ad-%s-%d" % (bid, n)
             texts[aid] = {"pages": body}
-            items.append({"id": aid, "t": name[:140], "a": meta["authorId"], "tp": meta.get("topicId") or "t17", "c": title, "d": "",
+            # وسوم استثنائية (تدقيق ١٦ ديسمبر): كتابان أدبيان كانا يرثان وسم موضوع الكتاب الديني (ت2 التفسير، ت3 الحديث) فيظهران في مرشح المقالات بغير قسمهما.
+            TOPIC_OVERRIDE = {"tio21784": "at14", "tio17665": "at14"}  # «تحت راية القرآن» للرافعي و«من حديث النفس» → أدب ومنوعات
+            items.append({"id": aid, "t": name[:140], "a": meta["authorId"], "tp": TOPIC_OVERRIDE.get(bid) or meta.get("topicId") or "t17", "c": title, "d": "",
                           "u": "#/book/%s/%d" % (vid, a), "f": "adab-" + bid, "n": sum(len(p) for p in body), "ad": time.strftime("%Y-%m-%d"),
                           "col": "turath", "src": "book", "lic": meta.get("source") or meta.get("license") or ""})
     if not items:
