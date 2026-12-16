@@ -229,6 +229,17 @@
 "old": [
 "sunna"
 ]
+},
+"darimi-473": {
+"k": [
+"akhlaq",
+"zuhd"
+],
+"fit": 0.0,
+"why": "الحديث عن عدم ترك كتاب لا يرتبط مباشرة بالعلم بل بفضيلة التواضع وعدم التعلق",
+"old": [
+"ilm"
+]
 }
 },
 "fitted": [
@@ -355,6 +366,18 @@
 "darimi-394",
 "darimi-397",
 "darimi-403",
+"darimi-404",
+"darimi-409",
+"darimi-416",
+"darimi-418",
+"darimi-423",
+"darimi-437",
+"darimi-442",
+"darimi-473",
+"darimi-498",
+"darimi-499",
+"darimi-544",
+"darimi-545",
 "darimi-909",
 "darimi-910",
 "darimi-919",
