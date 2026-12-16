@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import aigw
 
 OUT = "data/draft/hadith-tashkeel.json"
+OUT_ART = "data/draft/article-tashkeel.json"
+ARTICLES = [x for x in os.environ.get("ARTICLES", "").split(",") if x.strip()]  # عينة مواد حقيقية (مقالات/فتاوى) لتقييم التشكيل قبل أي تعميم؛ مسودة فقط بلا نشر
 BOOKPAGES = int(os.environ.get("BOOKPAGES", "60"))  # دفعة قياس لكتب الدعوة السلفية الممسوحة (OCR) فقط؛ تُحفظ مع المسودات تحت المفتاح books
 N = int(os.environ.get("BATCH", "40"))
 os.makedirs("data/draft", exist_ok=True)
@@ -66,7 +68,38 @@ def book_batch():
     print("books pages this run", done, tot)
 
 
-if BOOKPAGES > 0: book_batch()
+def article_sample():
+    """عينة تقييم من المقالات والفتاوى المنشورة (طلب المدير ١٦ ديسمبر): نفس المرورين المستقلين، وتُكتب مسودة خاصة فقط."""
+    idx = json.load(open("data/articles/index.json", encoding="utf-8"))["items"]
+    byid = {x["id"]: x for x in idx}
+    adb = json.load(open(OUT_ART, encoding="utf-8")) if os.path.exists(OUT_ART) else {"items": {}}
+    for iid in ARTICLES:
+        x = byid.get(iid.strip())
+        if not x: print("لا مادة:", iid); continue
+        g = x.get("f") or "undated"
+        body = " ".join((json.load(open("data/articles/%s.json" % g, encoding="utf-8")).get(iid.strip()) or {}).get("pages", []))
+        if len(body) < 120: print("بلا نص كامل:", iid); continue
+        chunks, cur = [], ""
+        for ln in body.split("\n"):
+            if len(cur) + len(ln) > 600 and cur: chunks.append(cur); cur = ""
+            cur += ("\n" if cur else "") + ln
+        if cur: chunks.append(cur)
+        res = []
+        for c in chunks[:6]:  # حد العينة: ست قطع من أول المادة تكفي لحكم الجودة
+            if len(c.strip()) < 12: continue
+            r = aigw.tashkeel_two_pass(c)
+            res.append({"status": r["status"], "why": r.get("why", ""), "draft": r.get("draft"), "alt": r.get("alt"), "src": c, "m": [r.get("m1"), r.get("m2")]})
+            if sum(1 for z in res if z["status"] == "fail") >= 2: print("حصة منتهية أثناء", iid); break
+        adb["items"][iid.strip()] = {"t": x.get("t"), "a": x.get("a"), "u": x.get("u"), "fatwa": bool(x.get("fa")), "chunks": res, "at": time.strftime("%Y-%m-%d", time.gmtime())}
+        print("عينة:", iid, [z["status"] for z in res])
+    adb["usage"] = aigw.usage()
+    os.makedirs("data/draft", exist_ok=True)
+    json.dump(adb, open(OUT_ART, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+if ARTICLES:
+    article_sample()
+if BOOKPAGES > 0 and not ARTICLES: book_batch()
 todo = []
 for f in ("arbain", "bulugh"):
     d = json.load(open("data/hadith/%s.json" % f, encoding="utf-8"))
@@ -75,7 +108,7 @@ for f in ("arbain", "bulugh"):
         if m and (k not in items or (items[k].get("v", 1) < 3 and str(items[k].get("why","")).startswith("letters-changed"))) and 20 <= len(m) <= 700: todo.append((k, m))
 done = 0
 t0 = time.time()
-for k, m in todo[:N]:
+for k, m in (todo[:N] if not ARTICLES else []):
     if time.time() - T00 > 900:
         break
     r = aigw.tashkeel_two_pass(m)

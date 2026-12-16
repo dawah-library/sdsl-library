@@ -11,6 +11,10 @@ on:
         description: "قصر التشغيل على مزود واحد (cf/groq/gh) أو اتركه فارغًا"
         required: false
         default: ""
+      articles:
+        description: "عينة تقييم: معرفات مقالات/فتاوى مفصولة بفواصل (مسودة فقط بلا نشر)"
+        required: false
+        default: ""
   schedule:
     - cron: "17 2 * * *"  # مرة يوميًّا: تباطؤ الدفعات حفاظًا على الحصص المجانية
 permissions:
@@ -32,6 +36,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BATCH: ${{ github.event.inputs.batch || '40' }}
           AIGW_ONLY: ${{ github.event.inputs.providers }}
+          ARTICLES: ${{ github.event.inputs.articles }}
         run: python3 tools/aigw-tashkeel.py
       - run: python3 tools/aigw-publish.py
       - run: bash tools/git-save.sh "تشكيل الأحاديث بمرورين (aigw) مسودات ونشر المتفق عليه" data/draft/hadith-tashkeel.json data/draft/hadith-tashkeel-pub.js tools/aigw-state data/hadith/arbain.json data/hadith/bulugh.json
