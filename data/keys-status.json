@@ -5,34 +5,44 @@
  },
  "quota": {
   "day": "20261216",
-  "ok": 594,
-  "rej": 32,
-  "rej_pct": 5,
+  "ok": 2536,
+  "rej": 152,
+  "rej_pct": 6,
   "models": [
    {
-    "n": "gemini-flash-lite-latest",
-    "ok": 333,
-    "rej": 3
+    "n": "gemini-3.1-flash-lite",
+    "ok": 1561,
+    "rej": 25
    },
    {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 120,
-    "rej": 0
+    "n": "gemini-flash-lite-latest",
+    "ok": 704,
+    "rej": 37
    },
    {
     "n": "gemini-3-flash-preview",
-    "ok": 59,
-    "rej": 9
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 31,
-    "rej": 2
+    "ok": 93,
+    "rej": 15
    },
    {
     "n": "gemini-3.5-flash-lite",
-    "ok": 25,
-    "rej": 0
+    "ok": 78,
+    "rej": 29
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 55,
+    "rej": 12
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 13,
+    "rej": 12
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 11,
+    "rej": 10
    },
    {
     "n": "gemini-3.8-flash",
@@ -41,25 +51,20 @@
    },
    {
     "n": "gemini-flash-latest",
-    "ok": 8,
+    "ok": 9,
     "rej": 5
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 5,
-    "rej": 2
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 1,
-    "rej": 4
    }
   ],
   "jobs": [
    {
     "n": "الموسوعات العلمية المتخصصة",
-    "ok": 246,
-    "rej": 13
+    "ok": 1362,
+    "rej": 29
+   },
+   {
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 707,
+    "rej": 98
    },
    {
     "n": "تمييز المتن من الشرح في كتب الشروح",
@@ -68,23 +73,18 @@
    },
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 51,
+    "ok": 152,
     "rej": 0
    },
    {
     "n": "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين",
-    "ok": 44,
-    "rej": 6
+    "ok": 79,
+    "rej": 13
    },
    {
     "n": "بطاقات التعريف بالكتب",
     "ok": 20,
     "rej": 0
-   },
-   {
-    "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 17,
-    "rej": 1
    },
    {
     "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
@@ -95,23 +95,23 @@
  },
  "tts": {},
  "models": [],
- "at": "2026-12-16T07:52Z",
+ "at": "2026-12-16T17:04Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
-   "status": "ok",
+   "status": "error",
    "type": "AQ",
    "project": "p1"
   },
   {
    "name": "GEMINI_API_KEY_2",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ",
    "project": "p2"
   },
   {
    "name": "GEMINI_API_KEY_3",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ",
    "project": "p3"
   },
@@ -189,7 +189,7 @@
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
@@ -326,7 +326,7 @@
    "project": "p30"
   }
  ],
- "working": 37,
+ "working": 34,
  "untested_budget": 0,
  "projects": 6
 }
