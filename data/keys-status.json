@@ -4,120 +4,80 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261216",
-  "ok": 2536,
-  "rej": 152,
-  "rej_pct": 6,
+  "day": "20261217",
+  "ok": 605,
+  "rej": 25,
+  "rej_pct": 4,
   "models": [
    {
     "n": "gemini-3.1-flash-lite",
-    "ok": 1561,
-    "rej": 25
+    "ok": 403,
+    "rej": 23
    },
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 704,
-    "rej": 37
-   },
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 93,
-    "rej": 15
+    "ok": 199,
+    "rej": 1
    },
    {
     "n": "gemini-3.5-flash-lite",
-    "ok": 78,
-    "rej": 29
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 55,
-    "rej": 12
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 13,
-    "rej": 12
+    "ok": 1,
+    "rej": 1
    },
    {
     "n": "gemini-3.7-flash",
-    "ok": 11,
-    "rej": 10
+    "ok": 1,
+    "rej": 0
    },
    {
-    "n": "gemini-3.8-flash",
-    "ok": 12,
-    "rej": 7
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 9,
-    "rej": 5
+    "n": "gemini-3.6-flash",
+    "ok": 1,
+    "rej": 0
    }
   ],
   "jobs": [
    {
-    "n": "الموسوعات العلمية المتخصصة",
-    "ok": 1362,
-    "rej": 29
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 452,
+    "rej": 5
    },
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 707,
-    "rej": 98
-   },
-   {
-    "n": "تمييز المتن من الشرح في كتب الشروح",
-    "ok": 208,
-    "rej": 12
-   },
-   {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 152,
-    "rej": 0
-   },
-   {
-    "n": "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين",
-    "ok": 79,
-    "rej": 13
+    "ok": 133,
+    "rej": 20
    },
    {
     "n": "بطاقات التعريف بالكتب",
     "ok": 20,
-    "rej": 0
-   },
-   {
-    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
-    "ok": 8,
     "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-16T17:04Z",
+ "at": "2026-12-17T08:21Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
-   "status": "error",
+   "status": "quota",
    "type": "AQ",
    "project": "p1"
   },
   {
    "name": "GEMINI_API_KEY_2",
-   "status": "http503",
+   "status": "ok",
    "type": "AQ",
    "project": "p2"
   },
   {
    "name": "GEMINI_API_KEY_3",
-   "status": "http503",
+   "status": "ok",
    "type": "AQ",
    "project": "p3"
   },
   {
    "name": "GEMINI_API_KEY_4",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p1"
   },
@@ -326,7 +286,7 @@
    "project": "p30"
   }
  ],
- "working": 34,
+ "working": 37,
  "untested_budget": 0,
  "projects": 6
 }
