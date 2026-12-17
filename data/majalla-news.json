@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-17T22:01:33Z",
+"updated": "2026-12-17T22:22:58Z",
 "sources": [
 {
 "name": "آخر الأنباء",
@@ -167,6 +167,17 @@
 "sid": "akher",
 "cat": "region",
 "nosum": 1
+},
+{
+"title": "الصحة تغلق «المركز الدولي للعلوم الصينية والتدليك» بالوراق وتضبط منتحل صفة طبيب",
+"url": "https://news.google.com/rss/articles/CBMi6gRBVV95cUxNV3dLaXJ4dzVyakdBMTdjZkRKRGRlMWlSVW0tUFN3bnAwOGN4ZkxfbmFwQzlpUEIyY3hwYjlTOUpOTTl2eGFSYko2bTIyVUZUWWItMEZ1Xzc2SnVjY1lpTWtlRWpYNXFVSnVhR0REdFFxWXZKZDR2YjZiQTdTN0szTjZXNE1TUFpqSy1xYXhHRF8tVEgtZHZaNXpyYkh2a2lIaXNHZ3lsaWc2eDZRNXljZDdzbE95aUNSTndtTHV6Zm1RRms3VEFYZWwyVXgwcmJXeEVDYlUwV3JxbnBOWDhEUkduZy13WE1UQkhtR0JoZVFDNU1NakhCcmhDQ0t0YlJzb2VBeDhOM1Rvd2xCVTR2RG9VSmNLT2xqZmpCWWhfVjg3bm56OGRIMHVXU0JMQ3BoZ2RsM0tJTFdvR0kzU0drQ2JVdVNHQk45bm94czAtS0E3T0dpcTJsaVRfYlF0MTJ4VDV4UEhZeFNEcHZJQVM4ODZGR1Jrbm9NdTdzeEQ2ZUMwb3l1YXlYZWRSVWNzVUxlT2dBMTFSM2tQY3BnMHhabTg2SHI0WmUtVzY4NE5kVTYwWTFOQ0l1WHhPbnBDNm5fbjJXbkJ6YWJMd0duOTZya0xTQVZETGRlYUFpS25KUl9Ed0c4RUVHVVBpd2x1a0xLWEtiSGxqSXlURnVGQ0VNdGdEQi12azI0NjdOczhoQWFhbTVBQ2l3TnNsZGRmc3E1WS1aR3h4VVNWalJPMXBRQk9qNmFlWU91MThPLXBxNzdQZzZDZnVUckxQSnl0MnFJRGpLNk9CV3dOQ19ZZnU3eUk1SlgxT3JQUHc?oc=5",
+"date": "2026-12-16T10:22:39Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "world",
+"nosum": 1,
+"top": 1
 },
 {
 "title": "الصحة: 386 ألفًا و741 خدمة طبية بشمال سيناء خلال نوفمبر 2026.. والقطاع العلاجي يتصدر بـ201 ألف خدمة",
@@ -376,8 +387,7 @@
 "src": "آخر الأنباء",
 "sid": "akher",
 "cat": "world",
-"nosum": 1,
-"top": 1
+"nosum": 1
 },
 {
 "title": "\"لم الشمل\" بأسيوط الأزهرية تناقش مستجدات ملفات الإصلاح وتعزيز التماسك الأسري والمجتمعي",
@@ -3040,16 +3050,6 @@
 "url": "https://fath-news.com/ar/tags/%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D9%85%D9%88%D8%A7%D8%B2%D9%86%D8%A9-%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D8%A8%D8%AD%D9%8A%D8%B1%D8%A9-%D8%A8%D9%8035-%D9%85%D9%84%D9%8A%D9%88%D9%86-%D8%AC%D9%86%D9%8A%D9%87"
 }
 ]
-},
-{
-"title": "تفاصيل امتحانات الشهادة الإعدادية بالفصل الدراسي الأول 2027",
-"url": "https://fath-news.com/ar/582786-%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84-%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%A5%D8%B9%D8%AF%D8%A7%D8%AF%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%81%D8%B5%D9%84-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D9%8A-%D8%A7%D9%84%D8%A3%D9%88%D9%84-2027",
-"date": "2026-12-04T14:00:00Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
-"nosum": 1
 }
 ]
 }
