@@ -1,6 +1,6 @@
 {
  "note": "سجل موزّع الخبراء (tools/dispatch.py): لكل كتاب جديد خبراؤه والأقسام التي يغذيها وما وُضع له في الطوابير.",
- "at": "2026-12-16",
+ "at": "2026-12-17",
  "seen": [
   "abdrazzaq-v01",
   "abdrazzaq-v02",
@@ -146,6 +146,12 @@
   "bazzar-v16",
   "bazzar-v17",
   "bazzar-v18",
+  "bidaamihna-v01",
+  "bidaamihna-v02",
+  "bidaamihna-v03",
+  "bidaamihna-v04",
+  "bidaamihna-v05",
+  "bidaamihna-v06",
   "bidayanihaya-v00",
   "bidayanihaya-v01",
   "bidayanihaya-v02",
@@ -1122,6 +1128,7 @@
   "riyad",
   "ruh",
   "saadi",
+  "sahihqasas-v01",
   "saidmansur",
   "saremmaslul",
   "saydkhatir",
@@ -2082,6 +2089,46 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "bidaamihna-v01",
+   "t": "البدعة وأثرها في محنة المسلمين — ج 1",
+   "col": "turath",
+   "added": "2026-12-17",
+   "at": "2026-12-17",
+   "x": [
+    {
+     "id": "aqadi",
+     "s": 9.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "sahihqasas-v01",
+   "t": "صحيح القصص النبوي — ج 1",
+   "col": "turath",
+   "added": "2026-12-17",
+   "at": "2026-12-17",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 4.5
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "sharhbukharihweny-v01",
    "t": "شرح صحيح البخاري — ج 1",
