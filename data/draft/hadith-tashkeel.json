@@ -10147,20 +10147,429 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-15"
+  },
+  "bulugh-1028": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1029": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1030": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1031": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1032": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1033": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1034": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1035": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1036": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1037": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1038": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1039": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1040": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1041": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1042": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1043": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1044": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1045": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1046": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1047": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1049": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1050": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1051": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1052": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1053": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1054": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1055": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1056": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1057": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1058": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1059": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1060": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1061": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1062": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1063": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1064": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1065": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1066": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1067": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1068": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 765
+  "fail": 805
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|200": 116,
-  "groq|qwen/qwen3.8-27b|200": 32,
-  "cf|@cf/google/gemma-4-26b-a4b-it|err:TimeoutError": 1,
-  "groq|qwen/qwen3.8-27b|429": 6,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|200": 56,
-  "groq|qwen/qwen3.8-27b|skipped": 50
+  "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
+  "groq|qwen/qwen3.8-27b|200": 4,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 87,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 84,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
+  "groq|openai/gpt-oss-120b|200": 8,
+  "cf|@cf/openai/gpt-oss-120b|429": 1,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 82,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 81,
+  "groq|qwen/qwen3.8-27b|429": 1,
+  "groq|qwen/qwen3.8-27b|skipped": 82,
+  "groq|openai/gpt-oss-120b|429": 2,
+  "groq|openai/gpt-oss-120b|skipped": 75
  },
  "books": {
   "p6c9b38fc": {
@@ -31837,12 +32246,63 @@
     "agree": 2,
     "of": 3,
     "at": "2026-12-16"
+   },
+   "40": {
+    "chunks": [
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "## ٨- جواب بعض الشبه التي قد يُستدل بها على أن القرآن الكريم أثبت عن بعض الكفار جحود الصانع\n## الشبهة الأولى:\nقال الله تعالى: ﴿أَلَمْ تَرَ إِلَى الَّذِي حَاجَّ إِبْرَاهِيمَ فِي رَبِّهِ أَنْ آتَاهُ اللَّهُ الْمُلْكَ إِذْ قَالَ إِبْرَاهِيمُ رَبِّيَ الَّذِي يُحْيِي وَيُمِيتُ قَالَ أَنَا أُحْيِي وَأُمِيتُ قَالَ إِبْرَاهِيمُ فَإِنَّ اللَّهَ يَأْتِي بِالشَّمْسِ مِنَ الْمَشْرِقِ فَأْتِ بِهَا مِنَ الْمَغْرِبِ فَبُهِتَ الَّذِي كَفَرَ وَاللَّهُ لَا يَهْدِي الْقَوْمَ الظَّالِمِينَ ﴿٢٥٨﴾﴾ [البقرة: ٢٥٨].",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "قال شيخ الإسلام ابن تيمية: «... فهذا قد يُقال: إنه كان جاحدًا للصانع، ومع هذا فالقصة ليست صريحة في ذلك، بل يدعو الإنسانُ إلى عبادة نفسه، وإن كان لا يصرح بإنكار الخالق مثل إنكار فرعون»(١).",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "فالنمرود -عنادًا ومكابرة- طلب من الخليل عَلَيْهِ السَّلَامُ دليلًا على وجود الخالق سبحانه الذي يدعو إليه، فقال الخليل: ﴿رَبِّيَ الَّذِي يُحْيِي وَيُمِيتُ﴾ أي أن الدليل على وجوده حدوث هذه الأشياء المشاهدة بعد عدمها، وعدمها بعد وجودها. وهذا الدليل على وجود الفاعل المختار ضروري؛ لأن هذه الأشياء لم تحدث بنفسها، ولم تحدث من غير محدث لها؛ كما قال تعالى: ﴿أَمْ خُلِقُوا مِنْ غَيْرِ شَيْءٍ أَمْ هُمُ الْخَالِقُونَ ﴿٣٥﴾﴾ [الطور: ٣٥].\nوعلى الرغم من وضوح هذا الدليل وقوته؛ إلا أن النمرود كابر وعاند(٢) وادعى أنه يفعل مثل ذلك. ذكر قتادة وغير واحد أن النمرود فسر الإحياء والإماتة بقوله: إني\n______",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "(١) «مجموع الفتاوى» (٢٥٦/٦).\n(٢) لأن المستقر في فطرة جميع الخلق: أن الإحياء، الذي هو نفخ الروح في الجسد، والإماتة التي هي نزع الروح منه بغير الأسباب التي يقدر عليها الخلق، من اختصاص الله، والرب الذي جاء بالشمس من المشرق عند كل إنسان. لهذا قال له: إن كنت محقًّا فائت بها من المغرب، فإنه لا فرق بين الأمرين، وذلك لازم لدعواك، فانقطع الكافر وبهت، وانظر: «تيسير الوحيين» (ص٢٢).",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 4,
+    "at": "2026-12-17"
    }
   }
  },
  "books_stats": {
-  "pages": 509,
+  "pages": 510,
   "chunks_agree": 642,
-  "chunks": 1659
+  "chunks": 1663
  }
 }
