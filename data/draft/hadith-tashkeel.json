@@ -10547,28 +10547,428 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-17"
+  },
+  "bulugh-1069": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1070": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1071": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1072": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1073": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1074": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1075": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1076": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1077": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1078": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1079": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1080": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1081": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1082": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1083": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1084": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1085": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1086": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1087": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1088": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1089": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1090": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1091": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1092": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1093": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1094": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1095": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1096": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1097": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1098": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1099": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1100": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1101": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1102": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1103": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1104": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1105": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1106": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1107": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
+  },
+  "bulugh-1108": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-17"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 805
+  "fail": 845
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
-  "groq|qwen/qwen3.8-27b|200": 4,
+  "groq|qwen/qwen3.8-27b|200": 2,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 87,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 84,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
-  "groq|openai/gpt-oss-120b|200": 8,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 80,
+  "groq|openai/gpt-oss-120b|200": 2,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 82,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 81,
-  "groq|qwen/qwen3.8-27b|429": 1,
-  "groq|qwen/qwen3.8-27b|skipped": 82,
-  "groq|openai/gpt-oss-120b|429": 2,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 80,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 79,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 79,
+  "groq|qwen/qwen3.8-27b|429": 3,
+  "groq|openai/gpt-oss-120b|429": 3,
+  "groq|qwen/qwen3.8-27b|skipped": 75,
   "groq|openai/gpt-oss-120b|skipped": 75
  },
  "books": {
