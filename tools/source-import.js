@@ -4,10 +4,12 @@
 // — يحفظ المصدر الأصلي ورابطه وتاريخ النشر (ب4-11)، ويمنع التكرار داخل المصدر وبين المصادر بالعنوان والنص (ب4-8، ب4-37، ب4-38)،
 //   ويتخطى التهاني والتعازي والأخبار والمقاطع المرئية بلا نص (ب4-9، ب4-10)، ويسجّل وقت المراجعة ونتائجها وأخطاءها (ب4-35، ب4-41، ب4-42).
 // المصادر وإعداداتها في data/sources.json (تُعدَّل من الإدارة)؛ المصدر الموقوف أو المحجوب (403) يُسجَّل ولا يوقف غيره.
-// الاستخدام: node tools/source-import.js [معرّف_المصدر | معرّفات,بفواصل | fb لحسابات فيسبوك وحدها | new للمواقع المضافة حديثًا]
+// الاستخدام: node tools/source-import.js [معرّف_المصدر | معرّفات,بفواصل | fb لحسابات فيسبوك وحدها | web لمصادر الويب فقط | new للمواقع المضافة حديثًا]
 const fs = require("fs"), path = require("path");
+const { loadSourceConfig, validateSourceConfig, readFbImportState, mergeFbState, saveJson } = require("./source-config.js");
 const ROOT = path.join(__dirname, ".."), DATA = path.join(ROOT, "data");
 const SRC = path.join(DATA, "sources.json"), Q = path.join(DATA, "import-review.json"), IDX = path.join(DATA, "articles", "index.json");
+const FB_STATE = path.join(DATA, "fb-import-state.json");
 const FA = require("./fb-author.js"), PD = require("./page-date.js"), CATP = path.join(DATA, "catalog.json"); let _cat = null;
 // نسبة منشور فيسبوك إلى صاحبه: aid المصدر، وإلا مطابقة الاسم، وإلا مؤلف مقترح جديد (لا يُنشر باسم المكتبة)؛ لا يمس الجلب نفسه
 function fbAuthor(s) {
@@ -189,15 +191,20 @@ async function runSource_(s, ctx) {
 // يُخفى عن الزوار والأعضاء في قسم «المصادر الإثرائية» حتى تُحل مشكلته (طلب المدير ٣٠ نوفمبر)، ويبقى ظاهرًا للإدارة بوسم «متعطل»
 const srcOk = x => { const st = x.state || {}; return x.on !== false && !!st.lastRun && (st.links != null ? st.links > 0 : (st.seen || []).length > 0); };
 (async () => {
-  const conf = readJSON(SRC, { sources: [] }), only = process.argv[2];
+  const conf = loadSourceConfig(SRC), only = process.argv[2], facebookOnly = only === "fb";
+  const webOnly = only === "web";
+  const fbState = webOnly ? null : readFbImportState(FB_STATE);
+  if (!webOnly) for (const source of conf.sources) if (source.type === "facebook") {
+    source.state = mergeFbState(source.state, fbState.states[source.id]);
+  }
   const ctx = { idx: readJSON(IDX, { items: [] }), q: readJSON(Q, { v: 1, items: [] }), errors: [] };
   const res = [];
   // المصادر الإثرائية (col=ithra) تُجدَّد أسبوعيًا يوم الجمعة (UTC) بدل اليوم؛ ويبقى التشغيل اليدوي أو بمعرّف المصدر متاحًا في أي وقت
   const ev = process.env.GITHUB_EVENT_NAME || "", ithraDue = !!only || !ev || ev === "workflow_dispatch" || new Date().getUTCDay() === 5;
   // only: معرّف مصدر، أو عدة معرّفات بفواصل، أو fb (حسابات فيسبوك)، أو new (المصادر المضافة التي لم تُراجَع بعد — تعمل فور إضافتها)
-  const ids = only && !/^(fb|new)$/.test(only) ? new Set(only.split(",")) : null, isNew = s => s.type !== "facebook" && !(s.state && s.state.lastRun);
+  const ids = only && !/^(fb|web|new)$/.test(only) ? new Set(only.split(",")) : null, isNew = s => s.type !== "facebook" && !(s.state && s.state.lastRun);
   const run = [];
-  for (const s of conf.sources) { if (s.to === "talamag") continue; /* مصدر مخصوص لبنك المجلة وحده (to=talamag)؛ وصفحة «تحت العشرين» نفسها to=posts فتُنشر في المنشورات وتُجمع للمجلة معًا */ if (only && (only === "fb" ? s.type !== "facebook" : only === "new" ? !isNew(s) : !ids.has(s.id))) continue; if (s.col === "ithra" && !ithraDue) { res.push({ id: s.id, weekly: true }); continue; } if (s.on === false || !((s.lists || []).length || s.base || s.type === "facebook")) { res.push({ id: s.id, off: true }); continue; } run.push(s); }
+  for (const s of conf.sources) { if (s.to === "talamag") continue; /* مصدر مخصوص لبنك المجلة وحده (to=talamag)؛ وصفحة «تحت العشرين» نفسها to=posts فتُنشر في المنشورات وتُجمع للمجلة معًا */ if (only && (facebookOnly ? s.type !== "facebook" : webOnly ? s.type === "facebook" : only === "new" ? !isNew(s) : !ids.has(s.id))) continue; if (s.col === "ithra" && !ithraDue) { res.push({ id: s.id, weekly: true }); continue; } if (s.on === false || !((s.lists || []).length || s.base || s.type === "facebook")) { res.push({ id: s.id, off: true }); continue; } run.push(s); }
   // بالتوازي: كل موقع في مسار مستقل (بمهلته بين الطلبات)، حتى ٨ مواقع معًا؛ وحسابات فيسبوك في مسار واحد متتابع (حد واجهة فيسبوك)
   const fb = run.filter(s => s.type === "facebook"), web = run.filter(s => s.type !== "facebook"), lanes = [async () => { for (const s of fb) res.push(await runSource(s, ctx)); }];
   let k = 0; const POOL = Math.min(8, web.length);
@@ -217,8 +224,16 @@ const srcOk = x => { const st = x.state || {}; return x.on !== false && !!st.las
       delete it.lic; it.n = text.length; up++; console.log("[ithra] نص كامل:", it.t); await sleep(s.delayMs || 1500);
     } catch (e) { ctx.errors.push({ src: it.src, url: it.u, err: "نص كامل: " + e.message }); } }
   if (up) fs.writeFileSync(IDX, JSON.stringify(ctx.idx));
-  fs.writeFileSync(Q, JSON.stringify(ctx.q)); fs.writeFileSync(SRC, JSON.stringify(conf, null, 1));
-  // قائمة عامة صغيرة بأسماء المصادر الإثرائية وروابطها (يقرؤها قسم «المصادر الإثرائية» ليعرض المصادر المضافة من الإدارة)
-  fs.writeFileSync(path.join(DATA, "ithra-sources.json"), JSON.stringify({ sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false, stype: x.stype || "", blocked: !!(x.on === false && /موقوف/.test(x.note || "")), ok: srcOk(x) })) }));
+  validateSourceConfig(conf);
+  saveJson(Q, ctx.q);
+  if (facebookOnly) {
+    // Facebook may update its own runtime state and ordinary queue/posts outputs, never the shared inventory.
+    for (const source of fb) if (source.state) fbState.states[source.id] = source.state;
+    saveJson(FB_STATE, fbState);
+  } else {
+    saveJson(SRC, conf, 1);
+    // قائمة عامة صغيرة بأسماء المصادر الإثرائية وروابطها (يقرؤها قسم «المصادر الإثرائية» ليعرض المصادر المضافة من الإدارة)
+    saveJson(path.join(DATA, "ithra-sources.json"), { sources: conf.sources.filter(x => x.col === "ithra").map(x => ({ id: x.id, name: x.name, url: x.base || (x.lists || [])[0] || "", on: x.on !== false, stype: x.stype || "", blocked: !!(x.on === false && /موقوف/.test(x.note || "")), ok: srcOk(x) })) });
+  }
   console.log(JSON.stringify(res));
-})();
+})().catch(e => { console.error(e.message); process.exitCode = 1; });

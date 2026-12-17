@@ -7,7 +7,7 @@
 // احترامًا للحد؛ فيدور كل حساب نحو مرة كل ٧ ساعات. لا تعدد عناوين ولا إعادة محاولة لتجاوز الحد.
 // الاستخدام: node tools/fb-harvest.js [معرّف_مصدر ...]
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const { chromium } = require("playwright-core");
+const { loadSourceConfig } = require("./source-config.js");
 const DATA = path.join(__dirname, "..", "data"), SRC = path.join(DATA, "sources.json"), BOX = path.join(DATA, "fb-inbox.json");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const PER_RUN = +process.env.FB_PER_RUN || 6, GAP = (+process.env.FB_GAP_S || 12) * 1000, MAX_AGE = (+process.env.FB_MAX_AGE_DAYS || 10) * 864e5, STALE = 7 * 864e5;
@@ -60,12 +60,13 @@ async function harvest(br, s) {
 }
 
 (async () => {
-  const only = process.argv.slice(2), conf = readJSON(SRC, { sources: [] });
+  const only = process.argv.slice(2), conf = loadSourceConfig(SRC);
   const list = conf.sources.filter(s => s.type === "facebook" && s.fb && s.fb !== "share" && s.fb !== "login" && (only.length ? only.includes(s.id) : s.on !== false));
   const box = readJSON(BOX, { v: 1, items: [], st: {} }); box.st = box.st || {};
   const have = new Set(box.items.map(x => x.src + "|" + x.k));
   // نصيب هذه الجولة: الأقدم زيارةً أولًا (ولم يُزر قط قبل الجميع)
   const turn = only.length ? list : list.slice().sort((a, b) => Date.parse((box.st[a.id] || {}).at || 0) - Date.parse((box.st[b.id] || {}).at || 0)).slice(0, PER_RUN);
+  const { chromium } = require("playwright-core");
   const br = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox", "--lang=ar"] });
   let added = 0;
   for (const s of turn) {
@@ -91,4 +92,4 @@ async function harvest(br, s) {
   box.items = box.items.sort((a, b) => b.t - a.t).slice(0, 3000); box.lastRun = new Date().toISOString(); box.lastAdded = added;
   fs.writeFileSync(BOX, JSON.stringify(box, null, 1));
   console.log(`الحسابات: ${list.length} | زِيرَ في هذه الجولة: ${turn.length} | جديد في الصندوق: ${added} | بلا منشور ظاهر أسبوعًا: ${box.stale.length}`);
-})();
+})().catch(e => { console.error(e.message); process.exitCode = 1; });

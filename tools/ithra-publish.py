@@ -11,6 +11,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..'); D = lambda *p: os.path.joi
 load = lambda p, d=None: json.load(open(p)) if os.path.exists(p) else d
 src = load(D('sources.json')); Q = load(D('import-review.json')); idx = load(D('articles', 'index.json')); cat = load(D('catalog.json'))
 auto = {s['id']: s for s in src['sources'] if s.get('auto') and s.get('perm') == 'doc'}  # النشر التلقائي للنص الكامل (توجيه 145467604)
+web_scope = {s['id'] for s in src['sources'] if s.get('type') != 'facebook' and s.get('on') is not False} if os.environ.get('SOURCE_IMPORT_SCOPE') == 'web' else None
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(__file__))
 from ithra_topics import topic, is_junk
@@ -80,6 +81,7 @@ PER_SRC = int(os.environ.get('ITHRA_PER_SRC', '10'))
 by = {}
 rej = 0
 for x in Q['items']:
+    if web_scope is not None and x.get('src') not in web_scope: continue
     if x.get('st') == 'pending' and x['id'] in have: x['st'] = 'skipped'; x['why'] = 'منشور سلفًا بنفس المعرف'; dup += 1; continue
     if x.get('st') == 'pending' and is_junk(x.get('t')): x['st'] = 'rejected'; x['why'] = 'صفحة ملاحية/قانونية لا مادة علمية'; rej += 1; continue
     if auto.get(x.get('src')) and x.get('st') == 'pending' and x['id'] not in have and len(x.get('text', '')) >= 300:
