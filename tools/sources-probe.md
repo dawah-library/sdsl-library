@@ -1,4 +1,4 @@
-# استكشاف المصادر — 2026-12-10 09:38
+# استكشاف المصادر — 2026-12-17 10:52
 
 ## https://fath-news.com
 - الحالة: 403 ← https://fath-news.com/
@@ -24,21 +24,21 @@
   - https://alnourpartyeg.com/ar/category/conversations | الحوارات
   - https://alnourpartyeg.com/ar/category/world | أخبار عالمية
   - https://alnourpartyeg.com/ar/category/%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86-%D8%A7%D9%84%D9%86%D9%88%D8%B1-1-1 | أخبار النور
-  - https://alnourpartyeg.com/ar/1609-%D8%AD%D9%88%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%AA%D8%B1%D9%83%D9%8A-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D9%88%D9%82%D9%8A%D8%A7%D8%B3-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A-%D9%85%D9%86-%D8%A3%D9%82%D9%88%D9%89-%D8%A3%D8%AF%D9%88%D8%A7%D8%AA-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D9%8A%D9%88%D8%AE | الحوارات حوار| النائب محمود تركي: الدراسة البرلمان
-  - https://alnourpartyeg.com/ar/1605-%D8%AD%D9%8A%D9%86-%D8%AA%D8%AA%D9%83%D9%84%D9%85-%D8%A7%D9%84%D8%B5%D9%88%D8%A7%D8%B1%D9%8A%D8%AE-%D8%AA%D8%B3%D9%82%D8%B7-%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA | المقالات حين تتكلم الصواريخ.. تسقط الشعارات ١٦ سبت
-  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%AE%D9%84%D9%8A%D9%84-%D8%AE%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D9%87-1 | النائب أحمد خليل خير الله
   - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%B2%D9%8A%D9%86-%D8%A7%D9%84%D8%B9%D8%A7%D8%A8%D8%AF%D9%8A%D9%86-%D9%83%D8%A7%D9%85%D9%84 | النائب زين العابدين كامل
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%B3%D8%B9%D9%8A%D8%AF-%D8%A3%D8%A8%D9%88-%D8%B9%D9%85%D8%B1 | النائب أحمد سعيد أبو عمر
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%B1%D8%B4%D8%A7%D8%AF-%D8%AD%D8%A8%D9%8A%D8%A8 | النائب محمود رشاد حبيب
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%AE%D9%84%D9%8A%D9%84-%D8%AE%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D9%87-1 | النائب أحمد خليل خير الله
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85-%D9%85%D8%B3%D8%B9%D9%88%D8%AF-1 | النائب عبد الحكيم مسعود
+  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%AD%D9%85%D8%A7%D8%AF%D8%A9-%D9%85%D8%AD%D9%85%D8%AF-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86 | النائب حمادة محمد سليمان
   - https://alnourpartyeg.com/ar/category/data | المزيد
   - https://alnourpartyeg.com/ar/category/media | المزيد
   - https://alnourpartyeg.com/ar/category/articles | المزيد
   - https://alnourpartyeg.com/ar/category/deputies | المزيد عن النواب
   - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%AE%D9%84%D9%8A%D9%84-%D8%AE%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D9%87-1 | 
   - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%A3%D8%AD%D9%85%D8%AF-%D8%B3%D8%B9%D9%8A%D8%AF-%D8%A3%D8%A8%D9%88-%D8%B9%D9%85%D8%B1 | 
-  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%B1%D8%B4%D8%A7%D8%AF-%D8%AD%D8%A8%D9%8A%D8%A8 | 
-  - https://alnourpartyeg.com/ar/category/%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D8%AF-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%AE%D9%84%D9%8A%D9%81%D8%A9 | 
 - أنماط الروابط الأكثر:
-  - /ar/SLUG (70)
-  - /ar/category/SLUG (11)
+  - /ar/SLUG (79)
+  - /ar/category/SLUG (15)
   - /ar (3)
   - /ar/category/party-leader-activity (3)
   - /ar/author/SLUG (3)
@@ -48,14 +48,14 @@
   - /ar/category/deputies (2)
   - /ar/category/media (2)
 - عينة روابط:
+  - https://alnourpartyeg.com/ar/1873-%D8%A5%D9%8A%D9%87%D8%A7%D8%A8-%D8%B4%D8%A7%D9%87%D9%8A%D9%86-%D8%A5%D8%B7%D9%84%D8%A7%D9%82-%D8%A7%D9%84%D9%86%D8%A7%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%85%D8%B5%D9%84%D9%8A%D9%86-%D9%81%D9%8A-%D9%85%D9%8A%D9%84%D9%88%D9%88%D9%83%D9%8A-%D9%8A%D9%83%D8%B4%D9%81-%D8%A7%D9%84%D9%88%D8%AC%D9%87-%D8%A7%D9%84%D8%B9%D9%86%D8%B5%D8%B1%D9%8A-%D8%A7%D9%84%D9%82%D8%A8%D9%8A%D8%AD-%D9%84%D9%84%D8%BA%D8%B1%D8%A8-%D9%88%D8%B3%D9%82%D9%88%D8%B7-%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%B2%D8%A7%D8%A6%D9%81%D8%A9 | إيهاب شاهين: إطلاق النار على المصلين في ميلووكي يك
+  - https://alnourpartyeg.com/ar/1831-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%B9%D9%84%D9%8A%D8%A7-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A-%D8%A7%D9%84%D9%85%D8%B7%D8%A7%D9%84%D8%A8-%D8%A8%D8%A7%D9%86%D8%B3%D8%AD%D8%A7%D8%A8-%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84-%D9%85%D9%86-%D8%A7%D9%84%D8%AC%D9%88%D9%84%D8%A7%D9%86-%D8%B4%D8%A7%D9%87%D8%AF-%D8%B9%D9%84%D9%89-%D9%81%D8%A7%D8%B9%D9%84%D9%8A%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A-%D8%AF%D9%88%D9%84%D9%8A%D8%A7 | رئيس "عليا النور": مشروع القرار المصري المطالب بان
+  - https://alnourpartyeg.com/ar/1830-%D9%85%D8%B3%D8%A7%D8%B9%D8%AF-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%84%D9%84%D8%A5%D8%B9%D9%84%D8%A7%D9%85-%D8%A7%D8%B3%D8%AA%D9%87%D8%AF%D8%A7%D9%81-%D8%A8%D8%B1%D8%AC-%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9-%D8%A8%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-%D8%A7%D8%B9%D8%AA%D8%AF%D8%A7%D8%A1-%D9%85%D8%B1%D9%81%D9%88%D8%B6-%D9%88%D8%A7%D9%86%D8%AA%D9%87%D8%A7%D9%83-%D9%84%D8%B3%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D9%88%D8%AA%D9%87%D8%AF%D9%8A%D8%AF-%D9%84%D8%A3%D9%85%D9%86-%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82%D8%A9 | مساعد رئيس "النور" للإعلام: استهداف برج المملكة با
+  - https://alnourpartyeg.com/ar/1832-%D9%85%D8%B3%D8%A7%D8%B9%D8%AF-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A3%D9%85%D8%B7%D8%A7%D8%B1-%D8%BA%D8%B2%D8%A9-%D9%88%D8%B5%D9%85%D8%A9-%D8%B9%D8%A7%D8%B1-%D9%81%D9%8A-%D8%AC%D8%A8%D9%8A%D9%86-%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D8%A9 | مساعد رئيس «النور»: كارثة أمطار غزة وصمة عار في جب
+  - https://alnourpartyeg.com/ar/1833-%D8%B9%D8%B6%D9%88-%D8%B1%D8%A6%D8%A7%D8%B3%D9%8A-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%AD%D8%B0%D8%B1-%D9%85%D9%86-%D8%AE%D8%B7%D9%88%D8%B1%D8%A9-%D9%81%D9%83%D8%B1-%D8%A7%D9%84%D8%AA%D9%83%D9%81%D9%8A%D8%B1-%D9%88%D9%8A%D8%AF%D8%B9%D9%88-%D8%A5%D9%84%D9%89-%D8%AA%D8%AD%D8%B5%D9%8A%D9%86-%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8-%D8%A8%D8%A7%D9%84%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D9%86%D8%A7%D9%81%D8%B9 | عضو "رئاسي النور" يحذر من خطورة فكر التكفير.. ويدع
   - https://alnourpartyeg.com/ar/1758-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%B1%D9%81%D8%B6-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7%D8%AA-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1-%D9%88%D9%8A%D8%AF%D8%B9%D9%88-%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D8%A7%D8%AA-%D8%AA%D9%86%D8%B7%D9%84%D9%82-%D9%85%D9%86-%D9%88%D8%A7%D9%82%D8%B9-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86 | رئيس برلمانية "النور" يرفض تعديلات قانون الكهرباء 
-  - https://alnourpartyeg.com/ar/1611-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D9%87%D8%AC%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D9%88%D8%AB%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D9%85%D8%B7%D8%A7%D8%B1%D9%8A-%D8%A3%D8%A8%D9%87%D8%A7-%D9%88%D8%A7%D9%84%D9%85%D9%84%D9%83-%D8%AE%D8%A7%D9%84%D8%AF-%D9%88%D9%8A%D8%A4%D9%83%D8%AF-%D8%AA%D8%B6%D8%A7%D9%85%D9%86%D9%87-%D9%85%D8%B9-%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9 | حزب النور يدين الهجمات الحوثية على مطاري أبها والم
-  - https://alnourpartyeg.com/ar/1609-%D8%AD%D9%88%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D9%85%D8%AD%D9%85%D9%88%D8%AF-%D8%AA%D8%B1%D9%83%D9%8A-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D9%88%D9%82%D9%8A%D8%A7%D8%B3-%D8%A7%D9%84%D8%A3%D8%AB%D8%B1-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A-%D9%85%D9%86-%D8%A3%D9%82%D9%88%D9%89-%D8%A3%D8%AF%D9%88%D8%A7%D8%AA-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D9%8A%D9%88%D8%AE | حوار| النائب محمود تركي: الدراسة البرلمانية وقياس 
-  - https://alnourpartyeg.com/ar/1605-%D8%AD%D9%8A%D9%86-%D8%AA%D8%AA%D9%83%D9%84%D9%85-%D8%A7%D9%84%D8%B5%D9%88%D8%A7%D8%B1%D9%8A%D8%AE-%D8%AA%D8%B3%D9%82%D8%B7-%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA | حين تتكلم الصواريخ.. تسقط الشعارات
-  - https://alnourpartyeg.com/ar/1603-%D8%A8%D9%8A%D8%A7%D9%86-%D9%85%D9%86-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B5%D8%A7%D8%B9%D8%AF-%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D9%87%D8%A7%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF-%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89-%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%83 | بيان من حزب النور بشأن تصاعد الانتهاكات الإسرائيلي
-  - https://alnourpartyeg.com/ar/1602-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AF%D8%A7%D8%B1-%D9%81%D9%8A-%D9%84%D9%82%D8%A7%D8%A1-%D8%A7%D9%84%D9%86%D8%A7%D8%A6%D8%A8-%D8%AD%D9%85%D8%A7%D8%AF%D8%A9-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86-%D9%88%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9-8-%D9%85%D9%84%D9%81%D8%A7%D8%AA-%D8%B9%D9%84%D9%89-%D8%B7%D8%A7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%B4-%D9%84%D8%AE%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86 | ماذا دار في لقاء النائب حمادة سليمان ووزير الزراعة
-  - https://alnourpartyeg.com/ar/1601-%D8%AD%D9%88%D8%A7%D8%B1-%D8%B5%D8%AD%D9%81%D9%8A-%D8%AF-%D9%88%D8%A7%D8%A6%D9%84-%D8%B3%D9%85%D9%8A%D8%B1-%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%A1%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A%D8%A9-%D9%87%D9%8A-%D8%A7%D9%84%D8%B9%D9%85%D9%88%D8%AF-%D8%A7%D9%84%D9%81%D9%82%D8%B1%D9%8A-%D9%84%D8%A3%D9%8A-%D8%AD%D8%B2%D8%A8-%D9%8A%D8%B3%D8%B9%D9%89-%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%AD%D9%84%D9%88%D9%84-%D8%AD%D9%82%D9%8A%D9%82%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%A3%D8%B1%D8%B6 | حوار صحفي| د. وائل سمير: الكفاءات المهنية هي العمو
-  - https://alnourpartyeg.com/ar/1600-%D9%86%D9%88%D8%A7%D8%A8-%D8%AD%D8%B2%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%AA%D9%82%D8%AF%D9%85%D9%88%D9%86-%D8%A8%D8%B7%D9%84%D8%A8%D8%A7%D8%AA-%D8%A5%D8%AD%D8%A7%D8%B7%D8%A9-%D9%84%D8%AA%D9%82%D9%86%D9%8A%D9%86-%D8%A3%D9%88%D8%B6%D8%A7%D8%B9-%D9%85%D8%B9%D9%84%D9%85%D9%8A-%D8%A7%D9%84%D8%AD%D8%B5%D8%A9-%D9%88%D8%B6%D9%85%D8%A7%D9%86-%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%B1%D9%87%D9%85-%D8%A7%D9%84%D9%88%D8%B8%D9%8A%D9%81%D9%8A-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D8%B4%D9%8A | نواب حزب النور يتقدمون بطلبات إحاطة لتقنين أوضاع م
+  - https://alnourpartyeg.com/ar/1847-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D9%82%D8%AA%D8%B1%D8%AD-%D8%A5%D8%B7%D9%84%D8%A7%D9%82-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D9%82%D9%88%D9%85%D9%8A-%D8%A8%D8%A7%D8%B3%D9%85-%D8%AA%D8%AD%D8%AF%D9%8A-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%A1%D8%A9-%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A-%D9%84%D8%AA%D9%86%D9%85%D9%8A%D8%A9-%D8%AB%D9%82%D8%A7%D9%81%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D8%A1%D8%A9-%D9%84%D8%AF%D9%89-%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8-1 | رئيس برلمانية "النور" يقترح إطلاق مشروع قومي باسم 
+  - https://alnourpartyeg.com/ar/1853-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D9%8A%D8%AB%D9%85%D9%86-%D8%AC%D9%87%D9%88%D8%AF-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B3%D9%84%D8%AD%D8%A9-%D9%81%D9%8A-%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%A7%D8%B6%D9%8A-%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D9%88%D9%8A%D8%B9%D8%B2%D9%8A%D9%87%D8%A7-%D9%81%D9%8A-%D9%88%D9%81%D8%A7%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%AF-%D8%B3%D9%85%D9%8A%D8%B1-%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%AF%D9%85-%D8%AC%D9%88%D8%AF%D8%A9 | "النور" يثمن جهود القوات المسلحة في حماية الأراضي 
 
 ## https://www.alnourparty.org
 - الحالة: 200 ← https://untung88.top/
@@ -140,29 +140,28 @@
   - https://al-forqan.net/%d8%a7%d9%84%d9%85%d9%82%d8%a7%d9%84%d8%a7%d8%aa/ | المقالات
   - https://al-forqan.net/fatawa/ | فتاوى
   - https://al-forqan.net/researchs/ | أبحاث ودراسات
-  - https://al-forqan.net/%d9%88%d9%82%d9%81%d8%a7%d8%aa-%d8%aa%d8%b1%d8%a8%d9%88%d9%8a%d8%a9-%d9%85%d8%b9-%d9%83%d8%aa%d8%a7%d8%a8-%d8%a8%d9%87%d8%ac%d8%a9-%d9%82%d9%84%d9%88%d8%a8-%d8%a7%d9%84%d8%a3%d8%a8%d8%b1%d8%a7/ | وقفات تربوية مع كتاب: بهجة قلوب الأبرار وقرة عيون 
-  - https://al-forqan.net/%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d8%aa%d8%ac%d9%85%d8%b9-%d8%a8%d9%8a%d9%86-%d8%a7%d9%84%d8%aa%d8%a3%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%b4%d8%b1%d8%b9%d9%8a-%d9%88%d8%a7%d9%84%d8%aa%d8%ad%d9%84%d9%8a/ | دراسة تجمع بين التأصيل الشرعي والتحليل القانوني لح
-  - https://al-forqan.net/%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d8%a9-%d9%86%d8%b5%d9%81-%d9%85%d9%84%d9%8a%d9%88%d9%86-%d8%b2%d8%a7%d8%a6%d8%b1-%d9%84%d9%85%d8%b9%d8%b1%d8%b6-%d8%a7/ | دراسة ميدانية – نصف مليون زائر لمعرض الكويت الدولي
+  - https://al-forqan.net/25-%d8%af%d8%b1%d8%a7%d8%b3%d8%a9%d9%8b-%d9%88%d8%aa%d8%ad%d9%82%d9%8a%d9%82%d9%8b%d8%a7-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d9%8b%d9%91%d8%a7-%d8%b9%d9%84%d9%89-%d9%85%d8%af%d9%89-%d8%b9%d9%8e%d9%82/ | 25 دراسةً وتحقيقًا ميدانيًّا على مدى عَقد من الزمن
   - https://al-forqan.net/news/%d8%ac%d9%85%d8%b9%d9%8a%d8%a9-%d8%a5%d8%ad%d9%8a%d8%a7%d8%a1-%d8%a7%d9%84%d8%aa%d8%b1%d8%a7%d8%ab-%d8%aa%d8%aa%d9%84%d9%82%d9%89-%d9%83%d8%aa%d8%a7%d8%a8-%d8%b4%d9%83%d8%b1-%d9%85%d9%86-%d9%86%d8%a7/ | جمعية إحياء التراث تتلقى كتاب شكر من نائب رئيس مجل
-  - https://al-forqan.net/researchs/%d8%b4%d8%b1%d8%ad-%d8%b5%d8%ad%d9%8a%d8%ad-%d9%85%d8%b3%d9%84%d9%85-%d9%83%d8%aa%d8%a7%d8%a8%d9%8f-%d8%a7%d9%84%d9%88%d9%8e%d8%b5%d9%8e%d8%a7%d9%8a%d8%a7-%d9%88%d8%a7%d9%84%d8%b5%d9%8e%d9%91%d8%af-2/ | 
+  - https://al-forqan.net/researchs/%d8%b4%d8%b1%d8%ad-%d8%b5%d8%ad%d9%8a%d8%ad-%d9%85%d8%b3%d9%84%d9%85-%d9%83%d8%aa%d8%a7%d8%a8%d9%8f-%d8%a7%d9%84%d9%88%d9%8e%d8%b5%d9%8e%d8%a7%d9%8a%d8%a7-%d9%88%d8%a7%d9%84%d8%b5%d9%8e%d9%91%d8%af-3/ | 
+  - https://al-forqan.net/25-%d8%af%d8%b1%d8%a7%d8%b3%d8%a9%d9%8b-%d9%88%d8%aa%d8%ad%d9%82%d9%8a%d9%82%d9%8b%d8%a7-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d9%8b%d9%91%d8%a7-%d8%b9%d9%84%d9%89-%d9%85%d8%af%d9%89-%d8%b9%d9%8e%d9%82/ | 25 دراسةً وتحقيقًا ميدانيًّا.
 - أنماط الروابط الأكثر:
+  - /25-%d8%af%d8%b1%d8%a7%d8%b3%d8%a9%d9%8b-%d9%88%d8%aa%d8%ad%d9%82%d9%8a%d9%82%d9%8b%d8%a7-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d9%8b%d9%91%d8%a7-%d8%b9%d9%84%d9%89-%d9%85%d8%af%d9%89-%d8%b9%d9%8e%d9%82/ (4)
   - /author/writer_4/ (4)
   - / (3)
-  - /%d8%a7%d9%84%d8%b3%d9%88%d8%b4%d9%8a%d9%84%d9%8a-%d9%8a%d9%82%d9%88%d9%84-%d9%84%d8%a7-%d8%a3%d8%af%d8%b1%d9%8a/ (3)
-  - /%d9%85%d8%b1%d9%81%d8%a3-%d8%a7%d9%84%d9%82%d9%84%d9%85-%d8%ad%d9%8a%d9%86-%d8%ac%d8%a7%d8%a1-%d8%a7%d9%84%d9%82%d8%af%d8%b1-%d8%a8%d8%ba%d8%aa%d8%a9-%d9%81%d9%83%d8%a7%d9%86-%d8%a7%d9%84/ (3)
-  - /%d9%85%d9%86-%d8%a3%d8%b1%d8%b4%d9%8a%d9%81-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d8%b9%d8%a8%d8%af%d8%a7%d9%84%d9%84%d9%87-%d8%a7%d9%84%d8%b3%d8%a8%d8%aa-%d9%84%d9%85%d8%a7%d8%b0%d8%a7-%d8%aa%d8%af/ (3)
+  - /%d9%85%d8%b1%d9%81%d8%a3-%d8%a7%d9%84%d9%82%d9%84%d9%85-%d8%aa%d9%87%d9%8a%d8%a6%d8%a9-%d8%a7%d9%84%d8%b7%d8%a7%d9%84%d8%a8-%d9%84%d9%84%d8%a7%d8%ae%d8%aa%d8%a8%d8%a7%d8%b1%d8%a7%d8%aa-%d8%a8/ (3)
+  - /%d9%85%d9%86-%d8%a3%d8%b1%d8%b4%d9%8a%d9%81-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d8%b9%d8%a8%d8%af%d8%a7%d9%84%d9%84%d9%87-%d8%a7%d9%84%d8%b3%d8%a8%d8%aa-%d8%a7%d9%84%d9%81%d8%b1%d9%82-%d8%a7%d9%84/ (3)
   - /%d8%af-%d9%81%d8%a7%d8%aa%d9%86-%d8%ae%d9%88%d8%b1%d8%b4%d9%8a%d8%af-%d8%aa%d9%83%d8%aa%d8%b4%d9%81-%d8%b9%d9%84%d8%a7%d8%ac%d8%a7%d9%8b-%d8%ac%d8%af%d9%8a%d8%af%d8%a7%d9%8b-%d9%8a%d8%af%d9%85%d8%b1/ (3)
   - /%d8%a3%d9%8a%d9%86-%d8%a3%d8%ae%d9%81%d9%82%d8%aa-%d8%a7%d9%84%d8%a3%d9%85%d8%a9%d8%9f-%d9%81%d8%b4%d9%84%d9%86%d8%a7-%d9%85%d9%86-%d8%b5%d9%86%d8%b9-%d8%a3%d9%8a%d8%af%d9%8a%d9%86%d8%a7/ (3)
-  - /%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d9%85%d9%8a%d8%af%d8%a7%d9%86%d9%8a%d8%a9-%d9%86%d8%b5%d9%81-%d9%85%d9%84%d9%8a%d9%88%d9%86-%d8%b2%d8%a7%d8%a6%d8%b1-%d9%84%d9%85%d8%b9%d8%b1%d8%b6-%d8%a7/ (2)
-  - /%d8%af%d8%b1%d8%a7%d8%b3%d8%a9-%d8%aa%d8%ac%d9%85%d8%b9-%d8%a8%d9%8a%d9%86-%d8%a7%d9%84%d8%aa%d8%a3%d8%b5%d9%8a%d9%84-%d8%a7%d9%84%d8%b4%d8%b1%d8%b9%d9%8a-%d9%88%d8%a7%d9%84%d8%aa%d8%ad%d9%84%d9%8a/ (2)
-  - /%d9%88%d9%82%d9%81%d8%a7%d8%aa-%d8%aa%d8%b1%d8%a8%d9%88%d9%8a%d8%a9-%d9%85%d8%b9-%d9%83%d8%aa%d8%a7%d8%a8-%d8%a8%d9%87%d8%ac%d8%a9-%d9%82%d9%84%d9%88%d8%a8-%d8%a7%d9%84%d8%a3%d8%a8%d8%b1%d8%a7/ (2)
+  - /%d8%ae%d8%b5%d9%88%d8%b5%d9%8a%d8%a9-%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d9%81%d9%8a-%d8%b2%d9%85%d9%86-%d8%a7%d9%84%d8%b3%d9%88%d8%b4%d9%8a%d8%a7%d9%84-%d9%85%d9%8a%d8%af%d9%8a%d8%a7/ (2)
+  - /%d8%af-%d9%85%d8%ad%d9%85%d8%af-%d8%a7%d9%84%d8%b4%d8%b1%d9%87%d8%a7%d9%86-%d9%81%d9%8a-%d8%ad%d9%88%d8%a7%d8%b1-%d8%b4%d8%a7%d9%85%d9%84-%d9%85%d8%b9-%d8%a7%d9%84%d9%81%d8%b1%d9%82%d8%a7%d9%86-3/ (2)
+  - /%d8%a7%d9%84%d8%a7%d8%ae%d8%aa%d8%a8%d8%a7%d8%b1%d8%a7%d8%aa-%d8%ad%d8%b3%d9%86-%d8%a7%d9%84%d8%aa%d9%88%d9%83%d9%84-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d9%84%d9%87-%d8%aa%d8%b9%d8%a7%d9%84%d9%89/ (2)
 - عينة روابط:
-  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1334/ | 
-  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1334/ | الأسرة المسلمة 1334
-  - https://al-forqan.net/%d8%b4%d8%a8%d8%a7%d8%a8-%d8%aa%d8%ad%d8%aa-%d8%a7%d9%84%d8%b9%d8%b4%d8%b1%d9%8a%d9%86-1334/ | 
-  - https://al-forqan.net/%d8%b4%d8%a8%d8%a7%d8%a8-%d8%aa%d8%ad%d8%aa-%d8%a7%d9%84%d8%b9%d8%b4%d8%b1%d9%8a%d9%86-1334/ | شباب تحت العشرين 1334
-  - https://al-forqan.net/wp-content/uploads/2026/12/1334.jpg | 
-  - https://al-forqan.net/wp-content/uploads/2026/12/forqan-small-1334.pdf | تحميل
+  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1335/ | 
+  - https://al-forqan.net/%d8%a7%d9%84%d8%a3%d8%b3%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%b3%d9%84%d9%85%d8%a9-1335/ | الأسرة المسلمة 1335
+  - https://al-forqan.net/%d8%b4%d8%a8%d8%a7%d8%a8-%d8%aa%d8%ad%d8%aa-%d8%a7%d9%84%d8%b9%d8%b4%d8%b1%d9%8a%d9%86-1335/ | 
+  - https://al-forqan.net/%d8%b4%d8%a8%d8%a7%d8%a8-%d8%aa%d8%ad%d8%aa-%d8%a7%d9%84%d8%b9%d8%b4%d8%b1%d9%8a%d9%86-1335/ | شباب تحت العشرين 1335
+  - https://al-forqan.net/wp-content/uploads/2026/12/1335.jpg | 
+  - https://al-forqan.net/wp-content/uploads/2026/12/forqan-small-1335.pdf | تحميل
   - https://al-forqan.net/news/%d8%aa%d8%b4%d9%85%d9%84-%d8%aa%d8%b1%d9%85%d9%8a%d9%85-34-%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d9%88%d8%aa%d9%87%d9%8a%d8%a6%d8%aa%d9%87%d8%a7-%d9%88%d8%aa%d8%ac%d9%87%d9%8a%d8%b217-%d9%85%d8%b3%d8%aa/ | 
   - https://al-forqan.net/news/%d8%aa%d8%b4%d9%85%d9%84-%d8%aa%d8%b1%d9%85%d9%8a%d9%85-34-%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d9%88%d8%aa%d9%87%d9%8a%d8%a6%d8%aa%d9%87%d8%a7-%d9%88%d8%aa%d8%ac%d9%87%d9%8a%d8%b217-%d9%85%d8%b3%d8%aa/ | تشمل ترميم 34 مدرسة وتهيئتها وتجهيز17 مستشفى وإعاد
 
@@ -194,7 +193,7 @@
 ## https://jusoor.co
 - الحالة: 200 ← https://jusoor.sy/ar
 - العنوان: جسور للدراسات
-- sitemap.xml: متاح (5697 رابط) — https://jusoor.sy/ar ، https://jusoor.sy/en ، https://jusoor.sy/tr ، https://jusoor.sy/fr
+- sitemap.xml: متاح (5717 رابط) — https://jusoor.sy/ar ، https://jusoor.sy/en ، https://jusoor.sy/tr ، https://jusoor.sy/fr
 - خلاصات: لا توجد
 - أقسام محتملة:
   - https://jusoor.sy/ar/category/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%D8%A7%D8%AA | الإصدارات
@@ -216,7 +215,7 @@
   - https://jusoor.sy/ar/category/%D8%A3%D9%86%D8%B4%D8%B7%D8%A9-%D9%88%D9%81%D8%B9%D8%A7%D9%84%D9%8A%D8%A7%D8%AA | أخبار المركز
   - https://jusoor.sy/ar/researchers | فريق العمل
 - أنماط الروابط الأكثر:
-  - /ar/details/SLUG (24)
+  - /ar/details/SLUG (23)
   - /ar/category/SLUG (9)
   - /ar/researcher/SLUG (6)
   - /ar/regions/SLUG (5)
@@ -228,8 +227,8 @@
   - /ar/search (1)
 - عينة روابط:
   - https://jusoor.sy/ar/details/%D8%AA%D9%82%D9%8A%D9%8A%D9%85-%D8%A7%D9%84%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D9%8A-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%B9%D8%A7%D9%85-2026 | تقييم الدور الأوروبي في سوريا عام 2026
-  - https://jusoor.sy/ar/details/%D8%AA%D9%82%D9%8A%D9%8A%D9%85-%D8%A7%D9%84%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D9%8A-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%B9%D8%A7%D9%85-2026 | 
   - https://jusoor.sy/ar/details/%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B3%D9%8A%D8%A9-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A9-19242024 | 
+  - https://jusoor.sy/ar/details/%D8%AA%D9%82%D9%8A%D9%8A%D9%85-%D8%A7%D9%84%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D9%8A-%D9%81%D9%8A-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%B9%D8%A7%D9%85-2026 | 
 
 ## https://anasalafy.com/ar
 - الحالة: 200
@@ -262,9 +261,9 @@
   - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%AF%D8%A9 | العقيدة
   - https://anasalafy.com/ar/category/%D8%A7%D9%84%D8%AA%D9%81%D8%B3%D9%8A%D8%B1 | التفسير
 - أنماط الروابط الأكثر:
-  - /ar/SLUG (199)
+  - /ar/SLUG (197)
   - /ar/category/SLUG (77)
-  - /ar/author/SLUG (44)
+  - /ar/author/SLUG (40)
   - /ar/tags/SLUG (17)
   - /ar (4)
   - /ar/search (2)
