@@ -251,6 +251,48 @@
 "old": [
 "ilm"
 ]
+},
+"ibnabishayba-v07-128": {
+"k": [
+"aqeeda",
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يتحدث عن إكمال الإيمان وهو من باب العقيدة أكثر من الأخلاق أو الحكم.",
+"old": [
+"akhlaq",
+"hikam"
+]
+},
+"ibnabishayba-v07-131": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يوضح أحكام الميراث ولا يتعلق بالعقيدة، فهو أقرب إلى الحكم العامة.",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-132": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "العبارة مجازية عن المسؤولية ولا تتعلق بالأخلاق مباشرة، فهي أقرب إلى الحكم.",
+"old": [
+"akhlaq"
+]
+},
+"ibnabishayba-v07-141": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "العبارة مثال توضيحي لا علاقة له بالأخلاق مباشرة، فهو أقرب إلى الحكم.",
+"old": [
+"akhlaq"
+]
 }
 },
 "fitted": [
@@ -428,6 +470,18 @@
 "ibnabishayba-v07-121",
 "ibnabishayba-v07-122",
 "ibnabishayba-v07-127",
+"ibnabishayba-v07-128",
+"ibnabishayba-v07-129",
+"ibnabishayba-v07-130",
+"ibnabishayba-v07-131",
+"ibnabishayba-v07-132",
+"ibnabishayba-v07-137",
+"ibnabishayba-v07-139",
+"ibnabishayba-v07-140",
+"ibnabishayba-v07-141",
+"ibnabishayba-v07-144",
+"ibnabishayba-v07-146",
+"ibnabishayba-v07-147",
 "ibnabishayba-v07-15",
 "ibnabishayba-v07-43",
 "ibnabishayba-v07-45",
