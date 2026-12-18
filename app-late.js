@@ -245,10 +245,10 @@ function photoDlg(id){const a=A(id);if(!GH.on)return alert("سجّل الدخو�
   prog("جارٍ تجهيز الصورة…");const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86)),bytes=new Uint8Array(await blob.arrayBuffer()),path="assets/authors/"+id+".jpg",photo=path+"?v="+Date.now().toString(36);
   const apply=x=>{const y=x.authors.find(q=>q.id===id);if(!y)throw new Error("المؤلف غير موجود في الفهرس المنشور.");y.photo=photo;x.version=Date.now();return x};
   prog("جارٍ رفع الصورة وتحديث الفهرس معًا…");
-  const ops=[GH.put(path,bytes,"صورة المؤلف: "+a.name).then(()=>{done++;prog("رُفعت الصورة، جارٍ تحديث الفهرس…")}),
-   GH.editJSON("data/catalog.json",apply,"صورة المؤلف: "+a.name,true).then(()=>{done++;prog("حُدّث الفهرس، جارٍ إتمام الحفظ…")}),
-   GH.editJSON("data/author-photos.json",o=>{o=o||{};o[id]=photo;return o},"صور المؤلفين الحديثة: "+a.name,true).catch(()=>{})];
-  await Promise.all(ops);done=3;st.textContent="✓ حُفظت";
+  /* الصورة أولًا ثم الفهرس، حتى لا يشير الفهرس إلى صورة لم تُرفع (صيانة ١٨ ديسمبر) */
+  await GH.put(path,bytes,"صورة المؤلف: "+a.name);done++;prog("رُفعت الصورة، جارٍ تحديث الفهرس…");
+  await Promise.all([GH.editJSON("data/catalog.json",apply,"صورة المؤلف: "+a.name,true).then(()=>{done++;prog("حُدّث الفهرس، جارٍ إتمام الحفظ…")}),
+   GH.editJSON("data/author-photos.json",o=>{o=o||{};o[id]=photo;return o},"صور المؤلفين الحديثة: "+a.name,true).catch(()=>{})]);done=3;st.textContent="✓ حُفظت";
   try{apply(CAT)}catch(e){}merge();dlg().close();toast("حُفظت الصورة، وتظهر للجميع خلال دقيقة.");route();
   try{const u=URL.createObjectURL(blob);[CAT.authors,lib.authors].forEach(L=>{const y=(L||[]).find(q=>q.id===id);if(y)y.photo=u});route()}catch(e){}}catch(e){st.textContent=e.message;b.disabled=false}};
  if($("#phdel"))$("#phdel").onclick=async()=>{if(confirm("إزالة صورة "+a.name+" من الموقع؟"))try{await save("")}catch(e){$("#phst").textContent=e.message}}}
