@@ -68,6 +68,28 @@
     "groq|qwen/qwen3.8-27b|429": 1,
     "groq|qwen/qwen3.8-27b|skipped": 5
    }
+  },
+  {
+   "at": "2026-12-18",
+   "sample": 1,
+   "same": 0,
+   "diff": 0,
+   "flag": 1,
+   "fail": 0,
+   "agree_pct": 0.0,
+   "pulled": [
+    "bulugh-36"
+   ],
+   "usage": {
+    "cf|@cf/google/gemma-4-26b-a4b-it|429": 1,
+    "groq|qwen/qwen3.8-27b|200": 1,
+    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
+    "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
+    "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 1,
+    "groq|openai/gpt-oss-120b|200": 1,
+    "cf|@cf/openai/gpt-oss-120b|429": 1,
+    "gh|openai/gpt-4o-mini|nokey": 1
+   }
   }
  ]
 }
