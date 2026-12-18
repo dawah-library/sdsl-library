@@ -25,6 +25,9 @@ GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 TR_GROQ = os.environ.get("TR_GROQ_MODEL", "whisper-large-v3")  # الأدق للعربية؛ whisper-large-v3-turbo أسرع وأدنى دقة
 TR_GROQ_CHAT = os.environ.get("TR_GROQ_CHAT", "qwen/qwen3.8-27b,openai/gpt-oss-120b")  # لجولة التصحيح عند نفاد حصة Gemini
 SEG = int(os.environ.get("TR_SEG_MIN", "10")) * 60  # مقاطع أقصر أدق (كانت ٢٠ دقيقة)
+# ق-٣٢ (طلب المدير ١٨ ديسمبر ٢٠٢٦: «كل مفتاح وأداة تستطيع عمل شيء لتوفر حصص Gemini»): الصوت يُفرَّغ بـ Groq Whisper المجاني أولًا،
+# ولا يُطلب Gemini للصوت إلا إذا تعذّر Groq؛ وجولة التصحيح النصية تبقى لـ Gemini (أدق، وطلب واحد لكل ٦٠٠٠ حرف). TR_FREE_FIRST=0 يعيد الترتيب القديم.
+FREE_FIRST = os.environ.get("TR_FREE_FIRST", "1") != "0"
 WAIT_DAYS = float(os.environ.get("TR_WAIT_DAYS", "3"))  # لا يُلجأ إلى Whisper إلا إذا تعذّر Gemini هذه المدة
 PUBLISH_RAW = os.environ.get("TR_PUBLISH_RAW", "") == "1"  # توجيه المالك 55177638: يُنشر التفريغ الخام فورًا بشارة «آلي يراجع»، والتصحيح لاحقًا عبر طابور النسخة المحررة
 class Defer(Exception): pass  # تعذّر Gemini اليوم: يُستكمل في التشغيل القادم بدل التفريغ الضعيف
@@ -416,6 +419,9 @@ def main():
                     parts, dur = fetch_audio(url, tmp, n); texts = []; eng = "gemini"; ALTS = []
                     for p in parts:
                         if time.time() > DEADLINE: raise TimeoutError()
+                        if FREE_FIRST and GROQ_KEY:
+                            try: texts.append(groq_whisper(p)); eng = "groq-whisper"; continue
+                            except Exception as ge: print("  Groq Whisper:", str(ge)[:150], "← Gemini", flush=True)
                         try:
                             if KEYS: texts.append(gemini_audio(p, ctx, texts[-1] if texts else ""))
                             elif GROQ_KEY: texts.append(groq_whisper(p)); eng = "groq-whisper"
