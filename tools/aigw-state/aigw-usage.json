@@ -411,6 +411,50 @@
     "err": 157,
     "skip": 0
    }
+  },
+  "2026-12-18": {
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 0,
+    "429": 2,
+    "err": 0,
+    "skip": 86
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 5,
+    "429": 3,
+    "err": 0,
+    "skip": 79
+   },
+   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 82
+   },
+   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 1
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 9,
+    "429": 3,
+    "err": 0,
+    "skip": 70
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 81
+   },
+   "gh|openai/gpt-4o-mini": {
+    "ok": 0,
+    "429": 0,
+    "err": 82,
+    "skip": 0
+   }
   }
  }
 }
