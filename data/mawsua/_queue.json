@@ -1,29 +1,19 @@
 {
  "items": [
   {
-   "k": "tarbiya",
-   "do": "build",
-   "n": 1
-  },
-  {
    "k": "tarikh",
    "do": "build",
    "n": 1
   },
   {
-   "k": "adab",
+   "k": "dawa",
    "do": "build",
-   "n": 1
+   "n": 40
   },
   {
-   "k": "tazkiya",
+   "k": "siyasa",
    "do": "build",
-   "n": 1
-  },
-  {
-   "k": "usra",
-   "do": "build",
-   "n": 10
+   "n": 40
   }
  ]
 }
