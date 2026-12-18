@@ -473,6 +473,7 @@ def main():
                 "unrev": len(pages), **({} if PUBLISH_RAW else {"hidden": True}), "tfauto": 1, "trsrc": srcs, "treng": sorted({W["parts"][str(n)].get("e", "gemini") for n in range(len(srcs))})}
         # الكتاب المشروح وسلسلة الشرح (تُكمَّل بدروس لاحقة): it.ser سلسلة قائمة، it.ctx الكتاب المشروح
         import series as SR
+        if it.get("trt"): meta["trt"] = it["trt"][:200]  # عنوان الدرس الموضوعي من منشوره (fq-feed.py) لإسناده إلى باب الطبعة في fq-assign.py
         if it.get("ser"): SR.cont(cat, it["ser"], meta, unit="الدرس")
         if it.get("ctx") and not meta.get("sharh") and not meta.get("matn"):
             mid, mname = SR.matn_of(cat, it["ctx"])

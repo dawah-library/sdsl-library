@@ -6,8 +6,9 @@ on:
     branches: [main]
     paths: ["docs/promo/order.json", "docs/promo/script.json"]
   workflow_dispatch:
-  schedule:
-    - cron: "23 0 * * *"
+  # ⏸ مؤجل بطلب المدير ١٨ ديسمبر ٢٠٢٦ (ق-٣٢): الجدول الآلي موقوف ليتفرغ المفتاح للكتب المصورة والمهام الخمس؛ التشغيل اليدوي باقٍ. للإعادة: أزل علامة التعليق.
+  # schedule:
+  #  - cron: "23 0 * * *"
 permissions:
   contents: write
 concurrency:

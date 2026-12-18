@@ -1,7 +1,7 @@
 {
  "v": 2,
- "at": "2026-12-13T19:00:00.000Z",
- "by": "agent: إيقاف المحرك المدفوع (Claude) للمساعد بقرار المدير ١٣ ديسمبر «سنكتفي بالنماذج المجانية هذه الفترة»",
+ "at": "2026-12-18T12:00:00.000Z",
+ "by": "agent: ق-٣٢ بطلب المدير ١٨ ديسمبر: تأجيل الجلب من الخارج ومن الكتب (المقالات والمنشورات والمجلة والآثار وربط الموسوعات) لتتفرغ المفاتيح للكتب المصورة والمهام الخمس؛ تُعاد من «الإدارة ← الخدمات والمفاتيح»",
  "s": {
   "translate": true,
   "i18n": true,
@@ -12,6 +12,14 @@
   "downloads": false,
   "voicelist": "studio",
   "vrotate": "studio",
-  "ask_claude": false
+  "ask_claude": false,
+  "import_salafvoice": false,
+  "import_islamweb": false,
+  "import_sources": false,
+  "fb_harvest": false,
+  "majalla_news": false,
+  "majalla_auto": false,
+  "mawsua_link": false,
+  "athar": false
  }
 }
