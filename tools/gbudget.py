@@ -137,6 +137,10 @@ def gate(task=None):
     task = task or task_of(pol)
     if task in (pol.get("local_only") or []):
         raise Blocked("مهمة %s محلية مجانية فقط (82704017): لا تستهلك حصة Gemini" % task)
+    # ق-٣٢ (طلب المدير ١٨ ديسمبر ٢٠٢٦): المجموعات المؤجلة (paused) لا تطلب Gemini آليًّا؛ واليدوي يقترض الفائض فقط
+    manual = os.environ.get("GITHUB_EVENT_NAME", "") in ("workflow_dispatch", "repository_dispatch")
+    if task in (pol.get("paused") or []) and not manual:
+        raise Blocked("مهمة %s مؤجلة بقرار المدير (ق-٣٢): لا تعمل آليًّا، وتشغيلها اليدوي يقترض الفائض" % task)
     d = _state()
     total = int(pol.get("total_daily", 0) or 0)
     used = sum(d["n"].values())
@@ -147,7 +151,7 @@ def gate(task=None):
     rt = routing(); borrowed = 0
     left_t = quota - bt; left_total = total - bsum  # ما بقي بعد استهلاك التشغيلات السابقة اليوم
     prio = pol.get("priority_tasks") or []
-    if left_t <= 0 and rt.get("redistribute", True) and (task in prio or time.gmtime().tm_hour >= int(rt.get("borrow_after_utc", 18))):
+    if left_t <= 0 and rt.get("redistribute", True) and (task in prio or manual or time.gmtime().tm_hour >= int(rt.get("borrow_after_utc", 18))):
         # إعادة توزيع: يقترض غير المستخدم من حصص المهام الأخرى بعد نافذتها، بالأولوية، ولا يتجاوز الإجمالي ولا يمس الاحتياطي
         order = [t for t in ["review", "sharh"] if t != task] + [t for t in shares if t not in ("review", "sharh", task)]
         for t in order:

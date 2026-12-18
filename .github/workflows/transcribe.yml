@@ -21,6 +21,8 @@ jobs:
       - run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           pip install -q yt-dlp faster-whisper "av<16"
+      - name: تغذية الطابور بدروس «شرح فقه السنة» بالترتيب (ق-٣٢، بلا Gemini)
+        run: python3 tools/fq-feed.py
       - name: التفريغ
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
