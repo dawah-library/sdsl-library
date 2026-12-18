@@ -1,6 +1,6 @@
 {
  "note": "سجل موزّع الخبراء (tools/dispatch.py): لكل كتاب جديد خبراؤه والأقسام التي يغذيها وما وُضع له في الطوابير.",
- "at": "2026-12-17",
+ "at": "2026-12-18",
  "seen": [
   "abdrazzaq-v01",
   "abdrazzaq-v02",
@@ -820,6 +820,14 @@
   "muqaddimasalah",
   "muqniqudama",
   "muqusul",
+  "musakhadir-v01",
+  "musakhadir-v02",
+  "musakhadir-v03",
+  "musakhadir-v04",
+  "musakhadir-v05",
+  "musakhadir-v06",
+  "musakhadir-v07",
+  "musakhadir-v08",
   "mushawwiqqiraa-v01",
   "mushkilirab",
   "muslim",
@@ -894,6 +902,8 @@
   "nahhasirab-v03",
   "nahhasirab-v04",
   "nahhasirab-v05",
+  "nahysuhba-v01",
+  "nahysuhba-v02",
   "nasai",
   "nasaikubra-v01",
   "nasaikubra-v02",
@@ -2089,6 +2099,62 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "musakhadir-v01",
+   "t": "قصة موسى والخضر — ج 1",
+   "col": "turath",
+   "added": "2026-12-18",
+   "at": "2026-12-18",
+   "x": [
+    {
+     "id": "qass",
+     "s": 4.5
+    },
+    {
+     "id": "muarrikh",
+     "s": 4.5
+    },
+    {
+     "id": "mustanbit",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "nahysuhba-v01",
+   "t": "نهي الصحبة عن النزول بالركبة — ج 1",
+   "col": "turath",
+   "added": "2026-12-18",
+   "at": "2026-12-18",
+   "x": [
+    {
+     "id": "mufassir",
+     "s": 4.5
+    },
+    {
+     "id": "muhaddith",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "tafsir",
+     "t": "التفسير"
+    },
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "bidaamihna-v01",
    "t": "البدعة وأثرها في محنة المسلمين — ج 1",
