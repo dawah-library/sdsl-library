@@ -240,6 +240,17 @@
 "old": [
 "ilm"
 ]
+},
+"darimi-640": {
+"k": [
+"hikam",
+"ilm"
+],
+"fit": 0.0,
+"why": "العبارة لا توضح محتوى علمي واضح، بل تصف استمرار مجلسٍ ما؛ الأرجح أنها حكمة أو تشجيع على الاستمرار",
+"old": [
+"ilm"
+]
 }
 },
 "fitted": [
@@ -390,6 +401,17 @@
 "darimi-600",
 "darimi-607",
 "darimi-609",
+"darimi-616",
+"darimi-617",
+"darimi-624",
+"darimi-627",
+"darimi-630",
+"darimi-633",
+"darimi-640",
+"darimi-645",
+"darimi-654",
+"darimi-655",
+"darimi-669",
 "darimi-909",
 "darimi-910",
 "darimi-919",
@@ -405,6 +427,7 @@
 "ibnabishayba-v07-120",
 "ibnabishayba-v07-121",
 "ibnabishayba-v07-122",
+"ibnabishayba-v07-127",
 "ibnabishayba-v07-15",
 "ibnabishayba-v07-43",
 "ibnabishayba-v07-45",
