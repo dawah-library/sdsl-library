@@ -1,0 +1,37 @@
+name: استيراد أرشيف فيسبوك لحساب شيخ (منشورات قديمة)
+# tools/fb-export-import.py (طلب المدير ١٩ ديسمبر ٢٠٢٦، ق-٣٣): صاحب الحساب يطلب من فيسبوك «تنزيل معلوماتك» (المنشورات، JSON)،
+# والمدير يضع الملف في Google Drive مشاركًا بالرابط، ويشغّل هذه المهمة بالرابط ومعرّف الحساب. الرابط يُقنَّع في السجل ولا يُحفظ،
+# والملف لا يُكتب في المستودع: تُستخرج منه منشورات الشبهات والردود وحدها إلى «مراجعة المستجلب» بتواريخها، ولا يُنشر شيء بلا اعتماد.
+on:
+  workflow_dispatch:
+    inputs:
+      src: { description: "معرّف الحساب في data/sources.json (مثل fb-shryfth600832)", required: true }
+      drive_url: { description: "رابط ملف التنزيل في Google Drive (مشارك بالرابط)", required: true }
+      all: { description: "yes لأخذ كل المنشورات لا منشورات الشبهات وحدها", required: false, default: "no" }
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: fb-export
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: الجلب والاستخراج
+        env:
+          DRIVE_URL: ${{ github.event.inputs.drive_url }}
+          SRC: ${{ github.event.inputs.src }}
+          ALL: ${{ github.event.inputs.all }}
+        run: |
+          echo "::add-mask::$DRIVE_URL"
+          mkdir -p "$RUNNER_TEMP/fbx"
+          python3 -c 'import os,sys;sys.path.insert(0,"tools");from drive_fetch import download;download(os.environ["DRIVE_URL"],os.path.join(os.environ["RUNNER_TEMP"],"fbx","export.zip"),allow_zip=True)'
+          python3 tools/fb-export-import.py --src "$SRC" --file "$RUNNER_TEMP/fbx/export.zip" $([ "$ALL" = "yes" ] && echo --all)
+          rm -rf "$RUNNER_TEMP/fbx"
+      - run: 'bash tools/git-save.sh "أرشيف فيسبوك - منشورات قديمة للمراجعة" data/import-review.json'
+      - name: إشعار
+        if: always()
+        run: '[ -s .fb-export-report.txt ] && python3 tools/notify.py "$(cat .fb-export-report.txt)" || true'
