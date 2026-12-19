@@ -29,8 +29,11 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
 OAI = {"nv": ("https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_API_KEY"),            # NVIDIA NIM: نماذج مفتوحة كبيرة
        "co": ("https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_API_KEY"),          # Cohere Command A: عربية قوية (مفتاح تجربة محدود)
        "fanar": ("https://api.fanar.qa/v1/chat/completions", "FANAR_API_KEY")}                      # فنار (QCRI قطر): نموذج عربي أولًا
+# OpenRouter: قائمة نماذج بالترتيب لا نموذج واحد، لأن قائمة المجاني تتبدل (١٩ ديسمبر ٢٠٢٦: qwen3-235b:free صار يفشل في كل طلب،
+# ١٣٣٧ خطأ في ١٦ ديسمبر وحده)؛ وأولها nemotron-3-ultra الذي أجاب ٨/٨ في قياس ١٣ ديسمبر. AIGW_OR_MODEL (واحد أو بفواصل) يغيّرها بلا تعديل.
+OR_MODELS = [x.strip() for x in os.environ.get("AIGW_OR_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,qwen/qwen3-235b-a22b:free").split(",") if x.strip()]
 EXTRA = [("co", os.environ.get("AIGW_CO_MODEL", "command-a-03-2025")), ("fanar", os.environ.get("AIGW_FANAR_MODEL", "Fanar")),
-         ("nv", os.environ.get("AIGW_NV_MODEL", "qwen/qwen3-235b-a22b")), ("or", os.environ.get("AIGW_OR_MODEL", "qwen/qwen3-235b-a22b:free"))]
+         ("nv", os.environ.get("AIGW_NV_MODEL", "qwen/qwen3-235b-a22b"))] + [("or", m) for m in OR_MODELS]
 for _t in ("general", "summary", "review", "audit", "check", "translate", "classify"):
     ROUTES[_t] = ROUTES[_t] + [x for x in EXTRA if x not in ROUTES[_t]]
 
@@ -123,6 +126,13 @@ def _daily_exhausted(code, body):
     return code == 429 and bool(_re.search(r"per day|PerDay|daily|quota|neurons|free-models-per-day", body or "", _re.I)) and not _re.search(r"per minute|PerMinute|per-minute", body or "", _re.I)
 
 
+def _dead(code, body):
+    """رفض لا يزول بالإعادة في اليوم نفسه: المفتاح مرفوض (401/403) أو بلا رصيد (402) أو النموذج غير موجود (404)، أو 400 سببه النموذج نفسه.
+    و400 لغير ذلك (طول الطلب مثلًا) خاص بالطلب فلا يُغلق به النموذج."""
+    import re as _re
+    return code in (401, 402, 403, 404) or (code == 400 and bool(_re.search(r"not a valid model|model.{0,40}(not found|does not exist|unavailable)|no endpoints", body or "", _re.I)))
+
+
 def _next_utc_midnight():
     t = time.time(); return t - (t % 86400) + 86400
 
@@ -150,10 +160,12 @@ def call(task, system, user, max_tokens=700, chat=_chat, exclude=()):
                 return out, p, m
         except urllib.error.HTTPError as e:
             _log(p, m, e.code); _bump(p, m, e.code)
+            try: body = e.read()[:600].decode("utf-8", "ignore")
+            except Exception: body = ""
             if e.code == 429:
-                try: body = e.read()[:600].decode("utf-8", "ignore")
-                except Exception: body = ""
                 _open[(p, m)] = _next_utc_midnight() if _daily_exhausted(429, body) else time.time() + COOL
+            elif (p == "or" or p in OAI) and _dead(e.code, body):  # المزوّدون الإضافيون وحدهم؛ Groq وCloudflare الأساسيان لا يُغلقان بخطأ عابر
+                _open[(p, m)] = _next_utc_midnight()  # نموذج غير موجود أو مفتاح مرفوض أو بلا رصيد: لا يُعاد طلبه اليوم (كان يُطلب مع كل مهمة فيُهدر الوقت)
         except KeyError:
             _log(p, m, "nokey")
         except Exception as e:
