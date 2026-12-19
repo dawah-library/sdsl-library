@@ -3,6 +3,9 @@ name: قياس المحركات المجانية مقابل Gemini
 # ضابط القبول: لا ترقية لمحرك إلى سلاسل aigw إلا بمساواة Gemini flash أو التفوق عليه (قرار المالك ٢٠٢٦-١٢).
 # يدوي فقط: يُشغَّل عند إضافة محرك جديد أو مراجعة دورية للترتيب، ويكتب النتائج في data/ai-bench وملخصًا في docs.
 on:
+  push:  # ق-٣٢: تشغيل القياس من فرع وكيل عند تعديل أداته (يُحفظ الناتج في الفرع نفسه، ويصل main مع الدمج)
+    branches: ["claude/**"]
+    paths: ["tools/ai-bench.py"]
   workflow_dispatch:
     inputs:
       task: { description: "all أو tashkeel أو ocrfix أو summary أو classify أو audit أو check أو index أو testdata", required: false, default: "all" }
@@ -68,5 +71,13 @@ jobs:
           GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
           GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           BENCH_MINUTES: "30"
-        run: python3 tools/ai-bench.py --task "${{ inputs.task }}" --n "${{ inputs.n }}" --engines "${{ inputs.engines }}"
-      - run: bash tools/git-save.sh "قياس المحركات المجانية مقابل Gemini" tools/aigw-state
+        run: python3 tools/ai-bench.py --task "${{ inputs.task || 'all' }}" --n "${{ inputs.n || '8' }}" --engines "${{ inputs.engines }}"
+      - if: github.ref == 'refs/heads/main'
+        run: bash tools/git-save.sh "قياس المحركات المجانية مقابل Gemini" tools/aigw-state
+      - if: github.ref != 'refs/heads/main'
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add tools/aigw-state/ai-bench*.json tools/aigw-state/ai-bench-*.md
+          git diff --cached --quiet && exit 0
+          git commit -q -m "قياس المحركات المجانية مقابل Gemini (فرع)"
+          for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 3; done

@@ -28,6 +28,12 @@ SEG = int(os.environ.get("TR_SEG_MIN", "10")) * 60  # مقاطع أقصر أدق
 # ق-٣٢ (طلب المدير ١٨ ديسمبر ٢٠٢٦: «كل مفتاح وأداة تستطيع عمل شيء لتوفر حصص Gemini»): الصوت يُفرَّغ بـ Groq Whisper المجاني أولًا،
 # ولا يُطلب Gemini للصوت إلا إذا تعذّر Groq؛ وجولة التصحيح النصية تبقى لـ Gemini (أدق، وطلب واحد لكل ٦٠٠٠ حرف). TR_FREE_FIRST=0 يعيد الترتيب القديم.
 FREE_FIRST = os.environ.get("TR_FREE_FIRST", "1") != "0"
+# ق-٣٢ (١٩ ديسمبر ٢٠٢٦، طلب المدير تفعيل مفتاح Cohere): نموذج تفريغ Cohere قبل Groq، لأنه أدق منه في تجربة على درس
+# من «شرح فقه السنة» (data/qa/free-keys.json ← audio: «حديث أبي محذورة في الأذان» صحيحة، وكتبها Whisper «حدث… الأدام»).
+# حصته المجانية الشهرية محدودة: أول رفض بالحد أو الصلاحية يُغلقه بقية التشغيلة، فيكمل Groq ثم Gemini. TR_COHERE=0 يعطّله.
+CO_KEY = os.environ.get("COHERE_API_KEY", "").strip() if os.environ.get("TR_COHERE", "1") != "0" else ""
+TR_CO = os.environ.get("TR_COHERE_MODEL", "cohere-transcribe-2.0")
+CO_OFF = []
 WAIT_DAYS = float(os.environ.get("TR_WAIT_DAYS", "3"))  # لا يُلجأ إلى Whisper إلا إذا تعذّر Gemini هذه المدة
 PUBLISH_RAW = os.environ.get("TR_PUBLISH_RAW", "") == "1"  # توجيه المالك 55177638: يُنشر التفريغ الخام فورًا بشارة «آلي يراجع»، والتصحيح لاحقًا عبر طابور النسخة المحررة
 class Defer(Exception): pass  # تعذّر Gemini اليوم: يُستكمل في التشغيل القادم بدل التفريغ الضعيف
@@ -326,6 +332,36 @@ def _segs_to_paras(segs):
     return "\n\n".join(paras)
 
 
+def _split_paras(t, n=600):
+    """نص بلا مقاطع زمنية ← فقرات نحو ٦٠٠ حرف تُقطع عند علامة وقف أو مسافة (كما يجمع _segs_to_paras)."""
+    out, cur = [], ""
+    for w in (t or "").split():
+        cur += (" " if cur else "") + w
+        if len(cur) > n and re.search(r"[.،؛:؟!]$", w) or len(cur) > n * 1.5: out.append(cur); cur = ""
+    if cur: out.append(cur)
+    return "\n\n".join(out)
+
+
+def cohere_transcribe(path):
+    """تفريغ المقطع بنموذج Cohere (الصيغة المتوافقة مع OpenAI)؛ يُحوَّل المقطع إلى mp3 لأنه المجرَّب."""
+    if not CO_KEY or CO_OFF: raise RuntimeError("Cohere غير متاح")
+    mp3 = path.rsplit(".", 1)[0] + ".co.mp3"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-ac", "1", "-b:a", "48k", mp3], check=True, timeout=300)
+    body, bnd = _multipart([("model", TR_CO), ("language", "ar")], "file", mp3, "audio/mpeg")
+    try:
+        req = urllib.request.Request("https://api.cohere.com/v2/audio/transcriptions", data=body,
+                                     headers={"content-type": "multipart/form-data; boundary=%s" % bnd, "authorization": "Bearer " + CO_KEY, "user-agent": "curl/8"})
+        txt = (json.load(urllib.request.urlopen(req, timeout=600)).get("text") or "").strip()
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 402, 403, 429): CO_OFF.append(e.code)  # الحد الشهري أو الصلاحية: لا يُكرَّر في هذه التشغيلة
+        raise RuntimeError("Cohere: HTTP %d" % e.code)
+    finally:
+        try: os.remove(mp3)
+        except OSError: pass
+    if len(txt) < 40: raise RuntimeError("Cohere: تفريغ فارغ")
+    return _split_paras(txt)
+
+
 def groq_whisper(path):
     """تفريغ المقطع بـ Groq Whisper (verbose_json لاستخراج المقاطع الزمنية ثم تجميعها فقرات).
     المقاطع هنا عشر دقائق ogg/opus مضغوطة (نحو ٢ م.ب) فهي دون حد الملف المجاني (٢٥ م.ب) بكثير."""
@@ -419,6 +455,9 @@ def main():
                     parts, dur = fetch_audio(url, tmp, n); texts = []; eng = "gemini"; ALTS = []
                     for p in parts:
                         if time.time() > DEADLINE: raise TimeoutError()
+                        if FREE_FIRST and CO_KEY and not CO_OFF:
+                            try: texts.append(cohere_transcribe(p)); eng = "cohere-transcribe"; continue
+                            except Exception as ce: print("  Cohere:", str(ce)[:150], "← Groq", flush=True)
                         if FREE_FIRST and GROQ_KEY:
                             try: texts.append(groq_whisper(p)); eng = "groq-whisper"; continue
                             except Exception as ge: print("  Groq Whisper:", str(ge)[:150], "← Gemini", flush=True)

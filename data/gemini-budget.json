@@ -33,7 +33,8 @@
    "review-audit.yml",
    "review-pages.yml",
    "keys-check.yml",
-   "ai-bench.yml"
+   "ai-bench.yml",
+   "vision-bench.yml"
   ],
   "sharh": [
    "sharh.yml",
@@ -172,6 +173,7 @@
    "keys-check.yml",
    "gemini-probe.yml",
    "ai-bench.yml",
+   "vision-bench.yml",
    "tafrigh-fmt.yml"
   ]
  }
