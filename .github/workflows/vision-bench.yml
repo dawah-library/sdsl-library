@@ -5,7 +5,7 @@ name: قياس قراءة الصور بالمحركات المجانية مقا�
 on:
   workflow_dispatch:
     inputs:
-      n: { description: "عدد الصفحات الذهبية", required: false, default: "12" }
+      n: { description: "عدد الصفحات الذهبية", required: false, default: "8" }
 permissions:
   contents: write
   id-token: write
@@ -65,7 +65,7 @@ jobs:
           GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
           GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           OCR_KEY_ROLE: bulk
-        run: python3 tools/vision-bench.py --n "${{ inputs.n || '12' }}"
+        run: python3 tools/vision-bench.py --n "${{ inputs.n || '8' }}"
       - name: الحفظ
         if: always()
         run: |
