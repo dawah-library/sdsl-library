@@ -9,6 +9,7 @@ on:
       budget: { description: "أقصى عدد منشورات للتشغيلة كلها", required: false, default: "500" }
       since: { description: "من تاريخ (YYYY-MM-DD، اختياري)", required: false, default: "" }
       all: { description: "yes لأخذ كل المنشورات لا منشورات الشبهات وحدها", required: false, default: "no" }
+      proxy: { description: "RESIDENTIAL لشبكة المنازل إذا حدّ فيسبوك الطلبات (فارغ = افتراضي الأداة)", required: false, default: "RESIDENTIAL" }
       again: { description: "yes لإعادة جمع حساب جُمع قبلُ", required: false, default: "no" }
 permissions:
   contents: write
@@ -28,6 +29,7 @@ jobs:
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
           APIFY_INPUT: ${{ vars.APIFY_INPUT }}
           APIFY_MAX_USD: ${{ vars.APIFY_MAX_USD }}
+          APIFY_PROXY: ${{ github.event.inputs.proxy }}
           SRC: ${{ github.event.inputs.src }}
           MAX: ${{ github.event.inputs.max }}
           BUDGET: ${{ github.event.inputs.budget }}
