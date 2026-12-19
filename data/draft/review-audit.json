@@ -40,6 +40,16 @@
    "tf_flag": 0,
    "tf_fail": 12,
    "tf_rejected_quote": 0
+  },
+  {
+   "at": "2026-12-19",
+   "tr_ok": 36,
+   "tr_flag": 4,
+   "tr_fail": 0,
+   "tf_checked": 0,
+   "tf_flag": 0,
+   "tf_fail": 12,
+   "tf_rejected_quote": 0
   }
  ],
  "queue": [
@@ -369,6 +379,42 @@
     "v": "fix",
     "en": "Tashjeer al-Kutub (Book Trees)"
    }
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "الالتزام",
+   "en": "Religious Commitment",
+   "why": "Added \"Religious\" not present in the Arabic",
+   "by": "groq",
+   "at": "2026-12-19"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "عون المعبود شرح سنن أبي داود — ج ٨",
+   "en": "Awn al-Ma'bud: Sharh Sunan Abi Dawud — Vol. 8",
+   "why": "The word “Sharh” (commentary) is left untranslated, losing the meaning of the title",
+   "by": "groq",
+   "at": "2026-12-19"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "الصوت",
+   "en": "Voice",
+   "why": "\"الصوت\" يترجم عادة إلى \"sound\" أو \"audio\" وليس \"voice\"",
+   "by": "groq",
+   "at": "2026-12-19"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "مسند الإمام أحمد بن حنبل — المقدمة",
+   "en": "Musnad al-Imam Ahmad ibn Hanbal — Vol. 0",
+   "why": "المقدمة تُترجم إلى \"Introduction\" وليس \"Vol. 0\"",
+   "by": "groq",
+   "at": "2026-12-19"
   }
  ]
 }
