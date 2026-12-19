@@ -113,7 +113,7 @@ def _keys0(role="bulk"):
     # SITE_KEYS=0 يلغي الحجز.
     try: _site = int(os.environ.get("SITE_KEYS", "1") or 0)  # ٤ ديسمبر ٢٠٢٦ (56783006): الدردشة مؤجلة حتى الإعلان فالمفتاح الأول يدخل الأدوار؛ أعد 1 مع data/switches.json ask=true قبل الإعلان
     except ValueError: _site = 0
-    if _site and len(ks) > 5: ks = ks[_site:]
+    if _site and len(ks) > 5: ks = _site_drop(ks, _site)
     d = _dev_n(len(ks))
     if role == "dev": return ks[:d] + _rot(ks[d:])
     ks = ks[d:]
@@ -167,6 +167,14 @@ def groups():
     return _PG
 
 
+def _site_drop(ks, n):
+    """حجز مشروع المساعد العلمي (ق-٣٤، طلب المدير ١٩ ديسمبر ٢٠٢٦): تُحذف أول n مفاتيح (مفتاح الموقع GEMINI_API_KEY) ومعها كل مفتاح
+    من مشروعها نفسه في Google، لأن مفاتيح المشروع الواحد تتقاسم حصة واحدة. كان المفتاح ٤ من مشروع مفتاح الموقع فتستنفد به
+    الأعمال الآلية حصة المساعد كل يوم. الخريطة من data/gemini-projects.json (فحص المفاتيح اليومي)."""
+    site = ks[:n]; g = groups(); sp = {g[k] for k in site if g.get(k)}
+    return [k for k in ks[n:] if not (sp and g.get(k) in sp)]
+
+
 def _spread(ks):
     """توزيع متوازن على المشروعات (١٢ ديسمبر ٢٠٢٦): الحصة لكل مشروع، وكانت ثمانية مفاتيح متتالية من مشروع واحد
     فيُستنفد مشروع بينما غيره خامل. يُعاد الترتيب دورًا على المشروعات (مفتاح من كل مشروع ثم التالي) مع حفظ الترتيب داخل كل مشروع.
@@ -195,7 +203,7 @@ def keys(role="bulk"):
         ks = [v for _, v in _all()]
         try: _site = int(os.environ.get("SITE_KEYS", "1") or 0)
         except ValueError: _site = 0
-        if _site and len(ks) > 5: ks = ks[_site:]
+        if _site and len(ks) > 5: ks = _site_drop(ks, _site)
         ks = _rot(ks)
     try:
         import gbudget
