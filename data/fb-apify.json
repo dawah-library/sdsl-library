@@ -3,7 +3,7 @@
  "acc": {
   "fb-shryfth600832": {
    "at": "2026-12-19",
-   "err": "HTTP Error 400: Bad Request"
+   "err": "{\n  \"error\": {\n    \"type\": \"run-failed\",\n    \"message\": \"Actor run did not succeed (run ID: CxcbpANX4CwQjxv7w, status: FAILED).\"\n  }\n}"
   }
  }
 }
