@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T14:45:37Z",
+ "at": "2026-12-19T14:49:30Z",
  "providers": {
   "nv": {
    "key": true,
@@ -7,8 +7,8 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b",
      "ok": true,
-     "ms": 3110,
-     "reply": "الإحسان: أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+     "ms": 2349,
+     "reply": "الإحسان في حديث جبريل هو: «أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك»."
     }
    ],
    "n_models": 33,
@@ -120,13 +120,13 @@
     {
      "model": "command-a-plus-05-2026",
      "ok": true,
-     "ms": 1436,
-     "reply": "الإحسان هو عبادة الله تعالى كأنك تر"
+     "ms": 1631,
+     "reply": "The user asks: \"What is the meaning of 'Ihsan' in the Hadith of Jibril (peace be upon him)?\" They want a single line answer in standard Arabic. So we need to re"
     },
     {
      "model": "command-a-03-2025",
      "ok": true,
-     "ms": 692,
+     "ms": 786,
      "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
@@ -587,14 +587,14 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
      "ok": true,
-     "ms": 1961,
-     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+     "ms": 7311,
+     "reply": "الإحسان في حديث جبريل هو: «أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك»."
     },
     {
      "model": "google/gemma-4-31b-it:free",
-     "ok": false,
-     "http": 429,
-     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use y"
+     "ok": true,
+     "ms": 1285,
+     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     },
     {
      "model": "z-ai/glm-5.3:free",
@@ -857,5 +857,8 @@
   "fanar": {
    "key": false
   }
+ },
+ "audio": {
+  "err": "ffmpeg: [Errno 2] No such file or directory: 'ffmpeg'"
  }
 }
