@@ -142,7 +142,7 @@ def main():
     left, rep = a.budget, []
     for sid in ids:
         if left <= 0: break
-        if not a.again and sid in st["acc"]: continue
+        if not a.again and sid in st["acc"] and not st["acc"][sid].get("err"): continue  # الخطأ لا يُعدّ جمعًا
         s = FBX.source(sid)
         if not s: print("تخطٍّ (ليس حساب فيسبوك):", sid); continue
         want = min(a.max, cap.get(sid, 50)) if a.max > 0 else cap.get(sid, 50)
@@ -152,7 +152,12 @@ def main():
         if not a.dry: s["_prof"] = resolve_share(s)
         try: items = run_actor(s["_prof"], mx, a.since)
         except Exception as e:
-            print("تعذر الجمع لـ", sid, ":", str(e)[:200]); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
+            body = ""
+            try: body = e.read().decode("utf-8", "replace")[:500]  # نص خطأ Apify (لا يحوي الرمز)
+            except Exception: pass
+            print("تعذر الجمع لـ", sid, ":", str(e)[:200], body)
+            if getattr(e, "code", 0) in (401, 402, 403, 404): print("خطأ في الرمز أو اسم الأداة أو الرصيد: توقف التشغيلة"); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": (str(e) + " " + body)[:300]}; break
+            st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
         posts = norm_items(items); left -= max(len(items) if isinstance(items, list) else 0, 1)
         if items and not posts: print("تنبيه: مخرجات الأداة بلا حقول نص/تاريخ معروفة؛ أول عنصر:", json.dumps(items[0], ensure_ascii=False)[:400])
         n = FBX.enqueue(s, posts, a.all, 200, 400, a.dry, tag="apify")
