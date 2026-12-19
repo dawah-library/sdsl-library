@@ -1481,6 +1481,14 @@
   "tfqfss2n022",
   "tfqfss2n023",
   "tfqfss2n024",
+  "tfqfss2n025",
+  "tfqfss2n026",
+  "tfqfss2n027",
+  "tfqfss2n028",
+  "tfqfss2n029",
+  "tfqfss2n030",
+  "tfqfss2n031",
+  "tfqfss2n032",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2099,6 +2107,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss2n025",
+   "t": "شرح فقه السنة — الدرس 47",
+   "col": "dawah",
+   "added": "2026-12-19",
+   "at": "2026-12-19",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "musakhadir-v01",
    "t": "قصة موسى والخضر — ج 1",
