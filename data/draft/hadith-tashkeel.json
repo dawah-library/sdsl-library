@@ -11747,29 +11747,249 @@
    "p2": null,
    "v": 3,
    "at": "2026-12-18"
+  },
+  "bulugh-1191": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1192": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1193": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1194": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1195": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1196": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1197": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1198": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1199": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1200": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1201": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1202": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1203": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1204": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1205": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1206": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1207": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1208": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1209": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1210": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1211": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
+  },
+  "bulugh-1212": {
+   "status": "fail",
+   "why": "pass1",
+   "draft": null,
+   "alt": null,
+   "p1": null,
+   "p2": null,
+   "v": 3,
+   "at": "2026-12-19"
   }
  },
  "stats": {
   "agree": 200,
   "flag": 50,
-  "fail": 925
+  "fail": 947
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 2,
   "groq|qwen/qwen3.8-27b|200": 3,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 80,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 78,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
-  "groq|openai/gpt-oss-120b|200": 9,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 62,
+  "groq|openai/gpt-oss-120b|200": 8,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 79,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 78,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 60,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 61,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 60,
   "groq|qwen/qwen3.8-27b|429": 2,
-  "groq|qwen/qwen3.8-27b|skipped": 75,
-  "groq|openai/gpt-oss-120b|429": 3,
-  "groq|openai/gpt-oss-120b|skipped": 67
+  "groq|qwen/qwen3.8-27b|skipped": 57,
+  "groq|openai/gpt-oss-120b|429": 1,
+  "groq|openai/gpt-oss-120b|skipped": 52
  },
  "books": {
   "p6c9b38fc": {
