@@ -119,7 +119,9 @@ def _rank_routes(task):
     if not b: return base
     ok = [(float(x[2]), x[0], x[1]) for x in b if len(x) >= 3 and float(x[2]) >= BENCH_MIN]
     ok.sort(reverse=True)
-    top = [(p, m) for _, p, m in ok]
+    # مزوّد حصته شهرية صغيرة (Cohere التجريبي نحو ١٠٠٠ طلب شهريًّا) لا يُقدَّم ولو اجتاز القياس، فلا تستنفده مهمة واحدة في يوم؛ يبقى في الذيل احتياطًا (ق-٣٢)
+    nop = {x.strip() for x in os.environ.get("AIGW_NO_PROMOTE", "co").split(",") if x.strip()}
+    top = [(p, m) for _, p, m in ok if p not in nop]
     return top + [x for x in base if x not in top]
 
 
