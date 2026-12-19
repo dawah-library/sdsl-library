@@ -2,6 +2,12 @@
 """Fail-closed guard for new/changed OCR lite pages relative to the live Git SHA.
 A receipt is verified with a public key supplied by the trusted deploy environment.
 No approval key configured means no changed lite page can be published.
+
+Hold mode (--hold OUT [--held-prev FILE]): instead of failing the whole deploy, each
+unapproved page is put back in the working tree to the text that is already published
+(or emptied if it was never published), and recorded in OUT as {"path#index": from_sha|null}.
+The record is published inside deploy.json, so the next deploy keeps holding the page
+against what is really live, until it is approved or reverts to the published text.
 """
 import hashlib,json,os,re,subprocess,sys,tempfile
 from pathlib import Path
@@ -60,11 +66,96 @@ def run(base,head,root=Path('.'),key=None,receipts=Path('tools/ocr-receipts')):
    if not ok:blockers.append(why)
  return blockers
 
+HELDKEY=re.compile(r'^((?:data/books|vols)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.json)#(\d+)$')
+
+def load_held(obj):
+ """Validate the previous deploy's held map: {"path#index": sha40|null}."""
+ out={}
+ if not isinstance(obj,dict):raise ValueError('held map is not an object')
+ for k,v in obj.items():
+  m=HELDKEY.fullmatch(k) if isinstance(k,str) else None
+  if not m or not BOOK.fullmatch(m.group(1)) or not (v is None or (isinstance(v,str) and SHA.fullmatch(v))):raise ValueError('ill-formed held entry')
+  out.setdefault(m.group(1),{})[int(m.group(2))]=v
+ return out
+
+def ensure_commit(sha):
+ if subprocess.run(['git','cat-file','-e',sha+'^{commit}'],capture_output=True).returncode:
+  subprocess.run(['git','fetch','--quiet','--no-tags','--depth=1','--filter=blob:none','origin',sha],check=True)
+ git('cat-file','-e',sha+'^{commit}')
+
+def published(path,i,frm,cache):
+ """Text and lite flag of page i as published from commit frm (None = never published)."""
+ if frm is None:return None,False
+ if (frm,path) not in cache:
+  ensure_commit(frm)
+  r=subprocess.run(['git','show',frm+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+  cache[(frm,path)]=pages(json.loads(r.stdout)) if r.returncode==0 else ([],set())
+ x,b=cache[(frm,path)]
+ return (x[i] if i<len(x) else None),(i in b)
+
+def dump_like(raw,d):
+ for st in (dict(ensure_ascii=False,separators=(',',':')),dict(ensure_ascii=False),dict(ensure_ascii=False,indent=1),dict(ensure_ascii=False,indent=2)):
+  if json.dumps(json.loads(raw),**st)==raw.rstrip('\n'):break
+ else:st=dict(ensure_ascii=False,separators=(',',':'))
+ return json.dumps(d,**st)+('\n' if raw.endswith('\n') else '')
+
+def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-receipts')):
+ """Put unapproved lite pages back to their published text; return the new held map."""
+ if not SHA.fullmatch(base) or not SHA.fullmatch(head):raise ValueError('invalid commit identity')
+ git('cat-file','-e',base+'^{commit}'); git('cat-file','-e',head+'^{commit}')
+ flat=git('diff','--name-status','--no-renames','-z',base,head,'--','data/books','vols').decode().split('\0');flat=flat[:-1] if flat[-1]=='' else flat
+ if len(flat)%2:raise ValueError('unexpected git status list')
+ status={}
+ for st,path in zip(flat[::2],flat[1::2]):
+  if not BOOK.fullmatch(path):continue
+  if st not in ('A','M','D'):raise ValueError(f'unexpected status {st} for {path}')
+  status[path]=st
+ for path in held_prev:status.setdefault(path,'M')
+ held={}; cache={}
+ for path in sorted(status):
+  if status[path]=='D':continue
+  hr=subprocess.run(['git','show',head+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+  if hr.returncode:continue  # held earlier, gone now: nothing to publish
+  if (root/path).read_bytes()!=hr.stdout:raise ValueError('candidate working tree differs from validated Git object: '+path)
+  br=subprocess.run(['git','show',base+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+  old=json.loads(br.stdout) if br.returncode==0 else {}
+  new=json.loads(hr.stdout); x,b=pages(old); y,a=pages(new)
+  prev=held_prev.get(path,{})
+  idx=set(prev)|{i for i,_ in obligations(old,new)}
+  changed=False
+  for i in sorted(idx):
+   if i>=len(y):continue
+   if i in prev:frm=prev[i]; txt,lit=published(path,i,frm,cache)
+   else:
+    frm=base if i<len(x) else None; txt,lit=(x[i],i in b) if i<len(x) else (None,False)
+   if not (i in a or lit):continue          # neither side is unreviewed lite text
+   if txt is not None and y[i]==txt and (i in a)==lit:continue   # identical to what is live
+   ok,why=approved(path,i,y[i],receipts,key)
+   if ok:continue
+   y[i]=txt if txt is not None else ''
+   if txt is not None and not lit:a.discard(i)
+   else:a.add(i)
+   held[f'{path}#{i}']=frm; changed=True
+   print('::warning::حُجبت صفحة OCR غير معتمدة (يبقى المنشور): '+why)
+  if changed:
+   new['pages']=y; new['lite']=sorted(a)
+   (root/path).write_text(dump_like(hr.stdout.decode('utf-8'),new),encoding='utf-8')
+ return held
+
 def main():
- base,head=sys.argv[1:3]; p=os.environ.get('OCR_LITE_APPROVAL_PEM','').strip()
+ args=sys.argv[1:]; out=prev_file=None
+ if '--hold' in args:k=args.index('--hold'); out=args[k+1]; del args[k:k+2]
+ if '--held-prev' in args:k=args.index('--held-prev'); prev_file=args[k+1]; del args[k:k+2]
+ base,head=args[:2]; p=os.environ.get('OCR_LITE_APPROVAL_PEM','').strip()
  with tempfile.TemporaryDirectory() as temp:
   key=Path(temp)/'approval.pem' if p else None
   if key:key.write_text(p+'\n')
+  if out:
+   prev=load_held(json.loads(Path(prev_file).read_text())) if prev_file else {}
+   held=hold(base,head,prev,key=key)
+   Path(out).write_text(json.dumps(held,ensure_ascii=False,sort_keys=True))
+   print(f'::notice::بوابة OCR: {len(held)} صفحة محجوبة حتى الاعتماد، والنشر يمضي')
+   return 0
   failures=run(base,head,key=key)
   for x in failures:print('::error::حجب OCR غير المعتمد: '+x)
   return bool(failures)

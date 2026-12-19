@@ -51,10 +51,14 @@ jobs:
           OCR_LITE_APPROVAL_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
         run: |
           set -euo pipefail
-          BASE=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json | jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))')
+          curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json > /tmp/live-deploy.json
+          BASE=$(jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))' /tmp/live-deploy.json)
+          jq -e '.held // {} | if type=="object" then . else error("held") end' /tmp/live-deploy.json > /tmp/ocr-held-prev.json
           git cat-file -e "$BASE^{commit}" 2>/tmp/ocr-base-check.err || git fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$BASE"
           git cat-file -e "$BASE^{commit}"
-          python3 tools/ocr-lite-publish-gate.py "$BASE" "$(git rev-parse HEAD)"
+          # حجب الصفحة وحدها لا النشر كله (١٩ ديسمبر، بعد تعطل النشر ٨ ساعات): الصفحة غير المعتمدة تُعاد في نسخة النشر إلى نصها المنشور
+          # (أو تُفرَّغ إن لم تُنشر قط)، وتُسجَّل في deploy.json (held) فتبقى محجوبة في النشرات التالية حتى تُعتمد بإيصال أو تُراجَع
+          python3 tools/ocr-lite-publish-gate.py "$BASE" "$(git rev-parse HEAD)" --hold /tmp/ocr-held.json --held-prev /tmp/ocr-held-prev.json
           printf 'base=%s\n' "$BASE" >> "$GITHUB_OUTPUT"
       - if: steps.tok.outputs.ok == '1'
         uses: actions/setup-node@v4
@@ -107,7 +111,7 @@ jobs:
           python3 tools/deploy-exclude.py || exit 1
           mkdir -p /tmp/aside; for d in data/usage data/qa data/tashkeel tools docs supabase prep-inbox .claude; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
           restore() { [ -d /tmp/excluded-aside ] && cp -r /tmp/excluded-aside/. .; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa data/tashkeel tools docs supabase prep-inbox .claude; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
-          printf '{"sha":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
+          jq -cn --arg sha "$(git rev-parse HEAD)" --arg at "$(date -u +%FT%TZ)" --slurpfile h /tmp/ocr-held.json '{sha:$sha,at:$at,held:$h[0]}' > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
           nf=$(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l); echo "::notice::ملفات النشر: $nf"
           [ "$nf" -gt 18500 ] && echo "::warning::ملفات النشر $nf تقترب من حد Cloudflare Pages (٢٠ ألفًا): أكبر المجلدات: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -print | awk -F/ '{print $2"/"$3}' | sort | uniq -c | sort -rn | head -5 | tr '\n' ' ')"
           live_now=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json | jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))') || exit 1
