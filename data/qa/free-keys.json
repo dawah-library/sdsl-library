@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T14:53:19Z",
+ "at": "2026-12-19T15:23:21Z",
  "providers": {
   "nv": {
    "key": true,
@@ -7,8 +7,8 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b",
      "ok": true,
-     "ms": 4648,
-     "reply": "الإحسان في حديث جبريل هو: «أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك»."
+     "ms": 3201,
+     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
    "n_models": 33,
@@ -120,13 +120,13 @@
     {
      "model": "command-a-plus-05-2026",
      "ok": true,
-     "ms": 1850,
-     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه ير"
+     "ms": 1165,
+     "reply": "الإحسان هو"
     },
     {
      "model": "command-a-03-2025",
      "ok": true,
-     "ms": 740,
+     "ms": 671,
      "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
@@ -586,21 +586,21 @@
    "probe": [
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
-     "ok": true,
-     "ms": 2166,
-     "reply": "الإحسان: أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+     "ok": false,
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_"
     },
     {
      "model": "google/gemma-4-31b-it:free",
      "ok": false,
      "http": 429,
-     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use y"
+     "why": "{\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_"
     },
     {
      "model": "z-ai/glm-5.3:free",
      "ok": false,
      "http": 429,
-     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own l"
+     "why": "{\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_"
     }
    ],
    "n_models": 18,
@@ -864,7 +864,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 751,
+    "ms": 929,
     "keys": [
      "text"
     ],
@@ -874,7 +874,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 672,
+    "ms": 697,
     "keys": [
      "text"
     ],
@@ -884,7 +884,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 588,
+    "ms": 784,
     "keys": [
      "text",
      "usage"
@@ -895,7 +895,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 611,
+    "ms": 834,
     "keys": [
      "text",
      "usage"
