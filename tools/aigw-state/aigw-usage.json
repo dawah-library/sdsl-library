@@ -465,15 +465,15 @@
   "2026-12-19": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 0,
-    "429": 4,
+    "429": 6,
     "err": 0,
-    "skip": 89
+    "skip": 103
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 5,
-    "429": 4,
+    "ok": 7,
+    "429": 6,
     "err": 0,
-    "skip": 81
+    "skip": 89
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 0,
@@ -488,16 +488,16 @@
     "skip": 1
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 8,
-    "429": 3,
+    "ok": 10,
+    "429": 5,
     "err": 0,
-    "skip": 76
+    "skip": 82
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 0,
-    "429": 3,
+    "429": 5,
     "err": 0,
-    "skip": 85
+    "skip": 95
    },
    "gh|openai/gpt-4o-mini": {
     "ok": 0,
@@ -518,7 +518,7 @@
     "skip": 3
    },
    "co|command-a-plus-05-2026": {
-    "ok": 16,
+    "ok": 26,
     "429": 0,
     "err": 0,
     "skip": 0
@@ -534,6 +534,12 @@
     "429": 1,
     "err": 0,
     "skip": 3
+   },
+   "fanar|Fanar": {
+    "ok": 2,
+    "429": 0,
+    "err": 0,
+    "skip": 0
    }
   }
  }
