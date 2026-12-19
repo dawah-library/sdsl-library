@@ -44,6 +44,18 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.preview || 'main' }}  # معاينة فرع: السحب من فرع المعاينة نفسه لا من main
+      - name: حجب OCR الخفيف قبل بناء أي معاينة أو إصدار
+        id: ocr_guard
+        if: steps.tok.outputs.ok == '1'
+        env:
+          OCR_LITE_APPROVAL_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
+        run: |
+          set -euo pipefail
+          BASE=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json | jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))')
+          git cat-file -e "$BASE^{commit}" 2>/tmp/ocr-base-check.err || git fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$BASE"
+          git cat-file -e "$BASE^{commit}"
+          python3 tools/ocr-lite-publish-gate.py "$BASE" "$(git rev-parse HEAD)"
+          printf 'base=%s\n' "$BASE" >> "$GITHUB_OUTPUT"
       - if: steps.tok.outputs.ok == '1'
         uses: actions/setup-node@v4
         with: { node-version: 22 }
@@ -98,6 +110,8 @@ jobs:
           printf '{"sha":"%s","at":"%s"}\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
           nf=$(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l); echo "::notice::ملفات النشر: $nf"
           [ "$nf" -gt 18500 ] && echo "::warning::ملفات النشر $nf تقترب من حد Cloudflare Pages (٢٠ ألفًا): أكبر المجلدات: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -print | awk -F/ '{print $2"/"$3}' | sort | uniq -c | sort -rn | head -5 | tr '\n' ' ')"
+          live_now=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json | jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))') || exit 1
+          [ "$live_now" = "${{ steps.ocr_guard.outputs.base }}" ] || { echo "::error::تغيّر أساس الإنتاج بعد التحقق؛ أُوقف الرفع"; exit 1; }
           npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
           restore
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
