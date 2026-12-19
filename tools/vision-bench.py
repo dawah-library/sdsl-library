@@ -19,7 +19,7 @@ ST = os.path.join(ROOT, "tools", "aigw-state")
 SEED = 20261219
 
 ENGINES = [  # المزوّد، النموذج — من قوائم المفاتيح الفعلية (data/qa/free-keys.json)
-    ("gemini", "flash"),                                   # المرجع: النموذج الأساسي نفسه في التدقيق
+    # Gemini خارج القياس افتراضيًّا: النص الذهبي حكم Gemini نفسه بمطابقته للصورة، فهو المرجع (VB_GEMINI=1 يضيفه)
     ("nv", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
     ("co", "command-a-vision-07-2025"),
     ("co", "c4ai-aya-vision-32b"),
@@ -39,6 +39,9 @@ CHECK = """أمامك صورة صفحة من كتاب عربي مطبوع، وت
 %s"""
 
 TASHK = re.compile(r"[\u064B-\u0652\u0670\u0640]")
+
+
+if os.environ.get("VB_GEMINI") == "1": ENGINES.insert(0, ("gemini", "flash"))
 
 
 def norm_words(t):
@@ -109,7 +112,7 @@ def call(O, p, m, img, prompt):
     body = {"model": m, "temperature": 0, "max_tokens": 4096, "messages": [{"role": "user", "content": [
         {"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}}]}]}
     r = urllib.request.Request(url, json.dumps(body).encode(), {"Authorization": "Bearer " + k, "Content-Type": "application/json", "User-Agent": "curl/8"})
-    j = json.load(urllib.request.urlopen(r, timeout=180))
+    j = json.load(urllib.request.urlopen(r, timeout=120))
     out = (j["choices"][0]["message"].get("content") or "")
     if isinstance(out, list): out = "".join(x.get("text", "") for x in out if isinstance(x, dict))
     return re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()
@@ -148,29 +151,36 @@ def main():
             planted, targets = plant(gt, rnd)
             for p, m in ENGINES:
                 key = "%s|%s" % (p, m); R = res[key]
+                if R.get("fails", 0) >= 3: continue  # ثلاثة إخفاقات متتالية: يُترك بقية القياس
                 try:
                     t0 = time.time(); out = call(O, p, m, img, READ); R["ms"].append(int((time.time() - t0) * 1000))
-                    R["read"].append(round(difflib.SequenceMatcher(None, gw, norm_words(out), autojunk=False).ratio(), 3))
+                    R["read"].append(round(difflib.SequenceMatcher(None, gw, norm_words(out), autojunk=False).ratio(), 3)); R["fails"] = 0
+                    if len(R.setdefault("sample", [])) < 2: R["sample"].append({"page": "%s:%d" % (bid, i), "gold": gt[:160], "out": (out or "")[:300]})
                     if planted:
                         sc = score_check(call(O, p, m, img, CHECK % planted[:9000]), targets)
                         if sc: R["check"].append(sc)
                 except KeyError:
-                    R["err"] += 1; R["nokey"] = True
+                    R["err"] += 1; R["nokey"] = True; R["fails"] = 9
                 except urllib.error.HTTPError as e:
-                    R["err"] += 1
-                    try: R.setdefault("why", e.read()[:160].decode("utf-8", "ignore"))
-                    except Exception: pass
+                    R["err"] += 1; R["fails"] = R.get("fails", 0) + 1
+                    try: R.setdefault("why", "HTTP %d %s" % (e.code, e.read()[:160].decode("utf-8", "ignore")))
+                    except Exception: R.setdefault("why", "HTTP %d" % e.code)
                 except Exception as e:
-                    R["err"] += 1; R.setdefault("why", type(e).__name__ + ": " + str(e)[:120])
-            print(" ", bid, i, " | ".join("%s %.2f" % (k.split("|")[1][-22:], (res[k]["read"] or [0])[-1]) for k in res), flush=True)
+                    R["err"] += 1; R["fails"] = R.get("fails", 0) + 1; R.setdefault("why", type(e).__name__ + ": " + str(e)[:120])
+            print(" ", bid, i, " | ".join("%s %s" % (k.split("|")[1][-22:], res[k]["read"][-1] if res[k]["read"] else "خطأ") for k in res), flush=True)
+            save(res, pages)
+
+
+def save(res, pages):
     summ = {}
     for k, R in res.items():
         n = len(R["read"]); c = R["check"]
         summ[k] = {"pages": n, "read": round(sum(R["read"]) / n, 3) if n else None,
                    "check_recall": round(sum(x["recall"] for x in c) / len(c), 3) if c else None,
                    "check_false": round(sum(x["false"] for x in c) / len(c), 2) if c else None,
-                   "p50_ms": sorted(R["ms"])[len(R["ms"]) // 2] if R["ms"] else None, "err": R["err"], **({"why": R["why"]} if R.get("why") else {})}
-    ref = summ.get("gemini|flash") or {}
+                   "p50_ms": sorted(R["ms"])[len(R["ms"]) // 2] if R["ms"] else None, "err": R["err"], **({"why": R["why"]} if R.get("why") else {}),
+                   **({"sample": R["sample"]} if R.get("sample") else {})}
+    ref = summ.get("gemini|flash") or {"read": 1.0, "check_recall": None}  # بلا Gemini: المرجع النص الذهبي نفسه (قراءة = ١)
     for k, s in summ.items():
         if ref.get("read") and s.get("read") is not None: s["read_vs_gemini"] = round(s["read"] / ref["read"], 3)
         if ref.get("check_recall") and s.get("check_recall") is not None: s["check_vs_gemini"] = round(s["check_recall"] / ref["check_recall"], 3)
@@ -182,7 +192,7 @@ def main():
     for k, s in summ.items():
         L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (k, s["pages"], s["read"], s.get("read_vs_gemini", "-"), s["check_recall"], s.get("check_vs_gemini", "-"), s["check_false"], s["p50_ms"], s["err"]))
     open(os.path.join(ST, "vision-bench-%s.md" % day), "w", encoding="utf-8").write("\n".join(L) + "\n")
-    print("\n".join(L), flush=True)
+    return L
 
 
 if __name__ == "__main__":
