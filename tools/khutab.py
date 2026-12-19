@@ -720,6 +720,8 @@ def cmd_watch():
     # الإثراء: مصادر جديدة قريبة من موضوع قائم
     enrich = []
     new_src = [aid for aid, x in arts().items() if (x.get("ad") or "") >= last and not x.get("h") and x.get("col") not in ("ithra", "turath")][:400]
+    # وكتب مكتبة الدعوة وشروحها التي صار نصها جاهزًا منذ آخر متابعة (enrich-new.py ← readyAt): مصادر لإثراء الخطب القريبة منها
+    new_src += [b["id"] for b in cat()["books"] if (b.get("col") or "dawah") == "dawah" and not b.get("hidden") and (b.get("readyAt") or "") >= last][:100]
     if new_src and idx:
         for x in idx[:60]:
             r = retrieve(x["t"] + " " + " ".join(x.get("kw") or []), 3, new_src)

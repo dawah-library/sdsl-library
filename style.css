@@ -1952,3 +1952,6 @@ body.khdl{overflow:hidden}body.khdl>*:not(.khdlv):not(#toast){display:none!impor
 .khcats a:hover .khci{background:var(--ac);color:var(--on)}.khcats a span{font-size:inherit}
 .khhero h2 .ic-svg{vertical-align:-4px;color:var(--gold)}.khm b .ic-svg,.chip .ic-svg,.btn .ic-svg,h3 .ic-svg,h4 .ic-svg{vertical-align:-3px}.chip.sm .ic-svg{color:var(--ac)}
 .khcn{background:var(--gold);color:#fff;border-radius:999px;padding:0 7px;font-size:.72rem!important;color:#fff!important}
+/* الرئيسية: الجديد في أقسام الموقع (data/pulse.json) */
+.pulsec{position:relative}.pulsec small{display:block;margin-top:6px;font-size:.8rem}
+.pulsec .pnew{position:absolute;top:8px;inset-inline-end:8px;font-style:normal;font-size:.72rem;font-weight:700;background:var(--gold,#b8860b);color:#fff;border-radius:999px;padding:1px 9px}

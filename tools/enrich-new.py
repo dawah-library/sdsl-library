@@ -88,6 +88,8 @@ def main():
         if first:  # أول تشغيل: يُسجَّل الجاهز الموجود دون توجيه (الأقسام بُنيت عليه من قبل)، ويُوجَّه الجديد بعدها
             seen.add(k); continue
         b = vs[0]; t = b.get("setTitle") or b["title"]; col = b.get("col") or "dawah"; tp = b.get("topicId"); did = []
+        for v in vs:  # تاريخ جاهزية النص: يرتب به «جديد المكتبة» في الرئيسية (الكتاب المصوَّر يظهر جديدًا يوم يكتمل تدقيقه)
+            if not v.get("readyAt"): v["readyAt"] = datetime.date.today().isoformat(); changed = True
         if STORY.search(t) or "story" in (b.get("tags") or []):
             stages = ["t1", "t2"] if KIDS.search(t) else (["t2", "t3"] if (b.get("n") or 0) < 300 else ["t3", "t4"])
             for v in vs:
@@ -107,7 +109,7 @@ def main():
             if col == "dawah" and sw.get("enrich_kurrasa") is not False and addq(os.path.join(D, "kurrasa", "_queue.json"), {"id": bid, "auto": 1, "new": 1}): did.append("الكراسة")
             if col == "dawah" and sw.get("enrich_tts") is not False and addq(os.path.join(D, "audio", "_queue.json"), {"id": bid, "new": 1}): did.append("الصوت")
             if (b.get("sharh") or b.get("matn") or re.match(r"\s*(شرح|تعليق|التعليق)", t)) and addq(os.path.join(D, "sharh-mark", "_queue.json"), {"id": bid}): did.append("تمييز المتن من الشرح")
-            if col == "dawah": did.append("الموسوعات (تُطابَق مسائلها بالكتاب في جولة mawsua.yml اليومية)")
+            if col == "dawah": did.append("الموسوعات (تُطابَق مسائلها بالكتاب في جولة mawsua.yml اليومية)"); did.append("خطب الجمعة (مصدر للإعداد، ويُقترح به إثراء الخطب القريبة في المتابعة الأسبوعية)")
         if col == "turath":
             if addq(os.path.join(D, "proof", "_queue.json"), {"id": vs[0]["id"]}): did.append("التدقيق")
             did.append("ربط مصورة الطبعة (يوميًّا)")
