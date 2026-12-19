@@ -41,7 +41,7 @@ def actor_input(url, mx, since):
     tpl = os.environ.get("APIFY_INPUT", "").strip()
     if tpl:
         return json.loads(tpl.replace("{url}", url).replace("{max}", str(mx)).replace("{since}", since or ""))
-    d = {"startUrls": [{"url": url}], "profileUrls": [url], "urls": [url], "maxPosts": mx, "resultsLimit": mx, "maxItems": mx}
+    d = {"targets": [url], "startUrls": [{"url": url}], "profileUrls": [url], "urls": [url], "maxPosts": mx, "resultsLimit": mx, "maxItems": mx}
     if since: d.update({"onlyPostsNewerThan": since, "since": since, "startDate": since})
     return d
 
@@ -50,8 +50,8 @@ def run_actor(url, mx, since):
     tok = os.environ.get("APIFY_TOKEN", "").strip()
     if not tok: sys.exit("APIFY_TOKEN غير مضبوط في أسرار GitHub.")
     actor = (os.environ.get("APIFY_ACTOR") or "parsebird~facebook-user-posts-scraper").strip().replace("/", "~")
-    # سقف المال لكل طلب (لأدوات الدفع بالحدث) مع سقف العدد؛ الافتراضي دولار واحد، ويُغيَّر بـ APIFY_MAX_USD
-    q = urllib.parse.urlencode({"maxItems": mx, "timeout": 600, "maxTotalChargeUsd": os.environ.get("APIFY_MAX_USD") or "1.00"})
+    # سقف المال لكل طلب (لأدوات الدفع بالحدث) مع سقف العدد؛ الافتراضي سعر العدد المطلوب (٠٫٣ سنت للمنشور في الخطة المجانية) وهامش صغير، ويُغيَّر بـ APIFY_MAX_USD
+    q = urllib.parse.urlencode({"maxItems": mx, "timeout": 600, "maxTotalChargeUsd": os.environ.get("APIFY_MAX_USD") or "%.2f" % (mx * 0.0031 + 0.02)})
     req = urllib.request.Request("https://api.apify.com/v2/acts/%s/run-sync-get-dataset-items?%s" % (actor, q),
                                  data=json.dumps(actor_input(url, mx, since)).encode(), method="POST",
                                  headers={"content-type": "application/json", "authorization": "Bearer " + tok})
