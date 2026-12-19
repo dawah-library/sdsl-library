@@ -4,9 +4,9 @@ name: منشورات فيسبوك القديمة لحسابات المشايخ �
 on:
   workflow_dispatch:
     inputs:
-      src: { description: "معرّفات الحسابات مفصولة بفاصلة (فارغ = الحسابات الخمسة ثم سائر حسابات المؤلفين)", required: false, default: "" }
-      max: { description: "أقصى عدد منشورات لكل حساب", required: false, default: "20" }
-      budget: { description: "أقصى عدد منشورات للتشغيلة كلها", required: false, default: "100" }
+      src: { description: "معرّفات الحسابات مفصولة بفاصلة (فارغ = بترتيب data/fb-apify-order.json)", required: false, default: "" }
+      max: { description: "أقصى عدد منشورات لكل حساب (فارغ = حسب الترتيب: الأولى ٥٠٠ والثانية ٢٠٠ والثالثة ٥٠)", required: false, default: "" }
+      budget: { description: "أقصى عدد منشورات للتشغيلة كلها", required: false, default: "500" }
       since: { description: "من تاريخ (YYYY-MM-DD، اختياري)", required: false, default: "" }
       all: { description: "yes لأخذ كل المنشورات لا منشورات الشبهات وحدها", required: false, default: "no" }
       again: { description: "yes لإعادة جمع حساب جُمع قبلُ", required: false, default: "no" }
@@ -36,7 +36,7 @@ jobs:
           AGAIN: ${{ github.event.inputs.again }}
         run: |
           if [ -z "$APIFY_TOKEN" ]; then echo "::error::السر APIFY_TOKEN غير موجود في أسرار GitHub"; exit 1; fi
-          python3 tools/fb-apify.py --src "$SRC" --max "${MAX:-200}" --budget "${BUDGET:-800}" --since "$SINCE" $([ "$ALL" = "yes" ] && echo --all) $([ "$AGAIN" = "yes" ] && echo --again)
+          python3 tools/fb-apify.py --src "$SRC" --max "${MAX:-0}" --budget "${BUDGET:-500}" --since "$SINCE" $([ "$ALL" = "yes" ] && echo --all) $([ "$AGAIN" = "yes" ] && echo --again)
       - run: 'bash tools/git-save.sh "Apify - منشورات فيسبوك القديمة للمراجعة" data/import-review.json data/fb-apify.json'
       - name: إشعار
         if: always()

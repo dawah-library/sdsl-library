@@ -1,0 +1,20 @@
+{
+ "note": "ترتيب جمع المنشورات القديمة عبر Apify (طلب المدير ١٩ ديسمبر ٢٠٢٦): الأولى بترتيب المدير، والباقي بتقدير الوكيل. max أقصى منشورات الحساب. ما لم يُذكر هنا يُعامل معاملة الثالثة. tools/fb-apify.py",
+ "tiers": [
+  {"name": "الأولى (اختيار المدير)", "max": 500, "ids": [
+   "fb-shryfth600832", "fb-abdelghaffartaha3", "fb-dlarmdan", "fb-ghrybabwalhsn2025", "fb-abwhatmlabdaltwab",
+   "fb-yasserabdrabelrasol", "fb-amarhelal", "fb-aye7ia", "fb-mohamadalazhary1", "fb-khaldalrhym",
+   "fb-abdalrahmansoliman568", "fb-samhmhmdbsywny", "fb-ayhabshahyn79828", "fb-100001283101619"]},
+  {"name": "الثانية (المشايخ والكتّاب المكثرون في التأصيل والردود)", "max": 200, "ids": [
+   "fb-yasserborhamy", "fb-100010404454280", "fb-salafiacall", "fb-dashrfalshryf", "fb-zeinkamel101000",
+   "fb-tltmrzwq", "fb-ahmdalshryf927085", "fb-abobakrelkady", "fb-ragababomo3awya", "fb-drwaelsameir",
+   "fb-memara60", "fb-naderalssaqqa", "fb-ehabalsharef", "fb-bsmserver", "fb-ahmdbdalslammady",
+   "fb-alshykhmstfydyab", "fb-ywnsmkhywn152345"]},
+  {"name": "الثالثة (الباقي)", "max": 50, "ids": [
+   "fb-mohamedismailabugamil", "fb-sdmnswr373216", "fb-drmdanalnjdy", "fb-drelsayedabdelhady7", "fb-waellramadan",
+   "fb-engahmedtaherme", "fb-ahmedgameel754", "fb-mhmwdbdalhmydalsqlany", "fb-ahmedalhamdon", "fb-musabamingaber",
+   "fb-saidabdelfattahkhairy", "fb-salemaboghaliy", "fb-ibrahimaabaza", "fb-alnourpartyofficialpage", "fb-mdarjup",
+   "fb-rsaa2l", "fb-ta7tel20"]}
+ ],
+ "skip": ["fb-share"]
+}

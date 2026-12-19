@@ -10,7 +10,7 @@
 الرصيد المجاني الشهري. والحالة في data/fb-apify.json (آخر جمع لكل حساب) فلا يُعاد حساب جُمع إلا بـ --again.
 مدخلات الأداة تختلف بين أدوات Apify: يُرسل الرابط بأسمائه الشائعة، ويُغيَّر كله بـ APIFY_INPUT (قالب JSON فيه {url} و{max} و{since}).
 
-الاستعمال: python3 tools/fb-apify.py [--src id1,id2] [--max 200] [--budget 800] [--since 2015-01-01] [--all] [--again] [--dry]
+الاستعمال: python3 tools/fb-apify.py [--src id1,id2] [--max N] [--budget 500] [--since 2015-01-01] [--all] [--again] [--dry]
 """
 import argparse, datetime, importlib.util, json, os, re, sys, time, urllib.parse, urllib.request
 
@@ -20,8 +20,16 @@ STATE = os.path.join(DATA, "fb-apify.json")
 spec = importlib.util.spec_from_file_location("fbx", os.path.join(ROOT, "tools", "fb-export-import.py"))
 FBX = importlib.util.module_from_spec(spec); spec.loader.exec_module(FBX)
 
-# الحسابات التي سمّاها المدير أولًا، ثم سائر حسابات مؤلفي الدعوة المرتبطة
-FIRST = ["fb-shryfth600832", "fb-ghrybabwalhsn2025", "fb-mohamadalazhary1", "fb-abdalrahmansoliman568", "fb-100001283101619"]
+# الترتيب والأعداد في data/fb-apify-order.json (الأولى باختيار المدير ٥٠٠، والثانية ٢٠٠، والثالثة ٥٠)
+
+
+def order():
+    o = J(os.path.join(DATA, "fb-apify-order.json"), {}) or {}
+    seen, out = set(o.get("skip") or []), []
+    for t in o.get("tiers") or []:
+        for i in t.get("ids") or []:
+            if i not in seen: seen.add(i); out.append((i, int(t.get("max") or 50)))
+    return out, seen
 
 
 def J(p, d=None):
@@ -42,8 +50,8 @@ def run_actor(url, mx, since):
     tok = os.environ.get("APIFY_TOKEN", "").strip()
     if not tok: sys.exit("APIFY_TOKEN غير مضبوط في أسرار GitHub.")
     actor = os.environ.get("APIFY_ACTOR", "parsebird~facebook-user-posts-scraper").replace("/", "~")
-    # سقف المال لكل طلب (لأدوات الدفع بالحدث) مع سقف العدد؛ الافتراضي ٠٫٣٠ دولار، ويُغيَّر بـ APIFY_MAX_USD
-    q = urllib.parse.urlencode({"maxItems": mx, "timeout": 600, "maxTotalChargeUsd": os.environ.get("APIFY_MAX_USD") or "0.30"})
+    # سقف المال لكل طلب (لأدوات الدفع بالحدث) مع سقف العدد؛ الافتراضي دولار واحد، ويُغيَّر بـ APIFY_MAX_USD
+    q = urllib.parse.urlencode({"maxItems": mx, "timeout": 600, "maxTotalChargeUsd": os.environ.get("APIFY_MAX_USD") or "1.00"})
     req = urllib.request.Request("https://api.apify.com/v2/acts/%s/run-sync-get-dataset-items?%s" % (actor, q),
                                  data=json.dumps(actor_input(url, mx, since)).encode(), method="POST",
                                  headers={"content-type": "application/json", "authorization": "Bearer " + tok})
@@ -85,23 +93,27 @@ def norm_items(items):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default=""); ap.add_argument("--max", type=int, default=200); ap.add_argument("--budget", type=int, default=800)
+    ap.add_argument("--src", default=""); ap.add_argument("--max", type=int, default=0); ap.add_argument("--budget", type=int, default=800)
     ap.add_argument("--since", default=""); ap.add_argument("--all", action="store_true"); ap.add_argument("--again", action="store_true")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     st = J(STATE, {"note": "آخر جمع لكل حساب عبر Apify (tools/fb-apify.py)", "acc": {}}); st.setdefault("acc", {})
+    ordered, seen = order(); cap = dict(ordered)
     if a.src: ids = [x.strip() for x in a.src.split(",") if x.strip()]
     else:
         sj = J(os.path.join(DATA, "sources.json"), {}); S = sj if isinstance(sj, list) else (sj.get("sources") or [])
-        rest = [x["id"] for x in S if x.get("aid") and x.get("on") is not False and (x.get("fb") or "facebook.com" in str(x.get("url", ""))) and x["id"] not in FIRST]
-        ids = FIRST + rest
+        rest = [x["id"] for x in S if x.get("aid") and x.get("on") is not False and (x.get("fb") or "facebook.com" in str(x.get("url", ""))) and x["id"] not in seen]
+        ids = [i for i, _ in ordered] + rest
     left, rep = a.budget, []
     for sid in ids:
         if left <= 0: break
         if not a.again and sid in st["acc"]: continue
         s = FBX.source(sid)
         if not s: print("تخطٍّ (ليس حساب فيسبوك):", sid); continue
-        mx = min(a.max, left)
+        want = min(a.max, cap.get(sid, 50)) if a.max > 0 else cap.get(sid, 50)
+        # الحساب لا يُقسم بين تشغيلتين (الأداة تبدأ من الأحدث دائمًا فيتكرر المدفوع): يُترك للتشغيلة التالية إن لم يتسع له الباقي، إلا أول حساب
+        if want > left and left < a.budget: break
+        mx = min(want, left)
         try: items = run_actor(s["_prof"], mx, a.since)
         except Exception as e:
             print("تعذر الجمع لـ", sid, ":", str(e)[:200]); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
