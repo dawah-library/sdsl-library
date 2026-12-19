@@ -44,6 +44,8 @@ def actor_input(url, mx, since):
     # حقول أداة parsebird كما في مخططها (findPostsBy، targets، maxPostsPerTarget، startDate)
     d = {"findPostsBy": "timeline", "targets": [url], "maxPostsPerTarget": mx}
     if since: d["startDate"] = since
+    px = (os.environ.get("APIFY_PROXY") or "").strip().upper()  # RESIDENTIAL: شبكة المنازل لما يحدّه فيسبوك من عناوين الخوادم
+    if px: d["proxyConfiguration"] = {"useApifyProxy": True, "apifyProxyGroups": [px]}
     return d
 
 
