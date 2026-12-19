@@ -1,14 +1,25 @@
 {
- "at": "2026-12-19T14:01:58Z",
+ "at": "2026-12-19T14:06:27Z",
  "providers": {
   "nv": {
    "key": true,
    "probe": [
     {
-     "model": "qwen/qwen3-235b-a22b",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "ok": true,
+     "ms": 2064,
+     "reply": "الإحسان: أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+    },
+    {
+     "model": "moonshotai/kimi-k3.1-pro",
      "ok": false,
-     "http": 404,
-     "why": "404 page not found\n"
+     "why": "TimeoutError: The read operation timed out"
+    },
+    {
+     "model": "qwen/qwen4-35b-a3b",
+     "ok": true,
+     "ms": 7267,
+     "reply": "الإحسانُ في حديث جبريل عليه السلام أنه تعبدُ الله状态 مراقبةِ العبدِ لربّه، كما قال النبي ﷺ: «أن تعبدَ اللهَ كأنك تراه، فإن لم تكن تراه فإنه يراك» (رواه مسلم)، وه"
     }
    ],
    "n_models": 33,
@@ -118,9 +129,15 @@
    "key": true,
    "probe": [
     {
+     "model": "command-a-plus-05-2026",
+     "ok": true,
+     "ms": 2114,
+     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه ير"
+    },
+    {
      "model": "command-a-03-2025",
      "ok": true,
-     "ms": 732,
+     "ms": 724,
      "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
@@ -581,20 +598,20 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
      "ok": true,
-     "ms": 3298,
+     "ms": 3314,
      "reply": "الإحسان في حديث جبريل هو: «أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك»."
     },
     {
      "model": "google/gemma-4-31b-it:free",
-     "ok": true,
-     "ms": 1258,
-     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+     "ok": false,
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use y"
     },
     {
-     "model": "qwen/qwen3-235b-a22b:free",
+     "model": "z-ai/glm-5.3:free",
      "ok": false,
-     "http": 404,
-     "why": "{\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3Mu2GRBuIDj0TCv2yzBQS9Yjalu\"}"
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own l"
     }
    ],
    "n_models": 18,
