@@ -1,0 +1,35 @@
+name: فحص المحركات المجانية الإضافية (NVIDIA وCohere وOpenRouter وفنار)
+# ق-٣٢ (١٩ ديسمبر ٢٠٢٦): طلب قصير لكل مزوّد مفتاحه موجود، وحصر النماذج المتاحة؛ النتيجة data/qa/free-keys.json بلا أي جزء من المفاتيح.
+# يعمل يدويًّا، وعند تعديل أداة الفحص في فرع وكيل (فيُحفظ الناتج في الفرع نفسه)، وأسبوعيًّا لرصد تبدّل قوائم المجاني.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/free-keys-check.py", ".github/workflows/free-keys-check.yml"]
+  schedule:
+    - cron: "29 5 * * 1"
+permissions:
+  contents: write
+concurrency:
+  group: free-keys-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: الفحص
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FANAR_API_KEY: ${{ secrets.FANAR_API_KEY }}
+        run: python3 tools/free-keys-check.py
+      - name: الحفظ
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/qa/free-keys.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "فحص المحركات المجانية الإضافية"
+          for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 3; done

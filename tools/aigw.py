@@ -29,11 +29,14 @@ ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
 OAI = {"nv": ("https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_API_KEY"),            # NVIDIA NIM: نماذج مفتوحة كبيرة
        "co": ("https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_API_KEY"),          # Cohere Command A: عربية قوية (مفتاح تجربة محدود)
        "fanar": ("https://api.fanar.qa/v1/chat/completions", "FANAR_API_KEY")}                      # فنار (QCRI قطر): نموذج عربي أولًا
-# OpenRouter: قائمة نماذج بالترتيب لا نموذج واحد، لأن قائمة المجاني تتبدل (١٩ ديسمبر ٢٠٢٦: qwen3-235b:free صار يفشل في كل طلب،
-# ١٣٣٧ خطأ في ١٦ ديسمبر وحده)؛ وأولها nemotron-3-ultra الذي أجاب ٨/٨ في قياس ١٣ ديسمبر. AIGW_OR_MODEL (واحد أو بفواصل) يغيّرها بلا تعديل.
-OR_MODELS = [x.strip() for x in os.environ.get("AIGW_OR_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,qwen/qwen3-235b-a22b:free").split(",") if x.strip()]
-EXTRA = [("co", os.environ.get("AIGW_CO_MODEL", "command-a-03-2025")), ("fanar", os.environ.get("AIGW_FANAR_MODEL", "Fanar")),
-         ("nv", os.environ.get("AIGW_NV_MODEL", "qwen/qwen3-235b-a22b"))] + [("or", m) for m in OR_MODELS]
+_L = lambda env, dflt: [x.strip() for x in os.environ.get(env, dflt).split(",") if x.strip()]
+# النماذج بالترتيب لكل مزوّد، من فحص المفاتيح الفعلي (tools/free-keys-check.py ← data/qa/free-keys.json، ١٩ ديسمبر ٢٠٢٦):
+# Cohere: command-a-plus أحدثها وأقواها، ثم command-a (أجاب صحيحًا ٧٣٢ مللي ث). NVIDIA: qwen3-235b غير موجود عندهم (404) فاستُبدل بنماذج قائمتهم.
+# OpenRouter: qwen3-235b:free أُوقف في ٩ أكتوبر ٢٠٢٦، فاستُبدل بـ glm-5.3:free. ويُغيَّر أي منها بمتغير البيئة (واحد أو بفواصل) بلا تعديل الشيفرة.
+CO_MODELS = _L("AIGW_CO_MODEL", "command-a-plus-05-2026,command-a-03-2025")
+NV_MODELS = _L("AIGW_NV_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")  # الفحص الثاني: kimi-k3.1-pro تجاوز المهلة، وqwen4-35b خلط حروفًا صينية بالعربية فاستُبعدا
+OR_MODELS = _L("AIGW_OR_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,z-ai/glm-5.3:free")
+EXTRA = [("co", m) for m in CO_MODELS] + [("fanar", os.environ.get("AIGW_FANAR_MODEL", "Fanar"))] + [("nv", m) for m in NV_MODELS] + [("or", m) for m in OR_MODELS]
 for _t in ("general", "summary", "review", "audit", "check", "translate", "classify"):
     ROUTES[_t] = ROUTES[_t] + [x for x in EXTRA if x not in ROUTES[_t]]
 
