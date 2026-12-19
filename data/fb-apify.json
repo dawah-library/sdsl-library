@@ -3,7 +3,9 @@
  "acc": {
   "fb-shryfth600832": {
    "at": "2026-12-19",
-   "err": "{\n  \"error\": {\n    \"type\": \"run-failed\",\n    \"message\": \"Actor run did not succeed (run ID: dlKxhVWvWR9V4zcU3, status: FAILED).\"\n  }\n}"
+   "got": 1,
+   "queued": 0,
+   "oldest": "2026-12-17"
   }
  }
 }
