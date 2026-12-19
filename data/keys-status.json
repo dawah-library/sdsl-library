@@ -4,78 +4,28 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261218",
-  "ok": 779,
-  "rej": 195,
-  "rej_pct": 20,
+  "day": "20261219",
+  "ok": 2,
+  "rej": 0,
+  "rej_pct": 0,
   "models": [
    {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 480,
-    "rej": 2
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 56,
-    "rej": 62
-   },
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 90,
-    "rej": 20
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 70,
-    "rej": 22
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 15,
-    "rej": 42
-   },
-   {
     "n": "gemini-flash-lite-latest",
-    "ok": 52,
-    "rej": 2
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 6,
-    "rej": 22
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 5,
-    "rej": 21
-   },
-   {
-    "n": "gemini-3.5-flash-lite",
-    "ok": 5,
-    "rej": 2
+    "ok": 2,
+    "rej": 0
    }
   ],
   "jobs": [
    {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 501,
-    "rej": 4
-   },
-   {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 258,
-    "rej": 189
-   },
-   {
-    "n": "بطاقات التعريف بالكتب",
-    "ok": 20,
-    "rej": 2
+    "ok": 2,
+    "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-18T12:32Z",
+ "at": "2026-12-19T07:49Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
