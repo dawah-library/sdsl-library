@@ -41,8 +41,9 @@ def actor_input(url, mx, since):
     tpl = os.environ.get("APIFY_INPUT", "").strip()
     if tpl:
         return json.loads(tpl.replace("{url}", url).replace("{max}", str(mx)).replace("{since}", since or ""))
-    d = {"targets": [url], "startUrls": [{"url": url}], "profileUrls": [url], "urls": [url], "maxPosts": mx, "resultsLimit": mx, "maxItems": mx}
-    if since: d.update({"onlyPostsNewerThan": since, "since": since, "startDate": since})
+    # حقول أداة parsebird كما في مخططها (findPostsBy، targets، maxPostsPerTarget، startDate)
+    d = {"findPostsBy": "timeline", "targets": [url], "maxPostsPerTarget": mx}
+    if since: d["startDate"] = since
     return d
 
 
