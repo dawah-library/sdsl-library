@@ -82,6 +82,18 @@ def diagnose(body):
     except Exception as e: print("تعذر قراءة وصف الأداة:", e)
 
 
+def schema():
+    """أسماء حقول مدخلات الأداة من بنائها الافتراضي، لضبط حد العدد إن رجع أقل من المطلوب."""
+    try:
+        actor = (os.environ.get("APIFY_ACTOR") or "parsebird~facebook-user-posts-scraper").strip().replace("/", "~")
+        d = json.loads(api_get("acts/%s/builds/default" % actor)).get("data") or {}
+        sc = d.get("inputSchema") or (d.get("actorDefinition") or {}).get("input") or {}
+        if isinstance(sc, str): sc = json.loads(sc)
+        for k, v in (sc.get("properties") or {}).items():
+            print("  حقل:", k, "|", v.get("type"), "|", str(v.get("default", "")), "|", str(v.get("title", ""))[:80])
+    except Exception as e: print("تعذر قراءة حقول الأداة:", e)
+
+
 class _NoRedir(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None
 
@@ -182,6 +194,7 @@ def main():
             if "run-failed" in body or "did not succeed" in body: diagnose(body); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": body[:300]}; break
             if getattr(e, "code", 0) in (401, 402, 403, 404): print("خطأ في الرمز أو اسم الأداة أو الرصيد: توقف التشغيلة"); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": (str(e) + " " + body)[:300]}; break
             st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
+        if isinstance(items, list) and len(items) < mx / 2: print("رجع", len(items), "من", mx, "؛ حقول مدخلات الأداة:"); schema()
         posts = norm_items(items); left -= max(len(items) if isinstance(items, list) else 0, 1)
         if items and not posts: print("تنبيه: مخرجات الأداة بلا حقول نص/تاريخ معروفة؛ أول عنصر:", json.dumps(items[0], ensure_ascii=False)[:400])
         n = FBX.enqueue(s, posts, a.all, 200, 400, a.dry, tag="apify")
