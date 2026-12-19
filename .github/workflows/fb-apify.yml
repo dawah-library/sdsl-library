@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: الجمع
         env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN || secrets.SDSL_LIBRARY_FASEBOOK }}
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
           APIFY_INPUT: ${{ vars.APIFY_INPUT }}
           APIFY_MAX_USD: ${{ vars.APIFY_MAX_USD }}
@@ -35,7 +35,7 @@ jobs:
           ALL: ${{ github.event.inputs.all }}
           AGAIN: ${{ github.event.inputs.again }}
         run: |
-          if [ -z "$APIFY_TOKEN" ]; then echo "::error::السر APIFY_TOKEN غير موجود في أسرار GitHub"; exit 1; fi
+          if [ -z "$APIFY_TOKEN" ]; then echo "::error::السر APIFY_TOKEN (أو SDSL_LIBRARY_FASEBOOK) غير موجود في أسرار GitHub"; exit 1; fi
           python3 tools/fb-apify.py --src "$SRC" --max "${MAX:-0}" --budget "${BUDGET:-500}" --since "$SINCE" $([ "$ALL" = "yes" ] && echo --all) $([ "$AGAIN" = "yes" ] && echo --again)
       - run: 'bash tools/git-save.sh "Apify - منشورات فيسبوك القديمة للمراجعة" data/import-review.json data/fb-apify.json data/sources.json'
       - name: إشعار
