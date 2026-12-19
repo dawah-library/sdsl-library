@@ -83,7 +83,8 @@ def resolve_share(s):
     p = os.path.join(DATA, "sources.json"); raw = open(p, encoding="utf-8").read(); sj = json.loads(raw)
     for x in (sj if isinstance(sj, list) else sj.get("sources") or []):
         if x.get("id") == s["id"]: x["fb"] = fb; x["url"] = prof
-    open(p, "w", encoding="utf-8").write(json.dumps(sj, ensure_ascii=False, indent=1) + ("\n" if raw.endswith("\n") else ""))
+    out = json.dumps(sj, ensure_ascii=False, indent=1) if "\n " in raw[:50] else json.dumps(sj, ensure_ascii=False, separators=(",", ":"))  # يحفظ تنسيق الملف
+    open(p, "w", encoding="utf-8").write(out + ("\n" if raw.endswith("\n") else ""))
     print("رابط المشاركة ←", prof); return prof
 
 
