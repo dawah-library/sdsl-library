@@ -54,8 +54,10 @@ def probe(p, m):
         out = aigw._chat(p, m, Q_SYS, Q_USER, 200)
         return {"model": m, "ok": bool(out), "ms": int((time.time() - t0) * 1000), "reply": (out or "")[:160]}
     except urllib.error.HTTPError as e:
-        try: body = e.read()[:200].decode("utf-8", "ignore")
+        try: body = e.read()[:300].decode("utf-8", "ignore")
         except Exception: body = ""
+        import re as _re
+        body = _re.sub(r'"?user_id"?\s*:\s*"[^"]*"', '"user_id":"-"', body)[:200]  # لا تُحفظ معرّفات الحساب في المستودع
         return {"model": m, "ok": False, "http": e.code, "why": body}
     except KeyError:
         return {"model": m, "ok": False, "why": "nokey"}
