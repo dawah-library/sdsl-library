@@ -59,6 +59,27 @@ def run_actor(url, mx, since):
         return json.loads(r.read().decode("utf-8") or "[]")
 
 
+def api_get(path):
+    tok = os.environ.get("APIFY_TOKEN", "").strip()
+    req = urllib.request.Request("https://api.apify.com/v2/" + path, headers={"authorization": "Bearer " + tok})
+    with urllib.request.urlopen(req, timeout=60) as r: return r.read().decode("utf-8", "replace")
+
+
+def diagnose(body):
+    """عند فشل تشغيل الأداة: آخر سجلها، ومثال مدخلاتها من صفحتها، ليُضبط APIFY_INPUT (لا يُطبع الرمز)."""
+    m = re.search(r"run ID: ([A-Za-z0-9]+)", body or "")
+    try:
+        if m: print("— آخر سجل الأداة —\n" + "\n".join(api_get("actor-runs/%s/log" % m.group(1)).splitlines()[-25:]))
+    except Exception as e: print("تعذر قراءة السجل:", e)
+    try:
+        actor = (os.environ.get("APIFY_ACTOR") or "parsebird~facebook-user-posts-scraper").strip().replace("/", "~")
+        d = json.loads(api_get("acts/" + actor)).get("data") or {}
+        ex = (d.get("exampleRunInput") or {}).get("body")
+        print("— مثال مدخلات الأداة —\n" + str(ex)[:1500])
+        print("— التسعير —\n" + json.dumps(d.get("pricingInfos") or d.get("pricingInfo") or "", ensure_ascii=False)[:800])
+    except Exception as e: print("تعذر قراءة وصف الأداة:", e)
+
+
 class _NoRedir(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None
 
@@ -156,6 +177,7 @@ def main():
             try: body = e.read().decode("utf-8", "replace")[:500]  # نص خطأ Apify (لا يحوي الرمز)
             except Exception: pass
             print("تعذر الجمع لـ", sid, ":", str(e)[:200], body)
+            if "run-failed" in body or "did not succeed" in body: diagnose(body); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": body[:300]}; break
             if getattr(e, "code", 0) in (401, 402, 403, 404): print("خطأ في الرمز أو اسم الأداة أو الرصيد: توقف التشغيلة"); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": (str(e) + " " + body)[:300]}; break
             st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
         posts = norm_items(items); left -= max(len(items) if isinstance(items, list) else 0, 1)
