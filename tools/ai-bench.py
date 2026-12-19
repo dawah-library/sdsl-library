@@ -34,9 +34,9 @@ ENGINES = [
     ("groq", "openai/gpt-oss-120b"),
     ("cf", "@cf/qwen/qwen3.8-27b"),
     ("or", "nvidia/nemotron-3-ultra-550b-a55b:free"),
-    ("or", "google/gemma-4-31b-it:free"),
-    ("or", "baidu/ernie-5.5-flash-preview:free"),
-    ("or", "nvidia/nemotron-3.5-super-vl:free"),
+    # ق-٣٢ (١٩ ديسمبر ٢٠٢٦): مفتاحا المدير الجديدان، بالنماذج التي نجحت في فحص المفاتيح (data/qa/free-keys.json)
+    ("nv", "nvidia/nemotron-3-ultra-550b-a55b"),   # NVIDIA: بلا حد يومي بعد توثيق الهاتف (٤٠ طلبًا في الدقيقة)
+    ("co", "command-a-plus-05-2026"),             # Cohere: مفتاح تجريبي نحو ١٠٠٠ طلب شهريًّا
 ]
 # محكما التلخيص من عائلتين مختلفتين (بعيدًا عن Gemini حفاظًا على حصته اليومية)
 JUDGES = [("groq", "openai/gpt-oss-120b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")]
