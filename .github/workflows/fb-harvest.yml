@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save playwright-core@1.47.2 >/dev/null
+      - name: تحويل روابط المشاركة إلى روابط الحسابات (tools/fb-apify.py)
+        run: 'python3 tools/fb-apify.py --resolve-only && bash tools/git-save.sh "فيسبوك - رابط حساب من رابط مشاركة" data/sources.json || true'
       - name: جولات الجلب (جولة كل ساعة)
         env:
           FB_TOKENS: ${{ secrets.FB_TOKENS }}

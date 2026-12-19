@@ -37,7 +37,7 @@ jobs:
         run: |
           if [ -z "$APIFY_TOKEN" ]; then echo "::error::السر APIFY_TOKEN غير موجود في أسرار GitHub"; exit 1; fi
           python3 tools/fb-apify.py --src "$SRC" --max "${MAX:-0}" --budget "${BUDGET:-500}" --since "$SINCE" $([ "$ALL" = "yes" ] && echo --all) $([ "$AGAIN" = "yes" ] && echo --again)
-      - run: 'bash tools/git-save.sh "Apify - منشورات فيسبوك القديمة للمراجعة" data/import-review.json data/fb-apify.json'
+      - run: 'bash tools/git-save.sh "Apify - منشورات فيسبوك القديمة للمراجعة" data/import-review.json data/fb-apify.json data/sources.json'
       - name: إشعار
         if: always()
         run: '[ -s .fb-export-report.txt ] && python3 tools/notify.py "$(cat .fb-export-report.txt)" || true'
