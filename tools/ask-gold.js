@@ -13,7 +13,9 @@
 //  model (--model، يحتاج GEMINI_API_KEY): المساعد بموجّهه وأدواته يجيب السؤال بخياراته؛ يُقاس اختيار الجواب الصحيح،
 //     وإحالته إلى صفحة الجواب (±١). نماذج Gemini المجانية؛ لا يستعمل Claude.
 //
-// الاستعمال: node tools/ask-gold.js [--model] [--per 15] [--books id1,id2] [--regold]
+// الاستعمال: node tools/ask-gold.js [--model] [--brain on|off] [--limit 40] [--minutes 55] [--per 15] [--books id1,id2] [--regold]
+//   --brain: مع «الذاكرة العلمية» (recall_knowledge من data/brain، كما في الموقع) أو بدونها، لقياس فائدة «العقل المتعلّم» (طلب المدير ١٩ ديسمبر).
+//   --limit: عينة ثابتة موزعة على الكتب (لا تتغير بين القياسين)؛ --minutes: حد زمني يُحفظ عنده ما تم بدل أن يُلغى التشغيل كله (أُلغي قياس ١٣ ديسمبر عند ١٢٠ دقيقة).
 // المخرجات: data/qa/ask-eval/<التاريخ>-<القياس>.json وسطر في docs/ask-gold.md (جدول المقارنة عبر الزمن).
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -67,12 +69,30 @@ async function gemini(body) {
   }
   throw new Error("تعذر الاتصال بـ Gemini");
 }
-async function modelRun(gold, lib) {
+// الذاكرة العلمية محليًّا: مطابقة recall في askx.js (البطاقات وفهرسها من data/brain)
+const crc = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return s => { let c = 0xFFFFFFFF; for (const b of Buffer.from(s, "utf8")) c = t[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+const P3 = /^[وفبلك](?=...)/, BR = path.join(D, "brain"), BRC = { ix: new Map(), sh: new Map() };
+function recallLocal(lib, input) {
+  const M = jl(path.join(BR, "_meta.json"), null); if (!M || !M.cards) return { note: "الذاكرة العلمية قيد البناء؛ استعمل search_library." };
+  const ts = []; S.terms(String(input.query || "")).forEach(t => { ts.push(t); const v = t.replace(P3, ""); if (v !== t) ts.push(v); });
+  const sc = new Map();
+  for (const t of new Set(ts)) { const n = crc(t) % (M.ixn || 128); if (!BRC.ix.has(n)) BRC.ix.set(n, jl(path.join(BR, "ix", n + ".json"), {}));
+    const post = BRC.ix.get(n)[t] || [], w = 1 / (1 + post.length / 50); post.forEach(i => sc.set(i, (sc.get(i) || 0) + w)); }
+  const top = [...sc.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.min(8, +input.k || 6)).map(x => x[0]);
+  if (!top.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
+  const per = M.per || 500, out = [];
+  for (const i of top) { const s = Math.floor(i / per); if (!BRC.sh.has(s)) BRC.sh.set(s, jl(path.join(BR, "cards", s + ".json"), [])); const c = BRC.sh.get(s)[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;
+    const b = lib.books.find(x => x.id === String(c.r || "").split(":")[0]);
+    out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k, topic: c.t }); }
+  return { cards: out, note: "خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
+}
+async function modelRun(gold, lib, brain, until) {
   const AG = require(path.join(ROOT, "lib", "ask-guard.js"));
-  const tools = [{ functionDeclarations: S.TOOLS.filter(t => !["recall_knowledge", "quran_ayah", "find_ayah", "hadith_lookup", "word_meaning", "person_bio"].includes(t.name)).map(t => ({ name: t.name, description: t.description, parameters: t.input_schema && Object.keys(t.input_schema.properties || {}).length ? JSON.parse(JSON.stringify(t.input_schema, (k, v) => Array.isArray(v) && k === "enum" ? v.filter(x => x !== "") : v)) : undefined })) }];
-  const system = AG.wrapSystem(S.SYSTEM + "\n\nالمهمة: " + S.MODES.ask + "\nنطاق البحث: مكتبة الدعوة السلفية كاملة فقط.\nفي آخر جوابك سطر مستقل بالصيغة: الاختيار: <رقم الخيار الصحيح>");
+  const tools = [{ functionDeclarations: S.TOOLS.filter(t => !(brain ? [] : ["recall_knowledge"]).concat(["quran_ayah", "find_ayah", "hadith_lookup", "word_meaning", "person_bio"]).includes(t.name)).map(t => ({ name: t.name, description: t.description, parameters: t.input_schema && Object.keys(t.input_schema.properties || {}).length ? JSON.parse(JSON.stringify(t.input_schema, (k, v) => Array.isArray(v) && k === "enum" ? v.filter(x => x !== "") : v)) : undefined })) }];
+  const system = AG.wrapSystem((brain ? S.SYSTEM : S.SYSTEM.split("\n").filter(l => !l.startsWith("2ب.")).join("\n").replace(/وrecall_knowledge/g, "")) + "\n\nالمهمة: " + S.MODES.ask + "\nنطاق البحث: مكتبة الدعوة السلفية كاملة فقط.\nفي آخر جوابك سطر مستقل بالصيغة: الاختيار: <رقم الخيار الصحيح>");
   const rows = [];
   for (const g of gold) {
+    if (Date.now() > until) { console.log("\nبلغ الحد الزمني: يُحفظ ما تم (" + rows.length + " من " + gold.length + ")"); break; }
     const q = g.q + "\n" + g.opts.map((o, i) => (i + 1) + ") " + o).join("\n") + "\nابحث في المكتبة ثم اختر الجواب الصحيح مع الإحالة.";
     const contents = [{ role: "user", parts: [{ text: q }] }]; let text = "";
     try {
@@ -82,7 +102,7 @@ async function modelRun(gold, lib) {
         const calls = parts.filter(p => p.functionCall);
         if (!calls.length) { text = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""); break; }
         contents.push({ role: "model", parts });
-        contents.push({ role: "user", parts: calls.map(c => { let res; try { res = S.runTool(lib, c.functionCall.name, c.functionCall.args || {}, { col: "dawah" }); } catch (e) { res = { error: e.message }; } return { functionResponse: { name: c.functionCall.name, response: { result: res } } }; }) });
+        contents.push({ role: "user", parts: calls.map(c => { let res; try { res = c.functionCall.name === "recall_knowledge" ? recallLocal(lib, c.functionCall.args || {}) : S.runTool(lib, c.functionCall.name, c.functionCall.args || {}, { col: "dawah" }); } catch (e) { res = { error: e.message }; } return { functionResponse: { name: c.functionCall.name, response: { result: res } } }; }) });
       }
     } catch (e) { text = ""; }
     const m = /الاختيار\s*[:：]\s*([0-9٠-٩])/.exec(text), pick = m ? +String(m[1]).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)) : 0;
@@ -99,23 +119,25 @@ async function modelRun(gold, lib) {
   const gp = path.join(OUT, "gold.json"), only = typeof arg("books") === "string" ? arg("books").split(",") : null;
   let gold = jl(gp, null);
   if (!gold || arg("regold")) { gold = { date: new Date().toISOString().slice(0, 10), note: "أسئلة ثابتة للمقارنة قبل تحسين النصوص وبعده (tools/ask-gold.js)", items: buildGold(+arg("per", 15), only) }; fs.writeFileSync(gp, JSON.stringify(gold, null, 0)); }
-  const items = only ? gold.items.filter(g => only.includes(g.b)) : gold.items;
-  const lib = loadLib(new Set(items.map(g => g.b))), mode = arg("model") ? "model" : "retrieval";
-  const rows = mode === "model" ? await modelRun(items, lib) : await retrieval(items, lib);
+  let items = only ? gold.items.filter(g => only.includes(g.b)) : gold.items;
+  const lim = +arg("limit", 0); if (lim > 0 && lim < items.length) { const st = items.length / lim; items = Array.from({ length: lim }, (_, i) => items[Math.floor(i * st)]); }  // عينة ثابتة موزعة على الكتب
+  const brain = String(arg("brain", "on")) !== "off", until = Date.now() + (+arg("minutes", 100)) * 60e3;
+  const lib = loadLib(new Set(items.map(g => g.b))), mode = arg("model") ? (brain ? "model" : "model-nobrain") : "retrieval";
+  const rows = mode !== "retrieval" ? await modelRun(items, lib, brain, until) : await retrieval(items, lib);
   const pct = (f) => rows.length ? Math.round(rows.filter(f).length / rows.length * 1000) / 10 : 0;
   const by = {}; rows.forEach(r => { (by[r.b] = by[r.b] || []).push(r); });
   const cls = (jl(path.join(D, "qa", "source-class.json"), {}).books) || {};
   const perBook = Object.entries(by).map(([b, rs]) => {
     const f = k => Math.round(rs.filter(r => r[k]).length / rs.length * 100);
-    return mode === "model" ? { b, n: rs.length, c: (cls[b] || {}).c || "", right: f("right"), cited: f("cited") } : { b, n: rs.length, c: (cls[b] || {}).c || "", lib8: f("lib8"), book3: f("book3") };
+    return mode !== "retrieval" ? { b, n: rs.length, c: (cls[b] || {}).c || "", right: f("right"), cited: f("cited") } : { b, n: rs.length, c: (cls[b] || {}).c || "", lib8: f("lib8"), book3: f("book3") };
   });
-  const sum = mode === "model" ? { right: pct(r => r.right), cited: pct(r => r.cited) } : { lib8: pct(r => r.lib8), book3: pct(r => r.book3) };
+  const sum = mode !== "retrieval" ? { right: pct(r => r.right), cited: pct(r => r.cited) } : { lib8: pct(r => r.lib8), book3: pct(r => r.book3) };
   const day = new Date().toISOString().slice(0, 10), res = { date: day, mode, n: rows.length, sum, perBook, rows };
   fs.writeFileSync(path.join(OUT, day + "-" + mode + ".json"), JSON.stringify(res));
   const md = path.join(ROOT, "docs", "ask-gold.md");
   let doc = fs.existsSync(md) ? fs.readFileSync(md, "utf8") : "# اختبار دقة المساعد العلمي\n\n> يولّده `tools/ask-gold.js`. الأسئلة ثابتة في `data/qa/ask-eval/gold.json` (من أسئلة الاختبارات المراجَعة ولكل منها صفحة جوابه). يُعاد القياس بعد كل تحسين للنصوص ويُقارن بالسطر الأول.\n> retrieval: lib@8 الصفحة الصحيحة في أول ٨ نتائج من مكتبة الدعوة كلها، book@3 في أول ٣ من الكتاب نفسه. model: اختيار الجواب الصحيح، والإحالة إلى صفحته.\n\n| التاريخ | القياس | الأسئلة | النتيجة | تفصيل الكتب |\n|---|---|---|---|---|\n";
-  const detail = perBook.map(p => p.b + (p.c ? " (" + p.c + ")" : "") + ": " + (mode === "model" ? p.right + "٪/" + p.cited + "٪" : p.lib8 + "٪/" + p.book3 + "٪")).join("، ");
-  doc += "| " + day + " | " + mode + " | " + rows.length + " | " + (mode === "model" ? "صحيح " + sum.right + "٪، إحالة " + sum.cited + "٪" : "lib@8 " + sum.lib8 + "٪، book@3 " + sum.book3 + "٪") + " | " + detail + " |\n";
+  const detail = perBook.map(p => p.b + (p.c ? " (" + p.c + ")" : "") + ": " + (mode !== "retrieval" ? p.right + "٪/" + p.cited + "٪" : p.lib8 + "٪/" + p.book3 + "٪")).join("، ");
+  doc += "| " + day + " | " + mode + " | " + rows.length + " | " + (mode !== "retrieval" ? "صحيح " + sum.right + "٪، إحالة " + sum.cited + "٪" : "lib@8 " + sum.lib8 + "٪، book@3 " + sum.book3 + "٪") + " | " + detail + " |\n";
   fs.writeFileSync(md, doc);
   console.log(mode, rows.length, JSON.stringify(sum)); perBook.forEach(p => console.log(" ", JSON.stringify(p)));
 })();
