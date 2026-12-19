@@ -10,6 +10,7 @@ const EXPS = (() => {
     return `<a class="card xpc" href="#/experts/${esc(e.id)}"><b>${esc(e.name)}</b><span class="mut">${esc(e.title)}</span><span class="xpa">${esc(e.about)}</span></a>`;
   }
   async function show(q, id) {
+    if (!isAdmin()) return view('<p class="mut" style="padding:30px;text-align:center">هذه الصفحة خاصة بالإدارة؛ والخبراء يعملون تلقائيًّا في خلفية المساعد وخدمات الموقع.</p>'); // قرار المدير ١٩ ديسمبر: أداة داخلية بلا ركن عام
     view("<p class='mut'>جارٍ تحميل سجل الخبراء…</p>"); const R = await load(); if (parse().p[0] !== "experts") return;
     if (id) return one(R, id);
     const D = R.domains || [], n = (R.experts || []).length;
