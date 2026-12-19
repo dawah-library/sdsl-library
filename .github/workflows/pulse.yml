@@ -1,0 +1,33 @@
+name: نبض أقسام الموقع (الجديد في الرئيسية)
+# tools/pulse.py: عدّاد محتوى كل قسم وآخر تحديث فعلي له ← data/pulse.json، يقرؤه «الجديد في أقسام الموقع» في الرئيسية.
+# كل ست ساعات؛ وإن تغيّر شيء يُنشر الموقع (إيداعات المهام الآلية لا تشغّل النشر وحدها). مفتاح الإيقاف: pulse.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: pulse
+  cancel-in-progress: false
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: النبض
+        run: |
+          on=$(python3 -c 'import json
+          try: s=(json.load(open("data/switches.json")) or {}).get("s") or {}
+          except Exception: s={}
+          print("0" if s.get("all_jobs") is False or s.get("pulse") is False else "1")')
+          [ "$on" = "1" ] && python3 tools/pulse.py || echo "موقوف من المفاتيح"
+      - name: الحفظ والنشر
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          before=$(git rev-parse HEAD)
+          bash tools/git-save.sh "نبض أقسام الموقع" data/pulse.json
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then gh workflow run cf-deploy.yml -R "${{ github.repository }}" --ref main || echo "تعذر تشغيل النشر"; fi

@@ -3169,3 +3169,15 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 .hisnad button.rawi:hover,.hisnad button.rawi:focus-visible{color:var(--ac);outline:none;border-bottom-style:solid}
 .rjc{border-bottom:1px solid var(--line);padding:.4em 0}.rjc h4{margin:.2em 0;color:var(--ac)}.rjc p{margin:.3em 0;line-height:1.8}
 .rjo summary{cursor:pointer;margin:.6em 0;color:var(--ac)}.rjn{font-size:.85em;margin-top:.8em}
+/* الرئيسية: الجديد في أقسام الموقع (data/pulse.json) */
+.pulsec{position:relative}.pulsec small{display:block;margin-top:6px;font-size:.8rem}
+.pulsec .pnew{position:absolute;top:8px;inset-inline-end:8px;font-style:normal;font-size:.72rem;font-weight:700;background:var(--gold,#b8860b);color:#fff;border-radius:999px;padding:1px 9px}
+/* اسم الموقع بالخط العربي (طلب المدير): صورة متجهة SVG بدل النص — لا تتغير حروفه ولا تتداخل في أي جهاز.
+   تُلوَّن بلون نص الرأس (currentColor ← var(--on)) في كل الأشكال، مع لمسة ذهبية خفيفة، وتصغر بحسب المساحة. */
+.top .brand{flex:1 1 auto;min-width:0}
+.brand .wordmark{display:block;flex:0 1 auto;height:38px;width:196px;min-width:92px;max-width:100%;
+ background:linear-gradient(180deg,currentColor 45%,color-mix(in srgb,currentColor 72%,var(--gold,#c9a227)) 100%);
+ -webkit-mask:url(assets/wordmark.svg) right center/contain no-repeat;mask:url(assets/wordmark.svg) right center/contain no-repeat}
+@media (max-width:760px){.brand .wordmark{height:34px;width:174px;-webkit-mask-image:url(assets/wordmark-bold.svg);mask-image:url(assets/wordmark-bold.svg)}}
+@media (max-width:440px){.brand .wordmark{height:32px;width:162px}.brand{min-width:0}}
+@media (max-width:360px){.brand .wordmark{height:27px;width:136px;min-width:84px}}
