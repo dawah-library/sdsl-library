@@ -3181,3 +3181,13 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 @media (max-width:760px){.brand .wordmark{height:34px;width:174px;-webkit-mask-image:url(assets/wordmark-bold.svg);mask-image:url(assets/wordmark-bold.svg)}}
 @media (max-width:440px){.brand .wordmark{height:32px;width:162px}.brand{min-width:0}}
 @media (max-width:360px){.brand .wordmark{height:27px;width:136px;min-width:84px}}
+/* اسم المكتبة في واجهة الرئيسية بالخط العربي (طلب المدير، ١٩ ديسمبر): صورة متجهة بدل النص المشكول الذي تتداخل حروفه في بعض الأجهزة.
+   النص باقٍ لمحركات البحث وقارئات الشاشة (wmtext مخفي بصريًّا)، والصورة بلون الموقع (var(--ac)) مع لمسة ذهبية في أسفل الحروف. */
+.hero h1.callig{text-shadow:none}
+.hero h1.callig .wmtext{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.hero h1.callig .wmark{display:block;width:min(600px,94%);aspect-ratio:5481/1073;margin:6px auto 0;
+ background:linear-gradient(180deg,var(--ac) 50%,color-mix(in srgb,var(--ac) 62%,var(--gold,#c9a227)) 100%);
+ -webkit-mask:url(assets/wordmark.svg) center/contain no-repeat;mask:url(assets/wordmark.svg) center/contain no-repeat;
+ filter:drop-shadow(0 1px 0 rgba(184,138,46,.25))}
+@media (max-width:520px){.hero h1.callig .wmark{-webkit-mask-image:url(assets/wordmark-bold.svg);mask-image:url(assets/wordmark-bold.svg)}}
+.hmin .hero h1.callig .wmark{width:min(540px,90%)}
