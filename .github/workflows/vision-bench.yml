@@ -1,13 +1,11 @@
 name: قياس قراءة الصور بالمحركات المجانية مقابل Gemini
 # ق-٣٢ (١٩ ديسمبر ٢٠٢٦، طلب المدير تفعيل قدرات مفاتيح NVIDIA وCohere): يقيس نماذج الرؤية المجانية على صفحات ذهبية
 # من الكتب المصورة (قراءة الصفحة، وكشف أخطاء مدسوسة) مقابل Gemini، قبل إسناد أي عمل لها. لا يغيّر شيئًا في الكتب.
+# يدوي من main وحده: تنزيل المصورات من R2 بهوية OIDC لا يقبل إلا فرع main (lib/oidc.js).
 on:
   workflow_dispatch:
     inputs:
       n: { description: "عدد الصفحات الذهبية", required: false, default: "12" }
-  push:
-    branches: ["claude/**"]
-    paths: ["tools/vision-bench.py", ".github/workflows/vision-bench.yml"]
 permissions:
   contents: write
   id-token: write
