@@ -1,0 +1,855 @@
+{
+ "at": "2026-12-19T14:01:58Z",
+ "providers": {
+  "nv": {
+   "key": true,
+   "probe": [
+    {
+     "model": "qwen/qwen3-235b-a22b",
+     "ok": false,
+     "http": 404,
+     "why": "404 page not found\n"
+    }
+   ],
+   "n_models": 33,
+   "models": [
+    {
+     "id": "bigcode/starcoder2-15b"
+    },
+    {
+     "id": "fastino/gliner2-pii"
+    },
+    {
+     "id": "google/gemma-3-12b-it"
+    },
+    {
+     "id": "google/gemma-3-4b-it"
+    },
+    {
+     "id": "minimaxai/minimax-m3.1-flash"
+    },
+    {
+     "id": "moonshotai/kimi-k3.1-pro"
+    },
+    {
+     "id": "nvidia/ai-synthetic-video-detector"
+    },
+    {
+     "id": "nvidia/cosmos-reason2-8b"
+    },
+    {
+     "id": "nvidia/embed-qa-4"
+    },
+    {
+     "id": "nvidia/ising-calibration-1.5-31b"
+    },
+    {
+     "id": "nvidia/llama-3.1-nemoguard-8b-topic-control"
+    },
+    {
+     "id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+    },
+    {
+     "id": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1"
+    },
+    {
+     "id": "nvidia/llama-3.2-nv-embedqa-1b-v1"
+    },
+    {
+     "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    },
+    {
+     "id": "nvidia/nemotron-3-ultra-550b-a55b"
+    },
+    {
+     "id": "nvidia/nemotron-3.5-bolt-e4b"
+    },
+    {
+     "id": "nvidia/nemotron-3.5-decision-8b"
+    },
+    {
+     "id": "nvidia/nemotron-3.5-embed-1b"
+    },
+    {
+     "id": "nvidia/nemotron-3.5-embed-8b"
+    },
+    {
+     "id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    {
+     "id": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+     "id": "nvidia/nv-embedqa-mistral-7b-v2"
+    },
+    {
+     "id": "nvidia/nvclip"
+    },
+    {
+     "id": "nvidia/riva-translate-4b-instruct-v2"
+    },
+    {
+     "id": "perplexity-ai/pplx-decider-v1.3"
+    },
+    {
+     "id": "poolside/laguna-xs-2.1"
+    },
+    {
+     "id": "qwen/qwen4-35b-a3b"
+    },
+    {
+     "id": "snowflake/arctic-embed-l"
+    },
+    {
+     "id": "stepfun-ai/step-5-preview"
+    },
+    {
+     "id": "thinkingmachines/inkling-2-mini"
+    },
+    {
+     "id": "thinkingmachines/inkling-2-small"
+    },
+    {
+     "id": "z-ai/glm-5.3-flash"
+    }
+   ]
+  },
+  "co": {
+   "key": true,
+   "probe": [
+    {
+     "model": "command-a-03-2025",
+     "ok": true,
+     "ms": 732,
+     "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+    }
+   ],
+   "n_models": 40,
+   "models": [
+    {
+     "id": "c4ai-aya-expanse-32b",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "context_length": 128000
+    },
+    {
+     "id": "c4ai-aya-vision-32b",
+     "endpoints": [
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "vision",
+      "citations"
+     ],
+     "context_length": 16384
+    },
+    {
+     "id": "cohere-transcribe-03-2026",
+     "endpoints": [
+      "transcriptions"
+     ],
+     "context_length": 32768
+    },
+    {
+     "id": "cohere-transcribe-2.0",
+     "endpoints": [
+      "transcriptions"
+     ],
+     "features": [
+      "vad",
+      "transcript_mode"
+     ]
+    },
+    {
+     "id": "cohere-transcribe-2.0-nano",
+     "endpoints": [
+      "transcriptions"
+     ],
+     "features": [
+      "vad",
+      "transcript_mode"
+     ]
+    },
+    {
+     "id": "command-a-03-2025",
+     "endpoints": [
+      "chat"
+     ],
+     "features": [
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 288000
+    },
+    {
+     "id": "command-a-plus-05-2026",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "reasoning",
+      "vision",
+      "tool_images",
+      "citations"
+     ],
+     "context_length": 436000
+    },
+    {
+     "id": "command-a-reasoning-08-2025",
+     "endpoints": [
+      "chat"
+     ],
+     "features": [
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "reasoning",
+      "citations"
+     ],
+     "context_length": 288768
+    },
+    {
+     "id": "command-a-translate-08-2025",
+     "endpoints": [
+      "chat"
+     ],
+     "features": [
+      "json_mode",
+      "json_schema",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 8992
+    },
+    {
+     "id": "command-a-vision-07-2025",
+     "endpoints": [
+      "chat"
+     ],
+     "features": [
+      "vision",
+      "logprobs",
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "citations"
+     ],
+     "context_length": 128000
+    },
+    {
+     "id": "command-r-08-2024",
+     "endpoints": [
+      "generate",
+      "chat",
+      "summarize"
+     ],
+     "features": [
+      "logprobs",
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 128000
+    },
+    {
+     "id": "command-r-plus-08-2024",
+     "endpoints": [
+      "generate",
+      "chat",
+      "summarize"
+     ],
+     "features": [
+      "logprobs",
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 128000
+    },
+    {
+     "id": "command-r7b-12-2024",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 132000
+    },
+    {
+     "id": "command-r7b-arabic-02-2025",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "json_mode",
+      "json_schema",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 128000
+    },
+    {
+     "id": "embed-english-light-v3.0",
+     "endpoints": [
+      "embed"
+     ],
+     "context_length": 512
+    },
+    {
+     "id": "embed-english-light-v3.0-image",
+     "endpoints": [
+      "embed_image"
+     ]
+    },
+    {
+     "id": "embed-english-v3.0",
+     "endpoints": [
+      "embed"
+     ],
+     "context_length": 512
+    },
+    {
+     "id": "embed-english-v3.0-image",
+     "endpoints": [
+      "embed_image"
+     ]
+    },
+    {
+     "id": "embed-multilingual-light-v3.0",
+     "endpoints": [
+      "embed"
+     ],
+     "context_length": 512
+    },
+    {
+     "id": "embed-multilingual-light-v3.0-image",
+     "endpoints": [
+      "embed_image"
+     ]
+    },
+    {
+     "id": "embed-multilingual-v3.0",
+     "endpoints": [
+      "embed"
+     ],
+     "context_length": 512
+    },
+    {
+     "id": "embed-multilingual-v3.0-image",
+     "endpoints": [
+      "embed_image"
+     ]
+    },
+    {
+     "id": "embed-v4.0",
+     "endpoints": [
+      "embed"
+     ],
+     "context_length": 8192
+    },
+    {
+     "id": "embed-v5.0-fast",
+     "endpoints": [
+      "embed"
+     ],
+     "features": [
+      "extended_output_dimensions"
+     ],
+     "context_length": 8192
+    },
+    {
+     "id": "embed-v5.0-pro",
+     "endpoints": [
+      "embed"
+     ],
+     "features": [
+      "extended_output_dimensions"
+     ],
+     "context_length": 8192
+    },
+    {
+     "id": "north-mini-code-1.0",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "strict_tools",
+      "safety_modes",
+      "tools",
+      "reasoning"
+     ],
+     "context_length": 436000
+    },
+    {
+     "id": "north-small-translate-1.0",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "safety_modes"
+     ],
+     "context_length": 32768
+    },
+    {
+     "id": "parse-v5.0",
+     "endpoints": [
+      "parse"
+     ],
+     "features": [
+      "vision"
+     ],
+     "context_length": 16384
+    },
+    {
+     "id": "parse-v5.1",
+     "endpoints": [
+      "parse"
+     ],
+     "features": [
+      "vision"
+     ],
+     "context_length": 16384
+    },
+    {
+     "id": "rerank-english-v3.0",
+     "endpoints": [
+      "rerank"
+     ],
+     "context_length": 4096
+    },
+    {
+     "id": "rerank-multilingual-v3.0",
+     "endpoints": [
+      "rerank"
+     ],
+     "context_length": 4096
+    },
+    {
+     "id": "rerank-v3.5",
+     "endpoints": [
+      "rerank"
+     ],
+     "context_length": 4096
+    },
+    {
+     "id": "rerank-v4.0-fast",
+     "endpoints": [
+      "rerank"
+     ],
+     "context_length": 32768
+    },
+    {
+     "id": "rerank-v4.0-pro",
+     "endpoints": [
+      "rerank"
+     ],
+     "context_length": 32768
+    },
+    {
+     "id": "rerank-v5.0-fast",
+     "endpoints": [
+      "rerank"
+     ],
+     "features": [
+      "relevant_spans",
+      "rerank_token_based_billing"
+     ],
+     "context_length": 32768
+    },
+    {
+     "id": "rerank-v5.0-pro",
+     "endpoints": [
+      "rerank"
+     ],
+     "features": [
+      "relevant_spans",
+      "rerank_token_based_billing"
+     ],
+     "context_length": 32768
+    },
+    {
+     "id": "tiny-aya-earth",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 8192
+    },
+    {
+     "id": "tiny-aya-fire",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 8192
+    },
+    {
+     "id": "tiny-aya-global",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 8192
+    },
+    {
+     "id": "tiny-aya-water",
+     "endpoints": [
+      "generate",
+      "chat"
+     ],
+     "features": [
+      "logprobs",
+      "safety_modes",
+      "tools",
+      "tool_choice",
+      "citations"
+     ],
+     "context_length": 8192
+    }
+   ]
+  },
+  "or": {
+   "key": true,
+   "probe": [
+    {
+     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "ok": true,
+     "ms": 3298,
+     "reply": "الإحسان في حديث جبريل هو: «أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك»."
+    },
+    {
+     "model": "google/gemma-4-31b-it:free",
+     "ok": true,
+     "ms": 1258,
+     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+    },
+    {
+     "model": "qwen/qwen3-235b-a22b:free",
+     "ok": false,
+     "http": 404,
+     "why": "{\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3Mu2GRBuIDj0TCv2yzBQS9Yjalu\"}"
+    }
+   ],
+   "n_models": 18,
+   "models": [
+    {
+     "id": "prime-intellect/intellect-4:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "google/lyria-4",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text",
+      "audio"
+     ]
+    },
+    {
+     "id": "scaledown/toolcall-fast:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 100000,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "~recursive/flint-latest:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 262144,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "recursive/flint-v1.1:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 262144,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "scaledown/toolcall:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1000000,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "liquid/lfm-3-1.7b:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 262144,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "nvidia/nemotron-3.5-super-vl:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1000000,
+     "in": [
+      "text",
+      "image",
+      "video"
+     ]
+    },
+    {
+     "id": "~z-ai/glm-latest:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "z-ai/glm-5.3:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "nvidia/nemotron-3.5-lightning:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1000000,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1000000,
+     "in": [
+      "text"
+     ]
+    },
+    {
+     "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 256000,
+     "in": [
+      "text",
+      "audio",
+      "image",
+      "video"
+     ]
+    },
+    {
+     "id": "google/gemma-4-26b-a4b-it:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 262144,
+     "in": [
+      "image",
+      "text",
+      "video"
+     ]
+    },
+    {
+     "id": "google/gemma-4-31b-it:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 262144,
+     "in": [
+      "image",
+      "text",
+      "video"
+     ]
+    },
+    {
+     "id": "google/lyria-3-pro-preview",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text",
+      "image"
+     ]
+    },
+    {
+     "id": "google/lyria-3-clip-preview",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text",
+      "image"
+     ]
+    },
+    {
+     "id": "openrouter/free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 200000,
+     "in": [
+      "text",
+      "image"
+     ]
+    }
+   ]
+  },
+  "fanar": {
+   "key": false
+  }
+ }
+}
