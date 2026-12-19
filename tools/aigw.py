@@ -34,7 +34,7 @@ _L = lambda env, dflt: [x.strip() for x in os.environ.get(env, dflt).split(",") 
 # Cohere: command-a-plus أحدثها وأقواها، ثم command-a (أجاب صحيحًا ٧٣٢ مللي ث). NVIDIA: qwen3-235b غير موجود عندهم (404) فاستُبدل بنماذج قائمتهم.
 # OpenRouter: qwen3-235b:free أُوقف في ٩ أكتوبر ٢٠٢٦، فاستُبدل بـ glm-5.3:free. ويُغيَّر أي منها بمتغير البيئة (واحد أو بفواصل) بلا تعديل الشيفرة.
 CO_MODELS = _L("AIGW_CO_MODEL", "command-a-plus-05-2026,command-a-03-2025")
-NV_MODELS = _L("AIGW_NV_MODEL", "nvidia/nemotron-3-ultra-550b-a55b,moonshotai/kimi-k3.1-pro,qwen/qwen4-35b-a3b")
+NV_MODELS = _L("AIGW_NV_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")  # الفحص الثاني: kimi-k3.1-pro تجاوز المهلة، وqwen4-35b خلط حروفًا صينية بالعربية فاستُبعدا
 OR_MODELS = _L("AIGW_OR_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free,z-ai/glm-5.3:free")
 EXTRA = [("co", m) for m in CO_MODELS] + [("fanar", os.environ.get("AIGW_FANAR_MODEL", "Fanar"))] + [("nv", m) for m in NV_MODELS] + [("or", m) for m in OR_MODELS]
 for _t in ("general", "summary", "review", "audit", "check", "translate", "classify"):
