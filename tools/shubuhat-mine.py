@@ -63,6 +63,22 @@ def articles():
                 _ART[x["id"]] = (x.get("t", ""), x.get("a", ""), x.get("col") or ("dawah" if x["id"].startswith("sv") else "art"), x.get("f") or "undated")
         except Exception: pass
     return _ART
+_FB = None
+def fb_posts():
+    """منشورات فيسبوك لحسابات المؤلفين المرتبطة بالموقع (data/sources.json: حساب مفعّل له aid) كما جلبها fb-harvest إلى data/posts.json:
+    {معرف: (النص، معرف المؤلف، التاريخ، الرابط)}. طلب المدير ١٩ ديسمبر ٢٠٢٦: ردود الحسابات المرتبطة (شريف طه، غريب أبو الحسن،
+    محمد سعد الأزهري، عبد الرحمن سليمان، عبد الرحمن العماري…) شواهدُ رد بعد مكتبة الدعوة وبياناتها وصوت السلف، وقبل المكتبة العامة."""
+    global _FB
+    if _FB is None:
+        _FB = {}
+        try:
+            sj = J(os.path.join(ROOT, "data", "sources.json")); S = sj if isinstance(sj, list) else (sj.get("sources") or sj.get("items") or [])
+            linked = {x.get("aid") for x in S if x.get("aid") and x.get("on") is not False and (x.get("fb") or "facebook.com" in str(x.get("url", "")))}
+            for x in J(os.path.join(ROOT, "data", "posts.json")).get("items") or []:
+                if str(x.get("id", "")).startswith("fb") and x.get("authorId") in linked and len(x.get("text") or "") >= 200:
+                    _FB[x["id"]] = (x.get("text") or "", x["authorId"], x.get("date") or "", x.get("url") or "")
+        except Exception: pass
+    return _FB
 _AF = {}
 def art_pages(aid):
     f = (articles().get(aid) or ("", "", "", ""))[3]
@@ -78,6 +94,8 @@ def dawah_sources():
     out += [("a", i) for i, v in sorted(articles().items(), key=lambda x: x[1][3]) if v[2] == "dawah"]  # بترتيب ملف الشهر: يُحمَّل كل ملف مرة
     return out
 def label(kind, sid):
+    if kind == "f":
+        v = fb_posts().get(sid) or ("", "", "", ""); return "منشور على فيسبوك" + (" (" + v[2] + ")" if v[2] else ""), cat()["a"].get(v[1], v[1])
     if kind == "b":
         b = cat()["b"].get(sid) or {}; return b.get("title") or sid, cat()["a"].get(b.get("authorId"), "")
     v = articles().get(sid) or (sid, "", "", ""); return v[0] or sid, cat()["a"].get(v[1], v[1])
@@ -149,12 +167,12 @@ def published():
     except Exception: return []
 
 def witnesses(cands, minutes):
-    """شواهد الرد لكل شبهة من كل المحتوى: الدعوة أولًا، ثم المقالات كلها، ثم كتب التراث؛ نص حرفي (≤ ٥٠٠ حرف) بموضعه."""
+    """شواهد الرد لكل شبهة من كل المحتوى: الدعوة أولًا (كتبها ثم مقالاتها وصوت السلف)، ثم منشورات حسابات مؤلفيها على فيسبوك، ثم سائر المقالات، ثم كتب التراث؛ نص حرفي (≤ ٥٠٠ حرف) بموضعه."""
     t0 = time.time(); need = {i: c["kw"] for i, c in enumerate(cands) if len(c["kw"]) >= 3}
     for c in cands: c.setdefault("ev", [])
     def scan(kind, sid, cl):
-        pg = pages_of(sid) if kind == "b" else art_pages(sid)
-        b = cat()["b"].get(sid) or {}; grp = b.get("set") or re.sub(r"-v\d+$", "", sid)
+        pg = pages_of(sid) if kind == "b" else [fb_posts().get(sid, ("",))[0]] if kind == "f" else art_pages(sid)
+        b = cat()["b"].get(sid) or {}; grp = ("fb:" + fb_posts().get(sid, ("", ""))[1]) if kind == "f" else (b.get("set") or re.sub(r"-v\d+$", "", sid))
         for pi, p in enumerate(pg):
             n = norm(p)
             for i, kw in need.items():
@@ -168,13 +186,17 @@ def witnesses(cands, minutes):
                 s = s[s.find(" ") + 1:] if pos else s
                 c["ev"].append({"k": kind, "id": sid, "g": grp, "p": pi + 1, "col": cl, "h": h, "q": s.strip()})
     order = [("b", b["id"], "dawah") for b in cat()["b"].values() if b.get("col") == "dawah"]
-    order += [("a", i, v[2] or "art") for i, v in sorted(articles().items(), key=lambda x: (x[1][2] != "dawah", x[1][3]))]
+    # الترتيب (طلب المدير ١٩ ديسمبر): كتب الدعوة، ثم مقالاتها وبياناتها وفتاوى صوت السلف، ثم منشورات حسابات مؤلفي الدعوة على فيسبوك،
+    # ثم سائر المقالات، ثم كتب أهل العلم في المكتبة العامة (للجانب العلمي الشرعي)
+    order += [("a", i, "dawah") for i, v in sorted(articles().items(), key=lambda x: x[1][3]) if v[2] == "dawah"]
+    order += [("f", i, "fb") for i in fb_posts()]
+    order += [("a", i, v[2] or "art") for i, v in sorted(articles().items(), key=lambda x: x[1][3]) if v[2] != "dawah"]
     order += [("b", b["id"], "turath") for b in cat()["b"].values() if b.get("col") != "dawah"]
     done = 0
     for kind, sid, cl in order:
         if time.time() - t0 > 60 * minutes or all(len(c["ev"]) >= 6 for c in cands): break
         scan(kind, sid, cl); done += 1
-    for c in cands: c["ev"].sort(key=lambda e: (e["col"] != "dawah", -e["h"]))
+    for c in cands: c["ev"].sort(key=lambda e: ({"dawah": 0, "fb": 1}.get(e["col"], 2), -e["h"]))
     return done, len(order)
 
 DRAFT = """المطلوب: بطاقة «شبهة ورد» لقسم «شبهات وردود» في مكتبة الدعوة السلفية، من النصوص التالية وحدها.
@@ -222,7 +244,10 @@ def draft(c, refs):
 def to_item(c, out, refs):
     """بذرة بطاقة على صيغة data/shubuhat.json يفتحها المحرر القائم (محجوبة حتى تعتمدها الإدارة)."""
     def lib(r, q):
-        k, i, p = refs[r][1]; return {"kind": "library", "id": i, "p": p, "q": q, "t": refs[r][0].split(" — ص")[0], "a": refs[r][2]}
+        k, i, p = refs[r][1]
+        if k == "f":  # منشور فيسبوك: شاهد خارجي برابطه وتاريخه
+            v = fb_posts().get(i) or ("", "", "", ""); return {"kind": "external", "id": i, "q": q, "t": "منشور على فيسبوك", "a": refs[r][2], "d": v[2], "l": v[3]}
+        return {"kind": "library", "id": i, "p": p, "q": q, "t": refs[r][0].split(" — ص")[0], "a": refs[r][2]}
     cites = [lib("S", c["claim"][:300])] + [lib(r, q) for r, q in (out or {}).get("cites", []) if r != "S"]
     if not out:  # بلا صياغة: البطاقة من النصين وشواهدهما فقط، والإدارة تصوغ السؤال والرد المختصر
         cites += [lib("E%d" % (i + 1), e["q"][:300]) for i, e in enumerate(c["ev"][:4])]
@@ -264,7 +289,7 @@ def main():
         s = c["src"]; t, au = label(s["k"], s["id"])
         refs = {"S": ("%s — ص %d" % (t, s["p"]), (s["k"], s["id"], s["p"]), au)}
         for i, e in enumerate(c["ev"][:5]):
-            et, ea = label(e["k"], e["id"]); refs["E%d" % (i + 1)] = ("%s — ص %d" % (et, e["p"]), (e["k"], e["id"], e["p"]), ea)
+            et, ea = label(e["k"], e["id"]); refs["E%d" % (i + 1)] = ((et if e["k"] == "f" else "%s — ص %d" % (et, e["p"])), (e["k"], e["id"], e["p"]), ea)
         out, warn = (draft(c, refs) if dodraft else (None, []))
         loc = corner(c); ai = (out or {}).get("corner")
         c["corner"] = "dawah" if loc == "dawah" else (ai if ai in ("dawah", "islam") else "islam")
