@@ -69,14 +69,16 @@ def diagnose(body):
     """عند فشل تشغيل الأداة: آخر سجلها، ومثال مدخلاتها من صفحتها، ليُضبط APIFY_INPUT (لا يُطبع الرمز)."""
     m = re.search(r"run ID: ([A-Za-z0-9]+)", body or "")
     try:
-        if m: print("— آخر سجل الأداة —\n" + "\n".join(api_get("actor-runs/%s/log" % m.group(1)).splitlines()[-25:]))
+        if m:
+            L = api_get("actor-runs/%s/log" % m.group(1)).splitlines()
+            print("— سجل الأداة (أوله وأسطر الأخطاء) —\n" + "\n".join(L[:30] + [x for x in L[30:] if re.search(r"(?i)error|input|invalid|required|warn|exception:", x)][:40]))
     except Exception as e: print("تعذر قراءة السجل:", e)
     try:
         actor = (os.environ.get("APIFY_ACTOR") or "parsebird~facebook-user-posts-scraper").strip().replace("/", "~")
         d = json.loads(api_get("acts/" + actor)).get("data") or {}
         ex = (d.get("exampleRunInput") or {}).get("body")
         print("— مثال مدخلات الأداة —\n" + str(ex)[:1500])
-        print("— التسعير —\n" + json.dumps(d.get("pricingInfos") or d.get("pricingInfo") or "", ensure_ascii=False)[:800])
+        print("— التسعير —\n" + json.dumps(d.get("pricingInfos") or d.get("pricingInfo") or "", ensure_ascii=False)[:2500])
     except Exception as e: print("تعذر قراءة وصف الأداة:", e)
 
 
