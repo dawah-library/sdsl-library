@@ -6,6 +6,12 @@
    "got": 1,
    "queued": 0,
    "oldest": "2026-12-17"
+  },
+  "fb-salafiacall": {
+   "at": "2026-12-19",
+   "got": 1,
+   "queued": 0,
+   "oldest": "2026-12-13"
   }
  }
 }
