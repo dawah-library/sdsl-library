@@ -5074,6 +5074,25 @@
    "base": "",
    "auto": true,
    "note": "أُوقف مؤقتًا 11 ديسمبر: لم يشمله توجيه 95490781 بالنشر التلقائي؛ يُعاد بإذن."
+  },
+  {
+   "id": "fb-mazhari-w211",
+   "type": "facebook",
+   "name": "محمد الأزهري",
+   "fb": "",
+   "url": "https://www.facebook.com/share/1CjjBeeQTu/",
+   "kind": "person",
+   "col": "dawah",
+   "lic": "",
+   "author": "محمد الأزهري",
+   "on": true,
+   "to": "posts",
+   "minChars": 60,
+   "perRun": 25,
+   "delayMs": 1000,
+   "auto": true,
+   "aid": "w211",
+   "note": "أضافه المدير ١٩ ديسمبر برابط مشاركة (غير محمد سعد الأزهري)؛ tools/fb-apify.py يحوّله إلى رابط الحساب عند أول تشغيل ويحفظه هنا، فيدخل الجمع اليومي"
   }
  ]
 }

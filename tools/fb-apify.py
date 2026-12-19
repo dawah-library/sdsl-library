@@ -59,6 +59,34 @@ def run_actor(url, mx, since):
         return json.loads(r.read().decode("utf-8") or "[]")
 
 
+class _NoRedir(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k): return None
+
+
+def resolve_share(s):
+    """رابط مشاركة (facebook.com/share/...) ← رابط الحساب من تحويل فيسبوك نفسه، ويُحفظ في sources.json ليدخل الجمع اليومي.
+    إن تعذر بقي رابط المشاركة كما هو (تفتحه أداة Apify غالبًا)."""
+    u = s.get("_prof") or ""
+    if "/share/" not in u: return u
+    op = urllib.request.build_opener(_NoRedir)
+    for _ in range(4):
+        try:
+            r = op.open(urllib.request.Request(u, headers={"user-agent": "Mozilla/5.0", "accept-language": "ar"}), timeout=20); loc = r.headers.get("location")
+        except urllib.error.HTTPError as e: loc = e.headers.get("location")
+        except Exception: return s["_prof"]
+        if not loc: break
+        u = urllib.parse.urljoin(u, loc)
+        if "/share/" not in u: break
+    m = re.match(r"https?://(?:www\.|m\.)?facebook\.com/(profile\.php\?id=(\d+)|[A-Za-z0-9.]+)/?", u or "")
+    if not m or "login" in u or m.group(1) in ("share", "login"): print("تعذر تحويل رابط المشاركة:", s["id"]); return s["_prof"]
+    fb = m.group(2) or m.group(1); prof = "https://www.facebook.com/" + (("profile.php?id=" + fb) if m.group(2) else fb + "/")
+    p = os.path.join(DATA, "sources.json"); raw = open(p, encoding="utf-8").read(); sj = json.loads(raw)
+    for x in (sj if isinstance(sj, list) else sj.get("sources") or []):
+        if x.get("id") == s["id"]: x["fb"] = fb; x["url"] = prof
+    open(p, "w", encoding="utf-8").write(json.dumps(sj, ensure_ascii=False, indent=1) + ("\n" if raw.endswith("\n") else ""))
+    print("رابط المشاركة ←", prof); return prof
+
+
 def pick(o, *keys):
     for k in keys:
         v = o.get(k)
@@ -95,8 +123,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=""); ap.add_argument("--max", type=int, default=0); ap.add_argument("--budget", type=int, default=800)
     ap.add_argument("--since", default=""); ap.add_argument("--all", action="store_true"); ap.add_argument("--again", action="store_true")
-    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--dry", action="store_true"); ap.add_argument("--resolve-only", action="store_true")
     a = ap.parse_args()
+    if a.resolve_only:  # تحويل روابط المشاركة وحده (يُستدعى في fb-harvest.yml فيدخل الحساب الجمع اليومي)
+        sj = J(os.path.join(DATA, "sources.json"), {}); S = sj if isinstance(sj, list) else (sj.get("sources") or [])
+        for x in S:
+            if x.get("type") == "facebook" and not x.get("fb") and "/share/" in str(x.get("url", "")):
+                s = FBX.source(x["id"]); s and resolve_share(s)
+        return
     st = J(STATE, {"note": "آخر جمع لكل حساب عبر Apify (tools/fb-apify.py)", "acc": {}}); st.setdefault("acc", {})
     ordered, seen = order(); cap = dict(ordered)
     if a.src: ids = [x.strip() for x in a.src.split(",") if x.strip()]
@@ -114,6 +148,7 @@ def main():
         # الحساب لا يُقسم بين تشغيلتين (الأداة تبدأ من الأحدث دائمًا فيتكرر المدفوع): يُترك للتشغيلة التالية إن لم يتسع له الباقي، إلا أول حساب
         if want > left and left < a.budget: break
         mx = min(want, left)
+        if not a.dry: s["_prof"] = resolve_share(s)
         try: items = run_actor(s["_prof"], mx, a.since)
         except Exception as e:
             print("تعذر الجمع لـ", sid, ":", str(e)[:200]); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
