@@ -1,0 +1,9 @@
+{
+ "note": "آخر جمع لكل حساب عبر Apify (tools/fb-apify.py)",
+ "acc": {
+  "fb-shryfth600832": {
+   "at": "2026-12-19",
+   "err": "HTTP Error 404: Not Found"
+  }
+ }
+}
