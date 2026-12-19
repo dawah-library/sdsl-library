@@ -1,9 +1,13 @@
 name: الاستجلاب الدوري من المصادر
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "معرّف مصدر أو عدة معرّفات بفواصل، أو fb، أو web (مواقع الويب فقط)، أو new (المواقع المضافة حديثًا)؛ فارغ = الكل"
+        required: false
+        default: ""
   schedule:
-    - cron: "23 5 * * *"   # يوميًا: يضع الجديد في قائمة المراجعة (ومنشورات فيسبوك المفعّل نشرها تلقائيًا تُنشر)
-    - cron: "47 16 * * *"  # جولة مسائية لمنشورات فيسبوك وغيرها
+    - cron: "47 2 * * *"  # جولة واحدة يوميًا ٠٥:٤٧ الكويت (توجيه 95834306: وتيرة هادئة؛ لا تُجلب إلا المصادر ذات الإذن الموثق)
   push:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
     paths: ["tools/source-import.js", "data/sources.json"]
@@ -33,19 +37,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # أحدث main لا لقطة الدفع: حين تُضاف عدة مواقع متتابعة يرى التشغيل المنتظر حالة ما سبقه فلا يكرره
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/source-import.js
+      # الدفع بعد «إضافة موقع» من الإدارة: تُستجلب المواقع الجديدة (التي لم تُراجَع بعد) فورًا وبالتوازي؛ وإلا فالتشغيل المعتاد
+      - run: |
+          arg="$ONLY"
+          if [ "$EV" = "push" ] && node -e 'process.exit(require("./data/sources.json").sources.some(s=>s.on!==false&&s.type!=="facebook"&&!(s.state&&s.state.lastRun)&&(s.base||(s.lists||[]).length))?0:1)'; then arg=new; fi
+          echo "النطاق: ${arg:-الكل}"; node tools/source-import.js "$arg"
         env:
           FB_TOKENS: ${{ secrets.FB_TOKENS }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          EV: ${{ github.event_name }}
+          ONLY: ${{ inputs.only }}
+      # استدراك تاريخ الصدور الأصلي للمواد التي بلا تاريخ من صفحاتها (لا يُعرض تاريخ الإضافة كأنه تاريخ البيان)
+      - run: node tools/fill-dates.js
+        if: inputs.only != 'web'
+        continue-on-error: true
       # المصادر الإثرائية المفعّل نشرها آليًّا (auto): ملخص ورابط، بلا نص كامل
       - run: python3 tools/ithra-publish.py
+        env:
+          SOURCE_IMPORT_SCOPE: ${{ inputs.only }}
       - run: |
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/import-review.json data/sources.json data/articles data/catalog.json data/posts.json
+          git add data/import-review.json data/sources.json data/articles data/catalog.json data/posts.json data/date-fill.json data/ithra-sources.json
+          if [ -f data/fb-import-state.json ]; then git add data/fb-import-state.json; fi
           git diff --cached --quiet && exit 0
           git commit -qm "الاستجلاب الدوري: قائمة المراجعة"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done

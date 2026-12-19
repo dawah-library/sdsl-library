@@ -1,7 +1,7 @@
 name: الركن الإخباري للمجلة
 on:
   schedule:
-    - cron: "17 */3 * * *"   # كل ثلاث ساعات
+    - cron: "27 2,10,18 * * *"   # ٣ مرات يوميًا (52165530): ٠٥:٢٧ و١٣:٢٧ و٢١:٢٧ الكويت
   workflow_dispatch:
     inputs:
       dry: { description: "تجربة بلا حفظ (1) مع تقرير مفصل", required: false, default: "" }

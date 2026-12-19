@@ -43,7 +43,7 @@ const TQS = (() => {
       ${cats.filter(c => !cur || c === cur).map(c => { const fs = list.filter(f => f.c === c[0]); return fs.length ? `<h3>${c[2]} ${esc(c[1])}</h3><p class="mut">${esc(c[3])}</p>
         <div class="talag tgames">${fs.map(f => `<a class="talac tqsc${nDone(f.id) ? " on" : ""}" href="#/talaea/qasas?id=${f.id}"><i aria-hidden="true">${f.ic}</i><b>${esc(f.n)}${nDone(f.id) ? " ✅" : ""}</b><span>${esc(f.lq)}</span></a>`).join("")}</div>` : ""; }).join("")}
       ${adm() && pending().length ? `<p><a class="btn s p" href="#/talaea/qasas?g=rev">🛡️ قصص مقترحة من كتب الباشا ومصطفى دياب بانتظار المراجعة (${toAr(pending().length)})</a></p>` : ""}
-      <p class="mut">ومن مصادر هذه القصص: «صور من حياة الصحابة» و«صور من حياة الصحابيات» لعبد الرحمن رأفت الباشا، وسلاسل الشيخ مصطفى دياب القصصية.</p>
+      <p class="mut">ومن مصادر هذه القصص: «صور من حياة الصحابة» و«صور من حياة الصحابيات» والسلاسل القصصية للطلائع.</p>
       <p class="note">إلى الوالدين: القصص مقتصرة على الثابت في القرآن والسنة وكتب السير المعتمدة، بلا إسرائيليات ولا صور للأنبياء والصحابة. والمصدر مذكور تحت كل قصة.</p></div></div>`);
   }
 
@@ -84,9 +84,25 @@ const TQS = (() => {
   }
 
   // قراءة القصة بصوت أوضح: سرعة بحسب المرحلة واختيار القارئ، وأفضل صوت عربي في الجهاز، وتقسيم جملًا (TSFX.speak في talaplay.js)
-  const say = () => { const box = document.querySelector(".tqstory"); if (!box) return; const t = [...box.querySelectorAll("p")].slice(0, -1).map(p => p.textContent).join("\n");
-    if (typeof TSFX !== "undefined" && TSFX.speak) return TSFX.speak(t, { force: 1 });
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "ar-SA"; u.rate = .9; speechSynthesis.speak(u); } catch (e) { } };
+  // قراءة القصة عند الضغط: تسجيل مسبق مجاني بالصوت العصبي (assets/tqs، نص مشكول المخارج بقاموس النطق) إن طابقت بصمة النص بصمته، وإلا صوت المتصفح محسَّنًا بقاموس النطق نفسه.
+  const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
+  let TQA = null, TQIDX = null, TQLEX = null;
+  const tqidx = () => TQIDX || (TQIDX = fetch("assets/tqs/index.json").then(r => r.ok ? r.json() : { items: {} }).catch(() => ({ items: {} })));
+  const tqlex = () => TQLEX || (TQLEX = fetch("data/audio/_lexicon.json").then(r => r.ok ? r.json() : { words: [] }).then(j => (j.words || []).filter(x => x.length === 2 && x[0]).sort((a, b) => b[0].length - a[0].length)).catch(() => []));
+  const lexed = async t => { const W = await tqlex(); W.forEach(([w, r]) => { const pre = w.length < 3 || w.indexOf(" ") > -1 ? "" : "(?:[وفبلك](?=" + w[0] + "))?"; t = t.replace(new RegExp("(?<![\\u0621-\\u064A])(" + pre + ")" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\u0621-\\u064A])", "g"), (m, g) => g + r); }); return t; };
+  const stopAud = () => { if (TQA) { try { TQA.pause(); } catch (e) { } TQA = null; } try { speechSynthesis.cancel(); } catch (e) { } document.querySelectorAll("[data-act=tqsay]").forEach(b => b.textContent = "🔊 استمع إلى القصة"); };
+  const say = async () => { const box = document.querySelector(".tqstory"); if (!box) return;
+    if (TQA) return stopAud();
+    const t = [...box.querySelectorAll("p")].slice(0, -1).map(p => p.textContent).join("\n");
+    const id = (document.querySelector(".tqs") || {}).dataset ? document.querySelector(".tqs").dataset.id : "", L = (document.querySelector("#tvstory") || { dataset: {} }).dataset.a || "t2";
+    const fallback = async () => { const lt = await lexed(t); if (typeof TSFX !== "undefined" && TSFX.speak) return TSFX.speak(lt, { force: 1 });
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(lt); u.lang = "ar-SA"; u.rate = .9; speechSynthesis.speak(u); } catch (e) { } };
+    try { const ix = await tqidx(), e = ix.items && ix.items[id + "-" + L], it = DATA && DATA.items.find(x => x.id === id);
+      if (e && e.ok === 1 && it && it.s && it.s[L] && e.h === fnv(it.s[L])) { try { speechSynthesis.cancel(); } catch (x) { }  // ok: لا يُشغَّل تسجيل إلا بصوت معتمد (٣ ديسمبر ٢٠٢٦)؛ تسجيلات Edge الـ84 رُدّت إلى قائمة الاعتماد بلا حذف
+        const a = new Audio("assets/tqs/" + id + "-" + L + ".mp3"); TQA = a; const btn = document.querySelector("[data-act=tqsay]"); if (btn) btn.textContent = "⏹ إيقاف";
+        a.onended = a.onerror = () => { if (TQA === a) { const bad = a.error; stopAud(); if (bad) fallback(); } };
+        await a.play(); return; } } catch (e) { stopAud(); }
+    fallback(); };
 
   const checkAll = box => { const okQ = box.querySelectorAll(".tmq.ok").length, n = +box.dataset.n, ord = !box.querySelector(".tqev:not(.right)");
     if (okQ >= n && ord && !box.dataset.won) { box.dataset.won = 1; sfx("done"); } };

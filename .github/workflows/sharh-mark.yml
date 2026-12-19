@@ -2,11 +2,12 @@ name: تمييز المتن من الشرح في كتب الشروح
 # طلب المدير (٢٠ نوفمبر ٢٠٢٦): للكتب والتفريغات المنجزة قبل التمييز الآلي؛ تُسبق أسطر المتن المشروح بـ «%% » ولا يُغيَّر غيرها.
 # يعمل عند إضافة كتاب إلى طابوره (data/sharh-mark/_queue.json) من الإدارة، أو يدويًّا، وجولة يومية تكمل ما بقي فيه فقط.
 on:
-  schedule:
-    - cron: "5 18 * * *"   # يكمل ما بقي في الطابور بعد نفاد الحصة (ولا يستهلك شيئًا إن فرغ الطابور)
-  push:
-    branches: [main]
-    paths: ["data/sharh-mark/_queue.json"]
+  # الجولة المجدولة والتشغيل عند الإيداع معطّلان تحت قواعد استعادة Gemini (63170100: إطلاق يدوي فقط):
+  # schedule:
+  #   - cron: "5 18 * * *"
+  # push:
+  #   branches: [main]
+  #   paths: ["data/sharh-mark/_queue.json"]
   workflow_dispatch:
     inputs:
       books:
@@ -17,7 +18,7 @@ permissions:
   contents: write
   id-token: write
 concurrency:
-  group: ocr   # مع التحويل والمراجعة على الصور: لا يتزاحمان على ملف الكتاب نفسه
+  group: gemini-single   # قفل Gemini المشترك (63170100). ملاحظة: كان «ocr» لمنع التزاحم على ملف الكتاب — وocr معطل حاليًا؛ عند عودته يُراجع هذا التعارض
   cancel-in-progress: false
 jobs:
   mark:
@@ -25,8 +26,18 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: التمييز
         env:
+          # ق-٣٢: المحركات المجانية أولًا (data/ai-routing.json ← free_first)، وGemini يحكم على عينة ويبقى احتياطًا
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          FANAR_API_KEY: ${{ secrets.FANAR_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -47,11 +58,31 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          TJ_KEY_ROLE: "sharh"  # دراسة المفاتيح (١٢ ديسمبر ٢٠٢٦): المفاتيح العشرون بتوزيع gkeys بدل المفتاح الأول وحده؛ السقف من ميزانية gbudget
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
           SM_ONLY: ${{ github.event.inputs.books }}
           SM_COMMIT: "1"
           SM_MINUTES: "150"
-          TJ_MODEL: "gemini-3.6-flash"
         run: |
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
@@ -59,3 +90,7 @@ jobs:
       - name: إشعار
         if: always()
         run: '[ -s .sm-report.txt ] && python3 tools/notify.py "$(cat .sm-report.txt)" || true'
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state

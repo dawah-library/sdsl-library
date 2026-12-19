@@ -1,0 +1,41 @@
+name: استجلاب دواوين من الموسوعة الشعرية
+# يدوي فقط. طلب واحد كل ١٫٥ ثانية، بلا مفاتيح ولا حسابات؛ يعتمد على عزو رابط كل قصيدة.
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "hafiz أو shawqi أو hassan أو all"
+        required: false
+        default: "all"
+permissions:
+  contents: write
+concurrency:
+  group: poetry-dct
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: استجلاب وحفظ
+        env:
+          WHICH: ${{ github.event.inputs.which }}
+        run: |
+          w="${WHICH:-all}"
+          imp() {
+            if [ "$w" = all ] || [ "$w" = hafiz ];  then python3 tools/import-poetry-dct.py dct-hafiz 11218 "ديوان حافظ إبراهيم" "حافظ إبراهيم" 1932 || return 1; fi
+            if [ "$w" = all ] || [ "$w" = hassan ]; then python3 tools/import-poetry-dct.py dct-hassan 11121 "ديوان حسان بن ثابت" "حسان بن ثابت" 54 || return 1; fi
+            if [ "$w" = all ] || [ "$w" = shawqi ]; then python3 tools/import-poetry-dct.py dct-shawqi 11209 "الشوقيات (ديوان أحمد شوقي)" "أحمد شوقي" 1932 || return 1; fi
+          }
+          imp
+          git config user.name "dawah-library-bot"; git config user.email "bot@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git add data/books data/catalog.json
+            git commit -m "دواوين من الموسوعة الشعرية (طلب مبين)" || exit 0
+            git push origin HEAD:main && exit 0
+            # تعارض مع تحديث آخر للفهرس: نبدأ من أحدث main ونعيد التركيب من المخبأ بدل دمج ملف الفهرس
+            git fetch origin main && git reset --hard origin/main && imp || exit 1
+            sleep 5
+          done
+          exit 1

@@ -3,7 +3,7 @@
    مع صلاحيات واسعة للإدارة: معايير المجتمع، والمراجعة قبل النشر، والإخفاء والتثبيت والحذف، وإيقاف العضو عن النشر أو المشاركة، والبلاغات.
    يعمل فوق app.js وsocial.js ويحتاج قاعدة الحسابات (Supabase). */
 const CM_RULES_DEFAULT = `مجتمع المكتبة مساحة لتبادل الفوائد من كتب المكتبة، وشرط النشر فيه:
-١. النشر مقصور على المختارات من كتب المكتبة بنصها وتوثيقها، ولا يُقبل الكلام الشخصي في المنشورات.
+١. النشر مقصور على المختارات من كتب المكتبة بنصها وتوثيقها، وعلى تشجير الأبواب والاختبارات القصيرة من أدوات المكتبة المحرَّرة؛ ولا يُقبل الكلام الشخصي في المنشورات.
 ٢. التعليق بأدب العلم: لا سبّ ولا طعن ولا تجريح للأشخاص والهيئات، ولا جدال بغير علم.
 ٣. لا روابط دعائية، ولا تكرار للمنشور نفسه، ولا إغراق.
 ٤. الأمانة في النقل: لا يُقتطع النص بما يغيّر مراد المؤلف.
@@ -18,7 +18,7 @@ const CM = {
     return (this.set = o);
   },
   async saveSetting(key, value) { const { error } = await Auth.sb.from("app_settings").upsert({ key, value, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); this.set = null; },
-  async myBan() { if (!Auth.user || !Members.on()) return null; const { data } = await Auth.sb.from("community_bans").select("*").eq("user_id", Auth.user.id).maybeSingle(); return data && (!data.until || Date.parse(data.until) > Date.now()) ? data : null; },
+  async myBan() { if (!Auth.user || !Members.on()) return null; const { data } = await Auth.sb.from("community_bans").select("until,reason,scope").eq("user_id", Auth.user.id).maybeSingle(); return data && (!data.until || Date.parse(data.until) > Date.now()) ? data : null; },
   async byIds(ids) { ids = ids.filter(x => /^m\d+$/.test(x)); if (!ids.length) return []; const { data } = await Auth.sb.from("member_posts").select("id,user_id,user_name,body,quote,created_at,hidden,pinned,hidden_reason").in("id", ids.map(x => +x.slice(1))); const m = new Map((data || []).map(r => ["m" + r.id, Members.toPost(r)])); return ids.map(i => m.get(i)).filter(Boolean); },
   async update(x, patch) { const { error } = await Auth.sb.from("member_posts").update(patch).eq("id", x.mid); if (error) throw new Error(error.message); Object.assign(x, { hidden: patch.hidden != null ? patch.hidden : x.hidden, pinned: patch.pinned != null ? patch.pinned : x.pinned }); },
   async notifyUser(uid, title, body, url) { try { await Auth.sb.from("notifications").insert({ user_id: uid, title, body: body || null, url: url || "#/community" }); } catch (e) { } }
@@ -29,9 +29,9 @@ async function vCommunity(q) {
   const k = q.k || "", staff = Cloud.staff();
   document.body.classList.toggle("cm-admin", staff && k === "admin");
   if (!Members.on()) return view(`<h2>مجتمع المكتبة</h2><p class="note">مجتمع المكتبة يحتاج تفعيل قاعدة الحسابات.</p>`);
-  const tabs = [["", "الأحدث"], ["top", "الأكثر تفاعلًا"], ["follow", "متابَعاتي"], ["saved", "محفوظاتي"], ["mine", "منشوراتي"], ["rules", "معايير المجتمع"]].concat(staff ? [["admin", "🛡 المراقبة"], ["reports", "🚩 البلاغات"], ["bans", "⛔ الموقوفون"]] : []);
+  const tabs = [["", "الأحدث"], ["study", "🌳 تشجيرات واختبارات"], ["top", "الأكثر تفاعلًا"], ["follow", "متابَعاتي"], ["saved", "محفوظاتي"], ["mine", "منشوراتي"], ["rules", "معايير المجتمع"]].concat(staff ? [["admin", "🛡 المراقبة"], ["reports", "🚩 البلاغات"], ["bans", "⛔ الموقوفون"]] : []);
   const set = await CM.settings(), ban = await CM.myBan();
-  view(`<div class="cmhero"><div><h2>مجتمع المكتبة</h2><p>مختارات الأعضاء من كتب المكتبة: تفاعل وعلّق وشارك واحفظ وصدّر فوائدك. النشر مقصور على نصوص الكتب بتوثيقها.</p></div>
+  view(`<div class="cmhero"><div>${SecDef.head("community")}</div>
   <div class="row">${Auth.user ? `${set.closed && !staff ? "" : `<button class="btn p" data-act="compose">✍️ انشر مختارة</button>`}<a class="btn" href="#/member/${Auth.user.id}">صفحتي</a><button class="btn" data-act="cmexport">⇩ تصدير</button><a class="btn" href="#/messages">مراسلة الإدارة</a>` : `<a class="btn p" href="#/account?m=signup&next=%23%2Fcommunity">انضم إلى المجتمع</a><a class="btn" href="#/account?next=%23%2Fcommunity">لدي حساب</a>`}</div></div>
   ${ban ? `<p class="note warnbox">⛔ أوقفت إدارة المكتبة ${ban.scope === "all" ? "مشاركتك (النشر والتعليق)" : "النشر من حسابك"}${ban.until ? " حتى " + esc(fmtDT(ban.until)) : ""}${ban.reason ? ": " + esc(ban.reason) : "."} يمكنك <a href="#/messages">مراسلة الإدارة</a>.</p>` : ""}
   ${set.closed ? `<p class="note">النشر في المجتمع متوقف مؤقتًا بقرار الإدارة، والتصفح والتفاعل متاحان.</p>` : set.premod && !staff ? `<p class="mut">تُراجع الإدارة المنشورات الجديدة قبل ظهورها للجميع.</p>` : ""}
@@ -49,10 +49,11 @@ async function vCommunity(q) {
     else if (k === "follow") { const fs = await Members.myFollows(), uids = [...fs].filter(x => x[0] === "u").map(x => x.slice(2)); top.innerHTML = await followingStrip(); if (!uids.length) { end.innerHTML = "لا تتابع أحدًا من الأعضاء بعد. افتح صفحة عضو واضغط «متابعة»."; return; } list = await Members.posts({ uids, limit: 200 }); }
     else if (k === "top") { const since = new Date(Date.now() - 30 * 864e5).toISOString(); list = await Members.posts({ since, limit: 300, visible: true }); const st = await Social.state(list.map(x => x.id)); const sc = x => { const s = st.stats[x.id] || {}; return (s.likes || 0) + 2 * (s.comments || 0); }; list.sort((a, b) => sc(b) - sc(a)); top.innerHTML = '<p class="mut">أكثر مختارات الأعضاء تفاعلًا في آخر ثلاثين يومًا.</p>'; }
     else if (k === "admin") { list = await Members.posts({ limit: 300 }); await cmAdminHead(top, list); }
+    else if (k === "study") { list = (await Members.posts({ limit: 300, visible: true })).filter(x => x.quote && (x.quote.k === "tj" || x.quote.k === "qz")); }
     else { list = await Members.posts({ limit: 200 }); list.sort((a, b) => (b.pinned - a.pinned) || String(b.date).localeCompare(String(a.date))); }
     window.__cmList = list;
     Object.assign(FEED, { list, pos: 0, busy: false }); if (FEED.obs) FEED.obs.disconnect();
-    if (!list.length) { end.innerHTML = k === "" ? `لا توجد منشورات بعد. كن أول من ينشر: افتح كتابًا، وحدّد فقرة، ثم «انشر مختارة».` : "لا يوجد ما يُعرض هنا بعد."; return; }
+    if (!list.length) { end.innerHTML = k === "study" ? `لا تشجيرات ولا اختبارات منشورة بعد. افتح تشجير كتاب أو اختباره، أو باب كتاب في <a href="#/madarasa">مجلس المدارسة</a>، ثم «انشر في المجتمع».` : k === "" ? `لا توجد منشورات بعد. كن أول من ينشر: افتح كتابًا، وحدّد فقرة، ثم «انشر مختارة».` : "لا يوجد ما يُعرض هنا بعد."; return; }
     if ("IntersectionObserver" in window) { FEED.obs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) feedMore(); }, { rootMargin: "700px" }); FEED.obs.observe(end); }
     feedMore();
   } catch (e) { end.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
@@ -84,7 +85,7 @@ async function cmRules(top, set, staff) {
 }
 
 async function cmReports(top) {
-  const { data, error } = await Auth.sb.from("post_reports").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await Auth.sb.from("post_reports").select("id,post_id,reason,status,created_at").eq("status", "open").order("created_at", { ascending: false }).limit(100);
   if (error) { top.innerHTML = `<p class="note">${esc(error.message)}</p>`; return; }
   const posts = await CM.byIds([...new Set((data || []).map(r => r.post_id))]), pm = new Map(posts.map(p => [p.id, p]));
   // منشورات قسم «المنشورات» (المستجلبة من فيسبوك وغيرها) ليست من منشورات الأعضاء: تُعرض بنصها ويحذفها المشرف من قائمة المنشور
@@ -95,7 +96,7 @@ async function cmReports(top) {
 }
 
 async function cmBans(top) {
-  const { data, error } = await Auth.sb.from("community_bans").select("*").order("created_at", { ascending: false });
+  const { data, error } = await Auth.sb.from("community_bans").select("user_id,user_name,scope,until,reason,created_at").order("created_at", { ascending: false });
   if (error) { top.innerHTML = `<p class="note">${esc(error.message)}</p>`; return; }
   top.innerHTML = `<p class="mut">لإيقاف عضو: افتح قائمة أي منشور له (⋯) أو تبويب «المراقبة»، واضغط «إيقاف العضو».</p>` + ((data || []).map(b => { const live = !b.until || Date.parse(b.until) > Date.now(); return `<div class="card cmban"><b><a href="#/member/${b.user_id}">${esc(b.user_name || "عضو")}</a></b> <span class="mut">${b.scope === "all" ? "موقوف عن النشر والتعليق" : "موقوف عن النشر"} • ${b.until ? (live ? "حتى " : "انتهى في ") + esc(fmtDT(b.until)) : "دائم"}</span>${b.reason ? `<p>${esc(b.reason)}</p>` : ""}<div class="row"><button class="btn s p" data-act="cmunban" data-uid="${b.user_id}">رفع الإيقاف</button><button class="btn s" data-act="cmban" data-uid="${b.user_id}" data-name="${esc(b.user_name || "")}">تعديل</button></div></div>`; }).join("") || '<p class="mut">لا يوجد أعضاء موقوفون.</p>');
 }
@@ -118,7 +119,7 @@ function cmReportDlg(id) {
 function cmExportDlg(list, label) {
   window.__cmExp = { list, label };
   openDlg(`<h3>تصدير ${esc(label)}</h3><p class="mut">${toAr(list.length)} منشور، بنصوصها وتوثيقها (الكتاب والمؤلف والصفحة) واسم ناشرها وتاريخه.</p><div class="tools-grid">
-  <button data-act="cmexpf" data-f="doc">ملف Word</button><button data-act="cmexpf" data-f="pdf">PDF (طباعة)</button><button data-act="cmexpf" data-f="txt">نص عادي</button><button data-act="cmexpf" data-f="md">Markdown</button><button data-act="cmexpf" data-f="json">JSON (بيانات)</button><button data-act="cmexpf" data-f="csv">جدول CSV</button></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="cmtash" ${S.tash ? "checked" : ""}> بالتشكيل (إن وُجد في النص)</label>`);
+  <button data-act="cmexpf" data-f="doc">ملف وورد</button><button data-act="cmexpf" data-f="pdf">بي دي إف (طباعة)</button><button data-act="cmexpf" data-f="txt">نص عادي</button><button data-act="cmexpf" data-f="md">ماركداون</button><button data-act="cmexpf" data-f="json">جيسون (بيانات)</button><button data-act="cmexpf" data-f="csv">جدول (سي إس في)</button></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="cmtash" ${S.tash ? "checked" : ""}> بالتشكيل (إن وُجد في النص)</label>`);
 }
 function cmRef(q) { return q ? `${q.title || ""}${q.au ? "، " + q.au : ""}${q.pl ? "، " + q.pl : q.p ? "، ص " + q.p : ""}` : ""; }
 function cmLink(x) { return (typeof siteLink === "function" && siteLink("#/post/" + x.id)) || location.origin + "/post/" + x.id; }
@@ -134,6 +135,7 @@ async function cmExportAs(f) {
   const body = list.map(x => `<div class="it"><blockquote>${H(x.quote ? x.quote.t : x.text).replace(/\n/g, "<br>")}</blockquote><p class="ref">${H(cmRef(x.quote))}</p><p class="by">${H(pName(x))} • ${H(fmtDate(x.date))}</p></div>`).join("");
   const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${H(label)}</title><style>body{font-family:"Amiri","Traditional Arabic","Times New Roman",serif;font-size:16pt;line-height:1.9;margin:2cm}h1{font-size:22pt;text-align:center}.it{margin:0 0 18pt;page-break-inside:avoid}blockquote{margin:0;border-right:4px solid #0b6b4f;padding-right:12pt}.ref{color:#0b6b4f;margin:4pt 0 0}.by{color:#777;font-size:12pt;margin:0}.foot{text-align:center;color:#777;font-size:11pt;margin-top:24pt}</style></head><body><h1>${H(label)}</h1>${body}<p class="foot">${H(SITENAME)}</p></body></html>`;
   if (f === "doc") return dl(name + ".doc", html, "application/msword");
+  if (typeof PDFVIEW !== "undefined") { PDFVIEW.print(html, label); return; }
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة لإنشاء PDF"); w.document.write(html + "<script>onload=()=>setTimeout(()=>print(),300)<\/script>"); w.document.close();
 }
 

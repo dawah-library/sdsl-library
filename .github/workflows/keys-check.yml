@@ -35,9 +35,33 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_API_KEY_2: ${{ secrets.ELEVENLABS_API_KEY_2 }}
+          KC_PDEBUG: "0"  # 1 يطبع تفاصيل تجميع المفاتيح بمشروعاتها في السجل
+          GBUDGET: "0"  # فحص صحة المفاتيح (٢٠ طلبًا خفيفًا) خارج سقف الميزانية، وإلا ظهرت كلها budget_blocked «غير مختبرة» (١٢ ديسمبر ٢٠٢٦)
         run: python3 tools/keys-check.py
       - name: حفظ الحالة
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/keys-status.json
-          git diff --cached --quiet || { git commit -m "حالة مفاتيح Gemini"; for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done; }
+          git add data/keys-status.json; [ -f data/gemini-projects.json ] && git add data/gemini-projects.json || true
+          git diff --cached --quiet || { git commit -m "حالة مفاتيح Gemini"; ok=; for i in 1 2 3; do { git pull --rebase -X theirs --autostash -q || { git rebase --abort 2>/dev/null; false; }; } && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "::error::فشل دفع keys-status.json بعد ثلاث محاولات"; exit 1; }; }

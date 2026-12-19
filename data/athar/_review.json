@@ -1,5 +1,504 @@
 {
 "dec": {},
-"prop": {},
-"fitted": []
+"prop": {
+"darimi-1165": {
+"k": [
+"aqeeda",
+"sunna"
+],
+"fit": 0.0,
+"why": "الحديث يتناول ادعاءات اليهود حول المسلمين ولا يختص بالأخلاق بل يتعلق بالاعتقاد والرد على البدع",
+"old": [
+"akhlaq"
+]
+},
+"darimi-1187": {
+"k": [
+"akhlaq"
+],
+"fit": 0.0,
+"why": "النصيحة تتعلق بالعناية الشخصية وليس بالهمة أو السعي، لذا لا تتناسب مع باب الهمة",
+"old": [
+"himma"
+]
+},
+"darimi-3168": {
+"k": [
+"ibadat"
+],
+"fit": 1.0,
+"why": "نصيحة حول الميراث والدعاء للطفل، يمكن اعتبارها حكمة (hikma) أو عبادة (ibadat). الباب الحالي حكمة مقبول.",
+"old": [
+"hikam"
+]
+},
+"darimi-3174": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يتناول أحكام الميراث ولا يختص بالترغيب أو التحفيز",
+"old": [
+"targhib"
+]
+},
+"darimi-3282": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الترتيب المذكور يتعلق بالدفن والديون والوصية، ليس بالعبادات",
+"old": [
+"ibadat"
+]
+},
+"darimi-3297": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يتناول حكم الوصية (الحدّ بالثلث) وهو موضوع فقهى لا يندرج تحت الحكمة العامة",
+"old": [
+"hikam"
+]
+},
+"darimi-3311": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يتحدث عن الوصية للقرابة، وهو موضوع وراثي لا علاقة له بالعبادات",
+"old": [
+"ibadat"
+]
+},
+"darimi-3319": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "العبارة تتعلق بحصة المعتقة في الميراث، وهو حكم فقهى لا يخص الحكمة",
+"old": [
+"hikam"
+]
+},
+"darimi-3322": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يوضح حكم المقتطع من المال، وهو موضوع مادي لا يخص الزهد",
+"old": [
+"zuhd"
+]
+},
+"darimi-3331": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "الحديث يتناول حدود وصية الصبي في المال، وهو مسألة فقهية لا علاقة لها بالزهد",
+"old": [
+"zuhd"
+]
+},
+"darimi-3335": {
+"k": [
+"targhib"
+],
+"fit": 0.0,
+"why": "العبارة تتعلق بشرعية الوصية غير الضارة، وهو حكم فقهى لا يندرج تحت الحكمة",
+"old": [
+"hikam"
+]
+},
+"darimi-3439": {
+"k": [
+"ibadat"
+],
+"fit": 0.0,
+"why": "الحديث يركز على فضل قراءة سورة آل عمران كعبادة لا على طلب العلم",
+"old": [
+"ilm"
+]
+},
+"darimi-3440": {
+"k": [
+"ibadat"
+],
+"fit": 0.0,
+"why": "يتحدث عن أجر قراءة سورة آل عمران يوم الجمعة كعبادة وليس كعلم",
+"old": [
+"ilm"
+]
+},
+"darimi-3441": {
+"k": [
+"ibadat"
+],
+"fit": 0.0,
+"why": "يُبرز قيمة قراءة سورة آل عمران في الليل كعمل عبادي",
+"old": [
+"ilm"
+]
+},
+"ibnabishayba-v07-15": {
+"k": [
+"akhlaq",
+"dawa"
+],
+"fit": 0.0,
+"why": "الحديث يتناول مخاوف على النساء وأخلاق الحذر، لا علاقة له بالترغيب بل بالأخلاق والدعوة إلى الحماية",
+"old": [
+"targhib"
+]
+},
+"ibnabishayba-v07-43": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف التفصيلي للكوثر يتعلق بالآخرة وليس بمفهوم العقيدة الأساسية",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-45": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف الفخم لأشجار الجنة يندرج تحت ذكر الآخرة والزرع الروحي لا تحت العقيدة",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-47": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يصف معاناة أهل النار، وهو تذكير بالآخرة لا تعريف بالعقيدة",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-49": {
+"k": [
+"zuhd",
+"hikam"
+],
+"fit": 0.0,
+"why": "الوصف التفصيلي لعذاب الجهنم يهدف إلى الزهد وتذكير بالآخرة وليس إلى تعريف العقيدة",
+"old": [
+"aqeeda"
+]
+},
+"darimi-300": {
+"k": [
+"akhlaq",
+"ilm"
+],
+"fit": 0.0,
+"why": "يُشدد على صفات الأخلاق للعلماء أكثر من محتوى العلم نفسه",
+"old": [
+"ilm"
+]
+},
+"darimi-301": {
+"k": [
+"akhlaq",
+"ilm"
+],
+"fit": 0.0,
+"why": "يركّز على تواضع العالم وممارسته للعلم، وهو أقرب للأخلاق",
+"old": [
+"ilm"
+]
+},
+"darimi-317": {
+"k": [
+"aqeeda",
+"zuhd"
+],
+"fit": 0.0,
+"why": "الحديث يتحدث عن نعمة الهداية إلى الإسلام وتجنب الأهواء، وهو مرتبط بالعقيدة والزهد أكثر من السنة.",
+"old": [
+"sunna"
+]
+},
+"darimi-473": {
+"k": [
+"akhlaq",
+"zuhd"
+],
+"fit": 0.0,
+"why": "الحديث عن عدم ترك كتاب لا يرتبط مباشرة بالعلم بل بفضيلة التواضع وعدم التعلق",
+"old": [
+"ilm"
+]
+},
+"darimi-640": {
+"k": [
+"hikam",
+"ilm"
+],
+"fit": 0.0,
+"why": "العبارة لا توضح محتوى علمي واضح، بل تصف استمرار مجلسٍ ما؛ الأرجح أنها حكمة أو تشجيع على الاستمرار",
+"old": [
+"ilm"
+]
+},
+"ibnabishayba-v07-128": {
+"k": [
+"aqeeda",
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يتحدث عن إكمال الإيمان وهو من باب العقيدة أكثر من الأخلاق أو الحكم.",
+"old": [
+"akhlaq",
+"hikam"
+]
+},
+"ibnabishayba-v07-131": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "الحديث يوضح أحكام الميراث ولا يتعلق بالعقيدة، فهو أقرب إلى الحكم العامة.",
+"old": [
+"aqeeda"
+]
+},
+"ibnabishayba-v07-132": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "العبارة مجازية عن المسؤولية ولا تتعلق بالأخلاق مباشرة، فهي أقرب إلى الحكم.",
+"old": [
+"akhlaq"
+]
+},
+"ibnabishayba-v07-141": {
+"k": [
+"hikam"
+],
+"fit": 0.0,
+"why": "العبارة مثال توضيحي لا علاقة له بالأخلاق مباشرة، فهو أقرب إلى الحكم.",
+"old": [
+"akhlaq"
+]
+}
+},
+"fitted": [
+"darimi-100",
+"darimi-1015",
+"darimi-1133",
+"darimi-1135",
+"darimi-1138",
+"darimi-1157",
+"darimi-1165",
+"darimi-1187",
+"darimi-1197",
+"darimi-1202",
+"darimi-1205",
+"darimi-1206",
+"darimi-121",
+"darimi-1219",
+"darimi-1357",
+"darimi-139",
+"darimi-143",
+"darimi-1550",
+"darimi-162",
+"darimi-167",
+"darimi-1705",
+"darimi-1723",
+"darimi-176",
+"darimi-177",
+"darimi-178",
+"darimi-1895",
+"darimi-190",
+"darimi-195",
+"darimi-1975",
+"darimi-198",
+"darimi-2110",
+"darimi-2124",
+"darimi-213",
+"darimi-214",
+"darimi-2196",
+"darimi-222",
+"darimi-224",
+"darimi-226",
+"darimi-248",
+"darimi-249",
+"darimi-251",
+"darimi-253",
+"darimi-2873",
+"darimi-2898",
+"darimi-2903",
+"darimi-2917",
+"darimi-2955",
+"darimi-300",
+"darimi-301",
+"darimi-304",
+"darimi-305",
+"darimi-309",
+"darimi-3093",
+"darimi-314",
+"darimi-3168",
+"darimi-317",
+"darimi-3170",
+"darimi-3174",
+"darimi-3176",
+"darimi-321",
+"darimi-322",
+"darimi-3220",
+"darimi-3246",
+"darimi-3254",
+"darimi-3282",
+"darimi-3286",
+"darimi-3288",
+"darimi-3289",
+"darimi-3290",
+"darimi-3291",
+"darimi-3294",
+"darimi-3297",
+"darimi-3304",
+"darimi-3311",
+"darimi-3319",
+"darimi-3322",
+"darimi-3323",
+"darimi-3331",
+"darimi-3335",
+"darimi-334",
+"darimi-3355",
+"darimi-3362",
+"darimi-3364",
+"darimi-3368",
+"darimi-3379",
+"darimi-3385",
+"darimi-3386",
+"darimi-3387",
+"darimi-3389",
+"darimi-3395",
+"darimi-341",
+"darimi-3410",
+"darimi-342",
+"darimi-3426",
+"darimi-343",
+"darimi-3439",
+"darimi-3440",
+"darimi-3441",
+"darimi-3450",
+"darimi-3455",
+"darimi-3458",
+"darimi-346",
+"darimi-3466",
+"darimi-3487",
+"darimi-3492",
+"darimi-3501",
+"darimi-351",
+"darimi-3520",
+"darimi-355",
+"darimi-357",
+"darimi-364",
+"darimi-368",
+"darimi-371",
+"darimi-372",
+"darimi-373",
+"darimi-376",
+"darimi-383",
+"darimi-385",
+"darimi-387",
+"darimi-392",
+"darimi-394",
+"darimi-397",
+"darimi-403",
+"darimi-404",
+"darimi-409",
+"darimi-416",
+"darimi-418",
+"darimi-423",
+"darimi-437",
+"darimi-442",
+"darimi-473",
+"darimi-498",
+"darimi-499",
+"darimi-544",
+"darimi-545",
+"darimi-552",
+"darimi-555",
+"darimi-556",
+"darimi-558",
+"darimi-565",
+"darimi-570",
+"darimi-574",
+"darimi-577",
+"darimi-598",
+"darimi-600",
+"darimi-607",
+"darimi-609",
+"darimi-616",
+"darimi-617",
+"darimi-624",
+"darimi-627",
+"darimi-630",
+"darimi-633",
+"darimi-640",
+"darimi-645",
+"darimi-654",
+"darimi-655",
+"darimi-669",
+"darimi-909",
+"darimi-910",
+"darimi-919",
+"darimi-927",
+"darimi-931",
+"darimi-934",
+"darimi-937",
+"ibnabishayba-v07-108",
+"ibnabishayba-v07-110",
+"ibnabishayba-v07-113",
+"ibnabishayba-v07-114",
+"ibnabishayba-v07-119",
+"ibnabishayba-v07-120",
+"ibnabishayba-v07-121",
+"ibnabishayba-v07-122",
+"ibnabishayba-v07-127",
+"ibnabishayba-v07-128",
+"ibnabishayba-v07-129",
+"ibnabishayba-v07-130",
+"ibnabishayba-v07-131",
+"ibnabishayba-v07-132",
+"ibnabishayba-v07-137",
+"ibnabishayba-v07-139",
+"ibnabishayba-v07-140",
+"ibnabishayba-v07-141",
+"ibnabishayba-v07-144",
+"ibnabishayba-v07-146",
+"ibnabishayba-v07-147",
+"ibnabishayba-v07-15",
+"ibnabishayba-v07-43",
+"ibnabishayba-v07-45",
+"ibnabishayba-v07-47",
+"ibnabishayba-v07-49",
+"ibnabishayba-v07-50",
+"ibnabishayba-v07-51",
+"ibnabishayba-v07-52",
+"ibnabishayba-v07-56",
+"ibnabishayba-v07-57",
+"ibnabishayba-v07-60",
+"ibnabishayba-v07-66",
+"ibnabishayba-v07-72",
+"ibnabishayba-v07-79",
+"ibnabishayba-v07-87",
+"ibnabishayba-v07-91",
+"ibnabishayba-v07-94",
+"ibnabishayba-v07-98"
+]
 }

@@ -1,0 +1,43 @@
+[
+ {
+  "name": "resend._domainkey",
+  "type": "TXT",
+  "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDOlH0uPqN0j+L0bKxWUUJRClFWD+J5v0P8nZnE6jQhmoJRf2YT4wQJtLqIm63bjwlCCJkDygXLe2lTfvTV7ObP3bjVMJNWVpaRCtGQ1cpctTxfPj7sfPfraK1eWq3saWpiC79o7ZY4Q/40fHPXp3H4MvxAztv7FliFnAV+mGsUowIDAQAB"
+ },
+ {
+  "name": "rsend",
+  "type": "CNAME",
+  "content": "rsend-apne1.forge.rmta.net"
+ },
+ {
+  "name": "send",
+  "type": "CNAME",
+  "content": "send.forge.rmta.net"
+ },
+ {
+  "name": "resend._domainkey.mail",
+  "type": "TXT",
+  "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDSDieLlI7nUbhKFNER6M0w9xZjhDA939nqnI6OzjnqkvPQ/Rrd4TwttCABxsSNLUso1XZXldMy82Lb16wEmWUnZyxxrCyakSiE3+3suT3u590XF3myXNwt8/QaehdL1jt7pR74TsKs4E/XolEi1Srz+zZNUo01gmdhOd8Q8XWX/wIDAQAB"
+ },
+ {
+  "name": "send.mail",
+  "type": "MX",
+  "content": "feedback-smtp.ap-northeast-1.amazonses.com",
+  "priority": 10
+ },
+ {
+  "name": "send.mail",
+  "type": "TXT",
+  "content": "v=spf1 include:amazonses.com ~all"
+ },
+ {
+  "name": "rsend.mail",
+  "type": "CNAME",
+  "content": "send.forge.rmta.net"
+ },
+ {
+  "name": "@",
+  "type": "TXT",
+  "content": "google-site-verification=aSzNHgjs66NnF0qTYbGp8xL1KcjkutuxBjY-XZbBFO8"
+ }
+]

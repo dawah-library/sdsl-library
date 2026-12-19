@@ -9,6 +9,8 @@
 والصوت من الراوي وحده (اللقطة تُكتم)، ولا موسيقى. السقف لكل فيديو VIDEO_GEN_MAX_SECONDS (الافتراضي ٤٨ ثانية مولَّدة)، والاستهلاك يُسجَّل في
 data/video/_gen-usage.json، والتكلفة التقديرية تُعرض في الواجهة قبل الطلب (video.js) من COST هنا.
 """
+import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("video")  # يدوي فقط
+import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
 import json, os, time, urllib.request, urllib.error, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -140,6 +142,7 @@ def clip(engine, vis, secs, aspect, path, spent, kids=False):
     if prov == "local":  # مجاني بلا سقف
         try: return local(model, vis, max(8, int(secs)), os.environ.get("VG_ASPECT", ""), path)
         except Exception as e: print("  الخلفية المحلية تعذرت:", str(e)[:160]); return None
+    if os.environ.get("VG_LOCAL_ONLY", "1") == "1": return None  # مجاني فقط: لا veo ولا fal (مدفوعان) إلا بتعطيل صريح VG_LOCAL_ONLY=0
     if not vis: return None
     cap = float(os.environ.get("VIDEO_GEN_MAX_SECONDS", "48") or 0); s = 5 if secs <= 6 else 10
     if sum(spent) + s > cap: return None

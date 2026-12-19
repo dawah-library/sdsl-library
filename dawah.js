@@ -57,7 +57,7 @@ const DW_REL = [
 
 async function dwFull() {
   view(`<div class="page dw">${DW_DRAFT}
-  <div class="cmhero dwh"><div><h2>التعريف بالدعوة السلفية بمصر</h2><p>دعوة إلى الرجوع إلى الكتاب والسنة بفهم سلف الأمة، نشأت في الإسكندرية في سبعينيات القرن الماضي، وانتشرت في محافظات مصر، تجمع بين العلم الشرعي والتربية والعمل الإصلاحي.</p></div>
+  <div class="cmhero dwh"><div>${SecDef.head("dawah")}</div>
   <div class="row"><a class="btn p" href="#/history">تاريخ الدعوة</a><a class="btn" href="#/tarajim">تراجم المشايخ</a></div></div>
   <nav class="chips dwnav"><a class="chip" href="javascript:void 0" data-dw="dw-def">ما السلفية؟</a><a class="chip" href="javascript:void 0" data-dw="dw-usul">أصول المنهج</a><a class="chip" href="javascript:void 0" data-dw="dw-sheikh">مشايخ التأسيس</a><a class="chip" href="javascript:void 0" data-dw="dw-work">مجالات العمل</a><a class="chip" href="javascript:void 0" data-dw="dw-study">البناء العلمي</a><a class="chip" href="javascript:void 0" data-dw="dw-rel">المواقف من الاتجاهات</a><a class="chip" href="javascript:void 0" data-dw="dw-self">دعوتنا بقلمها</a></nav>
 
@@ -117,7 +117,7 @@ function dwLinkedHtml(k, title) {
 }
 async function vDawah() {
   if (dwShow()) return dwFull();
-  view(`<div class="page dw"><div class="cmhero dwh"><div><h2>التعريف بالدعوة السلفية بمصر</h2><p>دعوة إلى الرجوع إلى الكتاب والسنة بفهم سلف الأمة، نشأت في الإسكندرية في سبعينيات القرن الماضي، وانتشرت في محافظات مصر.</p></div><div class="row"><a class="btn" href="#/tarajim">تراجم المشايخ</a></div></div>
+  view(`<div class="page dw"><div class="cmhero dwh"><div>${SecDef.head("dawah_2")}</div><div class="row"><a class="btn" href="#/tarajim">تراجم المشايخ</a></div></div>
   <h3>دعوتنا: تعريف الدعوة بنفسها</h3><div class="paper art" id="dawahText"><p class="mut">جارٍ التحميل…</p></div><p class="mut">من مقال «دعوتنا» المنشور على موقع صوت السلف.</p>
   <p class="note">يجري إعداد تعريف موسّع بالدعوة السلفية ومنهجها من مراجع معتمدة، ويُنشر هنا بعد مراجعته.</p>
   ${dwLinkedHtml("intro", "من مكتبة الدعوة: كتب ومقالات في التعريف بالدعوة ومنهجها")}
@@ -140,11 +140,11 @@ const HS_WORKS = ["التعليم الشرعي المنهجي ومعاهد إع�
 function vHistory(q, sub) {
   if (sub === "full") {
     if (dwShow()) return hsFull(q);
-    return view(`<div class="page dw"><p><a href="#/history">← تاريخ الدعوة الموجز</a></p><div class="cmhero dwh2"><div><h2>تاريخ الدعوة السلفية بمصر بالتفصيل</h2><p>قيد الإعداد.</p></div></div>
+    return view(`<div class="page dw"><p><a href="#/history">← تاريخ الدعوة الموجز</a></p><div class="cmhero dwh2"><div>${SecDef.head("dawah_3")}</div></div>
     <p>يجري إعداد التاريخ المفصل للدعوة السلفية بمصر من مراجع وشهادات موثقة متعددة، ويُنشر هنا بعد التحقق منه واعتماده.</p>
     <p class="mut">لديك وثائق أو شهادات تاريخية موثقة؟ <a href="#/contact">راسل المكتبة</a>.</p></div>`);
   }
-  view(`<div class="page dw"><div class="cmhero dwh2"><div><h2>تاريخ الدعوة السلفية بمصر</h2><p>أهم المحطات في مسيرة الدعوة بإيجاز، مرتبة بحسب الزمن.</p></div><div class="row"><a class="btn p" href="#/history/full">اقرأ تاريخ الدعوة بالتفصيل</a></div></div>
+  view(`<div class="page dw"><div class="cmhero dwh2"><div>${SecDef.head("dawah_4")}</div><div class="row"><a class="btn p" href="#/history/full">اقرأ تاريخ الدعوة بالتفصيل</a></div></div>
   <ol class="timeline">${HS_BRIEF.map(([d, t]) => `<li><b>${esc(d)}</b><p>${esc(t)}</p></li>`).join("")}</ol>
   <h3>تنوع أعمال الدعوة وجهودها</h3>
   <div class="chips">${HS_WORKS.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>
@@ -206,7 +206,7 @@ const DW_LESSONS = [
 function hsFull(q) {
   const era = (q && q.e) || "";
   view(`<div class="page dw"><p><a href="#/history">← تاريخ الدعوة الموجز</a></p>${DW_DRAFT}
-  <div class="cmhero dwh2"><div><h2>تاريخ الدعوة السلفية بمصر</h2><p>من جذور المنهج السلفي ووصوله إلى مصر، إلى نشأة الدعوة في جامعة الإسكندرية، وبنائها المؤسسي، ومحنها، وما بعد 2011.</p></div><div class="row"><a class="btn p" href="#/dawah">التعريف بالدعوة</a></div></div>
+  <div class="cmhero dwh2"><div>${SecDef.head("dawah_5")}</div><div class="row"><a class="btn p" href="#/dawah">التعريف بالدعوة</a></div></div>
 
   <h3>كيف وصل المنهج السلفي إلى مصر؟</h3>
   <p>الفهم السلفي لم يغب عن كتب الأئمة، لكن الإحياء العملي له في العصر الحديث جاء بعد قرون من هيمنة التصوف على كثير من البلاد. وقد التقت دعوة الشيخ محمد بن عبد الوهاب بمصر في مواطن، أولها حروب محمد علي وأسرى أتباعها في القاهرة، ومن أقدم الشخصيات التي رفضت خرافات التصوف بمصر <b>الزبيدي والجبرتي</b>.</p>

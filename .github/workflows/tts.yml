@@ -1,5 +1,5 @@
 name: صوتيات المكتبة (تحويل النص إلى صوت)
-# مجاني بالكامل: أصوات Edge العصبية العربية عبر edge-tts، والملفات الصوتية في «إصدارات» المستودع (خارج مساحة R2 والموقع)
+# الأصوات المعتمدة (Gemini / ElevenLabs عند توفره)، والملفات الصوتية في «إصدارات» المستودع (خارج مساحة R2 والموقع)؛ أصوات Edge أُزيلت ولا تُعتمد (قرار المستخدم ٣ ديسمبر ٢٠٢٦)
 # التشغيل التلقائي موقوف بقرار المدير (٢٠ نوفمبر): لا يُسجَّل إلا ما تضيفه الإدارة يدويًّا إلى الطابور (كان مفعَّلًا تلقائيًّا منذ ٣١ أكتوبر)،
 # بالنص المشكول المدقق متى توفر، ويعيد الصفحات التي تغيّر نصها أو تشكيلها.
 on:
@@ -24,6 +24,17 @@ on:
         description: "معرّفات كتب يُعاد تسجيلها كاملة"
         required: false
         default: ""
+      voice:
+        description: "الصوت للكتب المذكورة في «books» (فارغ = كما في الطابور أو الافتراضي؛ الأصوات الثلاثة المعتمدة عينات 62769276)"
+        required: false
+        default: ""
+        type: choice
+        options:
+          - ""
+          - "gemini:Iapetus — رجل صافٍ"
+          - "gemini:Sadaltager — رجل عارف"
+          - "gemini:Despina — امرأة ناعم"
+          - "gemini:Enceladus — رجل هامس (صوت «المنة» الحالي؛ لإعادة تسجيله 62899543)"
 permissions:
   contents: write
   id-token: write
@@ -41,7 +52,6 @@ jobs:
           python-version: "3.12"
       - name: الأدوات
         run: |
-          pip install -q "edge-tts>=7"
           which ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: التحويل إلى صوت
         env:
@@ -69,10 +79,31 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}   # ElevenLabs (اختياري؛ الأصوات eleven:<id>)
-          ELEVEN_MONTHLY_CHARS: ${{ vars.ELEVEN_MONTHLY_CHARS || '200000' }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY_2 || secrets.ELEVENLABS_API_KEY }}   # ElevenLabs (اختياري؛ الأصوات eleven:<id>)
+          ELEVEN_MONTHLY_CHARS: ${{ vars.ELEVEN_MONTHLY_CHARS || '9000' }}
           TTS_MAX_MIN: "320"
           TTS_ONLY: ${{ github.event.inputs.books }}
+          TTS_VOICE_SEL: ${{ github.event.inputs.voice }}
           TTS_FORCE: ${{ github.event.inputs.force }}
           TTS_REFRESH: ${{ github.event.inputs.refresh || '0' }}   # إعادة التسجيل الآلية موقوفة؛ تبقى بطلب الإدارة
         run: |

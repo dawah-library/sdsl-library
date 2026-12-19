@@ -1,7 +1,8 @@
 name: انتقاء منشورات المشايخ وتدقيق سؤال وجواب
 on:
-  schedule:
-    - cron: "40 19 * * *"   # يوميًا بالحصة المجانية المتبقية
+  # ⏸ مؤجل بطلب المدير ١٨ ديسمبر ٢٠٢٦ (ق-٣٢): الجدول الآلي موقوف ليتفرغ المفتاح للكتب المصورة والمهام الخمس؛ التشغيل اليدوي باقٍ. للإعادة: أزل علامة التعليق.
+  # schedule:
+  #  - cron: "40 19 * * *"   # يوميًا بالحصة المجانية المتبقية
     # (أوقفت الجولة الثانية مؤقتًا ٧ نوفمبر بقرار المدير: مرة واحدة يوميًا لتوفير المفاتيح لتجهيز الكتب) - cron: "40 9 * * *"
   workflow_dispatch:
     inputs:
@@ -42,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: استخراج سؤال وجواب من النصوص
-        run: python3 tools/qa.py
+        run: python3 tools/qa.py && python3 tools/qa-garbled.py
       - name: الانتقاء والتدقيق
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -65,12 +66,32 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           CUR_MODE: ${{ github.event.inputs.mode || 'all' }}
           CUR_MAX: ${{ github.event.inputs.max || '450' }}
           CUR_MINUTES: "200"
         run: python3 tools/curate.py
       - name: دمج الأسئلة الجديدة في القسم
-        run: python3 tools/qa.py
+        run: python3 tools/qa.py && python3 tools/qa-garbled.py
       - name: الحفظ
         if: always()
         run: |

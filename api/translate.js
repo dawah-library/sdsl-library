@@ -148,7 +148,7 @@ async function sharh(req, res, b, n) {
     const src = ((a && a.text) || "") + "\n" + ((z && z.text) || "");
     if (src.trim().length < 200) return res.status(404).json({ message: "نص الشرح غير متاح" });
     if (await require("../lib/switch").stopped("translate", res, "الشرح الموجز")) return;
-    if (!process.env.GEMINI_API_KEY) return res.status(503).json({ message: "الخدمة غير متاحة الآن" });
+    if (!process.env.GEMINI_API_KEY || !(await require("../lib/switch").on("gemini"))) return res.status(503).json({ message: "الخدمة غير متاحة الآن" });
     const prompt = `أنت باحث في شروح الحديث. هذا حديث نبوي، ثم نص من كتاب «${SNAME[sb] || sb}» في موضع شرحه.
 اكتب «شرحًا موجزًا» للحديث على طريقة «الموسوعة الحديثية» في الدرر السنية: فقرة أو فقرتان تبيّن المعنى الإجمالي، ثم «وفي الحديث:» مع ٣–٥ فوائد قصيرة.
 الشروط: اعتمد على النص المقتبس من الشرح وحده، ولا تضف حكمًا أو قولًا أو حديثًا من خارجه، ولا تذكر خلافًا لم يذكره؛ وبلغة عربية فصيحة سهلة؛ ودون عناوين أخرى أو مقدمات.
@@ -175,7 +175,7 @@ module.exports = async (req, res) => {
   const CFG = await trCfg(), LG = (CFG.langs || []).find(x => x.k === l && x.on !== false), LANGS = { [l]: LG && (LG.llm || LG.n) };
   if (!u.searchParams.get("w") && (!id || !(p > 0)) || !LG) { res.statusCode = 400; return res.end(JSON.stringify({ error: "bad request" })); }
   if (await require("../lib/switch").stopped("translate", res, "الترجمة")) return;
-  if (!process.env.GEMINI_API_KEY) { res.statusCode = 503; return res.end(JSON.stringify({ error: "no key" })); }
+  if (!process.env.GEMINI_API_KEY || !(await require("../lib/switch").on("gemini"))) { res.statusCode = 503; return res.end(JSON.stringify({ error: "no key" })); }
   const { limited } = require("../lib/rate");
   if (limited(req, "tr", 60, 10 * 60e3)) { res.statusCode = 429; return res.end(JSON.stringify({ error: "busy" })); }
   // ترجمة كلمة في سياقها (للضغطة المطولة على الكلمة في القارئ)

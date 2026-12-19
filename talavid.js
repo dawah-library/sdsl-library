@@ -9,7 +9,7 @@ const TVID = (() => {
   const PROXY = () => /dawahlibrary\.org$|\.pages\.dev$/.test(location.hostname);
   const url = (bid, f) => PROXY() ? location.origin + "/au/v/" + bid + "/" + f : "https://github.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/releases/download/video-" + bid + "/" + f;
   const adm = () => (typeof isAdmin === "function" && isAdmin()) || (typeof Cloud !== "undefined" && Cloud.staff && Cloud.staff()) || (typeof can === "function" && (can("tala") || can("video")));
-  const AGES = [["t1", "٥–٨ سنوات"], ["t2", "٩–١٢ سنة"], ["t3", "١٢–١٥ سنة"], ["t4", "١٥–٢٠ سنة"]];
+  const AGES = [["t1", "٦–٨ سنوات"], ["t2", "٩–١٢ سنة"], ["t3", "١٢–١٥ سنة"], ["t4", "١٥–٢٠ سنة"]];
   let LIST = null, QS = null;
   const list = async f => (LIST && !f) ? LIST : (LIST = await getj("data/video/_list.json", {}));
   const stories = async () => QS || (QS = await getj("data/tala-qasas.json", { items: [] }));
@@ -117,5 +117,5 @@ const TVID = (() => {
   new MutationObserver(async () => { const els = [...document.querySelectorAll("[data-tvl]:not([data-f])")]; if (!els.length) return; els.forEach(e => e.dataset.f = 1);
     const L = await list(), m = new Map(); Object.entries(L).filter(([id]) => id.startsWith("tala-")).forEach(([, l]) => l.forEach(v => (v.ok || adm()) && (v.ls || []).forEach(r => m.set(r, v))));
     els.forEach(e => { const v = m.get(e.dataset.tvl); if (v) e.innerHTML = `<a class="tag" href="#/talaea/video?l=${encodeURIComponent(e.dataset.tvl)}" title="شاهد الدرس مرئيًّا">🎬 مرئي${v.ok ? "" : " (مسودة)"}</a>`; }); }).observe(document.documentElement, { childList: true, subtree: true });
-  return { view, storyBlock, rules };
+  return { view, storyBlock, rules, reqForm: async el => { el.innerHTML = await form(); } };
 })();

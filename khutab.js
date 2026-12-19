@@ -79,11 +79,14 @@ const KHT = (() => {
     h = h.replace(/\[\^([\w-]+)\]/g, (m, id) => refMark(id, C));
     return h;
   }
+  /* ملفات PDF المطبوعة: كل مرجع ودليل وترويسة رابط مطلق حي (Chrome يُسقط الروابط النسبية في iframe فارغ) */
+  const lk = (C, h, path) => C.mode === "print" && path ? `<a href="${E(location.origin + "/" + path)}" style="color:inherit;text-decoration:none">${h}</a>` : h;
+  const bookPath = (b, p) => b ? "book/" + encodeURIComponent(b) + (p ? "/" + encodeURIComponent(p) : "") : "";
   function refLabel(r) { if (!r) return ""; const bt = r.t || (typeof lib !== "undefined" && (lib.books.find(b => b.id === r.b) || {}).title) || r.b || ""; return bt + (r.p && !/^sv/.test(r.b || "") ? "، ص " + A2(r.pl || r.p) : ""); }
   function refMark(id, C) {
     const r = (C.tp.refs || {})[id]; if (!r || C.refMode === "hide") return "";
-    if (C.refMode === "inline") return ` <small class="khrin">(${E(refLabel(r))})</small>`;
-    if (C.refMode === "foot") { C.fn.push(E(refLabel(r)) + (r.q ? " — «" + E(r.q) + "»" : "")); return `<sup class="fnm">*</sup>`; }
+    if (C.refMode === "inline") return ` <small class="khrin">(${lk(C, E(refLabel(r)), bookPath(r.b, r.p))})</small>`;
+    if (C.refMode === "foot") { C.fn.push(lk(C, E(refLabel(r)), bookPath(r.b, r.p)) + (r.q ? " — «" + E(r.q) + "»" : "")); return `<sup class="fnm">*</sup>`; }
     if (!C.refs.has(id)) C.refs.set(id, C.refs.size + 1);
     return `<sup class="khref" data-r="${E(id)}" tabindex="0" role="button" aria-label="المرجع">${A2(C.refs.get(id))}</sup>`;
   }
@@ -94,12 +97,13 @@ const KHT = (() => {
       const m = b.id.match(/^(\d+):(\d+)(?:-(\d+))?$/); if (!m) return "";
       const s = +m[1], a = +m[2], e = m[3] ? +m[3] : 0, t = qtxt(C.tp, s, a, e), k = "q:" + b.id;
       const no = C.evNo && C.evNo.get(k);
-      const cite = C.evMode === "foot" ? ((C.fn.push(qcite(s, a, e)), `<sup class="fnm">*</sup>`)) : `<cite>${qcite(s, a, e)}</cite>`;
+      const qc = lk(C, qcite(s, a, e), "mushaf/" + s + "/" + a), cite = C.evMode === "foot" ? ((C.fn.push(qc), `<sup class="fnm">*</sup>`)) : `<cite>${qc}</cite>`;
       return `<blockquote class="khay" data-ev="${E(k)}">${no && C.mode === "screen" ? `<span class="khno" title="دليل رقم ${A2(no)}">${A2(no)}</span>` : ""}<p>﴿${E(t || "…")}﴾ ${cite}${tail}</p>${C.withEv ? evNote(C.tp, k) : ""}</blockquote>`;
     }
     const ev = (C.tp.ev || {})[b.id]; if (!ev) return `<p class="kherr">[دليل غير معرّف: ${E(b.id)}]</p>`;
     const no = C.evNo && C.evNo.get(b.id), cl = ev.k === "h" ? "khhd" : "khat";
-    const cite = C.evMode === "foot" ? (C.fn.push(E(evCite(ev))), `<sup class="fnm">*</sup>`) : `<cite>${ev.k === "h" ? "(" + E(evCite(ev)) + ")" : "— " + E(evCite(ev))}</cite>`;
+    const ep = bookPath(ev.b, ev.p), ec = lk(C, E(evCite(ev)), ep);
+    const cite = C.evMode === "foot" ? (C.fn.push(ec), `<sup class="fnm">*</sup>`) : `<cite>${ev.k === "h" ? "(" + ec + ")" : "— " + ec}</cite>`;
     return `<blockquote class="${cl}" data-ev="${E(b.id)}">${no && C.mode === "screen" ? `<span class="khno">${A2(no)}</span>` : ""}<p>«${E(ev.t)}» ${cite}${tail}</p>${C.withEv ? evNote(C.tp, b.id) : ""}</blockquote>`;
   }
   function blockHTML(b, C, i) {
@@ -225,7 +229,7 @@ const KHT = (() => {
     const grid = (arr, k) => `<div class="khcats">${arr.map(c => `<a href="#/khutab?${k}=${E(c.id)}" class="${cnt(c.id) ? "" : "zero"}"><span class="khci">${IC(c.ic, 22)}</span><b>${E(c.t)}</b>${cnt(c.id) ? `<small class="khcn">${A2(cnt(c.id))}</small>` : ""}</a>`).join("")}</div>`;
     const sv = (typeof lib !== "undefined" ? lib.books.filter(b => b.topicId === "st15" && !b.hidden) : []).slice(-8).reverse();
     const sug = (WATCH.sug || []).filter(s => s.kind !== "season").slice(0, 8);
-    view(`${hero}${form}${cal}${seas}${mine}
+    view(`${pgHead("khutab")}${hero}${form}${cal}${seas}${mine}
       ${feat.length ? `<section><h3>${IC("star")} خطب مختارة</h3><div class="khgrid">${feat.map(x => card(x)).join("")}</div></section>` : ""}
       <section><h3>${IC("layout-grid")} التصنيف الموضوعي</h3>${grid(CATS.topics, "c")}</section><section><h3>${IC("calendar-heart")} التصنيف الموسمي</h3>${grid(CATS.seasons, "s")}</section>
       ${latest.length ? `<section><h3>${IC("badge-plus")} أحدث الموضوعات</h3><div class="khgrid">${latest.map(x => card(x)).join("")}</div></section>` : ""}
@@ -383,7 +387,7 @@ const KHT = (() => {
     const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-30000px;top:0;visibility:hidden"; host.innerHTML = `<style>${PCSS(o)}</style>`; document.body.appendChild(host);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const pages = []; let pg, pb, pf;
-    const head = (pt) => `<div class="khph"><span>${E(tp.models[mk].title || tp.t)}</span><span>${E(pt)}</span></div>`;
+    const head = (pt) => `<div class="khph"><span>${lk(C, E(tp.models[mk].title || tp.t), "khutab/" + encodeURIComponent(tp.s || ""))}</span><span>${E(pt)}</span></div>`;
     const newPage = (pt) => { pg = document.createElement("div"); pg.className = "khpg"; pg.innerHTML = (o.head ? head(pt) : "") + '<div class="khpb"></div><div class="khpf"></div><div class="khpn"></div>'; host.appendChild(pg); pb = pg.querySelector(".khpb"); pf = pg.querySelector(".khpf"); pages.push(pg); };
     const over = () => pb.scrollHeight > pb.clientHeight + 1;
     const blockEl = (html, fns) => { const t = document.createElement("template"); t.innerHTML = html.trim(); const el = t.content.firstElementChild || document.createElement("span"); el._fn = fns; return el; };
@@ -392,7 +396,7 @@ const KHT = (() => {
     const render1 = (b, cls) => { C.fn = []; const h = blockHTML(b, C, 0); return blockEl(cls ? h : h, C.fn.slice()); };
     parts.forEach((p, pi) => {
       if (!pg || o.newPart || pi === 0) newPage(p.title);
-      if (pi === 0 && o.head) { const cv = document.createElement("div"); cv.className = "khcover"; cv.innerHTML = `<h1>${E(tp.models[mk].title || tp.t)}</h1><p>${E(tp.t)} — الخطبة ${E(MN[mk])}</p>`; pb.appendChild(cv); }
+      if (pi === 0 && o.head) { const cv = document.createElement("div"); cv.className = "khcover"; cv.innerHTML = `<h1>${lk(C, E(tp.models[mk].title || tp.t), "khutab/" + encodeURIComponent(tp.s || ""))}</h1><p>${E(tp.t)} — الخطبة ${E(MN[mk])}</p>`; pb.appendChild(cv); }
       const pt = blockEl(`<h3 class="khpt">${E(p.title)}</h3>`, []); place(pt);
       const queue = p.items.map(it => it.b.k === "li" ? Object.assign({}, it.b, { k: "p", x: "• " + it.b.x }) : it.b);
       for (let qi = 0; qi < queue.length; qi++) {
@@ -433,7 +437,7 @@ const KHT = (() => {
       <label>الجزء<select name="part"><option value="0">الخطبة كاملة</option><option value="1">الخطبة الأولى</option><option value="2">الخطبة الثانية</option></select></label></div>
       <div class="row"><label class="inl"><input type="checkbox" name="head" checked> العنوان وترويسة الصفحات</label><label class="inl"><input type="checkbox" name="np" checked> الخطبة الثانية في صفحة جديدة</label><label class="inl"><input type="checkbox" name="notes"> تنبيهات الخطيب</label></div>
       <p class="mut khexph">يُعاد ضبط الخط والهوامش والمسافات لكل مقاس (لا تصغير آلي)؛ والمقاسات الصغيرة مهيأة لحملها على المنبر.</p>
-      <div class="khprev" aria-label="معاينة"></div><button class="btn p">⬇️ تحميل</button> <span class="mut" id="khexst" role="status"></span></form>`;
+      <div class="khprev" aria-label="معاينة"></div><button class="btn p">⬇️ تحميل</button> ${typeof prBtn==="function"?prBtn("أخرى"):""} <span class="mut" id="khexst" role="status"></span></form>`;
     openSheet("تحميل الخطبة وطباعتها", h, () => {
       const f = $("#khexp"); const sync = () => { const P0 = PAPER[f.paper.value]; if (!f.fs.dataset.touched) f.fs.value = P0.fs; prev(); };
       let pt = 0; const prev = () => { clearTimeout(pt); pt = setTimeout(async () => { if (!["pdf", "img"].includes(f.fmt.value)) { f.querySelector(".khprev").innerHTML = ""; return; } const o = optsFrom(f), pg = await paginate(tp, mk, o);
@@ -451,7 +455,7 @@ const KHT = (() => {
     const pages = await paginate(tp, mk, o);
     if (fmt === "pdf") {
       const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;width:0;height:0;border:0;left:-9999px"; document.body.appendChild(fr);
-      const dd = fr.contentDocument; dd.open(); dd.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${E(base)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap"><style>${PCSS(o)}</style></head><body>${pages.join("")}</body></html>`); dd.close();
+      const dd = fr.contentDocument; dd.open(); dd.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${E(base)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap"><style>${PCSS(o)}</style></head><body>${pages.join("").replace(/href="#\//g, 'href="' + location.origin + "/")}</body></html>`); dd.close();
       st.textContent = "جارٍ تحميل الخطوط…"; try { await new Promise(r => setTimeout(r, 300)); await fr.contentDocument.fonts.ready; } catch (e) { }
       fr.contentWindow.focus(); fr.contentWindow.print(); st.textContent = "✓ اختر «حفظ بصيغة PDF» أو الطابعة"; setTimeout(() => fr.remove(), 60e3); return;
     }

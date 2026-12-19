@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """سلسلة «كتاب الأسبوع» (المرحلة ٩): ثمانية أسابيع، لكل أسبوع كتاب من كتب مشايخ الدعوة، وسبعة مقتطفات قصيرة بنصها
 (واحد لكل يوم يظهر في الرئيسية) مع رقم صفحته، ورابط القراءة، والتشجير والاختبار إن وُجدا.
-المقتطفات تُنقل بحروفها من الكتاب (الفوائد المستخرجة من الكتاب أولًا data/fawaid.json، ثم جمل تامة من مطالع فصوله)؛ لا صياغة آلية.
+المقتطفات تُنقل بحروفها من الكتاب (الفوائد المستخرجة من الكتاب أولًا data/fawaid.json، ثم فقرات كاملة المعنى (تبدأ ببداية كلام وتنتهي بنهايته))؛ لا صياغة آلية.
 المخرج: data/weekly.json — تعدّله الإدارة بحرية (ترتيب الكتب، المقتطفات)، وst=draft حتى تعتمده من #/weekly.
 الاستعمال: python3 tools/weekly.py [تاريخ البدء YYYY-MM-DD] [--force]
 """
@@ -31,7 +31,54 @@ def sentences(pages, toc, n=14):
     return out
 
 
+CONN = r"^([\d٠-٩]|الحمد لله|إن الحمد|إنَّ الحمد|بسم الله|أما بعد|فإن أصدق|وبعد|قال|وقال|ويحكى|وعن|عن|التعريف|ثم\b|لكن|ولكن|فهذا|وهذا|وهذه|وهو|وهي|وهم|ذلك|كذلك|وكذلك|فلذلك|ولذلك|لذلك|حتى|بل\b|أو\b|و?لما\b|فإذا|وإذا|ف[أإ]ما|و?ه[ـ]?ذ[اهي]\b)"
+
+
+def complete(t):
+    """فقرة تامة المعنى: تبدأ ببداية كلام وتنتهي بنهايته، بلا حواشٍ ولا رموز مبتورة، ومتوازنة الاقتباسات."""
+    bare = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t.strip())
+    if not (110 <= len(bare) <= 430): return False
+    if not re.search(r"[.؟!»﴾)]$", bare) or re.search(r"[:،؛\-]$", bare): return False
+    if re.search(r"\(\s*[\d٠-٩]+\s*\)|\[[^\]]*\]|\.{3,}|…|_{3,}|https?:|ص\s*\d", bare) and not re.search(r"﴿", bare): return False
+    if re.match(CONN, bare) or re.match(r"^(و|ف|[-–•*]|أولا|ثانيا|ثالثا|رابعا|خامسا|سادسا|إحداها|والثاني|الثاني|الأول|الثالث|لأن|لان|كما\b|بينما|مما|إذ\b|إذا|وهاك|هاك|﴿)", bare): return False
+    if t.count("﴿") != t.count("﴾") or t.count("«") != t.count("»") or t.count("(") != t.count(")") or t.count('"') % 2: return False
+    return len(re.findall(r"[.؟!]", bare)) >= 1 and len(bare.split()) >= 18
+
+
+def paragraphs(pages, toc, n=14):
+    """فقرات كاملة (لا جملًا مبتورة ولا أسطرًا من مواضع شتى) من مطالع الفصول ثم من بقية الصفحات، بنصها ورقم صفحتها."""
+    out, seen = [], set()
+    starts = [t.get("p") for t in toc if t.get("p")]
+    order = starts + [p for p in range(1, len(pages) + 1) if p not in set(starts)]
+    pgs = []
+    for p in order:
+        if 1 <= p <= len(pages) and p not in pgs: pgs.append(p)
+    for rnd in (0, 1):  # الجولة الأولى: فقرة واحدة من كل صفحة لتنويع المواضع
+        for p in pgs:
+            body = re.split(r"^\s*_{4,}\s*$", pages[p - 1] or "", flags=re.M)[0]
+            for k, para in enumerate(body.split("\n")):
+                para = para.strip()
+                if (k == 0 and not para.startswith("#")) or para.startswith("#") or para in seen: continue
+                if complete(para):
+                    seen.add(para); out.append({"t": para, "p": p})
+                    if rnd == 0: break
+            if len(out) >= n: return out
+    return out
+
+
+def refresh():
+    """يعيد اختيار مقتطفات الأسابيع القائمة فقط (فقرات كاملة) دون تغيير الكتب ولا التواريخ ولا حالة الاعتماد."""
+    wp = os.path.join(D, "weekly.json"); d = jl(wp)
+    for w in d["weeks"]:
+        sh = jl(os.path.join(D, "books", w["b"] + ".json"))
+        sn = paragraphs(sh["pages"], sh.get("toc") or [], 40)[:7]
+        if len(sn) >= 4: w["sn"] = sn
+        else: print("تُرك مقتطف الأسبوع", w["w"], "كما هو: فقرات تامة قليلة", len(sn))
+    json.dump(d, open(wp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("حُدّثت المقتطفات")
+
+
 def main():
+    if "--refresh" in sys.argv: return refresh()
     start = next((a for a in sys.argv[1:] if re.match(r"\d{4}-\d\d-\d\d$", a)), None)
     wp = os.path.join(D, "weekly.json"); old = jl(wp)
     if old and old.get("st") == "ok" and "--force" not in sys.argv: print("الخطة معتمدة؛ لا تُستبدل (--force للاستبدال)"); return
@@ -48,8 +95,9 @@ def main():
         if (b.get("authorId"), ) in used and len(cands) > 16: continue  # تنويع المؤلفين ما أمكن
         p = os.path.join(D, "books", b["id"] + ".json")
         if not os.path.exists(p): continue
-        sh = jl(p); sn = [x for x in fw.get(b["id"], []) if 40 <= len(x["t"]) <= 320 and not re.match(r"^(و?عن|ويحكى|وقال)\s", x["t"])][:7]
-        sn += [x for x in sentences(sh["pages"], sh.get("toc") or []) if x["t"] not in {y["t"] for y in sn}][:7 - len(sn)]
+        sh = jl(p); sn = paragraphs(sh["pages"], sh.get("toc") or [], 40)
+        sn = [x for x in fw.get(b["id"], []) if complete(x["t"])][:3] + sn
+        sn = list({x["t"]: x for x in sn}.values())[:7]
         if len(sn) < 4: continue
         used.add((b.get("authorId"), ))
         weeks.append({"w": len(weeks) + 1, "from": str(d0 + datetime.timedelta(weeks=len(weeks))), "b": b["id"], "t": b["title"], "a": A.get(b.get("authorId"), {}).get("name", ""),

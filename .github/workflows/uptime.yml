@@ -1,0 +1,59 @@
+name: مراقبة توفر الموقع
+# كل ٥ دقائق: يفحص النطاق الرئيسي وwww وملفات القشرة وعامل الخدمة والدالة، بثلاث محاولات متباعدة.
+# ينبه الإدارة مرة واحدة عند أول سقوط، ومرة عند العودة (لا تكرار أثناء السقوط). التنبيه يمر عبر عنوان Pages المباشر
+# فيصل حتى لو سقط النطاق الرئيسي. وتفشل المهمة أثناء السقوط ليظهر في سجل التشغيل.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          bad=""
+          chk(){ # الوسيط ١ المسار، ٢ النص المطلوب في الجسم (اختياري)
+            for h in dawahlibrary.org www.dawahlibrary.org; do
+              ok=0
+              for t in 1 2 3; do
+                code=$(curl -s -m 15 -o /tmp/b -w "%{http_code}" "https://$h$1?up=$RANDOM") || code=000
+                if [ "$code" = 200 ] && { [ -z "$2" ] || grep -q "$2" /tmp/b; }; then ok=1; break; fi
+                sleep 15
+              done
+              [ $ok = 1 ] || bad="$bad $h$1($code)"
+            done
+          }
+          chk / 'id="app"'
+          chk /sw.js 'sdsl-v'
+          chk /app.js 'use strict'
+          chk /data/catalog-v.json '"v"'
+          echo "bad=$bad" >> $GITHUB_OUTPUT
+          echo "down=$([ -n "$bad" ] && echo 1 || echo 0)" >> $GITHUB_OUTPUT
+          echo "$bad"
+      - id: prev
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/uptime.yml/runs?per_page=5&status=completed" --jq '[.workflow_runs[]|select(.id!='"$GITHUB_RUN_ID"')|select(.conclusion=="success" or .conclusion=="failure")][0].conclusion' 2>/dev/null || echo success)
+          echo "prev=${prev:-success}" >> $GITHUB_OUTPUT
+      - name: تنبيه السقوط
+        if: steps.p.outputs.down == '1' && steps.prev.outputs.prev != 'failure'
+        env: { SITE_URL: "https://sdsl-library.pages.dev" }
+        run: |
+          python3 tools/notify.py "⚠️ تعثّر الوصول إلى الموقع: ${{ steps.p.outputs.bad }}. يُراقب كل ٥ دقائق وسيصل إشعار عند العودة."
+      - name: تنبيه العودة
+        if: steps.p.outputs.down == '0' && steps.prev.outputs.prev == 'failure'
+        env: { SITE_URL: "https://sdsl-library.pages.dev" }
+        run: |
+          python3 tools/notify.py "✅ عاد الموقع للعمل بعد التعثر."
+      - if: steps.p.outputs.down == '1'
+        run: exit 1

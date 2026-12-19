@@ -1,0 +1,34 @@
+{
+  "book": "tirmidhi",
+  "number": 12,
+  "work": "tirmidhi-v01",
+  "position": 20,
+  "local_narrator": "عائشة",
+  "local_matn_sha256": "bf72039e566b41a49dadd27ebb95555fb86547b2d27c072387c7397b1dd51b8a",
+  "upstream_number": 12,
+  "upstream_text_sha256": "c8a2716c3d44068d9f7573e9bf8c3492175f107bd56cf8df9c2427588ba69f95",
+  "critic": "الألباني",
+  "upstream_grade": "ضعيف",
+  "reviewed_grade": "صحيح",
+  "scope": {
+    "kind": "hadith",
+    "narrator": "عائشة",
+    "chain": "علي بن حجر ← شريك ← المقدام بن شريح ← أبيه ← عائشة",
+    "matn": "من حدثكم أن النبي ﷺ كان يبول قائمًا فلا تصدقوه، ما كان يبول إلا قاعدًا",
+    "exclude": "رواية عمر في تعقيب الترمذي، من طريق عبد الكريم عن نافع عن ابن عمر عن عمر"
+  },
+  "source": {
+    "title": "صحيح سنن الترمذي",
+    "critic": "محمد ناصر الدين الألباني",
+    "publisher": "مكتبة المعارف للنشر والتوزيع، الرياض",
+    "edition": "الطبعة الأولى للطبعة الجديدة، 1420هـ/2000م",
+    "volume": 1,
+    "page": 25,
+    "number": 12,
+    "quote": "صحيح: ابن ماجه (307).",
+    "url": "https://archive.org/details/Alalbany-Books-2",
+    "file": "K0108.pdf",
+    "pdf_page": 25
+  },
+  "library_text_url": "https://dawahlibrary.org/book/tirmidhi-v01/20"
+}

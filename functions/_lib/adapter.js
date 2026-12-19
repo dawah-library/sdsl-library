@@ -82,7 +82,7 @@ function makeRes() {
 const VFS = globalThis.__VFS = globalThis.__VFS || new Map();
 async function load(ctx, keys) {
   await Promise.all([...keys].filter(k => !VFS.has(k)).map(async k => {
-    const r = await ctx.env.ASSETS.fetch(new URL(k === "index.html" ? "/" : "/" + k, ctx.request.url));
+    const r = await ctx.env.ASSETS.fetch(new URL(k === "index.html" ? "/" : "/" + k.replace(/^\/+/, ""), ctx.request.url));  // مفتاح يبدأ بـ / يصير "//..." فيُقرأ كمضيف وتُخدَم الجذر (خطأ أظهر قالب التطبيق في /privacy)
     if (r.ok) VFS.set(k, await r.text());
   }));
 }

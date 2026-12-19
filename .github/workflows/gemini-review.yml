@@ -1,0 +1,77 @@
+name: مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين
+# طلب المدير (١٣ ديسمبر ٢٠٢٦، ق-٢٤): Gemini يدقق ويصحح ما كتبته المحركات المجانية في الموسوعات و«البداية» ومسودات الشبهات.
+# التصحيح تحديث مقترح أو مسودة تعتمدها الإدارة، ولا يُنشر شيء آليًّا — tools/gemini-review.py، docs/gemini-review.md
+on:
+  workflow_dispatch:
+    inputs:
+      max: { description: "أقصى عدد من المواد في الجولة", required: false, default: "40" }
+  schedule:
+    - cron: "41 16 * * *"   # يوميًّا بعد جولات الموسوعات و«البداية» (المحرك المجاني) وقبل الاحتياطي الليلي
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: gemini-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
+      - name: التدقيق بـ Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          TJ_KEY_ROLE: study
+          TJ_PRIORITY: "0"   # لا محاولات على نماذج Pro المدفوعة
+          TJ_FALLBACK: "gemini-3.8-flash,gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3-flash-preview"   # بلا النماذج الخفيفة: المدقق أدق من المدقَّق
+          GEMINI_REVIEW_MAX: ${{ github.event.inputs.max || '40' }}
+          AUTHOR_VERIFY_MAX: "15"
+        run: |
+          python3 tools/gemini-review.py
+          python3 tools/author-verify.py || echo "تعذر تدقيق أسماء المؤلفين في هذه الجولة"
+      - run: bash tools/git-save.sh "مدقق Gemini لما كتبه المحرك المجاني" data/mawsua data/bidaya data/shubuhat data/qa/authors-verify.json docs/authors-verify-report.md data/hadith/arbain.json data/hadith/bulugh.json data/i18n-en.json data/i18n-cat-en.json data/draft/review-audit.json data/qa/gemini-fixes.jsonl data/books
+      - if: always()
+        run: |
+          [ -s .gemini-review.txt ] && python3 tools/notify.py "$(cat .gemini-review.txt)" || true
+          [ -s .author-verify.txt ] && python3 tools/notify.py "$(cat .author-verify.txt)" || true

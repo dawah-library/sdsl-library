@@ -11,10 +11,14 @@ on:
         description: "أقصى عدد كتب في التشغيل"
         required: false
         default: ""
-  schedule:
-    - cron: "23 23 * * *"
-    - cron: "47 4 * * *"    # كتب الأدباء والعلماء ومقالاتهم (data/adab-queue.json)
-    - cron: "47 15 * * *"   # جولة ثانية للطابور نفسه
+  push:
+    branches: [main]
+    paths: ["data/turathio-queue.json"]   # إضافة كتب للطابور تبدأ الاستيراد فور الدمج (ما يحفظه المهمة نفسها بـGITHUB_TOKEN لا يعيد التشغيل)
+  # ⏸ مؤجل بطلب المدير ١٨ ديسمبر ٢٠٢٦ (ق-٣٢): الجدول الآلي موقوف ليتفرغ المفتاح للكتب المصورة والمهام الخمس؛ التشغيل اليدوي باقٍ. للإعادة: أزل علامة التعليق.
+  # schedule:
+  #  - cron: "23 23 * * *"
+  #  - cron: "47 4 * * *"    # كتب الأدباء والعلماء ومقالاتهم (data/adab-queue.json)
+  #  - cron: "47 15 * * *"   # جولة ثانية للطابور نفسه
 permissions:
   contents: write
   id-token: write
@@ -65,7 +69,7 @@ jobs:
           TIO_MINUTES: "170"
           TIO_CONC: "3"
           TIO_QUEUE: ${{ github.event.inputs.queue || ((github.event.schedule == '47 4 * * *' || github.event.schedule == '47 15 * * *') && 'data/adab-queue.json' || 'data/turathio-queue.json') }}
-          TIO_MAX_BOOKS: ${{ github.event.inputs.max || ((github.event.inputs.queue == 'data/adab-queue.json' || github.event.schedule == '47 4 * * *' || github.event.schedule == '47 15 * * *') && '8' || '2') }}
+          TIO_MAX_BOOKS: ${{ github.event.inputs.max || (github.event_name == 'push' && '6') || ((github.event.inputs.queue == 'data/adab-queue.json' || github.event.schedule == '47 4 * * *' || github.event.schedule == '47 15 * * *') && '8' || '2') }}
         run: python3 tools/turathio-batch.py
       - name: حفظ ما جُلب للاستئناف
         if: always()

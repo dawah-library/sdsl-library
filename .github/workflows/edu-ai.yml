@@ -1,12 +1,6 @@
 name: كراسات المكتبة وتجهيز التفريغات
+# قرار المالك (68222288، 6 ديسمبر): لا توليد تلقائي لملفات قسم الدراسة — يدوي workflow_dispatch أو زر الموقع البشري فقط؛ الجدولة والتشغيل بعد push معطلان.
 on:
-  schedule:
-    - cron: "4 8 * * *"     # أول ما تتجدد الحصة: الكراسة المطلوبة (نحو ٢٠ طلبًا فقط) قبل جولة التدقيق
-    - cron: "13 11 * * *"   # بعد تجدد الحصة اليومية
-    - cron: "10 22 * * *"   # يوميًا: الكراسات التي تختارها الإدارة، ثم التفريغات التي لم تُجهَّز
-  push:
-    branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
-    paths: ["data/kurrasa/_queue.json", "data/tfedit/_queue.json"]
   workflow_dispatch:
     inputs:
       books:
@@ -19,6 +13,7 @@ on:
         default: "kurrasa,tafrigh"
 permissions:
   contents: write
+  actions: write   # متابعة طابور الكراسات بتشغيل يدوي تالٍ
   models: read
   id-token: write
 concurrency:
@@ -73,15 +68,43 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
           KR_ONLY: ${{ github.event.inputs.books }}
           KR_COMMIT: "1"
+          KR_MAX: "6"
           KR_MINUTES: "150"
           TJ_MODEL: "gemini-3.8-flash"
         run: python3 tools/kurrasa.py
       - name: تجهيز التفريغات
         if: ${{ contains(github.event.inputs.do || 'kurrasa,tafrigh', 'tafrigh') }}
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          FANAR_API_KEY: ${{ secrets.FANAR_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -102,6 +125,26 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
           TF_ONLY: ${{ github.event.inputs.books }}
           TF_COMMIT: "1"
@@ -113,10 +156,18 @@ jobs:
         run: |
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/kurrasa data/tfedit
+          git add data/kurrasa data/tfedit; git add tools/aigw-state/free-first.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -qm "الكراسات والتفريغات: تحديث"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+      # طابور طويل (كإعادة توليد الكراسات كلها): تُطلق جولة يدوية تالية ما دام في الطابور كتب وأنجزت هذه الجولة شيئًا (فلا تدور بلا تقدم)
+      - name: متابعة الطابور
+        if: always() && github.event_name != 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(python3 -c 'import json;print(len(json.load(open("data/kurrasa/_queue.json")).get("items",[])))' 2>/dev/null || echo 0)
+          if [ "$n" -gt 0 ] && [ -s .kr-report.txt ]; then echo "باقي في الطابور: $n"; gh workflow run edu-ai.yml --ref main -f do=kurrasa || true; fi
       - name: إشعار
         if: always()
         run: 'for f in .kr-report.txt .tf-report.txt; do [ -s $f ] && python3 tools/notify.py "$(cat $f)"; done; true'

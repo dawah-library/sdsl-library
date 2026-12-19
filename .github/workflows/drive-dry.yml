@@ -1,0 +1,19 @@
+name: اختبار جلب رابط Drive (جاف، بلا تسجيل)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "رابط Google Drive عام لملف PDF"
+        required: true
+permissions:
+  contents: read
+jobs:
+  dry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - env:
+          U: ${{ github.event.inputs.url }}
+        run: python3 tools/drive-intake.py --dry "$U"

@@ -1,0 +1,22 @@
+name: مراجعة أسبوعية لتشكيل aigw (تسحب ما لا يتفق)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 3 * * 5"
+permissions:
+  contents: write
+concurrency:
+  group: aigw-tashkeel
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 tools/aigw-audit.py && python3 tools/aigw-publish.py
+      - run: bash tools/git-save.sh "مراجعة أسبوعية لتشكيل aigw" data/draft data/hadith/arbain.json data/hadith/bulugh.json tools/aigw-state

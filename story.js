@@ -204,7 +204,7 @@ const STORY = (() => {
 .sty-leg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;font-size:.85rem;color:var(--mut)}
 .sty-end{text-align:center;margin:30px auto 8px;max-width:var(--sw);font-family:Amiri,serif;font-size:1.2rem}
 .sty .sty-nt{color:var(--mut);font-size:.86rem}
-@media print{.sty nav.chips,.sty .noprint,#side,.top,#ticker,.botnav{display:none!important}.sty-sc .bd{display:block!important}.sty-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body:has(.sty) *{visibility:visible!important}body:has(.sty)>*:not(#app),body:has(.sty) #app>*:not(.sty){display:none!important}.sty nav.chips,.sty .noprint,#side,#sidebg,.top,#ticker,.botnav,footer,.fab,[class*=fab],#gdfab{display:none!important}body:has(.sty){background:#fff!important;padding:0!important}.sty,.sty *{color-adjust:exact;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sty .sty-sc,.sty .sty-ev,.sty .sty-lc,.sty .sty-k,.sty-fu>div,.sty-ba>div{break-inside:avoid}.sty h3{break-after:avoid}.sty .sty-tl,.sty .sty-st{display:block}}
 `; document.head.appendChild(s); }
 
   const intro = `<div class="sty-prose">
@@ -231,6 +231,7 @@ const STORY = (() => {
     return `<div class="page sty">
   <header class="sty-hero"><small>مكتبة الدعوة السلفية الرقمية</small><h2>قصة الموقع</h2><p class="sub">النشأة والتطور والسجل التاريخي</p><div class="orn">✦ ✦ ✦</div>
     ${STORY_PUBLIC ? "" : `<span class="sty-draft">مسودة للإدارة — لا تظهر للزوار</span>`}</header>
+  <div id="wsy"></div>
   <nav class="chips dwnav">${[["st-intro", "النشأة"], ["st-found", "بداية التنفيذ"], ["st-tl", "الخط الزمني"], ["st-st", "المحطات"], ["st-gift", "المساهمات"], ["st-cost", "المصاريف"], ["st-num", "بالأرقام"], ["st-ba", "من فكرة إلى أثر"], ["st-fu", "رؤية المستقبل"]].map(([i, t]) => `<a class="chip" href="javascript:void 0" data-dw="${i}">${t}</a>`).join("")}</nav>
 
   <h3 id="st-intro">النشأة: أمنية تبحث عن طريق</h3>${intro}
@@ -274,7 +275,7 @@ const STORY = (() => {
   <div class="sty-fu">${FUTURE.map(([t, d, s]) => `<div><b>${t}</b> ${badge(s)}<p>${d}</p></div>`).join("")}</div>
 
   <p class="sty-end">نسأل الله أن يتقبل هذا العمل، وأن يبارك فيه، وأن يجعله خالصًا لوجهه الكريم، وأن يجعله في ميزان كل من أسهم فيه بجهد أو نصح أو دعم.</p>
-  <div class="row noprint" style="justify-content:center"><a class="btn" href="#/about">صفحة التعريف بالمكتبة</a><button class="btn" onclick="window.print()">طباعة السجل</button></div>
+  <div class="row noprint" style="justify-content:center"><a class="btn" href="#/about">صفحة التعريف بالمكتبة</a><button class="btn" onclick="STORY.print()">طباعة السجل وحفظه PDF</button></div>
 </div>`;
   }
 
@@ -293,13 +294,72 @@ const STORY = (() => {
   ${(STORY_PUBLIC || (typeof isAdmin === "function" && isAdmin())) ? `<p><a class="btn s" href="#/story">قصة الموقع كاملة: النشأة والتطور والسجل التاريخي${STORY_PUBLIC ? "" : " (للإدارة)"}</a></p>` : ""}`;
   }
 
+  /* الوثائق المقيّدة (الوصية وملحقها وجرد الأصول؛ اعتماد المدير 52663928، ٣ ديسمبر ٢٠٢٦): تُجلب من site_docs
+     بسياسة RLS — لا يراها إلا فريق الإدارة ومن فوّضهم المدير بالحساب؛ وغيرهم لا يظهر له منها شيء. */
+  async function wsyLoad() {
+    const box = document.getElementById("wsy"); if (!box) return;
+    try {
+      if (typeof Auth === "undefined" || !Auth.user || Auth.mode !== "cloud") return;
+      const { data, error } = await Auth.sb.from("site_docs").select("key,title,body,updated_at").in("key", ["wasiyya", "ilhaq", "assets"]);
+      if (error || !data || !data.length) return;
+      const docs = Object.fromEntries(data.map(d => [d.key, d]));
+      box.innerHTML = `<div class="card" style="margin:14px 0;border-color:#c9a227"><h3 style="margin:0 0 6px">وثائق مقيّدة — لفريق الإدارة والمفوَّضين المسمّين فقط</h3>
+      <div class="row">${docs.wasiyya ? '<button class="btn s" data-wsy="wasiyya">وصية موثقة بشأن الموقع</button>' : ""}${docs.ilhaq ? '<button class="btn s" data-wsy="ilhaq">الملحق: آلية نقل الملكية التقنية</button>' : ""}${docs.assets ? '<button class="btn s" data-wsy="assets">جرد الأصول</button>' : ""}</div>
+      <div id="wsyb" style="margin-top:8px"></div></div><div id="wsyx"></div>`;
+      const open = k => { const d = docs[k]; if (!d) return; document.getElementById("wsyb").innerHTML = `<h4 style="margin:10px 0 4px">${esc(d.title)}</h4><div class="mut" style="font-size:.85em">آخر تحديث: ${esc((d.updated_at || "").slice(0, 10))}</div><div style="white-space:pre-wrap;margin-top:6px">${esc(d.body)}</div>`; };
+      box.querySelectorAll("[data-wsy]").forEach(b => b.onclick = () => open(b.dataset.wsy));
+      if (docs.wasiyya) open("wasiyya");
+      wsyExec();
+    } catch (e) { }
+  }
+  /* وحدة «تفعيل الوصية» (اعتماد المدير 52742919، ٣ ديسمبر ٢٠٢٦): توثيق وجه الثبوت ثم التفعيل الآلي —
+     لفريق الإدارة فقط؛ القيد الملزم سياسة RLS على wasiyya_exec (قراءة وكتابة للإدارة فقط). */
+  async function wsyExec() {
+    try {
+      if (!(typeof isAdmin === "function" && isAdmin())) return;
+      const host = document.getElementById("wsyx"); if (!host) return;
+      const { data, error } = await Auth.sb.from("wasiyya_exec").select("*").eq("id", 1).maybeSingle();
+      if (error || !data) return;
+      const PT = { witnesses: "شهادة شهود أعضاء", news: "خبر مواقع إخبارية", document: "مستند مصور" };
+      const ST = { pending: "بانتظار توثيق الثبوت", activated: "مفعّلة — التنفيذ الآلي جارٍ", done: "مكتملة التنفيذ" };
+      const logs = (data.log || []).slice().reverse().map(l => `<div style="font-size:.85em" class="mut">${esc((l.at || "").slice(0, 16).replace("T", " "))} — ${esc(l.step || "")}: ${l.ok ? "✓" : "✗"} ${esc(l.detail || "")}</div>`).join("");
+      host.innerHTML = `<div class="card" style="margin:14px 0;border-color:#8a1f1f"><h3 style="margin:0 0 6px">تفعيل الوصية — لفريق الإدارة فقط</h3>
+      <div>الحالة: <b>${ST[data.status] || esc(data.status)}</b>${data.proof_at ? ` — وُثّق (${esc(PT[data.proof_type] || data.proof_type || "")}) بمعرفة ${esc(data.proof_by_name || "")} بتاريخ ${esc((data.proof_at || "").slice(0, 10))}` : ""}</div>
+      ${data.status === "pending" ? `<div style="margin-top:8px"><select id="wsyxp">${Object.entries(PT).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <input id="wsyxn" placeholder="اسم الموثِّق" style="max-width:160px">
+        <div style="margin-top:6px"><textarea id="wsyxt" rows="2" style="width:100%" placeholder="بيان التوثيق: أسماء الشهود، أو رابط الخبر، أو وصف المستند المصور"></textarea></div>
+        <button class="btn" id="wsyxb" style="background:#8a1f1f;border-color:#8a1f1f">توثيق الثبوت وتفعيل الوصية</button>
+        <div class="mut" style="font-size:.8em;margin-top:4px">لا رجوع عن التفعيل: يبدأ التنفيذ الآلي (مراسلة المفوَّضين ودعوات الوصول) خلال ساعة.</div></div>` : ""}
+      ${logs ? `<div style="margin-top:8px"><b>سجل التنفيذ</b>${logs}</div>` : ""}</div>`;
+      const btn = document.getElementById("wsyxb");
+      if (btn) btn.onclick = async () => {
+        const nm = document.getElementById("wsyxn").value.trim(), nt = document.getElementById("wsyxt").value.trim(), tp = document.getElementById("wsyxp").value;
+        if (!nm || !nt) { alert("أدخل اسم الموثِّق وبيان التوثيق"); return; }
+        if (!confirm("تأكيد: توثيق ثبوت الوفاة وتفعيل الوصية؟ يبدأ التنفيذ الآلي ولا رجوع عنه.")) return;
+        if (!confirm("تأكيد ثانٍ: أُوثّق أن الثبوت تحقق فعلًا بالوجه المذكور؟")) return;
+        const now = new Date().toISOString();
+        const { error: e2 } = await Auth.sb.from("wasiyya_exec").upsert({ id: 1, status: "activated", proof_type: tp, proof_note: nt, proof_by: Auth.user.id, proof_by_name: nm, proof_at: now, activated_at: now, updated_at: now });
+        if (e2) { alert("تعذر الحفظ: " + (e2.message || "")); return; }
+        wsyExec();
+      };
+    } catch (e) { }
+  }
   function show() {
     style();
-    if (!STORY_PUBLIC && !(typeof isAdmin === "function" && isAdmin()))
-      return view(`<div class="page sty"><header class="sty-hero"><small>مكتبة الدعوة السلفية الرقمية</small><h2>قصة الموقع</h2><p class="sub">قيد الإعداد والمراجعة</p></header>
-        ${brief()}<p><a class="btn" href="#/about">التعريف بالمكتبة</a></p></div>`);
+    if (!STORY_PUBLIC && !(typeof isAdmin === "function" && isAdmin())) {
+      view(`<div class="page sty"><header class="sty-hero"><small>مكتبة الدعوة السلفية الرقمية</small><h2>قصة الموقع</h2><p class="sub">قيد الإعداد والمراجعة</p></header>
+        ${brief()}<p><a class="btn" href="#/about">التعريف بالمكتبة</a></p><div id="wsy"></div></div>`);
+      wsyLoad(); return;
+    }
     view(page());
     document.title = "قصة الموقع | النشأة والتطور والسجل التاريخي — مكتبة الدعوة السلفية";
+    wsyLoad();
   }
-  return { view: show, brief, STATIONS, TL, GIFTS, COSTS, FUTURE };
+  // الطباعة/الحفظ PDF: تُفتح المحطات المطوية أولًا (المحتوى المطوي لا يُطبع)، ثم تُعاد كما كانت
+  function print() {
+    const closed = [...document.querySelectorAll(".sty details:not([open])")]; closed.forEach(d => d.open = true);
+    const back = () => { closed.forEach(d => d.open = false); window.removeEventListener("afterprint", back); };
+    window.addEventListener("afterprint", back); setTimeout(() => window.print(), 60);
+  }
+  return { view: show, print, brief, STATIONS, TL, GIFTS, COSTS, FUTURE };
 })();

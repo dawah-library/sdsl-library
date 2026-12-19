@@ -60,12 +60,12 @@ const STUDY = (() => {
       <nav class="chips"><a class="chip${!k ? " x" : ""}" href="${u({ k: "" })}">الكل (${toAr(all.length)})</a>${KINDS.map(([kk, l, ic]) => counts[kk] ? `<a class="chip${k === kk ? " x" : ""}" href="${u({ k: kk })}">${ic} ${l} (${toAr(counts[kk])})</a>` : "").join("")}</nav>
       <div class="row nbbar"><form class="sbox" data-form="nbq" style="max-width:none;flex:1"><input name="q" type="search" value="${esc(s)}" placeholder="ابحث في دفترك"><button class="btn">بحث</button></form>
        <label>الترتيب <select data-act="nbg">${[["b", "بالكتاب"], ["a", "بالمؤلف"], ["t", "بالعلم"], ["d", "بالتاريخ"], ["w", "بالوسم"]].map(([v, l]) => `<option value="${v}"${g === v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn s" data-act="nbx" data-f="md">Markdown</button><button class="btn s" data-act="nbx" data-f="doc">Word</button><button class="btn s" data-act="nbx" data-f="pdf">PDF</button><button class="btn s p" data-act="nbx" data-f="research">من الفوائد إلى مسودة بحث</button><button class="btn s" data-act="nbx" data-f="review">أضف الفوائد إلى المراجعة</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn s" data-act="nbx" data-f="md">ماركداون</button><button class="btn s" data-act="nbx" data-f="doc">وورد</button><button class="btn s" data-act="nbx" data-f="pdf">بي دي إف</button><button class="btn s p" data-act="nbx" data-f="research">من الفوائد إلى مسودة بحث</button><button class="btn s" data-act="nbx" data-f="review">أضف الفوائد إلى المراجعة</button></div>
       ${L.length ? [...G.entries()].map(([kk, ns]) => `<h3 class="nbh">${esc(kk)} <span class="mut">(${toAr(ns.length)})</span></h3>${ns.map(nbItem).join("")}`).join("") : `<p class="note">${all.length ? "لا نتائج مطابقة." : "دفترك فارغ بعد. حدّد نصًّا في أي كتاب ثم اضغط «📒 فائدة»."}</p>`}`;
   }
   const nbItem = n => { const [, l, ic] = kName(n.kind || "n"), m = meta(n); return `<div class="nbi k-${n.kind || "n"}"><div class="nbm"><span class="tag">${ic} ${l}</span> <a href="#/book/${esc(n.book_id)}/${n.page}">${esc(n.title || m.b.title || n.book_id)} — ${esc((m.b.id && PL(m.b, n.page - 1)) || "ص " + toAr(n.page))}</a>${m.au ? ` <span class="mut">• ${esc(m.au)}</span>` : ""}${(n.tags || []).map(t => ` <a class="chip" href="#/mine?t=book&g=w&q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>
     <blockquote>${esc(n.quote)}</blockquote>${n.note ? `<p>${esc(n.note)}</p>` : ""}<button class="btn s" data-act="noteopenid" data-id="${esc(n.id)}" data-b="${esc(n.book_id)}">تعديل</button></div>`; };
-  const cite = (b, p) => { const a = A(b.authorId).name, ed = b.ed && (b.ed.n || b.ed.pub) ? [b.ed.n && "الطبعة " + b.ed.n, b.ed.pub, b.ed.y].filter(Boolean).join("، ") : (b.source || ""); return `${a}، «${b.setTitle || b.title}»${b.vol ? "، ج" + b.vol : ""}${ed ? "، " + ed : ""}، ${PL(b, p - 1) || "ص " + p}. ${SITENAME}: ${siteLink("#/book/" + b.id + "/" + p)}`; };
+  const cite = (b, p, q) => { const a = A(b.authorId).name, ed = b.ed && (b.ed.n || b.ed.pub) ? [b.ed.n && "الطبعة " + b.ed.n, b.ed.pub, b.ed.y].filter(Boolean).join("، ") : (b.source || ""), hw = String(q || "").split(/\s+/).filter(Boolean).slice(0, 5).join(" "); return `${a}، «${b.setTitle || b.title}»${b.vol ? "، ج" + b.vol : ""}${ed ? "، " + ed : ""}، ${PL(b, p - 1) || "ص " + p}. ${SITENAME}: ${siteLink("#/book/" + b.id + "/" + p + (hw ? "?h=" + encodeURIComponent(hw) : ""))}`; };
   function exportNB(f) {
     const L = NB; if (!L.length) return toast("دفترك فارغ");
     const rows = L.map(n => { const b = B(n.book_id) || { title: n.title || n.book_id, id: n.book_id }; return { n, b, c: b.authorId ? cite(b, n.page) : (n.title || "") + "، ص " + n.page }; });
@@ -180,7 +180,7 @@ const STUDY = (() => {
     const id = b.set || b.id, a = A(b.authorId), it = [];
     const sharh = BOOKS().filter(x => x.sharh && (x.sharh === b.id || x.sharh === b.set) && !x.hidden && !VOL2(x));
     const others = BOOKS().filter(x => x.authorId === b.authorId && (x.set || x.id) !== id && !x.hidden && !VOL2(x) && !isArt(x));
-    it.push(`<a href="#/summary?b=${encodeURIComponent(b.id)}&r=20">🧾 الخلاصة</a>`, `<a href="#/quizzes/${encodeURIComponent(b.id)}?l=easy">✅ اختبر فهمك</a>`);
+    it.push(`<a href="#/madarasa/${encodeURIComponent(b.id)}">📖 مجلس المدارسة</a>`, `<a href="#/summary?b=${encodeURIComponent(b.id)}&r=20">🧾 الخلاصة</a>`, `<a href="#/quizzes/${encodeURIComponent(b.id)}?l=easy">✅ اختبر فهمك</a>`);
     if (sharh.length) it.push(`<a href="#/book/${encodeURIComponent(sharh[0].id)}/1">🎙 ${sharh.length > 1 ? toAr(sharh.length) + " شروح وتفريغات" : "شرح صوتي مفرَّغ"}</a>`);
     if (b.sharh && B(b.sharh)) it.push(`<a href="#/book/${encodeURIComponent(b.sharh)}/1">📘 الكتاب المشروح: ${esc((B(b.sharh).setTitle || B(b.sharh).title).slice(0, 40))}</a>`);
     if (others.length) it.push(`<a href="#/author/${esc(b.authorId)}">📚 ${others.length === 1 ? "كتاب آخر" : others.length === 2 ? "كتابان آخران" : toAr(others.length) + (others.length > 10 ? " كتابًا آخر" : " كتب أخرى")} لـ${esc(a.name.replace(/^(الشيخ|الإمام|د\.)\s*/, "").split(" ").slice(0, 3).join(" "))}</a>`);
@@ -300,7 +300,7 @@ const STUDY = (() => {
     if (a === "selcite" || a === "selaskp") {
       const s0 = String(getSelection()).trim().replace(/\s+/g, " "), rd = typeof selRd === "function" && selRd(); if (!s0 || !rd) return;
       const b = B(rd.dataset.id), p = +rd.dataset.p; try { getSelection().removeAllRanges(); } catch (x) { } $("#selq").hidden = true;
-      if (a === "selcite") { const c = cite(b, p); try { await navigator.clipboard.writeText("«" + s0.slice(0, 1500) + "»\n" + c); toast("نُسخ النص بإحالته العلمية"); } catch (x) { openDlg(`<h3>التوثيق</h3><p>${esc(c)}</p>`); } return; }
+      if (a === "selcite") { const c = cite(b, p, s0); try { await navigator.clipboard.writeText("«" + s0.slice(0, 1500) + "»\n" + c); toast("نُسخ النص بإحالته العلمية"); } catch (x) { openDlg(`<h3>التوثيق</h3><p>${esc(c)}</p>`); } return; }
       location.hash = "#/ask?b=" + encodeURIComponent(b.id) + "&p=" + p + "&q=" + encodeURIComponent("اشرح هذه الفقرة من «" + (b.setTitle || b.title) + "» (" + (PL(b, p - 1) || "ص " + p) + ") شرحًا ميسرًا، وبيّن مصطلحاتها وفكرتها الأساسية ودليلها، مفرّقًا بين كلام المؤلف وشرحك:\n«" + s0.slice(0, 1200) + "»");
     }
   });

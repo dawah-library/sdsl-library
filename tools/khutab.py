@@ -15,6 +15,7 @@
 - المراجع ([^r1]) تشير إلى مصدر من المصادر المسترجعة وصفحته، ونصها المنقول يُطابَق في الصفحة.
 - لا يُنشر شيء آليًّا: المخرج مسودة (st=draft) حتى يراجعها المشرف ويعتمدها من لوحة الإدارة؛ والنموذج المعتمد لا يُستبدل، بل تُحفظ المسودة الجديدة بجواره (alt).
 """
+import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("khutab")  # يدوي فقط
 import datetime, glob, hashlib, json, math, os, re, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -483,6 +484,16 @@ def ayat_from(passages, query, n=16):
 EXH = set()
 
 
+def _kh_sysi():
+    """خبير «كاتب الخطب» من سجل الخبراء (tools/experts.py)؛ SDSL_EXPERTS=0 يوقفه."""
+    try:
+        import experts as _ex
+        t = _ex.system_for_tool("khutab.py")
+    except Exception:
+        t = ""
+    return {"systemInstruction": {"parts": [{"text": t}]}} if t else {}
+
+
 def gemini(prompt, temp=0.6, mx=16000):
     from gkeys import keys as _k, Pool as _P
     KEYS = _k("study"); POOL = _P(KEYS)
@@ -492,7 +503,7 @@ def gemini(prompt, temp=0.6, mx=16000):
             if not POOL.ready(k): continue
             POOL.pace(k)
             try:
-                body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json", "maxOutputTokens": mx, "thinkingConfig": {"thinkingBudget": int(os.environ.get("KH_THINK", "1024"))}}}).encode()
+                body = json.dumps({**_kh_sysi(), "contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json", "maxOutputTokens": mx, "thinkingConfig": {"thinkingBudget": int(os.environ.get("KH_THINK", "1024"))}}}).encode()
                 req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODEL, data=body, headers={"content-type": "application/json", "x-goog-api-key": KEYS[k]})
                 with urllib.request.urlopen(req, timeout=300) as r: j = json.loads(r.read())
                 t = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"] if not p.get("thought"))

@@ -5,7 +5,7 @@ on:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
     paths: ["data/transcribe/_queue.json"]
   schedule:
-    - cron: "13 8 * * *"   # يوميًا بعد تجدد حصة Gemini (نحو 08:00 UTC)؛ كانت 01:13 فتصادف الحصة نافدة فيتأجل التفريغ كل يوم
+    - cron: "13 11 * * *"   # يوميًا 14:13 كويت: نافذة التفريغ بعد نافذة OCR/التشكيل (11:00–14:00 كويت) فلا تتزاحمان على الحصة المتجددة (فصل النوافذ، ٤ ديسمبر ٢٠٢٦)
 permissions:
   contents: write
   id-token: write   # رابط مؤقت لملفات صندوق الرفع (api/r2put)
@@ -21,6 +21,8 @@ jobs:
       - run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           pip install -q yt-dlp faster-whisper "av<16"
+      - name: تغذية الطابور بدروس «شرح فقه السنة» بالترتيب (ق-٣٢، بلا Gemini)
+        run: python3 tools/fq-feed.py
       - name: التفريغ
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -43,8 +45,33 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           TR_MINUTES: "300"
+          TR_PUBLISH_RAW: "1"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # محرك احتياطي مجاني للتفريغ والتصحيح عند نفاد حصة Gemini (لا مفتاح جديد)
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}   # ق-٣٢: نموذج تفريغ Cohere أولًا (أدق من Whisper في التجربة)، وحصته الشهرية محدودة
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python3 tools/transcribe.py
+      - name: إسناد الدروس الجديدة إلى مجلدات الطبعة وأبوابها (مقيس، وما لم يثبت يُسجَّل للمراجعة)
+        run: python3 tools/fq-assign.py
       - run: |
-          bash tools/git-save.sh "تفريغ الصوتيات والمرئيات إلى كتب" data/books data/catalog.json data/transcribe data/tfedit
+          bash tools/git-save.sh "تفريغ الصوتيات والمرئيات إلى كتب" data/books data/catalog.json data/transcribe data/tfedit data/fq-index.json data/fq-review.json

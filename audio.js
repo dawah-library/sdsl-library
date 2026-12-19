@@ -5,6 +5,16 @@ const AREPO = () => (typeof CFG !== "undefined" && CFG.repo) || "dawah-library/s
 const RAW = p => "https://raw.githubusercontent.com/" + AREPO() + "/main/" + p;
 const fmtT = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; const d = n => String(n).padStart(2, "0"); return toAr(h ? `${h}:${d(m)}:${d(x)}` : `${m}:${d(x)}`); };
 const fmtDur = s => { s = Math.round(s || 0); if (s < 60) return toAr(s) + " ثانية"; const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return (h ? toAr(h) + " س " : "") + (m ? toAr(m) + " د" : ""); };
+// إعدادات الراديو من app_settings مع تخزين محلي ١٠ دقائق تخفيفًا لضغط قاعدة البيانات (خفض egress)
+async function aset(key) {
+  const ck = "aset:" + key; let c = null;
+  try { c = JSON.parse(localStorage.getItem(ck) || "null"); } catch (e) { }
+  if (c && Date.now() - c.t < 600e3) return c.v;
+  let v = null, ok = false;
+  try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", key).maybeSingle(); v = data && data.value; ok = true; } catch (e) { }
+  if (ok) { try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), v })); } catch (e) { } }
+  return ok ? v : (c ? c.v : null);
+}
 const AUDIO = {
   list: null, at: 0, man: new Map(),
   async load(force) {
@@ -43,8 +53,10 @@ const AP = {
     if (this.el) return this.el;
     const a = this.el = new Audio(); a.preload = "auto"; a.setAttribute("playsinline", "");
     a.addEventListener("ended", () => this.next(true));
+    /* قص دفقة التشويش «تش» في ختام المقاطع: بيان الصفحة يحمل e (زمن الإيقاف) من tools/audio-tail-scan.py */
+    setInterval(() => { if (this.endAt && !a.paused && a.currentTime >= this.endAt) { this.endAt = 0; this.next(true); } }, 40);
     a.addEventListener("timeupdate", () => this.tick());
-    a.addEventListener("play", () => this.paint()); a.addEventListener("pause", () => this.paint());
+    a.addEventListener("play", () => { this.paint(); this.clearReader(); }); a.addEventListener("pause", () => { this.paint(); this.showInReader(); });
     a.addEventListener("waiting", () => this.paint("loading")); a.addEventListener("playing", () => this.paint());
     a.addEventListener("error", () => { if (this.i < 0 || !a.getAttribute("src")) return; this.errs = (this.errs || 0) + 1; if (this.errs >= 3) { this.errs = 0; a.pause(); this.paint(); toast("تعذر الاتصال بملفات الصوت؛ تحقق من الإنترنت ثم اضغط تشغيل"); return; } toast("تعذر تشغيل هذا المقطع؛ ننتقل إلى التالي"); setTimeout(() => this.next(true), 800); });
     a.addEventListener("playing", () => { this.errs = 0; });
@@ -71,14 +83,15 @@ const AP = {
     const { i, off } = radioPos(ch); this.mode = "radio"; this.ch = ch; this.q = q; this.load(i, off, true);
   },
   load(i, t, play) {
+    this.clearReader();
     const a = this.audio(), it = this.q[i]; if (!it) return this.stop();
-    this.i = i; a.src = it.u || AUDIO.url(it.bid, it.f); a.playbackRate = this.mode === "radio" ? 1 : this.rate;
+    this.i = i; this.endAt = 0; a.src = it.u || AUDIO.url(it.bid, it.f); a.playbackRate = this.mode === "radio" ? 1 : this.rate;
     const seekTo = () => { if (t) { try { a.currentTime = t; } catch (e) { } } a.removeEventListener("loadedmetadata", seekTo); };
     a.addEventListener("loadedmetadata", seekTo);
     if (play) a.play().catch(() => this.paint());
     this.sents = []; this.si = -1; this.meta(); this.paint(); this.loadText(it);
   },
-  async loadText(it) { if (it.u) { this.sents = []; this.si = -1; this.paintText(); return; } const m = await AUDIO.manifest(it.bid); if (this.cur() !== it) return; const pg = m && m.pages && m.pages[String(it.p)]; this.sents = (!it.rec && pg && pg.s) || []; this.si = -1; this.paintText(); },
+  async loadText(it) { if (it.u) { this.sents = []; this.si = -1; this.paintText(); return; } const m = await AUDIO.manifest(it.bid); if (this.cur() !== it) return; const pg = m && m.pages && m.pages[String(it.p)]; this.endAt = (!it.rec && pg && pg.e) || 0; this.sents = (!it.rec && pg && pg.s) || []; this.si = -1; this.paintText(); },
   meta() {
     const it = this.cur(); if (!it || !("mediaSession" in navigator)) return; const b = B(it.bid);
     try { navigator.mediaSession.metadata = new MediaMetadata({ title: it.title || it.rec || ((b ? b.setTitle || b.title : it.bid) + (it.rec ? "" : " — " + (b && PL(b, it.p - 1) || "صفحة " + it.p))), artist: this.mode === "radio" ? "راديو المكتبة: " + this.ch.n : b ? A(b.authorId).name : "", album: SITENAME, artwork: [{ src: "assets/logo-sdsl-128.png", sizes: "128x128", type: "image/png" }, { src: "assets/logo-sdsl.png", sizes: "512x512", type: "image/png" }] }); } catch (e) { }
@@ -96,7 +109,7 @@ const AP = {
   seek(d) { if (this.mode === "radio") return; const a = this.audio(); a.currentTime = Math.max(0, Math.min((a.duration || 1e9) - 1, a.currentTime + d)); },
   setRate(r) { this.rate = r; ls.set("apRate", r); if (this.el && this.mode !== "radio") this.el.playbackRate = r; },
   sleep(min) { this.sleepEnd = min === "end"; this.sleepAt = typeof min === "number" && min > 0 ? Date.now() + min * 60e3 : 0; toast(min === "end" ? "يتوقف الاستماع في نهاية المقطع الحالي" : min ? "يتوقف الاستماع بعد " + toAr(min) + " دقيقة" : "أُلغي مؤقت النوم"); this.paintFull(); },
-  stop() { if (this.el) { this.el.pause(); this.el.removeAttribute("src"); this.el.load(); } this.i = -1; this.q = []; this.mode = ""; this.paint(); const f = $("#apfull"); if (f) f.hidden = true; },
+  stop() { if (this.el) { this.el.pause(); this.el.removeAttribute("src"); this.el.load(); } this.clearReader(); this.i = -1; this.q = []; this.mode = ""; this.paint(); const f = $("#apfull"); if (f) f.hidden = true; },
   tick() {
     const a = this.el, it = this.cur(); if (!a || !it) return;
     if (this.sleepAt && Date.now() > this.sleepAt) { this.sleepAt = 0; a.pause(); toast("انتهى مؤقت النوم"); }
@@ -130,6 +143,27 @@ const AP = {
     box.innerHTML = this.sents.length ? this.sents.map((s, k) => `<span data-si="${k}" data-ms="${s[0]}">${esc(s[1])} </span>`).join("") : `<p class="mut">${it.rec ? "تسجيل صوتي بلا نص متزامن." : "النص المتزامن غير متاح لهذا المقطع."}</p>`;
     this.si = -1; this.tick();
   },
+  clearReader() { try { document.querySelectorAll(".rd .w.aln").forEach(w => w.classList.remove("aln")); } catch (e) { } },
+  // عند إيقاف الصوت: تظليل الجملة الحالية في القارئ إن كان مفتوحًا على الصفحة نفسها (جسر قراءة↔استماع)
+  showInReader() {
+    const it = this.cur(); if (!it || it.rec) return;
+    this.clearReader();
+    const rb = document.querySelector('.rd[data-id="' + it.bid + '"]'); if (!rb || +rb.dataset.p !== it.p) return;
+    const s = this.sents[this.si]; if (!s) return;
+    const ns = norm(s[1]).replace(/\s+/g, " ").trim(); if (!ns) return;
+    const tries = [ns, ns.split(" ").slice(0, 6).join(" "), ns.split(" ").slice(0, 4).join(" "), ns.split(" ").slice(0, 3).join(" ")];
+    for (const p of rb.querySelectorAll(":scope > p")) {
+      const ws = [...p.querySelectorAll(".w")]; let txt = ""; const map = [];
+      ws.forEach((w, i) => { const t = norm(w.textContent); if (!t) return; map.push([txt.length, i]); txt += (txt ? " " : "") + t; });
+      let k = -1, tl = 0; for (const tr of tries) { k = txt.indexOf(tr); if (k >= 0) { tl = tr.length; break; } }
+      if (k < 0) continue;
+      let si = -1, ei = -1; for (const [off, i] of map) { if (off <= k) si = i; if (off < k + tl) ei = i; }
+      if (si < 0) si = 0; if (ei < si) ei = si;
+      for (let i = si; i <= ei; i++) ws[i].classList.add("aln");
+      p.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+  },
   paintFull() {
     const f = $("#apfull"); if (!f || f.hidden) return; const it = this.cur(); if (!it) return; const a = this.audio(), [t, s] = this.label(), radio = this.mode === "radio";
     const b = B(it.bid), rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -140,7 +174,7 @@ const AP = {
     <div class="apctl">${radio ? "" : '<button data-act="apseek" data-d="-15" aria-label="رجوع ١٥ ثانية">⟲١٥</button><button data-act="apprev" aria-label="السابق">⏮</button>'}<button data-act="aptoggle" class="big" aria-label="تشغيل أو إيقاف">${a.paused ? "▶" : "⏸"}</button>${radio ? "" : '<button data-act="apnext" aria-label="التالي">⏭</button><button data-act="apseek" data-d="15" aria-label="تقديم ١٥ ثانية">١٥⟳</button>'}</div>
     <div class="row apopts">${radio ? "" : `<select data-act="aprate" aria-label="سرعة الاستماع">${rates.map(r => `<option value="${r}" ${r === this.rate ? "selected" : ""}>السرعة ×${toAr(r)}</option>`).join("")}</select>`}
     <select data-act="apsleep" aria-label="مؤقت النوم"><option value="">${this.sleepAt ? "⏾ " + toAr(Math.max(1, Math.round((this.sleepAt - Date.now()) / 60e3))) + " دقيقة" : this.sleepEnd ? "⏾ نهاية المقطع" : "⏾ مؤقت النوم"}</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option><option value="end">نهاية المقطع</option><option value="0">إلغاء المؤقت</option></select>
-    ${radio ? "" : '<button class="btn s" data-act="apmark">🔖 علامة توقف</button>'}${b && !it.rec ? `<a class="btn s" href="#/book/${it.bid}/${it.p}" data-act="apfullx">📖 افتح الصفحة</a>` : ""}<a class="btn s" href="#/audio/${it.bid}" data-act="apfullx">صفحة الكتاب المسموع</a></div>
+    ${radio ? "" : '<button class="btn s" data-act="apmark">🔖 علامة توقف</button>'}${radio || it.rec ? "" : '<button class="btn s" data-act="apshare">🔗 مشاركة الموضع</button>'}${b && !it.rec ? `<a class="btn s" href="#/book/${it.bid}/${it.p}" data-act="apfullx">📖 افتح الصفحة</a>` : ""}<a class="btn s" href="#/audio/${it.bid}" data-act="apfullx">صفحة الكتاب المسموع</a></div>
     <h4>النص أثناء الاستماع <small class="mut">(اضغط جملة للانتقال إليها)</small></h4>${radio ? "" : '<input type="search" id="apfind" class="apfind" placeholder="ابحث في نص المقطع…" aria-label="بحث في النص المصاحب">'}<div id="aptext" class="aptext"></div>
     ${radio ? radioNextHtml(this.ch) : ""}`;
     this.paintText();
@@ -167,7 +201,7 @@ async function radioChannels() {
     return { id, n, d, ids, mix: !!mix, items, T: items.reduce((s, x) => s + x.d, 0) }; };
   const all = ready.map(([id]) => id), byC = c => ready.filter(([id, x]) => (x.c || (B(id) || {}).col) === c).map(([id]) => id);
   const ch = [mk("mix", "مختارات المكتبة", "مقاطع متنوعة من كل الكتب المسموعة، تتجدد كل يوم", all, true), mk("dawah", "إذاعة الدعوة السلفية", "كتب مشايخ الدعوة السلفية كاملة متتابعة", byC("dawah")), mk("turath", "إذاعة التراث", "متون التراث وكتبه كاملة متتابعة", byC("turath"))];
-  try { if (typeof Members !== "undefined" && Members.on()) { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_channels").maybeSingle(); ((data && data.value && data.value.list) || []).forEach(c => { const ids = (c.books || []).filter(id => L[id] && AUDIO.ready(L[id])); if (ids.length) ch.push(mk("c-" + c.id, c.n, c.d || "قناة من إعداد الإدارة", ids, !!c.mix)); }); } } catch (e) { }
+  try { if (typeof Members !== "undefined" && Members.on()) { const rcv = await aset("radio_channels"); ((rcv && rcv.list) || []).forEach(c => { const ids = (c.books || []).filter(id => L[id] && AUDIO.ready(L[id])); if (ids.length) ch.push(mk("c-" + c.id, c.n, c.d || "قناة من إعداد الإدارة", ids, !!c.mix)); }); } } catch (e) { }
   // البث المتواصل ٢٤ ساعة (ب12-33 … ب12-44): شبكة يومية متجددة بالساعات، ثلاثة أرباعها من مكتبة الدعوة وربعها من كتب المكتبة العامة
   // التي تختارها الإدارة (radio_auto.turath)، وكل ساعة لها موضوع، ويتقدم كل كتاب يومًا بعد يوم فلا يتكرر المسموع.
   try { const g = await radioGrid(L, ready); if (g) ch.unshift(g); } catch (e) { }
@@ -182,7 +216,7 @@ const RTHEME = [[/أذكار|آداب|تزكية|رقائق/, "الأذكار و
 const RHOURS = [0, 0, 0, 0, 0, 0, 1, 1, 1, 4, 4, 2, 2, 2, 3, 3, 3, 5, 5, 6, 6, 1, 4, 0];
 let RAUTO = null;
 async function radioGrid(L, ready) {
-  if (RAUTO === null) { try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_auto").maybeSingle(); RAUTO = (data && data.value) || {}; } catch (e) { RAUTO = {}; } }
+  if (RAUTO === null) { RAUTO = (await aset("radio_auto")) || {}; }
   const ok = ready.map(([id]) => id).filter(id => B(id)), dawah = ok.filter(id => (B(id).col || "dawah") === "dawah"), tur = ok.filter(id => (RAUTO.turath || []).includes(id));
   if (!dawah.length && !tur.length) return null;
   const cai = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" })), day = Math.floor((Date.UTC(cai.getFullYear(), cai.getMonth(), cai.getDate()) - R_EPOCH) / 864e5);
@@ -210,7 +244,7 @@ function radioGridHtml() {
 let RPROG = null;
 async function radioPrograms() {
   if (RPROG) return RPROG;
-  try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_programs").maybeSingle(); RPROG = (data && data.value && data.value.list) || []; } catch (e) { RPROG = []; }
+  RPROG = ((await aset("radio_programs")) || {}).list || [];
   setTimeout(() => RPROG = null, 300e3); return RPROG;
 }
 // هل البرنامج على الهواء الآن؟ (بتوقيت مصر: المواعيد تُكتب بتوقيت القاهرة)
@@ -237,7 +271,7 @@ function radioPos(ch) {
 function radioNextHtml(ch) {
   const { i, off } = radioPos(ch); let t = Date.now() + (ch.items[i].d - off) * 1000; const out = [];
   let lastB = ch.items[i].bid, lastT = Date.now();
-  for (let k = i + 1; k < ch.items.length + i && out.length < 6; k++) { const it = ch.items[k % ch.items.length]; if (it.bid !== lastB || t - lastT >= 600e3) { lastB = it.bid; lastT = t; const b = B(it.bid); out.push(`<li><b>${new Date(t).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}</b> ${it.title ? esc(it.bid === "_q" ? "📖 " + it.title.replace(/ — .*/, "") + " — " + (it.title.split(" — ")[1] || "") : it.title) : esc(b ? b.setTitle || b.title : it.bid) + ` <span class="mut">${esc((b && PL(b, it.p - 1)) || "ص " + toAr(it.p))}</span>`}</li>`); } t += it.d * 1000; }
+  for (let k = i + 1; k < ch.items.length + i && out.length < 6; k++) { const it = ch.items[k % ch.items.length]; if (it.bid === "_clip" && !/^أذان/.test(it.title || "")) { t += it.d * 1000; continue; } /* فواصل «ونتابع» لا تُعدّ فقرة في القائمة */ if (it.bid !== lastB || t - lastT >= 600e3) { lastB = it.bid; lastT = t; const b = B(it.bid); out.push(`<li><b>${new Date(t).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}</b> ${it.title ? esc(it.bid === "_q" ? "📖 " + it.title.replace(/ — .*/, "") + " — " + (it.title.split(" — ")[1] || "") : it.title) : esc(b ? b.setTitle || b.title : it.bid) + ` <span class="mut">${esc((b && PL(b, it.p - 1)) || "ص " + toAr(it.p))}</span>`}</li>`); } t += it.d * 1000; }
   return out.length ? `<h4>التالي في ${esc(ch.n)}</h4><ul class="rnext">${out.join("")}</ul>` : "";
 }
 
@@ -247,8 +281,10 @@ const audioCard = (id, x) => { const b = B(id), a = b ? A(b.authorId) : { name: 
   return `<a class="acard2" href="#/audio/${id}"><span class="acov" style="${avHue(id)}"><i>🎧</i><em>${esc((b ? b.setTitle || b.title : x.t || id).split(/\s+/).slice(0, 3).join(" "))}</em></span><b>${esc(b ? b.setTitle || b.title : x.t || id)}</b><small>${esc(a.name)}</small>${x.preview ? '<small class="warn">معاينة للإدارة — غير منشور</small>' : ""}<small class="mut">${ready ? "⏱ " + fmtDur(x.d) : "قيد التجهيز"}${x.rec ? " • 🎙 تسجيل" : x.vn ? " • 🔊 " + esc(x.vn) : ""}</small>${x.of && x.n < x.of ? `<i class="prog" style="--w:${pct}%"></i>` : ""}</a>`; };
 async function vAudio(q, bid) {
   if (bid) return q.rev && Cloud.staff() ? vAudioRev(bid, q) : vAudioBook(bid);
-  if (q.k === "admin") return vAudioAdmin();
-  view(`<div class="cmhero aud"><div><h2>صوتيات المكتبة</h2>${typeof Cloud !== "undefined" && (Cloud.staff() || (Cloud.perms || []).includes("audio_upload") || (Cloud.perms || []).includes("radio")) ? `<a class="btn s" href="#/audio?k=admin">⬆️ ${Cloud.staff() ? "إدارة الصوتيات ورفع الكتب" : "رفع كتاب صوتي"}</a>` : ""}<p>كتب المكتبة مسموعة: استمع في الطريق والبيت، ولو أغلقت الشاشة، مع النص متزامنًا، وعلامات التوقف، وقائمة تشغيل لأكثر من كتاب.</p></div><div class="row"><a class="btn p" href="#/radio">📻 راديو المكتبة</a>${Cloud.staff() ? '<a class="btn" href="#/audio?k=admin">إدارة الصوتيات</a>' : ""}</div></div><div id="audbox"><p class="mut">جارٍ التحميل…</p></div>`);
+  if (q.k === "admin") return vAudioAdmin("audio");
+  if (q.k === "radio-admin") return vAudioAdmin("radio");
+  view(`<div class="cmhero aud"><div><h2>صوتيات المكتبة</h2>${typeof Cloud !== "undefined" && (Cloud.staff() || (Cloud.perms || []).includes("audio_upload") || (Cloud.perms || []).includes("radio")) ? `<a class="btn s" href="#/audio?k=admin">⬆️ ${Cloud.staff() ? "إدارة الصوتيات ورفع الكتب" : (Cloud.perms || []).includes("audio_upload") ? "رفع كتاب صوتي" : "إدارة الراديو"}</a>` : ""}<p>كتب المكتبة مسموعة: استمع في الطريق والبيت، ولو أغلقت الشاشة، مع النص متزامنًا، وعلامات التوقف، وقائمة تشغيل لأكثر من كتاب.</p></div><div class="row"><a class="btn p" href="#/radio">📻 راديو المكتبة</a>${Cloud.staff() ? '<a class="btn" href="#/audio?k=admin">إدارة الصوتيات</a> <a class="btn" href="#/audio?k=radio-admin">إدارة الراديو</a>' : ""}</div></div><div id="audbox"><p class="mut">جارٍ التحميل…</p></div>`);
+  if (typeof Cloud !== "undefined" && Cloud.staff() && !document.getElementById("auadm")) { const ab = document.getElementById("audbox"); if (ab) { ab.insertAdjacentHTML("afterend", `<details class="card" id="auadm"><summary><b>⚙ إدارة الصوتيات</b> <span class="mut">(للإدارة فقط)</span></summary><p><a class="btn s" href="#/audio?k=admin">فتحها في صفحة كاملة</a></p><div id="aadm" class="mut">جارٍ التحميل…</div></details>`); const d = document.getElementById("auadm"); d.addEventListener("toggle", () => { if (d.open && !d.dataset.on) { d.dataset.on = 1; audioAdminBody("audio").catch(e => { document.getElementById("aadm").textContent = "تعذّر: " + (e.message || e); }); } }); } }
   const L = await AUDIO.load(), ids = Object.keys(L).filter(id => B(id)), last = ls.get("ap_last", null), marks = AMarks.all();
   const ready = ids.filter(id => AUDIO.ready(L[id]) || (L[id].rd && L[id].rd.length)), prep = ids.filter(id => !ready.includes(id) || (L[id].of && L[id].n < L[id].of));
   const f = q.c || "", show = ready.filter(id => !f || (f === "rec" ? L[id].rec : (L[id].c || B(id).col) === f));
@@ -296,8 +332,9 @@ document.addEventListener("submit", e => { const f = e.target.closest('[data-for
   saveS(); try { Prefs.push(); } catch (x) { } location.hash = "#/radio/st-my"; route(); }, true);
 document.addEventListener("click", e => { if (!e.target.closest('[data-act="myrdoff"]')) return; S.myradio = Object.assign({}, S.myradio, { on: 0 }); saveS(); try { Prefs.push(); } catch (x) { } location.hash = "#/radio"; route(); });
 async function vRadio(q, cid) {
-  view(`<div class="radio"><div class="rdhead"><h2>📻 راديو المكتبة</h2><p>بث متواصل من كتب المكتبة المسموعة، يسمعه كل المستمعين في اللحظة نفسها كالإذاعة. يعمل في خلفية جهازك ولو أغلقت الشاشة.</p></div><div id="rdbox"><p class="mut">جارٍ ضبط الموجات…</p></div></div>`);
+  view(`${pgHead("radio")}<div class="radio"><div class="rdhead"><h2>📻 راديو المكتبة</h2><p>بث متواصل من كتب المكتبة المسموعة، يسمعه كل المستمعين في اللحظة نفسها كالإذاعة. يعمل في خلفية جهازك ولو أغلقت الشاشة.</p></div><div id="rdbox"><p class="mut">جارٍ ضبط الموجات…</p></div></div>`);
   const ch = await radioChannels(), box = $("#rdbox"); if (!box) return;
+  if (typeof Cloud !== "undefined" && (Cloud.staff() || (Cloud.perms || []).includes("radio")) && !document.getElementById("rdadm")) { const full = Cloud.staff(); box.insertAdjacentHTML("afterend", `<details class="card" id="rdadm"><summary><b>⚙ إدارة الراديو</b> <span class="mut">(للإدارة فقط)</span></summary><p><a class="btn s" href="#/audio?k=radio-admin">فتحها في صفحة كاملة</a></p>${full ? '<div id="aadm" class="mut">جارٍ التحميل…</div>' : '<div id="rstf" class="mut">جارٍ التحميل…</div>'}</details>`); const d = document.getElementById("rdadm"); if (full) d.addEventListener("toggle", () => { if (d.open && !d.dataset.on) { d.dataset.on = 1; audioAdminBody("radio").catch(e => { document.getElementById("aadm").textContent = "تعذّر: " + (e.message || e); }); } }); }
   const sched = (await RSTATION.todayHtml().catch(() => "")) + await radioScheduleHtml() + radioGridHtml();
   if (!ch.length) { box.innerHTML = AUDIO_SOON + sched; return; }
   const sel = ch.find(c => c.id === (cid || q.c)) || ch[0], live = AP.mode === "radio" && AP.ch && AP.ch.id === sel.id;
@@ -362,7 +399,7 @@ const ARev = {
     if (!ps.length) return toast("لا ملاحظات لإعادة تسجيلها");
     if (!GH.on) throw new Error("فعّل الإدارة المباشرة أولًا.");
     if (!confirm(`إعادة تسجيل ${toAr(ps.length)} صفحة: ${ps.map(toAr).join("، ")}.\nصحّح نص هذه الصفحات أو تشكيلها أولًا من «📖»، وإلا أعيد تسجيلها بالخطأ نفسه. متابعة؟`)) return;
-    await GH.editJSON("data/audio/_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(i => i.id !== bid || i.rec); o.items.push({ id: bid, voice: x.v || "ar-SA-HamedNeural", pages: ps }); return o; }, "صوتيات: إعادة تسجيل صفحات من «" + ((B(bid) || {}).title || bid) + "»");
+    await GH.editJSON("data/audio/_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(i => i.id !== bid || i.rec); o.items.push({ id: bid, voice: x.v || AS.voice || "gemini:Charon", pages: ps }); return o; }, "صوتيات: إعادة تسجيل صفحات من «" + ((B(bid) || {}).title || bid) + "»");
     await this.save(bid).catch(() => { });
     toast("أضيفت الصفحات إلى طابور التحويل؛ تُسجَّل عند تشغيل التحويل الصوتي، ثم تظهر هنا «أعيد تسجيلها» لتسمعها من جديد");
   },
@@ -402,14 +439,22 @@ async function vAudioRev(bid, q) {
 }
 
 /* ---------- إدارة الصوتيات (للمشرفين) ---------- */
-async function vAudioAdmin() {
-  if (!Cloud.staff() && !GH.token && (Cloud.perms || []).includes("radio") && !(Cloud.perms || []).includes("audio_upload")) return view(`<h2>إذاعة المكتبة</h2><div class="card"><div id="rstf" class="mut">جارٍ التحميل…</div></div>`);
+async function vAudioAdmin(mode) {
+  mode = mode === "radio" ? "radio" : "audio";
+  const radioOnly = !Cloud.staff() && !GH.token && (Cloud.perms || []).includes("radio") && !(Cloud.perms || []).includes("audio_upload");
+  if (radioOnly && mode === "audio") { location.hash = "#/audio?k=radio-admin"; return; }
+  if (radioOnly) return view(`<p><a href="#/radio">← راديو المكتبة</a></p><h2>إدارة الراديو</h2><div class="card"><div id="rstf" class="mut">جارٍ التحميل…</div></div>`);
+  if (mode === "radio" && !Cloud.staff() && !GH.on) return view('<p class="note">إدارة الراديو للمشرفين ومن فوّضه المدير بصلاحية الراديو.</p>');
   const upOnly = !Cloud.staff() && !GH.token && (Cloud.perms || []).includes("audio_upload");  // عضو فوّضه المدير برفع الكتب الصوتية فقط
   if (!Cloud.staff() && !GH.on) return view('<p class="note">للمشرفين ومن فوّضه المدير برفع الكتب الصوتية.</p>');
   if (upOnly) { const bk = lib.books.filter(b => kindOf(b) === "book" && !b.demo).sort((x, y) => (x.setTitle || x.title).localeCompare(y.setTitle || y.title, "ar"));
     return view(`<h2>رفع الكتب الصوتية</h2><p class="mut">فوّضك المدير برفع التسجيلات الصوتية للكتب. يُنقل التسجيل إلى قسم الصوتيات ويظهر في صفحة الكتاب المسموع بعد مراجعة الإدارة.</p>
     <div class="card"><form data-form="audrec"><label>الكتاب</label><select name="b" required>${bk.map(b => `<option value="${b.id}">${esc(b.setTitle || b.title)}</option>`).join("")}</select><label>عنوان التسجيل</label><input name="t" maxlength="120" placeholder="مثال: الشريط الأول — المقدمة" required><label>يبدأ من صفحة</label><input name="p" type="number" min="1" value="1"><label>الملف (mp3 أو m4a حتى ٥٠ ميجابايت)</label><input name="f" type="file" accept="audio/*" required><button class="btn p" style="margin-top:8px">رفع التسجيل</button> <span id="audrs" class="mut"></span></form></div>`); }
-  view('<h2>إدارة الصوتيات والراديو</h2><div id="aadm" class="mut">جارٍ التحميل…</div>');
+  view(mode === "radio" ? '<p><a href="#/radio">← راديو المكتبة</a> • <a href="#/audio?k=admin">إدارة الصوتيات</a></p><h2>إدارة الراديو</h2><div id="aadm" class="mut">جارٍ التحميل…</div>' : '<p><a href="#/audio">← صوتيات المكتبة</a> • <a href="#/audio?k=radio-admin">إدارة الراديو</a></p><h2>إدارة الصوتيات</h2><div id="aadm" class="mut">جارٍ التحميل…</div>');
+  return audioAdminBody(mode);
+}
+/* مكوّن إدارة واحد مشترك: صفحة الإدارة وقسم الصوتيات وقسم الراديو والإدارة العامة كلها تستدعيه (يحتاج وجود #aadm) */
+async function audioAdminBody(mode) {
   const L = await AUDIO.load(true); await ARev.loadRemote(true); await radioBooks(true); let Q = { items: [] }; try { const r = await fetch(RAW("data/audio/_queue.json") + "?t=" + Date.now()); if (r.ok) Q = await r.json(); } catch (e) { }
   let RC = { list: [] }; try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_channels").maybeSingle(); if (data && data.value) RC = data.value; } catch (e) { }
   const books = lib.books.filter(b => kindOf(b) === "book" && !b.demo).sort((x, y) => (x.col === y.col ? 0 : x.col === "dawah" ? -1 : 1) || (x.n || 0) - (y.n || 0));
@@ -417,11 +462,13 @@ async function vAudioAdmin() {
   let VV = { gemini: [], edge: [] }; try { const r = await fetch(RAW("data/audio/_voices.json") + "?t=" + Math.floor(Date.now() / 600e3)); if (r.ok) VV = await r.json(); } catch (e) { }
   let AS = {}; try { const r = await fetch(RAW("data/audio/_settings.json") + "?t=" + Date.now()); if (r.ok) AS = await r.json(); } catch (e) { }
   let LEX = []; try { const r = await fetch(RAW("data/audio/_lexicon.json") + "?t=" + Date.now()); if (r.ok) LEX = (await r.json()).words || []; } catch (e) { }
+  // قائمة الأصوات الموحدة خلف المفتاح s.voicelist="studio" (استوديو المدير فقط): المعتمد فقط، مع وسم الفئة وعبارة الحصة الصادقة
+  let VOXN = ""; try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.voicelist === "studio") { const r = await fetch("data/voices.json"); if (r.ok) { const j = await r.json(); VV = { gemini: j.voices.filter(x => x.st === "ok").map(x => [x.n, x.cat + " — " + x.d]), edge: [] }; VOXN = j.note || ""; } } } catch (e) { }
   const defV = AS.voice || "gemini:Charon";
-  const vOpts = sel => `<optgroup label="أصوات Gemini الأحدث (طبيعية)">${VV.gemini.map(([n, d]) => `<option value="gemini:${n}"${sel === "gemini:" + n ? " selected" : ""}>${n} — ${esc(d)}</option>`).join("")}</optgroup><optgroup label="أصوات Microsoft (مجانية دائمًا)">${VV.edge.map(([n, d]) => `<option value="${n}"${sel === n ? " selected" : ""}>${esc(d)}</option>`).join("")}</optgroup>` + (typeof ELV !== "undefined" ? ELV.optgroup(AS, sel) : "");
-  const voices = VV.gemini.map(v => ["gemini:" + v[0], v[0] + " — " + v[1]]).concat(VV.edge.map(v => [v[0], v[1]]));
+  const vOpts = sel => `<optgroup label="أصوات Gemini الأحدث (طبيعية)">${VV.gemini.map(([n, d]) => `<option value="gemini:${n}"${sel === "gemini:" + n ? " selected" : ""}>${n} — ${esc(d)}</option>`).join("")}</optgroup>` + (typeof ELV !== "undefined" ? ELV.optgroup(AS, sel) : "");
+  const voices = VV.gemini.map(v => ["gemini:" + v[0], v[0] + " — " + v[1]]);  // الأصوات المعتمدة فقط؛ أصوات Edge أُزيلت (قرار المستخدم ٣ ديسمبر ٢٠٢٦)
   $("#aadm").className = ""; $("#aadm").innerHTML = `<div class="card"><h3>الصوت الافتراضي للتحويل التلقائي</h3><p class="mut">يُسجَّل به كل كتاب جديد يدخل التحويل التلقائي، والكتاب الذي بدأ بصوت يكمل به. استمع إلى العينة قبل الاختيار. إذا نفدت حصة مفاتيح Gemini في يوم أكمل التحويل بصوت «حامد» المجاني.</p>
-  <form data-form="audset" class="row"><select name="v" id="audd">${vOpts(defV)}</select><button type="button" class="btn s" data-act="vsample" data-for="audd">▶ عينة</button><button class="btn p">حفظ</button> <span id="audss" class="mut"></span></form></div>
+  <form data-form="audset" class="row"><select name="v" id="audd">${vOpts(defV)}</select>${VOXN?`<span class="mut">${esc(VOXN)}</span>`:""}<button type="button" class="btn s" data-act="vsample" data-for="audd">▶ عينة</button><button class="btn p">حفظ</button> <span id="audss" class="mut"></span></form></div>
   <div class="card"><h3>تحويل كتاب إلى صوت (مجانًا)</h3><p class="note">▶ التحويل إلى صوت يعمل تلقائيًا مرتين يوميًا: كتب مكتبة الدعوة أولًا (الأقصر فالأطول)، ثم كتب المكتبة العامة المختارة للبث، بالنص المشكول المدقق متى توفر، وتُعاد الصفحة إذا تغيّر نصها أو تشكيلها. الطلبات هنا تُقدَّم على التلقائي.</p><p class="mut">يُحوَّل الكتاب صفحةً صفحة بأصوات عصبية عربية، وتُحفظ الملفات في إصدارات المستودع على GitHub دون تكلفة، ويظهر الكتاب في «صوتيات المكتبة» و«الراديو» تباعًا. الصفحات التي يتغير نصها بعد التدقيق يُعاد تسجيلها تلقائيًا كل ليلة.</p>
   <form data-form="audq"><label>الكتاب</label><select name="b">${opt}</select><label>أو رابط مقال أو كتاب أو معرّفه (من أي قسم)</label><input name="aid" dir="ltr" placeholder="sv10073 أو رابط صفحته في الموقع"><p class="mut">يُدقَّق النص على صوره إن كان مصورًا، ثم يُشكَّل، ثم يبدأ التسجيل تلقائيًّا.</p><label>الصوت</label><div class="row"><select name="v" id="audv">${vOpts(defV)}</select><button type="button" class="btn s" data-act="vsample" data-for="audv">▶ عينة</button></div><label class="chk"><input type="checkbox" name="fz" value="1"> إعادة تسجيل الكتاب كاملًا بهذا الصوت (إن كان مسجلًا من قبل)</label><label>السرعة</label><select name="r"><option value="-10%">أبطأ قليلًا</option><option value="-5%" selected>معتدلة</option><option value="+0%">عادية</option><option value="+10%">أسرع</option></select><button class="btn p" style="margin-top:8px">أضف إلى طابور التحويل</button> <span id="audqs" class="mut"></span></form></div>
   <div class="card"><h3>تحسين جودة القراءة الصوتية</h3><ol class="mut"><li><b>النص المشكول المدقق أولًا:</b> يقرأ التحويل نص «التشكيل» متى طابق الصفحة؛ فاطلب تشكيل الكتاب من «الإدارة ← التشكيل» قبل تسجيله، أو أعد تسجيله بعده.</li><li><b>صحّح نص الصفحة</b> من القارئ («تعديل النص») ثم أعد تسجيل صفحاتها من «استمع وراجع» (تُعاد الصفحة التي تغيّر نصها آليًا).</li><li><b>قاموس النطق</b> أدناه: لكل كلمة يخطئ الصوت في نطقها اكتب صورتها المشكولة أو المنطوقة (مثل: «ابن تيمية = ابنُ تَيْمِيَّة»، «ت = توفي»، «ه = هجرية»). يطبَّق على كل التسجيلات القادمة.</li><li><b>الصوت والسرعة:</b> أصوات Gemini أوضح في الفصحى من أصوات Microsoft، والسرعة «معتدلة» أنسب للكتب العلمية. جرّب العينة قبل الاختيار.</li><li><b>الحذف وإعادة التسجيل</b> من قائمة الكتب المسموعة: «♻ حذف وإعادة التسجيل» لكتاب سُجّل قبل تصحيح نصه أو تشكيله، و«🗑 حذف» لإزالته واستبعاده من التحويل التلقائي.</li></ol>
@@ -433,26 +480,29 @@ async function vAudioAdmin() {
   <form data-form="audrec"><label>الكتاب</label><select name="b" required>${opt}</select><label>عنوان التسجيل</label><input name="t" maxlength="120" placeholder="مثال: شرح الباب الأول" required><label>يبدأ من صفحة</label><input name="p" type="number" min="1" value="1"><label>الملف</label><input name="f" type="file" accept="audio/*" required><button class="btn p" style="margin-top:8px">رفع التسجيل</button> <span id="audrs" class="mut"></span></form></div>
   <div class="card"><h3>طابور التحويل</h3>${(Q.items || []).length ? `<ol>${Q.items.map(it => `<li>${esc((B(it.id) || {}).title || it.id)} ${it.rec ? "— 🎙 " + esc(it.rec.t || "") : "— " + esc(it.voice || "")}${it.err ? ` <span class="warn">(تعثّر ${toAr(it.err)})</span>` : ""}</li>`).join("")}</ol>` : '<p class="mut">الطابور فارغ.</p>'}
   <h4>الكتب المسموعة</h4><p class="mut">استمع إلى الكتاب كاملًا من «🎧 استمع وراجع» قبل اعتماده: يُعلَّم كل مقطع مسموعًا عند سماعه إلى آخره، وتُسجَّل ملاحظات أخطاء النطق والتشكيل لتصحيحها وإعادة تسجيلها. لا يظهر الكتاب للأعضاء ولا يدخل الراديو إلا بعد الاعتماد.</p>${Object.entries(L).map(([id, x]) => `<div class="bk"><b>${esc((B(id) || {}).title || x.t || id)}</b> ${x.ok ? '<em class="tag">منشور للأعضاء</em>' : '<em class="tag">غير منشور</em>'} <a class="btn s${x.ok ? "" : " p"}" href="#/audio/${id}?rev=1">🎧 استمع وراجع</a> <button class="btn s" data-act="apok" data-id="${id}" data-on="${x.ok ? 0 : 1}">${x.ok ? "إلغاء النشر" : "اعتماد ونشر للأعضاء"}</button> <button class="btn s${RADIOB && RADIOB.has(id) ? " p" : ""}" data-act="apradio" data-id="${id}" data-on="${RADIOB && RADIOB.has(id) ? 0 : 1}">${RADIOB && RADIOB.has(id) ? "📻 في الإذاعة — إخراجه" : "📻 إدخاله الإذاعة"}</button> <button class="btn s" data-act="apredo" data-id="${id}" title="يحذف التسجيل كله ثم يعيد تسجيله بالصوت الافتراضي وقاموس النطق">♻ حذف وإعادة التسجيل</button> <button class="btn s" data-act="apdel" data-id="${id}" title="يحذف التسجيل ويستبعد الكتاب من التحويل التلقائي">🗑 حذف</button><span>${(() => { const st = ARev.stat(id, x); return st.N ? `<b class="${st.heard >= st.N && !st.notes ? "" : "warn"}">مراجعة السماع: ${toAr(st.heard)} من ${toAr(st.N)}${st.notes ? " • " + toAr(st.notes) + " ملاحظة" : ""}${st.by ? " (" + esc(st.by) + ")" : ""}</b> • ` : ""; })()}${toAr(x.n)} من ${toAr(x.of || 0)} صفحة • ${fmtDur(x.d)}${x.vn ? " • " + esc(x.vn) : ""}${x.rec ? " • " + toAr(x.rec) + " تسجيل" : ""} • آخر تحديث ${esc(x.upd || "")}</span></div>`).join("") || '<p class="mut">لا كتب مسموعة بعد.</p>'}</div>
-  <div class="card" id="rstcard"><h3>📻 إذاعة المكتبة: ترتيب المواد وجدول البث</h3><p class="mut">الكتب الصوتية بالترتيب، تتخللها ختمة قرآنية في مواعيد ثابتة يوميًّا وبمدة واحدة (تكتمل الختمة ثم تبدأ أخرى بالقارئ التالي)، والأذان بتوقيت القاهرة، وفواصل «والآن مع كتاب…» تُسجَّل آليًّا عند الحفظ.</p><div id="rstf" class="mut">جارٍ التحميل…</div></div>
-  <div class="card"><h3>قنوات الراديو</h3><p class="mut">القنوات التلقائية: «مختارات المكتبة» و«إذاعة الدعوة السلفية» و«إذاعة التراث». وأنشئ قنوات خاصة من الكتب المسموعة:</p>
+  <div class="card" id="rstcard" data-aa="radio"><h3>📻 إذاعة المكتبة: ترتيب المواد وجدول البث</h3><p class="mut">الكتب الصوتية بالترتيب، تتخللها ختمة قرآنية في مواعيد ثابتة يوميًّا وبمدة واحدة (تكتمل الختمة ثم تبدأ أخرى بالقارئ التالي)، والأذان بتوقيت القاهرة، وفواصل «والآن مع كتاب…» تُسجَّل آليًّا عند الحفظ.</p><div id="rstf" class="mut">جارٍ التحميل…</div></div>
+  <div class="card" data-aa="radio"><h3>قنوات الراديو</h3><p class="mut">القنوات التلقائية: «مختارات المكتبة» و«إذاعة الدعوة السلفية» و«إذاعة التراث». وأنشئ قنوات خاصة من الكتب المسموعة:</p>
   ${(RC.list || []).map((c, k) => `<div class="bk"><b>${esc(c.n)}</b><span>${toAr((c.books || []).length)} كتاب${c.mix ? " • مختارات متنوعة" : " • كتب كاملة"}</span><button class="btn s" data-act="rcdel" data-k="${k}">حذف القناة</button></div>`).join("")}
   <form data-form="rcadd"><label>اسم القناة</label><input name="n" maxlength="60" required placeholder="مثال: إذاعة العقيدة"><label>وصف قصير</label><input name="d" maxlength="120"><label>الكتب</label><div class="ckl">${Object.keys(L).filter(id => AUDIO.ready(L[id]) && L[id].ok && B(id)).map(id => `<label class="chk"><input type="checkbox" name="bk" value="${id}"> ${esc(B(id).setTitle || B(id).title)}</label>`).join("") || '<p class="mut">تظهر الكتب هنا بعد اكتمال صوتياتها واعتمادها.</p>'}</div><label class="chk"><input type="checkbox" name="mix"> مختارات متنوعة (مقاطع قصيرة) بدل الكتب كاملة</label><button class="btn p" style="margin-top:8px">إنشاء القناة</button></form></div>`;
   if (typeof ELV !== "undefined") ELV.card($("#aadm"), AS, books);
+  if (typeof WEL !== "undefined") WEL.card($("#aadm"));
   window.__RC = RC;
   let RP = { list: [] }; try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_programs").maybeSingle(); if (data && data.value) RP = data.value; } catch (e) { }
   window.__RP = RP;
   let RA = {}; try { const { data } = await Auth.sb.from("app_settings").select("value").eq("key", "radio_auto").maybeSingle(); RA = (data && data.value) || {}; } catch (e) { }
   window.__RA = RA;
-  $("#aadm").insertAdjacentHTML("beforeend", `<div class="card"><h3>📻 البث المتواصل ٢٤ ساعة</h3><p class="mut">شبكة يومية تتجدد آليًا: لكل ساعة موضوع (الأذكار فجرًا، العقيدة صباحًا، الفقه ظهرًا، السيرة عصرًا، القرآن والحديث مساءً)، ويتقدم كل كتاب يومًا بعد يوم. مكتبة الدعوة أولًا، وتُكمَّل من كتب المكتبة العامة التي تختارها هنا.</p>
+  $("#aadm").insertAdjacentHTML("beforeend", `<div class="card" data-aa="radio"><h3>📻 البث المتواصل ٢٤ ساعة</h3><p class="mut">شبكة يومية تتجدد آليًا: لكل ساعة موضوع (الأذكار فجرًا، العقيدة صباحًا، الفقه ظهرًا، السيرة عصرًا، القرآن والحديث مساءً)، ويتقدم كل كتاب يومًا بعد يوم. مكتبة الدعوة أولًا، وتُكمَّل من كتب المكتبة العامة التي تختارها هنا.</p>
    <form data-form="raauto"><label>نصيب مكتبة الدعوة من الساعات</label><select name="share">${[[1, "كل الساعات"], [0.85, "٨٥٪"], [0.75, "٧٥٪ (مقترح)"], [0.6, "٦٠٪"]].map(([v, l]) => `<option value="${v}"${(RA.dawahShare ?? 0.75) == v ? " selected" : ""}>${l}</option>`).join("")}</select>
    <label>كتب المكتبة العامة المسموعة في البث</label><div class="ckl">${lib.books.filter(b => b.col === "turath" && b.type !== "article" && !b.vf && !b.hidden && (b.n || 0) <= 600).sort((x, y) => (x.n || 0) - (y.n || 0)).map(b => `<label class="inl"><input type="checkbox" name="rt" value="${b.id}"${(RA.turath || []).includes(b.id) ? " checked" : ""}> ${esc(b.title)}${L[b.id] && AUDIO.ready(L[b.id]) ? " 🔊" : ""}</label>`).join("")}</div><p class="mut">المختار يُحوَّل إلى صوت تلقائيًا بعد كتب الدعوة، ويدخل البث متى اكتمل (🔊 = مسموع).</p><div></div>
    <button class="btn p">حفظ</button></form></div>`);
-  $("#aadm").insertAdjacentHTML("beforeend", `<div class="card"><h3>📅 البرامج الإذاعية بمواعيد ثابتة</h3><p class="mut">برنامج يُبث في موعده (بتوقيت القاهرة) في الأيام المحددة، ويظهر قناةً «على الهواء» في مقدمة الراديو، وفي جدول البرامج اليومي. مواده من الكتب المسموعة المعتمدة.</p>
+  $("#aadm").insertAdjacentHTML("beforeend", `<div class="card" data-aa="radio"><h3>📅 البرامج الإذاعية بمواعيد ثابتة</h3><p class="mut">برنامج يُبث في موعده (بتوقيت القاهرة) في الأيام المحددة، ويظهر قناةً «على الهواء» في مقدمة الراديو، وفي جدول البرامج اليومي. مواده من الكتب المسموعة المعتمدة.</p>
    ${(RP.list || []).map((p, k) => `<div class="bk"><b>${esc(p.at)} — ${esc(p.n)}</b><span>${(p.days || []).length ? p.days.map(d => RDAYS[d]).join("، ") : "يوميًا"} • ${toAr(+p.dur || 60)} دقيقة • ${toAr((p.books || []).length)} كتاب</span><button class="btn s" data-act="rpdel" data-k="${k}">حذف</button></div>`).join("") || '<p class="mut">لا برامج بعد.</p>'}
    <form data-form="rpadd"><div class="row"><div><label>اسم البرنامج</label><input name="n" maxlength="60" required placeholder="مثال: مجلس العقيدة"></div><div><label>الموعد</label><input name="at" type="time" required value="20:00"></div><div><label>المدة (دقيقة)</label><input name="dur" type="number" min="10" max="600" value="60"></div></div>
    <label>وصف</label><input name="d" maxlength="120"><label>الأيام (اتركها كلها فارغة ليوميًا)</label><div>${RDAYS.map((d, i) => `<label class="inl"><input type="checkbox" name="day" value="${i}"> ${d}</label>`).join("")}</div>
    <label>الكتب</label><div class="ckl">${Object.keys(L).filter(id => AUDIO.ready(L[id]) && L[id].ok && B(id)).map(id => `<label class="inl"><input type="checkbox" name="pb" value="${id}"> ${esc(B(id).setTitle || B(id).title)}</label>`).join("") || '<span class="mut">لا كتب مسموعة معتمدة بعد.</span>'}</div>
    <button class="btn p">إضافة البرنامج</button></form></div>`);
+  // فصل الإدارتين: الصوتيات في صفحتها، والراديو في صفحته (وتظهر أيضًا داخل قسم الراديو للإدارة)
+  if (mode === "radio") $("#aadm").querySelectorAll(":scope > .card:not([data-aa])").forEach(el => el.remove()); else $("#aadm").querySelectorAll(':scope > [data-aa="radio"]').forEach(el => el.remove());
 }
 
 /* ---------- الأحداث ---------- */
@@ -477,7 +527,7 @@ document.addEventListener("click", async e => {
       await GH.editJSON("data/audio/_queue.json", o => { o = o || { items: [] }; o.items = (o.items || []).filter(i => i.id !== id || i.rec); o.items.unshift({ id, del: 1, redo: redo ? 1 : 0 }); return o; }, (redo ? "صوتيات: حذف وإعادة تسجيل «" : "صوتيات: حذف «") + t + "»");
       toast(redo ? "طُلب الحذف وإعادة التسجيل؛ يُنفَّذ في الجولة القادمة." : "طُلب الحذف؛ يُنفَّذ في الجولة القادمة."); return;
     }
-    if (a === "applay") { await AP.playBook(el.dataset.id, +el.dataset.p || 1, +el.dataset.t || 0); }
+    if (a === "applay") { await AP.playBook(el.dataset.id, +el.dataset.p || 1, +el.dataset.t || 0); try { if (typeof closeSheet === "function") closeSheet(); } catch (x) { } }
     else if (a === "aprec") AP.playRec(el.dataset.id, +el.dataset.k);
     else if (a === "aptoggle") AP.toggle();
     else if (a === "apnext") AP.next(); else if (a === "apprev") AP.prev();
@@ -485,6 +535,7 @@ document.addEventListener("click", async e => {
     else if (a === "apclose") AP.stop();
     else if (a === "apfull") AP.openFull(); else if (a === "apfullx") AP.closeFull();
     else if (a === "apmark") { const it = AP.cur(); if (!it) return; const note = prompt("ملاحظة على العلامة (اختياري):", "") || ""; AMarks.add({ bid: it.bid, p: it.p, t: Math.floor(AP.audio().currentTime), note, at: Date.now() }); toast("حُفظت علامة التوقف في «صوتيات المكتبة»"); }
+    else if (a === "apshare") { const it = AP.cur(); if (!it) return; const t = Math.floor(AP.audio().currentTime || 0); const u = siteLink(`#/book/${it.bid}/${it.p}?t=${t}`), b2 = B(it.bid), ttl = `${b2 ? b2.setTitle || b2.title : it.bid} — ${(b2 && PL(b2, it.p - 1)) || "صفحة " + toAr(it.p)} عند ${fmtT(t)}`; try { if (navigator.share) await navigator.share({ title: ttl, url: u }); else { await navigator.clipboard.writeText(u); toast("نُسخ رابط الموضع (الصفحة والثانية)"); } } catch (x) { } }
     else if (a === "apmarkx") { AMarks.del(+el.dataset.i); route(); }
     else if (a === "aplineup") { const id = el.dataset.id, l = AP.lineup; const k = l.indexOf(id); if (k >= 0) l.splice(k, 1); else l.push(id); ls.set("ap_lineup", l); el.textContent = k >= 0 ? "+ إلى قائمة التشغيل" : "✓ في قائمة التشغيل"; toast(k >= 0 ? "أُزيل من قائمة التشغيل" : "أضيف إلى قائمة التشغيل؛ يُسمع بعد ما قبله"); }
     else if (a === "aplineupx") { AP.lineup.splice(+el.dataset.k, 1); ls.set("ap_lineup", AP.lineup); route(); }
@@ -673,7 +724,7 @@ async function rstEditor() {
   const chk = (nm, v, on, l) => `<label class="chk inl"><input type="checkbox" name="${nm}" value="${esc(v)}"${on ? " checked" : ""}> ${esc(l)}</label>`;
   const ready = Object.keys(L).filter(id => AUDIO.ready(L[id]) && B(id)), ord = id => { const i = (C.items || []).findIndex(x => x.book === id); return i < 0 ? "" : i + 1; };
   const REC = [["Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"], ["Husary_128kbps", "محمود خليل الحصري"], ["mahmoud_ali_al_banna_32kbps", "محمود علي البنا"], ["Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد"], ["Alafasy_128kbps", "مشاري العفاسي"]], Q = C.quran || {};
-  box.className = ""; box.innerHTML = `<form id="rstform"><div class="row"><label>القناة</label><select id="rsch">${c.channels.map((x, i) => `<option value="${i}"${i === K ? " selected" : ""}>${x.kind === "quran" ? "📖" : "📻"} ${esc(x.n || x.id)}${x.st === "draft" ? " — مسودة" : ""}</option>`).join("")}<option value="${c.channels.length}"${isNew ? " selected" : ""}>➕ قناة جديدة</option></select>${!isNew && K > 0 ? ` <button type="button" class="btn s" id="rsdel">حذف القناة</button>` : ""}</div>
+  box.className = ""; box.innerHTML = `<div id="rsimple"></div><details class="card" id="rsadv"><summary><b>⚙ متقدم: كل خيارات القناة والتلاوة والأذان</b></summary><form id="rstform"><div class="row"><label>القناة</label><select id="rsch">${c.channels.map((x, i) => `<option value="${i}"${i === K ? " selected" : ""}>${x.kind === "quran" ? "📖" : "📻"} ${esc(x.n || x.id)}${x.st === "draft" ? " — مسودة" : ""}</option>`).join("")}<option value="${c.channels.length}"${isNew ? " selected" : ""}>➕ قناة جديدة</option></select>${!isNew && K > 0 ? ` <button type="button" class="btn s" id="rsdel">حذف القناة</button>` : ""}</div>
     <p class="mut">قنوات تبث على مدار اليوم بمواعيد التلاوة والأذان نفسها: إذاعة عامة، أو مخصصة لشيخ أو مشايخ مختارين، أو لقسم من الأقسام، أو للمقالات، أو لمجموع من ذلك.</p>
     <div class="row"><div><label>نمط القناة</label><select name="kind">${RKINDS.map(([k, n]) => `<option value="${k}"${(C.kind || (K === 0 && !isNew ? "mix" : "custom")) === k ? " selected" : ""}>${n}</option>`).join("")}</select></div>
     <div><label>الحالة</label><select name="st"><option value="draft"${C.st === "draft" || isNew ? " selected" : ""}>مسودة: تراها الإدارة وحدها للتجربة</option><option value="live"${C.st !== "draft" && !isNew ? " selected" : ""}>معتمدة: تظهر للأعضاء في الراديو</option></select></div></div>
@@ -691,7 +742,8 @@ async function rstEditor() {
     <label>بداية الختمة الأولى</label><input name="ep" type="date" value="${esc(Q.epoch || MKT.day())}">
     <h4>الأذان</h4><label>رابط ملف صوت الأذان (اختياري؛ وإلا يُذاع الإعلان وحده)</label><input name="au" dir="ltr" value="${esc((C.adhan || {}).url || "")}">
     <label>فاصل «ونتابع» كل (مقطعًا)</label><input name="ne" type="number" min="0" max="100" value="${+C.nextEvery || 12}">
-    <p><button class="btn p">حفظ جدول الإذاعة</button> <span id="rsts" class="mut"></span></p></form>`;
+    <p><button class="btn p">حفظ جدول الإذاعة</button> <span id="rsts" class="mut"></span></p></form></details>`;
+  if (!isNew && C.kind !== "quran") rstSimple(document.getElementById("rsimple"), c, C, K).catch(e => console.warn(e));
   document.getElementById("rstform").onsubmit = async e => { e.preventDefault(); const f = e.target, st = document.getElementById("rsts");
     const items = [...f.querySelectorAll("[data-bk]")].filter(x => +x.value > 0).sort((a, b) => a.value - b.value).map(x => ({ book: x.dataset.bk, by: (A((B(x.dataset.bk) || {}).authorId) || {}).name || "" }));
     const vals = nm => [...f.querySelectorAll(`input[name="${nm}"]:checked`)].map(x => x.value);
@@ -710,5 +762,29 @@ async function rstEditor() {
   fm.kind.onchange = kindUI; kindUI();
   const del = document.getElementById("rsdel"); if (del) del.onclick = async () => { if (!confirm("حذف القناة «" + (C.n || "") + "»؟ (لا يُحذف شيء من الصوتيات)")) return; c.channels.splice(K, 1);
     try { await GH.editJSON("data/radio.json", () => c, "إذاعة المكتبة: حذف قناة «" + C.n + "»"); box.dataset.k = 0; rstEditor(); } catch (x) { alert(x.message || x); } };
+}
+
+/* المحرر المبسّط للإذاعة (قرار المالك 62468671): ما يُبثّ فعلًا بالترتيب، تشغيل/إيقاف لكل كتاب، ترتيب بالسحب أو بالأسهم، وجدول اليوم. لا حذف. */
+async function rstSimple(box, c, C, K) {
+  if (!box) return; const L = await AUDIO.load(), RB = await radioBooks(true), Lf = Object.fromEntries(Object.entries(L).filter(([id]) => RB.has(id))), rows = [], seen = new Set();
+  const topic = id => { const b = B(id) || {}; return (T(b.topicId) || {}).name || "بلا قسم"; };
+  (C.items || []).forEach(x => { if (x.book && L[x.book] && B(x.book)) { seen.add(x.book); rows.push({ id: x.book, on: !x.off && RB.has(x.book) && AUDIO.ready(L[x.book]) }); } });
+  RSTATION.items(C, Lf).forEach(x => { if (!seen.has(x.book)) { seen.add(x.book); rows.push({ id: x.book, on: true, auto: 1 }); } });
+  Object.keys(L).forEach(id => { if (!seen.has(id) && B(id) && AUDIO.ready(L[id]) && !L[id].preview) { seen.add(id); rows.push({ id, on: false, out: 1 }); } });
+  const bad = Object.keys(L).filter(id => !seen.has(id) && B(id));
+  const mins = id => Math.round((L[id].d || 0) / 60), why = id => { const x = L[id]; return x.preview ? "تجريبي" : !AUDIO.ready(x) ? "لم يُعتمد" : "غير مكتمل " + toAr(x.n || 0) + "/" + toAr(x.of || 0); };
+  const draw = () => { const tot = rows.filter(r => r.on).reduce((s, r) => s + mins(r.id), 0);
+    box.innerHTML = `<div class="card"><h3>📻 ما يُبثّ الآن على «${esc(C.n || "إذاعة المكتبة")}»</h3><p class="mut">رتّب الكتب بالسحب (أو الأسهم)، وأوقف ما لا تريد بثه. الترتيب هنا هو ترتيب البث، تتخلله الختمة والأذان في مواعيدهما. المجموع المبثوث: ${toAr(Math.floor(tot / 60))} ساعة و${toAr(tot % 60)} دقيقة.</p>
+    <ol class="rsl">${rows.map((r, i) => `<li draggable="true" data-i="${i}" class="${r.on ? "" : "off"}"><span class="gr" aria-hidden="true">⠿</span><label class="chk"><input type="checkbox" data-t="${i}"${r.on ? " checked" : ""}> <b>${esc(B(r.id).setTitle || B(r.id).title)}</b></label><small class="mut">${esc(topic(r.id))} • ${toAr(mins(r.id))} د${r.auto ? " • تلقائي" : ""}${!r.on ? " • خارج البث" : ""}</small><span class="rsb"><button type="button" class="btn s" data-u="${i}" aria-label="أعلى">▲</button><button type="button" class="btn s" data-d="${i}" aria-label="أسفل">▼</button></span></li>`).join("") || '<p class="mut">لا كتب جاهزة للبث.</p>'}</ol>
+    ${bad.length ? `<details><summary class="mut">كتب صوتية خارج البث (${toAr(bad.length)}) وسببها</summary><ul>${bad.map(id => `<li>${esc(B(id).setTitle || B(id).title)} <small class="mut">— ${esc(why(id))}</small></li>`).join("")}</ul></details>` : ""}
+    <p><button type="button" class="btn p" id="rsisave">حفظ الترتيب</button> <span id="rsist" class="mut"></span></p></div>`;
+    const mv = (i, j) => { if (j < 0 || j >= rows.length) return; rows.splice(j, 0, rows.splice(i, 1)[0]); draw(); };
+    box.querySelectorAll("[data-u]").forEach(b => b.onclick = () => mv(+b.dataset.u, +b.dataset.u - 1)); box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => mv(+b.dataset.d, +b.dataset.d + 1));
+    box.querySelectorAll("[data-t]").forEach(b => b.onchange = () => { rows[+b.dataset.t].on = b.checked; draw(); });
+    let from = -1; box.querySelectorAll("li[draggable]").forEach(li => { li.ondragstart = e => { from = +li.dataset.i; e.dataTransfer.effectAllowed = "move"; }; li.ondragover = e => e.preventDefault(); li.ondrop = e => { e.preventDefault(); if (from >= 0) mv(from, +li.dataset.i); from = -1; }; });
+    document.getElementById("rsisave").onclick = async () => { const st = document.getElementById("rsist"); st.textContent = "جارٍ الحفظ…";
+      C.items = rows.map(r => Object.assign({ book: r.id, by: (A((B(r.id) || {}).authorId) || {}).name || "" }, r.on ? {} : { off: 1 })); C.exclude = rows.filter(r => !r.on).map(r => r.id); c.channels[K] = C; const onIds = rows.filter(r => r.on).map(r => r.id), rbNew = [...RB].filter(id => !seen.has(id)).concat(onIds);
+      try { await GH.editJSON("data/radio.json", () => c, "إذاعة المكتبة: ترتيب البث"); await GH.editJSON("data/audio/_radio.json", () => ({ note: "الكتب المسموعة التي اختارت الإدارة إدخالها الإذاعة (audio.js ← radioChannels)", books: rbNew }), "الإذاعة: الكتب المبثوثة"); RADIOB = new Set(rbNew); st.textContent = "✓ حُفظ؛ يظهر في الراديو خلال دقائق."; } catch (x) { st.textContent = "تعذّر: " + (x.message || x); } }; };
+  draw(); const td = await RSTATION.todayHtml().catch(() => ""); if (td) box.insertAdjacentHTML("beforeend", td.replace("<details", '<details style="margin-top:8px"'));
 }
 new MutationObserver(() => { const b = document.getElementById("rstf"); if (b && !b.dataset.on) { b.dataset.on = 1; rstEditor(); } }).observe(document.documentElement, { childList: true, subtree: true });

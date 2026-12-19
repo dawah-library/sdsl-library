@@ -1,0 +1,45 @@
+name: موزّع الخبراء — إسناد الكتب الجديدة إلى خبرائها وأقسامها
+# tools/dispatch.py (طلب المدير، ١٢ ديسمبر ٢٠٢٦): بلا نموذج ولا حصة. بعد جولتي ربط الجديد (enrich.yml ٢:١٣ و١٤:١٣ UTC)،
+# يعرض كل كتاب جديد على سجل الخبراء فيضع كتب الدعوة في طابور استخراج الشبهات، ويرشح كتب التربية لمنهج «البداية»،
+# ويسجل ما يخص الموسوعات وشرح السنة (لهما مهامهما اليومية). لا يمس طوابير خدمات الدراسة (بطلب بشري). مفتاح الإيقاف: dispatch.
+on:
+  schedule:
+    - cron: "53 2 * * *"
+    - cron: "53 14 * * *"
+  workflow_dispatch:
+    inputs:
+      only: { description: "معرف كتاب لإعادة توزيعه (اختياري)", required: false, default: "" }
+permissions:
+  contents: write
+concurrency:
+  group: experts-dispatch
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.s.outputs.on }}
+    steps:
+      - id: s
+        run: |
+          j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
+          on=$(python3 -c 'import json,sys
+          try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" dispatch)
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+  run:
+    needs: gate
+    if: ${{ needs.gate.outputs.on == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: التوزيع
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then python3 tools/dispatch.py --only "$ONLY"; else python3 tools/dispatch.py; fi
+      - name: الحفظ
+        if: always()
+        run: bash tools/git-save.sh "موزّع الخبراء — إسناد الجديد [queue-pause]" data/experts data/shubuhat data/bidaya/cand.json

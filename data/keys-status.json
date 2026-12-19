@@ -1,164 +1,287 @@
 {
- "tts": {
-  "gemini-3.8-flash-tts": "ok:345640",
-  "gemini-3.1-flash-tts-preview": "ok:186880",
-  "gemini-2.5-flash-preview-tts": "ok:197824"
+ "eleven": {
+  "status": "ok",
+  "voices": 21
  },
- "models": [
-  "gemini-2.5-flash",
-  "gemini-2.5-pro",
-  "gemini-2.5-flash-preview-tts",
-  "gemini-2.5-pro-preview-tts",
-  "gemini-flash-latest",
-  "gemini-flash-lite-latest",
-  "gemini-pro-latest",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash-image",
-  "gemini-3-flash-preview",
-  "gemini-3.1-pro-preview",
-  "gemini-3.1-pro-preview-customtools",
-  "gemini-3.1-flash-lite-preview",
-  "gemini-3.1-flash-lite",
-  "gemini-3-pro-image-preview",
-  "gemini-3-pro-image",
-  "gemini-3.1-flash-image-preview",
-  "gemini-3.1-flash-image",
-  "gemini-3.1-flash-lite-image",
-  "gemini-nano-banana-2.1",
-  "gemini-3.5-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-omni-flash-preview",
-  "gemini-omni-1.1-flash",
-  "gemini-omni-1.2-flash",
-  "gemini-3.5-transcribe",
-  "gemini-3.6-flash",
-  "gemini-3.7-flash",
-  "gemini-3.8-flash",
-  "gemini-4-argon",
-  "gemini-4-carbon",
-  "gemini-4-hydrogen",
-  "gemini-4-neon",
-  "gemini-3.1-flash-tts-preview",
-  "gemini-3.8-flash-tts",
-  "gemini-3.8-flash-lite-tts",
-  "gemini-robotics-er-2-preview",
-  "gemini-2.5-computer-use-preview-10-2025",
-  "gemini-embedding-001",
-  "gemini-embedding-2-preview",
-  "gemini-embedding-2",
-  "gemini-3.5-transcribe-live",
-  "gemini-2.5-flash-native-audio-latest",
-  "gemini-2.5-flash-native-audio-preview-09-2025",
-  "gemini-2.5-flash-native-audio-preview-12-2025",
-  "gemini-3.1-flash-live-preview",
-  "gemini-3.8-live",
-  "gemini-3.8-live-extended-thinking",
-  "gemini-robotics-er-2-streaming-preview",
-  "gemini-3.5-live-translate-preview",
-  "gemini-decision-1"
- ],
- "at": "2026-11-21T14:34Z",
+ "quota": {
+  "day": "20261219",
+  "ok": 930,
+  "rej": 2,
+  "rej_pct": 0,
+  "models": [
+   {
+    "n": "gemini-3.1-flash-lite",
+    "ok": 471,
+    "rej": 0
+   },
+   {
+    "n": "gemini-flash-lite-latest",
+    "ok": 456,
+    "rej": 1
+   },
+   {
+    "n": "gemini-3.5-flash-lite",
+    "ok": 2,
+    "rej": 1
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 1,
+    "rej": 0
+   }
+  ],
+  "jobs": [
+   {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 901,
+    "rej": 0
+   },
+   {
+    "n": "بطاقات التعريف بالكتب",
+    "ok": 20,
+    "rej": 2
+   },
+   {
+    "n": "تحويل الكتب المصورة إلى نص",
+    "ok": 9,
+    "rej": 0
+   }
+  ]
+ },
+ "tts": {},
+ "models": [],
+ "at": "2026-12-19T11:54Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p1"
   },
   {
    "name": "GEMINI_API_KEY_2",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p2"
   },
   {
    "name": "GEMINI_API_KEY_3",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p3"
   },
   {
    "name": "GEMINI_API_KEY_4",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p1"
   },
   {
    "name": "GEMINI_API_KEY_5",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_7",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_8",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_9",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_10",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_11",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_12",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_13",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_15",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "ok",
-   "type": "AQ"
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_21",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_22",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_23",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_24",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_25",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_26",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_27",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p16"
+  },
+  {
+   "name": "GEMINI_API_KEY_30",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_31",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_32",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_33",
+   "status": "dup:GEMINI_API_KEY_32",
+   "type": "AQ",
+   "project": ""
+  },
+  {
+   "name": "GEMINI_API_KEY_34",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_35",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_36",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_37",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_38",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_39",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
+  },
+  {
+   "name": "GEMINI_API_KEY_40",
+   "status": "quota",
+   "type": "AQ",
+   "project": "p30"
   }
  ],
- "working": 20
+ "working": 37,
+ "untested_budget": 0,
+ "projects": 6
 }

@@ -1,0 +1,63 @@
+{
+ "n": 5,
+ "versions": [
+  {
+   "name": "daniel-v3",
+   "voice": "eleven:onwK4e9ZLuTAKqWW03F9",
+   "eleven": {
+    "model": "eleven_v3",
+    "stability": 0.5,
+    "similarity": 0.8,
+    "style": 0.2,
+    "speed": 0.95,
+    "boost": true
+   }
+  },
+  {
+   "name": "bill-v2",
+   "voice": "eleven:pqHfZKP75CvOlQylNhV4",
+   "eleven": {
+    "model": "eleven_multilingual_v2",
+    "stability": 0.45,
+    "similarity": 0.8,
+    "style": 0.2,
+    "speed": 0.95,
+    "boost": true
+   }
+  }
+ ],
+ "aspects": [
+  "16x9",
+  "9x16",
+  "1x1",
+  "4x5"
+ ],
+ "pace": {
+  "pause": 0.12,
+  "tempo": 1.12
+ },
+ "publish": {
+  "bid": "dawah-library-intro",
+  "version": "daniel-v3",
+  "aspect": "9x16",
+  "t": "التعريف بمكتبة الدعوة السلفية الرقمية",
+  "sec": "tarif",
+  "ser": "التعريف بالمكتبة",
+  "scenes": [
+   "كتب المشايخ في مكان واحد",
+   "خدمةً لتراث الدعوة السلفية بمصر",
+   "غزارة في المادة",
+   "ثلاثة أركان",
+   "قارئ بمظهر الكتاب",
+   "خدمة النص من داخله",
+   "قبسات وقوالب جاهزة",
+   "الكتاب والسنة",
+   "البحث والمساعد",
+   "التعلّم والإتقان",
+   "الموسوعات العلمية",
+   "المسموع والمرئي",
+   "على كل جهاز",
+   "المرحلة التجريبية"
+  ]
+ }
+}

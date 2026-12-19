@@ -71,7 +71,7 @@ def find(item):
 
 
 def git_save(msg):
-    subprocess.run(["bash", "tools/git-save.sh", msg, "data/books", "vols", "data/catalog.json", os.path.relpath(QP, ROOT), "data/articles"], cwd=ROOT)
+    subprocess.run(["bash", "tools/git-save.sh", msg, "data/books", "vols", "data/catalog.json", os.path.relpath(QP, ROOT), "data/articles", "data/rijal"], cwd=ROOT)
 
 
 # ---------- توسيع عناصر المؤلفين (au): كتب صاحبه في الشاملة، دون السياسية، ومجموعات المقالات أولًا ----------
@@ -111,6 +111,9 @@ def expand(q, cat):
 
 
 def main():
+    for _f in (".tio-batch-report.txt", ".tio-report.txt"):  # تقرير تشغيل سابق (أو مُلتزم بالخطأ) لا يُرسل من جديد
+        try: os.remove(os.path.join(ROOT, _f))
+        except OSError: pass
     inc = os.path.join(ROOT, ".tio-incomplete")
     if os.path.exists(inc): os.remove(inc)
     q = json.load(open(QP, encoding="utf-8"))
@@ -152,6 +155,8 @@ def main():
             rep = os.path.join(ROOT, ".tio-report.txt")
             REPORT.append("- " + (open(rep, encoding="utf-8").read().strip() if os.path.exists(rep) else it["q"]))
             json.dump(q, open(QP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            if it["id"] in ("tahdhibkamal",):  # كتب الرجال تُضاف إلى فهرس التعريف بالرواة (rijal.js)
+                subprocess.run([sys.executable, os.path.join(ROOT, "tools", "rijal-index.py")], cwd=ROOT)
             git_save("تراث: «%s» بنسخة الشاملة المشكولة" % it["q"])
             cat = json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))
         else:

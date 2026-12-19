@@ -3,8 +3,9 @@ name: تشكيل الكتب (تشكيل مدقق نحويًا ولغويًا)
 on:
   schedule:
     - cron: "10 21 * * *"   # بعد جولتي التدقيق النصي اليوميتين، بما بقي من الحصة المجانية
-    - cron: "40 10 * * *"   # بعد الجولة الصباحية للتحويل والتدقيق (كانت ٠٨:١٥ قبلها بخمس دقائق فتأخذ حصة النماذج نفسها على المفاتيح العامة)
-    - cron: "10 11 * * *"   # جولة ثانية (تتسع بتعدد المفاتيح)
+    - cron: "25 2 * * *"    # نافذة مجربة تصل فيها جدولات المستودع فعلًا (00:30-03:00 غرينتش)؛ جولات 17:40-21:10 لم تُشعَّر منذ 5 ديسمبر، والمحركان CATT-EO وTashkeel-v3 محليان بلا حصة فلا يرتبط التوقيت بها
+    - cron: "40 17 * * *"   # بعد الجولة الصباحية للتحويل والتدقيق (كانت ٠٨:١٥ قبلها بخمس دقائق فتأخذ حصة النماذج نفسها على المفاتيح العامة)
+    - cron: "10 19 * * *"   # جولة ثانية (تتسع بتعدد المفاتيح)
   push:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
     paths: ["data/tashkeel/_queue.json"]
@@ -47,29 +48,19 @@ jobs:
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: تثبيت CATT-EO (مجاني، معالج فقط)
+        continue-on-error: true
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers sentencepiece onnxruntime numpy tqdm
+          pip install catt-tashkeel --no-deps
       - name: التشكيل
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
-          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
-          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
-          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
-          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
-          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
-          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
-          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
-          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
-          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
-          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
-          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
-          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
-          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
-          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
-          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          # بلا مفاتيح Gemini (قرار المدير ١٢ ديسمبر ٢٠٢٦): التشكيل بـ CATT-EO بمحركات أخرى، فلا يمس حصة Gemini المشتركة
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
+          TK_ALLOW_ALL: "1"   # 94257088 (11 ديسمبر): التشكيل لكل أقسام الموقع لا الدعوة وحدها — دعوة ثم مقالات وفتاوى ثم تراث
           TK_ONLY: ${{ github.event.inputs.books }}
           TK_MAX_PAGES: ${{ github.event.inputs.pages || '1200' }}
           TK_MAX_MIN: "300"
@@ -79,12 +70,8 @@ jobs:
       - name: الحفظ
         if: always()
         run: |
-          git config user.name "sdsl-bot"
-          git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/tashkeel
-          git diff --cached --quiet && exit 0
-          git commit -qm "تشكيل الكتب: جولة $(date -u +%F)"
-          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          git status --porcelain | head -30
+          bash tools/git-save.sh "تشكيل الكتب: جولة $(date -u +%F)" data/tashkeel data/gemini-budget.json
       - name: إشعار الإدارة
         if: always()
         run: |

@@ -1,0 +1,1 @@
+{"workflow": "مقاطع السور وأقسامها", "run": "46385808299", "at": "2026-11-30T09:25Z", "total": 71, "ok": 12, "by_model_status": {"gemini-3.7-flash|err": 1, "gemini-3.7-flash|503": 44, "gemini-3.7-flash|429": 7, "gemini-3.8-flash|429": 6, "gemini-3.5-flash|200": 11, "gemini-3.7-flash|200": 1, "gemini-3.5-flash|err": 1}}

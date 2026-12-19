@@ -1,0 +1,42 @@
+name: اختبار دقة المساعد بالأسئلة الذهبية
+# tools/ask-gold.js (خطة ١٣ ديسمبر ٢٠٢٦، المرحلة الثالثة): ١٢٩ سؤالًا ثابتًا معروف الجواب والصفحة من كتب المكتبة.
+# retrieval بلا مفتاح؛ وmodel يُجيب فيه المساعد بموجّهه وأدواته (Gemini المجاني). يُشغَّل يدويًّا بعد كل تحسين للنصوص، والاسترجاع شهريًّا.
+# مكمّل لـ ask-eval.yml (استرجاع ١٠٠ فتوى ليلًا على data/sx). النتائج في docs/ask-gold.md للمقارنة بالقياس الأول.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "retrieval أو model أو compare (عينة واحدة مرتين: مع الذاكرة العلمية وبدونها)"
+        default: retrieval
+      limit:
+        description: "عدد الأسئلة في القياس بالنموذج (عينة ثابتة)"
+        default: "40"
+  schedule:
+    - cron: "41 2 1 * *"
+permissions:
+  contents: write
+concurrency:
+  group: ask-gold  # طابور مستقل: في طابور gemini-single يُلغى الانتظار إذا جاءت مهمة أحدث (أُلغي تشغيل ١٣ ديسمبر قبل أن يبدأ)
+  cancel-in-progress: false
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150  # لكل قياس حد ٦٥ دقيقة يُحفظ عنده ما تم (--minutes)؛ أُلغي قياس ١٣ ديسمبر الكامل عند ١٢٠ دقيقة
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: القياس
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'retrieval' }}
+          LIMIT: ${{ github.event.inputs.limit || '40' }}
+        run: |
+          case "$MODE" in
+            model) node tools/ask-gold.js --model --limit "$LIMIT" --minutes 130 ;;
+            compare) node tools/ask-gold.js --model --brain on --limit "$LIMIT" --minutes 65
+                     node tools/ask-gold.js --model --brain off --limit "$LIMIT" --minutes 65 ;;
+            *) node tools/ask-gold.js ;;
+          esac
+      - run: bash tools/git-save.sh "اختبار دقة المساعد بالأسئلة الذهبية (${{ github.event.inputs.mode || 'retrieval' }})" data/qa/ask-eval docs/ask-gold.md

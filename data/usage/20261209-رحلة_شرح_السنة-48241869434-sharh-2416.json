@@ -1,0 +1,1 @@
+{"workflow": "رحلة شرح السنة", "run": "48241869434", "at": "2026-12-09T06:19Z", "total": 38, "ok": 0, "by_model_status": {"gemini-flash-latest|429": 2, "gemini-flash-latest|skipped429": 26, "gemini-flash-latest|budget_blocked": 10}, "by_key": {"1|gemini-flash-latest|429": 2, "1|gemini-flash-latest|skipped429": 26, "1|gemini-flash-latest|budget_blocked": 10}, "task": "sharh"}

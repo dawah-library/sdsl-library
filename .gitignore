@@ -12,3 +12,13 @@ node_modules/
 package-lock.json
 .sharh-report.txt
 .maj-report.txt
+prep-inbox/*.pdf
+_t*.html
+watched/
+dist/
+
+# تقارير الإشعارات تُنتَج في كل تشغيل ولا تُلتزم (وإلا أُعيد إرسال القديم)
+.tio-batch-report.txt
+.tio-report.txt
+.shubuhat-report.txt
+.fb-export-report.txt

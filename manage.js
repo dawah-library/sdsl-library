@@ -130,6 +130,15 @@ const MG = (() => {
     try { await apply(list, v ? "hide" : "restore", (v ? "إخفاء " : "استعادة ") + list.length + " مادة"); sel.clear(); toast("تم."); route(); } catch (e) { alert(e.message); }
   }
 
+  // حذف مقال واحد من بطاقته أو من داخله (طلب المدير ٢٩ نوفمبر، المصادر الإثرائية): يُحجب عن الزوار فورًا ويبقى في الفهرس
+  // مخفيًّا، فلا يعيد الاستجلاب الدوري جلبه (منع التكرار بالعنوان)، ويُستعاد من «سجل التعديلات» أو من قائمة البطاقة
+  async function del1(id) {
+    const it = raw().find(b => b.id === id); if (!it) return toast("المادة غير موجودة.");
+    if (!confirm("حذف «" + it.title + "» من الموقع؟\nيختفي عن الزوار فورًا ولا يُعاد استجلابه، ويمكن استعادته من «الإدارة ← سجل التعديلات».")) return;
+    try { await apply([{ id, field: "hidden", to: true }], "hide", "حذف «" + it.title.slice(0, 60) + "»");
+      toast("حُذف، ويختفي عند الزوار خلال دقيقة."); if (parse().p[0] === "book") go(it.col === "ithra" ? "#/ithra" : "#/"); else route(); } catch (e) { alert(e.message); }
+  }
+
   // ===== الحذف النهائي (للمدير): كتاب أو مجلد بعينه من عمل متعدد المجلدات =====
   // يُحذف من الفهرس ويُحذف ملف نصه؛ ويبقى النص قابلًا للاسترجاع من تاريخ المستودع، وتُحفظ بطاقته في data/removed/_log.json
   async function purge(ids) {
@@ -180,18 +189,108 @@ const MG = (() => {
   // ===== الخدمات والمفاتيح =====
   const SWITCHES = [
     ["خدمات الموقع", [["ask", "المساعد العلمي («اسأل المكتبة»)"], ["ask_claude", "المساعد العلمي: محرك Claude (يعمل أولًا عند وجود مفتاحه، وGemini بديله)"], ["brain_learn", "المساعد العلمي: حفظ الأسئلة والأجوبة وتقييمها (بلا هوية الأعضاء) ليتعلم منها"], ["ask_groq", "المساعد العلمي: Groq بديلًا مجانيًا عند تعذّر Gemini"], ["ask_review", "المساعد العلمي: المراجعة اللغوية للجواب بنموذج Groq"], ["ask_expand", "المساعد العلمي: توسيع صيغ البحث بـ Cloudflare Workers AI"], ["translate", "الترجمة السياقية وترجمة الصفحات"], ["import", "الاستيراد اليدوي من صوت السلف (api/import)"], ["notify", "التذكير وإشعارات الأجهزة"]]],
-    ["واجهة الموقع: الإحصاءات والعبارات", [["home_quotes", "عبارات فضل القراءة والعلم في الرئيسية"], ["stat_books", "إحصاء: عدد الكتب"], ["stat_pages", "إحصاء: عدد الصفحات"], ["stat_arts", "إحصاء: المقالات والفتاوى"], ["stat_authors", "إحصاء: عدد المؤلفين"], ["stat_sections", "إحصاء: الأقسام والخدمات"], ["stat_new", "إحصاء: جديد الكتب هذا الشهر"], ["stat_members", "إحصاء: عدد الأعضاء"], ["stat_visits", "إحصاء: عدد الزيارات"], ["stat_paths", "إحصاء: المشاركون في المسارات العلمية"]]],
+    ["واجهة الموقع: الإحصاءات والعبارات", [["home_quotes", "عبارات فضل القراءة والعلم في الرئيسية"], ["ws_brand", "إلزام هوية الموقع في قوالب الوصايا (أوقفه ليتاح للعضو إخفاؤها)"], ["stat_books", "إحصاء: عدد الكتب"], ["stat_pages", "إحصاء: عدد الصفحات"], ["stat_arts", "إحصاء: المقالات والفتاوى"], ["stat_authors", "إحصاء: عدد المؤلفين"], ["stat_sections", "إحصاء: الأقسام والخدمات"], ["stat_new", "إحصاء: جديد الكتب هذا الشهر"], ["stat_members", "إحصاء: عدد الأعضاء"], ["stat_visits", "إحصاء: عدد الزيارات"], ["stat_paths", "إحصاء: المشاركون في المسارات العلمية"]]],
     ["سجل القراءة وصفحة «إحصاءات المكتبة»", [["track", "تسجيل القراءة (الصفحات المقروءة وسجل العضو)"], ["guide_btn", "زر «دليل الموقع» للأعضاء والزوار"], ["statp_totals", "الإحصاءات: المجاميع والرسم اليومي"], ["statp_opens", "الإحصاءات: الأكثر مشاهدة"], ["statp_pages", "الإحصاءات: الأكثر تصفحًا"], ["statp_readers", "الإحصاءات: الأكثر قراءة"], ["statp_pct", "الإحصاءات: الأكثر إتمامًا للقراءة"]]],
-    ["المهام الآلية (GitHub Actions)", [["all_jobs", "كل المهام الآلية (المفتاح الرئيسي)"], ["import_salafvoice", "استيراد مقالات صوت السلف اليومي"], ["ocr", "تحويل الكتب المصورة إلى نص"], ["tashkeel", "التشكيل"], ["curate", "انتقاء منشورات المشايخ وتدقيق سؤال وجواب"], ["majalla_news", "الركن الإخباري للمجلة (كل ثلاث ساعات)"], ["athar", "موسوعة آثار السلف: مراجعة الآثار ونشرها يوميًا"], ["brain", "العقل المتعلم للمساعد: القراءة الآلية للمكتبة والتعلم من المحادثات والاختبار الذاتي (كل ٦ ساعات)"], ["dev_agent", "المساعد التقني: الوكيل البرمجي"], ["proof_auto", "تطبيق تصحيحات التدقيق الصغيرة تلقائيًّا بعد ثلاثة أيام بلا مراجعة"], ["enrich", "إثراء الأقسام من الكتب الجديدة (القصص للطلائع، والخرائط والاختبارات لكتب الدعوة)"], ["edition", "ربط كتب التراث بمصورات طبعاتها يوميًّا"], ["tashjir", "تشجير الكتب"], ["study_ai", "الاختبارات والاختصارات المحرَّرة"], ["edu_ai", "كراسات المكتبة وتجهيز التفريغات"], ["tala_qasas", "قصص القدوات للطلائع من كتب الباشا ومصطفى دياب"], ["edit", "خدمة التنسيق وإعادة الصياغة"], ["import_turath", "استيراد كتب المكتبة العامة (OpenITI وturath.io)"], ["i18n", "ترجمة الأسماء والعناوين للواجهة الإنجليزية"], ["tts", "تحويل النص إلى صوت"], ["cards", "بطاقات تعريف الكتب"], ["gloss", "فهرس معاني الكلمات"], ["alam", "فهرس الأعلام والرواة"], ["import_sources", "الاستجلاب الدوري من المصادر (أنا السلفي، الفتح، الإثرائية…)"], ["fb_harvest", "منشورات فيسبوك كل ساعة (الزائر بلا حساب)"], ["review", "مراجعة الصفحات"]]]];
+    ["المهام الآلية (GitHub Actions)", [["all_jobs", "كل المهام الآلية (المفتاح الرئيسي)"], ["bidaya", "منهج البداية للطلائع (١٥–٢٠): صياغة الدروس من نصوص المكتبة"], ["import_salafvoice", "استيراد مقالات صوت السلف اليومي"], ["ocr", "تحويل الكتب المصورة إلى نص"], ["tashkeel", "التشكيل"], ["curate", "انتقاء منشورات المشايخ وتدقيق سؤال وجواب"], ["majalla_news", "الركن الإخباري للمجلة (كل ثلاث ساعات)"], ["athar", "موسوعة آثار السلف: مراجعة الآثار ونشرها يوميًا"], ["brain", "العقل المتعلم للمساعد: القراءة الآلية للمكتبة والتعلم من المحادثات والاختبار الذاتي (كل ٦ ساعات)"], ["dev_agent", "المساعد التقني: الوكيل البرمجي"], ["proof_auto", "تطبيق تصحيحات التدقيق الصغيرة تلقائيًّا بعد ثلاثة أيام بلا مراجعة"], ["auto_gen", "الإضافة التلقائية للكتب الجديدة إلى طوابير التشجير والاختبارات والمختصرات والكراسات والصوت (موقوفة بطلب المدير: الإضافة يدوية)"], ["enrich", "إثراء الأقسام من الكتب الجديدة (القصص للطلائع، والخرائط والاختبارات لكتب الدعوة)"], ["edition", "ربط كتب التراث بمصورات طبعاتها يوميًّا"], ["tashjir", "تشجير الكتب"], ["study_ai", "الاختبارات والاختصارات المحرَّرة"], ["edu_ai", "كراسات المكتبة وتجهيز التفريغات (يدوي)"], ["tafrigh_fmt", "صف التفريغات وتنسيقها آليًّا بتمييز الآيات والأحاديث (يومي)"], ["tala_qasas", "قصص القدوات للطلائع من كتب الباشا ومصطفى دياب"], ["edit", "خدمة التنسيق وإعادة الصياغة"], ["import_turath", "استيراد كتب المكتبة العامة (OpenITI وturath.io)"], ["i18n", "ترجمة الأسماء والعناوين للواجهة الإنجليزية"], ["tts", "تحويل النص إلى صوت"], ["cards", "بطاقات تعريف الكتب"], ["gloss", "فهرس معاني الكلمات"], ["alam", "فهرس الأعلام والرواة"], ["import_sources", "الاستجلاب الدوري من المصادر (أنا السلفي، الفتح، الإثرائية…)"], ["fb_harvest", "منشورات فيسبوك كل ساعة (الزائر بلا حساب)"], ["review", "مراجعة الصفحات"]]]];
+  // ===== مفاتيح Gemini: استهلاك اليوم وتوجيه المالك (إيقاف/استئناف/تحويل لمهمة) =====
+  const GTASKS = [["review", "الكتب المصورة ونسخها النصية (المطابقة والتصحيح والتدقيق والتنسيق)"], ["sharh", "شرح السنة"], ["shubuhat", "الشبهات والردود"], ["mawsua", "الموسوعات"], ["tala", "الطلائع"], ["tafrigh", "تفريغ صوتيات شرح فقه السنة"], ["enrich", "الإثراء والبطاقات (مؤجل)"], ["kurrasa", "الكراسات (مؤجل)"], ["voice", "الصوت والفيديو (مؤجل)"], ["fetch", "الجلب من الخارج ومن الكتب (مؤجل)"], ["other", "أخرى"]];  // ق-٣٢
+  /* قارئ مراجعة كتب التجهيز (خاص بالمشرفين): نص كل صفحة من R2 prep + رابط المصورة؛ لا شيء منه في المستودع العام */
+  function pvCard() { setTimeout(pvInit, 0); return `<div class="card" id="pvcard"><b>📖 مراجعة كتب التجهيز (خاص)</b><p class="mut">نص الصفحات من التخزين الخاص (لا يُنشر ولا يدخل المستودع العام). اختر كتابًا ثم صفحة، وقارنها بالمصورة.</p>
+    <select id="pvbook" aria-label="كتاب"><option value="">… جارٍ تحميل القائمة</option></select> <input id="pvn" type="number" min="1" value="1" style="width:5em" aria-label="رقم الصفحة"> <button type="button" class="btn" id="pvgo">اعرض</button> <button type="button" class="btn" id="pvprev">السابقة</button> <button type="button" class="btn" id="pvnext">التالية</button> <a id="pvpdf" target="_blank" rel="noopener" hidden>افتح المصورة ↗</a>
+    <pre id="pvtxt" dir="rtl" style="white-space:pre-wrap;max-height:50vh;overflow:auto;margin-top:8px" role="status"></pre></div>`; }
+  async function pvInit() {
+    const sel = document.getElementById("pvbook"); if (!sel || sel.dataset.ok) return; sel.dataset.ok = "1";
+    try {
+      const tr = await (await GH.api("/git/trees/" + GH.branch + ":prep-queue")).json(); const ids = (tr.tree || []).map(x => x.path).filter(n => /\.json$/.test(n)).map(n => n.slice(0, -5));
+      const metas = []; for (let i = 0; i < ids.length; i += 10) await Promise.all(ids.slice(i, i + 10).map(async id => { try { const j = JSON.parse((await GH.get("prep-queue/" + id + ".json")).text); if (j.ocr_done) metas.push(j); } catch (e) { } }));
+      metas.sort((a, b) => String(a.title).localeCompare(String(b.title), "ar"));
+      sel.innerHTML = '<option value="">اختر كتابًا</option>' + metas.map(j => `<option value="${esc(j.id)}" data-n="${+j.n || 0}">${esc(j.title)} (${toAr(j.ocr_done)}/${toAr(j.n)})</option>`).join("");
+    } catch (e) { sel.innerHTML = `<option value="">تعذّر التحميل: ${esc(e.message)}</option>`; return; }
+    const show = async d => {
+      const id = sel.value, nIn = document.getElementById("pvn"), out = document.getElementById("pvtxt"), a = document.getElementById("pvpdf"); if (!id) return;
+      const mx = +sel.selectedOptions[0].dataset.n || 9999; nIn.value = Math.min(mx, Math.max(1, (+nIn.value || 1) + (d || 0))); out.textContent = "جارٍ التحميل…";
+      const H = { headers: { Authorization: "Bearer " + (Auth.token || "") } };
+      try { const r = await fetch("/api/r2put?pv=" + encodeURIComponent(id + ":" + nIn.value), H), j = await r.json(); out.textContent = r.ok ? j.text : (j.message || "تعذّر"); } catch (e) { out.textContent = "تعذّر: " + e.message; }
+      try { const r = await fetch("/api/r2put?pvpdf=" + encodeURIComponent(id), H), j = await r.json(); if (r.ok) { a.href = j.url + "#page=" + nIn.value; a.hidden = false; } } catch (e) { }
+    };
+    document.getElementById("pvgo").onclick = () => show(0); document.getElementById("pvprev").onclick = () => show(-1); document.getElementById("pvnext").onclick = () => show(1); sel.onchange = () => { document.getElementById("pvn").value = 1; show(0); };
+  }
+  async function gemCard() {
+    let rt = {}; try { rt = JSON.parse((await GH.get("data/gemini-routing.json")).text) || {}; } catch (e) { rt = {}; }
+    let pol = {}; try { pol = JSON.parse((await GH.get("data/gemini-budget.json")).text) || {}; } catch (e) { pol = {}; }
+    const day = new Date().toISOString().slice(0, 10).replace(/-/g, ""), total = +pol.total_daily || 0, sh = pol.shares_pct || {};
+    const by = {}, keys = {}; let files = 0, err = "";
+    try {
+      const tr = await (await GH.api("/git/trees/" + GH.branch + ":data/usage")).json();
+      const names = (tr.tree || []).map(x => x.path).filter(n => n.startsWith(day) && /\.json$/.test(n)).slice(0, 120);
+      for (let i = 0; i < names.length; i += 8) await Promise.all(names.slice(i, i + 8).map(async n => {
+        try { const r = JSON.parse((await GH.get("data/usage/" + n)).text); files++; const t = r.task || "غير مصنَّف"; const a = by[t] = by[t] || { n: 0, ok: 0 }; a.n += +r.total || 0; a.ok += +r.ok || 0;
+          Object.entries(r.by_key || {}).forEach(([k, v]) => { const [i2, , c] = k.split("|"); const x = keys[i2] = keys[i2] || { ok: 0, r429: 0, other: 0, t: {} }; if (c === "200") x.ok += v; else if (c === "429") x.r429 += v; else x.other += v; x.t[t] = (x.t[t] || 0) + v; }); } catch (e) { }
+      }));
+    } catch (e) { err = e.message; }
+    const rk = rt.keys || {}, tot = Object.values(by).reduce((a, x) => a + x.n, 0);
+    const taskRows = GTASKS.map(([id, nm]) => { const q = Math.floor(total * (+sh[id] || 0) / 100), u = (by[id] || {}).n || 0, ok = (by[id] || {}).ok || 0; return `<tr><td>${esc(nm)}</td><td>${toAr(u)} / ${toAr(q)}</td><td>${q ? toAr(Math.round(100 * u / q)) + "٪" : "-"}</td><td>${u ? toAr(Math.round(100 * ok / u)) + "٪" : "-"}</td></tr>`; }).join("");
+    const keyRows = Array.from({ length: 20 }, (_, i) => String(i + 1)).map(i => { const x = keys[i] || { ok: 0, r429: 0, other: 0, t: {} }, c = rk[i] || {}, ex = x.r429 >= 10 && !x.ok;
+      return `<tr><td>${toAr(i)}${ex ? ' <em class="tag off">منهك اليوم</em>' : ""}</td><td>${toAr(x.ok)}</td><td>${toAr(x.r429)}</td><td class="mut">${esc(Object.entries(x.t).map(([t, v]) => t + " " + v).join("، ") || "-")}</td><td><input type="checkbox" name="p${i}"${c.paused ? " checked" : ""} aria-label="إيقاف المفتاح ${i}"></td><td><select name="t${i}" aria-label="مهمة المفتاح ${i}"><option value="">تلقائي</option>${GTASKS.map(([id, nm]) => `<option value="${id}"${c.task === id ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select></td></tr>`; }).join("");
+    return `<form data-form="mggem" class="card"><b>🔑 مفاتيح Gemini: الاستهلاك والتوجيه (للمدير فقط)</b>
+     <p class="mut">الاستهلاك من سجلات التشغيلات المنتهية اليوم (${toAr(files)} ملفًا، توقيت UTC) وهو عدد المحاولات لا حصة Google نفسها (لا تُتاح). الإجمالي ${toAr(tot)} من سقف ${toAr(total)}. أرقام المفاتيح هي ترتيب الأسرار GEMINI_API_KEY..٢٠ (لا تُعرض قيمها). ${err ? "تعذّر قراءة السجل: " + esc(err) : ""}</p>
+     <table class="mgt"><thead><tr><th>المهمة</th><th>اليوم / الحصة</th><th>النسبة</th><th>نجاح</th></tr></thead><tbody>${taskRows}</tbody></table>
+     <table class="mgt"><thead><tr><th>مفتاح</th><th>نجح</th><th>رُفض 429</th><th>المهام</th><th>إيقاف</th><th>تخصيص لمهمة</th></tr></thead><tbody>${keyRows}</tbody></table>
+     <label class="swrow"><input type="checkbox" name="redist"${rt.redistribute === false ? "" : " checked"}> <span>إعادة التوزيع التلقائي: اقتراض غير المستخدم بعد الساعة ${toAr(rt.borrow_after_utc || 18)}:٠٠ UTC بالأولوية (review ثم sharh ثم الباقي) دون تجاوز السقف، واستبعاد المفتاح المنهك حتى ٠٠:٠٠ UTC</span></label>
+     <p class="mut">يسري التغيير من أول تشغيلة تبدأ بعد الحفظ (لا يقطع تشغيلة جارية). كل تعديل يُسجَّل في «سجل التعديلات».</p>
+     <div class="savebar"><button class="btn p">حفظ التوجيه</button> <span id="gemst" class="mut" role="status"></span></div></form>`;
+  }
+  async function gemSave(f) {
+    const st = $("#gemst"); if (!GH.on) { st.textContent = "يحتاج حساب مشرف."; return; }
+    const keys = {}; for (let i = 1; i <= 20; i++) { const p = f["p" + i].checked, t = f["t" + i].value; if (p || t) keys[i] = Object.assign(p ? { paused: true } : {}, t ? { task: t } : {}); }
+    const v = { v: 1, redistribute: f.redist.checked, borrow_after_utc: 18, keys };
+    st.textContent = "جارٍ الحفظ…";
+    try {
+      let before = {}; await GH.editJSON("data/gemini-routing.json", o => { before = o || {}; return Object.assign({ at: new Date().toISOString(), by: who().role }, v); }, "توجيه مفاتيح Gemini", false);
+      await log({ op: "switch", kind: "settings", ids: ["gemini_routing"], changes: [{ id: "gemini_routing", kind: "settings", field: "routing", from: before, to: v }], note: "توجيه مفاتيح Gemini" });
+      toast("حُفظ التوجيه: يسري من التشغيلة التالية."); swBody();
+    } catch (e) { st.textContent = e.message; }
+  }
   async function swBody() {
     const box = $("#mgsw"); if (!box) return;
     let o; try { o = JSON.parse((await GH.get(SW)).text) || {}; } catch (e) { o = {}; }
     const s = o.s || {};
-    box.innerHTML = `<p class="mut">أوقف أي خدمة أو مهمة آلية مؤقتًا وأعد تشغيلها متى شئت. يسري التغيير خلال دقائق دون إعادة نشر. المهمة الموقوفة تُتخطى في كل تشغيل (المجدول واليدوي) حتى تعيد تفعيلها هنا. ${o.at ? "آخر تعديل: " + new Date(o.at).toLocaleString("ar-EG") : ""}</p>
+    let sf = {}; try { sf = JSON.parse((await GH.get("data/site-font.json")).text) || {}; } catch (e) { sf = {}; }
+    const FL = [["خطوط تراثية", [["Amiri", "أميري"], ["Kitab", "كتاب (نسخ الكتب)"], ["Scheherazade New", "شهرزاد"], ["Noto Naskh Arabic", "نوتو نسخ"], ["Markazi Text", "المركزي"], ["Lateef", "لطيف"]]], ["خطوط حديثة", [["Cairo", "القاهرة"], ["Tajawal", "تجوال"], ["Almarai", "المراعي"], ["IBM Plex Sans Arabic", "بلكس"], ["Noto Kufi Arabic", "نوتو كوفي"], ["Readex Pro", "ريدكس"], ["El Messiri", "المسيري"], ["Changa", "تشانغا"], ["Reem Kufi", "ريم كوفي"], ["Harmattan", "هرمتان"]]]];
+    const fontCard = `<form data-form="mgfont" class="card"><b>🔤 الخط الافتراضي لنصوص الكتب والمقالات</b><p class="mut">يسري على كل من لم يختر خطًا بنفسه من «المظهر»؛ واختيار القارئ مقدَّم عليه، ويرى «افتراضي الموقع» في قائمة الخطوط. الخطوط التراثية مستضافة ذاتيًا برخصة OFL. الحالي: <b>${esc(sf.font || "Amiri")}</b></p><select name="font">${FL.map(([g, l]) => `<optgroup label="${g}">${l.map(([k, n]) => `<option value="${k}"${(sf.font || "Amiri") === k ? " selected" : ""}>${n}</option>`).join("")}</optgroup>`).join("")}</select> <button class="btn p">حفظ الخط الافتراضي</button> <span id="fontst" class="mut" role="status"></span></form>`;
+    let ai = {}; try { ai = JSON.parse((await GH.get("data/ai-models.json")).text) || {}; } catch (e) { }
+    const aiCard = `<form data-form="mgai" class="card"><b>🤖 نماذج خدمات النص بالذكاء الاصطناعي</b><p class="mut">تسري خلال دقائق على التشكيل الدقيق والمقارنة العلمية والتدقيق والتنسيق وإعادة الصياغة، بلا إعادة نشر ولا تعديل كود. اترك الحقل فارغًا ليعمل الافتراضي، ومتغيرات بيئة الاستضافة مقدَّمة على هذه القيم.</p>
+     <div class="row"><div><label>نموذج Gemini الرئيس</label><input name="gemini_model" dir="ltr" value="${esc(ai.gemini_model || "")}" placeholder="gemini-flash-latest"></div><div><label>نموذج المقارنة العلمية</label><input name="gemini_compare" dir="ltr" value="${esc(ai.gemini_compare || "")}" placeholder="gemini-pro-latest"></div></div>
+     <label>نماذج Groq البديلة (تُجرب بالترتيب، افصل بينها بفاصلة)</label><input name="groq_edit_models" dir="ltr" value="${esc((Array.isArray(ai.groq_edit_models) ? ai.groq_edit_models : []).join(", "))}" placeholder="openai/gpt-oss-120b, qwen/qwen3-32b">
+     <label>نموذج Cloudflare AI</label><input name="cf_ai_model" dir="ltr" value="${esc(ai.cf_ai_model || "")}" placeholder="@cf/meta/llama-3.3-70b-instruct-fp8-fast">
+     <div class="savebar"><button class="btn p">حفظ النماذج</button> <span id="aist" class="mut" role="status"></span></div></form>`;
+    let gemHtml = ""; try { gemHtml = await gemCard(); } catch (e) { gemHtml = `<p class="mut">تعذّر تحميل مفاتيح Gemini: ${esc(e.message)}</p>`; }
+    box.innerHTML = fontCard + aiCard + gemHtml + pvCard() + `<p class="mut">أوقف أي خدمة أو مهمة آلية مؤقتًا وأعد تشغيلها متى شئت. يسري التغيير خلال دقائق دون إعادة نشر. المهمة الموقوفة تُتخطى في كل تشغيل (المجدول واليدوي) حتى تعيد تفعيلها هنا. ${o.at ? "آخر تعديل: " + new Date(o.at).toLocaleString("ar-EG") : ""}</p>
      ${(() => { const on = s.translate !== false || s.i18n !== false; /* زر واحد لخدمة الترجمة كلها (طلب المدير ١٤ نوفمبر: موقوفة مؤقتًا حتى تكتمل أقسام الموقع) */
        return `<div class="card trsw"><b>🌐 خدمة الترجمة</b> <em class="tag ${on ? "on" : "off"}">${on ? "تعمل" : "موقوفة"}</em><p class="mut">الترجمة السياقية وترجمة الصفحات والأسماء والعناوين. تستهلك من حصة Gemini التي يحتاجها تدقيق الكتب.</p><button type="button" class="btn ${on ? "" : "p"}" data-act="mgtrsw" data-on="${on ? 0 : 1}">${on ? "إيقاف خدمة الترجمة" : "تفعيل خدمة الترجمة"}</button></div>`; })()}
      <form data-form="mgsw">${SWITCHES.map(([g, l]) => `<h3>${g}</h3>${l.map(([k, n]) => `<label class="swrow"><input type="checkbox" name="${k}"${s[k] === false ? "" : " checked"}> <span>${esc(n)}</span> <em class="tag ${s[k] === false ? "off" : "on"}">${s[k] === false ? "موقوفة" : "تعمل"}</em></label>`).join("")}`).join("")}
      <div class="savebar"><button class="btn p">حفظ المفاتيح</button> <span id="swst" class="mut" role="status"></span></div></form>`;
+  }
+  async function fontSave(f) {
+    const st = $("#fontst"), v = f.font.value;
+    if (!GH.on) { st.textContent = "يحتاج حساب مشرف."; return; }
+    st.textContent = "جارٍ الحفظ…";
+    try {
+      let before = ""; await GH.editJSON("data/site-font.json", o => { before = (o && o.font) || "Amiri"; return { v: 1, font: v, at: new Date().toISOString(), by: who().role }; }, "الخط الافتراضي للموقع: " + v);
+      await log({ op: "switch", kind: "settings", ids: ["site_font"], changes: [{ id: "site_font", kind: "settings", field: "font", from: before, to: v }], note: "الخط الافتراضي للموقع" });
+      toast("حُفظ الخط الافتراضي: يسري خلال دقائق."); swBody();
+    } catch (e) { st.textContent = e.message; }
+  }
+  async function aiSave(f) {
+    const st = $("#aist"); if (!GH.on) { st.textContent = "يحتاج حساب مشرف."; return; }
+    const v = { gemini_model: f.gemini_model.value.trim(), gemini_compare: f.gemini_compare.value.trim(), groq_edit_models: f.groq_edit_models.value.split(",").map(x => x.trim()).filter(Boolean), cf_ai_model: f.cf_ai_model.value.trim() };
+    Object.keys(v).forEach(k => { if ((Array.isArray(v[k]) && !v[k].length) || v[k] === "") delete v[k]; });
+    st.textContent = "جارٍ الحفظ…";
+    try {
+      let before = {}; await GH.editJSON("data/ai-models.json", o => { before = o || {}; return Object.assign({ v: 1, at: new Date().toISOString(), by: who().role }, v); }, "نماذج خدمات النص بالذكاء الاصطناعي", false);
+      await log({ op: "switch", kind: "settings", ids: ["ai_models"], changes: [{ id: "ai_models", kind: "settings", field: "models", from: before, to: v }], note: "ضبط نماذج خدمات النص" });
+      toast("حُفظت النماذج: تسري خلال دقائق."); swBody();
+    } catch (e) { st.textContent = e.message; }
   }
   async function swSave(f) {
     const st = $("#swst"), s = {}, all = SWITCHES.flatMap(([, l]) => l.map(([k]) => k));
@@ -281,7 +380,8 @@ const MG = (() => {
       const a = $('[data-pend="add"]'), o = $('[data-pend="ord"]');
       if (a) { a.innerHTML = ps.map(x => `<option value="pend:${esc(x.id)}">${esc(x.title)} (${toAr(x.vols.length)} قيد التحويل: ج ${x.vols.map(v => toAr(v.vol)).join("، ")})</option>`).join(""); if (!ps.length) a.remove(); }
       if (o) { o.innerHTML = ps.map(x => `<option value="${esc(x.id)}">${esc(x.title)} (قيد التحويل)</option>`).join(""); if (!ps.length) o.remove(); }
-      if (q && q.s) { const sel = $("#mgvord"); if (sel && [...sel.options].some(op => op.value === q.s)) { sel.value = q.s; $("#mgvd3").open = true; ordBox(q.s); $("#mgvd3").scrollIntoView({ block: "start" }); } }
+      if (q && q.s) { const sel = $("#mgvord"); if (sel && [...sel.options].some(op => op.value === q.s)) { sel.value = q.s; $("#mgvd3").open = true; ordBox(q.s); $("#mgvd3").scrollIntoView({ block: "start" }); }
+        else { const f2 = $('form[data-form="mgvadd"]'); if (f2 && f2.set) { const op = [...f2.set.options].find(o2 => o2.value === "book:" + q.s || o2.value === "set:" + q.s); if (op) { f2.set.value = op.value; const dd = f2.closest("details"); if (dd) { dd.open = true; dd.scrollIntoView({ block: "start" }); } } } } }
     });
     f.files.onchange = () => {
       const fs = [...f.files.files].map((x, i) => ({ x, v: volFromName(x.name) })); let next = 1;
@@ -441,7 +541,7 @@ const MG = (() => {
       const done = items.length ? await apply(items.map(b => ({ id: b.id, field: "author", to: keepId })), "move", "دمج المؤلف «" + drop.name + "» في «" + keep.name + "»", true) : [];
       await GH.editJSON("data/catalog.json", c => { const k = c.authors.find(a => a.id === keepId), d = c.authors.find(a => a.id === dropId); if (!k || !d) return c;
         k.aliases = [...new Set((k.aliases || []).concat([d.name], d.aliases || []).filter(n => n !== k.name))];
-        if (!k.photo && d.photo) k.photo = d.photo; if (!k.bio && d.bio) k.bio = d.bio; if (!k.died && d.died) k.died = d.died;
+        if (!k.photo && d.photo) k.photo = d.photo; if (!k.pin && !k.bio && d.bio) k.bio = d.bio; if (!k.died && d.died) k.died = d.died;
         d.mergedInto = keepId; d.mergedAt = today(); c.version = Date.now(); return c; }, "دمج المؤلف «" + drop.name + "» في «" + keep.name + "»", true);
       keep.aliases = [...new Set((keep.aliases || []).concat([drop.name]))]; drop.mergedInto = keepId; merge();
       await log({ op: "amerge", kind: "author", ids: [dropId, keepId], changes: [{ id: dropId, kind: "author", field: "mergedInto", from: null, to: keepId }].concat(done), note: "دمج المؤلف «" + drop.name + "» في «" + keep.name + "»" });
@@ -484,6 +584,8 @@ const MG = (() => {
   // ===== مراجعة المستجلب وإدارة المصادر (الباب الرابع) =====
   // الاستجلاب الدوري (tools/source-import.js) لا ينشر: يضع الجديد هنا بحالة pending حتى يعتمده المشرف بمؤلفه وقسمه وموضوعه.
   const QP = "data/import-review.json", SP = "data/sources.json";
+  // كما في tools/source-import.js: مفعّل، وراجعه الاستجلاب، ووجد روابط في آخر مراجعة
+  const srcOk = x => { const st = x.state || {}; return x.on !== false && !!st.lastRun && (st.links != null ? st.links > 0 : (st.seen || []).length > 0); };
   let QD = null, SD = null;
   async function impBody(q) {
     const box = $("#mgimp"); if (!box) return;
@@ -491,7 +593,10 @@ const MG = (() => {
     const st = q.st || "pending", items = (QD.items || []).filter(x => x.st === st).slice(-200).reverse();
     const authorsFor = col => lib.authors.filter(a => (a.col || "dawah") === col).sort((x, y) => x.name.localeCompare(y.name, "ar"));
     const guess = x => { const n = norm(String(x.author || "").replace(/^(الشيخ|د|م|أ)\.?\/?\s*/, "")); if (!n) return ""; const a = lib.authors.find(a => (a.col || "dawah") === x.col && [a.name].concat(a.aliases || []).some(m => norm(m).includes(n) || n.includes(norm(m).replace(/^الشيخ\s*/, "")))); return a ? a.id : ""; };
-    box.innerHTML = `<p class="mut">الاستجلاب الدوري يضع المواد الجديدة هنا ولا ينشر شيئًا قبل اعتمادك؛ راجع العنوان والمؤلف والقسم والموضوع. آخر تشغيل: ${QD.lastRun ? new Date(QD.lastRun).toLocaleString("ar-EG") : "لم يعمل بعد"}.</p>
+    box.innerHTML = `<details class="card"><summary><b>١) جلب مقالات صوت السلف بالروابط</b></summary><p class="mut">ضع روابط المقالات، رابطًا في كل سطر: يجلب الخادم نص كل مقال ويدخله قائمة «بانتظار المراجعة» أدناه، فتعتمدها من هنا بعد مراجعتها (جلب ← مراجعة ← نشر).</p>
+     <textarea id="mgimpurls" style="min-height:100px" dir="ltr" placeholder="https://salafvoice.com/article.aspx?a=…"></textarea>
+     <div class="savebar"><button type="button" class="btn p" data-act="mgfetch">جلب إلى المراجعة</button> <span id="mgfetchst" class="mut" role="status"></span></div></details>
+     <p class="mut">٢) المراجعة والنشر: الاستجلاب الدوري يضع المواد الجديدة هنا ولا ينشر شيئًا قبل اعتمادك؛ راجع العنوان والمؤلف والقسم والموضوع. آخر تشغيل: ${QD.lastRun ? new Date(QD.lastRun).toLocaleString("ar-EG") : "لم يعمل بعد"}.</p>
      <nav class="chips">${[["pending", "بانتظار المراجعة"], ["approved", "المعتمد"], ["rejected", "المرفوض"]].map(([k, l]) => `<a class="chip${st === k ? " x" : ""}" href="#/admin?t=imports&st=${k}">${l} (${toAr((QD.items || []).filter(x => x.st === k).length)})</a>`).join("")}</nav>
      <div class="mglist">${items.map(x => `<form class="mgrow imprev" data-form="mgimp" data-id="${esc(x.id)}"><span class="mgt"><b>${esc(x.t)}</b><br><span class="mut">${esc(x.srcName || x.src)} • ${esc(x.d || "بلا تاريخ")} • ${toAr((x.text || "").length)} حرفًا • <a href="${esc(x.u)}" target="_blank" rel="noopener">الأصل</a>${x.author ? " • في المصدر: " + esc(x.author) : ""}</span>
         <details><summary>النص</summary><div class="mgreport">${esc((x.text || "").slice(0, 3000))}</div></details>
@@ -501,10 +606,12 @@ const MG = (() => {
          <input name="t" value="${esc(x.t)}"><input name="an" value="${esc(x.author || "")}" placeholder="اسم المؤلف الجديد">${x.to === "posts" ? `<label class="mut">📘 منشور فيسبوك — تاريخ نشره على صفحة الكاتب: <input name="d" type="datetime-local" value="${esc(String(x.d || "").length > 10 ? new Date(x.d).toISOString().slice(0, 16) : (x.d || "") + (x.d ? "T12:00" : ""))}"></label>${x.img ? `<img src="${esc(x.img)}" alt="" style="max-height:120px">` : ""}` : ""}` : `<em class="tag">${x.st === "approved" ? "اعتُمد: " + esc(x.aid || "") : "رُفض" + (x.why ? ": " + esc(x.why) : "")}</em>`}</span>
         ${st === "pending" ? `<span><button class="btn p s" name="go" value="ok">اعتماد ونشر</button><button class="btn s" name="go" value="no">رفض</button></span>` : ""}</form>`).join("") || '<p class="note">لا شيء هنا.</p>'}</div>
      <h3>المصادر (بترتيب الأولوية)</h3><p class="mut">حدّد رابط قائمة المقالات لكل مصدر ثم فعّله؛ يُراجَع يوميًا، ويُسجَّل وقت آخر مراجعة ونتيجتها. تعديل المصادر يشغّل الاستجلاب فورًا.</p>
-     <div class="mglist">${(SD.sources || []).map((x, i) => `<form class="mgrow" data-form="mgsrc" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(COL[x.col] || x.col)}</em> ${x.lic === "link" ? '<em class="tag">ملخص ورابط</em>' : ""}<br>
+     <form class="card" data-form="mgsrcadd" id="mgsrcadd"><b>إضافة موقع إلى «${esc(COL.ithra)}»</b><p class="mut">الصق رابط الموقع واضغط «إضافة»: يُكتشف اسمه وطريقة جلب مقالاته وأبحاثه آليًّا (ووردبريس، RSS، خريطة الموقع، روابط الرئيسية)، ويبدأ استجلابه فورًا بالتوازي مع غيره من المواقع المضافة، ثم يدخل الاستجلاب الدوري مع المصادر الإثرائية الأخرى. تُنشر مواده كاملة مع بيان المصدر ورابطه الأصلي.</p>
+      <div class="row"><input name="u" required dir="ltr" maxlength="300" placeholder="https://example.org" style="flex:1"><select name="stype" style="width:auto" aria-label="نوع المصدر"><option value="">النوع (اختياري)</option><option value="org">مؤسسة</option><option value="center">مركز</option><option value="sheikh">موقع شيخ</option></select><button class="btn p">إضافة</button></div><span id="mgsrcst" class="mut" role="status"></span></form>
+     <div class="mglist">${(SD.sources || []).map((x, i) => [x, i]).filter(([x]) => x.type !== "facebook").map(([x, i]) => `<form class="mgrow" data-form="mgsrc" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(COL[x.col] || x.col)}</em> ${x.col === "ithra" && !srcOk(x) ? '<em class="tag warn" title="لا يظهر للزوار والأعضاء في قسم المصادر الإثرائية حتى يعمل استجلابه">⚠ متعطل — مخفي عن الزوار</em> ' : ""}${x.stype ? `<em class="tag">${esc(({ org: "مؤسسة", center: "مركز", sheikh: "موقع شيخ" })[x.stype] || x.stype)}</em> ` : ""}${x.lic === "link" ? '<em class="tag">ملخص ورابط</em>' : ""}<br>
        <span class="mut">${x.state && x.state.lastRun ? "آخر مراجعة " + new Date(x.state.lastRun).toLocaleString("ar-EG") + (x.state.last ? ` — جديد ${toAr(x.state.last.added)}، متخطى ${toAr(x.state.last.skipped)}، أخطاء ${toAr(x.state.last.errs)}` : "") : "لم يُراجَع بعد"}${x.note ? " • " + esc(x.note) : ""}</span>
        <input name="base" value="${esc(x.base || "")}" placeholder="رابط الموقع (يُكتشف آليًا: ووردبريس، RSS، خريطة الموقع، الرئيسية)"><input name="lists" value="${esc((x.lists || []).join(" "))}" placeholder="روابط قوائم مقالات إضافية (اختياري)">${x.state && x.state.mode ? `<span class="mut">طريقة الجلب: ${esc(x.state.mode)}</span>` : ""}</span>
-       <span><label class="inl"><input type="checkbox" name="on"${x.on !== false && ((x.lists || []).length || x.base) ? " checked" : ""}${x.id === "salafvoice" ? " disabled" : ""}> مفعّل</label><button class="btn s">حفظ</button></span></form>`).join("")}</div>
+       <span><label class="inl"><input type="checkbox" name="on"${x.on !== false && ((x.lists || []).length || x.base) ? " checked" : ""}${x.id === "salafvoice" ? " disabled" : ""}> مفعّل</label><button class="btn s" name="go" value="save">حفظ</button>${x.id === "salafvoice" ? "" : `<button class="btn s" name="go" value="del" title="يوقف الاستجلاب منه ويزيله من القائمة؛ ولا تُحذف المواد المنشورة منه">حذف الموقع</button>`}</span></form>`).join("")}</div>
      <h3>حسابات فيسبوك</h3><p class="mut">اختر الصفحات والحسابات التي تُستجلب منشوراتها، فتدخل هذه القائمة للمراجعة قبل النشر. يجري الجلب عبر واجهة فيسبوك الرسمية (Graph API) برمز من الصفحة يُحفظ سرًّا في GitHub باسم <code>FB_TOKENS</code> ({"معرّف الحساب": "الرمز"})، ولا يُستعمل الزحف على فيسبوك. الحسابات الشخصية والصفحات التي لم تمنح رمزًا تُضاف منشوراتها يدويًّا من النموذج الثاني.</p>
      <div class="mglist">${(SD.sources || []).map((x, i) => [x, i]).filter(([x]) => x.type === "facebook").map(([x, i]) => `<form class="mgrow" data-form="mgfb" data-i="${i}"><span class="mgt"><b>${esc(x.name)}</b> <em class="tag">${esc(({ page: "صفحة", person: "شخصية", group: "مجموعة" })[x.kind] || "صفحة")}</em> <em class="tag">${esc(COL[x.col] || x.col)}</em>${x.lic === "link" ? ' <em class="tag">ملخص ورابط</em>' : ""} <em class="tag">${(x.to || "posts") === "posts" ? "→ المنشورات" : "→ المقالات"}</em>${x.auto ? ' <em class="tag">نشر تلقائي</em>' : ""}<br><span class="mut">${esc(x.fb)}${x.author ? " • المؤلف: " + esc(x.author) : ""} • ${x.state && x.state.lastRun ? "آخر مراجعة " + new Date(x.state.lastRun).toLocaleString("ar-EG") + (x.state.last ? " — جديد " + toAr(x.state.last.added) : "") : "لم يُراجَع بعد"}${x.state && x.state.mode === "fb-notoken" ? " • ⚠️ لا رمز لهذا الحساب بعد" : ""}</span></span>
        <span><label class="inl"><input type="checkbox" name="on"${x.on !== false ? " checked" : ""}> مفعّل</label><button class="btn s" name="go" value="save">حفظ</button><button class="btn s" name="go" value="del">إزالة الحساب</button></span></form>`).join("") || '<p class="mut">لا حسابات بعد.</p>'}</div>
@@ -548,9 +655,34 @@ const MG = (() => {
       toast("نُشرت المادة."); route();
     } catch (e) { alert(e.message); }
   }
-  async function srcSave(f) {
-    const i = +f.dataset.i, lists = f.lists.value.split(/\s+/).filter(u => /^https:\/\//.test(u)), base = /^https:\/\//.test(f.base.value.trim()) ? f.base.value.trim() : "", on = f.on.checked && (lists.length > 0 || !!base);
-    try { await GH.editJSON(SP, o => { const x = o.sources[i]; x.lists = lists; x.base = base; x.on = on; return o; }, "مصادر الاستجلاب: " + (SD.sources[i] || {}).name, false); toast(on ? "حُفظ وفُعّل، ويبدأ الاستجلاب خلال دقائق." : "حُفظ."); route(); } catch (e) { alert(e.message); }
+  // إضافة موقع بالرابط وحده: المعرّف من النطاق، والاسم يُكتشف عند أول استجلاب (autoName)؛ والدفع إلى data/sources.json يشغّل sources.yml للمواقع الجديدة فورًا
+  // القائمة العامة الصغيرة التي يقرؤها قسم «المصادر الإثرائية» (data/ithra-sources.json): تُحدَّث فور الإضافة والحذف، ويعيد الاستجلاب كتابتها كاملة بعد كل تشغيل
+  const ithraList = fn => GH.editJSON("data/ithra-sources.json", o => { o = o && o.sources ? o : { sources: [] }; fn(o); return o; }, "قائمة المصادر الإثرائية", true).catch(() => { });
+  async function srcAdd(f) {
+    const st = $("#mgsrcst"); let raw = f.u.value.trim(); if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+    let u; try { u = new URL(raw); } catch (e) { return toast("الرابط غير صحيح."); }
+    if (!/^https?:$/.test(u.protocol) || !/\./.test(u.hostname)) return toast("الرابط غير صحيح.");
+    const host = u.hostname.replace(/^www\./, "").toLowerCase(), base = u.origin, page = u.pathname.replace(/\/+$/, "") ? u.origin + u.pathname + u.search : "";
+    const same = (SD.sources || []).find(x => x.base && (() => { try { return new URL(x.base).hostname.replace(/^www\./, "").toLowerCase() === host; } catch (e) { return false; } })());
+    if (same) return toast("الموقع مضاف من قبل: " + same.name);
+    const id = ("s-" + host.replace(/[^a-z0-9]+/g, "-")).replace(/-+$/, "").slice(0, 40) || "s-" + Date.now().toString(36);
+    const src = { id, name: host, col: "ithra", lic: "", on: true, auto: true, base, lists: page ? [page] : [], autoName: true, robots: true, perRun: 30, delayMs: 2000, added: today(), note: "أضافته الإدارة بالرابط من «إضافة موقع»" };
+    if (f.stype.value) src.stype = f.stype.value;
+    st.textContent = "جارٍ الإضافة…";
+    try { await GH.editJSON(SP, o => { o.sources = o.sources || []; if (!o.sources.some(x => x.id === id)) o.sources.push(src); return o; }, "إضافة موقع إلى المصادر الإثرائية: " + host, false);
+      await ithraList(o => { if (!o.sources.some(x => x.id === id)) o.sources.push({ id, name: host, url: base, on: true, stype: src.stype || "" }); });
+      await log({ op: "file", kind: "source", ids: [id], changes: [{ id, kind: "source", field: "create", from: null, to: base }], note: "إضافة موقع للاستجلاب: " + host });
+      toast("أُضيف «" + host + "»، وبدأ استجلابه الآن؛ يظهر اسمه وما جُلب منه هنا بعد دقائق."); route(); } catch (e) { st.textContent = ""; alert(e.message); }
+  }
+  async function srcSave(f, go) {
+    const i = +f.dataset.i, x0 = SD.sources[i]; if (!x0) return;
+    if (go === "del") { if (x0.id === "salafvoice" || !confirm("حذف «" + x0.name + "» من المواقع التي يُستجلب منها؟\nيتوقف الاستجلاب منه، ولا تُحذف المواد المنشورة منه.")) return;
+      try { await GH.editJSON(SP, o => { const k = o.sources.findIndex(y => y.id === x0.id); if (k >= 0) o.sources.splice(k, 1); return o; }, "حذف موقع من الاستجلاب: " + x0.name, false);
+        if (x0.col === "ithra") await ithraList(o => { o.sources = o.sources.filter(x => x.id !== x0.id); });
+        await log({ op: "file", kind: "source", ids: [x0.id], changes: [{ id: x0.id, kind: "source", field: "delete", from: x0.base || x0.name, to: null }], note: "حذف موقع من الاستجلاب: " + x0.name });
+        toast("حُذف الموقع من الاستجلاب."); route(); } catch (e) { alert(e.message); } return; }
+    const lists = f.lists.value.split(/\s+/).filter(u => /^https:\/\//.test(u)), base = /^https:\/\//.test(f.base.value.trim()) ? f.base.value.trim() : "", on = f.on.checked && (lists.length > 0 || !!base);
+    try { await GH.editJSON(SP, o => { const x = o.sources.find(y => y.id === x0.id); if (!x) return o; x.lists = lists; x.base = base; x.on = on; return o; }, "مصادر الاستجلاب: " + (SD.sources[i] || {}).name, false); toast(on ? "حُفظ وفُعّل، ويبدأ الاستجلاب خلال دقائق." : "حُفظ."); route(); } catch (e) { alert(e.message); }
   }
 
   // ===== حسابات فيسبوك (data/sources.json: type=facebook) يجلبها tools/source-import.js عبر Graph API برمز FB_TOKENS =====
@@ -724,6 +856,27 @@ const MG = (() => {
   // ===== الأفعال =====
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-act^=mg]"); if (!el) return; const a = el.dataset.act;
+  async function fetchUrls(btn) {
+    const ta = $("#mgimpurls"), st = $("#mgfetchst"); if (!ta || !st) return;
+    const urls = ta.value.split(/\s+/).filter(u => /^https?:\/\//.test(u));
+    if (!urls.length) { st.textContent = "ضع رابطًا واحدًا على الأقل."; return; }
+    btn.disabled = true; let ok = 0, skip = 0, fail = 0;
+    for (let i = 0; i < urls.length; i++) {
+      const u = urls[i]; st.textContent = "يجلب " + toAr(i + 1) + " من " + toAr(urls.length) + "…";
+      if (lib.books.some(b => b.url === u) || (QD.items || []).some(x => x.u === u)) { skip++; continue; }
+      try {
+        const r = await fetch(CFG.importEndpoint + "?url=" + encodeURIComponent(u), { headers: { Authorization: "Bearer " + (Auth.token || "") } });
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || (r.status === 404 ? "خدمة الجلب غير متاحة من هذا النشر." : "تعذر الجلب")); }
+        const a2 = await r.json();
+        const id = "sv" + ((u.match(/a=(\d+)/) || [])[1] || Date.now().toString(36) + i);
+        await GH.editJSON(QP, o => { o = o && o.items ? o : { items: [] }; if (!o.items.some(x => x.id === id || x.u === u)) o.items.push({ id, st: "pending", t: a2.title || u, text: a2.text || "", u, d: a2.date || "", col: "dawah", src: "salafvoice-manual", srcName: "صوت السلف (جلب يدوي بالروابط)", author: a2.author || "" }); return o; }, "جلب يدوي بالروابط: " + (a2.title || u).slice(0, 60), true);
+        ok++;
+      } catch (e) { fail++; if (/غير متاحة/.test(e.message)) { st.textContent = e.message; break; } }
+    }
+    st.textContent = "أُدخل " + toAr(ok) + " إلى المراجعة" + (skip ? "، وتخطي " + toAr(skip) + " موجودًا" : "") + (fail ? "، وتعذر " + toAr(fail) : "") + ".";
+    btn.disabled = false; if (ok) { QD = null; impBody({}); }
+  }
+    if (a === "mgfetch") { fetchUrls(el); return; }
     if (a === "mgtrsw") { const f = $('[data-form="mgsw"]'); if (!f) return; const on = el.dataset.on === "1"; ["translate", "i18n"].forEach(k => { if (f[k]) f[k].checked = on; }); swSave(f); return; }
     if (a === "mgedit") { e.preventDefault(); closeSheet(); editDlg([el.dataset.id]); }
     else if (a === "mgselpage") { $$("[data-mgid]").forEach(c => { c.checked = true; sel.add(c.dataset.mgid); }); count(); }
@@ -733,6 +886,7 @@ const MG = (() => {
     else if (a === "mghide") { if (!sel.size) return toast("حدّد مادة أولًا."); hide([...sel], el.dataset.v === "1"); }
     else if (a === "mgpurge") { if (!sel.size) return toast("حدّد كتابًا أو مجلدًا أولًا."); purge([...sel]); }
     else if (a === "mghide1") { closeSheet(); hide([el.dataset.id], el.dataset.v === "1"); }
+    else if (a === "mgdel1") { e.preventDefault(); e.stopPropagation(); del1(el.dataset.id); }
     else if (a === "mgre") { closeSheet(); redo(el.dataset.kind, el.dataset.id, el.dataset.do); }
     else if (a === "mgok") { closeSheet(); setOk(el.dataset.kind, el.dataset.id, el.dataset.v === "1"); }
     else if (a === "mgdel") { closeSheet(); delOne(el.dataset.kind, el.dataset.id, el.dataset.b); }
@@ -748,12 +902,16 @@ const MG = (() => {
     if (f.dataset.form === "mgfilter") { const p = new URLSearchParams({ t: "items" }); new FormData(f).forEach((v, k) => v && p.set(k, v)); location.hash = "#/admin?" + p; }
     else if (f.dataset.form === "mgsave") saveForm(f);
     else if (f.dataset.form === "mgsw") swSave(f);
+    else if (f.dataset.form === "mgai") aiSave(f);
+    else if (f.dataset.form === "mggem") gemSave(f);
+    else if (f.dataset.form === "mgfont") fontSave(f);
     else if (f.dataset.form === "mgvnew") newWork(f);
     else if (f.dataset.form === "mgvadd") addVol(f);
     else if (f.dataset.form === "mgvord") saveOrd(f);
     else if (f.dataset.form === "mgretry") retry(f);
     else if (f.dataset.form === "mgimp") impDecide(f, (e.submitter && e.submitter.value) || "ok");
-    else if (f.dataset.form === "mgsrc") srcSave(f);
+    else if (f.dataset.form === "mgsrc") srcSave(f, (e.submitter && e.submitter.value) || "save");
+    else if (f.dataset.form === "mgsrcadd") srcAdd(f);
     else if (f.dataset.form === "mgfbadd") fbAdd(f);
     else if (f.dataset.form === "mgfb") fbEdit(f, (e.submitter && e.submitter.value) || "save");
     else if (f.dataset.form === "mgfbpost") fbPost(f);

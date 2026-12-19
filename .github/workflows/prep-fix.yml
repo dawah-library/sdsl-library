@@ -1,0 +1,33 @@
+name: إصلاح موجّه لنصوص التجهيز (prep-fix)
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "معرّف الكتاب"
+        required: true
+      mode:
+        description: "dump (طبع نصوص الصفحات) أو apply (تطبيق prep-fixes/<id>.json)"
+        required: true
+        default: "dump"
+      pages:
+        description: "صفحات مفصولة بفواصل (لوضع dump)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: prep-fix
+  cancel-in-progress: false
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: تشغيل prep-fix
+        run: |
+          if [ "${{ inputs.mode }}" = "dump" ]; then
+            python3 tools/prep-fix.py dump --id "${{ inputs.id }}" --pages "${{ inputs.pages }}"
+          else
+            python3 tools/prep-fix.py apply --id "${{ inputs.id }}"
+          fi

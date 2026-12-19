@@ -4,9 +4,9 @@
  "fatwaAuthor": "a2",
  "maxMisses": 60,
  "delayMs": 900,
- "latestHint": 25778,
- "imported": 15004,
- "lastRun": "2026-11-21T23:59:53.721Z",
+ "latestHint": 25798,
+ "imported": 15023,
+ "lastRun": "2026-12-18T18:30:00.929Z",
  "newAuthors": [
   "سعيد السواح",
   "محمد الباز",
@@ -216,7 +216,7 @@
  ],
  "lastSeen": 241,
  "backNext": 10233,
- "headNext": 25779,
+ "headNext": 25799,
  "skipped": [
   "sv24172",
   "sv24173",
@@ -343,7 +343,8 @@
   "sv10270",
   "sv10247",
   "sv10055",
-  "sv10059"
+  "sv10059",
+  "sv25786"
  ],
  "nearAuthors": [
   "محمد إبراهيم السعيدي → w137",

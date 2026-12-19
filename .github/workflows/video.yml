@@ -8,7 +8,7 @@ permissions:
   contents: write
   id-token: write   # إشعار تليجرام بالفيديوهات الجديدة
 concurrency:
-  group: book-video
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
   cancel-in-progress: false
 jobs:
   samples:
@@ -16,9 +16,11 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: الأدوات
         run: |
-          pip install -q "edge-tts>=7" boto3 pillow
+          pip install -q boto3 pillow
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null  # سطور العبارة في الصفحة المصورة (قلم التحديد)
           npm i -s --no-save playwright@1.48.2 >/dev/null 2>&1 && npx -y playwright@1.48.2 install --with-deps chromium >/dev/null 2>&1
           which ffprobe || sudo apt-get install -y -qq ffmpeg
@@ -49,9 +51,29 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           FAL_KEY: ${{ secrets.FAL_KEY }}   # fal.ai (Kling/Wan/Hailuo/Luma) اختياري
           GEMINI_VIDEO_KEY: ${{ secrets.GEMINI_VIDEO_KEY }}   # Veo (حساب مفعّل الدفع) اختياري
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY_2 || secrets.ELEVENLABS_API_KEY }}
           VIDEO_GEN_MAX_SECONDS: ${{ vars.VIDEO_GEN_MAX_SECONDS || '48' }}
         run: |
           python3 tools/book-video.py

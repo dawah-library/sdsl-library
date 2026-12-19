@@ -30,6 +30,7 @@ const out = (res, code, o) => { res.statusCode = code; res.setHeader("content-ty
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return out(res, 405, { message: "POST فقط" });
+  if (require("../lib/rate").limited(req, "mpost", 30, 10 * 60e3)) return out(res, 429, { message: "طلبات كثيرة، حاول بعد قليل." });
   if (!process.env.SUPABASE_URL || !sbKey()) return out(res, 503, { message: "الخادم غير مهيأ للنشر بعد." });
   const tok = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   if (!tok) return out(res, 401, { message: "سجّل الدخول أولًا." });
@@ -54,9 +55,50 @@ module.exports = async (req, res) => {
     try { const pg = await sb("member_pages?select=name&user_id=eq." + user.id); if (pg && pg[0] && isSh) nm = pg[0].name; if (isSh && prof.author_id && CAT0()) { const a = CAT0().authors.find(x => x.id === prof.author_id); if (a) nm = a.name; } } catch (e) { }
     try {
       const r = await sb("member_posts", { method: "POST", body: JSON.stringify({ user_id: user.id, user_name: nm, body: text, quote: null, sheikh: isSh, author_id: prof.author_id || null }) });
-      try { const { notify, escH } = require("../lib/tg"); await notify(`🕌 <b>منشور جديد من ${isSh ? "حساب شيخ" : "عضو مميز"}</b>: ${escH(nm)}\n${escH(text.slice(0, 300))}`, { url: "#/posts?k=posts" }); } catch (e) { }
+      try { const { notify, escH } = require("../lib/tg"); await require("../lib/nrouter").event("community-post", nm + "|" + text.slice(0, 60), `🕌 <b>منشور جديد من ${isSh ? "حساب شيخ" : "عضو مميز"}</b>: ${escH(nm)}\n${escH(text.slice(0, 300))}`, "#/posts?k=posts", "important"); } catch (e) { }
       return out(res, 200, { post: r[0] });
     } catch (e) { console.error("mpost free", e.message); return out(res, 500, { message: "تعذر النشر الآن." }); }
+  }
+  // تشجير باب أو اختبار قصير (من أفكار «زاد»، docs/zad-study.md): العضو يرسل الكتاب والنطاق أو المستوى فقط،
+  // والخادم يبني المحتوى بنفسه من التشجير المنشور أو بنك الاختبارات المحرَّر، فلا كلام شخصي ولا نص من خارج المكتبة.
+  if (q0.kind === "tj" || q0.kind === "qz") {
+    if (!CAT0()) return out(res, 503, { message: "تعذر التحقق الآن." });
+    const bid = String(q0.b || "").slice(0, 80), b = CAT.books.find(x => x.id === bid);
+    if (!b) return out(res, 404, { message: "الكتاب غير موجود في المكتبة." });
+    const origin = "https://" + (req.headers.host || "dawahlibrary.org");
+    const getJ = async rel => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "data", rel), "utf8")); } catch (e) { } try { const r = await fetch(origin + "/data/" + rel); if (r.ok) return await r.json(); } catch (e) { } return null; };
+    const au = (CAT.authors.find(a => a.id === b.authorId) || {}).name || "", title = b.setTitle || b.title;
+    let quote = null;
+    if (q0.kind === "tj") {
+      const L = await getJ("tashjir/_list.json"); if (!L || !L[bid] || !L[bid].ok) return out(res, 422, { message: "تشجير هذا الكتاب غير منشور بعد." });
+      const m = await getJ("tashjir/" + bid + ".json"); if (!m || !m.c) return out(res, 503, { message: "تعذر قراءة التشجير الآن." });
+      const lvl = Math.min(3, Math.max(1, parseInt(q0.lvl, 10) || 2)), A = parseInt(q0.from, 10) || 0, Z = parseInt(q0.to, 10) || 0;
+      const inR = n => { const pp = n.p || []; if (!A && !Z) return true; const s0 = +pp[0] || 0, e0 = +pp[1] || s0; return (!Z || s0 <= Z) && (!A || e0 >= A); };
+      const o = []; let size = 0;
+      const walk = (n, d) => { (n.c || []).forEach(c => { if (size > 3600 || !inR(c)) return; const tt = String(c.t || "").trim().slice(0, 120); if (!tt) return; o.push([d, tt, (c.p || [])[0] || 0]); size += tt.length + 12; if (d < lvl) walk(c, d + 1); }); };
+      walk(m, 0); if (!o.length) return out(res, 422, { message: "لا فروع للتشجير في هذا النطاق." });
+      const top = o.filter(x => x[0] === 0);
+      quote = { k: "tj", b: bid, p: A || o[0][2] || 1, to: Z || 0, lvl, t: top.length === 1 ? top[0][1] : (A || Z ? "تشجير الصفحات " + (A || 1) + "–" + (Z || "آخره") : "تشجير «" + title + "»"), o, title, au };
+    } else {
+      const Q = await getJ("quizzes/" + bid + ".json"); const lv = ["easy", "mid", "hard"].includes(q0.l) ? q0.l : "easy";
+      const pool = ((Q && Q.qs) || []).filter(x => x && x.ok && x.type === "mcq" && x.lvl === lv && Array.isArray(x.opts) && x.opts.length >= 2 && x.opts.includes(x.a));
+      if (pool.length < 3) return out(res, 422, { message: "لا أسئلة محرَّرة كافية لهذا الكتاب في هذا المستوى." });
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const qs = []; let size = 0;
+      for (const x of pool) { if (qs.length >= 5) break; const op = x.opts.slice(); for (let i = op.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [op[i], op[j]] = [op[j], op[i]]; } const it = { q: String(x.q).slice(0, 300), o: op.map(v => String(v).slice(0, 160)), a: op.indexOf(x.a), p: +x.p || 0 }; const n = JSON.stringify(it).length; if (size + n > 4200) continue; qs.push(it); size += n; }
+      if (qs.length < 3) return out(res, 422, { message: "تعذر إعداد اختبار قصير من هذا الكتاب." });
+      quote = { k: "qz", b: bid, p: qs[0].p || 1, l: lv, t: "اختبار قصير من «" + title + "»", qs, title, au };
+    }
+    let name = "عضو";
+    try { const pg = await sb("member_pages?select=name&user_id=eq." + user.id); if (pg && pg[0]) name = pg[0].name; else name = (user.user_metadata && (user.user_metadata.name || user.user_metadata.full_name)) || name; } catch (e) { }
+    try { const since = new Date(Date.now() - 3600e3).toISOString(); const n = await sb("member_posts?select=id&user_id=eq." + user.id + "&created_at=gte." + since); if (n && n.length >= 20) return out(res, 429, { message: "بلغت حد النشر لهذه الساعة؛ حاول لاحقًا." }); } catch (e) { }
+    const row = { user_id: user.id, user_name: name, body: "", quote };
+    if (cset.premod && !staff) { row.hidden = true; row.hidden_reason = "بانتظار مراجعة الإدارة"; }
+    try {
+      const r = await sb("member_posts", { method: "POST", body: JSON.stringify(row) });
+      try { const { escH } = require("../lib/tg"); await require("../lib/nrouter").event("community-post", name + "|" + quote.k + "|" + bid, `${quote.k === "tj" ? "🌳 <b>تشجير منشور في مجتمع المكتبة</b>" : "✅ <b>اختبار قصير منشور في مجتمع المكتبة</b>"} من ${escH(name)}\n${escH(quote.t)}\n— ${escH(title)}\n<a href="https://dawahlibrary.org/community?k=admin">مراقبة المجتمع</a>`, "#/community?k=admin"); } catch (e) { }
+      return out(res, 200, { post: r[0], pending: !!row.hidden });
+    } catch (e) { console.error("mpost kind", e.message); return out(res, 500, { message: "تعذر النشر الآن." }); }
   }
   const q = q0, bid = String(q.b || "").slice(0, 80), p = parseInt(q.p, 10), t = String(q.t || "").replace(/\s+/g, " ").trim();
   if (!bid || !(p > 0) || t.length < 20) return out(res, 400, { message: "حدّد فقرة من الكتاب (عشرون حرفًا على الأقل)." });
@@ -79,7 +121,7 @@ module.exports = async (req, res) => {
   if (cset.premod && !staff) { row.hidden = true; row.hidden_reason = "بانتظار مراجعة الإدارة"; }
   try {
     const r = await sb("member_posts", { method: "POST", body: JSON.stringify(row) });
-    try { const { notify, escH } = require("../lib/tg"); await notify(`📖 <b>منشور جديد في مجتمع المكتبة</b> من ${escH(name)}\n«${escH(t.slice(0, 200))}${t.length > 200 ? "…" : ""}»\n— ${escH(row.quote.title)}\n<a href="https://dawahlibrary.org/community?k=admin">مراقبة المجتمع</a>`, { url: "#/community?k=admin" }); } catch (e) { }
+    try { const { notify, escH } = require("../lib/tg"); await require("../lib/nrouter").event("community-post", name + "|" + t.slice(0, 60), `📖 <b>منشور جديد في مجتمع المكتبة</b> من ${escH(name)}\n«${escH(t.slice(0, 200))}${t.length > 200 ? "…" : ""}»\n— ${escH(row.quote.title)}\n<a href="https://dawahlibrary.org/community?k=admin">مراقبة المجتمع</a>`, "#/community?k=admin", "important"); } catch (e) { }
     return out(res, 200, { post: r[0], pending: !!row.hidden });
   }
   catch (e) { console.error("mpost", e.message); return out(res, 500, { message: "تعذر النشر الآن." }); }

@@ -17,6 +17,7 @@
 المتغيرات: GROQ_API_KEY، GEMINI_API_KEY…، SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY (للتعلّم من المحادثات)،
 BRAIN_MINUTES، BRAIN_CHUNKS (حد المقاطع في الجولة)، BRAIN_ENGINES (ترتيب المحركات، الافتراضي groq,gemini).
 """
+import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("brain")  # يدوي فقط
 import json, os, re, sys, time, zlib, random, urllib.request, urllib.error, importlib.util, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -24,7 +25,8 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "data", "brain")
 T0, LIMIT = time.time(), int(os.environ.get("BRAIN_MINUTES", "150")) * 60
 CHUNKS = int(os.environ.get("BRAIN_CHUNKS", "160"))
-ENGINES = [e.strip() for e in os.environ.get("BRAIN_ENGINES", "groq,gemini").split(",") if e.strip()]
+# حظر Gemini (قرار المالك 63169125): المحرك groq وحده، وأي طلب لغيره يُتجاهل حتى يُرفع الحظر رسميًا
+ENGINES = [e.strip() for e in os.environ.get("BRAIN_ENGINES", "groq").split(",") if e.strip() == "groq"] or ["groq"]
 PER_SHARD, IXN = 500, 128
 REPORT = []
 
@@ -72,7 +74,7 @@ PARA = """أعد صياغة كل سؤال من الأسئلة التالية ب�
 
 # ---------- المحركات ----------
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",") if m.strip()]
+GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",") if m.strip()]
 GDEAD = set()
 
 
@@ -88,7 +90,7 @@ def groq(prompt):
                 t = re.sub(r"<think>[\s\S]*?</think>", "", j["choices"][0]["message"]["content"]).strip()
                 return json.loads(re.sub(r"^```json|```$", "", t))
             except urllib.error.HTTPError as e:
-                msg = e.read()[:300].decode("utf-8", "ignore"); print("  Groq", m, e.code, msg[:110], flush=True)
+                msg = e.read()[:300].decode("utf-8", "ignore"); print("  Groq", m, e.code, msg[:420], flush=True)
                 if e.code in (401, 403, 404, 413) or (e.code == 429 and re.search(r"per day|TPD|RPD|daily", msg, re.I)): GDEAD.add(m); break
                 time.sleep(15 * (attempt + 1))
             except Exception as e:
@@ -248,7 +250,8 @@ def read(st):
             r = llm(PROMPT.format(title=title, author=au, k=k, kinds="، ".join(k_ for k_ in KINDS if k_ != "faq"), text="\n\n".join("[ص %d]\n%s" % x for x in grp)))
             if r is None: p = grp[0][0]; break  # تعذر المحرك: تُعاد هذه الصفحات في الجولة القادمة
             done += 1; P = dict(grp)
-            for x in (r.get("r") or [])[:10]:
+            if isinstance(r, list): r = {"r": r}  # يرد النموذج أحيانًا بالقائمة مباشرة
+            for x in ((r.get("r") if isinstance(r, dict) else None) or [])[:10]:
                 try:
                     pg = int(x.get("p") or 0); q, ans = str(x.get("q") or "").strip(), str(x.get("a") or "").strip()
                     if pg not in P or len(q) < 8 or len(ans) < 8: continue
@@ -314,7 +317,9 @@ def learn(st):
         cur = "\n".join("- " + l["t"] for l in L["items"] if l.get("on", True)) or "(لا شيء)"
         cases = "\n\n".join("سؤال: %s\nمقتطف الجواب: %s\nملاحظة العضو: %s" % (b["q"][:300], (b.get("a") or "")[:700], b["note"][:400]) for b in bad[-25:])
         r = llm(LESSON.format(cur=cur, cases=cases))
-        for y in (r or {}).get("r", [])[:5]:
+        if isinstance(r, list): r = {"r": r}
+        for y in ((r if isinstance(r, dict) else {}).get("r") or [])[:5]:
+            if not isinstance(y, dict): continue
             t = str(y.get("t") or "").strip()
             if 12 < len(t) < 260 and not any(sim(grams(t), grams(l["t"])) > 0.5 for l in L["items"]):
                 L["items"].append({"id": "l%d" % (int(time.time()) % 10**8 + len(L["items"])), "t": t, "why": str(y.get("why") or "")[:160], "at": time.strftime("%Y-%m-%d"), "on": True, "auto": 1})
@@ -330,7 +335,8 @@ def evaluate(st):
     rnd = random.Random(int(time.strftime("%Y%m%d")))
     sample = [c for c in (st.get(i) for i in rnd.sample(range(st.n), min(40, st.n))) if c and c.get("k") != "faq"][:30]
     r = llm(PARA.format(qs="\n".join("%d. %s" % (i + 1, c["q"]) for i, c in enumerate(sample)))) if sample else None
-    qs = [str(x) for x in (r or {}).get("r", [])][:len(sample)]
+    if isinstance(r, list): r = {"r": r}
+    qs = [str(x) for x in ((r if isinstance(r, dict) else {}).get("r") or [])][:len(sample)]
     if len(qs) < len(sample) * 0.6:  # تعذرت إعادة الصياغة (نفاد الحصة): لا يُقاس بالسؤال الأصلي لأنه يضخّم الدقة زيفًا
         REPORT.append("🧪 تأجل الاختبار الذاتي: تعذرت إعادة صياغة الأسئلة في هذه الجولة"); return
     hit = sum(1 for c, q in zip(sample, qs) if c["i"] in rank(st, q)[:5])
@@ -350,12 +356,89 @@ def rank(st, q):
     return [i for i, _ in sc.most_common(10)]
 
 
+# ---------- المراجعة الآلية للبطاقات (قرار المالك 71944179/71983034) ----------
+# معيار حاكم: (١) السؤال يطابق ما يجيب عنه الاقتباس فعلًا، (٢) سياق الجواب صحيح فلا يُقتطع من موضع يغير معناه
+# (شرط/استثناء/قول مخالف قبله أو بعده)، (٣) الجواب تام لا مبتور. من لم يجتز الثلاثة: rv.ok=0 وتُخفى (لا حذف).
+RVPROMPT = """أنت مدقق علمي صارم. لكل بطاقة أدناه: سؤال (q)، وخلاصة (a)، واقتباس حرفي (s)، وسياق الصفحة (ctx) الذي فيه الاقتباس بما قبله وبعده.
+احكم بثلاثة معايير، كلٌّ true أو false:
+- q_ok: السؤال يطابق ما يجيب عنه الاقتباس فعلًا (لا أوسع منه ولا يسأل عن غيره).
+- ctx_ok: سياق الجواب صحيح: لا يُقتطع من موضع يغيّر معناه، فلا شرط ولا استثناء ولا قول مخالف ولا تفصيل قبل الاقتباس أو بعده في ctx ينقض الخلاصة أو يقيّدها.
+- complete: الجواب تام لا مبتور: الاقتباس والخلاصة يكملان المعنى، لا تنتهي بـ«أولًا» دون بقية، ولا بآية أو حديث مبتور.
+والخلاصة a لا تزيد على ما في الاقتباس.
+أعد JSON فقط: {{"items":[{{"i":رقم البطاقة,"q_ok":true,"ctx_ok":true,"complete":true,"why":"سبب مختصر عند الفشل"}}]}}
+البطاقات:
+{cards}"""
+
+
+def _pages(bid):
+    for f in (os.path.join(ROOT, "data", "books", bid + ".json"), os.path.join(ROOT, "vols", bid + ".json")):
+        if os.path.exists(f):
+            try: return json.load(open(f, encoding="utf-8")).get("pages") or []
+            except Exception: return []
+    return []
+
+
+def _ctx(c, cache):
+    bid, _, pg = str(c.get("r", "")).partition(":")
+    if bid not in cache: cache[bid] = _pages(bid)
+    P = cache[bid]
+    try: pg = int(pg)
+    except Exception: return None
+    if not P: return None
+    q = nz(c.get("s", ""))[:40]
+    for k in (pg - 1, pg - 2, pg):
+        if 0 <= k < len(P) and q and q[:30] in nz(P[k]):
+            prev = P[k - 1][-500:] if k > 0 else ""
+            nxt = P[k + 1][:500] if k + 1 < len(P) else ""
+            body = P[k]; j = nz(body).find(q[:30]); lo = max(0, j - 600)
+            return (prev[-300:] + "\n" + body[lo: lo + 1500] + "\n" + nxt[:300])[:2400]
+    return None
+
+
+def review(st):
+    """مراجعة البطاقات غير المراجَعة بدفعات صغيرة؛ تتوقف عند 429 اليومي أو نفاد المهلة. لا تحذف: rv.ok=0 يعني مخفية."""
+    cache, batch, done, bad = {}, [], 0, 0
+    cap = int(os.environ.get("BRAIN_REVIEW_MAX", "400"))
+    def flush():
+        nonlocal batch, done, bad
+        if not batch: return
+        txt = "\n".join("[{}] q: {}\n a: {}\n s: {}\n ctx: {}\n".format(c["i"], c["q"], c["a"], c.get("s", ""), x) for c, x in batch)
+        r = llm(RVPROMPT.format(cards=txt))
+        got = {int(it.get("i", -1)): it for it in ((r or {}).get("items") or []) if isinstance(it, dict)}
+        for c, _ in batch:
+            it = got.get(c["i"])
+            if not it: continue
+            ok = bool(it.get("q_ok")) and bool(it.get("ctx_ok")) and bool(it.get("complete"))
+            c["rv"] = {"ok": 1 if ok else 0, "at": time.strftime("%Y-%m-%d"), **({} if ok else {"why": str(it.get("why", ""))[:160]})}
+            st.dirty.add(c["i"] // PER_SHARD); done += 1; bad += 0 if ok else 1
+        batch = []
+    for i in range(st.n):
+        if done >= cap or time.time() - T0 > LIMIT or dead(): break
+        c = st.get(i)
+        if not c or c.get("rv"): continue
+        x = _ctx(c, cache)
+        if x is None:
+            c["rv"] = {"ok": 0, "at": time.strftime("%Y-%m-%d"), "why": "الاقتباس غير موجود حرفيًا في صفحة المرجع"}; st.dirty.add(i // PER_SHARD); done += 1; bad += 1; continue
+        batch.append((c, x))
+        if len(batch) >= 4: flush(); st.save()
+    flush(); st.save()
+    tot = sum(1 for i in range(st.n) if (st.get(i) or {}).get("rv"))
+    REPORT.append("🧪 المراجعة الآلية: راجعت %d بطاقة (رسب %d)، إجمالي المراجَع %d من %d" % (done, bad, tot, st.n))
+
+def models(st):
+    """يطبع النماذج المتاحة لمفتاح groq (للاختيار من المجاني) دون أي طلب توليد."""
+    if not GROQ_KEY: print("لا مفتاح groq"); return
+    r = urllib.request.Request("https://api.groq.com/openai/v1/models", headers={"authorization": "Bearer " + GROQ_KEY, "user-agent": "dawahlibrary-brain/1.0 (+https://dawahlibrary.org)", "accept": "application/json"})
+    j = json.load(urllib.request.urlopen(r, timeout=60))
+    for m in sorted(j.get("data", []), key=lambda x: x.get("id", "")): print("MODEL", m.get("id"), m.get("context_window"), m.get("active"))
+
+
 def main():
     cmds = sys.argv[1:] or ["learn", "read", "eval"]
     st = Store()
     for c in cmds:
         if time.time() - T0 > LIMIT: break
-        {"read": read, "learn": learn, "eval": evaluate}[c](st)
+        {"read": read, "learn": learn, "eval": evaluate, "review": review, "models": models}[c](st)
     print("\n".join(REPORT))
     rp = os.environ.get("GITHUB_STEP_SUMMARY")
     if rp: open(rp, "a", encoding="utf-8").write("\n".join(REPORT) + "\n")

@@ -145,6 +145,41 @@ def quality(t):
     return None
 
 
+# أبواب ليست من صلب الكتاب: لا يُستخلص منها (طلب المدير ٢٩ نوفمبر: لا مقدمات الكتب ولا انتقاء عشوائي)
+FRONT = re.compile(r"مقدم|تقديم|تقريظ|حقوق|إهداء|الإهداء|فهرس|المحتويات|كلمة الناشر|بين يدي|المراجع|المصادر|ثبت|شكر وتقدير")
+
+
+def sec_at(toc, page):
+    """عنوان الباب أو الفصل الذي فيه الصفحة (١-مبدوءة) من فهرس الكتاب، أو "" إن لم يوجد."""
+    t = ""
+    for e in toc or []:
+        try: p = int(e.get("p") or 0)
+        except (TypeError, ValueError): continue
+        if 0 < p <= page and (e.get("t") or "").strip(): t = e["t"].strip()
+        elif p > page: break
+    return t
+
+
+def front_page(toc, page):
+    """الصفحة من المقدمات أو الفهارس؟ (بعنوان بابها في الفهرس، أو قبل أول باب إن كان الأول بعدها)."""
+    st = sec_at(toc, page)
+    if not st: return bool(toc)  # قبل أول باب في الفهرس: الغلاف وصفحات العنوان
+    return bool(FRONT.search(DIAC.sub("", st)))
+
+
+def para(src, t, cap=1800):
+    """يوسّع المقطع إلى حدود فقرته في مصدره: من أول سطر الفقرة إلى آخره، ما لم يتجاوز الحد؛ فيُنشر المعنى كاملًا لا مقتطعًا من وسط فقرة."""
+    if not t: return t
+    n, idx = nmap(src); k = nmap(t[:60])[0].strip(); e = nmap(t[-60:])[0].strip()
+    a = n.find(k); b = n.find(e, max(0, a))
+    if a < 0 or b < 0: return t
+    ia, ib = idx[a], idx[min(len(idx) - 1, b + len(e) - 1)] + 1
+    pa = src.rfind("\n", 0, ia) + 1; pb = src.find("\n", ib); pb = len(src) if pb < 0 else pb
+    if ia - pa > 600 or pb - ib > 600: return t  # الفقرة طويلة جدًّا: يبقى المقطع كما حُدد بحدود جمله
+    out = polish(src[pa:pb])
+    return out if len(out) <= cap else t
+
+
 def fp(t):
     return hashlib.md5(DIAC.sub("", t or "").encode()).hexdigest()[:10]
 
@@ -155,6 +190,9 @@ PICK = """أنت محرر علمي في مكتبة الدعوة السلفية. 
 - جمل تامة المعنى واضحة السياق: يبدأ بأول جملة وينتهي بنهاية جملة، ويُفهم مغزاه كاملًا دون ما قبله وما بعده.
 - لا يبدأ بضمير أو اسم إشارة يعود على ما قبله (هذا، ذلك، هو…) ولا بأداة ربط معلّقة (و، ف، ثم، لكن، كما، لذلك، ومنها…)، ولا يحيل إلى ما سبق أو سيأتي.
 - استبعد: المقدمات وخطب الحاجة والافتتاحيات والترحيب، وتمهيد الدروس («في الدرس الماضي»، «نستكمل»)، والفهارس والعناوين، وتراجم الإسناد المجردة، والمقتطفات المبتورة التي تخلّ بالمغزى.
+- فقرة كاملة أو فقرات متتابعة كاملة: من أول الفقرة إلى آخرها، لا من منتصفها، ولا جملة مقتطعة من فقرة يتوقف معناها على بقيتها.
+- راعِ السياق: عنوان الباب أو الفصل مذكور بين [الباب: …]؛ ولا تختر ما يتغير معناه بفصله عما قبله أو بعده: قولًا يحكيه المؤلف ليرده، أو شبهة قبل جوابها، أو قولًا مرجوحًا قبل ترجيحه، أو حكمًا مقيدًا بحال ذُكرت قبله.
+- اختر من صلب الكتاب وموضوعاته، لا من المقدمة والتقديم وكلمة الناشر والإهداء والخاتمة الإجرائية.
 - ذو فائدة علمية ظاهرة (حكم، قاعدة، معنى، تنبيه، توجيه تربوي، رد شبهة)؛ بين ٣٠ و٢٢٠ كلمة.{extra}
 أعد JSON: {{"items": [ {{"type": "فائدة|شرح|تعليق|تنبيه|قاعدة|فتوى", "page": رقم_الصفحة, "start": "أول ٨ كلمات من المقطع بلفظها حرفيًا", "end": "آخر ٨ كلمات من المقطع بلفظها حرفيًا", "score": درجة الفائدة من ١ إلى ٥}} ]}}
 اختر من ٠ إلى {n} مقاطع فقط، والأجود أولًا، ولا تختر ما درجته دون ٤. إن لم يوجد ما يستحق فأعد قائمة فارغة.
@@ -163,7 +201,8 @@ PICK = """أنت محرر علمي في مكتبة الدعوة السلفية. 
 
 CHECK = """أنت مدقق علمي. قيّم كل مقطع منقول من كتاب أو فتوى أو مقال ليُنشر منشورًا مستقلًا:
 ١) تام المعنى: أوله أول جملة وآخره آخر جملة، لا بتر يخل بالمغزى. ٢) واضح السياق: يُفهم وحده دون ما قبله وما بعده، لا إحالة فيه.
-٣) ليس مقدمة ولا افتتاحية ولا تمهيدًا لدرس ولا فهرسًا. ٤) ذو فائدة علمية ظاهرة. ٥) لا يوهم خلاف مقصود قائله إذا اقتُطع.
+٣) ليس مقدمة ولا افتتاحية ولا تمهيدًا لدرس ولا فهرسًا. ٤) ذو فائدة علمية ظاهرة. ٥) لا يوهم خلاف مقصود قائله إذا اقتُطع: ليس قولًا يحكيه ليرده، ولا شبهة بلا جوابها، ولا حكمًا مقيدًا بحال لم تُذكر.
+٦) فقرة كاملة أو فقرات كاملة، لا مقطعًا من وسط فقرة.
 أعد JSON: {{"r": [ {{"i": رقمه, "ok": true فقط إن تحققت الخمسة, "why": "سبب قصير إن كان false"}} ]}}
 
 {items}"""
@@ -237,11 +276,16 @@ def fawaid(cat):
         t2 = polish(it["text"])
         if t2 != it["text"] and t2: it["text"] = t2
         why = quality(it["text"])
+        sh = shard(it["b"])
+        if not why and it.get("k", "b") == "b" and sh and front_page(sh.get("toc"), it["p"]): why = "من المقدمات"
+        if not why and it.get("k", "b") == "b" and sh and not it.get("s"):
+            st = sec_at(sh.get("toc"), it["p"])
+            if st: it["s"] = st[:120]  # سياق الفوائد السابقة: بابها
         if why: it["hide"] = "q"; it["why"] = why; hid += 1
     F["items"] = keep
     new, rej = [], {}
 
-    def take(r, sid, pages, p0, n, kind, q=None):
+    def take(r, sid, pages, p0, n, kind, q=None, toc=None):
         """يقتطع المقاطع المختارة بحروفها من المصدر ويمررها على فحص الجودة الآلي قبل جولة التدقيق."""
         for x in (r or {}).get("items", [])[:n]:
             try: sc = float(x.get("score") or 4)
@@ -254,33 +298,46 @@ def fawaid(cat):
             if kind == "f": src = strip_fatwa_intro(src)
             t = locate(src, x.get("start", ""), x.get("end", ""))
             if kind == "f" and t: t = strip_fatwa_intro(t)
+            t2 = para(src, t)  # الفقرة كاملة إن صلحت، وإلا المقطع بحدود جمله
+            if t2 != t and not quality(t2) and 150 <= len(t2) <= 1800: t = t2
             why = quality(t) or (None if t and 150 <= len(t) <= 1800 else "الطول")
+            if kind == "b" and not why and front_page(toc, pg): why = "من المقدمات"
             if why: rej[why] = rej.get(why, 0) + 1; continue
             it = {"id": fp(sid + t), "b": sid, "p": pg, "t": "فتوى" if kind == "f" else x.get("type", "فائدة"), "k": kind, "text": t}
             if q: it["q"] = q
+            st = sec_at(toc, pg) if kind == "b" else ""
+            if st and st != it.get("q"): it["s"] = st[:120]  # السياق: الباب الذي منه الفائدة، يُعرض مع مصدرها
             new.append(it)
     half = BUDGET[0] * 3 // 5  # الكتب أولًا (٤٠٪ من الحصة)، ثم الفتاوى والمقالات مناصفة
-    for b in books:
-        sh = shard(b["id"])
-        if not sh:
-            continue
-        pages = sh["pages"]
-        done = F["done"].get(b["id"], 0)
-        while done < len(pages) and BUDGET[0] > half:
+    # الكتب بالتناوب (طلب المدير ٢٩ نوفمبر): نافذة واحدة من كل كتاب في الدورة ثم التالي، لا كتابًا كاملًا قبل غيره؛
+    # وتُتخطى صفحات المقدمات والتقديم والفهارس (بعنوان بابها في فهرس الكتاب)، ويُعلَّم كل باب بعنوانه سياقًا للنموذج
+    todo = [b for b in books if shard(b["id"]) and F["done"].get(b["id"], 0) < len(shard(b["id"])["pages"])]
+    todo.sort(key=lambda b: F["done"].get(b["id"], 0) / max(1, len(shard(b["id"])["pages"])))  # الأقل قراءة أولًا
+    while todo and BUDGET[0] > half:
+        nxt = []
+        for b in todo:
+            if BUDGET[0] <= half: nxt.append(b); continue
+            sh = shard(b["id"]); pages, toc = sh["pages"], sh.get("toc") or []
+            done = F["done"].get(b["id"], 0)
+            while done < len(pages) and front_page(toc, done + 1): done += 1  # تخطي المقدمات
+            if done >= len(pages): F["done"][b["id"]] = done; continue
             a, z = done, min(len(pages), done + 8)
-            text = "\n".join("[ص %d]\n%s" % (i + 1, re.split(r"^\s*_{4,}\s*$", pages[i] or "", flags=re.M)[0]) for i in range(a, z))
-            done = z
-            if len(re.sub(r"\s", "", text)) < 600:
-                continue
-            r = gemini(PICK.format(title=b.get("setTitle") or b["title"], author=au.get(b.get("authorId"), ""), n=3, extra="", text=text[:40000]))
-            if r is None:  # تعذر الطلب (نفاد الحصة أو المهلة): لا تُعدّ هذه الصفحات مقروءة، ويُستأنف منها لاحقًا
-                done = a
-                BUDGET[0] = min(BUDGET[0], 2)
-                break
-            take(r, b["id"], pages, a + 1, 3, "b")
-        F["done"][b["id"]] = done
-        if BUDGET[0] <= half:
-            break
+            parts, last = [], None
+            for i in range(a, z):
+                if front_page(toc, i + 1): continue
+                st = sec_at(toc, i + 1)
+                parts.append("[ص %d]%s\n%s" % (i + 1, (" [الباب: %s]" % st) if st and st != last else "", re.split(r"^\s*_{4,}\s*$", pages[i] or "", flags=re.M)[0]))
+                last = st
+            text = "\n".join(parts)
+            F["done"][b["id"]] = z
+            if len(re.sub(r"\s", "", text)) >= 600:
+                r = gemini(PICK.format(title=b.get("setTitle") or b["title"], author=au.get(b.get("authorId"), ""), n=3, extra="", text=text[:40000]))
+                if r is None:  # تعذر الطلب (نفاد الحصة أو المهلة): لا تُعدّ هذه الصفحات مقروءة، ويُستأنف منها لاحقًا
+                    F["done"][b["id"]] = a; BUDGET[0] = min(BUDGET[0], 2); todo = []; break
+                take(r, b["id"], pages, a + 1, 3, "b", toc=toc)
+            if z < len(pages): nxt.append(b)
+        else:
+            todo = nxt
     # الفتاوى والمقالات: كل مادة طلب واحد، الأحدث أولًا، ولا تُعاد مادة قُرئت؛ الفتاوى إلى نصف الباقي ثم المقالات
     nart, nfat = 0, 0
     mid = max(2, BUDGET[0] // 2)

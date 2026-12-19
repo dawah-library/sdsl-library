@@ -23,7 +23,7 @@ async function vHifz(q) {
   await HZ.pull();
   const l = HZ.all(), due = HZ.due(l), books = [...new Set(l.map(c => c.b))];
   const mutun = ["arbain", "bayquniyya", "waraqat", "ajurrumiyya", "lumca", "wasitiyya", "tahawiyya", "alfiyya", "qatr", "tawhid"].filter(id => B(id));
-  view(`<div class="cmhero hz"><div><h2>حفظ المتون</h2><p>بطاقات حفظ من نصوص الكتب تُعرض عليك في أوقات متباعدة بحسب إتقانك، فتراجع ما يوشك أن يُنسى. أنشئها بتحديد نص في أي كتاب ثم «بطاقة حفظ»، أو أضف متنًا كاملًا.</p></div>
+  view(`<div class="cmhero hz"><div>${SecDef.head("hifz")}</div>
   <div class="row">${due.length ? `<button class="btn p" data-act="hzgo">▶ راجع الآن (${toAr(due.length)})</button>` : `<span class="note" style="margin:0">لا بطاقات مستحقة الآن${l.length ? "؛ أحسنت" : ""}.</span>`}</div></div>
   <div class="cmstats"><a><b>${toAr(l.length)}</b><span>بطاقة</span></a><a><b>${toAr(due.length)}</b><span>مستحقة اليوم</span></a><a><b>${toAr(l.filter(c => (c.iv || 0) >= 21).length)}</b><span>متقنة (٣ أسابيع فأكثر)</span></a></div>
   <h3>أضف متنًا كاملًا</h3><div class="chips">${mutun.map(id => `<button class="chip" data-act="hzbook" data-id="${id}">+ ${esc(B(id).title)}</button>`).join("")}</div>

@@ -1,0 +1,1 @@
+{"workflow": "إعادة تسجيل قصص الطلائع بصوت معتمد", "run": "48552740988", "at": "2026-12-10T13:08Z", "total": 1, "ok": 0, "by_model_status": {"gemini-3.8-flash-tts|budget_blocked": 1}, "by_key": {"1|gemini-3.8-flash-tts|budget_blocked": 1}, "task": "tqs"}

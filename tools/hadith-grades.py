@@ -9,7 +9,7 @@
 الناتج: data/hadith/grades/<الكتاب>.json = {"src":..., "g": {رقم: [[المحدث، الحكم]]}}
 الاستعمال: python3 tools/hadith-grades.py [مجلد فيه ara-<book>.json]   (بلا مجلد: يُنزَّل من GitHub)
 """
-import json, os, re, sys, urllib.request
+import hashlib, json, os, re, sys, unicodedata, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 K = os.path.join(ROOT, "data", "hadith", "k")
@@ -51,6 +51,27 @@ def sim(m, text_tokens):
     if len(w) < 3:
         return 0
     return sum(1 for x in w if x in text_tokens) / len(w)
+
+
+
+def reviewed_tirmidhi12(x, matn, upstream, grades):
+    """ضبط موثق لقيمة واحدة. تغير الهوية أو النص يوقف التوليد للمراجعة."""
+    path = os.path.join(ROOT, "data", "hadith", "grade-review", "tirmidhi-12-albani.json")
+    with open(path, encoding="utf-8") as f:
+        r = json.load(f)
+    def fingerprint(text):
+        return hashlib.sha256(unicodedata.normalize("NFC", text.strip()).encode()).hexdigest()
+    valid = (r["book"] == "tirmidhi" and r["number"] == x[0] == 12
+             and r["work"] == x[1] and r["position"] == x[2]
+             and r["local_narrator"] == x[5] == r["scope"]["narrator"]
+             and fingerprint(matn) == r["local_matn_sha256"]
+             and upstream["hadithnumber"] == r["upstream_number"]
+             and fingerprint(upstream["text"]) == r["upstream_text_sha256"])
+    hits = [i for i, g in enumerate(grades) if g[0] == r["critic"]]
+    if not valid or len(hits) != 1 or grades[hits[0]][1] not in (r["upstream_grade"], r["reviewed_grade"]):
+        raise RuntimeError("تغيّر مدخل الترمذي 12 أو نصّه أو نسبة الألباني؛ أوقف التوليد للمراجعة")
+    i = hits[0]
+    return [g if j != i else [g[0], r["reviewed_grade"]] for j, g in enumerate(grades)]
 
 
 def main():
@@ -104,12 +125,18 @@ def main():
                 ok = [(abs(int(h["hadithnumber"]) - n - off), -s, h) for h in cand.values() for s in [sim(m, tok[id(h)])] if s >= 0.85]
                 best, bs = (min(ok, key=lambda z: (z[0], z[1]))[2], 0.85) if ok else (None, 0)  # الأقرب موضعًا عند تكرار المتن
             if not best or bs < 0.7:
+                if b == "tirmidhi" and n == 12:
+                    raise RuntimeError("غاب مصدر الترمذي 12؛ أوقف التوليد للمراجعة")
                 miss += 1
                 continue
             off = int(best["hadithnumber"]) - n
             g = sorted(([WHO[z["name"]], G[z["grade"].strip()]] for z in best.get("grades", []) if z["name"] in WHO and z["grade"].strip() in G), key=lambda r: list(WHO.values()).index(r[0]))
+            if b == "tirmidhi" and n == 12:
+                g = reviewed_tirmidhi12(x, m, best, g)
             if g:
                 out[str(n)] = g
+        if b == "tirmidhi" and "12" not in out:
+            raise RuntimeError("غاب الترمذي 12 من فهرس المكتبة؛ أوقف التوليد للمراجعة")
         json.dump({"src": "hadith-api (fawazahmed0، ملك عام): أحكام الألباني والأرناؤوط وشاكر ومعروف وزبير علي زئي بترقيم المصنف، بعد مطابقة المتن",
                    "g": out}, open(os.path.join(OUT, b + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         print(b, "أحاديث:", len(items), "بأحكام:", len(out), "لم يتطابق:", miss)

@@ -82,7 +82,7 @@ def clean_page(t):
 
 
 # ---------- التحويل بالذكاء الاصطناعي (Gemini) إن وُجد المفتاح، وإلا Tesseract ----------
-# يمكن إضافة مفاتيح Gemini أخرى من حسابات Google مختلفة (GEMINI_API_KEY_2 … _20) فتتضاعف الحصة اليومية المجانية
+# يمكن إضافة مفاتيح Gemini أخرى من حسابات Google مختلفة (GEMINI_API_KEY_2 … _40) فتتضاعف الحصة اليومية المجانية
 from gkeys import keys as _gkeys  # noqa: E402  المفاتيح المحجوزة لخدمات الكتب لا يمسها التحويل (tools/gkeys.py)
 GKEYS = _gkeys(os.environ.get("OCR_KEY_ROLE", "bulk"))  # scan-proof (تدقيق) يأخذ حصة خدمات الكتب
 # محرك إضافي مجاني: GitHub Models (نماذج OpenAI عبر رمز GitHub Actions نفسه، بلا حساب ولا مفتاح جديد) — يعمل بجوار Gemini
@@ -134,8 +134,12 @@ PROMPT = """انسخ نص هذه الصفحة من كتاب عربي مطبوع 
 - في كتب الشروح: إذا كان المتن المشروح مميزًا (بخط أغلظ أو بين قوسين أو في أعلى الصفحة) فانقله بتمييزه كما هو (بين قوسين أو « »)، وكلام الشارح بعده فقرات عادية.
 - العناصر المتكررة أعلى الصفحة أو أسفلها (اسم الكتاب أو المؤلف أو الباب أو الفصل ورقم الصفحة) ترويسة لا تُنسخ، وإن جاءت بصيغة عنوان.
 - الجداول: اكتبها جدولًا بصيغة Markdown (| خانة | خانة |) بالترتيب نفسه من اليمين.
-- الرسوم والمشجّرات والخرائط والصور داخل الصفحة: لا تحاول نسخها، بل اكتب في موضعها سطرًا: [رسم: وصف قصير لمحتواه]، وانسخ ما فيها من كلمات مهمة داخل الوصف.
+- الرسوم والمشجّرات والخرائط والصور والشعارات والأختام والأيقونات داخل الصفحة (ق-٣٠، طلب المدير): لا تنسخها ولا تصفها ولا تكتب في موضعها شيئًا؛ يُترك مكانها فارغًا. أما الجدول فيُنسخ جدولًا كما سبق.
 - إن كانت الصفحة مكتوبة بخط اليد (مخطوط) فاجعل أول سطر بعد رقم الصفحة: [مخطوط] ثم انسخها بأدق ما تستطيع، وضع كل كلمة غير متيقنة بين ⟪ ⟫.
+- صفحات الغلاف والعنوان والمقدمات وبيانات النشر (ق-٣٠): اسم الكتاب واسم المؤلف ودار النشر كثيرًا ما تُكتب بخط مزخرف (ثلث أو ديواني أو خط مصمم): فاقرأ الكلمات العربية نفسها من الصورة واكتبها حروفًا عربية سليمة كل سطر في سطره مبدوءًا بـ «@@ » إن كان متوسطًا، ولا تكتب أبدًا حروفًا لاتينية أو رموزًا أو حروفًا مقطعة بدل الخط المزخرف؛ وما لم تستطع قراءته منه فاكتبه ⟪…⟫ لا رموزًا.
+- الزخارف والإطارات والفواصل والنجوم والورود بين الفقرات أو حول العناوين: لا تُنسخ ولا يُكتب بدلها شيء.
+- رموز الصلاة والترضي والترحم المطبوعة رمزًا (ﷺ وأمثالها): اكتب ﷺ للصلاة على النبي، واكتب البقية كلماتٍ بين قوسين كما تُقرأ: (رضي الله عنه)، (رحمه الله)، (عليه السلام)، (عز وجل)، ولا تنقل شكل الرمز ولا تحذفه.
+- بيانات النشر (رقم الإيداع، الطبعة، حقوق الطبع، العنوان والهاتف): انسخها سطرًا لكل بيان كما في الصورة، والأرقام كما طُبعت.
 - إن كانت الصفحة فارغة أو صورة بلا نص فاكتب: [صفحة بلا نص]
 - كل كلمة لم تتأكد من قراءتها (لضعف الطباعة أو الصورة) ضعها بين ⟪ ⟫ مثل: ⟪كلمة⟫، ليراجعها مدقق بشري.
 أخرج النص فقط دون أي مقدمة أو تعليق."""
@@ -146,6 +150,7 @@ REVIEW = """
 >>>
 اعتمد على الصورة أولًا، واستعن بالمسودة مرجعًا ثانيًا للمقارنة: إن اختلفت قراءتك عن المسودة في كلمة فتحقق منها في الصورة جيدًا، وإن بقي شك فضعها بين ⟪ ⟫."""
 STATS = {"gemini": 0, "tesseract": 0}
+USAGE = {}  # عداد طلبات Gemini الناجحة لكل نموذج في هذا التشغيل (لقياس الاستهلاك)
 HAND = set()  # صفحات مخطوطة بخط اليد: تُحال إلى المدقق الأقوى وتُعلَّم للمراجعة
 REPORT = []
 UNREVIEWED = []  # صفحات لم يراجعها Gemini (ازدحام أو نفاد الحصة)
@@ -259,7 +264,7 @@ def gemini_call(parts, max_tokens=8192, models=None, fail=None):
             t = "".join(p.get("text", "") for p in (c.get("content") or {}).get("parts", []) if not p.get("thought"))
             if t.strip():
                 fail[0] = 0
-                TL.model = models[0]
+                TL.model = models[0]; USAGE[models[0]] = USAGE.get(models[0], 0) + 1
                 return t
             ERRS["%s رد فارغ (%s)" % (models[0], c.get("finishReason"))] += 1
             raise RuntimeError("رد فارغ: %s" % c.get("finishReason"))
@@ -313,6 +318,10 @@ def textlayer(pdf, p):
     ar = len(re.findall(r"[\u0621-\u064A]", t))
     if ar < 40: return None
     if len(re.findall(r"[\uFFFD\u25A1]|[\u00C0-\u00FF]{3,}", t)) > 3: return None  # ترميز مكسور
+    # طبقة نص بخط مركّبات (لج/لم/لأ/ما...) تخرج مقلوبة الحروف («اجلواب» لـ«الجواب»، «املشهرة») وبحروف لاتينية دخيلة: لا تُقبل فتُقرأ الصورة
+    # ومثلها «عىل/إىل/األمة/اإلمام» (لام وألف مقصورة أو همزة مقلوبة): وُجدت في تفريغات شرح المنهاج فأفسد قبولُها حواشيها عند نفاد حصة Gemini (٥ ديسمبر)
+    if len(re.findall(r"عىل|إىل|(?:^|\s)ا[أإآ]ل", t)) >= 2: return None
+    if len(re.findall(r"(?:^|\s)ا(?:جل|حل|خل|مل)[\u0621-\u064A]{2,}", t)) >= 2 or len(re.findall(r"[\u0621-\u064A\s][FDL](?=[\u0621-\u064A\s:\]])", t)) >= 3: return None
     good, rev = _score(t)
     if rev > good:  # بعض ملفات العربية تخزن السطر مقلوبًا
         t = "\n".join(l[::-1].translate(str.maketrans("()[]{}«»", ")(][}{»«")) for l in t.split("\n")); good, rev = _score(t)
@@ -572,6 +581,16 @@ def notes_split(t):
     return "\n".join(keep).rstrip() + "\n______\n" + "\n".join(moved) + ("\n" + fn if fn.strip() else "")
 
 
+FIG_RE = re.compile(r"^(?:@@ |<< )?\[(?:رسم|شعار|صورة|ختم)(?:\s*[:：][^\]\n]*)?\]\s*$")  # الرسوم والشعارات يُترك مكانها فارغًا (طلب المدير)
+
+
+def deco_line(s):
+    """سطر زخرفة أو خط مزخرف خرج رموزًا: لا حرف عربيًّا ولا كلمة لاتينية حقيقية ولا علامة من علامات النسخ (ق-٣٠)."""
+    if s.startswith(("[", "|", "_", "@@ [", "<< [")) or AR.search(s): return False
+    if re.search(r"[A-Za-z]{3,}", s) and not re.search(r"[^\w\s.,:;'\"()\-–—/&]", s): return False  # مرجع لاتيني سليم
+    return len(re.sub(r"\s", "", s)) >= 2 and not re.fullmatch(r"[\d٠-٩\s.,:/\-–—()]+", s)
+
+
 def gemini_clean(t):
     t = fix_punct(honor_words(t)).replace("^(", "(")  # أرقام الحواشي المرفوعة بصيغة ^(١)
     lines = [l.rstrip() for l in t.split("\n")]
@@ -579,6 +598,8 @@ def gemini_clean(t):
     for l in lines:
         s = l.strip()
         if not s or re.fullmatch(r"[\d٠-٩\-–—\s()]+", s): continue
+        s = re.sub(r"[\ue000-\uf8ff\ufffd]", "", s).strip()  # رموز خطوط الزخرفة (منطقة الاستعمال الخاص) لا معنى لها نصًّا (ق-٣٠)
+        if not s or deco_line(s) or FIG_RE.match(s): continue
         if s.startswith("#"): s = re.sub(r"^(#{1,2})#*\s*", lambda m: m.group(1) + " ", s)
         s = s[:3] + re.sub(r"\s+#+\s*(?=\S)", " — ", s[3:]); s = re.sub(r"\s*#+$", "", s)
         out.append(s)
@@ -841,7 +862,10 @@ def make_drafts(pdf, nums):
             q = qari.qari_pages(pdf, nums, deadline=time.time() + 60 * float(os.environ.get("QARI_MINUTES", "200")))
         except Exception as e:
             print("  تعذر Qari-OCR:", str(e)[:200], flush=True)
-    return {p: {"t": t, "s": sur.get(p, ""), "q": q.get(p, "")} for p, t in zip(nums, tess)}
+    qc = {}
+    try: qc = sys.modules["qari"].CONF if "qari" in sys.modules else {}
+    except Exception: pass
+    return {p: {"t": t, "s": sur.get(p, ""), "q": q.get(p, ""), "qc": qc.get(p)} for p, t in zip(nums, tess)}
 
 
 def load_drafts(pdf):
@@ -854,6 +878,45 @@ def load_drafts(pdf):
             if f.startswith(key) and f.endswith(".json"):
                 for k, v in json.load(open(os.path.join(root, f), encoding="utf-8")).get("pages", {}).items(): out[int(k)] = v
     return out
+
+
+AUDREP = []  # (صفحة، خلاف الكلمات، خلاف الحروف مع التشكيل) لعيّنة التدقيق
+TRUSTED = set()  # أرقام صفحات (من صفر) قُبلت من مسودة Qari الواثقة دون Gemini
+AUDIT = set()  # صفحات واثقة اختيرت عيّنة تدقيق: تذهب إلى Gemini رغم الثقة لقياس الخطأ الفعلي
+
+
+def trust_ok(r, text):
+    """قبول مسودة Qari بلا Gemini: لا يعمل إلا إن ضُبطت العتبة OCR_TRUST_W5 (فارغة = معطّل).
+    الشروط كلها معًا: نسبة الرموز الضعيفة (احتمال<0.5) وأدنى متوسط ثقة، وسلامة النص (لا حروف أجنبية ولا قطع بحد الطول ولا تكرار حلقي)."""
+    th = os.environ.get("OCR_TRUST_W5", "").strip()
+    c = (r or {}).get("qc") or {}
+    if not th or not c or not text or len(text) < 200: return False
+    if c.get("cut") or c.get("w5", 1) > float(th) or c.get("mp", 0) < float(os.environ.get("OCR_TRUST_MP", "0.97")): return False
+    ar = len(re.findall(r"[\u0621-\u064A]", text))
+    if ar < 0.8 * len(re.sub(r"[\s\d\W_]", "", text)): return False  # حروف غير عربية كثيرة
+    if re.search(r"[A-Za-z\u0400-\u04FF\u4E00-\u9FFF]{3,}", text): return False
+    ws = text.split()
+    if len(ws) > 30 and len(set(ws)) < 0.25 * len(ws): return False  # تكرار حلقي
+    return True
+
+
+def trust_split(nums, scan, ready, pages, reviewed, prior):
+    TRUSTED.clear(); AUDIT.clear()
+    if prior or not ready or not os.environ.get("OCR_TRUST_W5", "").strip(): return scan
+    import random
+    frac = float(os.environ.get("OCR_AUDIT_FRAC", "0.25"))  # متحفظ: ربع الصفحات الواثقة تُدقَّق للقياس
+    rnd = random.Random(1234); keep = []
+    for i in scan:
+        r = ready.get(nums[i]) or {}
+        t = mistral_clean(r.get("q", "")) if r.get("q") else ""
+        if trust_ok(r, t):
+            if rnd.random() < frac: AUDIT.add(i); keep.append(i); continue
+            pages[i] = gemini_clean(t); reviewed[i] = True; TRUSTED.add(i)
+        else: keep.append(i)
+    if TRUSTED or AUDIT:
+        REPORT.append("- قُبلت من Qari الواثق بلا Gemini: %d صفحة، وعيّنة تدقيق للقياس: %d، وأُرسلت للمراجعة: %d" % (len(TRUSTED), len(AUDIT), len(keep) - len(AUDIT)))
+        print("  ثقة Qari: قُبلت %d، عيّنة تدقيق %d، إلى Gemini %d" % (len(TRUSTED), len(AUDIT), len(keep) - len(AUDIT)), flush=True)
+    return keep
 
 
 def ocr(pdf, first=1, last=None, only=None, prior=None):
@@ -878,12 +941,14 @@ def ocr(pdf, first=1, last=None, only=None, prior=None):
             wi, idx = job
             if GKEY and getattr(TL, "k", None) is None: TL.k = wi % len(GKEYS)
             res = format_digital([tl[i] for i in idx]) if GKEY else None
+            if not res: return  # بلا تنسيق Gemini (حصة نفدت) لا يُعتمد نص الطبقة الخام (يحمل عيوب الاستخراج): تبقى الصفحات غير مراجعة فتُقرأ لاحقًا ولا تستبدل نصًا سليمًا
             for j, i in enumerate(idx):
                 g = res[j] if res else tl[i]
                 g = take_pnum(i, g) if res else g
                 pages[i] = gemini_clean(g); reviewed[i] = True; STATS["digital"] += 1
         with ThreadPoolExecutor(max_workers=KW) as ex: list(ex.map(fmt, list(enumerate(groups))))
     scan = [i for i in range(len(nums)) if not reviewed[i]]
+    scan = trust_split(nums, scan, ready, pages, reviewed, prior)
     print("  صفحات مصورة تُقرأ بالذكاء الاصطناعي: %d" % len(scan) + (" (مع مسودات Tesseract لـ %d)" % sum(1 for i in scan if nums[i] in ready) if ready else ""), flush=True)
     with tempfile.TemporaryDirectory() as td:
         def jpg(p):
@@ -913,6 +978,14 @@ def ocr(pdf, first=1, last=None, only=None, prior=None):
             if words: UNCERTAIN[i] = words[:40]
             elif i in HAND: UNCERTAIN[i] = ["(صفحة مخطوطة)"]
             pages[i] = gemini_clean(UNC.sub(r"\1", g)); reviewed[i] = True
+            if i in AUDIT:  # عيّنة قياس: خلاف كلمات Qari مع قراءة Gemini على الصورة (بلا تشكيل)، وبتشكيل أيضًا
+                import difflib
+                qt = mistral_clean((ready.get(nums[i]) or {}).get("q", ""))
+                A, B = _words(pages[i]), _words(qt)
+                d1 = 1 - difflib.SequenceMatcher(None, A, B, autojunk=False).ratio() if A else 0
+                DI = lambda x: re.sub(r"[^\u0621-\u064A\u064B-\u0652 ]", "", x)
+                d2 = 1 - difflib.SequenceMatcher(None, DI(pages[i]), DI(qt), autojunk=False).ratio()
+                AUDREP.append((nums[i], round(d1, 4), round(d2, 4)))
             if LITE_RE.search(getattr(TL, "model", "") or ""): LITE.add(i)  # النماذج الخفيفة تُعاد مراجعتها لاحقًا بالأقوى
             else: LITE.discard(i)
         if (GKEY or GHM_TOKEN) and scan:
@@ -952,6 +1025,9 @@ def ocr(pdf, first=1, last=None, only=None, prior=None):
             print("  المراجعة بالتوازي: %d خيوط (%d Gemini على %d مفاتيح + %d GitHub Models)" % (workers, GW, len(GKEYS), HW), flush=True)
             with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="rv") as ex:
                 list(ex.map(review, list(enumerate(groups))))
+            if AUDREP:
+                REPORT.append("- قياس جودة Qari الواثق على عيّنة %d صفحة: خلاف الكلمات %.2f%% (أعلى صفحة %.1f%%)، خلاف الحروف مع التشكيل %.2f%%" % (len(AUDREP), 100 * sum(x[1] for x in AUDREP) / len(AUDREP), 100 * max(x[1] for x in AUDREP), 100 * sum(x[2] for x in AUDREP) / len(AUDREP)))
+                print("  عيّنة التدقيق:", AUDREP, flush=True)
             if HAND: REPORT.append("- صفحات مخطوطة بخط اليد: %d (أُحيلت إلى المدقق الأقوى وتحتاج مراجعة بشرية)" % len(HAND))
             pro_pass(pdf, nums, pages, td)
         # ٤) الاحتياط: Tesseract لما لم يُقرأ (من المسودة الجاهزة إن وُجدت)
@@ -972,6 +1048,7 @@ def ocr(pdf, first=1, last=None, only=None, prior=None):
         if STATS.get("mistral"): REPORT.append("- صفحات قرأها Mistral OCR قراءة ثانية مستقلة: %d" % STATS["mistral"])
         for i, ok in enumerate(reviewed):
             if i in MUSED: STATS["mistral_only"] = STATS.get("mistral_only", 0) + 1; continue
+            if i in TRUSTED: STATS["trusted"] = STATS.get("trusted", 0) + 1; continue
             if ok: STATS["gemini"] += 1
             else:
                 STATS["tesseract"] += 1
@@ -994,8 +1071,8 @@ def assemble():
             st = os.path.join(INBOX, base + ".store")
             if os.path.exists(st):  # رُفع الملف إلى صندوق الرفع الخاص: نطلب رابطًا مؤقتًا من الموقع برمز OIDC
                 try:
-                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from storeurl import direct_url
-                    url = direct_url(base + ".pdf")
+                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from storeurl import direct_url, r2_url
+                    url = r2_url(base + ".pdf") or direct_url(base + ".pdf")
                     if url:
                         with urllib.request.urlopen(url, timeout=600) as r, open(os.path.join(INBOX, base + ".pdf"), "wb") as out: shutil.copyfileobj(r, out, 1 << 20)
                         os.remove(st); os.remove(os.path.join(INBOX, f)); print("نُزّل من صندوق الرفع:", base); continue
@@ -1044,10 +1121,11 @@ def plan():
             side = os.path.join(ROOT, f[:-4] + ".json")
             cfg = json.load(open(side, encoding="utf-8")) if f.startswith("ocr-inbox") and os.path.exists(side) else {}
             if f.startswith("ocr-inbox") and cfg.get("book") and not cfg.get("ocr"): continue  # ربط نسخة مصورة بلا تحويل
+            if f.startswith("ocr-inbox") and cfg.get("dual"): continue  # رفع مزدوج: النص مرفق فلا مسودات تعرّف
             n = pages_count(os.path.join(ROOT, f))
             if n: jobs.append((f, n))
         books = [f for f, _ in jobs]
-        if os.environ.get("OCR_REREVIEW", "") == "1" or not books:  # إكمال الصفحات التي فاتتها المراجعة (يوميًا بعد تجدد الحصة)
+        if (os.environ.get("OCR_REREVIEW", "") == "1" and not books) or not books:  # الكتب الجديدة (inbox) أولًا: لا تُضاف إليها إعادة مراجعة القديم في الجولة نفسها  # إكمال الصفحات التي فاتتها المراجعة (يوميًا بعد تجدد الحصة)
             cat = json.load(open(os.path.join(DATA, "catalog.json"), encoding="utf-8"))
             reql = (json.load(open(os.path.join(DATA, "review-requests.json"), encoding="utf-8")) if os.path.exists(os.path.join(DATA, "review-requests.json")) else {}).get("items", [])
             req = set(reql)
@@ -1059,9 +1137,13 @@ def plan():
                 except Exception: nbad[b["id"]] = 0
             # كل كتاب محوَّل يُدقَّق تلقائيًا دون انتظار طلب الإدارة (طلب المدير ٦ نوفمبر)؛ والطلب المباشر يقدّمه في الترتيب
             need = [b for b in cat["books"] if b.get("ocr") and (b.get("unrev") or b.get("lite") or b.get("unc") or nbad.get(b["id"]) or b["id"] in req) and (b.get("img") == "r2" or os.path.exists(os.path.join(ROOT, b.get("pdfLocal") or "pdf/%s.pdf" % b["id"])))]
+            skip_p = os.path.join(DATA, "review-skip.json")
+            if os.path.exists(skip_p):  # كتب موقوفة بقرار إداري (مثل من أعلام السلف: لا محاولة إلا بلقطة معتمدة مؤرخة)
+                skip = set((json.load(open(skip_p, encoding="utf-8")) or {}).get("items") or [])
+                if skip: need = [b for b in need if b["id"] not in skip]
             # الإنجاز أولًا: الأقرب إلى الاكتمال يُتم قبل غيره ليتأهل للنشر المدقق والتسجيل الصوتي، بدل توزيع الحصة على كل الكتب فلا يكتمل منها شيء
             rem = lambda b: (b.get("unrev") or 0) + (b.get("lite") or 0) + (b.get("unc") or 0) + nbad.get(b["id"], 0)
-            need.sort(key=lambda b: (reql.index(b["id"]) if b["id"] in req else len(reql), 0 if (b.get("col") or "dawah") == "dawah" or b.get("upl") else 1, rem(b)))
+            need.sort(key=lambda b: (reql.index(b["id"]) if b["id"] in req else len(reql), 0 if b.get("unc") else 1, 0 if (b.get("col") or "dawah") == "dawah" or b.get("upl") else 1, rem(b)))  # الكتب التي فيها مواضع شك أولًا
             books += ["rereview:" + b["id"] for b in need][:int(os.environ.get("OCR_REREVIEW_BOOKS", "10"))]  # التدقيق أولًا: عشرة كتب في الجولة
         if os.environ.get("OCR_TESS", "0") != "1" and os.environ.get("OCR_QARI", "0") != "1":  # المسودات اختيارية: Gemini يقرأ الصور مباشرة
             jobs = []
@@ -1119,7 +1201,7 @@ def rereview(bid):
     bad = [i for i in range(len(sh["pages"])) if page_bad(sh["pages"][i])]  # الصفحات المشوهة أولًا (كاشف الجودة) ولو لم تكن معلَّمة
     unrev = sorted(set(unrev) | set(bad))
     focus = [i for i in (sh.get("focus") or []) if 0 <= i < len(sh["pages"])]  # صفحات طلب المدير إعادة قراءتها أولًا (مثل امتداد تعليق الشارح)
-    order = focus + [i for i in bad if i not in focus] + [i for i in unrev if i not in bad and i not in focus] + [i for i in uncp if i not in focus] + [i for i in lite if i not in unrev and i not in uncp and i not in focus]
+    order = focus + [i for i in bad if i not in focus] + [i for i in uncp if i not in focus and i not in bad] + [i for i in unrev if i not in bad and i not in focus and i not in uncp] + [i for i in lite if i not in unrev and i not in uncp and i not in focus]
     idx = sorted(order[:int(os.environ.get("OCR_REREVIEW_MAX", "320"))])
     pmap = sh.get("pmap") or []  # صفحة النص ← صفحة المصورة (من أداة المطابقة) إن اختلف الترتيب
     cat_path = os.path.join(DATA, "catalog.json"); cat = json.load(open(cat_path, encoding="utf-8"))
@@ -1134,6 +1216,7 @@ def rereview(bid):
     pn = lambda i: (pmap[i] if i < len(pmap) and pmap[i] else i + 1)
     # كل صفحة خفيفة (ولو فيها مواضع شك) لا تخرج من الطابور إلا بقراءة أساسية؛ وما فاتته المراجعة يقبل الخفيف (أفضل من Tesseract)
     NOLITE.clear(); NOLITE.update(pn(i) for i in idx if i in set(lite) and i not in set(unrev))
+    NOLITE.update(pn(i) for i in idx if i in set(focus))  # صفحات الأولوية (طلب الإدارة أو الحصر الشامل scan-qa) لا تُقبل قراءتها بالنموذج الخفيف
     new = ocr(pdf, only=[pn(i) for i in idx], prior={pn(i): sh["pages"][i] for i in idx})
     left, lite2, unc = set(unrev), set(lite), dict(unc0)
     fixed = 0
@@ -1159,7 +1242,7 @@ def rereview(bid):
     for key, val in (("unrev", sorted(left)), ("lite", sorted(lite2)), ("unc", unc)):
         if val: sh[key] = val
         else: sh.pop(key, None)
-    if not sh.get("tocManual") and not left:  # بعد اكتمال التدقيق تكون العناوين مصححة فيُعاد بناء الفهرس منها (ما لم يضبطه المشرف يدويًا)
+    if not sh.get("tocManual") and not sh.get("tocQA") and not left:  # (tocQA: فهرس أعاد بناءه الحصر الشامل tools/scan-qa.py ويتابعه يوميًّا) بعد اكتمال التدقيق تكون العناوين مصححة فيُعاد بناء الفهرس منها (ما لم يضبطه المشرف يدويًا)
         nt = fresh_toc(sh.get("pages") or [], sh.get("pl"))
         if len(nt) >= 3: sh["toc"] = nt
     s_ = json.dumps(sh, ensure_ascii=False, separators=(",", ":")); open(sp, "w", encoding="utf-8").write(s_)
@@ -1209,6 +1292,42 @@ def ref_compare(pages, ref):
     return hit
 
 
+_DG = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_PGMARK = re.compile(r"^\s*(?:[\[\(（]\s*)?(?:ص|صفحة|page)\s*[:：]?\s*([0-9٠-٩]{1,4})\s*(?:[\]\)）])?\s*$|^\s*[-=_*]{2,}\s*([0-9٠-٩]{1,4})\s*[-=_*]{2,}\s*$", re.I)
+
+
+def dual_pages(text, npdf, offset=0):
+    """تقسيم نص مرفوع مع الصورة إلى صفحات بعدد صفحات المصورة (الرفع المزدوج): بعلامات الصفحات إن وُجدت
+    (فاصل صفحة \\f أو سطر «[ص 12]» أو «--- 12 ---»)، وإلا بتوزيع الفقرات على الصفحات بالتناسب (تقريبي يُصحَّحه التدقيق).
+    يعيد (صفحات، نوع المطابقة exact|approx)."""
+    text = text.replace("\r\n", "\n").replace("\ufeff", "")
+    nmark = sum(1 for ln in text.split("\n") if _PGMARK.match(ln))
+    if "\f" in text and nmark < 3:
+        pg = [x.strip("\n") for x in text.split("\f")]
+        while pg and not pg[-1].strip(): pg.pop()
+        return pg, "exact"
+    text = text.replace("\f", "\n")
+    L = text.split("\n"); pg, cur, seen = [], [], 0
+    for ln in L:
+        m = _PGMARK.match(ln)
+        if m:
+            seen += 1
+            if cur or pg: pg.append("\n".join(cur).strip("\n"))
+            cur = []; continue
+        cur.append(ln)
+    if seen >= 3:
+        pg.append("\n".join(cur).strip("\n"))
+        return pg, "exact"
+    N = max(1, npdf - max(0, offset)); paras = [x for x in re.split(r"\n\s*\n|\n", text) if x.strip()]
+    tot = sum(len(x) for x in paras) or 1; pg, cur, acc = [], [], 0
+    for x in paras:
+        cur.append(x); acc += len(x)
+        if len(pg) < N - 1 and acc >= tot * (len(pg) + 1) / N: pg.append("\n".join(cur)); cur = []
+    pg.append("\n".join(cur))
+    while len(pg) < N: pg.append("")
+    return pg, "approx"
+
+
 def main():
     if ONLY.startswith("rereview:"): return rereview(ONLY.split(":", 1)[1])
     if not os.path.isdir(INBOX):
@@ -1249,19 +1368,23 @@ def main():
                              "topicId": cfg.get("topic", "t1"), "added": datetime.date.today().isoformat()}
         if not entry.get("img"): entry["pdf"] = f"pdf/{bid}.pdf"  # إن كان في مخزن R2 يبقى رابطه
         if "offset" in cfg: entry["pdfOffset"] = int(cfg["offset"])
+        if cfg.get("hidden") and not existing: entry["hidden"] = True  # كتاب مخفي عن الزوار حتى يعتمده فحص الجودة
         if cfg.get("tags"): entry["tags"] = sorted(set(entry.get("tags", []) + cfg["tags"]))
         if not existing:
             for k in ("source", "audio", "sharh", "matn"):
                 if cfg.get(k) and not entry.get(k): entry[k] = cfg[k]
-            if cfg.get("cont"):  # تكملة لسلسلة شرح قائمة (درس أو مجلد تالٍ)
+            if cfg.get("cont"):  # تكملة لعمل قائم (مجلد أو درس تالٍ) — من خيار «مجلد جديد لكتاب موجود» عند الرفع
                 import series as SR
-                SR.cont(cat, cfg["cont"], entry)
+                SR.cont(cat, cfg["cont"], entry, cfg.get("vol"))
         if not existing and entry.get("col") != "dawah": entry["upl"] = True  # كتاب مصور رفعته الإدارة للمكتبة العامة: يأخذ كل الخدمات (مراجعة وتشكيل وصوت وفهارس واختبارات)
         do_ocr = cfg.get("ocr", existing is None)
+        txtf = os.path.join(INBOX, base + ".txt"); dual = bool(cfg.get("dual")) and os.path.exists(txtf)
+        if dual: do_ocr = False
         if not existing and cfg.get("set"):
             # مجلد من عمل متعدد المجلدات (من «الإدارة ← كتاب متعدد المجلدات»): سجل لكل مجلد يجمعها set
             vol = int(cfg.get("vol") or 1)
             entry.update({"set": cfg["set"], "setTitle": (cfg.get("setTitle") or title).strip(), "vol": vol})
+            if cfg.get("vols"): entry["vols"] = int(cfg["vols"])
             entry["title"] = entry["setTitle"] + " — ج " + str(vol)
             if cfg.get("source"): entry["source"] = cfg["source"]
         if not existing and isinstance(cfg.get("ed"), dict):  # طبعة من عمل قائم («طبعات الكتاب» في صفحة الكتاب)
@@ -1269,7 +1392,7 @@ def main():
             if cfg.get("source"): entry["source"] = cfg["source"]
         if not existing and cfg.get("authorId") and any(a["id"] == cfg["authorId"] for a in cat["authors"]):
             entry["authorId"] = cfg["authorId"]
-        elif not existing:
+        elif not existing and not entry.get("authorId"):  # المجلد التالي ورث مؤلفه من العمل القائم
             # المؤلف: مطابقة مع الموجود أو إضافة جديد
             aid = None
             if author:
@@ -1281,6 +1404,13 @@ def main():
                     aid = new_author_id(cat)
                     cat["authors"].append({"id": aid, "name": author, "col": entry["col"], "bio": "", "auto": True})
             entry["authorId"] = aid or "a8"
+        if not existing and not entry.get("set") and not any(cfg.get(k) for k in ("cont", "set", "book", "ed")):
+            # لم يُختر «مجلد جديد لكتاب موجود»: يُعرف المجلد التالي آليًّا بالعنوان نفسه بعد نزع رقمه وللمؤلف نفسه (مجموعة واحدة فقط)
+            import series as SR
+            key, v = SR.guess(cat, entry.get("title") or title, entry.get("authorId"))
+            if key and v and v > 1 and SR.cont(cat, key, entry, v):
+                entry["contAuto"] = 1
+                print("  تكملة معروفة آليًّا: المجلد %d من «%s»" % (v, entry.get("setTitle")))
         if do_ocr:
             global BOOKHINT
             BOOKHINT = book_hint(cat, entry)
@@ -1315,6 +1445,16 @@ def main():
                           "ocrEngine": ("gemini+pro" if STATS.get("pro") else "gemini") + "+tesseract" + ("+surya" if os.environ.get("OCR_SURYA", "1") == "1" else "") if STATS["gemini"] > STATS["tesseract"] else "tesseract",
                           "unc": sum(len(v) for v in UNCERTAIN.values()), "unrev": len(UNREVIEWED), "lite": len(LITE),
                           "pdfOffset": entry.get("pdfOffset", 0)})
+        if dual:  # رفع مزدوج: نص + مصورة كتاب واحد؛ النص مسودة تُدقَّق آليًا على صور الصفحات
+            raw = open(txtf, encoding="utf-8", errors="replace").read(); os.remove(txtf)
+            npdf = pages_count(dest); pages, how = dual_pages(raw, npdf, int(cfg.get("offset") or 0))
+            toc = make_toc(pages)
+            shard = {"id": bid, "pages": pages, "toc": toc, "pl": ["ص %d" % (i + 1) for i in range(len(pages))], "unrev": list(range(len(pages))), "dual": how}
+            sj = json.dumps(shard, ensure_ascii=False, separators=(",", ":"))
+            open(os.path.join(DATA, "books", bid + ".json"), "w", encoding="utf-8").write(sj)
+            entry.update({"n": len(pages), "size": len(sj.encode()), "ocr": True, "unrev": len(pages), "unc": 0, "lite": 0, "dual": how, "pdfOffset": entry.get("pdfOffset", 0),
+                          "source": " — ".join(x for x in [entry.get("source", ""), "نص مرفوع مع نسخته المصورة (يُدقَّق آليًا على صور الصفحات)"] if x)})
+            REPORT.append("## %s (%s) رفع مزدوج\n- صفحات النص: %d، صفحات المصورة: %d، المطابقة: %s" % (entry.get("title"), bid, len(pages), npdf, "بعلامات الصفحات" if how == "exact" else "تقريبية بالتوزيع (يصححها التدقيق)"))
         if not existing: cat["books"].append(entry)
         if entry.get("set"):  # عدد المجلدات في كل سجلات العمل
             vs = [x for x in cat["books"] if x.get("set") == entry["set"]]
@@ -1322,6 +1462,7 @@ def main():
         print(f"   تم: {entry.get('n', '?')} صفحة")
         if ERRS: REPORT.append("- أخطاء Gemini: " + "، ".join("%s ×%d" % kv for kv in ERRS.most_common(6))); ERRS.clear()
         if STATS.get("digital"): REPORT.append("- منها إلكترونية: %d" % STATS["digital"])
+        if USAGE: REPORT.append("- طلبات Gemini الناجحة في هذا التشغيل: %d (%s)" % (sum(USAGE.values()), "، ".join("%s %d" % kv for kv in sorted(USAGE.items()))))
         REPORT.append("## %s (%s)\n- الصفحات: %s، راجعها Gemini: %d، دون مراجعة: %d، مواضع شك: %d" % (entry.get("title"), bid, entry.get("n", "?"), STATS["gemini"], STATS["tesseract"], sum(len(v) for v in UNCERTAIN.values())))
     cat["version"] = int(datetime.datetime.now().timestamp() * 1000)
     json.dump(cat, open(cat_path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

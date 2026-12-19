@@ -1,0 +1,1 @@
+{"workflow": "شرح الكتب والمتون (المطابقة)", "run": "46647782878", "at": "2026-12-01T12:39Z", "total": 1164, "ok": 60, "by_model_status": {"gemini-flash-latest|429": 40, "gemini-flash-latest|200": 5, "gemini-flash-latest|503": 1, "gemini-flash-lite-latest|200": 55, "gemini-flash-latest|skipped429": 1060, "gemini-flash-lite-latest|429": 3}}

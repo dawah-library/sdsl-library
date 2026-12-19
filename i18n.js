@@ -6,7 +6,7 @@
   window.UI_LANG = EN ? "en" : "ar";
   if (!EN) return;
   const H = document.documentElement; H.lang = "en"; H.dir = "ltr"; H.classList.add("ui-en");
-  const SKIP = ".rd,.aptext,.gmore,.ptext,.pquote,.cmt p,.rulestx,textarea,input,select option[data-noi18n],script,style,[data-noi18n],.bk>b,.acard2>b,.acard2 .acov em,.rhead h2,.ahead h1,.alink,[data-author],.post header b,.tt,.aptx b,.rnow b,.amark .lnk,.gitem summary b,.dict,.wmenu b,.q p,.tocl span,.toclist a,.chips .chip[href*='author'],.abrief p";
+  const SKIP = ".rd,.aptext,.gmore,.ptext,.pquote,.cmt p,.rulestx,textarea,input,select option[data-noi18n],script,style,[data-noi18n],.bk>b,.acard2>b,.acard2 .acov em,.rhead h1,.ahead h1,.alink,[data-author],.post header b,.tt,.aptx b,.rnow b,.amark .lnk,.gitem summary b,.dict,.wmenu b,.q p,.tocl span,.toclist a,.chips .chip[href*='author'],.abrief p";
   let D = null, RX = null;
   const AD = s => s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/،/g, ",").replace(/؛/g, ";").replace(/؟/g, "?");
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -42,7 +42,7 @@
     if (!root.querySelectorAll) return;
     root.querySelectorAll('a.bk[href^="#/book/"]:not([data-en]),a.acard2[href^="#/audio/"]:not([data-en])').forEach(a => { a.dataset.en = 1; const id = a.getAttribute("href").split("/")[2]; const t = CATEN.books[id]; if (t) a.querySelector("b") && a.querySelector("b").insertAdjacentHTML("afterend", `<small class="entitle" data-noi18n>${t.replace(/[<>&]/g, "")}</small>`); });
     root.querySelectorAll("[data-author]:not([data-en])").forEach(el => { el.dataset.en = 1; const n = CATEN.authors[el.dataset.author]; if (n) el.title = n; });
-    const h = root.querySelector && root.querySelector(".rhead h2:not([data-en])"); if (h) { h.dataset.en = 1; const id = (location.pathname.split("/")[2] || (location.hash.split("/")[2] || "")); const t = CATEN.books[id]; if (t) h.insertAdjacentHTML("afterend", `<p class="entitle" data-noi18n>${t.replace(/[<>&]/g, "")}</p>`); }
+    const h = root.querySelector && root.querySelector(".rhead h1:not([data-en])"); if (h) { h.dataset.en = 1; const id = (location.pathname.split("/")[2] || (location.hash.split("/")[2] || "")); const t = CATEN.books[id]; if (t) h.insertAdjacentHTML("afterend", `<p class="entitle" data-noi18n>${t.replace(/[<>&]/g, "")}</p>`); }
   }
   let q = new Set(), raf = 0;
   const flush = () => { raf = 0; const roots = [...q]; q.clear(); roots.forEach(r => { if (r.isConnected) { const e = r.nodeType === 3 ? r.parentNode : r; walk(e); names(e); } }); if (document.title && /[ء-ي]/.test(document.title)) { const t = tr(document.title); if (t) document.title = t; } };

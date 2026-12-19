@@ -1,0 +1,43 @@
+name: "تشجير - نقاط علمية من نص الكتاب (اختيار حرفي)"
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: "معرّف الكتاب"
+        required: true
+        default: "p25133794"
+permissions:
+  contents: write
+concurrency:
+  group: tashjir-pts
+  cancel-in-progress: false
+jobs:
+  pts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v4
+      - name: بناء التشجير مع النقاط (النموذج يختار أرقام جمل من نص الكتاب فقط، فكل نقطة حرفية)
+        env:
+          GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
+          TJ_PTS_CACHE: data/tashjir/_pts-cache.json
+          BOOK: ${{ inputs.book }}
+        run: |
+          rc=0
+          timeout 150m python3 tools/tashjir-det.py "$BOOK" --points --out "data/tashjir/$BOOK.json" || rc=$?
+          echo "rc=$rc"
+          if [ "$rc" != "0" ]; then echo "جزئي: يُحفظ الكاش ويُعاد التشغيل ليكمل"; exit 0; fi
+          python3 - <<'PY'
+          import json,os,datetime
+          b=os.environ["BOOK"]; d=json.load(open(f"data/tashjir/{b}.json"))
+          def c(n): return 1+sum(c(x) for x in n.get("c",[]))
+          L=json.load(open("data/tashjir/_list.json")); 
+          if b in L: L[b]["n"]=sum(c(x) for x in d["c"]); L[b]["upd"]=datetime.date.today().isoformat(); json.dump(L,open("data/tashjir/_list.json","w"),ensure_ascii=False,indent=1)
+          PY
+      - name: حفظ
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/tashjir
+          git diff --cached --quiet && exit 0
+          git commit -qm "تشجير: نقاط علمية حرفية للكتاب ${{ inputs.book }}"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done

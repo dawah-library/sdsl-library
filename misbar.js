@@ -17,7 +17,7 @@ const MSB = (() => {
   async function homeBlock(box) {  // في الصفحة الرئيسة للموسوعات
     const I = await getJ(R + "_index.json"); if (!I || !box) return;
     const P = PR.get(), passed = Object.values(P).reduce((a, o) => a + [1, 2, 3].filter(l => (o[l] || 0) >= 70).length, 0);
-    box.innerHTML = (`<section class="msbhero" id="misbar"><h2>المِسبار</h2><p>مقياس مستواك في العلوم الشرعية</p>${passed ? `<p class="msbme">✦ اجتزت ${toAr(passed)} اختبارًا من ${toAr(I.items.length * 3)}</p>` : ""}</section>
+    box.innerHTML = (`<section class="msbhero" id="misbar"><h2 aria-label="المِسبار">ال<span class="ks" aria-hidden="true">م</span>سبار</h2><p>مقياس مستواك في العلوم الشرعية</p>${passed ? `<p class="msbme">✦ اجتزت ${toAr(passed)} اختبارًا من ${toAr(I.items.length * 3)}</p>` : ""}</section>
       <div class="msbgrid">${I.items.map(x => { const n = (x.c[1] || 0) + (x.c[2] || 0) + (x.c[3] || 0), on = n >= 10 && live(I, x), p = P[x.k] || {};
         return `<a class="msbcard${on ? "" : " off"}" href="${on ? TU(x.k) : "#/mawsua/" + x.k}"${on ? "" : ' aria-disabled="true"'}>${on ? "" : '<em class="msbsoon">قيد الإعداد</em>'}${on && !x.ok ? '<em class="msbsoon">مسودة</em>' : ""}<i aria-hidden="true" style="--h:${(typeof MW_HUE !== "undefined" && MW_HUE[x.k]) || 160}">${ic((typeof MW_ICONS !== "undefined" && MW_ICONS[x.k]) || "book-marked", 30)}</i><b>${esc(nm(x))}</b><span>${esc(x.d)}</span>
           <span class="msblv">${[1, 2, 3].map(l => `<s class="${(p[l] || 0) >= 70 ? "ok" : open(x.k, l, P) ? "" : "lock"}" title="${LV[l]}${p[l] ? " — " + toAr(p[l]) + "٪" : ""}"></s>`).join("")}</span></a>`; }).join("")}</div>

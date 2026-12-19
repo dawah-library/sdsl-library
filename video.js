@@ -26,6 +26,8 @@ const VIDX = (() => {
     theme: [["green", "أخضر وذهبي"], ["gold", "ورقي دافئ"], ["night", "ليلي"], ["auto", "يختارها النموذج"]],
     font: [["amiri", "أميري (نسخ)"], ["ruqaa", "رقعة"], ["kufi", "كوفي"], ["readex", "حديث"]],
     pat: [["stars", "نجوم"], ["lines", "خطوط"], ["arch", "قوس"], ["none", "بلا زخرفة"]] };
+  // قائمة الأصوات الموحدة (data/voices.json) خلف المفتاح s.voicelist="studio": تظهر للمدير في الاستوديو فقط؛ «قيد الاعتماد» لا يُختار للنشر
+  (async () => { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.voicelist !== "studio" || !may()) return; const j = await getj("data/voices.json", null); if (!j || !j.voices) return; OPT.voice = j.voices.filter(x => x.st === "ok").map(x => ["gemini:" + x.n, x.n + " — " + x.cat + " — " + x.d]); OPT.voiceNote = j.note; } catch (e) { } })();
   const checks = (n, d) => `<div class="vchips">${OPT[n].map(([v, t]) => `<label class="chip"><input type="checkbox" name="${n}" value="${v}"${d.includes(v) ? " checked" : ""}> ${t}</label>`).join("")}</div>`;
   const ASPL = a => ({ "16:9": "أفقي", "9:16": "ستوري", "4:5": "طولي", "1:1": "مربع" })[a] || a;
   // النمط قد يجمع عدة أنماط مفصولة بـ «+» (مثل summary+benefits)
@@ -35,13 +37,17 @@ const VIDX = (() => {
     ["fal:fal-ai/kling-video/v2.1/standard/text-to-video", "Kling 2.1 (عبر fal.ai) — حركة سينمائية بتكلفة منخفضة", 0.05], ["fal:fal-ai/minimax/hailuo-02/standard/text-to-video", "Hailuo 02 (عبر fal.ai) — الأرخص", 0.045],
     ["fal:fal-ai/wan/v2.2-a14b/text-to-video", "Wan 2.2 (عبر fal.ai) — مفتوح المصدر", 0.08], ["fal:fal-ai/luma-dream-machine/ray-2-flash", "Luma Ray 2 Flash (عبر fal.ai)", 0.08]];
   const radios = (n, d) => `<div class="vchips">${OPT[n].map(([v, t]) => `<label class="chip"><input type="radio" name="${n}" value="${v}"${v === d ? " checked" : ""}> ${t}</label>`).join("")}</div>`;
-  async function page(q) {
+  async function page(q, el) {
+    const out = h => { if (el) el.innerHTML = h; else view(h); };
     const adm = may(), [L, DX] = await Promise.all([list(true), adm ? getj("data/video/drafts/_index.json", {}) : {}]), bid = q.b;
     if (q.d && adm) return montage(q.d, q.r);
     const vids = Object.entries(L).flatMap(([id, l]) => l.map((v, k) => Object.assign({ id, k }, v))).filter(v => (v.ok || adm) && (!bid || v.id === bid) && !GONE.has(v.f)).reverse();
-    view(`<div class="cmhero"><div><h2>🎬 مراجعات الكتب بالفيديو</h2><p>استعراض الكتب في فيديوهات تعليمية: ملخصها، ومراجعتها، ومميزاتها ومنهجها، وقراءة نقدية منصفة لها، والحديث عن بعض أبوابها؛ تعدّها إدارة المكتبة ومن تفوّضه، للمشاهدة والتنزيل والمشاركة.</p></div></div>
+    out(`<div class="cmhero"><div>${SecDef.head("video")}</div></div>
       ${adm ? `<details class="card"${bid ? " open" : ""}><summary><b>＋ إعداد فيديو جديد</b></summary><form id="vidf" data-form="noop" class="vidform">
+        <label>أو اختر درسًا من سلاسل الطلائع (الأساس والبنيان) <small class="mut">— فهرس الدروس: data/video/lessons.json</small></label><div class="row" id="vidles"><select id="vls" style="flex:1"><option value="">…جارٍ تحميل فهرس الدروس</option></select><select id="vll" style="flex:2" disabled><option value="">اختر السلسلة أولًا</option></select></div><div id="vlinfo" class="mut"></div>
         <label>الكتاب أو المقال</label><input name="t" autocomplete="off" value="${esc(bid && B(bid) ? (B(bid).setTitle || B(bid).title) : "")}" placeholder="اكتب جزءًا من اسم الكتاب أو المقال ثم اختره" required><div id="vidsug" class="vidsug" hidden></div>
+        <label>أوامر سريعة <span class="mut">(تملأ النموذج بإعدادات جاهزة؛ عدّل ما تشاء بعدها)</span></label><div class="row" id="vidquick"><button type="button" class="btn s" data-q="book">📕 كتاب كامل</button><button type="button" class="btn s" data-q="majlis">🕌 مجلس</button><button type="button" class="btn s" data-q="faida">💡 فائدة</button><button type="button" class="btn s" data-q="ayah">📖 آية</button><button type="button" class="btn s" data-q="hadith">📜 حديث</button></div>
+        <label>قوالب جاهزة <span class="mut">(الصوت والسمة والخط والزخرفة بنقرة واحدة)</span></label><div class="row" id="vidtpl"><button type="button" class="btn s" data-t="ilmi">🎓 علمي هادئ</button><button type="button" class="btn s" data-t="waz">🕯 وعظي مؤثر</button><button type="button" class="btn s" data-t="shabab">⚡ شبابي حيوي</button></div>
         <label>نمط الفيديو <span class="mut">(يمكن الجمع بين أكثر من نمط)</span></label>${checks("style", ["summary"])}
         <label>المدة بالدقائق (حرة، من دقيقة واحدة)</label><div class="row"><input name="min" type="number" min="1" max="60" step="0.5" value="4" style="max-width:140px" required><span id="vidrec" class="mut"></span></div><input name="scenes" type="number" min="1" max="40" placeholder="أو عدد المشاهد (اختياري)" style="max-width:220px">
         <label>الجمهور</label>${radios("aud", "general")}<label>أسلوب الإلقاء</label>${radios("tone", "calm")}
@@ -53,18 +59,28 @@ const VIDX = (() => {
         <label class="chk"><input type="checkbox" name="sfx" checked> 🔊 مؤثرات صوتية ناعمة: قلم التحديد وتقليب الصفحات وفواصل هادئة بين المشاهد (بلا موسيقى)</label>
         <details><summary>🎞️ اللقطات المولَّدة والانتقالات</summary><label>الخلفية المتحركة (المجانية أولًا؛ ونماذج التوليد المدفوعة اختيارية لاحقًا، بلا بشر ولا حيوانات)</label><select name="gen">${GEN.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select><p class="mut" id="vidgenc">مجاني بالكامل: يُولَّد على خوادم GitHub بلا مفاتيح ولا تكلفة، مع ظهور النقاط تباعًا مع كلام الراوي.</p>
           <label>الانتقال بين المشاهد</label><select name="trans">${[["auto", "متنوع تلقائيًّا (سلس)"], ["fade", "تلاشٍ"], ["dissolve", "ذوبان"], ["smoothleft", "انزلاق ناعم"], ["circleopen", "دائرة تنفتح"], ["fadegrays", "تلاشٍ رمادي"]].map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></details>
-        <details><summary>المظهر والصوت</summary><label>الصوت</label>${radios("voice", "gemini:Charon")}<label>السمة</label>${radios("theme", "green")}<label>خط العناوين</label>${radios("font", "amiri")}<label>الزخرفة</label>${radios("pat", "stars")}
+        <details><summary>المظهر والصوت</summary><label>الصوت</label>${radios("voice", "gemini:Charon")}${OPT.voiceNote?`<p class="mut">${OPT.voiceNote}</p>`:""}<label>السمة</label>${radios("theme", "green")}<label>خط العناوين</label>${radios("font", "amiri")}<label>الزخرفة</label>${radios("pat", "stars")}
           <label class="chk"><input type="checkbox" name="cap" checked> إظهار نص الراوي على الشاشة (ترجمة نصية)</label></details>
+        <label>مكان الظهور في مكتبة المرئيات <span class="mut">(اختياري؛ الافتراضي قسم فيديوهات الكتب)</span></label><div class="row"><select name="sec" id="vidsec" style="flex:1"></select><input name="ser" placeholder="اسم السلسلة (اختياري)" style="flex:1"><input name="ep" type="number" min="1" placeholder="رقم الحلقة" style="max-width:110px"></div>
         <label>متطلبات أخرى (اختياري)</label><textarea name="note" rows="2"></textarea>
         <div class="row"><button class="btn p" data-mode="draft">📝 إعداد النص أولًا للمراجعة والمونتاج</button><button class="btn" data-mode="direct">🎬 توليد مباشر</button><button class="btn" data-mode="creative">✨ إبداع من الموقع</button><span id="vidst" class="mut"></span></div></form></details>` : ""}
       ${adm ? await lexBox() : ""}
       ${adm && Object.keys(DX).filter(k => !DX[k].made).length ? `<div class="card"><h3>📝 مسودات بانتظار المونتاج</h3>${Object.entries(DX).filter(([, x]) => !x.made).reverse().slice(0, 20).map(([id, x]) => `<a class="bk" href="#/video?d=${encodeURIComponent(id)}"><b>${esc(x.t)}</b><span>${toAr(x.n)} مشهدًا • ${esc(x.at)}</span></a>`).join("")}</div>` : ""}
       ${bid ? `<p><a href="#/video">← كل الفيديوهات</a> <b>${esc((B(bid) || {}).title || bid)}</b></p>` : ""}
-      <div class="vidgrid">${vids.map(v => `<div class="card vidc"><video controls preload="metadata" playsinline src="${esc(url(v.id, v.f))}"${v.aspect === "9:16" ? ' class="tall"' : v.aspect === "1:1" ? ' class="sq"' : ""}></video><b>${esc(v.t)}</b><span class="mut">${esc(styleName(v.style))} • ${esc(ASPL(v.aspect || "16:9"))} • ${fmt(v.d || 0)} • ${esc((B(v.id) || {}).title || "")}${v.rev ? ` • <em class="tag">مصحَّح ${toAr(v.rev)}</em>` : ""}</span>
+      <div class="vidgrid">${vids.map(v => `<div class="card vidc"><video controls preload="metadata" playsinline src="${esc(url(v.id, v.f))}"${v.th ? ` poster="${esc(url(v.id, v.th))}"` : ""}${v.aspect === "9:16" ? ' class="tall"' : v.aspect === "1:1" ? ' class="sq"' : ""}></video><b>${esc(v.t)}</b><span class="mut">${esc(styleName(v.style))} • ${esc(ASPL(v.aspect || "16:9"))} • ${fmt(v.d || 0)} • ${esc((B(v.id) || {}).title || "")}${v.rev ? ` • <em class="tag">مصحَّح ${toAr(v.rev)}</em>` : ""}</span>
         <div class="row"><a class="btn s" href="#/book/${esc(v.id)}/1">📖 الكتاب</a><a class="btn s" href="${esc(dl(v.id, v.f))}" download="${esc(v.f)}">⬇ تنزيل</a><button class="btn s" data-act="vidshare" data-u="${esc(url(v.id, v.f))}" data-t="${esc(v.t)}">⤴ مشاركة</button>${adm ? `<button class="btn s ${v.ok ? "" : "p"}" data-act="vidok" data-b="${esc(v.id)}" data-k="${v.k}">${v.ok ? "إلغاء النشر" : "اعتماد ونشر"}</button>${v.ok ? "" : `<button class="btn s danger" data-act="viddel" data-b="${esc(v.id)}" data-f="${esc(v.f)}">🗑 حذف</button>`}${v.draft ? `<a class="btn s" href="#/video?d=${encodeURIComponent(v.draft)}">✂ تعديل وإعادة الإخراج</a>` : ""}` : ""}${v.ok ? "" : ' <em class="tag">بانتظار الاعتماد</em>'}</div>${adm && !v.ok && v.draft ? fixBox(v) : ""}</div>`).join("") || '<p class="note">لا فيديوهات منشورة بعد.</p>'}</div>`);
     const lb = document.getElementById("vlexgo"); if (lb) lb.onclick = async () => { const st = document.getElementById("vlexst"); st.textContent = "جارٍ الحفظ…";
       try { const words = lexParse(document.getElementById("vlex").value); await GH.editJSON("data/video/_lexicon.json", o => Object.assign(o || {}, { words }), "فيديو: قاموس النطق"); st.textContent = "✓ حُفظ (" + toAr(words.length) + ")"; } catch (x) { st.textContent = "تعذّر: " + (x.message || x); } };
     const f = document.getElementById("vidf"); if (!f) return;
+    // أوامر سريعة وقوالب جاهزة (62891079)
+    const setc = (n, vals) => f.querySelectorAll("[name=" + n + "]").forEach(x => x.checked = vals.includes(x.value));
+    const setr = (n, val) => f.querySelectorAll("[name=" + n + "]").forEach(x => x.checked = x.value === val);
+    const QUICK = { book: { style: ["summary"], pages: 1, tone: "calm", aud: "general" }, majlis: { style: ["lesson"], min: 10, tone: "teach", aud: "students", pages: 1 }, faida: { style: ["benefits"], min: 2, aspect: ["9:16"], tone: "warm" }, ayah: { style: ["quotes"], min: 1, aspect: ["9:16"], tone: "calm" }, hadith: { style: ["quotes"], min: 2, aspect: ["9:16"], tone: "calm" } };
+    document.getElementById("vidquick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const q = QUICK[b.dataset.q]; if (!q) return;
+      if (q.style) setc("style", q.style); if (q.aspect) setc("aspect", q.aspect); if (q.tone) setr("tone", q.tone); if (q.aud) setr("aud", q.aud); if (q.min) f.min.value = q.min; if (q.pages !== undefined) f.pages.checked = !!q.pages; rec(); genc(); toast("✓ طُبّق الأمر؛ أكمل ما تشاء من الخيارات"); });
+    const TPL = { ilmi: { voice: "gemini:Charon", theme: "green", font: "amiri", pat: "stars" }, waz: { voice: "gemini:Orus", theme: "gold", font: "ruqaa", pat: "arch" }, shabab: { voice: "gemini:Orus", theme: "night", font: "readex", pat: "lines" } };
+    document.getElementById("vidtpl").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; const t = TPL[b.dataset.t]; if (!t) return; for (const n in t) setr(n, t[n]); toast("✓ طُبّق القالب"); });
+    document.getElementById("vidsec").innerHTML = '<option value="">قسم فيديوهات الكتب (الافتراضي)</option>' + ((window.VSECS || []).filter(x => x[0] !== "bookvids").map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join(""));
     // البحث في كل كتب المكتبة ومقالاتها (لا قائمة مقطوعة): يطابق جزء الاسم مع توحيد الهمزات والتشكيل
     const TT = b => b.setTitle || b.title || "", KIND = b => ({ book: "كتاب", article: "مقال", fatwa: "فتوى", statement: "بيان" })[kindOf(b)] || "";
     let POOL = null, picked = bid && B(bid) ? B(bid) : null;
@@ -81,6 +97,15 @@ const VIDX = (() => {
       let T = []; try { const bb = await loadBook(b.id); T = (bb.toc || []).filter(x => x.t).slice(0, 80); } catch (e) { }
       el.innerHTML = T.length ? T.map(x => { const t = String(x.t).replace(/^#+\s*/, ""); return `<label class="chip"><input type="checkbox" name="topics" value="${esc(t)}"> ${esc(t.slice(0, 60))}</label>`; }).join("") : '<span class="mut">لا فهرس لهذا الكتاب؛ اكتب الموضوعات في الخانة.</span>'; };
     f.t.addEventListener("change", toc); if (bid) toc();
+    // فهرس الدروس (بند 8أ/8ب): السلسلة ← الدرس ← يملأ الكتاب (المجلد) والموضوع والهدف والصفحات المرجعية
+    getj("data/video/lessons.json", { series: [] }).then(LS => { const a = document.getElementById("vls"), c = document.getElementById("vll"), inf = document.getElementById("vlinfo"); if (!a) return;
+      a.innerHTML = '<option value="">— بلا (أكتب الكتاب بنفسي) —</option>' + (LS.series || []).map((x, i) => `<option value="${i}">${esc(x.title)} (${toAr(x.lessons.length)} درسًا)</option>`).join("");
+      a.onchange = () => { const s = (LS.series || [])[+a.value]; c.disabled = !s; c.innerHTML = s ? '<option value="">اختر الدرس</option>' + s.lessons.map((l, j) => `<option value="${j}">${esc("ج" + toAr(l.v) + " • " + l.t)} (ص${toAr(l.p)})</option>`).join("") : '<option value="">اختر السلسلة أولًا</option>'; };
+      c.onchange = async () => { const s = (LS.series || [])[+a.value], l = s && s.lessons[+c.value]; if (!l) return; const b = B(l.b); if (!b) { inf.textContent = "مجلد هذا الدرس غير متاح في المكتبة."; return; }
+        picked = b; f.t.value = TT(b); sug.hidden = true; await toc(); rec();
+        const m = [...f.querySelectorAll("[name=topics]")].find(x => x.value === l.t); if (m) m.checked = true; else f.topics2.value = l.t;
+        if (!f.ideas.value.trim()) f.ideas.value = (l.goals && l.goals.length ? "أهداف الدرس: " + l.goals.join("، ") + ". " : "") + "المرجع: " + s.title + " المجلد " + l.v + " الصفحات " + l.p + "–" + l.e + ".";
+        inf.innerHTML = `الدرس: <b>${esc(l.t)}</b> • ${esc(s.title)} ج${toAr(l.v)} • الصفحات ${toAr(l.p)}–${toAr(l.e)} ${l.goals && l.goals.length ? "• " + toAr(l.goals.length) + " أهداف" : ""} <a href="#/book/${esc(l.b)}/${l.p}">افتح الدرس</a>`; }; });
     // تناسب المدة مع حجم الكتاب: مدى مقترح (لا اختزال مخل ولا حشو)، والتكلفة التقديرية للقطات المولَّدة قبل الطلب
     const rec = () => { const b = bookOf(), el = document.getElementById("vidrec"); if (!b || !el) return; const n = b.set ? lib.books.filter(x => x.set === b.set).reduce((s, x) => s + (x.n || 0), 0) : (b.n || 1), lo = Math.max(1, Math.min(3, Math.round(n / 120))), hi = Math.max(lo + 1, Math.min(30, Math.round(n / 12))), m = +f.min.value || 0;
       el.innerHTML = `المقترح لحجم ${toAr(n)} صفحة: ${toAr(lo)}–${toAr(hi)} دقيقة${m && m < lo ? ' — <b class="warn">قصيرة: سيُقتصر على أهم الأفكار</b>' : m > hi ? ' — <b class="warn">طويلة على حجم الكتاب: قد لا تكفي مادته (لا حشو)</b>' : ""} • نحو ${toAr(Math.round(m * 130))} كلمة للراوي`; };
@@ -90,7 +115,7 @@ const VIDX = (() => {
     f.addEventListener("submit", async e => { e.preventDefault(); const mode = (e.submitter && e.submitter.dataset.mode) || "draft", b = bookOf(), st = document.getElementById("vidst"); if (!b) return st.textContent = "اختر الكتاب أو المقال من نتائج البحث";
       const v = n => (f.querySelector(`[name=${n}]:checked`) || {}).value, topics = [...f.querySelectorAll("[name=topics]:checked")].map(x => x.value).concat(f.topics2.value.split(/[,،]/).map(x => x.trim()).filter(Boolean));
       const it = { id: b.set ? (lib.books.find(x => x.set === b.set && !VOL2(x)) || b).id : b.id, style: [...f.querySelectorAll("[name=style]:checked")].map(x => x.value).join("+"), min: f.min.value || "4", scenes: f.scenes.value || "", gen: f.gen.value, trans: f.trans.value, aud: v("aud"), tone: v("tone"), topics, ideas: f.ideas.value.trim(), intro: f.intro.value.trim(), outro: f.outro.value.trim(),
-        aspects: [...f.querySelectorAll("[name=aspect]:checked")].map(x => x.value), pages: f.pages.checked ? 1 : 0, sfx: f.sfx.checked ? 1 : 0, voice: v("voice"), theme: mode === "creative" ? "auto" : v("theme"), font: v("font"), pat: mode === "creative" ? "" : v("pat"), cap: f.cap.checked ? 1 : 0, note: f.note.value.trim(), creative: mode === "creative" ? 1 : 0, phase: mode === "draft" ? "script" : "", at: new Date().toISOString() };
+        aspects: [...f.querySelectorAll("[name=aspect]:checked")].map(x => x.value), pages: f.pages.checked ? 1 : 0, sfx: f.sfx.checked ? 1 : 0, voice: v("voice"), theme: mode === "creative" ? "auto" : v("theme"), font: v("font"), pat: mode === "creative" ? "" : v("pat"), cap: f.cap.checked ? 1 : 0, note: f.note.value.trim(), sec: (f.querySelector("[name=sec]") || {}).value || "", ser: (f.ser ? f.ser.value : "").trim(), ep: +((f.ep && f.ep.value) || 0) || 0, creative: mode === "creative" ? 1 : 0, phase: mode === "draft" ? "script" : "", at: new Date().toISOString() };
       if (!it.style) return st.textContent = "اختر نمطًا واحدًا على الأقل";
       if (!it.aspects.length) return st.textContent = "اختر مقاسًا واحدًا على الأقل";
       st.textContent = "جارٍ الإرسال…"; try { await GH.editJSON("data/video/_queue.json", o => { o = o || { items: [] }; (o.items = o.items || []).push(it); return o; }, "فيديو: «" + f.t.value.trim() + "»");
@@ -120,7 +145,7 @@ const VIDX = (() => {
     const O = D.opts || {};
     view(`<p><a href="#/video">← الفيديوهات</a></p><h2>✂ مونتاج: ${esc(D.title)}</h2><p class="mut">النص كله في خانة واحدة: راجعه وحرّره ثم اعتمده؛ ويُوزَّع آليًّا على المشاهد. الخيارات: ${esc(styleName(O.style))} • ${esc(O.voice || "")}${D.plan && D.plan.format ? ` • السيناريو المختار: ${esc(D.plan.format)}${D.plan.minutes ? " (" + toAr(D.plan.minutes) + " د)" : ""}${D.plan.why ? " — " + esc(D.plan.why) : ""}` : ""}${repl ? " • يحل الفيديو الناتج محل الفيديو غير المعتمد" : ""}</p>
       <div class="card"><label>المقاسات</label>${checks("aspect", repl ? [] : (O.aspects || [O.aspect || "16:9"]))}${repl ? '<p class="mut">اتركها فارغة لإخراج مقاس الفيديو المصحَّح وحده.</p>' : ""}
-        <label>الصوت</label>${radios("voice", OPT.voice.some(x => x[0] === O.voice) ? O.voice : "gemini:Charon")}
+        <label>الصوت</label>${radios("voice", OPT.voice.some(x => x[0] === O.voice) ? O.voice : "gemini:Charon")}${OPT.voiceNote?`<p class="mut">${OPT.voiceNote}</p>`:""}
         <label class="chk"><input type="checkbox" id="vpg"${O.pages ? " checked" : ""}> 📖 صفحات الكتاب مع قلم التحديد</label><label class="chk"><input type="checkbox" id="vsfx"${O.sfx || O.sfx === undefined ? " checked" : ""}> 🔊 صوت القلم وتقليب الصفحات</label></div>
       <label>عنوان الفيديو</label><input id="vdt" value="${esc(D.title)}">
       <label>النص الكامل للفيديو (خانة واحدة) <span class="mut">— حرّر وأضف واحذف بحرية؛ السطر الذي يبدأ بـ «## » عنوان مشهد (اختياري). بعد الاعتماد يُعاد توزيع النص على المشاهد آليًّا مع عناوينها ونقاطها، ونص الراوي يبقى كما كتبته حرفًا بحرف.</span></label>
@@ -138,7 +163,10 @@ const VIDX = (() => {
   }
   document.addEventListener("click", async e => { const el = e.target.closest("[data-act^=vid]"); if (!el) return; e.preventDefault();
     if (el.dataset.act === "vidshare") { const d = { title: el.dataset.t, text: el.dataset.t + " — فيديو من المكتبة الرقمية للدعوة السلفية", url: el.dataset.u }; if (navigator.share) navigator.share(d).catch(() => { }); else { navigator.clipboard.writeText(d.url); toast("نُسخ رابط الفيديو"); } }
-    else if (el.dataset.act === "vidok") { const b = el.dataset.b, k = +el.dataset.k; await GH.editJSON("data/video/_list.json", o => { if (o[b] && o[b][k]) o[b][k].ok = o[b][k].ok ? 0 : 1; return o; }, "فيديو: اعتماد"); LIST = null; route(); }
+    else if (el.dataset.act === "vidok") { const b = el.dataset.b, k = +el.dataset.k;
+      // ضابط 52498708: لا نشر بلا صوتيات معتمدة — المقطع الموسوم silent/needsAudio (خرج صامتًا بحالة needs_audio) لا يُعتمد حتى تصل حصته الصوتية
+      try { const curL = LIST || await list(); const cur = curL[b] && curL[b][k]; if (cur && (cur.silent || cur.needsAudio) && !cur.ok) { toast("🔇 هذا المقطع بانتظار الصوت المعتمد؛ لا يُنشر أي فيديو بلا صوتيات معتمدة."); return; } } catch (e) { }
+      await GH.editJSON("data/video/_list.json", o => { if (o[b] && o[b][k]) o[b][k].ok = o[b][k].ok ? 0 : 1; return o; }, "فيديو: اعتماد"); LIST = null; route(); }
     // حذف فيديو غير معتمد: يُزال من القائمة فورًا، ويُحذف ملفه من إصدار GitHub في المهمة (طلب del في الطابور)
     else if (el.dataset.act === "viddel") { const b = el.dataset.b, f = el.dataset.f; if (!confirm("حذف هذا الفيديو نهائيًّا؟ لا يمكن استرجاعه، ويبقى نص مسودته للمونتاج إن أردت إخراجه من جديد.")) return;
       el.disabled = true; el.textContent = "جارٍ الحذف…";

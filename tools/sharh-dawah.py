@@ -10,6 +10,7 @@
 المخرج: data/sharh/dawah/<كتاب>.json = {رقم: [{w, an, sb, p, pz, f: [{k: faida|tarjih, m, q}], fst: draft|ok, at}]}
 المتغيرات: DAWAH_MAX (عدد الأحاديث التي تُستخرج فوائدها في التشغيل، ٢٥)، DAWAH_AI=0 للربط وحده.
 """
+import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("sharh_ai")  # يدوي فقط
 import importlib.util, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,6 +21,17 @@ _sp = importlib.util.spec_from_file_location("sa", os.path.join(ROOT, "tools", "
 AR = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 NUM = re.compile(r"^\s*[\d٠-٩]+\s*[-–]\s*\(([\d٠-٩]+)\)")
 jl, js = SA.jl, SA.js
+
+
+OWN = {}; OWNT = {}
+
+
+def own_lines(sb):
+    """كلام الشيخ وحده في كتاب شرحه (طلب المدير، ٢٨ نوفمبر): لا تُستخرج فوائده من أسانيد «الأصل» التي وُضعت في الحاشية (fna)،
+    ولا من الأصل المشروح في صلب الصفحة إن كان شرحًا على شرح (basl: الشيخ ياسر برهامي يشرح شرح النووي على صحيح مسلم)،
+    ولا من أسطر المتن «%% » — وكلها من tools/fn-asl.py."""
+    B = SA.shard(sb) or {}; A = {k for d in ("fna", "basl") for v in (B.get(d) or {}).values() for k in v}
+    return lambda t: t[:60] not in A and not t.startswith("%% ")
 
 
 def hadith_index():
@@ -116,6 +128,7 @@ def main():
     res = link_all(); os.makedirs(OUT, exist_ok=True)
     AI = os.environ.get("DAWAH_AI", "1") != "0"; MAX = int(os.environ.get("DAWAH_MAX", "25")); T = None
     if AI:
+        import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
         import tashjir as T  # noqa: E402  مفاتيح Gemini المحجوزة لخدمات الكتب
         T.DEADLINE[0] = time.time() + 60 * float(os.environ.get("DAWAH_MINUTES", "40"))
         if not T.KEYS: AI = False
@@ -132,11 +145,22 @@ def main():
             for (wid, sb), r in H_[n].items():
                 segs = sorted(r["segs"]); prev = next((o for o in old.get(n, []) if o.get("w") == wid and o.get("sb") == sb), {})
                 e = {"w": wid, "pj": r["pj"], "a": r["a"], "an": r["an"], "t": r["t"], "sb": sb, "p": segs[0][2], "pz": max(x[2] for x in segs), "segs": [x[:2] for x in segs]}
-                for k in ("f", "fst", "at", "fby"):
+                for k in ("f", "fst", "at", "fby", "fx"):
                     if k in prev: e[k] = prev[k]
+                if e.get("f"):  # تدقيق النسبة: ما نُقل من أصل الكتاب (شرح النووي أو أسانيد مسلم) لا من كلام الشيخ يُنقل إلى fx بسببه، ولا يُحذف
+                    if sb not in OWNT:
+                        if sb not in PAGES: PAGES[sb] = SA.paras_of(SA.shard(sb)["pages"]); OWN[sb] = own_lines(sb)
+                        OWN.setdefault(sb, own_lines(sb)); OWNT[sb] = nz("\n".join(t for _, t in PAGES[sb] if OWN[sb](t)))
+                    ok_ = [x for x in e["f"] if nz(x.get("q", "")) in OWNT[sb]]
+                    if len(ok_) < len(e["f"]):
+                        e.setdefault("fx", []).extend(dict(x, why="من أصل الكتاب لا من كلام الشيخ") for x in e["f"] if x not in ok_)
+                        rep.append("- %s:%s: نُقلت %d فائدة من أصل الكتاب إلى المستبعد" % (hb, n, len(e["f"]) - len(ok_)))
+                        if ok_: e["f"] = ok_
+                        elif e.get("fst") != "ok": [e.pop(k, None) for k in ("f", "fst", "at")]  # تُستخرج من جديد من كلام الشيخ وحده
                 if AI and "f" not in e and made < MAX and not (T.KEYS and len(T.EXH) >= max(1, len(T.KEYS) // 2)) and time.time() < T.DEADLINE[0]:
-                    if sb not in PAGES: PAGES[sb] = SA.paras_of(SA.shard(sb)["pages"])
-                    text = "\n".join(PAGES[sb][i][1] for a, z in e["segs"] for i in range(a, min(z + 1, len(PAGES[sb]))))
+                    if sb not in PAGES: PAGES[sb] = SA.paras_of(SA.shard(sb)["pages"]); OWN[sb] = own_lines(sb)
+                    text = "\n".join(PAGES[sb][i][1] for a, z in e["segs"] for i in range(a, min(z + 1, len(PAGES[sb]))) if OWN[sb](PAGES[sb][i][1]))
+                    if len(nz(text)) < 40: continue  # لا كلام للشيخ في المقطع (أصل الكتاب وحده)
                     f = extract(T, bt, n, r["an"], re.sub(r"[ً-ْٰ]", "", MT.get(n, "")), text)
                     if f is not None:
                         e.update(f=f, fst="draft", at=time.strftime("%Y-%m-%d")); made += 1

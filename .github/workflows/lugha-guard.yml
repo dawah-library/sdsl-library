@@ -1,0 +1,16 @@
+name: lugha-guard
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: فحص سلامة مخزن كتب اللغة
+        run: python3 tools/lugha-guard.py

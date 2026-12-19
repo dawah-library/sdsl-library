@@ -1,0 +1,99 @@
+name: تحضير نص كتاب مصور (خارج المكتبة)
+# يقرأ PDFs من prep-inbox/ على أجهزة متوازية (Qari ثم Tesseract) ويخرج txt بعلامات [ص n] وتقريرًا كمرفق خاص.
+# لا يلمس data/ ولا مفاتيح Gemini.
+on:
+  push:
+    branches: [main]
+    paths: ["prep-inbox/*.ready"]
+permissions:
+  contents: write
+env:
+  SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+  OMP_THREAD_LIMIT: "1"
+concurrency:
+  group: prep-text-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      any: ${{ steps.p.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - id: p
+        run: python3 tools/prep-text.py --plan
+      # تنزيل واحد من Supabase لكل كتاب في هذا التشغيل، وتأخذه الأجزاء من هنا (كان كل جزء ينزّل الملف كاملًا من Supabase فاستُهلكت حصة النقل)
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.p.outputs.any == '1' }}
+        with:
+          name: prep-pdfs
+          path: prep-inbox/*.pdf
+          retention-days: 1
+          if-no-files-found: ignore
+  shard:
+    needs: plan
+    if: ${{ needs.plan.outputs.any == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: prep-pdfs
+          path: prep-inbox
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr poppler-utils
+          mkdir -p tessdata && curl -sSL -o tessdata/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: qari-v3
+      - continue-on-error: true
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers>=4.49,<5" accelerate peft qwen-vl-utils pillow
+      - env:
+          QARI_PIXELS: ${{ vars.QARI_PIXELS || '802816' }}
+          PREP_QARI: ${{ vars.PREP_QARI || '1' }}
+        run: TESSDATA_PREFIX=$PWD/tessdata python3 tools/prep-text.py --shard "${{ matrix.shard.path }}" ${{ matrix.shard.first }} ${{ matrix.shard.last }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prep-shard-${{ strategy.job-index }}
+          path: prep-work/
+          retention-days: 3
+  merge:
+    needs: [plan, shard]
+    if: ${{ !cancelled() && needs.plan.outputs.any == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prep-shard-*
+          path: prep-work
+          merge-multiple: true
+      - run: python3 tools/prep-text.py --merge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prep-out
+          path: prep-out/
+          retention-days: 14
+      - name: سجل الحالة
+        run: |
+          git config user.name sdsl-bot; git config user.email sdsl-bot@users.noreply.github.com
+          git add prep-inbox/status.json; git commit -qm "تحضير النص: حالة الكتب" || true; git pull -q --rebase origin main && git push -q origin HEAD:main || true

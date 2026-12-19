@@ -46,6 +46,9 @@ async function main() {
 
   const LOG = []; const log = m => { console.log(m); LOG.push(m); };
   const authorId = name => {
+    // حارس الاستيراد: ما ليس اسم مؤلف (عنوان أو مقدمة أو تاريخ أو أرقام أو أطول من ٤٥ حرفًا) لا يُنشأ له مؤلف، ويُنسب إلى حساب صوت السلف a8
+    if (name) name = String(name).replace(/\s*\([^)]*\d[^)]*\)\s*$/, "").replace(/^[\s\/\\*\-]+/, "").trim();
+    if (name && (String(name).trim().length > 45 || /تمهيد|مقدمة|بين يدي|إعداد|\d{2,}|^[\s\/\\*\-]/.test(name))) { name = ""; }
     const b = bare(name || "صوت السلف"); if (!b) return "a8";
     // الأسماء البديلة (aliases) تطابَق تامًّا أولًا، ثم الاسم الرسمي بالاحتواء
     const live = cat.authors.filter(a => (a.col || "dawah") === "dawah" && !a.mergedInto); // المدموج يُطابَق باسمه البديل في السجل الموحَّد
@@ -91,17 +94,21 @@ async function main() {
   const isQA = t => /السؤال|الجواب|[؟?]|يسأل|سائل|الرسالة\s*:/.test(String(t || "").slice(0, 500));
   const groups = {}; const loadGroup = g => groups[g] || (groups[g] = readJSON(path.join(ADIR, g + ".json"), {}));
   let got = 0, errs = 0, stop = false;
+  const DEADLINE = Date.now() + (+process.env.IMPORT_BUDGET_MIN || 48) * 60000;  // قبل حد المهمة (٦٠ دقيقة) ليُحفظ الموضع
   // معالجة رقم واحد: "ok" أو "miss" أو "have" أو "err"
   async function one(id) {
     const sid = "sv" + id, url = BASE + id;
+    if (Date.now() > DEADLINE) { if (!stop) log("توقف: انتهت الميزانية الزمنية للتشغيل (يُحفظ الموضع ويُستكمل في التشغيل القادم)."); stop = true; return "err"; }
     if (have.has(sid)) return "have";
     try {
       const html = await getHtml(url);
-      if (html) { const isF = /أسئلة|الاستفتاء/.test((html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/i) || [""])[0]); const key = isF ? "fatwa" : "article";
+      if (html) { const isF = /"@type"\s*:\s*"QAPage"/.test(html) || /أسئلة|الاستفتاء/.test((html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/i) || [""])[0]); const key = isF ? "fatwa" : "article";
         if (!sampled[key]) { sampled[key] = true; fs.mkdirSync(path.join(ROOT, "tools", "samples"), { recursive: true }); fs.writeFileSync(path.join(ROOT, "tools", "samples", "last-" + key + ".html"), html); } }
       const a = html ? extract(html, url) : null;
       await sleep(st.delayMs);
       if (!a || !a.text || a.text.length < 200 || !a.title) { log(`${id}: لا يوجد مقال`); return "miss"; }
+      // الموقع يعيد صفحته العامة (عنوانها شعاره) لأي رقم لم يُنشر بعد: ليست مقالًا
+      if (/^صوت السلف\s*[—–-]\s*معًا على طريق الجنة/.test(a.title.trim())) { log(`${id}: لا يوجد مقال (الصفحة العامة للموقع)`); return "miss"; }
       { // صفحة بلا نص مقال: التُقط شريط «مواد ذات صلة» (أسطر تبدأ بتاريخ) أو مسار التنقل بدل العنوان
         const ls = a.text.split(/\n/).filter(l => l.trim()), dl = ls.filter(l => /^\d{4}-\d{2}-\d{2} /.test(l.trim())).length;
         if (/^الرئيسية\s*»/.test(a.title) || (ls.length && dl / ls.length > 0.4)) { log(`${id}: لا يوجد مقال (شريط مواد ذات صلة)`); return "miss"; }
@@ -119,15 +126,16 @@ async function main() {
       const g = /^\d{4}-\d{2}/.test(a.date) ? a.date.slice(0, 7) : "undated";
       const text = a.text.length > 7000 ? a.text.split(/\n/).reduce((ps, l) => { const last = ps[ps.length - 1]; if (last.length + l.length > 5000) ps.push(l); else ps[ps.length - 1] = last ? last + "\n" + l : l; return ps; }, [""]) : [a.text];
       loadGroup(g)[sid] = { pages: text };
-      const aid0 = authorId(a.author), fat = st.fatwaAuthor && aid0 === "a8" && isFatwa(a.category) && isQA(a.text);
-      idx.items.push({ id: sid, t: a.title, a: fat ? st.fatwaAuthor : aid0, ...(fat ? { fa: 1 } : {}), tp: topicId(a.category, a.title, a.text), c: a.category || "", d: a.date || "", u: url, f: g, n: text.length, ad: new Date().toISOString().slice(0, 10) });
+      const aid0 = authorId(a.author), fat = st.fatwaAuthor && aid0 === "a8" && isFatwa(a.category);
+      const iss = aid0 === "a8" && !fat ? require("./issuer.js").issuer(a.title) : null;  // الجهة المصدرة المعلنة لا «صوت السلف»
+      idx.items.push({ id: sid, t: a.title, a: fat ? st.fatwaAuthor : iss ? iss.a : aid0, ...(iss ? { iss: "a8" } : {}), ...(iss && iss.co ? { co: iss.co } : {}), ...(fat ? { fa: 1 } : {}), tp: topicId(a.category, a.title, a.text), c: a.category || "", d: a.date || "", u: url, f: g, n: text.length, ad: new Date().toISOString().slice(0, 10) });
       have.add(sid); got++; log(`${id}: ✓ ${a.title} — ${a.author || "؟"} [${a.category || "بلا قسم"}]`);
       return "ok";
     } catch (e) { log(`${id}: خطأ ${e.message}`); errs++; if (/HTTP 4(03|29)/.test(e.message) || errs >= 8) { log("توقف مؤقتًا: الموقع يرفض الطلبات أو لا يستجيب الآن."); stop = true; } await sleep(st.delayMs); return "err"; }
   }
   // ١) الجديد المنشور بعد آخر رقم معروف (فتاوى وبيانات ومقالات اليوم)
   let h = (st.headNext || st.latestHint + 1), hm = 0;
-  while (!stop && hm < 25) { const r = await one(h); if (r === "ok" || r === "have") { hm = 0; st.headNext = h + 1; } else hm++; h++; }
+  while (!stop && hm < 25) { const r = await one(h); if (r === "ok") { hm = 0; st.headNext = h + 1; } else { if (r === "have") st.headNext = h + 1; hm++; } h++; }
   // ٢) من الأحدث إلى الأقدم: نصف الدفعة، حتى يظهر الحديث من الفتاوى والبيانات أولًا
   let back = st.backNext || st.latestHint, bGot = got, bTried = 0;
   while (!stop && got - bGot < Math.ceil(want / 2) && bTried < want * 3 && back > st.next) { await one(back); back--; bTried++; }

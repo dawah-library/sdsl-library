@@ -6,6 +6,7 @@
 وما لم يُعثر عليه يُعلَّم v=0 للمراجعة. ثم جولة تدقيق علمي ثانية تقارن كل نقطة بنص صفحتها وتصحح أو تحذف.
 المخرجات: data/tashjir/<كتاب>.json و data/tashjir/_list.json (ok=1: يُنشر مباشرة، وللإدارة إيقافه).
 """
+import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("tashjir")  # يدوي فقط
 import json, os, re, sys, time, urllib.request, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from frontmatter import content_range  # noqa: E402  صفحات العنوان والنشر والفهارس لا تُشجَّر
@@ -13,7 +14,10 @@ from frontmatter import content_range  # noqa: E402  صفحات العنوان �
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "tashjir")
 from gkeys import keys as _gkeys, Pool as _Pool  # noqa: E402  خدمات الكتب تبدأ بالمفاتيح المحجوزة لها (tools/gkeys.py)
-KEYS = _gkeys("study")
+KEYS = _gkeys(_o.environ.get("TJ_KEY_ROLE", "study"))  # sharh/tala/request: حصة الأداة اليومية (tools/gkeys.py)
+if _o.environ.get("GEMINI_SINGLE") == "1":  # وضع الاستعادة: بوابات الأدوات على T.KEYS تبقى صادقة (مفتاح واحد موجود)، والطلب نفسه لا يمر إلا عبر gemguard بلا تدوير
+    _k1 = _o.environ.get("GEMINI_API_KEY", "").strip()
+    KEYS = [_k1] if _k1 else []
 POOL = _Pool(KEYS)
 MODEL = os.environ.get("TJ_MODEL", "gemini-flash-latest")
 DIAC = re.compile(r"[ً-ْٰـ]")
@@ -28,13 +32,94 @@ def norm(s):
 
 # (gemini-2.5-flash أُوقف ٤٠٤ في ٢١ نوفمبر فحُذف من البدائل) gemini-2.5-flash لا يستعمله التحويل فحصته كاملة لخدمات الكتب؛ ثم بقية نماذج flash (لا النماذج الخفيفة حفاظًا على الدقة).
 # لكل نموذج حصة يومية مستقلة لكل مفتاح: تُوزَّع الخدمات على نماذج مختلفة (TJ_MODEL لكل مهمة) ويُنتقل إلى البديل عند نفاد الحصة
-MODELS = list(dict.fromkeys([MODEL] + [x.strip() for x in os.environ.get("TJ_FALLBACK", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3-flash-preview").split(",") if x.strip()]))
+MODELS = list(dict.fromkeys([MODEL] + [x.strip() for x in os.environ.get("TJ_FALLBACK", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-flash-latest,gemini-3-flash-preview,gemini-flash-lite-latest,gemini-3.1-flash-lite").split(",") if x.strip()]))
+# أولوية الأقسام المولَّدة (قرار المالك 76952579، 76955088): مهام priority_tasks تبدأ بأقوى النماذج (TJ_PRIORITY_MODELS) ثم تنزل تلقائيًا إلى سلسلة flash
+try:
+    import gbudget as _gb
+    if _gb.task_of() in (_gb._j(_gb.POLICY, {}).get("priority_tasks") or []) and os.environ.get("TJ_PRIORITY") != "0":
+        MODELS = list(dict.fromkeys([x.strip() for x in os.environ.get("TJ_PRIORITY_MODELS", "gemini-pro-latest,gemini-2.5-pro").split(",") if x.strip()] + MODELS))
+except Exception:
+    pass
+PRIO_N = len([m for m in MODELS if "pro" in m and "flash" not in m])
 MEXH = set()  # (مفتاح، نموذج) نفدت حصته اليومية أو النموذج غير متاح
 
 
+_SYSI = [None]
+
+
+def _sysi():
+    """تعليمات خبير الأداة (data/experts.json عبر tools/experts.py): الهوية المنهجية ومنهج الخبير وقائمة فحصه، تُرسل
+    systemInstruction لكل طلب؛ فتسري على كل الأدوات التي تستعمل هذا المحرك. SDSL_EXPERTS=0 يوقفها."""
+    if _SYSI[0] is None:
+        try:
+            import experts as _ex
+            t = _ex.system_for_tool()
+        except Exception:
+            t = ""
+        _SYSI[0] = {"systemInstruction": {"parts": [{"text": t}]}} if t else {}
+        if t:
+            print("  الخبير:", t.split("## الخبير المكلَّف: ")[-1].split("\n")[0], flush=True)
+    return _SYSI[0]
+
+
+LAST_ENG = [None]  # مصدر آخر رد: "gemini" أو "aigw:<مزود>|<نموذج>" — يُختم به المولَّد (eng) فيُعرف ما كتبه المحرك المجاني فيدققه Gemini (tools/gemini-review.py)
+
+
 def gemini(prompt, schema_hint=""):
+    LAST_ENG[0] = None
+    r = _gemini_route(prompt, schema_hint)
+    if r is not None and LAST_ENG[0] is None: LAST_ENG[0] = "gemini"
+    return r
+
+
+def _gemini_route(prompt, schema_hint=""):
     """طلب Gemini موزَّع على المفاتيح (gkeys.Pool): يبدأ كل طلب بالمفتاح التالي، وبفاصل أدنى على المفتاح الواحد، والمرفوض بحد الدقيقة
-    يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي."""
+    يُهدَّأ ويُنتقل فورًا إلى غيره؛ ونفاد الحصة اليومية لمفتاح/نموذج ينقل إلى النموذج البديل ثم إلى المفتاح التالي.
+    وضع الاستعادة GEMINI_SINGLE=1 (63170100): مفتاح واحد ونموذج واحد ومحاولة واحدة عبر حارس gemguard — سقف يومي مشترك
+    (tools/aigw-state/gemini-cap.json) وتباعد إلزامي، وعند 429/403 أو بلوغ السقف تنتهي الجولة (None) بلا إعادة ولا تدوير ولا بديل."""
+    sm = _smart_route(prompt)
+    if sm is not None: return sm
+    if os.environ.get("AIGW_PRIMARY") == "1":  # المحرك المجاني أولًا (موزع الخبراء والموسوعات والبداية): لا يُمس Gemini إلا إن أُذن به بعده
+        r = aigw_fallback(prompt)
+        if r is not None or os.environ.get("AIGW_THEN_GEMINI") != "1":
+            return r
+    if os.environ.get("GEMINI_SINGLE") == "1":
+        r = _gemini_single(prompt)
+        return r if r is not None else aigw_fallback(prompt)  # aigw_fallback لا يعمل إلا بـ AIGW_FALLBACK=1
+    return _gemini_pool(prompt)
+
+
+def _gemini_single(prompt):
+    if True:
+        import gemguard as gg
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not key:
+            print("  حارس Gemini: لا GEMINI_API_KEY؛ تُوقف الجولة", flush=True); return None
+        try:
+            g = gg.before()
+        except gg.CapReached as e:
+            print("  حارس Gemini:", e, flush=True); return None
+        try:
+            body = json.dumps({**_sysi(), "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                               "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 30000}}).encode()
+            req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODEL, data=body,
+                                         headers={"content-type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=150) as r:
+                j = json.loads(r.read())
+            gg.after(g); g = None
+            t = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"] if not p.get("thought"))
+            return json.loads(re.sub(r"^```json|```$", "", t.strip()))
+        except urllib.error.HTTPError as e:
+            if g is not None: gg.after(g)
+            print("  حارس Gemini:", MODEL, e.code, "— توقف فوري بلا إعادة ولا تدوير (قاعدة الاستعادة)", flush=True)
+            return None
+        except Exception as e:
+            if g is not None: gg.after(g)
+            print("  حارس Gemini: خطأ", str(e)[:120], flush=True)
+            return None
+
+
+def _gemini_pool(prompt):
     for rnd in range(8):
         for k in POOL.order(EXH):
             if not POOL.ready(k): continue
@@ -46,7 +131,7 @@ def gemini(prompt, schema_hint=""):
                     return None
                 POOL.pace(k)
                 try:
-                    body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                    body = json.dumps({**_sysi(), "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                                        "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 30000}}).encode()
                     req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, data=body,
                                                  headers={"content-type": "application/json", "x-goog-api-key": KEYS[k]})
@@ -59,7 +144,10 @@ def gemini(prompt, schema_hint=""):
                     print("  Gemini", model, "مفتاح#%d" % (k + 1), e.code, msg[:100], flush=True)
                     # نفاد الحصة اليومية (رسالته «exceeded your current quota» وتفصيلها PerDay في آخرها) أو نموذج غير متاح: إلى البديل فورًا
                     if (e.code == 429 and re.search(r"PerDay|per day|exceeded your current quota", msg, re.I) and not re.search(r"PerMinute", msg)) or e.code in (400, 403, 404):
-                        MEXH.add((k, model)); continue
+                        MEXH.add((k, model))
+                        if "pro" in model and "flash" not in model and sum(1 for (_k, _m) in MEXH if _m == model) >= 2:
+                            for _k in range(len(KEYS)): MEXH.add((_k, model))  # لا حصة مجانية لهذا النموذج الأقوى: يُترك لبقية التشغيل ولا يستهلك محاولات
+                        continue
                     POOL.cool(k, 45 if e.code == 429 else 15); break  # حد الدقيقة أو خطأ الخادم: تهدئة المفتاح والانتقال إلى غيره
                 except Exception as e:
                     print("  خطأ", str(e)[:120], flush=True)
@@ -81,9 +169,173 @@ GHM_MODELS = [m for m in os.environ.get("GHM_MODELS", "openai/gpt-4.1,openai/gpt
 GHM_EXH = set()
 
 
+AIGW_FB = os.environ.get("AIGW_FALLBACK", "0") == "1" or os.environ.get("AIGW_PRIMARY") == "1"  # اختياري لكل مهمة؛ مغلق افتراضيًا
+AIGW_STAT = {"ok": 0, "bad": 0}
+
+
+# ---- المجاني أولًا مع تحقق Gemini بالعينة (ق-٢٦، طلب المدير ١٣ ديسمبر: «الاستفادة القصوى من المفاتيح الأخرى ما دامت دقتها قريبة») ----
+# المهام المدرجة في data/ai-routing.json (free_first) تكتب مسودتها بالمحركات المجانية (Groq وCloudflare وNVIDIA وOpenRouter…) توفيرًا
+# لحصة Gemini ووقته، ثم يحكم Gemini على عينة منها (sample_pct) فيقبلها أو يعيدها مصححة بالصيغة نفسها؛ والمصحح يحل محل المسودة.
+# ودقة المجاني تُقاس باستمرار: إذا نزلت نسبة القبول في آخر window حكمًا عن close (الافتراضي ٠٫٨٥) عادت المهمة إلى Gemini أولًا
+# بقية اليوم، وإذا علت عن relax خُفضت العينة. وما لم يُحكم فيه يبقى مختومًا eng=aigw فيلحقه مدقق gemini-review حيث يغطي نوعه.
+_SM = {}
+
+
+def _smart_pol():
+    if "pol" not in _SM:
+        pol = {}
+        try:
+            import gbudget as _g
+            m = re.search(r"workflows/([^@/]+\.ya?ml)", os.environ.get("GITHUB_WORKFLOW_REF", ""))
+            wf = m.group(1) if m else (os.environ.get("AI_ROUTE_WF") or "")
+            P = json.load(open(os.path.join(ROOT, "data", "ai-routing.json"), encoding="utf-8"))
+            if wf and wf in (P.get("free_first") or {}) and os.environ.get("AI_SMART", "1") != "0" and os.environ.get("AIGW_PRIMARY") != "1":
+                pol = dict(P.get("defaults") or {}, **(P["free_first"][wf] or {})); pol["wf"] = wf
+        except Exception:
+            pol = {}
+        _SM["pol"] = pol
+        _SM["st_p"] = os.path.join(ROOT, "tools", "aigw-state", "free-first.json")
+        try: _SM["st"] = json.load(open(_SM["st_p"], encoding="utf-8"))
+        except Exception: _SM["st"] = {}
+    return _SM["pol"]
+
+
+def _smart_state():
+    pol = _smart_pol(); st = _SM["st"].setdefault(pol["wf"], {"h": [], "off": ""})
+    return pol, st
+
+
+def _smart_save():
+    try:
+        os.makedirs(os.path.dirname(_SM["st_p"]), exist_ok=True)
+        json.dump(_SM["st"], open(_SM["st_p"], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception: pass
+
+
+JUDGE = """أنت المحكّم الأخير (Gemini). هذه مهمة من مكتبة الدعوة السلفية، وأجاب عنها محرك أضعف منك. احكم على إجابته بدقة:
+صحة المعلومات والنقول والعزو والآيات والأحاديث، والتزام الطلب وصيغته، وسلامة اللغة والمنهج.
+إن كانت صحيحة يُعتمد عليها فأخرج {"ok": true}. وإن كان فيها خطأ أو نقص مؤثر فأخرج {"ok": false, "why": "السبب باختصار",
+"fixed": الإجابة كاملة مصححة بالصيغة نفسها المطلوبة في المهمة (المفاتيح نفسها)}. أخرج JSON وحده.
+
+المهمة:
+<<<
+%s
+>>>
+
+إجابة المحرك الأضعف:
+<<<
+%s
+>>>"""
+
+
+def _smart_route(prompt):
+    pol = _smart_pol()
+    if not pol: return None
+    pol, st = _smart_state()
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    if st.get("off") == today: return None  # نزلت الدقة اليوم: Gemini أولًا
+    r = aigw_fallback(prompt, force=True)
+    if r is None: return None  # المجاني لم يُجب: Gemini كالمعتاد
+    eng = LAST_ENG[0]
+    h = st["h"]; win = int(pol.get("window", 30))
+    acc = (sum(h[-win:]) / len(h[-win:])) if h else 1.0
+    pct = float(pol.get("sample_pct", 30))
+    if len(h) >= win and acc >= float(pol.get("relax", 0.95)): pct = float(pol.get("sample_min", 10))
+    if len(h) < int(pol.get("warmup", 10)): pct = 100.0  # أول الأحكام كلها تُحكَّم لقياس الدقة
+    import random as _r
+    if _r.random() * 100 >= pct: return r  # بلا تحكيم: يبقى مختومًا aigw
+    mat = prompt if len(prompt) <= 30000 else prompt[:20000] + "\n…\n" + prompt[-9000:]
+    os.environ["GEMINI_PRECISE"] = "1"  # التحكيم من الحصة الأدق ولو كانت المهمة نفسها على flash-lite (ق-٢٨)
+    try: j = _gemini_pool(JUDGE % (mat, json.dumps(r, ensure_ascii=False)[:20000]))
+    finally: os.environ.pop("GEMINI_PRECISE", None)
+    if not isinstance(j, dict) or "ok" not in j:
+        LAST_ENG[0] = eng; return r  # تعذر التحكيم (حصة): تبقى المسودة مختومة aigw فيلحقها المدقق
+    ok = bool(j.get("ok")); h.append(1 if ok else 0); del h[:-100]
+    AIGW_STAT["judged"] = AIGW_STAT.get("judged", 0) + 1; AIGW_STAT["judged_ok"] = AIGW_STAT.get("judged_ok", 0) + (1 if ok else 0)
+    acc = sum(h[-win:]) / len(h[-win:])
+    if len(h) >= int(pol.get("warmup", 10)) and acc < float(pol.get("close", 0.85)):
+        st["off"] = today; print("  المجاني أولًا: نزلت الدقة إلى %.0f%% فعادت المهمة إلى Gemini أولًا بقية اليوم" % (acc * 100), flush=True)
+    _smart_save()
+    if ok:
+        LAST_ENG[0] = eng + "+gx"; return r  # حكم Gemini بصحتها
+    fx = j.get("fixed")
+    if isinstance(r, dict) and isinstance(fx, dict) and len(set(fx) & set(r)) >= .8 * len(r):
+        LAST_ENG[0] = "gemini"; return fx  # صححها Gemini بالصيغة نفسها
+    if isinstance(r, list) and isinstance(fx, list) and fx:
+        LAST_ENG[0] = "gemini"; return fx
+    g = _gemini_pool(prompt)  # رفضها ولم يُعد صيغة صالحة: Gemini يكتبها بنفسه
+    if g is not None: LAST_ENG[0] = "gemini"; return g
+    LAST_ENG[0] = eng; return r
+
+
+def aigw_fallback(prompt, force=False):
+    """بديل مجاني عند نفاد Gemini: بوابة aigw (Groq وCloudflare Workers AI). المخرج JSON مسودة، وتبقى بوابات التحقق في المستدعي (اقتباس حرفي، صحة الصفحات...).
+    حدودها المجانية لها سقف يومي ودقيقي أيضًا؛ وعند أول 429 تتوقف البوابة عن ضغط الحصة (aigw.STOP)."""
+    if not (AIGW_FB or force):
+        return None
+    try:
+        import aigw
+    except Exception:
+        return None
+    if getattr(aigw, "STOP", False):
+        return None
+    # الطويل يُختصر من وسطه (المصادر) لا من آخره: صيغة الإخراج والشروط في ذيل الطلب
+    lim = int(os.environ.get("AIGW_MAX_CHARS", "24000"))
+    p = prompt if len(prompt) <= lim else prompt[:lim - 7000] + "\n…\n" + prompt[-6500:]
+    # تعليمات الخبير نفسها (data/experts.json) لا تعليمات عامة: الهوية المنهجية ومنهج الخبير وقائمة فحصه
+    xs = ((_sysi().get("systemInstruction") or {}).get("parts") or [{}])[0].get("text") or ""
+    sysm = (xs + "\n\n" if xs else "") + "أخرج JSON صالحًا فقط بلا شرح ولا أسوار شيفرة."
+    out, prov, model = aigw.call(os.environ.get("AIGW_TASK", "general"), sysm, p, max_tokens=int(os.environ.get("AIGW_MAX_TOKENS", "6000")))
+    if not out:
+        return None
+    try:
+        t = re.sub(r"^```(?:json)?|```$", "", re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()).strip()
+        if not t.startswith(("{", "[")) and "{" in t: t = t[t.index("{"):t.rindex("}") + 1]
+        r = json.loads(t)
+    except ValueError:
+        AIGW_STAT["bad"] += 1
+        return None
+    AIGW_STAT["ok"] += 1
+    print("  بديل aigw:", prov, model, flush=True)
+    LAST_ENG[0] = "aigw:%s|%s" % (prov, model)
+    if os.environ.get("AIGW_CRITIC") == "1" and isinstance(r, dict):
+        r = _critic(p, r, prov)
+    return r
+
+
+CRITIC_LAST = []  # ملاحظات الناقد على آخر مسودة (يضيفها المستدعي إلى تنبيهات المراجعة)
+
+
+def _critic(prompt, draft, prov):
+    """مرحلة «الناقد» من خط الخبير (draft ← critic ← verify ← approve): مزوّد مختلف عن كاتب المسودة يراجعها بقائمة فحص الخبير
+    والهوية المنهجية على المادة نفسها، ويعيدها مصححة بالصيغة نفسها. لا يُقبل التصحيح إلا إن حفظ مفاتيح المسودة؛ وتبقى بوابات التحقق
+    في المستدعي (الاقتباس الحرفي والعزو والآيات) تسري على الناتج كما هي."""
+    del CRITIC_LAST[:]
+    try:
+        import aigw, experts as _ex
+        xid = _ex.expert_for_tool()
+        if not xid: return draft
+        sysm = _ex.critic(xid) + "\nأخرج JSON وحده: {\"fixed\": المسودة المصححة بالمفاتيح نفسها, \"notes\": [\"ما صححته وسببه\"]}"
+        mat = prompt if len(prompt) <= 14000 else prompt[:8000] + "\n…\n" + prompt[-5000:]
+        out, p2, m2 = aigw.call("review", sysm, "المادة والطلب الأصلي:\n" + mat + "\n\nالمسودة:\n" + json.dumps(draft, ensure_ascii=False)[:12000], max_tokens=6000, exclude=(prov,))
+        if not out: return draft
+        t = re.sub(r"^```(?:json)?|```$", "", re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip()).strip()
+        if not t.startswith("{") and "{" in t: t = t[t.index("{"):t.rindex("}") + 1]
+        j = json.loads(t); fx = j.get("fixed")
+        notes = [str(x)[:200] for x in (j.get("notes") or []) if x][:8]
+        if isinstance(fx, dict) and len(set(fx) & set(draft)) >= .8 * len(draft):
+            CRITIC_LAST.extend("الناقد (%s): %s" % (p2, n) for n in notes); AIGW_STAT["critic"] = AIGW_STAT.get("critic", 0) + 1
+            print("  الناقد:", p2, m2, "—", len(notes), "ملاحظة", flush=True)
+            return {**draft, **fx}
+        CRITIC_LAST.append("الناقد (%s): رد بصيغة مخالفة فبقيت المسودة كما هي" % p2)
+    except Exception as e:
+        print("  الناقد: تعذر", str(e)[:100], flush=True)
+    return draft
+
+
 def ghm(prompt):
     if not GHM_TOKEN:
-        return None
+        return aigw_fallback(prompt)
     p = prompt if len(prompt) <= 14000 else prompt[:13000] + "\n…"
     for m in GHM_MODELS:
         if m in GHM_EXH:

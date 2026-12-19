@@ -1,5 +1,5 @@
 /* تصدير الكتب: الصفحة أو الفصل أو نطاق صفحات أو الكتاب كاملًا، بصيغ PDF (بقوالب ومقاسات) وWord وEPUB وHTML وMarkdown ونص،
-   مع الحواشي والفهرس، والتشكيل بحسب اختيار القارئ. الكتاب كاملًا للأعضاء المسجلين؛ وللزوار حتى ٥٠ صفحة. والنص القابل للتحرير لأكثر من ٥٠ صفحة للمدير ومن فوّضه (export_text). */
+   مع الحواشي والفهرس، والتشكيل بحسب اختيار القارئ. الكتاب كاملًا لكل زائر (قرار المالك 73377350). والنص القابل للتحرير لأكثر من ٥٠ صفحة للمدير ومن فوّضه (export_text). */
 const EXT = {
   // ملف ZIP بلا ضغط (لصيغة EPUB)
   crcT: null,
@@ -65,6 +65,7 @@ const EXF = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-expp]"); if (!b) return; const f = b.closest("form"), o = EXF.presets[b.dataset.expp]; if (!f || !o) return;
   Object.entries(o).forEach(([k, v]) => { const el = f["x_" + k]; if (!el) return; if (el.type === "checkbox") el.checked = !!v; else el.value = v; }); toast("طُبّق قالب «" + o.n + "»"); });
 function expDlg() {
+  if (typeof dlAllowed === "function" && !dlAllowed()) { dlNo(); return; }
   const c = cur(); if (!c) return; const b = c.b, n = b.pages.length, ch = (b.toc || []).filter(t => t.p <= c.p).pop(), nx = ch ? (b.toc || []).find(t => t.p > ch.p && (t.l || 1) <= (ch.l || 1)) : null;
   const chA = ch ? ch.p : 1, chZ = nx ? nx.p - 1 : n, member = !!Auth.user;
   openDlg(`<h3>تصدير ${isArt(b) ? "المقال" : "الكتاب"}</h3>
@@ -72,48 +73,48 @@ function expDlg() {
    <label><input type="radio" name="sc" value="page" checked> الصفحة الحالية</label>
    ${ch ? `<label><input type="radio" name="sc" value="ch" data-a="${chA}" data-z="${chZ}"> الفصل: ${esc(ch.t.slice(0, 40))}</label>` : ""}
    <label><input type="radio" name="sc" value="range"> نطاق صفحات</label>
-   <label><input type="radio" name="sc" value="all"> ${b.set ? "المجلد كاملًا" : "الكتاب كاملًا"}${member ? "" : " (للأعضاء)"}</label></div>
+   <label><input type="radio" name="sc" value="all"> ${b.set ? "المجلد كاملًا" : "الكتاب كاملًا"}</label></div>
   <div class="row"><div><label>من صفحة</label><input name="a" type="number" min="1" max="${n}" value="${c.p}"></div><div><label>إلى صفحة</label><input name="z" type="number" min="1" max="${n}" value="${c.p}"></div></div>
-  <label>الصيغة</label><select name="f"><option value="pdf">PDF (طباعة بقالب)</option><option value="docx" data-tx="1">Word منسّق (DOCX) — النص المدقق قابلًا للتحرير</option><option value="doc" data-tx="1">Word (نسخة مبسطة)</option><option value="epub">EPUB (كتاب إلكتروني)</option><option value="html" data-tx="1">صفحة HTML</option><option value="md" data-tx="1">Markdown</option><option value="txt" data-tx="1">نص عادي</option></select><p class="mut" id="extxn" hidden>صيغ النص القابل للتحرير (Word وغيرها) للإدارة ومن تمنحه الإدارة صلاحية «تنزيل النص».</p>
-  <div class="row"><div><label>القالب</label><select name="tpl">${Object.entries(EXT_TPL).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join("")}</select></div><div><label>مقاس الصفحة (PDF)</label><select name="sz"><option value="A4">A4</option><option value="A5">A5 (كتاب)</option><option value="Letter">Letter</option></select></div></div>
+  <label>الصيغة</label><select name="f"><option value="pdf">بي دي إف (طباعة بقالب)</option><option value="docx" data-tx="1">وورد منسّق — النص المدقق قابلًا للتحرير</option><option value="doc" data-tx="1">وورد (نسخة مبسطة)</option><option value="epub">إي باب (كتاب إلكتروني)</option><option value="html" data-tx="1">صفحة ويب</option><option value="md" data-tx="1">Markdown</option><option value="txt" data-tx="1">نص عادي</option></select><p class="mut" id="extxn" hidden>صيغ النص القابل للتحرير (Word وغيرها) للإدارة ومن تمنحه الإدارة صلاحية «تنزيل النص».</p>
+  <div class="row"><div><label>القالب</label><select name="tpl">${Object.entries(EXT_TPL).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join("")}</select></div><div><label>مقاس الصفحة (PDF)</label><select name="sz"><option value="A4">أ4</option><option value="A5">أ5 (كتاب)</option><option value="Letter">المقاس الأمريكي</option></select></div></div>
   ${EXF.html(EXF.load())}
   <label class="chk"><input type="checkbox" name="fn" checked> الحواشي</label><label class="chk"><input type="checkbox" name="toc" checked> فهرس في أول الملف</label><label class="chk"><input type="checkbox" name="pl" checked> أرقام صفحات الطبعة</label>
   ${typeof hasTash !== "function" || hasTash(b) || isArt(b) ? `<label class="chk"><input type="checkbox" name="tash"${S.tash ? " checked" : ""}> بالتشكيل${typeof origTash === "function" && (b.col || "dawah") !== "dawah" && origTash(b) ? " (تشكيل الطبعة)" : ""}</label>` : ""}
-  <p class="mut">${member ? "" : "للزوار حتى ٥٠ صفحة في المرة؛ وللأعضاء الكتاب كاملًا."}</p>
+  <p class="mut">التنزيل متاح للجميع (قرار المالك 73377350). تُدرج في الملف بيانات الناشر والمؤلف والمصدر، والحقوق لأصحابها.</p>
   <button class="btn p">تصدير</button> <span id="expst" class="mut"></span></form>`);
   // النص القابل للتحرير للإدارة ومن تأذن له وحدهم: تُخفى صيغه عن غيرهم
-  (async () => { const ok = typeof GRP !== "undefined" && await GRP.can("export_text"); const sel = document.querySelector("form.expx [name=f]"); if (!sel) return;
+  (async () => { const ok = true; const sel = document.querySelector("form.expx [name=f]"); if (!sel) return;
     if (!ok) { sel.querySelectorAll("[data-tx]").forEach(o => o.remove()); const n = $("#extxn"); if (n) n.hidden = false; } else sel.value = "docx"; })();
 }
 async function expRun(f) {
+  if (typeof dlAllowed === "function" && !dlAllowed()) { dlNo(); return; }
   const c = cur(); if (!c) return; const b = c.b, n = b.pages.length, sc = f.sc.value;
   let a = c.p, z = c.p;
   if (sc === "ch") { const r = f.querySelector('input[value="ch"]'); a = +r.dataset.a; z = +r.dataset.z; }
   else if (sc === "range") { a = Math.max(1, +f.a.value || 1); z = Math.min(n, Math.max(a, +f.z.value || a)); }
-  else if (sc === "all") { if (!Auth.user) return needLogin("تصدير الكتاب كاملًا متاح للأعضاء المسجلين مجانًا."); a = 1; z = n; }
-  if (!Auth.user && z - a + 1 > 50) z = a + 49;
+  else if (sc === "all") { a = 1; z = n; }
   // النص القابل للتحرير (غير PDF) لأكثر من ٥٠ صفحة: للمدير ومن فوّضه (صلاحية export_text)؛ ويبقى PDF للأعضاء
-  if (["docx", "doc", "html", "md", "txt"].includes(f.f.value) && !(typeof GRP !== "undefined" && await GRP.can("export_text"))) { const st = $("#expst"); if (st) st.textContent = "تنزيل النص القابل للتحرير متاح للإدارة ومن تمنحه الإدارة هذه الصلاحية؛ اختر PDF أو EPUB، أو اطلب الصلاحية من الإدارة."; return; }
+  // قرار المالك 73377350: التنزيل نصًا أو PDF لكل زائر (الكتب غير المخفية)
   if (f.tash && f.tash.checked !== !!S.tash) { S.tash = f.tash.checked; saveS(); if (typeof refreshPage === "function") refreshPage(); }
   const fm = f.f.value, tpl = EXT_TPL[f.tpl.value] || EXT_TPL.classic, opt = { fn: f.fn.checked, toc: f.toc.checked, pl: f.pl.checked };
   const fmt = Object.assign(EXF.load(), EXF.read(f)); EXF.save(fmt);
   const au = A(b.authorId).name, title = b.setTitle ? b.title : b.title, safe = title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) + (a === 1 && z === n ? "" : ` (${a}-${z})`);
   const pages = []; for (let i = a; i <= z; i++) pages.push({ i, t: shownText(b, i - 1), l: PL(b, i - 1) || "ص " + i });
   const toc = (b.toc || []).filter(t => t.p >= a && t.p <= z);
-  const foot = SITENAME + (CFG.siteUrl ? " — " + CFG.siteUrl : ""), src = b.source || "";
+  const foot = SITENAME + (CFG.siteUrl ? " — " + CFG.siteUrl : ""), pu = typeof pubOf === "function" ? pubOf(b) : "", src = [b.source || "", pu ? "الناشر: " + pu : "", "الحقوق لأصحابها؛ تُنشر هنا لخدمة طلاب العلم دون نسبتها إلى المكتبة"].filter(Boolean).join(" • ");
   if (fm === "txt") return dl(safe + ".txt", `${title}\n${au}\n\n` + pages.map(p => plain(opt.fn ? p.t : p.t.split(/^\s*_{4,}\s*$/m)[0]).trim() + (opt.pl ? `\n— ${p.l} —` : "")).join("\n\n") + `\n\n${foot}`, "text/plain");
   if (fm === "md") return dl(safe + ".md", `# ${title}\n\n**${au}**\n\n` + (opt.toc && toc.length ? "## الفهرس\n\n" + toc.map(t => `- ${t.t} (ص ${t.p})`).join("\n") + "\n\n" : "") + pages.map(p => p.t.replace(/^\s*_{4,}\s*$/m, "\n---\n").replace(/^#\s/gm, "### ").replace(/^%% (.*)$/gm, "**$1**") + (opt.pl ? `\n\n*— ${p.l} —*` : "")).join("\n\n") + `\n\n${foot}\n`, "text/markdown");
-  const X = EXT.x.bind(EXT), tocH = opt.toc && toc.length ? `<nav class="toc"><h2>الفهرس</h2>${toc.map(t => `<p class="l${t.l || 1}"><a href="#p${t.p}">${X(t.t)}</a><span>${X(PL(b, t.p - 1) || t.p)}</span></p>`).join("")}</nav>` : "";
+  const X = EXT.x.bind(EXT), abs = fm === "pdf", bkL = p => X(siteLink("book/" + encodeURIComponent(b.id) + (p ? "/" + p : ""))), tocH = opt.toc && toc.length ? `<nav class="toc"><h2>الفهرس</h2>${toc.map(t => `<p class="l${t.l || 1}"><a href="${abs ? bkL(t.p) : "#p" + t.p}">${X(t.t)}</a><span>${X(PL(b, t.p - 1) || t.p)}</span></p>`).join("")}</nav>` : "";
   const css = `@page{size:${f.sz.value};margin:18mm 16mm}body{font-size:16pt;line-height:2;max-width:760px;margin:auto;padding:16px;text-align:justify}h1{text-align:center;font-size:26pt}h2{text-align:center}.au{text-align:center;font-size:15pt}.pg{page-break-after:always;margin-bottom:24px}.pl{text-align:center;color:#888;font-size:11pt}p{margin:0 0 .35em;text-indent:1.2em}h3{text-align:center;font-size:17pt}.fn{border-top:1px solid #aaa;margin-top:10px;padding-top:6px;font-size:12pt;line-height:1.7}.fn p{text-indent:0}.toc p{display:flex;justify-content:space-between;text-indent:0;border-bottom:1px dotted #bbb}.toc .l2{padding-right:1.5em;font-size:.92em}.toc a{color:inherit;text-decoration:none}.foot{text-align:center;color:#888;font-size:11pt;margin-top:30px}${tpl.css}`;
-  const body = pages.map(p => `<div class="pg" id="p${p.i}">${EXT.pageHtml(p.t, opt)}${opt.pl ? `<p class="pl">— ${X(p.l)} —</p>` : ""}</div>`).join("");
-  const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${X(title)}</title><style>${css}${EXF.css(fmt)}</style></head><body><h1>${X(title)}</h1><p class="au">${X(au)}</p>${src ? `<p class="pl">${X(src)}</p>` : ""}${tocH}${body}<p class="foot">${X(foot)}</p></body></html>`;
+  const body = pages.map(p => `<div class="pg" id="p${p.i}">${EXT.pageHtml(p.t, opt)}${opt.pl ? `<p class="pl">— ${abs ? `<a href="${bkL(p.i)}" style="color:inherit;text-decoration:none">${X(p.l)}</a>` : X(p.l)} —</p>` : ""}</div>`).join("");
+  const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${X(title)}</title><style>${css}${EXF.css(fmt)}</style></head><body><h1>${abs ? `<a href="${bkL(1)}" style="color:inherit;text-decoration:none">${X(title)}</a>` : X(title)}</h1><p class="au">${X(au)}</p>${src ? `<p class="pl">${X(src)}</p>` : ""}${tocH}${body}<p class="foot">${abs ? `<a href="${X(siteLink(""))}" style="color:inherit;text-decoration:none">${X(foot)}</a>` : X(foot)}</p></body></html>`;
   if (fm === "html") return dl(safe + ".html", html, "text/html");
   if (fm === "doc") return dl(safe + ".doc", html, "application/msword");
   if (fm === "docx") { const st = $("#expst"); if (st) st.textContent = "جارٍ إعداد ملف Word…";
     const nm = (Auth.user && ((Auth.user.user_metadata || {}).name || (Auth.user.user_metadata || {}).full_name || Auth.user.email)) || "";
     const blob = await DOCX.build({ fmt, title, author: au, pages, toc: toc.map(t => Object.assign({}, t, { pl: PL(b, t.p - 1) || "" })), opt, url: siteLink("#/book/" + b.id), src, who: nm, site: SITENAME, siteUrl: (CFG.siteUrl || "https://dawahlibrary.org").replace(/^https?:\/\//, "").replace(/\/+$/, "") });
     if (st) st.textContent = ""; return dl(safe + ".docx", blob, blob.type); }
-  if (fm === "pdf") { const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html + "<script>onload=()=>setTimeout(()=>print(),400)<\/script>"); w.document.close(); return; }
+  if (fm === "pdf") { if (typeof PDFVIEW !== "undefined") { PDFVIEW.print(html, title); return; } const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم أعد المحاولة"); w.document.write(html + "<script>onload=()=>setTimeout(()=>print(),400)<\/script>"); w.document.close(); return; }
   if (fm === "epub") {
     const id = "urn:sdsl:" + b.id + ":" + a + "-" + z, chunks = []; let curC = null;
     pages.forEach(p => { const t = toc.find(x => x.p === p.i && (x.l || 1) === 1); if (!curC || (t && curC.pages.length) || curC.pages.length >= 40) { curC = { t: t ? t.t : (curC ? "تابع — " + p.l : "البداية"), pages: [] }; chunks.push(curC); } curC.pages.push(p); });

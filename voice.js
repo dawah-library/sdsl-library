@@ -103,6 +103,7 @@ const TASMEE = (() => {
   const wordsOf = root => {
     const q = root.querySelectorAll(".qpage .qg[data-t]"); if (q.length) return [...q].map(e => ({ e, t: e.dataset.t, k: e.dataset.k }));
     const w = root.querySelectorAll(".qtext .qw"); if (w.length) return [...w].map(e => ({ e, t: e.textContent, k: e.dataset.s + ":" + e.dataset.a }));
+    const mt = root.querySelectorAll(".mu .mt"); if (mt.length) { const o2 = []; mt.forEach((p, pi) => { if (!p.dataset.tsw) { p.dataset.tsw = 1; p.innerHTML = p.innerHTML.split(/(<[^>]+>|\s+)/).map(x => x && !/^<|^\s+$/.test(x) && /[ء-ي]/.test(x) ? `<span class="tsw">${x}</span>` : x).join(""); } p.querySelectorAll(".tsw").forEach(e => o2.push({ e, t: e.textContent, k: "م" + pi })); }); return o2; }
     const out = []; root.querySelectorAll(".hds,.hdm").forEach((p, pi) => { if (!p.dataset.tsw) { p.dataset.tsw = 1; p.innerHTML = esc(p.textContent).split(/(\s+)/).map(x => /\S/.test(x) && /[ء-ي]/.test(x) ? `<span class="tsw">${x}</span>` : x).join(""); }
       p.querySelectorAll(".tsw").forEach(e => out.push({ e, t: e.textContent, k: pi ? "متن" : "سند" })); }); return out; };
   function start(root, key, title) {
@@ -114,41 +115,63 @@ const TASMEE = (() => {
   function cur() { S.W.forEach(w => w.e.classList.remove("tsw-cur")); const w = S.W[S.i]; if (w) { w.e.classList.add("tsw-cur"); if (!inView(w.e)) w.e.scrollIntoView({ block: "center", behavior: "smooth" }); } prog(); if (S.i >= S.W.length) done(); }
   const inView = e => { const r = e.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 120; };
   function prog() { const el = document.getElementById("tsmp"); if (!el) return; const p = Math.round(S.i * 100 / S.W.length); el.querySelector("i").style.width = p + "%"; el.querySelector("b").textContent = toAr(p) + "٪"; el.querySelector("span").textContent = toAr(S.i) + " من " + toAr(S.W.length) + " كلمة" + (S.err ? " • تعثّر " + toAr(S.err) : ""); }
-  function miss(heard) { const w = S.W[S.i]; if (!w) return; S.err++; S.errs[S.i] = (S.errs[S.i] || 0) + 1; w.e.classList.add("tsw-x"); setTimeout(() => w.e && w.e.classList.remove("tsw-x"), 1600);
-    const m = document.getElementById("tsmm"); if (m) m.textContent = "توقّف عند الكلمة " + toAr(S.i + 1) + (heard ? " — سُمع: «" + heard + "»" : "") + ". أعد المحاولة من موضعها، أو اطلب تلميحًا."; prog(); }
-  // يطابق ما سُمع بدءًا من موضع القراءة: تظهر الكلمات الصحيحة بالترتيب، وتجاوز كلمة أو تبديلها يوقف الإظهار
-  function feed(words) { let bad = null;
-    for (const r of words) { const w = S.W[S.i]; if (!w) break;
-      if (same(r, w.t)) { show(S.i); S.i++; bad = null; const m = document.getElementById("tsmm"); if (m) m.textContent = ""; continue; }
-      // كلمة مكررة مما سبق (إعادة القارئ) تُتجاهل
-      if (S.i > 0 && same(r, S.W[S.i - 1].t)) continue;
-      bad = r; }
-    if (bad) miss(bad); cur(); }
-  function listen() { const b = document.getElementById("tsmmic"); if (S.h) { S.h.stop(); return; } S.seg = {};
-    S.h = VOICE.listen({ continuous: true, interim: true, raw: true, alts: 3, onResult: (alts, fin, _a) => {
-        const t = alts[0].t, ws = t.split(/\s+/).filter(Boolean), key = "r" + (S.segN || 0), done_ = S.seg[key] || 0, upto = fin ? ws.length : Math.max(0, ws.length - 1);
-        if (upto > done_) { feed(ws.slice(done_, upto)); S.seg[key] = upto; } if (fin) { S.segN = (S.segN || 0) + 1; } },
-      onError: m => { const x = document.getElementById("tsmm"); if (x) x.textContent = "🎤 " + m + (VOICE.canSR ? "" : " — استعمل خانة الكتابة بديلًا."); },
-      onEnd: () => { S && (S.h = null); if (b) { b.classList.remove("on"); b.textContent = "🎤 ابدأ التسميع"; } if (S && S.auto && S.i < S.W.length) setTimeout(() => S && S.auto && listen(), 250); } });
-    if (b) { b.classList.add("on"); b.textContent = "⏸ إيقاف الاستماع"; } S.auto = true; }
+  // مطابقة مرنة للكلمة: تساوٍ بعد التطبيع، أو قرب في الرسم (فرق حرف لكل ٤ أحرف)، أو كلمة مقطوعة منها (بداية الكلمة)
+  const fuzzy = (r, t) => { if (same(r, t)) return true; r = N(r); t = N(t); if (r.length < 3 || t.length < 4) return false;
+    if (t.startsWith(r) && r.length >= Math.ceil(t.length * .6)) return true; if (r.startsWith(t) && t.length >= Math.ceil(r.length * .75)) return true;
+    const L = Math.max(r.length, t.length), d = lev(r, t); return d <= Math.floor(L / 4); };
+  const markGap = j => { const w = S.W[j]; if (!w) return; S.err++; S.errs[j] = (S.errs[j] || 0) + 1; (S.gap = S.gap || {})[j] = 1; w.e.classList.add("tsw-gap"); };
+  const msg = t => { const m = document.getElementById("tsmm"); if (m) m.textContent = t; };
+  // يطابق ما سُمع بدءًا من موضع القراءة بنافذة أربع كلمات: الكلمة التي لم يتعرف عليها المتصفح لا توقف ما بعدها،
+  // وتبقى مخفاة بعلامة «فائتة» يمكن كشفها بنقرة أو بالتلميح، وما سُمع بعدها يظهر بلا انتظار. وما لا يُعرف يُهمَل ولا يوقف القراءة.
+  function feed(words) { let adv = false, unk = 0;
+    for (const r of words) { if (S.i >= S.W.length) break;
+      let hit = -1; for (let d = 0; d <= 3 && S.i + d < S.W.length; d++) { const t = S.W[S.i + d].t; if (d === 0 ? fuzzy(r, t) : (N(t).length >= 3 && N(r).length >= 3 && same(r, t))) { hit = d; break; } }
+      if (hit < 0) { if (S.i > 0 && fuzzy(r, S.W[S.i - 1].t)) continue; unk++; S.unk = (S.unk || 0) + 1; continue; }
+      for (let j = 0; j < hit; j++) markGap(S.i + j);
+      show(S.i + hit); S.i += hit + 1; S.unk = 0; adv = true; }
+    if (adv) msg(""); else if (unk && S.unk >= 3) msg("لم أتبيّن الكلمة " + toAr(S.i + 1) + ". أعد قراءتها، أو اضغط «تخطَّ» أو «تلميح»، ويمكنك المتابعة بما بعدها."); cur(); }
+  // التعرف: على الجوال (أندرويد وآيفون) يعمل المتصفح بجملة واحدة ثم يتوقف، فيُعاد تشغيله تلقائيًّا بتأخير متدرج،
+  // وتُجمع نتائجه لكل جلسة على حدة (فلا تُهمل كلمات الجلسة التالية)، ويُحرَس الاستماع بمؤقت يعيده إن صمت المتصفح.
+  const SINGLE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const pickAlt = (alts, from) => { let best = alts[0], bs = -1; alts.forEach((a, k) => { const ws = a.t.split(/\s+/).filter(Boolean).slice(from); let sc = 0, i = S.i; ws.forEach(w => { for (let d = 0; d <= 2 && i + d < S.W.length; d++) if (fuzzy(w, S.W[i + d].t)) { sc++; i += d + 1; break; } }); sc -= k * .1; if (sc > bs) { bs = sc; best = a; } }); return best; };
+  // فحص إذن الميكروفون: إن كان محظورًا يُشرح كيف يُفتح؛ وغير ذلك يُترك المتصفح يعرض طلبه
+  async function micPerm() { try { if (navigator.permissions && navigator.permissions.query) { const r = await navigator.permissions.query({ name: "microphone" }); if (r.state === "denied") { msg("الميكروفون محظور لهذا الموقع. افتح إعدادات الموقع في المتصفح (أيقونة القفل بجوار العنوان) واختر «سماح» للميكروفون ثم اضغط «ابدأ التسميع»."); return false; } } } catch (e) { } return true; }
+  function micOff() { const pn = document.getElementById("tsmpanel"); if (pn) pn.classList.remove("tsm-live"); const b = document.getElementById("tsmmic"); if (b) { b.classList.remove("on"); b.textContent = "🎤 ابدأ التسميع"; } }
+  function listen() { const b = document.getElementById("tsmmic"); if (S.h) { S.auto = false; clearInterval(S.wd); S.h.stop(); micOff(); return; }
+    S.auto = true; S.fast = 0; { const pn = document.getElementById("tsmpanel"); if (pn) pn.classList.add("tsm-live"); } msg("🔴 يستمع الآن… اقرأ من حفظك، وإن تعذّرت كلمة فتابع بما بعدها."); if (b) { b.classList.add("on"); b.textContent = "⏸ إيقاف الاستماع"; } rec(); }
+  function rec() { if (!S || !S.auto) return; const t0 = Date.now(); S.seg = {}; S.txt = {}; S.lastEv = Date.now(); clearInterval(S.wd);
+    S.wd = setInterval(() => { if (S && S.h && Date.now() - S.lastEv > 20000) { try { S.h.abort(); } catch (e) { } } }, 5000);
+    S.h = VOICE.listen({ continuous: !SINGLE, interim: true, raw: true, alts: 4,
+      onResult: (alts, fin, _a, i) => { if (!S) return; S.lastEv = Date.now(); i = i == null ? 0 : i; const done_ = S.seg[i] || 0, a = pickAlt(alts, done_), ws = a.t.split(/\s+/).filter(Boolean); S.txt[i] = ws;
+        const upto = fin ? ws.length : Math.max(0, ws.length - 1); if (upto > done_) { feed(ws.slice(done_, upto)); S.seg[i] = upto; } },
+      onError: m => { if (!S) return; if (/لم يُسمح|not-allowed|service-not-allowed|audio-capture|المتصفح لا يدعم/.test(m)) { S.auto = false; msg("🎤 " + m + (VOICE.canSR ? "" : " — استعمل خانة الكتابة بديلًا.")); micOff(); } else if (!/لم يُسمع|aborted|no-speech/.test(m)) msg("🎤 " + m + " — يُعاد الاستماع تلقائيًّا."); },
+      onEnd: () => { if (!S) return; clearInterval(S.wd); S.h = null;
+        Object.keys(S.txt || {}).forEach(i => { const ws = S.txt[i], d0 = S.seg[i] || 0; if (ws.length > d0) { feed(ws.slice(d0)); S.seg[i] = ws.length; } });
+        if (!S.auto || S.i >= S.W.length) { micOff(); return; }
+        S.fast = Date.now() - t0 < 1500 ? (S.fast || 0) + 1 : 0;
+        if (S.fast >= 6) { S.auto = false; micOff(); msg("تعذّر استمرار الاستماع على هذا المتصفح. اضغط «ابدأ التسميع» للاستئناف، أو اكتب ما تحفظه في الخانة."); return; }
+        setTimeout(rec, 250 + S.fast * 350); } }); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && S && S.h) { S.auto = false; clearInterval(S.wd); S.h.stop(); micOff(); } });
   function panel() { document.getElementById("tsmpanel") && document.getElementById("tsmpanel").remove();
     document.body.insertAdjacentHTML("beforeend", `<div id="tsmpanel" class="tsmpanel" role="region" aria-label="وضع التسميع"><div class="tsmh"><b>🎙 التسميع: ${esc(S.title || "")}</b><button data-act="tsm-x" aria-label="إنهاء">✕</button></div>
       <div id="tsmp" class="tsmp"><b>٠٪</b><em><i></i></em><span></span></div><p id="tsmm" class="tsmm" aria-live="polite">${VOICE.ok ? "اضغط «ابدأ التسميع» واقرأ من حفظك؛ تظهر الكلمة بعد قراءتها صحيحة." : "المتصفح لا يدعم التعرف على الصوت؛ اكتب ما تحفظه في الخانة."}</p>
-      <div class="tsmb">${VOICE.ok ? `<button class="btn p s" id="tsmmic" data-act="tsm-mic">🎤 ابدأ التسميع</button>` : ""}<button class="btn s" data-act="tsm-hint" title="إظهار الكلمة التالية">💡 تلميح</button><button class="btn s" data-act="tsm-back" title="إعادة الكلمات الأخيرة">↶ أعد موضع الخطأ</button><button class="btn s" data-act="tsm-reset">⟲ من البداية</button><button class="btn s" data-act="tsm-peek">👁 أظهر الكل</button></div>
+      <div class="tsmb">${VOICE.ok ? `<button class="btn p s" id="tsmmic" data-act="tsm-mic">🎤 ابدأ التسميع</button>` : ""}<button class="btn s" data-act="tsm-skip" title="تجاوز الكلمة الحالية وتعليمها فائتة">⏭ تخطَّ</button><button class="btn s" data-act="tsm-hint" title="إظهار الكلمة التالية">💡 تلميح</button><button class="btn s" data-act="tsm-back" title="إعادة الكلمات الأخيرة">↶ أعد موضع الخطأ</button><button class="btn s" data-act="tsm-reset">⟲ من البداية</button><button class="btn s" data-act="tsm-peek">👁 أظهر الكل</button></div>
       <form class="tsmtype" data-form="noop"><input id="tsmt" placeholder="أو اكتب ما تحفظه هنا ثم Enter" autocomplete="off" data-novoice></form></div>`);
     document.querySelector("#tsmpanel .tsmtype").addEventListener("submit", e => { e.preventDefault(); const x = document.getElementById("tsmt"); feed(x.value.split(/\s+/).filter(Boolean)); x.value = ""; }); prog(); }
   function done() { if (S.fin) return; S.fin = true; if (S.h) { S.auto = false; S.h.stop(); }
-    const sec = Math.round((Date.now() - S.t0) / 1000), acc = Math.max(0, Math.round(100 - S.err * 100 / S.W.length)), M = LS("tsm_v1") || {}, r = M[S.key] = M[S.key] || { n: 0, best: 0, errs: {} };
+    clearInterval(S.wd); S.W.forEach((w, i) => { if (S.gap && S.gap[i]) { show(i); delete S.gap[i]; w.e.classList.remove("tsw-gap"); } }); const sec = Math.round((Date.now() - S.t0) / 1000), acc = Math.max(0, Math.round(100 - S.err * 100 / S.W.length)), M = LS("tsm_v1") || {}, r = M[S.key] = M[S.key] || { n: 0, best: 0, errs: {} };
     r.n++; r.last = MKT.day(); r.best = Math.max(r.best, acc); r.acc = acc; Object.entries(S.errs).forEach(([i, c]) => r.errs[i] = (r.errs[i] || 0) + c); r.t = S.title; LS("tsm_v1", M);
     const m = document.getElementById("tsmm"); if (m) m.innerHTML = `🎉 أتممت التسميع! الإتقان ${toAr(acc)}٪ في ${toAr(Math.max(1, Math.round(sec / 60)))} دقيقة${S.err ? ` — مواضع التعثر مظللة للمراجعة` : " بلا خطأ، بارك الله فيك"}.`;
     Object.keys(S.errs).forEach(i => S.W[i] && S.W[i].e.classList.add("tsw-weak")); if (typeof TSFX !== "undefined") TSFX.done(true); }
-  function stop() { if (!S) return; S.auto = false; if (S.h) S.h.abort(); S.root.classList.remove("tsm-on"); S.W.forEach(w => w.e.classList.remove("tsw-h", "tsw-ok", "tsw-cur", "tsw-x", "tsw-weak")); const p = document.getElementById("tsmpanel"); if (p) p.remove(); S = null; }
+  function stop() { if (!S) return; S.auto = false; clearInterval(S.wd); if (S.h) S.h.abort(); S.root.classList.remove("tsm-on"); S.W.forEach(w => w.e.classList.remove("tsw-h", "tsw-ok", "tsw-cur", "tsw-x", "tsw-weak", "tsw-gap")); const p = document.getElementById("tsmpanel"); if (p) p.remove(); S = null; }
   document.addEventListener("click", e => { const el = e.target.closest("[data-act^=tsm-]"); if (!el) {
       // في أثناء التسميع: النقر على كلمة يجعلها بداية التسميع (قبل البدء) ولا يظهرها
+      if (S && S.gap) { const g = S.W.findIndex(x => S.gap[S.W.indexOf(x)] && (x.e === e.target || x.e.contains(e.target))); if (g >= 0) { delete S.gap[g]; S.W[g].e.classList.remove("tsw-gap"); show(g); return; } }
       if (S && S.root.contains(e.target) && !S.started) { const w = S.W.findIndex(x => x.e === e.target || x.e.contains(e.target)); if (w >= 0 && S.i === 0 && e.altKey) { for (let j = 0; j < w; j++) show(j); S.i = w; cur(); } } return; }
     e.preventDefault(); const a = el.dataset.act;
-    if (a === "tsm-start") { const root = el.closest("[data-tsm]") || document.querySelector(el.dataset.root || "#app"); start(document.querySelector(el.dataset.root) || root, el.dataset.key, el.dataset.title); }
+    if (a === "tsm-start") { const root = el.closest("[data-tsm]") || document.querySelector(el.dataset.root || "#app"); start(document.querySelector(el.dataset.root) || root, el.dataset.key, el.dataset.title); if (S && VOICE.ok) { S.started = 1; msg("سيطلب المتصفح إذنَ الميكروفون: اختر «سماح» ثم اقرأ من حفظك."); micPerm().then(ok => { if (S && ok) listen(); }); } }
     else if (!S) return; else if (a === "tsm-x") stop(); else if (a === "tsm-mic") { S.started = 1; listen(); }
+    else if (a === "tsm-skip") { if (S.W[S.i]) { markGap(S.i); S.i++; S.unk = 0; cur(); } }
     else if (a === "tsm-hint") { if (S.W[S.i]) { S.W[S.i].e.classList.add("tsw-hint"); S.err += .5; show(S.i); S.i++; cur(); } }
     else if (a === "tsm-back") { const k = Math.max(0, S.i - 3); for (let j = k; j < S.i; j++) { S.W[j].e.classList.remove("tsw-ok"); S.W[j].e.classList.add("tsw-h"); } S.i = k; S.fin = false; cur(); }
     else if (a === "tsm-reset") { const t = S.title, k = S.key, r = S.root; stop(); r.querySelectorAll(".tsm-from").forEach(x => x.classList.remove("tsm-from")); start(r, k, t); }
@@ -159,9 +182,10 @@ const TASMEE = (() => {
   new MutationObserver(() => {
     const mp = document.querySelector(".mpage:not([data-tsmb])"); if (mp) { mp.dataset.tsmb = 1; const nav = document.querySelector(".mnav"), m = location.pathname.match(/mushaf\/(?:p\/)?(\d+)/) || location.hash.match(/mushaf\/(?:p\/)?(\d+)/), k = "mushaf:" + location.pathname.replace(/^\/|#/g, "");
       if (nav) nav.insertAdjacentHTML("beforeend", btn(".mpage", k, (document.querySelector(".mph span") || {}).textContent || "المصحف")); }
+    const mu = document.querySelector(".mtext .mu .mt"); if (mu && !mu.closest(".mtext").dataset.tsmb) { const tx = mu.closest(".mtext"); tx.dataset.tsmb = 1; tx.insertAdjacentHTML("beforebegin", `<div class="row" style="justify-content:flex-end">${btn(".mtext", "mutn:" + location.hash.replace(/\?.*/, ""), (document.querySelector("h2") || {}).textContent || "المتن")}</div>`); }
     const hd = document.querySelector("article.hdone:not([data-tsmb])"); if (hd) { hd.dataset.tsmb = 1; hd.insertAdjacentHTML("afterbegin", `<div class="row" style="justify-content:flex-end">${btn("article.hdone", "hadith:" + location.pathname, "الحديث")}</div>`); }
   }).observe(document.documentElement, { childList: true, subtree: true });
   // آيات/أحاديث يكثر فيها التعثر (لبرنامج المراجعة)
   const weak = () => Object.entries(LS("tsm_v1") || {}).filter(([, r]) => r.acc < 90 || Object.keys(r.errs || {}).length).sort((a, b) => a[1].acc - b[1].acc).slice(0, 10);
-  return { start, stop, same, weak };
+  return { start, stop, same, fuzzy, feedTest: w => feed(w), weak };
 })();

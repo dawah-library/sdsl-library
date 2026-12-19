@@ -62,7 +62,9 @@ const GUIDE = (() => {
     if (document.getElementById("gdbtn")) return; const sw = await swx(); if (sw.guide_btn === false && !isAdmin()) return;
     const b = document.createElement("button"); b.id = "gdbtn"; b.type = "button"; b.setAttribute("aria-label", "دليل الموقع: أين أجد…؟"); b.title = "دليل الموقع";
     b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0 0-9h-1.8A7 7 0 1 0 4 14.9"/><path d="M9.5 13.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.1"/><path d="M12 21h.01"/></svg>';
-    b.hidden = off(); b.onclick = open; document.body.appendChild(b);
+    b.hidden = off(); window.GUIDE_OPEN = open; b.onclick = () => { if (window.GOTO) window.GOTO.launch(); else open(); }; document.body.appendChild(b);
+    { let t = null; const q = () => { document.body.classList.add("gdq"); clearTimeout(t); t = setTimeout(() => document.body.classList.remove("gdq"), 1400); };
+      addEventListener("scroll", q, { passive: true, capture: true }); addEventListener("touchmove", q, { passive: true }); }
   }
   function open() {
     const adm = isAdmin(), sugg = adm ? ["كيف أحذف مجلدًا؟", "أين إيقاف الخدمات؟", "كيف أمنح صلاحية؟", "رفع كتاب مصور"] : ["أين أجد الكراسات؟", "كيف أحفظ متنًا؟", "تنزيل كتاب", "القراءة الجماعية"];

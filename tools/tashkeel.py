@@ -19,7 +19,8 @@ CH = 50
 T0 = time.time()
 MAXMIN = float(os.environ.get("TK_MAX_MIN", "300"))
 from gkeys import keys as _gkeys  # noqa: E402  (tools/gkeys.py)
-GKEYS = _gkeys("bulk")
+GKEYS = _gkeys("review")  # دور Gemini الوحيد هنا صار مراجعة صحة التشكيل (توجيه المالك 56775911، ٤ ديسمبر ٢٠٢٦) فتأخذ حصة التدقيق المحجوزة
+BKEYS = _gkeys("bulk")  # استثناء 94273965 (١١ ديسمبر): كتب OCR مكتملة التدقيق بصحة نمط ≥٧٠٪ تُشكَّل بإنتاج Gemini الكامل من حصة التحويل
 GMODEL = os.environ.get("TK_GEMINI_MODEL", "gemini-flash-latest")
 PRO = os.environ.get("TK_PRO_MODEL", "gemini-pro-latest")
 G2 = os.environ.get("TK_GEMINI_FALLBACK", "gemini-3.8-flash")  # بديل بحصة مستقلة إذا نفدت حصة النموذج الأساسي في كل المفاتيح
@@ -33,6 +34,8 @@ LOCK = threading.Lock()
 EXH = set()  # (محرك، مفتاح) نفدت حصته اليوم
 STATS = {"gemini": 0, "review": 0, "pages": 0, "fail": 0}
 REPORT = []
+FAILED = []
+PARTIAL = []
 ERRS = []
 
 
@@ -172,10 +175,11 @@ KCOOL, KLAST, GAP = {}, {}, float(os.environ.get("GKEYS_GAP", "4") or 4)  # ته
 def call(engine, prompt, slot=0):
     """engine: g (Gemini flash) أو pro (Gemini Pro) أو ghm. يعيد النص أو None (نفاد الحصة).
     موازنة المفاتيح (٢١ نوفمبر): المفتاح المرفوض بحد الدقيقة يُهدَّأ ويُنتقل فورًا إلى التالي، وما في التهدئة يؤخَّر إلى آخر الدور."""
-    keys = list(range(len(GKEYS)))
+    KEYSRC = BKEYS if engine == "gb" else GKEYS
+    keys = list(range(len(KEYSRC)))
     order = keys[slot % max(1, len(keys)):] + keys[:slot % max(1, len(keys))]
     now = time.time(); order = [k for k in order if KCOOL.get(k, 0) <= now] + [k for k in order if KCOOL.get(k, 0) > now]
-    tries = [("ghm", None)] if engine == "ghm" else [(engine, k) for k in order] + ([("g2", k) for k in order] if engine == "g" and G2 != GMODEL else [])
+    tries = [("ghm", None)] if engine == "ghm" else [(engine, k) for k in order] + ([("g2", k) for k in order] if engine in ("g", "gb") and G2 != GMODEL else [])
     for eng, k in tries:
         if (eng, k) in EXH:
             continue
@@ -188,7 +192,7 @@ def call(engine, prompt, slot=0):
                 if eng == "ghm":
                     t = ghm(prompt)
                 else:
-                    t = gemini(prompt, GMODEL if eng == "g" else G2 if eng == "g2" else PRO, GKEYS[k])
+                    t = gemini(prompt, GMODEL if eng in ("g", "gb") else G2 if eng == "g2" else PRO, KEYSRC[k])
                 if t:
                     return t
                 break
@@ -234,33 +238,94 @@ P2 = """أنت مدقق لغوي خبير في النحو والصرف. فيما
 """
 
 
+def _catt_on():
+    try:
+        import catt_engine
+        return catt_engine.enabled()
+    except ImportError:
+        return False
+
+
 def clean_out(t):
     t = re.sub(r"^```[a-z]*\s*|\s*```$", "", t.strip())
     return t
 
 
-def tashkeel_page(src, slot):
-    """يشكّل صفحة ويدققها؛ يعيد (النص المشكول، المحرك، المدقق) أو None."""
-    first = call("g", P1 + src, slot) if GKEYS else None
-    m1 = GMODEL
-    if first is None and GHM:
+_OQ = [None]
+
+def _page_bad(t):
+    """كاشف صحة النمط النصي (tools/ocr-quality.py): كلمات مجهولة أو رموز دخيلة أو سطور مبعثرة أو تفتت أو رموز خطوط."""
+    if _OQ[0] is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ocr_quality", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ocr-quality.py"))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); _OQ[0] = m
+    return _OQ[0].page_bad(t)
+
+
+def tashkeel_page(src, slot, gemini_full=False):
+    """يشكّل صفحة ويدققها؛ يعيد (النص المشكول، المحرك، المدقق) أو None.
+    gemini_full (استثناء 94273965): كتاب OCR مكتمل التدقيق بصحة نمط ≥٧٠٪ — الإنتاج بـGemini من حصة التحويل، وإن تعذّر رجع إلى المسار المحلي."""
+    first, m1 = None, GMODEL
+    if gemini_full and BKEYS:
+        first = call("gb", P1 + src, slot)
+        if first is not None:
+            m1 = GMODEL + "/94273965"; STATS["gb"] = STATS.get("gb", 0) + 1
+        else:
+            STATS["gb_fallback"] = STATS.get("gb_fallback", 0) + 1
+    try:
+        import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني بلا حصة، توجيه المالك 56775911)؛ وGemini للمراجعة فقط
+        if first is None and catt_engine.enabled():
+            first = catt_engine.diacritize_text(src)
+            if first is not None:
+                m1 = "CATT-EO"
+                STATS["catt"] = STATS.get("catt", 0) + 1
+    except ImportError:
+        pass
+    if first is None and GHM:  # لا إنتاج عبر Gemini (56775911): الإنتاج لـ CATT-EO وحده؛ وGemini للمراجعة فقط
         first, m1 = call("ghm", P1 + src), GHM_MODEL
     if first is None:
         return None
-    STATS["gemini"] += 1
+    if m1 != "CATT-EO": STATS["gemini"] += 1
     d1, r1 = transfer(src, clean_out(first))
+    if r1 < 0.8 and m1 == "CATT-EO":  # CATT يغيّر حروف الآيات أحيانًا؛ نجرّب Tashkeel-v3 كمحرك أول بديل قبل الرفض (اعتماد المالك 62767314)
+        try:
+            v = catt_engine.v3_text(src)
+        except Exception:
+            v = None
+        if v is not None:
+            dv, rv = transfer(src, clean_out(v))
+            if rv >= 0.8:
+                log("  CATT تعذّر (%.0f%%)؛ اعتُمد Tashkeel-v3 (تطابق %.0f%%)" % (r1 * 100, rv * 100))
+                first, m1, d1, r1 = v, "Tashkeel-v3", dv, rv
+                STATS["v3_primary"] = STATS.get("v3_primary", 0) + 1
     if r1 < 0.8:
         log("  تطابق ضعيف بعد التشكيل (%.0f%%)" % (r1 * 100))
         ERRS.append("تطابق ضعيف %.0f%%: %s" % (r1 * 100, clean_out(first)[:120].replace("\n", " ")))
         return None
+    if m1 == "CATT-EO":  # مدقق ثانٍ مجاني بلا حصة: Tashkeel-v3؛ الأدق قياسًا فنعتمد مخرجه حيث ثبتت الحروف، ونسجّل نسبة اتفاقه مع CATT
+        try:
+            v = catt_engine.v3_text(src)
+        except Exception:
+            v = None
+        if v is not None:
+            dv, rv = transfer(src, clean_out(v))
+            if rv >= max(0.8, r1 - 0.05) and diac_ratio(dv) >= diac_ratio(d1) * 0.85:
+                a, b = d1.split(), dv.split()
+                agree = sum(1 for x, y in zip(a, b) if x == y) / max(1, min(len(a), len(b)))
+                STATS["v3"] = STATS.get("v3", 0) + 1
+                STATS["agree_sum"] = STATS.get("agree_sum", 0) + agree
+                return dv, m1, "Tashkeel-v3 (اتفاق %d%%)" % round(agree * 100)
     # التدقيق بمحرك مستقل عن الأول
     rev, m2 = None, ""
+    if STATS.get("revfail", 0) >= 3 and m1 == "CATT-EO":  # حصة Gemini نفدت: لا نضيّع ساعة في مراجعات مرفوضة (قياس ٢ ديسمبر: ٣٨ دقيقة لـ٤٠ صفحة)
+        return d1, m1, ""
     if GHM and m1 != GHM_MODEL and len(d1) < 6000:
         rev, m2 = call("ghm", P2 + d1), GHM_MODEL
     if rev is None and GKEYS:
         rev, m2 = call("pro", P2 + d1, slot), PRO
     if rev is None and GKEYS:  # مراجعة ثانية مستقلة بالنموذج نفسه بتعليمات المدقق
         rev, m2 = call("g", P2 + d1, slot + 1), GMODEL + "/مراجعة"
+    STATS["revfail"] = 0 if rev else STATS.get("revfail", 0) + 1
     if rev:
         d2, r2 = transfer(src, clean_out(rev))
         if r2 >= max(0.8, r1 - 0.05) and diac_ratio(d2) >= diac_ratio(d1) * 0.85:
@@ -270,17 +335,30 @@ def tashkeel_page(src, slot):
 
 
 def ready_books(cat):
-    """الكتب المؤهلة للتشكيل: نصها غير مشكول. والمحوّلة آليًا تُشكَّل صفحاتها المدققة وحدها، وتُعاد الصفحة إن تغيّر نصها بعد التدقيق (بصمة FNV)."""
+    """الكتب المؤهلة للتشكيل: نصها غير مشكول. والمحوّلة آليًا تُشكَّل صفحاتها المدققة وحدها، وتُعاد الصفحة إن تغيّر نصها بعد التدقيق (بصمة FNV).
+    (94257088، ١١ ديسمبر ٢٠٢٦: «نصوص ومقالات وفتاوى وكتب كثيرة في عدة أقسام لم تُحوَّل آليًا تحتاج فقط تشكيلًا») تُضاف وحدات المقالات
+    والفتاوى من فهرس data/articles/index.json ككتب ظاهرية (col=articles)، وتُشكَّل من ملفها الشهري data/articles/<f>.json مباشرة."""
     out = []
     for b in cat["books"]:
         if b.get("demo") or b.get("type") in ("article", "fatwa", "statement"):
             continue
         out.append(b)  # المحوّل آليًا يُشكَّل صفحةً صفحة: الصفحات المدققة فقط (انظر main)، فلا ينتظر الكتاب اكتمال تدقيقه كله
-    out.sort(key=lambda b: (0 if b.get("col") == "dawah" else 1, b.get("n") or 9999))
+    try:
+        idx = jload(os.path.join(ROOT, "data", "articles", "index.json"), {})
+        for it in idx.get("items", []):
+            if it.get("f") and it.get("id"):
+                out.append({"id": it["id"], "f": it["f"], "col": "articles", "n": 1})
+    except Exception:
+        pass
+    out.sort(key=lambda b: (0 if b.get("col") == "dawah" else (1 if b.get("col") == "articles" else 2), b.get("n") or 9999))
     return out
 
 
-def shard(bid):
+def shard(bid, b=None):
+    if b and b.get("f"):  # وحدة مقال/فتوى: صفحاتها في ملفها الشهري data/articles/<f>.json
+        d = jload(os.path.join(ROOT, "data", "articles", b["f"] + ".json"), {})
+        e = d.get(bid) or {}
+        return {"pages": e.get("pages") or []} if e.get("pages") else None
     for p in (os.path.join(ROOT, "data", "books", bid + ".json"), os.path.join(ROOT, "vols", bid + ".json")):
         if os.path.exists(p):
             return jload(p, None)
@@ -298,19 +376,29 @@ def main():
     books = {b["id"]: b for b in ready_books(cat)}
     if os.environ.get("TK_ALLOW_ALL", "0") != "1":  # بقرار الإدارة: خدمة التشكيل لكتب مكتبة الدعوة وحدها في هذه المرحلة
         books = {i: b for i, b in books.items() if b.get("col") == "dawah" or b.get("upl") or i in pri or i in only}  # ما طلبته الإدارة (ومنه التحويل الصوتي) يُشكَّل من أي قسم
-    # كتب الدعوة تُشكَّل تلقائيًا، والطابور يقدّم بعضها على بعض
-    auto = [i for i, b in books.items() if (b.get("col") == "dawah" or b.get("upl")) and i not in pri]
+    # كتب الدعوة تُشكَّل تلقائيًا، والطابور يقدّم بعضها على بعض؛ ومع TK_ALLOW_ALL=1 (توجيه 94257088) يغطي التلقائي كل الأقسام بترتيب ready_books
+    auto = [i for i, b in books.items() if (os.environ.get("TK_ALLOW_ALL", "0") == "1" or b.get("col") == "dawah" or b.get("upl")) and i not in pri]
     order = [i for i in (only or pri) if i in books] + ([] if only else auto)
-    if not GKEYS and not GHM:
+    if not GKEYS and not GHM and not _catt_on():  # 94267749: لا إنتاج بـGemini إطلاقًا؛ CATT-EO يكفي محركًا بلا مفاتيح، وGemini مراجع فقط حين تتوفر مفاتيحه
         log("لا محرك متاح")
         return
     budget = MAX_PAGES
     for bid in order:
-        if budget <= 0 or left() < 300 or (len(EXH) >= len(GKEYS) + (1 if GHM else 0) and GKEYS):
+        if budget <= 0 or left() < 300 or (len(EXH) >= len(GKEYS) + (1 if GHM else 0) and GKEYS and not _catt_on()):
             break
-        sh = shard(bid)
+        sh = shard(bid, books.get(bid))
         if not sh or not sh.get("pages"):
             continue
+        pages = sh["pages"]
+        gemini_full = False
+        if (books.get(bid) or {}).get("ocr"):
+            if sh.get("lite") or sh.get("unrev") or sh.get("unc"):  # 94257088: المحوّل آليًا يُشكَّل بعد اكتمال تدقيقه كتابًا كاملًا
+                log("تأجيل (تحويل آلي لم يكتمل تدقيقه):", bid)
+                continue
+            okpg = sum(1 for t in pages if len(skel(t)) >= 20 and not _page_bad(t))
+            totpg = sum(1 for t in pages if len(skel(t)) >= 20)
+            gemini_full = bool(BKEYS) and totpg > 0 and okpg / totpg >= 0.70  # 94273965: صحة النمط النصي ≥٧٠٪ ⇒ خدمة Gemini الكاملة
+            log("كتاب OCR مكتمل التدقيق: صفحات سليمة النمط %d/%d (%.0f%%) ← %s" % (okpg, totpg, 100 * okpg / max(1, totpg), "مسار Gemini الكامل" if gemini_full else "المسار المحلي"), bid)
         pages = sh["pages"]
         sample = " ".join(pages[: min(len(pages), 40)])
         rd = REDO.get(bid)
@@ -333,16 +421,16 @@ def main():
             continue
         todo = todo[:budget]
         b = books[bid]
-        log("%s «%s»: %d صفحة للتشكيل" % (bid, b.get("setTitle") or b["title"], len(todo)))
+        log("%s «%s»: %d صفحة للتشكيل" % (bid, b.get("setTitle") or b.get("title") or bid, len(todo)))
         done = 0
 
         def work(job):
             n, i = job
-            if left() < 240:
-                return i, None
-            return i, tashkeel_page(pages[i], n)  # الحواشي تُشكَّل مع الصفحة
+            if left() < 240 or (GKEYS and len(EXH) >= len(GKEYS) + (1 if GHM else 0) and not _catt_on()):
+                return i, None  # نفدت حصص كل المحركات: لا نضيّع الوقت بطلبات مرفوضة
+            return i, tashkeel_page(pages[i], n, gemini_full)  # الحواشي تُشكَّل مع الصفحة
 
-        workers = max(1, min(8, len(GKEYS) * 2 + (2 if GHM else 0)))
+        workers = max(1, min(8, len(GKEYS) * 2 + (2 if GHM else 0))) if not _catt_on() else 4
         with cf.ThreadPoolExecutor(workers) as ex:
             for i, r in ex.map(work, list(enumerate(todo))):
                 if not r:
@@ -366,10 +454,19 @@ def main():
         lst[bid] = {"n": have, "of": n_all, "rev": revd, "upd": time.strftime("%Y-%m-%d"), "ok": (lst.get(bid) or {}).get("ok", 0)}
         jsave(os.path.join(OUT, "_list.json"), lst)
         budget -= done
-        REPORT.append("«%s»: شُكّلت %d صفحة (مجموعها %d من %d، ودُقق منها %d)" % (b.get("setTitle") or b["title"], done, have, n_all, revd))
-    rep = "✍️ <b>تشكيل الكتب</b>\n" + "\n".join(REPORT[:20]) + "\nصفحات: %d • دُققت بمحرك ثانٍ: %d • تعذّر: %d" % (STATS["pages"], STATS["review"], STATS["fail"])
+        if done and have >= n_all:  # إشعار واحد نهائي عند اكتمال تشكيل الكتاب كله فقط (طلب المالك 43306697/43307643)
+            REPORT.append("✅ اكتمل تشكيل كتاب «%s»" % (b.get("setTitle") or b.get("title") or bid))
+        elif done:
+            PARTIAL.append(b.get("title"))
+        else:
+            FAILED.append("«%s»: لم تُشكَّل أي صفحة من %d" % (b.get("setTitle") or b.get("title") or bid, len(todo)))
+    rep = "\n".join(REPORT[:20])
+    # لا إشعار إلا لكتاب اكتمل تشكيله؛ وما عداه (جزئي أو توقف بنفاد الحصة) صامت ويُستأنف تلقائيًا
     open(os.path.join(ROOT, ".tk-report.txt"), "w", encoding="utf-8").write(rep if REPORT else "")
-    log(rep)
+    log(rep or "لا كتاب اكتمل في هذه الجولة؛ جزئي: %d، متعذر: %d" % (len(PARTIAL), STATS["fail"]))
+    log("إنتاج: CATT-EO %d، Gemini الكامل (94273965) %d، رجوع للمحلي عند تعذره %d؛ تحقق v3 %d (اتفاق %.0f%%)؛ مراجعة Gemini %d" % (
+        STATS.get("catt", 0), STATS.get("gb", 0), STATS.get("gb_fallback", 0), STATS.get("v3", 0),
+        100 * STATS.get("agree_sum", 0) / max(1, STATS.get("v3", 0)), STATS.get("review", 0)))
     from collections import Counter
     for e, n in Counter(ERRS).most_common(8):
         print("::warning::%s × %d" % (e, n), flush=True)

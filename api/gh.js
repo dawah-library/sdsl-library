@@ -9,7 +9,7 @@ const ALLOWED = /^\/(contents\/(data|vols|ocr-inbox|pdf|assets\/posts|assets\/au
 // المستودع عام: لا يُكتب بريد المشرف في رسائل الحفظ، بل صفته ومعرّف مختصر لا يكشف هويته
 const ROLE_AR = w => (w.role === "admin" ? "مشرف" : w.role === "delegate" ? "مفوَّض" : "محرر") + " #" + String(w.id || "").slice(0, 6);
 // صلاحيات التفويض (profiles.perms): العضو المفوَّض يكتب في مسارات خدمته فقط
-const PERM_PATHS = { tafrigh_upload: /^(data\/books\/|data\/catalog\.json$|ocr-inbox\/|pdf\/|data\/transcribe\/_queue\.json$|data\/transcribe\/in\/|data\/tfedit\/_queue\.json$)/, translate: /^data\/tr\/(?!_queue)/, translate_admin: /^data\/(tr\/|tr-config\.json$)/, video: /^data\/video\/(_queue|_list|_lexicon)\.json$|^data\/video\/drafts\//, tala: /^data\/(tala[\w-]*\.json|tala\/|video\/_queue\.json$)/, majalla: /^data\/(majalla\.json|majalla\/)/, ask_cfg: /^data\/ask-config\.json$/, kutub_review: /^data\/(proof\/|review-requests\.json$)/, audio_upload: /^data\/audio\/(_queue|_lexicon)\.json$/, radio: /^data\/radio\.json$/, upload: /^(data\/books\/|data\/articles\/|ocr-inbox\/|pdf\/|data\/catalog\.json$)/, edit: /^(data\/books\/|data\/articles\/|vols\/|data\/catalog\.json$|data\/tashkeel\/)/, kurrasa: /^data\/kurrasa\//, tashjir: /^data\/tashjir\//, manage: /^(data\/(catalog\.json|articles\/index\.json|admin-log\.json|removed\/_log\.json|review-requests\.json|tashkeel\/_queue\.json|proof\/_queue\.json|kurrasa\/|tashjir\/|summ\/|quizzes\/|qa\/|tashkeel\/|tr\/|video\/_list\.json$|majalla\.json$|paths\.json$|audio\/(_queue|_list)\.json$|books\/[^/]+\.json$)|ocr-inbox\/[^/]+\.redo$)/, convert: /^(ocr-inbox\/|pdf\/|data\/review-requests\.json$|data\/tashkeel\/_queue\.json$|data\/transcribe\/_queue\.json$|data\/transcribe\/in\/)/ };
+const PERM_PATHS = { shubuhat: /^(data\/shubuhat-intake\.json$|data\/shubuhat-resources\.json$|data\/shubuhat-inbox\/)/, tafrigh_upload: /^(data\/books\/|data\/catalog\.json$|ocr-inbox\/|pdf\/|data\/transcribe\/_queue\.json$|data\/transcribe\/in\/|data\/tfedit\/_queue\.json$)/, translate: /^data\/tr\/(?!_queue)/, translate_admin: /^data\/(tr\/|tr-config\.json$)/, video: /^data\/video\/(_queue|_list|_lexicon)\.json$|^data\/video\/drafts\//, tala: /^data\/(tala[\w-]*\.json|tala\/|video\/_queue\.json$)/, majalla: /^data\/(majalla\.json|majalla\/)/, ask_cfg: /^data\/ask-config\.json$/, kutub_review: /^data\/(proof\/|review-requests\.json$)/, audio_upload: /^data\/audio\/(_queue|_lexicon)\.json$/, radio: /^data\/radio\.json$/, upload: /^(data\/books\/|data\/articles\/|ocr-inbox\/|pdf\/|data\/catalog\.json$)/, edit: /^(data\/books\/|data\/articles\/|vols\/|data\/catalog\.json$|data\/tashkeel\/)/, kurrasa: /^data\/kurrasa\//, tashjir: /^data\/tashjir\//, manage: /^(data\/(catalog\.json|articles\/index\.json|admin-log\.json|removed\/_log\.json|review-requests\.json|tashkeel\/_queue\.json|proof\/_queue\.json|kurrasa\/|tashjir\/|summ\/|quizzes\/|qa\/|tashkeel\/|tr\/|video\/_list\.json$|majalla\.json$|paths\.json$|audio\/(_queue|_list)\.json$|books\/[^/]+\.json$)|ocr-inbox\/[^/]+\.redo$)/, convert: /^(ocr-inbox\/|pdf\/|data\/review-requests\.json$|data\/tashkeel\/_queue\.json$|data\/transcribe\/_queue\.json$|data\/transcribe\/in\/)/ };
 const cleanP = p => String(p).replace(/^\/?contents\//, "").replace(/\?.*$/, "");
 const DEL_OK = /^data\/(books|kurrasa|tashjir|summ|quizzes|qa|tashkeel\/[^/]+|tr\/[^/]+)\/(?!_)[^/]+\.json$/;
 // فرق الأقسام (secteams.js): مفاتيح القسم في switches.json وطلبات تطويره في dev-requests.json، ويتحقق من مضمونها teamGuard
@@ -86,6 +86,7 @@ async function batch(req, res, who) {
   for (const f of files) {
     const p = String(f.path || "");
     if (p === "data/dev-requests.json" && who.role !== "admin" && !(who.teams || []).length) return res.status(403).json({ message: "طلبات المساعد التقني للمدير وحده." });
+    if (p === "data/audio/_queue.json" && !(who.role === "admin" && !who.partner)) return res.status(403).json({ message: "طلبات التحويل الصوتي للمالك وحده، بطلب مباشر منه (94763311)." });
     if (!ALLOWED.test("/contents/" + p) || !delegateOk(who, p) || /(^|\/)\.\.(\/|$)/.test(p) || (typeof f.text !== "string" && typeof f.b64 !== "string"))
       return res.status(400).json({ message: "مسار غير مسموح: " + p });
     const ft = typeof f.text === "string" ? f.text : b64t(f.b64), pg = await partnerGuard(who, p, ft) || await teamGuard(who, p, ft); if (pg) return res.status(403).json({ message: pg });
@@ -103,7 +104,7 @@ async function batch(req, res, who) {
       const t = await gh("/git/trees", "POST", { base_tree: base.tree.sha, tree });
       const c = await gh("/git/commits", "POST", { message, tree: t.sha, parents: [ref.object.sha] });
       await gh("/git/refs/heads/" + branch, "PATCH", { sha: c.sha, force: false });
-      try { await require("../lib/tg").notify("🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(String(b.message || "").split("\n")[0]) + " (" + files.length + " ملفات)\n" + require("../lib/tg").escH(who.email || ""), { quiet: true }); } catch (e) { }
+      try { const _m = String(b.message || "").split("\n")[0]; await require("../lib/nrouter").event("admin-save", _m, "🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(_m) + " (" + files.length + " ملفات)", null, "routine"); } catch (e) { }
       res.setHeader("cache-control", "no-store");
       return res.status(200).json({ ok: true, commit: c.sha, files: files.length });
     } catch (e) {
@@ -126,6 +127,7 @@ const handler = async (req, res) => {
     if (req.method === "PUT" && !delegateOk(who, path)) return res.status(403).json({ message: "صلاحيتك المفوَّضة لا تشمل هذا الملف." });
     // طلبات المساعد التقني (الوكيل البرمجي) يكتبها المدير وشركاؤه وحدهم
     if (req.method !== "GET" && /^\/contents\/data\/dev-requests\.json/.test(path) && who.role !== "admin" && !(who.role === "delegate" && (who.teams || []).length && req.method === "PUT")) return res.status(403).json({ message: "طلبات المساعد التقني للمدير وحده." });
+    if (req.method !== "GET" && /^\/contents\/data\/audio\/_queue\.json/.test(path) && !(who.role === "admin" && !who.partner)) return res.status(403).json({ message: "طلبات التحويل الصوتي للمالك وحده، بطلب مباشر منه (94763311)." });
     if (!["GET", "PUT", "DELETE"].includes(req.method)) return res.status(405).json({ message: "طريقة غير مسموحة." });
     // الحذف النهائي: للمدير الأصلي، ولمن منحه صلاحية «manage» في ملفات المحتوى التعليمي وحدها (نص الكتاب، والكراسة، والتشجير، والاختصار، والاختبار، والأسئلة، والتشكيل، والترجمة)
     if (req.method === "DELETE" && !(who.role === "admin" && !who.partner) && !((who.perms || []).includes("manage") && DEL_OK.test(cleanP(path)))) return res.status(403).json({ message: "الحذف النهائي للمدير ولمن يفوّضه بصلاحية إدارة المحتوى." });
@@ -144,8 +146,8 @@ const handler = async (req, res) => {
     const text = await r.text();
     if ((req.method === "PUT" || req.method === "DELETE") && r.ok) {  // إشعار تليجرام بحفظ الإدارة (عدا أجزاء الملفات)
       const msg = String((JSON.parse(body).message || "")).split("\n")[0];
-      if (!/\(جزء \d+\)|^رابط كتاب|^إعدادات كتاب/.test(msg)) {
-        try { await require("../lib/tg").notify("🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(msg) + "\n" + require("../lib/tg").escH(who.email || ""), { quiet: true }); } catch (e) { }
+      if (!/\(جزء \d+\)|^رابط كتاب|^إعدادات كتاب/.test(msg) && !/^\/contents\/(assets\/authors\/|data\/author-photos\.json$)/.test(path)) { // صورة المؤلف: إشعار واحد من إيداع الفهرس فقط، لا لكل ملف
+        try { await require("../lib/nrouter").event("admin-save", msg, "🛠️ <b>حفظ من الإدارة</b>: " + require("../lib/tg").escH(msg), null, "routine"); } catch (e) { }
       }
     }
     res.setHeader("content-type", r.headers.get("content-type") || "application/json");

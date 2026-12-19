@@ -34,7 +34,7 @@
 <link rel="icon" type="image/png" href="https://anasalafy.com/images/logo.png">
 
 
-<meta name="csrf-token" content="FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq">
+<meta name="csrf-token" content="NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq">
 
 <!-- toast (YallaToast) styling lives in global.css below (scss/_yalla-toast.scss) -->
 <link media="all" type="text/css" rel="stylesheet" href="https://anasalafy.com/themes/frontend/default/assets/global/css/global.css?v=1792695849">
@@ -53,7 +53,7 @@
 
 <script>
     // Laravel token
-    var __token = 'FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq';
+    var __token = 'NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq';
     const yalla = {
         config: {
             apiUrl: "https://anasalafy.com",
@@ -127,7 +127,7 @@
                     خروج
                 </a>
                 <form id="admin-logout-form" action="https://anasalafy.com/ar/logout" method="POST" style="display: none;">
-                    <input type="hidden" name="_token" value="FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq" autocomplete="off">
+                    <input type="hidden" name="_token" value="NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq" autocomplete="off">
                 </form>
             </li>
             </ul>
@@ -153,7 +153,7 @@
         </div>
         <div class="language-box">
             <div class="date">
-                <span>الجمعة، ٣ جُمادى الآخرة ١٤٤٨ هـ، ١٣ نوفمبر ٢٠٢٦</span>
+                <span>الخميس، ١ رَجَب ١٤٤٨ هـ، ١٠ ديسمبر ٢٠٢٦</span>
             </div>
 
             <form class="form-inline" action="https://anasalafy.com/ar/search" method="get">
@@ -332,7 +332,7 @@
                     خروج
                 </a>
                 <form id="logout-form" action="https://anasalafy.com/ar/customers/logout" method="POST" style="display: none;">
-                    <input type="hidden" name="_token" value="FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq" autocomplete="off">
+                    <input type="hidden" name="_token" value="NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq" autocomplete="off">
                 </form>
             </div>
             <h3 class="nav01"> <i class="fa-solid fa-xmark"></i></h3>
@@ -385,7 +385,7 @@
                     خروج
                 </a>
                 <form id="logout-form" action="https://anasalafy.com/ar/customers/logout" method="POST" style="display: none;">
-                    <input type="hidden" name="_token" value="FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq" autocomplete="off">
+                    <input type="hidden" name="_token" value="NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq" autocomplete="off">
                 </form>
             </div>
             <h3 class="nav01"> <i class="fa-solid fa-xmark"></i></h3>
@@ -1088,20 +1088,20 @@
 </nav>
 </header>
         <ul class="webticker" id="right-to-left-webticker" dir="ltr">
-                            <li data-update="item119771">
-                    <a href="https://anasalafy.com/ar/119771-001-الآيات-1-8-سورة-طه-تفسير-القرطبي-د-ياسر-برهامي" style="color: #fff">001- الآيات (1- 8) (سورة طه- تفسير القرطبي). د/ ياسر برهامي</a>
+                            <li data-update="item120071">
+                    <a href="https://anasalafy.com/ar/120071-001-وقفات-مع-أعداء-السنة-وقفات-مع-أعداء-السنة-2-د-محمد-إسماعيل-المقدم" style="color: #fff">001- وقفات مع أعداء السنة (وقفات مع أعداء السنة -2). د/ محمد إسماعيل المقدم</a>
                 </li>
-                            <li data-update="item119770">
-                    <a href="https://anasalafy.com/ar/119770-556-تابع-الآية-187-سورة-البقرة-ابن-كثير-د-ياسر-برهامي" style="color: #fff">556- تابع الآية (187) (سورة البقرة- ابن كثير). د/ ياسر برهامي</a>
+                            <li data-update="item120070">
+                    <a href="https://anasalafy.com/ar/120070-017-باب-المحرم-يحتجم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي" style="color: #fff">017- باب المحرم يحتجم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي</a>
                 </li>
-                            <li data-update="item119769">
-                    <a href="https://anasalafy.com/ar/119769-048-ليلة-القدر-عمدة-الأحكام-الشيخ-سعيد-محمود" style="color: #fff">048- ليلة القدر (عمدة الأحكام). الشيخ/ سعيد محمود</a>
+                            <li data-update="item120069">
+                    <a href="https://anasalafy.com/ar/120069-016-باب-ما-يلبس-المحرم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي" style="color: #fff">016- باب ما يلبس المحرم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي</a>
                 </li>
-                            <li data-update="item119768">
-                    <a href="https://anasalafy.com/ar/119768-005-إثم-من-ظلم-شيئا-من-الأرض-كتاب-المظالم-مختصر-صحيح-البخاري-الشيخ-سعيد-محمود" style="color: #fff">005- إثم من ظلم شيئا من الأرض (كتاب المظالم- مختصر صحيح البخاري). الشيخ/ سعيد محمود</a>
+                            <li data-update="item120068">
+                    <a href="https://anasalafy.com/ar/120068-590-تابع-الآية-196-سورة-البقرة-ابن-جرير-د-ياسر-برهامي" style="color: #fff">590- تابع الآية (196) (سورة البقرة- ابن جرير). د/ ياسر برهامي</a>
                 </li>
-                            <li data-update="item119767">
-                    <a href="https://anasalafy.com/ar/119767-013-الآيات-247-256-من-سورة-البقرة-الدخيل-د-محمود-عبد-المنعم" style="color: #fff">013- الآيات (247- 256) من سورة البقرة (الدخيل). د/ محمود عبد المنعم</a>
+                            <li data-update="item120067">
+                    <a href="https://anasalafy.com/ar/120067-007-أصول-المسائل-والرد-كتاب-الفرائض-عمدة-الفقه-الشيخ-عادل-نصر" style="color: #fff">007- أصول المسائل والرد (كتاب الفرائض- عمدة الفقه). الشيخ/ عادل نصر</a>
                 </li>
                     </ul>
     
@@ -1795,6 +1795,22 @@
                     <div class="carousel-inner">
                                                     <div class="carousel-item active ">
                                 <div class="c-content">
+                                                                            <img class="lazyload d-block w-100" data-src="https://anasalafy.com/files/thumbnails/big/topics_1795679435_6221.webp" alt="تعزية &quot;الدعوة السلفية بمصر&quot; في ضحايا حادث الطريق الدائري بمنطقة الوراق"/>
+                                                                        <div class="carousel-caption d-md-block">
+                                        <div>
+                                            <h1>
+                                                <a href="https://anasalafy.com/ar/119919-تعزية-الدعوة-السلفية-بمصر-في-ضحايا-حادث-الطريق-الدائري-بمنطقة-الوراق">تعزية &quot;الدعوة السلفية بمصر&quot; في ضحايا حادث الطريق الدائري بمنطقة الوراق</a>
+                                            </h1>
+                                            <p>تعزية &quot;الدعوة السلفية بمصر&quot; في ضحايا حادث الطريق الدائري بمنطقة الوراق الحمد لله، والصلاة والسلام على رسول الله، أما بعد؛ ...</p>
+                                            <a class="btn" href="https://anasalafy.com/ar/119919-تعزية-الدعوة-السلفية-بمصر-في-ضحايا-حادث-الطريق-الدائري-بمنطقة-الوراق">اقرأ المزيد</a>
+                                            <div class="clear"></div>
+                                        </div>
+                                        <div class="overlay"></div>
+                                    </div>
+                                </div>
+                            </div>
+                                                    <div class="carousel-item ">
+                                <div class="c-content">
                                                                             <img class="lazyload d-block w-100" data-src="https://anasalafy.com/files/thumbnails/big/core_1640165440_2304.webp" alt="تطبيق د. أحمد حطيبة لأندرويد وآيفون وآيباد، بالرئيسية توصّلك بسهولة لكل اللي تحتاجه."/>
                                                                         <div class="carousel-caption d-md-block">
                                         <div>
@@ -2017,22 +2033,6 @@
                                     </div>
                                 </div>
                             </div>
-                                                    <div class="carousel-item ">
-                                <div class="c-content">
-                                                                            <img class="lazyload d-block w-100" data-src="https://anasalafy.com/files/thumbnails/big/core_1725272308_7120.webp" alt="006- رحلة عبر الزمن (مواقف من بر الوالدين) (بر الوالدين). د/ محمد إسماعيل المقدم"/>
-                                                                        <div class="carousel-caption d-md-block">
-                                        <div>
-                                            <h1>
-                                                <a href="https://anasalafy.com/ar/117119-006-رحلة-عبر-الزمن-مواقف-من-بر">006- رحلة عبر الزمن (مواقف من بر الوالدين) (بر الوالدين). د/ محمد إسماعيل المقدم</a>
-                                            </h1>
-                                            <p>006- رحلة عبر الزمن (مواقف من بر الوالدين) (بر الوالدين). د/ محمد إسماعيل المقدم ...</p>
-                                            <a class="btn" href="https://anasalafy.com/ar/117119-006-رحلة-عبر-الزمن-مواقف-من-بر">اقرأ المزيد</a>
-                                            <div class="clear"></div>
-                                        </div>
-                                        <div class="overlay"></div>
-                                    </div>
-                                </div>
-                            </div>
                                             </div>
                     <a class="carousel-control-prev" href="#items" role="button" data-slide="prev">
                         <i class="fas fa-chevron-left"></i>
@@ -2098,6 +2098,93 @@
                         role="tabpanel"
                         aria-labelledby="pills-0-tab">
                         <div class="row">
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1787391936_4048.webp" alt="امتنان وابتذال. الشيخ/ العربي السعدني" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/119924-امتنان-وابتذال-الشيخ-العربي-السعدني">
+            <h3>امتنان وابتذال. الشيخ/ العربي السعدني</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/736-العربي-السعدني">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٢٦ نوفمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119924-امتنان-وابتذال-الشيخ-العربي-السعدني" data-number="1" title="امتنان وابتذال. الشيخ/ العربي السعدني"></a>
+
+</article>
+                                </div>
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1712673901_5420.webp" alt="التعبد لله باسمه الودود. الشيخ/ عصام حسنين" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/119910-التعبد-لله-باسمه-الودود-الشيخ-عصام-حسنين">
+            <h3>التعبد لله باسمه الودود. الشيخ/ عصام حسنين</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/792-عصام-حسنين">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٢٥ نوفمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119910-التعبد-لله-باسمه-الودود-الشيخ-عصام-حسنين" data-number="1" title="التعبد لله باسمه الودود. الشيخ/ عصام حسنين"></a>
+
+</article>
+                                </div>
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1718184539_6073.webp" alt="017- سور عبس والنازعات والنبأ (البنيان). الشيخ/ وائل عبد المولى" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/119878-017-سور-عبس-والنازعات-والنبأ-البنيان-الشيخ-وائل-عبد-المولى">
+            <h3>017- سور عبس والنازعات والنبأ (البنيان). الشيخ/ وائل عبد المولى</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/1692-وائل-عبد-المولى">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٢٣ نوفمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119878-017-سور-عبس-والنازعات-والنبأ-البنيان-الشيخ-وائل-عبد-المولى" data-number="1" title="017- سور عبس والنازعات والنبأ (البنيان). الشيخ/ وائل عبد المولى"></a>
+
+</article>
+                                </div>
                                                             <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
                                     <article class="item">
     <div class="img-box">
@@ -2243,93 +2330,6 @@
 
 </article>
                                 </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1712673901_5420.webp" alt="هل حواء زينت لآدم الأكل من الشجرة. الشيخ/ عصام حسنين" />
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119143-هل-حواء-زينت-لآدم-الأكل-من-الشجرة-الشيخ-عصام-حسنين">
-            <h3>هل حواء زينت لآدم الأكل من الشجرة. الشيخ/ عصام حسنين</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/792-عصام-حسنين">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٧ سبتمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119143-هل-حواء-زينت-لآدم-الأكل-من-الشجرة-الشيخ-عصام-حسنين" data-number="1" title="هل حواء زينت لآدم الأكل من الشجرة. الشيخ/ عصام حسنين"></a>
-
-</article>
-                                </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="حول قوله تعالى قل هذه سبيلي أدعو إلى الله على بصيرة أنا ومن اتبعني وسبحان الله وما أنا من المشركين. د/ ياسر برهامي" />
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119135-حول-قوله-تعالى-قل-هذه-سبيلي-أدعو-إلى-الله-على-بصيرة-أنا-ومن-اتبعني-وسبحان-الله-وما-أنا-من-المشركين-د-ياسر-برهامي">
-            <h3>حول قوله تعالى قل هذه سبيلي أدعو إلى الله على بصيرة أنا ومن اتبعني وسبحان الله وما أنا من المشركين. د/ ياسر برهامي</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٦ سبتمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119135-حول-قوله-تعالى-قل-هذه-سبيلي-أدعو-إلى-الله-على-بصيرة-أنا-ومن-اتبعني-وسبحان-الله-وما-أنا-من-المشركين-د-ياسر-برهامي" data-number="1" title="حول قوله تعالى قل هذه سبيلي أدعو إلى الله على بصيرة أنا ومن اتبعني وسبحان الله وما أنا من المشركين. د/ ياسر برهامي"></a>
-
-</article>
-                                </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1787391936_4048.webp" alt="001- مقدمة (صلاح الأمة في علو الهمة). الشيخ/ العربي السعدني" />
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119128-001-مقدمة-صلاح-الأمة-في-علو-الهمة-الشيخ-العربي-السعدني">
-            <h3>001- مقدمة (صلاح الأمة في علو الهمة). الشيخ/ العربي السعدني</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/736-العربي-السعدني">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٦ سبتمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119128-001-مقدمة-صلاح-الأمة-في-علو-الهمة-الشيخ-العربي-السعدني" data-number="1" title="001- مقدمة (صلاح الأمة في علو الهمة). الشيخ/ العربي السعدني"></a>
-
-</article>
-                                </div>
                                                     </div>
                     </div>
                                                                 <div
@@ -2338,6 +2338,96 @@
                         role="tabpanel"
                         aria-labelledby="pills-1-tab">
                         <div class="row item-row">
+                                                            <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1713290710_8177.webp" alt="كيف يتحول الضيق إلى سعة؟ (مقطع). د/ ياسر برهامي"/>
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119865-كيف-يتحول-الضيق-إلى-سعة-مقطع-د-ياسر-برهامي">
+                <h3>كيف يتحول الضيق إلى سعة؟ (مقطع). د/ ياسر برهامي</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ٢١ نوفمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119865-كيف-يتحول-الضيق-إلى-سعة-مقطع-د-ياسر-برهامي"></a>
+    </article>
+                                </div>
+                                                            <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164884_9924.webp" alt="عقلية الضحية وعقلية القسورة (مقطع). الشيخ/ مصطفى دياب"/>
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119827-عقلية-الضحية-وعقلية-القسورة-مقطع-الشيخ-مصطفى-دياب">
+                <h3>عقلية الضحية وعقلية القسورة (مقطع). الشيخ/ مصطفى دياب</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/759-مصطفى-دياب">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ١٧ نوفمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119827-عقلية-الضحية-وعقلية-القسورة-مقطع-الشيخ-مصطفى-دياب"></a>
+    </article>
+                                </div>
+                                                            <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164510_2647.webp" alt="التقليد الأعمى وسقوط الأمم (مقطع). الشيخ/ عادل نصر"/>
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119750-التقليد-الأعمى-وسقوط-الأمم-مقطع-الشيخ-عادل-نصر">
+                <h3>التقليد الأعمى وسقوط الأمم (مقطع). الشيخ/ عادل نصر</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/787-عادل-نصر">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ١٠ نوفمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119750-التقليد-الأعمى-وسقوط-الأمم-مقطع-الشيخ-عادل-نصر"></a>
+    </article>
+                                </div>
                                                             <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
                                     <article class="item">
         
@@ -2488,96 +2578,6 @@
     <a class="global-link" href="https://anasalafy.com/ar/119108-الطفل-يولد-بمعارف-فطرية-مقطع-الشيخ-عبد-المنعم-الشحات"></a>
     </article>
                                 </div>
-                                                            <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1725272308_7120.webp" alt="لماذا قال إبراهيم عليه السلام (ولكن ليطمئن قلبي)؟ (مقطع). د/ محمد إسماعيل المقدم"/>
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119097-لماذا-قال-إبراهيم-عليه-السلام-ولكن-ليطمئن-قلبي-مقطع-د-محمد-إسماعيل-المقدم">
-                <h3>لماذا قال إبراهيم عليه السلام (ولكن ليطمئن قلبي)؟ (مقطع). د/ محمد إسماعيل المقدم</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/718-محمد-إسماعيل-المقدم">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ١٣ سبتمبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119097-لماذا-قال-إبراهيم-عليه-السلام-ولكن-ليطمئن-قلبي-مقطع-د-محمد-إسماعيل-المقدم"></a>
-    </article>
-                                </div>
-                                                            <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164713_4846.webp" alt="هؤلاء يباهي بهم الله الملائكة (مقطع). الشيخ/ محمد أبو زيد"/>
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/118916-هؤلاء-يباهي-بهم-الله-الملائكة-مقطع-الشيخ-محمد-أبو-زيد">
-                <h3>هؤلاء يباهي بهم الله الملائكة (مقطع). الشيخ/ محمد أبو زيد</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/768-محمد-أبو-زيد">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ٢٦ أغسطس ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/118916-هؤلاء-يباهي-بهم-الله-الملائكة-مقطع-الشيخ-محمد-أبو-زيد"></a>
-    </article>
-                                </div>
-                                                            <div class="col-grid col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1725272308_7120.webp" alt="حكم حج الوالد بمال يبذله الابن (مقطع). د/ محمد إسماعيل المقدم"/>
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/118793-حكم-حج-الوالد-بمال-يبذله-الابن-مقطع-د-محمد-إسماعيل-المقدم">
-                <h3>حكم حج الوالد بمال يبذله الابن (مقطع). د/ محمد إسماعيل المقدم</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/718-محمد-إسماعيل-المقدم">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ١٥ أغسطس ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/118793-حكم-حج-الوالد-بمال-يبذله-الابن-مقطع-د-محمد-إسماعيل-المقدم"></a>
-    </article>
-                                </div>
                                                     </div>
                     </div>
                                                                 <div
@@ -2586,6 +2586,93 @@
                         role="tabpanel"
                         aria-labelledby="pills-2-tab">
                         <div class="row">
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1795504983_6530.webp" alt="من آداب الدائن والمدين (1)" />
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/119891-من-آداب-الدائن-والمدين-1">
+            <h3>من آداب الدائن والمدين (1)</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/856-وائل-عبد-القادر">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٢٤ نوفمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119891-من-آداب-الدائن-والمدين-1" data-number="1" title="من آداب الدائن والمدين (1)"></a>
+
+</article>
+                                </div>
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794903671_5493.webp" alt="الفكر الخرافي الكلامي وجنايته على عقائد المسلمين (4) تطور التصوف" />
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/119810-الفكر-الخرافي-الكلامي-وجنايته-على-عقائد-المسلمين-4-تطور-التصوف">
+            <h3>الفكر الخرافي الكلامي وجنايته على عقائد المسلمين (4) تطور التصوف</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/1236-أحمد-يحيى-وزير">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ١٧ نوفمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119810-الفكر-الخرافي-الكلامي-وجنايته-على-عقائد-المسلمين-4-تطور-التصوف" data-number="1" title="الفكر الخرافي الكلامي وجنايته على عقائد المسلمين (4) تطور التصوف"></a>
+
+</article>
+                                </div>
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794299878_9518.webp" alt="الاستغفار بوابة الفرج العظمى" />
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/119733-الاستغفار-بوابة-الفرج-العظمى">
+            <h3>الاستغفار بوابة الفرج العظمى</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/857-محمد-خلف">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ١٠ نوفمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119733-الاستغفار-بوابة-الفرج-العظمى" data-number="1" title="الاستغفار بوابة الفرج العظمى"></a>
+
+</article>
+                                </div>
                                                             <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
                                     <article class="item">
     <div class="img-box">
@@ -2728,93 +2815,6 @@
         </span>
     </div>
     <a class="global-link" href="https://anasalafy.com/ar/119173-فلم-أزل-أحب-الدباء-منذ-يومئذ" data-number="1" title="(فَلَمْ أَزَلْ أُحِبُّ الدُّبَّاءَ مُنْذُ يَوْمَئِذٍ)"></a>
-
-</article>
-                                </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1789455851_5842.webp" alt="من سمات المدرسة الإسلامية العقلية الحديثة" />
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119112-من-سمات-المدرسة-الإسلامية-العقلية-الحديثة">
-            <h3>من سمات المدرسة الإسلامية العقلية الحديثة</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/820-علاء-بكر">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٤ سبتمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119112-من-سمات-المدرسة-الإسلامية-العقلية-الحديثة" data-number="1" title="من سمات المدرسة الإسلامية العقلية الحديثة"></a>
-
-</article>
-                                </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1788793733_9313.webp" alt="نور الدعوة ونار الجدال" />
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119034-نور-الدعوة-ونار-الجدال">
-            <h3>نور الدعوة ونار الجدال</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/1856-محمد-صادق">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ٠٧ سبتمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119034-نور-الدعوة-ونار-الجدال" data-number="1" title="نور الدعوة ونار الجدال"></a>
-
-</article>
-                                </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1788793579_1540.webp" alt="كم من مُسْتَدْرَج وهو لا يعلم" />
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119033-كم-من-مستدرج-وهو-لا-يعلم">
-            <h3>كم من مُسْتَدْرَج وهو لا يعلم</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/896-عبد-العزيز-خير-الدين">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ٠٧ سبتمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119033-كم-من-مستدرج-وهو-لا-يعلم" data-number="1" title="كم من مُسْتَدْرَج وهو لا يعلم"></a>
 
 </article>
                                 </div>
@@ -3194,35 +3194,6 @@
                                     <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="هل يجوز اتهام شخص بالسرقة لمجرد عدم وجود غيره في المكان؟ وما الضوابط الشرعية لذلك؟" />
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/114229-هل-يجوز-اتهام-شخص-بالسرقة-لمجرد-عدم">
-            <h3>هل يجوز اتهام شخص بالسرقة لمجرد عدم وجود غيره في المكان؟ وما الضوابط الشرعية لذلك؟</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ٠٦ مايو ٢٠٢٥
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/114229-هل-يجوز-اتهام-شخص-بالسرقة-لمجرد-عدم" data-number="1" title="هل يجوز اتهام شخص بالسرقة لمجرد عدم وجود غيره في المكان؟ وما الضوابط الشرعية لذلك؟"></a>
-
-</article>
-                                </div>
-                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
-                                    <article class="item">
-    <div class="img-box">
-                
                     <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="هل تسقط الدية عن الجاني إذا عُوقِب بالسجن بناءً على طلب المجني عليه؟" />
                 <span>
             <i class="fas fa-file-alt"></i>
@@ -3245,6 +3216,35 @@
         </span>
     </div>
     <a class="global-link" href="https://anasalafy.com/ar/114230-هل-تسقط-الدية-عن-الجاني-إذا-عوقب" data-number="1" title="هل تسقط الدية عن الجاني إذا عُوقِب بالسجن بناءً على طلب المجني عليه؟"></a>
+
+</article>
+                                </div>
+                                                            <div class="col-grid col-xs-6 col-sm-6 col-lg-4 col-xl-3">
+                                    <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="هل يجوز اتهام شخص بالسرقة لمجرد عدم وجود غيره في المكان؟ وما الضوابط الشرعية لذلك؟" />
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/114229-هل-يجوز-اتهام-شخص-بالسرقة-لمجرد-عدم">
+            <h3>هل يجوز اتهام شخص بالسرقة لمجرد عدم وجود غيره في المكان؟ وما الضوابط الشرعية لذلك؟</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٠٦ مايو ٢٠٢٥
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/114229-هل-يجوز-اتهام-شخص-بالسرقة-لمجرد-عدم" data-number="1" title="هل يجوز اتهام شخص بالسرقة لمجرد عدم وجود غيره في المكان؟ وما الضوابط الشرعية لذلك؟"></a>
 
 </article>
                                 </div>
@@ -3329,14 +3329,43 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="001- الآيات (1- 8) (سورة طه- تفسير القرطبي). د/ ياسر برهامي" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1725272308_7120.webp" alt="001- وقفات مع أعداء السنة (وقفات مع أعداء السنة -2). د/ محمد إسماعيل المقدم" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119771-001-الآيات-1-8-سورة-طه-تفسير-القرطبي-د-ياسر-برهامي">
-            <h3>001- الآيات (1- 8) (سورة طه- تفسير القرطبي). د/ ياسر برهامي</h3>
+        <a href="https://anasalafy.com/ar/120071-001-وقفات-مع-أعداء-السنة-وقفات-مع-أعداء-السنة-2-د-محمد-إسماعيل-المقدم">
+            <h3>001- وقفات مع أعداء السنة (وقفات مع أعداء السنة -2). د/ محمد إسماعيل المقدم</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/718-محمد-إسماعيل-المقدم">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٠٩ ديسمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120071-001-وقفات-مع-أعداء-السنة-وقفات-مع-أعداء-السنة-2-د-محمد-إسماعيل-المقدم" data-number="1" title="001- وقفات مع أعداء السنة (وقفات مع أعداء السنة -2). د/ محمد إسماعيل المقدم"></a>
+
+</article>
+            </div>
+                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
+                <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="017- باب المحرم يحتجم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/120070-017-باب-المحرم-يحتجم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي">
+            <h3>017- باب المحرم يحتجم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي</h3>
         </a>
     </div>
     <div class="action">
@@ -3347,10 +3376,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119771-001-الآيات-1-8-سورة-طه-تفسير-القرطبي-د-ياسر-برهامي" data-number="1" title="001- الآيات (1- 8) (سورة طه- تفسير القرطبي). د/ ياسر برهامي"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120070-017-باب-المحرم-يحتجم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي" data-number="1" title="017- باب المحرم يحتجم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي"></a>
 
 </article>
             </div>
@@ -3358,14 +3387,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="556- تابع الآية (187) (سورة البقرة- ابن كثير). د/ ياسر برهامي" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="016- باب ما يلبس المحرم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119770-556-تابع-الآية-187-سورة-البقرة-ابن-كثير-د-ياسر-برهامي">
-            <h3>556- تابع الآية (187) (سورة البقرة- ابن كثير). د/ ياسر برهامي</h3>
+        <a href="https://anasalafy.com/ar/120069-016-باب-ما-يلبس-المحرم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي">
+            <h3>016- باب ما يلبس المحرم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي</h3>
         </a>
     </div>
     <div class="action">
@@ -3376,10 +3405,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119770-556-تابع-الآية-187-سورة-البقرة-ابن-كثير-د-ياسر-برهامي" data-number="1" title="556- تابع الآية (187) (سورة البقرة- ابن كثير). د/ ياسر برهامي"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120069-016-باب-ما-يلبس-المحرم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي" data-number="1" title="016- باب ما يلبس المحرم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي"></a>
 
 </article>
             </div>
@@ -3387,14 +3416,72 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1696940254_2896.webp" alt="048- ليلة القدر (عمدة الأحكام). الشيخ/ سعيد محمود" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="590- تابع الآية (196) (سورة البقرة- ابن جرير). د/ ياسر برهامي" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119769-048-ليلة-القدر-عمدة-الأحكام-الشيخ-سعيد-محمود">
-            <h3>048- ليلة القدر (عمدة الأحكام). الشيخ/ سعيد محمود</h3>
+        <a href="https://anasalafy.com/ar/120068-590-تابع-الآية-196-سورة-البقرة-ابن-جرير-د-ياسر-برهامي">
+            <h3>590- تابع الآية (196) (سورة البقرة- ابن جرير). د/ ياسر برهامي</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٠٩ ديسمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120068-590-تابع-الآية-196-سورة-البقرة-ابن-جرير-د-ياسر-برهامي" data-number="1" title="590- تابع الآية (196) (سورة البقرة- ابن جرير). د/ ياسر برهامي"></a>
+
+</article>
+            </div>
+                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
+                <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640164510_2647.webp" alt="007- أصول المسائل والرد (كتاب الفرائض- عمدة الفقه). الشيخ/ عادل نصر" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/120067-007-أصول-المسائل-والرد-كتاب-الفرائض-عمدة-الفقه-الشيخ-عادل-نصر">
+            <h3>007- أصول المسائل والرد (كتاب الفرائض- عمدة الفقه). الشيخ/ عادل نصر</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/787-عادل-نصر">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٠٩ ديسمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120067-007-أصول-المسائل-والرد-كتاب-الفرائض-عمدة-الفقه-الشيخ-عادل-نصر" data-number="1" title="007- أصول المسائل والرد (كتاب الفرائض- عمدة الفقه). الشيخ/ عادل نصر"></a>
+
+</article>
+            </div>
+                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
+                <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1696940254_2896.webp" alt="003- الوصايا (الشروط والوصايا- مختصر صحيح البخاري). الشيخ/ سعيد محمود" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/120066-003-الوصايا-الشروط-والوصايا-مختصر-صحيح-البخاري-الشيخ-سعيد-محمود">
+            <h3>003- الوصايا (الشروط والوصايا- مختصر صحيح البخاري). الشيخ/ سعيد محمود</h3>
         </a>
     </div>
     <div class="action">
@@ -3405,10 +3492,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119769-048-ليلة-القدر-عمدة-الأحكام-الشيخ-سعيد-محمود" data-number="1" title="048- ليلة القدر (عمدة الأحكام). الشيخ/ سعيد محمود"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120066-003-الوصايا-الشروط-والوصايا-مختصر-صحيح-البخاري-الشيخ-سعيد-محمود" data-number="1" title="003- الوصايا (الشروط والوصايا- مختصر صحيح البخاري). الشيخ/ سعيد محمود"></a>
 
 </article>
             </div>
@@ -3416,43 +3503,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1696940254_2896.webp" alt="005- إثم من ظلم شيئا من الأرض (كتاب المظالم- مختصر صحيح البخاري). الشيخ/ سعيد محمود" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1646743935_5222.webp" alt="001- الآيتان (1- 2) (سورة الأنبياء- تفسير ابن كثير). د/ محمود عبد المنعم" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119768-005-إثم-من-ظلم-شيئا-من-الأرض-كتاب-المظالم-مختصر-صحيح-البخاري-الشيخ-سعيد-محمود">
-            <h3>005- إثم من ظلم شيئا من الأرض (كتاب المظالم- مختصر صحيح البخاري). الشيخ/ سعيد محمود</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/779-سعيد-محمود">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119768-005-إثم-من-ظلم-شيئا-من-الأرض-كتاب-المظالم-مختصر-صحيح-البخاري-الشيخ-سعيد-محمود" data-number="1" title="005- إثم من ظلم شيئا من الأرض (كتاب المظالم- مختصر صحيح البخاري). الشيخ/ سعيد محمود"></a>
-
-</article>
-            </div>
-                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
-                <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1646743935_5222.webp" alt="013- الآيات (247- 256) من سورة البقرة (الدخيل). د/ محمود عبد المنعم" />
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119767-013-الآيات-247-256-من-سورة-البقرة-الدخيل-د-محمود-عبد-المنعم">
-            <h3>013- الآيات (247- 256) من سورة البقرة (الدخيل). د/ محمود عبد المنعم</h3>
+        <a href="https://anasalafy.com/ar/120065-001-الآيتان-1-2-سورة-الأنبياء-تفسير-ابن-كثير-د-محمود-عبد-المنعم">
+            <h3>001- الآيتان (1- 2) (سورة الأنبياء- تفسير ابن كثير). د/ محمود عبد المنعم</h3>
         </a>
     </div>
     <div class="action">
@@ -3463,10 +3521,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119767-013-الآيات-247-256-من-سورة-البقرة-الدخيل-د-محمود-عبد-المنعم" data-number="1" title="013- الآيات (247- 256) من سورة البقرة (الدخيل). د/ محمود عبد المنعم"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120065-001-الآيتان-1-2-سورة-الأنبياء-تفسير-ابن-كثير-د-محمود-عبد-المنعم" data-number="1" title="001- الآيتان (1- 2) (سورة الأنبياء- تفسير ابن كثير). د/ محمود عبد المنعم"></a>
 
 </article>
             </div>
@@ -3474,14 +3532,43 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1787391936_4048.webp" alt="008- باب في النهي عن استقبال القبلة بغائط أو بول (أبواب الطهارة- إتحاف الطالب). الشيخ/ العربي السعدني" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1712673901_5420.webp" alt="048- الآيات (130- 137) من سورة الأعراف (ربع الأنعام- هدايات من آيات). الشيخ/ عصام حسنين" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119766-008-باب-في-النهي-عن-استقبال-القبلة-بغائط-أو-بول-أبواب-الطهارة-إتحاف-الطالب-الشيخ-العربي-السعدني">
-            <h3>008- باب في النهي عن استقبال القبلة بغائط أو بول (أبواب الطهارة- إتحاف الطالب). الشيخ/ العربي السعدني</h3>
+        <a href="https://anasalafy.com/ar/120064-048-الآيات-130-137-من-سورة-الأعراف-ربع-الأنعام-هدايات-من-آيات-الشيخ-عصام-حسنين">
+            <h3>048- الآيات (130- 137) من سورة الأعراف (ربع الأنعام- هدايات من آيات). الشيخ/ عصام حسنين</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/792-عصام-حسنين">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٠٩ ديسمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120064-048-الآيات-130-137-من-سورة-الأعراف-ربع-الأنعام-هدايات-من-آيات-الشيخ-عصام-حسنين" data-number="1" title="048- الآيات (130- 137) من سورة الأعراف (ربع الأنعام- هدايات من آيات). الشيخ/ عصام حسنين"></a>
+
+</article>
+            </div>
+                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
+                <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1787391936_4048.webp" alt="026-  باب كيف كان النبي ﷺ يصلي في الليل؟ (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني" />
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/120063-026-باب-كيف-كان-النبي-ﷺ-يصلي-في-الليل-صلاة-المسافرين-البحر-المحيط-الشيخ-العربي-السعدني">
+            <h3>026-  باب كيف كان النبي ﷺ يصلي في الليل؟ (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني</h3>
         </a>
     </div>
     <div class="action">
@@ -3492,10 +3579,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119766-008-باب-في-النهي-عن-استقبال-القبلة-بغائط-أو-بول-أبواب-الطهارة-إتحاف-الطالب-الشيخ-العربي-السعدني" data-number="1" title="008- باب في النهي عن استقبال القبلة بغائط أو بول (أبواب الطهارة- إتحاف الطالب). الشيخ/ العربي السعدني"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120063-026-باب-كيف-كان-النبي-ﷺ-يصلي-في-الليل-صلاة-المسافرين-البحر-المحيط-الشيخ-العربي-السعدني" data-number="1" title="026-  باب كيف كان النبي ﷺ يصلي في الليل؟ (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني"></a>
 
 </article>
             </div>
@@ -3503,14 +3590,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1787391936_4048.webp" alt="005- باب من أين يبدأ بالقصر إذا خرج من وطنه؟ (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1787391936_4048.webp" alt="025- باب بيان أن صلاة القاعد على النصف من صلاة القائم (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119765-005-باب-من-أين-يبدأ-بالقصر-إذا-خرج-من-وطنه-صلاة-المسافرين-البحر-المحيط-الشيخ-العربي-السعدني">
-            <h3>005- باب من أين يبدأ بالقصر إذا خرج من وطنه؟ (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني</h3>
+        <a href="https://anasalafy.com/ar/120062-025-باب-بيان-أن-صلاة-القاعد-على-النصف-من-صلاة-القائم-صلاة-المسافرين-البحر-المحيط-الشيخ-العربي-السعدني">
+            <h3>025- باب بيان أن صلاة القاعد على النصف من صلاة القائم (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني</h3>
         </a>
     </div>
     <div class="action">
@@ -3521,10 +3608,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119765-005-باب-من-أين-يبدأ-بالقصر-إذا-خرج-من-وطنه-صلاة-المسافرين-البحر-المحيط-الشيخ-العربي-السعدني" data-number="1" title="005- باب من أين يبدأ بالقصر إذا خرج من وطنه؟ (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120062-025-باب-بيان-أن-صلاة-القاعد-على-النصف-من-صلاة-القائم-صلاة-المسافرين-البحر-المحيط-الشيخ-العربي-السعدني" data-number="1" title="025- باب بيان أن صلاة القاعد على النصف من صلاة القائم (صلاة المسافرين- البحر المحيط). الشيخ/ العربي السعدني"></a>
 
 </article>
             </div>
@@ -3532,14 +3619,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640165498_7568.webp" alt="173- باب المجاهدة- الحديث السابع عشر (1) (رياض الصالحين). الشيخ/ وائل سرحان" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640165498_7568.webp" alt="186- باب كثرة طرق الخير- الحديثان السابع والثامن (رياض الصالحين). الشيخ/ وائل سرحان" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119764-173-باب-المجاهدة-الحديث-السابع-عشر-1-رياض-الصالحين-الشيخ-وائل-سرحان">
-            <h3>173- باب المجاهدة- الحديث السابع عشر (1) (رياض الصالحين). الشيخ/ وائل سرحان</h3>
+        <a href="https://anasalafy.com/ar/120061-186-باب-كثرة-طرق-الخير-الحديثان-السابع-والثامن-رياض-الصالحين-الشيخ-وائل-سرحان">
+            <h3>186- باب كثرة طرق الخير- الحديثان السابع والثامن (رياض الصالحين). الشيخ/ وائل سرحان</h3>
         </a>
     </div>
     <div class="action">
@@ -3550,10 +3637,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119764-173-باب-المجاهدة-الحديث-السابع-عشر-1-رياض-الصالحين-الشيخ-وائل-سرحان" data-number="1" title="173- باب المجاهدة- الحديث السابع عشر (1) (رياض الصالحين). الشيخ/ وائل سرحان"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120061-186-باب-كثرة-طرق-الخير-الحديثان-السابع-والثامن-رياض-الصالحين-الشيخ-وائل-سرحان" data-number="1" title="186- باب كثرة طرق الخير- الحديثان السابع والثامن (رياض الصالحين). الشيخ/ وائل سرحان"></a>
 
 </article>
             </div>
@@ -3561,43 +3648,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640165498_7568.webp" alt="172- باب المجاهدة- الحديث السادس عشر (رياض الصالحين). الشيخ/ وائل سرحان" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640165446_9736.webp" alt="037- حقوق الخدم والعمال (1) (الأخلاق). الشيخ/ إيهاب الشريف" />
                 <span>
             <i class="fas fa-video"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119763-172-باب-المجاهدة-الحديث-السادس-عشر-رياض-الصالحين-الشيخ-وائل-سرحان">
-            <h3>172- باب المجاهدة- الحديث السادس عشر (رياض الصالحين). الشيخ/ وائل سرحان</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/719-وائل-سرحان">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119763-172-باب-المجاهدة-الحديث-السادس-عشر-رياض-الصالحين-الشيخ-وائل-سرحان" data-number="1" title="172- باب المجاهدة- الحديث السادس عشر (رياض الصالحين). الشيخ/ وائل سرحان"></a>
-
-</article>
-            </div>
-                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
-                <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640165446_9736.webp" alt="046- الترهيب من اليمين الكاذبة الغموس (3) (كتاب البيوع- الترغيب والترهيب). الشيخ/ إيهاب الشريف" />
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119762-046-الترهيب-من-اليمين-الكاذبة-الغموس-3-كتاب-البيوع-الترغيب-والترهيب-الشيخ-إيهاب-الشريف">
-            <h3>046- الترهيب من اليمين الكاذبة الغموس (3) (كتاب البيوع- الترغيب والترهيب). الشيخ/ إيهاب الشريف</h3>
+        <a href="https://anasalafy.com/ar/120060-037-حقوق-الخدم-والعمال-1-الأخلاق-الشيخ-إيهاب-الشريف">
+            <h3>037- حقوق الخدم والعمال (1) (الأخلاق). الشيخ/ إيهاب الشريف</h3>
         </a>
     </div>
     <div class="action">
@@ -3608,68 +3666,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
+            ٠٩ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119762-046-الترهيب-من-اليمين-الكاذبة-الغموس-3-كتاب-البيوع-الترغيب-والترهيب-الشيخ-إيهاب-الشريف" data-number="1" title="046- الترهيب من اليمين الكاذبة الغموس (3) (كتاب البيوع- الترغيب والترهيب). الشيخ/ إيهاب الشريف"></a>
-
-</article>
-            </div>
-                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
-                <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1647361346_3476.webp" alt="الصبر في الزمن الصعب (2). د/ أبو بكر القاضي" />
-                <span>
-            <i class="fas fa-microphone-alt"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119761-الصبر-في-الزمن-الصعب-2-د-أبو-بكر-القاضي">
-            <h3>الصبر في الزمن الصعب (2). د/ أبو بكر القاضي</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/724-أبو-بكر-القاضي">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119761-الصبر-في-الزمن-الصعب-2-د-أبو-بكر-القاضي" data-number="1" title="الصبر في الزمن الصعب (2). د/ أبو بكر القاضي"></a>
-
-</article>
-            </div>
-                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
-                <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1713290710_8177.webp" alt="006- تابع باب وجوب الجهاد وفضل الغدوة والروحة (كتاب الجهاد- رياض الصالحين). د/ ياسر برهامي" />
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119758-006-تابع-باب-وجوب-الجهاد-وفضل-الغدوة-والروحة-كتاب-الجهاد-رياض-الصالحين-د-ياسر-برهامي">
-            <h3>006- تابع باب وجوب الجهاد وفضل الغدوة والروحة (كتاب الجهاد- رياض الصالحين). د/ ياسر برهامي</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١١ نوفمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119758-006-تابع-باب-وجوب-الجهاد-وفضل-الغدوة-والروحة-كتاب-الجهاد-رياض-الصالحين-د-ياسر-برهامي" data-number="1" title="006- تابع باب وجوب الجهاد وفضل الغدوة والروحة (كتاب الجهاد- رياض الصالحين). د/ ياسر برهامي"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120060-037-حقوق-الخدم-والعمال-1-الأخلاق-الشيخ-إيهاب-الشريف" data-number="1" title="037- حقوق الخدم والعمال (1) (الأخلاق). الشيخ/ إيهاب الشريف"></a>
 
 </article>
             </div>
@@ -3685,43 +3685,15 @@
                     <article class="item">
         
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164884_9924.webp" alt="ثق بنفسك (مقطع). الشيخ/ مصطفى دياب"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1713290710_8177.webp" alt="لن يغلب عسر يسرين (مقطع). د/ ياسر برهامي"/>
                 <span>
-            <i class="fas fa-video"></i>
+            <i class="fas fa-microphone-alt"></i>
         </span>
     </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/119701-ثق-بنفسك-مقطع-الشيخ-مصطفى-دياب">
-                <h3>ثق بنفسك (مقطع). الشيخ/ مصطفى دياب</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/759-مصطفى-دياب">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ٠٥ نوفمبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119701-ثق-بنفسك-مقطع-الشيخ-مصطفى-دياب"></a>
-    </article>
-                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1713290710_8177.webp" alt="الفرق بين كرامات الأولياء وأحوال أهل الضلال (مقطع). د/ ياسر برهامي"/>
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119650-الفرق-بين-كرامات-الأولياء-وأحوال-أهل-الضلال-مقطع-د-ياسر-برهامي">
-                <h3>الفرق بين كرامات الأولياء وأحوال أهل الضلال (مقطع). د/ ياسر برهامي</h3>
+            <a href="https://anasalafy.com/ar/120059-لن-يغلب-عسر-يسرين-مقطع-د-ياسر-برهامي">
+                <h3>لن يغلب عسر يسرين (مقطع). د/ ياسر برهامي</h3>
             </a>
         </div>
         <div class="action">
@@ -3732,39 +3704,67 @@
     </div>
                         <span>
                 <i class="fas fa-calendar-alt"></i>
-                ٠١ نوفمبر ٢٠٢٦
+                ٠٨ ديسمبر ٢٠٢٦
             </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119650-الفرق-بين-كرامات-الأولياء-وأحوال-أهل-الضلال-مقطع-د-ياسر-برهامي"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120059-لن-يغلب-عسر-يسرين-مقطع-د-ياسر-برهامي"></a>
     </article>
                     <article class="item">
         
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164510_2647.webp" alt="لماذا قطع عمر بن الخطاب رضي الله عنه الشجرة؟ (مقطع). الشيخ/ عادل نصر"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1748444700_3068.webp" alt="شروط نزع الملكية الخاصة للمنفعة العامة (مقطع). الشيخ/ عبد المنعم الشحات"/>
                 <span>
             <i class="fas fa-video"></i>
         </span>
     </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/119625-لماذا-قطع-عمر-بن-الخطاب-رضي-الله-عنه-الشجرة-مقطع-الشيخ-عادل-نصر">
-                <h3>لماذا قطع عمر بن الخطاب رضي الله عنه الشجرة؟ (مقطع). الشيخ/ عادل نصر</h3>
+            <a href="https://anasalafy.com/ar/120043-شروط-نزع-الملكية-الخاصة-للمنفعة-العامة-مقطع-الشيخ-عبد-المنعم-الشحات">
+                <h3>شروط نزع الملكية الخاصة للمنفعة العامة (مقطع). الشيخ/ عبد المنعم الشحات</h3>
             </a>
         </div>
         <div class="action">
                             <div class="writer">
-            <a href="https://anasalafy.com/ar/author/787-عادل-نصر">
+            <a href="https://anasalafy.com/ar/author/716-عبد-المنعم-الشحات">
             <strong></strong>
         </a>
     </div>
                         <span>
                 <i class="fas fa-calendar-alt"></i>
-                ٢٩ أكتوبر ٢٠٢٦
+                ٠٧ ديسمبر ٢٠٢٦
             </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119625-لماذا-قطع-عمر-بن-الخطاب-رضي-الله-عنه-الشجرة-مقطع-الشيخ-عادل-نصر"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120043-شروط-نزع-الملكية-الخاصة-للمنفعة-العامة-مقطع-الشيخ-عبد-المنعم-الشحات"></a>
+    </article>
+                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1725272308_7120.webp" alt="موقف النبي ﷺ وأبي بكر الصديق في الغار (مقطع). د/ محمد إسماعيل المقدم"/>
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/120032-موقف-النبي-ﷺ-وأبي-بكر-الصديق-في-الغار-مقطع-د-محمد-إسماعيل-المقدم">
+                <h3>موقف النبي ﷺ وأبي بكر الصديق في الغار (مقطع). د/ محمد إسماعيل المقدم</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/718-محمد-إسماعيل-المقدم">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ٠٦ ديسمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120032-موقف-النبي-ﷺ-وأبي-بكر-الصديق-في-الغار-مقطع-د-محمد-إسماعيل-المقدم"></a>
     </article>
             </div>
 </section>
@@ -3778,15 +3778,71 @@
                     <article class="item">
         
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1647361346_3476.webp" alt="الصبر في الزمن الصعب (2). د/ أبو بكر القاضي"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1713290710_8177.webp" alt="العقيدة وأهميتها في المواقف المختلفة. د/ ياسر برهامي"/>
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/120031-العقيدة-وأهميتها-في-المواقف-المختلفة-د-ياسر-برهامي">
+                <h3>العقيدة وأهميتها في المواقف المختلفة. د/ ياسر برهامي</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/715-ياسر-برهامي">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ٠٦ ديسمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120031-العقيدة-وأهميتها-في-المواقف-المختلفة-د-ياسر-برهامي"></a>
+    </article>
+                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1645173126_6705.webp" alt="كيف تشرح منار السبيل (1). الشيخ/ رضا ثابت"/>
+                <span>
+            <i class="fas fa-video"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/120023-كيف-تشرح-منار-السبيل-1-الشيخ-رضا-ثابت">
+                <h3>كيف تشرح منار السبيل (1). الشيخ/ رضا ثابت</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/750-رضا-ثابت">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ٠٦ ديسمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120023-كيف-تشرح-منار-السبيل-1-الشيخ-رضا-ثابت"></a>
+    </article>
+                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1647361346_3476.webp" alt="حاملوا مشاعل النور والمناعة الأخلاقية في المجتمعات. د/ أبو بكر القاضي"/>
                 <span>
             <i class="fas fa-microphone-alt"></i>
         </span>
     </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/119761-الصبر-في-الزمن-الصعب-2-د-أبو-بكر-القاضي">
-                <h3>الصبر في الزمن الصعب (2). د/ أبو بكر القاضي</h3>
+            <a href="https://anasalafy.com/ar/120020-حاملوا-مشاعل-النور-والمناعة-الأخلاقية-في-المجتمعات-د-أبو-بكر-القاضي">
+                <h3>حاملوا مشاعل النور والمناعة الأخلاقية في المجتمعات. د/ أبو بكر القاضي</h3>
             </a>
         </div>
         <div class="action">
@@ -3797,67 +3853,11 @@
     </div>
                         <span>
                 <i class="fas fa-calendar-alt"></i>
-                ١٢ نوفمبر ٢٠٢٦
+                ٠٦ ديسمبر ٢٠٢٦
             </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119761-الصبر-في-الزمن-الصعب-2-د-أبو-بكر-القاضي"></a>
-    </article>
-                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164616_7811.webp" alt="حديث عظيم الشأن. الشيخ/ سعيد صابر"/>
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119752-حديث-عظيم-الشأن-الشيخ-سعيد-صابر">
-                <h3>حديث عظيم الشأن. الشيخ/ سعيد صابر</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/777-سعيد-صابر">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ١١ نوفمبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119752-حديث-عظيم-الشأن-الشيخ-سعيد-صابر"></a>
-    </article>
-                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1712673901_5420.webp" alt="وجاء دور الصوفية. الشيخ/ عصام حسنين"/>
-                <span>
-            <i class="fas fa-video"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119745-وجاء-دور-الصوفية-الشيخ-عصام-حسنين">
-                <h3>وجاء دور الصوفية. الشيخ/ عصام حسنين</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/792-عصام-حسنين">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ١٠ نوفمبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119745-وجاء-دور-الصوفية-الشيخ-عصام-حسنين"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120020-حاملوا-مشاعل-النور-والمناعة-الأخلاقية-في-المجتمعات-د-أبو-بكر-القاضي"></a>
     </article>
             </div>
 </section>
@@ -3872,43 +3872,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794471553_6892.webp" alt="الوقفات الإيمانية مع الأسماء والصفات الإلهية (38) اسم الله (الرَّحِيم) (موعظة الأسبوع)" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1796719263_4239.webp" alt="الدين الإبراهيمي الجديد بين الحقيقة والضلال (285) حجج إبراهيم -صلى الله عليه وسلم- في دعوته لقومه وإنجاء الله له من النار ومجادلته في قوم لوط (25)" />
                 <span>
             <i class="fas fa-file-alt"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119759-الوقفات-الإيمانية-مع-الأسماء-والصفات-الإلهية-38-اسم-الله-الرحيم-موعظة-الأسبوع">
-            <h3>الوقفات الإيمانية مع الأسماء والصفات الإلهية (38) اسم الله (الرَّحِيم) (موعظة الأسبوع)</h3>
-        </a>
-    </div>
-    <div class="action">
-                    <div class="writer">
-            <a href="https://anasalafy.com/ar/author/779-سعيد-محمود">
-            <strong></strong>
-        </a>
-    </div>
-                <span>
-            <i class="fas fa-calendar-alt"></i>
-            ١٢ نوفمبر ٢٠٢٦
-        </span>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119759-الوقفات-الإيمانية-مع-الأسماء-والصفات-الإلهية-38-اسم-الله-الرحيم-موعظة-الأسبوع" data-number="1" title="الوقفات الإيمانية مع الأسماء والصفات الإلهية (38) اسم الله (الرَّحِيم) (موعظة الأسبوع)"></a>
-
-</article>
-            </div>
-                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
-                <article class="item">
-    <div class="img-box">
-                
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794300951_2613.webp" alt="الدين الإبراهيمي الجديد بين الحقيقة والضلال (281) حجج إبراهيم -صلى الله عليه وسلم- في دعوته لقومه وإنجاء الله له من النار ومجادلته في قوم لوط (21)" />
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-            </div>
-    <div class="info">
-        <a href="https://anasalafy.com/ar/119736-الدين-الإبراهيمي-الجديد-بين-الحقيقة-والضلال-281-حجج-إبراهيم-صلى-الله-عليه-وسلم-في-دعوته-لقومه-وإنجاء-الله-له-من-النار-ومجادلته-في-قوم-لوط-21">
-            <h3>الدين الإبراهيمي الجديد بين الحقيقة والضلال (281) حجج إبراهيم -صلى الله عليه وسلم- في دعوته لقومه وإنجاء الله له من النار ومجادلته في قوم لوط (21)</h3>
+        <a href="https://anasalafy.com/ar/120049-الدين-الإبراهيمي-الجديد-بين-الحقيقة-والضلال-285-حجج-إبراهيم-صلى-الله-عليه-وسلم-في-دعوته-لقومه-وإنجاء-الله-له-من-النار-ومجادلته-في-قوم-لوط-25">
+            <h3>الدين الإبراهيمي الجديد بين الحقيقة والضلال (285) حجج إبراهيم -صلى الله عليه وسلم- في دعوته لقومه وإنجاء الله له من النار ومجادلته في قوم لوط (25)</h3>
         </a>
     </div>
     <div class="action">
@@ -3919,10 +3890,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٠ نوفمبر ٢٠٢٦
+            ٠٨ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119736-الدين-الإبراهيمي-الجديد-بين-الحقيقة-والضلال-281-حجج-إبراهيم-صلى-الله-عليه-وسلم-في-دعوته-لقومه-وإنجاء-الله-له-من-النار-ومجادلته-في-قوم-لوط-21" data-number="1" title="الدين الإبراهيمي الجديد بين الحقيقة والضلال (281) حجج إبراهيم -صلى الله عليه وسلم- في دعوته لقومه وإنجاء الله له من النار ومجادلته في قوم لوط (21)"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120049-الدين-الإبراهيمي-الجديد-بين-الحقيقة-والضلال-285-حجج-إبراهيم-صلى-الله-عليه-وسلم-في-دعوته-لقومه-وإنجاء-الله-له-من-النار-ومجادلته-في-قوم-لوط-25" data-number="1" title="الدين الإبراهيمي الجديد بين الحقيقة والضلال (285) حجج إبراهيم -صلى الله عليه وسلم- في دعوته لقومه وإنجاء الله له من النار ومجادلته في قوم لوط (25)"></a>
 
 </article>
             </div>
@@ -3930,14 +3901,14 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794300610_4446.webp" alt="حكم سبِّ الصحابة -رضي الله عنهم- (من تراث الدعوة)" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1796719044_8537.webp" alt="الخلفاء بعد رسول الله -صلى الله عليه وسلم- (من تراث الدعوة)" />
                 <span>
             <i class="fas fa-file-alt"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119735-حكم-سب-الصحابة-رضي-الله-عنهم-من-تراث-الدعوة">
-            <h3>حكم سبِّ الصحابة -رضي الله عنهم- (من تراث الدعوة)</h3>
+        <a href="https://anasalafy.com/ar/120048-الخلفاء-بعد-رسول-الله-صلى-الله-عليه-وسلم-من-تراث-الدعوة">
+            <h3>الخلفاء بعد رسول الله -صلى الله عليه وسلم- (من تراث الدعوة)</h3>
         </a>
     </div>
     <div class="action">
@@ -3948,10 +3919,10 @@
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٠ نوفمبر ٢٠٢٦
+            ٠٨ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119735-حكم-سب-الصحابة-رضي-الله-عنهم-من-تراث-الدعوة" data-number="1" title="حكم سبِّ الصحابة -رضي الله عنهم- (من تراث الدعوة)"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120048-الخلفاء-بعد-رسول-الله-صلى-الله-عليه-وسلم-من-تراث-الدعوة" data-number="1" title="الخلفاء بعد رسول الله -صلى الله عليه وسلم- (من تراث الدعوة)"></a>
 
 </article>
             </div>
@@ -3959,28 +3930,28 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794300010_5008.webp" alt="حقيقة المعارضة وموقف حزب النور منها" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1796718787_3554.webp" alt="الكندي الفيلسوف" />
                 <span>
             <i class="fas fa-file-alt"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119734-حقيقة-المعارضة-وموقف-حزب-النور-منها">
-            <h3>حقيقة المعارضة وموقف حزب النور منها</h3>
+        <a href="https://anasalafy.com/ar/120047-الكندي-الفيلسوف">
+            <h3>الكندي الفيلسوف</h3>
         </a>
     </div>
     <div class="action">
                     <div class="writer">
-            <a href="https://anasalafy.com/ar/author/896-عبد-العزيز-خير-الدين">
+            <a href="https://anasalafy.com/ar/author/820-علاء-بكر">
             <strong></strong>
         </a>
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٠ نوفمبر ٢٠٢٦
+            ٠٨ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119734-حقيقة-المعارضة-وموقف-حزب-النور-منها" data-number="1" title="حقيقة المعارضة وموقف حزب النور منها"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120047-الكندي-الفيلسوف" data-number="1" title="الكندي الفيلسوف"></a>
 
 </article>
             </div>
@@ -3988,28 +3959,28 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794299878_9518.webp" alt="الاستغفار بوابة الفرج العظمى" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1796718514_7441.webp" alt="الوزير نظام المُلْك مهندس الدولة السلجوقية.. أربعون عامًا في صناعة المجد (2)" />
                 <span>
             <i class="fas fa-file-alt"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119733-الاستغفار-بوابة-الفرج-العظمى">
-            <h3>الاستغفار بوابة الفرج العظمى</h3>
+        <a href="https://anasalafy.com/ar/120046-الوزير-نظام-الملك-مهندس-الدولة-السلجوقية-أربعون-عاما-في-صناعة-المجد-2">
+            <h3>الوزير نظام المُلْك مهندس الدولة السلجوقية.. أربعون عامًا في صناعة المجد (2)</h3>
         </a>
     </div>
     <div class="action">
                     <div class="writer">
-            <a href="https://anasalafy.com/ar/author/857-محمد-خلف">
+            <a href="https://anasalafy.com/ar/author/813-زين-العابدين-كامل">
             <strong></strong>
         </a>
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٠ نوفمبر ٢٠٢٦
+            ٠٨ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119733-الاستغفار-بوابة-الفرج-العظمى" data-number="1" title="الاستغفار بوابة الفرج العظمى"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120046-الوزير-نظام-الملك-مهندس-الدولة-السلجوقية-أربعون-عاما-في-صناعة-المجد-2" data-number="1" title="الوزير نظام المُلْك مهندس الدولة السلجوقية.. أربعون عامًا في صناعة المجد (2)"></a>
 
 </article>
             </div>
@@ -4017,28 +3988,57 @@
                 <article class="item">
     <div class="img-box">
                 
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1794299418_2549.webp" alt="احذر.. إنَّ قلبك في الميزان (5)" />
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1796718360_9800.webp" alt="قواعد سديدة لسلامة العقيدة (1)" />
                 <span>
             <i class="fas fa-file-alt"></i>
         </span>
             </div>
     <div class="info">
-        <a href="https://anasalafy.com/ar/119732-احذر-إن-قلبك-في-الميزان-5">
-            <h3>احذر.. إنَّ قلبك في الميزان (5)</h3>
+        <a href="https://anasalafy.com/ar/120045-قواعد-سديدة-لسلامة-العقيدة-1">
+            <h3>قواعد سديدة لسلامة العقيدة (1)</h3>
         </a>
     </div>
     <div class="action">
                     <div class="writer">
-            <a href="https://anasalafy.com/ar/author/1859-أشرف-فراج">
+            <a href="https://anasalafy.com/ar/author/858-حسن-حسونة">
             <strong></strong>
         </a>
     </div>
                 <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٠ نوفمبر ٢٠٢٦
+            ٠٨ ديسمبر ٢٠٢٦
         </span>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119732-احذر-إن-قلبك-في-الميزان-5" data-number="1" title="احذر.. إنَّ قلبك في الميزان (5)"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/120045-قواعد-سديدة-لسلامة-العقيدة-1" data-number="1" title="قواعد سديدة لسلامة العقيدة (1)"></a>
+
+</article>
+            </div>
+                    <div class="col-grid col-xs-6 col-sm-6 col-lg-4">
+                <article class="item">
+    <div class="img-box">
+                
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/topics_1796717972_4512.webp" alt="آداب الحوار وقواعد الاختلاف (3)" />
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+            </div>
+    <div class="info">
+        <a href="https://anasalafy.com/ar/120044-آداب-الحوار-وقواعد-الاختلاف-3">
+            <h3>آداب الحوار وقواعد الاختلاف (3)</h3>
+        </a>
+    </div>
+    <div class="action">
+                    <div class="writer">
+            <a href="https://anasalafy.com/ar/author/808-جمال-فتح-الله">
+            <strong></strong>
+        </a>
+    </div>
+                <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٠٨ ديسمبر ٢٠٢٦
+        </span>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/120044-آداب-الحوار-وقواعد-الاختلاف-3" data-number="1" title="آداب الحوار وقواعد الاختلاف (3)"></a>
 
 </article>
             </div>
@@ -4051,6 +4051,34 @@
                 <h3>بطاقات دعوية</h3>
             </a>
         </div>
+                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1794829001_7456.webp" alt="الإلحاد في التاريخ ظاهرة فردية شاذة لا مذهب. الشيخ/ محمود عبد الحميد"/>
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119809-الإلحاد-في-التاريخ-ظاهرة-فردية-شاذة-لا-مذهب-الشيخ-محمود-عبد-الحميد">
+                <h3>الإلحاد في التاريخ ظاهرة فردية شاذة لا مذهب. الشيخ/ محمود عبد الحميد</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/762-محمود-عبد-الحميد">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ١٦ نوفمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119809-الإلحاد-في-التاريخ-ظاهرة-فردية-شاذة-لا-مذهب-الشيخ-محمود-عبد-الحميد"></a>
+    </article>
                     <article class="item">
         
     <div class="img-box">
@@ -4107,34 +4135,6 @@
     </div>
     <a class="global-link" href="https://anasalafy.com/ar/119603-للتلمذة-صورة-صحية-وصور-مرضية-الشيخ-عبد-المنعم-الشحات"></a>
     </article>
-                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1791891784_2203.webp" alt="الرجل والمرأة في ميزان التكليف. د/ علاء بكر"/>
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119439-الرجل-والمرأة-في-ميزان-التكليف-د-علاء-بكر">
-                <h3>الرجل والمرأة في ميزان التكليف. د/ علاء بكر</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/820-علاء-بكر">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ١٤ أكتوبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119439-الرجل-والمرأة-في-ميزان-التكليف-د-علاء-بكر"></a>
-    </article>
             </div>
 </section>
                                                                                                                                                             <section class="mb-30 col-grid pr-0 col-sm-12 col-md-6 col-lg-6">
@@ -4144,6 +4144,62 @@
                 <h3>أضواء على الواقع</h3>
             </a>
         </div>
+                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1795611250_6839.webp" alt="قاعدة الفصل بين القول والقائل وتطبيقها على التسجيلات المنسوبة للشيخ &quot;سمير مصطفى&quot;"/>
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119918-قاعدة-الفصل-بين-القول-والقائل-وتطبيقها-على-التسجيلات-المنسوبة-للشيخ-سمير-مصطفى">
+                <h3>قاعدة الفصل بين القول والقائل وتطبيقها على التسجيلات المنسوبة للشيخ &quot;سمير مصطفى&quot;</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/716-عبد-المنعم-الشحات">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ٢٥ نوفمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119918-قاعدة-الفصل-بين-القول-والقائل-وتطبيقها-على-التسجيلات-المنسوبة-للشيخ-سمير-مصطفى"></a>
+    </article>
+                    <article class="item">
+        
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1794300010_5008.webp" alt="حقيقة المعارضة وموقف حزب النور منها"/>
+                <span>
+            <i class="fas fa-file-alt"></i>
+        </span>
+    </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119734-حقيقة-المعارضة-وموقف-حزب-النور-منها">
+                <h3>حقيقة المعارضة وموقف حزب النور منها</h3>
+            </a>
+        </div>
+        <div class="action">
+                            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/896-عبد-العزيز-خير-الدين">
+            <strong></strong>
+        </a>
+    </div>
+                        <span>
+                <i class="fas fa-calendar-alt"></i>
+                ١٠ نوفمبر ٢٠٢٦
+            </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119734-حقيقة-المعارضة-وموقف-حزب-النور-منها"></a>
+    </article>
                     <article class="item">
         
     <div class="img-box">
@@ -4171,62 +4227,6 @@
         </div>
     </div>
     <a class="global-link" href="https://anasalafy.com/ar/119588-كيف-يستفيد-الإمام-وطالب-العلم-من-الذكاء-الاصطناعي-دون-التفريط-في-الأمانة-العلمية"></a>
-    </article>
-                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1791268098_5925.webp" alt="ثغرة الدفرسوار طبقًا لمذكرات المشير الجمسي (2-2)"/>
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119342-ثغرة-الدفرسوار-طبقا-لمذكرات-المشير-الجمسي-2-2">
-                <h3>ثغرة الدفرسوار طبقًا لمذكرات المشير الجمسي (2-2)</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/820-علاء-بكر">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ٠٦ أكتوبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119342-ثغرة-الدفرسوار-طبقا-لمذكرات-المشير-الجمسي-2-2"></a>
-    </article>
-                    <article class="item">
-        
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1791095260_3775.webp" alt="بيان من &quot;الدعوة السلفية بمصر&quot; بشأن استهداف محطة كهرباء المسجد النبوي في المدينة المنورة"/>
-                <span>
-            <i class="fas fa-file-alt"></i>
-        </span>
-    </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/119313-بيان-من-الدعوة-السلفية-بمصر-بشأن-استهداف-محطة-كهرباء-المسجد-النبوي-في-المدينة-المنورة">
-                <h3>بيان من &quot;الدعوة السلفية بمصر&quot; بشأن استهداف محطة كهرباء المسجد النبوي في المدينة المنورة</h3>
-            </a>
-        </div>
-        <div class="action">
-                            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/1-إدارة-الموقع">
-            <strong></strong>
-        </a>
-    </div>
-                        <span>
-                <i class="fas fa-calendar-alt"></i>
-                ٠٤ أكتوبر ٢٠٢٦
-            </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119313-بيان-من-الدعوة-السلفية-بمصر-بشأن-استهداف-محطة-كهرباء-المسجد-النبوي-في-المدينة-المنورة"></a>
     </article>
             </div>
 </section>
@@ -4511,30 +4511,6 @@
 </article>
                                                             <article class="item">
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1787553929_2463.webp" alt="آداب الحوار وقواعد الاختلاف (1)"/>
-            </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/118876-آداب-الحوار-وقواعد-الاختلاف-1">
-                <h3>آداب الحوار وقواعد الاختلاف (1)</h3>
-            </a>
-        </div>
-        <div class="action">
-            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/808-جمال-فتح-الله">
-            <strong>جمال فتح الله عبد الهادي</strong>
-        </a>
-    </div>
-        <span>
-            <i class="fas fa-calendar-alt"></i>
-            ٢٤ أغسطس ٢٠٢٦
-        </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/118876-آداب-الحوار-وقواعد-الاختلاف-1" data-number="1" title="آداب الحوار وقواعد الاختلاف (1)"></a>
-</article>
-                                                            <article class="item">
-    <div class="img-box">
                     <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1791095260_3775.webp" alt="بيان من &quot;الدعوة السلفية بمصر&quot; بشأن استهداف محطة كهرباء المسجد النبوي في المدينة المنورة"/>
             </div>
     <div>
@@ -4557,6 +4533,30 @@
     </div>
     <a class="global-link" href="https://anasalafy.com/ar/119313-بيان-من-الدعوة-السلفية-بمصر-بشأن-استهداف-محطة-كهرباء-المسجد-النبوي-في-المدينة-المنورة" data-number="1" title="بيان من &quot;الدعوة السلفية بمصر&quot; بشأن استهداف محطة كهرباء المسجد النبوي في المدينة المنورة"></a>
 </article>
+                                                            <article class="item">
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/topics_1795611250_6839.webp" alt="قاعدة الفصل بين القول والقائل وتطبيقها على التسجيلات المنسوبة للشيخ &quot;سمير مصطفى&quot;"/>
+            </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/119918-قاعدة-الفصل-بين-القول-والقائل-وتطبيقها-على-التسجيلات-المنسوبة-للشيخ-سمير-مصطفى">
+                <h3>قاعدة الفصل بين القول والقائل وتطبيقها على التسجيلات المنسوبة للشيخ &quot;سمير مصطفى&quot;</h3>
+            </a>
+        </div>
+        <div class="action">
+            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/716-عبد-المنعم-الشحات">
+            <strong>عبد المنعم الشحات</strong>
+        </a>
+    </div>
+        <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٢٥ نوفمبر ٢٠٢٦
+        </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/119918-قاعدة-الفصل-بين-القول-والقائل-وتطبيقها-على-التسجيلات-المنسوبة-للشيخ-سمير-مصطفى" data-number="1" title="قاعدة الفصل بين القول والقائل وتطبيقها على التسجيلات المنسوبة للشيخ &quot;سمير مصطفى&quot;"></a>
+</article>
                                                     </div>
                     </div>
                 </div>
@@ -4570,11 +4570,11 @@
                 <div>
                                             <div class="item big-item">
                             <div class="img-box">
-                                                                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640164616_7811.webp" alt="الصدق طوق النجاة. الشيخ/ سعيد صابر"/>
+                                                                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/medium/core_1640164616_7811.webp" alt="مناجاة. الشيخ/ سعيد صابر"/>
                                                             </div>
                             <div class="info">
-                                <a href="https://anasalafy.com/ar/119606-الصدق-طوق-النجاة-الشيخ-سعيد-صابر">
-                                    <h3>الصدق طوق النجاة. الشيخ/ سعيد صابر</h3>
+                                <a href="https://anasalafy.com/ar/120011-مناجاة-الشيخ-سعيد-صابر">
+                                    <h3>مناجاة. الشيخ/ سعيد صابر</h3>
                                 </a>
                             </div>
                             <div class="action">
@@ -4586,44 +4586,20 @@
 
                                 <span>
                                       <i class="fas fa-calendar-alt"></i>
-                                      ٢٨ أكتوبر ٢٠٢٦
+                                      ٠٥ ديسمبر ٢٠٢٦
                                     </span>
                             </div>
-                            <a class="global-link" href="https://anasalafy.com/ar/119606-الصدق-طوق-النجاة-الشيخ-سعيد-صابر" data-number="1" title="الصدق طوق النجاة. الشيخ/ سعيد صابر"></a>
+                            <a class="global-link" href="https://anasalafy.com/ar/120011-مناجاة-الشيخ-سعيد-صابر" data-number="1" title="مناجاة. الشيخ/ سعيد صابر"></a>
                         </div>
                                         <div class="item-row">
                                                     <article class="item">
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1759758634_9972.webp" alt="تأملات في سورة الانفطار. الشيخ/ محمد الشريف"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164713_4846.webp" alt="لكي لا تأسوا على ما فاتكم. الشيخ/ محمد أبو زيد"/>
             </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/119590-تأملات-في-سورة-الانفطار-الشيخ-محمد-الشريف">
-                <h3>تأملات في سورة الانفطار. الشيخ/ محمد الشريف</h3>
-            </a>
-        </div>
-        <div class="action">
-            <div class="writer">
-            <a href="https://anasalafy.com/ar/author/1857-محمد-الشريف">
-            <strong>محمد الشريف</strong>
-        </a>
-    </div>
-        <span>
-            <i class="fas fa-calendar-alt"></i>
-            ٢٧ أكتوبر ٢٠٢٦
-        </span>
-        </div>
-    </div>
-    <a class="global-link" href="https://anasalafy.com/ar/119590-تأملات-في-سورة-الانفطار-الشيخ-محمد-الشريف" data-number="1" title="تأملات في سورة الانفطار. الشيخ/ محمد الشريف"></a>
-</article>
-                                                    <article class="item">
-    <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640164713_4846.webp" alt="حامل المسك ونافخ الكير. الشيخ/ محمد أبو زيد"/>
-            </div>
-    <div>
-        <div class="info">
-            <a href="https://anasalafy.com/ar/92571-حامل-المسك-ونافخ-الكير-الشيخ-محمد-أبو">
-                <h3>حامل المسك ونافخ الكير. الشيخ/ محمد أبو زيد</h3>
+            <a href="https://anasalafy.com/ar/119939-لكي-لا-تأسوا-على-ما-فاتكم-الشيخ-محمد-أبو-زيد">
+                <h3>لكي لا تأسوا على ما فاتكم. الشيخ/ محمد أبو زيد</h3>
             </a>
         </div>
         <div class="action">
@@ -4634,83 +4610,107 @@
     </div>
         <span>
             <i class="fas fa-calendar-alt"></i>
-            ٢٦ فبراير ٢٠٢١
+            ٢٨ نوفمبر ٢٠٢٦
         </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/92571-حامل-المسك-ونافخ-الكير-الشيخ-محمد-أبو" data-number="1" title="حامل المسك ونافخ الكير. الشيخ/ محمد أبو زيد"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/119939-لكي-لا-تأسوا-على-ما-فاتكم-الشيخ-محمد-أبو-زيد" data-number="1" title="لكي لا تأسوا على ما فاتكم. الشيخ/ محمد أبو زيد"></a>
 </article>
                                                     <article class="item">
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1645200085_1152.webp" alt="حسن الصحبة. الشيخ/ أسامة الأباصيري"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1645173126_6705.webp" alt="أحكام الشتاء للإمام. الشيخ/ رضا ثابت"/>
             </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/80997-حسن-الصحبة-الشيخ-أسامة-الأباصيري">
-                <h3>حسن الصحبة. الشيخ/ أسامة الأباصيري</h3>
+            <a href="https://anasalafy.com/ar/112740-أحكام-الشتاء-للإمام-الشيخ-رضا-ثابت">
+                <h3>أحكام الشتاء للإمام. الشيخ/ رضا ثابت</h3>
             </a>
         </div>
         <div class="action">
             <div class="writer">
-            <a href="https://anasalafy.com/ar/author/932-أسامة-الأباصيري">
-            <strong>أسامة الأباصيري</strong>
+            <a href="https://anasalafy.com/ar/author/750-رضا-ثابت">
+            <strong>رضا ثابت</strong>
         </a>
     </div>
         <span>
             <i class="fas fa-calendar-alt"></i>
-            ٠٤ أبريل ٢٠١٩
+            ١٦ يناير ٢٠٢٥
         </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/80997-حسن-الصحبة-الشيخ-أسامة-الأباصيري" data-number="1" title="حسن الصحبة. الشيخ/ أسامة الأباصيري"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/112740-أحكام-الشتاء-للإمام-الشيخ-رضا-ثابت" data-number="1" title="أحكام الشتاء للإمام. الشيخ/ رضا ثابت"></a>
 </article>
                                                     <article class="item">
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640165004_8357.webp" alt="أنين الجدران. الشيخ/ رجب أبو بسيسة"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1712673901_5420.webp" alt="وجاء الشتاء. الشيخ/ عصام حسنين"/>
             </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/76351-أنين-الجدران-الشيخ-رجب-أبو-بسيسة">
-                <h3>أنين الجدران. الشيخ/ رجب أبو بسيسة</h3>
+            <a href="https://anasalafy.com/ar/100078-وجاء-الشتاء-الشيخ-عصام-حسنين">
+                <h3>وجاء الشتاء. الشيخ/ عصام حسنين</h3>
             </a>
         </div>
         <div class="action">
             <div class="writer">
-            <a href="https://anasalafy.com/ar/author/749-رجب-أبو-بسيسة">
-            <strong>رجب أبو بسيسة</strong>
+            <a href="https://anasalafy.com/ar/author/792-عصام-حسنين">
+            <strong>عصام حسنين</strong>
         </a>
     </div>
         <span>
             <i class="fas fa-calendar-alt"></i>
-            ٣٠ أكتوبر ٢٠١٧
+            ٢٦ ديسمبر ٢٠٢٢
         </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/76351-أنين-الجدران-الشيخ-رجب-أبو-بسيسة" data-number="1" title="أنين الجدران. الشيخ/ رجب أبو بسيسة"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/100078-وجاء-الشتاء-الشيخ-عصام-حسنين" data-number="1" title="وجاء الشتاء. الشيخ/ عصام حسنين"></a>
 </article>
                                                     <article class="item">
     <div class="img-box">
-                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1640165446_9736.webp" alt="وقفات مع موسم الشتاء. الشيخ/ إيهاب الشريف"/>
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1748444700_3068.webp" alt="إن أكرمكم عند الله أتقاكم- الشيخ/ عبد المنعم الشحات"/>
             </div>
     <div>
         <div class="info">
-            <a href="https://anasalafy.com/ar/61843-وقفات-مع-موسم-الشتاء-الشيخ-إيهاب-الشريف">
-                <h3>وقفات مع موسم الشتاء. الشيخ/ إيهاب الشريف</h3>
+            <a href="https://anasalafy.com/ar/2162-إن-أكرمكم-عند-الله-أتقاكم-الشيخ-عبد">
+                <h3>إن أكرمكم عند الله أتقاكم- الشيخ/ عبد المنعم الشحات</h3>
             </a>
         </div>
         <div class="action">
             <div class="writer">
-            <a href="https://anasalafy.com/ar/author/720-إيهاب-الشريف">
-            <strong>إيهاب الشريف</strong>
+            <a href="https://anasalafy.com/ar/author/716-عبد-المنعم-الشحات">
+            <strong>عبد المنعم الشحات</strong>
         </a>
     </div>
         <span>
             <i class="fas fa-calendar-alt"></i>
-            ١٢ ديسمبر ٢٠١٥
+            ٠٩ فبراير ٢٠٠٨
         </span>
         </div>
     </div>
-    <a class="global-link" href="https://anasalafy.com/ar/61843-وقفات-مع-موسم-الشتاء-الشيخ-إيهاب-الشريف" data-number="1" title="وقفات مع موسم الشتاء. الشيخ/ إيهاب الشريف"></a>
+    <a class="global-link" href="https://anasalafy.com/ar/2162-إن-أكرمكم-عند-الله-أتقاكم-الشيخ-عبد" data-number="1" title="إن أكرمكم عند الله أتقاكم- الشيخ/ عبد المنعم الشحات"></a>
+</article>
+                                                    <article class="item">
+    <div class="img-box">
+                    <img class="lazyload" data-src="https://anasalafy.com/files/thumbnails/mini/core_1725272308_7120.webp" alt="ضنك المعيشة بأكل الحشيشة. د/ محمد إسماعيل المقدم"/>
+            </div>
+    <div>
+        <div class="info">
+            <a href="https://anasalafy.com/ar/2059-ضنك-المعيشة-بأكل-الحشيشة">
+                <h3>ضنك المعيشة بأكل الحشيشة. د/ محمد إسماعيل المقدم</h3>
+            </a>
+        </div>
+        <div class="action">
+            <div class="writer">
+            <a href="https://anasalafy.com/ar/author/718-محمد-إسماعيل-المقدم">
+            <strong>محمد إسماعيل المقدم</strong>
+        </a>
+    </div>
+        <span>
+            <i class="fas fa-calendar-alt"></i>
+            ٢١ يناير ٢٠٠٨
+        </span>
+        </div>
+    </div>
+    <a class="global-link" href="https://anasalafy.com/ar/2059-ضنك-المعيشة-بأكل-الحشيشة" data-number="1" title="ضنك المعيشة بأكل الحشيشة. د/ محمد إسماعيل المقدم"></a>
 </article>
                                             </div>
                 </div>
@@ -4787,7 +4787,7 @@
 	<div class="mail-box">
 		<h3>يمكنك متابعة كل جديد بالموقع بالاشتراك في القائمة البريدية</h3>
 				<form class="form-inline" action="https://anasalafy.com/ar/newsletter/subscribe" method="post">
-			<input type="hidden" name="_token" value="FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq" autocomplete="off">			<div class="d-flex">
+			<input type="hidden" name="_token" value="NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq" autocomplete="off">			<div class="d-flex">
 				<div class="form-group">
 					<input class="form-control" type="email" name="email" id="email" placeholder="أدخل عنوان بريدك الإلكتروني" aria-label="Search" required/>
 				</div>
@@ -4909,33 +4909,33 @@
                     <div class="links">
                         <ul>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119593-أعن-تعن-وتبلغ-فوق-ما-تريد-الشيخ-العربي-السعدني">
+                                    <a href="https://anasalafy.com/ar/119924-امتنان-وابتذال-الشيخ-العربي-السعدني">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>أعن تُعن وتبلغ فوق ما تريد. الشيخ/ العربي السعدني</span>
+                                        <span>امتنان وابتذال. الشيخ/ العربي السعدني</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119590-تأملات-في-سورة-الانفطار-الشيخ-محمد-الشريف">
+                                    <a href="https://anasalafy.com/ar/119910-التعبد-لله-باسمه-الودود-الشيخ-عصام-حسنين">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>تأملات في سورة الانفطار. الشيخ/ محمد الشريف</span>
+                                        <span>التعبد لله باسمه الودود. الشيخ/ عصام حسنين</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119553-111-الأخيرة-التابعي-أبو-حنيفة-النعمان-5-صور-من-حياة-التابعين-الشيخ-مصطفى-دياب">
+                                    <a href="https://anasalafy.com/ar/119891-من-آداب-الدائن-والمدين-1">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>111- الأخيرة- التابعي أبو حنيفة النعمان (5) (صور من حياة التابعين). الشيخ/ مصطفى دياب</span>
+                                        <span>من آداب الدائن والمدين (1)</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119506-فشل-التجربة-الاشتراكية-في-مصر-2-2">
+                                    <a href="https://anasalafy.com/ar/119878-017-سور-عبس-والنازعات-والنبأ-البنيان-الشيخ-وائل-عبد-المولى">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>فشل التجربة الاشتراكية في مصر (2-2)</span>
+                                        <span>017- سور عبس والنازعات والنبأ (البنيان). الشيخ/ وائل عبد المولى</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119504-الهشاشة-النفسية-حين-يتحول-الألم-إلى-يأس-2">
+                                    <a href="https://anasalafy.com/ar/119865-كيف-يتحول-الضيق-إلى-سعة-مقطع-د-ياسر-برهامي">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>الهشاشة النفسية.. حين يتحول الألم إلى يأس (2)</span>
+                                        <span>كيف يتحول الضيق إلى سعة؟ (مقطع). د/ ياسر برهامي</span>
                                     </a>
                                 </li>
                                                     </ul>
@@ -4945,33 +4945,33 @@
                     <div class="links">
                         <ul>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119771-001-الآيات-1-8-سورة-طه-تفسير-القرطبي-د-ياسر-برهامي">
+                                    <a href="https://anasalafy.com/ar/120071-001-وقفات-مع-أعداء-السنة-وقفات-مع-أعداء-السنة-2-د-محمد-إسماعيل-المقدم">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>001- الآيات (1- 8) (سورة طه- تفسير القرطبي). د/ ياسر برهامي</span>
+                                        <span>001- وقفات مع أعداء السنة (وقفات مع أعداء السنة -2). د/ محمد إسماعيل المقدم</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119770-556-تابع-الآية-187-سورة-البقرة-ابن-كثير-د-ياسر-برهامي">
+                                    <a href="https://anasalafy.com/ar/120070-017-باب-المحرم-يحتجم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>556- تابع الآية (187) (سورة البقرة- ابن كثير). د/ ياسر برهامي</span>
+                                        <span>017- باب المحرم يحتجم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119769-048-ليلة-القدر-عمدة-الأحكام-الشيخ-سعيد-محمود">
+                                    <a href="https://anasalafy.com/ar/120069-016-باب-ما-يلبس-المحرم-كتاب-المناسك-زوائد-أبي-داود-د-ياسر-برهامي">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>048- ليلة القدر (عمدة الأحكام). الشيخ/ سعيد محمود</span>
+                                        <span>016- باب ما يلبس المحرم (كتاب المناسك- زوائد أبي داود). د/ ياسر برهامي</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119768-005-إثم-من-ظلم-شيئا-من-الأرض-كتاب-المظالم-مختصر-صحيح-البخاري-الشيخ-سعيد-محمود">
+                                    <a href="https://anasalafy.com/ar/120068-590-تابع-الآية-196-سورة-البقرة-ابن-جرير-د-ياسر-برهامي">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>005- إثم من ظلم شيئا من الأرض (كتاب المظالم- مختصر صحيح البخاري). الشيخ/ سعيد محمود</span>
+                                        <span>590- تابع الآية (196) (سورة البقرة- ابن جرير). د/ ياسر برهامي</span>
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="https://anasalafy.com/ar/119767-013-الآيات-247-256-من-سورة-البقرة-الدخيل-د-محمود-عبد-المنعم">
+                                    <a href="https://anasalafy.com/ar/120067-007-أصول-المسائل-والرد-كتاب-الفرائض-عمدة-الفقه-الشيخ-عادل-نصر">
                                         <i class="fas fa-angle-double-right"></i>
-                                        <span>013- الآيات (247- 256) من سورة البقرة (الدخيل). د/ محمود عبد المنعم</span>
+                                        <span>007- أصول المسائل والرد (كتاب الفرائض- عمدة الفقه). الشيخ/ عادل نصر</span>
                                     </a>
                                 </li>
                                                     </ul>
@@ -5306,7 +5306,7 @@
                 type: "POST",
                 url: form_action,
                 data: {
-                    _token:'FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq',
+                    _token:'NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq',
                     _method:'post',
                     item_id:itemID,
                     moduleName:'topics',
@@ -5336,7 +5336,7 @@
                 type: "POST",
                 url: form_action,
                 data: {
-                    _token:'FpkJoj0Av2Bd5GOeB50YmCzlimJNS9kYE6BvbNCq',
+                    _token:'NAQCr3ev31vv6FSZfMOJqYF7LifT6lva9Efo7klq',
                     _method:'delete',
                     moduleName:'topics',
                 },

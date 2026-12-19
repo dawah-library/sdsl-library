@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مكتبة الدعوة السلفية الرقمية — فيديو تعريفي</title>
+<!-- الفيديو التعريفي: خط زمني حتمي (PROMO.seek) يُصيَّر إطارًا إطارًا بـ docs/promo/render.js، والمعاينة في المتصفح بالمسافة/الشريط.
+     كل حركة دالة في الزمن (لا CSS animations ولا مؤقتات) فتتطابق المعاينة والتصيير. بلا موسيقى ولا ذوات أرواح.
+     المقاسات من خط زمني واحد: ?ar=16x9 (الافتراضي) | 9x16 | 1x1 | 4x5 — التخطيط مرن (صف في الأفقي، عمود في غيره)، والزمن والصوت واحد. -->
+<style>
+@font-face{font-family:"D Cairo";font-weight:200 1000;src:url(../../assets/fonts/cairo-ar.woff2) format("woff2")}
+@font-face{font-family:"D Cairo";font-weight:200 1000;src:url(../../assets/fonts/cairo-lat.woff2) format("woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:"D Readex";font-weight:160 700;src:url(../../assets/fonts/readex-ar.woff2) format("woff2"),url(../../assets/fonts/readex-lat.woff2) format("woff2")}
+@font-face{font-family:"D Quran";src:url(../../fonts/amiri-quran-arabic.woff2) format("woff2")}
+:root{--g9:#072a20;--g8:#0d3b2e;--g7:#12503e;--g5:#1f7a5c;--au6:#7d5a0c;--au5:#b88a2e;--au3:#e2c77f;--au1:#f6ecd2;--paper:#f8f4ea;--ink:#17211d;--ink2:#3d4a44;--white:#fffdf8;--bezel:#1a1f1d;--alu:#c9cdcb}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+body{font-family:"D Readex",sans-serif;color:var(--ink)}
+/* المقاس: --pt/--pb/--px هوامش المنطقة الآمنة، و--cb موضع التعليق */
+#stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--paper);transform-origin:0 0;--pt:96px;--pb:150px;--px:120px;--cb:44px}
+#stage.a9x16{width:1215px;height:2160px;--pt:250px;--pb:430px;--px:80px;--cb:300px}
+#stage.a4x5{width:1440px;height:1800px;--pt:110px;--pb:220px;--px:90px;--cb:64px}
+#stage.a1x1{width:1440px;height:1440px;--pt:80px;--pb:190px;--px:90px;--cb:50px}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.sc.on{display:block}
+.bg{position:absolute;inset:-160px;background:url(../../art/pattern/star8-tile.webp) 0 0/150px;opacity:.09}
+.dark{background:var(--g9);color:var(--white)}.dark .bg{opacity:.06}
+.green{background:linear-gradient(135deg,#0f4a38,#12503e 55%,#1a6a50);color:var(--white)}.green .bg{opacity:.07}
+.paper{background:var(--paper)}
+/* التخطيط: ترويسة ثم صف (النص يمينًا والأجهزة يسارًا)، ويصير عمودًا في الطولي والمربع */
+.lay,.ctr{position:absolute;inset:0;padding:var(--pt) var(--px) var(--pb);display:flex;flex-direction:column}
+.ctr{align-items:center;justify-content:center;text-align:center;gap:34px}
+.hd{flex:none}
+.row{flex:1;min-height:0;display:flex;align-items:center;gap:64px}
+.txt{flex:none;width:620px;display:grid;gap:44px;align-content:center}
+.vis{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;gap:44px}
+.col .row{flex-direction:column;justify-content:center;gap:56px}
+.col .vis{order:-1;flex:none;width:100%}
+.col .txt{width:auto;gap:34px}
+.dev{min-width:0;flex-shrink:1}
+.k{font-size:34px;font-weight:600;color:var(--au6)}.dark .k,.green .k{color:var(--au3)}
+.h{font-family:"D Cairo";font-weight:800;font-size:84px;line-height:1.25;color:var(--g8)}.dark .h,.green .h{color:var(--white)}
+.p{font-size:38px;line-height:1.7;color:var(--ink2)}.dark .p,.green .p{color:#d3e1da}
+.gl{height:6px;background:var(--au5);border-radius:3px;transform-origin:right center}
+.feat{display:flex;align-items:center;gap:22px;font-family:"D Cairo";font-weight:700;font-size:44px;color:var(--g8)}
+.dark .feat,.green .feat{color:var(--white)}
+.feat i{flex:none;width:62px;height:62px;border-radius:16px;background:var(--au1);border:2px solid var(--au3);display:grid;place-items:center}
+.dark .feat i,.green .feat i{background:rgba(226,199,127,.16);border-color:rgba(226,199,127,.55)}
+.feat svg{width:34px;height:34px;stroke:var(--au6);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dark .feat svg,.green .feat svg{stroke:var(--au3)}
+.chips{display:flex;flex-wrap:wrap;gap:16px}
+.col .chips{justify-content:center}
+.chip{display:inline-block;font-size:34px;font-weight:600;padding:12px 30px;border-radius:999px;background:var(--white);border:2px solid rgba(13,59,46,.18);color:var(--g8)}
+.dark .chip,.green .chip{background:rgba(255,255,255,.08);border-color:rgba(226,199,127,.45);color:#f4ecd6}
+/* الأجهزة: إطارات نظيفة */
+.dev{display:flex;flex-direction:column;align-items:center}
+.dev img{display:block;width:100%}
+.phone{width:100%;background:var(--bezel);border-radius:44px;padding:10px;position:relative}
+.phone::before{content:"";position:absolute;top:18px;left:50%;width:30%;height:22px;margin-left:-15%;background:var(--bezel);border-radius:12px;z-index:2}
+.phone img{aspect-ratio:600/1007;object-fit:cover;object-position:top;border-radius:35px}
+.lid{background:var(--bezel);border-radius:20px 20px 5px 5px;padding:15px 15px 22px;width:100%}
+.lid img,.scr img{aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:3px}
+.base{height:18px;width:112%;background:var(--alu);border-radius:0 0 22px 22px;position:relative}
+.base::after{content:"";position:absolute;top:0;left:50%;width:18%;height:8px;margin-left:-9%;background:#a9aeab;border-radius:0 0 8px 8px}
+.scr{background:var(--bezel);border-radius:16px;padding:13px;width:100%}
+.neck{width:14%;height:54px;background:var(--alu)}.foot{width:36%;height:14px;background:var(--alu);border-radius:9px 9px 3px 3px}
+.lbl{margin-top:18px;font-family:"D Cairo";font-weight:700;font-size:32px;color:var(--g8);white-space:nowrap}.dark .lbl{color:var(--au3)}
+.vp{overflow:hidden;position:relative}.vp img{will-change:transform}
+/* الأرقام والبطاقات */
+.grid{display:grid;gap:40px;width:100%}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.col .g4,.col .g3{grid-template-columns:repeat(2,1fr)}
+.num b{display:block;font-family:"D Cairo";font-weight:800;font-size:116px;line-height:1.05;color:var(--au3)}
+.num span{display:block;font-size:34px;color:#d3e1da;margin-top:8px}
+.num{border-right:6px solid var(--au5);padding-right:30px;text-align:right}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(226,199,127,.4);border-radius:28px;padding:34px 30px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:right}
+.card svg{width:64px;height:64px;stroke:var(--au3);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card b{font-family:"D Cairo";font-weight:800;font-size:46px}
+.card span{font-size:28px;color:#d3e1da;line-height:1.5}
+.pills{display:grid;gap:26px}
+.pill{display:flex;align-items:baseline;gap:22px;border-radius:26px;padding:22px 34px;color:#fff;font-size:30px}
+.pill b{font-family:"D Cairo";font-weight:800;font-size:52px}
+/* الهوية */
+.cname{font-family:"D Quran","D Cairo";font-weight:400;color:var(--g7);text-shadow:0 1px 0 rgba(184,138,46,.35),0 0 26px rgba(184,138,46,.2);line-height:1.8}
+.nowrap{white-space:nowrap}
+.col .cname{white-space:normal}
+.badge{display:inline-block;font-family:"D Cairo";font-weight:800;font-size:38px;color:var(--g9);background:var(--au3);padding:12px 36px;border-radius:999px}
+.qr{background:var(--white);padding:22px;border-radius:26px;border:3px solid var(--au3)}
+.qr img{width:250px;height:250px;display:block}
+.drow{display:flex;align-items:center;justify-content:center;gap:80px}
+.col .drow{flex-direction:column-reverse;gap:30px}
+.band{display:flex;align-items:center;justify-content:center;gap:40px;border-top:4px solid var(--au5);padding-top:26px;width:100%}
+/* الخطاف: مواضع الكلمات لكل مقاس */
+.hw{position:absolute}
+#h1{right:12%;top:18%}#h2{left:15%;top:24%}#h3{right:22%;top:54%}#h4{left:20%;top:58%}
+.col #h1{right:10%;top:17%}.col #h2{left:10%;top:30%}.col #h3{right:12%;top:52%}.col #h4{left:12%;top:64%}
+/* التعليق */
+#cap{position:absolute;left:50%;bottom:var(--cb);transform:translateX(-50%);max-width:88%;text-align:center;font-family:"D Cairo";font-weight:700;font-size:40px;line-height:1.5;color:#fff;background:rgba(7,42,32,.84);padding:10px 34px;border-radius:18px;z-index:50;white-space:nowrap}
+.col #cap{font-size:46px;white-space:normal;width:max-content}
+#cap:empty{display:none}
+/* الانتقال: لوح يعبر الشاشة بحافة ذهبية */
+#wipe{position:absolute;top:0;bottom:0;left:0;z-index:60;display:none}
+#wipe .w1{position:absolute;inset:0}
+#wipe .w2{position:absolute;top:0;bottom:0;left:0;width:26px}
+#prog{position:absolute;left:0;bottom:0;height:6px;background:var(--au5);z-index:70}
+body.preview #ui{display:flex}
+#ui{display:none;position:fixed;left:0;right:0;bottom:0;gap:12px;align-items:center;padding:8px 14px;background:#111;color:#ddd;font:14px sans-serif;z-index:99}
+#ui input{flex:1}
+</style></head>
+<body>
+<div id="stage"><div id="cap"></div><div id="wipe"><div class="w1"></div><div class="w2"></div></div><div id="prog"></div></div>
+<div id="ui"><select id="as"><option>16x9</option><option>9x16</option><option>1x1</option><option>4x5</option></select><button id="pl">▶</button><input id="sk" type="range" min="0" max="1000" value="0"><span id="tm"></span></div>
+<script src="../../icons.js"></script>
+<script>
+"use strict";
+const ASPECTS = { "16x9": [1920, 1080], "9x16": [1215, 2160], "1x1": [1440, 1440], "4x5": [1440, 1800] };
+const QS = new URLSearchParams(location.search), ASP = ASPECTS[QS.get("ar")] ? QS.get("ar") : "16x9", [W, H] = ASPECTS[ASP], COL = ASP !== "16x9";
+const SQ = ASP === "1x1", P45 = ASP === "4x5";
+const ST = document.getElementById("stage"), CAP = document.getElementById("cap"), WIPE = document.getElementById("wipe"), PROG = document.getElementById("prog");
+ST.classList.add("a" + ASP); if (COL) ST.classList.add("col");
+WIPE.style.width = (W + 400) + "px";
+const PI = "../presentation/img/";
+const AR = "٠١٢٣٤٥٦٧٨٩", ar = n => String(n).replace(/\d/g, d => AR[d]);
+const grp = n => ar(Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "٬"));
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const E = { oc: t => 1 - Math.pow(1 - t, 3), oe: t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t), io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  ob: t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, lin: t => t };
+const pr = (t, a, b, e = E.oc) => e(cl((t - a) / (b - a)));
+const lerp = (a, b, p) => a + (b - a) * p;
+const icn = n => `<svg viewBox="0 0 24 24">${(typeof ICONS !== "undefined" ? ICONS : {})[n] || ""}</svg>`;
+function put(el, o) { // o: {o, x, y, s, b(blur)}
+  const s = el.style; if (o.o !== undefined) s.opacity = o.o;
+  s.transform = `translate(${o.x || 0}px,${o.y || 0}px) scale(${o.s === undefined ? 1 : o.s})`;
+  if (o.b !== undefined) s.filter = o.b > 0.05 ? `blur(${o.b}px)` : "none";
+}
+const rise = (el, t, a, d = .7, dy = 40) => { const p = pr(t, a, a + d); put(el, { o: p, y: (1 - p) * dy }); return p; };
+const pop = (el, t, a, d = .55) => { const p = pr(t, a, a + d, E.ob); put(el, { o: cl(p * 1.6), s: lerp(.6, 1, p) }); return p; };
+// مسح من اليمين إلى اليسار (اتجاه الكتابة)
+const wipeIn = (el, t, a, d = 1.1) => { const p = pr(t, a, a + d, E.io); el.style.clipPath = `inset(-20% 0 -20% ${(1 - p) * 100}%)`; el.style.opacity = p > 0 ? 1 : 0; return p; };
+// دخول جهاز من جانبه (في العمودي من أسفل)
+const slideIn = (el, t, a, d, dx) => { const p = pr(t, a, a + d, E.ob); put(el, COL ? { o: cl(p * 1.4), y: (1 - p) * 140 } : { o: cl(p * 1.4), x: dx * (1 - p) }); return p; };
+
+// ———— الأجهزة ————
+const phone = (src, w, lbl) => `<div class="dev" style="width:${w}px"><div class="phone"><div class="vp" style="border-radius:35px"><img src="${src}" alt=""></div></div>${lbl ? `<div class="lbl">${lbl}</div>` : ""}</div>`;
+const laptop = (src, w, lbl) => `<div class="dev" style="width:${w}px"><div class="lid"><div class="vp"><img src="${src}" alt=""></div></div><div class="base"></div>${lbl ? `<div class="lbl">${lbl}</div>` : ""}</div>`;
+const monitor = (src, w, lbl) => `<div class="dev" style="width:${w}px"><div class="scr"><div class="vp"><img src="${src}" alt=""></div></div><div class="neck"></div><div class="foot"></div>${lbl ? `<div class="lbl">${lbl}</div>` : ""}</div>`;
+const feat = (icon, t) => `<div class="feat"><i>${icn(icon)}</i><span>${t}</span></div>`;
+const head = (id, k, h, extra = "") => `<div class="hd" id="${id}"${extra}><div class="k">${k}</div><div class="h">${h}</div></div>`;
+// مشهد قياسي: ترويسة، ثم أجهزة (يسارًا/أعلى) ومزايا (يمينًا/أسفل)
+const devScene = (hid, k, h, vis, txt) => `<div class="lay">${head(hid, k, h)}<div class="row"><div class="txt" id="${hid}f">${txt}</div><div class="vis">${vis}</div></div></div>`;
+
+// ———— المشاهد: html + up(الزمن المحلي t، المدة d، $) ؛ cues: مؤثرات بأزمنة نسبية ————
+const S = {};
+S.hook = { tone: "dark", html: `
+  <div class="hw" id="h1"><span class="h" style="font-size:96px">كتبُ المشايخ</span></div>
+  <div class="hw" id="h2"><span class="h" style="font-size:88px;color:var(--au3)">دروسُهم</span></div>
+  <div class="hw" id="h3"><span class="h" style="font-size:88px;color:var(--au3)">مقالاتُهم</span></div>
+  <div class="hw" id="h4"><span class="h" style="font-size:96px">فتاواهم</span></div>
+  <div class="ctr"><div id="hq"><div class="h" style="font-size:104px">أين تجدها ${COL ? "<br>" : ""}<span style="color:var(--au3)">مجموعةً موثَّقة؟</span></div><div class="gl" id="hql" style="width:70%;margin:26px auto 0"></div></div></div>`,
+  cues: d => [["pop", .25], ["pop", .85], ["pop", 1.45], ["pop", 2.05], ["thud", d * .5 + .15]],
+  up(t, d, $) {
+    const q = d * .5;
+    ["h1", "h2", "h3", "h4"].forEach((id, i) => { const el = $(id), a = .25 + i * .6, p = pr(t, a, a + .6, E.ob), o = pr(t, q - .2, q + .5);
+      put(el, { o: cl(p * 1.5) * (1 - o), s: lerp(.7, 1, p) * (1 + o * .25), y: Math.sin((t + i) * .9) * 8, b: o * 10 }); });
+    const p = pr(t, q + .1, q + .9); put($("hq"), { o: p, s: lerp(.92, 1, p) }); $("hql").style.transform = `scaleX(${pr(t, q + .6, q + 1.5, E.io)})`;
+  } };
+S.brand = { tone: "paper", nocap: 1, html: `<div class="ctr" style="gap:20px">
+  <div id="b1" style="position:relative;width:300px;height:300px;flex:none">
+    <svg viewBox="0 0 300 300" style="position:absolute;inset:0"><circle id="ring" cx="150" cy="150" r="142" fill="none" stroke="#b88a2e" stroke-width="5" stroke-dasharray="892" stroke-dashoffset="892" transform="rotate(-90 150 150)"/></svg>
+    <img src="${PI}logo-sdsl.png" style="position:absolute;inset:40px;width:220px;height:220px" id="blogo" alt=""></div>
+  <div id="b2"><span class="cname nowrap" style="font-size:${COL ? 116 : 128}px">مَكْتَبَةُ الدَّعْوَةِ ${COL ? "<br>" : ""}السَّلَفِيَّةِ الرَّقْمِيَّةُ</span></div>
+  <div id="b3"><span class="p" style="font-size:40px">تراث مشايخ الدعوة السلفية بمصر، ${COL ? "<br>" : ""}مقروءًا ومسموعًا ومخدومًا علميًّا</span></div></div>`,
+  cues: d => [["thud", .1], ["swish", .9], ["swish", 2.1]],
+  up(t, d, $) { const p = pr(t, .05, .9, E.ob); put($("blogo"), { o: cl(p * 1.4), s: lerp(.5, 1, p) }); $("ring").setAttribute("stroke-dashoffset", 892 * (1 - pr(t, .2, 1.6, E.io)));
+    wipeIn($("b2"), t, .8, 1.4); rise($("b3"), t, 2.0); } };
+S.dawah = { tone: "paper", html: `<div class="ctr" style="gap:40px">
+  <div id="d0"><span class="k" style="font-size:42px">خدمةً لتراث</span></div>
+  <div class="drow"><img id="dn" src="${PI}dawah-name-g.png" style="height:${COL ? 200 : 230}px" alt="الدعوة السلفية بمصر"><img id="dl" src="${PI}dawah-logo.png" style="height:${COL ? 300 : 330}px" alt="شعار الدعوة السلفية"></div>
+  <div id="d2"><div class="h" style="font-size:66px">في المقام الأول</div></div>
+  <div class="chips" id="d3" style="justify-content:center"><span class="chip" style="font-size:40px">الجمع</span><span class="chip" style="font-size:40px">الإبراز</span><span class="chip" style="font-size:40px">التيسير لكل طالب علم</span></div></div>`,
+  cues: d => [["thud", .2], ["swish", .7], ["pop", d * .45], ["pop", d * .45 + .35], ["pop", d * .45 + .7]],
+  up(t, d, $) { rise($("d0"), t, 0); pop($("dl"), t, .15, .8); wipeIn($("dn"), t, .6, 1.4); rise($("d2"), t, 1.8);
+    [...$("d3").children].forEach((c, i) => pop(c, t, d * .45 + i * .35)); } };
+S.nums = { tone: "dark", html: `<div class="lay">${head("n0", "المكتبة بالأرقام", "غزارة في المادة")}
+  <div class="row"><div class="grid g4" id="ng">
+    <div class="num"><b data-v="15147">٠</b><span>مادة في مكتبة الدعوة</span></div><div class="num"><b data-v="163">٠</b><span>كتابًا لمشايخ الدعوة</span></div>
+    <div class="num"><b data-v="9347">٠</b><span>مقالًا</span></div><div class="num"><b data-v="7723">٠</b><span>فتوى</span></div></div></div>
+  <div id="n9" style="text-align:center"><span class="p" style="font-size:${COL ? 40 : 44}px;color:var(--au3);font-weight:700">كثير منها لا تجده نصًّا في موقع آخر</span><br><span class="p" style="font-size:26px;color:#a9c2b6">من عدّادات الموقع، ديسمبر ٢٠٢٦</span></div></div>`,
+  cues: d => [["pop", 1.0], ["pop", 1.35], ["pop", 1.7], ["pop", 2.05], ["pop", 3.05]],
+  up(t, d, $) { rise($("n0"), t, 0); [...$("ng").children].forEach((c, i) => { const a = 1 + i * .35; rise(c, t, a, .6, 60); const b = c.querySelector("b"); b.textContent = grp(+b.dataset.v * pr(t, a, a + 1.8, E.oe)); }); rise($("n9"), t, 3); } };
+S.pillars = { tone: "paper", html: `<div class="lay">${head("p0", "البنية", "ثلاثة أركان تجمع الموقع")}
+  <div class="row"><div class="txt pills" id="pp">
+    <div class="pill" style="background:#1f6b53"><b>مكتبة الدعوة</b><span>١٥ قسمًا</span></div>
+    <div class="pill" style="background:#1d5675"><b>الوحي</b><span>المصحف والحديث</span></div>
+    <div class="pill" style="background:#8f6119"><b>المكتبة العامة</b><span>٣٠ خدمة</span></div></div>
+  <div class="vis" id="pd">${laptop(PI + "w-home.jpg", SQ ? 620 : P45 ? 760 : 980)}</div></div></div>`,
+  cues: d => [["whoosh", .3], ["swish", 1.4], ["swish", 1.8], ["swish", 2.2]],
+  up(t, d, $) { rise($("p0"), t, 0); slideIn($("pd"), t, .2, .9, -120); $("pd").querySelector("img").style.transform = `scale(${1 + t * .006})`;
+    [...$("pp").children].forEach((c, i) => { const q = pr(t, 1.4 + i * .4, 2 + i * .4, E.ob); put(c, { o: cl(q * 1.4), x: (1 - q) * 160 }); }); } };
+S.reader = { tone: "paper", html: devScene("r0", "تجربة القراءة", "قارئ بمظهر الكتاب",
+  `<div id="rp">${phone(PI + "m-book.jpg", 230)}</div><div id="rl">${laptop(PI + "w-book.jpg", 820)}</div>`,
+  feat("book-open-text", "النص والمصورة معًا") + feat("list-checks", "ترقيم المطبوع") + feat("history", "أكمل من حيث توقفت")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ["pop", 1.6], ["pop", 2.2], ["pop", 2.8]],
+  up(t, d, $) { rise($("r0"), t, 0); slideIn($("rl"), t, .2, .8, -80); slideIn($("rp"), t, .8, .8, -200);
+    $("rl").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .08}) translateY(${-pr(t, 1, d, E.io) * 3}%)`;
+    $("rp").querySelector("img").style.transform = `translateY(${-pr(t, 2, d, E.io) * 18}%)`;
+    [...$("r0f").children].forEach((c, i) => rise(c, t, 1.6 + i * .6, .6, 30)); } };
+S.textsvc = { tone: "dark", html: devScene("x0", "ما تنفرد به المكتبة", "خدمة النص من داخله",
+  `<div id="xp">${phone(PI + "m-sel.jpg", 240)}</div><div id="xl">${laptop(PI + "w-sel.jpg", 800)}</div>`,
+  feat("type", "الكلمة: معناها وجذرها") + feat("quote", "العبارة: الآية والحديث") + feat("file-text", "الفقرة: توثيق وحفظ")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ["pop", d * .3], ["pop", d * .3 + .9], ["pop", d * .3 + 1.8]],
+  up(t, d, $) { rise($("x0"), t, 0); slideIn($("xl"), t, .2, .8, -80); slideIn($("xp"), t, .8, .8, -200);
+    $("xl").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .07})`;
+    $("xp").querySelector("img").style.transform = `scale(${1 + pr(t, 1.5, d, E.io) * .12}) translateY(${-pr(t, 1.5, d, E.io) * 4}%)`;
+    [...$("x0f").children].forEach((c, i) => rise(c, t, d * .3 + i * .9, .6, 30)); } };
+S.publish = { tone: "paper", html: devScene("q0", "تيسير النشر", "قبسات وقوالب جاهزة",
+  `<div id="qp">${phone(PI + "m-qabasat.jpg", 240)}</div><div id="ql">${laptop(PI + "w-qabasat.jpg", 800)}</div>`,
+  feat("quote", "من أي كتاب بضغطة") + feat("image", "للمنشورات والحالات") + feat("book-marked", "مقرونة بمصدرها") + feat("users", "وبهوية جهتك")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ["pop", 1.8], ["pop", 2.5], ["pop", 3.2], ["pop", 3.9]],
+  up(t, d, $) { rise($("q0"), t, 0); slideIn($("ql"), t, .2, .8, -80); slideIn($("qp"), t, .8, .8, -200);
+    $("ql").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .06})`;
+    $("qp").querySelector("img").style.transform = `translateY(${-pr(t, 2, d, E.io) * 10}%)`;
+    [...$("q0f").children].forEach((c, i) => rise(c, t, 1.8 + i * .7, .6, 30)); } };
+S.wahy = { tone: "dark", html: devScene("w0", "الوحي", "الكتاب والسنة",
+  `<div id="wp">${phone(PI + "m-hadith.jpg", 230, "الحديث")}</div><div id="wm">${monitor(PI + "w-mushafp.jpg", 820, "المصحف بالرسم العثماني")}</div>`,
+  feat("book-open", "التفاسير لكل صفحة") + feat("library", "نحو مئة ألف حديث") + feat("network", "الشروح والتخريج")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ["pop", 1.6], ["pop", 2.2], ["pop", 2.8]],
+  up(t, d, $) { rise($("w0"), t, 0); const p = pr(t, .2, 1); put($("wm"), { o: p, s: lerp(.94, 1, p) }); slideIn($("wp"), t, .8, .8, -200);
+    $("wm").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .06})`; $("wp").querySelector("img").style.transform = `translateY(${-pr(t, 2, d, E.io) * 14}%)`;
+    [...$("w0f").children].forEach((c, i) => rise(c, t, 1.6 + i * .6, .6, 30)); } };
+S.search = { tone: "paper", html: devScene("s0", "البحث والمساعد", "ابحث في المكتبة كلها",
+  `<div id="sp">${phone(PI + "m-ask.jpg", 230)}</div><div id="sl">${laptop(PI + "w-search.jpg", 820)}</div>`,
+  `<div id="sb" style="background:var(--white);border:3px solid var(--au5);border-radius:999px;padding:16px 34px;display:flex;align-items:center;gap:18px">
+    <span style="width:40px;height:40px;flex:none">${icn("search").replace("<svg", '<svg style="width:40px;height:40px;stroke:#7d5a0c;stroke-width:2.4;fill:none;stroke-linecap:round"')}</span><span id="sq" style="font-family:'D Cairo';font-weight:700;font-size:46px;color:var(--g8)"></span><span id="sc" style="width:4px;height:50px;background:var(--g8)"></span></div>`
+  + feat("search", "بحث صرفي بالجذور") + feat("bot", "مساعد يجيب من الكتب") + feat("file-text", "يحيلك إلى الصفحة")),
+  cues: d => [["whoosh", .25], ["whoosh", .9], ...[0, 1, 2, 3, 4, 5].map(i => ["key", 1.3 + i * .16]), ["pop", 2.6], ["pop", 3.2], ["pop", 3.8]],
+  up(t, d, $) { rise($("s0"), t, 0); slideIn($("sl"), t, .2, .8, -80); slideIn($("sp"), t, .8, .8, -200);
+    rise($("sb"), t, .9, .4); const word = "التقوى"; $("sq").textContent = word.slice(0, Math.max(0, Math.floor((t - 1.3) / .16) + 1)); $("sc").style.opacity = Math.floor(t * 2.4) % 2 ? 0 : 1;
+    $("sl").querySelector("img").style.transform = `scale(${1 + pr(t, 1, d, E.lin) * .06})`; $("sp").querySelector("img").style.transform = `translateY(${-pr(t, 2.5, d, E.io) * 12}%)`;
+    [...$("s0f").children].slice(1).forEach((c, i) => rise(c, t, 2.6 + i * .6, .6, 30)); } };
+S.learn = { tone: "green", html: `<div class="lay">${head("l0", "التعلّم والإتقان", "من القراءة إلى الفهم إلى الحفظ")}
+  <div class="row"><div class="grid g3" id="lg">
+    <div class="card">${icn("route")}<b>مسارات علمية</b><span>١١ علمًا بثلاثة مستويات</span></div>
+    <div class="card">${icn("notebook-pen")}<b>كرّاسات المذاكرة</b><span>٢١ كراسة جاهزة للطباعة</span></div>
+    <div class="card">${icn("clipboard-check")}<b>اختبارات وشهادات</b><span>أسئلة بمستويات ثلاثة</span></div>
+    <div class="card">${icn("network")}<b>تشجير الكتب</b><span>خرائط ذهنية للأبواب</span></div>
+    <div class="card">${icn("list-collapse")}<b>اختصار الكتب</b><span>بألفاظ المؤلف</span></div>
+    <div class="card">${icn("brain")}<b>حفظ ومراجعة</b><span>تذكير بما يوشك أن يُنسى</span></div></div></div></div>`,
+  cues: d => [...[0, 1, 2, 3, 4, 5].map(i => ["pop", .8 + i * .3])],
+  up(t, d, $) { rise($("l0"), t, 0); [...$("lg").children].forEach((c, i) => pop(c, t, .8 + i * .3, .6)); } };
+S.mawsua = { tone: "paper", html: devScene("m0", "الموسوعات العلمية", "١٤ موسوعة بمنهج واحد",
+  `<div id="mm">${monitor(PI + "w-aqeeda.jpg", 780, "موسوعة العقيدة")}</div>`,
+  `<div class="chips" id="mc">${["العقيدة", "الفقه", "التفسير", "علوم القرآن", "الحديث", "الدعوة", "الفكر والمذاهب", "التاريخ والسيرة", "الآداب والأخلاق", "التربية", "التزكية", "الأسرة", "السياسة الشرعية", "آثار السلف"].map(x => `<span class="chip">${x}</span>`).join("")}</div>
+  <div id="m9"><span class="p" style="font-size:34px">تقريرات مشايخ الدعوة أولًا، بنصوصهم معزوةً إلى مصادرها</span></div>`),
+  cues: d => [["whoosh", .25], ...Array.from({ length: 14 }, (_, i) => ["key", 1 + i * .12]), ["swish", 3]],
+  up(t, d, $) { rise($("m0"), t, 0); slideIn($("mm"), t, .2, .8, -120); $("mm").querySelector("img").style.transform = `translateY(${-pr(t, 1.2, d, E.io) * 10}%)`;
+    [...$("mc").children].forEach((c, i) => pop(c, t, 1 + i * .12, .45)); rise($("m9"), t, 3); } };
+S.media = { tone: "dark", html: devScene("v0", "المسموع والمرئي ولكل الأعمار", "علم بالصوت والصورة",
+  `<div id="vp" style="display:flex;gap:40px;align-items:flex-end;justify-content:center;width:100%">${phone(PI + "m-videos.jpg", 220, "المرئيات")}${phone(PI + "m-radio.jpg", 220, "الإذاعة")}${phone("img/m-talaea.jpg", 220, "الطلائع")}${phone(PI + "m-arabic.jpg", 220, "العربية")}</div>`,
+  feat("headphones", "كتب مسموعة وإذاعة") + feat("clapperboard", "مرئيات بلا معازف") + feat("mic", "خطب الجمعة") + feat("sprout", "بوابة للناشئة")),
+  cues: d => [["whoosh", .3], ["pop", .6], ["pop", .85], ["pop", 1.1], ["pop", 1.35], ["swish", 2], ["swish", 2.5], ["swish", 3], ["swish", 3.5]],
+  up(t, d, $) { rise($("v0"), t, 0); [...$("vp").children].forEach((c, i) => { const q = pr(t, .6 + i * .25, 1.4 + i * .25, E.ob); put(c, { o: cl(q * 1.4), y: (1 - q) * 220 }); c.querySelector("img").style.transform = `translateY(${-pr(t, 2, d, E.io) * (8 + i * 3)}%)`; });
+    [...$("v0f").children].forEach((c, i) => rise(c, t, 2 + i * .5, .6, 30)); } };
+S.devices = { tone: "paper", html: `<div class="ctr" style="justify-content:flex-start;gap:${SQ ? 24 : COL ? 50 : 40}px">${head("e0", "على كل جهاز", "موقع يعمل تطبيقًا")}
+  <div class="chips" id="e9" style="justify-content:center"><span class="chip">يُثبَّت تطبيقًا</span><span class="chip">يعمل دون اتصال</span><span class="chip">مجاني للجميع</span></div>
+  <div id="eg" style="display:flex;gap:${COL ? 40 : 60}px;align-items:flex-end;justify-content:center;flex-wrap:${COL ? "wrap" : "nowrap"};${COL ? "flex:1;align-content:center" : "margin-top:30px"}">
+    ${phone(PI + "m-home.jpg", SQ ? 170 : P45 ? 200 : COL ? 250 : 220, "الهاتف")}${laptop(PI + "w-dawah.jpg", SQ ? 480 : P45 ? 560 : COL ? 680 : 640, "الحاسوب")}<div style="${COL ? "order:-1;flex-basis:100%;display:flex;justify-content:center" : ""}">${monitor(PI + "w-home.jpg", SQ ? 560 : P45 ? 700 : COL ? 900 : 700, "الشاشة العريضة")}</div></div></div>`,
+  cues: d => [["whoosh", .2], ["pop", .6], ["pop", 1], ["pop", 1.4], ["swish", 1.8]],
+  up(t, d, $) { rise($("e0"), t, 0); [...$("eg").children].forEach((c, i) => { const q = pr(t, .6 + i * .4, 1.4 + i * .4, E.ob); put(c, { o: cl(q * 1.4), s: lerp(.8, 1, q) }); }); rise($("e9"), t, 1.8); } };
+S.beta = { tone: "green", html: `<div class="ctr" style="gap:44px">
+  <div id="t0"><span class="badge">المرحلة التجريبية</span></div>
+  <div id="t1"><div class="h" style="font-size:110px">جرِّبها… وأخبرنا</div></div>
+  <div id="t2"><div class="p" style="font-size:44px">ملاحظاتكم واقتراحاتكم تُكمل البناء</div></div>
+  <div style="display:flex;justify-content:center;gap:${COL ? 70 : 110}px;margin-top:20px" id="tf">${feat("book-open", "اقرأ")}${feat("search", "جرّب")}${feat("messages-square", "اقترح")}</div></div>`,
+  cues: d => [["thud", .2], ["swish", .8], ["pop", 2.4], ["pop", 2.9], ["pop", 3.4]],
+  up(t, d, $) { pop($("t0"), t, .1, .7); wipeIn($("t1"), t, .7, 1.1); rise($("t2"), t, 1.6); [...$("tf").children].forEach((c, i) => pop(c, t, 2.4 + i * .5)); } };
+S.end = { tone: "paper", nocap: 1, html: COL ? `<div class="ctr" style="gap:36px">
+  <div id="z1" style="display:flex;flex-direction:column;align-items:center;gap:6px"><img src="${PI}logo-sdsl.png" style="width:210px;height:210px" alt=""><span class="cname" style="font-size:100px">مَكْتَبَةُ الدَّعْوَةِ<br>السَّلَفِيَّةِ الرَّقْمِيَّةُ</span></div>
+  <div id="z2"><div style="font-family:'D Cairo';font-weight:800;font-size:88px;color:var(--au6)" dir="ltr">dawahlibrary.org</div></div>
+  <div id="z3"><div class="qr"><img src="${PI}qr.svg" alt=""></div></div>
+  <div id="z4" class="band"><span class="k">خدمةً لتراث</span><img src="${PI}dawah-logo.png" style="height:150px" alt=""><img src="${PI}dawah-name-g.png" style="height:100px" alt=""></div></div>` : `
+  <div class="lay" style="justify-content:space-between">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex:1">
+    <div><div id="z1" style="display:flex;align-items:center;gap:36px"><img src="${PI}logo-sdsl.png" style="width:190px;height:190px" alt=""><span class="cname nowrap" style="font-size:96px">مَكْتَبَةُ الدَّعْوَةِ السَّلَفِيَّةِ الرَّقْمِيَّةُ</span></div>
+      <div id="z2" style="margin-top:20px"><div style="font-family:'D Cairo';font-weight:800;font-size:92px;color:var(--au6)" dir="ltr">dawahlibrary.org</div><div class="p" style="margin-top:6px">مجانية للجميع، على الهاتف والحاسوب</div></div></div>
+    <div id="z3"><div class="qr"><img src="${PI}qr.svg" alt=""></div></div></div>
+  <div id="z4" class="band"><span class="k">خدمةً لتراث</span><img src="${PI}dawah-logo.png" style="height:170px" alt=""><img src="${PI}dawah-name-g.png" style="height:120px" alt=""></div></div>`,
+  cues: d => [["thud", .1], ["swish", .7], ["pop", 1.15], ["pop", 1.75]],
+  up(t, d, $) { pop($("z1"), t, .05, .9); rise($("z2"), t, .6); pop($("z3"), t, 1.1); rise($("z4"), t, 1.6, .8); } };
+
+// ———— الخط الزمني ————
+let SCRIPT = null, TL = [], TOTAL = 0, CUES = [], WIPES = [];
+const LEAD = () => (SCRIPT && SCRIPT.lead) || .45;
+function build(script, timing) {
+  SCRIPT = script; TL = []; let t = 0;
+  ST.querySelectorAll(".sc").forEach(x => x.remove());
+  for (const sc of script.scenes) {
+    const def = S[sc.id], tm = timing && timing[sc.id], d = (tm && tm.d) || sc.d;
+    const root = document.createElement("div"); root.className = "sc " + def.tone; root.innerHTML = '<div class="bg"></div>' + def.html; ST.insertBefore(root, CAP);
+    const $ = id => root.querySelector("#" + id);
+    TL.push({ id: sc.id, t0: t, d, root, $, def, say: sc.say, vd: (tm && tm.v) || Math.max(1, d - LEAD() - .55), chunks: chunks(sc.say) });
+    t += d;
+  }
+  TOTAL = t; CUES = []; WIPES = [];
+  TL.forEach((s, i) => { (s.def.cues ? s.def.cues(s.d) : []).forEach(([k, a]) => CUES.push({ k, t: +(s.t0 + a).toFixed(3) }));
+    if (i) { WIPES.push({ t: s.t0, dir: i % 2 }); CUES.push({ k: "tick", t: +s.t0.toFixed(3) }); } });
+  // نقرات رقمية بدل أصوات الهواء: تقع مع ظهور العنصر نفسه لا قبله (طلب المدير ١٢ ديسمبر)
+  const DIG = { pop: "tap", swish: "tap", whoosh: "soft", thud: "soft", rise: "tap" };
+  CUES.forEach(c => { if (DIG[c.k]) c.k = DIG[c.k]; });
+  CUES.sort((a, b) => a.t - b.t);
+  return { total: TOTAL, cues: CUES, scenes: TL.map(s => ({ id: s.id, t0: s.t0, d: s.d })), W, H };
+}
+// التعليق: الجملة بلا تشكيل، مقاطع ≤ ٧ كلمات (٥ في العمودي)، توقيتها بنسبة طولها داخل مدة الراوي
+function chunks(say) {
+  const max = COL ? 5 : 7, clean = say.replace(/[ً-ْٰ]/g, "").replace(/…/g, "، ").replace(/\s+/g, " ").trim();
+  const words = clean.split(" "), out = []; let cur = [];
+  words.forEach((w, i) => { cur.push(w); const end = /[،.؟:؛]$/.test(w); const left = words.length - 1 - i; if (((end && cur.length >= 3) || cur.length >= max) && (left === 0 || left > 2) || i === words.length - 1) { out.push(cur.join(" ").replace(/[،:؛]$/, "")); cur = []; } });
+  const tot = out.reduce((a, x) => a + x.length, 0); let acc = 0; return out.map(x => { const r = { a: acc / tot, x }; acc += x.length; return r; });
+}
+function seek(t) {
+  t = cl(t, 0, TOTAL - 1e-4); let cur = TL[0];
+  for (const s of TL) if (t >= s.t0) cur = s;
+  TL.forEach(s => s.root.classList.toggle("on", s === cur));
+  const lt = t - cur.t0; cur.def.up(lt, cur.d, cur.$);
+  cur.root.querySelector(".bg").style.transform = `translate(${-(t * 6) % 150}px,${-(t * 3) % 150}px)`;
+  // الانتقال: اللوح يغطي الشاشة لحظة الحد ثم ينكشف (يمين ← يسار)
+  let wv = null; for (const w of WIPES) if (Math.abs(t - w.t) < .42) wv = w;
+  if (wv) { const p = (t - wv.t + .42) / .84, x = lerp(W + 40, -(W + 420), E.io(p)); WIPE.style.display = "block"; WIPE.style.transform = `translateX(${x}px)`;
+    WIPE.querySelector(".w1").style.background = wv.dir ? "var(--g8)" : "var(--au5)"; WIPE.querySelector(".w2").style.background = wv.dir ? "var(--au5)" : "var(--g8)"; }
+  else WIPE.style.display = "none";
+  let txt = "";
+  if (!cur.def.nocap) { const vt = (lt - LEAD()) / cur.vd; if (vt >= 0 && vt <= 1.04) for (const c of cur.chunks) if (vt >= c.a) txt = c.x; }
+  if (CAP.textContent !== txt) CAP.textContent = txt;
+  PROG.style.width = (t / TOTAL * 100) + "%";
+}
+window.PROMO = { build, seek, W, H, get total() { return TOTAL; } };
+
+// المعاينة في المتصفح
+(async () => {
+  if (QS.has("render")) return;
+  document.body.classList.add("preview");
+  const sc = await (await fetch("script.json")).json(); let tm = null; try { tm = await (await fetch("timing.json")).json(); } catch (e) { }
+  build(sc, tm); const fit = () => { const k = Math.min(innerWidth / W, (innerHeight - 40) / H); ST.style.transform = `scale(${k})`; }; fit(); addEventListener("resize", fit);
+  const as = document.getElementById("as"); as.value = ASP; as.onchange = () => { location.search = "?ar=" + as.value; };
+  let t = 0, play = false, last = 0; const sk = document.getElementById("sk"), tmEl = document.getElementById("tm");
+  const loop = now => { if (play) { t += (now - last) / 1000; if (t >= TOTAL) { t = TOTAL; play = false; } } last = now; seek(t); sk.value = t / TOTAL * 1000; tmEl.textContent = t.toFixed(1) + " / " + TOTAL.toFixed(1); requestAnimationFrame(loop); };
+  requestAnimationFrame(n => { last = n; loop(n); });
+  document.getElementById("pl").onclick = () => { play = !play; if (t >= TOTAL) t = 0; };
+  sk.oninput = () => { t = sk.value / 1000 * TOTAL; };
+  addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); play = !play; } });
+})();
+</script>
+</body></html>

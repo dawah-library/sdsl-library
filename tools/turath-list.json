@@ -2001,6 +2001,78 @@
    "authorName": "الطبراني",
    "topic": "t3",
    "batch": "hadith-2026-11-13"
+  },
+  {
+   "id": "qawaidarba",
+   "died": 1206,
+   "author": "IbnCabdWahhab",
+   "book": "QawacidArbaca",
+   "title": "القواعد الأربع",
+   "authorName": "محمد بن عبد الوهاب",
+   "topic": "t1"
+  },
+  {
+   "id": "zadmustaqni",
+   "died": 968,
+   "author": "Hajjawi",
+   "book": "ZadMustaqnic|ZadMustaqni",
+   "title": "زاد المستقنع في اختصار المقنع",
+   "authorName": "الحجاوي",
+   "topic": "t4"
+  },
+  {
+   "id": "nukhbatfikar",
+   "died": 852,
+   "author": "IbnHajar",
+   "book": "NukhbatFikar",
+   "title": "نخبة الفكر في مصطلح أهل الأثر",
+   "authorName": "ابن حجر العسقلاني",
+   "topic": "t13"
+  },
+  {
+   "id": "jazariyya",
+   "died": 833,
+   "author": "IbnJazari",
+   "book": "ManzumaJazariyya",
+   "title": "المقدمة الجزرية (المنظومة الجزرية)",
+   "authorName": "ابن الجزري",
+   "topic": "t12"
+  },
+  {
+   "id": "nahhasirab",
+   "died": 338,
+   "author": "Nahhas",
+   "book": "Quran",
+   "title": "إعراب القرآن",
+   "authorName": "أبو جعفر النحاس",
+   "topic": "t15"
+  },
+  {
+   "id": "tibyanirab",
+   "died": 616,
+   "author": "Ukbari",
+   "book": "Tibyan",
+   "title": "التبيان في إعراب القرآن",
+   "authorName": "أبو البقاء العكبري",
+   "topic": "t15"
+  },
+  {
+   "id": "durmasun",
+   "died": 756,
+   "author": "Halabi",
+   "book": "Durr",
+   "title": "الدر المصون في علوم الكتاب المكنون",
+   "authorName": "السمين الحلبي",
+   "topic": "t15"
+  },
+  {
+   "id": "mushkilirab",
+   "died": 437,
+   "author": "Makki",
+   "book": "Mushkil",
+   "title": "مشكل إعراب القرآن",
+   "authorName": "مكي بن أبي طالب القيسي",
+   "topic": "t15"
   }
  ]
 }

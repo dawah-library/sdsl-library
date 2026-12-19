@@ -10,10 +10,12 @@
 - كل سؤال جديد مسودة (ok=0) حتى تعتمده الإدارة من «الإدارة ← الطلائع ← بنك الأسئلة»؛ ثم تسحب الألعاب منه ما لم يره الطفل.
 - المحرك: tashjir.gemini (مفاتيح خدمات الكتب موزَّعة بـ gkeys.Pool). الحد: TB_MAX مصدرًا في الجولة (الافتراضي ١٢).
 الاستعمال: python3 tools/tala-bank.py [--max N]"""
+import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("tala_bank")  # يدوي فقط
 import datetime, hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE); D = os.path.join(ROOT, "data"); OUT = os.path.join(D, "tala-bank.json")
+import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "tala")  # حصة الأداة من المفاتيح
 import tashjir as T  # noqa: E402
 import time  # noqa: E402
 T0 = time.time(); MIN = float(os.environ.get("TB_MINUTES", "45"))

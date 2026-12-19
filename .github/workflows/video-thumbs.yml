@@ -1,0 +1,35 @@
+name: أغلفة المرئيات المصغّرة
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "كتاب بعينه (فارغ = الكل)"
+        required: false
+        default: ""
+      force:
+        description: "إعادة توليد حتى الموجود (1)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: video-thumbs
+  cancel-in-progress: false
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: الأدوات
+        run: |
+          pip install -q pillow arabic-reshaper python-bidi
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: توليد الأغلفة ورفعها
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THUMBS_ONLY: ${{ github.event.inputs.only }}
+          THUMBS_FORCE: ${{ github.event.inputs.force }}
+        run: |
+          git config --global user.name sdsl-bot && git config --global user.email bot@dawahlibrary.org
+          python3 tools/video-thumbs.py

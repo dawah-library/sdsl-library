@@ -50,6 +50,7 @@ def norm(s):
 
 def shard_of(key):
     t = key.split()
+    if not t: return "__"
     w = t[1] if len(t) > 1 and t[0] in ("ابو", "ابن", "ام", "بنت") else t[0]
     w = w[2:] if w.startswith("ال") and len(w) > 3 else w
     return (w[:2] if len(w) > 1 else w + "_") if w else "__"
@@ -165,6 +166,21 @@ def main():
         for nm, pages in ix.get("a", []):
             k = norm(nm)
             if len(k) >= 3: M[k].append([bid, pages[:12]])
+    # مواضع إضافية من نموذج الكيانات (tools/ner-alam.py): تُضم إلى ما سبق ولا تحل محله، ولا يُقبل إلا اسم له مدخل في الفهرس،
+    # والاسم المفرد لا يُقبل إلا نسبةً معرَّفة (البخاري، الألباني) لا علمًا شائعًا (محمد، أحمد) يكثر فيه الالتباس
+    nadd = 0
+    for f in glob.glob(os.path.join(DATA, "idx-ner", "*.json")):
+        bid = os.path.basename(f)[:-5]
+        if bid.startswith("_"): continue
+        try: ix = json.load(open(f, encoding="utf-8"))
+        except Exception: continue
+        for nm, pages in ix.get("a", []):
+            k = norm(nm)
+            if len(k) < 3 or k not in K or (" " not in k and not k.startswith("ال")): continue
+            old = next((r for r in M[k] if r[0] == bid), None)
+            if old: old[1] = sorted(set(old[1]) | set(pages))[:12]
+            else: M[k].append([bid, pages[:12]]); nadd += 1
+    report.append(f"- مواضع ذكر أضافها نموذج الكيانات: {nadd}")
     # الكتابة مقسمة بالحرف الأول
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, "*.json")): os.remove(f)

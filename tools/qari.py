@@ -10,6 +10,8 @@ MODEL = os.environ.get("QARI_MODEL", "NAMAA-Space/Qari-OCR-0.2.2.1-VL-2B-Instruc
 PROMPT = ("Below is the image of one page of a document, as well as some raw textual content that was previously extracted for it. "
           "Just return the plain text representation of this document as if you were reading it naturally. Do not hallucinate.")
 _M = {}
+CONF = {}  # رقم الصفحة ← مقاييس ثقة القراءة (احتمال الرمز الأول عند كل خطوة)
+LAST = {}
 
 
 def _load():
@@ -43,8 +45,15 @@ def read_image(img):
     text = p.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     ii, vi = process_vision_info(msgs)
     inp = p(text=[text], images=ii, videos=vi, padding=True, return_tensors="pt")
+    probs = []
+    from transformers import LogitsProcessor, LogitsProcessorList
+    class Rec(LogitsProcessor):  # يسجل أعلى احتمال عند كل خطوة دون تغيير القراءة (بحث جشع)
+        def __call__(self, input_ids, scores):
+            probs.append(float(torch.softmax(scores[0].float(), -1).max())); return scores
     with torch.inference_mode():
-        out = m.generate(**inp, max_new_tokens=int(os.environ.get("QARI_MAX_TOKENS", "1500")), do_sample=False, repetition_penalty=1.05)
+        out = m.generate(**inp, max_new_tokens=int(os.environ.get("QARI_MAX_TOKENS", "1500")), do_sample=False, repetition_penalty=1.05, logits_processor=LogitsProcessorList([Rec()]))
+    n = max(1, len(probs))
+    LAST.clear(); LAST.update(mp=round(sum(probs) / n, 4), w5=round(sum(1 for x in probs if x < 0.5) / n, 4), w8=round(sum(1 for x in probs if x < 0.8) / n, 4), n=len(probs), cut=int(len(probs) >= int(os.environ.get("QARI_MAX_TOKENS", "1500"))))
     t = p.batch_decode([o[len(i):] for i, o in zip(inp.input_ids, out)], skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
     t = re.sub(r"</?(?:html|body|div|p)[^>]*>", "", t)
     return re.sub(r"\n{3,}", "\n\n", t).strip()
@@ -61,7 +70,7 @@ def qari_pages(pdf, nums, deadline=None):
             subprocess.run(["pdftoppm", "-r", os.environ.get("QARI_DPI", "150"), "-jpeg", "-f", str(p), "-l", str(p), "-singlefile", pdf, base], check=True)
             t0 = time.time()
             try:
-                out[p] = read_image(base + ".jpg")
+                out[p] = read_image(base + ".jpg"); CONF[p] = dict(LAST)
             except Exception as e:
                 print("  Qari: تعذرت الصفحة %d: %s" % (p, str(e)[:150]), flush=True); continue
             print("  Qari ص%d: %.0f ث، %d حرفًا" % (p, time.time() - t0, len(out[p])), flush=True)

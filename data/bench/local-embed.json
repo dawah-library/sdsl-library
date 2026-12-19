@@ -1,0 +1,71 @@
+{
+ "task": "embed",
+ "machine": {
+  "cpu": 4,
+  "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+  "mem_mb": 15700,
+  "date": "2026-12-12"
+ },
+ "passages": 3000,
+ "queries": 300,
+ "books": 18,
+ "methods": {
+  "bm25": {
+   "recall@10": 0.65,
+   "mrr@10": 0.328,
+   "sec": 1.4
+  },
+  "multilingual-e5-small": {
+   "recall@10": 0.423,
+   "mrr@10": 0.254,
+   "load_s": 3.7,
+   "encode_s": 135.1,
+   "passages_per_s": 22.2,
+   "dim": 384,
+   "peak_rss_mb": 1585
+  },
+  "multilingual-e5-small+binary": {
+   "recall@10": 0.137,
+   "mrr@10": 0.099,
+   "bytes_per_passage": 48
+  },
+  "hybrid(bm25+multilingual-e5-small)": {
+   "recall@10": 0.643,
+   "mrr@10": 0.353
+  },
+  "multilingual-e5-base": {
+   "recall@10": 0.443,
+   "mrr@10": 0.279,
+   "load_s": 6.9,
+   "encode_s": 440.3,
+   "passages_per_s": 6.81,
+   "dim": 768,
+   "peak_rss_mb": 2390
+  },
+  "multilingual-e5-base+binary": {
+   "recall@10": 0.31,
+   "mrr@10": 0.212,
+   "bytes_per_passage": 96
+  },
+  "hybrid(bm25+multilingual-e5-base)": {
+   "recall@10": 0.633,
+   "mrr@10": 0.356
+  },
+  "rerank(bge-reranker-v2-m3) on hybrid multilingual-e5-small": {
+   "before": {
+    "recall@10": 0.667,
+    "mrr@10": 0.319
+   },
+   "after": {
+    "recall@10": 0.7,
+    "mrr@10": 0.431
+   },
+   "queries": 60,
+   "top": 20,
+   "load_s": 12.8,
+   "sec_per_query": 20.19,
+   "peak_rss_mb": 3654
+  }
+ },
+ "note": "الأسئلة عناوين فهارس، والجواب صفحة العنوان أو التي تليها بعد حذف العنوان من نصها؛ BM25 تقريب للفهرس اللفظي لا الفهرس الصرفي نفسه"
+}

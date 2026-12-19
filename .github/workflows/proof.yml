@@ -1,17 +1,22 @@
 name: تدقيق الكتب النصية (اقتراحات تصحيح)
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "معرّفات كتب للتدقيق وحدها (مفصولة بفواصل)، فارغ = الجولة المعتادة"
+        required: false
+        default: ""
   push:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
     paths: ["data/proof/_queue.json"]
   schedule:
-    - cron: "41 8 * * *"    # بعد تجدد حصة Gemini اليومية (منتصف الليل بتوقيت المحيط الهادئ)، بالمفاتيح المحجوزة لخدمات الكتب
+    - cron: "5 8 * * *"    # بعد تجدد حصة Gemini اليومية (منتصف الليل بتوقيت المحيط الهادئ)، بالمفاتيح المحجوزة لخدمات الكتب
     - cron: "29 3 * * *"    # جولة ثانية لما بقي
 permissions:
   contents: write
   id-token: write
 concurrency:
-  group: proof
+  group: gemini-single   # كل مسارات Gemini في مجموعة واحدة: لا يعمل مساران معًا على العدّاد المشترك (63170100)
   cancel-in-progress: false
 jobs:
   proof:
@@ -19,6 +24,8 @@ jobs:
     timeout-minutes: 160
     steps:
       - uses: actions/checkout@v4
+      - name: أحدث حالة عدّاد Gemini قبل أي طلب
+        run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: التدقيق
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -41,14 +48,39 @@ jobs:
           GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
           GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
           GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          TJ_KEY_ROLE: "review"  # دراسة المفاتيح (١٢ ديسمبر ٢٠٢٦): المفاتيح العشرون بتوزيع gkeys بدل المفتاح الأول وحده؛ السقف من ميزانية gbudget
         run: |
-          PROOF_PAGES=400 PROOF_MINUTES=80 python3 tools/proof.py
+          PROOF_ONLY="${{ github.event.inputs.only }}" PROOF_PAGES=400 PROOF_MINUTES=80 python3 tools/proof.py
           # الكتب النصية المربوطة بمصورات طبعاتها: الصفحات التي خالفت صورتها تُقرأ مع الصورة (tools/scan-proof.py)
           sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
-          python3 tools/scan-proof.py || echo "::warning::تعذّر التدقيق على المصورة"
+          SP_ONLY="${{ github.event.inputs.only }}" SP_PAGES=400 python3 tools/scan-proof.py || echo "::warning::تعذّر التدقيق على المصورة"
           # ما لم تراجعه الإدارة خلال ثلاثة أيام من التصحيحات الصغيرة الآمنة يُطبَّق تلقائيًّا بسجل (tools/proof-auto.py)
-          python3 tools/proof-auto.py
+          [ -n "${{ github.event.inputs.only }}" ] || python3 tools/proof-auto.py   # التشغيل المستهدف: اقتراحات فقط بلا تطبيق آلي
           # المصدر الواحد: ما تغيّر نصه يُعاد اشتقاق مخرجاته (الاختصار والتشجير والكراسة والاختبار؛ والصوت في جولته) — tools/derived-sync.py
-          python3 tools/derived-sync.py --changed --apply || echo "::warning::تعذّر فحص المشتقات"
+          [ -n "${{ github.event.inputs.only }}" ] || python3 tools/derived-sync.py --changed --apply || echo "::warning::تعذّر فحص المشتقات"
       - run: |
-          bash tools/git-save.sh "تدقيق الكتب النصية: اقتراحات تصحيح تنتظر الاعتماد" data/proof data/catalog.json data/books vols data/audit data/study-queue.json data/tashjir/_queue.json data/kurrasa/_queue.json
+          bash tools/git-save.sh "تدقيق الكتب النصية: اقتراحات تصحيح تنتظر الاعتماد" data/proof data/catalog.json data/books vols data/audit data/study-queue.json data/tashjir/_queue.json data/kurrasa/_queue.json tools/aigw-state
+      # عدّاد gemguard اليومي المشترك يُحفظ حتى عند فشل الخطوة وإلا بدأ كل تشغيل من الصفر
+      - name: حفظ عدّاد حصة Gemini المشترك
+        if: always()
+        run: bash tools/git-save.sh "عدّاد حصة Gemini المشترك" tools/aigw-state

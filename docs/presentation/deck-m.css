@@ -1,0 +1,67 @@
+/* نسخة الهاتف: صفحات طولية ٩٠٠×١٦٠٠ (٩:١٦)، المحتوى نفسه مكدّسًا عموديًّا بخطوط أكبر */
+@page{size:900px 1600px;margin:0}
+.s{width:900px;height:1600px;padding:64px 56px 120px}
+header{margin-bottom:34px}
+header .kicker{font-size:30px}
+h2{font-size:66px;flex:1 1 100%}
+.go{font-size:22px;margin:10px 0 0;white-space:normal}
+footer{left:56px;right:56px;bottom:40px;font-size:24px}
+.lead{font-size:36px}.body{font-size:36px}
+.feat b{font-size:40px}.feat span{font-size:32px}
+.chip{font-size:30px}
+.card h3{font-size:42px}.card p{font-size:31px}
+.cards.c3,.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nums.c4,.nums.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.num b{font-size:80px}.num span{font-size:30px}
+.split,.show,.mission{display:flex;flex-direction:column;align-items:stretch;gap:44px}
+.split .txt,.stxt{flex:none}
+.devs,.devs.row2{flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:28px;margin-top:0}
+.devs.row2{flex-direction:column;align-items:center;gap:30px}
+.dev{max-width:100%;flex-shrink:1;min-width:0}
+.devs .dev:has(.laptop),.devs .dev:has(.monitor){flex:1 1 auto}
+.show .dev{width:100%!important}
+.cap{font-size:28px}
+.flow span{font-size:30px}
+table.cmp{font-size:26px}.cmp th{font-size:25px}.cmp th,.cmp td{padding:14px 12px}
+.cmp.chk td{font-size:26px;padding:10px 12px}
+.dv{padding-right:40px}.dv h2{font-size:88px}.dn{font-size:46px}
+.quote{font-size:48px}
+.mission .quote{font-size:46px}
+.pill3 b{font-size:42px}
+.ask{flex:none}
+/* الغلاف والختام */
+.cv2{display:flex;flex-direction:column;padding:80px 60px 56px;gap:36px}
+.brand{flex-direction:column;align-items:center;text-align:center;gap:10px}
+.brand img{width:190px;height:190px}
+.cover h1.cname{white-space:normal;font-size:84px;line-height:1.75;text-align:center}
+.cv2 .cvt{text-align:center;align-items:center}
+.cv2 .lead{font-size:38px;max-width:none}
+.cv2 .meta{font-size:30px}.cv2 .hint{font-size:26px}
+.cv2 .cvd{justify-content:center}
+.dband{flex-wrap:wrap;margin-top:auto;gap:18px 28px}
+.dband .k{width:100%;text-align:center;font-size:30px}
+.dband .dl{height:160px}.dband .dn2{height:96px}
+.qr img{width:360px;height:360px}
+.chip{font-size:27px;padding:7px 18px}.chips{gap:10px}
+/* توزيع رأسي: المحتوى في وسط المساحة تحت الترويسة */
+.s:not(.cover):not(.divider)>header+*{margin-top:auto}
+.s:not(.cover):not(.divider)>*:nth-last-child(2){margin-bottom:auto}
+.split,.show{flex:none}
+/* الإصدار الرابع */
+.go{font-size:19px;padding:5px 14px;white-space:nowrap}
+.chips.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips.g3 .chip{font-size:25px;padding:8px 6px}
+.chips.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feat{gap:20px}
+.trio{grid-template-columns:minmax(0,1fr);gap:14px}
+.tcol ul{display:flex;flex-wrap:wrap;gap:8px 30px}
+.chips.g4 .chip{font-size:28px;padding:10px 12px}
+.trio{gap:12px}
+.tcol{padding:16px 16px 18px;border-radius:20px}
+.tcol h3{font-size:36px}
+.tcol li{font-size:26px;padding-right:18px}
+.tcol li::before{top:13px;width:9px;height:9px}
+.edge .card h3{font-size:38px}.edge .card p{font-size:29px}
+.chips.g4 .chip{padding:8px 10px}
+.split:has(.trio) .dev{width:200px!important}
+.go span{display:none}.go{font-size:21px}

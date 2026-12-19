@@ -13,44 +13,65 @@ const SX = (() => {
     const D = await docs(); if (!D) return null;
     const ts = SS.terms(q); if (!ts.length) return [];
     const ok = id => { const b = B(id); return b && !b.hidden && !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (!o.bookId || b.id === o.bookId) && (!o.authorId || b.authorId === o.authorId) && (!o.type || (o.type === "article") === isArt(b)); };
-    const N = D.n || 1, score = new Map();
+    const N = D.n || 1, score = new Map(); let idfAll = 0;
     await Promise.all(ts.map(async (t, j) => {
-      const e = (await shard(t)) || (P3.test(t) ? await shard(t.replace(P3, "")) : null); if (!e) return;
-      const idf = Math.log(1 + (N + 1) / (e[0] + .5));
-      e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set() }; v.s += idf * (1 + Math.log(+f || 1)); v.m.add(j); score.set(key, v); });
+      let e = await shard(t); if (!e || !e[1]) e = P3.test(t) ? await shard(t.replace(P3, "")) : null; if (!e || !e[1]) return;  // الكلمة الشائعة جدًّا لها قائمة كاملة فقط (للبحث الشامل) فلا تدخل ترتيب المساعد
+      const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
+      e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set(), i: 0 }; v.s += idf * (1 + Math.log(+f || 1)); if (!v.m.has(j)) v.i += idf; v.m.add(j); score.set(key, v); });
     }));
-    // الصفحات التي تجمع كلمات السؤال كلها مقدَّمة بقوة؛ ثم تُرتَّب الكتب بمجموع أعلى ثلاث صفحات فيها
-    let cand = [...score].map(([k, v]) => [k, v.s * Math.pow(v.m.size / ts.length, 2), v.m.size]).filter(([k]) => ok(k.split(":")[0]));
-    const full = cand.filter(c => c[2] === ts.length); if (ts.length > 1 && full.length >= 4) cand = full;
+    // الصفحات التي تجمع كلمات السؤال كلها مقدَّمة بقوة؛ والتغطية موزونة بندرة الكلمة (idf) فمطابقة الكلمة النادرة أثقل من الشائعة (تحسين الاستعلام القصير، ٣٠ نوفمبر)
+    let cand = [...score].map(([k, v]) => [k, v.s * Math.pow(idfAll ? v.i / idfAll : 0, 2), idfAll ? v.i / idfAll : 0]).filter(([k]) => ok(k.split(":")[0]));
+    const full = cand.filter(c => c[2] >= 0.999); if (ts.length > 1 && full.length >= 4) cand = full;
     const byBook = new Map(); cand.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const id = k.split(":")[0], l = byBook.get(id) || []; if (l.length < 3) l.push(v); byBook.set(id, l); });
-    const books = [...byBook].map(([id, l]) => [id, l.reduce((a, b) => a + b, 0) + l[0]]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : 8).map(x => x[0]);
+    const tfrac = id => { const bk = B(id); if (!bk) return 0; const tn = SS.norm((bk.setTitle || bk.title || "") + " " + (bk.title || "")); return ts.filter(t => tn.includes(t)).length / ts.length; };  // الكتاب الذي يحمل عنوانُه كلمات السؤال أولى من كتاب مرّ بها في متنه
+    const books = [...byBook].map(([id, l]) => [id, (l.reduce((a, b) => a + b, 0) + l[0]) * (1 + 2 * tfrac(id))]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : 8).map(x => x[0]);
+    // كتاب أو مقال عنوانه يجمع كلمات السؤال (كلها أو كلها إلا واحدة) يدخل المرشحين ولو لم تبلغه صفحاته درجة الفهرس: «معنى الولاء والبراء» تجد مقالات الولاء والبراء لا كتب الميراث
+    const tmatch = ts.length >= 2 && !o.bookId ? lib.books.filter(bk => bk && !bk.hidden && !bk.demo && ok(bk.id) && !books.includes(bk.id)).map(bk => { const tn = SS.norm(bk.setTitle || bk.title || ""); return [bk.id, ts.filter(t => tn.includes(t)).length]; }).filter(x => x[1] >= Math.max(2, ts.length - 1)).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]) : [];
+    tmatch.reverse().forEach(id => books.unshift(id));
     // السرعة: الصفحات المرشحة وحدها تُجلب بطلبات نطاق (Range) وتُخزَّن على الجهاز، بدل تحميل الكتب كاملة؛ وعند التعذر يُحمَّل الكتاب كما كان
     const want = new Map(); cand.forEach(([k]) => { const [id, p] = k.split(":"); if (!books.includes(id)) return; const L = want.get(id) || []; if (L.length < 6) L.push(+p); want.set(id, L); });
-    const loaded = (await Promise.all(books.map(id => pagesOf(id, want.get(id) || []).catch(() => loadBook(id).catch(() => null))))).filter(Boolean);
+    const loaded = (await Promise.all(books.map(id => (tmatch.includes(id) && !(want.get(id) || []).length ? loadBook(id) : pagesOf(id, want.get(id) || [])).catch(() => loadBook(id).catch(() => null))))).filter(Boolean);
     return SS.search({ books: loaded, authors: lib.authors, topics: lib.topics }, q, { col: o.col, bookId: o.bookId, k: o.k || 8, includeDemo: false });
   }
   /* مخزن الصفحات: مواضع كل صفحة بالبايت (data/sx/o، يُبنى مع الفهرس) ← طلب نطاق للصفحة وحدها ← تخزين دائم في المتصفح (Cache Storage)
      فلا يُعاد جلبها؛ ويُبنى منها «كتاب مصغر» بالصفحات المطلوبة وحدها للترتيب والمقتطفات والإحالة. */
-  const OF = new Map(), PG = new Map(); let PC = null;
+  const OF = new Map(), PG = new Map(), WH = new Map(); let PC = null;
   const pcache = async () => { if (PC !== null) return PC; try { PC = await caches.open("sdsl-pages-v1"); } catch (e) { PC = false; } return PC; };
   async function offsets(id) { const D = await docs(); if (!D || !D.osh) return null; const k = Object.keys(D.k).find(x => D.k[x] === id) || null; if (!k) return null; const n = crc(k) % D.osh;
     if (!OF.has(n)) OF.set(n, fetch("data/sx/o/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({}))); const o = (await OF.get(n))[k]; if (!o) return null;
-    if (!Array.isArray(o)) return { z: o.z, s: o.s, l: o.l }; const l = o.slice(2), st = [o[1]]; for (let i = 0; i < l.length - 1; i++) st.push(st[i] + l[i] + 1); return { z: o[0], s: st, l }; }
+    if (!Array.isArray(o)) return { z: o.z, s: o.s, l: o.l, e: o.e }; const l = o.slice(2), st = [o[1]]; for (let i = 0; i < l.length - 1; i++) st.push(st[i] + l[i] + 1); return { z: o[0], s: st, l }; }
   const srcOf = b => b.vf ? "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/vols/" + encodeURIComponent(b.id) + ".json" : "data/books/" + encodeURIComponent(b.id) + ".json" + (b.size ? "?v=" + b.size : "");
   async function onePage(b, O, p) {
     const key = b.id + ":" + p; if (PG.has(key)) return PG.get(key);
     const pr = (async () => { const url = srcOf(b), ck = new Request(location.origin + "/__pg/" + encodeURIComponent(key) + "?z=" + O.z), C = await pcache();
       if (C) { const hit = await C.match(ck).catch(() => null); if (hit) return hit.text(); }
       const s = O.s[p - 1], l = O.l[p - 1]; if (s == null) throw new Error("no page");
-      const r = await fetch(url, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } }); if (r.status !== 206) throw new Error("no range");
+      const r = await fetch(url, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } });
+      if (r.status === 200) { if (!WH.has(url)) WH.set(url, r.json().then(j => (j && j.pages) || [])); const all = await WH.get(url); if (typeof all[p - 1] !== "string") throw new Error("bad"); return all[p - 1]; }  // Cloudflare يتجاهل النطاق على ملفات JSON فيرسل الملف كله: يُستعمل كما هو ولا يُعاد تحميله لكل صفحة
+      if (r.status !== 206) throw new Error("no range");
       const tot = +String(r.headers.get("content-range") || "").split("/")[1]; if (tot && tot !== O.z) throw new Error("stale");  // تغيّر الملف بعد بناء الفهرس
       const raw = await r.text(); const t = JSON.parse(raw); if (typeof t !== "string") throw new Error("bad");
       if (C) C.put(ck, new Response(t, { headers: { "content-type": "text/plain; charset=utf-8" } })).then(() => Math.random() < 0.05 && C.keys().then(ks => ks.slice(0, Math.max(0, ks.length - 3000)).forEach(k => C.delete(k)))).catch(() => { }); return t; })();
     PG.set(key, pr); pr.catch(() => PG.delete(key)); return pr;
   }
+  /* المقالات والفتاوى: نصها داخل تجميعة شهرية (data/articles/<f>.json)، فيُجلب المقال المرشح وحده بطلب نطاق على مواضعه من الفهرس
+     (كانت التجميعة كلها تُحمَّل لأجل مقال واحد: undated.json يبلغ 9.5MB) ثم يُخزَّن على الجهاز. وعند التعذر يُحمَّل كما كان. */
+  async function artPages(b, O) {
+    const key = "a:" + b.id; if (PG.has(key)) return PG.get(key);
+    const pr = (async () => { const ck = new Request(location.origin + "/__pg/" + encodeURIComponent(key) + "?z=" + O.z), C = await pcache();
+      if (C) { const hit = await C.match(ck).catch(() => null); if (hit) return JSON.parse(await hit.text()); }
+      const [s, l] = O.e, au = "data/articles/" + encodeURIComponent(b.f) + ".json?v=" + O.z, r = await fetch(au, { headers: { Range: "bytes=" + s + "-" + (s + l - 1) } });
+      if (r.status === 200) { if (!WH.has(au)) WH.set(au, r.json()); const g = await WH.get(au), e = g && g[b.id]; if (!e || !Array.isArray(e.pages)) throw new Error("bad"); return e.pages; }  // التجميعة كلها وصلت (لا نطاق): يُؤخذ منها المقال، وتُحفظ لبقية مقالاتها
+      if (r.status !== 206) throw new Error("no range");
+      const tot = +String(r.headers.get("content-range") || "").split("/")[1]; if (tot && tot !== O.z) throw new Error("stale");
+      const t = JSON.parse(await r.text()), pages = t && t.pages; if (!Array.isArray(pages)) throw new Error("bad");
+      if (C) C.put(ck, new Response(JSON.stringify(pages), { headers: { "content-type": "text/plain; charset=utf-8" } })).catch(() => { }); return pages; })();
+    PG.set(key, pr); pr.catch(() => PG.delete(key)); return pr;
+  }
   async function pagesOf(id, ps) {
     const b = B(id); if (!b) return null; if (b.pages) return b;  // الكتاب محمَّل أصلًا
-    const O = await offsets(id); if (!O || !ps.length) throw new Error("no offsets");
+    const O = await offsets(id); if (O && O.e && b.f) { const pg = await artPages(b, O); return Object.assign(Object.create(b), { pages: pg, toc: [] }); }
+    if (!O || !ps.length) throw new Error("no offsets");
     const pages = new Array(O.l.length).fill(""), txt = await Promise.all(ps.map(p => onePage(b, O, p))); ps.forEach((p, i) => { pages[p - 1] = txt[i]; });
     return Object.assign(Object.create(b), { pages, toc: [] });  // كتاب مصغر: بياناته من الفهرس، ونصوصه الصفحات المطلوبة وحدها
   }
@@ -122,7 +143,7 @@ const SX = (() => {
     const top = [...sc.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.min(8, +input.k || 6)).map(x => x[0]);
     if (!top.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
     const per = M.per || 500, out = [];
-    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c) continue;
+    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
       const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null;
       out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k, topic: c.t }); }
     return { cards: out, note: "خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
@@ -137,20 +158,73 @@ const SX = (() => {
     if (name === "get_page" || name === "book_outline") { const id = name === "get_page" ? String(input.ref || "").split(":")[0] : String(input.book_id || ""); if (B(id)) await loadBook(id).catch(() => {}); }
     return SS.runTool(lib, name, input, scope);
   }
-  return { search, runTool, docs, recall, brain: bj };
+  /* البحث اللحظي الشامل (٧ ديسمبر ٢٠٢٦): كل مواضع الكلمات في المكتبة كلها دفعة واحدة من الفهرس الكامل (tools/build-sx.py):
+     قاموس data/sx/d (الكلمة، وجذعها s:، وجذرها r:) ← قائمة مواضعها كلها في data/sx/f<n>.bin بطلب نطاق واحد؛ فالعدد النهائي وآخر نتيجة
+     يظهران مع أولها، بلا تحميل نص أي كتاب. وجزء الكلمة من قائمة الكلمات data/sx/v<n>.txt. والمقتطفات تُجلب للنتائج الظاهرة وحدها (pagesOf). */
+  const FB = new Map(), DD = new Map(); let CI = null, VOC = null;
+  const ci = () => { if (!CI) { CI = new Map(); (DOCS.c || []).forEach((k, i) => CI.set(k, i)); } return CI; };
+  async function dict(k) { const n = crc(k) % DOCS.fx.d; if (!DD.has(n)) { const p = fetch("data/sx/d/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({})); DD.set(n, p); } return (await DD.get(n))[k] || null; }
+  function vdec(u8) { const C = [], F = []; let v = 0, m = 1, last = 0; for (let i = 0; i < u8.length; i++) { const b = u8[i]; v += (b & 127) * m; if (b & 128) { m *= 128; continue; } const t = v % 4; last += (v - t) / 4; C.push(last); F.push(t + 1); v = 0; m = 1; } return { c: C, f: F }; }
+  function fullList(e) { const [, n, at, len] = e, k = n + ":" + at;
+    if (!FB.has(k)) { const p = fetch("data/sx/f" + n + ".bin", { headers: { Range: "bytes=" + at + "-" + (at + len - 1) } }).then(async r => { if (!r.ok) throw new Error("full " + r.status); const b = new Uint8Array(await r.arrayBuffer()); return vdec(r.status === 206 ? b : b.subarray(at, at + len)); }); FB.set(k, p); p.catch(() => FB.delete(k)); }
+    return FB.get(k); }
+  async function vocab() { if (VOC) return VOC; VOC = (async () => { const t = await Promise.all([...Array(DOCS.fx.v || 0)].map((_, i) => fetch("data/sx/v" + i + ".txt").then(r => r.ok ? r.text() : ""))); return "\n" + t.join("\n") + "\n"; })(); VOC.catch(() => { VOC = null; }); return VOC; }
+  const union = Ls => { if (Ls.length === 1) return Ls[0]; const m = new Map(); Ls.forEach(L => L.c.forEach((c, i) => m.set(c, (m.get(c) || 0) + L.f[i]))); const c = [...m.keys()].sort((a, b) => a - b); return { c, f: c.map(x => Math.min(4, m.get(x))) }; };
+  const PMAX = 120;  // أقصى عدد صيغ لجزء الكلمة (الأشيع أولًا)
+  async function all(q, o = {}) {
+    const D = await docs(); if (!D || !D.fx || !D.c) return null;  // فهرس قديم بلا القاموس الكامل: يرجع المتصفح إلى المسار السابق
+    const mo = o.mo || "", raw = [...new Set(SS.norm(q).replace(/[^ء-ي0-9a-z\s]/g, " ").split(/\s+/).filter(w => w.length >= 2))];
+    let ts = mo === "part" ? raw : SS.terms(q);
+    if (!ts.length && mo !== "part") ts = [...new Set(raw.map(w => { const v = w.replace(/^(و|ف)(?=ال)/, "").replace(/^(وال|فال|بال|كال|لل|ال)(?=..)/, ""); return v.length < 2 ? w : v; }))];  // كلمات السؤال كلها من الشائعة (مثل «كتب»): يُبحث عنها كما هي
+    if (!ts.length) return { total: 0, hits: [], terms: [], forms: [] };
+    const N = D.n || 1, AM = typeof ARMORPH !== "undefined" ? ARMORPH : null, notes = [];
+    const lists = await Promise.all(ts.map(async t => {
+      let es = [], u = t;
+      if (mo === "stem" || mo === "root") { if (!AM) return null; const k = (mo === "root" ? "r:" + AM.root(t) : "s:" + AM.stem(t)); let e = await dict(k); if (!e && P3.test(t)) e = await dict(mo === "root" ? "r:" + AM.root(t.replace(P3, "")) : "s:" + AM.stem(t.replace(P3, ""))); if (e) es = [e]; u = k.slice(2); }
+      else if (mo === "part") { const V = await vocab(), fs = []; let i = 0, tot = 0; while ((i = V.indexOf(t, i)) >= 0) { const a = V.lastIndexOf("\n", i) + 1, z = V.indexOf("\n", i), [w, df] = V.slice(a, z).split("\t"); fs.push([w, +df]); tot += +df; i = z; }
+        const top = fs.slice(0, PMAX); if (fs.length > PMAX) notes.push(`«${t}»: أشيع ${PMAX} صيغة من ${fs.length} (تغطي ${Math.round(top.reduce((x, y) => x + y[1], 0) / tot * 100)}٪ من المواضع)`);
+        es = (await Promise.all(top.map(x => dict(x[0])))).filter(Boolean); u = t; o.forms && o.forms.push(...top.map(x => x[0])); }
+      else { let e = await dict(t); if (!e && P3.test(t)) { u = t.replace(P3, ""); e = await dict(u); } if (e) es = [e]; }
+      if (!es.length) return { t: u, n: 0, idf: 0, c: [], f: [] };
+      const L = union(await Promise.all(es.map(fullList))), n = L.c.length; return { t: u, n, idf: Math.log(1 + (N + 1) / (n + .5)), c: L.c, f: L.f };
+    }));
+    if (lists.some(L => L === null)) return null;
+    const any = o.mode === "any"; let S;
+    if (any) { S = new Map(); lists.forEach(L => L.c.forEach((c, i) => S.set(c, (S.get(c) || 0) + L.idf * (1 + Math.log(L.f[i]))))); }
+    else { if (lists.some(L => !L.c.length)) return { total: 0, hits: [], terms: lists.map(L => L.t), notes };
+      const ord = lists.slice().sort((a, b) => a.c.length - b.c.length); let cur = ord[0].c.map((c, i) => [c, ord[0].idf * (1 + Math.log(ord[0].f[i]))]);
+      for (const L of ord.slice(1)) { const nx = []; let j = 0; for (const x of cur) { while (j < L.c.length && L.c[j] < x[0]) j++; if (j < L.c.length && L.c[j] === x[0]) { x[1] += L.idf * (1 + Math.log(L.f[j])); nx.push(x); } } cur = nx; if (!cur.length) break; }
+      S = new Map(cur); }
+    const hits = []; S.forEach((s, c) => { const d = Math.floor(c / 1048576), id = D.k[D.c[d]]; if (id) hits.push({ id, p: (c % 1048576) + 1, s, c }); });
+    return { total: hits.length, hits, terms: lists.map(L => L.t), notes };
+  }
+  return { search, all, pagesOf, runTool, docs, recall, brain: bj };
 })();
 
 /* الحلقة: سؤال ← Gemini (عبر الخادم) ← أدوات في المتصفح ← Gemini … حتى الإجابة */
+// التحقق من النقول: كل نص بين «» (من ١٥ حرفًا) يجب أن يوجد حرفيًّا (بعد توحيد الرسم) في نتائج الأدوات؛ وما لم يوجد يُنبَّه عليه
+const _qn = t => SS.norm(String(t || "")).replace(/[^ء-ي0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+function quoteCheck(ans, pool) {
+  if (!pool || !ans) return ""; const P = " " + _qn(pool) + " ", bad = [];
+  (String(ans).match(/«[^»]{15,}»/g) || []).forEach(q => { const n = _qn(q.slice(1, -1)); if (n.length >= 12 && !P.includes(n)) bad.push(q.slice(1, 60).trim() + (q.length > 61 ? "…" : "")); });
+  return bad.length ? "\n\n> تنبيه توثيق: لم تُطابَق حرفيًّا في النصوص المسترجعة " + (bad.length === 1 ? "العبارة" : "العبارات") + ": " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ". تحقق منها في الكتاب قبل الاعتماد عليها." : "";
+}
 AI.viaServer = async function (o) {
-  const scope = { col: o.col, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
+  let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const XO = typeof ASKX !== "undefined" ? ASKX.take() : { att: [], body: {} };  // مرفقات السؤال الأخير وخيارات النموذج والمصادر والأسلوب
+  XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL;  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
   if (XO.att.length) contents[contents.length - 1].parts = XO.att.map(a => ({ inlineData: { mimeType: a.mime, data: a.data } })).concat(contents[contents.length - 1].parts);
   const label = (n, a) => n === "recall_knowledge" ? "يراجع ذاكرته العلمية عن: «" + (a.query || "") + "»" : n === "quran_ayah" ? "يراجع نص الآية في المصحف" : n === "find_ayah" ? "يحدد موضع الآية في المصحف" : n === "hadith_lookup" ? "يبحث عن الحديث في كتب السنة" : n === "word_meaning" ? "يراجع معنى «" + (a.word || "") + "» في المعاجم" : n === "person_bio" ? "يراجع ترجمة «" + (a.name || "") + "»" : n === "search_library" ? "يبحث في المكتبة عن: «" + (a.query || "") + "»" : n === "get_page" ? "يقرأ " + (a.ref || "") : n === "book_outline" ? "يطالع فهرس الكتاب" : "يراجع قائمة " + (n === "list_authors" ? "المؤلفين" : "الكتب");
-  let acc = "";
+  let acc = "", retries = 0, POOL = "", gotSrc = false, meta = null;
+  const KNOW = ["ask", "research", "compare", "gather", "summarize", "plan", "quiz"];
+  const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
+  const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)); } catch (e) { return null; } })();
+  if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
+  const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
-    try { r = await fetch(CFG.askEndpoint, { method: "POST", signal: o.signal, headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents, mode: o.mode, col: o.col, bookId: o.bookId, round, last: round === maxR - 1 }, XO.body)) }); }
+    try { r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal, headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents, mode: o.mode, col: XCOL, bookId: o.bookId, round, last: round === maxR - 1 }, XO.body)) }); }
     catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } throw { code: "offline", message: "تعذر الوصول إلى خادم المساعد. تأكد من الاتصال بالإنترنت." }; }
     if (!r.ok || !/ndjson/.test(r.headers.get("content-type") || "")) { let j = {}; try { j = await r.json(); } catch (e) { }
       if (j.code === "no_key") throw { code: "nokey" };
@@ -158,26 +232,31 @@ AI.viaServer = async function (o) {
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", calls = null, parts = null, err = null; acc = "";
     try { for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let nl;
       while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line) continue; let ev; try { ev = JSON.parse(line); } catch (e) { continue; }
-        if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v);
+        if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v); else if (ev.t === "expert") { meta = Object.assign(meta || {}, { expert: { id: ev.id, name: ev.name } }); o.onStatus(ev.name + " — " + (ev.title || "") + " يتولى الجواب…"); } else if (ev.t === "done" && (ev.engine || ev.model)) meta = Object.assign(meta || {}, { engine: ev.engine || "", model: ev.model || "" }); else if (ev.t === "meta") meta = Object.assign(meta || {}, { ms: ev.ms || 0 });
         else if (ev.t === "error") { err = ev; } } } }
-    catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } if (acc) throw { text: acc }; throw { code: "offline", message: "انقطع الاتصال أثناء الإجابة." }; }
+    catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } if (acc) throw { text: acc };
+      if (retries < 2) { retries++; o.onStatus("انقطع الاتصال، يعيد المحاولة تلقائيًا (" + toAr(retries) + ")…"); round--; continue; }
+      throw { code: "offline", message: "انقطع الاتصال أثناء الإجابة بعد محاولتين. جرّب سؤالًا أضيق أو أعد المحاولة." }; }
     if (err) { if (acc) throw { text: acc }; throw { code: err.code === "quota" ? "quota" : "fallback", reason: err.v + (err.detail ? " (" + err.detail + ")" : "") }; }
-    if (!calls || !calls.length) { o.searches = used; return acc; }
+    if (!calls || !calls.length) { o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL); }
     if (acc.trim()) o.onStatus(acc.trim().split("\n").pop().slice(0, 140));
     o.onText("");
     contents.push({ role: "model", parts });
     const resp = [];
-    for (const c of calls) {
-      o.onStatus(label(c.name, c.args || {}));
+    const runs = await Promise.all(calls.map(async c => {
       let result; try { result = await SX.runTool(c.name, c.args || {}, scope); } catch (e) { result = { error: e.message }; }
+      return { c, result };
+    }));
+    for (let i = 0; i < runs.length; i++) {
+      let { c, result } = runs[i]; o.onStatus(label(c.name, c.args || {}));
       if (c.name === "search_library") used.push(String((c.args || {}).query || ""));
-      let txt = JSON.stringify(result); if (txt.length > 24000) result = { truncated: txt.slice(0, 24000) };
+      let txt = JSON.stringify(result); if (!result.error && txt.length > 60) gotSrc = true; POOL += " " + txt; if (txt.length > 24000) result = { truncated: txt.slice(0, 24000) };
       resp.push({ functionResponse: Object.assign({ name: c.name, response: { result } }, c.id ? { id: c.id } : {}) });
     }
     contents.push({ role: "user", parts: resp });
     o.onStatus("يحلل ما وجده (" + toAr(used.length) + " بحثًا حتى الآن)…");
   }
-  o.searches = used; return acc || "تعذر إكمال الإجابة، جرّب سؤالًا أضيق.";
+  o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) || "تعذر إكمال الإجابة، جرّب سؤالًا أضيق.";
 };
 /* البحث المحلي الاحتياطي (عند نفاد حصة الذكاء الاصطناعي): من الفهرس بدل تحميل المكتبة كلها */
 AI.ensure = async function (o) { const ids = new Set(); if (o.bookId) ids.add(o.bookId); const last = (o.turns || []).slice(-1)[0]; if (last) { const r = await SX.search(last.content, { col: o.col, bookId: o.bookId, k: 10 }).catch(() => null); if (r) r.forEach(h => ids.add(h.ref.split(":")[0])); else { const need = lib.books.filter(b => !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (o.bookId ? b.id === o.bookId : !b.big)); return loadMany(need, (i, n) => o.onStatus(`يحمّل نصوص المكتبة للبحث (${toAr(i)} من ${toAr(n)})`)); } } await Promise.all([...ids].map(id => loadBook(id).catch(() => {}))); };
@@ -187,11 +266,15 @@ AI.ensure = async function (o) { const ids = new Set(); if (o.bookId) ids.add(o.
    ولوحة «إعدادات المساعد» للمدير (data/ask-config.json): الخدمات المتاحة لكل فئة، والنماذج، والمواقع المأذونة، وحدود الاستخدام. */
 const ASKX = (() => {
   let ATT = [], CFG_ = null; const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("askx_" + k) || "null"); localStorage.setItem("askx_" + k, JSON.stringify(v)); } catch (e) { return null; } };
-  const O = () => Object.assign({ engine: "auto", basis: "mix", form: "generated", sites: "", urls: "" }, ls("o") || {});
+  // القسم الذي فُتح منه المساعد (يرجّح خبيره): ?s=<قسم> في رابط المساعد، أو الصفحة السابقة
+  const ASKSEC = () => { try { const m = /[?&]s=([a-z-]+)/.exec(location.hash) || /^#\/([a-z-]+)/.exec(document.referrer.split(location.host)[1] || ""); return m ? m[1] : ""; } catch (e) { return ""; } };
+  let XR_ = null; const xreg = async () => { if (XR_) return XR_; try { const r = await fetch("data/experts.json"); if (r.ok) XR_ = await r.json(); } catch (e) { } return XR_ || { experts: [] }; };
+  const O = () => Object.assign({ expert: "auto", engine: "auto", basis: "mix", form: "generated", sites: "", urls: "", src: "auto" }, ls("o") || {});
   const cfg = async () => { if (CFG_) return CFG_; for (const u of [RAWGH + "data/ask-config.json?t=" + Math.floor(Date.now() / 120e3), "data/ask-config.json"]) { try { const r = await fetch(u); if (r.ok) return (CFG_ = await r.json()); } catch (e) { } } return (CFG_ = { features: {} }); };
   const perms = () => (typeof Cloud !== "undefined" && Cloud.perms) || [];
   const may = (c, f, p) => { const v = (c.features || {})[f] || "perm"; if (v === "off") return false; if (isAdmin()) return true; if (v === "all") return !!Auth.user; if (v === "staff") return false; return perms().includes(p); };
-  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form } }; const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
+  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form }, expert: (isAdmin() && o.expert) || "auto", sec: ASKSEC() }; /* العضو: الخبير يُختار تلقائيًّا دائمًا (قرار المدير ١٩ ديسمبر) */ if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
+    const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
     if (sites.length || urls.length) body.web = { sites, urls }; const att = ATT; ATT = []; paint(); return { att, body }; }
   const paint = () => { const b = document.getElementById("axatt"); if (b) b.innerHTML = ATT.map((a, i) => `<span class="axchip">${/^image/.test(a.mime) ? `<img src="data:${a.mime};base64,${a.data}" alt="">` : "📄"} ${esc(a.name)} <button type="button" data-act="axrm" data-i="${i}" aria-label="إزالة">×</button></span>`).join(""); };
   const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
@@ -210,26 +293,28 @@ const ASKX = (() => {
   }
   // شريط الأدوات تحت خانة السؤال
   async function arm(form) {
-    if (form.dataset.ax) return; form.dataset.ax = 1; const c = await cfg(), o = O(), so = (v, l, s) => `<option value="${v}"${s === v ? " selected" : ""}>${l}</option>`;
+    if (form.dataset.ax) return; form.dataset.ax = 1; const c = await cfg(), XR = await xreg(), o = O(), so = (v, l, s) => `<option value="${v}"${s === v ? " selected" : ""}>${l}</option>`;
     const vis = may(c, "vision", "ask_vision"), web = may(c, "web", "ask_web"), mdl = may(c, "models", "ask_models"), E = c.engines || {};
     form.insertAdjacentHTML("beforeend", `<div id="axatt" class="axatt"></div><div class="axbar">
       ${vis ? `<label class="btn s" title="إرفاق صورة أو ملف PDF أو نص أو صوت">📎 إرفاق<input type="file" id="axf" multiple accept="image/*,application/pdf,text/plain,.md,audio/*" hidden></label>` : `<label class="btn s" title="إرفاق ملف صوتي يُفرَّغ إلى نص">🎙 ملف صوتي<input type="file" id="axf" accept="audio/*" hidden></label>`}
       <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
+        ${isAdmin() ? `<label>الخبير <a href="#/experts" class="mut" style="font-size:.85em">(سجل الخبراء)</a></label><select data-o="expert">${so("auto", "تلقائي (يُختار بحسب السؤال)", o.expert)}${(XR.experts || []).map(x => so(x.id, x.name + " — " + x.title, o.expert)).join("")}${so("off", "بلا خبير (المساعد العام)", o.expert)}</select>` : ""}
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
+        <label>مصادر الإجابة</label><select data-o="src">${so("auto", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}${so("all", "كل المكتبة بلا تقديم", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
         <label>الصياغة</label><select data-o="form">${so("generated", "مولّدة بأسلوب علمي", o.form)}${so("composed", "مركّبة من النقول منسّقة", o.form)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
-      </div></details>${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
+      </div></details>${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
     form.addEventListener("change", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } if (e.target.id === "axf") { addFiles([...e.target.files]); e.target.value = ""; } });
     form.addEventListener("input", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } });
     const ta = form.querySelector("[name=m]"); if (ta && vis) { ta.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); addFiles(f); } });
       form.addEventListener("dragover", e => e.preventDefault()); form.addEventListener("drop", e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); }); }
   }
   // قراءة الإجابة وتصديرها
-  function speak(t, btn) { if (!window.speechSynthesis) return toast("القراءة الصوتية غير مدعومة في هذا المتصفح");
+  function speak(t, btn, after) { if (!window.speechSynthesis) return toast("القراءة الصوتية غير مدعومة في هذا المتصفح");
     if (speechSynthesis.speaking) { speechSynthesis.cancel(); btn.textContent = "🔊 استمع"; return; }
     const parts = plainT(t).match(/[^.!؟\n]{1,220}[.!؟\n]?/g) || []; const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
-    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "ar-SA"; if (v) u.voice = v; u.rate = .95; if (i === parts.length - 1) u.onend = () => btn.textContent = "🔊 استمع"; speechSynthesis.speak(u); }); btn.textContent = "⏹ إيقاف"; }
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "ar-SA"; if (v) u.voice = v; u.rate = .95; if (i === parts.length - 1) u.onend = () => { btn.textContent = "🔊 استمع"; after && after(); }; speechSynthesis.speak(u); }); btn.textContent = "⏹ إيقاف"; if (!parts.length && after) after(); }
   const plainT = t => String(t).replace(/\[\[([^\]\s]+?):(\d+)\]\]/g, (x, id, p) => { const b = B(id); return b ? "(" + b.title + "، ص " + p + ")" : ""; }).replace(/[#*|`]/g, "").replace(/\n{3,}/g, "\n\n");
   function exportAns(t, kind) { const txt = plainT(t), name = "إجابة-المساعد-" + (MKT ? MKT.day() : "") ;
     if (kind === "md") return dl(name + ".md", t.replace(/\[\[([^\]\s]+?):(\d+)\]\]/g, (x, id, p) => { const b = B(id); return b ? `([${b.title}، ص ${p}](${location.origin}/#/book/${id}/${p}))` : ""; }), "text/markdown");
@@ -238,15 +323,30 @@ const ASKX = (() => {
     navigator.clipboard.writeText(txt).then(() => toast("نُسخ النص"));
   }
   // يُضاف إلى شريط كل إجابة: استمع، وتصدير Word وMarkdown
-  new MutationObserver(() => { document.querySelectorAll(".msg.a .mact:not([data-ax])").forEach(bar => { bar.dataset.ax = 1; const m = bar.closest(".msg"), idx = [...document.querySelectorAll("#msgs .msg")].indexOf(m), msg = (typeof CONV !== "undefined" && CONV && CONV.messages[idx]) || null, t = msg ? msg.content : m.innerText;
-      bar.insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button><button class="btn s" data-act="axdoc">⬇ Word</button><button class="btn s" data-act="axmd">⬇ Markdown</button>`); bar._t = t; });
+  new MutationObserver(() => { document.querySelectorAll(".msg.a .mact:not([data-ax])").forEach(bar => { bar.dataset.ax = 1; const m = bar.closest(".msg"), idx = [...document.querySelectorAll("#msgs .msg")].indexOf(m), msg = (typeof CONV !== "undefined" && CONV && CONV.messages[idx]) || null, t = msg ? msg.content : (() => { const k = m.cloneNode(true); k.querySelectorAll(".mact,.xpb,button").forEach(x => x.remove()); return k.innerText; })();
+      if (TALK) talkAns(bar); bar.insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button><button class="btn s" data-act="axdoc">⬇ Word</button><button class="btn s" data-act="axmd">⬇ Markdown</button>`); bar._t = t; });
     document.querySelectorAll("form.askbox:not([data-ax])").forEach(arm); }).observe(document.documentElement, { childList: true, subtree: true });
   let MIC = null;
+  /* الحوار الصوتي (من أفكار «زاد»، docs/zad-study.md): دمج «اسأل بصوتك» و«🔊 استمع» القائمَين في حلقة واحدة:
+     إملاء يُرسل السؤال بعد سكوت ثانيتين ← انتظار استقرار الجواب ← قراءته ← عودة الميكروفون؛ ويوقفه الزر نفسه أو مغادرة الصفحة. */
+  let TALK = false, TT = null;
+  const talkBtn = () => document.querySelector('[data-act="axtalk"]');
+  function talkSet(on) { TALK = on; const b = talkBtn(); if (b) { b.setAttribute("aria-pressed", on); b.classList.toggle("p", on); b.textContent = on ? "⏹ أنهِ الحوار" : "🗣 حوار صوتي"; }
+    if (!on) { clearTimeout(TT); if (MIC) { MIC.stop(); MIC = null; } if (window.speechSynthesis) speechSynthesis.cancel(); } }
+  function talkListen() { if (!TALK) return; const ta = document.querySelector(".askbox [name=m]"); if (!ta || typeof VOICE === "undefined") return talkSet(false);
+    if (!ta.isConnected || !document.querySelector("#msgs")) return talkSet(false);
+    toast("🎤 تكلّم بسؤالك…"); MIC = VOICE.dictate(ta, { submit: true, silence: 2000, wait: 15000, onError: m => { toast("🎤 " + m); talkSet(false); }, onEnd: () => { MIC = null; } }); }
+  function talkAns(bar) { clearTimeout(TT); const m0 = bar.closest(".msg"); let last = m0 ? m0.innerText.length : 0;
+    const chk = () => { if (!TALK) return; const all = document.querySelectorAll("#msgs .msg.a .mact"), b = all[all.length - 1], m = b && b.closest(".msg"), n = m ? m.innerText.length : 0;
+      if (n !== last) { last = n; TT = setTimeout(chk, 1200); return; } const sb = b && b.querySelector('[data-act="axsay"]'); if (!sb) return talkListen(); speak(b._t, sb, () => setTimeout(talkListen, 400)); };
+    TT = setTimeout(chk, 1200); }
+  addEventListener("popstate", () => TALK && talkSet(false)); addEventListener("hashchange", () => TALK && talkSet(false));
   document.addEventListener("click", async e => { const el = e.target.closest("[data-act^=ax]"); if (!el) return; const a = el.dataset.act;
     if (a === "axrm") { ATT.splice(+el.dataset.i, 1); paint(); }
     else if (a === "axsay") speak(el.parentElement._t, el); else if (a === "axdoc") exportAns(el.parentElement._t, "doc"); else if (a === "axmd") exportAns(el.parentElement._t, "md");
     else if (a === "axmic") { const ta = document.querySelector(".askbox [name=m]"); if (MIC) { MIC.stop(); return; } el.classList.add("on"); el.innerHTML = `<span class="vmic on">${VOICE.MIC}</span> أنهِ التسجيل`;
       MIC = VOICE.dictate(ta, { append: true, onError: m => toast("🎤 " + m), onEnd: () => { MIC = null; el.classList.remove("on"); el.innerHTML = `<span class="vmic">${VOICE.MIC}</span> اسأل بصوتك`; } }); }
+    else if (a === "axtalk") { if (TALK) return talkSet(false); if (typeof VOICE === "undefined" && window.MODS && MODS.one) await MODS.one("voice.js"); talkSet(true); talkListen(); }
     else if (a === "axcfg") panel(); });
   // لوحة إعدادات المساعد (للمدير)
   async function panel() { const c = JSON.parse(JSON.stringify(await cfg())), F = c.features || {}, L = c.limits || {}, E = c.engines || {};
@@ -264,7 +364,7 @@ const ASKX = (() => {
         P.querySelectorAll("[data-f]").forEach(x => F[x.dataset.f] = x.value); P.querySelectorAll("[data-e]").forEach(x => E[x.dataset.e] = x.checked); P.querySelectorAll("[data-l]").forEach(x => L[x.dataset.l] = +x.value || 20);
         Object.assign(c, { features: F, engines: E, limits: L, defaultEngine: document.getElementById("axde").value, webDomains: document.getElementById("axwd").value.split(/\s+/).filter(Boolean), webAnyDomain: document.getElementById("axany").checked, extra: document.getElementById("axex").value.trim() });
         const st = document.getElementById("axst"); st.textContent = "جارٍ الحفظ…"; try { await GH.editJSON("data/ask-config.json", () => c, "المساعد العلمي: تحديث الإعدادات"); CFG_ = c; st.textContent = "✓ حُفظ"; } catch (e) { st.textContent = "تعذّر: " + (e.message || e); } }; }); }
-  return { take, addFiles, cfg };
+  return { take, addFiles, cfg, xreg };
 })();
 
 /* التعلّم من المحادثات (ASKL): يُرسل السؤال والجواب ومراجعه بلا هوية العضو، ثم تقييمه 👍/👎 وتصحيحه إن شاء؛
@@ -275,7 +375,7 @@ const ASKL = (() => {
   function log(m, q, o) {
     if (!m || !q || !m.content || m.content.length < 30) return; m.lid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     const refs = [...new Set([...m.content.matchAll(/\[\[([^\]\s]+?:\d+)\]\]/g)].map(x => x[1]))];
-    post({ id: m.lid, q: String(q).slice(0, 2000), a: m.content.slice(0, 6000), mode: (o && o.mode) || "", refs, searches: (o && o.searches) || [] });
+    post({ id: m.lid, q: String(q).slice(0, 2000), a: m.content.slice(0, 6000), mode: (o && o.mode) || "", eng: (o && o.meta && o.meta.engine) || "", mdl: (o && o.meta && o.meta.model) || "", ms_total: (o && o.meta && o.meta.ms) || 0, refs, searches: (o && o.searches) || [] });
   }
   function bar(m) {
     const w = document.createElement("span"); w.className = "askl"; if (!m || !m.lid) return w;

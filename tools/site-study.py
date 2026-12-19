@@ -88,12 +88,15 @@ def measure():
     m["services"] = len(re.findall(r'^\s{4}\["[^"]{2,60}", "', sec, re.M))
     rob = txt("robots.txt")
     m["seo_internal"] = not re.search(r"^Disallow:\s*/book/\*/\s*$", rob, re.M)
+    # الفتح التدريجي (robots.txt): الصفحة الأولى لكل كتاب مفتوحة، ثم دفعات من data/seo/open-batches.json
+    m["seo_first"] = bool(re.search(r"^Allow:\s*/book/\*/1\$", rob, re.M))
+    m["seo_batches"] = len(re.findall(r"^Allow:\s*/book/[^*\s]+/\s*$", rob, re.M))
     m["ai_bots_blocked"] = bool(re.search(r"GPTBot|Google-Extended", rob))
     m["opensearch"] = os.path.exists("opensearch.xml") and "opensearchdescription" in idx
     m["hreflang"] = "hreflang" in idx or "hreflang" in txt("api/page.js")
     m["jsonld"] = "schema.org" in txt("api/page.js")
     m["sitemap"] = os.path.exists("api/sitemap.js")
-    m["terms"] = any(os.path.exists(p) for p in ("terms.html", "data/terms.json")) or "#/terms" in txt("app.js")
+    m["terms"] = any(os.path.exists(p) for p in ("terms.html", "data/terms.json")) or "#/terms" in txt("app.js") or "function vTerms" in txt("about.js")
     m["cite"] = "const CITE=" in txt("app.js")
     m["doors"] = 'data-hs="start"' in txt("app.js")
     m["server_search"] = os.path.exists("api/search.js") or os.path.isdir("data/search-index")
@@ -123,7 +126,7 @@ def score(m, base):
     s["content"] = clamp(2 + min(4.5, m["dawah"] * 0.03) + min(3.5, m["books"] / 1000))
     s["reliab"] = clamp(2.5 + 7 * m["prep_avg"] / 100 - min(1.5, m["pending"] / 20000))
     s["perf"] = clamp(10 - max(0, m["scripts"] - m["deferred"] - 10) * 0.06 - max(0, m["js_kb"] / 1024 - 0.4) * 1.2 - max(0, m["fonts"] - 2) * 0.25)
-    s["seo"] = clamp(3 + (3 if m["seo_internal"] else 0) + (0.5 if m["opensearch"] else 0) + (1 if m["search_console"] else 0)
+    s["seo"] = clamp(3 + (3 if m["seo_internal"] else (1.5 if m.get("seo_first") else 0)) + (0.5 if m["opensearch"] else 0) + (1 if m["search_console"] else 0)
                      + (0.5 if m["hreflang"] else 0) + (1 if m["sitemap"] else 0) + (0.5 if m["jsonld"] else 0))
     s["search"] = clamp(float(b.get("search", 6)) + (2 if m["server_search"] else 0))
     overall = round(sum(s.values()) / len(s), 1)
@@ -149,10 +152,9 @@ def tracks(m):
         ("ملفات JavaScript في الصفحة الأولى", num(m["scripts"] - m["deferred"]), "١٥ أو أقل", m["scripts"] - m["deferred"] <= 15, m["scripts"] - m["deferred"] <= 30),
         ("حجم شيفرة الواجهة", num(m["js_kb"]) + " ك.ب", "٨٠٠ ك.ب أو أقل", m["js_kb"] <= 800, m["js_kb"] <= 1400),
         ("عائلات الخطوط", num(m["fonts"]), "٢–٣", m["fonts"] <= 3, m["fonts"] <= 4),
-        ("فهرسة صفحات الكتب الداخلية", "مسموحة" if m["seo_internal"] else "ممنوعة", "مسموحة للمعتمد", m["seo_internal"], False),
+        ("فهرسة صفحات الكتب الداخلية", "مسموحة" if m["seo_internal"] else ("بالتدريج: الصفحة الأولى لكل كتاب و%s كتابًا كاملًا" % ar(m["seo_batches"]) if m["seo_first"] else "ممنوعة"), "مسموحة للمعتمد", m["seo_internal"], False),
         ("Google Search Console", "مفعّلة" if m["search_console"] else "غير مفعّلة", "مفعّلة", m["search_console"], False),
         ("بحث شامل على الخادم", "قائم" if m["server_search"] else "غير قائم", "قائم", m["server_search"], False),
-        ("شروط الاستخدام وسياسة الحقوق", "قائمة" if m["terms"] else "غير قائمة", "قائمة", m["terms"], False),
         ("توثيق المرجع بالصيغ المعيارية", "قائم" if m["cite"] else "غير قائم", "قائم", m["cite"], False),
         ("خطة التدشين", f'{num(m["plan_done"])} من {num(m["plan_n"])}', "كلها", m["plan_n"] and m["plan_done"] == m["plan_n"], m["plan_done"] >= m["plan_n"] / 2),
     ]

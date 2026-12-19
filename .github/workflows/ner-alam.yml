@@ -1,0 +1,50 @@
+name: مواضع الأعلام والأماكن بنموذج الكيانات
+# CAMeL NER محليًّا على المعالج (بلا مفاتيح): يكمّل فهرس الأعلام الآلي بمواضع ذكر جديدة، تدريجيًّا كتب الدعوة أولًا.
+# بعده يعمل «فهرس الأعلام والرواة» (alam.yml عبر workflow_run) فيضم المواضع. مفتاح الإيقاف: ner_alam في data/switches.json.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 5 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: ner-alam
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.s.outputs.on }}
+    steps:
+      - id: s
+        run: |
+          j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
+          on=$(python3 -c 'import json,sys
+          try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" ner_alam)
+          echo "on=$on" >> "$GITHUB_OUTPUT"; echo "المفتاح ner_alam: $on"
+  run:
+    needs: gate
+    if: ${{ needs.gate.outputs.on == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.camel_tools
+          key: ner-alam-v1
+      - name: التثبيت
+        run: pip install -q camel-tools && camel_data -i light && camel_data -i ner-arabert
+      - name: الفهرسة
+        env:
+          NER_MINUTES: "290"
+        run: python3 -u tools/ner-alam.py 2>&1 | grep --line-buffered -v -i "warn"
+      - name: الحفظ
+        if: always()
+        run: bash tools/git-save.sh "مواضع الأعلام والأماكن (نموذج الكيانات)" data/idx-ner

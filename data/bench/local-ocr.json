@@ -1,0 +1,157 @@
+{
+ "task": "ocr",
+ "machine": {
+  "cpu": 4,
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+  "mem_mb": 15983,
+  "date": "2026-12-12"
+ },
+ "book": "p2d64fddf",
+ "pages": [
+  5,
+  14
+ ],
+ "engines": {
+  "tesseract-ara": {
+   "pages": 10,
+   "sec_per_page": 0.5,
+   "cer_mean": 0.1466,
+   "cer_harakat_mean": 0.1863,
+   "rows": [
+    {
+     "page": 5,
+     "sec": 0.6,
+     "cer": 0.2397,
+     "reversed": false,
+     "cer_harakat": 0.3155,
+     "sample": "5 التو التَلِمِيَدٍ\n\nوجدية ني السير في الطريق الذي نسأل الله 5كَ أن\nيلهمنا الرشد فيه. فإن القرارات في هذه المرحلة\nالحساس"
+    },
+    {
+     "page": 6,
+     "sec": 0.7,
+     "cer": 0.2755,
+     "reversed": false,
+     "cer_harakat": 0.3443,
+     "sample": "والعمل السياسي (ه)\n\n1 عو 1 وج > 7 لامع\nوَخ كن بال ممه وَلمْ يت سعكةٌ يرك ألْمَال\n\n0-2 226 ا . | رو موعن طلا\nَالَ إن الله"
+    },
+    {
+     "page": 7,
+     "sec": 0.4,
+     "cer": 0.2008,
+     "reversed": false,
+     "cer_harakat": 0.2929,
+     "sample": "لابد أن نحدد أولا بعض الثوابت التي لا تتغير\nبتغيّر الظروف والأحوال؛ ولذلك فنحن لم ولن\nنتنازل عنها بإذن الله تبارك تعالى»"
+    },
+    {
+     "page": 8,
+     "sec": 0.5,
+     "cer": 0.1215,
+     "reversed": false,
+     "cer_harakat": 0.1245,
+     "sample": "والعمل السياسي 070\n\nوقبل ذلك- وهم يحاولون ترسيخ ذلك عبر\nأدبيات ومؤلفات ومناظرات» نضلا عن أجهزة\nالإعلام» وأجهزة البطش وال"
+    },
+    {
+     "page": 9,
+     "sec": 0.5,
+     "cer": 0.0019,
+     "reversed": false,
+     "cer_harakat": 0.011,
+     "sample": "وقد تأكد ذلك في حس العامة -لا العاملين\nفي الحقل الإسلامي- بسبب وجود محاذير كثيرة\nفُرضت فرضًا على من شارك في العمل السياس"
+    },
+    {
+     "page": 10,
+     "sec": 0.5,
+     "cer": 0.4241,
+     "reversed": false,
+     "cer_harakat": 0.5347,
+     "sample": "والعمل السياسي ) )0\nالمشاركة السياسية بالرغبة في الرياسة والجاه والملك»\nولربها صارت المشاركة في الأحزاب عند كثير من\nالمن"
+    },
+    {
+     "page": 11,
+     "sec": 0.5,
+     "cer": 0.0041,
+     "reversed": false,
+     "cer_harakat": 0.0141,
+     "sample": "والسّنْةٍ وإجماع سلف الأمة فقد أجمعو على\nوجوب الإمامة والخلافة» وأنه لابد أن يكون\nللمسلمين خليفة واحد وحاكم واحد.\n\nهذا ه"
+    },
+    {
+     "page": 12,
+     "sec": 0.5,
+     "cer": 0.0992,
+     "reversed": false,
+     "cer_harakat": 0.1091,
+     "sample": "والعمل السياسى 20)\n\nإخوة الإسلام! لم يعد يكفي الإجمال» فالكل\nيتكلم ني هذه القضاياء لا يكفي أن نقول الآن:\nنحن شعارنا الكت"
+    },
+    {
+     "page": 13,
+     "sec": 0.5,
+     "cer": 0.057,
+     "reversed": false,
+     "cer_harakat": 0.0653,
+     "sample": "١\n‏البعض تسمية الواقع المخالف للإسلام سم‎\n‏الرسلام دون تغيير جوهري مله المخالفات,‎\n‏وهذا أخطر من امخالقةالصربحة العلن لل"
+    },
+    {
+     "page": 14,
+     "sec": 0.5,
+     "cer": 0.0426,
+     "reversed": false,
+     "cer_harakat": 0.0521,
+     "sample": "/\nوالعمل السياسي ١؟م)‏\n/\n\nفغيروا من أسلوبهم في محاربة الشريعة. وبدأوا\nيقبلونُ ببعض المظاهر الاسلامية دون التطبيق\nالحقيقي"
+    }
+   ]
+  },
+  "paddleocr-ar 3.8.0": {
+   "pages": 0,
+   "sec_per_page": 0.0,
+   "cer_mean": null,
+   "cer_harakat_mean": null,
+   "rows": [
+    {
+     "page": 5,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 6,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 7,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 8,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 9,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 10,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 11,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 12,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 13,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    },
+    {
+     "page": 14,
+     "error": "(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:1"
+    }
+   ]
+  },
+  "_load": {
+   "paddle_load_s": 9.0
+  }
+ },
+ "note": "المرجع نص الكتاب المنشور (مدقق)؛ CER بلا تشكيل بعد توحيد الهمزات والتاء المربوطة والألف المقصورة. QARI قيس سابقًا (qari-bench).",
+ "peak_rss_mb": 981
+}
