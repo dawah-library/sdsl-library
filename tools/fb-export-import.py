@@ -78,41 +78,54 @@ def sig(t):
     return SHB.norm(t)[:300]
 
 
+def source(sid):
+    sj = J(os.path.join(DATA, "sources.json"), {}); S = sj if isinstance(sj, list) else (sj.get("sources") or sj.get("items") or [])
+    s = next((x for x in S if x.get("id") == sid), None)
+    if not s or not (s.get("fb") or "facebook.com" in str(s.get("url", ""))): return None
+    s["_prof"] = s.get("url") or ("https://www.facebook.com/" + str(s.get("fb") or "").strip("/"))
+    return s
+
+
+def enqueue(s, posts, take_all=False, minlen=200, mx=400, dry=False, tag="fb-export"):
+    """posts: [(طابع زمني، النص، العنوان، الرابط)] ← «مراجعة المستجلب» بعد التصفية والتكرار. يعيد عدد المضاف. (يستعمله tools/fb-apify.py أيضًا)"""
+    P = J(os.path.join(DATA, "posts.json"), {"items": []}); R = J(Q, {"items": []}); R.setdefault("items", [])
+    seen = {sig(x.get("text", "")) for x in P.get("items", []) if x.get("text")} | {sig(x.get("text", "")) for x in R["items"] if x.get("text")}
+    urls = {x.get("url") for x in P.get("items", []) if x.get("url")} | {x.get("u") for x in R["items"] if x.get("u") and x.get("u") != s["_prof"]}
+    ids = {x.get("id") for x in R["items"]}
+    n_all = n_short = n_off = n_dup = 0; add = []
+    for ts, txt, title, url in sorted(posts, key=lambda p: -p[0]):
+        n_all += 1
+        if len(txt) < minlen: n_short += 1; continue
+        if not take_all and not relevant(txt): n_off += 1; continue
+        k = sig(txt); iid = s["id"] + "x" + hashlib.sha1(("%d|%s" % (ts, k)).encode()).hexdigest()[:10]
+        if k in seen or iid in ids or (url and url in urls): n_dup += 1; continue
+        seen.add(k); ids.add(iid)
+        d = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        add.append({"id": iid, "src": s["id"], "srcName": s.get("name", ""), "col": s.get("col") or "dawah", "u": url or s["_prof"],
+                    "t": txt.split("\n")[0][:90], "author": s.get("author", ""), "d": d, "text": txt[:20000], "st": "pending",
+                    "at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "lic": "", "to": "posts", "arc": tag})
+        if len(add) >= mx: break
+    print("%s — المنشورات: %d • قصيرة: %d • خارج موضوع الشبهات: %d • مكررة: %d • للمراجعة: %d" % (s.get("name", s["id"]), n_all, n_short, n_off, n_dup, len(add)))
+    for x in add[:5]: print("  +", x["d"][:10], x["t"][:70])
+    if not dry and add:
+        R["items"].extend(add); json.dump(R, open(Q, "w", encoding="utf-8"), ensure_ascii=False)
+    return len(add)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True); ap.add_argument("--file", required=True)
     ap.add_argument("--all", action="store_true"); ap.add_argument("--min", type=int, default=200)
     ap.add_argument("--max", type=int, default=400); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
-    sj = J(os.path.join(DATA, "sources.json"), {}); S = sj if isinstance(sj, list) else (sj.get("sources") or sj.get("items") or [])
-    s = next((x for x in S if x.get("id") == a.src), None)
-    if not s or not (s.get("fb") or "facebook.com" in str(s.get("url", ""))):
-        sys.exit("لا حساب فيسبوك بهذا المعرّف في data/sources.json: " + a.src)
-    prof = s.get("url") or ("https://www.facebook.com/" + str(s.get("fb") or "").strip("/"))
+    s = source(a.src)
+    if not s: sys.exit("لا حساب فيسبوك بهذا المعرّف في data/sources.json: " + a.src)
     files = export_files(a.file)
     if not files: sys.exit("لم أجد ملفات المنشورات (your_posts*.json) في الملف. اطلب التنزيل بصيغة JSON لا HTML.")
-    P = J(os.path.join(DATA, "posts.json"), {"items": []}); R = J(Q, {"items": []}); R.setdefault("items", [])
-    seen = {sig(x.get("text", "")) for x in P.get("items", []) if x.get("text")} | {sig(x.get("text", "")) for x in R["items"] if x.get("text")}
-    ids = {x.get("id") for x in R["items"]}
-    n_all = n_short = n_off = n_dup = 0; add = []
-    for ts, txt, title in sorted(posts_of(files), reverse=True):
-        n_all += 1
-        if len(txt) < a.min: n_short += 1; continue
-        if not a.all and not relevant(txt): n_off += 1; continue
-        k = sig(txt); iid = a.src + "x" + hashlib.sha1(("%d|%s" % (ts, k)).encode()).hexdigest()[:10]
-        if k in seen or iid in ids: n_dup += 1; continue
-        seen.add(k); ids.add(iid)
-        d = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        add.append({"id": iid, "src": a.src, "srcName": s.get("name", ""), "col": s.get("col") or "dawah", "u": prof,
-                    "t": txt.split("\n")[0][:90], "author": s.get("author", ""), "d": d, "text": txt[:20000], "st": "pending",
-                    "at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "lic": "", "to": "posts", "arc": "fb-export"})
-        if len(add) >= a.max: break
-    print("المنشورات في الملف: %d • قصيرة: %d • خارج موضوع الشبهات: %d • مكررة: %d • للمراجعة: %d" % (n_all, n_short, n_off, n_dup, len(add)))
-    for x in add[:8]: print("  +", x["d"][:10], x["t"][:70])
-    if a.dry or not add: return
-    R["items"].extend(add); json.dump(R, open(Q, "w", encoding="utf-8"), ensure_ascii=False)
-    open(os.path.join(ROOT, ".fb-export-report.txt"), "w", encoding="utf-8").write(
-        "📘 <b>أرشيف فيسبوك</b> — %s: %d منشورًا قديمًا في «مراجعة المستجلب» بتواريخها (#/admin?t=import)" % (s.get("name", a.src), len(add)))
+    n = enqueue(s, [(ts, txt, title, "") for ts, txt, title in posts_of(files)], a.all, a.min, a.max, a.dry)
+    if n and not a.dry:
+        open(os.path.join(ROOT, ".fb-export-report.txt"), "w", encoding="utf-8").write(
+            "📘 <b>أرشيف فيسبوك</b> — %s: %d منشورًا قديمًا في «مراجعة المستجلب» بتواريخها (#/admin?t=import)" % (s.get("name", a.src), n))
 
 
 if __name__ == "__main__":
