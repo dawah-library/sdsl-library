@@ -1,0 +1,42 @@
+name: منشورات فيسبوك القديمة لحسابات المشايخ عبر Apify
+# tools/fb-apify.py (طلب المدير ١٩ ديسمبر ٢٠٢٦، ق-٣٥): يدوي فقط، ويحتاج السر APIFY_TOKEN. الجمع اليومي بالزيارة (fb-harvest.yml) باقٍ كما هو.
+# الحد: max منشورًا لكل حساب، وbudget للتشغيلة كلها، فلا يتجاوز الرصيد المجاني. الحساب الذي جُمع لا يُعاد إلا بـ again=yes.
+on:
+  workflow_dispatch:
+    inputs:
+      src: { description: "معرّفات الحسابات مفصولة بفاصلة (فارغ = الحسابات الخمسة ثم سائر حسابات المؤلفين)", required: false, default: "" }
+      max: { description: "أقصى عدد منشورات لكل حساب", required: false, default: "200" }
+      budget: { description: "أقصى عدد منشورات للتشغيلة كلها", required: false, default: "800" }
+      since: { description: "من تاريخ (YYYY-MM-DD، اختياري)", required: false, default: "" }
+      all: { description: "yes لأخذ كل المنشورات لا منشورات الشبهات وحدها", required: false, default: "no" }
+      again: { description: "yes لإعادة جمع حساب جُمع قبلُ", required: false, default: "no" }
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: fb-apify
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: الجمع
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
+          APIFY_INPUT: ${{ vars.APIFY_INPUT }}
+          SRC: ${{ github.event.inputs.src }}
+          MAX: ${{ github.event.inputs.max }}
+          BUDGET: ${{ github.event.inputs.budget }}
+          SINCE: ${{ github.event.inputs.since }}
+          ALL: ${{ github.event.inputs.all }}
+          AGAIN: ${{ github.event.inputs.again }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then echo "::error::السر APIFY_TOKEN غير موجود في أسرار GitHub"; exit 1; fi
+          python3 tools/fb-apify.py --src "$SRC" --max "${MAX:-200}" --budget "${BUDGET:-800}" --since "$SINCE" $([ "$ALL" = "yes" ] && echo --all) $([ "$AGAIN" = "yes" ] && echo --again)
+      - run: 'bash tools/git-save.sh "Apify - منشورات فيسبوك القديمة للمراجعة" data/import-review.json data/fb-apify.json'
+      - name: إشعار
+        if: always()
+        run: '[ -s .fb-export-report.txt ] && python3 tools/notify.py "$(cat .fb-export-report.txt)" || true'

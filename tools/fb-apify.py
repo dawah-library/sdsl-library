@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""المنشورات القديمة لحسابات المشايخ على فيسبوك عبر Apify (طلب المدير ١٩ ديسمبر ٢٠٢٦، ق-٣٥).
+
+الجمع اليومي (tools/fb-harvest.js) يبقى كما هو بالزيارة العادية. وهذه أداة مكمّلة للقديم وحده: تطلب من أداة Apify
+(الافتراضي parsebird/facebook-user-posts-scraper، ويُغيَّر بـ APIFY_ACTOR) منشورات كل حساب، ثم تمررها بالمسار نفسه
+لأرشيف «تنزيل معلوماتك» (tools/fb-export-import.py enqueue): منشورات الشبهات والردود، بلا قصير ولا مكرر،
+إلى «مراجعة المستجلب» بتواريخها؛ لا يُنشر شيء بلا اعتماد الإدارة.
+
+السر: APIFY_TOKEN في أسرار GitHub (لا يُكتب في ملف). حد الإنفاق: --max منشورًا لكل حساب و--budget للتشغيلة كلها، فلا يتجاوز
+الرصيد المجاني الشهري. والحالة في data/fb-apify.json (آخر جمع لكل حساب) فلا يُعاد حساب جُمع إلا بـ --again.
+مدخلات الأداة تختلف بين أدوات Apify: يُرسل الرابط بأسمائه الشائعة، ويُغيَّر كله بـ APIFY_INPUT (قالب JSON فيه {url} و{max} و{since}).
+
+الاستعمال: python3 tools/fb-apify.py [--src id1,id2] [--max 200] [--budget 800] [--since 2015-01-01] [--all] [--again] [--dry]
+"""
+import argparse, datetime, importlib.util, json, os, re, sys, time, urllib.parse, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+STATE = os.path.join(DATA, "fb-apify.json")
+spec = importlib.util.spec_from_file_location("fbx", os.path.join(ROOT, "tools", "fb-export-import.py"))
+FBX = importlib.util.module_from_spec(spec); spec.loader.exec_module(FBX)
+
+# الحسابات التي سمّاها المدير أولًا، ثم سائر حسابات مؤلفي الدعوة المرتبطة
+FIRST = ["fb-shryfth600832", "fb-ghrybabwalhsn2025", "fb-mohamadalazhary1", "fb-abdalrahmansoliman568", "fb-100001283101619"]
+
+
+def J(p, d=None):
+    try: return json.load(open(p, encoding="utf-8"))
+    except Exception: return d
+
+
+def actor_input(url, mx, since):
+    tpl = os.environ.get("APIFY_INPUT", "").strip()
+    if tpl:
+        return json.loads(tpl.replace("{url}", url).replace("{max}", str(mx)).replace("{since}", since or ""))
+    d = {"startUrls": [{"url": url}], "profileUrls": [url], "urls": [url], "maxPosts": mx, "resultsLimit": mx, "maxItems": mx}
+    if since: d.update({"onlyPostsNewerThan": since, "since": since, "startDate": since})
+    return d
+
+
+def run_actor(url, mx, since):
+    tok = os.environ.get("APIFY_TOKEN", "").strip()
+    if not tok: sys.exit("APIFY_TOKEN غير مضبوط في أسرار GitHub.")
+    actor = os.environ.get("APIFY_ACTOR", "parsebird~facebook-user-posts-scraper").replace("/", "~")
+    q = urllib.parse.urlencode({"maxItems": mx, "timeout": 600})
+    req = urllib.request.Request("https://api.apify.com/v2/acts/%s/run-sync-get-dataset-items?%s" % (actor, q),
+                                 data=json.dumps(actor_input(url, mx, since)).encode(), method="POST",
+                                 headers={"content-type": "application/json", "authorization": "Bearer " + tok})
+    with urllib.request.urlopen(req, timeout=660) as r:
+        return json.loads(r.read().decode("utf-8") or "[]")
+
+
+def pick(o, *keys):
+    for k in keys:
+        v = o.get(k)
+        if v not in (None, "", [], {}): return v
+    return None
+
+
+def ts_of(v):
+    if isinstance(v, (int, float)): return int(v / 1000 if v > 1e12 else v)
+    s = str(v or "").strip()
+    if re.fullmatch(r"\d{9,13}", s): return ts_of(int(s))
+    for f in ("%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            d = datetime.datetime.strptime(s, f)
+            return int((d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)).timestamp())
+        except ValueError: pass
+    return 0
+
+
+def norm_items(items):
+    """[(طابع زمني، النص، العنوان، الرابط)] من مخرجات أي أداة: أسماء الحقول الشائعة للنص والتاريخ والرابط."""
+    out = []
+    for o in items if isinstance(items, list) else []:
+        if not isinstance(o, dict): continue
+        txt = pick(o, "text", "postText", "message", "content", "post_text", "caption", "description")
+        ts = ts_of(pick(o, "timestamp", "time", "date", "createdAt", "created_time", "publishedAt", "postedAt", "creation_time"))
+        url = pick(o, "url", "postUrl", "post_url", "link", "permalink", "facebookUrl", "topLevelUrl")
+        if isinstance(txt, str) and txt.strip() and ts:
+            out.append((ts, txt.strip(), "", url if isinstance(url, str) and "facebook.com" in url else ""))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default=""); ap.add_argument("--max", type=int, default=200); ap.add_argument("--budget", type=int, default=800)
+    ap.add_argument("--since", default=""); ap.add_argument("--all", action="store_true"); ap.add_argument("--again", action="store_true")
+    ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args()
+    st = J(STATE, {"note": "آخر جمع لكل حساب عبر Apify (tools/fb-apify.py)", "acc": {}}); st.setdefault("acc", {})
+    if a.src: ids = [x.strip() for x in a.src.split(",") if x.strip()]
+    else:
+        sj = J(os.path.join(DATA, "sources.json"), {}); S = sj if isinstance(sj, list) else (sj.get("sources") or [])
+        rest = [x["id"] for x in S if x.get("aid") and x.get("on") is not False and (x.get("fb") or "facebook.com" in str(x.get("url", ""))) and x["id"] not in FIRST]
+        ids = FIRST + rest
+    left, rep = a.budget, []
+    for sid in ids:
+        if left <= 0: break
+        if not a.again and sid in st["acc"]: continue
+        s = FBX.source(sid)
+        if not s: print("تخطٍّ (ليس حساب فيسبوك):", sid); continue
+        mx = min(a.max, left)
+        try: items = run_actor(s["_prof"], mx, a.since)
+        except Exception as e:
+            print("تعذر الجمع لـ", sid, ":", str(e)[:200]); st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "err": str(e)[:200]}; continue
+        posts = norm_items(items); left -= max(len(items) if isinstance(items, list) else 0, 1)
+        if items and not posts: print("تنبيه: مخرجات الأداة بلا حقول نص/تاريخ معروفة؛ أول عنصر:", json.dumps(items[0], ensure_ascii=False)[:400])
+        n = FBX.enqueue(s, posts, a.all, 200, 400, a.dry, tag="apify")
+        old = min((p[0] for p in posts), default=0)
+        st["acc"][sid] = {"at": time.strftime("%Y-%m-%d"), "got": len(posts), "queued": n,
+                          "oldest": datetime.datetime.fromtimestamp(old, datetime.timezone.utc).strftime("%Y-%m-%d") if old else ""}
+        if n: rep.append("%s: %d" % (s.get("name", sid), n))
+    if not a.dry:
+        json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        if rep: open(os.path.join(ROOT, ".fb-export-report.txt"), "w", encoding="utf-8").write(
+            "📘 <b>منشورات فيسبوك القديمة (Apify)</b> في «مراجعة المستجلب» بتواريخها:\n" + "\n".join(rep))
+    print("المتبقي من حد التشغيلة:", left)
+
+
+if __name__ == "__main__":
+    main()
