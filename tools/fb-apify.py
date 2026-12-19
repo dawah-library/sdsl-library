@@ -49,7 +49,7 @@ def actor_input(url, mx, since):
 def run_actor(url, mx, since):
     tok = os.environ.get("APIFY_TOKEN", "").strip()
     if not tok: sys.exit("APIFY_TOKEN غير مضبوط في أسرار GitHub.")
-    actor = os.environ.get("APIFY_ACTOR", "parsebird~facebook-user-posts-scraper").replace("/", "~")
+    actor = (os.environ.get("APIFY_ACTOR") or "parsebird~facebook-user-posts-scraper").strip().replace("/", "~")
     # سقف المال لكل طلب (لأدوات الدفع بالحدث) مع سقف العدد؛ الافتراضي دولار واحد، ويُغيَّر بـ APIFY_MAX_USD
     q = urllib.parse.urlencode({"maxItems": mx, "timeout": 600, "maxTotalChargeUsd": os.environ.get("APIFY_MAX_USD") or "1.00"})
     req = urllib.request.Request("https://api.apify.com/v2/acts/%s/run-sync-get-dataset-items?%s" % (actor, q),
