@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19 07:49",
+ "at": "2026-12-19 07:56",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -4854,6 +4854,40 @@
    "nweak": 0,
    "fixed": [
     "خريطة صفحات (11 صفحة خارج الترتيب البسيط)"
+   ]
+  },
+  "tio9287-v01": {
+   "t": "الجامع الأموي في دمشق — ج ١",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio37562-v01": {
+   "t": "تعريف عام بدين الإسلام — ج ١",
+   "textPages": 180,
+   "pdfPages": 192,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.738,
+   "shift": 10,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (90 صفحة خارج الترتيب البسيط)"
+   ]
+  },
+  "tio14265-v01": {
+   "t": "في سبيل الإصلاح — ج ١",
+   "textPages": 208,
+   "pdfPages": 216,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.805,
+   "shift": 3,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (13 صفحة خارج الترتيب البسيط)"
    ]
   }
  }
