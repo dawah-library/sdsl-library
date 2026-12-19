@@ -504,6 +504,18 @@
     "429": 0,
     "err": 61,
     "skip": 0
+   },
+   "or|nvidia/nemotron-3-ultra-550b-a55b:free": {
+    "ok": 0,
+    "429": 0,
+    "err": 1,
+    "skip": 2
+   },
+   "or|google/gemma-4-31b-it:free": {
+    "ok": 3,
+    "429": 0,
+    "err": 0,
+    "skip": 0
    }
   }
  }
