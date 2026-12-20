@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T21:54:43Z",
+ "at": "2026-12-20T19:27:00Z",
  "providers": {
   "nv": {
    "key": true,
@@ -120,13 +120,13 @@
     {
      "model": "command-a-plus-05-2026",
      "ok": true,
-     "ms": 1061,
-     "reply": "The user asks: \"What is the meaning of 'Ihsan' in the Hadith of Jibril (peace be upon him)?\" They want a one-line answer in standard Arabic. So we need to produ"
+     "ms": 1135,
+     "reply": "الإحسان هو عبادة الله تعالى كأنك تراه، فإن لم تكن تراه فإنه ير"
     },
     {
      "model": "command-a-03-2025",
      "ok": true,
-     "ms": 739,
+     "ms": 630,
      "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
@@ -587,20 +587,20 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
      "ok": false,
-     "http": 429,
-     "why": "{\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_"
+     "http": 400,
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400,\\\"title\\\":\\\"Bad Request\\\",\\\"detail\\\":\\\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function"
     },
     {
      "model": "google/gemma-4-31b-it:free",
      "ok": false,
      "http": 429,
-     "why": "{\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_"
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use y"
     },
     {
      "model": "z-ai/glm-5.3:free",
      "ok": false,
-     "http": 429,
-     "why": "{\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_"
+     "ms": 5930,
+     "reply": ""
     }
    ],
    "n_models": 18,
@@ -859,62 +859,15 @@
    "probe": [
     {
      "model": "Fanar",
-     "ok": true,
-     "ms": 1961,
-     "reply": "\"أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك\"."
+     "ok": false,
+     "http": 403,
+     "why": "<!doctype html><meta charset=\"utf-8\"><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>403</title>403 Forbidden"
     }
    ],
-   "n_models": 16,
-   "models": [
-    {
-     "id": "Fanar"
-    },
-    {
-     "id": "Fanar-C-1-8.7B"
-    },
-    {
-     "id": "Fanar-C-2-27B"
-    },
-    {
-     "id": "Fanar-S-1-7B"
-    },
-    {
-     "id": "Fanar-2.0-Tools"
-    },
-    {
-     "id": "Fanar-Sadiq"
-    },
-    {
-     "id": "Fanar-Oryx-IVU-2"
-    },
-    {
-     "id": "Fanar-Shaheen-MT-1"
-    },
-    {
-     "id": "Fanar-3.0-Shaheen-Translate"
-    },
-    {
-     "id": "Fanar-Aura-STT-1"
-    },
-    {
-     "id": "Fanar-Aura-STT-LF-1"
-    },
-    {
-     "id": "Fanar-3.0-Aura-Transcribe"
-    },
-    {
-     "id": "Fanar-3.0-Aura-Diarize"
-    },
-    {
-     "id": "Fanar-3.0-Aura-Speak"
-    },
-    {
-     "id": "Fanar-Aura-TTS-2"
-    },
-    {
-     "id": "Fanar-Oryx-IG-2"
-    }
-   ]
+   "n_models": null,
+   "models": {
+    "http": 403
+   }
   }
  },
  "audio": {
@@ -923,7 +876,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 626,
+    "ms": 713,
     "keys": [
      "text"
     ],
@@ -933,7 +886,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 575,
+    "ms": 727,
     "keys": [
      "text"
     ],
@@ -943,7 +896,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 624,
+    "ms": 689,
     "keys": [
      "text",
      "usage"
@@ -954,7 +907,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 575,
+    "ms": 707,
     "keys": [
      "text",
      "usage"
@@ -962,6 +915,6 @@
     "text": "لا إله إلا الله مرتين أشهد أن محمدا رسول الله مرتين حي على الصلاة مرتين حي على الفلاح مرتين قد قامت الصلاة قد قامت الصلاة الله أكبر الله أكبر لا إله إلا الله حديث أبي محذورة في الأذان تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، فهي فيها أربع جمل زيادة، والإقامة فيها"
    }
   ],
-  "groq": "لا إله إلا الله مرتين، أشهد أن محمد رسول الله مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، لا إله إلا الله. الحديث أبي محظورة في الأدام تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، إذا فيها أربع جمل زيادة والإقامة فيها"
+  "groq": "لا إله إلا الله مرتين، أشهد أن محمد رسول الله مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، الله أكبر، لا إله إلا الله. حدث أبي محذورة في الأدام تسع عشرة كلمة، لأنه يربع التكبير ويرجع الشهادتين، هذا فيها أربع جمل زيادة، والإقامة فيها"
  }
 }
