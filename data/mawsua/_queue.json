@@ -145,6 +145,20 @@
     "tfqfss2n032"
    ],
    "grow": "2026-12-19"
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 2,
+   "ids": [
+    "aqeeda-k6-3-3",
+    "aqeeda-k9-1-1"
+   ],
+   "boost": [
+    "tfqfss2n025",
+    "tfqfss2n032"
+   ],
+   "grow": "2026-12-20"
   }
  ]
 }
