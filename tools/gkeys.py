@@ -111,8 +111,7 @@ def _keys0(role="bulk"):
     # المفتاح الأول (GEMINI_API_KEY) محجوز للموقع الحي (دردشة الزوار عبر Pages) ولا يدخل أي دور Actions —
     # كانت مهام الكتب تصله فتستنفد حصته على دردشة الزوار (توجيه المالك ٤ ديسمبر ٢٠٢٦، تنفيذًا لقياس تزاحم المفاتيح).
     # SITE_KEYS=0 يلغي الحجز.
-    try: _site = int(os.environ.get("SITE_KEYS", "1") or 0)  # ٤ ديسمبر ٢٠٢٦ (56783006): الدردشة مؤجلة حتى الإعلان فالمفتاح الأول يدخل الأدوار؛ أعد 1 مع data/switches.json ask=true قبل الإعلان
-    except ValueError: _site = 0
+    _site = _site_n()
     if _site and len(ks) > 5: ks = _site_drop(ks, _site)
     d = _dev_n(len(ks))
     if role == "dev": return ks[:d] + _rot(ks[d:])
@@ -167,6 +166,23 @@ def groups():
     return _PG
 
 
+def _site_n():
+    """عدد المفاتيح المحجوزة لمساعد الزوار. SITE_KEYS في البيئة يغلب؛ وإلا فـ site_release_until في data/gemini-budget.json
+    (تاريخ YYYY-MM-DD): قبله يُفك الحجز فتدخل حصة مشروع المساعد أعمال الكتب (قرار المدير ٢٠ ديسمبر ٢٠٢٦: المساعد والعقل المتعلّم
+    غير مطلوبين نحو شهر، ق-٣٧)، وبعده يعود الحجز تلقائيًّا. والمساعد يبقى يجيب بالبدائل المجانية إن نفدت حصته."""
+    import json; v = os.environ.get("SITE_KEYS")
+    if v not in (None, ""):
+        try: return int(v)
+        except ValueError: return 0
+    try:
+        b = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini-budget.json"), encoding="utf-8"))
+        u = str(b.get("site_release_until") or "")
+        if u and time.strftime("%Y-%m-%d", time.gmtime()) <= u: return 0
+    except Exception:
+        pass
+    return 1
+
+
 def _site_drop(ks, n):
     """حجز مشروع المساعد العلمي (ق-٣٤، طلب المدير ١٩ ديسمبر ٢٠٢٦): تُحذف أول n مفاتيح (مفتاح الموقع GEMINI_API_KEY) ومعها كل مفتاح
     من مشروعها نفسه في Google، لأن مفاتيح المشروع الواحد تتقاسم حصة واحدة. كان المفتاح ٤ من مشروع مفتاح الموقع فتستنفد به
@@ -201,8 +217,7 @@ def keys(role="bulk"):
     pmode = role != "dev" and bool(groups()) and os.environ.get("GKEYS_ROLES", "0") != "1"
     if pmode:
         ks = [v for _, v in _all()]
-        try: _site = int(os.environ.get("SITE_KEYS", "1") or 0)
-        except ValueError: _site = 0
+        _site = _site_n()
         if _site and len(ks) > 5: ks = _site_drop(ks, _site)
         ks = _rot(ks)
     try:
