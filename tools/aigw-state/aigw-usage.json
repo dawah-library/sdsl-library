@@ -541,6 +541,26 @@
     "err": 0,
     "skip": 0
    }
+  },
+  "2026-12-20": {
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 202,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 23,
+    "429": 7,
+    "err": 0,
+    "skip": 129
+   },
+   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+    "ok": 136,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   }
   }
  }
 }
