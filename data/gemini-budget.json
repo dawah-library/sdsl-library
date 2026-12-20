@@ -34,7 +34,8 @@
    "review-pages.yml",
    "keys-check.yml",
    "ai-bench.yml",
-   "vision-bench.yml"
+   "vision-bench.yml",
+   "book-format.yml"
   ],
   "sharh": [
    "sharh.yml",
@@ -174,7 +175,8 @@
    "gemini-probe.yml",
    "ai-bench.yml",
    "vision-bench.yml",
-   "tafrigh-fmt.yml"
+   "tafrigh-fmt.yml",
+   "book-format.yml"
   ]
  },
  "site_release_until": "2027-01-20",
