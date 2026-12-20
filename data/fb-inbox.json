@@ -2,6 +2,25 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-hasref",
+   "k": "p93303103606060",
+   "u": "https://www.facebook.com/has.ref",
+   "t": 1797789902,
+   "text": "تعليق الدكتور ياسر برهامي على قضية الأخت المنتقبة ”معلمة السنتر“",
+   "video": true,
+   "shared": true,
+   "at": "2026-12-20T19:44:03.992Z"
+  },
+  {
+   "src": "fb-abbasmohammad816822",
+   "k": "p65883253068566",
+   "u": "https://www.facebook.com/abbas.mohammad.816822/posts/pfbid02ym3dMxexiNd5iHz5JJ914GSPMRhivZF3xPjZ3m9cREiATnJ9YEgfwRSXBvn52fx1l",
+   "t": 1797785873,
+   "text": "كلمة شيخنا الشيخ ياسر برهامي حفظه الله بخصوص قضية الأخت مروة",
+   "video": true,
+   "at": "2026-12-20T19:43:37.546Z"
+  },
+  {
    "src": "fb-rsaa2l",
    "k": "p72801411687151",
    "u": "https://www.facebook.com/Rsaa2l/posts/pfbid0E1f8Sh88tKpzqfegk5ctF5aZjaT2kK7iGpdUiuS8k3kJuCzDE7TMhhatsTS4WebVl",
@@ -3296,9 +3315,32 @@
    "n": 0,
    "lastNew": "2026-12-09T22:30:22.580Z",
    "lastSeen": "2026-12-11T06:49:45.507Z"
+  },
+  "fb-amiraliaboeyad": {
+   "wn": 0,
+   "at": "2026-12-20T19:43:20.359Z",
+   "n": 0
+  },
+  "fb-abbasmohammad816822": {
+   "wn": 0,
+   "at": "2026-12-20T19:43:37.546Z",
+   "n": 2,
+   "lastNew": "2026-12-20T19:43:37.546Z",
+   "lastSeen": "2026-12-20T19:43:37.546Z"
+  },
+  "fb-hasref": {
+   "wn": 0,
+   "at": "2026-12-20T19:44:03.992Z",
+   "n": 1,
+   "lastNew": "2026-12-20T19:44:03.992Z",
+   "lastSeen": "2026-12-20T19:44:03.992Z"
+  },
+  "fb-mhmdryad796": {
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   }
  },
- "wall": "2026-12-18T19:45:27.856Z",
+ "wall": "2026-12-20T19:44:20.234Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -3316,8 +3358,18 @@
   "fb-ahmedalhamdon",
   "fb-musabamingaber",
   "fb-saidabdelfattahkhairy",
-  "fb-ibrahimaabaza"
+  "fb-ibrahimaabaza",
+  "fb-amiraliaboeyad",
+  "fb-mhmdryad796",
+  "fb-hshamrmyh2025",
+  "fb-mazhari-w211",
+  "fb-abdraoh",
+  "fb-samehhabib330",
+  "fb-ahmedsocckar",
+  "fb-msoaslm",
+  "fb-daslamsbry",
+  "fb-madaldyn109794"
  ],
- "lastRun": "2026-12-18T19:45:27.923Z",
+ "lastRun": "2026-12-20T19:44:20.306Z",
  "lastAdded": 2
 }
