@@ -6,44 +6,44 @@
    "tashkeel": {
     "rows": [
      {
-      "id": "tio22274-v01/13",
-      "ok": 0,
-      "why": "budget"
-     },
-     {
-      "id": "sv11161/1",
-      "ok": 0,
-      "why": "budget"
-     },
-     {
-      "id": "sv4429/1",
+      "id": "musakhadir-v02/10",
       "ok": 0,
       "why": "letters-changed"
      },
      {
-      "id": "sv3186/2",
-      "ok": 0,
-      "why": "budget"
-     },
-     {
-      "id": "ad-tio17360-9/7",
-      "ok": 0,
-      "why": "budget"
-     },
-     {
-      "id": "p3976b9b3/97",
-      "ok": 0,
-      "why": "budget"
-     },
-     {
-      "id": "sv18644/1",
+      "id": "sv6713/2",
       "ok": 0,
       "why": "letters-changed"
      },
      {
-      "id": "ad-tio5167-18/2",
+      "id": "ad-tio17076-176/13",
       "ok": 0,
-      "why": "budget"
+      "why": "quota"
+     },
+     {
+      "id": "ad-tio11400-95/35",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "bulugh-1053",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "sv5440/3",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ad-tio148533-10/10",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "sv2841/2",
+      "ok": 0,
+      "why": "quota"
      }
     ],
     "agg": {
@@ -59,42 +59,42 @@
    "ocrfix": {
     "rows": [
      {
-      "id": "ad-tio11400-30/3",
-      "ok": 0,
-      "why": "budget"
-     },
-     {
-      "id": "tio37383-v01/11",
-      "ok": 0,
-      "why": "http503"
-     },
-     {
-      "id": "p09757eec/32",
+      "id": "ad-tio17665-15/10",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "ad-tio9140-56/1",
+      "id": "pf2a3a079/24",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "uluwhimma/525",
+      "id": "p141e3add/246",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p0e48fa2e/12",
+      "id": "p0793f40c/363",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p8f81a716/19",
+      "id": "p8f81a716/98",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "ad-tio9140-461/2",
+      "id": "tio22274-v01/10",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "p1f08a935/2705",
+      "ok": 0,
+      "why": "quota"
+     },
+     {
+      "id": "ad-tio17076-130/6",
       "ok": 0,
       "why": "quota"
      }
@@ -102,8 +102,8 @@
     "agg": {
      "n": 8,
      "ok": 0,
-     "fail": 1,
-     "untested": 7,
+     "fail": 0,
+     "untested": 8,
      "unmeasured": true,
      "score": null,
      "p50_ms": null
@@ -112,42 +112,42 @@
    "summary": {
     "rows": [
      {
-      "id": "p7d7be28c/231",
+      "id": "p1f08a935/3560",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv447/1",
+      "id": "p0e48fa2e/56",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p141e3add/254",
+      "id": "pf2a3a079/122",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "ad-tio9140-452/1",
+      "id": "ad-tio17076-9/1",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p0e48fa2e/21",
+      "id": "p0e48fa2e/42",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv4736/2",
+      "id": "sv6665/1",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "e-islamqa666914/2",
+      "id": "riyad-665",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p1f08a935/896",
+      "id": "nawawiburhami-v06/174",
       "ok": 0,
       "why": "quota"
      }
@@ -218,42 +218,42 @@
    "audit": {
     "rows": [
      {
-      "id": "ad-tio9140-504/1",
+      "id": "p349fd979/10",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p3976b9b3/141",
+      "id": "sv18442/1",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv9554/1",
+      "id": "nawawiburhami-v15/192",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "riyad-1148",
+      "id": "sharhbukharihweny-v06/7",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p58c77910/104",
+      "id": "ad-tio11400-117/26",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "pb73bc08d/50",
+      "id": "p1f08a935/3814",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "bulugh-312",
+      "id": "p24c16cf5/109",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "ad-tio5167-65/1",
+      "id": "pb73bc08d/49",
       "ok": 0,
       "why": "quota"
      }
@@ -324,42 +324,42 @@
    "index": {
     "rows": [
      {
-      "id": "ad-tio11755-87/1",
+      "id": "sv7157/2",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "ad-tio11755-115/1",
+      "id": "sv22729/3",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "pb73bc08d/2",
+      "id": "ad-tio9532-6/14",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "riyad-167",
+      "id": "ad-tio17076-198/9",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p3d940679/55",
+      "id": "bulugh-1100",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv4451/1",
+      "id": "ad-tio11755-160/3",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "pa481e050/45",
+      "id": "p1f08a935/3189",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv24026/1",
+      "id": "ad-tio20642-2/6",
       "ok": 0,
       "why": "quota"
      }
@@ -408,55 +408,55 @@
     }
    }
   },
-  "groq/openai/gpt-oss-120b": {
+  "co/command-a-plus-05-2026": {
    "tashkeel": {
     "rows": [
      {
-      "id": "tio22274-v01/13",
+      "id": "musakhadir-v02/10",
       "ok": 0,
       "why": "letters-changed"
      },
      {
-      "id": "sv11161/1",
+      "id": "sv6713/2",
       "ok": 0,
-      "why": "empty"
+      "why": "letters-changed"
      },
      {
-      "id": "sv4429/1",
+      "id": "ad-tio17076-176/13",
       "ok": 0,
-      "why": "empty"
+      "why": "letters-changed"
      },
      {
-      "id": "sv3186/2",
+      "id": "ad-tio11400-95/35",
       "ok": 0,
-      "why": "empty"
+      "why": "letters-changed"
      },
      {
-      "id": "ad-tio17360-9/7",
+      "id": "bulugh-1053",
       "ok": 0,
-      "why": "empty"
+      "why": "letters-changed"
      },
      {
-      "id": "p3976b9b3/97",
+      "id": "sv5440/3",
       "ok": 0,
-      "why": "quota"
+      "why": "letters-changed"
      },
      {
-      "id": "sv18644/1",
+      "id": "ad-tio148533-10/10",
       "ok": 0,
-      "why": "quota"
+      "why": "letters-changed"
      },
      {
-      "id": "ad-tio5167-18/2",
+      "id": "sv2841/2",
       "ok": 0,
-      "why": "quota"
+      "why": "letters-changed"
      }
     ],
     "agg": {
      "n": 8,
      "ok": 0,
-     "fail": 5,
-     "untested": 3,
+     "fail": 8,
+     "untested": 0,
      "unmeasured": false,
      "score": 0.0,
      "p50_ms": null
@@ -465,106 +465,114 @@
    "ocrfix": {
     "rows": [
      {
-      "id": "ad-tio11400-30/3",
-      "ok": 0,
-      "why": "quota"
+      "id": "ad-tio17665-15/10",
+      "ok": 1,
+      "score": 0.3333333333333333,
+      "ms": 7019
      },
      {
-      "id": "tio37383-v01/11",
-      "ok": 0,
-      "why": "quota"
+      "id": "pf2a3a079/24",
+      "ok": 1,
+      "score": 0.26823281907433383,
+      "ms": 6456
      },
      {
-      "id": "p09757eec/32",
-      "ok": 0,
-      "why": "quota"
+      "id": "p141e3add/246",
+      "ok": 1,
+      "score": 0.1680509947846243,
+      "ms": 4981
      },
      {
-      "id": "ad-tio9140-56/1",
-      "ok": 0,
-      "why": "quota"
+      "id": "p0793f40c/363",
+      "ok": 1,
+      "score": 0.29871175523349436,
+      "ms": 5935
      },
      {
-      "id": "uluwhimma/525",
-      "ok": 0,
-      "why": "quota"
+      "id": "p8f81a716/98",
+      "ok": 1,
+      "score": 0.3565984757320497,
+      "ms": 6523
      },
      {
-      "id": "p0e48fa2e/12",
-      "ok": 0,
-      "why": "quota"
+      "id": "tio22274-v01/10",
+      "ok": 1,
+      "score": 0.16486613433536873,
+      "ms": 10534
      },
      {
-      "id": "p8f81a716/19",
-      "ok": 0,
-      "why": "quota"
+      "id": "p1f08a935/2705",
+      "ok": 1,
+      "score": 0.32505137306183446,
+      "ms": 7421
      },
      {
-      "id": "ad-tio9140-461/2",
-      "ok": 0,
-      "why": "quota"
+      "id": "ad-tio17076-130/6",
+      "ok": 1,
+      "score": 0.32061385317295726,
+      "ms": 7273
      }
     ],
     "agg": {
      "n": 8,
-     "ok": 0,
+     "ok": 8,
      "fail": 0,
-     "untested": 8,
-     "unmeasured": true,
-     "score": null,
-     "p50_ms": null
+     "untested": 0,
+     "unmeasured": false,
+     "score": 0.2794,
+     "p50_ms": 7019
     }
    },
    "summary": {
     "rows": [
      {
-      "id": "p7d7be28c/231",
+      "id": "p1f08a935/3560",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "sv447/1",
+      "id": "p0e48fa2e/56",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "p141e3add/254",
+      "id": "pf2a3a079/122",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "ad-tio9140-452/1",
+      "id": "ad-tio17076-9/1",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "p0e48fa2e/21",
+      "id": "p0e48fa2e/42",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "sv4736/2",
+      "id": "sv6665/1",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "e-islamqa666914/2",
+      "id": "riyad-665",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      },
      {
-      "id": "p1f08a935/896",
+      "id": "nawawiburhami-v06/174",
       "ok": 0,
-      "why": "quota"
+      "why": "no-judge"
      }
     ],
     "agg": {
      "n": 8,
      "ok": 0,
-     "fail": 0,
-     "untested": 8,
-     "unmeasured": true,
-     "score": null,
+     "fail": 8,
+     "untested": 0,
+     "unmeasured": false,
+     "score": 0.0,
      "p50_ms": null
     }
    },
@@ -572,106 +580,112 @@
     "rows": [
      {
       "id": "cl0",
-      "ok": 0,
-      "why": "quota"
+      "ok": 1,
+      "score": 1.0,
+      "ms": 368
      },
      {
       "id": "cl1",
       "ok": 0,
-      "why": "quota"
+      "why": "no-number"
      },
      {
       "id": "cl2",
-      "ok": 0,
-      "why": "quota"
+      "ok": 1,
+      "score": 0.0,
+      "ms": 408
      },
      {
       "id": "cl3",
       "ok": 0,
-      "why": "quota"
+      "why": "no-number"
      },
      {
       "id": "cl4",
-      "ok": 0,
-      "why": "quota"
+      "ok": 1,
+      "score": 0.0,
+      "ms": 280
      },
      {
       "id": "cl5",
       "ok": 0,
-      "why": "quota"
+      "why": "no-number"
      },
      {
       "id": "cl6",
-      "ok": 0,
-      "why": "quota"
+      "ok": 1,
+      "score": 0.0,
+      "ms": 288
      },
      {
       "id": "cl7",
-      "ok": 0,
-      "why": "quota"
+      "ok": 1,
+      "score": 0.0,
+      "ms": 257
      }
     ],
     "agg": {
      "n": 8,
-     "ok": 0,
-     "fail": 0,
-     "untested": 8,
-     "unmeasured": true,
-     "score": null,
-     "p50_ms": null
+     "ok": 5,
+     "fail": 3,
+     "untested": 0,
+     "unmeasured": false,
+     "score": 0.125,
+     "p50_ms": 288
     }
    },
    "audit": {
     "rows": [
      {
-      "id": "ad-tio9140-504/1",
+      "id": "p349fd979/10",
+      "ok": 1,
+      "score": 0.0,
+      "ms": 234
+     },
+     {
+      "id": "sv18442/1",
+      "ok": 0,
+      "why": "bad-format"
+     },
+     {
+      "id": "nawawiburhami-v15/192",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p3976b9b3/141",
+      "id": "sharhbukharihweny-v06/7",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv9554/1",
+      "id": "ad-tio11400-117/26",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "riyad-1148",
+      "id": "p1f08a935/3814",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p58c77910/104",
+      "id": "p24c16cf5/109",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "pb73bc08d/50",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "bulugh-312",
-      "ok": 0,
-      "why": "quota"
-     },
-     {
-      "id": "ad-tio5167-65/1",
+      "id": "pb73bc08d/49",
       "ok": 0,
       "why": "quota"
      }
     ],
     "agg": {
      "n": 8,
-     "ok": 0,
-     "fail": 0,
-     "untested": 8,
+     "ok": 1,
+     "fail": 1,
+     "untested": 6,
      "unmeasured": true,
      "score": null,
-     "p50_ms": null
+     "p50_ms": 234
     }
    },
    "check": {
@@ -730,42 +744,42 @@
    "index": {
     "rows": [
      {
-      "id": "ad-tio11755-87/1",
+      "id": "sv7157/2",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "ad-tio11755-115/1",
+      "id": "sv22729/3",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "pb73bc08d/2",
+      "id": "ad-tio9532-6/14",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "riyad-167",
+      "id": "ad-tio17076-198/9",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "p3d940679/55",
+      "id": "bulugh-1100",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv4451/1",
+      "id": "ad-tio11755-160/3",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "pa481e050/45",
+      "id": "p1f08a935/3189",
       "ok": 0,
       "why": "quota"
      },
      {
-      "id": "sv24026/1",
+      "id": "ad-tio20642-2/6",
       "ok": 0,
       "why": "quota"
      }
@@ -810,1224 +824,6 @@
      "untested": 4,
      "unmeasured": true,
      "score": null,
-     "p50_ms": null
-    }
-   }
-  },
-  "fanar/Fanar": {
-   "tashkeel": {
-    "rows": [
-     {
-      "id": "tio22274-v01/13",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv11161/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4429/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv3186/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio17360-9/7",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3976b9b3/97",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv18644/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio5167-18/2",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "ocrfix": {
-    "rows": [
-     {
-      "id": "ad-tio11400-30/3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "tio37383-v01/11",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p09757eec/32",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-56/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "uluwhimma/525",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p0e48fa2e/12",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p8f81a716/19",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-461/2",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "summary": {
-    "rows": [
-     {
-      "id": "p7d7be28c/231",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv447/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p141e3add/254",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-452/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p0e48fa2e/21",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4736/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "e-islamqa666914/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p1f08a935/896",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "classify": {
-    "rows": [
-     {
-      "id": "cl0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl6",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl7",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "audit": {
-    "rows": [
-     {
-      "id": "ad-tio9140-504/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3976b9b3/141",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv9554/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "riyad-1148",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p58c77910/104",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pb73bc08d/50",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "bulugh-312",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio5167-65/1",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "check": {
-    "rows": [
-     {
-      "id": "ck0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck4",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck5",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck6",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck7",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "index": {
-    "rows": [
-     {
-      "id": "ad-tio11755-87/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio11755-115/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pb73bc08d/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "riyad-167",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3d940679/55",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4451/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pa481e050/45",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv24026/1",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "testdata": {
-    "rows": [
-     {
-      "id": "td0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td3",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 4,
-     "ok": 0,
-     "fail": 4,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   }
-  },
-  "fanar/Fanar-C-2-27B": {
-   "tashkeel": {
-    "rows": [
-     {
-      "id": "tio22274-v01/13",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv11161/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4429/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv3186/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio17360-9/7",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3976b9b3/97",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv18644/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio5167-18/2",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "ocrfix": {
-    "rows": [
-     {
-      "id": "ad-tio11400-30/3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "tio37383-v01/11",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p09757eec/32",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-56/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "uluwhimma/525",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p0e48fa2e/12",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p8f81a716/19",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-461/2",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "summary": {
-    "rows": [
-     {
-      "id": "p7d7be28c/231",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv447/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p141e3add/254",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-452/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p0e48fa2e/21",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4736/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "e-islamqa666914/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p1f08a935/896",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "classify": {
-    "rows": [
-     {
-      "id": "cl0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl6",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl7",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "audit": {
-    "rows": [
-     {
-      "id": "ad-tio9140-504/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3976b9b3/141",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv9554/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "riyad-1148",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p58c77910/104",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pb73bc08d/50",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "bulugh-312",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio5167-65/1",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "check": {
-    "rows": [
-     {
-      "id": "ck0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck4",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck5",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck6",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck7",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "index": {
-    "rows": [
-     {
-      "id": "ad-tio11755-87/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio11755-115/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pb73bc08d/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "riyad-167",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3d940679/55",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4451/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pa481e050/45",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv24026/1",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "testdata": {
-    "rows": [
-     {
-      "id": "td0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td3",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 4,
-     "ok": 0,
-     "fail": 4,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   }
-  },
-  "fanar/Fanar-2.0-Tools": {
-   "tashkeel": {
-    "rows": [
-     {
-      "id": "tio22274-v01/13",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv11161/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4429/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv3186/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio17360-9/7",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3976b9b3/97",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv18644/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio5167-18/2",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "ocrfix": {
-    "rows": [
-     {
-      "id": "ad-tio11400-30/3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "tio37383-v01/11",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p09757eec/32",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-56/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "uluwhimma/525",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p0e48fa2e/12",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p8f81a716/19",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-461/2",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "summary": {
-    "rows": [
-     {
-      "id": "p7d7be28c/231",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv447/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p141e3add/254",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio9140-452/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p0e48fa2e/21",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4736/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "e-islamqa666914/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p1f08a935/896",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "classify": {
-    "rows": [
-     {
-      "id": "cl0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl4",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl5",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl6",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "cl7",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "audit": {
-    "rows": [
-     {
-      "id": "ad-tio9140-504/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3976b9b3/141",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv9554/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "riyad-1148",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p58c77910/104",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pb73bc08d/50",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "bulugh-312",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio5167-65/1",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "check": {
-    "rows": [
-     {
-      "id": "ck0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck3",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck4",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck5",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck6",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ck7",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "index": {
-    "rows": [
-     {
-      "id": "ad-tio11755-87/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "ad-tio11755-115/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pb73bc08d/2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "riyad-167",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "p3d940679/55",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv4451/1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "pa481e050/45",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "sv24026/1",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 8,
-     "ok": 0,
-     "fail": 8,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
-     "p50_ms": null
-    }
-   },
-   "testdata": {
-    "rows": [
-     {
-      "id": "td0",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td1",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td2",
-      "ok": 0,
-      "why": "http403"
-     },
-     {
-      "id": "td3",
-      "ok": 0,
-      "why": "http403"
-     }
-    ],
-    "agg": {
-     "n": 4,
-     "ok": 0,
-     "fail": 4,
-     "untested": 0,
-     "unmeasured": false,
-     "score": 0.0,
      "p50_ms": null
     }
    }
