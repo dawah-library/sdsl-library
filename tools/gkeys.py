@@ -356,6 +356,7 @@ def _install_usage_counter():
             t = time.time(); return t - ((t - 8 * 3600) % 86400)
 
     dayx = {}
+    dayxt = {}  # ما رُصد في هذا التشغيل نفسه بوقت رصده؛ وهو وحده ما يُحفظ للتشغيلات التالية
     if os.environ.get("GKEYS_DAY_CARRY", "1") != "0":
         try:
             import glob as _g
@@ -364,8 +365,12 @@ def _install_usage_counter():
                 for f in _g.glob(os.path.join(dd, d + "*.json")):
                     try: r0 = json.load(open(f, encoding="utf-8"))
                     except Exception: continue
-                    if float(r0.get("dts", 0) or 0) < lr: continue
-                    for m0, gs in (r0.get("dayx") or {}).items(): dayx.setdefault(m0, set()).update(gs)
+                    # بوقت رصد كل نفاد (dayxt)، لا بوقت حفظ السجل: كان كل تشغيل يعيد حفظ النفاد المحمول بوقته هو،
+                    # فيعبر نفاد ما قبل التجدد إلى اليوم الجديد ويتوارثه كل تشغيل فيحجب الحصة يومًا كاملًا (٢٠ ديسمبر: نجاحان فقط).
+                    # والسجلات القديمة بلا dayxt لا يُحمل منها شيء.
+                    for m0, gt in (r0.get("dayxt") or {}).items():
+                        for g0, t0 in (gt or {}).items():
+                            if float(t0 or 0) >= lr: dayx.setdefault(m0, set()).add(g0)
         except Exception:
             pass
 
@@ -531,6 +536,7 @@ def _install_usage_counter():
                 # في تشغيلتين)؛ ويُذكر معه PerMinute فكان الشرط الأول يفوته. فيُعد منفدًا لليوم كالنفاد اليومي.
                 if (_DAYRE.search(_bt) and not _re.search(r"PerMinute", _bt)) or _re.search(r"limit:\s*0\b", _bt):
                     dayx.setdefault(dm, set()).add(dk); dayq = True
+                    dayxt.setdefault(dm, {}).setdefault(dk, time.time())
                 e2 = urllib.error.HTTPError(e.url if hasattr(e, "url") else getattr(req, "full_url", ""), e.code, e.msg, e.hdrs, io.BytesIO(body))
             else:
                 e2 = e
@@ -565,7 +571,7 @@ def _install_usage_counter():
             tot = sum(stats.values()); ok = sum(v for k, v in stats.items() if k.endswith("|200"))
             rec = {"workflow": wf, "run": os.environ.get("GITHUB_RUN_ID", ""), "at": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()),
                    "total": tot, "ok": ok, "by_model_status": stats, "by_key": kstats,
-                   "dts": time.time(), "dayx": {m: sorted(g) for m, g in dayx.items()}}
+                   "dts": time.time(), "dayx": {m: sorted(g) for m, g in dayx.items()}, "dayxt": dayxt}
             if paid["n"]: rec["paid_usd"] = round(paid["run"], 5); rec["paid_n"] = paid["n"]
             try:
                 import gbudget as _g; rec["task"] = _g.task_of()
