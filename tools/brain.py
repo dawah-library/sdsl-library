@@ -404,7 +404,13 @@ def review(st):
         if not batch: return
         txt = "\n".join("[{}] q: {}\n a: {}\n s: {}\n ctx: {}\n".format(c["i"], c["q"], c["a"], c.get("s", ""), x) for c, x in batch)
         r = llm(RVPROMPT.format(cards=txt))
-        got = {int(it.get("i", -1)): it for it in ((r or {}).get("items") or []) if isinstance(it, dict)}
+        # قد يعيد النموذج قائمة مباشرة بدل {"items": [...]}
+        items = r if isinstance(r, list) else ((r.get("items") if isinstance(r, dict) else None) or [])
+        got = {}
+        for it in items:
+            if not isinstance(it, dict): continue
+            try: got[int(it.get("i", -1))] = it
+            except (TypeError, ValueError): continue
         for c, _ in batch:
             it = got.get(c["i"])
             if not it: continue
