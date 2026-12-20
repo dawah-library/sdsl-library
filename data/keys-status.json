@@ -4,53 +4,28 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261219",
-  "ok": 930,
-  "rej": 2,
+  "day": "20261220",
+  "ok": 2,
+  "rej": 0,
   "rej_pct": 0,
   "models": [
    {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 471,
-    "rej": 0
-   },
-   {
-    "n": "gemini-flash-lite-latest",
-    "ok": 456,
-    "rej": 1
-   },
-   {
-    "n": "gemini-3.5-flash-lite",
-    "ok": 2,
-    "rej": 1
-   },
-   {
     "n": "gemini-flash-latest",
-    "ok": 1,
+    "ok": 2,
     "rej": 0
    }
   ],
   "jobs": [
    {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 901,
-    "rej": 0
-   },
-   {
-    "n": "بطاقات التعريف بالكتب",
-    "ok": 20,
-    "rej": 2
-   },
-   {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 9,
+    "ok": 2,
     "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-19T11:54Z",
+ "at": "2026-12-20T11:14Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
