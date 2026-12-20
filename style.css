@@ -3197,3 +3197,12 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 .cit.fnc.fnhit{animation:fnhit 2.2s ease-out}
 @keyframes fnhit{0%,35%{background:color-mix(in srgb,var(--gold,#c9a227) 45%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold,#c9a227) 35%,transparent);border-radius:6px}100%{background:transparent;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.cit.fnc.fnhit{animation:none;outline:2px solid var(--gold,#c9a227)}}
+/* التنسيق الموحد لنصوص الكتب (طلب المدير ٢٠ ديسمبر؛ tools/book-format.py): العنوان الثالث، وتمييز المؤلف، والفقرة المميزة، والعناصر المرقمة */
+.rd p.ph3{text-align:start;text-indent:0;font-size:calc(.98em*var(--hs,1));font-weight:700;color:var(--mkt);opacity:.9;margin:.7em 0 .3em}
+.rd .w.emk{font-weight:700;color:var(--hc,var(--ac))}
+.rd p.pbox{text-indent:0!important;margin:.8em 0;padding:.55em .9em;border-inline-start:4px solid var(--gold,#c9a227);background:color-mix(in srgb,var(--gold,#c9a227) 9%,transparent);border-radius:8px}
+.rd p.lit{text-indent:0!important;padding-inline-start:1.6em;position:relative;margin:.25em 0}
+.rd p.lit > .w:first-child{margin-inline-start:-1.6em;display:inline-block;min-width:1.4em;font-weight:700;color:var(--ac)}
+/* العنوان الثالث تحت الفرعي: بلا خط زخرفي ولا إطار، محاذى لبداية السطر (لا يُشبه العنوان الرئيس) */
+.rd p.ph.ph3{text-align:start!important;border-block:0!important;padding-block:0!important;color:var(--mkt);opacity:.85;font-size:calc(.96em*var(--hs,1))}
+.rd p.ph.ph3::after{display:none!important}
