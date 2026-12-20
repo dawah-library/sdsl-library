@@ -11975,11 +11975,21 @@
   "fail": 947
  },
  "usage": {
-  "cf|@cf/google/gemma-4-26b-a4b-it|200": 202,
-  "groq|qwen/qwen3.8-27b|200": 23,
-  "groq|qwen/qwen3.8-27b|429": 7,
-  "groq|qwen/qwen3.8-27b|skipped": 129,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|200": 136
+  "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
+  "groq|qwen/qwen3.8-27b|200": 3,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 41,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 40,
+  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 2,
+  "groq|openai/gpt-oss-120b|200": 7,
+  "cf|@cf/openai/gpt-oss-120b|429": 2,
+  "gh|openai/gpt-4o-mini|err:RuntimeError:badjson:OK": 40,
+  "groq|qwen/qwen3.8-27b|429": 3,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 38,
+  "groq|qwen/qwen3.8-27b|skipped": 35,
+  "groq|openai/gpt-oss-120b|429": 2,
+  "groq|openai/gpt-oss-120b|skipped": 32
  },
  "books": {
   "p6c9b38fc": {
