@@ -1489,6 +1489,10 @@
   "tfqfss2n030",
   "tfqfss2n031",
   "tfqfss2n032",
+  "tfqfss2n033",
+  "tfqfss2n034",
+  "tfqfss2n035",
+  "tfqfss2n036",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2107,6 +2111,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss2n033",
+   "t": "شرح فقه السنة — الدرس 55",
+   "col": "dawah",
+   "added": "2026-12-20",
+   "at": "2026-12-20",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss2n025",
    "t": "شرح فقه السنة — الدرس 47",
