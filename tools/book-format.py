@@ -90,6 +90,15 @@ def quran_ok(t):
     return True
 
 
+def diffhint(old, new):
+    """موضع الاختلاف الأول بين لبّي النصين (للتقرير): ما كان → ما صار."""
+    import difflib
+    a, b = core(old), core(new)
+    for t, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if t != "equal": return "%s→%s (…%s…)" % (a[i1:i2][:12] or "∅", b[j1:j2][:12] or "∅", a[max(0, i1 - 10):i1 + 10])
+    return ""
+
+
 def valid(old, new):
     if not new or core(new) != core(old): return "تغيّر حرف أو حركة"
     if not quran_ok(new): return "قوسا آية حول غير القرآن"
@@ -150,10 +159,12 @@ def sanitize(t, O, ocr):
 # ---------- الطلب ----------
 RULES = """أنت مُخرِج ومنسِّق محترف لكتب العلم الشرعي العربية. أمامك صفحات من كتاب: لكل صفحة سطر «صفحة K»%s ثم نصها المنشور بين <<< و>>>.
 المطلوب: إعادة نص كل صفحة كما هو حرفًا بحرف، مع إضافة علامات التنسيق وتقسيم الأسطر فقط، لصفٍّ موحد احترافي دقيق علميًّا وفنيًّا.
-ممنوع منعًا باتًّا: تغيير أي حرف أو حركة أو همزة أو علامة ترقيم، أو حذف كلمة، أو زيادة كلمة، أو إعادة ترتيب، أو تصحيح خطأ.
+ممنوع منعًا باتًّا: تغيير أي حرف أو حركة أو همزة أو علامة ترقيم، أو حذف كلمة، أو زيادة كلمة، أو إعادة ترتيب، أو تصحيح خطأ —
+ولو خالف النصُّ الصورةَ أو بدا خطأً ظاهرًا: انقل الحروف والحركات وعلامات الترقيم (. ، : ؛ ؟ ! - …) والأرقام وأقواس ( ) [ ] كما هي في النص المنشور تمامًا،
+ولا تكتب حركة لم تكن ولا تحذف حركة كانت، ولا تحوّل رقمًا هنديًّا إلى عربي أو العكس. الصورة للاسترشاد بالتمييز والعناوين وحدها، لا لتصحيح الحروف.
 علامات التنسيق المسموحة وحدها:
 - «# » أول السطر: عنوان رئيس (باب، فصل، كتاب، عنوان الدرس). «## » عنوان فرعي (مسألة، مبحث، فقرة معنونة). «### » عنوان ثالث أصغر.
-  العنوان سطر مستقل قصير لا يُنهى بنقطة؛ ولا تجعل جملة من الكلام عنوانًا إلا إن كانت عنوانًا في الكتاب.
+  العنوان سطر مستقل كما هو في النص (لا تحذف منه ولا تضف إليه شيئًا، ولو نقطة أو نقطتين)؛ ولا تجعل جملة من الكلام عنوانًا إلا إن كانت عنوانًا في الكتاب.
 - «﴿ ﴾» حول نص الآية القرآنية وحدها إن لم تكن بين قوسين، أو بدل { } المحيطة بها. ولا تضعهما حول غير القرآن أبدًا.
 - «« »» حول متن الحديث النبوي والأثر المنقول بنصه إن لم يكن محاطًا بقوسين، أو بدل علامات " " المحيطة به.
 - «@@ » أول السطر: سطر في الوسط (البسملة، الأبيات المفردة، العناوين الوسطى في المطبوع، أسطر الغلاف).
@@ -162,6 +173,9 @@ RULES = """أنت مُخرِج ومنسِّق محترف لكتب العلم ا�
 - العناصر المرقمة أو المعدودة (1- ، ٢- ، (١) ، أولًا: ، - ) كل عنصر في سطر مستقل يبدأ برقمه كما هو في النص.
 - تقسيم الفقرات: سطر لكل فقرة؛ والفقرة الواحدة المقطوعة بأسطر المطبوع تُضم في سطر واحد.
 قواعد:
+- توحيد مستويات العناوين في الكتاب كله: العناوين المتناظرة (بنود سلسلة مرقمة، أو أسماء أعلام متتالية، أو مسائل باب واحد) بمستوى واحد،
+  والباب أو الفصل أعلى من مسائله. ستجد قبل الصفحات «عناوين الكتاب الحالية»: اتبع مستوياتها الصحيحة، وصحّح ما خالف نظيره منها في هذه الصفحات.
+- لا تضف أسطرًا فارغة.
 - التمييز يتبع المطبوع%s؛ فما لم يميّزه المؤلف لا تبتدع له تمييزًا سوى العناوين الظاهرة والآيات والأحاديث والعناصر المرقمة.
 - اترك كما هي: الأسطر التي تبدأ بـ «%% » أو «<< »، وسطر الشرطات ____ وما بعده من الحواشي (لا تغيّر أسطر الحواشي إلا فصل كل حاشية في سطرها)، وأرقام الحواشي (١) في النص، والجداول | |، و[رسم: …].
 - إن كانت الصفحة منسقة جيدًا فأعدها كما هي.
@@ -227,9 +241,9 @@ def run(ids):
     O = load_ocr(); cat = jl(os.path.join(D, "catalog.json"), {"books": []}); B = {b["id"]: b for b in cat["books"]}
     stp = os.path.join(OUT, "state.json"); st = jl(stp, {}) or {}
     rep = jl(os.path.join(OUT, "report.json"), {"books": {}}) or {"books": {}}
-    calls = 0; dsp = os.path.join(D, "audit", "derived-state.json")
+    calls = 0; fails = 0; dsp = os.path.join(D, "audit", "derived-state.json")
     for bid in ids:
-        if calls >= MAX_CALLS or time.time() - T0 > MINUTES * 60: break
+        if calls >= MAX_CALLS or time.time() - T0 > MINUTES * 60 or fails >= 3: break
         b = B.get(bid); tp = text_path(bid)
         if not b or not tp: continue
         doc = jl(tp); P = doc.get("pages") or []; old_md5 = hashlib.md5(open(tp, "rb").read()).hexdigest()[:12]
@@ -241,6 +255,12 @@ def run(ids):
         prevp = os.path.join(OUT, "prev", bid + ".json"); prev = jl(prevp, {}) or {}
         bs = st.setdefault(bid, {"p": {}}); r = rep["books"].setdefault(bid, {"t": b.get("title", ""), "ok": 0, "same": 0, "rej": {}, "clean": 0})
         changed = 0
+        hl = []  # مخطط عناوين الكتاب الحالي (يُرسل مع كل طلب ليتوحد المستوى في الكتاب كله)
+        for k_, pg_ in enumerate(P):
+            for ln in (pg_ or "").split("\n"):
+                m_ = re.match(r"(#{1,3})\s+(.{2,70})", ln.strip())
+                if m_ and (m_.group(1), m_.group(2)) not in [(a, b_) for a, b_, _ in hl]: hl.append((m_.group(1), m_.group(2), k_ + 1))
+        outline = "\n".join("%s %s (ص %d)" % x for x in hl[:80]) or "(لا عناوين بعد)"
         for i in range(len(P)):  # التنظيف الآلي لكل صفحات الكتاب (مجاني) قبل التنسيق
             nt, unk = sanitize(P[i], O, bool(b.get("ocr")))
             if unk: r.setdefault("unk", {})[str(i + 1)] = unk  # رموز مجهولة داخل الكلام: للمراجعة على المصورة
@@ -259,17 +279,21 @@ def run(ids):
                             parts.append(O.img_part(base + ".jpg"))
                         except Exception: pass
                     parts.append({"text": "<<<\n%s\n>>>" % P[i][:9000]})
+                parts.insert(0, {"text": "عناوين الكتاب الحالية (للتوحيد):\n" + outline})
                 parts.append({"text": RULES % ((" ثم صورتها المطبوعة", " (الصورة)") if pdf else ("", ""))})
                 calls += 1
                 j = _json(O.gemini_call(parts, max_tokens=16384, models=O.GMODELS_FULL or None))
                 if not isinstance(j, dict):
-                    print("  تعذر الطلب؛ تتوقف الجولة لهذا الكتاب", flush=True); break
+                    fails += 1
+                    print("  تعذر الطلب%s" % ("؛ ثلاثة متتالية: نفدت الحصة غالبًا فتتوقف الجولة كلها حتى الجولة القادمة" if fails >= 3 else "؛ يُنتقل إلى الكتاب التالي"), flush=True); break
+                fails = 0
                 for i in chunk:
                     new = j.get(str(i + 1))
                     new = new.strip() if isinstance(new, str) else ""
+                    if new and "\n\n" not in P[i]: new = re.sub(r"\n[ \t]*\n+", "\n", new)  # لا أسطر فارغة زائدة
                     why = valid(P[i], new)
                     if why:
-                        r["rej"][str(i + 1)] = why; continue
+                        r["rej"][str(i + 1)] = why + ((": " + diffhint(P[i], new)) if new and why.startswith("تغيّر") else ""); continue
                     if new == P[i].strip():
                         r["same"] += 1
                     else:
