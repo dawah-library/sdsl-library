@@ -9,10 +9,11 @@ import json, os, sys, time, unicodedata, urllib.request, urllib.error
 import gkeys  # لا طلب Gemini إلا عبر بوابة الميزانية (82704017 بند 3)
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 
+# أُخرج GitHub Models (gh) من المسارات (٢٠ ديسمبر ٢٠٢٦، بإذن المدير): أوقفته المنصة ففشل في كل محاولة (٤٠–٢٠٠ رفض يوميًّا في aigw-usage)؛ وفرعه في call باقٍ إن عاد.
 ROUTES = {  # المهمة ← (مزوّد، نموذج) بالترتيب
-    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b"), ("gh", "openai/gpt-4o-mini")],
+    "tashkeel1": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
     # المرور الثاني: نموذج مختلف عن الأول (الاستبعاد بالمزوّد+النموذج)، وتُضاف نماذج Cloudflare المجانية الأخرى كمزوّدين ثالث ورابع
-    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b"), ("gh", "openai/gpt-4o-mini")],
+    "tashkeel2": [("groq", "qwen/qwen3.8-27b"), ("cf", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), ("cf", "@cf/mistralai/mistral-small-3.1-24b-instruct"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
     "general": [("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "qwen/qwen3.8-27b"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],  # بديل عام عند نفاد Gemini (tashjir.ghm)
     "summary": [("cf", "@cf/qwen/qwen3.8-27b"), ("cf", "@cf/google/gemma-4-26b-a4b-it"), ("groq", "openai/gpt-oss-120b"), ("cf", "@cf/openai/gpt-oss-120b")],
     # قياس 2026-12-03 (اعتماد 53308041): cf/qwen3.8-27b أولًا لهذه المهام؛ التشكيل يبقى على إسناده أعلاه ولا يُمسّ
