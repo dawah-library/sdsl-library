@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y poppler-utils >/dev/null
       - name: التدقيق بـ Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

@@ -59,7 +59,7 @@ jobs:
       nbooks: ${{ steps.p.outputs.nbooks }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
       - id: p
         env:
           REOCR: ${{ github.event.inputs.reocr }}
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: تثبيت Tesseract
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr poppler-utils
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq tesseract-ocr poppler-utils
           mkdir -p tessdata && curl -sSL -o tessdata/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata
       - uses: actions/setup-python@v5
         with:
@@ -151,7 +151,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: تثبيت الأدوات
         run: |
-          which pdftoppm || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+          which pdftoppm || ((sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils)
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:

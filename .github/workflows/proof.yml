@@ -72,7 +72,7 @@ jobs:
         run: |
           PROOF_ONLY="${{ github.event.inputs.only }}" PROOF_PAGES=400 PROOF_MINUTES=80 python3 tools/proof.py
           # الكتب النصية المربوطة بمصورات طبعاتها: الصفحات التي خالفت صورتها تُقرأ مع الصورة (tools/scan-proof.py)
-          sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y poppler-utils >/dev/null
           SP_ONLY="${{ github.event.inputs.only }}" SP_PAGES=400 python3 tools/scan-proof.py || echo "::warning::تعذّر التدقيق على المصورة"
           # ما لم تراجعه الإدارة خلال ثلاثة أيام من التصحيحات الصغيرة الآمنة يُطبَّق تلقائيًّا بسجل (tools/proof-auto.py)
           [ -n "${{ github.event.inputs.only }}" ] || python3 tools/proof-auto.py   # التشغيل المستهدف: اقتراحات فقط بلا تطبيق آلي

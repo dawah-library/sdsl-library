@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
       - name: الفحص
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}

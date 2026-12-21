@@ -24,7 +24,7 @@ jobs:
       - name: الأدوات
         run: |
           pip install -q pillow arabic-reshaper python-bidi
-          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          which ffmpeg || ((sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg)
       - name: توليد الأغلفة ورفعها
         env:
           GH_TOKEN: ${{ github.token }}

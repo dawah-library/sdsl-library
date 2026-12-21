@@ -35,6 +35,6 @@ jobs:
       MR_TEXT: ${{ github.event.inputs.text }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg
       - run: python3 tools/murihat-intake.py
       - run: 'bash tools/git-save.sh "مرئيات: استقبال مقطع draft" data/murihat.json'

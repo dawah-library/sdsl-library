@@ -61,7 +61,7 @@ jobs:
           REF: ${{ github.event.inputs.ref }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ]; then echo "::warning::لا رمز Claude Code؛ OpenMontage يعمل داخل مساعد برمجي"; exit 0; fi
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg fonts-hosny-amiri >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg fonts-hosny-amiri >/dev/null
           git clone --depth 50 https://github.com/calesthio/OpenMontage om/engine && (cd om/engine && git checkout -q "$REF")
           (cd om/engine && (make setup || true))
           npm i -g -s @anthropic-ai/claude-code >/dev/null 2>&1
