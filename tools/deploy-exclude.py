@@ -31,6 +31,18 @@ for p in OMIT:
 if not moved:
     print('::error::لم يُستبعد أي ملف رغم غياب دروس معتمدة — حالة غير متوقعة، أُوقف النشر')
     sys.exit(1)
+# مسودات بوابة التشكيل وتقاريرها للتدقيق في المستودع، لا لخدمة الزائر من Pages.
+drafts = Path('data/draft')
+if drafts.exists() or drafts.is_symlink():
+    if not drafts.is_dir() or drafts.is_symlink():
+        sys.exit('::error::data/draft is not the expected directory; publication stopped')
+    draft_files = sorted(str(f) for f in drafts.rglob('*') if f.is_file() or f.is_symlink())
+    dst = ASIDE / drafts
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(drafts, dst)
+    moved.extend(draft_files)
+    if drafts.exists() or drafts.is_symlink():
+        sys.exit('::error::data/draft remains in the publish tree')
 # إثبات ما قبل الرفع: كل مسار حُسب للاستبعاد يجب أن يغيب فعلًا عن شجرة النشر، وإلا أُوقف النشر
 leftover = [p for p in moved if Path(p).exists()]
 if leftover:
