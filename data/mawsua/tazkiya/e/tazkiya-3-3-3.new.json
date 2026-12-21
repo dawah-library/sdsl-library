@@ -3,51 +3,48 @@
  "t": "أحكام الابتداع في العبادات القلبية والسلوكية وضوابطها",
  "bab": "الإخلاص والنية والمتابعة",
  "fasl": "المتابعة وشرطا قبول العمل",
- "lead": "تعد المتابعة شرطاً أساسياً لقبول العبادات، والابتداع في الدين هو نقيضها؛ إذ هو إحداث طريقة مخترعة تضاهي الشرعية يقصد بها التقرب إلى الله، مما يجعله من أعظم المخالفات الشرعية.",
+ "lead": "This article defines religious innovation as any invented method in worship intended to rival the Sharia, deeming it misguidance. It clarifies the distinction between linguistic and legislative bid'ah, and explains why the concept of 'good bid'ah' applies only to worldly matters.",
  "s": [
   {
-   "h": "تعريف البدعة وأقسامها",
+   "h": "Definition of Bid'ah and its Types",
    "p": [
     {
-     "t": "تحرير",
+     "t": "Following is a fundamental condition for the acceptance of worship, and innovation in religion is its opposite; as it is the introduction of an invented method that rivals the Sharia, intended to draw closer to God [د4].",
+     "c": [
+      "د4"
+     ],
+     "ty": "تحرير"
+    },
+    {
+     "t": "The term 'bid'ah' can also mean a new thing in language. The innovation mentioned by Umar regarding congregational prayer in Ramadan was linguistic, as the act was not practiced before but had a basis in the Prophet's encouragement of Ramadan prayer. However, all religious innovations, regardless of intention, are misguidance [د1][د2].",
      "c": [
       "د1",
-      "د4",
-      "د5",
-      "د6",
-      "د7"
+      "د2"
      ],
      "ty": "تحرير"
     }
    ]
   },
   {
-   "h": "حكم الابتداع في الدين",
+   "h": "Ruling on Religious Innovation",
    "p": [
     {
-     "t": "البدعة في الدين مذمومة كلها؛ لقول النبي ﷺ: «وَكُلُّ بِدْعَةٍ ضَلاَلَةٌ»، والأصل في العبادات التوقف، فلا يتعبد إلا بما كان مشروعاً أصلاً ووصفاً، بخلاف العادات التي الأصل فيها الإباحة. وتنقسم البدعة إلى حقيقية وإضافية، فالحقيقية هي التي لم يدل عليها دليل شرعي، والإضافية هي التي لها من الأدلة متعلق من جهة الأصل، ولكنها تفتقر إلى دليل في الكيفية أو الحال.",
+     "t": "Every innovation in religion is misguidance. The Prophet said, 'Every innovation is misguidance' [د3]. The division of bid'ah into good and bad applies only to worldly matters; for religious matters, this division is invalid [د2].",
      "c": [
-      "د1",
       "د3",
-      "د4",
-      "د5",
-      "د6",
-      "د7"
+      "د2"
      ],
      "ty": "تحرير"
     }
    ]
   },
   {
-   "h": "موقف أهل السنة من المبتدعة",
+   "h": "Controls and Examples",
    "p": [
     {
-     "t": "لا يكفر المبتدع بمجرد بدعته ما لم يأتِ بما يوجب الكفر، كأن يشرع من دون الله أو يرتكب ناقضاً، مع التفريق بين المبتدع الذي يتأول وبين من كان منافقاً. والبدعة أخطر من المعصية؛ لأن المبتدع يرى عمله حسناً فيصعب عليه التوبة، بخلاف العاصي الذي يعلم سوء عمله.",
+     "t": "Tarawih prayer is an example where an action left by the Prophet due to a reason (fear of obligation) became a Sunnah when the reason ceased. Religious innovators who claim their actions are good often fall into misguidance and cannot truly repent [د1][م3].",
      "c": [
-      "د2",
-      "د10",
-      "د11",
-      "م1",
+      "د1",
       "م3"
      ],
      "ty": "تحرير"
@@ -55,32 +52,25 @@
    ]
   }
  ],
- "q": [
-  {
-   "t": "طريقة مخترعة في الدين تضاهي الطريقة الشرعية، يقصد بالسلوك عليها مضاهاة التعبد لله تعالى",
-   "c": "د1"
-  },
-  {
-   "t": "البدعة أحب إلى إبليس من المعصية، لأن البدعة لا يتاب منها، والمعصية يتاب منها",
-   "c": "م1"
-  }
- ],
+ "q": [],
  "src": {
   "د1": {
    "k": "d",
    "s": "b",
-   "b": "p0c7e3833",
-   "t": "الأتقياء الأخفياء",
-   "a": "الشيخ سعيد عبدالعظيم",
-   "p": 72
+   "b": "tfqfss2n036",
+   "t": "شرح فقه السنة",
+   "a": "الشيخ ياسر برهامي",
+   "p": 3,
+   "v": 58
   },
   "د2": {
    "k": "d",
-   "s": "o",
-   "b": "p233d2641",
-   "t": "مختصر معارج القبول",
-   "a": "الشيخ سعيد محمود",
-   "p": 361
+   "s": "b",
+   "b": "tfqfss2n036",
+   "t": "شرح فقه السنة",
+   "a": "الشيخ ياسر برهامي",
+   "p": 4,
+   "v": 58
   },
   "د3": {
    "k": "d",
@@ -98,47 +88,6 @@
    "a": "الشيخ علاء بكر",
    "p": 2
   },
-  "د5": {
-   "k": "d",
-   "s": "a",
-   "b": "sv24219",
-   "t": "البدعة الحقيقية والبدعة الإضافية",
-   "a": "الشيخ علاء بكر",
-   "p": 3
-  },
-  "د6": {
-   "k": "d",
-   "s": "b",
-   "b": "p6c9b38fc",
-   "t": "لماذا انتميت إلى الدعوة السلفية",
-   "a": "الشيخ عادل نصر",
-   "p": 82
-  },
-  "د7": {
-   "k": "d",
-   "s": "b",
-   "b": "p25133794",
-   "t": "المنة شرح اعتقاد أهل السنة",
-   "a": "الشيخ ياسر برهامي",
-   "p": 412
-  },
-  "د10": {
-   "k": "d",
-   "s": "b",
-   "b": "p87e82f12",
-   "t": "منهج ابن تيمية التجديدي",
-   "a": "الشيخ سعيد عبدالعظيم",
-   "p": 75
-  },
-  "م1": {
-   "k": "m",
-   "s": "i",
-   "b": "madarij-v01",
-   "t": "مدارج السالكين",
-   "a": "ابن قيم الجوزية",
-   "p": 305,
-   "v": 1
-  },
   "م3": {
    "k": "m",
    "s": "i",
@@ -147,43 +96,52 @@
    "a": "شيخ الإسلام ابن تيمية",
    "p": 36,
    "v": 1
-  },
-  "د11": {
-   "k": "d",
-   "s": "f",
-   "b": "sv24701",
-   "t": "هل يكفر المبتدع إذا أقيمت عليه الحجة؟",
-   "a": "الشيخ ياسر برهامي",
-   "p": 1
   }
  },
  "see": [
-  "شرطا قبول العمل",
-  "أصول الاستدلال عند أهل السنة"
+  "Linguistic Bid'ah",
+  "Tarawih Prayer",
+  "Innovation in Worldly Affairs"
  ],
- "built": "2026-12-16",
+ "built": "2026-12-21",
  "ok": 0,
  "auto": 1,
  "v2": 1,
  "v": 2,
- "eng": "gemini",
- "upd": "2026-12-16",
+ "eng": "aigw:co|command-a-plus-05-2026",
+ "upd": "2026-12-21",
  "new": [
-  "p0c7e3833",
-  "p233d2641"
+  "tfqfss2n036"
  ],
  "chg": {
-  "at": "2026-12-16",
+  "at": "2026-12-21",
   "why": "مصدر جديد",
   "add": [
-   "«مختصر معارج القبول»، ص 361"
+   "«شرح فقه السنة»، ج 58، ص 3",
+   "«شرح فقه السنة»، ج 58، ص 4"
   ],
-  "drop": [],
-  "secs_add": [],
-  "secs_drop": [],
+  "drop": [
+   "«البدعة الحقيقية والبدعة الإضافية»، ص 3",
+   "«لماذا انتميت إلى الدعوة السلفية»، ص 82",
+   "«المنة شرح اعتقاد أهل السنة»، ص 412",
+   "«منهج ابن تيمية التجديدي»، ص 75",
+   "«الأتقياء الأخفياء»، ص 72",
+   "«هل يكفر المبتدع إذا أقيمت عليه الحجة؟»، ص 1",
+   "«مدارج السالكين»، ج 1، ص 305"
+  ],
+  "secs_add": [
+   "Definition of Bid'ah and its Types",
+   "Ruling on Religious Innovation",
+   "Controls and Examples"
+  ],
+  "secs_drop": [
+   "تعريف البدعة وأقسامها",
+   "حكم الابتداع في الدين",
+   "موقف أهل السنة من المبتدعة"
+  ],
   "p": [
    3,
-   3
+   4
   ]
  },
  "hist": [
@@ -194,10 +152,10 @@
    "n": 10
   },
   {
-   "at": "2026-12-16",
+   "at": "2026-12-21",
    "v": 2,
    "why": "مصدر جديد",
-   "n": 11
+   "n": 5
   }
  ]
 }
