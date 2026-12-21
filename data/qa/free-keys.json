@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T19:27:00Z",
+ "at": "2026-12-21T13:25:13Z",
  "providers": {
   "nv": {
    "key": true,
@@ -120,13 +120,13 @@
     {
      "model": "command-a-plus-05-2026",
      "ok": true,
-     "ms": 1135,
-     "reply": "الإحسان هو عبادة الله تعالى كأنك تراه، فإن لم تكن تراه فإنه ير"
+     "ms": 1080,
+     "reply": "The user asks: \"What is the meaning of 'Ihsan' in the Hadith of Jibril (peace be upon him)?\" They want a one-line answer in standard Arabic. So we need to produ"
     },
     {
      "model": "command-a-03-2025",
      "ok": true,
-     "ms": 630,
+     "ms": 695,
      "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
@@ -592,15 +592,15 @@
     },
     {
      "model": "google/gemma-4-31b-it:free",
-     "ok": false,
-     "http": 429,
-     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use y"
+     "ok": true,
+     "ms": 1219,
+     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     },
     {
      "model": "z-ai/glm-5.3:free",
      "ok": false,
-     "ms": 5930,
-     "reply": ""
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own l"
     }
    ],
    "n_models": 18,
@@ -859,15 +859,62 @@
    "probe": [
     {
      "model": "Fanar",
-     "ok": false,
-     "http": 403,
-     "why": "<!doctype html><meta charset=\"utf-8\"><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>403</title>403 Forbidden"
+     "ok": true,
+     "ms": 1846,
+     "reply": "\"أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك\"."
     }
    ],
-   "n_models": null,
-   "models": {
-    "http": 403
-   }
+   "n_models": 16,
+   "models": [
+    {
+     "id": "Fanar"
+    },
+    {
+     "id": "Fanar-C-1-8.7B"
+    },
+    {
+     "id": "Fanar-C-2-27B"
+    },
+    {
+     "id": "Fanar-S-1-7B"
+    },
+    {
+     "id": "Fanar-2.0-Tools"
+    },
+    {
+     "id": "Fanar-Sadiq"
+    },
+    {
+     "id": "Fanar-Oryx-IVU-2"
+    },
+    {
+     "id": "Fanar-Shaheen-MT-1"
+    },
+    {
+     "id": "Fanar-3.0-Shaheen-Translate"
+    },
+    {
+     "id": "Fanar-Aura-STT-1"
+    },
+    {
+     "id": "Fanar-Aura-STT-LF-1"
+    },
+    {
+     "id": "Fanar-3.0-Aura-Transcribe"
+    },
+    {
+     "id": "Fanar-3.0-Aura-Diarize"
+    },
+    {
+     "id": "Fanar-3.0-Aura-Speak"
+    },
+    {
+     "id": "Fanar-Aura-TTS-2"
+    },
+    {
+     "id": "Fanar-Oryx-IG-2"
+    }
+   ]
   }
  },
  "audio": {
@@ -876,7 +923,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 713,
+    "ms": 629,
     "keys": [
      "text"
     ],
@@ -886,7 +933,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 727,
+    "ms": 577,
     "keys": [
      "text"
     ],
@@ -896,7 +943,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 689,
+    "ms": 846,
     "keys": [
      "text",
      "usage"
@@ -907,7 +954,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 707,
+    "ms": 528,
     "keys": [
      "text",
      "usage"
@@ -915,6 +962,6 @@
     "text": "لا إله إلا الله مرتين أشهد أن محمدا رسول الله مرتين حي على الصلاة مرتين حي على الفلاح مرتين قد قامت الصلاة قد قامت الصلاة الله أكبر الله أكبر لا إله إلا الله حديث أبي محذورة في الأذان تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، فهي فيها أربع جمل زيادة، والإقامة فيها"
    }
   ],
-  "groq": "لا إله إلا الله مرتين، أشهد أن محمد رسول الله مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، الله أكبر، لا إله إلا الله. حدث أبي محذورة في الأدام تسع عشرة كلمة، لأنه يربع التكبير ويرجع الشهادتين، هذا فيها أربع جمل زيادة، والإقامة فيها"
+  "groq": "لا اله الا الله مرتين، أشهد أن محمد رسول الله مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، الله أكبر، لا اله الا الله. حدث أبي محذورة في الأدام تسع عشرة كلمة، لأنه يربع التكبير ويرجع الشهادتين، هذا فيها أربع جمل زيادة، والإقامة فيها"
  }
 }
