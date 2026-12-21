@@ -1,0 +1,118 @@
+name: اعتماد OCR بعد المطابقة وفحص القارئ
+on:
+  workflow_dispatch:
+    inputs:
+      book_path:
+        required: true
+        type: string
+      page_index:
+        required: true
+        type: string
+      text_sha256:
+        required: true
+        type: string
+      second_scan_evidence_sha256:
+        required: true
+        type: string
+      visitor_render_evidence_sha256:
+        required: true
+        type: string
+permissions: { contents: read }
+jobs:
+  sign:
+    # The authenticated owner dispatches after the two independent checks. Producer jobs never invoke the signer.
+    if: >-
+      github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main' &&
+      github.actor_id == github.repository_owner_id && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: ocr-editorial-signing
+    concurrency: { group: ocr-editorial-signing, cancel-in-progress: false }
+    permissions: { contents: write, actions: write }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          ref: refs/heads/main
+      - name: Verify current held page and stage receipt bytes
+        id: receipt
+        env:
+          BOOK_PATH: ${{ inputs.book_path }}
+          PAGE_INDEX: ${{ inputs.page_index }}
+          TEXT_SHA256: ${{ inputs.text_sha256 }}
+          SCAN_SHA256: ${{ inputs.second_scan_evidence_sha256 }}
+          RENDER_SHA256: ${{ inputs.visitor_render_evidence_sha256 }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 20 "https://dawahlibrary.org/deploy.json?t=$(date +%s)" -o "$RUNNER_TEMP/ocr-live.json"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re
+          E = os.environ
+          path = E['BOOK_PATH']
+          raw_index = E['PAGE_INDEX']
+          if not re.fullmatch(r'(?:data/books|vols)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.json', path) or '..' in pathlib.PurePosixPath(path).parts:
+              raise SystemExit('Bad book path')
+          if not re.fullmatch(r'0|[1-9]\d{0,6}', raw_index):
+              raise SystemExit('Bad page index')
+          i = int(raw_index)
+          text, scan, render = (E[k] for k in ('TEXT_SHA256', 'SCAN_SHA256', 'RENDER_SHA256'))
+          if len({text, scan, render}) != 3 or not all(re.fullmatch(r'[a-f0-9]{64}', x) for x in (text, scan, render)):
+              raise SystemExit('Need distinct exact text and two evidence hashes')
+          live = json.loads((pathlib.Path(E['RUNNER_TEMP']) / 'ocr-live.json').read_text())
+          if f'{path}#{i}' not in live.get('held', {}):
+              raise SystemExit('This exact page is not held on production')
+          candidate = pathlib.Path(path)
+          if candidate.is_symlink() or not candidate.resolve().is_relative_to(pathlib.Path.cwd()):
+              raise SystemExit('Reject indirect path')
+          data = json.loads(candidate.read_bytes())
+          try:
+              actual = hashlib.sha256(data['pages'][i].encode()).hexdigest()
+          except (AttributeError, IndexError, KeyError, TypeError):
+              raise SystemExit('No candidate at this page')
+          if actual != text:
+              raise SystemExit('The candidate text changed; verify it again')
+          body = {'path': path, 'index': i, 'text_sha256': text,
+                  'second_scan_collation': {'status': 'pass', 'text_sha256': text, 'evidence_sha256': scan},
+                  'visitor_render_check': {'status': 'pass', 'text_sha256': text, 'evidence_sha256': render}}
+          stem = hashlib.sha256(f'{path}\0{i}\0{text}'.encode()).hexdigest()
+          dest = pathlib.Path('tools/ocr-receipts')
+          if not dest.resolve().is_relative_to(pathlib.Path.cwd()) or dest.is_symlink():
+              raise SystemExit('Reject indirect receipt directory')
+          dest.mkdir(parents=True, exist_ok=True)
+          if any((dest / (stem + suffix)).exists() for suffix in ('.json', '.sig')):
+              raise SystemExit('Existing receipt; verify rather than overwrite')
+          (dest / (stem + '.json')).write_text(json.dumps(body, ensure_ascii=False, indent=2) + '\n')
+          with open(E['GITHUB_OUTPUT'], 'a') as o:
+              print(f'stem={stem}', file=o)
+          PY
+      - name: Sign immutable receipt and verify against the deploy key
+        env:
+          STEM: ${{ steps.receipt.outputs.stem }}
+          EDITORIAL_PRIVATE_PEM_B64: ${{ secrets.OCR_EDITORIAL_SIGNER_PEM_B64 }}
+          DEPLOY_PUBLIC_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
+        run: |
+          set -euo pipefail
+          [[ "$STEM" =~ ^[a-f0-9]{64}$ ]]
+          test -n "$EDITORIAL_PRIVATE_PEM_B64" && test -n "$DEPLOY_PUBLIC_PEM"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/ocr-private.XXXXXX")
+          pub=$(mktemp "$RUNNER_TEMP/ocr-public.XXXXXX")
+          trap 'rm -f "$key" "$pub"' EXIT
+          printf '%s' "$EDITORIAL_PRIVATE_PEM_B64" | base64 --decode > "$key"
+          printf '%s\n' "$DEPLOY_PUBLIC_PEM" > "$pub"
+          unset EDITORIAL_PRIVATE_PEM_B64
+          openssl dgst -sha256 -sign "$key" -out "tools/ocr-receipts/$STEM.sig" "tools/ocr-receipts/$STEM.json"
+          openssl dgst -sha256 -verify "$pub" -signature "tools/ocr-receipts/$STEM.sig" "tools/ocr-receipts/$STEM.json"
+      - name: Push only the signed receipt and queue guarded Pages
+        env:
+          STEM: ${{ steps.receipt.outputs.stem }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$STEM" =~ ^[a-f0-9]{64}$ ]]
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add -- "tools/ocr-receipts/$STEM.json" "tools/ocr-receipts/$STEM.sig"
+          test "$(git diff --cached --name-only)" = "$(printf '%s\n' "tools/ocr-receipts/$STEM.json" "tools/ocr-receipts/$STEM.sig")"
+          git commit -m 'Approve one independently checked OCR page'
+          git push origin HEAD:refs/heads/main
+          gh workflow run cf-deploy.yml -R "$GITHUB_REPOSITORY" --ref main
