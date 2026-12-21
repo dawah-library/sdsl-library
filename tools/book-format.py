@@ -99,6 +99,60 @@ def diffhint(old, new):
     return ""
 
 
+def _coremap(t):
+    """[(حرف اللب، موضعه في النص)] بالترتيب نفسه الذي يحسبه core()."""
+    out, lead = [], set()
+    for m in LEAD.finditer(t): lead.update(range(m.start(), m.end()))
+    i = 0
+    while i < len(t):
+        if t.startswith("**", i): i += 2; continue
+        c = t[i]
+        if i not in lead and not DROP.match(c): out.append((c, i))
+        i += 1
+    return out
+
+
+REPAIR_MAX = int(os.environ.get("FMT_REPAIR", "12"))
+
+
+def repair(old, new):
+    """إسقاط تنسيق النموذج على حروف الأصل: يُبقي تقسيم الأسطر وعلامات التنسيق التي وضعها النموذج، ويأخذ الحروف والحركات والترقيم
+    من النص الأصلي، فيُعاد ما حذفه النموذج ويُسقط ما زاده أو بدّله. يعيد (النص، عدد الإصلاحات) أو (None, n) إن كثرت."""
+    import difflib
+    new = re.sub(r"^\s*صفحة\s*[\d٠-٩]+\s*\n", "", new)  # اسم الصفحة الذي كُتب في أول النص
+    O, N = _coremap(old), _coremap(new)
+    sm = difflib.SequenceMatcher(None, [c for c, _ in O], [c for c, _ in N], autojunk=False)
+    nmap, fixes = {}, 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for d in range(i2 - i1): nmap[j1 + d] = i1 + d
+        else: fixes += max(i2 - i1, j2 - j1)
+    if fixes > REPAIR_MAX: return None, fixes
+    npos = {pos: k for k, (_, pos) in enumerate(N)}
+    out, last = [], -1  # last: آخر موضع لبّ من الأصل نُقل
+    def gap(upto):  # حروف الأصل (وما بينها من مسافات) التي أسقطها النموذج قبل الموضع upto
+        nonlocal last
+        if upto <= last + 1: return
+        a = O[last + 1][1]; b = O[upto - 1][1] + 1; seg = old[a:b]
+        glued = last >= 0 and not re.search(r"\s", old[O[last][1] + 1:a])  # ما أسقطه النموذج ملتصق في الأصل بما قبله: «الله)»
+        if glued and out and out[-1].isspace() and len(out[-1]) == 1:
+            ws = [];
+            while out and out[-1].isspace() and len(out[-1]) == 1: ws.insert(0, out.pop())
+            out.append(seg); out.extend(ws)
+        else: out.append(seg)
+        last = upto - 1
+    i = 0
+    while i < len(new):
+        if new.startswith("**", i): out.append("**"); i += 2; continue
+        k = npos.get(i)
+        if k is None: out.append(new[i]); i += 1; continue           # تنسيق أو مسافة من النموذج
+        if k in nmap: gap(nmap[k]); out.append(O[nmap[k]][0]); last = nmap[k]
+        i += 1                                                        # حرف زاده النموذج أو بدّله: يُسقط
+    gap(len(O))
+    t = "".join(out)
+    return (t if core(t) == core(old) else None), fixes
+
+
 def valid(old, new):
     if not new or core(new) != core(old): return "تغيّر حرف أو حركة"
     if not quran_ok(new): return "قوسا آية حول غير القرآن"
@@ -292,6 +346,10 @@ def run(ids):
                     new = new.strip() if isinstance(new, str) else ""
                     if new and "\n\n" not in P[i]: new = re.sub(r"\n[ \t]*\n+", "\n", new)  # لا أسطر فارغة زائدة
                     why = valid(P[i], new)
+                    if why.startswith("تغيّر") and new:  # إصلاح آلي: حروف الأصل بتنسيق النموذج، إن قلّ الفرق
+                        fx, nf = repair(P[i], new)
+                        if fx and not valid(P[i], fx) and fx.count("«") >= P[i].count("«") and fx.count("﴿") >= P[i].count("﴿"):
+                            new, why = fx, ""; r["fixed"] = r.get("fixed", 0) + 1
                     if why:
                         r["rej"][str(i + 1)] = why + ((": " + diffhint(P[i], new)) if new and why.startswith("تغيّر") else ""); continue
                     if new == P[i].strip():
