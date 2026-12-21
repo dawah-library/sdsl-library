@@ -1,0 +1,15 @@
+{
+  "path": "data/books/p1ca33acd.json",
+  "index": 305,
+  "text_sha256": "31b6a1f3315117885d4a0c79d4dd8b31349620641a0492dd0bfaad5c0a087aab",
+  "second_scan_collation": {
+    "status": "pass",
+    "text_sha256": "31b6a1f3315117885d4a0c79d4dd8b31349620641a0492dd0bfaad5c0a087aab",
+    "evidence_sha256": "3c6058c48adaf1b75580f42c97cddb6aa84c9d2ff7fbdc47e2d55d68ce6e9c2d"
+  },
+  "visitor_render_check": {
+    "status": "pass",
+    "text_sha256": "31b6a1f3315117885d4a0c79d4dd8b31349620641a0492dd0bfaad5c0a087aab",
+    "evidence_sha256": "d5ed877735a94326e7b565084b04e7e6966e8a1068c2978c6e13b7470de15159"
+  }
+}
