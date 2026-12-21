@@ -5946,12 +5946,17 @@
    "t": "البحر الرائق في الزهد والرقائق",
    "pages": 4,
    "at": "2026-12-21"
+  },
+  "p3976b9b3": {
+   "t": "مواقف إيمانية",
+   "pages": 7,
+   "at": "2026-12-21"
   }
  },
  "summary": {
   "at": "2026-12-21",
-  "books_last_run": 0,
-  "pages_last_run": 0,
+  "books_last_run": 1,
+  "pages_last_run": 7,
   "unknown_symbols_books": 18
  }
 }
