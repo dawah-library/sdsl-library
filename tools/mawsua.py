@@ -342,9 +342,12 @@ def build(e, n=20, ids=None, boost=None, why=""):
             continue
         used, secs = set(), []
         for s in r.get("s") or []:
+            if not isinstance(s, dict): continue
             ps = []
             for p in s.get("p") or []:
-                c = [x for x in (p.get("c") or []) if x in tags]
+                if not isinstance(p, dict): continue
+                c = p.get("c") or []; c = [c] if isinstance(c, str) else c  # المحرك قد يعيد رمزًا مفردًا أو قائمة متداخلة
+                c = [x for x in c if isinstance(x, str) and x in tags]
                 if p.get("t") and c:
                     ty = p.get("ty") if p.get("ty") in ("نقل", "تلخيص", "تحرير") else "تحرير"
                     if ty == "نقل" and not any(len(nz(p["t"])) > 12 and nz(p["t"].strip(" «»\"")) in tags[x][6] for x in c): ty = "تلخيص"  # النقل الحرفي يُتحقق منه
@@ -352,7 +355,10 @@ def build(e, n=20, ids=None, boost=None, why=""):
             if ps: secs.append({"h": (s.get("h") or "").strip(), "p": ps})
         qs = []
         for q in r.get("q") or []:
-            c = q.get("c"); t = (q.get("t") or "").strip(" «»\"")
+            if not isinstance(q, dict): continue
+            c = q.get("c"); t = str(q.get("t") or "").strip(" «»\"")
+            if isinstance(c, list): c = next((x for x in c if isinstance(x, str) and x in tags), None)  # المحرك قد يعيد الرمز قائمة
+            if not isinstance(c, str): continue
             if c in tags and t and nz(t) in tags[c][6]: qs.append({"t": t, "c": c}); used.add(c)
         if not secs:
             if not m.get("e"): m["skip"] = "لم تُعزَ الفقرات"
