@@ -57,7 +57,7 @@ def _leader():
 
 
 _BASE = None
-LOCAL = ("budget_blocked", "skipped429", "skipped_day")  # حالات لا تصل إلى Google
+LOCAL = ("budget_blocked", "skipped429", "skipped_day", "paid_blocked", "downgraded")  # أحداث محلية بلا إرسال مستقل
 # عدّاد هذه العملية وحدها: ما سبقها اليوم يأتي من base_usage (data/usage). كان gate يجمع معه d["n"] من ملف الحالة المحفوظ في المستودع
 # (يتراكم عبر التشغيلات) فيُحسب كل طلب سابق مرتين (١٢ ديسمبر: review ٣٣ حقيقيًّا + ٢٠ من الملف = ٥٣). الملف يبقى للعرض فقط.
 _PROC = {}
