@@ -32,7 +32,7 @@ jobs:
       - name: التثبيت
         if: contains(github.event.inputs.tasks, matrix.task)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null
           case "${{ matrix.task }}" in
             embed) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q sentence-transformers rank_bm25 numpy ;;
             ner)   pip install -q camel-tools && camel_data -i light && (camel_data -i ner-arabert || { camel_data -l; exit 1; }) ;;

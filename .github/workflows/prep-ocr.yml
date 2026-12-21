@@ -79,7 +79,7 @@ jobs:
         book: ${{ fromJSON(needs.plan.outputs.books) }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara
       - run: |
           echo "OCR_DPI=${{ github.event.inputs.dpi }}" >> "$GITHUB_ENV"
           echo "OCR_PSM=${{ github.event.inputs.psm }}" >> "$GITHUB_ENV"

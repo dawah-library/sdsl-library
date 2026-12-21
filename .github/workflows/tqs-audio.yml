@@ -25,7 +25,7 @@ jobs:
         run: git fetch origin main && git checkout origin/main -- tools/aigw-state || true
       - name: الأدوات
         run: |
-          which ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          which ffprobe || ((sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg)
       - name: التسجيل
         env:
           GH_TOKEN: ${{ github.token }}

@@ -63,7 +63,7 @@ jobs:
         book: ${{ fromJSON(needs.qa.outputs.pnum) }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pillow
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pillow
       - name: قراءة أرقام الصفحات من الصور
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -126,7 +126,7 @@ jobs:
         book: ${{ fromJSON(needs.qa.outputs.verify) }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pillow
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pillow
       - name: قياس مطابقة النص للمصورة بعينة ١٢ صفحة
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

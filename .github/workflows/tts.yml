@@ -52,7 +52,7 @@ jobs:
           python-version: "3.12"
       - name: الأدوات
         run: |
-          which ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          which ffprobe || ((sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg)
       - name: التحويل إلى صوت
         env:
           GH_TOKEN: ${{ github.token }}

@@ -31,7 +31,7 @@ jobs:
           print("0" if s.get("all_jobs") is False or s.get("book_format") is False else "1")')
           echo "on=$on" >> "$GITHUB_OUTPUT"
       - if: steps.gate.outputs.on == '1'
-        run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null && pip install -q pillow
+        run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y poppler-utils >/dev/null && pip install -q pillow
       - name: التنظيف الآلي لكل الكتب (بلا نموذج)
         if: steps.gate.outputs.on == '1'
         run: python3 tools/book-format.py --clean

@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
           python3 tools/scan-pages.py "${{ inputs.book }}" "${{ inputs.pages }}"
           tar -C out -cf pages.tar .
           openssl rand -hex 32 > k

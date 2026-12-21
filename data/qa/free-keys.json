@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T13:25:13Z",
+ "at": "2026-12-21T16:53:40Z",
  "providers": {
   "nv": {
    "key": true,
@@ -120,13 +120,13 @@
     {
      "model": "command-a-plus-05-2026",
      "ok": true,
-     "ms": 1080,
-     "reply": "The user asks: \"What is the meaning of 'Ihsan' in the Hadith of Jibril (peace be upon him)?\" They want a one-line answer in standard Arabic. So we need to produ"
+     "ms": 1255,
+     "reply": "الإحسان هو عبادة الله تعالى كأنك تراه، فإن لم تكن تراه فإنه ير"
     },
     {
      "model": "command-a-03-2025",
      "ok": true,
-     "ms": 695,
+     "ms": 685,
      "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
     }
    ],
@@ -592,9 +592,9 @@
     },
     {
      "model": "google/gemma-4-31b-it:free",
-     "ok": true,
-     "ms": 1219,
-     "reply": "الإحسان هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+     "ok": false,
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use y"
     },
     {
      "model": "z-ai/glm-5.3:free",
@@ -860,7 +860,7 @@
     {
      "model": "Fanar",
      "ok": true,
-     "ms": 1846,
+     "ms": 1342,
      "reply": "\"أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك\"."
     }
    ],
@@ -923,7 +923,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 629,
+    "ms": 547,
     "keys": [
      "text"
     ],
@@ -933,7 +933,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 577,
+    "ms": 758,
     "keys": [
      "text"
     ],
@@ -943,7 +943,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 846,
+    "ms": 864,
     "keys": [
      "text",
      "usage"
@@ -954,7 +954,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 528,
+    "ms": 633,
     "keys": [
      "text",
      "usage"
@@ -962,6 +962,6 @@
     "text": "لا إله إلا الله مرتين أشهد أن محمدا رسول الله مرتين حي على الصلاة مرتين حي على الفلاح مرتين قد قامت الصلاة قد قامت الصلاة الله أكبر الله أكبر لا إله إلا الله حديث أبي محذورة في الأذان تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، فهي فيها أربع جمل زيادة، والإقامة فيها"
    }
   ],
-  "groq": "لا اله الا الله مرتين، أشهد أن محمد رسول الله مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، الله أكبر، لا اله الا الله. حدث أبي محذورة في الأدام تسع عشرة كلمة، لأنه يربع التكبير ويرجع الشهادتين، هذا فيها أربع جمل زيادة، والإقامة فيها"
+  "groq": "لا إله إلا الله مرتين ، أشهد أن رسول الله صلى الله عليه وسلم مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، الله أكبر، لا إله إلا الله. حديث أبي محظورة في الأدام تسع عشرة كلمة، لأنه يربع التكبير ويرجع الشهادتين، حيث فيها أربع جمل زيادة، والإقامة فيها أربع جمل زيادة،"
  }
 }

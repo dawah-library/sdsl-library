@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
           pip install -q yt-dlp faster-whisper "av<16"
       - name: تغذية الطابور بدروس «شرح فقه السنة» بالترتيب (ق-٣٢، بلا Gemini)
         run: python3 tools/fq-feed.py

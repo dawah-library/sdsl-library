@@ -42,7 +42,7 @@ jobs:
         book: ${{ fromJSON(needs.plan.outputs.books) }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
       - run: pip install -q --break-system-packages pillow
       - run: python3 tools/intake-scan.py --one "${{ matrix.book }}"
       - run: 'bash tools/git-save.sh "استقبال كتاب مصور: ${{ matrix.book }}" data/catalog.json data/books scan-inbox'
