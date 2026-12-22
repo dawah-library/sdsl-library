@@ -2120,7 +2120,23 @@ const IBS={hits:null,bid:null,q:"",k:0,
 document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("form.ibsin");if(!f)return;e.preventDefault();const c=cur();if(c)IBS.open(c.b,(f.q.value||"").trim())},true);
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"&&document.body.classList.contains("reading")){const c=cur();if(c){e.preventDefault();IBS.open(c.b)}}
  else if(e.key==="F3"&&IBS.hits){e.preventDefault();IBS.step(e.shiftKey?-1:1)}});
-async function paintNotes(rd){rd=rd||$("#rb");if(rd){try{window.FMT&&FMT.honDom&&FMT.honDom(rd)}catch(e){}paintMarks(rd);try{window.FMT&&FMT.enhance(rd)}catch(e){}}if(!rd||!Auth.user)return;const bid=rd.dataset.id,p=+rd.dataset.p;try{const l=(await Mine.notesOf(bid)).filter(n=>n.page===p&&n.kind!=="pg");if(l.length)hlWords(rd,l)}catch(e){}}
+
+/* طبعة البغا من صحيح البخاري: روابط معاينة مثبتة بالصفحة وأول السند ومطابقة الطرف. */
+const HBX={"1.01":[13,1,"d3gw83","انما الاعمال بالنيات وانما لكل"],"2":[14,2,"1sb22u5","احيانا ياتيني مثل صلصله الجرس"],"8":[23,8,"167816c","بني الاسلام علي خمس شهاده"],"9":[25,9,"11yv1oa","الايمان بضع وستون شعبه والحياء"]}, HBAB={"quote":"فقد ثبت برواية سليمان بن بلال التي اعتمدها أبو عبد الله، ثم بمشايعة سهيل إياه في روايته أن الإيمان اسم ينشعب إلى أمور ذات عدد، جماعها الطاعة"};
+const hbxOK=(b,n,p)=>b==="bukhari"&&Object.hasOwn(HBX,String(n))&&HBX[String(n)][0]===+p;
+const hbxReturn=(b,n,p,t)=>hbxOK(b,n,p)?`#/book/bukhari/${p}?hxn=${encodeURIComponent(n)}`:`#/book/${esc(b)}/${p}?h=${encodeURIComponent(String(t).split(" ").slice(0,4).join(" "))}`;
+const hbxChapter=()=>`<aside class="note hbx-chapter" data-hbab="bukhari-24"><b>شرح ترجمة الباب: أمور الإيمان</b><p>${esc(HBAB.quote)}.</p><a href="#/book/alamhadith-v01/46">الخطابي، أعلام الحديث، ج١ ص١٤٢</a></aside>`;
+function hbxPage(rd){if(!rd||!rd.dataset)return;const b=rd.dataset.id,p=+rd.dataset.p;if(!((b==="bukhari"&&(p===24||Object.values(HBX).some(e=>e[0]===p)))||(b==="alamhadith-v01"&&p===44)))return;
+ if((b==="bukhari"&&p===24)||(b==="alamhadith-v01"&&p===44)){if(rd.querySelector(".hbx-chapter"))return;const heading=[...rd.querySelectorAll(":scope>p.ph")].find(x=>norm(x.textContent).includes(norm("أمور الإيمان")));if(heading)heading.insertAdjacentHTML("afterend",hbxChapter());return;}
+ const ch={13:12,14:12,23:22,25:24}[p];if(b==="bukhari"&&ch&&!rd.querySelector(".hbx-to-head"))rd.insertAdjacentHTML("afterbegin",`<aside class="mut hbx-to-head"><a href="#/book/bukhari/${ch}">إلى رأس الباب</a></aside>`);
+ const bk=B(b);if(!bk||typeof bk.pages?.[p-1]!=="string")return;const digest=fnv(bk.pages[p-1]);
+ for(const [n,[page,num,hash]] of Object.entries(HBX)){if(page!==p||digest!==hash)continue;if(rd.querySelector(`a[data-hxn="${n}"]`))continue;
+ const starts=[...rd.querySelectorAll(":scope>p:not(.ph)")].map(x=>[x,x.querySelector(":scope>.w"),x.querySelectorAll(":scope>.w")[1]]).filter(([x,w,d])=>w&&d&&[String(num),toAr(num)].includes(w.textContent.trim())&&d.textContent.trim()==="-");if(starts.length!==1)continue;
+ const [x,w]=starts[0],k=document.createElement("a");k.href=`#/hadith/k/bukhari/${n}`;k.dataset.hxn=n;k.setAttribute("aria-label",`الحديث ${toAr(num)} في قسم الحديث النبوي`);k.className=w.className+" hx-number";k.style.textDecoration="underline";k.textContent=w.textContent;w.replaceWith(k);
+ if(parse().q.hxn===n){x.style.scrollMarginTop="110px";requestAnimationFrame(()=>{if(x.isConnected&&parse().q.hxn===n)x.scrollIntoView({block:"start"})});}}
+}
+
+async function paintNotes(rd){rd=rd||$("#rb");if(rd){hbxPage(rd);try{window.FMT&&FMT.honDom&&FMT.honDom(rd)}catch(e){}paintMarks(rd);try{window.FMT&&FMT.enhance(rd)}catch(e){}}if(!rd||!Auth.user)return;const bid=rd.dataset.id,p=+rd.dataset.p;try{const l=(await Mine.notesOf(bid)).filter(n=>n.page===p&&n.kind!=="pg");if(l.length)hlWords(rd,l)}catch(e){}}
 function noteDlg(n){const isNew=!n.id;openDlg(`<h3>${isNew?"تعليق خاص على النص":"تعليقك"}</h3><blockquote class="nq" style="--hl:${(NCOL[n.color]||NCOL.y)[1]}">${esc(n.quote)}</blockquote>
  <form data-form="note"><label>نوعها في دفتري</label><div class="seg nkinds">${STUDY.KINDS.map(([k,l,ic])=>`<label><input type="radio" name="kind" value="${k}"${(n.kind||"n")===k?" checked":""}> ${ic} ${l}</label>`).join("")}</div><label>تعليقك (لا يراه غيرك)</label><textarea name="note" style="min-height:110px" placeholder="فائدة، أو سؤال، أو ربط بموضع آخر…">${esc(n.note||"")}</textarea>
  <label>وسوم (اختياري، مفصولة بفاصلة)</label><input name="tags" value="${esc((n.tags||[]).join("، "))}" placeholder="مثل: الإخلاص، طلب العلم" maxlength="200">
