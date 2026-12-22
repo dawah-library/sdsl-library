@@ -361,7 +361,8 @@ def fawaid(cat):
     for k in range(0, len(new), 12):
         part = new[k:k + 12]
         rv = gemini(CHECK.format(items="\n\n".join("مقطع %d:\n%s" % (i, x["text"]) for i, x in enumerate(part))))
-        good = {r.get("i") for r in (rv or {}).get("r", []) if r.get("ok") is True} if rv else set()
+        rl = rv.get("r", []) if isinstance(rv, dict) else (rv if isinstance(rv, list) else [])  # قد يعيد المحرك قائمة مباشرة بدل {"r": [...]}
+        good = {r.get("i") for r in rl if isinstance(r, dict) and r.get("ok") is True}
         ok += [x for i, x in enumerate(part) if i in good]
     have = {x["id"] for x in F["items"]}
     ok = [x for x in ok if x["id"] not in have]

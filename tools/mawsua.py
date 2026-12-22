@@ -252,6 +252,10 @@ def unname(t, names, keep=None):
     """يزيل ذكر الشيخ أو المؤلف من سياق الفقرة: «يقرر الشيخ فلان أن…» ← «المقرر أن…»، و«عند الشيخ فلان» ← حذف.
     keep (الموسوعة الفقهية، طلب المدير ٢٧ نوفمبر): أسماء ثبتت نسبة الكلام إليها (مؤلف المصدر المعزو إليه أو من ورد اسمه فيه) تبقى،
     لأن بيان «اختيار فلان» و«ترجيح فلان» من صلب المنهج المقارن؛ وما سواها يُحذف كما كان."""
+    if t is not None and not isinstance(t, str):  # قد يعيد المحرك الفقرة كائنًا أو قائمة بدل نص (كان يوقف التشغيلة بخطأ TypeError)
+        if isinstance(t, dict): t = t.get("t") or t.get("text") or " ".join(str(v) for v in t.values() if isinstance(v, str))
+        elif isinstance(t, (list, tuple)): t = " ".join(x if isinstance(x, str) else str((x or {}).get("t", "")) if isinstance(x, dict) else str(x) for x in t)
+        else: t = str(t)
     kz = [_ntok(k) for k in keep or [] if k]
     def kept(n):
         w = _ntok(n); return any(w and (w == k or (len(w) >= 2 and w[-1] == k[-1] and w[-2:] == k[-2:]) or (len(w) == 1 and w[0] in k)) for k in kz if k)
