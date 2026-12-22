@@ -153,6 +153,18 @@ def repair(old, new):
     return (t if core(t) == core(old) else None), fixes
 
 
+PUNCT_SP = re.compile(r"(\S+)[ \t]+([.،؛:!؟?,)\]»﴾])")
+
+
+def unspace(old, new):
+    """النموذج قد يزيد مسافة قبل علامة الترقيم («ضرورة .»، «الإيمان ،») ولا يكشفها فحص الحروف لأنه يتجاهل المسافات؛
+    تُحذف المسافة إذا كانت الكلمة ملتصقة بالعلامة في الأصل ولم تأت فيه منفصلة عنها."""
+    def f(m):
+        w, c = m.group(1), m.group(2)
+        return w + c if (w + c) in old and not re.search(re.escape(w) + r"[ \t]+" + re.escape(c), old) else m.group(0)
+    return PUNCT_SP.sub(f, new)
+
+
 def valid(old, new):
     if not new or core(new) != core(old): return "تغيّر حرف أو حركة"
     if not quran_ok(new): return "قوسا آية حول غير القرآن"
@@ -350,6 +362,7 @@ def run(ids):
                         fx, nf = repair(P[i], new)
                         if fx and not valid(P[i], fx) and fx.count("«") >= P[i].count("«") and fx.count("﴿") >= P[i].count("﴿"):
                             new, why = fx, ""; r["fixed"] = r.get("fixed", 0) + 1
+                    if not why: new = unspace(P[i], new)
                     if why:
                         r["rej"][str(i + 1)] = why + ((": " + diffhint(P[i], new)) if new and why.startswith("تغيّر") else ""); continue
                     if new == P[i].strip():
@@ -410,10 +423,31 @@ def clean_all(ids=None):
     js(rp, R); print("التنظيف:", R["summary"])
 
 
+def fix_spaces():
+    """إصلاح لمرة واحدة لما نُسّق قبل unspace: الصفحات المحفوظة أصولها في data/fmt/prev."""
+    n = 0; dsp = os.path.join(D, "audit", "derived-state.json"); ds = jl(dsp, {}) or {}
+    for f in sorted(os.listdir(os.path.join(OUT, "prev"))):
+        bid = f[:-5]; tp = next((x for x in (os.path.join(ROOT, "vols", bid + ".json"), os.path.join(D, "books", bid + ".json")) if os.path.exists(x)), None)
+        if not tp: continue
+        pv = json.load(open(os.path.join(OUT, "prev", f), encoding="utf-8")); raw = open(tp, encoding="utf-8").read(); doc = json.loads(raw); P = doc["pages"]; c = 0
+        for k, old in pv.items():
+            i = int(k)
+            if i < len(P):
+                q = unspace(old, P[i])
+                if q != P[i] and core(q) == core(P[i]): P[i] = q; c += 1
+        if c:
+            n += c; print(bid, c); om = hashlib.md5(raw.encode("utf-8")).hexdigest()[:12]
+            with open(tp, "w", encoding="utf-8") as fo: json.dump(doc, fo, ensure_ascii=False, **({"indent": 1} if raw.lstrip().startswith("{\n") else {"separators": (",", ":")}))
+            if ds.get(bid) and ds[bid][0] == om: ds[bid][0] = hashlib.md5(open(tp, "rb").read()).hexdigest()[:12]
+    js(dsp, ds, compact=True)
+    print("صفحات أُصلحت مسافاتها:", n)
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] == "--plan": print(json.dumps(plan()[:int(os.environ.get("FMT_BOOKS", "20"))])); return
     if a[0] == "--run": run(a[1:] or plan()); return
+    if a[0] == "--fix-spaces": fix_spaces(); return
     if a[0] == "--clean": clean_all(set(a[1:]) or None); return
     if a[0] == "--check":
         P = jl(text_path(a[1]))["pages"]; t = P[int(a[2]) - 1]; print(core(t)[:400]); print("sig", sig(t)); return
