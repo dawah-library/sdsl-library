@@ -1,44 +1,9 @@
 {
  "items": [
   {
-   "k": "fiqh",
-   "do": "build",
-   "n": 5
-  },
-  {
    "k": "tarbiya",
    "do": "build",
-   "n": 21
-  },
-  {
-   "k": "aqeeda",
-   "do": "build",
-   "n": 2,
-   "ids": [
-    "aqeeda-k6-3-3",
-    "aqeeda-k9-1-1"
-   ],
-   "boost": [
-    "tfqfss2n025",
-    "tfqfss2n032"
-   ],
-   "grow": "2026-12-20"
-  },
-  {
-   "k": "aqeeda",
-   "do": "build",
-   "n": 3,
-   "ids": [
-    "aqeeda-k6-3-3",
-    "aqeeda-k9-1-1",
-    "aqeeda-k14-1-1"
-   ],
-   "boost": [
-    "tfqfss2n025",
-    "tfqfss2n032",
-    "tfqfss2n036"
-   ],
-   "grow": "2026-12-21"
+   "n": 13
   },
   {
    "k": "tafsir",
@@ -49,135 +14,6 @@
     "tafsir-8-2-2"
    ],
    "boost": [
-    "tfqfss2n037"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "quran",
-   "do": "build",
-   "n": 4,
-   "ids": [
-    "quran-3-2-1",
-    "quran-k1-3-1",
-    "quran-k7-3-1",
-    "quran-k9-2-3"
-   ],
-   "boost": [
-    "tfqfss2n036",
-    "tfqfss2n037",
-    "tfqfss2n040"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "fikr",
-   "do": "build",
-   "n": 3,
-   "ids": [
-    "fikr-1-1-10",
-    "fikr-k5-2-2",
-    "fikr-k5-2-4"
-   ],
-   "boost": [
-    "tfqfss2n030",
-    "tfqfss2n034",
-    "tfqfss2n037"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "dawa",
-   "do": "build",
-   "n": 2,
-   "ids": [
-    "dawa-k3-2-4",
-    "dawa-k12-1-3"
-   ],
-   "boost": [
-    "tfqfss2n029",
-    "tfqfss2n030",
-    "tfqfss2n034",
-    "tfqfss2n037"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "lugha",
-   "do": "build",
-   "n": 2,
-   "ids": [
-    "lugha-14-2-4",
-    "lugha-1-1-6"
-   ],
-   "boost": [
-    "tfqfss2n034",
-    "tfqfss2n040"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "tarikh",
-   "do": "build",
-   "n": 4,
-   "ids": [
-    "tarikh-7-2-1",
-    "tarikh-7-2-2",
-    "tarikh-k4-1-4",
-    "tarikh-k4-3-4"
-   ],
-   "boost": [
-    "tfqfss2n030",
-    "tfqfss2n032",
-    "tfqfss2n034",
-    "tfqfss2n036",
-    "tfqfss2n037",
-    "tfqfss2n038"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "adab",
-   "do": "build",
-   "n": 5,
-   "ids": [
-    "adab-2-2-8",
-    "adab-3-1-3",
-    "adab-k1-3-2",
-    "adab-k12-1-3",
-    "adab-k9-1-3"
-   ],
-   "boost": [
-    "tfqfss2n027",
-    "tfqfss2n028",
-    "tfqfss2n030",
-    "tfqfss2n032",
-    "tfqfss2n037",
-    "tfqfss2n039"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "tarbiya",
-   "do": "build",
-   "n": 6,
-   "ids": [
-    "tarbiya-4-3-5",
-    "tarbiya-2-2-7",
-    "tarbiya-5-1-3",
-    "tarbiya-k3-1-2",
-    "tarbiya-k3-1-3",
-    "tarbiya-k3-2-1"
-   ],
-   "boost": [
-    "tfqfss2n027",
-    "tfqfss2n029",
-    "tfqfss2n030",
-    "tfqfss2n032",
-    "tfqfss2n033",
-    "tfqfss2n034",
-    "tfqfss2n035",
-    "tfqfss2n036",
     "tfqfss2n037"
    ],
    "grow": "2026-12-21"
@@ -274,19 +110,6 @@
    "grow": "2026-12-21"
   },
   {
-   "k": "lugha",
-   "do": "build",
-   "n": 2,
-   "ids": [
-    "lugha-1-2-5",
-    "lugha-1-2-6"
-   ],
-   "boost": [
-    "tfqfss2n044"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
    "k": "adab",
    "do": "build",
    "n": 1,
@@ -295,48 +118,6 @@
    ],
    "boost": [
     "tfqfss2n043"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "tarbiya",
-   "do": "build",
-   "n": 1,
-   "ids": [
-    "tarbiya-k3-2-1"
-   ],
-   "boost": [
-    "tfqfss2n043",
-    "tfqfss2n044"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "tazkiya",
-   "do": "build",
-   "n": 4,
-   "ids": [
-    "tazkiya-2-3-2",
-    "tazkiya-3-2-1",
-    "tazkiya-5-2-1",
-    "tazkiya-6-4-3"
-   ],
-   "boost": [
-    "tfqfss2n041",
-    "tfqfss2n043",
-    "tfqfss2n044"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "siyasa",
-   "do": "build",
-   "n": 1,
-   "ids": [
-    "siyasa-k2-3-1"
-   ],
-   "boost": [
-    "tfqfss2n044"
    ],
    "grow": "2026-12-21"
   }
