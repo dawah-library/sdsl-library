@@ -674,43 +674,43 @@
   },
   "2026-12-22": {
    "fanar|Fanar": {
-    "ok": 8,
+    "ok": 23,
     "429": 0,
     "err": 2,
     "skip": 8
    },
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 70,
-    "429": 10,
+    "429": 12,
     "err": 1,
-    "skip": 311
+    "skip": 408
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 20,
-    "429": 11,
+    "ok": 26,
+    "429": 13,
     "err": 6,
-    "skip": 336
+    "skip": 414
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 29,
-    "429": 7,
+    "ok": 36,
+    "429": 9,
     "err": 12,
-    "skip": 306
+    "skip": 377
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 1,
-    "429": 6,
+    "429": 8,
     "err": 0,
-    "skip": 285
+    "skip": 369
    },
    "co|command-a-plus-05-2026": {
-    "ok": 251,
+    "ok": 321,
     "429": 0,
-    "err": 4,
+    "err": 5,
     "skip": 0
    },
    "co|command-a-03-2025": {
-    "ok": 4,
+    "ok": 5,
     "429": 0,
     "err": 0,
     "skip": 0
