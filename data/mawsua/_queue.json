@@ -1,150 +1,14 @@
 {
  "items": [
   {
-   "k": "tarikh",
-   "do": "build",
-   "n": 1
-  },
-  {
-   "k": "dawa",
-   "do": "build",
-   "n": 40
-  },
-  {
-   "k": "siyasa",
-   "do": "build",
-   "n": 40
-  },
-  {
    "k": "fiqh",
    "do": "build",
-   "n": 40
-  },
-  {
-   "k": "adab",
-   "do": "build",
-   "n": 40
+   "n": 5
   },
   {
    "k": "tarbiya",
    "do": "build",
-   "n": 40
-  },
-  {
-   "k": "tazkiya",
-   "do": "build",
-   "n": 40
-  },
-  {
-   "k": "aqeeda",
-   "do": "build",
-   "n": 2,
-   "ids": [
-    "aqeeda-k1-2-3",
-    "aqeeda-k9-1-1"
-   ],
-   "boost": [
-    "tfqfss2n025",
-    "tfqfss2n027",
-    "tfqfss2n028"
-   ],
-   "grow": "2026-12-19"
-  },
-  {
-   "k": "fiqh",
-   "do": "build",
-   "n": 13,
-   "ids": [
-    "fiqh-2-2-1",
-    "fiqh-2-2-2",
-    "fiqh-2-2-3",
-    "fiqh-k1-4-1",
-    "fiqh-k2-2-1",
-    "fiqh-k2-3-9",
-    "fiqh-k2-4-2",
-    "fiqh-k2-4-5",
-    "fiqh-k2-4-9",
-    "fiqh-k2-4-10",
-    "fiqh-k2-4-11",
-    "fiqh-k2-4-12",
-    "fiqh-k2-7-1"
-   ],
-   "boost": [
-    "tfqfss2n025",
-    "tfqfss2n026",
-    "tfqfss2n027",
-    "tfqfss2n028"
-   ],
-   "grow": "2026-12-19"
-  },
-  {
-   "k": "lugha",
-   "do": "build",
-   "n": 1,
-   "ids": [
-    "lugha-1-2-6"
-   ],
-   "boost": [
-    "tfqfss2n025"
-   ],
-   "grow": "2026-12-19"
-  },
-  {
-   "k": "adab",
-   "do": "build",
-   "n": 1,
-   "ids": [
-    "adab-k9-1-3"
-   ],
-   "boost": [
-    "tfqfss2n027",
-    "tfqfss2n028"
-   ],
-   "grow": "2026-12-19"
-  },
-  {
-   "k": "aqeeda",
-   "do": "build",
-   "n": 3,
-   "ids": [
-    "aqeeda-6-1-5",
-    "aqeeda-7-2-2",
-    "aqeeda-k6-3-3"
-   ],
-   "boost": [
-    "tfqfss2n028",
-    "tfqfss2n032"
-   ],
-   "grow": "2026-12-19"
-  },
-  {
-   "k": "fiqh",
-   "do": "build",
-   "n": 13,
-   "ids": [
-    "fiqh-2-2-2",
-    "fiqh-2-2-3",
-    "fiqh-k1-4-1",
-    "fiqh-k1-6-5",
-    "fiqh-k2-1-2",
-    "fiqh-k2-3-9",
-    "fiqh-k2-4-2",
-    "fiqh-k2-4-6",
-    "fiqh-k2-4-9",
-    "fiqh-k2-4-10",
-    "fiqh-k2-4-11",
-    "fiqh-k2-4-12",
-    "fiqh-k2-5-1"
-   ],
-   "boost": [
-    "tfqfss2n025",
-    "tfqfss2n026",
-    "tfqfss2n027",
-    "tfqfss2n028",
-    "tfqfss2n031",
-    "tfqfss2n032"
-   ],
-   "grow": "2026-12-19"
+   "n": 21
   },
   {
    "k": "aqeeda",
@@ -173,49 +37,6 @@
     "tfqfss2n025",
     "tfqfss2n032",
     "tfqfss2n036"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "fiqh",
-   "do": "build",
-   "n": 23,
-   "ids": [
-    "fiqh-2-2-1",
-    "fiqh-2-2-2",
-    "fiqh-2-2-3",
-    "fiqh-k1-4-1",
-    "fiqh-k2-1-1",
-    "fiqh-k2-1-2",
-    "fiqh-k2-3-9",
-    "fiqh-k2-4-2",
-    "fiqh-k2-4-5",
-    "fiqh-k2-4-9",
-    "fiqh-k2-4-10",
-    "fiqh-k2-4-11",
-    "fiqh-k2-4-12",
-    "fiqh-k2-5-1",
-    "fiqh-k2-5-3",
-    "fiqh-k2-7-1",
-    "fiqh-k2-7-4",
-    "fiqh-k2-8-1",
-    "fiqh-k2-8-2",
-    "fiqh-k2-8-3",
-    "fiqh-k2-8-4",
-    "fiqh-k2-8-5",
-    "fiqh-k2-8-6"
-   ],
-   "boost": [
-    "tfqfss2n025",
-    "tfqfss2n026",
-    "tfqfss2n027",
-    "tfqfss2n028",
-    "tfqfss2n032",
-    "tfqfss2n033",
-    "tfqfss2n036",
-    "tfqfss2n037",
-    "tfqfss2n038",
-    "tfqfss2n040"
    ],
    "grow": "2026-12-21"
   },
@@ -358,48 +179,6 @@
     "tfqfss2n035",
     "tfqfss2n036",
     "tfqfss2n037"
-   ],
-   "grow": "2026-12-21"
-  },
-  {
-   "k": "tazkiya",
-   "do": "build",
-   "n": 20,
-   "ids": [
-    "tazkiya-3-3-3",
-    "tazkiya-2-3-3",
-    "tazkiya-3-1-1",
-    "tazkiya-3-2-1",
-    "tazkiya-4-2-1",
-    "tazkiya-4-2-2",
-    "tazkiya-4-3-3",
-    "tazkiya-4-5-3",
-    "tazkiya-5-3-1",
-    "tazkiya-6-4-3",
-    "tazkiya-7-1-1",
-    "tazkiya-9-1-1",
-    "tazkiya-9-2-1",
-    "tazkiya-10-1-2",
-    "tazkiya-10-2-3",
-    "tazkiya-10-3-1",
-    "tazkiya-10-3-2",
-    "tazkiya-11-1-3",
-    "tazkiya-11-2-2",
-    "tazkiya-11-2-3"
-   ],
-   "boost": [
-    "tfqfss2n027",
-    "tfqfss2n028",
-    "tfqfss2n029",
-    "tfqfss2n030",
-    "tfqfss2n031",
-    "tfqfss2n032",
-    "tfqfss2n033",
-    "tfqfss2n035",
-    "tfqfss2n036",
-    "tfqfss2n037",
-    "tfqfss2n038",
-    "tfqfss2n039"
    ],
    "grow": "2026-12-21"
   },
