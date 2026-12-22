@@ -287,7 +287,10 @@ def fawaid(cat):
 
     def take(r, sid, pages, p0, n, kind, q=None, toc=None):
         """يقتطع المقاطع المختارة بحروفها من المصدر ويمررها على فحص الجودة الآلي قبل جولة التدقيق."""
-        for x in (r or {}).get("items", [])[:n]:
+        its = r if isinstance(r, list) else (r.get("items") if isinstance(r, dict) else None)
+        for x in (its if isinstance(its, list) else [])[:n]:
+            if not isinstance(x, dict):
+                continue
             try: sc = float(x.get("score") or 4)
             except (TypeError, ValueError): sc = 4
             if sc < 4: rej["درجة الفائدة"] = rej.get("درجة الفائدة", 0) + 1; continue
@@ -403,7 +406,10 @@ def qa_ai(cat):
     added = 0
     def take(r, src_id, pages, a0):
         nonlocal added
-        for x in (r or {}).get("items", [])[:4]:
+        its = r if isinstance(r, list) else (r.get("items") if isinstance(r, dict) else None)
+        for x in (its if isinstance(its, list) else [])[:4]:
+            if not isinstance(x, dict):
+                continue
             q = (x.get("q") or "").strip()
             if not (8 <= len(q) <= 200) or DIAC.sub("", q)[:80] in have:
                 continue
