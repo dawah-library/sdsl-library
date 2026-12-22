@@ -418,19 +418,37 @@
    "grow": "2026-12-21"
   },
   {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 1,
+   "ids": [
+    "aqeeda-k14-1-1"
+   ],
+   "boost": [
+    "tfqfss2n042"
+   ],
+   "grow": "2026-12-21"
+  },
+  {
    "k": "fiqh",
    "do": "build",
-   "n": 23,
+   "n": 25,
    "ids": [
-    "fiqh-1-1-7",
     "fiqh-2-1-3",
     "fiqh-2-2-1",
     "fiqh-2-2-2",
     "fiqh-2-2-3",
+    "fiqh-k1-4-1",
+    "fiqh-k1-6-5",
+    "fiqh-k1-8-4",
+    "fiqh-k2-2-3",
+    "fiqh-k2-3-2",
+    "fiqh-k2-3-9",
     "fiqh-k2-4-4",
     "fiqh-k2-4-6",
     "fiqh-k2-4-9",
     "fiqh-k2-5-1",
+    "fiqh-k2-5-3",
     "fiqh-k2-6-5",
     "fiqh-k2-7-1",
     "fiqh-k2-7-2",
@@ -440,17 +458,27 @@
     "fiqh-k2-9-1",
     "fiqh-k2-9-7",
     "fiqh-k2-9-8",
-    "fiqh-k2-10-5",
-    "fiqh-k2-12-1",
-    "fiqh-k2-12-3",
-    "fiqh-k2-12-4",
-    "fiqh-k18-1-3"
+    "fiqh-k2-10-5"
    ],
    "boost": [
     "tfqfss2n041",
     "tfqfss2n042",
     "tfqfss2n043",
     "tfqfss2n044"
+   ],
+   "grow": "2026-12-21"
+  },
+  {
+   "k": "fikr",
+   "do": "build",
+   "n": 2,
+   "ids": [
+    "fikr-2-2-3",
+    "fikr-k3-2-4"
+   ],
+   "boost": [
+    "tfqfss2n041",
+    "tfqfss2n043"
    ],
    "grow": "2026-12-21"
   },
@@ -480,6 +508,18 @@
    "grow": "2026-12-21"
   },
   {
+   "k": "adab",
+   "do": "build",
+   "n": 1,
+   "ids": [
+    "adab-k1-3-2"
+   ],
+   "boost": [
+    "tfqfss2n043"
+   ],
+   "grow": "2026-12-21"
+  },
+  {
    "k": "tarbiya",
    "do": "build",
    "n": 1,
@@ -495,13 +535,16 @@
   {
    "k": "tazkiya",
    "do": "build",
-   "n": 2,
+   "n": 4,
    "ids": [
+    "tazkiya-2-3-2",
     "tazkiya-3-2-1",
-    "tazkiya-10-3-3"
+    "tazkiya-5-2-1",
+    "tazkiya-6-4-3"
    ],
    "boost": [
     "tfqfss2n041",
+    "tfqfss2n043",
     "tfqfss2n044"
    ],
    "grow": "2026-12-21"

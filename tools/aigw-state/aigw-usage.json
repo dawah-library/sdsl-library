@@ -595,15 +595,15 @@
   "2026-12-21": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 192,
-    "429": 10,
+    "429": 12,
     "err": 0,
-    "skip": 352
+    "skip": 517
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 48,
-    "429": 17,
+    "ok": 51,
+    "429": 21,
     "err": 0,
-    "skip": 423
+    "skip": 578
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 133,
@@ -618,52 +618,96 @@
     "skip": 3
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 25,
-    "429": 7,
+    "ok": 27,
+    "429": 9,
     "err": 0,
-    "skip": 277
+    "skip": 432
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 0,
-    "429": 6,
+    "429": 8,
     "err": 0,
-    "skip": 320
+    "skip": 480
    },
    "co|command-a-plus-05-2026": {
-    "ok": 207,
+    "ok": 341,
     "429": 0,
     "err": 1,
     "skip": 0
    },
    "fanar|Fanar": {
-    "ok": 15,
+    "ok": 41,
     "429": 0,
-    "err": 5,
+    "err": 6,
     "skip": 17
    },
    "nv|nvidia/nemotron-3-ultra-550b-a55b": {
     "ok": 0,
     "429": 0,
-    "err": 10,
+    "err": 11,
     "skip": 12
    },
    "or|nvidia/nemotron-3-ultra-550b-a55b:free": {
     "ok": 0,
     "429": 0,
-    "err": 10,
+    "err": 11,
     "skip": 12
    },
    "or|google/gemma-4-31b-it:free": {
     "ok": 1,
-    "429": 15,
+    "429": 16,
     "err": 0,
     "skip": 6
    },
    "or|z-ai/glm-5.3:free": {
     "ok": 0,
-    "429": 15,
+    "429": 16,
     "err": 0,
     "skip": 6
+   },
+   "co|command-a-03-2025": {
+    "ok": 1,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   }
+  },
+  "2026-12-22": {
+   "fanar|Fanar": {
+    "ok": 1,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   },
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 7
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 1,
+    "429": 1,
+    "err": 6,
+    "skip": 1
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 1,
+    "429": 0,
+    "err": 7,
+    "skip": 0
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 6
+   },
+   "co|command-a-plus-05-2026": {
+    "ok": 6,
+    "429": 0,
+    "err": 1,
+    "skip": 0
    },
    "co|command-a-03-2025": {
     "ok": 1,
