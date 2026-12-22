@@ -3,20 +3,20 @@
  "t": "أحكام الابتداع في العبادات القلبية والسلوكية وضوابطها",
  "bab": "الإخلاص والنية والمتابعة",
  "fasl": "المتابعة وشرطا قبول العمل",
- "lead": "This article defines religious innovation as any invented method in worship intended to rival the Sharia, deeming it misguidance. It clarifies the distinction between linguistic and legislative bid'ah, and explains why the concept of 'good bid'ah' applies only to worldly matters.",
+ "lead": "تعرف هذه المادة البدعة الشرعية بأنها كل طريقة مخترعة في الدين تضاهي الشريعة، ويقصد بها التعبد، مع بيان الفرق بين البدعة اللغوية والشرعية., deeming it misguidance. It clarifies the distinction between linguistic and legislative bid'ah, and explains why the concept of 'good bid'ah' applies only to worldly matters.",
  "s": [
   {
    "h": "Definition of Bid'ah and its Types",
    "p": [
     {
-     "t": "Following is a fundamental condition for the acceptance of worship, and innovation in religion is its opposite; as it is the introduction of an invented method that rivals the Sharia, intended to draw closer to God [د4].",
+     "t": "Following is a fundamental condition for the acceptance of worship, and innovation in religion is its opposite; as it is the introduction of an invented method that rivals the Sharia, يقصد بها مزيد التقرب إلى الله عز وجل [د2].",
      "c": [
       "د4"
      ],
      "ty": "تحرير"
     },
     {
-     "t": "The term 'bid'ah' can also mean a new thing in language. The innovation mentioned by Umar regarding congregational prayer in Ramadan was linguistic, as the act was not practiced before but had a basis in the Prophet's encouragement of Ramadan prayer. However, all religious innovations, regardless of intention, are misguidance [د1][د2].",
+     "t": "The term 'bid'ah' can also mean a new thing in language. The innovation mentioned by Umar regarding congregational prayer in Ramadan was linguistic, as the act was not practiced before but had a basis in the Prophet's encouragement of Ramadan prayer. However, all religious innovations, regardless of intention, are misguidance [د1][د2]. والخلاف في تسمية بعضها حسنة هو خلاف لفظي إذا كان المستند دليلاً شرعيًا [د2].",
      "c": [
       "د1",
       "د2"
@@ -29,7 +29,7 @@
    "h": "Ruling on Religious Innovation",
    "p": [
     {
-     "t": "Every innovation in religion is misguidance. The Prophet said, 'Every innovation is misguidance' [د3]. The division of bid'ah into good and bad applies only to worldly matters; for religious matters, this division is invalid [د2].",
+     "t": "Every innovation in religion is misguidance. لقول النبي صلى الله عليه وسلم: «كل بدعة ضلالة» [د2]. The division of bid'ah into good and bad applies only to worldly matters; for religious matters, this division is invalid [د2].",
      "c": [
       "د3",
       "د2"
@@ -42,7 +42,7 @@
    "h": "Controls and Examples",
    "p": [
     {
-     "t": "Tarawih prayer is an example where an action left by the Prophet due to a reason (fear of obligation) became a Sunnah when the reason ceased. Religious innovators who claim their actions are good often fall into misguidance and cannot truly repent [د1][م3].",
+     "t": "Tarawih prayer is an example where an action left by the Prophet due to a reason (fear of obligation) became a Sunnah when the reason ceased. وقد تجتمع في الشخص الواحد حسنات وسيئات، فيُثاب ويُعاقب، خلافًا للخوارج والمعتزلة [م3]. Religious innovators who claim their actions are good often fall into misguidance and قد يكون العابد الزاهد مسخوطًا عند الله لما في قلبه من بدعة ونفاق [م3].",
      "c": [
       "د1",
       "م3"
@@ -142,6 +142,18 @@
   "p": [
    3,
    4
+  ],
+  "fix": [
+   "«This article defines religious innovation as any invented method in worship intended to rival the Sharia» ← «تعرف هذه المادة البدعة الشرعية بأنها كل طريقة مخترعة في الدين تضاهي الشريعة، ويقصد بها التعبد، مع بيان الفرق بين البدعة » (وجوب الالتزام باللغة العربية الفصحى وتجنب الألفاظ المترجمة حسب الهوية المنهجية للمكتبة.)",
+   "«intended to draw closer to God [د4].» ← «يقصد بها مزيد التقرب إلى الله عز وجل [د2].» (المصدر [د4] غير موجود بالمرفقات، والتعريف المذكور هو نص كلام الشيخ برهامي في [د2] ص 4.)",
+   "«The Prophet said, 'Every innovation is misguidance' [د3].» ← «لقول النبي صلى الله عليه وسلم: «كل بدعة ضلالة» [د2].» (المصدر [د3] (ابن تيمية) لم يورد الحديث في النص المرفق، بينما استدل به الشيخ برهامي في [د2] ص 4.)",
+   "«cannot truly repent [د1][م3].» ← «قد يكون العابد الزاهد مسخوطًا عند الله لما في قلبه من بدعة ونفاق [م3].» (نص المصدر [م3] لم يذكر عدم قبول التوبة، بل ذكر أن البدعة قد تجعل العابد مسخوطًا رغم عبادته، وهذا قيد لازم.)",
+   "«regardless of intention, are misguidance [د1][د2].» ← «regardless of intention, are misguidance [د1][د2]. والخلاف في تسمية بعضها حسنة هو خلاف لفظي إذا كان المستند دليلاً شرعيً» (إثراء: توضيح موقف الشيخ برهامي من تقسيم البدعة الوارد في [د2] ص 4.)",
+   "«became a Sunnah when the reason ceased.» ← «became a Sunnah when the reason ceased. وقد تجتمع في الشخص الواحد حسنات وسيئات، فيُثاب ويُعاقب، خلافًا للخوارج والمعتزلة» (إثراء: إضافة أصل عقدي هام من نص المصدر [م3] ص 36 يتعلق بضوابط الحكم على الأشخاص.)"
+  ],
+  "gnote": [
+   "المصدر [د3] هو كتاب 'أمراض القلوب وشفاؤها' لابن تيمية، وقد استُخدم في المادة الأصلية لعزو حديث نبوي لم يرد في النص المرفق منه.",
+   "تم تصحيح المفاهيم العقدية في الخاتمة لتطابق نص ابن تيمية في [م3] حول اجتماع الطاعة والمعصية في الشخص الواحد."
   ]
  },
  "hist": [
@@ -157,5 +169,12 @@
    "why": "مصدر جديد",
    "n": 5
   }
- ]
+ ],
+ "gx": {
+  "at": "2026-12-22",
+  "v": "fix",
+  "n": 6,
+  "why": "المادة مكتوبة باللغة الإنجليزية مما يخالف ضوابط الهوية المنهجية (بند 11)، مع وجود أخطاء في عزو المصادر وتفسير نصوصها.",
+  "sig": "4759e0223fbd"
+ }
 }
