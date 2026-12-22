@@ -1243,7 +1243,7 @@
   },
   "p24c16cf5": {
    "t": "تمام المنة بالرد على أعداء السنة",
-   "pages": 1,
+   "pages": 11,
    "at": "2026-12-22"
   },
   "p32658dc3": {
@@ -1253,7 +1253,7 @@
   },
   "pd1dfedcc": {
    "t": "مشروعية العمل الجماعي",
-   "pages": 2,
+   "pages": 3,
    "at": "2026-12-22"
   },
   "p90b00ec5": {
@@ -5975,8 +5975,8 @@
  },
  "summary": {
   "at": "2026-12-22",
-  "books_last_run": 4,
-  "pages_last_run": 8,
+  "books_last_run": 2,
+  "pages_last_run": 14,
   "unknown_symbols_books": 18
  }
 }
