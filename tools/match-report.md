@@ -1,4 +1,4 @@
-# مطابقة النسخ المصورة بالنصية — 2026-12-22 08:45
+# مطابقة النسخ المصورة بالنصية — 2026-12-22 10:46
 
 ## تفريغ شرح الشيخ ياسر برهامي لكتاب المنهاج للنووي على صحيح مسلم — كتاب الزكاة (p015f44bc)
 - صفحات النص 291، المصورة 291، متوسط التطابق 0٪، الترتيب مطابق
@@ -152,19 +152,4 @@
 - تعذر: max() iterable argument is empty
 
 ## رياض الصالحين
-- تعذر: max() iterable argument is empty
-
-## بلوغ المرام من أدلة الأحكام
-- تعذر: max() iterable argument is empty
-
-## ألفية ابن مالك
-- تعذر: max() iterable argument is empty
-
-## الأدب المفرد
-- تعذر: max() iterable argument is empty
-
-## سنن ابن ماجه
-- تعذر: max() iterable argument is empty
-
-## جامع بيان العلم وفضله
 - تعذر: max() iterable argument is empty
