@@ -3206,3 +3206,7 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 /* العنوان الثالث تحت الفرعي: بلا خط زخرفي ولا إطار، محاذى لبداية السطر (لا يُشبه العنوان الرئيس) */
 .rd p.ph.ph3{text-align:start!important;border-block:0!important;padding-block:0!important;color:var(--mkt);opacity:.85;font-size:calc(.96em*var(--hs,1))}
 .rd p.ph.ph3::after{display:none!important}
+
+/* Keep the glass-header search legible in the light Fajr palette. */
+:root[data-skin=fajr]:not([data-theme=dark]) .hsearch input::placeholder{color:var(--mut);opacity:1}
+@media (max-width:420px){:root[data-skin=fajr]:not([data-theme=dark]) .top .hsearch{order:22;flex:1 1 100%!important;margin:0!important;max-width:none}}
