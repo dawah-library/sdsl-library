@@ -4,93 +4,58 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261221",
-  "ok": 729,
-  "rej": 50,
-  "rej_pct": 6,
+  "day": "20261222",
+  "ok": 126,
+  "rej": 1,
+  "rej_pct": 1,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 620,
-    "rej": 3
-   },
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 72,
-    "rej": 13
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 10,
-    "rej": 7
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 13,
-    "rej": 3
+    "ok": 111,
+    "rej": 0
    },
    {
     "n": "gemini-3.7-flash",
-    "ok": 6,
-    "rej": 6
+    "ok": 4,
+    "rej": 0
    },
    {
-    "n": "gemini-3.5-flash",
-    "ok": 6,
-    "rej": 5
+    "n": "gemini-3.6-flash",
+    "ok": 4,
+    "rej": 0
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 3,
+    "rej": 0
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 3,
+    "rej": 0
    },
    {
     "n": "gemini-3.8-flash",
     "ok": 1,
-    "rej": 6
-   },
-   {
-    "n": "gemini-pro-latest",
-    "ok": 0,
-    "rej": 7
-   },
-   {
-    "n": "gemini-3.5-flash-lite",
-    "ok": 1,
-    "rej": 0
+    "rej": 1
    }
   ],
   "jobs": [
    {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 552,
-    "rej": 10
+    "n": "الموسوعات العلمية المتخصصة",
+    "ok": 102,
+    "rej": 0
    },
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 129,
-    "rej": 40
-   },
-   {
-    "n": "بطاقات التعريف بالكتب",
-    "ok": 32,
-    "rej": 0
-   },
-   {
-    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
-    "ok": 10,
-    "rej": 0
-   },
-   {
-    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
-    "ok": 3,
-    "rej": 0
-   },
-   {
-    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
-    "ok": 3,
-    "rej": 0
+    "ok": 24,
+    "rej": 1
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-21T14:57Z",
+ "at": "2026-12-22T08:46Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -208,7 +173,7 @@
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "http503",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
@@ -321,7 +286,7 @@
    "project": "p30"
   }
  ],
- "working": 36,
+ "working": 37,
  "untested_budget": 0,
  "projects": 6
 }
