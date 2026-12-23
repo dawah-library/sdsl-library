@@ -714,4 +714,4 @@
 ## ٢٣ ديسمبر ٢٠٢٦: ضياع ناتج المهام عند الحفظ (المساعد التقني)
 - السبب: gkeys.py يكتب في tools/aigw-state المتتبَّع أثناء التشغيل، فيفشل `git pull --rebase` («You have unstaged changes») ويضيع الناتج والمهمة خضراء. ثبت في tafrigh-fmt.yml وcurate.yml.
 - العلاج: الحفظ بـ`tools/git-save.sh` في tafrigh-fmt وkurrasa وquiz-review وsharh-mark وstudy-ai وtashjir وtts. وأُصلحت الأداة نفسها: الحفظ الثاني في التشغيلة الواحدة كان يطبع «حُفظ» وقد ضاع الناتج. الاختبار tools/test-git-save.sh في agent-ci.
-- **أي مهمة تستعمل Gemini تحفظ بـgit-save.sh، لا بـpull --rebase مباشرة.** وcurate.yml باقية بلا إصلاح: مؤجلة (ق-٣٢)، وإصلاحها يعيد نشر محتوى متوقف منذ ٢٢ نوفمبر، فتنتظر قرار المدير.
+- **أي مهمة تستعمل Gemini تحفظ بـgit-save.sh، لا بـpull --rebase مباشرة.** وcurate.yml موقوفة بمفتاحها (ق-٣٨)، ويلزم إصلاح حفظها قبل إعادتها.
