@@ -54,6 +54,116 @@
    "k": "fiqh",
    "do": "build",
    "n": 39
+  },
+  {
+   "k": "aqeeda",
+   "do": "build",
+   "n": 3,
+   "ids": [
+    "aqeeda-k6-3-3",
+    "aqeeda-k7-1-1",
+    "aqeeda-k11-4-1"
+   ],
+   "boost": [
+    "tfqfss2n057",
+    "tfqfss2n059"
+   ],
+   "grow": "2026-12-23"
+  },
+  {
+   "k": "fiqh",
+   "do": "build",
+   "n": 12,
+   "ids": [
+    "fiqh-2-2-2",
+    "fiqh-2-2-3",
+    "fiqh-k2-1-2",
+    "fiqh-k2-3-9",
+    "fiqh-k2-9-8",
+    "fiqh-k2-10-1",
+    "fiqh-k2-10-2",
+    "fiqh-k2-10-3",
+    "fiqh-k2-10-5",
+    "fiqh-k3-2-1",
+    "fiqh-k5-4-4",
+    "fiqh-k18-1-3"
+   ],
+   "boost": [
+    "tfqfss2n057",
+    "tfqfss2n058",
+    "tfqfss2n059",
+    "tfqfss2n060"
+   ],
+   "grow": "2026-12-23"
+  },
+  {
+   "k": "quran",
+   "do": "build",
+   "n": 1,
+   "ids": [
+    "quran-k9-2-1"
+   ],
+   "boost": [
+    "tfqfss2n059"
+   ],
+   "grow": "2026-12-23"
+  },
+  {
+   "k": "dawa",
+   "do": "build",
+   "n": 1,
+   "ids": [
+    "dawa-k12-1-3"
+   ],
+   "boost": [
+    "tfqfss2n057"
+   ],
+   "grow": "2026-12-23"
+  },
+  {
+   "k": "tarikh",
+   "do": "build",
+   "n": 3,
+   "ids": [
+    "tarikh-7-2-1",
+    "tarikh-7-2-2",
+    "tarikh-k6-1-5"
+   ],
+   "boost": [
+    "tfqfss2n057",
+    "tfqfss2n059",
+    "tfqfss2n060"
+   ],
+   "grow": "2026-12-23"
+  },
+  {
+   "k": "adab",
+   "do": "build",
+   "n": 2,
+   "ids": [
+    "adab-k1-3-3",
+    "adab-k8-2-3"
+   ],
+   "boost": [
+    "tfqfss2n059",
+    "tfqfss2n060"
+   ],
+   "grow": "2026-12-23"
+  },
+  {
+   "k": "tazkiya",
+   "do": "build",
+   "n": 3,
+   "ids": [
+    "tazkiya-10-1-1",
+    "tazkiya-10-3-3",
+    "tazkiya-11-2-2"
+   ],
+   "boost": [
+    "tfqfss2n057",
+    "tfqfss2n060"
+   ],
+   "grow": "2026-12-23"
   }
  ]
 }
