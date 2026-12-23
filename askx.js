@@ -24,7 +24,7 @@ const SX = (() => {
     const full = cand.filter(c => c[2] >= 0.999); if (ts.length > 1 && full.length >= 4) cand = full;
     const byBook = new Map(); cand.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const id = k.split(":")[0], l = byBook.get(id) || []; if (l.length < 3) l.push(v); byBook.set(id, l); });
     const tfrac = id => { const bk = B(id); if (!bk) return 0; const tn = SS.norm((bk.setTitle || bk.title || "") + " " + (bk.title || "")); return ts.filter(t => tn.includes(t)).length / ts.length; };  // الكتاب الذي يحمل عنوانُه كلمات السؤال أولى من كتاب مرّ بها في متنه
-    const books = [...byBook].map(([id, l]) => [id, (l.reduce((a, b) => a + b, 0) + l[0]) * (1 + 2 * tfrac(id))]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : 8).map(x => x[0]);
+    const books = [...byBook].map(([id, l]) => [id, (l.reduce((a, b) => a + b, 0) + l[0]) * (1 + 2 * tfrac(id))]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : o.nb || 8).map(x => x[0]);
     // كتاب أو مقال عنوانه يجمع كلمات السؤال (كلها أو كلها إلا واحدة) يدخل المرشحين ولو لم تبلغه صفحاته درجة الفهرس: «معنى الولاء والبراء» تجد مقالات الولاء والبراء لا كتب الميراث
     const tmatch = ts.length >= 2 && !o.bookId ? lib.books.filter(bk => bk && !bk.hidden && !bk.demo && ok(bk.id) && !books.includes(bk.id)).map(bk => { const tn = SS.norm(bk.setTitle || bk.title || ""); return [bk.id, ts.filter(t => tn.includes(t)).length]; }).filter(x => x[1] >= Math.max(2, ts.length - 1)).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]) : [];
     tmatch.reverse().forEach(id => books.unshift(id));
@@ -32,6 +32,14 @@ const SX = (() => {
     const want = new Map(); cand.forEach(([k]) => { const [id, p] = k.split(":"); if (!books.includes(id)) return; const L = want.get(id) || []; if (L.length < 6) L.push(+p); want.set(id, L); });
     const loaded = (await Promise.all(books.map(id => (tmatch.includes(id) && !(want.get(id) || []).length ? loadBook(id) : pagesOf(id, want.get(id) || [])).catch(() => loadBook(id).catch(() => null))))).filter(Boolean);
     return SS.search({ books: loaded, authors: lib.authors, topics: lib.topics }, q, { col: o.col, bookId: o.bookId, k: o.k || 8, includeDemo: false });
+  }
+  /* البحث المتوازن (ق-٤١): المصادر الثلاثة معًا في وقت واحد، ولكل قسم نصيبه من النتائج فلا تطغى المجلدات الضخمة ولا المقالات */
+  const COLS3 = ["dawah", "turath", "ithra"];
+  async function searchBal(q, o = {}) {
+    const cs = o.col ? String(o.col).split(",").filter(c => COLS3.includes(c)) : COLS3; if (cs.length < 2 || o.bookId || o.authorId) return search(q, o);
+    const n = Math.max(3, Math.ceil((o.k || 9) / cs.length)), R = await Promise.all(cs.map(c => search(q, Object.assign({}, o, { col: c, k: n, nb: 5 })).catch(() => [])));
+    if (R.every(r => r === null)) return null;
+    const out = []; for (let i = 0; i < n; i++) R.forEach(r => { if (r && r[i]) out.push(r[i]); }); return out;
   }
   /* مخزن الصفحات: مواضع كل صفحة بالبايت (data/sx/o، يُبنى مع الفهرس) ← طلب نطاق للصفحة وحدها ← تخزين دائم في المتصفح (Cache Storage)
      فلا يُعاد جلبها؛ ويُبنى منها «كتاب مصغر» بالصفحات المطلوبة وحدها للترتيب والمقتطفات والإحالة. */
@@ -174,7 +182,7 @@ const SX = (() => {
   async function runTool(name, input, scope) {
     input = input || {};
     if (XT[name]) { try { return await XT[name](input); } catch (e) { return { error: String(e && e.message || e) }; } }
-    if (name === "search_library") { const r = await search(String(input.query || ""), { col: scope.col || input.collection || "", bookId: scope.bookId || input.book_id || "", authorId: input.author_id || "", type: input.type || "", k: Math.min(+input.k || 8, 12) }); return r === null ? { error: "فهرس البحث غير متاح" } : r.length ? r : { note: "لا نتائج؛ جرّب صيغة أخرى أو مرادفًا" }; }
+    if (name === "search_library") { const inC = COLS3.includes(input.collection) && (!scope.col || String(scope.col).split(",").includes(input.collection)) ? input.collection : ""; const r = await (scope.bal && !inC ? searchBal : search)(String(input.query || ""), { col: inC || scope.col || "", bookId: scope.bookId || input.book_id || "", authorId: input.author_id || "", type: input.type || "", k: Math.min(+input.k || 8, 12) }); return r === null ? { error: "فهرس البحث غير متاح" } : r.length ? r : { note: "لا نتائج؛ جرّب صيغة أخرى أو مرادفًا" }; }
     if (name === "get_page") { const [id, p] = String(input.ref || "").split(":"); const b = B(id);
       if (b && !b.pages && +p > 0) { const mb = await pagesOf(id, [+p]).catch(() => null); if (mb) return SS.runTool({ books: [mb], authors: lib.authors, topics: lib.topics }, name, input, scope); } }
     if (name === "get_page" || name === "book_outline") { const id = name === "get_page" ? String(input.ref || "").split(":")[0] : String(input.book_id || ""); if (B(id)) await loadBook(id).catch(() => {}); }
@@ -220,7 +228,7 @@ const SX = (() => {
     const hits = []; S.forEach((s, c) => { const d = Math.floor(c / 1048576), id = D.k[D.c[d]]; if (id) hits.push({ id, p: (c % 1048576) + 1, s, c }); });
     return { total: hits.length, hits, terms: lists.map(L => L.t), notes };
   }
-  return { search, all, pagesOf, runTool, docs, recall, ready, readyText, brain: bj };
+  return { search, searchBal, all, pagesOf, runTool, docs, recall, ready, readyText, brain: bj };
 })();
 
 /* الحلقة: سؤال ← Gemini (عبر الخادم) ← أدوات في المتصفح ← Gemini … حتى الإجابة */
@@ -235,7 +243,7 @@ AI.viaServer = async function (o) {
   let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const XO = typeof ASKX !== "undefined" ? ASKX.take() : { att: [], body: {} };  // مرفقات السؤال الأخير وخيارات النموذج والمصادر والأسلوب
-  XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL;  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
+  XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL; scope.bal = !XO.body.first && o.mode !== "draft";  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
   if (XO.att.length) contents[contents.length - 1].parts = XO.att.map(a => ({ inlineData: { mimeType: a.mime, data: a.data } })).concat(contents[contents.length - 1].parts);
   const label = (n, a) => n === "recall_knowledge" ? "يراجع ذاكرته العلمية عن: «" + (a.query || "") + "»" : n === "quran_ayah" ? "يراجع نص الآية في المصحف" : n === "find_ayah" ? "يحدد موضع الآية في المصحف" : n === "hadith_lookup" ? "يبحث عن الحديث في كتب السنة" : n === "word_meaning" ? "يراجع معنى «" + (a.word || "") + "» في المعاجم" : n === "person_bio" ? "يراجع ترجمة «" + (a.name || "") + "»" : n === "search_library" ? "يبحث في المكتبة عن: «" + (a.query || "") + "»" : n === "get_page" ? "يقرأ " + (a.ref || "") : n === "book_outline" ? "يطالع فهرس الكتاب" : "يراجع قائمة " + (n === "list_authors" ? "المؤلفين" : "الكتب");
   let acc = "", retries = 0, POOL = "", gotSrc = false, meta = null;
@@ -243,7 +251,7 @@ AI.viaServer = async function (o) {
   const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
   const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)); } catch (e) { return null; } })();
   if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
-  if (CK && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
+  if (CK && (XO.body.style || {}).form === "generated" && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
   const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
@@ -296,7 +304,7 @@ const ASKX = (() => {
   const cfg = async () => { if (CFG_) return CFG_; for (const u of [RAWGH + "data/ask-config.json?t=" + Math.floor(Date.now() / 120e3), "data/ask-config.json"]) { try { const r = await fetch(u); if (r.ok) return (CFG_ = await r.json()); } catch (e) { } } return (CFG_ = { features: {} }); };
   const perms = () => (typeof Cloud !== "undefined" && Cloud.perms) || [];
   const may = (c, f, p) => { const v = (c.features || {})[f] || "perm"; if (v === "off") return false; if (isAdmin()) return true; if (v === "all") return !!Auth.user; if (v === "staff") return false; return perms().includes(p); };
-  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form }, expert: (isAdmin() && o.expert) || "auto", sec: ASKSEC() }; /* العضو: الخبير يُختار تلقائيًّا دائمًا (قرار المدير ١٩ ديسمبر) */ if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
+  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form }, expert: (isAdmin() && o.expert) || "auto", sec: ASKSEC() }; /* العضو: الخبير يُختار تلقائيًّا دائمًا (قرار المدير ١٩ ديسمبر) */ if (o.src === "dfirst") body.first = 1; else if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
     const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
     if (sites.length || urls.length) body.web = { sites, urls }; const att = ATT; ATT = []; paint(); return { att, body }; }
   const paint = () => { const b = document.getElementById("axatt"); if (b) b.innerHTML = ATT.map((a, i) => `<span class="axchip">${/^image/.test(a.mime) ? `<img src="data:${a.mime};base64,${a.data}" alt="">` : "📄"} ${esc(a.name)} <button type="button" data-act="axrm" data-i="${i}" aria-label="إزالة">×</button></span>`).join(""); };
@@ -323,11 +331,12 @@ const ASKX = (() => {
       <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
         ${isAdmin() ? `<label>الخبير <a href="#/experts" class="mut" style="font-size:.85em">(سجل الخبراء)</a></label><select data-o="expert">${so("auto", "تلقائي (يُختار بحسب السؤال)", o.expert)}${(XR.experts || []).map(x => so(x.id, x.name + " — " + x.title, o.expert)).join("")}${so("off", "بلا خبير (المساعد العام)", o.expert)}</select>` : ""}
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
-        <label>مصادر الإجابة</label><select data-o="src">${so("auto", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}${so("all", "كل المكتبة بلا تقديم", o.src)}</select>
+        <label>مصادر الإجابة</label><select data-o="src">${so("auto", "المصادر الثلاثة معًا بتوازن", o.src === "all" ? "auto" : o.src)}${so("dfirst", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
-        <label>الصياغة</label><select data-o="form">${so("generated", "مولّدة بأسلوب علمي", o.form)}${so("composed", "مركّبة من النقول منسّقة", o.form)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
       </div></details>${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
+    // شكل الجواب ظاهر بجوار نوع الخدمة ونطاق البحث (ق-٤١)
+    const opt = form.querySelector(".aiopts"); if (opt) opt.insertAdjacentHTML("beforeend", `<select data-o="form" aria-label="شكل الجواب">${so("generated", "الجواب: بحسب السؤال", o.form)}${so("brief", "موجز مع مراجعه", o.form)}${so("jami", "جامع مفصّل", o.form)}${so("composed", "نصوص بألفاظها مع عزوها", o.form)}${so("guide", "روابط مواضع للقراءة", o.form)}</select>`);
     form.addEventListener("change", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } if (e.target.id === "axf") { addFiles([...e.target.files]); e.target.value = ""; } });
     form.addEventListener("input", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } });
     const ta = form.querySelector("[name=m]"); if (ta && vis) { ta.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); addFiles(f); } });
