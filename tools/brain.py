@@ -306,6 +306,27 @@ def bookids():
     return s
 
 
+# المستودع عام: لا يُحفظ فيه نص سؤال فيه حال شخصية (ق-٤٢)
+PERSONAL = re.compile(r"\d{4,}|@|(?:^| )(?:انا|اني|لي|عندي|زوجي|زوجتي|ابي|والدي|امي|والدتي|ابني|ابنتي|بنتي|اختي|اخي|خطيبي|خطيبتي|طلقت|طلقني|قلت|فعلت|وقعت|كنت|اسمي|حماتي|جارتي|جاري)(?= |$)")
+
+
+def trail(T_, searches, refs, vote, day):
+    """مسار البحث الناجح: عبارات بحث المساعد (لا نص السؤال) والمراجع التي أحال إليها في جوابه؛ يبدأ منها في السؤال المشابه (ق-٤٢)."""
+    s = list(dict.fromkeys(re.sub(r"\s+", " ", str(x)).strip()[:80] for x in searches if str(x).strip()))[:6]
+    s = [x for x in s if not PERSONAL.search(SX.norm(x))]; r = list(dict.fromkeys(refs))[:8]
+    if not s: return
+    g = set(SX.stems(" ".join(s)))
+    if not g: return
+    hit = next((t for t in T_ if len(g & set(SX.stems(" ".join(t["s"])))) / len(g | set(SX.stems(" ".join(t["s"])))) >= .6), None)
+    if vote < 0:  # جواب منتقد: تُسحب مواضعه من المسار
+        if hit: hit["r"] = [y for y in hit["r"] if y not in r]; hit["n"] = max(0, hit["n"] - 1)
+        if hit and not hit["r"]: T_.remove(hit)
+        return
+    if len(r) < 2: return
+    if hit: hit["r"] = list(dict.fromkeys((r + hit["r"]) if vote > 0 else (hit["r"] + r)))[:10]; hit["n"] += 1 + max(0, vote); hit["at"] = day
+    else: T_.append({"s": s, "r": r, "n": 1 + max(0, vote), "at": day})
+
+
 def learn(st):
     if not SB or not SK: REPORT.append("ℹ️ التعلّم من المحادثات ينتظر مفتاح Supabase للخادم في أسرار المستودع"); return
     since = st.meta.get("learn_at", "2000-01-01T00:00:00Z")
@@ -314,6 +335,7 @@ def learn(st):
     ids, fb = bookids(), st.meta.setdefault("feedback", {"up": 0, "down": 0, "n": 0, "days": {}})
     gaps = jl(os.path.join(OUT, "gaps.json"), {"items": []}); G = {g["k"]: g for g in gaps["items"]}
     bad, faq = [], 0
+    TP = os.path.join(OUT, "trails.json"); trails = jl(TP, {"items": []})["items"]
     for x in rows:
         day = str(x.get("at", ""))[:10]; d = fb["days"].setdefault(day, [0, 0, 0]); d[0] += 1; fb["n"] += 1
         v = int(x.get("vote") or 0)
@@ -322,15 +344,17 @@ def learn(st):
         refs = [r for r in (x.get("refs") or []) if r.split(":")[0] in ids]
         q, a = (x.get("q") or "").strip(), (x.get("a") or "").strip()
         if not q: continue
-        if v > 0 and refs and len(a) > 80:  # جواب مستحسن موثق: سؤال متكرر يُسترجع بعدُ
+        trail(trails, x.get("searches") or [], refs, v, day)
+        if v > 0 and refs and len(a) > 80 and len(q) <= 160 and not PERSONAL.search(SX.norm(q)):  # جواب مستحسن موثق: سؤال متكرر يُسترجع بعدُ
             summ = re.sub(r"\[\[[^\]]+\]\]", "", re.split(r"\n##\s*للمتابعة", a)[0]); summ = re.sub(r"[#*>]+", "", summ).strip()
             if st.add({"q": q[:220], "a": summ[:900], "s": "", "r": refs[0], "rs": refs[:6], "k": "faq", "t": "أسئلة الأعضاء"}): faq += 1
         if v < 0 or not refs:  # فجوة: سؤال لم يُجب جوابًا موثقًا أو انتقده العضو
             key = " ".join(sorted(set(SX.stems(q)))[:6])
-            if key: g = G.setdefault(key, {"k": key, "q": q[:200], "n": 0}); g["n"] += 1; g["at"] = day
+            if key: g = G.setdefault(key, {"k": key, "q": (str((x.get("searches") or [""])[0])[:120] or ("(سؤال خاص)" if PERSONAL.search(SX.norm(q)) else q[:200])), "n": 0}); g["n"] += 1; g["at"] = day
         if v < 0 and (x.get("note") or "").strip(): bad.append(x)
     gaps["items"] = sorted(G.values(), key=lambda g: (-g["n"], g.get("at", "")), reverse=False)[:300]
     jw(os.path.join(OUT, "gaps.json"), gaps, 1)
+    jw(TP, {"items": sorted(trails, key=lambda t: (t["n"], t["at"]), reverse=True)[:3000]}, None)
     L = jl(os.path.join(OUT, "lessons.json"), {"items": []})
     if bad and not dead():
         cur = "\n".join("- " + l["t"] for l in L["items"] if l.get("on", True)) or "(لا شيء)"
@@ -345,7 +369,7 @@ def learn(st):
         L["items"] = L["items"][-60:]; jw(os.path.join(OUT, "lessons.json"), L, 1)
     if rows: st.meta["learn_at"] = rows[-1]["at"]
     fb["days"] = dict(sorted(fb["days"].items())[-120:])
-    st.save(); REPORT.append("💬 تعلّم من %d محادثة: %d سؤالًا متكررًا موثقًا، %d فجوة، %d درسًا فعّالًا" % (len(rows), faq, len(gaps["items"]), sum(1 for l in L["items"] if l.get("on", True))))
+    st.save(); REPORT.append("💬 تعلّم من %d محادثة: %d مسارًا محفوظًا، %d سؤالًا متكررًا موثقًا، %d فجوة، %d درسًا فعّالًا" % (len(rows), len(trails), faq, len(gaps["items"]), sum(1 for l in L["items"] if l.get("on", True))))
 
 
 # ---------- ضم «سؤال وجواب» المنشور (بلا أي نموذج، ق-٣٩) ----------

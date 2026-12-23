@@ -145,16 +145,19 @@ const SX = (() => {
     if (BRN.meta === undefined) BRN.meta = await bj("_meta.json");
     const M = BRN.meta; if (!M || !M.cards) return { note: "الذاكرة العلمية قيد البناء؛ استعمل search_library." };
     const ts = []; SS.terms(String(input.query || "")).forEach(t => { ts.push(t); const v = t.replace(P3, ""); if (v !== t) ts.push(v); });
+    if (BRN.tr === undefined) BRN.tr = ((await bj("trails.json")) || {}).items || [];
+    // المسارات (ق-٤٢): مواضع أحال إليها المساعد في أسئلة مشابهة سابقة، من المصادر كلها
+    const Q = new Set(SS.terms(String(input.query || ""))), places = []; if (Q.size) BRN.tr.map(t => { const g = new Set(SS.terms(t.s.join(" "))); let k = 0; Q.forEach(w => { if (g.has(w)) k++; }); return [t, k]; }).filter(x => x[1] >= Math.min(2, Q.size) && x[1] / Q.size >= .6).sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).slice(0, 2).forEach(([t]) => t.r.forEach(r => { const b = B(r.split(":")[0]); if (b && !b.hidden && places.length < 8 && !places.some(p => p.ref === r)) places.push({ ref: r, book: b.title, collection: COL[bc(b)] }); }));
     const sc = new Map();
     for (const t of new Set(ts)) { const n = crc(t) % (M.ixn || 128); if (!BRN.ix.has(n)) BRN.ix.set(n, bj("ix/" + n + ".json").then(x => x || {}));
       const post = (await BRN.ix.get(n))[t] || [], w = 1 / (1 + post.length / 50); post.forEach(i => sc.set(i, (sc.get(i) || 0) + w)); }
     const top = [...sc.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.min(8, +input.k || 6)).map(x => x[0]);
-    if (!top.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
+    if (!top.length && !places.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
     const per = M.per || 500, out = [];
     for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
       const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null;
       out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k === "qa" ? "سؤال وجواب منشور بنص الشيخ" : c.k, topic: c.t }); }
-    return { cards: out, note: "خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
+    return { places: places.length ? places : undefined, cards: out, note: (places.length ? "places مواضع نفعت في أسئلة مشابهة سابقة: اقرأ أنسبها بـ get_page. " : "") + "cards خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
   }
   /* الجواب الجاهز (ق-٣٩ وق-٤٠): بطاقة مراجَعة يطابق سؤالُها سؤالَ العضو فيُجاب بها بنصها ومرجعها. المطابقة الحرفية بلا نموذج، ثم المطابقة بالمعنى بطلبين صغيرين.
      شرط الحرفية محافظ: الكلمات نفسها بترتيبها وحروف معانيها («هل يرث المسلم الكافر» غير «هل يرث الكافر المسلم»)، ونوع السؤال واحد (متى/كم/لماذا/كيف…)، ونفيه واحد. */

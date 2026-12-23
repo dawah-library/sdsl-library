@@ -3,10 +3,10 @@ name: العقل المتعلم للمساعد العلمي
 # tools/brain.py — المخرجات في data/brain (يقرؤها المساعد من المستودع مباشرة). مفتاح الإيقاف: brain.
 on:
   schedule:
-    - cron: "13 */6 * * *"
+    - cron: "13 3 * * *"
   workflow_dispatch:
     inputs:
-      cmds: { description: "الأعمال: seed review learn read eval", required: false, default: "seed review learn read eval" }
+      cmds: { description: "الأعمال: seed learn", required: false, default: "seed learn" }
       chunks: { description: "حد المقاطع المقروءة في الجولة", required: false, default: "160" }
 permissions:
   contents: write
@@ -46,7 +46,7 @@ jobs:
           BRAIN_MINUTES: "140"
           BRAIN_ENGINES: groq,free
           GROQ_MODELS: openai/gpt-oss-20b  # qwen وgpt-oss-120b متروكان للمساعد (ق-٤٠)؛ والمراجعة بالمحركات الإضافية
-        run: python3 tools/brain.py ${{ github.event.inputs.cmds || 'seed review learn read eval' }}
+        run: python3 tools/brain.py ${{ github.event.inputs.cmds || 'seed learn' }}
       - name: الحفظ
         if: always()
         run: |
