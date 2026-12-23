@@ -172,7 +172,7 @@
       n = hit.size; const w = n ? 1 / (1 + Math.log2(1 + n / 4)) : .15; all += w; hit.forEach(i => sc.set(i, (sc.get(i) || 0) + w));
     }));
     const out = [];
-    for (const [i, w] of [...sc.entries()].filter(x => x[1] >= all * .34).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 40)) {
+    for (const [i, w] of [...sc.entries()].filter(x => x[1] >= all * .34).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 12)) {
       const c = await card(i); if (!c || !c.a || !ok(c) || out.some(x => x.c.q === c.q)) continue;
       const m = terms(c.q).length || 1, l = terms(q).length || 1; out.push({ c, w: w / all - .04 * Math.max(0, m - l) }); }
     return out.sort((a, b) => b.w - a.w).slice(0, k || 8).map(x => x.c);
