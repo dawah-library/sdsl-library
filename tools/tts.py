@@ -384,15 +384,8 @@ def upload(tag, files):
 def commit(msg):
     if os.environ.get("TTS_COMMIT") != "1":
         return
-    subprocess.run(["git", "add", "data/audio", "data/review-requests.json", "data/tashkeel/_queue.json"], cwd=ROOT)  # وما أُحيل إلى التدقيق والتشكيل قبل التسجيل
-    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
-        return
-    subprocess.run(["git", "commit", "-qm", msg], cwd=ROOT, check=True)
-    for _ in range(5):
-        subprocess.run(["git", "pull", "-q", "--rebase", "-X", "theirs", "origin", "main"], cwd=ROOT)
-        if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=ROOT).returncode == 0:
-            return
-        time.sleep(4)
+    # git-save.sh لا pull --rebase: سجل Gemini المتتبَّع (tools/aigw-state) يتغير أثناء التشغيل فكان يُفشل الدمج ويضيع الناتج (٢٣ ديسمبر ٢٠٢٦)
+    subprocess.run(["bash", "tools/git-save.sh", msg, "data/audio", "data/review-requests.json", "data/tashkeel/_queue.json"], cwd=ROOT)  # وما أُحيل إلى التدقيق والتشكيل قبل التسجيل
 
 
 PUN = re.compile(r"[.؟!:؛،\n]")

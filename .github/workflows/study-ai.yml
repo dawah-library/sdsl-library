@@ -102,12 +102,7 @@ jobs:
       - name: الحفظ
         if: always()
         run: |
-          git config user.name "sdsl-bot"
-          git config user.email "sdsl-bot@users.noreply.github.com"
-          git add $(ls -d data/quizzes data/summ data/study-queue.json tools/aigw-state/free-first.json 2>/dev/null)
-          git diff --cached --quiet && exit 0
-          git commit -qm "اختبارات واختصارات محرَّرة: تحديث"
-          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          bash tools/git-save.sh "اختبارات واختصارات محرَّرة: تحديث" data/quizzes data/summ data/study-queue.json tools/aigw-state/free-first.json
       - name: إشعار
         if: always()
         run: '[ -s .st-report.txt ] && python3 tools/notify.py "$(cat .st-report.txt)" || true'

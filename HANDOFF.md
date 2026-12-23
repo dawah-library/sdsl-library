@@ -710,3 +710,8 @@
 - القارئ: لا تكرار لكتلة «الحواشي» (كتلة العزو التلقائية تتجاوز .cit.fnc)، ورقم الحاشية في الأسفل زر .fnbk يعيد إلى موضعها.
 - docs/book-format.md: tools/book-format.py (--clean مجاني لكل الكتب، --run تنسيق كتب الدعوة بحصة review والنموذج الكامل)، book-format.yml، وعلامات ### و:: و** والعناصر المرقمة في القارئ.
 
+
+## ٢٣ ديسمبر ٢٠٢٦: ضياع ناتج المهام عند الحفظ (المساعد التقني)
+- السبب: gkeys.py يكتب في tools/aigw-state المتتبَّع أثناء التشغيل، فيفشل `git pull --rebase` («You have unstaged changes») ويضيع الناتج والمهمة خضراء. ثبت في tafrigh-fmt.yml وcurate.yml.
+- العلاج: الحفظ بـ`tools/git-save.sh` في tafrigh-fmt وkurrasa وquiz-review وsharh-mark وstudy-ai وtashjir وtts. وأُصلحت الأداة نفسها: الحفظ الثاني في التشغيلة الواحدة كان يطبع «حُفظ» وقد ضاع الناتج. الاختبار tools/test-git-save.sh في agent-ci.
+- **أي مهمة تستعمل Gemini تحفظ بـgit-save.sh، لا بـpull --rebase مباشرة.** وcurate.yml باقية بلا إصلاح: مؤجلة (ق-٣٢)، وإصلاحها يعيد نشر محتوى متوقف منذ ٢٢ نوفمبر، فتنتظر قرار المدير.

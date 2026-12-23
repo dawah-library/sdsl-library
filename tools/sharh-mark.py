@@ -40,16 +40,8 @@ def js(p, o, compact=False):
 def commit(msg, paths):
     if os.environ.get("SM_COMMIT") != "1":
         return
-    run = lambda *a: subprocess.run(list(a), cwd=ROOT)
-    run("git", "add", *paths)
-    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
-        return
-    run("git", "commit", "-qm", msg)
-    for _ in range(5):
-        run("git", "pull", "-q", "--rebase", "-X", "theirs", "origin", "main")
-        if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=ROOT).returncode == 0:
-            return
-        time.sleep(5)
+    # git-save.sh لا pull --rebase: سجل Gemini المتتبَّع (tools/aigw-state) يتغير أثناء التشغيل فكان يُفشل الدمج ويضيع الناتج (٢٣ ديسمبر ٢٠٢٦)
+    subprocess.run(["bash", "tools/git-save.sh", msg, *paths], cwd=ROOT)
 
 
 def split(pg):
