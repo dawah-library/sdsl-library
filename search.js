@@ -161,5 +161,21 @@
     }
     throw new Error("أداة غير معروفة");
   }
-  G.SDSLSearch = { norm, strip, plain, terms, search, getPage, catalog, label, SYSTEM, MODES, TOOLS, runTool };
+  /* أقرب بطاقات «العقل المتعلّم» إلى السؤال بكلماته أيًّا كان ترتيبها (ق-٤٠): مرشحات فقط، والحكم بالمطابقة لـ lib/ask-match.js.
+     ix(كلمة) ← أرقام البطاقات، وcard(رقم) ← البطاقة، وok(بطاقة) ← أصالحة للجواب المباشر؟ */
+  async function nearCards(q, ix, card, ok, k) {
+    const sc = new Map(); let all = 0;
+    await Promise.all(terms(q).map(async t => {
+      const vs = new Set([t, t.replace(/^[وفبلك](?=...)/, "")]);
+      [...vs].forEach(v => { if (v.length > 3) { vs.add(v.replace(/(ات|ها|هم|ه|ين|ون|ي)$/, "")); vs.add(v.replace(/(ات|ه)$/, "") + "ه"); vs.add(v.replace(/ه$/, "") + "ات"); } });
+      const hit = new Set(); let n = 0; for (const v of vs) if (v.length > 1) for (const i of (await ix(v)) || []) hit.add(i);
+      n = hit.size; const w = n ? 1 / (1 + Math.log2(1 + n / 4)) : .15; all += w; hit.forEach(i => sc.set(i, (sc.get(i) || 0) + w));
+    }));
+    const out = [];
+    for (const [i, w] of [...sc.entries()].filter(x => x[1] >= all * .34).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 12)) {
+      const c = await card(i); if (!c || !c.a || !ok(c) || out.some(x => x.c.q === c.q)) continue;
+      const m = terms(c.q).length || 1, l = terms(q).length || 1; out.push({ c, w: w / all - .04 * Math.max(0, m - l) }); }
+    return out.sort((a, b) => b.w - a.w).slice(0, k || 8).map(x => x.c);
+  }
+  G.SDSLSearch = { nearCards, norm, strip, plain, terms, search, getPage, catalog, label, SYSTEM, MODES, TOOLS, runTool };
 })(typeof globalThis !== "undefined" ? globalThis : this);

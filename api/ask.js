@@ -254,6 +254,13 @@ module.exports = async (req, res) => {
     if (!r.ok && (row.mdl !== undefined || row.ms_total !== undefined)) { delete row.mdl; delete row.ms_total; r = await ins(row); }  // قبل تطبيق هجرة العمودين
     return res.status(r.ok ? 200 : 502).json({ ok: r.ok }); } catch (e) { return res.status(502).json({ ok: false }); }
   }
+  if (body.op === "match") {  // هل يطابق سؤال العضو بالمعنى بطاقة من «العقل المتعلّم»؟ (ق-٤٠) يعيد رقمها أو 0، ولا يولّد جوابًا
+    const u2 = await userFrom(req); if (!u2) return res.status(401).json({ n: 0 });
+    const q = typeof body.q === "string" ? body.q : "";
+    if (!q || q.length > 300 || AG.isExtraction(q) || AG.isOffTopic(q) || !(await SW().on("ask_match")) || limited("match:" + u2.id, true, 60)) return res.status(200).json({ n: 0 });
+    const m = await require("../lib/ask-match").match(q, body.c).catch(() => ({ n: 0 }));
+    return res.status(200).json({ n: m.n || 0 });
+  }
   const contents = sanitize(body.contents);
   if (!contents) return res.status(400).json({ error: "محادثة غير صالحة أو طويلة جدًا؛ ابدأ محادثة جديدة." });
   const user = await userFrom(req);

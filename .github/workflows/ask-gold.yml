@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "retrieval أو model أو compare (عينة واحدة مرتين: مع الذاكرة العلمية وبدونها)"
+        description: "retrieval أو model أو match أو compare (عينة واحدة مرتين: مع الذاكرة العلمية وبدونها)"
         default: retrieval
       limit:
         description: "عدد الأسئلة في القياس بالنموذج (عينة ثابتة)"
@@ -30,13 +30,16 @@ jobs:
       - name: القياس
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MODE: ${{ github.event.inputs.mode || 'retrieval' }}
           LIMIT: ${{ github.event.inputs.limit || '40' }}
         run: |
           case "$MODE" in
+            match) node tools/ask-match-test.js ;;  # المطابقة بالمعنى (ق-٤٠): النتيجة في السجل ولا تُحفظ
             model) node tools/ask-gold.js --model --limit "$LIMIT" --minutes 130 ;;
             compare) node tools/ask-gold.js --model --brain on --limit "$LIMIT" --minutes 65
                      node tools/ask-gold.js --model --brain off --limit "$LIMIT" --minutes 65 ;;
             *) node tools/ask-gold.js ;;
           esac
-      - run: bash tools/git-save.sh "اختبار دقة المساعد بالأسئلة الذهبية (${{ github.event.inputs.mode || 'retrieval' }})" data/qa/ask-eval docs/ask-gold.md
+      - if: github.event.inputs.mode != 'match'
+        run: bash tools/git-save.sh "اختبار دقة المساعد بالأسئلة الذهبية (${{ github.event.inputs.mode || 'retrieval' }})" data/qa/ask-eval docs/ask-gold.md

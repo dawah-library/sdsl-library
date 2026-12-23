@@ -22,6 +22,7 @@
   "mawsua_link": true,
   "athar": true,
   "brain": true,
+  "ask_match": false,
   "curate": false
  }
 }
