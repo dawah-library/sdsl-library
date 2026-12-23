@@ -1,7 +1,7 @@
 {
  "v": 2,
- "at": "2026-12-20T20:30:00.000Z",
- "by": "agent: بطلب المدير ٢٠ ديسمبر: إعادة الجمع اليومي لمنشورات فيسبوك بالزيارة (طلبه ١٩ ديسمبر، وكان موقوفًا بمفتاح ق-٣٢)، وإيقاف العقل المتعلّم نحو شهر (ق-٣٧)",
+ "at": "2026-12-23T09:30:00.000Z",
+ "by": "agent: بطلب المدير ٢٣ ديسمبر (ق-٣٨): تأجيل السؤال والجواب وانتقاء المنشورات لأنها تستهلك Gemini، وإعادة كل مهمة آلية لا تستهلكه؛ والعقل المتعلّم موقوف بقرار مستقل (ق-٣٧)",
  "s": {
   "translate": true,
   "i18n": true,
@@ -13,14 +13,15 @@
   "voicelist": "studio",
   "vrotate": "studio",
   "ask_claude": false,
-  "import_salafvoice": false,
-  "import_islamweb": false,
-  "import_sources": false,
+  "import_salafvoice": true,
+  "import_islamweb": true,
+  "import_sources": true,
   "fb_harvest": true,
-  "majalla_news": false,
-  "majalla_auto": false,
-  "mawsua_link": false,
-  "athar": false,
-  "brain": false
+  "majalla_news": true,
+  "majalla_auto": true,
+  "mawsua_link": true,
+  "athar": true,
+  "brain": false,
+  "curate": false
  }
 }

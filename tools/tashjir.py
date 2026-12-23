@@ -550,17 +550,9 @@ def commit(msg):
     """إيداع فوري في المستودع (حتى لا يضيع المنجز إن انتهت مهلة المهمة قبل خطوة الحفظ)."""
     if os.environ.get("TJ_COMMIT") != "1":
         return
+    # git-save.sh لا pull --rebase: سجل Gemini المتتبَّع (tools/aigw-state) يتغير أثناء التشغيل فكان يُفشل الدمج ويضيع الناتج (٢٣ ديسمبر ٢٠٢٦)
     import subprocess
-    run = lambda *a: subprocess.run(list(a), cwd=ROOT)
-    run("git", "add", "data/tashjir")
-    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
-        return
-    run("git", "commit", "-qm", msg)
-    for _ in range(5):
-        run("git", "pull", "-q", "--rebase", "-X", "theirs", "origin", "main")
-        if subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=ROOT).returncode == 0:
-            return
-        time.sleep(5)
+    subprocess.run(["bash", "tools/git-save.sh", msg, "data/tashjir"], cwd=ROOT)
 
 
 FRONT_RX = re.compile(r"صفحة العنوان|بيانات (النشر|الطبع|الكتاب)|حقوق الطبع|منافذ (توزيع|النشر)|الناشر|دار النشر|الفهرس|فهرس الموضوعات")

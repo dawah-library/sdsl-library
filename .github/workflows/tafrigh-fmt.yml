@@ -101,10 +101,7 @@ jobs:
       - name: الحفظ
         if: always()
         run: |
-          git add data/tfedit; git add tools/aigw-state/free-first.json 2>/dev/null || true
-          git diff --cached --quiet && exit 0
-          git commit -qm "صف التفريغات: تنسيق آلي بتمييز الآيات والأحاديث"
-          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          bash tools/git-save.sh "صف التفريغات: تنسيق آلي بتمييز الآيات والأحاديث" data/tfedit tools/aigw-state/free-first.json
       - name: إشعار
         if: always()
         run: '[ -s .tf-report.txt ] && python3 tools/notify.py "$(cat .tf-report.txt)"; true'

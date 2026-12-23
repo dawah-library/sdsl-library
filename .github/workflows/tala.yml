@@ -27,8 +27,8 @@ jobs:
           on=$(python3 -c 'import json,sys
           try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
           except Exception: s={}
-          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" curate)
-          echo "on=$on" >> "$GITHUB_OUTPUT"; echo "المفتاح curate: $on"
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" tala_curate)
+          echo "on=$on" >> "$GITHUB_OUTPUT"; echo "المفتاح tala_curate: $on"
   build:
     needs: gate
     if: ${{ needs.gate.outputs.on == 'true' }}
