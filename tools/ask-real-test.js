@@ -32,12 +32,12 @@ const run = body => new Promise(done => { const out = []; let st = 200; const re
         const count = refs => refs.reduce((m, r) => { const k = B(r.split(":")[0]); const c = k ? bc(k) : "مجهول"; m[c] = (m[c] || 0) + 1; return m; }, {});
         if (DRY) { const h = await SX.runTool("search_library", { query: q, k: 9 }, { col: src === "turath" ? src : "", bal: src !== "dfirst" }); return { cols: count((Array.isArray(h) ? h : []).map(x => x.ref)), a: (Array.isArray(h) ? h : []).map(x => x.collection + " | " + x.book + " | " + x.text.replace(/\s+/g, " ").slice(0, 90)).join("\n") }; }
         Auth.token = "t"; __seen = {}; localStorage.setItem("askx_o", JSON.stringify({ form, src: src || "auto" })); try { await caches.delete("sdsl-ask-v1"); } catch (e) { }
-        let a; try { a = await AI.viaServer({ mode: "ask", col: "", turns: [{ role: "user", content: q }], onText() { }, onStatus() { } }); } catch (e) { return { err: JSON.stringify(e).slice(0, 300) }; }
-        const refs = [...new Set([...a.matchAll(/\[\[([^\]\s]+?:\d+)\]\]/g)].map(x => x[1]))]; return { a, refs: refs.length, cols: count(refs), seen: count(Object.keys(__seen)), ghost: refs.filter(r => !__seen[r]), unq: /تنبيه توثيق/.test(a) };
+        let a; const oo = { mode: "ask", col: "", turns: [{ role: "user", content: q }], onText() { }, onStatus() { } }; try { a = await AI.viaServer(oo); } catch (e) { return { err: JSON.stringify(e).slice(0, 300) }; }
+        const refs = [...new Set([...a.matchAll(/\[\[([^\]\s]+?:\d+)\]\]/g)].map(x => x[1]))]; return { a, m: (oo.meta || {}).model || (oo.meta || {}).engine || "", refs: refs.length, cols: count(refs), seen: count(Object.keys(__seen)), ghost: refs.filter(r => !__seen[r]), unq: /تنبيه توثيق/.test(a), cutx: /انقطع الجواب قبل تمامه/.test(a) };
       }, [q, form, src, DRY]);
-      const s = Math.round((Date.now() - t) / 1000); if (o.err || (o.ghost || []).length || o.unq) bad++;
+      const s = Math.round((Date.now() - t) / 1000); if (o.err || (o.ghost || []).length || o.unq || o.cutx) bad++;
       console.log(`\n=== ${i + 1}. ${q} | ${form} | ${src || "متوازن"} | ${s} ث، ${calls} جولات`); if (o.err) { console.log("✗", o.err); continue; }
-      console.log("مراجع الجواب", JSON.stringify(o.cols), DRY ? "" : `ما عُرض عليه ${JSON.stringify(o.seen)} | مراجع لم تظهر في النتائج: ${o.ghost.length ? o.ghost.join(" ") : "لا"} | نقل غير مطابق: ${o.unq ? "نعم" : "لا"} | ${o.a.length} حرف`); console.log(o.a.slice(0, DRY ? 1500 : 2600));
+      console.log("مراجع الجواب", JSON.stringify(o.cols), DRY ? "" : `ما عُرض عليه ${JSON.stringify(o.seen)} | مراجع لم تظهر في النتائج: ${o.ghost.length ? o.ghost.join(" ") : "لا"} | نقل غير مطابق: ${o.unq ? "نعم" : "لا"} | ${o.a.length} حرف | ${o.m}${o.cutx ? " | منقطع" : ""}`); console.log(o.a.slice(0, DRY ? 1500 : 5000));
     }
   } finally { await b.close(); srv.close(); }
   console.log("\nالحالات المتعثرة:", bad); process.exit(0);

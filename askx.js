@@ -150,22 +150,23 @@ const SX = (() => {
   const BRN = { meta: undefined, ix: new Map(), sh: new Map() };
   const BRAW = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/brain/" + p + "?t=" + Math.floor(Date.now() / 900e3);
   const bj = async p => { for (const u of [BRAW(p), "data/brain/" + p]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) { } } return null; };
-  async function recall(input) {
+  async function recall(input, scope) {
+    const inS = r => { const b = B(String(r || "").split(":")[0]); return !scope || (!(scope.col && (!b || !String(scope.col).split(",").includes(bc(b)))) && !(scope.bookId && (!b || b.id !== scope.bookId))); };  // النطاق الذي اختاره السائل يسري على الذاكرة أيضًا
     if (BRN.meta === undefined) BRN.meta = await bj("_meta.json");
     const M = BRN.meta; if (!M || !M.cards) return { note: "الذاكرة العلمية قيد البناء؛ استعمل search_library." };
     const ts = []; SS.terms(String(input.query || "")).forEach(t => { ts.push(t); const v = t.replace(P3, ""); if (v !== t) ts.push(v); });
     if (BRN.tr === undefined) BRN.tr = ((await bj("trails.json")) || {}).items || [];
     // المسارات (ق-٤٢): مواضع أحال إليها المساعد في أسئلة مشابهة سابقة، من المصادر كلها
-    const Q = new Set(SS.terms(String(input.query || ""))), places = []; if (Q.size) BRN.tr.map(t => { const g = new Set(SS.terms(t.s.join(" "))); let k = 0; Q.forEach(w => { if (g.has(w)) k++; }); return [t, k]; }).filter(x => x[1] >= Math.min(2, Q.size) && x[1] / Q.size >= .6).sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).slice(0, 2).forEach(([t]) => t.r.forEach(r => { const b = B(r.split(":")[0]); if (b && !b.hidden && places.length < 8 && !places.some(p => p.ref === r)) places.push({ ref: r, book: b.title, collection: COL[bc(b)] }); }));
+    const Q = new Set(SS.terms(String(input.query || ""))), places = []; if (Q.size) BRN.tr.map(t => { const g = new Set(SS.terms(t.s.join(" "))); let k = 0; Q.forEach(w => { if (g.has(w)) k++; }); return [t, k]; }).filter(x => x[1] >= Math.min(2, Q.size) && x[1] / Q.size >= .6).sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).slice(0, 2).forEach(([t]) => t.r.forEach(r => { const b = B(r.split(":")[0]); if (b && !b.hidden && inS(r) && places.length < 8 && !places.some(p => p.ref === r)) places.push({ ref: r, book: b.title, collection: COL[bc(b)] }); }));
     const sc = new Map();
     for (const t of new Set(ts)) { const n = crc(t) % (M.ixn || 128); if (!BRN.ix.has(n)) BRN.ix.set(n, bj("ix/" + n + ".json").then(x => x || {}));
       const post = (await BRN.ix.get(n))[t] || [], w = 1 / (1 + post.length / 50); post.forEach(i => sc.set(i, (sc.get(i) || 0) + w)); }
     const top = [...sc.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.min(8, +input.k || 6)).map(x => x[0]);
     if (!top.length && !places.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
     const per = M.per || 500, out = [];
-    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
+    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0) || !inS(c.r)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
       const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null;
-      out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k === "qa" ? "سؤال وجواب منشور بنص الشيخ" : c.k, topic: c.t }); }
+      out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: (c.rs || []).filter(inS), source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k === "qa" ? "سؤال وجواب منشور بنص الشيخ" : c.k, topic: c.t }); }
     return { places: places.length ? places : undefined, cards: out, note: (places.length ? "places مواضع نفعت في أسئلة مشابهة سابقة: اقرأ أنسبها بـ get_page. " : "") + "cards خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
   }
   /* الجواب الجاهز (ق-٣٩ وق-٤٠): بطاقة مراجَعة يطابق سؤالُها سؤالَ العضو فيُجاب بها بنصها ومرجعها. المطابقة الحرفية بلا نموذج، ثم المطابقة بالمعنى بطلبين صغيرين.
@@ -193,7 +194,7 @@ const SX = (() => {
   const XT = { quran_ayah: quranAyah, find_ayah: findAyah, hadith_lookup: hadithLookup, word_meaning: wordMeaning, person_bio: personBio, recall_knowledge: recall };
   async function runTool(name, input, scope) {
     input = input || {};
-    if (XT[name]) { try { return await XT[name](input); } catch (e) { return { error: String(e && e.message || e) }; } }
+    if (XT[name]) { try { return await XT[name](input, scope); } catch (e) { return { error: String(e && e.message || e) }; } }
     if (name === "search_library") { const inC = COLS3.includes(input.collection) && (!scope.col || String(scope.col).split(",").includes(input.collection)) ? input.collection : ""; const r = await (scope.bal && !inC ? searchBal : search)(String(input.query || ""), { col: inC || scope.col || "", bookId: scope.bookId || input.book_id || "", authorId: input.author_id || "", type: input.type || "", k: Math.min(+input.k || 8, 12) }); return r === null ? { error: "فهرس البحث غير متاح" } : r.length ? r : { note: "لا نتائج؛ جرّب صيغة أخرى أو مرادفًا" }; }
     if (name === "get_page") { const [id, p] = String(input.ref || "").split(":"); const b = B(id);
       if (b && !b.pages && +p > 0) { const mb = await pagesOf(id, [+p]).catch(() => null); if (mb) return SS.runTool({ books: [mb], authors: lib.authors, topics: lib.topics }, name, input, scope); } }
@@ -261,7 +262,7 @@ AI.viaServer = async function (o) {
   let acc = "", retries = 0, POOL = "", gotSrc = false, meta = null;
   const KNOW = ["ask", "research", "compare", "gather", "summarize", "plan", "quiz"];
   const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
-  const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)); } catch (e) { return null; } })();
+  const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)) + "?" + [XCOL || "", (XO.body.style || {}).form || "", (XO.body.style || {}).basis || "", XO.body.first || ""].join("|"); } catch (e) { return null; } })();
   if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
   if (CK && (XO.body.style || {}).form === "generated" && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
   const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };

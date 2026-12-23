@@ -6,7 +6,7 @@
 process.env.GEMINI_API_KEY = "test"; process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "anon"; process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
 require("../search.js");
 const S = globalThis.SDSLSearch, AG = require("../lib/ask-guard.js");
-let claudeCalls = 0, modelCalls = 0, modelSystem = "", modelReply = "", todayRows = [];
+let claudeCalls = 0, modelCalls = 0, modelSystem = "", modelReply = "", finishes = [], todayRows = [];
 global.fetch = async (url, opt = {}) => {
   url = String(url);
   const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
@@ -18,7 +18,7 @@ global.fetch = async (url, opt = {}) => {
   if (url.includes("generativelanguage")) {
     modelCalls++; modelSystem = JSON.parse(opt.body).systemInstruction.parts[0].text;
     const chunks = modelReply.match(/[\s\S]{1,60}/g) || [];
-    const body = new ReadableStream({ start(c) { for (const ch of chunks) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text: ch }] } }] }) + "\n\n")); c.close(); } });
+    const body = new ReadableStream({ start(c) { for (const ch of chunks) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text: ch }] } }] }) + "\n\n")); const fr = finishes.shift(); if (fr) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ finishReason: fr }] }) + "\n\n")); c.close(); } });
     return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
   }
   return J({}, 404);
@@ -58,6 +58,9 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("✗ " + m); 
   r = await call("ما حكم الوتر؟", { first: 1 }); ok(modelSystem.includes("ابدأ كل بحث من مكتبة الدعوة") && !modelSystem.includes("معًا بتوازن"), "خيار «مكتبة الدعوة أولًا»");
   r = await call("ما حكم الوتر؟", { col: "turath" }); ok(modelSystem.includes("التزم نطاق البحث المختار وحده") && !modelSystem.includes("معًا بتوازن"), "نطاق قسم واحد يُلتزم وحده");
   for (const [f, w] of [["brief", "موجز بصياغتك"], ["jami", "جامع مفصّل"], ["composed", "نصوص بألفاظها"], ["guide", "دليل قراءة"]]) { r = await call("ما حكم الوتر؟", { style: { basis: "mix", form: f } }); ok(modelSystem.includes("شكل الجواب المطلوب: " + w), "شكل الجواب: " + f); }
+  // الجواب المنقطع يُكمَل من حيث وقف، ولا يعلق في حلقة
+  { const keep = modelReply; modelReply = "جزء من الجواب. "; let n = modelCalls; finishes = ["MAX_TOKENS", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "جواب بلغ الحد: يُكمَل مرة ثم يتم");
+    n = modelCalls; finishes = ["MAX_TOKENS", "MAX_TOKENS", "MAX_TOKENS", "MAX_TOKENS"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 3 && /انقطع الجواب قبل تمامه/.test(r.shown), "انقطاع متكرر: محاولتان ثم تنبيه صريح"); finishes = []; modelReply = keep; }
   r = await call("س".repeat(5000));
   ok(r.status === 413, "السؤال الأطول من الحد: ٤١٣");
   // الوضع المجاني (قرار المدير ١٣ ديسمبر): Claude معطّل في الإعدادات ← لا يُستدعى في الوضع التلقائي ولو وُجد مفتاحه
