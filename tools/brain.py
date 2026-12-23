@@ -14,8 +14,8 @@
 ٣) الاختبار الذاتي (eval): أسئلة من البطاقات بصياغة جديدة، يُقاس هل يسترجع الفهرس بطاقتها الصحيحة (دقة الاسترجاع)،
    مع نسبة رضا الأعضاء؛ ويُحفظ المنحنى في data/brain/_meta.json ليُرى التطور يومًا بيوم.
 المخرجات: data/brain/cards/<n>.json (البطاقات)، data/brain/ix/<n>.json (فهرس الكلمات)، lessons.json، gaps.json، _meta.json.
-المتغيرات: GROQ_API_KEY، GEMINI_API_KEY…، SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY (للتعلّم من المحادثات)،
-BRAIN_MINUTES، BRAIN_CHUNKS (حد المقاطع في الجولة)، BRAIN_ENGINES (ترتيب المحركات، الافتراضي groq,gemini).
+المتغيرات: GROQ_API_KEY وNVIDIA_API_KEY وOPENROUTER_API_KEY (ولا يستعمل Gemini)، SUPABASE_URL وSUPABASE_SERVICE_ROLE_KEY (للتعلّم من المحادثات)،
+BRAIN_MINUTES، BRAIN_CHUNKS (حد المقاطع في الجولة)، BRAIN_ENGINES (ترتيب المحركات، الافتراضي groq,free).
 """
 import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("brain")  # يدوي فقط
 import json, os, re, sys, time, zlib, random, urllib.request, urllib.error, importlib.util, collections
@@ -26,7 +26,7 @@ OUT = os.path.join(ROOT, "data", "brain")
 T0, LIMIT = time.time(), int(os.environ.get("BRAIN_MINUTES", "150")) * 60
 CHUNKS = int(os.environ.get("BRAIN_CHUNKS", "160"))
 # حظر Gemini (قرار المالك 63169125): المحرك groq وحده، وأي طلب لغيره يُتجاهل حتى يُرفع الحظر رسميًا
-ENGINES = [e.strip() for e in os.environ.get("BRAIN_ENGINES", "groq").split(",") if e.strip() == "groq"] or ["groq"]
+ENGINES = [e.strip() for e in os.environ.get("BRAIN_ENGINES", "groq,free").split(",") if e.strip() in ("groq", "free")] or ["groq"]  # free: NVIDIA وOpenRouter المجانيان عبر aigw
 PER_SHARD, IXN = 500, 128
 REPORT = []
 
@@ -40,7 +40,7 @@ import tashjir as T  # noqa: E402  مصدر النصوص (الكتب والمق�
 from frontmatter import content_range  # noqa: E402
 T.DEADLINE[0] = T0 + LIMIT - 25 * 60
 
-KINDS = {"hukm": "حكم", "dalil": "دليل", "tarif": "تعريف", "tarjih": "ترجيح", "qaida": "قاعدة", "faida": "فائدة", "manhaj": "منهج", "aqida": "عقيدة", "tarbiya": "تزكية وتربية", "faq": "سؤال متكرر"}
+KINDS = {"hukm": "حكم", "dalil": "دليل", "tarif": "تعريف", "tarjih": "ترجيح", "qaida": "قاعدة", "faida": "فائدة", "manhaj": "منهج", "aqida": "عقيدة", "tarbiya": "تزكية وتربية", "faq": "سؤال متكرر", "qa": "سؤال وجواب"}
 
 PROMPT = """أنت باحث شرعي يبني «ذاكرة علمية» لمساعد بحثي. أمامك صفحات من «{title}» لـ{author}، كل صفحة تبدأ بعلامة [ص N].
 استخرج أهم المسائل العلمية في هذه الصفحات (من ٠ إلى {k} مسائل)، لكل مسألة:
@@ -74,14 +74,27 @@ PARA = """أعد صياغة كل سؤال من الأسئلة التالية ب�
 
 # ---------- المحركات ----------
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",") if m.strip()]
+GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",") if m.strip()]
 GDEAD = set()
+# ق-٣٩: gpt-oss-120b متروك للمساعد العلمي (أول نماذجه في Groq) حتى لا يستنفد الجمع حصته اليومية. ومراجعة البطاقات لا تُسند إلى الأضعف.
+WEAK = {"openai/gpt-oss-20b"}
+FREE_BAD = [0]  # إخفاقات متتالية لمحركات free
+import aigw as AG  # noqa: E402
 
 
-def groq(prompt):
+def free(prompt):
+    """NVIDIA وOpenRouter. لا Gemini، ولا Cloudflare (تستعمله أعمال الكتب)، ولا Cohere (حصتها الشهرية صغيرة)."""
+    if FREE_BAD[0] >= 4: return None
+    t, _, _ = AG.call("general", "أجب بـ JSON صالح فقط، بلا شرح ولا أسوار.", prompt, max_tokens=5000, exclude=("groq", "gemini", "gh", "cf", "co", "fanar"))
+    try:
+        t = re.sub(r"<think>[\s\S]*?</think>", "", t or "").strip(); r = json.loads(re.sub(r"^```(?:json)?|```$", "", t).strip()); FREE_BAD[0] = 0; return r
+    except Exception: FREE_BAD[0] += 1; return None
+
+
+def groq(prompt, strong=False):
     if not GROQ_KEY: return None
     for m in GROQ_MODELS:
-        if m in GDEAD: continue
+        if m in GDEAD or (strong and m in WEAK): continue
         body = json.dumps({"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": 0.1, "max_tokens": 5000, "response_format": {"type": "json_object"}}).encode()
         for attempt in range(3):
             try:
@@ -98,16 +111,17 @@ def groq(prompt):
     return None
 
 
-def llm(prompt):
+def llm(prompt, strong=False):
     for e in ENGINES:
         if time.time() - T0 > LIMIT: return None
-        r = groq(prompt) if e == "groq" else T.gemini(prompt) if e == "gemini" else None
+        r = groq(prompt, strong) if e == "groq" else free(prompt)
         if r: return r
     return None
 
 
-def dead():
-    return (not GROQ_KEY or len(GDEAD) == len(GROQ_MODELS)) and ("gemini" not in ENGINES or not T.KEYS or len(T.EXH) >= len(T.KEYS))
+def dead(strong=False):
+    g = not GROQ_KEY or all(m in GDEAD or (strong and m in WEAK) for m in GROQ_MODELS)
+    return g and ("free" not in ENGINES or FREE_BAD[0] >= 4)
 
 
 # ---------- التخزين ----------
@@ -161,6 +175,9 @@ class Store:
 
     def add(self, c):
         if self.dup(c): return False
+        return self.put(c)
+
+    def put(self, c):
         i = self.n; self.n += 1; c["i"] = i
         s = i // PER_SHARD; self.shard(s).append(c); self.dirty.add(s)
         for t in self.terms(c):
@@ -247,7 +264,7 @@ def read(st):
                 p += 1
             if not grp: continue
             k = max(2, min(8, size // 900))
-            r = llm(PROMPT.format(title=title, author=au, k=k, kinds="، ".join(k_ for k_ in KINDS if k_ != "faq"), text="\n\n".join("[ص %d]\n%s" % x for x in grp)))
+            r = llm(PROMPT.format(title=title, author=au, k=k, kinds="، ".join(k_ for k_ in KINDS if k_ not in ("faq", "qa")), text="\n\n".join("[ص %d]\n%s" % x for x in grp)))
             if r is None: p = grp[0][0]; break  # تعذر المحرك: تُعاد هذه الصفحات في الجولة القادمة
             done += 1; P = dict(grp)
             if isinstance(r, list): r = {"r": r}  # يرد النموذج أحيانًا بالقائمة مباشرة
@@ -257,7 +274,7 @@ def read(st):
                     if pg not in P or len(q) < 8 or len(ans) < 8: continue
                     s = exact(P[pg], str(x.get("s") or "")) or next((exact(P[o], str(x.get("s") or "")) for o in P if o != pg), None)
                     if not s: continue
-                    c = {"q": q[:220], "a": ans[:500], "s": s[:700], "r": "%s:%d" % (bid, pg), "k": x.get("k") if x.get("k") in KINDS else "faida", "t": str(x.get("t") or "")[:40]}
+                    c = {"q": q[:220], "a": ans[:500], "s": s[:700], "r": "%s:%d" % (bid, pg), "k": x.get("k") if x.get("k") in KINDS and x.get("k") not in ("faq", "qa") else "faida", "t": str(x.get("t") or "")[:40]}
                     if st.add(c): added += 1
                 except Exception: continue
             prog[bid] = grp[-1][0]
@@ -329,11 +346,47 @@ def learn(st):
     st.save(); REPORT.append("💬 تعلّم من %d محادثة: %d سؤالًا متكررًا موثقًا، %d فجوة، %d درسًا فعّالًا" % (len(rows), faq, len(gaps["items"]), sum(1 for l in L["items"] if l.get("on", True))))
 
 
+# ---------- ضم «سؤال وجواب» المنشور (بلا أي نموذج، ق-٣٩) ----------
+def seed(st):
+    """أجوبة كتب مكتبة الدعوة وفتاواها المنشورة في قسم «سؤال وجواب» بنصها تصير بطاقات جاهزة (k=qa، qid).
+    ويُزامَن كل جولة: ما حجزه التدقيق أو أخفته الإدارة أو حُذف تُخفى بطاقته (rv.ok=0)، وما صُحح نصه يُحدَّث."""
+    D = os.path.join(ROOT, "data", "qa"); rev = jl(os.path.join(D, "_review.json"), {})
+    items = jl(os.path.join(D, "_index.json"), {"items": []})["items"]
+    if not items: return
+    cat = jl(os.path.join(ROOT, "data", "catalog.json"), {"books": []})
+    ok = {b["id"] for b in cat["books"] if not b.get("hidden") and b.get("col", "dawah") == "dawah"}
+    ok |= {x["id"] for x in jl(os.path.join(ROOT, "data", "articles", "index.json"), {"items": []})["items"] if x.get("col", "dawah") == "dawah" and not x.get("h")}
+    want, files = {}, {}
+    for r in items:
+        if r[4] not in ("sj", "fatwa") or r[2] not in ok or (rev.get(r[0]) or {}).get("s") in ("held", "flag", "hide"): continue
+        if r[2] not in files: files[r[2]] = {x["id"]: x for x in jl(os.path.join(D, r[2] + ".json"), {"items": []})["items"]}
+        x = files[r[2]].get(r[0]); a = re.sub(r"\s+", " ", (x or {}).get("a") or "").strip()
+        q = re.sub(r"\s+", " ", (x or {}).get("q") or "").strip()
+        if not (8 <= len(q) <= 220) or len(a) < 40: continue
+        cut = len(a) > 700
+        if cut: a = a[:700].rsplit(" ", 1)[0]
+        want[r[0]] = {"q": q, "a": a, "s": "", "r": "%s:%d" % (r[2], x.get("p") or r[3]), "k": "qa", "t": "سؤال وجواب", "qid": r[0], **({"m": 1} if cut or x.get("more") else {})}
+    have = {}
+    for i in range(st.n):
+        c = st.get(i)
+        if c and c.get("qid"): have[c["qid"]] = c
+    add = upd = hid = 0
+    for qid, c in have.items():
+        w = want.get(qid); hide = (c.get("rv") or {}).get("ok") == 0
+        if w and w["q"] == c["q"]:
+            if hide or any(c.get(f) != w.get(f) for f in ("a", "r", "m")):
+                c.pop("rv", None); c.pop("m", None); c.update(w); st.dirty.add(c["i"] // PER_SHARD); upd += 1
+        elif not hide: c["rv"] = {"ok": 0, "at": time.strftime("%Y-%m-%d"), "why": "لم يعد منشورًا في «سؤال وجواب»"}; st.dirty.add(c["i"] // PER_SHARD); hid += 1
+    for qid, w in want.items():
+        if qid not in have: st.put(w); add += 1
+    st.save(); REPORT.append("🗂 سؤال وجواب: ضُمّ %d، حُدّث %d، أُخفي %d (المجموع %d)" % (add, upd, hid, len(want)))
+
+
 # ---------- الاختبار الذاتي ----------
 def evaluate(st):
     if st.n < 20: return
     rnd = random.Random(int(time.strftime("%Y%m%d")))
-    sample = [c for c in (st.get(i) for i in rnd.sample(range(st.n), min(40, st.n))) if c and c.get("k") != "faq"][:30]
+    sample = [c for c in (st.get(i) for i in rnd.sample(range(st.n), min(40, st.n))) if c and c.get("k") not in ("faq", "qa")][:30]
     r = llm(PARA.format(qs="\n".join("%d. %s" % (i + 1, c["q"]) for i, c in enumerate(sample)))) if sample else None
     if isinstance(r, list): r = {"r": r}
     qs = [str(x) for x in ((r if isinstance(r, dict) else {}).get("r") or [])][:len(sample)]
@@ -403,7 +456,7 @@ def review(st):
         nonlocal batch, done, bad
         if not batch: return
         txt = "\n".join("[{}] q: {}\n a: {}\n s: {}\n ctx: {}\n".format(c["i"], c["q"], c["a"], c.get("s", ""), x) for c, x in batch)
-        r = llm(RVPROMPT.format(cards=txt))
+        r = llm(RVPROMPT.format(cards=txt), strong=True)
         # قد يعيد النموذج قائمة مباشرة بدل {"items": [...]}
         items = r if isinstance(r, list) else ((r.get("items") if isinstance(r, dict) else None) or [])
         got = {}
@@ -419,16 +472,16 @@ def review(st):
             st.dirty.add(c["i"] // PER_SHARD); done += 1; bad += 0 if ok else 1
         batch = []
     for i in range(st.n):
-        if done >= cap or time.time() - T0 > LIMIT or dead(): break
+        if done >= cap or time.time() - T0 > LIMIT or dead(True): break
         c = st.get(i)
-        if not c or c.get("rv"): continue
+        if not c or c.get("rv") or c.get("k") in ("faq", "qa"): continue  # هذه أجوبة منشورة أو مستحسنة بلا اقتباس مستقل، فكانت المراجعة تُخفيها
         x = _ctx(c, cache)
         if x is None:
             c["rv"] = {"ok": 0, "at": time.strftime("%Y-%m-%d"), "why": "الاقتباس غير موجود حرفيًا في صفحة المرجع"}; st.dirty.add(i // PER_SHARD); done += 1; bad += 1; continue
         batch.append((c, x))
         if len(batch) >= 4: flush(); st.save()
     flush(); st.save()
-    tot = sum(1 for i in range(st.n) if (st.get(i) or {}).get("rv"))
+    tot = sum(1 for i in range(st.n) if (st.get(i) or {}).get("rv") and st.get(i).get("k") != "qa")
     REPORT.append("🧪 المراجعة الآلية: راجعت %d بطاقة (رسب %d)، إجمالي المراجَع %d من %d" % (done, bad, tot, st.n))
 
 def models(st):
@@ -440,11 +493,11 @@ def models(st):
 
 
 def main():
-    cmds = sys.argv[1:] or ["learn", "read", "eval"]
+    cmds = sys.argv[1:] or ["seed", "learn", "read", "eval"]
     st = Store()
     for c in cmds:
         if time.time() - T0 > LIMIT: break
-        {"read": read, "learn": learn, "eval": evaluate, "review": review, "models": models}[c](st)
+        {"read": read, "learn": learn, "eval": evaluate, "review": review, "seed": seed, "models": models}[c](st)
     print("\n".join(REPORT))
     rp = os.environ.get("GITHUB_STEP_SUMMARY")
     if rp: open(rp, "a", encoding="utf-8").write("\n".join(REPORT) + "\n")
