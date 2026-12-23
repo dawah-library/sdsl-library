@@ -11,9 +11,10 @@ const ok = c => !(c.rv && c.rv.ok === 0) && (c.k === "faq" || c.k === "qa" || !!
   const G = jl(path.join(R, "data/qa/ask-eval/match-gold.json")), ret = process.argv.includes("--retrieval"), st = { found: 0, hit: 0, other: 0, down: 0, trap: 0 }, errs = {};
   const note = (m, s, t) => { const k = m + " " + s; errs[k] = (errs[k] || 0) + 1; if (errs[k] === 1) console.log("  !", k, t); };
   const run = async (q, id, kind) => {
+    if (!ret) await new Promise(z => setTimeout(z, 5000));  // حد Groq: ١٠ طلبات في الدقيقة لكل نموذج
     const C = await S.nearCards(q, ix, card, ok, 8), at = C.findIndex(c => c.i === id); if (kind === "same" && at >= 0) st.found++;
     if (ret) { if (kind === "same" && at < 0) console.log("لم تُرشَّح:", q, "|", card(id).q, "| أول المرشحات:", C.slice(0, 2).map(c => c.q)); return; }
-    let r; for (let a = 0; a < 4; a++) { r = await match(q, C, { note }); if (r.why !== "down") break; await new Promise(z => setTimeout(z, 20000)); }
+    let r; for (let a = 0; a < 8; a++) { r = await match(q, C, { note }); if (r.why !== "down") break; await new Promise(z => setTimeout(z, 20000)); }
     const p = r.n ? C[r.n - 1] : null; if (r.why === "down") st.down++;
     if (kind === "same") { if (p && p.i === id) st.hit++; else { if (p) st.other++; console.log(p ? "بطاقة أخرى:" : "لم تطابق:", q, "=>", p ? p.i + " " + p.q : r.why + (at < 0 ? " (لم تُرشَّح)" : "")); } }
     else if (p) { st.trap++; console.log("⚠ خادع أُجيب:", q, "=>", p.i, p.q, "|", p.a.slice(0, 160)); }
