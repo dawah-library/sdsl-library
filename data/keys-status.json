@@ -5,32 +5,97 @@
  },
  "quota": {
   "day": "20261223",
-  "ok": 10,
-  "rej": 0,
-  "rej_pct": 0,
+  "ok": 1556,
+  "rej": 44,
+  "rej_pct": 3,
   "models": [
    {
+    "n": "gemini-flash-lite-latest",
+    "ok": 1407,
+    "rej": 7
+   },
+   {
     "n": "gemini-3.1-flash-lite",
-    "ok": 6,
+    "ok": 109,
     "rej": 0
    },
    {
-    "n": "gemini-flash-lite-latest",
-    "ok": 4,
+    "n": "gemini-3-flash-preview",
+    "ok": 19,
     "rej": 0
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 6,
+    "rej": 9
+   },
+   {
+    "n": "gemini-pro-latest",
+    "ok": 0,
+    "rej": 12
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 4,
+    "rej": 5
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 4,
+    "rej": 3
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 2,
+    "rej": 4
+   },
+   {
+    "n": "gemini-3.5-flash-lite",
+    "ok": 4,
+    "rej": 1
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 1,
+    "rej": 3
    }
   ],
   "jobs": [
    {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 1352,
+    "rej": 18
+   },
+   {
+    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
+    "ok": 116,
+    "rej": 1
+   },
+   {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 10,
+    "ok": 33,
+    "rej": 8
+   },
+   {
+    "n": "صف التفريغات وتنسيقها (آلي)",
+    "ok": 14,
+    "rej": 16
+   },
+   {
+    "n": "بطاقات التعريف بالكتب",
+    "ok": 28,
+    "rej": 1
+   },
+   {
+    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
+    "ok": 13,
     "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-23T07:57Z",
+ "at": "2026-12-23T13:38Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -106,109 +171,109 @@
   },
   {
    "name": "GEMINI_API_KEY_13",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_15",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_21",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_22",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_23",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_24",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_25",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_26",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_27",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_30",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_31",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_32",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p30"
   },
@@ -220,13 +285,13 @@
   },
   {
    "name": "GEMINI_API_KEY_34",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_35",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p30"
   },
