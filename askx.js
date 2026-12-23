@@ -7,16 +7,17 @@ const SX = (() => {
   const crc = s => { let c, t = SX._t || (SX._t = (() => { const a = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; a[n] = c >>> 0; } return a; })()); c = 0xFFFFFFFF; for (const b of new TextEncoder().encode(s)) c = t[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
   async function docs() { if (DOCS !== null) return DOCS; try { const r = await fetch("data/sx/_docs.json"); DOCS = r.ok ? await r.json() : false; } catch (e) { DOCS = false; } return DOCS; }
   async function shard(t) { const n = crc(t) % (DOCS.shards || 2048); if (!SH.has(n)) SH.set(n, fetch("data/sx/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({}))); return (await SH.get(n))[t]; }
-  const P3 = /^[وفبلك](?=...)/;
+  const P3 = /^[وفبلك](?=...)/, FORMW = new Set(["ادلته", "ادلتها", "ادلتهم", "دليله", "دليلها", "دليلهم", "حكمه", "حكمها", "اريد", "اقرا"]);
   // مرشحات الصفحات من الفهرس ثم الترتيب الدقيق ومقتطفات النص بمحرك search.js على الكتب المرشحة وحدها
   async function search(q, o = {}) {
     const D = await docs(); if (!D) return null;
-    const ts = SS.terms(q); if (!ts.length) return [];
+    let ts = SS.terms(q); if (!ts.length) return [];
+    const tq = ts.filter(t => !FORMW.has(t)); if (tq.length) ts = tq;  // «وما أدلته؟» من صيغة السؤال لا من موضوعه، وندرتها كانت تجر نتائج بعيدة
     const ok = id => { const b = B(id); return b && !b.hidden && !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (!o.bookId || b.id === o.bookId) && (!o.authorId || b.authorId === o.authorId) && (!o.type || (o.type === "article") === isArt(b)); };
-    const N = D.n || 1, score = new Map(); let idfAll = 0;
+    const N = D.n || 1, score = new Map(), W = new Map(); let idfAll = 0;
     await Promise.all(ts.map(async (t, j) => {
       let e = await shard(t); if (!e || !e[1]) e = P3.test(t) ? await shard(t.replace(P3, "")) : null; if (!e || !e[1]) return;  // الكلمة الشائعة جدًّا لها قائمة كاملة فقط (للبحث الشامل) فلا تدخل ترتيب المساعد
-      const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
+      const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf; W.set(t, idf);
       e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set(), i: 0 }; v.s += idf * (1 + Math.log(+f || 1)); if (!v.m.has(j)) v.i += idf; v.m.add(j); score.set(key, v); });
     }));
     // الصفحات التي تجمع كلمات السؤال كلها مقدَّمة بقوة؛ والتغطية موزونة بندرة الكلمة (idf) فمطابقة الكلمة النادرة أثقل من الشائعة (تحسين الاستعلام القصير، ٣٠ نوفمبر)
@@ -31,15 +32,23 @@ const SX = (() => {
     // السرعة: الصفحات المرشحة وحدها تُجلب بطلبات نطاق (Range) وتُخزَّن على الجهاز، بدل تحميل الكتب كاملة؛ وعند التعذر يُحمَّل الكتاب كما كان
     const want = new Map(); cand.forEach(([k]) => { const [id, p] = k.split(":"); if (!books.includes(id)) return; const L = want.get(id) || []; if (L.length < 6) L.push(+p); want.set(id, L); });
     const loaded = (await Promise.all(books.map(id => (tmatch.includes(id) && !(want.get(id) || []).length ? loadBook(id) : pagesOf(id, want.get(id) || [])).catch(() => loadBook(id).catch(() => null))))).filter(Boolean);
-    return SS.search({ books: loaded, authors: lib.authors, topics: lib.topics }, q, { col: o.col, bookId: o.bookId, k: o.k || 8, includeDemo: false });
+    const hits = SS.search({ books: loaded, authors: lib.authors, topics: lib.topics }, q, { col: o.col, bookId: o.bookId, k: o.k || 8, includeDemo: false });
+    if (o.cov && Array.isArray(hits)) {  // شرط الصلة في البحث المتوازن: نصيب نص الصفحة وعنوانها من كلمات السؤال موزونًا بندرتها (من النص نفسه، فقوائم الفهرس مقصوصة)
+      const all = ts.reduce((a, t) => a + (W.get(t) || 0), 0) || 1;
+      hits.forEach(h => { const i = h.ref.lastIndexOf(":"), bk = loaded.find(b => b.id === h.ref.slice(0, i)), tx = new Set(SS.terms((h.book || "") + " " + (((bk || {}).pages || [])[+h.ref.slice(i + 1) - 1] || h.text))); o.cov.set(h.ref, ts.reduce((a, t) => a + (tx.has(t) ? W.get(t) || 0 : 0), 0) / all); });
+    }
+    return hits;
   }
   /* البحث المتوازن (ق-٤١): المصادر الثلاثة معًا في وقت واحد، ولكل قسم نصيبه من النتائج فلا تطغى المجلدات الضخمة ولا المقالات */
   const COLS3 = ["dawah", "turath", "ithra"];
   async function searchBal(q, o = {}) {
     const cs = o.col ? String(o.col).split(",").filter(c => COLS3.includes(c)) : COLS3; if (cs.length < 2 || o.bookId || o.authorId) return search(q, o);
-    const n = Math.max(3, Math.ceil((o.k || 9) / cs.length)), R = await Promise.all(cs.map(c => search(q, Object.assign({}, o, { col: c, k: n, nb: 5 })).catch(() => [])));
+    const k = Math.max(cs.length * 3, o.k || 9), n = Math.ceil(k / cs.length), cov = new Map(), R = await Promise.all(cs.map(c => search(q, Object.assign({}, o, { col: c, k: n + 3, nb: 5, cov })).catch(() => [])));
     if (R.every(r => r === null)) return null;
-    const out = []; for (let i = 0; i < n; i++) R.forEach(r => { if (r && r[i]) out.push(r[i]); }); return out;
+    // شرط الصلة: ما بعُد عن السؤال لا يُحشر لأجل التوازن، ومكانه لما بقي من الأقسام الأخرى
+    const min = .7 * Math.max(0, ...cov.values()), L = R.map(r => (r || []).filter(h => (cov.get(h.ref) || 0) >= min)), out = [];
+    for (let i = 0; i < n + 3 && out.length < k; i++) L.forEach(r => { if (r[i] && out.length < k) out.push(r[i]); });
+    return out;
   }
   /* مخزن الصفحات: مواضع كل صفحة بالبايت (data/sx/o، يُبنى مع الفهرس) ← طلب نطاق للصفحة وحدها ← تخزين دائم في المتصفح (Cache Storage)
      فلا يُعاد جلبها؛ ويُبنى منها «كتاب مصغر» بالصفحات المطلوبة وحدها للترتيب والمقتطفات والإحالة. */

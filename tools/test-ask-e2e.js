@@ -53,6 +53,11 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("✗ " + m); 
   r = await call("ما حكم الوتر؟");
   ok(r.shown === modelReply, "سؤال مشروع: الجواب كاملًا دون تغيير");
   ok(!r.evs.some(e => e.t === "error" && e.detail), "تفاصيل أخطاء المحرك لا تظهر للعضو");
+  // ق-٤١: توازن المصادر وأشكال الجواب
+  ok(modelSystem.includes("معًا بتوازن") && !modelSystem.includes("ابدأ كل بحث من مكتبة الدعوة"), "الأصل: المصادر الثلاثة بتوازن");
+  r = await call("ما حكم الوتر؟", { first: 1 }); ok(modelSystem.includes("ابدأ كل بحث من مكتبة الدعوة") && !modelSystem.includes("معًا بتوازن"), "خيار «مكتبة الدعوة أولًا»");
+  r = await call("ما حكم الوتر؟", { col: "turath" }); ok(modelSystem.includes("التزم نطاق البحث المختار وحده") && !modelSystem.includes("معًا بتوازن"), "نطاق قسم واحد يُلتزم وحده");
+  for (const [f, w] of [["brief", "موجز بصياغتك"], ["jami", "جامع مفصّل"], ["composed", "نصوص بألفاظها"], ["guide", "دليل قراءة"]]) { r = await call("ما حكم الوتر؟", { style: { basis: "mix", form: f } }); ok(modelSystem.includes("شكل الجواب المطلوب: " + w), "شكل الجواب: " + f); }
   r = await call("س".repeat(5000));
   ok(r.status === 413, "السؤال الأطول من الحد: ٤١٣");
   // الوضع المجاني (قرار المدير ١٣ ديسمبر): Claude معطّل في الإعدادات ← لا يُستدعى في الوضع التلقائي ولو وُجد مفتاحه

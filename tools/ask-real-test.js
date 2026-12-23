@@ -3,7 +3,7 @@
 "use strict";
 const path = require("path"), http = require("http"), fs = require("fs"), R = path.join(__dirname, ".."), DRY = process.argv.includes("--dry");
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",").map(Number) : null;
-const CASES = [["ما حكم صلاة الوتر؟ وما أدلته؟", "generated"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "composed"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "guide"],
+const CASES = DRY && process.argv.includes("--q") ? process.argv[process.argv.indexOf("--q") + 1].split("|").map(q => [q, "generated"]) : [["ما حكم صلاة الوتر؟ وما أدلته؟", "generated"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "composed"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "guide"],
   ["ما ضوابط هجر المبتدع؟", "jami"], ["ما ضوابط هجر المبتدع؟", "generated", "dfirst"], ["ما شروط لا إله إلا الله؟", "brief", "turath"], ["أريد مقالات أقرأ فيها عن تربية الأبناء", "generated"]];
 process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "a"; process.env.SUPABASE_SECRET_KEY = "s";
 const F = global.fetch, J = o => new Response(JSON.stringify(o), { headers: { "content-type": "application/json" } });
@@ -19,8 +19,10 @@ const run = body => new Promise(done => { const out = []; let st = 200; const re
   await new Promise(r => srv.listen(8765, r)); const { chromium } = require("playwright"), b = await chromium.launch(); let bad = 0;
   try {
     const p = await b.newPage(); let calls = 0;
-    await p.route(u => !u.href.startsWith("http://localhost:8765"), async r => { const m = /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/([^?]+)/.exec(r.request().url()); if (!m) return r.abort(); return r.continue({ url: "http://localhost:8765/" + m[1] }).catch(() => r.abort()); });
-    await p.route("**/raw-local/**", r => r.abort());
+    await p.route(u => !u.href.startsWith("http://localhost:8765"), async r => { const m = /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/([^?]+)/.exec(r.request().url()); if (!m) return r.abort();
+      const x = await F("http://localhost:8765/" + m[1], { headers: r.request().headers().range ? { range: r.request().headers().range } : {} }).catch(() => null); if (!x || !x.ok) return r.abort();
+      const h = { "content-type": x.headers.get("content-type"), "access-control-allow-origin": "*", "access-control-expose-headers": "content-range" }; if (x.headers.get("content-range")) h["content-range"] = x.headers.get("content-range");
+      return r.fulfill({ status: x.status, headers: h, body: Buffer.from(await x.arrayBuffer()) }).catch(() => { }); });
     await p.route("**/api/ask", async r => { const body = JSON.parse(r.request().postData()); if (!body.contents) return r.fulfill({ json: { n: 0 } }); calls++; const x = await run(body); if (x.st !== 200) console.log("  خادم", x.st, x.b.slice(0, 200)); await r.fulfill({ status: x.st, contentType: x.ct, body: x.b }).catch(() => { }); });
     await p.goto("http://localhost:8765/#/ask"); await p.waitForFunction(() => { try { return !!SX.searchBal && lib.books.length > 1000; } catch (e) { return false; } }, null, { timeout: 60000 }); await p.waitForTimeout(4000);
     await p.evaluate(() => { window.__tool = SX.runTool; window.__seen = {}; SX.runTool = async (n, a, s) => { const r = await __tool(n, a, s); (JSON.stringify(r).match(/"ref":"[^"]+"/g) || []).forEach(x => { __seen[x.slice(7, -1)] = 1; }); return r; }; });

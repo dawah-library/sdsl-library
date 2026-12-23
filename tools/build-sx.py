@@ -22,6 +22,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 OUT = R / "data" / "sx"
 SHARDS, CAP = 2048, 160          # عدد الملفات، وأقصى عدد صفحات محفوظ لكل كلمة (الأعلى تكرارًا)
 ART_SEATS = 96  # مقاعد إضافية مضمونة لأفضل صفحة من كل مقال/فتوى حين تزاحم الكتب على قائمة الكلمة
+COL_SEATS = 56  # توازن المصادر (ق-٤١): حد أدنى لصفحات كل قسم (الدعوة، العامة، الإثرائية) في الكلمة المزدحمة، يُزاد على CAP ولا يُنقص منه شيء
 TASH = re.compile("[ً-ٰٟۖ-ۭـ]")
 NONW = re.compile("[^ء-ي0-9a-z\\s]")
 STOP = set("في من على عن الى إلى ما ماذا هل كيف لماذا متى اين أين هو هي هم ذلك هذا هذه التي الذي الذين كان كانت ان أن إن او أو ثم مع عند كل بين قد لا لم لن حتى اذا إذا يا".split())
@@ -185,11 +186,13 @@ def main():
     term_doc, term_tf = collections.defaultdict(lambda: array.array("Q")), collections.defaultdict(lambda: array.array("B"))
     npages = 0; offs = [dict() for _ in range(OSH)]; plen = {}  # طول كل صفحة بالكلمات (لاختيار أفضل الصفحات لكل كلمة بتطبيع الطول)
     art_docs = set()  # أرقام مواد المقالات والفتاوى (تُفهرس بعد الكتب): لها مقاعد مضمونة في قوائم الكلمات المزدحمة
-    def index(i, pages, art=False):
+    dcol = {}  # رقم المادة ← قسمها
+    def index(i, pages, art=False, col=""):
         nonlocal npages
         d = add_doc(i)
         if d is None: return
         if art: art_docs.add(d)
+        dcol[d] = col or "dawah"
         for p, txt in enumerate(pages):
             body = re.split(r"^\s*_{4,}\s*$", txt or "", maxsplit=1, flags=re.M)[0]
             st_ = stems(body); c = collections.Counter(st_)
@@ -202,7 +205,7 @@ def main():
         f = (R / "vols" / (b["id"] + ".json")) if b.get("vf") else (R / "data" / "books" / (b["id"] + ".json"))
         if not f.exists(): continue
         try:
-            raw = f.read_bytes(); pages = json.loads(raw.decode("utf-8")).get("pages") or []; index(b["id"], pages)
+            raw = f.read_bytes(); pages = json.loads(raw.decode("utf-8")).get("pages") or []; index(b["id"], pages, col=b.get("col") or "")
             o = page_offsets(raw)
             if o and len(o["l"] if isinstance(o, dict) else o[2:]) == len(pages): offs[zlib.crc32(key(b["id"]).encode()) % OSH][key(b["id"])] = o
         except Exception as e: print("تعذر:", b["id"], e)
@@ -210,6 +213,7 @@ def main():
         items = json.loads((R / "data" / "articles" / "index.json").read_text(encoding="utf-8"))["items"]
         groups = collections.defaultdict(list)
         tmap = {x["id"]: x.get("t") or "" for x in items}
+        cmap = {x["id"]: x.get("col") or "" for x in items}
         for x in items:
             if not x.get("h"): groups[x["f"]].append(x["id"])
         for g, ids in groups.items():
@@ -223,7 +227,7 @@ def main():
                     pages = data[i].get("pages") or []
                     t = tmap.get(i) or ""
                     if t and pages: pages = [t + "\n" + (pages[0] or "")] + pages[1:]  # العنوان يُفهرس مع نص الصفحة الأولى (أسئلة الأعضاء كثيرًا ما تكون بصيغة العنوان)
-                    index(i, pages, True)
+                    index(i, pages, True, cmap.get(i) or "")
                     if i in spans: offs[zlib.crc32(key(i).encode()) % OSH][key(i)] = {"z": len(graw), "e": list(spans[i])}  # مقال: نطاق قيمته داخل التجميعة
     except FileNotFoundError: pass
     inv = {v: k for k, v in codes.items()}
@@ -251,6 +255,10 @@ def main():
             else:
                 rest = sorted((j for j in range(df) if j not in keep), key=sc)
                 idx = list(keep) + rest[:CAP - len(keep)]
+            have = collections.Counter(dcol.get(ds[j] >> 20) for j in idx); add = []; ins = set(idx)
+            for c in ("dawah", "turath", "ithra"):
+                if have[c] < COL_SEATS: add += sorted((j for bk, j in best.items() if dcol.get(bk) == c and j not in ins), key=sc)[:COL_SEATS - have[c]]
+            idx = list(idx) + add
         else: idx = range(df)
         post = " ".join(f"{inv[ds[j] >> 20]}.{(ds[j] & 0xFFFFF) + 1}.{tf[j]}" for j in idx)
         shards[zlib.crc32(t.encode()) % SHARDS][t] = [df, post]
