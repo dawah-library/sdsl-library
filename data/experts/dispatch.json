@@ -1509,6 +1509,10 @@
   "tfqfss2n052",
   "tfqfss2n055",
   "tfqfss2n056",
+  "tfqfss2n057",
+  "tfqfss2n058",
+  "tfqfss2n059",
+  "tfqfss2n060",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2127,6 +2131,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss2n057",
+   "t": "شرح فقه السنة — الدرس 75",
+   "col": "dawah",
+   "added": "2026-12-23",
+   "at": "2026-12-23",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss2n051",
    "t": "شرح فقه السنة — الدرس 71",
