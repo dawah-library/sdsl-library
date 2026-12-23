@@ -23,7 +23,7 @@ const TK1 = "أنت عالم بالعربية متقن للنحو والصرف �
 const TK2 = "أنت مدقق نحوي وصرفي خبير. فيما يلي نص مشكول آليًّا: راجع تشكيله كلمةً كلمة وصحح كل خطأ في الإعراب أو ضبط البنية أو الشدة والتنوين بحسب السياق والمعنى. لا تغيّر حرفًا ولا كلمة ولا علامة ترقيم، ولا تضف ولا تحذف. أعد النص كاملًا مشكولًا بلا شرح.\n\nالنص:\n";
 // بدائل مجانية عند تعذر Gemini (إضافة مزودين لا حسابات): Groq بمفاتيح متعددة، ثم Cloudflare AI على عامل Pages
 const GROQ_KEYS = () => [process.env.GROQ_API_KEY, ...Array.from({ length: 4 }, (_, i) => process.env["GROQ_API_KEY_" + (i + 2)])].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
-const GROQ_EDIT_MODELS = () => (process.env.GROQ_EDIT_MODELS || process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",").map(x => x.trim()).filter(Boolean);
+const GROQ_EDIT_MODELS = () => (process.env.GROQ_EDIT_MODELS || process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",").map(x => x.trim()).filter(Boolean);
 // إعدادات النماذج من المستودع (data/ai-models.json): يضبطها المدير من «الإدارة ← الخدمات والمفاتيح» فتسري خلال دقائق بلا إعادة نشر ولا تعديل كود؛ ومتغيرات البيئة مقدَّمة عليها
 async function aiCfg() { try { return (await require("../lib/switch").json("data/ai-models.json", {})) || {}; } catch (e) { return {}; } }
 const cfgList = v => Array.isArray(v) ? v : String(v || "").split(",").map(x => x.trim()).filter(Boolean);

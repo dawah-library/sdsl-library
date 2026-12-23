@@ -7,16 +7,17 @@ const SX = (() => {
   const crc = s => { let c, t = SX._t || (SX._t = (() => { const a = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; a[n] = c >>> 0; } return a; })()); c = 0xFFFFFFFF; for (const b of new TextEncoder().encode(s)) c = t[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
   async function docs() { if (DOCS !== null) return DOCS; try { const r = await fetch("data/sx/_docs.json"); DOCS = r.ok ? await r.json() : false; } catch (e) { DOCS = false; } return DOCS; }
   async function shard(t) { const n = crc(t) % (DOCS.shards || 2048); if (!SH.has(n)) SH.set(n, fetch("data/sx/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({}))); return (await SH.get(n))[t]; }
-  const P3 = /^[وفبلك](?=...)/;
+  const P3 = /^[وفبلك](?=...)/, FORMW = new Set(["ادلته", "ادلتها", "ادلتهم", "دليله", "دليلها", "دليلهم", "حكمه", "حكمها", "اريد", "اقرا"]);
   // مرشحات الصفحات من الفهرس ثم الترتيب الدقيق ومقتطفات النص بمحرك search.js على الكتب المرشحة وحدها
   async function search(q, o = {}) {
     const D = await docs(); if (!D) return null;
-    const ts = SS.terms(q); if (!ts.length) return [];
+    let ts = SS.terms(q); if (!ts.length) return [];
+    const tq = ts.filter(t => !FORMW.has(t)); if (tq.length) ts = tq;  // «وما أدلته؟» من صيغة السؤال لا من موضوعه، وندرتها كانت تجر نتائج بعيدة
     const ok = id => { const b = B(id); return b && !b.hidden && !b.demo && (!o.col || String(o.col).split(",").includes(bc(b))) && (!o.bookId || b.id === o.bookId) && (!o.authorId || b.authorId === o.authorId) && (!o.type || (o.type === "article") === isArt(b)); };
-    const N = D.n || 1, score = new Map(); let idfAll = 0;
+    const N = D.n || 1, score = new Map(), W = new Map(); let idfAll = 0;
     await Promise.all(ts.map(async (t, j) => {
       let e = await shard(t); if (!e || !e[1]) e = P3.test(t) ? await shard(t.replace(P3, "")) : null; if (!e || !e[1]) return;  // الكلمة الشائعة جدًّا لها قائمة كاملة فقط (للبحث الشامل) فلا تدخل ترتيب المساعد
-      const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf;
+      const idf = Math.log(1 + (N + 1) / (e[0] + .5)); idfAll += idf; W.set(t, idf);
       e[1].split(" ").forEach(x => { const [k, p, f] = x.split("."), id = D.k[k]; if (!id) return; const key = id + ":" + p, v = score.get(key) || { s: 0, m: new Set(), i: 0 }; v.s += idf * (1 + Math.log(+f || 1)); if (!v.m.has(j)) v.i += idf; v.m.add(j); score.set(key, v); });
     }));
     // الصفحات التي تجمع كلمات السؤال كلها مقدَّمة بقوة؛ والتغطية موزونة بندرة الكلمة (idf) فمطابقة الكلمة النادرة أثقل من الشائعة (تحسين الاستعلام القصير، ٣٠ نوفمبر)
@@ -24,14 +25,30 @@ const SX = (() => {
     const full = cand.filter(c => c[2] >= 0.999); if (ts.length > 1 && full.length >= 4) cand = full;
     const byBook = new Map(); cand.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const id = k.split(":")[0], l = byBook.get(id) || []; if (l.length < 3) l.push(v); byBook.set(id, l); });
     const tfrac = id => { const bk = B(id); if (!bk) return 0; const tn = SS.norm((bk.setTitle || bk.title || "") + " " + (bk.title || "")); return ts.filter(t => tn.includes(t)).length / ts.length; };  // الكتاب الذي يحمل عنوانُه كلمات السؤال أولى من كتاب مرّ بها في متنه
-    const books = [...byBook].map(([id, l]) => [id, (l.reduce((a, b) => a + b, 0) + l[0]) * (1 + 2 * tfrac(id))]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : 8).map(x => x[0]);
+    const books = [...byBook].map(([id, l]) => [id, (l.reduce((a, b) => a + b, 0) + l[0]) * (1 + 2 * tfrac(id))]).sort((a, b) => b[1] - a[1]).slice(0, o.bookId ? 1 : o.nb || 8).map(x => x[0]);
     // كتاب أو مقال عنوانه يجمع كلمات السؤال (كلها أو كلها إلا واحدة) يدخل المرشحين ولو لم تبلغه صفحاته درجة الفهرس: «معنى الولاء والبراء» تجد مقالات الولاء والبراء لا كتب الميراث
     const tmatch = ts.length >= 2 && !o.bookId ? lib.books.filter(bk => bk && !bk.hidden && !bk.demo && ok(bk.id) && !books.includes(bk.id)).map(bk => { const tn = SS.norm(bk.setTitle || bk.title || ""); return [bk.id, ts.filter(t => tn.includes(t)).length]; }).filter(x => x[1] >= Math.max(2, ts.length - 1)).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]) : [];
     tmatch.reverse().forEach(id => books.unshift(id));
     // السرعة: الصفحات المرشحة وحدها تُجلب بطلبات نطاق (Range) وتُخزَّن على الجهاز، بدل تحميل الكتب كاملة؛ وعند التعذر يُحمَّل الكتاب كما كان
     const want = new Map(); cand.forEach(([k]) => { const [id, p] = k.split(":"); if (!books.includes(id)) return; const L = want.get(id) || []; if (L.length < 6) L.push(+p); want.set(id, L); });
     const loaded = (await Promise.all(books.map(id => (tmatch.includes(id) && !(want.get(id) || []).length ? loadBook(id) : pagesOf(id, want.get(id) || [])).catch(() => loadBook(id).catch(() => null))))).filter(Boolean);
-    return SS.search({ books: loaded, authors: lib.authors, topics: lib.topics }, q, { col: o.col, bookId: o.bookId, k: o.k || 8, includeDemo: false });
+    const hits = SS.search({ books: loaded, authors: lib.authors, topics: lib.topics }, q, { col: o.col, bookId: o.bookId, k: o.k || 8, includeDemo: false });
+    if (o.cov && Array.isArray(hits)) {  // شرط الصلة في البحث المتوازن: نصيب نص الصفحة وعنوانها من كلمات السؤال موزونًا بندرتها (من النص نفسه، فقوائم الفهرس مقصوصة)
+      const all = ts.reduce((a, t) => a + (W.get(t) || 0), 0) || 1;
+      hits.forEach(h => { const i = h.ref.lastIndexOf(":"), bk = loaded.find(b => b.id === h.ref.slice(0, i)), tx = new Set(SS.terms((h.book || "") + " " + (((bk || {}).pages || [])[+h.ref.slice(i + 1) - 1] || h.text))); o.cov.set(h.ref, ts.reduce((a, t) => a + (tx.has(t) ? W.get(t) || 0 : 0), 0) / all); });
+    }
+    return hits;
+  }
+  /* البحث المتوازن (ق-٤١): المصادر الثلاثة معًا في وقت واحد، ولكل قسم نصيبه من النتائج فلا تطغى المجلدات الضخمة ولا المقالات */
+  const COLS3 = ["dawah", "turath", "ithra"];
+  async function searchBal(q, o = {}) {
+    const cs = o.col ? String(o.col).split(",").filter(c => COLS3.includes(c)) : COLS3; if (cs.length < 2 || o.bookId || o.authorId) return search(q, o);
+    const k = Math.max(cs.length * 3, o.k || 9), n = Math.ceil(k / cs.length), cov = new Map(), R = await Promise.all(cs.map(c => search(q, Object.assign({}, o, { col: c, k: n + 3, nb: 5, cov })).catch(() => [])));
+    if (R.every(r => r === null)) return null;
+    // شرط الصلة: ما بعُد عن السؤال لا يُحشر لأجل التوازن، ومكانه لما بقي من الأقسام الأخرى
+    const min = .7 * Math.max(0, ...cov.values()), L = R.map(r => (r || []).filter(h => (cov.get(h.ref) || 0) >= min)), out = [];
+    for (let i = 0; i < n + 3 && out.length < k; i++) L.forEach(r => { if (r[i] && out.length < k) out.push(r[i]); });
+    return out;
   }
   /* مخزن الصفحات: مواضع كل صفحة بالبايت (data/sx/o، يُبنى مع الفهرس) ← طلب نطاق للصفحة وحدها ← تخزين دائم في المتصفح (Cache Storage)
      فلا يُعاد جلبها؛ ويُبنى منها «كتاب مصغر» بالصفحات المطلوبة وحدها للترتيب والمقتطفات والإحالة. */
@@ -133,20 +150,24 @@ const SX = (() => {
   const BRN = { meta: undefined, ix: new Map(), sh: new Map() };
   const BRAW = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/brain/" + p + "?t=" + Math.floor(Date.now() / 900e3);
   const bj = async p => { for (const u of [BRAW(p), "data/brain/" + p]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) { } } return null; };
-  async function recall(input) {
+  async function recall(input, scope) {
+    const inS = r => { const b = B(String(r || "").split(":")[0]); return !scope || (!(scope.col && (!b || !String(scope.col).split(",").includes(bc(b)))) && !(scope.bookId && (!b || b.id !== scope.bookId))); };  // النطاق الذي اختاره السائل يسري على الذاكرة أيضًا
     if (BRN.meta === undefined) BRN.meta = await bj("_meta.json");
     const M = BRN.meta; if (!M || !M.cards) return { note: "الذاكرة العلمية قيد البناء؛ استعمل search_library." };
     const ts = []; SS.terms(String(input.query || "")).forEach(t => { ts.push(t); const v = t.replace(P3, ""); if (v !== t) ts.push(v); });
+    if (BRN.tr === undefined) BRN.tr = ((await bj("trails.json")) || {}).items || [];
+    // المسارات (ق-٤٢): مواضع أحال إليها المساعد في أسئلة مشابهة سابقة، من المصادر كلها
+    const Q = new Set(SS.terms(String(input.query || ""))), places = []; if (Q.size) BRN.tr.map(t => { const g = new Set(SS.terms(t.s.join(" "))); let k = 0; Q.forEach(w => { if (g.has(w)) k++; }); return [t, k]; }).filter(x => x[1] >= Math.min(2, Q.size) && x[1] / Q.size >= .6).sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).slice(0, 2).forEach(([t]) => t.r.forEach(r => { const b = B(r.split(":")[0]); if (b && !b.hidden && inS(r) && places.length < 8 && !places.some(p => p.ref === r)) places.push({ ref: r, book: b.title, collection: COL[bc(b)] }); }));
     const sc = new Map();
     for (const t of new Set(ts)) { const n = crc(t) % (M.ixn || 128); if (!BRN.ix.has(n)) BRN.ix.set(n, bj("ix/" + n + ".json").then(x => x || {}));
       const post = (await BRN.ix.get(n))[t] || [], w = 1 / (1 + post.length / 50); post.forEach(i => sc.set(i, (sc.get(i) || 0) + w)); }
     const top = [...sc.entries()].sort((a, b) => b[1] - a[1]).slice(0, Math.min(8, +input.k || 6)).map(x => x[0]);
-    if (!top.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
+    if (!top.length && !places.length) return { note: "لا شيء في الذاكرة العلمية لهذا؛ ابحث في النصوص بـ search_library." };
     const per = M.per || 500, out = [];
-    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
+    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0) || !inS(c.r)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
       const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null;
-      out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k === "qa" ? "سؤال وجواب منشور بنص الشيخ" : c.k, topic: c.t }); }
-    return { cards: out, note: "خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
+      out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: (c.rs || []).filter(inS), source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k === "qa" ? "سؤال وجواب منشور بنص الشيخ" : c.k, topic: c.t }); }
+    return { places: places.length ? places : undefined, cards: out, note: (places.length ? "places مواضع نفعت في أسئلة مشابهة سابقة: اقرأ أنسبها بـ get_page. " : "") + "cards خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
   }
   /* الجواب الجاهز (ق-٣٩ وق-٤٠): بطاقة مراجَعة يطابق سؤالُها سؤالَ العضو فيُجاب بها بنصها ومرجعها. المطابقة الحرفية بلا نموذج، ثم المطابقة بالمعنى بطلبين صغيرين.
      شرط الحرفية محافظ: الكلمات نفسها بترتيبها وحروف معانيها («هل يرث المسلم الكافر» غير «هل يرث الكافر المسلم»)، ونوع السؤال واحد (متى/كم/لماذا/كيف…)، ونفيه واحد. */
@@ -173,8 +194,8 @@ const SX = (() => {
   const XT = { quran_ayah: quranAyah, find_ayah: findAyah, hadith_lookup: hadithLookup, word_meaning: wordMeaning, person_bio: personBio, recall_knowledge: recall };
   async function runTool(name, input, scope) {
     input = input || {};
-    if (XT[name]) { try { return await XT[name](input); } catch (e) { return { error: String(e && e.message || e) }; } }
-    if (name === "search_library") { const r = await search(String(input.query || ""), { col: scope.col || input.collection || "", bookId: scope.bookId || input.book_id || "", authorId: input.author_id || "", type: input.type || "", k: Math.min(+input.k || 8, 12) }); return r === null ? { error: "فهرس البحث غير متاح" } : r.length ? r : { note: "لا نتائج؛ جرّب صيغة أخرى أو مرادفًا" }; }
+    if (XT[name]) { try { return await XT[name](input, scope); } catch (e) { return { error: String(e && e.message || e) }; } }
+    if (name === "search_library") { const inC = COLS3.includes(input.collection) && (!scope.col || String(scope.col).split(",").includes(input.collection)) ? input.collection : ""; const r = await (scope.bal && !inC ? searchBal : search)(String(input.query || ""), { col: inC || scope.col || "", bookId: scope.bookId || input.book_id || "", authorId: input.author_id || "", type: input.type || "", k: Math.min(+input.k || 8, 12) }); return r === null ? { error: "فهرس البحث غير متاح" } : r.length ? r : { note: "لا نتائج؛ جرّب صيغة أخرى أو مرادفًا" }; }
     if (name === "get_page") { const [id, p] = String(input.ref || "").split(":"); const b = B(id);
       if (b && !b.pages && +p > 0) { const mb = await pagesOf(id, [+p]).catch(() => null); if (mb) return SS.runTool({ books: [mb], authors: lib.authors, topics: lib.topics }, name, input, scope); } }
     if (name === "get_page" || name === "book_outline") { const id = name === "get_page" ? String(input.ref || "").split(":")[0] : String(input.book_id || ""); if (B(id)) await loadBook(id).catch(() => {}); }
@@ -220,30 +241,47 @@ const SX = (() => {
     const hits = []; S.forEach((s, c) => { const d = Math.floor(c / 1048576), id = D.k[D.c[d]]; if (id) hits.push({ id, p: (c % 1048576) + 1, s, c }); });
     return { total: hits.length, hits, terms: lists.map(L => L.t), notes };
   }
-  return { search, all, pagesOf, runTool, docs, recall, ready, readyText, brain: bj };
+  return { search, searchBal, all, pagesOf, runTool, docs, recall, ready, readyText, brain: bj };
 })();
 
 /* الحلقة: سؤال ← Gemini (عبر الخادم) ← أدوات في المتصفح ← Gemini … حتى الإجابة */
 // التحقق من النقول: كل نص بين «» (من ١٥ حرفًا) يجب أن يوجد حرفيًّا (بعد توحيد الرسم) في نتائج الأدوات؛ وما لم يوجد يُنبَّه عليه
 const _qn = t => SS.norm(String(t || "")).replace(/[^ء-ي0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+// المقارنة بعد إسقاط الفراغات وصيغ الصلاة والترضي (ﷺ تقابل «صلى الله عليه وسلم»)، وكل جزء بين علامات الحذف أو المعقوفات يُطابق وحده
+const _qk = t => _qn(String(t || "").replace(/\\[nrt]/g, " ").replace(/[ﷺ﷿]/g, " ")).replace(/صلي الله عليه و(علي )?(اله )?(و)?سلم|صلي الله عليه وسلم|رضي الله (تعالي )?عن(ه|ها|هم|هما)|عز وجل/g, " ").replace(/ /g, "");
+function badQuotes(ans, pool) {
+  if (!pool || !ans) return []; const P = _qk(pool), bad = [];
+  (String(ans).match(/«[^«»]{15,}»/g) || []).forEach(q => { const ps = q.slice(1, -1).split(/…|\.\.\.|\[[^\]]*\]/).map(_qk).filter(n => n.length >= 10); if (ps.some(n => !P.includes(n))) bad.push(q.slice(1, -1).trim()); });
+  return bad;
+}
 function quoteCheck(ans, pool) {
-  if (!pool || !ans) return ""; const P = " " + _qn(pool) + " ", bad = [];
-  (String(ans).match(/«[^»]{15,}»/g) || []).forEach(q => { const n = _qn(q.slice(1, -1)); if (n.length >= 12 && !P.includes(n)) bad.push(q.slice(1, 60).trim() + (q.length > 61 ? "…" : "")); });
+  const bad = badQuotes(ans, pool).map(q => q.slice(0, 60).trim() + (q.length > 60 ? "…" : ""));
   return bad.length ? "\n\n> تنبيه توثيق: لم تُطابَق حرفيًّا في النصوص المسترجعة " + (bad.length === 1 ? "العبارة" : "العبارات") + ": " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ". تحقق منها في الكتاب قبل الاعتماد عليها." : "";
 }
+// «[[أ:1، ب:2]]» ← رابط لكل مرجع
+const splitRefs = a => String(a || "").replace(/\[\[([^\[\]]+:\d+(?:\s*[,،؛;]\s*[^\[\]\s]+:\d+)+)\]\]/g, (m, x) => x.split(/[,،؛;]/).map(r => "[[" + r.trim() + "]]").join(" "));
 AI.viaServer = async function (o) {
   let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const XO = typeof ASKX !== "undefined" ? ASKX.take() : { att: [], body: {} };  // مرفقات السؤال الأخير وخيارات النموذج والمصادر والأسلوب
-  XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL;  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
+  XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL; scope.bal = !XO.body.first && o.mode !== "draft";  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
   if (XO.att.length) contents[contents.length - 1].parts = XO.att.map(a => ({ inlineData: { mimeType: a.mime, data: a.data } })).concat(contents[contents.length - 1].parts);
   const label = (n, a) => n === "recall_knowledge" ? "يراجع ذاكرته العلمية عن: «" + (a.query || "") + "»" : n === "quran_ayah" ? "يراجع نص الآية في المصحف" : n === "find_ayah" ? "يحدد موضع الآية في المصحف" : n === "hadith_lookup" ? "يبحث عن الحديث في كتب السنة" : n === "word_meaning" ? "يراجع معنى «" + (a.word || "") + "» في المعاجم" : n === "person_bio" ? "يراجع ترجمة «" + (a.name || "") + "»" : n === "search_library" ? "يبحث في المكتبة عن: «" + (a.query || "") + "»" : n === "get_page" ? "يقرأ " + (a.ref || "") : n === "book_outline" ? "يطالع فهرس الكتاب" : "يراجع قائمة " + (n === "list_authors" ? "المؤلفين" : "الكتب");
   let acc = "", retries = 0, POOL = "", gotSrc = false, meta = null;
   const KNOW = ["ask", "research", "compare", "gather", "summarize", "plan", "quiz"];
   const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
-  const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)); } catch (e) { return null; } })();
+  const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)) + "?" + [XCOL || "", (XO.body.style || {}).form || "", (XO.body.style || {}).basis || "", XO.body.first || ""].join("|"); } catch (e) { return null; } })();
   if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
-  if (CK && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
+  if (CK && (XO.body.style || {}).form === "generated" && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
+  const fixQuotes = async (a, bad) => {
+    try {
+      const cs = contents.concat([{ role: "model", parts: [{ text: a }] }, { role: "user", parts: [{ text: "راجعتُ نقولك على النصوص التي أعادتها الأدوات فلم توجد هذه العبارات فيها بحروفها:\n" + bad.slice(0, 12).map(x => "- «" + x.slice(0, 300) + "»").join("\n") + "\nأعد الجواب كاملًا كما هو، ولا تغيّر فيه إلا هذه المواضع: ضع مكان كل عبارة لفظها بحروفه من نتائج الأدوات أعلاه مع مرجعها؛ فإن لم تجده فيها فاحذفها، أو اذكر معناها بلا علامتي «» . لا تكتب تعليقًا على المراجعة." }] }]);
+      const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal || AbortSignal.timeout(60000), headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents: cs, mode: o.mode, col: XCOL, bookId: o.bookId, round: 1, last: true }, XO.body)) });
+      if (!r.ok) return ""; let t = "";
+      for (const l of (await r.text()).split("\n")) { let e; try { e = JSON.parse(l); } catch (x) { continue; } if (e.t === "text") t += e.v; else if (e.t === "replace") t = e.v; else if (e.t === "error") return ""; }
+      return /انقطع الجواب قبل تمامه/.test(t) ? "" : t.trim();
+    } catch (e) { return ""; }
+  };
   const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
@@ -261,7 +299,12 @@ AI.viaServer = async function (o) {
       if (retries < 2) { retries++; o.onStatus("انقطع الاتصال، يعيد المحاولة تلقائيًا (" + toAr(retries) + ")…"); round--; continue; }
       throw { code: "offline", message: "انقطع الاتصال أثناء الإجابة بعد محاولتين. جرّب سؤالًا أضيق أو أعد المحاولة." }; }
     if (err) { if (acc) throw { text: acc }; throw { code: err.code === "quota" ? "quota" : "fallback", reason: err.v + (err.detail ? " (" + err.detail + ")" : "") }; }
-    if (!calls || !calls.length) { o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL); }
+    if (!calls || !calls.length) {
+      acc = splitRefs(acc);
+      // مراجعة النقول (ق-٤١): ما نُقل بين «» ولم يوجد بحروفه في النصوص المسترجعة يُعاد إلى النموذج مرة واحدة؛ ولا يُقبل التصحيح إلا إن قلّت به المخالفة ولم يُختصر الجواب
+      const bad = KNOW.includes(o.mode) ? badQuotes(acc, POOL) : [];
+      if (bad.length && !/انقطع الجواب قبل تمامه/.test(acc)) { o.onStatus("يطابق النقول على نصوصها…"); const f = splitRefs(await fixQuotes(acc, bad)); if (f.length >= acc.length * .6 && badQuotes(f, POOL).length < bad.length) { acc = f; o.onText(acc); } }
+      o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL); }
     if (acc.trim()) o.onStatus(acc.trim().split("\n").pop().slice(0, 140));
     o.onText("");
     contents.push({ role: "model", parts });
@@ -296,7 +339,7 @@ const ASKX = (() => {
   const cfg = async () => { if (CFG_) return CFG_; for (const u of [RAWGH + "data/ask-config.json?t=" + Math.floor(Date.now() / 120e3), "data/ask-config.json"]) { try { const r = await fetch(u); if (r.ok) return (CFG_ = await r.json()); } catch (e) { } } return (CFG_ = { features: {} }); };
   const perms = () => (typeof Cloud !== "undefined" && Cloud.perms) || [];
   const may = (c, f, p) => { const v = (c.features || {})[f] || "perm"; if (v === "off") return false; if (isAdmin()) return true; if (v === "all") return !!Auth.user; if (v === "staff") return false; return perms().includes(p); };
-  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form }, expert: (isAdmin() && o.expert) || "auto", sec: ASKSEC() }; /* العضو: الخبير يُختار تلقائيًّا دائمًا (قرار المدير ١٩ ديسمبر) */ if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
+  function take() { const o = O(), body = { engine: o.engine, style: { basis: o.basis, form: o.form }, expert: (isAdmin() && o.expert) || "auto", sec: ASKSEC() }; /* العضو: الخبير يُختار تلقائيًّا دائمًا (قرار المدير ١٩ ديسمبر) */ if (o.src === "dfirst") body.first = 1; else if (o.src && o.src !== "auto") body.col = o.src === "all" ? "" : o.src; // اختيار العضو لمصادر الإجابة
     const sites = o.sites.split(/[\s,،]+/).filter(Boolean), urls = o.urls.split(/\s+/).filter(x => /^https?:/.test(x));
     if (sites.length || urls.length) body.web = { sites, urls }; const att = ATT; ATT = []; paint(); return { att, body }; }
   const paint = () => { const b = document.getElementById("axatt"); if (b) b.innerHTML = ATT.map((a, i) => `<span class="axchip">${/^image/.test(a.mime) ? `<img src="data:${a.mime};base64,${a.data}" alt="">` : "📄"} ${esc(a.name)} <button type="button" data-act="axrm" data-i="${i}" aria-label="إزالة">×</button></span>`).join(""); };
@@ -323,11 +366,12 @@ const ASKX = (() => {
       <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
         ${isAdmin() ? `<label>الخبير <a href="#/experts" class="mut" style="font-size:.85em">(سجل الخبراء)</a></label><select data-o="expert">${so("auto", "تلقائي (يُختار بحسب السؤال)", o.expert)}${(XR.experts || []).map(x => so(x.id, x.name + " — " + x.title, o.expert)).join("")}${so("off", "بلا خبير (المساعد العام)", o.expert)}</select>` : ""}
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
-        <label>مصادر الإجابة</label><select data-o="src">${so("auto", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}${so("all", "كل المكتبة بلا تقديم", o.src)}</select>
+        <label>مصادر الإجابة</label><select data-o="src">${so("auto", "المصادر الثلاثة معًا بتوازن", o.src === "all" ? "auto" : o.src)}${so("dfirst", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
-        <label>الصياغة</label><select data-o="form">${so("generated", "مولّدة بأسلوب علمي", o.form)}${so("composed", "مركّبة من النقول منسّقة", o.form)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
       </div></details>${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
+    // شكل الجواب ظاهر بجوار نوع الخدمة ونطاق البحث (ق-٤١)
+    const opt = form.querySelector(".aiopts"); if (opt) opt.insertAdjacentHTML("beforeend", `<select data-o="form" aria-label="شكل الجواب">${so("generated", "الجواب: بحسب السؤال", o.form)}${so("brief", "موجز مع مراجعه", o.form)}${so("jami", "جامع مفصّل", o.form)}${so("composed", "نصوص بألفاظها مع عزوها", o.form)}${so("guide", "روابط مواضع للقراءة", o.form)}</select>`);
     form.addEventListener("change", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } if (e.target.id === "axf") { addFiles([...e.target.files]); e.target.value = ""; } });
     form.addEventListener("input", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } });
     const ta = form.querySelector("[name=m]"); if (ta && vis) { ta.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); addFiles(f); } });

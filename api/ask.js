@@ -47,7 +47,7 @@ function sanitize(contents) {
   return out;
 }
 // ---------- Groq (مجاني، واجهة متوافقة مع OpenAI): بديل عن Gemini، ومراجع لغوي للجواب ----------
-const GROQ_MODELS = () => (process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",").map(x => x.trim()).filter(Boolean);
+const GROQ_MODELS = () => (process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",").map(x => x.trim()).filter(Boolean);
 async function groqChat(body, ms) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 60000);
   try {
@@ -204,7 +204,10 @@ async function webContext(q, web, cfg) {
     return t ? "\n\nنتائج من مصادر خارجية اختارها العضو (ليست من المكتبة؛ إذا نقلت منها فاذكر اسم الموقع ورابطه صراحةً، ولا تحِلها بصيغة [[...]]، وميّزها عن نصوص المكتبة):\n" + t.slice(0, 12000) : ""; } catch (e) { return ""; }
 }
 const STYLE = { naql: "اعتمد على النقل: أكثر من النصوص المنقولة بألفاظها من الكتب مع الإحالة، وأقلّ من كلامك.", tahlil: "اعتمد على التحليل: انقل الشواهد الأساسية ثم حلّلها وبيّن وجه الدلالة.", istintaj: "اعتمد على الاستنتاج: استخلص النتائج والفوائد من النصوص بعد إيرادها، مع بيان أنها استنتاج.", mix: "وازن بين النقل والتحليل والاستنتاج." };
-const FORM = { generated: "صُغ الجواب بأسلوبك العلمي الفصيح المتصل، مع الإحالات.", composed: "ركّب الجواب من النقول نفسها منسقةً بين عناوين وروابط قصيرة منك تربط بينها، دون إعادة صياغتها." };
+const FORM = { generated: "صُغ الجواب بأسلوبك العلمي الفصيح المتصل مع الإحالات، واتبع الشكل الذي يطلبه السائل في كلامه (نصوص، أو إيجاز، أو توسع، أو مواضع للقراءة).",
+  brief: "شكل الجواب المطلوب: موجز بصياغتك. خمسة أسطر إلى ثمانية تجيب السؤال مباشرة، مع إحالة كل معلومة، ثم «## المراجع»: قائمة بالمواضع التي استفدت منها فعلًا، كل سطر فيه اسم الكتاب أو المقال ومؤلفه ورابطه [[المرجع]]، ومن أكثر من قسم إن كان فيها ما يفيد. ولا تذكر فيها موضعًا لم تأخذ منه معلومة بعينها. لا تفصيل ولا محاور زائدة، ولا يلزم سطر «ما لم أجده» إلا لنقص مؤثر.",
+  jami: "شكل الجواب المطلوب: جامع مفصّل. حرّر المسألة، واستوعب محاورها، واجمع الأقوال وأدلتها ووجه الاستدلال ومواضع الاتفاق والخلاف من المصادر المتاحة كلها، ثم خلاصة جامعة، ثم المراجع بروابطها.",
+  guide: "شكل الجواب المطلوب: دليل قراءة لا جواب مفصّل. سطر أو سطران في خلاصة الموضوع، ثم من خمسة إلى عشرة مواضع مرتبة من الأيسر إلى الأوسع، مقسومة تحت أسماء مصادرها، كل موضع في سطر: العنوان والمؤلف ورابطه [[المرجع]] وما يجده القارئ فيه. لا تذكر موضعًا لم تقرأ مقتطفه في نتائج الأدوات.", composed: "شكل الجواب المطلوب: نصوص بألفاظها. اقرأ الموضع بـ get_page ثم انقل النص المتصل بحروفه بين «» منسوبًا إلى قائله وكتابه مع [[المرجع]]، تحت عناوين قصيرة، بلا إعادة صياغة ولا دمج نصين في اقتباس واحد، ولا تزد من كلامك على جملة ربط. أكثر الجواب نقول، لا أقل من أربعة مواضع إن وُجدت، ولا تلخص الأقوال بعبارتك ولا تعقد قسمًا للمناقشة والترجيح إلا بنقل." };
 
 // نماذج المساعد ومفاتيحه: GEMINI_MODEL أولًا ثم بدائل بحصص يومية مستقلة؛ والمفاتيح: GEMINI_API_KEY ثم GEMINI_ASK_KEYS
 // (مفصولة بفواصل) أو GEMINI_API_KEY_2… إن ضُبطت في الاستضافة. DEAD يتذكر النافد (١٥ دقيقة) والمتقاعد (٦ ساعات) في العامل نفسه.
@@ -295,7 +298,7 @@ module.exports = async (req, res) => {
     (col ? "\nنطاق البحث: " + col.split(",").map(c => ({ dawah: "مكتبة الدعوة السلفية كاملة (كتب مشايخ الدعوة السلفية بمصر ومقالاتهم وفتاواهم)", turath: "المكتبة العامة", ithra: "المصادر الإثرائية" })[c]).join("، و") + " فقط." : "") +
     (bookId ? "\nنطاق البحث: كتاب واحد معرفه " + bookId + "." : "") +
     "\nاليوم: " + new Date().toISOString().slice(0, 10) + ".";
-  const st = body.style || {}; if (STYLE[st.basis]) system += "\nأسلوب الجواب: " + STYLE[st.basis]; if (FORM[st.form]) system += "\n" + FORM[st.form];
+  const st = body.style || {}; if (STYLE[st.basis]) system += "\nأسلوب الجواب: " + STYLE[st.basis];
   system += "\nميّز في جوابك بين النقل (بين «» مع الإحالة) والتحليل والاستنتاج، ونسّق الجواب بعناوين وقوائم وجداول عند الحاجة، بعربية فصيحة سليمة النحو والإملاء." + (cfg.extra ? "\nتوجيه الإدارة: " + String(cfg.extra).slice(0, 2000) : "");
   // دروس «العقل المتعلّم» المستخلصة من تقييم الأعضاء (data/brain/lessons.json، وللإدارة إيقاف أي درس)
   try { const LS = await SW().json("data/brain/lessons.json", null), ls = ((LS || {}).items || []).filter(l => l && l.on !== false && l.t).slice(-25); if (ls.length) system += "\nدروس مستفادة من مراجعة محادثات سابقة مع الأعضاء (التزمها):\n" + ls.map(l => "- " + String(l.t).slice(0, 260)).join("\n"); } catch (e) { }
@@ -309,8 +312,13 @@ module.exports = async (req, res) => {
       XP = want ? { id: want, why: ["اختيار العضو"] } : EX.route(REG, { q: lastT, mode, section: String(body.sec || "").slice(0, 30) });
       const xe = XP && EX.byId(REG, XP.id); if (xe) { XP.name = xe.name; XP.title = xe.title; system += "\n\n" + EX.prompt(REG, XP.id, { authors: ((SRC || {}).opinion_authors || []).slice(0, 12) }); } else XP = null; } } } catch (e) { XP = null; }
   if (contents.some(c => c.parts.some(p => p.inlineData))) system += "\nفي المحادثة مرفقات (صور أو ملفات أو صوت) من العضو: اقرأها وحلّلها بحسب سؤاله، وإن كانت نصًّا مصوّرًا فانقل نصه بدقة قبل التعليق عليه.";
-  // قاعدة ملزمة (توجيه الإدارة ٢٠٢٦-١٢-٠١): مكتبة الدعوة السلفية أولًا في كل جواب، ثم سواها مع التصريح
-  system += "\n\nقاعدة مقدَّمة على كل ما سبق: ابدأ كل بحث من مكتبة الدعوة السلفية في هذا الموقع (فتاوى مشايخ الدعوة السلفية بمصر ومقالاتهم وكتبهم؛ الأدوات بـ collection=dawah)، وخذ منها المواقف العلمية والمنهجية والفكرية والفقهية والعقدية والسياسية أولًا قبل أي مصدر آخر، فهي أصل الموقع ومرجعه الأول. ولا تنتقل إلى المكتبة العامة أو المصادر الإثرائية أو المواقع الخارجية إلا بعد استيفاء البحث فيها، وإن استندت إلى شيء منها فصرّح بذلك في سطر مستقل (مثل: «ومن خارج مكتبة الدعوة: …»). وإن لم تجد في المصادر المسترجعة ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، ولا تملأ الفراغ من ذاكرتك.";
+  // المصادر (ق-٤١، طلب المدير ٢٣ ديسمبر، يعدّل توجيه ١ ديسمبر): الثلاثة معًا بتوازن؛ وتقديم مكتبة الدعوة خيار للسائل، وهو الأصل في صياغة المنشورات
+  const one = bookId || (col && !col.includes(","));
+  if (body.first === 1 || mode === "draft") system += "\n\nقاعدة مقدَّمة على كل ما سبق: ابدأ كل بحث من مكتبة الدعوة السلفية في هذا الموقع (فتاوى مشايخ الدعوة السلفية بمصر ومقالاتهم وكتبهم؛ الأدوات بـ collection=dawah)، وخذ منها المواقف العلمية والمنهجية والفكرية والفقهية والعقدية والسياسية أولًا قبل أي مصدر آخر، فهي أصل الموقع ومرجعه الأول. ولا تنتقل إلى المكتبة العامة أو المصادر الإثرائية أو المواقع الخارجية إلا بعد استيفاء البحث فيها، وإن استندت إلى شيء منها فصرّح بذلك في سطر مستقل (مثل: «ومن خارج مكتبة الدعوة: …»). وإن لم تجد في المصادر المسترجعة ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، ولا تملأ الفراغ من ذاكرتك.";
+  else if (!one) system += "\n\nقاعدة مقدَّمة على كل ما سبق في ترتيب المصادر: اعتمد على مصادر المكتبة " + (col ? "المختارة في نطاق البحث" : "الثلاثة (مكتبة الدعوة السلفية، والمكتبة العامة، والمصادر الإثرائية)") + " معًا بتوازن. search_library بلا collection يبحث فيها جميعًا ويعيد لكل منها نصيبًا؛ وإن ضعف ما جاء من أحدها فأعد البحث فيه وحده بـ collection. ابنِ الجواب على ما هو أصرح وأوثق في المسألة أيًّا كان قسمه، وأشرك ما وجدته ذا صلة من كل قسم، ولا تحشر نصًّا لا يمس السؤال لأجل التوازن. انسب كل قول إلى قائله وكتابه، وبيّن الاتفاق والاختلاف بين المصادر. وما سُئلت فيه عن موقف الدعوة السلفية أو كلام مشايخها فمن مكتبتها، ولا تنسب إليهم ما في غيرها. وإن لم تجد ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، ولا تملأ الفراغ من ذاكرتك.";
+  else system += "\n\nالتزم نطاق البحث المختار وحده. وإن لم تجد فيه ما يجيب فقل صراحة: «لم أجد في مصادر المكتبة ما يجيب عن هذا»، واقترح توسيع مصادر الإجابة، ولا تملأ الفراغ من ذاكرتك.";
+  // شكل الجواب آخر التعليمات: يقدَّم على هيكل الجواب المعتاد (العناوين والأقسام) لا على قواعد التوثيق
+  if (FORM[st.form]) system += "\n\n" + (st.form === "generated" ? "" : "ما يلي اختيار السائل، ويقدَّم على كل ما سبق في هيكل الجواب وطوله وعناوينه، مع بقاء قواعد التوثيق والأمانة كما هي.\n") + FORM[st.form];
   let webTxt = "";  // نتائج المصادر الخارجية: تُلحق بالموجّه ولا تدخل مرشّح التسريب (الجواب ينقل منها مشروعًا)
   if (!body.round) { const lastQ = (contents[contents.length - 1].parts.find(x => x.text) || {}).text; system += await expand(lastQ);
     if (body.web && allowed(cfg, "web", prof, "ask_web")) webTxt = await webContext(lastQ, body.web, cfg); }
@@ -336,39 +344,50 @@ module.exports = async (req, res) => {
   // Gemini لا يعرف أجزاء Claude المعتمة: تُحذف، ويبقى ما يقابلها من نص وطلبات أدوات
   const gcontents = contents.map(c => ({ role: c.role, parts: c.parts.filter(p => !p.cl) })).filter(c => c.parts.length);
   if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS()[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
+  let total = "", cont = 0; const LONG = deep || st.form === "jami";
+  const cut = () => { send({ t: "text", v: "\n\n> انقطع الجواب قبل تمامه. اكتب «أكمل» ليتابع المساعد من حيث وقف." }); send({ t: "done", engine: "gemini" }); return res.end(); };
   for (let k = 0; k < tries.length; k++) {
     let r; const [mdl, gk] = tries[k];
     try {
       r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(mdl) + ":streamGenerateContent?alt=sse", {
         method: "POST", signal: AbortSignal.timeout(150000), headers: { "content-type": "application/json", "x-goog-api-key": gk },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: gcontents, tools: body.last ? undefined : TOOLS(), generationConfig: { maxOutputTokens: deep ? 8000 : 3500, temperature: deep ? 0.35 : 0.25 }  /* أدنى للدقة في النقل والإحالة */ })
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: total ? gcontents.concat([{ role: "model", parts: [{ text: total }] }, { role: "user", parts: [{ text: "انقطع جوابك قبل تمامه. أكمله من بعد آخر حرف كتبته مباشرة، بلا إعادة ولا تمهيد ولا اعتذار." }] }]) : gcontents, tools: body.last || total ? undefined : TOOLS(), generationConfig: { maxOutputTokens: LONG ? 16000 : 9000,  /* تفكير النموذج يُحسب من الحد، فكان الجواب ينقطع في وسطه */ temperature: deep ? 0.35 : 0.25 }  /* أدنى للدقة في النقل والإحالة */ })
       });
     } catch (e) { r = null; }
     if (!r || !r.ok || !r.body) {
       const st = r ? r.status : 0, t = r ? await r.text().catch(() => "") : "";
       if (st === 429) DEAD.set(mdl + "|" + gk, Date.now() + 15 * 60e3); else if (st === 404) DEAD.set(mdl, Date.now() + 6 * 3600e3);
       if (k < tries.length - 1 && (st === 429 || st >= 500 || st === 404 || !r)) { if (k < 2) send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
+      if (total) return cut();
       if (process.env.GROQ_API_KEY && await require("../lib/switch").on("ask_groq")) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
       let gm = ""; try { const e = JSON.parse(t).error || {}; gm = (e.status || "") + " " + String(e.message || "").slice(0, 160); } catch (x) { gm = String(t).slice(0, 160); }
       send({ t: "error", code: st === 429 ? "quota" : "server", detail: STAFF(prof.role) ? "Gemini " + st + " " + gm.trim() : undefined, v: st === 429 ? "نفدت الحصة المجانية للمساعد مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بنموذج الذكاء الاصطناعي." });
       return res.end();
     }
-    const parts = [], calls = []; let buf = ""; const dec = new TextDecoder(); let broke = false;
+    const parts = [], calls = []; let buf = ""; const dec = new TextDecoder(); let broke = false, fin = "";
     try {
     for await (const chunk of r.body) {
       buf += dec.decode(chunk, { stream: true }); let nl;
       while ((nl = buf.indexOf("\n")) >= 0) {
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
         if (!line.startsWith("data:")) continue; let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
-        const c = (ev.candidates || [])[0]; if (!c || !c.content) continue;
+        const c = (ev.candidates || [])[0]; if (c && c.finishReason) fin = c.finishReason; if (!c || !c.content) continue;
         for (const p of c.content.parts || []) { parts.push(p); if (p.text && !p.thought) send({ t: "text", v: p.text }); if (p.functionCall) calls.push({ name: p.functionCall.name, args: p.functionCall.args || {} }); }
       }
     }
     } catch (e) { broke = true; }  // انقطع بث النموذج: إن لم يصل نص جُرّب نموذج آخر، وإلا أُكمل بما وصل
+    // جواب توقف قبل تمامه (بلغ الحد، أو قطعه النموذج لأنه يكرر نصًّا محفوظًا كالآيات والأحاديث، أو انقطع البث): يُكمَل من حيث وقف، مرتين على الأكثر
+    const got = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""), early = broke || fin !== "STOP";  // والبث الذي انتهى بلا إشارة ختام منقطع أيضًا
+    if (!calls.length && early && (total + got).trim()) {
+      total += got; console.warn("ask: early stop", mdl, fin || "broke", total.length);
+      if (cont++ < 2 && (fin === "MAX_TOKENS" || k < tries.length - 1)) { if (fin === "MAX_TOKENS") k--; continue; }
+      return cut();
+    }
+    if (!calls.length && !got && early && !broke && k < tries.length - 1) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
     if (broke && !parts.length && k < tries.length - 1) { send({ t: "status", v: "انقطع بث النموذج، يجرّب نموذجًا بديلًا…" }); continue; }
     if (broke && !parts.length) { send({ t: "error", code: "server", v: "انقطع بث النموذج قبل أي نص. أعد المحاولة." }); return res.end(); }
     if (calls.length) send({ t: "calls", calls, parts: parts.filter(p => !p.thought || p.functionCall) });
-    else { const full = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""), rv = await review(full).catch(() => null); if (rv) send({ t: "replace", v: rv }); }
+    else { const full = total + got, rv = await review(full).catch(() => null); if (rv) send({ t: "replace", v: rv }); }
     send({ t: "done", engine: "gemini", model: mdl }); send({ t: "meta", ms: Date.now() - t0 });
     return res.end();
   }
