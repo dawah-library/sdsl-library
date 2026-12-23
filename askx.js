@@ -247,11 +247,19 @@ const SX = (() => {
 /* الحلقة: سؤال ← Gemini (عبر الخادم) ← أدوات في المتصفح ← Gemini … حتى الإجابة */
 // التحقق من النقول: كل نص بين «» (من ١٥ حرفًا) يجب أن يوجد حرفيًّا (بعد توحيد الرسم) في نتائج الأدوات؛ وما لم يوجد يُنبَّه عليه
 const _qn = t => SS.norm(String(t || "")).replace(/[^ء-ي0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+// المقارنة بعد إسقاط الفراغات وصيغ الصلاة والترضي (ﷺ تقابل «صلى الله عليه وسلم»)، وكل جزء بين علامات الحذف أو المعقوفات يُطابق وحده
+const _qk = t => _qn(String(t || "").replace(/\\[nrt]/g, " ").replace(/[ﷺ﷿]/g, " ")).replace(/صلي الله عليه و(علي )?(اله )?(و)?سلم|صلي الله عليه وسلم|رضي الله (تعالي )?عن(ه|ها|هم|هما)|عز وجل/g, " ").replace(/ /g, "");
+function badQuotes(ans, pool) {
+  if (!pool || !ans) return []; const P = _qk(pool), bad = [];
+  (String(ans).match(/«[^«»]{15,}»/g) || []).forEach(q => { const ps = q.slice(1, -1).split(/…|\.\.\.|\[[^\]]*\]/).map(_qk).filter(n => n.length >= 10); if (ps.some(n => !P.includes(n))) bad.push(q.slice(1, -1).trim()); });
+  return bad;
+}
 function quoteCheck(ans, pool) {
-  if (!pool || !ans) return ""; const P = " " + _qn(pool) + " ", bad = [];
-  (String(ans).match(/«[^»]{15,}»/g) || []).forEach(q => { const n = _qn(q.slice(1, -1)); if (n.length >= 12 && !P.includes(n)) bad.push(q.slice(1, 60).trim() + (q.length > 61 ? "…" : "")); });
+  const bad = badQuotes(ans, pool).map(q => q.slice(0, 60).trim() + (q.length > 60 ? "…" : ""));
   return bad.length ? "\n\n> تنبيه توثيق: لم تُطابَق حرفيًّا في النصوص المسترجعة " + (bad.length === 1 ? "العبارة" : "العبارات") + ": " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ". تحقق منها في الكتاب قبل الاعتماد عليها." : "";
 }
+// «[[أ:1، ب:2]]» ← رابط لكل مرجع
+const splitRefs = a => String(a || "").replace(/\[\[([^\[\]]+:\d+(?:\s*[,،؛;]\s*[^\[\]\s]+:\d+)+)\]\]/g, (m, x) => x.split(/[,،؛;]/).map(r => "[[" + r.trim() + "]]").join(" "));
 AI.viaServer = async function (o) {
   let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
@@ -265,6 +273,15 @@ AI.viaServer = async function (o) {
   const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)) + "?" + [XCOL || "", (XO.body.style || {}).form || "", (XO.body.style || {}).basis || "", XO.body.first || ""].join("|"); } catch (e) { return null; } })();
   if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
   if (CK && (XO.body.style || {}).form === "generated" && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
+  const fixQuotes = async (a, bad) => {
+    try {
+      const cs = contents.concat([{ role: "model", parts: [{ text: a }] }, { role: "user", parts: [{ text: "راجعتُ نقولك على النصوص التي أعادتها الأدوات فلم توجد هذه العبارات فيها بحروفها:\n" + bad.slice(0, 12).map(x => "- «" + x.slice(0, 300) + "»").join("\n") + "\nأعد الجواب كاملًا كما هو، ولا تغيّر فيه إلا هذه المواضع: ضع مكان كل عبارة لفظها بحروفه من نتائج الأدوات أعلاه مع مرجعها؛ فإن لم تجده فيها فاحذفها، أو اذكر معناها بلا علامتي «» . لا تكتب تعليقًا على المراجعة." }] }]);
+      const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal || AbortSignal.timeout(60000), headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents: cs, mode: o.mode, col: XCOL, bookId: o.bookId, round: 1, last: true }, XO.body)) });
+      if (!r.ok) return ""; let t = "";
+      for (const l of (await r.text()).split("\n")) { let e; try { e = JSON.parse(l); } catch (x) { continue; } if (e.t === "text") t += e.v; else if (e.t === "replace") t = e.v; else if (e.t === "error") return ""; }
+      return /انقطع الجواب قبل تمامه/.test(t) ? "" : t.trim();
+    } catch (e) { return ""; }
+  };
   const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
@@ -282,7 +299,12 @@ AI.viaServer = async function (o) {
       if (retries < 2) { retries++; o.onStatus("انقطع الاتصال، يعيد المحاولة تلقائيًا (" + toAr(retries) + ")…"); round--; continue; }
       throw { code: "offline", message: "انقطع الاتصال أثناء الإجابة بعد محاولتين. جرّب سؤالًا أضيق أو أعد المحاولة." }; }
     if (err) { if (acc) throw { text: acc }; throw { code: err.code === "quota" ? "quota" : "fallback", reason: err.v + (err.detail ? " (" + err.detail + ")" : "") }; }
-    if (!calls || !calls.length) { o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL); }
+    if (!calls || !calls.length) {
+      acc = splitRefs(acc);
+      // مراجعة النقول (ق-٤١): ما نُقل بين «» ولم يوجد بحروفه في النصوص المسترجعة يُعاد إلى النموذج مرة واحدة؛ ولا يُقبل التصحيح إلا إن قلّت به المخالفة ولم يُختصر الجواب
+      const bad = KNOW.includes(o.mode) ? badQuotes(acc, POOL) : [];
+      if (bad.length && !/انقطع الجواب قبل تمامه/.test(acc)) { o.onStatus("يطابق النقول على نصوصها…"); const f = splitRefs(await fixQuotes(acc, bad)); if (f.length >= acc.length * .6 && badQuotes(f, POOL).length < bad.length) { acc = f; o.onText(acc); } }
+      o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL); }
     if (acc.trim()) o.onStatus(acc.trim().split("\n").pop().slice(0, 140));
     o.onText("");
     contents.push({ role: "model", parts });
