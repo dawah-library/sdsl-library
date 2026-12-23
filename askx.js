@@ -145,9 +145,32 @@ const SX = (() => {
     const per = M.per || 500, out = [];
     for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per]; if (!c || (c.rv && c.rv.ok === 0)) continue;  /* بطاقة رسبت في المراجعة الآلية (71983034): مخفية عن المساعد */
       const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null;
-      out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k, topic: c.t }); }
+      out.push({ question: c.q, answer: c.a, quote: c.s || undefined, ref: c.r, refs: c.rs, source: b ? b.title : undefined, kind: c.k === "faq" ? "سؤال متكرر أجيب سابقًا واستحسنه الأعضاء" : c.k === "qa" ? "سؤال وجواب منشور بنص الشيخ" : c.k, topic: c.t }); }
     return { cards: out, note: "خلاصات من قراءة المساعد السابقة للمكتبة: ابدأ بها لتوجيه البحث، ثم اقرأ المرجع بـ get_page وانقل من نصه لا من الخلاصة، ولا تعتمد بطاقة لم تتحقق من نصها." };
   }
+  /* الجواب الجاهز (ق-٣٩): بطاقة مراجَعة يطابق سؤالُها سؤالَ العضو تطابقًا تامًّا فيُجاب بها بنصها ومرجعها بلا نموذج ولا حصة.
+     الشرط محافظ: الكلمات نفسها بترتيبها وحروف معانيها («هل يرث المسلم الكافر» غير «هل يرث الكافر المسلم»)، ونوع السؤال واحد (متى/كم/لماذا/كيف…)، ونفيه واحد؛ وما دون ذلك للمساعد. */
+  const QW = [["when", /(^| )(و|ف)?(متي|وقت|موعد)( |$)/], ["num", /(^| )(و|ف|ب)?(كم|عدد)( |$)/], ["why", /(^| )(و|ف)?(لماذا|لم|لما|سبب|اسباب|حكمه|عله)( |$)/], ["how", /(^| )(و|ف)?(كيف|كيفيه|صفه|طريقه)( |$)/], ["who", /(^| )(و|ف|ل)?(من هو|من هي|من هم|من الذي|من اول)( |$)/], ["where", /(^| )(و|ف)?(اين|مكان)( |$)/], ["diff", /(^| )(و|ف)?(الفرق|فرق|يفرق)( |$)/], ["proof", /(^| )(و|ف)?(الدليل|دليل|ادله|الادله)( |$)/], ["neg", /(^| )(و|ف)?(لا|ليس|ليست|غير|بدون|دون|ترك|عدم|بلا)( |$)/], ["men", /(^| )(ال|لل)?(رجل|رجال)( |$)/], ["women", /(^| )(ال|لل)?(مراه|نساء|زوجه|حائض)( |$)/]];
+  const qkind = s => { const n = SS.norm(s).replace(/[^ء-ي0-9 ]/g, " ").replace(/\s+/g, " ").trim(); return QW.filter(x => x[1].test(n)).map(x => x[0]).join() + "|" + (n.match(/\d+/g) || []).join(); };
+  const QF = new Set(["ما", "هو", "هي", "هل", "ماهو", "ماهي", "يا", "شيخ", "فضيله"]);  // حشو لا يغيّر المعنى؛ وما عداه يُعتبر
+  const qseq = s => SS.norm(String(s || "")).replace(/[^ء-ي0-9a-z ]/g, " ").split(/\s+/).filter(w => w && !QF.has(w)).map(w => w.replace(/^ال(?=..)/, ""));
+  async function ready(q, col) {
+    q = String(q || "").trim(); if (q.length < 8 || q.length > 160) return null;
+    const A = qseq(q); if (A.length < 2) return null;
+    if (BRN.meta === undefined) BRN.meta = await bj("_meta.json");
+    const M = BRN.meta; if (!M || !M.cards) return null;
+    const ts = new Set(); const ts0 = SS.terms(q).length; if (!ts0) return null; SS.terms(q).forEach(t => { ts.add(t); const v = t.replace(P3, ""); if (v !== t) ts.add(v); });
+    const sc = new Map(), L = [...ts];
+    await Promise.all(L.map(async t => { const n = crc(t) % (M.ixn || 128); if (!BRN.ix.has(n)) BRN.ix.set(n, bj("ix/" + n + ".json").then(x => x || {})); for (const i of (await BRN.ix.get(n))[t] || []) sc.set(i, (sc.get(i) || 0) + 1); }));
+    const top = [...sc.entries()].filter(x => x[1] >= Math.ceil(ts0 * .8)).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]), per = M.per || 500, kind = qkind(q), out = [];
+    for (const i of top) { const s = Math.floor(i / per); if (!BRN.sh.has(s)) BRN.sh.set(s, bj("cards/" + s + ".json").then(x => x || [])); const c = (await BRN.sh.get(s))[i % per];
+      if (!c || !c.a || (c.rv && c.rv.ok === 0) || !(c.k === "faq" || c.k === "qa" || (c.rv && c.rv.ok === 1)) || qkind(c.q) !== kind) continue;
+      if (qseq(c.q).join(" ") !== A.join(" ")) continue;
+      const b = typeof B === "function" ? B(String(c.r || "").split(":")[0]) : null; if (!b || b.hidden || (col && !String(col).split(",").includes(bc(b)))) continue;
+      if (!out.some(x => x.c.r === c.r)) out.push({ c }); }
+    return out.length ? out.slice(0, 3).map(x => x.c) : null;
+  }
+  const readyText = L => "> جواب جاهز من ذاكرة المكتبة العلمية: " + (L.every(c => c.k === "qa") ? "منقول بنصه من المرجع المذكور." : "خلاصة مستخرجة من الكتاب ومراجَعة آليًّا.") + " وللتوسع اكتب: «فصّل» فيبحث المساعد في المكتبة كلها.\n\n" + L.map(c => (L.length > 1 ? "- " : "") + c.a.trim() + (c.m ? "… (التتمة في المرجع)" : "") + " [[" + c.r + "]]" + (c.s ? "\n\n" + (L.length > 1 ? "  " : "") + "«" + c.s.replace(/\s+/g, " ").trim() + "»" : "")).join("\n\n");
   const XT = { quran_ayah: quranAyah, find_ayah: findAyah, hadith_lookup: hadithLookup, word_meaning: wordMeaning, person_bio: personBio, recall_knowledge: recall };
   async function runTool(name, input, scope) {
     input = input || {};
@@ -198,7 +221,7 @@ const SX = (() => {
     const hits = []; S.forEach((s, c) => { const d = Math.floor(c / 1048576), id = D.k[D.c[d]]; if (id) hits.push({ id, p: (c % 1048576) + 1, s, c }); });
     return { total: hits.length, hits, terms: lists.map(L => L.t), notes };
   }
-  return { search, all, pagesOf, runTool, docs, recall, brain: bj };
+  return { search, all, pagesOf, runTool, docs, recall, ready, readyText, brain: bj };
 })();
 
 /* الحلقة: سؤال ← Gemini (عبر الخادم) ← أدوات في المتصفح ← Gemini … حتى الإجابة */
@@ -221,6 +244,7 @@ AI.viaServer = async function (o) {
   const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
   const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)); } catch (e) { return null; } })();
   if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
+  if (CK && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { const L = await SX.ready(o.turns[0].content, XCOL); if (L) { const t = SX.readyText(L); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
   const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
