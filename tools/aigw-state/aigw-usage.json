@@ -755,39 +755,39 @@
   "2026-12-23": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 0,
-    "429": 3,
+    "429": 6,
     "err": 0,
-    "skip": 42
+    "skip": 83
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 3,
-    "429": 3,
+    "ok": 6,
+    "429": 6,
     "err": 0,
-    "skip": 38
+    "skip": 75
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 0,
-    "429": 1,
+    "429": 2,
     "err": 0,
-    "skip": 41
+    "skip": 81
    },
    "cf|@cf/mistralai/mistral-small-3.1-24b-instruct": {
     "ok": 0,
-    "429": 1,
+    "429": 2,
     "err": 0,
     "skip": 1
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 9,
-    "429": 3,
+    "ok": 18,
+    "429": 6,
     "err": 0,
-    "skip": 29
+    "skip": 58
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 0,
-    "429": 1,
+    "429": 2,
     "err": 0,
-    "skip": 40
+    "skip": 79
    }
   }
  }
