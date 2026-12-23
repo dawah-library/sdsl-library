@@ -47,7 +47,7 @@ function sanitize(contents) {
   return out;
 }
 // ---------- Groq (مجاني، واجهة متوافقة مع OpenAI): بديل عن Gemini، ومراجع لغوي للجواب ----------
-const GROQ_MODELS = () => (process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3-32b,llama-3.3-70b-versatile").split(",").map(x => x.trim()).filter(Boolean);
+const GROQ_MODELS = () => (process.env.GROQ_MODELS || "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",").map(x => x.trim()).filter(Boolean);
 async function groqChat(body, ms) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 60000);
   try {
