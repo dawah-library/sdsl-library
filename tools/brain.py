@@ -75,7 +75,7 @@ PARA = """أعد صياغة كل سؤال من الأسئلة التالية ب�
 
 # ---------- المحركات ----------
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",") if m.strip()]
+GROQ_MODELS = [m.strip() for m in os.environ.get("GROQ_MODELS", "openai/gpt-oss-20b").split(",") if m.strip()]
 GDEAD = set()
 # ق-٣٩: gpt-oss-120b متروك للمساعد العلمي (أول نماذجه في Groq) حتى لا يستنفد الجمع حصته اليومية. ومراجعة البطاقات لا تُسند إلى الأضعف.
 WEAK = {"openai/gpt-oss-20b"}

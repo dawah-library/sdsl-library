@@ -257,7 +257,7 @@ module.exports = async (req, res) => {
   if (body.op === "match") {  // هل يطابق سؤال العضو بالمعنى بطاقة من «العقل المتعلّم»؟ (ق-٤٠) يعيد رقمها أو 0، ولا يولّد جوابًا
     const u2 = await userFrom(req); if (!u2) return res.status(401).json({ n: 0 });
     const q = typeof body.q === "string" ? body.q : "";
-    if (!q || q.length > 300 || AG.isExtraction(q) || AG.isOffTopic(q) || !(await SW().on("ask_ready")) || limited("match:" + u2.id, true, 60)) return res.status(200).json({ n: 0 });
+    if (!q || q.length > 300 || AG.isExtraction(q) || AG.isOffTopic(q) || !(await SW().on("ask_match")) || limited("match:" + u2.id, true, 60)) return res.status(200).json({ n: 0 });
     const m = await require("../lib/ask-match").match(q, body.c).catch(() => ({ n: 0 }));
     return res.status(200).json({ n: m.n || 0 });
   }
