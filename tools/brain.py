@@ -46,7 +46,8 @@ PROMPT = """أنت باحث شرعي يبني «ذاكرة علمية» لمسا
 استخرج أهم المسائل العلمية في هذه الصفحات (من ٠ إلى {k} مسائل)، لكل مسألة:
 q: سؤال طبيعي قصير يسأله طالب علم وتجيب عنه الصفحة (بلا إحالة إلى الكتاب).
 a: خلاصة الجواب كما في النص في سطر أو سطرين، بلا زيادة من عندك ولا ترجيح لم يذكره المؤلف.
-s: اقتباس حرفي من الصفحة (٨ إلى ٤٠ كلمة) يدل على الجواب، منسوخ بحروفه تمامًا.
+s: اقتباس حرفي من الصفحة (٨ إلى ٤٠ كلمة) يدل على الجواب، منسوخ بحروفه تمامًا، ينتهي عند تمام الجملة أو الآية أو الحديث لا في وسطها.
+شرط: كل معنى في a موجود في s نفسه، ولا يكون q أوسع مما في s؛ فإن لم يتسع الاقتباس للجواب كله فضيّق السؤال والخلاصة.
 p: رقم الصفحة N التي فيها الاقتباس.
 k: نوعها، واحد من: {kinds}.
 t: الباب في كلمتين أو ثلاث (مثل: الطهارة، التوحيد، طلب العلم، الدعوة، السيرة).
@@ -104,7 +105,8 @@ def groq(prompt, strong=False):
                 return json.loads(re.sub(r"^```json|```$", "", t))
             except urllib.error.HTTPError as e:
                 msg = e.read()[:300].decode("utf-8", "ignore"); print("  Groq", m, e.code, msg[:420], flush=True)
-                if e.code in (401, 403, 404, 413) or (e.code == 429 and re.search(r"per day|TPD|RPD|daily", msg, re.I)): GDEAD.add(m); break
+                if e.code == 413 or "Request too large" in msg: break  # هذا الطلب وحده أكبر من حد الدقيقة: لا يُعاد ولا يُخرَج النموذج، وينتقل للتالي
+                if e.code in (401, 403, 404) or (e.code == 429 and re.search(r"per day|TPD|RPD|daily", msg, re.I)): GDEAD.add(m); break
                 time.sleep(15 * (attempt + 1))
             except Exception as e:
                 print("  Groq خطأ", m, str(e)[:100], flush=True); time.sleep(4)
@@ -498,6 +500,7 @@ def main():
     for c in cmds:
         if time.time() - T0 > LIMIT: break
         {"read": read, "learn": learn, "eval": evaluate, "review": review, "seed": seed, "models": models}[c](st)
+    if AG._use: REPORT.append("🔌 المحركات الإضافية: " + "، ".join("%s ×%d" % x for x in sorted(AG._use.items())))
     print("\n".join(REPORT))
     rp = os.environ.get("GITHUB_STEP_SUMMARY")
     if rp: open(rp, "a", encoding="utf-8").write("\n".join(REPORT) + "\n")
