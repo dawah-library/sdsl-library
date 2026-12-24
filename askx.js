@@ -261,7 +261,7 @@ function quoteCheck(ans, pool) {
 // «[[أ:1، ب:2]]» ← رابط لكل مرجع
 const splitRefs = a => String(a || "").replace(/\[\[([^\[\]]+:\d+(?:\s*[,،؛;]\s*[^\[\]\s]+:\d+)+)\]\]/g, (m, x) => x.split(/[,،؛;]/).map(r => "[[" + r.trim() + "]]").join(" "));
 AI.viaServer = async function (o) {
-  let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : 7;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
+  let XCOL = o.col; const scope = { col: XCOL, bookId: o.bookId }, used = [], deep = ["research", "compare", "gather", "summarize", "plan", "quiz", "draft"].includes(o.mode), maxR = deep ? 9 : { brief: 4, guide: 5 }[((typeof ASKX !== "undefined" && ASKX.form()) || "")] || 6;  // أدوات المصادر (الآيات والحديث واللغة والأعلام) تزيد جولات البحث
   const contents = o.turns.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   const XO = typeof ASKX !== "undefined" ? ASKX.take() : { att: [], body: {} };  // مرفقات السؤال الأخير وخيارات النموذج والمصادر والأسلوب
   XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL; scope.bal = !XO.body.first && o.mode !== "draft";  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
@@ -431,7 +431,7 @@ const ASKX = (() => {
         P.querySelectorAll("[data-f]").forEach(x => F[x.dataset.f] = x.value); P.querySelectorAll("[data-e]").forEach(x => E[x.dataset.e] = x.checked); P.querySelectorAll("[data-l]").forEach(x => L[x.dataset.l] = +x.value || 20);
         Object.assign(c, { features: F, engines: E, limits: L, defaultEngine: document.getElementById("axde").value, webDomains: document.getElementById("axwd").value.split(/\s+/).filter(Boolean), webAnyDomain: document.getElementById("axany").checked, extra: document.getElementById("axex").value.trim() });
         const st = document.getElementById("axst"); st.textContent = "جارٍ الحفظ…"; try { await GH.editJSON("data/ask-config.json", () => c, "المساعد العلمي: تحديث الإعدادات"); CFG_ = c; st.textContent = "✓ حُفظ"; } catch (e) { st.textContent = "تعذّر: " + (e.message || e); } }; }); }
-  return { take, addFiles, cfg, xreg };
+  return { take, addFiles, cfg, xreg, form: () => O().form };
 })();
 
 /* التعلّم من المحادثات (ASKL): يُرسل السؤال والجواب ومراجعه بلا هوية العضو، ثم تقييمه 👍/👎 وتصحيحه إن شاء؛

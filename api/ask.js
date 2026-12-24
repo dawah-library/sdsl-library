@@ -212,13 +212,14 @@ const FORM = { generated: "صُغ الجواب بأسلوبك العلمي ال�
 // نماذج المساعد ومفاتيحه: GEMINI_MODEL أولًا ثم بدائل بحصص يومية مستقلة؛ والمفاتيح: GEMINI_API_KEY ثم GEMINI_ASK_KEYS
 // (مفصولة بفواصل) أو GEMINI_API_KEY_2… إن ضُبطت في الاستضافة. DEAD يتذكر النافد (١٥ دقيقة) والمتقاعد (٦ ساعات) في العامل نفسه.
 const DEAD = new Map();
-const ASK_MODELS = () => [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
+// الأسئلة العادية: gemini-3-flash-preview أولًا (قياس ٢٤ ديسمبر: ٢–٤ ثوانٍ للجولة مقابل ٢٣–٦٨ لغيره، ونقوله مطابقة)؛ والمهام المطولة (deep) بترتيبها السابق
+const ASK_MODELS = deep => [process.env.GEMINI_MODEL, deep ? "" : "gemini-3-flash-preview", "gemini-flash-latest", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
 const ASK_KEYS = () => [process.env.GEMINI_API_KEY, ...String(process.env.GEMINI_ASK_KEYS || "").split(","), ...Array.from({ length: 19 }, (_, i) => process.env["GEMINI_API_KEY_" + (i + 2)])].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
-async function askTries() {
+async function askTries(deep) {
   if (!(await require("../lib/switch").on("gemini"))) return [];
   const now = Date.now(), out = [], ks = ASK_KEYS();
   for (const [k, t] of DEAD) if (t < now) DEAD.delete(k);
-  for (const m of ASK_MODELS()) { if (DEAD.has(m)) continue; for (const k of ks) if (!DEAD.has(m + "|" + k)) out.push([m, k]); }
+  for (const m of ASK_MODELS(deep)) { if (DEAD.has(m)) continue; for (const k of ks) if (!DEAD.has(m + "|" + k)) out.push([m, k]); }
   return out.slice(0, 12);
 }
 
@@ -325,7 +326,7 @@ module.exports = async (req, res) => {
   // لكل نموذج في كل مفتاح حصة يومية مستقلة: نجرّب نماذج كثيرة (والمفاتيح الإضافية إن ضُبطت) ونتذكر النافد مؤقتًا فلا يُعاد
   const secret = AG.wrapSystem(system);  // قواعد السرية والنطاق في رأس الموجّه وذيله، مقدَّمة على كل ما سبق
   system = webTxt ? AG.wrapSystem(system + webTxt) : secret;
-  const tries = await askTries();
+  const tries = await askTries(deep);
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   // كل ما يخرج إلى المتصفح يمر بمرشّح التسريب: يُستبدل الجواب بالرد الثابت إن ظهر فيه شيء من الموجّه، وتُحذف أسماء الأدوات
   const send = AG.guardStream(o => res.write(JSON.stringify(o) + "\n"), secret);
@@ -343,19 +344,21 @@ module.exports = async (req, res) => {
   }
   // Gemini لا يعرف أجزاء Claude المعتمة: تُحذف، ويبقى ما يقابلها من نص وطلبات أدوات
   const gcontents = contents.map(c => ({ role: c.role, parts: c.parts.filter(p => !p.cl) })).filter(c => c.parts.length);
-  if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS()[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
+  if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS(deep)[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
+  // الجولة الأخيرة: لا بحث بعدها، فيُؤمر النموذج بالكتابة مما جمع (كان يظل يطلب البحث فينتهي السؤال بلا جواب)
+  if (body.last && gcontents.length) { const L = gcontents[gcontents.length - 1]; if (L.role === "user" && L.parts.some(p => p.functionResponse)) gcontents[gcontents.length - 1] = { role: "user", parts: L.parts.concat([{ text: "انتهى البحث. اكتب الآن الجواب كاملًا بالشكل المطلوب مما جمعته أعلاه، ولا تطلب أداة أخرى. وما لم تجده فقل إنك لم تجده." }]) }; }
   let total = "", cont = 0; const LONG = deep || st.form === "jami";
   const cut = () => { send({ t: "text", v: "\n\n> انقطع الجواب قبل تمامه. اكتب «أكمل» ليتابع المساعد من حيث وقف." }); send({ t: "done", engine: "gemini" }); return res.end(); };
   for (let k = 0; k < tries.length; k++) {
-    let r; const [mdl, gk] = tries[k];
+    let r; const [mdl, gk] = tries[k], tk = Date.now();
     try {
       r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(mdl) + ":streamGenerateContent?alt=sse", {
         method: "POST", signal: AbortSignal.timeout(150000), headers: { "content-type": "application/json", "x-goog-api-key": gk },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: total ? gcontents.concat([{ role: "model", parts: [{ text: total }] }, { role: "user", parts: [{ text: "انقطع جوابك قبل تمامه. أكمله من بعد آخر حرف كتبته مباشرة، بلا إعادة ولا تمهيد ولا اعتذار." }] }]) : gcontents, tools: body.last || total ? undefined : TOOLS(), generationConfig: { maxOutputTokens: LONG ? 16000 : 9000,  /* تفكير النموذج يُحسب من الحد، فكان الجواب ينقطع في وسطه */ temperature: deep ? 0.35 : 0.25 }  /* أدنى للدقة في النقل والإحالة */ })
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: total ? gcontents.concat([{ role: "model", parts: [{ text: total }] }, { role: "user", parts: [{ text: "انقطع جوابك قبل تمامه. أكمله من بعد آخر حرف كتبته مباشرة، بلا إعادة ولا تمهيد ولا اعتذار." }] }]) : gcontents, tools: TOOLS(), toolConfig: body.last || total ? { functionCallingConfig: { mode: "NONE" } } : undefined, generationConfig: { maxOutputTokens: LONG ? 16000 : 9000,  /* تفكير النموذج يُحسب من الحد، فكان الجواب ينقطع في وسطه */ temperature: deep ? 0.35 : 0.25 }  /* أدنى للدقة في النقل والإحالة */ })
       });
     } catch (e) { r = null; }
     if (!r || !r.ok || !r.body) {
-      const st = r ? r.status : 0, t = r ? await r.text().catch(() => "") : "";
+      const st = r ? r.status : 0, t = r ? await r.text().catch(() => "") : ""; console.warn("ask: try", mdl, st, Date.now() - tk + "ms");
       if (st === 429) DEAD.set(mdl + "|" + gk, Date.now() + 15 * 60e3); else if (st === 404) DEAD.set(mdl, Date.now() + 6 * 3600e3);
       if (k < tries.length - 1 && (st === 429 || st >= 500 || st === 404 || !r)) { if (k < 2) send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
       if (total) return cut();
@@ -372,7 +375,7 @@ module.exports = async (req, res) => {
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
         if (!line.startsWith("data:")) continue; let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
         const c = (ev.candidates || [])[0]; if (c && c.finishReason) fin = c.finishReason; if (!c || !c.content) continue;
-        for (const p of c.content.parts || []) { parts.push(p); if (p.text && !p.thought) send({ t: "text", v: p.text }); if (p.functionCall) calls.push({ name: p.functionCall.name, args: p.functionCall.args || {} }); }
+        for (const p of c.content.parts || []) { parts.push(p); if (p.text && !p.thought) send({ t: "text", v: p.text }); if (p.functionCall && !body.last && !total) calls.push({ name: p.functionCall.name, args: p.functionCall.args || {} }); }
       }
     }
     } catch (e) { broke = true; }  // انقطع بث النموذج: إن لم يصل نص جُرّب نموذج آخر، وإلا أُكمل بما وصل
@@ -380,10 +383,10 @@ module.exports = async (req, res) => {
     const got = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""), early = broke || fin !== "STOP";  // والبث الذي انتهى بلا إشارة ختام منقطع أيضًا
     if (!calls.length && early && (total + got).trim()) {
       total += got; console.warn("ask: early stop", mdl, fin || "broke", total.length);
-      if (cont++ < 2 && (fin === "MAX_TOKENS" || k < tries.length - 1)) { if (fin === "MAX_TOKENS") k--; continue; }
+      if (cont++ < 2) { if (fin === "MAX_TOKENS" || k === tries.length - 1) k--; continue; }  // آخر نموذج في القائمة: يُعاد عليه نفسه
       return cut();
     }
-    if (!calls.length && !got && early && !broke && k < tries.length - 1) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
+    if (!calls.length && !got && (early || body.last) && !broke && k < tries.length - 1) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
     if (broke && !parts.length && k < tries.length - 1) { send({ t: "status", v: "انقطع بث النموذج، يجرّب نموذجًا بديلًا…" }); continue; }
     if (broke && !parts.length) { send({ t: "error", code: "server", v: "انقطع بث النموذج قبل أي نص. أعد المحاولة." }); return res.end(); }
     if (calls.length) send({ t: "calls", calls, parts: parts.filter(p => !p.thought || p.functionCall) });

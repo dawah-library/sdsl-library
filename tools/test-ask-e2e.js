@@ -6,7 +6,7 @@
 process.env.GEMINI_API_KEY = "test"; process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "anon"; process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
 require("../search.js");
 const S = globalThis.SDSLSearch, AG = require("../lib/ask-guard.js");
-let claudeCalls = 0, modelCalls = 0, modelSystem = "", modelReply = "", finishes = [], todayRows = [];
+let claudeCalls = 0, modelCalls = 0, modelSystem = "", modelBody = null, modelReply = "", finishes = [], todayRows = [];
 global.fetch = async (url, opt = {}) => {
   url = String(url);
   const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
@@ -16,7 +16,7 @@ global.fetch = async (url, opt = {}) => {
   if (url.includes("/rest/v1/notify_state")) return (opt.method || "GET") === "GET" ? J(url.includes("ask%3A") || url.includes("ask:") ? todayRows : []) : new Response("", { status: 201 });
   if (url.includes("anthropic.com")) { claudeCalls++; return J({}, 500); }
   if (url.includes("generativelanguage")) {
-    modelCalls++; modelSystem = JSON.parse(opt.body).systemInstruction.parts[0].text;
+    modelCalls++; modelSystem = JSON.parse(opt.body).systemInstruction.parts[0].text; modelBody = JSON.parse(opt.body);
     const chunks = modelReply.match(/[\s\S]{1,60}/g) || [];
     const body = new ReadableStream({ start(c) { for (const ch of chunks) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text: ch }] } }] }) + "\n\n")); const fr = finishes.length ? finishes.shift() : "STOP"; if (fr) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ finishReason: fr }] }) + "\n\n")); c.close(); } });
     return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
@@ -61,7 +61,10 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("✗ " + m); 
   // الجواب المنقطع يُكمَل من حيث وقف، ولا يعلق في حلقة
   { const keep = modelReply; modelReply = "جزء من الجواب. "; let n = modelCalls; finishes = ["MAX_TOKENS", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "جواب بلغ الحد: يُكمَل مرة ثم يتم");
     n = modelCalls; finishes = ["MAX_TOKENS", "MAX_TOKENS", "MAX_TOKENS", "MAX_TOKENS"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 3 && /انقطع الجواب قبل تمامه/.test(r.shown), "انقطاع متكرر: محاولتان ثم تنبيه صريح");
-    n = modelCalls; finishes = ["", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "بث انتهى بلا إشارة ختام: يُكمَل"); finishes = []; modelReply = keep; }
+    n = modelCalls; finishes = ["", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "بث انتهى بلا إشارة ختام: يُكمَل");
+    n = modelCalls; finishes = ["", "", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 3 && r.shown === modelReply.repeat(3), "انقطاع مرتين ثم تمام"); finishes = []; modelReply = keep; }
+  { const c = [{ role: "user", parts: [{ text: "ما حكم الوتر؟" }] }, { role: "model", parts: [{ functionCall: { name: "search_library", args: { query: "وتر" } } }] }, { role: "user", parts: [{ functionResponse: { name: "search_library", response: { result: [] } } }] }];
+    r = await call("", { contents: c, round: 3, last: true }); ok(modelBody.toolConfig.functionCallingConfig.mode === "NONE" && /انتهى البحث/.test(JSON.stringify(modelBody.contents.slice(-1))) && r.shown === modelReply, "الجولة الأخيرة: كتابة بلا بحث"); }
   r = await call("س".repeat(5000));
   ok(r.status === 413, "السؤال الأطول من الحد: ٤١٣");
   // الوضع المجاني (قرار المدير ١٣ ديسمبر): Claude معطّل في الإعدادات ← لا يُستدعى في الوضع التلقائي ولو وُجد مفتاحه
