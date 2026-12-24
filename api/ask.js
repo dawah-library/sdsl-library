@@ -212,13 +212,14 @@ const FORM = { generated: "صُغ الجواب بأسلوبك العلمي ال�
 // نماذج المساعد ومفاتيحه: GEMINI_MODEL أولًا ثم بدائل بحصص يومية مستقلة؛ والمفاتيح: GEMINI_API_KEY ثم GEMINI_ASK_KEYS
 // (مفصولة بفواصل) أو GEMINI_API_KEY_2… إن ضُبطت في الاستضافة. DEAD يتذكر النافد (١٥ دقيقة) والمتقاعد (٦ ساعات) في العامل نفسه.
 const DEAD = new Map();
-const ASK_MODELS = () => [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
+// الأسئلة العادية: gemini-3-flash-preview أولًا (قياس ٢٤ ديسمبر: ٢–٤ ثوانٍ للجولة مقابل ٢٣–٦٨ لغيره، ونقوله مطابقة)؛ والمهام المطولة (deep) بترتيبها السابق
+const ASK_MODELS = deep => [process.env.GEMINI_MODEL, deep ? "" : "gemini-3-flash-preview", "gemini-flash-latest", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest"].filter((m, i, a) => m && a.indexOf(m) === i);
 const ASK_KEYS = () => [process.env.GEMINI_API_KEY, ...String(process.env.GEMINI_ASK_KEYS || "").split(","), ...Array.from({ length: 19 }, (_, i) => process.env["GEMINI_API_KEY_" + (i + 2)])].map(x => String(x || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i);
-async function askTries() {
+async function askTries(deep) {
   if (!(await require("../lib/switch").on("gemini"))) return [];
   const now = Date.now(), out = [], ks = ASK_KEYS();
   for (const [k, t] of DEAD) if (t < now) DEAD.delete(k);
-  for (const m of ASK_MODELS()) { if (DEAD.has(m)) continue; for (const k of ks) if (!DEAD.has(m + "|" + k)) out.push([m, k]); }
+  for (const m of ASK_MODELS(deep)) { if (DEAD.has(m)) continue; for (const k of ks) if (!DEAD.has(m + "|" + k)) out.push([m, k]); }
   return out.slice(0, 12);
 }
 
@@ -325,7 +326,7 @@ module.exports = async (req, res) => {
   // لكل نموذج في كل مفتاح حصة يومية مستقلة: نجرّب نماذج كثيرة (والمفاتيح الإضافية إن ضُبطت) ونتذكر النافد مؤقتًا فلا يُعاد
   const secret = AG.wrapSystem(system);  // قواعد السرية والنطاق في رأس الموجّه وذيله، مقدَّمة على كل ما سبق
   system = webTxt ? AG.wrapSystem(system + webTxt) : secret;
-  const tries = await askTries();
+  const tries = await askTries(deep);
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   // كل ما يخرج إلى المتصفح يمر بمرشّح التسريب: يُستبدل الجواب بالرد الثابت إن ظهر فيه شيء من الموجّه، وتُحذف أسماء الأدوات
   const send = AG.guardStream(o => res.write(JSON.stringify(o) + "\n"), secret);
@@ -343,7 +344,7 @@ module.exports = async (req, res) => {
   }
   // Gemini لا يعرف أجزاء Claude المعتمة: تُحذف، ويبقى ما يقابلها من نص وطلبات أدوات
   const gcontents = contents.map(c => ({ role: c.role, parts: c.parts.filter(p => !p.cl) })).filter(c => c.parts.length);
-  if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS()[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
+  if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS(deep)[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
   // الجولة الأخيرة: لا بحث بعدها، فيُؤمر النموذج بالكتابة مما جمع (كان يظل يطلب البحث فينتهي السؤال بلا جواب)
   if (body.last && gcontents.length) { const L = gcontents[gcontents.length - 1]; if (L.role === "user" && L.parts.some(p => p.functionResponse)) gcontents[gcontents.length - 1] = { role: "user", parts: L.parts.concat([{ text: "انتهى البحث. اكتب الآن الجواب كاملًا بالشكل المطلوب مما جمعته أعلاه، ولا تطلب أداة أخرى. وما لم تجده فقل إنك لم تجده." }]) }; }
   let total = "", cont = 0; const LONG = deep || st.form === "jami";
