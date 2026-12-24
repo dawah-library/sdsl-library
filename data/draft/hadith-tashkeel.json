@@ -11984,8 +11984,8 @@
   "cf|@cf/openai/gpt-oss-120b|429": 1,
   "groq|qwen/qwen3.8-27b|429": 3,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 40,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 40,
   "groq|qwen/qwen3.8-27b|skipped": 37,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 39,
   "groq|openai/gpt-oss-120b|429": 3,
   "groq|openai/gpt-oss-120b|skipped": 29
  },
@@ -38954,7 +38954,7 @@
     ],
     "agree": 0,
     "of": 3,
-    "at": "2026-12-23"
+    "at": "2026-12-24"
    },
    "179": {
     "chunks": [
