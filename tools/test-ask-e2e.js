@@ -61,7 +61,8 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("✗ " + m); 
   // الجواب المنقطع يُكمَل من حيث وقف، ولا يعلق في حلقة
   { const keep = modelReply; modelReply = "جزء من الجواب. "; let n = modelCalls; finishes = ["MAX_TOKENS", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "جواب بلغ الحد: يُكمَل مرة ثم يتم");
     n = modelCalls; finishes = ["MAX_TOKENS", "MAX_TOKENS", "MAX_TOKENS", "MAX_TOKENS"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 3 && /انقطع الجواب قبل تمامه/.test(r.shown), "انقطاع متكرر: محاولتان ثم تنبيه صريح");
-    n = modelCalls; finishes = ["", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "بث انتهى بلا إشارة ختام: يُكمَل"); finishes = []; modelReply = keep; }
+    n = modelCalls; finishes = ["", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 2 && r.shown === modelReply + modelReply, "بث انتهى بلا إشارة ختام: يُكمَل");
+    n = modelCalls; finishes = ["", "", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 3 && r.shown === modelReply.repeat(3), "انقطاع مرتين ثم تمام"); finishes = []; modelReply = keep; }
   { const c = [{ role: "user", parts: [{ text: "ما حكم الوتر؟" }] }, { role: "model", parts: [{ functionCall: { name: "search_library", args: { query: "وتر" } } }] }, { role: "user", parts: [{ functionResponse: { name: "search_library", response: { result: [] } } }] }];
     r = await call("", { contents: c, round: 3, last: true }); ok(modelBody.toolConfig.functionCallingConfig.mode === "NONE" && /انتهى البحث/.test(JSON.stringify(modelBody.contents.slice(-1))) && r.shown === modelReply, "الجولة الأخيرة: كتابة بلا بحث"); }
   r = await call("س".repeat(5000));

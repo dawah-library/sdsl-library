@@ -383,7 +383,7 @@ module.exports = async (req, res) => {
     const got = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""), early = broke || fin !== "STOP";  // والبث الذي انتهى بلا إشارة ختام منقطع أيضًا
     if (!calls.length && early && (total + got).trim()) {
       total += got; console.warn("ask: early stop", mdl, fin || "broke", total.length);
-      if (cont++ < 2 && (fin === "MAX_TOKENS" || k < tries.length - 1)) { if (fin === "MAX_TOKENS") k--; continue; }
+      if (cont++ < 2) { if (fin === "MAX_TOKENS" || k === tries.length - 1) k--; continue; }  // آخر نموذج في القائمة: يُعاد عليه نفسه
       return cut();
     }
     if (!calls.length && !got && (early || body.last) && !broke && k < tries.length - 1) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
