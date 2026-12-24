@@ -1521,6 +1521,10 @@
   "tfqfss2n066",
   "tfqfss2n067",
   "tfqfss2n068",
+  "tfqfss2n069",
+  "tfqfss2n070",
+  "tfqfss2n071",
+  "tfqfss3n001",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2139,6 +2143,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss2n069",
+   "t": "شرح فقه السنة — الدرس 87",
+   "col": "dawah",
+   "added": "2026-12-24",
+   "at": "2026-12-24",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss2n065",
    "t": "شرح فقه السنة — الدرس 83",
