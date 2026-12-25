@@ -1529,6 +1529,10 @@
   "tfqfss3n003",
   "tfqfss3n004",
   "tfqfss3n005",
+  "tfqfss3n007",
+  "tfqfss3n008",
+  "tfqfss3n009",
+  "tfqfss3n010",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2147,6 +2151,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss3n007",
+   "t": "شرح فقه السنة — الدرس 95",
+   "col": "dawah",
+   "added": "2026-12-25",
+   "at": "2026-12-25",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss3n002",
    "t": "شرح فقه السنة — الدرس 91",
