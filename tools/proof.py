@@ -45,7 +45,8 @@ def main():
             grp = todo_p[k:k + G]; text = "\n".join("[ص %d]\n%s" % (i + 1, pages[i][:5000]) for i in grp)
             r = tj.gemini(PROMPT.format(title=b.get("setTitle") or b["title"], text=text))
             if r is None: break
-            fx = [f for f in (r.get("fx") or []) if isinstance(f, dict)]
+            raw = r if isinstance(r, list) else ((r.get("fx") or []) if isinstance(r, dict) else [])  # قد يعيد النموذج القائمة مباشرة
+            fx = [f for f in raw if isinstance(f, dict)]
             for i in grp:
                 page = pages[i]; ok = []
                 for f in fx:
