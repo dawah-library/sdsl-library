@@ -11976,16 +11976,16 @@
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
-  "groq|qwen/qwen3.8-27b|200": 4,
+  "groq|qwen/qwen3.8-27b|200": 3,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
   "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
   "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 41,
-  "groq|openai/gpt-oss-120b|200": 8,
+  "groq|openai/gpt-oss-120b|200": 9,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "groq|qwen/qwen3.8-27b|429": 2,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 39,
+  "groq|qwen/qwen3.8-27b|429": 3,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 40,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 40,
   "groq|qwen/qwen3.8-27b|skipped": 37,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 39,
   "groq|openai/gpt-oss-120b|429": 3,
   "groq|openai/gpt-oss-120b|skipped": 29
  },
@@ -38954,7 +38954,7 @@
     ],
     "agree": 0,
     "of": 3,
-    "at": "2026-12-24"
+    "at": "2026-12-25"
    },
    "179": {
     "chunks": [
