@@ -474,12 +474,33 @@ const HDS = (() => {
     <label>الإسناد: <select id="hdisn">${[["fold", "مطوي فوق المتن"], ["show", "ظاهر فوق المتن"], ["tools", "في أدوات الحديث فقط"]].map(([v, l]) => `<option value="${v}"${isnMode() === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>${txtBtn()}</div>`;
   function firstChoice(b, first) { if (LSG("hd_per", 0)) return "";
     return `<section class="hdchoose card" data-noswipe><b>كيف تحب أن تتصفح الكتاب؟</b><p class="mut">يمكنك تغيير ذلك في أي وقت من «طريقة التصفح».</p><div class="row"><button class="btn p" data-act="hdper" data-v="1" data-kb="${b}" data-at="${esc(String(first))}">📄 حديث واحد في الصفحة</button><button class="btn" data-act="hdper" data-v="10" data-kb="${b}" data-at="${esc(String(first))}">📚 عشرة أحاديث</button><button class="btn" data-act="hdper" data-v="20" data-kb="${b}" data-at="${esc(String(first))}">📚 عشرون حديثًا</button><button class="btn s" data-act="hdper" data-v="x" data-kb="${b}" data-at="${esc(String(first))}">عدد آخر…</button></div></section>`; }
+  // موضع مستقل لكل كتاب، محفوظ محليًا على الجهاز. الروابط الصريحة والبحث مقدمة عليه.
+  const readKey = b => "hd_resume:" + b;
+  const readHeader = () => Math.max(0, Math.min(innerHeight - 80, document.querySelector("header.top")?.getBoundingClientRect().bottom || 0));
+  function trackReadPosition(reader, b) {
+    let last = LSG(readKey(b), ""), frame = 0;
+    const save = () => {
+      if (!reader.isConnected) return;
+      const { p, q } = parse();
+      if (p[0] !== "hadith" || p.length !== 1 || q.t !== "kutub" || q.kb !== b || q.q) return;
+      const n = currentReadAnchor(b, reader.querySelector(".hrh")?.id.slice(2) || "", false);
+      if (n && n !== last) { last = n; LSS(readKey(b), n); }
+    };
+    const controller = new AbortController(), opt = { signal: controller.signal };
+    function stop() { if (frame) cancelAnimationFrame(frame); observer.disconnect(); controller.abort(); }
+    const observer = new MutationObserver(() => { if (!reader.isConnected) stop(); });
+    observer.observe(document.getElementById("app"), { childList: true });
+    addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; save(); }); }, { ...opt, passive: true });
+    addEventListener("pagehide", save, opt);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); }, opt);
+    save();
+  }
   function currentReadAnchor(b, fallback, preferRoute = true) {
     const reader = document.querySelector(".hread[data-kb='" + CSS.escape(b) + "']");
     if (!reader) return fallback;
     const q = parse().q, read = [...reader.querySelectorAll(".hrh")];
     return preferRoute && q.at && read.some(el => el.id === "hr" + q.at) ? q.at
-      : read.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 180 && r.top < innerHeight - 40; })?.id.slice(2) || fallback;
+      : read.find(el => { const r = el.getBoundingClientRect(); return r.bottom > readHeader() + 20 && r.top < innerHeight - 40; })?.id.slice(2) || fallback;
   }
   function setPer(v, b, at) { if (v === "x") { const n = parseInt(String(prompt("عدد الأحاديث في الصفحة (١–١٠٠):", "15") || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10); if (!n) return; v = n; }
     at = document.querySelector("#hropts")?.dataset.anchor || currentReadAnchor(b, at);
@@ -500,6 +521,8 @@ const HDS = (() => {
     const RPER = perOf(), one1 = RPER === 1, mode = isnMode();
     const D = await kidx(b), it = D.items || [], np = Math.max(1, Math.ceil(it.length / RPER));
     if (!it.length) return `<p><a href="#/hadith?t=kutub">← كتب السنة</a></p><p class="note">تعذّر تحميل الكتاب.</p>`;
+    const saved = !q.at && !q.pg && !q.section ? LSG(readKey(b), "") : "";
+    if (saved && it.some(x => String(x[0]) === saved)) q.at = saved;
     let pg = Math.min(np, Math.max(1, +q.pg || 1)); if (q.at) { const k = it.findIndex(x => String(x[0]) === String(q.at)); if (k >= 0) pg = Math.floor(k / RPER) + 1; }
     const k0 = (pg - 1) * RPER, sl = it.slice(k0, k0 + RPER), MM = {};
     const LL = {}; for (const c of [...new Set(sl.map((x, j) => Math.floor((k0 + j) / 500)))]) { const [a1, a2] = await Promise.all([kmatn(b, c), klead(b, c)]); Object.assign(MM, a1); Object.assign(LL, a2); }
@@ -521,7 +544,7 @@ const HDS = (() => {
     setTimeout(() => { const el = document.querySelector(".hread.one"); if (el && !el.dataset.sw) { el.dataset.sw = 1; swipeNav(el, KEYH && KEYH[0], KEYH && KEYH[1]); } isnOpenAll(); }, 60);
     return `<p><a href="#/hadith?t=kutub">← كتب السنة</a> <b>${esc(D.t || b)}</b> <span class="mut">${toAr(it.length)} حديثًا</span>${NINE.includes(b) && sl[0] ? ` <button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(sl[0][0]))}">⬇ تنزيل الشرح</button>` : ""}</p>
       <details class="hfold" id="hropts" data-noswipe><summary>فهرس الكتاب وخيارات القراءة</summary>
-      <div><form class="sbox" data-form="noop" id="hkq"><input name="q" placeholder="ابحث في ${esc(D.t || "")}: طرف الحديث أو الصحابي أو الباب"><button class="btn p">بحث</button></form>
+      <div><p><a class="btn s" href="${u(1)}">ابدأ من أول الكتاب</a></p><form class="sbox" data-form="noop" id="hkq"><input name="q" placeholder="ابحث في ${esc(D.t || "")}: طرف الحديث أو الصحابي أو الباب"><button class="btn p">بحث</button></form>
       <div class="row hrtools">${toc.length > 1 ? `<select id="hrtoc" aria-label="فهرس الكتاب"><option value="">📑 اختر كتابًا أو بابًا…</option>${toc.map(([t, n, k], i) => `<option value="${i + 1}" data-at="${esc(n)}" data-section="${k}">${esc(t.slice(0, 70))} (${toAr(n)})</option>`).join("")}</select>` : ""}
         <form id="hrgo" data-form="noop" class="row"><input name="n" inputmode="numeric" placeholder="رقم الحديث" aria-label="انتقل إلى رقم حديث" data-novoice style="width:7.5em"><button class="btn s">انتقل</button></form>
         <form id="hrpgf" data-form="noop" class="row"><input name="p" inputmode="numeric" placeholder="الصفحة" aria-label="انتقل إلى صفحة" data-novoice style="width:5.5em"><button class="btn s">صفحة</button></form></div>${browseOpts(b, sl[0] ? sl[0][0] : "")}${firstChoice(b, sl[0] ? sl[0][0] : "")}</div></details>
@@ -661,13 +684,17 @@ const HDS = (() => {
     if (toc) toc.onchange = () => { const o = toc.selectedOptions[0]; if (o?.dataset.at) location.hash = kr({ at: o.dataset.at, section: o.dataset.section }); };
     const hg = $("#hrgo"); if (hg) hg.addEventListener("submit", e => { e.preventDefault(); const n = AN(e.target.n.value); if (n) location.hash = kr({ at: n }); });
     const hp = $("#hrpgf"); if (hp) hp.addEventListener("submit", e => { e.preventDefault(); const n = parseInt(AN(e.target.p.value)); if (n > 0) location.hash = kr({ pg: n }); });
-    if (q.at && opts) setTimeout(() => {
-      if (!opts.isConnected) return;
-      const item = document.getElementById("hr" + q.at); if (!item) return;
-      const target = /^(chapter|intro)$/.test(q.section || "") ? document.getElementById("hr" + q.section + q.at) || item : item;
-      if (target !== item) target.style.scrollMarginTop = "80px";
-      target.scrollIntoView({ block: "start" }); item.classList.add("hrhit");
-      if (target instanceof HTMLHeadingElement || target !== item) { target.tabIndex = -1; target.focus({preventScroll:true}); }
+    const reader = reading && !qq ? $(".hread") : null;
+    if (reader) setTimeout(() => {
+      if (!reader.isConnected) return;
+      const item = q.at && document.getElementById("hr" + q.at);
+      if (item) {
+        const target = /^(chapter|intro)$/.test(q.section || "") ? document.getElementById("hr" + q.section + q.at) || item : item;
+        target.style.scrollMarginTop = (readHeader() + 12) + "px";
+        target.scrollIntoView({ block: "start" }); item.classList.add("hrhit");
+        if (target instanceof HTMLHeadingElement || target !== item) { target.tabIndex = -1; target.focus({preventScroll:true}); }
+      }
+      trackReadPosition(reader, q.kb);
     }, 60);
   }
   const card = x => `<a class="hdc" href="#/hadith/x/${x.id}"><span class="hds">${esc(x.sah ? "عن " + x.sah : "")}</span><b>${esc(x.tarf)}…</b><span class="mut">${esc(x.t)}${x.h ? " • " + esc(x.h) : ""} • ${esc(BK[x.b] || x.b)}</span></a>`;
