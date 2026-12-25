@@ -90,6 +90,17 @@
     "cf|@cf/openai/gpt-oss-120b|429": 1,
     "gh|openai/gpt-4o-mini|nokey": 1
    }
+  },
+  {
+   "at": "2026-12-25",
+   "sample": 0,
+   "same": 0,
+   "diff": 0,
+   "flag": 0,
+   "fail": 0,
+   "agree_pct": 0.0,
+   "pulled": [],
+   "usage": {}
   }
  ]
 }
