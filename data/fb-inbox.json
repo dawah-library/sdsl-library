@@ -27,6 +27,15 @@
    "at": "2026-12-24T22:53:53.544Z"
   },
   {
+   "src": "fb-ehabalsharef",
+   "k": "p97030059478178",
+   "u": "https://www.facebook.com/ehab.alsharef/videos/1197030059478178/",
+   "t": 1798132238,
+   "text": "الدرس (5) تجارة لا تبور مع ربٍ شكور",
+   "video": true,
+   "at": "2026-12-25T08:48:39.067Z"
+  },
+  {
    "src": "fb-memara60",
    "k": "p58745417592651",
    "u": "https://www.facebook.com/memara60/posts/pfbid02MvZYSCNs261zexSW6TRjrSbiNXzpWyRvh559ZtSLh74aQZhLN3ffZijXumb8HzZYl",
@@ -58,6 +67,15 @@
    "t": 1798049459,
    "text": "عمرة شعبان رمضان بإذن الله 🤍",
    "at": "2026-12-23T19:00:49.615Z"
+  },
+  {
+   "src": "fb-alnourpartyofficialpage",
+   "k": "p50191143143327",
+   "u": "https://www.facebook.com/AlnourPartyOfficialPage",
+   "t": 1798046266,
+   "text": "مجهودات نواب حزب النور بملف التعليم\n\n#حزب_النور\n#هوية_ودولة_عصرية",
+   "video": true,
+   "at": "2026-12-25T08:47:55.316Z"
   },
   {
    "src": "fb-abdalrahmansoliman568",
@@ -3528,10 +3546,10 @@
    "wn": 0
   },
   "fb-alnourpartyofficialpage": {
-   "at": "2026-12-23T16:25:44.846Z",
+   "at": "2026-12-25T08:47:55.316Z",
    "n": 1,
-   "lastNew": "2026-12-23T16:25:44.846Z",
-   "lastSeen": "2026-12-23T16:25:44.846Z",
+   "lastNew": "2026-12-25T08:47:55.316Z",
+   "lastSeen": "2026-12-25T08:47:55.316Z",
    "wn": 0
   },
   "fb-drwaelsameir": {
@@ -3556,10 +3574,10 @@
    "wn": 0
   },
   "fb-ehabalsharef": {
-   "at": "2026-12-23T16:26:28.359Z",
-   "n": 0,
-   "lastNew": "2026-12-16T03:44:39.366Z",
-   "lastSeen": "2026-12-16T03:44:39.366Z",
+   "at": "2026-12-25T08:48:39.067Z",
+   "n": 1,
+   "lastNew": "2026-12-25T08:48:39.067Z",
+   "lastSeen": "2026-12-25T08:48:39.067Z",
    "wn": 0
   },
   "fb-ragababomo3awya": {
@@ -3575,7 +3593,7 @@
    "wn": 0
   },
   "fb-mdarjup": {
-   "at": "2026-12-23T16:26:11.151Z",
+   "at": "2026-12-25T08:48:21.695Z",
    "n": 0,
    "lastNew": "2026-12-21T08:51:37.381Z",
    "lastSeen": "2026-12-21T08:51:37.381Z",
@@ -3649,21 +3667,21 @@
    "wn": 1
   },
   "fb-ahmdalshryf927085": {
-   "at": "2026-12-23T16:26:45.385Z",
+   "at": "2026-12-25T08:49:05.209Z",
    "n": 1,
    "lastNew": "2026-12-23T16:26:45.385Z",
-   "lastSeen": "2026-12-23T16:26:45.385Z",
+   "lastSeen": "2026-12-25T08:49:05.209Z",
    "wn": 0
   },
   "fb-sdmnswr373216": {
-   "at": "2026-12-23T16:27:11.665Z",
+   "at": "2026-12-25T08:49:22.459Z",
    "n": 1,
    "wn": 0,
    "lastNew": "2026-12-23T16:27:11.665Z",
-   "lastSeen": "2026-12-23T16:27:11.665Z"
+   "lastSeen": "2026-12-25T08:49:22.459Z"
   },
   "fb-ahmedgameel754": {
-   "at": "2026-12-23T16:27:38.198Z",
+   "at": "2026-12-25T08:49:39.505Z",
    "n": 0,
    "wn": 0
   },
@@ -3848,7 +3866,6 @@
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
   "fb-alshykhmstfydyab",
-  "fb-ehabalsharef",
   "fb-engahmedtaherme",
   "fb-abwhatmlabdaltwab",
   "fb-drelsayedabdelhady7",
@@ -3866,6 +3883,6 @@
   "fb-msoaslm",
   "fb-daslamsbry"
  ],
- "lastRun": "2026-12-25T02:26:37.613Z",
- "lastAdded": 3
+ "lastRun": "2026-12-25T08:49:42.581Z",
+ "lastAdded": 2
 }
