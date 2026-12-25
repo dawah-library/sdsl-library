@@ -474,8 +474,19 @@ const HDS = (() => {
     <label>الإسناد: <select id="hdisn">${[["fold", "مطوي فوق المتن"], ["show", "ظاهر فوق المتن"], ["tools", "في أدوات الحديث فقط"]].map(([v, l]) => `<option value="${v}"${isnMode() === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>${txtBtn()}</div>`;
   function firstChoice(b, first) { if (LSG("hd_per", 0)) return "";
     return `<section class="hdchoose card" data-noswipe><b>كيف تحب أن تتصفح الكتاب؟</b><p class="mut">يمكنك تغيير ذلك في أي وقت من «طريقة التصفح».</p><div class="row"><button class="btn p" data-act="hdper" data-v="1" data-kb="${b}" data-at="${esc(String(first))}">📄 حديث واحد في الصفحة</button><button class="btn" data-act="hdper" data-v="10" data-kb="${b}" data-at="${esc(String(first))}">📚 عشرة أحاديث</button><button class="btn" data-act="hdper" data-v="20" data-kb="${b}" data-at="${esc(String(first))}">📚 عشرون حديثًا</button><button class="btn s" data-act="hdper" data-v="x" data-kb="${b}" data-at="${esc(String(first))}">عدد آخر…</button></div></section>`; }
+  function currentReadAnchor(b, fallback, preferRoute = true) {
+    const reader = document.querySelector(".hread[data-kb='" + CSS.escape(b) + "']");
+    if (!reader) return fallback;
+    const q = parse().q, read = [...reader.querySelectorAll(".hrh")];
+    return preferRoute && q.at && read.some(el => el.id === "hr" + q.at) ? q.at
+      : read.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 180 && r.top < innerHeight - 40; })?.id.slice(2) || fallback;
+  }
   function setPer(v, b, at) { if (v === "x") { const n = parseInt(String(prompt("عدد الأحاديث في الصفحة (١–١٠٠):", "15") || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10); if (!n) return; v = n; }
-    LSS("hd_per", Math.max(1, Math.min(100, +v))); location.hash = "#/hadith?" + new URLSearchParams({ t: "kutub", kb: b, at }).toString(); }
+    at = document.querySelector("#hropts")?.dataset.anchor || currentReadAnchor(b, at);
+    LSS("hd_per", Math.max(1, Math.min(100, +v)));
+    const here = parse();
+    if (here.p[0] === "hadith" && here.q.t === "kutub" && here.q.kb === b && here.q.at === String(at) && !here.q.section && typeof route === "function") return route();
+    location.hash = "#/hadith?" + new URLSearchParams({ t: "kutub", kb: b, at }).toString(); }
   document.addEventListener("change", e => { const t = e.target; if (t.id === "hdper") setPer(t.value, t.dataset.kb, t.dataset.at); else if (t.id === "hdisn") { LSS("hd_isn", t.value); if (typeof route === "function") route(); } });
   // السحب بين الأحاديث في وضع «حديث واحد» ولوحة المفاتيح (السهم الأيسر: التالي، الأيمن: السابق)
   function swipeNav(el, prevH, nextH) { if (!el) return; let t0 = null;
@@ -493,9 +504,13 @@ const HDS = (() => {
     const k0 = (pg - 1) * RPER, sl = it.slice(k0, k0 + RPER), MM = {};
     const LL = {}; for (const c of [...new Set(sl.map((x, j) => Math.floor((k0 + j) / 500)))]) { const [a1, a2] = await Promise.all([kmatn(b, c), klead(b, c)]); Object.assign(MM, a1); Object.assign(LL, a2); }
     const u = p => "#/hadith?" + new URLSearchParams({ t: "kutub", kb: b, pg: p }).toString();
-    const toc = []; it.forEach((x, i) => { if(b==="bukhari"&&String(x[0])==="9")toc.push(["أمور الإيمان: شرح الترجمة",Math.floor(i/RPER)+1,x[0]]); if (x[3] && (!toc.length || toc[toc.length - 1][0] !== x[3])) toc.push([x[3], Math.floor(i / RPER) + 1, x[0]]); });
+    const toc = []; let prevChapter = "";
+    it.forEach((x, i) => {
+      if (x[3] && x[3] !== prevChapter) { toc.push([x[3], String(x[0]), "chapter"]); prevChapter = x[3]; }
+      if (b === "bukhari" && String(x[0]) === "9") toc.push(["أمور الإيمان: شرح الترجمة", "9", "intro"]);
+    });
     let lk = null, lb = null;  // أول كل صفحة: كتابها وبابها
-    const rows = sl.map(x => { let h = ""; if (x[3] && x[3] !== lk) { h += `<h3 class="hrk">${esc(x[3])}</h3>`; lb = null; } if (x[4] && x[4] !== lb) {h += `<h4 class="hrb">${esc(x[4])}</h4>`;if(b==="bukhari"&&String(x[0])==="9")h+=hbxChapter();else if(b==="bukhari"&&k0>2&&x[4]===it[k0-1]?.[4]&&x===sl[0]){const p0=String(x[4]).includes("بدء الوحي")?12:String(x[4]).includes("أمور الإيمان")?24:0;if(p0)h+=`<p class="mut"><a href="#/book/bukhari/${p0}">إلى رأس الباب في طبعة البغا</a></p>`}}; lk = x[3]; lb = x[4];
+    const rows = sl.map(x => { let h = ""; if (x[3] && x[3] !== lk) { h += `<h3 class="hrk" id="hrchapter${esc(String(x[0]))}">${esc(x[3])}</h3>`; lb = null; } if (x[4] && x[4] !== lb) {h += `<h4 class="hrb">${esc(x[4])}</h4>`;if(b==="bukhari"&&String(x[0])==="9")h+=`<div id="hrintro9">${hbxChapter()}</div>`;else if(b==="bukhari"&&k0>2&&x[4]===it[k0-1]?.[4]&&x===sl[0]){const p0=String(x[4]).includes("بدء الوحي")?12:String(x[4]).includes("أمور الإيمان")?24:0;if(p0)h+=`<p class="mut"><a href="#/book/bukhari/${p0}">إلى رأس الباب في طبعة البغا</a></p>`}}; lk = x[3]; lb = x[4];
       const m = MM[String(x[0])] || x[6], cite = (x[5] ? "عن " + x[5] + ": " : "") + "«" + m + "» — " + D.t + " (" + x[0] + ")";
       const sp = splitMatn(m), isn = mode === "tools" ? "" : isnBox(x[1], x[2], sp.matn, mode, sp.isnad);
       return h + `<article class="hrh${one1 ? " hrone" : ""}" id="hr${esc(String(x[0]))}"><a class="hrn" href="#/hadith/k/${b}/${x[0]}" title="خدمات الحديث">${toAr(x[0])}</a>${isn}${LL[String(x[0])] ? "" : x[5] ? `<p class="hds">${sym("عن " + esc(x[5]), x[5])}</p>` : ""}<p class="hdm">${LL[String(x[0])] ? withLead(LL[String(x[0])], sp.matn, x[5]) : sym(esc(clean(sp.matn)))}</p>
@@ -505,12 +520,13 @@ const HDS = (() => {
     KEYH = one1 ? [pg > 1 ? u(pg - 1) : null, pg < np ? u(pg + 1) : null] : null;
     setTimeout(() => { const el = document.querySelector(".hread.one"); if (el && !el.dataset.sw) { el.dataset.sw = 1; swipeNav(el, KEYH && KEYH[0], KEYH && KEYH[1]); } isnOpenAll(); }, 60);
     return `<p><a href="#/hadith?t=kutub">← كتب السنة</a> <b>${esc(D.t || b)}</b> <span class="mut">${toAr(it.length)} حديثًا</span>${NINE.includes(b) && sl[0] ? ` <button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(sl[0][0]))}">⬇ تنزيل الشرح</button>` : ""}</p>
-      ${firstChoice(b, sl[0] ? sl[0][0] : "")}
-      ${one1 ? "" : nav(1)}<div class="hread${one1 ? " one" : ""}" data-kb="${b}"${one1 ? ' data-noswipe' : ""}>${rows}</div>${nav(0)}
-      <div class="hrbelow"><form class="sbox" data-form="noop" id="hkq"><input name="q" placeholder="ابحث في ${esc(D.t || "")}: طرف الحديث أو الصحابي أو الباب"><button class="btn p">بحث</button></form>
-      <div class="row hrtools">${toc.length > 1 ? `<select id="hrtoc" aria-label="فهرس الكتاب"><option value="">📑 فهرس الكتاب…</option>${toc.map(([t, p, n]) => `<option value="${p}"${p === pg ? " selected" : ""}>${esc(t.slice(0, 70))} (${toAr(n)})</option>`).join("")}</select>` : ""}
+      <details class="hfold" id="hropts" data-noswipe><summary>فهرس الكتاب وخيارات القراءة</summary>
+      <div><form class="sbox" data-form="noop" id="hkq"><input name="q" placeholder="ابحث في ${esc(D.t || "")}: طرف الحديث أو الصحابي أو الباب"><button class="btn p">بحث</button></form>
+      <div class="row hrtools">${toc.length > 1 ? `<select id="hrtoc" aria-label="فهرس الكتاب"><option value="">📑 اختر كتابًا أو بابًا…</option>${toc.map(([t, n, k], i) => `<option value="${i + 1}" data-at="${esc(n)}" data-section="${k}">${esc(t.slice(0, 70))} (${toAr(n)})</option>`).join("")}</select>` : ""}
         <form id="hrgo" data-form="noop" class="row"><input name="n" inputmode="numeric" placeholder="رقم الحديث" aria-label="انتقل إلى رقم حديث" data-novoice style="width:7.5em"><button class="btn s">انتقل</button></form>
-        <form id="hrpgf" data-form="noop" class="row"><input name="p" inputmode="numeric" placeholder="الصفحة" aria-label="انتقل إلى صفحة" data-novoice style="width:5.5em"><button class="btn s">صفحة</button></form></div>${browseOpts(b, sl[0] ? sl[0][0] : "")}</div>`;
+        <form id="hrpgf" data-form="noop" class="row"><input name="p" inputmode="numeric" placeholder="الصفحة" aria-label="انتقل إلى صفحة" data-novoice style="width:5.5em"><button class="btn s">صفحة</button></form></div>${browseOpts(b, sl[0] ? sl[0][0] : "")}${firstChoice(b, sl[0] ? sl[0][0] : "")}</div></details>
+      ${one1 ? "" : nav(1)}<div class="hread${one1 ? " one" : ""}" data-kb="${b}"${one1 ? ' data-noswipe' : ""}>${rows}</div>${nav(0)}
+      <button class="btn s" data-act="hropts" aria-controls="hropts">فهرس الكتاب وخيارات القراءة ↑</button>`;
   }
   // شرح الحديث من «الموسوعة الحديثية» في الدرر السنية (عبر api/translate?dsharh=)
   const DSC = {};
@@ -640,10 +656,19 @@ const HDS = (() => {
     const ff = $("#hdfl"); if (ff) ff.addEventListener("submit", e => { e.preventDefault(); const p = { t: "filter", go: 1 }; new FormData(ff).forEach((v, k) => { if (k !== "fmc" && k !== "fm" && String(v).trim()) p[k] = String(v).trim(); }); const mc = [...ff.querySelectorAll("[name=fmc]:checked")].map(x => x.value); if (mc.length) { p.fm = mc.join(","); try { localStorage.setItem("sdsl:mhd", JSON.stringify(mc)) } catch (e) { } } location.hash = "#/hadith?" + new URLSearchParams(p).toString(); });
     const hk = $("#hkq"); if (hk) hk.addEventListener("submit", e => { e.preventDefault(); location.hash = "#/hadith?" + new URLSearchParams({ t: "kutub", kb: q.kb, q: e.target.q.value.trim() }).toString(); });
     const AN = v => String(v || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim(), kr = n => "#/hadith?" + new URLSearchParams(Object.assign({ t: "kutub", kb: q.kb }, n)).toString();
-    const toc = $("#hrtoc"); if (toc) toc.onchange = () => toc.value && (location.hash = kr({ pg: toc.value }));
+    const opts = $("#hropts"), toc = $("#hrtoc");
+    if (opts) opts.querySelector("summary").addEventListener("click", () => { if (!opts.open) opts.dataset.anchor = currentReadAnchor(q.kb, ""); });
+    if (toc) toc.onchange = () => { const o = toc.selectedOptions[0]; if (o?.dataset.at) location.hash = kr({ at: o.dataset.at, section: o.dataset.section }); };
     const hg = $("#hrgo"); if (hg) hg.addEventListener("submit", e => { e.preventDefault(); const n = AN(e.target.n.value); if (n) location.hash = kr({ at: n }); });
     const hp = $("#hrpgf"); if (hp) hp.addEventListener("submit", e => { e.preventDefault(); const n = parseInt(AN(e.target.p.value)); if (n > 0) location.hash = kr({ pg: n }); });
-    if (q.at) setTimeout(() => { const el = document.getElementById("hr" + q.at); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("hrhit"); } }, 60);
+    if (q.at && opts) setTimeout(() => {
+      if (!opts.isConnected) return;
+      const item = document.getElementById("hr" + q.at); if (!item) return;
+      const target = /^(chapter|intro)$/.test(q.section || "") ? document.getElementById("hr" + q.section + q.at) || item : item;
+      if (target !== item) target.style.scrollMarginTop = "80px";
+      target.scrollIntoView({ block: "start" }); item.classList.add("hrhit");
+      if (target instanceof HTMLHeadingElement || target !== item) { target.tabIndex = -1; target.focus({preventScroll:true}); }
+    }, 60);
   }
   const card = x => `<a class="hdc" href="#/hadith/x/${x.id}"><span class="hds">${esc(x.sah ? "عن " + x.sah : "")}</span><b>${esc(x.tarf)}…</b><span class="mut">${esc(x.t)}${x.h ? " • " + esc(x.h) : ""} • ${esc(BK[x.b] || x.b)}</span></a>`;
   async function one(id) {
@@ -695,6 +720,11 @@ const HDS = (() => {
     } catch (e) { el.innerHTML = `<p class="mut">تعذّر الوصول إلى الموسوعة الحديثية الآن. <a href="https://dorar.net/hadith/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">ابحث في الدرر السنية ↗</a></p>`; } }
   document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act;
     if (a === "hddorar") dorar(el.dataset.q);
+    else if (a === "hropts") { const opts = $("#hropts"); if (opts) {
+      const b = $(".hread")?.dataset.kb; const last = [...document.querySelectorAll(".hread .hrh")].pop();
+      opts.dataset.anchor = b ? currentReadAnchor(b, last?.id.slice(2) || "", false) : "";
+      opts.open = true; const summary = opts.querySelector("summary"); summary.scrollIntoView({block:"center"}); summary.focus({preventScroll:true});
+    } }
     else if (a === "hdper") setPer(el.dataset.v, el.dataset.kb, el.dataset.at);
     else if (a === "shexp") sharhExport(el.dataset.b, el.dataset.n);
     else if (a === "shedit") sharhEdit(el.dataset.b, el.dataset.n);

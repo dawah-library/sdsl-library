@@ -1,4 +1,4 @@
-const V="sdsl-v847",SHELL=["./", "index.html", "style.css", "fonts/amiri-quran-arabic.woff2", "ds.css", "nightfab.js", "goto.js", "manifest.webmanifest", "config.js", "hijri.js", "early.js", "secteams.js", "i18n.js", "armorph.js", "search.js", "related.js", "icons.js", "mods.js", "fmt.js", "secdef.js", "takhrij.js", "app.js", "side.js", "vendor/supabase.js", "assets/fonts/fonts.css", "assets/logo.jpg", "assets/cal.jpg", "assets/logo-sdsl.png","assets/wordmark.svg","assets/wordmark-bold.svg", "assets/logo-sdsl-128.png", "assets/favicon-64.png"],CORE=["data/i18n-en.json", "wsx.js", "prt.js", "studykit.js", "claims.js", "talahome.js", "talahifz.js", "assets/talahadith.js", "askx.js", "social.js", "community.js", "audio.js", "words.js", "qa.js", "igcards.js", "tashjir.js", "export.js", "docx.js", "hifz.js", "dm.js", "paths.js", "dawah.js", "manage.js", "eds.js", "team.js", "alam.js", "ithra.js", "support.js", "releases.js", "majalla.js", "majpress/core.js", "majpress/art.js", "study.js", "cmpai.js", "reviews.js", "praise.js", "sharh.js", "eleven.js", "outreach.js", "khutab.js", "story.js", "mawsua.js", "majpress/taleaenc.js", "misbar.js", "kurrasa.js", "mutun.js", "learn.js", "tala.js", "stats.js", "groups.js", "standards.js", "guide.js", "mushaf.js", "hadith.js", "rijal.js", "athar.js", "portal.js", "saff.js", "saffp.js", "brain.js", "naql.js", "tamarin.js", "arabic.js", "fbin.js", "dev.js", "proof.js", "talaplay.js", "talaqasas.js", "talavid.js", "talamag.js", "qfix.js", "data/tala-qasas.json", "data/tala-riddles.json", "voice.js", "video.js", "videos.js", "motionkit.js", "vstudio.js", "about.js", "tr.js", "data/tr-config.json", "experts.js", "fihris.js", "madarasa.js"];
+const V="sdsl-v849",SHELL=["./", "index.html", "style.css", "fonts/amiri-quran-arabic.woff2", "ds.css", "nightfab.js", "goto.js", "manifest.webmanifest", "config.js", "hijri.js", "early.js", "secteams.js", "i18n.js", "armorph.js", "search.js", "related.js", "icons.js", "mods.js", "fmt.js", "secdef.js", "takhrij.js", "app.js", "side.js", "vendor/supabase.js", "assets/fonts/fonts.css", "assets/logo.jpg", "assets/cal.jpg", "assets/logo-sdsl.png","assets/wordmark.svg","assets/wordmark-bold.svg", "assets/logo-sdsl-128.png", "assets/favicon-64.png"],CORE=["data/i18n-en.json", "wsx.js", "prt.js", "studykit.js", "claims.js", "talahome.js", "talahifz.js", "assets/talahadith.js", "askx.js", "social.js", "community.js", "audio.js", "words.js", "qa.js", "igcards.js", "tashjir.js", "export.js", "docx.js", "hifz.js", "dm.js", "paths.js", "dawah.js", "manage.js", "eds.js", "team.js", "alam.js", "ithra.js", "support.js", "releases.js", "majalla.js", "majpress/core.js", "majpress/art.js", "study.js", "cmpai.js", "reviews.js", "praise.js", "sharh.js", "eleven.js", "outreach.js", "khutab.js", "story.js", "mawsua.js", "majpress/taleaenc.js", "misbar.js", "kurrasa.js", "mutun.js", "learn.js", "tala.js", "stats.js", "groups.js", "standards.js", "guide.js", "mushaf.js", "hadith.js", "rijal.js", "athar.js", "portal.js", "saff.js", "saffp.js", "brain.js", "naql.js", "tamarin.js", "arabic.js", "fbin.js", "dev.js", "proof.js", "talaplay.js", "talaqasas.js", "talavid.js", "talamag.js", "qfix.js", "data/tala-qasas.json", "data/tala-riddles.json", "voice.js", "video.js", "videos.js", "motionkit.js", "vstudio.js", "about.js", "tr.js", "data/tr-config.json", "experts.js", "fihris.js", "madarasa.js"];
 // الأداء (١ ديسمبر ٢٠٢٦): التثبيت يحمّل قشرة الواجهة SHELL فقط؛ CORE يُخزَّن كسولًا عند أول طلب (كان يُحمَّل كاملًا بلا كاش عند كل رفع إصدار فيزاحم فتح الصفحات). والتنقل يعرض المحفوظ فورًا مع التجديد في الخلفية.
 // الأداء (٢٨ نوفمبر ٢٠٢٦): V يرتبط بقشرة الواجهة SHELL وحدها (الصفحة والأنماط وapp.js والوحدات المحمَّلة في index.html)؛ بقية الوحدات (CORE) تُخدَّم من الجهاز وتتجدد في الخلفية (stale-while-revalidate)، فلا يُرفع V ولا يُعاد تحميل عشرات الملفات مع كل تعديل.
 // خفض طلبات Vercel (حصة المليون طلب في الباقة المجانية):
@@ -19,6 +19,30 @@ self.addEventListener("install",e=>{// سبب ERR_FAILED المؤكد (١ ديس
 const got=(c,u)=>fetch(u==="index.html"?"./":u,{cache:"no-cache"}).then(async x=>{if(x.ok)return c.put(u,await CLEAN(x));if(MUST.includes(u))throw new Error("shell "+u)}).catch(er=>{if(MUST.includes(u))throw er});
  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>got(c,u)))));self.skipWaiting()});
 self.addEventListener("activate",e=>e.waitUntil(caches.open(V).then(c=>c.match("index.html")).then(ok=>ok?caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==DATA).map(x=>caches.delete(x)))):0).then(()=>clients.claim())));
+// عند تغير نسخة الفهرس، أبقِ آخر فهرس صالح متاحًا حتى تنجح الشبكة.
+const catalogPath="/data/catalog.json";
+async function validCatalogResponse(r){try{if(!r||!r.ok||!r.headers.get("content-type")?.includes("json"))return false;
+ const c=await r.clone().json();return !!(c&&Array.isArray(c.authors)&&c.authors.length&&Array.isArray(c.topics)&&Array.isArray(c.books))}catch(e){return false}}
+async function priorCatalog(c,r,u){
+ const keys=(await c.keys()).filter(k=>{const u=new URL(k.url);return u.origin===location.origin&&u.pathname===catalogPath});
+ const hits=(await Promise.all(keys.map(k=>c.match(k)))).filter(Boolean).sort((a,b)=>(+b.headers.get("x-sw-at")||0)-(+a.headers.get("x-sw-at")||0));
+ for(const m of hits)if(await validCatalogResponse(m)){const j=await m.json(),h=new Headers(m.headers);
+  h.set("x-sdsl-catalog-stale","1");for(const k of ["content-length","content-encoding","etag"])h.delete(k);
+  j.__sdslCatalogStale={version:u.searchParams.get("v")||""};return new Response(JSON.stringify(j),{status:200,headers:h})}
+ return r;
+}
+async function catalogFetch(r,u){const c=await caches.open(DATA),fresh=u.searchParams.has("fresh"),refreshPosts=u.searchParams.get("fresh")==="posts";
+ const pinned=u.searchParams.has("v"),m=!fresh&&await c.match(r);
+ if(m&&!m.headers.has("x-sdsl-catalog-stale")&&(pinned||Date.now()-(+m.headers.get("x-sw-at")||0)<TTL_DEF)&&await validCatalogResponse(m))return m;
+ let x;try{x=await fetch(r,{cache:"no-store"})}catch(e){x=new Response("",{status:503})}
+ if(await validCatalogResponse(x)){
+  const s=await stamp(x);try{const key=new URL(u);if(refreshPosts)key.searchParams.delete("fresh");await c.put(key.href,s.clone());
+    const keys=await c.keys();await Promise.all(keys.filter(k=>new URL(k.url).pathname===catalogPath&&k.url!==key.href).map(k=>c.delete(k)))}catch(e){}
+  return s;
+ }
+ if(fresh&&!refreshPosts)return x; // لا تخفِ فشل تحديث صريح من الإدارة.
+ return priorCatalog(c,x.ok?new Response("",{status:503}):x,u);
+}
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
  if(u.origin===location.origin){const p=u.pathname;
   if(p.startsWith("/api/")||p==="/sw.js")return;
@@ -36,11 +60,12 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
     if(m){if(!sh)net().catch(()=>{});return m}return net().catch(()=>caches.match(r,{ignoreSearch:true}).then(o=>o||new Response("",{status:504})))})));return}
   const isData=p.startsWith("/data/")||p.startsWith("/vols/");
   if(!isData||r.headers.has("range"))return;/* طلبات النطاق (صفحة من كتاب، أو قائمة مواضع من فهرس البحث الكامل) تذهب إلى الشبكة مباشرة: الجزئي لا يُخزَّن ولا يُطابَق بالملف كله */
+  if(p===catalogPath){e.respondWith(catalogFetch(r,u));return}
   const pinned=u.searchParams.has("v")&&!u.searchParams.has("fresh");
   e.respondWith(caches.open(DATA).then(async c=>{
    const fresh=u.searchParams.has("fresh"),m=fresh?null:await c.match(r);
-   if(m){const at=+m.headers.get("x-sw-at")||0;if(pinned||Date.now()-at<(TTL[p]||TTL_DEF))return m}
-   try{const x=await fetch(r,r.cache==="no-cache"&&!m?{cache:"default"}:undefined);if(x.ok){const s=await stamp(x);c.put(r,s.clone());if(p==="/data/catalog.json")c.keys().then(ks=>ks.forEach(k=>{if(new URL(k.url).pathname===p&&k.url!==r.url)c.delete(k)}));return s}return m||x}
+   if(m){const at=+m.headers.get("x-sw-at")||0;if(pinned||Date.now()-at<(TTL[p]??TTL_DEF))return m}
+   try{const x=await fetch(r,r.cache==="no-cache"&&!m?{cache:"default"}:undefined);if(x.ok){const s=await stamp(x);c.put(r,s.clone());return s}return m||x}
    catch(err){if(m)return m;throw err}}));return}
  // أقسام الحديث من المستودع: الشبكة أولًا مع الرجوع إلى المحفوظ دون اتصال (للحفظ دون إنترنت)
  if(u.hostname==="raw.githubusercontent.com"&&u.pathname.includes("/data/hadith/")){e.respondWith(caches.open(DATA).then(c=>fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>c.match(r).then(m=>m||Promise.reject(new Error("offline"))))));return}

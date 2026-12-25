@@ -136,7 +136,7 @@ const MUS = (() => {
     .catch(e => { QERR.push(f + ": " + (e && (e.message || e.name) || e)); return n > 0 ? new Promise(r => setTimeout(r, 700)).then(() => qload(f, n - 1)) : qcss(f); });
   const qfont = f => FONTS[f] || (FONTS[f] = qload(f, 2).then(ok => { if (!ok) delete FONTS[f]; return ok; }));
   const qmode = () => { try { return localStorage.getItem("mus_mode2") || "qcf"; } catch (e) { return "qcf"; } };  // mus_mode2: يبدأ الجميع بخط المصحف
-  function fit() { const box = $(".qpage"); if (!box) return; const W = box.clientWidth - 4, lines = [...box.querySelectorAll(".ql:not(.qc)")]; if (!lines.length) return;
+  function fit() { const box = $(".qpage"); if (!box) return; const W = box.clientWidth - 4, lines = [...box.querySelectorAll(".ql:not(.qc)")]; if (!lines.length) { const z = document.body.classList.contains("mfull") ? +localStorage.getItem("mus_zoom") || 1 : 1; box.style.fontSize = `${20 * z}px`; return; }
     box.style.fontSize = "20px"; let mx = 0; lines.forEach(l => { let w = 0; for (const c of l.children) w += c.getBoundingClientRect().width; mx = Math.max(mx, w); });
     const fs = Math.min(46, Math.max(11, 20 * W * 0.97 / Math.max(1, mx))); box.style.fontSize = fs.toFixed(2) + "px"; }
   async function qcfPage(n) {
@@ -171,6 +171,14 @@ const MUS = (() => {
       const body = k === "siraj" ? (Array.isArray(v) && v.length ? `<dl class="qgr ptg">${v.map(([w, m]) => `<dt>﴿${esc(w)}﴾</dt><dd>${esc(m)}</dd>`).join("")}</dl>` : `<p class="mut ptn">لا غريب في هذه الآية في «السراج».</p>`)
         : !last ? "" : gr.t ? `${grpLbl(gr, s)}<div class="ptt${big ? " tfbig" : ""}">${tfHtml(gr.t)}</div>` : `<p class="mut ptn">غير متاح لهذه الآية بعد.</p>`;
       return `${a === 1 ? `<div class="msban"><span>${esc(Q.suras[s - 1].name)}</span></div>${intro}` : ""}<div class="pti${last ? "" : " ptc"}"><div class="ptr">${esc(nmP(s))}: ${AR(a)}</div>${ay}${body}</div>`; }).join(""); }
+  const ptfOptions = () => PTF.map(([k, t]) => `<option value="${k}"${k === ptk() ? " selected" : ""}>${k ? t : "دون تفسير"}</option>`).join("");
+  let ptfDock = false;
+  function ptfDockUi() {
+    const panel = $("#mfpanel"), btn = $(".mfbar [data-act=musptfdock]");
+    const on = ptfDock && document.body.classList.contains("mfull") && !!panel;
+    document.body.classList.toggle("mfull-ptf", on);
+    if (btn) btn.setAttribute("aria-expanded", String(on));
+  }
   async function ptfShow(n) { const box = $("#mptfb"), k = ptk(), q4 = !!$(".qpage"); if (!box) return; document.querySelector(".mpin") && document.querySelector(".mpin").classList.toggle("on", !!k);
     if (!k) { box.innerHTML = ""; return; } box.innerHTML = '<p class="mut">…</p>'; const h = await ptfHtml(n, k, q4); if (curPage() === n && ptk() === k) box.innerHTML = h; }
   async function mpage(n) {
@@ -181,22 +189,24 @@ const MUS = (() => {
     L.forEach(([s, a]) => { if (a === 1) body += `<div class="msban"><span>${esc(Q.suras[s - 1].name)}</span></div>${s !== 1 && s !== 9 ? `<p class="mbasm">${BASMT}</p>` : ""}`;
       const sj = META[s][a - 1][3]; body += `<span class="may" id="ay${s}_${a}">${words(ayah(s, a), s, a)} <button class="mno" data-act="musay" data-s="${s}" data-a="${a}" aria-label="الآية ${a}">${AR(a)}</button>${sj ? '<span class="msj" title="موضع سجدة">۩</span>' : ""}</span> `; });
     const Q4 = qmode() === "qcf" ? await qcfPage(n) : null;
-    view(`<div class="mnav"><a class="btn s" href="#/mushaf">☰ الفهرس</a><button class="btn s" data-act="musmode">${Q4 ? "Aa نص عادي" : "📖 خط المصحف"}</button><a class="btn s" href="#/mushaf/${suras[0]}">${esc(nm(suras[0]))} (سورة كاملة)</a><button class="btn s p" id="mplay" data-act="musplay" data-n="${n}">▶ تلاوة</button><button class="btn s" data-act="musfull" title="ملء الشاشة لقراءة صفحات المصحف">⛶ تكبير</button><select id="mptf" aria-label="التفسير مع الصفحة" title="تفسير الصفحة أو غريب كلماتها">${PTF.map(([k, t]) => `<option value="${k}"${k === ptk() ? " selected" : ""}>${k ? "📚 " + t : "📚 تفسير الصفحة: لا"}</option>`).join("")}</select><select id="mrec" aria-label="القارئ">${RECS.map(([k, t]) => `<option value="${k}"${k === rec() ? " selected" : ""}>${t}</option>`).join("")}</select><form id="mpj" data-form="noop" class="row" style="gap:4px"><input name="p" type="number" min="1" max="604" value="${n}" style="width:6em" aria-label="رقم الصفحة"><button class="btn s">انتقل</button></form></div>${playerHtml()}
-    <div class="mfbar"><button data-act="musfull" aria-label="خروج من ملء الشاشة">✕</button><button data-act="muszoom" data-d="-1" aria-label="تصغير">－</button><button data-act="muszoom" data-d="1" aria-label="تكبير">＋</button>${n > 1 ? `<a href="#/mushaf/p/${n - 1}" aria-label="الصفحة السابقة">›</a>` : ""}<span>${AR(n)}</span>${n < 604 ? `<a href="#/mushaf/p/${n + 1}" aria-label="الصفحة التالية">‹</a>` : ""}<button data-act="musplay" data-n="${n}" aria-label="تلاوة">▶</button><button data-act="musxmenu" aria-label="تفسير الصفحة وأدوات المصحف">📚</button></div>
+    view(`<div class="mnav"><a class="btn s" href="#/mushaf">☰ الفهرس</a><button class="btn s" data-act="musmode">${Q4 ? "Aa نص عادي" : "📖 خط المصحف"}</button><a class="btn s" href="#/mushaf/${suras[0]}">${esc(nm(suras[0]))} (سورة كاملة)</a><button class="btn s p" id="mplay" data-act="musplay" data-n="${n}">▶ تلاوة</button><button class="btn s" data-act="musfull" title="ملء الشاشة لقراءة صفحات المصحف">⛶ تكبير</button><select id="mptf" aria-label="التفسير مع الصفحة" title="تفسير الصفحة أو غريب كلماتها">${ptfOptions()}</select><select id="mrec" aria-label="القارئ">${RECS.map(([k, t]) => `<option value="${k}"${k === rec() ? " selected" : ""}>${t}</option>`).join("")}</select><form id="mpj" data-form="noop" class="row" style="gap:4px"><input name="p" type="number" min="1" max="604" value="${n}" style="width:6em" aria-label="رقم الصفحة"><button class="btn s">انتقل</button></form></div>${playerHtml()}
+    <div class="mfbar"><button data-act="musfull" aria-label="خروج من ملء الشاشة">✕</button><button data-act="muszoom" data-d="-1" aria-label="تصغير">－</button><button data-act="muszoom" data-d="1" aria-label="تكبير">＋</button>${n > 1 ? `<a href="#/mushaf/p/${n - 1}" aria-label="الصفحة السابقة">›</a>` : ""}<span>${AR(n)}</span>${n < 604 ? `<a href="#/mushaf/p/${n + 1}" aria-label="الصفحة التالية">‹</a>` : ""}<button data-act="musplay" data-n="${n}" aria-label="تلاوة">▶</button><button data-act="musptfdock" aria-label="تفسير الصفحة" aria-expanded="false" aria-controls="mfpanel" title="تفسير الصفحة">📚</button><button data-act="musxmenu" aria-label="أدوات المصحف" title="أدوات المصحف">▦</button></div>
     <div class="mpwrap"><div class="mpin${ptk() ? " on" : ""}"><div class="mpage mp"><div class="mph"><span>${suras.map(s => esc(nm(s))).join(" • ")}</span><span>الجزء ${AR(m0[1])} • الحزب ${AR(Math.ceil(m0[2] / 4))}</span></div>
     ${!Q4 && qmode() === "qcf" ? `<p class="note mqerr">تعذّر تحميل خط المصحف على هذا الجهاز الآن، فعُرض النص العثماني. <button class="btn s p" data-act="musretry">إعادة المحاولة</button>${QERR.length ? `<small class="mut" dir="ltr">${esc(QERR.slice(-2).join(" | ").slice(0, 160))}</small>` : ""}</p>` : ""}
-    ${Q4 || `<div class="qtext">${body}</div>`}<div class="mpf"><span>${AR(n)}</span></div></div><aside id="mptfb" class="mptf" aria-live="polite"></aside></div></div>
+    ${Q4 || `<div class="qtext">${body}</div>`}<div class="mpf"><span>${AR(n)}</span></div></div><section id="mfpanel" class="mfpanel" aria-label="تفسير الصفحة">
+      <div class="mfpanel-head"><label for="mfptf">تفسير الصفحة</label><select id="mfptf">${ptfOptions()}</select><button class="btn s" data-act="musptfdock" aria-label="إغلاق لوحة التفسير">✕</button></div>
+      <p class="mfpanel-empty mut">اختر تفسيرًا أو غريب الكلمات من القائمة.</p><aside id="mptfb" class="mptf" aria-live="polite"></aside></section></div></div>
     <div class="mnav mnb">${n > 1 ? `<a class="btn" href="#/mushaf/p/${n - 1}" rel="prev">الصفحة ${AR(n - 1)} ›</a>` : "<span></span>"}${n < 604 ? `<a class="btn" href="#/mushaf/p/${n + 1}" rel="next">‹ الصفحة ${AR(n + 1)}</a>` : "<span></span>"}</div>`);  /* كاتجاه المصحف: السابقة يمينًا والتالية يسارًا */
     $("#mpj").addEventListener("submit", e => { e.preventDefault(); location.hash = "#/mushaf/p/" + e.target.p.value; });
     if (Q4) { fit(); window.onresize = fit; }
-    $("#mptf").onchange = e => { try { localStorage.setItem("mus_ptf", e.target.value); } catch (x) { } ptfShow(n).then(fit); };
+    $("#mptf").onchange = $("#mfptf").onchange = e => setPtf(e.target.value, false);
     ptfShow(n).then(() => Q4 && fit());
     $("#mrec").onchange = e => { try { localStorage.setItem("mus_rec", e.target.value); } catch (x) { } };
     if (window.__musAuto === n) { window.__musAuto = 0; setTimeout(() => $("#mplay") && $("#mplay").click(), 400); }
     if (window.__musCont && window.__musCont.n === n) { const c = window.__musCont; window.__musCont = null; setTimeout(() => playList(c.L, c.i, c.onEnd, 0, c.loop), 300); }
     applyFull();
     let x0 = null; const pg = $(".mpage"); pg.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
-    pg.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 70) location.hash = "#/mushaf/p/" + Math.max(1, Math.min(604, n + (dx > 0 ? 1 : -1))); x0 = null; }, { passive: true });
+    pg.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 70 && !(document.body.classList.contains("mfull") && (+localStorage.getItem("mus_zoom") || 1) > 1)) location.hash = "#/mushaf/p/" + Math.max(1, Math.min(604, n + (dx > 0 ? 1 : -1))); x0 = null; }, { passive: true });
     bar();
   }
   // الكلمة: غريبها (السراج إن توفر، ثم المعاجم) وتفسير آيتها من «المختصر»
@@ -252,7 +262,7 @@ const MUS = (() => {
   }
   async function sheet(s, a) {
     const k = s + ":" + a, t = ayah(s, a), inSel = SEL().includes(k);
-    const inMus = /^#\/mushaf/.test(location.hash), until = +(sheet.to || 0) > a ? +sheet.to : 0; sheet.to = 0;
+    const inMus = parse().p[0] === "mushaf", until = +(sheet.to || 0) > a ? +sheet.to : 0; sheet.to = 0;
     openSheet(`${nmP(s)}: ${AR(a)}${until ? "–" + AR(until) : ""}`, `<p class="mqt big">${words(t, s, a)} ﴿${AR(a)}﴾${until ? Array.from({ length: Math.min(until, Q.suras[s - 1].ayat.length) - a }, (_, i) => " " + words(ayah(s, a + i + 1), s, a + i + 1) + ` ﴿${AR(a + i + 1)}﴾`).join("") : ""}</p>
     <p class="mut" style="font-size:.82rem;margin-top:-4px">اضغط أي كلمة لمعناها وغريبها في كتب الغريب والمعاجم.</p>
     <details class="shs" open><summary>غريب الآية <small class="mut">(السراج في بيان غريب القرآن)</small></summary><div id="musgr" class="mut">…</div></details>
@@ -323,7 +333,8 @@ const MUS = (() => {
     if (a === "musplay") { if (PLAY) return stopAu(); const n = +el.dataset.n, sc = PO().scope; el.textContent = "⏸ إيقاف";
       playList(scopeList(n), 0, sc === "page" ? () => { if (n < 604) { window.__musAuto = n + 1; location.hash = "#/mushaf/p/" + (n + 1); } } : null); }
     else if (a === "musone") { stopAu(); playList([[+el.dataset.s, +el.dataset.a]], 0); }
-    else if (a === "musfull") { const on = !document.body.classList.contains("mfull"); try { localStorage.setItem("mus_full", on ? "1" : ""); } catch (x) { } applyFull(true); }
+    else if (a === "musfull") { const on = !document.body.classList.contains("mfull"); setFull(on); }
+    else if (a === "musptfdock") { ptfDock = !ptfDock; ptfDockUi(); fit(); if (!ptfDock) $(".mfbar [data-act=musptfdock]")?.focus({ preventScroll: true }); }
     else if (a === "muszoom") { const z = Math.max(1, Math.min(3, (+localStorage.getItem("mus_zoom") || 1) + 0.25 * +el.dataset.d)); try { localStorage.setItem("mus_zoom", z); } catch (x) { } applyFull(); }
     else if (a === "musay") sheet(+el.dataset.s, +el.dataset.a); else if (a === "mushdl") hdDown(+el.dataset.s, +el.dataset.a, el.dataset.f);
     else if (a === "musix" || a === "musixc") { const o = ixo(); o[el.dataset.k] = a === "musixc" ? (el.checked ? 1 : 0) : el.dataset.v; ixs(o); const r = $("#musres"); if (r) { const box = document.createElement("div"); box.innerHTML = ixHtml(); [...document.querySelectorAll(".mixc, .msuras")].forEach(x => x.remove()); r.after(...box.children); } }
@@ -336,23 +347,43 @@ const MUS = (() => {
     else if (a === "muscopy") { const [s, n] = el.dataset.k.split(":").map(Number); navigator.clipboard && navigator.clipboard.writeText(`﴿${ayah(s, n)}﴾ [${nmP(s)}: ${n}]`).then(() => toast("نُسخت")); }
     else if (a === "mustaf") { const [s, n] = el.dataset.k.split(":").map(Number); closeSheet(); setTimeout(() => tafsirSheet(Q.suras[s - 1].ayat[n - 1]), 150); }
     else if (a === "musexp") exportDlg(); else if (a === "musclr") { if (confirm("مسح الآيات المختارة؟")) { setSel([]); document.querySelectorAll(".may.sel").forEach(x => x.classList.remove("sel")); } } });
-  // ملء الشاشة: الصفحة وحدها بعرض الهاتف، مع تكبير وتصغير، ويبقى عند التنقل بين الصفحات حتى الخروج منه
-  function applyFull(toggle) { let on = false; try { on = localStorage.getItem("mus_full") === "1"; } catch (e) { } const inPage = !!curPage();
-    document.body.classList.toggle("mfull", on && inPage); document.body.style.setProperty("--mz", (+localStorage.getItem("mus_zoom") || 1));
-    if (toggle) { try { if (on && inPage && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => { }); } catch (e) { } }
-    setTimeout(fit, 30); }
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("mfull")) { try { localStorage.setItem("mus_full", ""); } catch (e) { } applyFull(); } });
+  // التكبير وضع قراءة في الموقع: لا يعتمد على دعم ملء الشاشة أو فقد التركيز في المتصفح.
+  let fullPref; try { fullPref = localStorage.getItem("mus_full") === "1"; } catch (e) { fullPref = false; }
+  if (fullPref) ptfDock = !!ptk();
+  function applyFull() {
+    document.body.classList.toggle("mfull", fullPref && !!curPage());
+    document.body.style.setProperty("--mz", (+localStorage.getItem("mus_zoom") || 1));
+    ptfDockUi(); setTimeout(fit, 30);
+  }
+  function setFull(on) {
+    fullPref = on; ptfDock = on && !!ptk();
+    try { localStorage.setItem("mus_full", on ? "1" : ""); } catch (e) { }
+    applyFull();
+    $(on ? ".mfbar [data-act=musfull]" : ".mnav [data-act=musfull]")?.focus({ preventScroll: true });
+    if (on) window.scrollTo(0, 0);
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !document.body.classList.contains("mfull") || $("#sheet:not([hidden]),dialog[open]") || e.target.closest("select,input,textarea,[contenteditable]")) return;
+    e.preventDefault(); if (ptfDock) { ptfDock = false; ptfDockUi(); fit(); $(".mfbar [data-act=musptfdock]")?.focus({ preventScroll: true }); } else setFull(false);
+  }, true);
   document.addEventListener("change", e => { const t = e.target.closest("[data-mpo]"); if (!t) return; const o = PO(); o[t.dataset.mpo] = t.type === "checkbox" ? (t.checked ? 1 : 0) : t.value; POs(o); if (AU && t.dataset.mpo === "speed") AU.playbackRate = +o.speed || 1; });
   // الاستماع بالضغط على الآية (عند تفعيله): يتلو الآية بإعدادات التكرار والسرعة بدل فتح بطاقة الكلمة
   document.addEventListener("click", e => { if (!PO().tap || !curPage()) return; const g = e.target.closest(".qg[data-k], .may"); if (!g || e.target.closest(".mno")) return;
     let s, a; if (g.dataset.k) [s, a] = g.dataset.k.split(":").map(Number); else { const m = (g.id || "").match(/ay(\d+)_(\d+)/); if (!m) return; s = +m[1]; a = +m[2]; }
     if (!s || !a) return; e.preventDefault(); e.stopImmediatePropagation(); stopAu(); const o = PO(); playList(o.scope === "ayah" ? [[s, a]] : scopeList(curPage(), s, a), 0); }, true);
-  window.addEventListener("hashchange", () => { setTimeout(bar, 50); if (!curPage()) document.body.classList.remove("mfull"); if (PLAY && !window.__musAuto && !window.__musCont) stopAu(); else if (AU && window.__musAuto) { AU.pause(); AU = null; PLAY = null; } });
+  window.addEventListener("hashchange", () => { setTimeout(bar, 50); if (!curPage()) { document.body.classList.remove("mfull"); ptfDockUi(); } if (PLAY && !window.__musAuto && !window.__musCont) stopAu(); else if (AU && window.__musAuto) { AU.pause(); AU = null; PLAY = null; } });
   // نافذة الآية من أي صفحة (ربط عزو الآيات في الكتب: QREF أدناه)
   async function ref(s, a, to) { try { await load(); } catch (e) { location.hash = "#/mushaf/" + s + "?a=" + a; return; } if (!Q.suras[s - 1] || !Q.suras[s - 1].ayat[a - 1]) return; sheet.to = to || 0; sheet(s, a); }
   // اختيار تفسير الصفحة من «أدوات المصحف» (يعمل في ملء الشاشة أيضًا حيث يختفي شريط الأدوات العلوي)
-  function setPtf(k) { try { localStorage.setItem("mus_ptf", k || ""); } catch (e) { } const sl = $("#mptf"); if (sl) sl.value = k || ""; const n = curPage(); if (!n) return;
-    ptfShow(n).then(() => { fit(); const b = $("#mptfb"); if (k && b) setTimeout(() => b.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }); }
+  function setPtf(k, reveal = true) {
+    k = k || "";
+    try { localStorage.setItem("mus_ptf", k); } catch (e) { }
+    for (const sl of [$("#mptf"), $("#mfptf")]) if (sl) sl.value = k;
+    const n = curPage(); if (!n) return;
+    const full = document.body.classList.contains("mfull");
+    if (full && reveal) { ptfDock = !!k; ptfDockUi(); }
+    ptfShow(n).then(() => { fit(); const b = $("#mptfb"); if (reveal && !full && k && b) b.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  }
   return { view: (q, s, n) => s === "p" ? mpage(n) : s ? sura(s, q) : index(q), ref, gharib, gharibHtml, PTF, ptk, setPtf };
 })();
 

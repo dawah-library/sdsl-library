@@ -91,7 +91,12 @@ function lum(c){const m=/^#?([0-9a-f]{6})$/i.exec(String(c||"").trim());if(!m)re
 /* ---------- البيانات ---------- */
 let CAT={version:0,authors:[],topics:[],books:[]},LOCAL={catalog:{authors:[],topics:[],books:[]},shards:{},deleted:[]};
 let lib={authors:[],topics:[],books:[]};
-const SH=new Map(),GROUPS=new Map();let ARTS_IDX=[];
+const SH=new Map(),GROUPS=new Map();let ARTS_IDX=[],articleIndexPending=null;
+// يشترك الإقلاع والرابط المباشر في الطلب نفسه؛ لا ينتظر القارئ مهلة تحميل الخلفية.
+function loadArticleIndex(){return articleIndexPending||(articleIndexPending=fetch("data/articles/index.json",{cache:"no-cache"})
+ .then(r=>{if(!r.ok)throw new Error("article index HTTP "+r.status);return r.json()})
+ .then(j=>{if(!Array.isArray(j&&j.items))throw new Error("article index invalid");return j})
+ .catch(()=>{const j=window.__ARTIDX__;return{items:Array.isArray(j&&j.items)?j.items:[],unavailable:true}}))}
 const artFromIdx=x=>Object.assign({id:x.id,title:x.t,authorId:x.a,topicId:x.tp,tps:x.tps,src:x.src,lic:x.lic,sum:x.sum,ik:x.ik,date:x.d,url:x.u,f:x.f,n:x.n,added:x.ad,c:x.c,fa:x.fa,type:"article",col:x.col||"dawah"},x.co?{co:x.co}:{},x.h?{hidden:true}:{});
 const isFatwa=b=>!!(b.fa||/^(أسئلة|الاستفتاء|من فقه الواقع)/.test(b.c||""));
 const byId=(a,b)=>{const m=new Map();a.forEach(x=>m.set(x.id,x));b.forEach(x=>m.set(x.id,Object.assign({},m.get(x.id)||{},x)));return[...m.values()]};
@@ -1320,7 +1325,17 @@ function rfUi(){let x=document.getElementById("rfx");if(document.body.classList.
 let rfT=0;document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("reading-full"))return;if(e.clientY>innerHeight-110||e.clientY<70){document.body.classList.add("rf-ui");clearTimeout(rfT);rfT=setTimeout(()=>document.body.classList.remove("rf-ui"),3500)}},{passive:true});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&S.full&&document.body.classList.contains("reading")){S.full=false;saveS();document.body.classList.remove("reading-full");const fb=$("[data-act=full]");if(fb)fb.innerHTML=svg("full")+"<span>ملء الشاشة</span>"}});
 async function vBook(id,p,h){
- const b0=B(id);if(!b0){let rd;try{rd=(await(await fetch("data/redirects.json",{cache:"no-cache"})).json()).book||{}}catch(e){rd={}}if(id in rd){if(rd[id]){location.replace("#/book/"+rd[id]+(p>1?"/"+p:""));return}return view('<p class="note">هذا الكتاب سُحب من المكتبة. <a href="#/library">تصفّح المكتبة</a></p>')}return view('<p class="note">الكتاب غير موجود. <a href="#/library">تصفّح المكتبة</a></p>')}
+ let b0=B(id);if(!b0){const where=location.href;
+  view('<p class="mut" role="status" aria-live="polite" style="padding:30px 0;text-align:center">جارٍ البحث في فهرس المقالات…</p>');
+  const redirect=fetch("data/redirects.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>(j&&j.book)||{}).catch(()=>({}));
+  const j=await loadArticleIndex();if(location.href!==where)return;
+  b0=B(id);if(!b0&&j.items.some(x=>x.id===id)){ARTS_IDX=j.items.map(artFromIdx);merge();b0=B(id)}
+  if(!b0){const rd=await redirect;if(location.href!==where)return;
+   if(Object.prototype.hasOwnProperty.call(rd,id)){if(rd[id]){location.replace("#/book/"+rd[id]+(p>1?"/"+p:""));return}return view('<p class="note">هذا الكتاب سُحب من المكتبة. <a href="#/library">تصفّح المكتبة</a></p>')}
+   if(j.unavailable)return view('<p class="note" role="status">تعذّر تحميل فهرس المقالات. تحقق من الاتصال وأعد تحميل الصفحة. <a href="#/library">تصفّح المكتبة</a></p>');
+   return view('<p class="note">الكتاب غير موجود. <a href="#/library">تصفّح المكتبة</a></p>');
+  }
+ }
  if(!b0.pages)view('<p class="mut" style="padding:30px 0;text-align:center">جارٍ تحميل النص…</p>');
  let b;try{b=await loadBook(id)}catch(e){return view(`<p class="note">${esc(e.message)}. تحقق من الاتصال وأعد المحاولة.</p>`)}
  if(parse().p[1]!==id)return;
@@ -2515,7 +2530,7 @@ const BOOT_NOIDX=new Set(["mushaf","hadith","khutab","athar","mawsua","misbar","
 async function boot(){if(location.hash.startsWith("#/"))history.replaceState(null,"",toPath(location.hash));
  {const pn=location.pathname,deep=(location.hash&&!/^#\/?(home)?$/.test(location.hash))||(pn!=="/"&&!/^\/(index\.html)?$/.test(pn)),m0=document.getElementById("app");if(deep&&m0)m0.innerHTML='<p class="mut" role="status" aria-live="polite" style="padding:60px 0;text-align:center">جارٍ التحميل…</p>'}  // رابط مباشر لكتاب أو مادة: مؤشر فوري بدل ظهور الرئيسية ثم تبدّلها
 applyLook();/* لا تنتظر الصفحة قاعدة الجهاز أكثر من ٦٠٠مث؛ إن تأخرت (سفاري) دُمجت تعديلات الإدارة المحلية بعد وصولها */{const lp=DB.get("local"),late={};const loc=await Promise.race([lp,new Promise(r=>setTimeout(r,600,late))]);if(loc===late)lp.then(l=>{if(l&&l.catalog){LOCAL=Object.assign(LOCAL,l);if(typeof CAT!=="undefined"&&CAT&&CAT.books)merge()}}).catch(()=>{});else if(loc&&loc.catalog)LOCAL=Object.assign(LOCAL,loc)}
- const _h0=!location.hash||/^#\/?(home)?$/.test(location.hash),_v0=parse().p[0]||"",_late=_h0||BOOT_NOIDX.has(_v0);/* الأداء (٦ ديسمبر ٢٠٢٦): صور المؤلفين والتراجم تبدأ مع الكتالوج لا بعده (كانت تنتظر بالتتابع) */const phP=fetch(RAWGH+"data/author-photos.json?t="+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():{}).catch(()=>({})),tjP=fetch("data/tarajim.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);const ai=(_late?new Promise(r=>{(window.requestIdleCallback||setTimeout)(()=>setTimeout(r,2500),{timeout:6000})}):Promise.resolve()).then(()=>fetch("data/articles/index.json",{cache:"no-cache"})).then(r=>r.ok?r.json():{items:[]}).catch(()=>window.__ARTIDX__||{items:[]});
+ const _h0=!location.hash||/^#\/?(home)?$/.test(location.hash),_v0=parse().p[0]||"",_late=_h0||BOOT_NOIDX.has(_v0);/* الأداء (٦ ديسمبر ٢٠٢٦): صور المؤلفين والتراجم تبدأ مع الكتالوج لا بعده (كانت تنتظر بالتتابع) */const phP=fetch(RAWGH+"data/author-photos.json?t="+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():{}).catch(()=>({})),tjP=fetch("data/tarajim.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);const ai=(_late?new Promise(r=>{(window.requestIdleCallback||setTimeout)(()=>setTimeout(r,2500),{timeout:6000})}):Promise.resolve()).then(loadArticleIndex);
  const tgP=fetch("data/text-gate.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{TGATE=j}).catch(()=>{});const covP=fetch("data/covers.json").then(r=>r.ok?r.json():{}).then(j=>{COVERS=new Map((j.ids||[]).map(i=>[i,(j.v||{})[i]||""]));COVX=new Set(j.webp||[]);COVALT=new Map(Object.entries(j.alt||{}))}).catch(()=>{});
  try{let r=window.__P&&await window.__P.cat;window.__P=null;if(!r||!r.ok){let cv=null;try{cv=await fetch("data/catalog-v.json",{cache:"no-cache"}).then(x=>x.ok?x.json():null)}catch(_){}r=await fetch("data/catalog.json"+(cv&&cv.v?"?v="+cv.v:""),cv&&cv.v?undefined:{cache:"no-cache"})}if(!r.ok)throw 0;CAT=await r.json()}catch(e){CAT=window.__CAT__||CAT}await Promise.race([Promise.all([covP,tgP]),new Promise(r=>setTimeout(r,800))]);await Promise.race([phP.then(m=>{(CAT.authors||[]).forEach(a=>{const f=m&&m[a.id];if(f&&a.photo!==f)a.photo=/^https?:/.test(f)?f:RAWGH+f.replace(/^\.?\//,"")});if(m&&typeof m==="object")window.__PHOTOS__=m}).catch(()=>{}),new Promise(r=>setTimeout(r,1200))]);
  const homeH=!location.hash||/^#\/?(home)?$/.test(location.hash);let idxLate=false;
