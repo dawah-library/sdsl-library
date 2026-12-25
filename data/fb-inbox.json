@@ -2,6 +2,16 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-ragababomo3awya",
+   "k": "p56974643956408",
+   "u": "https://www.facebook.com/ragab.abomo3awya/posts/pfbid09ZALG6RVzZJmb1vd1HVmQ1JuYT34GpCivkwnYveEPf2vAsHtsuzNnvvzdUu5pza4l",
+   "t": 1798151915,
+   "text": "فكرة قد تكون نافعة في الاستعداد لشهر رمضان المبارك.",
+   "video": true,
+   "shared": true,
+   "at": "2026-12-25T14:13:17.456Z"
+  },
+  {
    "src": "fb-mohamadalazhary1",
    "k": "p58333136358246",
    "u": "https://www.facebook.com/mohamad.alazhary.1/posts/pfbid08bFEGKztfeL2yCfXgt39aWnJrpyP4s9v9K4wrVpbSAmKXUWhnnmpLf2HBsqbyzcbl",
@@ -3598,15 +3608,14 @@
    "wn": 0
   },
   "fb-ragababomo3awya": {
-   "at": "2026-12-23T22:05:59.887Z",
+   "at": "2026-12-25T14:13:17.456Z",
    "n": 1,
-   "lastNew": "2026-12-23T22:05:59.887Z",
-   "lastSeen": "2026-12-23T22:05:59.887Z",
-   "wn": 1,
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "lastNew": "2026-12-25T14:13:17.456Z",
+   "lastSeen": "2026-12-25T14:13:17.456Z",
+   "wn": 0
   },
   "fb-engahmedtaherme": {
-   "at": "2026-12-23T22:06:27.147Z",
+   "at": "2026-12-25T14:13:43.959Z",
    "n": 0,
    "wn": 0
   },
@@ -3625,17 +3634,17 @@
    "wn": 0
   },
   "fb-aye7ia": {
-   "at": "2026-12-23T22:07:19.323Z",
+   "at": "2026-12-25T14:14:35.445Z",
    "n": 1,
    "lastNew": "2026-12-21T16:54:33.283Z",
-   "lastSeen": "2026-12-23T22:07:19.323Z",
+   "lastSeen": "2026-12-25T14:14:35.445Z",
    "wn": 0
   },
   "fb-ghrybabwalhsn2025": {
-   "at": "2026-12-23T22:07:36.314Z",
+   "at": "2026-12-25T14:14:52.367Z",
    "n": 1,
    "lastNew": "2026-12-21T16:54:59.686Z",
-   "lastSeen": "2026-12-23T22:07:36.314Z",
+   "lastSeen": "2026-12-25T14:14:52.367Z",
    "wn": 0
   },
   "fb-abwhatmlabdaltwab": {
@@ -3667,15 +3676,15 @@
    "wn": 0
   },
   "fb-drelsayedabdelhady7": {
-   "at": "2026-12-23T22:06:44.609Z",
+   "at": "2026-12-25T14:14:01.140Z",
    "n": 0,
    "wn": 0
   },
   "fb-tltmrzwq": {
-   "at": "2026-12-23T22:07:02.168Z",
+   "at": "2026-12-25T14:14:18.516Z",
    "n": 1,
    "lastNew": "2026-12-21T15:08:57.418Z",
-   "lastSeen": "2026-12-23T22:07:02.168Z",
+   "lastSeen": "2026-12-25T14:14:18.516Z",
    "wn": 0
   },
   "fb-waellramadan": {
@@ -3900,6 +3909,6 @@
   "fb-msoaslm",
   "fb-daslamsbry"
  ],
- "lastRun": "2026-12-25T12:27:54.245Z",
- "lastAdded": 2
+ "lastRun": "2026-12-25T14:14:55.419Z",
+ "lastAdded": 1
 }
