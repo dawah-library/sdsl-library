@@ -4,35 +4,25 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261224",
-  "ok": 473,
+  "day": "20261225",
+  "ok": 281,
   "rej": 13,
-  "rej_pct": 3,
+  "rej_pct": 4,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 443,
-    "rej": 1
+    "ok": 253,
+    "rej": 0
    },
    {
     "n": "gemini-3.5-flash",
-    "ok": 14,
+    "ok": 13,
     "rej": 0
    },
    {
     "n": "gemini-flash-latest",
-    "ok": 7,
-    "rej": 1
-   },
-   {
-    "n": "gemini-3.6-flash",
     "ok": 6,
-    "rej": 0
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 2,
-    "rej": 4
+    "rej": 2
    },
    {
     "n": "gemini-pro-latest",
@@ -41,46 +31,51 @@
    },
    {
     "n": "gemini-3.7-flash",
-    "ok": 0,
-    "rej": 1
+    "ok": 3,
+    "rej": 2
    },
    {
-    "n": "gemini-3-flash-preview",
-    "ok": 1,
+    "n": "gemini-3.8-flash",
+    "ok": 2,
+    "rej": 3
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 4,
     "rej": 0
    }
   ],
   "jobs": [
-   {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 295,
-    "rej": 7
-   },
    {
     "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
     "ok": 120,
     "rej": 0
    },
    {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 104,
+    "rej": 6
+   },
+   {
     "n": "بطاقات التعريف بالكتب",
-    "ok": 28,
+    "ok": 29,
     "rej": 0
    },
    {
     "n": "صف التفريغات وتنسيقها (آلي)",
     "ok": 15,
-    "rej": 4
+    "rej": 3
    },
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 15,
-    "rej": 2
+    "ok": 13,
+    "rej": 4
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-24T13:43Z",
+ "at": "2026-12-25T13:35Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -162,7 +157,7 @@
   },
   {
    "name": "GEMINI_API_KEY_14",
-   "status": "http503",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
@@ -311,7 +306,7 @@
    "project": "p30"
   }
  ],
- "working": 36,
+ "working": 37,
  "untested_budget": 0,
  "projects": 6
 }
