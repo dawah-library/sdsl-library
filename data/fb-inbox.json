@@ -2,6 +2,22 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-abobakrelkady",
+   "k": "p98194653155122",
+   "u": "https://www.facebook.com/abobakrelkady/posts/pfbid0oTLqMPjCDPbNxnGAFbhkbqkoQEPcW12KSVPqtvEzJ57QqUwrTPx3HNFdCWPz5M2Ql",
+   "t": 1798191511,
+   "text": "‏\"فإن من امتلأ قلبه من محبة الله ؛ لم يكن فيه شيء فراغ لشيء سواه ، من إرادات النفس والهوى .\"\nابن رجب الحنبلي رحمه الله \nكلمة الإخلاص [235]",
+   "at": "2026-12-25T12:22:38.444Z"
+  },
+  {
+   "src": "fb-shryfth600832",
+   "k": "p12559316415553",
+   "u": "https://www.facebook.com/shryf.th.600832/posts/pfbid0HoW4wnANFVCVm6sCCCWjrnTqQBtffbzV1sgaHSgS5Qr5rEsfK9EnMYin3xLdMQE5l",
+   "t": 1798157500,
+   "text": "من زيارة الشيخ الفاضل الشيخ صابر رفاد.\nلا بأس طهور إن شاء الله.\nوأسأل الله تعالى أن يخلف عليك خيرا.",
+   "at": "2026-12-25T12:22:12.133Z"
+  },
+  {
    "src": "fb-mohamadalazhary1",
    "k": "p58333136358246",
    "u": "https://www.facebook.com/mohamad.alazhary.1/posts/pfbid08bFEGKztfeL2yCfXgt39aWnJrpyP4s9v9K4wrVpbSAmKXUWhnnmpLf2HBsqbyzcbl",
@@ -3577,17 +3593,17 @@
    "wn": 0
   },
   "fb-shryfth600832": {
-   "at": "2026-12-23T19:00:22.364Z",
+   "at": "2026-12-25T12:22:12.133Z",
    "n": 1,
-   "lastNew": "2026-12-23T19:00:22.364Z",
-   "lastSeen": "2026-12-23T19:00:22.364Z",
+   "lastNew": "2026-12-25T12:22:12.133Z",
+   "lastSeen": "2026-12-25T12:22:12.133Z",
    "wn": 0
   },
   "fb-abobakrelkady": {
-   "at": "2026-12-23T19:00:49.615Z",
-   "n": 2,
-   "lastNew": "2026-12-23T19:00:49.615Z",
-   "lastSeen": "2026-12-23T19:00:49.615Z",
+   "at": "2026-12-25T12:22:38.444Z",
+   "n": 1,
+   "lastNew": "2026-12-25T12:22:38.444Z",
+   "lastSeen": "2026-12-25T12:22:38.444Z",
    "wn": 0
   },
   "fb-ehabalsharef": {
@@ -3602,7 +3618,8 @@
    "n": 1,
    "lastNew": "2026-12-23T22:05:59.887Z",
    "lastSeen": "2026-12-23T22:05:59.887Z",
-   "wn": 0
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-engahmedtaherme": {
    "at": "2026-12-23T22:06:27.147Z",
@@ -3717,12 +3734,11 @@
    "wn": 0
   },
   "fb-drmdanalnjdy": {
-   "at": "2026-12-23T20:46:17.254Z",
+   "at": "2026-12-25T12:23:04.727Z",
    "n": 0,
    "wn": 0,
    "lastNew": "2026-12-21T13:22:26.612Z",
-   "lastSeen": "2026-12-21T13:22:26.612Z",
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "lastSeen": "2026-12-21T13:22:26.612Z"
   },
   "fb-mhmwdbdalhmydalsqlany": {
    "at": "2026-12-24T03:26:55.504Z",
@@ -3878,7 +3894,7 @@
    "lastSeen": "2026-12-24T22:53:53.544Z"
   }
  },
- "wall": "2026-12-25T00:39:20.254Z",
+ "wall": "2026-12-25T12:23:11.982Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -3900,6 +3916,6 @@
   "fb-msoaslm",
   "fb-daslamsbry"
  ],
- "lastRun": "2026-12-25T10:36:50.389Z",
+ "lastRun": "2026-12-25T12:23:12.055Z",
  "lastAdded": 2
 }
