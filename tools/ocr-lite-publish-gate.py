@@ -128,7 +128,8 @@ def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-re
    if i in prev:frm=prev[i]; txt,lit=published(path,i,frm,cache)
    else:
     frm=base if i<len(x) else None; txt,lit=(x[i],i in b) if i<len(x) else (None,False)
-   if not (i in a or lit):continue          # neither side is unreviewed lite text
+   # An existing hold remains authoritative even if the candidate drops its lite marker.
+   if i not in prev and not (i in a or lit):continue
    if txt is not None and y[i]==txt and (i in a)==lit:continue   # identical to what is live
    ok,why=approved(path,i,y[i],receipts,key)
    if ok:continue

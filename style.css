@@ -3230,3 +3230,12 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 /* Keep the glass-header search legible in the light Fajr palette. */
 :root[data-skin=fajr]:not([data-theme=dark]) .hsearch input::placeholder{color:var(--mut);opacity:1}
 @media (max-width:420px){:root[data-skin=fajr]:not([data-theme=dark]) .top .hsearch{order:22;flex:1 1 100%!important;margin:0!important;max-width:none}}
+
+/* خدمات نص الحديث: الشروح والأسانيد والنصوص المساندة تتبع اختيار القارئ مثل المتن. */
+.hisnad,.hdone .hdsh,.shpart>div,.hdbrief,.shdawah,.jws,.jwm{
+  font-family:var(--hdf,inherit);font-size:calc(1rem * var(--hdz,1));color:var(--hdc,inherit);line-height:var(--hdlh,1.9);
+  overflow-wrap:anywhere;
+}
+.shpart>div p,.shpart>div dt,.shpart>div dd,.shpart>div ul{font-family:inherit;line-height:inherit}
+.shpart>div dl{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+@media(max-width:600px){.shpart>div dl{grid-template-columns:minmax(0,1fr)}}

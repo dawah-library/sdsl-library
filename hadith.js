@@ -30,7 +30,7 @@ const HDS = (() => {
   // رموز الترضي والترحم المركبة (U+FD40–FD4F) لا تعرضها أكثر الخطوط (تظهر مربعًا): تُكتب حروفًا
   const HON = { "\uFD40": "رَحِمَهُ اللهُ", "\uFD41": "رَضِيَ اللهُ عَنْهُ", "\uFD42": "رَضِيَ اللهُ عَنْهَا", "\uFD43": "رَضِيَ اللهُ عَنْهُمْ", "\uFD44": "رَضِيَ اللهُ عَنْهُمَا", "\uFD45": "رَضِيَ اللهُ عَنْهُنَّ", "\uFD46": "صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", "\uFD47": "عَلَيْهِ السَّلَامُ", "\uFD48": "عَلَيْهَا السَّلَامُ", "\uFD49": "عَلَيْهِمُ السَّلَامُ", "\uFD4A": "عَلَيْهِمَا السَّلَامُ", "\uFD4E": "عَزَّ وَجَلَّ" };
   const honor = t => String(t || "").replace(/[\uFD40-\uFD4A\uFD4E]/g, c => HON[c] || c);
-  const clean = t => { t = honor(t).replace(/⦗[^⦘]*⦘/g, "").replace(/\s+/g, " ").trim(); return (LSG("hd_txt", {}) || {}).d === 0 ? t.replace(/[\u064B-\u0652\u0670]/g, "") : t; };
+  const clean = t => honor(t).replace(/⦗[^⦘]*⦘/g, "").replace(/\s+/g, " ").trim();
   // المتن بمطلعه: إن انتهى المطلع بفعل قول جاء المتن بين علامتي تنصيص، وإلا اتصل به
   /* ===== رموز الترضي والسلام المرسومة (طلب المدير، ٢١ نوفمبر): كما تُرسم «ﷺ» يُرسم الترضي عن الصحابي والصحابية بصيغته الثابتة
      (رضي الله عنه/عنها/عنهما/عنهم/عنهن)، و«عليه السلام» للأنبياء والملائكة، و«رحمه الله»؛ رمزًا مرسومًا (.hon) يُقرأ نصه كاملًا.
@@ -74,16 +74,20 @@ const HDS = (() => {
   const refBox = r => typeof citeBox === "function" ? citeBox(refLink(r)) : refLink(r);  // صندوق صغير ينبثق بجوار النص (أو العزو داخل النص بحسب إعداد القارئ)
   const sx = t => esc(t || "").replace(/\[\[([^\]\s]+?:\d+)\]\]/g, (m, r) => refBox(r)).replace(/\n+/g, "</p><p>");
   const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
-  function sharhHtml(c, full) {
+  const shPart = (title, content) => content ? `<details class="hfold shpart" open><summary>${title}</summary><div>${content}</div></details>` : "";
+  function sharhHtml(c) {
     const S_ = c.s || {}, li = a => (a || []).filter(Boolean).map(x => `<li>${sx(x)}</li>`).join("");
     const riw = (c.riw || []).map(([b2, n2]) => `<a class="chip" href="#/hadith/k/${b2}/${encodeURIComponent(n2)}">${esc(bname(b2))} (${toAr(n2)})</a>`).join("");
-    const parts = [
-      (S_.gharib || []).length ? `<h4>غريب الحديث</h4><dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "",
-      S_.ijmali || S_.murad ? `<h4>الشرح الإجمالي</h4><p>${sx([S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"))}</p>${(S_.mubhamat || []).length ? `<ul>${li(S_.mubhamat)}</ul>` : ""}` : "",
-      S_.riwayat ? `<h4>ما تزيده الروايات الأخرى</h4><p>${sx(S_.riwayat)}</p>` : "",
-      FW.some(([k]) => (S_.fawaid || {})[k] && S_.fawaid[k].length) ? `<h4>الفوائد المستنبطة</h4>${FW.map(([k, n]) => ((S_.fawaid || {})[k] || []).length ? `<h5>${n}</h5><ul>${li(S_.fawaid[k])}</ul>` : "").join("")}` : ""];
-    return `<div class="shbox">${full ? parts.join("") : [parts[0], parts[1], parts[3]].join("")}
-      ${riw ? `<p class="mut shr"><b>الروايات المشروحة معه:</b> ${riw}</p>` : ""}
+    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), mub = li(S_.mubhamat);
+    const benefits = FW.map(([k, n]) => {
+      const items = li((S_.fawaid || {})[k]); return items ? `<h5>${n}</h5><ul>${items}</ul>` : "";
+    }).join("");
+    return `<div class="shbox">
+      ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "")}
+      ${shPart("الشرح الإجمالي", (ij ? `<p>${sx(ij)}</p>` : "") + (mub ? `<ul>${mub}</ul>` : ""))}
+      ${shPart("ما تزيده الروايات الأخرى", S_.riwayat ? `<p>${sx(S_.riwayat)}</p>` : "")}
+      ${shPart("الفوائد المستنبطة", benefits)}
+      ${shPart("الروايات المشروحة معه", riw ? `<p class="mut shr">${riw}</p>` : "")}
       <p class="mut shn">شرح مجموع من الشروح المعتمدة في المكتبة بعزو كل نقطة إلى موضعها، أُعدّ آليًّا (${esc(c.at || "")}) وهو قيد المراجعة العلمية.</p></div>`;
   }
   // إِحالات بشرية إلى مواضع الشروح الموجودة، مستقلة عن عناقيد الرحلة وعدّاداتها.
@@ -98,7 +102,7 @@ const HDS = (() => {
   async function sharhInto(el, b, n, full) { if (!el) return; el.hidden = false; el.innerHTML = '<p class="mut">جارٍ تحميل الشرح…</p>';
     const c = await sharhOf(b, n);
     const bar = full ? `<div class="row shbar">${NINE.includes(b) ? `<button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(n))}">⬇ تنزيل الشرح</button>` : ""}${canEdit() && NINE.includes(b) ? `<button class="btn s" data-act="shedit" data-b="${b}" data-n="${esc(String(n))}">${c ? "✎ تعديل الشرح" : "＋ إضافة شرح"}</button>` : ""}</div>` : "";
-    const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? sharhHtml(c, full) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + bar; }
+    const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + bar; }
 
   window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f) };
   /* ===== من شروح مشايخ الدعوة (tools/sharh-dawah.py ← data/sharh/dawah): موضع شرح الشيخ للحديث، وفوائده وترجيحاته بنص كلامه — تظهر للقراء بعد اعتماد الإدارة ===== */
@@ -447,23 +451,50 @@ const HDS = (() => {
   function txtApply() { const t = txtSet(), r = document.documentElement.style;
     if (t.f && typeof loadFont === "function") loadFont(t.f);
     r.setProperty("--hdf", t.f ? `"${t.f}", Amiri, serif` : ""); r.setProperty("--hdz", (t.z / 100) + ""); r.setProperty("--hdc", t.c || ""); r.setProperty("--hdlh", t.lh ? String(t.lh) : "");
-    document.documentElement.classList.toggle("hd-nodia", !t.d); }
-  // تغيير الإعداد يُعيد رسم الصفحة المفتوحة (لإظهار التشكيل أو إخفائه)
-  addEventListener("change", e => { if (e.target.closest("input[type=checkbox][data-hdt]") && typeof route === "function") setTimeout(route, 50); });
-  const txtBtn = () => `<button class="btn s" data-act="hdtxt" title="الخط والحجم واللون">خدمات النص</button>`;
+    document.documentElement.classList.toggle("hd-nodia", !t.d); txtDiacritics(t.d); }
+  // التبديل يعرض النص الموجود أو يخفي حركاته في الواجهة فقط؛ لا ينشئ تشكيلًا ولا يغير البيانات.
+  const hdDisplay = ".hdm,.hisnad,.hds,.hdsh,.hdbrief,.shbox,.shdawah,.jws,.jwm,.jwgh,.hdtxtprev,.hrk,.hrb,.hdtk,.hdhk,.hdc b";
+  const hdOriginal = new Map(); let hdObserver;
+  function txtDiacritics(show) {
+    if (show) {
+      hdObserver?.disconnect(); hdObserver = null;
+      for (const [node, orig] of hdOriginal) if (node.isConnected && node.data === orig.plain) node.data = orig.text;
+      hdOriginal.clear(); return;
+    }
+    if (!hdObserver) {
+      function scan() {
+        if (parse().p[0] !== "hadith") return;
+        for (const n of hdOriginal.keys()) if (!n.isConnected) hdOriginal.delete(n);
+        for (const el of document.querySelectorAll(hdDisplay)) {
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) {
+            const n = walk.currentNode, text = n.data;
+            const plain = text.replace(/[\u064B-\u0652\u0670]/g, "");
+            if (plain !== text) { hdOriginal.set(n, { text, plain }); n.data = plain; }
+          }
+        }
+      }
+      hdObserver = new MutationObserver(scan);
+      hdObserver.observe(document.body, { childList:true, subtree:true, characterData:true }); scan();
+    }
+  }
+  addEventListener("change", e => { if (e.target.closest('input[type="checkbox"][data-hdt="h"]') && typeof route === "function") setTimeout(route, 50); });
+  const txtBtn = () => `<button class="btn s" data-act="hdtxt" title="الخط والحجم واللون والتشكيل">خدمات النص</button>`;
   function txtPanel() { const t = txtSet();
     openSheet("خدمات النص في قسم الحديث", `<div class="hdtxtp" data-noswipe><label>الخط<select data-hdt="f"><option value="">الافتراضي (Amiri)</option>${HFONTS.map(f => `<option value="${f}"${t.f === f ? " selected" : ""} style="font-family:'${f}'">${f}</option>`).join("")}</select></label>
-      <label>الحجم <b id="hdzv">${toAr(t.z)}٪</b><input type="range" min="80" max="200" step="10" value="${t.z}" data-hdt="z"></label>
+      <label>الحجم <b id="hdzv" aria-live="polite">${toAr(t.z)}٪</b><input type="range" min="80" max="200" step="10" value="${t.z}" data-hdt="z"></label>
+      <div class="row"><button type="button" class="btn s" data-hdz="10">تكبير النص +</button><button type="button" class="btn s" data-hdz="-10">تصغير النص −</button></div>
       <label>تباعد الأسطر<select data-hdt="lh">${[[0, "الافتراضي"], [1.8, "متقارب"], [2.2, "متوسط"], [2.6, "واسع"]].map(([v, n]) => `<option value="${v}"${+t.lh === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
       <fieldset><legend>لون النص</legend><div class="hdcols">${HCOL.map(([v, n]) => `<button type="button" class="hdcol${t.c === v ? " on" : ""}" data-hdc="${v}" title="${n}" aria-label="${n}" style="${v ? "background:" + v : ""}">${v ? "" : "A"}</button>`).join("")}<input type="color" data-hdt="c" value="${t.c || "#1b1b1b"}" aria-label="لون مخصص"></div></fieldset>
-      <label class="inl"><input type="checkbox" data-hdt="d"${t.d ? " checked" : ""}> إظهار التشكيل</label>
+      <label class="inl"><input type="checkbox" data-hdt="d"${t.d ? " checked" : ""}> إظهار التشكيل الموجود في المصدر</label>
       <label class="inl"><input type="checkbox" data-hdt="h"${t.h !== 0 ? " checked" : ""}> رموز الترضي والسلام مرسومة (كـ«ﷺ»)</label>
       <p class="hdtxtprev">${sym("عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ ﷺ: «الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ»")}</p>
       <button class="btn s" data-act="hdtxtreset">إعادة الافتراضي</button></div>`); }
   const txtSave = (k, v) => { const t = txtSet(); t[k] = v; LSS("hd_txt", t); txtApply(); const z = document.getElementById("hdzv"); if (z) z.textContent = toAr(t.z) + "٪"; };
   document.addEventListener("input", e => { const el = e.target.closest("[data-hdt]"); if (!el) return; const k = el.dataset.hdt; txtSave(k, /^(d|h|ha)$/.test(k) ? (el.checked ? 1 : 0) : k === "z" || k === "lh" ? +el.value : el.value); if (k === "c") document.querySelectorAll(".hdcol").forEach(b => b.classList.remove("on")); });
   document.addEventListener("change", e => { const el = e.target.closest("select[data-hdt],input[type=checkbox][data-hdt]"); if (!el) return; const k = el.dataset.hdt; txtSave(k, /^(d|h|ha)$/.test(k) ? (el.checked ? 1 : 0) : k === "lh" ? +el.value : el.value); });
-  document.addEventListener("click", e => { const b = e.target.closest("[data-hdc],[data-act=hdtxt],[data-act=hdtxtreset]"); if (!b) return;
+  document.addEventListener("click", e => { const b = e.target.closest("[data-hdc],[data-hdz],[data-act=hdtxt],[data-act=hdtxtreset]"); if (!b) return;
+    if (b.dataset.hdz) { const z = Math.max(80, Math.min(200, Number(txtSet().z) + Number(b.dataset.hdz))); txtSave("z", z); const input = document.querySelector('[data-hdt="z"]'); if (input) input.value = String(z); return; }
     if (b.dataset.act === "hdtxt") return txtPanel(); if (b.dataset.act === "hdtxtreset") { LSS("hd_txt", {}); txtApply(); return txtPanel(); }
     txtSave("c", b.dataset.hdc); document.querySelectorAll(".hdcol").forEach(x => x.classList.toggle("on", x === b)); });
   txtApply();
@@ -471,7 +502,7 @@ const HDS = (() => {
   const PERS = [1, 5, 10, 20, 30, 50];
   const perOf = () => Math.max(1, Math.min(100, +LSG("hd_per", 0) || 20));
   const browseOpts = (b, first) => `<div class="row hdbrowse" data-noswipe><label>طريقة التصفح: <select id="hdper" data-kb="${b}" data-at="${esc(String(first))}">${PERS.map(n => `<option value="${n}"${perOf() === n ? " selected" : ""}>${n === 1 ? "حديث واحد في الصفحة (سحب أو التالي/السابق)" : toAr(n) + " أحاديث في الصفحة"}</option>`).join("")}${PERS.includes(perOf()) ? "" : `<option value="${perOf()}" selected>${toAr(perOf())} حديثًا في الصفحة</option>`}<option value="x">عدد آخر…</option></select></label>
-    <label>الإسناد: <select id="hdisn">${[["fold", "مطوي فوق المتن"], ["show", "ظاهر فوق المتن"], ["tools", "في أدوات الحديث فقط"]].map(([v, l]) => `<option value="${v}"${isnMode() === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>${txtBtn()}</div>`;
+    <label>الإسناد: <select id="hdisn">${[["fold", "مطوي فوق المتن"], ["show", "ظاهر فوق المتن"], ["tools", "في أدوات الحديث فقط"]].map(([v, l]) => `<option value="${v}"${isnMode() === v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>`;
   function firstChoice(b, first) { if (LSG("hd_per", 0)) return "";
     return `<section class="hdchoose card" data-noswipe><b>كيف تحب أن تتصفح الكتاب؟</b><p class="mut">يمكنك تغيير ذلك في أي وقت من «طريقة التصفح».</p><div class="row"><button class="btn p" data-act="hdper" data-v="1" data-kb="${b}" data-at="${esc(String(first))}">📄 حديث واحد في الصفحة</button><button class="btn" data-act="hdper" data-v="10" data-kb="${b}" data-at="${esc(String(first))}">📚 عشرة أحاديث</button><button class="btn" data-act="hdper" data-v="20" data-kb="${b}" data-at="${esc(String(first))}">📚 عشرون حديثًا</button><button class="btn s" data-act="hdper" data-v="x" data-kb="${b}" data-at="${esc(String(first))}">عدد آخر…</button></div></section>`; }
   // موضع مستقل لكل كتاب، محفوظ محليًا على الجهاز. الروابط الصريحة والبحث مقدمة عليه.
@@ -542,7 +573,7 @@ const HDS = (() => {
       : `<div class="pgn hrpg">${pg > 1 ? `<a class="btn s" href="${u(1)}" title="أول الكتاب">«</a><a class="btn s" href="${u(pg - 1)}">› السابقة</a>` : ""}<span class="mut">صفحة ${toAr(pg)} من ${toAr(np)} • الأحاديث ${toAr(sl[0][0])}–${toAr(sl[sl.length - 1][0])}</span>${pg < np ? `<a class="btn s" href="${u(pg + 1)}">التالية ‹</a><a class="btn s" href="${u(np)}" title="آخر الكتاب">»</a>` : ""}</div>`;
     KEYH = one1 ? [pg > 1 ? u(pg - 1) : null, pg < np ? u(pg + 1) : null] : null;
     setTimeout(() => { const el = document.querySelector(".hread.one"); if (el && !el.dataset.sw) { el.dataset.sw = 1; swipeNav(el, KEYH && KEYH[0], KEYH && KEYH[1]); } isnOpenAll(); }, 60);
-    return `<p><a href="#/hadith?t=kutub">← كتب السنة</a> <b>${esc(D.t || b)}</b> <span class="mut">${toAr(it.length)} حديثًا</span>${NINE.includes(b) && sl[0] ? ` <button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(sl[0][0]))}">⬇ تنزيل الشرح</button>` : ""}</p>
+    return `<p><a href="#/hadith?t=kutub">← كتب السنة</a> <b>${esc(D.t || b)}</b> <span class="mut">${toAr(it.length)} حديثًا</span> ${txtBtn()}${NINE.includes(b) && sl[0] ? ` <button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(sl[0][0]))}">⬇ تنزيل الشرح</button>` : ""}</p>
       <details class="hfold" id="hropts" data-noswipe><summary>فهرس الكتاب وخيارات القراءة</summary>
       <div><p><a class="btn s" href="${u(1)}">ابدأ من أول الكتاب</a></p><form class="sbox" data-form="noop" id="hkq"><input name="q" placeholder="ابحث في ${esc(D.t || "")}: طرف الحديث أو الصحابي أو الباب"><button class="btn p">بحث</button></form>
       <div class="row hrtools">${toc.length > 1 ? `<select id="hrtoc" aria-label="فهرس الكتاب"><option value="">📑 اختر كتابًا أو بابًا…</option>${toc.map(([t, n, k], i) => `<option value="${i + 1}" data-at="${esc(n)}" data-section="${k}">${esc(t.slice(0, 70))} (${toAr(n)})</option>`).join("")}</select>` : ""}
@@ -705,7 +736,7 @@ const HDS = (() => {
     <article class="hdone"><p class="hds">${esc(x.sah ? "عن " + x.sah + " رضي الله عنه" : "")}</p><p class="hdm">«${esc(d.m || x.tarf)}»</p>${d.mva ? `<div class="ocrb" role="note" title="تُراجع المكتبة هذا التشكيل دوريًا: تدقيق آلي أسبوعي يسحب ما لا يتفق، ومراجعة بشرية من الإدارة."><b>⚠ آلي يراجع</b><span>${d.mvg && /^(ok|fix)$/.test(d.mvg.v) ? "شُكّل المتن آليًّا ثم دقّقه مدقق Gemini كلمةً كلمة، ويبقى للمراجعة البشرية؛ الحروف كما في الأصل." : "شُكّل المتن آليًّا بمرورين مستقلين اتفقا، ويُدقَّق أسبوعيًا آليًّا وبمراجعة بشرية؛ الحروف كما في الأصل."}</span><button class="btn s" data-act="hdrep" data-id="${id}">أبلغ عن خطأ في التشكيل</button></div>` : ""}
     ${x.t ? `<p class="hdt hdtk"><b>التخريج:</b> ${esc(x.t)}</p>` : ""}${x.h ? `<p class="hdt hdhk"><b>الحكم (من كلام المصنف):</b> ${esc(x.h)}</p>` : ""}
     <p class="mut">المصدر: <a href="#/book/${x.b}/${x.p}?h=${encodeURIComponent(x.tarf.split(" ").slice(0, 4).join(" "))}">${esc(BK[x.b] || (b && b.title) || x.b)}، ${esc(b ? PL(b, x.p - 1) || "ص " + toAr(x.p) : "ص " + toAr(x.p))}</a></p>
-    ${d.sh ? `<details open><summary><b>شرح موجز من الكتاب</b></summary><p class="hdsh">${esc(d.sh)}</p></details>` : ""}
+    ${shPart("شرح موجز من الكتاب", d.sh ? `<p class="hdsh">${esc(d.sh)}</p>` : "")}
     <details><summary><b>النص كما في الكتاب</b></summary><p class="hdsh">${esc(d.full || "")}</p></details></article>
     <section class="stsec" id="hdlk"><p class="mut">…</p></section>
     <section class="stsec"><h3 class="hdh hdh-sharh">شرح الحديث</h3><div id="hdds"><p class="mut">…</p></div></section>
