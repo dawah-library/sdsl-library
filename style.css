@@ -3239,3 +3239,13 @@ button.mdrtool{font:inherit;text-align:start;cursor:pointer;width:100%}
 .shpart>div p,.shpart>div dt,.shpart>div dd,.shpart>div ul{font-family:inherit;line-height:inherit}
 .shpart>div dl{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
 @media(max-width:600px){.shpart>div dl{grid-template-columns:minmax(0,1fr)}}
+
+/* قارئ الحديث: ضبط جانبي للأسطر الممتدة، مع ترك السطر الأخير على بداية القراءة. */
+.hdm,.hdone .hdm,.hisnad,.hdone p.hdsh,.hdbrief p,.shpart>div p:not(.shr),
+.shpart>div li,.shpart>div dd,.shdwf li,.jws p,.jws li,.jwgh dd,.jwsb p{
+  text-align:justify;text-align-last:start;text-justify:auto;overflow-wrap:anywhere;
+}
+@media(max-width:480px){
+  details.hfold.shpart{padding-inline:10px}
+  .stsec:has(>#hdds){padding-inline:10px}
+}
