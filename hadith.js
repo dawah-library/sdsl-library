@@ -229,14 +229,36 @@ const HDS = (() => {
       (d[k] || []).forEach(([b, n]) => { const id = b + ":" + n; if (!seen.has(id)) { seen.add(id); out.push([b, n]); } }); if (out.length) break; }
     return out.slice(0, 4); }
   const bname = b => (KL && KL[b] && KL[b].t) || BK[b] || b;
-  async function linksBox(b, n) { const el = $("#hdlk"); if (!el) return; await klist(); const e = (await lget(b + ".json"))[String(n)] || {};
+  let narObserver;
+  async function linksBox(b, n) { const el = $("#hdlk"); if (!el) return; narObserver?.disconnect(); await klist(); const e = (await lget(b + ".json"))[String(n)] || {};
     const sh = (e.sh || []).map(([v, p]) => { const bk = B(v); return `<a class="chip" href="#/book/${esc(v)}/${p}">📖 ${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${bk && bk.vol ? " • ج" + toAr(bk.vol) : ""} • ص ${toAr(p)}</a>`; }).join("");
     const NR = (e.t || []).filter(([b2]) => b2 !== b);
     const sh2 = !sh ? (e.sh2 || []).map(([v, p, b2, n2]) => { const bk = B(v); return `<a class="chip" href="#/book/${esc(v)}/${p}">📖 ${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${bk && bk.vol ? " • ج" + toAr(bk.vol) : ""} • ص ${toAr(p)} <small>(روايته في ${esc(bname(b2))})</small></a>`; }).join("") : "";
     el.innerHTML = `<h3 class="hdh hdh-sharh">شرح الحديث</h3>${!sh && sh2 ? `<p class="mut">شرح الحديث نفسه في رواية أخرى منه:</p><div class="chips">${sh2}</div>` : ""}${sh ? `<div class="row"><button class="btn p" data-act="hdbrief" data-b="${b}" data-n="${esc(String(n))}">📝 شرح موجز من الشروح المشهورة</button></div><p class="mut">موضع شرحه في المكتبة:</p><div class="chips">${sh}</div>` : (sh2 ? "" : '<p class="mut">لم يُحدَّد موضع شرحه في شروح المكتبة بعد.</p>')}
       <h3>روايات الحديث وعزوه في كتب السنة بالمكتبة</h3>${NR.length ? `<p class="mut">مواضع الحديث (أو ما اتفق معه في ألفاظه) في ${toAr(NR.length)} موضعًا من كتب أخرى، بمطابقة آلية لألفاظ المتون لا بحكم علمي على وحدة الحديث؛ افتح أي رواية لترى لفظها، وتُلوَّن الألفاظ التي تخالف لفظ الحديث الأصل.</p><div class="hnar">${NR.slice(0, 12).map(narRow).join("")}</div>${NR.length > 12 ? `<details class="hnarm"><summary>عرض الروايات الباقية (${toAr(NR.length - 12)})</summary><div class="hnar">${NR.slice(12, 80).map(narRow).join("")}</div>${NR.length > 80 ? `<p class="mut">والباقي ${toAr(NR.length - 80)} موضعًا؛ تصفّحها من الكتب نفسها.</p>` : ""}</details>` : ""}` : '<p class="mut">لم يُعثر على رواية أخرى له في كتب السنة بالمكتبة؛ انظر أحكام المحدثين وتخريجهم أدناه.</p>'}`;
-    el.querySelectorAll(".hnar details").forEach(d => d.addEventListener("toggle", () => { if (d.open && !d.dataset.l) { d.dataset.l = 1; narLoad(d, b, n); } })); }
-  const narRow = ([b2, n2]) => `<details data-b="${esc(b2)}" data-n="${esc(String(n2))}"><summary><b>${esc(bname(b2))}</b>${CUR.test(b2) ? "" : " • " + toAr(n2)} <span class="mut hnas"></span></summary><div class="hnab mut">جارٍ التحميل…</div></details>`;
+    const refs = el.querySelectorAll(".hnar .hnref");
+    // لا يُعرض زر رواية قبل التحقق من رقمها في الفهرس، ولا تُحمّل فهارس الكتب البعيدة عن موضع القراءة.
+    const verify = async r => {
+      const { b: b2, n: n2 } = r.dataset;
+      if (CUR.test(b2)) {
+        if (!(await load()).some(x => String(x[0]) === n2 && x[1] === b2)) return;
+      } else if (!(await kidx(b2))?.items?.some(x => String(x[0]) === n2)) return;
+      if (!r.isConnected) return;
+      const d = document.createElement("details");
+      d.dataset.b = b2; d.dataset.n = n2;
+      d.innerHTML = `<summary><b>${esc(bname(b2))}</b>${CUR.test(b2) ? "" : " • " + toAr(esc(n2))} <span class="mut hnas"></span></summary><div class="hnab mut">جارٍ التحميل…</div>`;
+      d.addEventListener("toggle", () => { if (d.open && !d.dataset.l) { d.dataset.l = 1; narLoad(d, b, n); } });
+      r.replaceWith(d);
+    };
+    if (!el.isConnected) return;
+    if (typeof IntersectionObserver !== "function") { refs.forEach(verify); return; }
+    const observer = new IntersectionObserver(entries => entries.forEach(x => {
+      if (x.isIntersecting) { observer.unobserve(x.target); verify(x.target); }
+    }), {rootMargin: "96px 0px"});
+    narObserver = observer;
+    refs.forEach(r => observer.observe(r));
+  }
+  const narRow = ([b2, n2]) => `<p class="mut hnref" data-b="${esc(b2)}" data-n="${esc(String(n2))}">${esc(bname(b2))}</p>`;
   async function narLoad(d, b0, n0) {
     const b2 = d.dataset.b, n2 = d.dataset.n, box = d.querySelector(".hnab"); if (CUR.test(b2)) { box.innerHTML = `<a class="btn s" href="${hurl(b2, n2)}">افتح الحديث ←</a>`; return; }
     try { const D2 = await kidx(b2), k = (D2.items || []).findIndex(x => String(x[0]) === String(n2)); if (k < 0) { box.textContent = "لم يوجد نصه."; return; }
