@@ -50,6 +50,16 @@
    "tf_flag": 0,
    "tf_fail": 12,
    "tf_rejected_quote": 0
+  },
+  {
+   "at": "2026-12-26",
+   "tr_ok": 31,
+   "tr_flag": 9,
+   "tr_fail": 0,
+   "tf_checked": 0,
+   "tf_flag": 0,
+   "tf_fail": 12,
+   "tf_rejected_quote": 0
   }
  ],
  "queue": [
@@ -415,6 +425,87 @@
    "why": "المقدمة تُترجم إلى \"Introduction\" وليس \"Vol. 0\"",
    "by": "groq",
    "at": "2026-12-19"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "أوقف العرض",
+   "en": "Display stopped",
+   "why": "The Arabic 'أوقف' is an imperative (Stop/Pause), while the English 'Display stopped' is a passive state. It should be 'Stop display' or 'Pause display'.",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "التشجير",
+   "en": "Mind Maps",
+   "why": "The Arabic 'التشجير' literally means 'Treeing' or 'Hierarchical structuring'. 'Mind Maps' is a specific software feature name that may not accurately reflect the general term used in the source, thoug",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "بث متواصل من الكتب",
+   "en": "Continuous broadcast from the books",
+   "why": "الصياغة الإنجليزية غير طبيعية؛ يفضَّل \"Continuous broadcast of books\" أو \"Continuous streaming of books\"",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "متن قطر الندى وبل الصدى",
+   "en": "Matn Qatr al-Nada wa-Ball al-Sada",
+   "why": "Only transliterated, not translated",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "الجامع لأحكام القرآن (تفسير القرطبي) — ج ١٠",
+   "en": "Al-Jami' li-Ahkam al-Qur'an (Tafsir al-Qurtubi) — Vol. 10",
+   "why": "Only transliterated, not translated",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "الكامل في التاريخ — ج ٢",
+   "en": "Al-Kamil fi al-Tarikh — Vol. 2",
+   "why": "Only transliterated, not translated",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "حوارات",
+   "en": "Interviews",
+   "why": "حوارات means \"dialogues\", not specifically \"interviews\"",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "مجموع الفتاوى — ج ٢٠",
+   "en": "Majmu' al-Fatawa — Vol. 20",
+   "why": "Only transliterated, not translated",
+   "by": "groq",
+   "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "مدهش",
+   "en": "Wow",
+   "why": "مدهش means \"amazing\", not the exclamation \"Wow\"",
+   "by": "groq",
+   "at": "2026-12-26"
   }
  ]
 }
