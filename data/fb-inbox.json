@@ -2,6 +2,14 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-madaldyn109794",
+   "k": "p20962807560883",
+   "u": "https://www.facebook.com/madaldyn.109794/posts/pfbid0P4R9As2E6dE7yXSDnEc69JamK9ggdmtMie7JTWAZAZLqKEqRuuLy37oUy5iRTfShl",
+   "t": 1798235057,
+   "text": "عندما يبدع المصور ..فاتح قناة السنة النبوية الآن ،المصور جايب القمر وجاب صورة القبة الخضراء اللي تحتها حجرة النبي عليه الصلاة والسلام، فاللهم صل على نبينا محمد وعلى آله وصحبه أجمعين",
+   "at": "2026-12-26T18:00:57.401Z"
+  },
+  {
    "src": "fb-samhmhmdbsywny",
    "k": "p64483153195528",
    "u": "https://www.facebook.com/samh.mhmd.bsywny/posts/pfbid034EkViYtjFaxLyjHbMxqVLLYourcsEkgDgznKkKsQhZid6X3qpc15oDEXD9Mhy7Szl",
@@ -3813,7 +3821,7 @@
    "at": "2026-12-25T00:39:20.254Z",
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "n": 0,
-   "wn": 0
+   "wn": 1
   },
   "fb-salemaboghaliy": {
    "wn": 0,
@@ -3941,10 +3949,10 @@
   },
   "fb-madaldyn109794": {
    "wn": 0,
-   "at": "2026-12-24T22:53:53.544Z",
+   "at": "2026-12-26T18:00:57.401Z",
    "n": 1,
-   "lastNew": "2026-12-24T22:53:53.544Z",
-   "lastSeen": "2026-12-24T22:53:53.544Z"
+   "lastNew": "2026-12-26T18:00:57.401Z",
+   "lastSeen": "2026-12-26T18:00:57.401Z"
   },
   "fb-yahiaalsafy": {
    "wn": 0,
@@ -3953,7 +3961,7 @@
    "n": 0
   }
  },
- "wall": "2026-12-26T16:15:36.979Z",
+ "wall": "2026-12-26T18:01:13.917Z",
  "stale": [
   "fb-salafiacall",
   "fb-100010404454280",
@@ -3977,6 +3985,6 @@
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2026-12-26T16:15:37.260Z",
- "lastAdded": 0
+ "lastRun": "2026-12-26T18:01:13.989Z",
+ "lastAdded": 1
 }
