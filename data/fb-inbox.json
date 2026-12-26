@@ -3945,9 +3945,13 @@
    "n": 1,
    "lastNew": "2026-12-24T22:53:53.544Z",
    "lastSeen": "2026-12-24T22:53:53.544Z"
+  },
+  "fb-yahiaalsafy": {
+   "wn": 1,
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   }
  },
- "wall": "2026-12-26T10:39:21.036Z",
+ "wall": "2026-12-26T12:24:29.257Z",
  "stale": [
   "fb-salafiacall",
   "fb-100010404454280",
@@ -3968,8 +3972,9 @@
   "fb-hshamrmyh2025",
   "fb-ahmedsocckar",
   "fb-msoaslm",
-  "fb-daslamsbry"
+  "fb-daslamsbry",
+  "fb-yahiaalsafy"
  ],
- "lastRun": "2026-12-26T10:39:21.085Z",
+ "lastRun": "2026-12-26T12:24:29.301Z",
  "lastAdded": 0
 }
