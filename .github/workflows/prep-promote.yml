@@ -56,7 +56,7 @@ jobs:
               for i in range(0,len(keys),200):
                   body=json.dumps({'keys':keys[i:i+200]}).encode()
                   r=urllib.request.Request(SITE+'/api/r2put',data=body,method='POST',
-                      headers={'content-type':'application/json','authorization':'Bearer '+TOK})
+                      headers={'content-type':'application/json','authorization':'Bearer '+TOK,**UA})
                   out.update(json.loads(urllib.request.urlopen(r,timeout=60).read())['urls'])
               return out
           def put(url,path,mime):
@@ -99,7 +99,7 @@ jobs:
               if ratio<0.9 and bid not in allowed:
                   print('::error::%s ليست صورًا نقطية: %d من %d صفحة فقط فيها صورة ٦٠٠ بكسل أو أكثر (%.0f%%) — أوقفت الترقية. وإن كانت نسخة معاد صفّها فأضف معرّفها في allow_retypeset لنشرها بتسمية صادقة.'%(bid,len(with_img),n,ratio*100))
                   continue
-              print('  فحص الأصالة: %d/%d صفحة بصور نقطية، أدنى عرض %d'%(len(with_img),n,min(widths) if widths else 0))
+              print('::notice::فحص الأصالة %s: %d/%d صفحة بصور نقطية، أدنى عرض %d'%(bid,len(with_img),n,min(widths) if widths else 0))
               keys=['books/%s/book.pdf'%bid]+['books/%s/p%04d.webp'%(bid,k) for k in range(1,n+1)]
               urls=presign_put(keys)
               put(urls['books/%s/book.pdf'%bid],pdf,'application/pdf')
