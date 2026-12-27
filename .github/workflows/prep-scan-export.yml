@@ -1,0 +1,37 @@
+name: "مؤقت — تصدير مصورة عوائق طلب العلم لوكيل التدقيق"
+# ملف مؤقت: ينزّل prep/p9e39e2b4/book.pdf من مخزن R2 الخاص برمز OIDC ويرفعها مخرَج مهمة.
+# لا يعدّل الخادم ولا الفهرس ولا المستودع. يُحذف بعد نجاح التشغيل.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: prep-scan-export
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: تنزيل المصورة ورفعها مخرَجًا
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          SITE='https://dawahlibrary.org'
+          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
+          u=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience=sdsl-library'
+          r=urllib.request.Request(u,headers={'Authorization':'bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+          tok=json.loads(urllib.request.urlopen(r,timeout=30).read())['value']
+          q=urllib.request.Request(SITE+'/api/r2put?prep=p9e39e2b4',headers={'authorization':'Bearer '+tok,**UA})
+          url=json.loads(urllib.request.urlopen(q,timeout=60).read())['url']
+          data=urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=300).read()
+          open('scan-p9e39e2b4.pdf','wb').write(data)
+          print('::notice::حجم المصورة %d بايت' % len(data))
+          print('SIGNED_URL='+url)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scan-p9e39e2b4
+          path: scan-p9e39e2b4.pdf
+          retention-days: 1
