@@ -10,7 +10,7 @@
 --plan    يطبع JSON بمعرّفات prep-queue
 --one <id>
 """
-import json, os, subprocess, sys, tempfile, urllib.request, time
+import hashlib, json, os, random, subprocess, sys, tempfile, urllib.error, urllib.request, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = os.path.join(ROOT, "prep-queue")
@@ -49,6 +49,64 @@ def put(url, data, ctype):
             if t == 3:
                 raise
             print("  إعادة رفع", e); time.sleep(3 * (t + 1))
+
+
+def get_page_text(bid, p):
+    """قراءة صفحة من المخزن نفسه (إيصال). None يعني غير موجودة."""
+    for t in range(4):
+        try:
+            r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, p),
+                                       headers={"authorization": "Bearer " + oidc_token(), **UA})
+            with urllib.request.urlopen(r, timeout=120) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if t == 3:
+                return None
+            time.sleep(2 * (t + 1))
+        except Exception:
+            if t == 3:
+                return None
+            time.sleep(2 * (t + 1))
+
+
+def mark_failed(bid, reason):
+    """لا علامة إتمام بلا إيصال: عند أي نقص تُكتب حالة الفشل في prep-queue وفي المخزن."""
+    qp = os.path.join(QUEUE, bid + ".json")
+    try:
+        m = json.load(open(qp, encoding="utf-8"))
+    except Exception:
+        m = {}
+    m["ocr_state"] = "ocr_failed"
+    m["ocr_failed_reason"] = str(reason)[:300]
+    m["ocr_failed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        json.dump(m, open(qp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+    try:
+        u = api_post(["prep/%s/meta.json" % bid])["prep/%s/meta.json" % bid]
+        put(u, json.dumps(m, ensure_ascii=False).encode(), "application/json")
+    except Exception as e:
+        print("  تعذر كتابة حالة الفشل في المخزن", e)
+    print("== OCR_FAILED", bid, str(reason)[:200])
+
+
+def put_verified(url, key, bid, p, data):
+    """رفع ثم قراءة تحقق فورية من المخزن نفسه: لا نجاح بلا إيصال."""
+    put(url, data, "text/plain; charset=utf-8")
+    back = get_page_text(bid, p)
+    if back is None:
+        mark_failed(bid, "VERIFY_FAIL missing after put: " + key)
+        raise RuntimeError("VERIFY_FAIL missing after put: " + key)
+    if data.strip():
+        if hashlib.sha256(back).hexdigest() != hashlib.sha256(data).hexdigest():
+            if back.decode("utf-8", "replace").strip() != data.decode("utf-8", "replace").strip():
+                mark_failed(bid, "VERIFY_FAIL checksum mismatch: " + key)
+                raise RuntimeError("VERIFY_FAIL checksum mismatch: " + key)
+            print("  تنبيه: اختلاف فراغات فقط في", key)
+    return True
 
 
 def norm_text(t):
@@ -123,6 +181,7 @@ def ocr_book(bid):
         a, b = int(meta["reocr"][0]), int(meta["reocr"][1])
         todo = list(range(max(1, a), min(n, b) + 1))
         print(bid, "reocr: إعادة تحسين", len(todo), "صفحة —", dpi, "dpi، psm", psm)
+    verified = set()
     for i in range(0, len(todo), 50):
         chunk = todo[i:i + 50]
         keys = ["prep/%s/txt/p%04d.txt" % (bid, p) for p in chunk]
@@ -162,15 +221,31 @@ def ocr_book(bid):
                 r = subprocess.run(["tesseract", img, "stdout", "-l", "ara", "--psm", psm], capture_output=True, text=True)
                 os.remove(img)
                 txt = (r.stdout or "").strip()
-            put(urls["prep/%s/txt/p%04d.txt" % (bid, p)], txt.encode("utf-8"), "text/plain; charset=utf-8")
+            key = "prep/%s/txt/p%04d.txt" % (bid, p)
+            put_verified(urls[key], key, bid, p, txt.encode("utf-8"))
+            verified.add(p)
             if not rescan:
                 meta["ocr_done"] = p
             if p % 10 == 0:
-                print("  صفحة", p, "/", n)
+                print("  صفحة", p, "/", n, "— موثّقة", len(verified))
         put(api_post(["prep/%s/meta.json" % bid])["prep/%s/meta.json" % bid],
             json.dumps(meta, ensure_ascii=False).encode(), "application/json")
         json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("== تقدم", bid, meta["ocr_done"], "/", n)
+    # ---- إيصال نهاية المجلد: عدد الملفات + عينة عشوائية ----
+    expect = len(todo)
+    if len(verified) < expect:
+        mark_failed(bid, "SHORTFALL verified %d of %d pages" % (len(verified), expect))
+        raise RuntimeError("SHORTFALL verified %d of %d pages" % (len(verified), expect))
+    sample = random.sample(sorted(verified), min(5, len(verified)))
+    gone = [p for p in sample if get_page_text(bid, p) is None]
+    if gone:
+        mark_failed(bid, "AUDIT_FAIL sample missing at end of volume: %s" % gone)
+        raise RuntimeError("AUDIT_FAIL sample missing at end of volume: %s" % gone)
+    meta["ocr_state"] = "verified"
+    meta["ocr_verified_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    meta.pop("ocr_failed_reason", None)
+    print("== إيصال", bid, "| صفحات مطلوبة", expect, "| موثّقة", len(verified), "| عينة النهاية", len(sample), "سليمة")
     if reocr:
         meta.pop("reocr", None)
         json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -317,9 +392,17 @@ def main():
     if args[:1] == ["--one"]:
         ocr_book(args[1])
         return
+    fails = 0
     for f in sorted(os.listdir(QUEUE)):
         if f.endswith(".json"):
-            ocr_book(f[:-5])
+            try:
+                ocr_book(f[:-5])
+            except Exception as e:
+                fails += 1
+                print("== فشل", f[:-5], e)
+    if fails:
+        print("== إجمالي الكتب الفاشلة:", fails)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
