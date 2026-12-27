@@ -41,6 +41,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, subprocess, tempfile, time, urllib.request, urllib.error
+          import sys, traceback
+          def _hook(t,v,tb):
+              print('::error::تتبع الخطأ: %s'%(' | '.join(traceback.format_exc().splitlines()[-3:])))
+              sys.exit(1)
+          sys.excepthook=_hook
           SITE=os.environ.get('SITE_URL','https://dawahlibrary.org').rstrip('/')
           UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
           WIDTH=int(os.environ.get('R2_IMG_WIDTH','1100')); QUALITY=int(os.environ.get('R2_IMG_QUALITY','62'))
