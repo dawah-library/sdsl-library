@@ -1,0 +1,59 @@
+name: "مؤقت — إصلاح عرض الدراسة الجماعية عند التحميل المباشر"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          p='studygroup.js'
+          s=open(p,encoding='utf-8').read()
+          mark='/* re-render on direct load'
+          i=s.find(mark)
+          if i<0:
+              print('MARKER NOT FOUND'); raise SystemExit(1)
+          s=s[:i]
+          boot = "\n".join([
+            "/* إعادة العرض عند التحميل المباشر لمسار /studygroup أو #/studygroup:",
+            "   الموجّه في app.js يعمل قبل تعريف GS فيسقط إلى الرئيسية. */",
+            "try {",
+            "  var _h = location.hash || '', _p = location.pathname || '';",
+            "  if (_h.indexOf('#/studygroup') === 0 || /^\\/studygroup(\\/|$)/.test(_p)) {",
+            "    var _id = _h.split('/')[2] || _p.split('/')[2] || '';",
+            "    setTimeout(function () { try { GS.view({}, _id); } catch (e) {} }, 0);",
+            "  }",
+            "} catch (e) {}",
+            ""])
+          open(p,'w',encoding='utf-8').write(s+boot)
+          print('patched, new size', len(s+boot))
+          PYEOF
+          tail -12 studygroup.js
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add studygroup.js
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -qm "الدراسة الجماعية: عرض صحيح عند فتح /studygroup أو #/studygroup مباشرة"
+            for i in 1 2 3 4 5 6; do
+              git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo pushed && break
+              sleep 6
+            done
+          fi
+      - name: self delete
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase -X theirs origin main
+            git rm -q --ignore-unmatch .github/workflows/tmp-gs-route.yml
+            git commit -qm "حذف سير عمل مؤقت (مسار الدراسة الجماعية)" || true
+            git push -q origin HEAD:main && echo deleted && break
+            sleep 6
+          done
