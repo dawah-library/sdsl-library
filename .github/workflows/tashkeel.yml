@@ -2,10 +2,8 @@ name: تشكيل الكتب (تشكيل مدقق نحويًا ولغويًا)
 # مجاني: Gemini للتشكيل، ومدقق مستقل (GPT-4.1 عبر GitHub Models أو Gemini Pro) للمراجعة؛ ولا يتغير حرف من نص الكتاب.
 on:
   schedule:
-    - cron: "10 21 * * *"   # بعد جولتي التدقيق النصي اليوميتين، بما بقي من الحصة المجانية
-    - cron: "25 2 * * *"    # نافذة مجربة تصل فيها جدولات المستودع فعلًا (00:30-03:00 غرينتش)؛ جولات 17:40-21:10 لم تُشعَّر منذ 5 ديسمبر، والمحركان CATT-EO وTashkeel-v3 محليان بلا حصة فلا يرتبط التوقيت بها
-    - cron: "40 17 * * *"   # بعد الجولة الصباحية للتحويل والتدقيق (كانت ٠٨:١٥ قبلها بخمس دقائق فتأخذ حصة النماذج نفسها على المفاتيح العامة)
-    - cron: "10 19 * * *"   # جولة ثانية (تتسع بتعدد المفاتيح)
+    # كل ٣ ساعات، والجولة نحو ٥ ساعات فتتصل الجولات (طلب المدير ٢٧ ديسمبر: التشكيل الآلي لكل ما لا ينتظر مراجعة). محركان محليان بلا مفاتيح ولا حصة.
+    - cron: "10 */3 * * *"
   push:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
     paths: ["data/tashkeel/_queue.json"]
@@ -18,7 +16,7 @@ on:
       pages:
         description: "الحد الأقصى للصفحات في هذه الجولة"
         required: false
-        default: "400"
+        default: "30000"
 permissions:
   contents: write
   models: read
@@ -32,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       on: ${{ steps.s.outputs.on }}
+      shards: ${{ steps.n.outputs.shards }}
     steps:
       - id: s
         run: |
@@ -41,11 +40,18 @@ jobs:
           except Exception: s={}
           print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" tashkeel)
           echo "on=$on" >> "$GITHUB_OUTPUT"; echo "المفتاح tashkeel: $on"
+      # ٨ أجهزة متوازية من ٢٠ متاحة للمستودع، فيبقى للنشر وسائر المهام ١٢. والطلب المحدد أو طابور الإدارة يكفيه جهاز واحد.
+      - id: n
+        run: |
+          if [ "${{ github.event_name }}" = push ] || [ -n "${{ github.event.inputs.books }}" ]; then echo 'shards=["0/1"]'; else echo 'shards=["0/8","1/8","2/8","3/8","4/8","5/8","6/8","7/8"]'; fi >> "$GITHUB_OUTPUT"
   tashkeel:
     needs: gate
     if: ${{ needs.gate.outputs.on == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix: { shard: "${{ fromJSON(needs.gate.outputs.shards) }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,17 +68,38 @@ jobs:
           GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}   # محرك ثانٍ مجاني (GitHub Models) عند نفاد حصص Gemini
           TK_ALLOW_ALL: "1"   # 94257088 (11 ديسمبر): التشكيل لكل أقسام الموقع لا الدعوة وحدها — دعوة ثم مقالات وفتاوى ثم تراث
           TK_ONLY: ${{ github.event.inputs.books }}
-          TK_MAX_PAGES: ${{ github.event.inputs.pages || '1200' }}
+          TK_MAX_PAGES: ${{ github.event.inputs.pages || (github.event_name == 'push' && '1200' || '30000') }}
+          TK_NOREV: "1"
+          TK_SHARD: ${{ matrix.shard }}
           TK_MAX_MIN: "300"
           TK_GEMINI_MODEL: "gemini-3.5-flash"   # حصة يومية مستقلة عن التحويل (gemini-flash-latest)
           TK_PRO_MODEL: "gemini-3.1-pro-preview"   # لا يزاحم مراجعة التحويل (gemini-pro-latest)
         run: python3 tools/tashkeel.py
+      - name: جمع الناتج
+        if: always()
+        run: |
+          n=$(echo "${{ matrix.shard }}" | cut -d/ -f1); echo "SHARD=$n" >> "$GITHUB_ENV"
+          [ -f .tk-list.json ] || echo '{}' > .tk-list.json; cp .tk-list.json ".tk-list-$n.json"; cp .tk-report.txt ".tk-report-$n.txt" 2>/dev/null || touch ".tk-report-$n.txt"
+          { git -c core.quotepath=off ls-files -m -o --exclude-standard data/tashkeel | grep -v '_list.json$' || true; echo ".tk-list-$n.json"; echo ".tk-report-$n.txt"; } > /tmp/files
+          tar czf "/tmp/tk-$n.tgz" -T /tmp/files; ls -la /tmp/tk-*.tgz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "tk-${{ env.SHARD }}", path: "/tmp/tk-*.tgz", retention-days: 3, compression-level: 0 }
+  save:
+    needs: [gate, tashkeel]
+    if: ${{ always() && needs.gate.outputs.on == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "tk-*", path: /tmp/tk, merge-multiple: true }
       - name: الحفظ
-        if: always()
         run: |
-          git status --porcelain | head -30
-          bash tools/git-save.sh "تشكيل الكتب: جولة $(date -u +%F)" data/tashkeel data/gemini-budget.json
+          for f in /tmp/tk/*.tgz; do [ -f "$f" ] && tar xzf "$f"; done
+          python3 tools/tashkeel-collect.py
+          bash tools/git-save.sh "تشكيل النصوص: جولة $(date -u +%F)" data/tashkeel
       - name: إشعار الإدارة
-        if: always()
         run: |
+          cat .tk-report-*.txt 2>/dev/null | sort -u | head -20 > .tk-report.txt
           [ -s .tk-report.txt ] && python3 tools/notify.py "$(cat .tk-report.txt)" || true

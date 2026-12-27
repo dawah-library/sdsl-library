@@ -71,6 +71,8 @@ const HDS = (() => {
       if (e) { const c = (await sget("c/" + e[1] + ".json"))[e[0]]; if (c && (!c.hold || canEdit())) return Object.assign({ _f: e[1] }, c); } }
     return null;
   }
+  // التشكيل الآلي لنص الشرح (إن كان «إظهار التشكيل» مفعّلًا): في c.v، ويبقى c.s بأصله للتعديل
+  const voc = async (c, f) => { if (c && f && !c.v && typeof TK !== "undefined" && S.tash) { const m = await TK.sharh(f); if (Object.keys(m).length) return Object.assign({}, c, { v: TK.voc(c.s || {}, m) }); } return c; };
   const refLink = r => { const [v, p] = r.split(":"), bk = B(v); return `<a class="cite" href="#/book/${esc(v)}/${p}">(${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${bk && bk.vol ? "، ج" + toAr(bk.vol) : ""}، ص ${toAr(p)})</a>`; };
   const refBox = r => typeof citeBox === "function" ? citeBox(refLink(r)) : refLink(r);  // صندوق صغير ينبثق بجوار النص (أو العزو داخل النص بحسب إعداد القارئ)
   const sx = t => orgHtml(esc(t || "").replace(/\[\[([^\]\s]+?:\d+)\]\]/g, (m, r) => refBox(r))).replace(/\n+/g, "</p><p>");
@@ -91,7 +93,7 @@ const HDS = (() => {
   const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
   const shPart = (title, content) => content ? `<details class="hfold shpart" open><summary>${title}</summary><div>${content}</div></details>` : "";
   function sharhHtml(c) {
-    const S_ = c.s || {}, li = a => (a || []).filter(Boolean).map(x => `<li>${sx(x)}</li>`).join("");
+    const S_ = c.v || c.s || {}, li = a => (a || []).filter(Boolean).map(x => `<li>${sx(x)}</li>`).join("");
     const riw = (c.riw || []).map(([b2, n2]) => `<a class="chip" href="#/hadith/k/${b2}/${encodeURIComponent(n2)}">${esc(bname(b2))} (${toAr(n2)})</a>`).join("");
     const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), mub = li(S_.mubhamat);
     const benefits = FW.map(([k, n]) => {
@@ -116,13 +118,13 @@ const HDS = (() => {
   const NOSH = '<p class="mut">لم يُشرح هذا الحديث بعد. تجري رحلة شرح السنة يوميًّا من الشروح المعتمدة في المكتبة بالترتيب: صحيح البخاري، ثم زوائد مسلم، فأبي داود، فالنسائي، فالترمذي، فابن ماجه، فمسند أحمد، فالموطأ؛ ويُشرح الحديث مع رواياته كلها مرة واحدة.</p>';
   const canEdit = () => typeof isAdmin === "function" && isAdmin() && typeof GH !== "undefined" && GH.on;
   async function sharhInto(el, b, n, full) { if (!el) return; el.hidden = false; el.innerHTML = '<p class="mut">جارٍ تحميل الشرح…</p>';
-    const c = await sharhOf(b, n);
+    const c0 = await sharhOf(b, n), c = await voc(c0, c0 && c0._f);
     const bar = full ? `<div class="row shbar">${NINE.includes(b) ? `<button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(n))}">⬇ تنزيل الشرح</button>` : ""}${canEdit() && NINE.includes(b) ? `<button class="btn s" data-act="shedit" data-b="${b}" data-n="${esc(String(n))}">${c ? "✎ تعديل الشرح" : "＋ إضافة شرح"}</button>` : ""}</div>` : "";
     const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + bar; }
 
   // أدوات مشتركة لصفحة قراءة «شرح السنة» (sunna.js)
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
-  window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? c : null; },
+  window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? voc(c, f) : null; },
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
     norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h) };
   /* ===== من شروح مشايخ الدعوة (tools/sharh-dawah.py ← data/sharh/dawah): موضع شرح الشيخ للحديث، وفوائده وترجيحاته بنص كلامه — تظهر للقراء بعد اعتماد الإدارة ===== */

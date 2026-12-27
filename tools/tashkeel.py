@@ -94,6 +94,87 @@ def skel(tok):
     return "".join(c for c in tok if AR.match(c))
 
 
+BADM = re.compile(r"[\u064B-\u0650\u0652][\u0651\u0670]?[\u064B-\u0650\u0652]|\u0651\u0651|\u0670\u0670")  # حركتان على حرف واحد
+
+
+def strip_d(t): return DIAC.sub("", t)
+
+
+def mix(a, b):
+    """حركة الحرف: ما ضبطه المؤلف أو المحقق في الأصل (a) مقدَّم على حركة المحرك (b)، ولا تجتمع حركتان."""
+    if BADM.search(b): b = ""
+    if not a or set(a) <= set(b): return b
+    return a if a != "\u0651" or "\u0652" in b else "\u0651" + b
+
+
+_QW = [None]
+def _quran():
+    if _QW[0] is None:
+        W, P = [], {}
+        for s in jload(os.path.join(ROOT, "data", "quran", "quran-tash.json"), {"suras": []})["suras"]:
+            for a in s["ayat"]:
+                W += [w for w in a.replace("\ufeff", "").split() if skel(w)]
+            W.append("")
+        K = [skel(w) for w in W]
+        for i, k in enumerate(K): P.setdefault(k, []).append(i)
+        _QW[0] = (W, K, P)
+    return _QW[0]
+
+
+AYA = re.compile(r"﴿[^﴾]*﴾|\{[^{}]*\}")
+def ayat(src, out):
+    """الآيات لا يجتهد فيها المشكّل: تُنقل حركاتها من نص المصحف إن طابقت حروفها موضعًا واحد الضبط، وإلا بقيت كما هي في الأصل."""
+    A_, B_ = list(AYA.finditer(src)), list(AYA.finditer(out))
+    if len(A_) != len(B_): return out
+    res, at = [], 0
+    for x, y in zip(A_, B_):
+        toks = re.split(r"(\s+)", x.group(0)); ix = [i for i, t in enumerate(toks) if skel(t)]; ks = [skel(toks[i]) for i in ix]
+        W, K, P = _quran(); found = {tuple(W[p:p + len(ks)]) for p in P.get(ks[0], []) if K[p:p + len(ks)] == ks} if ks else set()
+        if len(found) == 1:
+            for i, w in zip(ix, next(iter(found))):
+                if diac_ratio(toks[i]) <= 0.5: toks[i] = put(toks[i], units(w))
+        res += [out[at:y.start()], "".join(toks)]; at = y.end()
+    return "".join(res) + out[at:]
+
+
+def put(t, u):
+    """الكلمة t بحروفها، وحركاتها من u مع تقديم حركات الأصل."""
+    own, k, b = units(t), 0, []
+    for c in t:
+        if AR.match(c):
+            b.append(c + mix(own[k][1], u[k][1] if k < len(u) else "")); k += 1
+        elif not DIAC.match(c): b.append(c)
+    return "".join(b)
+
+
+# ---------- الحركات وحدها بلا تكرار النص (٢٧ ديسمبر ٢٠٢٦): رمز لكل حرف، فيصغر الملف إلى نحو الثلث. يفكها TK.dec في app.js ----------
+_H = ["\u064B", "\u064C", "\u064D", "\u064E", "\u064F", "\u0650", "\u0652", "\u0670"]
+CODES = dict([("", "0"), ("\u0651", "s")] + [(h, "abcdefgh"[i]) for i, h in enumerate(_H)] + [("\u0651" + h, "ABCDEFGH"[i]) for i, h in enumerate(_H)])
+UNC = {v: k for k, v in CODES.items()}
+
+
+def norm(t): return re.sub("([\u064B-\u0650\u0652\u0670])\u0651", "\u0651\\1", t)
+
+
+def pack(src, t):
+    """رموز حركات t على حروف src، أو None إن لم يُستعد بها t تمامًا (فيُحفظ النص كاملًا)."""
+    t = norm(t); d = "".join(CODES.get(m, "?") for _, m in units(t))
+    return d if "?" not in d and unpack(src, d) == t else None
+
+
+def unpack(src, d):
+    out, k = [], 0
+    for c in strip_d(src):
+        out.append(c)
+        if AR.match(c): out.append(UNC[d[k]] if k < len(d) else ""); k += 1
+    return "".join(out)
+
+
+def page_text(e, src):
+    """نص الصفحة المشكول من مدخلتها (كاملًا كان أو حركات وحدها)."""
+    return e.get("t") or (unpack(src, e["d"]) if e.get("d") else "")
+
+
 def transfer(src, out):
     """يعيد النص الأصلي بعينه مع حركات النموذج حيث تطابقت حروف الكلمة؛ ونسبة الكلمات المشكولة."""
     stoks = re.split(r"(\s+)", src)
@@ -123,18 +204,8 @@ def transfer(src, out):
         if hit is None:
             res.append(t)
             continue
-        u = units(otoks[hit])
+        res.append(put(t, units(otoks[hit])))
         oi = hit + 1
-        k, b = 0, []
-        for c in t:
-            if AR.match(c):
-                b.append(c + (u[k][1] if k < len(u) else ""))
-                k += 1
-            elif DIAC.match(c):
-                continue  # الحركات تأتي من المخرجات
-            else:
-                b.append(c)
-        res.append("".join(b))
         ok += 1
     return "".join(res), (ok / total if total else 1.0)
 
@@ -263,6 +334,11 @@ def _page_bad(t):
 
 
 def tashkeel_page(src, slot, gemini_full=False):
+    r = _page(src, slot, gemini_full)
+    return r and (ayat(src, r[0]),) + tuple(r[1:])
+
+
+def _page(src, slot, gemini_full=False):
     """يشكّل صفحة ويدققها؛ يعيد (النص المشكول، المحرك، المدقق) أو None.
     gemini_full (استثناء 94273965): كتاب OCR مكتمل التدقيق بصحة نمط ≥٧٠٪ — الإنتاج بـGemini من حصة التحويل، وإن تعذّر رجع إلى المسار المحلي."""
     first, m1 = None, GMODEL
@@ -275,7 +351,7 @@ def tashkeel_page(src, slot, gemini_full=False):
     try:
         import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني بلا حصة، توجيه المالك 56775911)؛ وGemini للمراجعة فقط
         if first is None and catt_engine.enabled():
-            first = catt_engine.diacritize_text(src)
+            first = catt_engine.diacritize_text(strip_d(src))
             if first is not None:
                 m1 = "CATT-EO"
                 STATS["catt"] = STATS.get("catt", 0) + 1
@@ -289,7 +365,7 @@ def tashkeel_page(src, slot, gemini_full=False):
     d1, r1 = transfer(src, clean_out(first))
     if r1 < 0.8 and m1 == "CATT-EO":  # CATT يغيّر حروف الآيات أحيانًا؛ نجرّب Tashkeel-v3 كمحرك أول بديل قبل الرفض (اعتماد المالك 62767314)
         try:
-            v = catt_engine.v3_text(src)
+            v = catt_engine.v3_text(strip_d(src))
         except Exception:
             v = None
         if v is not None:
@@ -304,7 +380,7 @@ def tashkeel_page(src, slot, gemini_full=False):
         return None
     if m1 == "CATT-EO":  # مدقق ثانٍ مجاني بلا حصة: Tashkeel-v3؛ الأدق قياسًا فنعتمد مخرجه حيث ثبتت الحروف، ونسجّل نسبة اتفاقه مع CATT
         try:
-            v = catt_engine.v3_text(src)
+            v = catt_engine.v3_text(strip_d(src))
         except Exception:
             v = None
         if v is not None:
@@ -317,6 +393,7 @@ def tashkeel_page(src, slot, gemini_full=False):
                 return dv, m1, "Tashkeel-v3 (اتفاق %d%%)" % round(agree * 100)
     # التدقيق بمحرك مستقل عن الأول
     rev, m2 = None, ""
+    if os.environ.get("TK_NOREV") == "1" and m1 in ("CATT-EO", "Tashkeel-v3"): return d1, m1, ""  # الجولات الموسعة محلية كلها: حصة Gemini لتدقيق الكتب
     if STATS.get("revfail", 0) >= 3 and m1 == "CATT-EO":  # حصة Gemini نفدت: لا نضيّع ساعة في مراجعات مرفوضة (قياس ٢ ديسمبر: ٣٨ دقيقة لـ٤٠ صفحة)
         return d1, m1, ""
     if GHM and m1 != GHM_MODEL and len(d1) < 6000:
@@ -365,6 +442,34 @@ def shard(bid, b=None):
     return None
 
 
+CHG = {}
+
+
+def sharh_texts():
+    """نصوص شرح السنة: data/tashkeel/_sharh/<ملف>.json {بصمة النص: رموز حركاته}؛ فإن عُدّل النص لم يُعرض عليه تشكيل قديم."""
+    import glob
+    def walk(o):
+        if isinstance(o, str): yield o
+        elif isinstance(o, dict):
+            for k, v in o.items():
+                if k != "jami": yield from walk(v)  # متون الروايات بنص المكتبة
+        elif isinstance(o, list):
+            for v in o: yield from walk(v)
+    n = 0
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "sharh", "c", "*.json"))):
+        p = os.path.join(OUT, "_sharh", os.path.basename(f)); old = jload(p, {}); new = {}
+        for r in jload(f, {}).values():
+            for t in walk(r.get("s") or {}):
+                h = fnv(t)
+                if len(skel(t)) < 3: continue
+                if h in old: new[h] = old[h]; continue
+                if left() < 300: continue
+                x = tashkeel_page(t, 0); d = x and pack(t, x[0])
+                if d: new[h] = d; n += 1
+        if new != old: jsave(p, new)
+    log("شرح السنة: شُكّل %d نصًّا جديدًا" % n)
+
+
 def main():
     cat = jload(os.path.join(ROOT, "data", "catalog.json"), {"books": []})
     lst = jload(os.path.join(OUT, "_list.json"), {})
@@ -383,6 +488,9 @@ def main():
         log("لا محرك متاح")
         return
     budget = MAX_PAGES
+    sh_i, sh_n = (int(x) for x in os.environ.get("TK_SHARD", "0/1").split("/"))  # قسمة الكتب على أجهزة متوازية
+    order = [b for i, b in enumerate(order) if i % sh_n == sh_i]
+    if sh_i == 0 and not only: sharh_texts()
     for bid in order:
         if budget <= 0 or left() < 300 or (len(EXH) >= len(GKEYS) + (1 if GHM else 0) and GKEYS and not _catt_on()):
             break
@@ -414,7 +522,7 @@ def main():
             if k not in chunks:
                 chunks[k] = jload(os.path.join(OUT, bid, "%d.json" % k), {})
             e = chunks[k].get(str(i + 1))
-            if e and e.get("h") == fnv(t) and (not rd or e.get("rd") == rd):
+            if e and e.get("h") == fnv(t) and (not rd or e.get("rd") == rd) and not BADM.search(e.get("t") or ""):  # وما اختلطت فيه حركتان يُعاد
                 continue
             todo.append(i)
         if not todo:
@@ -438,7 +546,7 @@ def main():
                     continue
                 t, m1, m2 = r
                 k = i // CH
-                chunks[k][str(i + 1)] = dict({"t": t, "h": fnv(pages[i]), "m": m1, "r": m2}, **({"rd": rd} if rd else {}))
+                chunks[k][str(i + 1)] = dict({**({"d": pk} if (pk := pack(pages[i], t)) else {"t": t}), "h": fnv(pages[i]), "m": m1, "r": m2}, **({"rd": rd} if rd else {}))
                 done += 1
                 STATS["pages"] += 1
                 if done % 20 == 0:
@@ -452,7 +560,8 @@ def main():
         have = sum(1 for c in chunks.values() for v in c.values())
         revd = sum(1 for c in chunks.values() for v in c.values() if v.get("r"))
         lst[bid] = {"n": have, "of": n_all, "rev": revd, "upd": time.strftime("%Y-%m-%d"), "ok": (lst.get(bid) or {}).get("ok", 1)}  # يُنشر مباشرة (المدير ٢٧ ديسمبر)، وما أوقفته الإدارة يبقى موقوفًا
-        jsave(os.path.join(OUT, "_list.json"), lst)
+        jsave(os.path.join(OUT, "_list.json"), lst); CHG[bid] = lst[bid]
+        if sh_n > 1: jsave(os.path.join(ROOT, ".tk-list.json"), CHG)  # يضمها الحفظ الجامع (tashkeel-collect.py)
         budget -= done
         if done and have >= n_all:  # إشعار واحد نهائي عند اكتمال تشكيل الكتاب كله فقط (طلب المالك 43306697/43307643)
             REPORT.append("✅ اكتمل تشكيل كتاب «%s»" % (b.get("setTitle") or b.get("title") or bid))

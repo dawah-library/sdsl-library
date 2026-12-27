@@ -580,7 +580,9 @@ def tashkeel_text(bid, p, raw):
     k = (p - 1) // 50; key = (bid, k)
     if key not in _TK: _TK[key] = jload(os.path.join(ROOT, "data", "tashkeel", bid, "%d.json" % k), {})
     e = _TK[key].get(str(p))
-    return e["t"] if e and e.get("h") == _fnv(raw) and e.get("t") else raw
+    if not e or e.get("h") != _fnv(raw): return raw
+    from tashkeel import page_text  # الحركات وحدها أو النص كاملًا
+    return page_text(e, raw) or raw
 
 
 def tk_stale(bid, p, raw):
@@ -588,7 +590,7 @@ def tk_stale(bid, p, raw):
     k = (p - 1) // 50; key = (bid, k)
     if key not in _TK: _TK[key] = jload(os.path.join(ROOT, "data", "tashkeel", bid, "%d.json" % k), {})
     e = _TK[key].get(str(p))
-    return bool(e and e.get("t") and e.get("h") != _fnv(raw))
+    return bool(e and (e.get("t") or e.get("d")) and e.get("h") != _fnv(raw))
 
 
 ORD = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر",
