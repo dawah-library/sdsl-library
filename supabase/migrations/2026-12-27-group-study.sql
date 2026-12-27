@@ -51,6 +51,58 @@ create table if not exists public.group_quiz_ans (
 );
 
 -- عضوية المجموعة: دالة محلية مستقلة عن توقيع gr_member (كان bigint=text يوقف الهجرة).
+-- ملف مراجَع، **لا يُطبَّق** حتى موافقة المالك: فرع المعاينة والإنتاج يشتركان في قاعدة البيانات نفسها.
+-- يتبع نمط المجموعة القائم: جداول group_* + سياسات RLS + دوال security definer تتحقق بالعضوية عبر public.gs_member(g).
+-- التراجع في group-study-rollback.sql.
+-- مكانه المقصود بعد الموافقة: supabase/migrations/2026-12-27-group-study.sql — ولا يُنقل إليه قبلها.
+
+-- ١) موضع كل عضو في (مجموعة، كتاب)
+create table if not exists public.group_pos (
+  group_id bigint not null references public.group_reads on delete cascade,
+  user_id  uuid   not null references auth.users on delete cascade,
+  book_id  text   not null check (length(book_id) between 1 and 80),
+  vol      int    check (vol between 1 and 200),
+  page     int    check (page between 1 and 20000),
+  masala   text   check (length(masala) < 200),
+  at       timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+create index if not exists group_pos_group_idx on public.group_pos(group_id, at desc);
+
+-- ٢) علامة المجموعة «وصلنا هنا» يحرّكها مالك القراءة
+create table if not exists public.group_mark (
+  group_id bigint primary key references public.group_reads on delete cascade,
+  book_id  text not null,
+  vol      int, page int, masala text,
+  at       timestamptz not null default now(),
+  set_by   uuid references auth.users on delete set null
+);
+
+-- ٣) أسئلة الباب: تُكتب مرة واحدة لكل (مجموعة، كتاب، باب) فيتطابق الجميع
+create table if not exists public.group_quiz (
+  group_id bigint not null references public.group_reads on delete cascade,
+  qkey     text   not null check (length(qkey) between 1 and 120),
+  items    jsonb  not null,
+  created_by uuid references auth.users on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (group_id, qkey)
+);
+
+-- ٤) إجابة كل عضو ودرجته ومحاور ضعفه
+create table if not exists public.group_quiz_ans (
+  group_id bigint not null references public.group_reads on delete cascade,
+  user_id  uuid   not null references auth.users on delete cascade,
+  qkey     text   not null,
+  answers  jsonb  not null,
+  score    int    not null default 0 check (score >= 0),
+  total    int    not null default 0 check (total >= 0),
+  weak     jsonb,
+  at       timestamptz not null default now(),
+  primary key (group_id, user_id, qkey),
+  foreign key (group_id, qkey) references public.group_quiz(group_id, qkey) on delete cascade
+);
+
+-- عضوية المجموعة: دالة محلية مستقلة عن توقيع gr_member (كان bigint=text يوقف الهجرة).
 create or replace function public.gs_member(g bigint) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
@@ -162,7 +214,7 @@ begin
     select a.user_id, coalesce(pr.name,'عضو'), a.score, a.total, a.weak, a.at
     from public.group_quiz_ans a
     left join public.profiles pr on pr.id = a.user_id
-    where a.group_id = g and a.qkey = p_key
+    where a.group_id = gs_quiz_board.g and a.qkey = p_key
     order by a.at desc;
 end $$;
 
