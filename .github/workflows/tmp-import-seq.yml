@@ -1,0 +1,71 @@
+name: "مؤقت — دفعة تراث ١ متسلسلة (25 عملًا)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: gate
+        id: g
+        run: |
+          j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
+          on=$(python3 -c 'import json,sys
+          try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
+          except Exception: s={}
+          print("false" if s.get("all_jobs") is False or s.get("import_turath") is False else "true")' "$j")
+          echo "on=$on" >> "$GITHUB_OUTPUT"; echo "gate=$on"
+      - name: run-batch
+        if: ${{ steps.g.outputs.on == 'true' }}
+        env:
+          TIO_CONC: "3"
+        run: |
+          set -u
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          mkdir -p /tmp/report
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            id=$(printf '%s' "$line" | sed -n 's/.*TIO_ID=\([^ ]*\).*/\1/p')
+            echo "=== $id"
+            if eval "timeout 780 env $line python3 tools/import-turathio.py" > /tmp/report/$id.log 2>&1; then st=ok; else st=fail; fi
+            pages=$(grep -oE '[0-9]+ ?صفحة' /tmp/report/$id.log | tail -1)
+            echo "$id|$st|$pages" >> /tmp/report/summary.txt
+            tail -3 /tmp/report/$id.log
+            git add -A >/dev/null 2>&1 || true
+            git commit -qm "استيراد تراث: $id" >/dev/null 2>&1 || true
+            for k in 1 2 3 4 5; do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1; git push -q origin HEAD:main 2>/dev/null && break; sleep 4; done
+          done <<'LIST'
+          TIO_BOOK=9878 TIO_ID=tio9878 TIO_TITLE="تيسير العلام شرح عمدة الأحكام" TIO_AUTHOR_ID=ta_bassam TIO_AUTHOR="عبد الله بن عبد الرحمن البسام" TIO_TOPIC=t4
+          TIO_BOOK=23611 TIO_ID=tio23611 TIO_TITLE="المدخل المفصل إلى فقه الإمام أحمد وتخريجات الأصحاب" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=26385 TIO_ID=tio26385 TIO_TITLE="معجم المناهي اللفظية" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=10500 TIO_ID=tio10500 TIO_TITLE="الحدود والتعزيرات عند ابن القيم" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=10776 TIO_ID=tio10776 TIO_TITLE="فقه النوازل" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=1592 TIO_ID=tio1592 TIO_TITLE="طبقات النسابين" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=132530 TIO_ID=tio132530 TIO_TITLE="فائت تسهيل السابلة" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=96768 TIO_ID=tio96768 TIO_TITLE="السبحة تاريخها وحكمها" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=10487 TIO_ID=tio10487 TIO_TITLE="الإبطال لنظرية الخلط بين دين الإسلام وغيره من الأديان" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=9903 TIO_ID=tio9903 TIO_TITLE="حراسة الفضيلة" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=285 TIO_ID=tio285 TIO_TITLE="المداخل إلى آثار شيخ الإسلام ابن تيمية" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=29883 TIO_ID=tio29883 TIO_TITLE="لا جديد في أحكام الصلاة" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=9884 TIO_ID=tio9884 TIO_TITLE="حلية طالب العلم" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=9844 TIO_ID=tio9844 TIO_TITLE="حكم التمثيل" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=4089 TIO_ID=tio4089 TIO_TITLE="بطاقة الائتمان" TIO_AUTHOR_ID=ta_bakrabuzayd TIO_AUTHOR="بكر أبو زيد" TIO_TOPIC=t4
+          TIO_BOOK=934 TIO_ID=tio934 TIO_TITLE="شرح العقيدة الطحاوية - صالح آل الشيخ = إتحاف السائل بما في الطحاوية من مسائل" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=4426 TIO_ID=tio4426 TIO_TITLE="التمهيد لشرح كتاب التوحيد" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=12120 TIO_ID=tio12120 TIO_TITLE="هذه مفاهيمنا" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=9105 TIO_ID=tio9105 TIO_TITLE="التكميل لما فات تخريجه من إرواء الغليل" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=3052 TIO_ID=tio3052 TIO_TITLE="شرح مقدمة التفسير لصالح آل الشيخ" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=30924 TIO_ID=tio30924 TIO_TITLE="الوصايا الجلية للاستفادة من الدروس العلمية" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=30898 TIO_ID=tio30898 TIO_TITLE="الأصول الشرعية عند حلول الشبهات" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=30899 TIO_ID=tio30899 TIO_TITLE="سمات المؤمنين في الفتن وتقلب الأحوال" TIO_AUTHOR_ID=ta_salihalshaykh TIO_AUTHOR="صالح بن عبد العزيز آل الشيخ" TIO_TOPIC=t1
+          TIO_BOOK=30622 TIO_ID=tio30622 TIO_TITLE="شرح حلية طالب العلم - الشثري" TIO_AUTHOR_ID=ta_shathri TIO_AUTHOR="سعد بن ناصر الشثري" TIO_TOPIC=t4
+          TIO_BOOK=18263 TIO_ID=tio18263 TIO_TITLE="القواعد الأصولية والفقهية المتعلقة بالمسلم غير المجتهد" TIO_AUTHOR_ID=ta_shathri TIO_AUTHOR="سعد بن ناصر الشثري" TIO_TOPIC=t4
+          LIST
+          echo "### نتيجة الدفعة" >> $GITHUB_STEP_SUMMARY
+          cat /tmp/report/summary.txt >> $GITHUB_STEP_SUMMARY
+          cat /tmp/report/summary.txt
