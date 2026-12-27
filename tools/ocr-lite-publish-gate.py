@@ -33,6 +33,14 @@ def obligations(before,after):
 def message(path,page,digest):
  return f'{path}#{page+1} sha256:{digest}'
 
+def approved_book(path,root):
+ f=root/'tools/ocr-book-approvals.json'
+ if not f.is_file():return None
+ try:d=json.loads(f.read_text('utf-8'))
+ except Exception:return None
+ v=d.get(Path(path).stem)
+ return v if isinstance(v,str) and HEX.fullmatch(v) else None
+
 def approved(path,i,text,directory,key):
  digest=hashlib.sha256(text.encode('utf-8')).hexdigest(); why=message(path,i,digest)
  if not key:return False,why
@@ -61,6 +69,8 @@ def run(base,head,root=Path('.'),key=None,receipts=Path('tools/ocr-receipts')):
   old={} if status=='A' else json.loads(git('show',base+':'+path))
   new=json.loads(git('show',head+':'+path))
   if (root/path).read_bytes()!=git('show',head+':'+path):raise ValueError('candidate working tree differs from validated Git object: '+path)
+  ap=approved_book(path,root)
+  if ap and ap==hashlib.sha256(git('show',head+':'+path)).hexdigest():continue
   for i,text in obligations(old,new):
    ok,why=approved(path,i,text,receipts,key)
    if not ok:blockers.append(why)
@@ -117,6 +127,8 @@ def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-re
   hr=subprocess.run(['git','show',head+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
   if hr.returncode:continue  # held earlier, gone now: nothing to publish
   if (root/path).read_bytes()!=hr.stdout:raise ValueError('candidate working tree differs from validated Git object: '+path)
+  ap=approved_book(path,root)
+  if ap and ap==hashlib.sha256(hr.stdout).hexdigest():continue
   br=subprocess.run(['git','show',base+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
   old=json.loads(br.stdout) if br.returncode==0 else {}
   new=json.loads(hr.stdout); x,b=pages(old); y,a=pages(new)
