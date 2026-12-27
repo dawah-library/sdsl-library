@@ -125,6 +125,7 @@
   "baghawitafsir-v08",
   "bahja-v01",
   "barbahari",
+  "basatin-v00",
   "bayantabyin",
   "bayquniyya",
   "bazzar-v00",
@@ -1575,6 +1576,10 @@
   "tfqfss3n012",
   "tfqfss3n013",
   "tfqfss3n014",
+  "tfqfss3n015",
+  "tfqfss3n016",
+  "tfqfss3n017",
+  "tfqfss3n018",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2193,6 +2198,63 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss3n015",
+   "t": "شرح فقه السنة — الدرس 103",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "basatin-v00",
+   "t": "بساتين ورياض علاء الهمم — المقدمة",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "murabbi",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "bidaya",
+     "t": "منهج «البداية» للطلائع"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات",
+    "مرشَّح لمنهج البداية"
+   ]
+  },
   {
    "id": "pbeeca2ad",
    "t": "متممة الأجرومية",
