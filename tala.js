@@ -641,11 +641,15 @@ const TALA = (() => {
   // أيقونات أبواب المنهج المرسومة (الدفعة هـ): مفتاح الباب ← ملف art/tala/tala-<name>.webp
   const TALAI = { quran: "kalam", hadith: "hadith", aqida: "aqidah", fiqh: "fiqh", sira: "sira", adab: "adab", adhkar: "adhkar", lugha: "lugha", kawn: "kawn", riddle: "lughaz", other: "mutanawwi" };
   const mj = async () => MJ || (MJ = await fetch("data/tala-manhaj.json").then(r => r.ok ? r.json() : null).catch(() => null));
-  const EXW = /^(\d+\s*)?(الأهداف|الاهداف|الزهداف|المناقشة|صل |اختر|ضع علامة|أكمل|اكمل|ظلل|مع معلمك|التفسير الإجمالي|هداية الآيات|من هداية|المقدمة|الأساس|منهج علمي|كلام رب)/;
+  /* عناوين الدروس من فهرس الكتاب المصور: يُنظَّف العنوان من الأرقام والرموز، وتُستبعد التدريبات والأسئلة ورؤوس الأبواب المتكررة */
+  const EXW = /^(ال)?(أهداف|اهداف|زهداف|مناقشة|تفسير الإجمالي|مقدمة|أساس|أسئلة|تدريبات|تمارين|أنشطة|نشاط|معاني الكلمات|غريب الحديث|لغة الحديث|شرح الحديث)|^(صل|صِل|اختر|ضع|أكمل|اكمل|ظلل|مع معلمك|هداية الآيات|من هداية|منهج علمي|كلام رب[يى]|رتب|مرر|لو[ّ]?ن|اذكر|أذكر|اكتب|كون|حدد|ناقش|اشرح|كرر|هات|عدد|علل|استخرج|فسر|أجب|اجب|ارسم|احفظ|بي[ّ]?ن|وضح|صحح|من (راوي|هذا الحديث|وحي|فوائد|آثار|آداب)|تذكر|لا تنس|يا بني|أدبني ربي|هذا خلق الله|عقيدة المسلم|حديث النبي|مكية|مدنية|كل آية|هل |ما |فيم|كيف|متى|أين|وأخير|وقفة|أن |بالحوار|رأيت|علق|مع أصدقائك|المعنى الإجمالي|الفوائد|وبكل|وإذا |فسبحان|لبخيل|كالث|عاشر[ًا]*:|تاسع[ًا]*:|أول[ًا]*:? ?كلام|ثاني[ًا]*:|ثالث[ًا]*:|رابع[ًا]*:|خامس[ًا]*:|سادس[ًا]*:|سابع[ًا]*:|ثامن[ًا]*:)/;
+  const lsTitle = t => String(t || "").replace(/[©®|@_*•❶-❿➊-➓﴾﴿]+/g, " ").replace(/[\u200e\u200f]/g, "").replace(/\s+/g, " ").trim()
+    .replace(/^[-–—.)(\s]*[\d٠-٩]*\s*[-–—.)(\s]*(?=[^\d٠-٩\s])/, "").replace(/\s*\/?\s*[\d٠-٩]?[:：.،\s]*$/, "").replace(/^([^(]*)\)$/, "$1").trim();
   function lessons(M, b) {
-    const subj = M.subjects.map(s => [s[0], s[1], s[2], new RegExp(s[3])]), out = [];
-    (b.toc || []).forEach(t => { const tt = String(t.t || "").replace(/[©®|]+/g, " ").replace(/\s+/g, " ").trim(); if (tt.length < 4 || EXW.test(tt)) return;
-      const s = subj.find(x => x[3].test(tt)); if (!s) return; if (out.length && out[out.length - 1].t === tt) return; out.push({ t: tt, p: t.p, s }); });
+    const subj = M.subjects.map(s => [s[0], s[1], s[2], new RegExp(s[3])]), out = [], seen = new Set();
+    (b.toc || []).forEach(t => { const tt = lsTitle(t.t), bare = tt.replace(/[\u064b-\u0652]/g, "");
+      if (bare.length < 4 || bare.length > 70 || /[؟?"]|\.{3}|…|[a-zA-Z~^<>]|[\d٠-٩]{2,}|- -/.test(bare) || EXW.test(bare) || seen.has(bare)) return;
+      const s = subj.find(x => x[3].test(tt)); if (!s) return; seen.add(bare); out.push({ t: tt, p: t.p, s }); });
     return out;
   }
   const actsFor = g => /قص|الأمين|أعلام|حكاي/.test(g) ? [["🎭", "مثّل القصة مع إخوتك أو احكها لأسرتك"], ["❓", "أجب: من البطل؟ ماذا فعل؟ ماذا تعلمت منه؟"], ["🎨", "ارسم أجمل مشهد في القصة"]]
@@ -669,10 +673,10 @@ const TALA = (() => {
         const b = vols.find(v => +v.vol === l.vol); if (!b) continue;
         let full = b; try { full = await loadBook(b.id); } catch (e) { }
         const ls = lessons(M, full), by = {}; ls.forEach(x => (by[x.s[0]] = by[x.s[0]] || { s: x.s, l: [] }).l.push(x));
-        const nDone = ls.filter(x => done[b.id + ":" + x.p]).length, rev = b.ocr && (b.unrev || b.lite);
+        const nDone = ls.filter(x => done[b.id + ":" + x.p]).length, rev = typeof tgated === "function" && tgated(b);
         body += `<div class="card mjlv"><h3>📗 ${esc(s.t)} — ${esc(l.t)} <small class="mut">${esc(l.age)}</small></h3>
           <p class="mut">${toAr(ls.length)} درسًا • أتممت ${toAr(nDone)} <span class="mbar"><i style="width:${ls.length ? Math.round(100 * nDone / ls.length) : 0}%"></i></span></p>
-          ${rev ? '<p class="note">هذا المستوى في مرحلة التدقيق على الصور؛ وتقسيم دروسه يكتمل ويتحسن بعد اكتمال التدقيق.</p>' : ""}
+          ${rev ? '<p class="note">📖 تُفتح دروس هذا المستوى على صفحات الكتاب المطبوع نفسه حتى يكتمل تدقيق نصها.${Auth.user ? "" : ` <a href="#/account">سجّل الدخول</a> لعرضها، والتسجيل مجاني.`}</p>' : ""}
           ${Object.values(by).map(g => `<details class="mjsub"><summary>${TALAI[g.s[0]] ? `<img class="talic" src="art/tala/tala-${TALAI[g.s[0]]}.webp" alt="">` : g.s[2] + " "} <b>${esc(g.s[1])}</b> <span class="mut">(${toAr(g.l.length)})</span></summary><ol>${g.l.map(x => { const id = b.id + ":" + x.p; return `<li><a href="#/book/${esc(b.id)}/${x.p}">${esc(x.t)}</a> <span class="tvl" data-tvl="${esc(id)}"></span> <button class="lnk mjdone${done[id] ? " on" : ""}" data-mjd="${esc(id)}" aria-pressed="${!!done[id]}">${done[id] ? "✓ أتممته" : "أتممت الدرس ⭐"}</button></li>`; }).join("")}</ol></details>`).join("") || `<p><a class="btn" href="#/book/${esc(b.id)}/1">افتح الكتاب</a></p>`}
           <p><a class="btn s" href="#/book/${esc(b.id)}/1">📖 قراءة المستوى كاملًا</a> <a class="btn s" href="#/quizzes/${esc(b.id)}?l=easy">✅ اختبار المستوى</a></p></div>`;
       }

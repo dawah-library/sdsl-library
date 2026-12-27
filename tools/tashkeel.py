@@ -451,7 +451,7 @@ def main():
         n_all = sum(1 for i, t in enumerate(pages) if len(skel(t)) >= 20)
         have = sum(1 for c in chunks.values() for v in c.values())
         revd = sum(1 for c in chunks.values() for v in c.values() if v.get("r"))
-        lst[bid] = {"n": have, "of": n_all, "rev": revd, "upd": time.strftime("%Y-%m-%d"), "ok": (lst.get(bid) or {}).get("ok", 0)}
+        lst[bid] = {"n": have, "of": n_all, "rev": revd, "upd": time.strftime("%Y-%m-%d"), "ok": (lst.get(bid) or {}).get("ok", 1)}  # يُنشر مباشرة (المدير ٢٧ ديسمبر)، وما أوقفته الإدارة يبقى موقوفًا
         jsave(os.path.join(OUT, "_list.json"), lst)
         budget -= done
         if done and have >= n_all:  # إشعار واحد نهائي عند اكتمال تشكيل الكتاب كله فقط (طلب المالك 43306697/43307643)

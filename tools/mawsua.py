@@ -162,7 +162,8 @@ def art_items():
 
 def ready(b):
     """النص جاهز: كتاب إلكتروني، أو مصوَّر اكتمل تدقيقه (كما في enrich-new.py)؛ فلا تُبنى الموسوعة على تحويل لم يُراجَع."""
-    return not b.get("ocr") or (b.get("unrev") or 0) + (b.get("unc") or 0) == 0
+    # ما بقي فيه بضع كلمات أو صفحات غير يقينية (١٪ فأقل) لا يُستبعد كله: كان «الجامع لأحكام الصيام» خارج الموسوعات بسبب ٣ من ٣٤٤
+    return not b.get("ocr") or ((b.get("unrev") or 0) == 0 and (b.get("unc") or 0) <= 0.01 * (b.get("n") or 0))
 
 
 def is_src_book(b): return (b.get("col") or "dawah") == "dawah" and not b.get("hidden") and not b.get("demo") and ready(b)
@@ -397,14 +398,37 @@ def dawah_sources():
     return {b["id"] for b in CAT["books"] if is_src_book(b)} | {a["id"] for a, _ in art_items()}
 
 
+# الكتب التي متنها لغير الشيخ وتعليقاته في حاشيتها («شرح المنهاج» وتفريغات شرح مسلم): لا يؤخذ منها إلا التعليق، وإلا نُسب كلام
+# النووي إلى الشيخ (وُجد ذلك في مواد منشورة، ٢٧ ديسمبر ٢٠٢٦؛ tools/mawsua-noteattr.py)
+NOTE_SPLIT = re.compile(r"^\s*_{4,}\s*$", re.M)
+def note_only(b): return (b.get("col") or "dawah") == "dawah" and "ياسر برهامي" in (b.get("fnLabel") or "") and "ياسر برهامي" in AUTH.get(b.get("authorId"), "")
+
+
+def notes_of(pg):
+    """تعليقات الشيخ وحدها من حاشية الصفحة، بلا ما وقع فيها من المتن المشكول أو الأسانيد أو بقايا القراءة الآلية."""
+    p = NOTE_SPLIT.split(pg or "", maxsplit=1)
+    if len(p) < 2: return ""
+    out = []
+    for x in re.split(r"(?m)^(?=\s*\(?[\d٠-٩]{1,3}\)\s)", p[1]):
+        let = len(re.findall(r"[\u0621-\u064a]", x)); dia = len(re.findall(r"[\u064b-\u0652]", x))
+        if let < 25 or dia > 0.25 * let or re.match(r"\s*\(?[\d٠-٩]*\)?\s*و?(حدثنا|حدثني|أخبرنا|أخبرني)\b", re.sub(r"[\u064b-\u0652]", "", x)): continue
+        out.append(x.strip())
+    return "\n".join(out)
+
+
+GATE = (jl(os.path.join(D, "text-gate.json"), {}) or {}).get("b") or {}
+
+
 def dawah_corpus(ids):
     """مواضع مصادر الدعوة (كلها، أو المعرّفات المعطاة) بصنفها في الحقل الثامن."""
     out = []
     for b in CAT["books"]:
         if not is_src_book(b) or (ids is not None and b["id"] not in ids): continue
+        nt = note_only(b)
+        if nt and GATE.get(b["id"], 100) < 50: continue  # تفريغ لم تُقرأ صوره قراءة صالحة بعد
         for i, pg in enumerate(pages_of(b["id"])):
-            t = body(pg)
-            if len(t) > 200: out.append(("d", b["id"], b.get("setTitle") or b["title"], AUTH.get(b.get("authorId"), ""), i + 1, t, nz(t), book_kind(b)))
+            t = notes_of(pg) if nt else body(pg)
+            if len(t) > (80 if nt else 200): out.append(("d", b["id"], b.get("setTitle") or b["title"], AUTH.get(b.get("authorId"), ""), i + 1, t, nz(t), book_kind(b)))
     grp = {}
     for a, kd in art_items():
         if ids is not None and a["id"] not in ids: continue

@@ -42,7 +42,7 @@ const SUNNA = (() => {
       <div class="snm hdone"><p class="hdm">${m}</p><p class="mut">${esc(x.bt)}، رقم ${toAr(x.n)} <a href="#/hadith/k/${x.b}/${encodeURIComponent(x.n)}">تخريجه وحكمه وإسناده</a></p></div>
       <div class="snb${J("sdsl:sunna:nosrc", 0) ? " nosrc" : ""}">${body}</div>
       ${refs.length ? `<details class="snrefs"><summary>المراجع (${toAr(refs.length)})</summary><ol>${refs.map((f, n) => `<li id="snr${n + 1}">${HSH.refLink(f)}</li>`).join("")}</ol></details>` : ""}
-      <p class="mut snnote">شرح مجموع آليًّا من شروح المكتبة، وكل نقطة معزوّة إلى موضعها، وهو قيد المراجعة العلمية. ارجع إلى المصدر عند النقل والاستدلال.</p>${nav}</article>`);
+      <p class="mut snnote">شرح مجموع آليًّا من شروح المكتبة، وكل نقطة معزوّة إلى موضعها، واعتُمد مبدئيًّا، وتُستقبل ملاحظات التصحيح. ارجع إلى المصدر عند النقل والاستدلال.</p>${nav}</article>`);
     W("sdsl:sunna:last", x.id); document.title = `شرح حديث ${toAr(x.n)} — شرح السنة`;
     const end = document.querySelector(".snnav"), mk = () => { const D = J("sdsl:sunna:done", []); if (!D.includes(x.id)) { D.push(x.id); W("sdsl:sunna:done", D); } };
     if (end && window.IntersectionObserver) { const t0 = Date.now(), io = new IntersectionObserver(E => { if (E.some(e => e.isIntersecting) && Date.now() - t0 > 8000) { mk(); io.disconnect(); } }); io.observe(end); }
