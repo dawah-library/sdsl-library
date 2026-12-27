@@ -317,12 +317,12 @@ const GS = (() => {
   return { view: view0 };
 })();
 
-/* re-render on direct load of #/studygroup (app.js runs before this module). */
+/* إعادة العرض عند التحميل المباشر لمسار /studygroup أو #/studygroup:
+   الموجّه في app.js يعمل قبل تعريف GS فيسقط إلى الرئيسية. */
 try {
-  var h = location.hash || '';
-  if (h.indexOf('#/studygroup') === 0) {
-    var el = document.getElementById('app') || document.body;
-    var id = h.split('/')[2] || '';
-    setTimeout(function () { try { GS.view(el, id); } catch (e) {} }, 0);
+  var _h = location.hash || '', _p = location.pathname || '';
+  if (_h.indexOf('#/studygroup') === 0 || /^\/studygroup(\/|$)/.test(_p)) {
+    var _id = _h.split('/')[2] || _p.split('/')[2] || '';
+    setTimeout(function () { try { GS.view({}, _id); } catch (e) {} }, 0);
   }
 } catch (e) {}
