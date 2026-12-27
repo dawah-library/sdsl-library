@@ -1,0 +1,30 @@
+name: "مؤقت — روابط فحص أصالة مصورات الموجة أ"
+# ملف مؤقت: يطبع روابط R2 موقعة قصيرة الأجل لمصورات أربعة كتب لفحص أنها مسح نقطي لا نص متجه.
+# لا يعدّل الخادم ولا الفهرس ولا المستودع. يُحذف بعد الفحص.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: prep-scan-check
+  cancel-in-progress: false
+jobs:
+  urls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: طباعة الروابط
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          SITE='https://dawahlibrary.org'
+          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
+          u=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience=sdsl-library'
+          r=urllib.request.Request(u,headers={'Authorization':'bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+          TOK=json.loads(urllib.request.urlopen(r,timeout=30).read())['value']
+          for bid in ('p591d5156','p4f6e01ac','p9050f8d7','pbeeca2ad'):
+              q=urllib.request.Request(SITE+'/api/r2put?prep='+bid,headers={'authorization':'Bearer '+TOK,**UA})
+              url=json.loads(urllib.request.urlopen(q,timeout=60).read())['url']
+              print('::notice::PDF %s %s'%(bid,url))
+          PY
