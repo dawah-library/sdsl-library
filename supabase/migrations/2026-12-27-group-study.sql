@@ -86,6 +86,24 @@ create table if not exists public.group_pos (
 );
 create index if not exists group_pos_group_idx on public.group_pos(group_id, at desc);
 
+-- ملف مراجَع، **لا يُطبَّق** حتى موافقة المالك: فرع المعاينة والإنتاج يشتركان في قاعدة البيانات نفسها.
+-- يتبع نمط المجموعة القائم: جداول group_* + سياسات RLS + دوال security definer تتحقق بالعضوية عبر public.gs_member(g).
+-- التراجع في group-study-rollback.sql.
+-- مكانه المقصود بعد الموافقة: supabase/migrations/2026-12-27-group-study.sql — ولا يُنقل إليه قبلها.
+
+-- ١) موضع كل عضو في (مجموعة، كتاب)
+create table if not exists public.group_pos (
+  group_id bigint not null references public.group_reads on delete cascade,
+  user_id  uuid   not null references auth.users on delete cascade,
+  book_id  text   not null check (length(book_id) between 1 and 80),
+  vol      int    check (vol between 1 and 200),
+  page     int    check (page between 1 and 20000),
+  masala   text   check (length(masala) < 200),
+  at       timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+create index if not exists group_pos_group_idx on public.group_pos(group_id, at desc);
+
 -- ٢) علامة المجموعة «وصلنا هنا» يحرّكها مالك القراءة
 create table if not exists public.group_mark (
   group_id bigint primary key references public.group_reads on delete cascade,
