@@ -163,6 +163,9 @@
 /learn.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/listen.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /madarasa.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -281,6 +284,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /style.css
+  Cache-Control: public, max-age=60, must-revalidate
+
+/sunna.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /support.js
