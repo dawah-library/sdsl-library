@@ -22,7 +22,7 @@ const GRP = (() => {
   // ———— القراءة الجماعية ————
   async function list(q) {
     view(`<div class="cmhero"><div>${SecDef.head("groups")}</div></div>
-    <div class="row" style="margin:10px 0"><button class="btn p" data-act="grnew">＋ ابدأ قراءة جماعية</button><button class="btn" data-act="grnew" data-req="1">اطلب من الإدارة إعلان قراءة</button></div><div id="grl" class="mut">جارٍ التحميل…</div>`);
+    <div class="row" style="margin:10px 0"><button class="btn p" data-act="grnew">＋ ابدأ قراءة جماعية</button><button class="btn" data-act="grnew" data-req="1">اطلب من الإدارة إعلان قراءة</button><a class="btn" href="#/studygroup">الدراسة الجماعية: كتاب ومراجعه</a></div><div id="grl" class="mut">جارٍ التحميل…</div>`);
     if (!sb()) { $("#grl").textContent = "يتطلب الاتصال بحسابات المكتبة."; return; }
     const { data, error } = await sb().from("group_reads").select("*").in("status", isAdmin() ? ["active", "requested", "done"] : ["active", "done"]).order("official", { ascending: false }).order("start_date", { ascending: false }).limit(100);
     if (error) { $("#grl").textContent = "تعذّر الاتصال بالخادم الآن؛ أعد المحاولة بعد قليل."; return; }
