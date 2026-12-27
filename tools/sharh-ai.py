@@ -18,7 +18,7 @@
 جولتان يوميًّا (٣٠ حديثًا بعناقيدها لكل جولة)، وتتنحى إذا نفدت حصة نصف المفاتيح (تفعيل ٢٠ نوفمبر بطلب المدير).
 المتغيرات: SHARH_MAX (عدد العناقيد في التشغيل، ١٢)، SHARH_MINUTES (٦٠)، SHARH_ONLY (عنقود بعينه «bukhari:1»).
 """
-import os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("sharh_ai")  # يدوي فقط
+import subprocess, os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); import manual_guard; manual_guard.guard("sharh_ai")  # يدوي فقط
 import glob, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
@@ -213,7 +213,6 @@ def main():
         present = [b for b in present if vols_of(b)]
         st1 = jl(os.path.join(OUT, "_state.json"), {"done": 0, "books": {}})
         if st1.get("links_books") != present:
-            import subprocess
             print("إعادة بناء روابط مواضع الشرح بالشروح الجديدة…", flush=True)
             r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hadith-links.py")], cwd=ROOT)
             if r.returncode == 0: st1["links_books"] = present; js(os.path.join(OUT, "_state.json"), st1, 1)
@@ -475,6 +474,7 @@ def upgrade(limit, cat, rep, BK):
             ok = set(rec["refs"]) | set(refs); add = 0
             cite = lambda v: tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, cid, mt)))
             num = lambda i: i - 1 if isinstance(i, int) and 0 < i <= len(flat) else None
+            out = {k: v for k, v in out.items() if k not in ("orig", "drop", "gharib", "jami") or isinstance(v, list)}  # رد بغير الشكل المطلوب لا يُعطل الجولة
             for o in out.get("orig") or []:  # مأخذ الفوائد القائمة من الروايات الأخرى
                 i = num(o.get("i")) if isinstance(o, dict) else None
                 if i is None or "‹" in flat[i][1]: continue
@@ -493,14 +493,15 @@ def upgrade(limit, cat, rep, BK):
                     fw.setdefault(k, []).append(v); seen.append(sig(v)); add += 1
             plus = cite(str(out.get("ijmali_plus") or ""))
             if "[[" in plus and not META.search(plus) and not dup(plus, [sig(s.get("ijmali") or "")]): s["ijmali"] = (s.get("ijmali") or "").rstrip() + "\n" + plus
-            have = {" ".join(words(g.get("w"))) for g in s.get("gharib") or []}
+            have = {" ".join(words(str(g.get("w") or ""))) for g in s.get("gharib") or [] if isinstance(g, dict)}
             for g in out.get("gharib") or []:
-                if isinstance(g, dict) and g.get("w") and "[[" in cite(str(g.get("m") or "")) and " ".join(words(g["w"])) not in have: s.setdefault("gharib", []).append({"w": g["w"], "m": cite(g["m"])})
+                if isinstance(g, dict) and g.get("w") and "[[" in cite(str(g.get("m") or "")) and " ".join(words(str(g["w"]))) not in have: s.setdefault("gharib", []).append({"w": g["w"], "m": cite(g["m"])})
             jm = jami_ok(out.get("jami"), mt)
             if jm: s["jami"] = jm
             txt = json.dumps(s, ensure_ascii=False); rec["refs"] = rec["refs"] + [r for r in refs if r not in rec["refs"] and "[[%s]]" % r in txt]
             s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
             rep.append("- تعزيز %s: +%d فائدة%s%s" % (cid, add, "، ومجموع رواياته" if s.get("jami") else "", "، ورُفعت %d لا تخصه" % len(rec["dropped"]) if rec.get("dropped") else "")); print(rep[-1], flush=True)
+            js(fp, C)  # يُحفظ كل تعزيز فور إنجازه، فلا يضيع بعطل ما بعده
         if changed: js(fp, C)
     return n
 
