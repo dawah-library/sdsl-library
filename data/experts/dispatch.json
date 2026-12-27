@@ -1,6 +1,6 @@
 {
  "note": "سجل موزّع الخبراء (tools/dispatch.py): لكل كتاب جديد خبراؤه والأقسام التي يغذيها وما وُضع له في الطوابير.",
- "at": "2026-12-26",
+ "at": "2026-12-27",
  "seen": [
   "abdrazzaq-v01",
   "abdrazzaq-v02",
@@ -1012,6 +1012,7 @@
   "p3f8e091b",
   "p4289f23d",
   "p472490cc",
+  "p4f6e01ac",
   "p4fcc8ab9",
   "p51d75bb3",
   "p54be7fca",
@@ -1019,6 +1020,7 @@
   "p57541976",
   "p58ad4ba3",
   "p58c77910",
+  "p591d5156",
   "p59c75278",
   "p5d530ade",
   "p60fd2fc2",
@@ -1040,10 +1042,12 @@
   "p8c82c625",
   "p8eb73902",
   "p8f81a716",
+  "p9050f8d7",
   "p90b00ec5",
   "p92d51e73",
   "p981b8b1b",
   "p9d1f88df",
+  "p9e39e2b4",
   "p9fd336ef",
   "pa0fe75d5",
   "pa481e050",
@@ -1052,6 +1056,7 @@
   "paee5db9e",
   "pb62f7363",
   "pb73bc08d",
+  "pbeeca2ad",
   "pbfb165a7",
   "pc490e52b",
   "pc52251c0",
@@ -1459,6 +1464,39 @@
   "tarikhtabari-v10",
   "tarikhtabari-v11",
   "tariqhijratayn",
+  "tawdihmulaqqin-v01",
+  "tawdihmulaqqin-v02",
+  "tawdihmulaqqin-v03",
+  "tawdihmulaqqin-v04",
+  "tawdihmulaqqin-v05",
+  "tawdihmulaqqin-v06",
+  "tawdihmulaqqin-v07",
+  "tawdihmulaqqin-v08",
+  "tawdihmulaqqin-v09",
+  "tawdihmulaqqin-v10",
+  "tawdihmulaqqin-v11",
+  "tawdihmulaqqin-v12",
+  "tawdihmulaqqin-v13",
+  "tawdihmulaqqin-v14",
+  "tawdihmulaqqin-v15",
+  "tawdihmulaqqin-v16",
+  "tawdihmulaqqin-v17",
+  "tawdihmulaqqin-v18",
+  "tawdihmulaqqin-v19",
+  "tawdihmulaqqin-v20",
+  "tawdihmulaqqin-v21",
+  "tawdihmulaqqin-v22",
+  "tawdihmulaqqin-v23",
+  "tawdihmulaqqin-v24",
+  "tawdihmulaqqin-v25",
+  "tawdihmulaqqin-v26",
+  "tawdihmulaqqin-v27",
+  "tawdihmulaqqin-v28",
+  "tawdihmulaqqin-v29",
+  "tawdihmulaqqin-v30",
+  "tawdihmulaqqin-v31",
+  "tawdihmulaqqin-v32",
+  "tawdihmulaqqin-v33",
   "tawhid",
   "tawilmukhtalif",
   "tawilmushkil",
@@ -2155,6 +2193,165 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "pbeeca2ad",
+   "t": "متممة الأجرومية",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "nahwi",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "lugha",
+     "t": "العربية"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "p9050f8d7",
+   "t": "متن الأزهرية",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "nahwi",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "lugha",
+     "t": "العربية"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "p4f6e01ac",
+   "t": "متن الأزهرية (مشكول)",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "nahwi",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "lugha",
+     "t": "العربية"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "p9e39e2b4",
+   "t": "عوائق طلب العلم الشرعي",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "murabbi",
+     "s": 4
+    }
+   ],
+   "feeds": [
+    {
+     "k": "bidaya",
+     "t": "منهج «البداية» للطلائع"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات",
+    "مرشَّح لمنهج البداية"
+   ]
+  },
+  {
+   "id": "p591d5156",
+   "t": "الدروس النحوية — الكتب ١–٣ (تعليق وإعراب علاء الدين عطية)",
+   "col": "dawah",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "nahwi",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "lugha",
+     "t": "العربية"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "tawdihmulaqqin-v01",
+   "t": "التوضيح لشرح الجامع الصحيح — ج ١",
+   "col": "turath",
+   "added": "2026-12-27",
+   "at": "2026-12-27",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 9.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "tfqfss3n011",
    "t": "شرح فقه السنة — الدرس 99",
