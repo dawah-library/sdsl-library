@@ -1,0 +1,42 @@
+name: "مؤقت — تنظيف أسماء مكررة في scan-inbox"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: dedupe
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git fetch -q origin main
+          git checkout -q -B dedupe origin/main
+          python3 - <<'PYEOF'
+          import os,re,subprocess
+          d='scan-inbox'
+          files=os.listdir(d)
+          dups=[f for f in files if re.search(r' \(\d+\)\.', f)]
+          for f in sorted(dups):
+              clean=re.sub(r' \(\d+\)(?=\.[^.]+$)', '', f)
+              p=os.path.join(d,f); c=os.path.join(d,clean)
+              if os.path.exists(c):
+                  subprocess.run(['git','rm','-q',p],check=True); print('deleted dup', f)
+              else:
+                  subprocess.run(['git','mv',p,c],check=True); print('renamed', f, '->', clean)
+          PYEOF
+          git status --short | head -20
+          git commit -qm "scan-inbox: تنظيف أسماء الملفات المكررة (2)/(4)" || echo "no change"
+          ok=0
+          for i in $(seq 1 40); do
+            if git push -q origin HEAD:main 2>/dev/null; then echo "pushed $i"; ok=1; break; fi
+            git fetch -q origin main
+            git rebase -q origin/main >/dev/null 2>&1 || { git rebase --abort >/dev/null 2>&1; echo "::error::rebase"; exit 1; }
+            sleep 2
+          done
+          [ "$ok" = "1" ] || { echo "::error::push failed"; exit 1; }
