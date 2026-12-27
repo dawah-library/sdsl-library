@@ -1,0 +1,33 @@
+name: استجلاب الكتب والتفريغات من قناة تيسير المعرفة
+# كتب وتفريغات فقط (data/tg-intake.json)، تدخل مخفية حتى يعتمدها المدير. بلا أي نموذج ولا حصة: استخراج نص ومعه Tesseract على الجهاز نفسه.
+on:
+  workflow_dispatch:
+    inputs:
+      trial: { description: "رقم رسالة لتجربة ملف واحد بلا حفظ (فارغ = استجلاب)", required: false, default: "" }
+      max: { description: "أقصى عدد من الكتب", required: false, default: "200" }
+      pr: { description: "أعلى أولوية تُجلب (١ التجربة، ٤ الكل)", required: false, default: "1" }
+permissions:
+  contents: write
+concurrency:
+  group: tg-intake
+  cancel-in-progress: false
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q setuptools wheel && /tmp/v/bin/pip install -q "telethon==1.46.0" pdfminer.six pypdf
+      - env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TRIAL: ${{ github.event.inputs.trial }}
+          TG_MAX: ${{ github.event.inputs.max }}
+          TG_PR: ${{ github.event.inputs.pr }}
+          TG_MINUTES: "110"
+        run: if [ -n "$TRIAL" ]; then /tmp/v/bin/python tools/tg-intake.py --trial "$TRIAL"; else /tmp/v/bin/python tools/tg-intake.py --run; fi
+      - if: ${{ always() && github.event.inputs.trial == '' }}
+        run: bash tools/git-save.sh "استجلاب تفريغات من قناة تيسير المعرفة" data/tg-intake.json data/catalog.json data/books
