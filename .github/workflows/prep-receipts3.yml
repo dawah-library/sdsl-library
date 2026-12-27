@@ -1,0 +1,118 @@
+name: "جرد موثق v3: مصورات ونصوص prep بجلب فعلي (بلا Range)"
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "50 2 * * *"
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: audit
+        env:
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PYEOF'
+          import os, json, glob, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0] > 240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def sign(key):
+              body=json.dumps({"keys":[key]}).encode()
+              r=urllib.request.Request(SITE+"/api/r2put", data=body, method="POST",
+                  headers={"content-type":"application/json","authorization":"Bearer "+oidc(),**UA})
+              try:
+                  return json.loads(urllib.request.urlopen(r, timeout=60).read())["urls"].get(key), ""
+              except urllib.error.HTTPError as e:
+                  return None, "sign%d"%e.code
+              except Exception as e:
+                  return None, "signerr"
+          def peek(key, nbytes=2048):
+              """جلب فعلي من R2: يقرأ أول nbytes ويغلق. يعيد (status, bytes)"""
+              u,err=sign(key)
+              if not u: return err, 0
+              for t in range(2):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as resp:
+                          data=resp.read(nbytes)
+                          return str(resp.status), len(data)
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return "404", 0
+                      if e.code in (401,403): time.sleep(2); continue
+                      return str(e.code), 0
+                  except Exception:
+                      time.sleep(2)
+              return "err", 0
+          rows=[]
+          for p in sorted(glob.glob("prep-queue/*.json")):
+              try: d=json.load(open(p,encoding="utf-8"))
+              except Exception: continue
+              n=int(d.get("n") or 0)
+              if n<=0: continue
+              bid=d["id"]
+              st_pdf,b_pdf=peek("prep/%s/book.pdf"%bid)
+              st_1,b_1=peek("prep/%s/txt/p0001.txt"%bid)
+              st_n,b_n=peek("prep/%s/txt/p%04d.txt"%(bid,n))
+              r={"id":bid,"title":d.get("title") or "","n":n,
+                 "pdf":{"status":st_pdf,"bytes":b_pdf},"first":{"status":st_1,"bytes":b_1},"last":{"status":st_n,"bytes":b_n}}
+              txt_ok = st_1 in ("200","206") and st_n in ("200","206")
+              txt_part = (st_1 in ("200","206")) != (st_n in ("200","206"))
+              r["text"] = "ok" if txt_ok else ("partial" if txt_part else "missing")
+              r["scan"] = st_pdf in ("200","206")
+              rows.append(r)
+              if txt_ok: d["ocr_state"]="verified"
+              elif d["ocr_state"]!="verified": d["ocr_state"]="missing"; d["ocr_done"]=0
+              json.dump(d, open(p,"w",encoding="utf-8"), ensure_ascii=False, indent=1)
+          counts={"text_ok":sum(1 for r in rows if r["text"]=="ok"),
+                  "text_partial":sum(1 for r in rows if r["text"]=="partial"),
+                  "text_missing":sum(1 for r in rows if r["text"]=="missing"),
+                  "scan_ok":sum(1 for r in rows if r["scan"]),
+                  "total":len(rows)}
+          summary={"at":time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),"counts":counts,"rows":rows}
+          os.makedirs("data", exist_ok=True)
+          json.dump(summary, open("data/prep-receipts.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
+          L=["# جرد موثق: مصورات ونصوص prep (جلب فعلي من R2)","","وقت التدقيق: "+summary["at"],"",
+             "| البند | العدد |","|---|---|"]+["| %s | %d |"%(k,v) for k,v in counts.items()]
+          scans=[r for r in rows if r["scan"]]
+          L+=["","## مصورات محفوظة فعلًا (book.pdf جُلب من R2)","","عددها: %d"%len(scans),"","| المعرّف | العنوان | الصفحات | بايت مقروء | نص |","|---|---|---|---|---|"]
+          for r in scans:
+              L.append("| %s | %s | %d | %d | %s |"%(r["id"],r["title"].replace("|","/"),r["n"],r["pdf"]["bytes"],r["text"]))
+          L+=["","## بلا مصورة في prep/ (status)","","| المعرّف | العنوان | الصفحات | حالة book.pdf |","|---|---|---|---|"]
+          for r in rows:
+              if not r["scan"]:
+                  L.append("| %s | %s | %d | %s |"%(r["id"],r["title"].replace("|","/"),r["n"],r["pdf"]["status"]))
+          L+=["","## نص موجود فعلًا","","| المعرّف | العنوان | الصفحات | بايت أول | بايت آخر |","|---|---|---|---|---|"]
+          for r in rows:
+              if r["text"]=="ok":
+                  L.append("| %s | %s | %d | %d | %d |"%(r["id"],r["title"].replace("|","/"),r["n"],r["first"]["bytes"],r["last"]["bytes"]))
+          open("data/prep-receipts.md","w",encoding="utf-8").write("\n".join(L)+"\n")
+          print("counts", json.dumps(counts, ensure_ascii=False))
+          for r in rows:
+              if r["text"]=="ok": print("TEXT_OK", r["id"], r["n"], r["first"]["bytes"], r["last"]["bytes"])
+          for r in rows:
+              if r["scan"]: print("SCAN_OK", r["id"], r["n"], r["pdf"]["bytes"])
+          bad=[r for r in rows if r["pdf"]["status"] not in ("200","206","404")]
+          print("SCAN_STATUS_ANOMALIES", len(bad))
+          for r in bad[:10]: print("ANOM", r["id"], r["pdf"]["status"])
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "جرد موثق v3: مصورات ونصوص prep بجلب فعلي" || echo "no change"
+          for i in $(seq 1 20); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
