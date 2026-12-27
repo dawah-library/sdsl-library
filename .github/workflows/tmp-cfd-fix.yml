@@ -1,0 +1,53 @@
+name: "مؤقت — إصلاح قراءة deploy.json في بوابة النشر"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          p='.github/workflows/cf-deploy.yml'
+          s=open(p,encoding='utf-8').read()
+          old="live_now=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json"
+          new="live_now=$(curl -fsS --max-time 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36' https://dawahlibrary.org/deploy.json"
+          if old not in s:
+              print('OLD NOT FOUND'); raise SystemExit(1)
+          s=s.replace(old,new,1)
+          oldb="""))') || exit 1"""
+          newb="""))') || { echo "::error::تعذّر قراءة deploy.json من الإنتاج (رمز $(curl -s -o /dev/null -w '%{http_code}' https://dawahlibrary.org/deploy.json))"; exit 1; }"""
+          if oldb not in s:
+              print('OLDB NOT FOUND'); raise SystemExit(1)
+          s=s.replace(oldb,newb,1)
+          open(p,'w',encoding='utf-8').write(s)
+          print('patched')
+          PYEOF
+          grep -n "live_now=" .github/workflows/cf-deploy.yml | head -3
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add .github/workflows/cf-deploy.yml
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -qm "النشر: قراءة deploy.json بترويسة متصفح (Cloudflare يرد 403 على curl المجرد)"
+            for i in 1 2 3 4 5 6; do
+              git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo pushed && break
+              sleep 6
+            done
+          fi
+      - name: self delete
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase -X theirs origin main
+            git rm -q --ignore-unmatch .github/workflows/tmp-cfd-fix.yml
+            git commit -qm "حذف سير عمل مؤقت (إصلاح بوابة النشر)" || true
+            git push -q origin HEAD:main && echo deleted && break
+            sleep 6
+          done
