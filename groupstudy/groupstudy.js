@@ -97,6 +97,104 @@
     /* مراجعك لهذا الباب */
     out.push('<section class="gs-sec"><h2>مراجعك لهذا الباب</h2>' +
       '<p class="gs-mut">هذه كتب المالك التي أرسلها لهذا الباب، بترتيبها. ما لم يُودَع أو لم يُستخرج نصه لا يُقتبس منه شيء، ويُظهر بحاله.</p><div class="gs-rows">');
+   صفحة مستقلة لا تعتمد على حزمة الموقع: تقرأ data.json وتعمل بلا حساب ولا خادم.
+   الوضع الجماعي هنا عرض توضيحي: لا مزامنة بين الأجهزة (تحتاج جداول ودوال على Supabase، انظر INTEGRATION.md). */
+(function () {
+  'use strict';
+
+  var LS = 'gs.raba.v1';
+  var state = { mode: 'solo', open: ['١'], scholar: 'all', answers: {}, myPos: '١', asked: [] };
+  var DATA = null;
+
+  function ar(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[Number(d)]; });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (raw) Object.assign(state, JSON.parse(raw));
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  }
+  function bookOf(id) {
+    for (var i = 0; i < DATA.books.length; i++) if (DATA.books[i].id === id) return DATA.books[i];
+    return { short: id, author: '', title: id, available: false, note: '' };
+  }
+  function khulasa(adds) {
+    var kinds = {};
+    adds.forEach(function (a) { kinds[a.kind] = 1; });
+    if (kinds['مخالفة']) return kinds['ترجيح'] ? 'خلاف وترجيح' : 'خلاف';
+    if (kinds['ترجيح']) return 'ترجيح';
+    return 'اتفاق وتفصيل';
+  }
+  function quiz() {
+    var pick = [0, 1, 2, 3, 7];
+    return pick.map(function (i) {
+      var q = DATA.questions[i];
+      var m = DATA.qMeta[i] || { type: 'حفظ', topic: 'عام' };
+      return { q: q.q, options: q.options, answer: q.answer, cite: q.cite, type: m.type, topic: m.topic };
+    });
+  }
+  function kindClass(k) {
+    if (k === 'ترجيح') return 'gs-kind gs-kind--tarjeeh';
+    if (k === 'موضحة') return 'gs-kind gs-kind--clear';
+    return 'gs-kind';
+  }
+  function linkFor(a) {
+    if (!a.url) return '';
+    var label = a.book === 'bassam' ? 'نص الشاملة' : 'الموضع في المكتبة';
+    return '<a class="gs-link" href="' + esc(a.url) + '">' + label + ': ' + esc(a.vol + ' ' + a.page) + '</a>';
+  }
+
+  function render() {
+    var app = document.getElementById('app');
+    var qs = quiz();
+    var correct = qs.reduce(function (n, q, i) { return n + (state.answers[i] === q.answer ? 1 : 0); }, 0);
+    var answered = Object.keys(state.answers).length;
+    var weakMap = {};
+    qs.forEach(function (q, i) {
+      if (state.answers[i] !== undefined && state.answers[i] !== q.answer) {
+        weakMap[q.topic] = (weakMap[q.topic] || 0) + 1;
+      }
+    });
+    var weak = Object.keys(weakMap).sort(function (a, b) { return weakMap[b] - weakMap[a]; });
+    var missed = qs.filter(function (q, i) { return state.answers[i] !== undefined && state.answers[i] !== q.answer; });
+    var total = DATA.sections.reduce(function (n, s) { return n + s.additions.length; }, 0);
+    var used = {};
+    DATA.sections.forEach(function (s) { s.additions.forEach(function (a) { used[a.book] = 1; }); });
+    var usedBooks = DATA.books.filter(function (b) { return used[b.id]; });
+    var out = [];
+
+    out.push('<p class="gs-label">تجربة معاينة</p>');
+    out.push('<h1 class="gs-h1">الدراسة الجماعية — باب الربا</h1>');
+    out.push('<p class="gs-sub">متن كتابك وحده أولًا، وما قاله غيره خلف زر واحد بخلاصة ثم نص ثم موضع. الوضعان: أدرس وحدي، ومع مجموعة. الصفحة لا تمس الموقع الحي.</p>');
+
+    /* الوضع */
+    out.push('<section class="gs-sec"><p class="gs-label">كيف تقرأ</p><div class="gs-chips">' +
+      '<button class="gs-chip" data-act="mode" data-v="solo" aria-pressed="' + (state.mode === 'solo') + '">أدرس وحدي</button>' +
+      '<button class="gs-chip" data-act="mode" data-v="group" aria-pressed="' + (state.mode === 'group') + '">مع مجموعة</button>' +
+      '</div><p class="gs-mut">' + (state.mode === 'solo'
+        ? 'قارئ واحد يستعين بكتب أخرى توضح كتابه، ولو خالف ترتيبها ترتيبه. درجتك ونقاط ضعفك لك وحدك.'
+        : 'مجموعة تختار كتابًا ومراجع. في هذه المعاينة لا مزامنة بين الأجهزة: كل ما تراه محلي على هذا الجهاز.') + '</p></section>');
+
+    /* العمدة */
+    out.push('<section class="gs-sec"><h2>العمدة</h2><div class="gs-card gs-facts">' +
+      '<div><span>الكتاب</span><span>الفقه المنهجي على مذهب الإمام الشافعي</span></div>' +
+      '<div><span>المؤلفون</span><span>مصطفى الخن، مصطفى البغا، علي الشربجي</span></div>' +
+      '<div><span>الموضع</span><span>ج٦ المعاوضات، الباب الثالث: الربا، ص٦٣–٨٩</span></div>' +
+      '<div><span>الحالة في المكتبة</span><span>غير مودَع بعد؛ النص من نسخة المالك</span></div>' +
+      '</div></section>');
+
+    /* مراجعك لهذا الباب */
+    out.push('<section class="gs-sec"><h2>مراجعك لهذا الباب</h2>' +
+      '<p class="gs-mut">هذه كتب المالك التي أرسلها لهذا الباب، بترتيبها. ما لم يُودَع أو لم يُستخرج نصه لا يُقتبس منه شيء، ويُظهر بحاله. والقائمة مفتوحة: أي كتاب يضاف لاحقًا يظهر هنا بحالته، بلا تعديل الشيفرة.</p><div class="gs-rows">');
     DATA.books.filter(function (b) { return b.role === 'ref'; }).forEach(function (b) {
       var state2 = used[b.id] ? 'نص متحقق' : (b.id === 'salasabil' ? 'لم يصل' : 'غير مودَع');
       out.push('<div class="gs-row"><span><b>' + esc(b.title) + '</b> — ' + esc(b.author) +
@@ -261,6 +359,26 @@
     render();
   });
 
+  /* قائمة المراجع قابلة للزيادة بلا تعديل الشيفرة: أي كتاب جديد يُضاف في refs-extra.json
+     بصيغة { books: [...], additions: [...] } ويُدمج عند التحميل. */
+  function mergeExtra(extra) {
+    if (!extra) return;
+    (extra.books || []).forEach(function (b) {
+      if (!b || !b.id) return;
+      var known = DATA.books.some(function (x) { return x.id === b.id; });
+      if (!known) {
+        b.role = b.role || 'ref';
+        DATA.books.push(b);
+      }
+    });
+    (extra.additions || []).forEach(function (a) {
+      if (!a || !a.book || !a.section) return;
+      var sec = DATA.sections.filter(function (s) { return s.n === String(a.section); })[0];
+      if (!sec) return;
+      var dup = sec.additions.some(function (x) { return x.book === a.book && x.vol === a.vol && x.page === a.page; });
+      if (!dup) sec.additions.push({ book: a.book, kind: a.kind || 'مكمّلة', vol: a.vol, page: a.page, quote: a.quote, note: a.note, url: a.url });
+    });
+  }
   load();
   try {
     var qp = new URLSearchParams(location.search);
@@ -269,7 +387,13 @@
   } catch (e) {}
   fetch('data.json', { cache: 'no-cache' })
     .then(function (r) { return r.json(); })
-    .then(function (d) { DATA = d; render(); })
+    .then(function (d) {
+      DATA = d;
+      return fetch('refs-extra.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (extra) { mergeExtra(extra); render(); });
+    })
     .catch(function () {
       document.getElementById('app').innerHTML = '<p class="gs-mut">تعذّر تحميل بيانات الباب (data.json).</p>';
     });
