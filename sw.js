@@ -50,7 +50,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
   // التنقل: المحفوظ فورًا مع التجديد في الخلفية (فتح الصفحات لا ينتظر الشبكة)، والشبكة أولًا عند غياب المحفوظ
   if(r.mode==="navigate"){e.respondWith((async()=>{const c=await caches.open(V);let m=await c.match("index.html",{ignoreSearch:true});
    if(!m){for(const k of await caches.keys()){m=await (await caches.open(k)).match("index.html",{ignoreSearch:true});if(m)break}}
-   const net=fetch(r).then(x=>{if(x.ok&&(p==="/"||p==="/index.html")){const y=x.clone();c.put("index.html",y)}return x});
+   const net=fetch(r).then(async x=>{if(x.ok&&(x.headers.get("content-type")||"").includes("text/html")){try{const t=await x.clone().text();if(t.indexOf('src="app.js"')>0){c.put("index.html",x.clone())}}catch(e){}}return x});
    if(m){net.catch(()=>{});return CLEAN(m)}
    try{return await net}catch(err){return OFF()}})().catch(()=>fetch(r).catch(()=>OFF())));return}
   if(isCore(p)){const sh=p==="/"||p==="/index.html"||SHELL.includes(p.slice(1));
