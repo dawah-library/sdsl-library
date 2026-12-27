@@ -12,6 +12,10 @@ on:
         description: "أعد الترقية ولو كان img مضبوطًا (1)"
         required: false
         default: ""
+      allow_retypeset:
+        description: "معرّفات يُسمح بترقيتها ولو لم تكن مصورتها صورًا نقطية (نسخ معاد صفّها)"
+        required: false
+        default: ""
 permissions:
   contents: write
   id-token: write
@@ -32,6 +36,7 @@ jobs:
         env:
           IDS: ${{ github.event.inputs.ids }}
           FORCE: ${{ github.event.inputs.force }}
+          ALLOW_RETYPESET: ${{ github.event.inputs.allow_retypeset }}
           SITE_URL: https://dawahlibrary.org
         run: |
           python3 - <<'PY'
@@ -81,6 +86,20 @@ jobs:
               n=int(next((l.split()[1] for l in info.splitlines() if l.startswith('Pages:')),'0'))
               if not n: print('::error::تعذر قراءة عدد صفحات',bid); continue
               if n_cfg and n!=n_cfg: print('::error::عدد صفحات المصورة %d لا يطابق إعداد الطابور %d — أوقفت %s'%(n,n_cfg,bid)); continue
+              imgs=subprocess.run(['pdfimages','-list',pdf],capture_output=True,text=True).stdout
+              with_img=set(); widths=[]
+              for line in imgs.splitlines():
+                  f=line.split()
+                  if len(f)>=5 and f[0].isdigit() and f[2] in ('image','smask'):
+                      try: w,h=int(f[3]),int(f[4])
+                      except ValueError: continue
+                      if w>=600 and h>=600: with_img.add(int(f[0])); widths.append(w)
+              ratio=len(with_img)/n
+              allowed=[x.strip() for x in os.environ.get('ALLOW_RETYPESET','').replace(',',' ').split() if x.strip()]
+              if ratio<0.9 and bid not in allowed:
+                  print('::error::%s ليست صورًا نقطية: %d من %d صفحة فقط فيها صورة ٦٠٠ بكسل أو أكثر (%.0f%%) — أوقفت الترقية. وإن كانت نسخة معاد صفّها فأضف معرّفها في allow_retypeset لنشرها بتسمية صادقة.'%(bid,len(with_img),n,ratio*100))
+                  continue
+              print('  فحص الأصالة: %d/%d صفحة بصور نقطية، أدنى عرض %d'%(len(with_img),n,min(widths) if widths else 0))
               keys=['books/%s/book.pdf'%bid]+['books/%s/p%04d.webp'%(bid,k) for k in range(1,n+1)]
               urls=presign_put(keys)
               put(urls['books/%s/book.pdf'%bid],pdf,'application/pdf')
