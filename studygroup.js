@@ -214,7 +214,7 @@ const GS = (() => {
     const head = `<div class="cmhero"><div><h2>الدراسة الجماعية</h2><p class="mut">تختار كتابًا ومراجعه، وتقرأ وحدك أو مع مجموعة. باب الربا نموذج حيّ بمراجعه المتحققة.</p></div></div>`;
     const list = mine.length
       ? '<h3>مجموعاتي</h3><div class="grid">' + mine.map(g => `<a class="card" href="#/studygroup/${g.id}"><b>${E(g.title || 'دراسة جماعية')}</b><span>${A(g.days || 14)} يومًا</span></a>`).join('') + '</div>'
-      : (Auth && Auth.user ? '<p class="mut">لا مجموعة لك بعد.</p>' : '<p class="note"><a href="#/account">سجّل الدخول</a> لتنشئ مجموعة أو تنضم برابط. والوضع الفردي يعمل بلا حساب.</p>');
+      : (Auth && Auth.user ? '<p class="mut" style="margin-top:18px">لا مجموعة لك بعد.</p>' : '<p class="note"><a href="#/account">سجّل الدخول</a> لتنشئ مجموعة أو تنضم برابط. والوضع الفردي يعمل بلا حساب.</p>');
     view(head + list + soloHTML());
     bind();
   }
@@ -316,3 +316,13 @@ const GS = (() => {
 
   return { view: view0 };
 })();
+
+/* re-render on direct load of #/studygroup (app.js runs before this module). */
+try {
+  var h = location.hash || '';
+  if (h.indexOf('#/studygroup') === 0) {
+    var el = document.getElementById('app') || document.body;
+    var id = h.split('/')[2] || '';
+    setTimeout(function () { try { GS.view(el, id); } catch (e) {} }, 0);
+  }
+} catch (e) {}
