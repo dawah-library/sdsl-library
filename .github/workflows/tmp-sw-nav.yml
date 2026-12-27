@@ -1,0 +1,48 @@
+name: "مؤقت — عامل الخدمة: تحديث الصفحة المخزنة عند أي تنقل"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          p='sw.js'
+          s=open(p,encoding='utf-8').read()
+          old='const net=fetch(r).then(x=>{if(x.ok&&(p==="/"||p==="/index.html")){const y=x.clone();c.put("index.html",y)}return x});'
+          new='const net=fetch(r).then(async x=>{if(x.ok&&(x.headers.get("content-type")||"").includes("text/html")){try{const t=await x.clone().text();if(t.indexOf(\'src="app.js"\')>0){c.put("index.html",x.clone())}}catch(e){}}return x});'
+          if old not in s:
+              print('OLD NOT FOUND'); raise SystemExit(1)
+          s=s.replace(old,new,1)
+          open(p,'w',encoding='utf-8').write(s)
+          print('sw patched')
+          PYEOF
+          grep -c 'src="app.js"' sw.js
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add sw.js
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -qm "عامل الخدمة: تحديث الصفحة المخزنة عند أي تنقل (كان يشترط مسار الجذر فقط)"
+            for i in 1 2 3 4 5 6; do
+              git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo pushed && break
+              sleep 6
+            done
+          fi
+      - name: self delete
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase -X theirs origin main
+            git rm -q --ignore-unmatch .github/workflows/tmp-sw-nav.yml
+            git commit -qm "حذف سير عمل مؤقت (عامل الخدمة)" || true
+            git push -q origin HEAD:main && echo deleted && break
+            sleep 6
+          done
