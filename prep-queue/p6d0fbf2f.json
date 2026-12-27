@@ -7,6 +7,8 @@
  "source": "نسخة مصورة ذات طبقة نص",
  "n": 224,
  "id": "p6d0fbf2f",
- "ocr_done": 224,
- "textLayer": true
+ "ocr_done": 0,
+ "textLayer": true,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:20:56Z"
 }

@@ -7,5 +7,7 @@
  "n": 184,
  "source": "مرفق المالك 69151556-69155588 (ملف cab4177f)",
  "authorGuess": true,
- "ocr_done": 184
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:31:41Z"
 }

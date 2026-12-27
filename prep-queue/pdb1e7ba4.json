@@ -8,5 +8,7 @@
  "source": "مرفق المالك 69942710",
  "authorGuess": false,
  "author": "عبد الله محمد أحمد الفروز",
- "ocr_done": 600
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:38:18Z"
 }

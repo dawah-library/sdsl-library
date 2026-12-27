@@ -11,5 +11,7 @@
  "n": 689,
  "author": "د. سيد بن حسين العفاني",
  "id": "basatin-v02",
- "ocr_done": 689
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T21:50:19Z"
 }

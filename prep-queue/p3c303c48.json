@@ -7,5 +7,7 @@
  "n": 67,
  "source": "مرفق المالك 69151556-69155588 (ملف add77462)",
  "authorGuess": true,
- "ocr_done": 67
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:09:58Z"
 }

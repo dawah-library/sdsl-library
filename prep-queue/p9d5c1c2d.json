@@ -9,5 +9,7 @@
  "author": "غير محدد",
  "id": "p9d5c1c2d",
  "n": 338,
- "ocr_done": 338
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:26:06Z"
 }

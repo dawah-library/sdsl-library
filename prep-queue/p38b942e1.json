@@ -9,5 +9,7 @@
  "author": "محمد بن عبد الله",
  "id": "p38b942e1",
  "n": 140,
- "ocr_done": 140
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:08:43Z"
 }

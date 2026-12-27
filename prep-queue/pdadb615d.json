@@ -7,6 +7,8 @@
  "n": 412,
  "source": "رابط مباشر من المالك: archive.org/download/aiutt8/aiutt8.pdf",
  "authorGuess": false,
- "ocr_done": 412,
- "author": "السنهوري"
+ "ocr_done": 0,
+ "author": "السنهوري",
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:38:05Z"
 }

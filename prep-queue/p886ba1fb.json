@@ -7,5 +7,7 @@
  "n": 132,
  "source": "مرفق المالك 69151556-69155588 (ملف ddc93b23)",
  "authorGuess": true,
- "ocr_done": 132
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:23:25Z"
 }

@@ -6,6 +6,8 @@
  "source": "استقبال كتاب مصور 2026-12-06 (نسخة المالك)",
  "n": 43,
  "id": "p12cfcdaa",
- "ocr_done": 43,
- "sitepdf": true
+ "ocr_done": 0,
+ "sitepdf": true,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:01:42Z"
 }

@@ -8,5 +8,7 @@
  "source": "مرفق المالك 69942744",
  "authorGuess": true,
  "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
- "ocr_done": 347
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T22:03:08Z"
 }
