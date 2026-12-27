@@ -1,13 +1,9 @@
-name: "مؤقت — صيانة فهرس الموجة أ (إزالة قيد، رفع إخفاء، حذف ملف مؤقت)"
-# ملف مؤقت: يعدّل data/catalog.json (إزالة قيد وشظيته، ورفع الإخفاء عن المرقّاة)، ويحذف ملف عمل مؤقت.
+name: "مؤقت — صيانة فهرس الموجة أ (رفع إخفاء الثلاثة وحذف ملف مؤقت)"
+# ملف مؤقت: يرفع الإخفاء عن المرقّاة في data/catalog.json (بشرط img=r2 وimgN)، ويحذف ملف عمل مؤقت.
 # إيداع بوت (GITHUB_TOKEN) فلا يشغّل cf-deploy. يُحذف بعد نجاحه.
 on:
   workflow_dispatch:
     inputs:
-      ids_drop:
-        description: "معرّفات تُزال من الفهرس مع شظاياها"
-        required: false
-        default: "p9e39e2b4"
       ids_unhide:
         description: "معرّفات يُرفع إخفاؤها إن كانت مرقّاة (img=r2 وimgN)"
         required: true
@@ -25,20 +21,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: تعديل الفهرس
         env:
-          IDS_DROP: ${{ github.event.inputs.ids_drop }}
           IDS_UNHIDE: ${{ github.event.inputs.ids_unhide }}
         run: |
           python3 - <<'PY'
           import json,os,time
           cat=json.load(open('data/catalog.json',encoding='utf-8'))
-          drop=[x.strip() for x in os.environ.get('IDS_DROP','').replace(',',' ').split() if x.strip()]
           unhide=[x.strip() for x in os.environ.get('IDS_UNHIDE','').replace(',',' ').split() if x.strip()]
-          keep=[]; dropped=[]
-          for b in cat['books']:
-              if b.get('id') in drop: dropped.append(b['id']); continue
-              keep.append(b)
-          cat['books']=keep
-          print('::notice::أُزيل %d قيدًا: %s'%(len(dropped),' '.join(dropped)))
           for b in cat['books']:
               if b['id'] in unhide:
                   if b.get('img')=='r2' and b.get('imgN'):
@@ -48,10 +36,6 @@ jobs:
                       print('::error::%s ليس مرقّى (img=%s) — لم يُظهر'%(b['id'],b.get('img')))
           cat['version']=int(time.time()*1000)
           json.dump(cat,open('data/catalog.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-          for bid in dropped:
-              p='data/books/%s.json'%bid
-              if os.path.exists(p):
-                  os.remove(p); print('::notice::حُذفت شظية %s'%p)
           PY
       - name: إيداع بوت
         run: |
@@ -60,5 +44,5 @@ jobs:
           git config user.email "sdsl-bot@users.noreply.github.com"
           git add -A data/catalog.json data/books .github/workflows
           git diff --cached --quiet && exit 0
-          git commit -qm "صيانة الموجة أ: إزالة قيد عوائق وشظيته، رفع إخفاء المرقّاة الثلاثة، حذف ملف مؤقت"
+          git commit -qm "صيانة الموجة أ: رفع إخفاء المرقّاة الثلاثة وحذف ملف مؤقت"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
