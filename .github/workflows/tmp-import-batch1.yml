@@ -1,0 +1,34 @@
+name: "مؤقت — إطلاق دفعة ١ من استيراد تراث (25 عملًا)"
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  fire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: dispatch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LIST: '[{"book": "9878", "id": "tio9878", "title": "تيسير العلام شرح عمدة الأحكام", "author_id": "ta_bassam", "author": "عبد الله بن عبد الرحمن البسام", "topic": "t4"}, {"book": "23611", "id": "tio23611", "title": "المدخل المفصل إلى فقه الإمام أحمد وتخريجات الأصحاب", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "26385", "id": "tio26385", "title": "معجم المناهي اللفظية", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "10500", "id": "tio10500", "title": "الحدود والتعزيرات عند ابن القيم", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "10776", "id": "tio10776", "title": "فقه النوازل", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "1592", "id": "tio1592", "title": "طبقات النسابين", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "132530", "id": "tio132530", "title": "فائت تسهيل السابلة", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "96768", "id": "tio96768", "title": "السبحة تاريخها وحكمها", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "10487", "id": "tio10487", "title": "الإبطال لنظرية الخلط بين دين الإسلام وغيره من الأديان", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "9903", "id": "tio9903", "title": "حراسة الفضيلة", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "285", "id": "tio285", "title": "المداخل إلى آثار شيخ الإسلام ابن تيمية", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "29883", "id": "tio29883", "title": "لا جديد في أحكام الصلاة", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "9884", "id": "tio9884", "title": "حلية طالب العلم", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "9844", "id": "tio9844", "title": "حكم التمثيل", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "4089", "id": "tio4089", "title": "بطاقة الائتمان", "author_id": "ta_bakrabuzayd", "author": "بكر أبو زيد", "topic": "t4"}, {"book": "934", "id": "tio934", "title": "شرح العقيدة الطحاوية - صالح آل الشيخ = إتحاف السائل بما في الطحاوية من مسائل", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "4426", "id": "tio4426", "title": "التمهيد لشرح كتاب التوحيد", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "12120", "id": "tio12120", "title": "هذه مفاهيمنا", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "9105", "id": "tio9105", "title": "التكميل لما فات تخريجه من إرواء الغليل", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "3052", "id": "tio3052", "title": "شرح مقدمة التفسير لصالح آل الشيخ", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "30924", "id": "tio30924", "title": "الوصايا الجلية للاستفادة من الدروس العلمية", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "30898", "id": "tio30898", "title": "الأصول الشرعية عند حلول الشبهات", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "30899", "id": "tio30899", "title": "سمات المؤمنين في الفتن وتقلب الأحوال", "author_id": "ta_salihalshaykh", "author": "صالح بن عبد العزيز آل الشيخ", "topic": "t1"}, {"book": "30622", "id": "tio30622", "title": "شرح حلية طالب العلم - الشثري", "author_id": "ta_shathri", "author": "سعد بن ناصر الشثري", "topic": "t4"}, {"book": "18263", "id": "tio18263", "title": "القواعد الأصولية والفقهية المتعلقة بالمسلم غير المجتهد", "author_id": "ta_shathri", "author": "سعد بن ناصر الشثري", "topic": "t4"}]'
+        run: |
+          python3 - <<'PYEOF'
+          import os,json,time,urllib.request
+          tok=os.environ['TOKEN']; rows=json.loads(os.environ['LIST'])
+          repo="dawah-library/sdsl-library"
+          url=f"https://api.github.com/repos/{repo}/actions/workflows/import-turathio.yml/dispatches"
+          ok=0; bad=[]
+          for r in rows:
+              body={"ref":"main","inputs":{"book":r["book"],"id":r["id"],"title":r["title"],"author_id":r["author_id"],"author":r["author"],"topic":r["topic"]}}
+              req=urllib.request.Request(url,method="POST",data=json.dumps(body).encode(),
+                  headers={"Authorization":f"Bearer {tok}","Accept":"application/vnd.github+json","Content-Type":"application/json","User-Agent":"sdsl-bot"})
+              try:
+                  urllib.request.urlopen(req); ok+=1; print("fired", r["id"])
+              except Exception as e:
+                  bad.append(r["id"]); print("FAIL", r["id"], type(e).__name__, str(e)[:80])
+              time.sleep(1.5)
+          print("fired", ok, "failed", len(bad), bad)
+          if bad: raise SystemExit(1)
+          PYEOF
