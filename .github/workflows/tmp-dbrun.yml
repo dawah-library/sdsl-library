@@ -30,7 +30,7 @@ jobs:
           python3 - <<'PY' > /tmp/body.json
           import json,os
           mode=os.environ.get('MODE','write')
-          sql=open(os.environ['F'],encoding='utf-8').read()
+          sql=open(os.environ['FILE'],encoding='utf-8').read()
           if mode=='write':
               sql='commit;\nbegin read write;\nset local role postgres;\n'+sql+'\ncommit;'
           print(json.dumps({'query':sql,'read_only': mode!='write'}))
