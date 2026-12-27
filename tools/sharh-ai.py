@@ -93,6 +93,64 @@ def faults(s):
     return ""
 
 
+# ---------- الحديث بمجموع رواياته، ومأخذ الفائدة (طلب المدير ٢٧ ديسمبر ٢٠٢٦) ----------
+def cut_of(t, src):
+    """موضع العبارة في متن الرواية: يعيد (أول كلمة، بعد آخر كلمة، النص منقولًا من الرواية نفسها) أو None إن لم توجد بحروفها متصلة."""
+    toks = src.split(); N = [(i, w) for i, x in enumerate(toks) for w in words(x)]; q = words(t)
+    if not q: return None
+    ws = [w for _, w in N]
+    for k in range(len(ws) - len(q) + 1):
+        if ws[k:k + len(q)] == q: a, z = N[k][0], N[k + len(q) - 1][0] + 1; return a, z, " ".join(toks[a:z]).strip(" «»()[]")
+    return None
+
+
+def jami_ok(segs, mt):
+    """لا يُقبل من «الحديث بمجموع رواياته» إلا ما وُجد بحروفه في الرواية المنسوب إليها، ويُكتب بنص المكتبة لا بنص النموذج.
+    k: b أصل الرواية المختارة متصلًا مرتبًا، z زيادة من رواية أخرى، l لفظ آخر. mt: {"كتاب:رقم": المتن}."""
+    out, base, at, first, got = [], None, 0, None, 0
+    for s in segs if isinstance(segs, list) else []:
+        if not isinstance(s, dict) or s.get("k") not in ("b", "z", "l"): continue
+        r = str(s.get("r") or ""); c = cut_of(str(s.get("t") or ""), mt.get(r, ""))
+        if s["k"] == "b":
+            if not c or (base and r != base) or c[0] < at: return []  # الأصل رواية واحدة بترتيبها، بلا حذف في وسطها
+            if base and len(words(" ".join(mt[r].split()[at:c[0]]))) > 1: return []
+            base = r; first = c[0] if first is None else first; at = c[1]
+        elif not c or r == base or not base or len(words(c[2])) > 60: continue
+        out.append({"k": s["k"], "r": r, "t": c[2]})
+    if not base or sum(x["k"] != "b" for x in out) == 0: return []
+    rest = len(words(" ".join(mt[base].split()[at:]))); got = len(words(" ".join(mt[base].split()[first:at])))
+    return out if rest <= max(3, .1 * got) and got >= 5 else []
+
+
+ORG = re.compile(r"\s*‹([^›|]*)(?:\|([^›]*))?›")
+def origin(v, seed, mt):
+    """وسم مأخذ الفائدة ‹كتاب:رقم|اللفظ›: يبقى إن كانت الرواية من روايات الحديث واللفظ بحروفه فيها، وإلا حُذف الوسم."""
+    def one(m):
+        r, l = m.group(1).strip(), (m.group(2) or "").strip()
+        if r == seed or r not in mt: return ""
+        c = cut_of(l, mt[r]) if l else None
+        return " ‹%s|%s›" % (r, c[2]) if c else ""
+    return ORG.sub(one, v)
+
+
+def pick_refs(mem, BK, skip=()):
+    """مواضع الشرح بالتناوب بين الشروح: موضع من كل شرح أولًا ثم الثاني، فلا يستأثر شرح البخاري بالمساحة دون شروح سائر كتب السنة."""
+    per = {}
+    for b, n in mem:
+        for v, p in ((BK.get(b) or {}).get("links", {}).get(n) or {}).get("sh") or []:
+            s = v.split("-v")[0]
+            if not any(v.startswith(x) for L in SHR.values() for x in L): continue
+            L = per.setdefault(s, [])
+            if (v, p) not in L: L.append((v, p))
+    out = []
+    for i in range(max([len(L) for L in per.values()] or [0])):
+        for s, L in per.items():
+            if i < len(L):
+                for r in ("%s:%d" % L[i], "%s:%d" % (L[i][0], L[i][1] + 1)):
+                    if r not in out and r not in skip: out.append(r)
+    return out
+
+
 def shingles(ws, k=4): return {" ".join(ws[i:i + k]) for i in range(len(ws) - k + 1)}
 
 
@@ -121,6 +179,17 @@ def vols_of(bid):
 def title_of(cat, vol):
     b = next((x for x in cat["books"] if x["id"] == vol), None)
     return (b.get("setTitle") or b["title"]) if b else vol
+
+
+def riw_txt(var, BK): return "\n".join("- ‹%s:%s› %s رقم %s: «%s»" % (x[0], x[1], BK[x[0]]["t"], x[1], m) for x, m in var[:14])
+
+
+JAMI = """«الحديث بمجموع رواياته» jami: إن كان للحديث روايتان فأكثر مختلفة اللفظ فاكتب المتن بمجموع ألفاظه قطعًا مرتبة، كل قطعة منسوخة بحروفها متصلةً من روايتها، بلا إسناد ولا كلمة من عندك:
+   - "k":"b" قطع الرواية الأصل (الرواية الأولى إلا أن تكون إحالة أو قطعة يسيرة فأتمّ الروايات)، من رواية واحدة، بترتيبها وبلا إسقاط شيء من متنها حتى آخره؛ وتُقطع حيث يقع بعدها زيادة أو لفظ آخر.
+   - "k":"z" زيادة لا توجد في الأصل، تُوضع بعد القطعة التي تتصل بها. و"k":"l" لفظ آخر مؤثر في المعنى لما قبله مباشرة. لا تذكر الفروق اليسيرة (قال/فقال) ولا تكرر زيادة.
+   - "r" رمز الرواية كما بين ‹› (مثل muslim:1907). وإن لم يكن للحديث إلا لفظ واحد فاجعلها فارغة."""
+ORGN = """مأخذ الفائدة: كل فائدة مأخوذة من لفظ ليس في الرواية الأولى بل في رواية أخرى فألحق بها الوسم ‹كتاب:رقم|اللفظ› باللفظ بحروفه من تلك الرواية (مثل ‹muslim:1907|لفظ الرواية›)، ليعلم القارئ من أين أُخذت. ولا تسم فائدة مأخوذة من الرواية الأولى.
+الصفحة المرسلة قد تضم شرح أحاديث أخرى قبله أو بعده: لا تأخذ منها إلا ما يخص هذا الحديث."""
 
 
 def main():
@@ -242,7 +311,7 @@ def main():
                 for key, c in hit.items():
                     if c >= 3: THM.setdefault(key, []).append((c, vol, i + 1))
     rep, made = [], 0
-    if not DRY and os.environ.get("SHARH_UPG", "1") == "1": made += upgrade(max(1, MAX // 3), cat, rep, BK)  # ثلث الجولة لتعزيز ما شُرح سابقًا (زيادة فوائده)
+    if not DRY and os.environ.get("SHARH_UPG", "1") == "1": upgrade(int(os.environ.get("SHARH_UPG_MAX", "0")) or max(1, MAX // 3), cat, rep, BK)  # تعزيز ما شُرح سابقًا بالشروح الجديدة ومجموع الروايات
     for b, n in todo:
         if made >= MAX or time.time() > T.DEADLINE[0]: break
         # خدمة غير مستعجلة: تتنحى عند أول علامة على ضيق الحصة (نفاد حصة يومية لأي مفتاح أو نموذج)، فلا تزاحم تجهيز الكتب وسائر الخدمات
@@ -257,39 +326,36 @@ def main():
             m = clean_matn(BK[x[0]]["m"].get(x[1], ""))
             k = " ".join(words(m)[:30])
             if not m or k in seen: continue
-            seen.add(k); var.append((x, m[:700]))
+            seen.add(k); var.append((x, m[:1800]))
         # نصوص الشروح: مواضع شرح كل رواية في شرحها، ثم الشروح الموضوعية
         refs, ex, budget = [], [], 60000
-        for x in mem:
-            for vol, p in (BK[x[0]]["links"].get(x[1], {}) or {}).get("sh") or []:
-                if not any(vol.startswith(s) for s in SHR.get(x[0], [])) and not any(vol.startswith(s) for v in SHR.values() for s in v): continue
-                for pp in (p, p + 1):
-                    r = vol + ":" + str(pp)
-                    if r in refs: continue
-                    t = book_page(vol, pp)
-                    if t and budget > 0: refs.append(r); ex.append("[[%s]] (%s، ص %d)\n%s" % (r, title_of(cat, vol), pp, t[:4500])); budget -= min(len(t), 4500)
-        for c, vol, p in sorted((y for x in mem for y in THM.get(x, [])), reverse=True)[:4]:
+        for r in pick_refs(mem, BK):
+            vol, pp = r.rpartition(":")[0], int(r.rpartition(":")[2]); t = book_page(vol, pp)
+            if t and budget > 0: refs.append(r); ex.append("[[%s]] (%s، ص %d)\n%s" % (r, title_of(cat, vol), pp, t[:4500])); budget -= min(len(t), 4500)
+        for c, vol, p in sorted((y for x in mem for y in THM.get(x, [])), reverse=True)[:4]:  # الشروح الموضوعية لها مساحتها
+            budget = max(budget, 1)
             r = vol + ":" + str(p)
             if r in refs or budget <= 0: continue
             t = book_page(vol, p); refs.append(r); ex.append("[[%s]] (%s، ص %d)\n%s" % (r, title_of(cat, vol), p, t[:3500])); budget -= min(len(t), 3500)
         if not ex:
             rep.append("- %s:%s لم تُوجد له نصوص شرح في المكتبة بعد؛ يُعاد في جولة قادمة" % seed); continue
-        prompt = PROMPT.format(riw="\n".join("- %s رقم %s: «%s»" % (BK[x[0]]["t"], x[1], m) for x, m in var[:14]), ex="\n\n".join(ex))
+        prompt = PROMPT.format(jami=JAMI, orgn=ORGN, riw=riw_txt(var, BK), ex="\n\n".join(ex))
         if DRY:
             print("%s:%s روايات=%d (%s) نصوص=%d %s حجم=%d" % (seed[0], seed[1], len(mem), " ".join(x[0] + ":" + x[1] for x in mem[:8]), len(refs), " ".join(refs[:6]), len(prompt)), flush=True); made += 1; continue
         out = T.gemini(prompt)
         if out is None: rep.append("- تعذّر الوصول إلى النموذج (حصة أو عطل)؛ تتنحى الخدمة ويُستكمل غدًا"); break
         if not isinstance(out, dict) or not out.get("ijmali"):
             rep.append("- %s:%s تعذّر الشرح (رد غير صالح)" % seed); continue
-        ok = set(refs)
+        ok = set(refs); mt = {"%s:%s" % x: m for x, m in var[:14]}; jm = jami_ok(out.pop("jami", None), mt)
         def clean(v):  # لا يبقى إلا العزو إلى نصوص أُرسلت فعلًا
-            if isinstance(v, str): return tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", v))
+            if isinstance(v, str): return tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, "%s:%s" % seed, mt)))
             if isinstance(v, list): return [y for y in (clean(z) for z in v) if y]
             if isinstance(v, dict): return {k: clean(z) for k, z in v.items()}
             return v
         out = clean(out); why = faults(out)
         if why: rep.append("- %s:%s لم يُنشر شرحه: %s" % (seed + (why,))); continue
         cid = "%s:%s" % seed
+        if jm: out["jami"] = jm
         rec = {"id": cid, "mem": [[x[0], x[1]] for x in mem], "riw": [[x[0], x[1]] for x, _ in var[:14]], "s": out, "refs": refs, "at": time.strftime("%Y-%m-%d"), "rev": 0}
         fn = "%s-%d" % (b, BK[b]["pos"].get(n, 0) // 100)
         fp = os.path.join(OUT, "c", fn + ".json"); C = jl(fp, {}); C[cid] = rec; js(fp, C)
@@ -326,6 +392,8 @@ PROMPT = """أنت شارح للحديث النبوي على منهج أهل ا�
    ولا تذكر شيئًا من ذلك إن لم يرد في الشروح (فليس لكل حديث ناسخ أو مخصص).
 ٣) ما تزيده الروايات الأخرى من ألفاظ ومعانٍ، منسوبًا إلى كتابها، إن وُجد.
 ٤) الفوائد المستنبطة، مرتبةً بحسب الأهمية في كل قسم (الأعم الأشهر أولًا): عقدية، فقهية، تربوية وأدبية، علمية، لغوية، بلاغية. الفوائد البلاغية (المعاني والبيان والبديع: كالتقديم والتأخير والحصر والتشبيه والاستعارة والكناية والطباق) لا تذكر إلا ما نصّ عليه الشراح في النصوص المرسلة.
+٥) {jami}
+{orgn}
 الجمع والانتقاء: خذ من كل الشروح المرسلة أجود ما قيل وأشهره، واعرضه في مكان واحد بلا تكرار؛ فإن اتفقت فائدتان معنًى فاذكرها مرة واحدة وأتبعها بمرجعيها معًا. لا تكرر فائدة بين الأقسام ولا بينها وبين الشرح الإجمالي حرفيًا.
 ضوابط ملزمة:
 - العزو بالصيغة [[المرجع]] كما أُرسل، لكل جملة في الشرح الإجمالي ولكل فائدة، وإلى الصفحة التي فيها المعنى نفسه. وما لا تجد له مرجعًا فلا تكتبه.
@@ -334,25 +402,38 @@ PROMPT = """أنت شارح للحديث النبوي على منهج أهل ا�
 - في صفات الله تعالى: إثباتها على ما يليق به بلا تأويل ولا تشبيه. فإن أوّلها الشارح فلا تنقل تأويله تقريرًا. والعمل من الإيمان حقيقةً لا مجازًا.
 - التبرك بذات النبي ﷺ وآثاره خاص به، فلا يُعمَّم على الصالحين؛ ولا تستنبط توسلًا لم يرد في الحديث.
 أخرج JSON وحده:
-{{"gharib": [{{"w": "الكلمة", "m": "معناها [[مرجع]]"}}],
+{{"jami": [{{"k": "b|z|l", "r": "bukhari:1", "t": "القطعة بحروفها"}}],
+ "gharib": [{{"w": "الكلمة", "m": "معناها [[مرجع]]"}}],
  "ijmali": "الشرح الإجمالي الجامع: فقرات متصلة بترتيب جمل الحديث، بعزو كل جملة",
  "riwayat": "ما تزيده الروايات الأخرى، أو فارغ",
  "fawaid": {{"aqida": ["فائدة [[مرجع]]"], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": []}}}}
 """
 
 
-UPG_REV = 3  # رقم نسخة القالب: ما شُرح بنسخة أقدم يُعزَّز (تُضاف فوائده ولا يُستبدل شرحه)
-UPG = """أنت تعزز شرحًا موجودًا لحديث نبوي. لك نصوص الشروح المعتمدة نفسها (قبل) وما كُتب من فوائد (بعد). مهمتك زيادة ما فات لا إعادة ما كُتب.
+UPG_REV = 4  # رقم نسخة القالب: ما شُرح بنسخة أقدم يُعزَّز (تُضاف فوائده ولا يُستبدل شرحه)
+UPG = """أنت تعزز شرحًا موجودًا لحديث نبوي بما فاته من نصوص الشروح المعتمدة (ومنها شروح أُضيفت بعد كتابته كـ«التوضيح» لابن الملقن)، ولا تعيد ما كُتب.
 
-الحديث وفوائده القائمة:
+روايات الحديث:
+{riw}
+
+الشرح القائم وفوائده المرقمة:
 {cur}
 
 نصوص الشروح من المكتبة (كل نص مسبوق بمرجعه [[...]]):
 {ex}
 
-المطلوب: فوائد جديدة لم تُذكر في القائمة، منتقاة من أجود ما في النصوص المرسلة وحدها، بلا تكرار لمعنى قائم ولا فيما بينها، وكل فائدة معزوة [[المرجع]]، موجزة، مرتبة من الأهم. وأهم ما يُطلب: الفوائد البلاغية (المعاني والبيان والبديع) واللغوية والعقدية والفقهية والتربوية والعلمية، مما نصّ عليه الشراح. لا تضف من عندك. إن لم تجد شيئًا جديدًا فاترك القسم فارغًا.
+المطلوب:
+١) fawaid: فوائد جديدة لم تُذكر في القائمة، منتقاة من أجود ما في النصوص وحدها، بلا تكرار لمعنى قائم ولا فيما بينها، وكل فائدة معزوة [[المرجع]]، موجزة، مرتبة من الأهم: العقدية والفقهية والتربوية والعلمية واللغوية والبلاغية مما نصّ عليه الشراح. لا تضف من عندك.
+٢) ijmali_plus: جملة إلى ثلاث جمل تتمم الشرح الإجمالي بمعنى مهم في النصوص لم يذكره، كل جملة معزوة [[المرجع]]، أو فارغة.
+٣) gharib: مفردات غريبة لم تُشرح، بالعزو.
+٤) orig: الفوائد القائمة المأخوذة من لفظ رواية غير الأولى: رقمها ورمز الرواية واللفظ بحروفه منها.
+٥) drop: أرقام فوائد قائمة لا تتعلق بهذا الحديث أصلًا (دخلت من شرح حديث مجاور)، ولا تذكر إلا ما تقطع به.
+٦) {jami}
+{orgn}
+- القول الذي حكاه الشارح ثم ضعّفه لا يُذكر على أنه الشرح. وصفات الله تعالى تُثبت على ما يليق به بلا تأويل ولا تشبيه، والعمل من الإيمان حقيقةً، والتبرك بذات النبي ﷺ وآثاره خاص به.
 أخرج JSON وحده:
-{{"fawaid": {{"aqida": [], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": []}}}}
+{{"fawaid": {{"aqida": [], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": []}}, "ijmali_plus": "", "gharib": [{{"w": "", "m": ""}}],
+ "orig": [{{"i": 1, "r": "muslim:1907", "l": "اللفظ"}}], "drop": [], "jami": [{{"k": "b|z|l", "r": "bukhari:1", "t": "القطعة بحروفها"}}]}}
 """
 
 
@@ -372,33 +453,54 @@ def upgrade(limit, cat, rep, BK):
             if n >= limit or time.time() > T.DEADLINE[0]: break
             if rec.get("rev", 0) >= UPG_REV or not rec.get("refs") or rec.get("hold"): continue
             if len(T.EXH) >= max(1, len(T.KEYS) // 2): rep.append("- ضاقت الحصة؛ يتوقف التعزيز"); js(fp, C) if changed else None; return n
-            ex, budget = [], 50000
-            new = []  # شروح استُوردت بعد كتابة الشرح (كـ«التوضيح» لابن الملقن): تُقدَّم نصوصها ليُستفاد منها
-            for b, m in rec.get("mem") or []:
-                for v, p in ((BK.get(b) or {}).get("links", {}).get(m) or {}).get("sh") or []:
-                    if not any(r.startswith(v.split("-v")[0] + "-v") for r in rec["refs"]): new += [x for x in ("%s:%d" % (v, p), "%s:%d" % (v, p + 1)) if x not in new]
-            rec["refs"] = new[:8] + rec["refs"]
-            for r in rec["refs"]:
+            ex, refs, budget = [], [], 60000
+            mem = [tuple(x) for x in rec.get("mem") or [] if x[0] in BK]; used = {r.split("-v")[0].split(":")[0] for r in rec["refs"]}
+            cand = pick_refs(mem, BK); fresh = [r for r in cand if r.split("-v")[0].split(":")[0] not in used]  # شروح لم يُستفد منها بعد تُقدَّم
+            for r in fresh[:10] + [r for r in rec["refs"] if r not in fresh[:10]] + [r for r in cand if r not in rec["refs"] and r not in fresh[:10]]:
                 vol, _, pg = r.rpartition(":")
                 t = book_page(vol, int(pg)) if pg.isdigit() else ""
-                if t and budget > 0: ex.append("[[%s]] (%s)\n%s" % (r, title_of(cat, vol), t[:4000])); budget -= min(len(t), 4000)
+                if t and budget > 0 and r not in refs: refs.append(r); ex.append("[[%s]] (%s)\n%s" % (r, title_of(cat, vol), t[:4000])); budget -= min(len(t), 4000)
+            seen_, var = set(), []
+            for x in mem:
+                m = clean_matn(BK[x[0]]["m"].get(x[1], "")); k = " ".join(words(m)[:30])
+                if m and k not in seen_: seen_.add(k); var.append((x, m[:1800]))
+            mt = {"%s:%s" % x: m for x, m in var[:14]}
             if not ex: rec["rev"] = UPG_REV; changed = True; continue
             s = rec.get("s") or {}; fw = s.get("fawaid") or {}
-            cur = "الشرح الإجمالي: " + (s.get("ijmali") or "")[:2500] + "\n" + "\n".join("- [%s] %s" % (k, v) for k, vs in fw.items() for v in vs)
-            out = T.gemini(UPG.format(cur=cur, ex="\n\n".join(ex)))
+            flat = [(k, v) for k, vs in fw.items() for v in vs]
+            cur = "الشرح الإجمالي: " + (s.get("ijmali") or "")[:2500] + "\n" + "\n".join("%d- [%s] %s" % (i + 1, k, v) for i, (k, v) in enumerate(flat))
+            out = T.gemini(UPG.format(riw=riw_txt(var, BK), jami=JAMI, orgn=ORGN, cur=cur, ex="\n\n".join(ex)))
             if out is None: rep.append("- تعذّر النموذج أثناء التعزيز"); js(fp, C) if changed else None; return n
             if not isinstance(out, dict) or not isinstance(out.get("fawaid"), dict): continue
-            ok = set(rec["refs"]); add = 0
+            ok = set(rec["refs"]) | set(refs); add = 0
+            cite = lambda v: tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, cid, mt)))
+            num = lambda i: i - 1 if isinstance(i, int) and 0 < i <= len(flat) else None
+            for o in out.get("orig") or []:  # مأخذ الفوائد القائمة من الروايات الأخرى
+                i = num(o.get("i")) if isinstance(o, dict) else None
+                if i is None or "‹" in flat[i][1]: continue
+                k, v = flat[i]; mark = origin("‹%s|%s›" % (o.get("r"), o.get("l")), cid, mt)
+                if mark: fw[k][fw[k].index(v)] = flat[i][1] + mark; flat[i] = (k, v + mark)
+            drop = [num(i) for i in out.get("drop") or []]; drop = [i for i in drop if i is not None]
+            if len(drop) <= max(2, len(flat) // 5):  # ما زاد على ذلك فالحكم نفسه مشكوك فيه
+                for i in sorted(set(drop)): k, v = flat[i]; fw[k].remove(v); rec.setdefault("dropped", []).append([k, v])  # محفوظ لا يُحذف
             seen = [sig(v) for vs in fw.values() for v in vs]
             for k, vs in out["fawaid"].items():
                 if k not in ("aqida", "fiqh", "adab", "ilm", "lugha", "balagha") or not isinstance(vs, list): continue
                 for v in vs:
                     if not isinstance(v, str): continue
-                    v = re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", v); v = tidy(v)
+                    v = re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", v); v = cite(v)
                     if len(v) < 12 or not re.search(r"\[\[", v) or dup(v, seen): continue
                     fw.setdefault(k, []).append(v); seen.append(sig(v)); add += 1
+            plus = cite(str(out.get("ijmali_plus") or ""))
+            if "[[" in plus and not META.search(plus) and not dup(plus, [sig(s.get("ijmali") or "")]): s["ijmali"] = (s.get("ijmali") or "").rstrip() + "\n" + plus
+            have = {" ".join(words(g.get("w"))) for g in s.get("gharib") or []}
+            for g in out.get("gharib") or []:
+                if isinstance(g, dict) and g.get("w") and "[[" in cite(str(g.get("m") or "")) and " ".join(words(g["w"])) not in have: s.setdefault("gharib", []).append({"w": g["w"], "m": cite(g["m"])})
+            jm = jami_ok(out.get("jami"), mt)
+            if jm: s["jami"] = jm
+            txt = json.dumps(s, ensure_ascii=False); rec["refs"] = rec["refs"] + [r for r in refs if r not in rec["refs"] and "[[%s]]" % r in txt]
             s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
-            rep.append("- تعزيز %s: +%d فائدة" % (cid, add)); print(rep[-1], flush=True)
+            rep.append("- تعزيز %s: +%d فائدة%s%s" % (cid, add, "، ومجموع رواياته" if s.get("jami") else "", "، ورُفعت %d لا تخصه" % len(rec["dropped"]) if rec.get("dropped") else "")); print(rep[-1], flush=True)
         if changed: js(fp, C)
     return n
 

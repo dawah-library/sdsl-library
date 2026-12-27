@@ -29,10 +29,10 @@ const SUNNA = (() => {
     const S_ = c.s || {}, refs = [], P = L[k - 1], N = L[k + 1];
     // العزو أرقام؛ والمرجع المكرر في الفقرة الواحدة يُكتب عند آخر موضع له
     const tx = s => { s = String(s || "").trim(); const R = /\s*\[\[([^\]\s]+?:\d+)\]\]/g, seen = {}; let z; while ((z = R.exec(s))) seen[z[1]] = z.index;
-      let out = "", at = 0; R.lastIndex = 0; while ((z = R.exec(s))) { out += HSH.sym(esc(s.slice(at, z.index))); at = z.index + z[0].length; if (seen[z[1]] === z.index) { let n = refs.indexOf(z[1]); if (n < 0) n = refs.push(z[1]) - 1; out += `<a class="srcn" href="#snr${n + 1}" data-snr="${n + 1}" aria-label="المرجع ${n + 1}">${toAr(n + 1)}</a>`; } } return out + HSH.sym(esc(s.slice(at))); };
+      let out = "", at = 0; R.lastIndex = 0; while ((z = R.exec(s))) { out += HSH.sym(esc(s.slice(at, z.index))); at = z.index + z[0].length; if (seen[z[1]] === z.index) { let n = refs.indexOf(z[1]); if (n < 0) n = refs.push(z[1]) - 1; out += `<a class="srcn" href="#snr${n + 1}" data-snr="${n + 1}" aria-label="المرجع ${n + 1}">${toAr(n + 1)}</a>`; } } return HSH.org(out + HSH.sym(esc(s.slice(at)))); };
     const ps = s => String(s || "").split(/\n+/).filter(t => t.trim()).map(t => `<p>${tx(t)}</p>`).join(""), li = a => (a || []).filter(Boolean).map(t => `<li>${tx(t)}</li>`).join("");
     const sec = (t, h) => h ? `<section><h3>${t}</h3>${h}</section>` : "";
-    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), body = sec("معنى الحديث", ps(ij) + (li(S_.mubhamat) ? `<ul>${li(S_.mubhamat)}</ul>` : ""))
+    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), body = sec("الحديث بمجموع رواياته وألفاظه", HSH.jami(c)) + sec("معنى الحديث", ps(ij) + (li(S_.mubhamat) ? `<ul>${li(S_.mubhamat)}</ul>` : ""))
       + sec("غريب الألفاظ", (S_.gharib || []).length ? `<dl>${S_.gharib.map(g => `<div><dt>${esc(g.w || "")}</dt><dd>${tx(g.m)}</dd></div>`).join("")}</dl>` : "") + sec("ما تزيده الروايات الأخرى", ps(S_.riwayat))
       + HSH.FW.map(([kk, n]) => { const h = li((S_.fawaid || {})[kk]); return sec(n, h && `<ul>${h}</ul>`); }).join("");
     const words = body.replace(/<[^>]+>/g, " ").split(/\s+/).length;

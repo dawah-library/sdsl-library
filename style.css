@@ -3251,3 +3251,5 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
   details.hfold.shpart{padding-inline:10px}
   .stsec:has(>#hdds){padding-inline:10px}
 }
+/* شرح السنة: الحديث بمجموع رواياته، ومأخذ الفائدة */
+.shjami{line-height:2.2}.shz{color:var(--ac);font-weight:600}.shl{color:var(--mut)}.shs{font-size:.78em;margin-inline:.3em;color:var(--mut)}.shs0{font-size:.88em}.shorg{display:block;font-size:.88em;color:var(--mut);margin-top:2px}.shriw{margin-top:8px}.shriw summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.shr1{border-top:1px solid var(--line);padding:10px 0}.shr1 p{margin:6px 0 0}
