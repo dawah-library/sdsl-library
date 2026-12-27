@@ -64,6 +64,12 @@ def clean_matn(m):
 
 
 SANAD = re.compile(r"^[\s(«]*و?(?:حدثنا|حدثني|حدثناه|أخبرنا|أخبرني|أخبرناه|أنبأنا|أنبأني|سمعت)\b")
+def whole(B_, n):
+    """الحديث كاملًا كما يراه القارئ: مطلعه ثم متنه؛ فالمتن المخزَّن قد يبدأ من وسط القصة."""
+    m = clean_matn(B_["m"].get(n, "")); l = (B_.get("lead") or {}).get(n) or ""
+    return (l + ": " + m) if m and l else m
+
+
 def body(m):
     """لفظ الحديث بلا إسناده: تشابه الأسانيد وحدها كان يجمع أحاديث لا صلة بينها (كتف الشاة وصوم عرفة، ٢٧ ديسمبر ٢٠٢٦)."""
     t = re.sub(r"[\u0610-\u061a\u064b-\u065f\u0670\u0640]", "", clean_matn(m))
@@ -119,7 +125,8 @@ def jami_ok(segs, mt):
         out.append({"k": s["k"], "r": r, "t": c[2]})
     if not base or sum(x["k"] != "b" for x in out) == 0: return []
     rest = len(words(" ".join(mt[base].split()[at:]))); got = len(words(" ".join(mt[base].split()[first:at])))
-    return out if rest <= max(3, .1 * got) and got >= 5 else []
+    miss = len(words(" ".join(mt[base].split()[:first])))  # ما قبل أول قطعة: لا يُقبل إلا سند أو مطلع قصير
+    return out if rest <= max(3, .1 * got) and got >= 5 and miss <= 14 else []
 
 
 ORG = re.compile(r"\s*‹([^›|]*)(?:\|([^›]*))?›")
@@ -129,6 +136,7 @@ def origin(v, seed, mt):
         r, l = m.group(1).strip(), (m.group(2) or "").strip()
         if r == seed or r not in mt: return ""
         c = cut_of(l, mt[r]) if l else None
+        if c and cut_of(l, mt.get(seed, "")): return ""  # اللفظ في الرواية الظاهرة نفسها: ليست مأخوذة من غيرها
         return " ‹%s|%s›" % (r, c[2]) if c else ""
     return ORG.sub(one, v)
 
@@ -160,7 +168,9 @@ def load_book(b):
     M = {}
     for f in sorted(glob.glob(os.path.join(H, "k", b, "m*.json"))): M.update(jl(f, {}))
     pos = {str(x[0]): i for i, x in enumerate(items)}
-    return {"t": idx.get("t") or b, "items": items, "pos": pos, "m": M, "links": jl(os.path.join(H, "links", b + ".json"), {})}
+    LD = {}
+    for f in glob.glob(os.path.join(H, "k", b, "l*.json")): LD.update(jl(f, {}))
+    return {"lead": LD, "t": idx.get("t") or b, "items": items, "pos": pos, "m": M, "links": jl(os.path.join(H, "links", b + ".json"), {})}
 
 
 def book_page(vol, p):
@@ -192,7 +202,23 @@ ORGN = """مأخذ الفائدة: كل فائدة مأخوذة من لفظ لي
 الصفحة المرسلة قد تضم شرح أحاديث أخرى قبله أو بعده: لا تأخذ منها إلا ما يخص هذا الحديث."""
 
 
+def recheck():
+    """يعيد فحص المنشور بالضوابط الحالية (بلا نموذج): مجموع روايات ناقص الأول يُرفع ويُعاد إنتاجه، ومأخذ فائدة لفظه في الرواية الظاهرة يُرفع."""
+    BK = {b: load_book(b) for b in ORDER}
+    for fp in sorted(glob.glob(os.path.join(OUT, "c", "*.json"))):
+        C = jl(fp, {}); ch = 0
+        for cid, r in C.items():
+            s = r.get("s") or {}; mt = {"%s:%s" % (b, n): whole(BK[b], n)[:4000] for b, n in (r.get("riw") or []) + (r.get("mem") or []) if b in BK}
+            if s.get("jami") and not jami_ok(s["jami"], mt): s.pop("jami"); r["rev"] = UPG_REV - 1; ch += 1; print("مجموع الروايات يُعاد:", cid)
+            for k, vs in (s.get("fawaid") or {}).items():
+                for i, v in enumerate(vs):
+                    w = origin(v, cid, mt) if "‹" in v else v
+                    if w != v: vs[i] = w; ch += 1; print("مأخذ رُفع:", cid, v[-90:])
+        if ch: js(fp, C)
+
+
 def main():
+    if "--recheck" in sys.argv: return recheck()
     sw = (jl(os.path.join(D, "switches.json"), {}) or {}).get("s") or {}
     if sw.get("all_jobs") is False or sw.get("sharh_ai") is False: print("موقوف من المفاتيح"); return
     # لا يبدأ الشرح قبل استيراد الشروح المعتمدة كلها (أمر المدير، ١٤ نوفمبر): ما في طابور الاستيراد بعلامة sharh ولم يُستورد بعد يُوقف المهمة،
@@ -325,7 +351,7 @@ def main():
             m = clean_matn(BK[x[0]]["m"].get(x[1], ""))
             k = " ".join(words(m)[:30])
             if not m or k in seen: continue
-            seen.add(k); var.append((x, m[:1800]))
+            seen.add(k); var.append((x, whole(BK[x[0]], x[1])[:4000]))
         # نصوص الشروح: مواضع شرح كل رواية في شرحها، ثم الشروح الموضوعية
         refs, ex, budget = [], [], 60000
         for r in pick_refs(mem, BK):
@@ -462,7 +488,7 @@ def upgrade(limit, cat, rep, BK):
             seen_, var = set(), []
             for x in mem:
                 m = clean_matn(BK[x[0]]["m"].get(x[1], "")); k = " ".join(words(m)[:30])
-                if m and k not in seen_: seen_.add(k); var.append((x, m[:1800]))
+                if m and k not in seen_: seen_.add(k); var.append((x, whole(BK[x[0]], x[1])[:4000]))
             mt = {"%s:%s" % x: m for x, m in var[:14]}
             if not ex: rec["rev"] = UPG_REV; changed = True; continue
             s = rec.get("s") or {}; fw = s.get("fawaid") or {}
