@@ -6,7 +6,7 @@ permissions:
 jobs:
   fix:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: كتابة الإعدادات بالأسماء الصحيحة وحذف المكرر
@@ -26,10 +26,21 @@ jobs:
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
           git add scan-inbox
-          git diff --cached --quiet || (git commit -qm "تجهيز: تصحيح أسماء إعدادات scan-inbox — الفقه المنهجي (٨)" && git push -q origin HEAD:main)
+          if git diff --cached --quiet; then echo "لا تغيير"; else
+            git commit -qm "تجهيز: تصحيح أسماء إعدادات scan-inbox — الفقه المنهجي (٨)"
+            for i in 1 2 3 4 5 6; do
+              git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo "دُفع" && break
+              sleep 6
+            done
+          fi
       - name: حذف الملف المؤقت
         run: |
-          git pull -q --rebase origin main
-          git rm -q .github/workflows/tmp-fiqh-scaninbox.yml
-          git commit -qm "حذف سير عمل مؤقت (تصحيح scan-inbox)"
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase -X theirs origin main
+            git rm -q --ignore-unmatch .github/workflows/tmp-fiqh-scaninbox.yml
+            git commit -qm "حذف سير عمل مؤقت (تصحيح scan-inbox)" || true
+            git push -q origin HEAD:main && echo "حُذف الملف المؤقت" && break
+            sleep 6
+          done
