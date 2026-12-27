@@ -9,5 +9,7 @@
  "author": "عبد الله بن يوسف بن أحمد بن عبد الله ابن يوسف",
  "id": "pdddb3365",
  "n": 310,
- "ocr_done": 310
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-27T21:39:33Z"
 }
