@@ -137,8 +137,9 @@ jobs:
           [ "$nf" -gt 18500 ] && echo "::warning::ملفات النشر $nf تقترب من حد Cloudflare Pages (٢٠ ألفًا): أكبر المجلدات: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -print | awk -F/ '{print $2"/"$3}' | sort | uniq -c | sort -rn | head -5 | tr '\n' ' ')"
           live_now=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json | jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))') || exit 1
           [ "$live_now" = "${{ steps.ocr_guard.outputs.base }}" ] || { echo "::error::تغيّر أساس الإنتاج بعد التحقق؛ أُوقف الرفع"; exit 1; }
-          npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { restore; tail -20 /tmp/d.log | sed 's/^/::error::/'; exit 1; }
-          restore
+          npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { tail -20 /tmp/d.log | sed 's/^/::error::/'; restore || true; exit 1; }
+          tail -3 /tmp/d.log | sed 's/^/::notice::wrangler: /'
+          restore || echo "::warning::تعذرت إعادة بعض الملفات المزاحة بعد النشر (لا يؤثر في المنشور)"
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
           echo "::notice::https://$sub"; echo "sub=$sub" >> $GITHUB_OUTPUT
       - name: فحص الموقع المنشور
