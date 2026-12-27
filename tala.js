@@ -88,7 +88,7 @@ const TALA = (() => {
       <path d="M20 22c22-8 48-8 66 0M20 36c22-8 48-8 66 0M114 22c18-8 44-8 66 0M114 36c18-8 44-8 66 0" stroke="#c9a227" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
     <g class="flt"><circle cx="40" cy="180" r="14" fill="#ff6b6b" opacity=".85"/><rect x="740" y="150" width="24" height="24" rx="6" fill="#06d6a0" opacity=".85" transform="rotate(18 752 162)"/><path d="M230 170l10-18 10 18z" fill="#ffd166"/></g></svg>
     <div class="talahero-t"><b>أهلًا بك يا بطل!</b><span>تعلّم، والعب، وحلّ الألغاز، واجمع النجوم ⭐</span></div></div>`;
-  const head = (t, back) => `<div class="tala${((kid() || {}).track || "t2") !== "t4" ? " kids" : ""}${sx() ? " tala-" + sx() : ""}"><div class="talah"><a href="#/talaea" class="talab">🌟 الطلائع</a>${kidChip()}<a class="tkid" href="#/talaea/about">ما الطلائع؟</a><span class="mut">${t || ""}</span><span class="tstar">⭐ <b id="tstars">${toAr(st().stars)}</b></span>${(typeof TSFX !== "undefined") ? TSFX.btn() : ""}</div>${back ? `<p><a href="#/talaea">← العودة إلى الطلائع</a></p>` : ""}`;
+  const head = (t, back) => `<div class="tala${((kid() || {}).track || (S.talaH || {}).stage || "t2") !== "t4" ? " kids" : ""}${sx() ? " tala-" + sx() : ""}"><div class="talah"><a href="#/talaea" class="talab">🌟 الطلائع</a>${kidChip()}<a class="tkid" href="#/talaea/about">ما الطلائع؟</a><span class="mut">${t || ""}</span><span class="tstar">⭐ <b id="tstars">${toAr(st().stars)}</b></span>${(typeof TSFX !== "undefined") ? TSFX.btn() : ""}</div>${back ? `<p><a href="#/talaea">← العودة إلى الطلائع</a></p>` : ""}`;
   // التوجيه بالعمر: إذا اختير ملف طفل لا يظهر له إلا مستواه في المسارات التعليمية والتربوية، إلا إن فتح الوالد كل المستويات من «ركن الوالدين»
   const locked = () => !!(kid() && !st().allst);
   const vis = () => locked() ? D.tracks.filter(t => t[0] === kid().track) : D.tracks;
@@ -103,13 +103,13 @@ const TALA = (() => {
     if (sub === "games" && q.info) return gameInfo(q.info);
     if (sub === "games") { const k = kid(), mine = k && !q.all ? STAGEG[k.track] : null, AXQ = TL.axes && TL.axes.some(a => a.k === q.ax) ? q.ax : "";
       return view_(head("الألعاب والمسابقات", true) + `<h2 class="talat">🎮 ${mine ? "ألعاب مرحلتك" : "الألعاب والمسابقات"}</h2>` + (mine ? `<p class="mut">ملف <b>${esc(k.name)}</b> • ${esc(trackName(k.track))}. اضغط لعبة لتعرف فكرتها ثم تبدأ داخل مرحلتك وباسمك. <a href="#/talaea/games?all=1">عرض كل الألعاب</a></p>` : k ? '<p class="mut"><a href="#/talaea/games">← ألعاب مرحلتي فقط</a></p>' : '<p class="mut">أنت زائر: اضغط لعبة لتعرف فكرتها وتجربها. <a href="#/talaea?all=1">سجّل ملفًا</a> لتُحفظ مرحلتك وتقدمك.</p>') + ((typeof TPLAY !== "undefined" && TPLAY.streak && TPLAY.streak() >= 2) ? `<p class="talastreak">🔥 مسابقة اليوم: ${toAr(TPLAY.streak())} ${TPLAY.streak() === 2 ? "يومين" : TPLAY.streak() >= 11 ? "يومًا" : "أيام"} متتالية — واصل! 🌟</p>` : "") + axFilter({ cur: AXQ, all: !!q.all }) + (AXQ ? `<p class="mut">${axChips([AXQ])}: ${esc(AXN(AXQ).q || "")} <a href="#/talaea/about">التفاصيل والمصدر</a></p>` : "") + gamesHtml(mine, AXQ) + "</div>"); }
-    if (sub === "track") { PLc = await plan(); return track(own(q.k || (kid() || {}).track || "t1")); }
-    if (sub === "ladder") return ladder(q.k || (kid() || {}).track || "t1", q);
+    if (sub === "track") { PLc = await plan(); return track(own(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1")); }
+    if (sub === "ladder") return ladder(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1", q);
     if (sub === "parents") return parents();
     if (sub === "hifz" && typeof TLQ !== "undefined") return TLQ.view(q, { head, view_, star, kid });
     if (sub === "hadith" && typeof TLHD !== "undefined") return TLHD.view(q, { head, view_, star, kid });
     if (sub === "bidaya" && typeof TLH !== "undefined") return TLH.bidaya(q, { head, view_ });
-    if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || "t1");
+    if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1");
     if (sub === "furqan") return furqan(q);
     if (sub === "mag" && typeof TMAG !== "undefined") return TMAG.view(q, { head, view_, star, kid, sx });
     if (sub === "video" && typeof TVID !== "undefined") return TVID.view(q, { head, view_, kid, sx });
@@ -168,14 +168,14 @@ const TALA = (() => {
   // ---------- الألعاب ----------
   let G = null;
   async function game(g, q) {
-    if (typeof TPLAY !== "undefined" && TPLAY.has(g)) { const k = q.k || (kid() || {}).track || "t2", sg = GEN[q.s] ? q.s : ((kid() || {}).g || ""); return TPLAY.run(g, q, { k, head, star, kid: kid(), fresh: freshPick, qz: (QZ[k] || QZ.t2).concat(sg ? QZG[sg] : [], bankQZ(k, sg)) }); }
+    if (typeof TPLAY !== "undefined" && TPLAY.has(g)) { const k = q.k || (kid() || {}).track || (S.talaH || {}).stage || "t2", sg = GEN[q.s] ? q.s : ((kid() || {}).g || ""); return TPLAY.run(g, q, { k, head, star, kid: kid(), fresh: freshPick, qz: (QZ[k] || QZ.t2).concat(sg ? QZG[sg] : [], bankQZ(k, sg)) }); }
     if (g === "ayah" || g === "order") {
       const Qs = await quran(), am = Qs.filter(s => s.n >= 78), sn = +q.s || 0, s = am.find(x => x.n === sn);
       if (!s) return view_(head(g === "ayah" ? "أكمل الآية" : "رتّب آيات السورة", true) + `<h2 class="talat">${g === "ayah" ? "أكمل الآية" : "رتّب آيات السورة"}</h2><p>اختر سورة من جزء عمّ:</p><div class="chips">${am.slice().reverse().map(x => `<a class="chip" href="#/talaea/games?g=${g}&s=${x.n}">${esc(x.name.replace(/^سُورَةُ\s*/, ""))}</a>`).join("")}</div></div>`);
       return g === "ayah" ? ayahRound(s, 0, 0) : orderRound(s);
     }
     if (g === "tf") { const fs = freshPick("tf", (D.facts || []).concat(bankTF()), 10); if (!fs.length) return view_(head("صح أم خطأ؟", true) + '<div class="note">تُضاف الأسئلة قريبًا.</div></div>'); G = { fs, i: 0, s: 0 }; return tfRound(); }
-    const k = q.k || (kid() || {}).track || "t2";
+    const k = q.k || (kid() || {}).track || (S.talaH || {}).stage || "t2";
     if (g === "adhkar") { const n = k === "t1" ? 6 : 10; G = { list: freshPick("adhkar", ADH, n), i: 0, s: 0, n: k === "t1" ? 2 : 3, k }; return adhkar(k); }
     if (g === "quiz") { const sg = GEN[q.s] ? q.s : ((kid() || {}).g || ""); G = { list: freshPick("quiz:" + k + sg, (QZ[k] || QZ.t2).concat(sg ? QZG[sg] : [], bankQZ(k, sg)), 12), i: 0, s: 0, k }; return quiz(k); }
     if (g === "ws") return wsNew(k === "t1" ? "t2" : k);

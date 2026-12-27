@@ -90,11 +90,11 @@ const TLH = (() => {
       <div class="row">${dn ? '<span class="tag">✓ أنجزته — أحسنت</span>' : `<button class="btn p s" data-tlh="wkdone" data-id="${esc(x.id)}">✓ أنجزت التحدي</button>`}<span class="mut">أنجزت ${toAr(W.length)} تحديًا</span></div></div>`;
   }
   function qCard(Q, k, SN) {
-    const a = answered(Q), opts = Q.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : (Q.o || []).map((o, i) => [String(i), o]);
+    const a = answered(Q), opts = Q.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : (Q.o || []).map((o, i) => [String(i), o]).sort((x, y) => hash(Q.q + x[1]) - hash(Q.q + y[1]));  // ترتيب ثابت لكل سؤال لا يكشف الجواب
     const right = Q.k === "tf" ? String(!!Q.a) : String(Q.a), DF = { 1: "سهل", 2: "متوسط", 3: "متقدم" };
     return `<div class="tlhq" data-k="${k}" data-s="${esc(Q.s||"")}"><span class="tag">${TALAI[Q.s] ? `<img class="talic sm" src="art/tala/tala-${TALAI[Q.s]}.webp" alt="">` : ""}${esc(SN[Q.s] || "")} • ${DF[Q.d] || ""}${Q.l ? " • " + esc(Q.l) : ""}</span>${typeof TALA !== "undefined" && TALA.axk ? TALA.axk("test") : ""}<p>${esc(Q.q)}</p>
       ${opts.map(([v, t]) => `<button class="tlhopt${a ? (v === right ? " ok" : v === a.v ? " no" : "") : ""}" data-tlh="ans" data-v="${esc(v)}"${a ? " disabled" : ""}>${esc(t)}</button>`).join("")}
-      ${a ? `<p class="${a.ok ? "okm" : "nom"}">${a.ok ? "أحسنت! ⭐" : "ليست هذه؛ والصواب ما ظُلِّل بالأخضر."}</p>${Q.w ? `<p class="mut">لماذا؟ ${esc(Q.w)}</p>` : ""}${Q.b ? `<a class="lnk" href="#/book/${esc(Q.b)}/${Q.p}">موضعه من الدرس ←</a>` : Q.src ? `<a class="lnk" href="${esc(Q.src)}">من «${esc(Q.st || "المصدر")}» ←</a>` : ""}` : ""}</div>`;
+      ${a ? `<p class="${a.ok ? "okm" : "nom"}">${a.ok ? "أحسنت! ⭐" : "ليست هذه؛ والصواب ما ظُلِّل بالأخضر."}</p>${Q.w ? `<p class="mut">لماذا؟ ${esc(a.ok ? Q.w : String(Q.w).replace(/^\s*(?:أحسنت[مِيَ]*|ممتاز|رائع|أصبت|بارك الله فيك|ما شاء الله|إجابة صحيحة|صحيح)[^.!،:]{0,30}[.!،:]\s*/, ""))}</p>` : ""}${Q.b ? `<a class="lnk" href="#/book/${esc(Q.b)}/${Q.p}">موضعه من الدرس ←</a>` : Q.src ? `<a class="lnk" href="${esc(Q.src)}">من «${esc(Q.st || "المصدر")}» ←</a>` : ""}` : ""}</div>`;
   }
   /* ===== «البداية» (١٥–٢٠ سنة): منهج من نصوص المكتبة (tools/bidaya.py ← data/bidaya) — المسودات للمشرفين، والمعتمد (st=ok) للجميع ===== */
   const RAWB = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/bidaya/" + p;

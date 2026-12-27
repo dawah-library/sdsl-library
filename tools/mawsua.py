@@ -609,14 +609,17 @@ def link(per=12):
 
 
 def index():
-    items = []
+    items = []; OKS = set()
     for e in ENC:
         t = jl(os.path.join(OUT, e[0], "_tree.json"), {}) or {}; ms = [m for b in t.get("b", []) for f in b["f"] for m in f["m"]]
         items.append({"k": e[0], "n": e[1], "d": e[2], "ic": e[3], "bab": len(t.get("b", [])), "m": len(ms), "e": sum(1 for m in ms if m.get("e")), "ok": sum(1 for m in ms if m.get("ok")), "rev": sum(1 for m in ms if m.get("rev"))})
+        OKS |= {m["id"] for m in ms if m.get("e") and m.get("ok")}
     pol = {"order": POL.get("order") or [], "authors": POL.get("authors") or [], "n": {}}
     from collections import Counter
     pol["n"] = dict(Counter(k for _, k in art_items())); pol["n"]["b"] = sum(1 for b in CAT["books"] if is_src_book(b))
-    recent = [x for x in (jl(os.path.join(OUT, "_growth.json"), {}) or {}).get("items", [])][:30]
+    recent = [x for x in (jl(os.path.join(OUT, "_growth.json"), {}) or {}).get("items", [])]
+    recent = recent[:30] + [x for x in recent[30:] if x.get("id") in OKS][:15]
+    for x in recent: x["ok"] = 1 if x.get("id") in OKS else 0  # الزائر لا يرى إلا المنشور
     for x in recent: x["bt"] = [(BOOKS.get(b) or {}).get("setTitle") or (BOOKS.get(b) or {}).get("title", b) for b in x.get("b") or []][:3]
     try: fqp = F.policy()
     except Exception as x: fqp = {}; print("  تعذر سجل مصادر الفقه:", x)

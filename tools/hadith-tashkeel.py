@@ -117,10 +117,12 @@ def run(todo, apply):
     ولا يُقبل من المراجعة إلا ما طابق حروف الأصل، وما تعذّرت مراجعته يُعتمد بمخرج المحرك المحلي."""
     ok = 0; bad = []; i = 0
     while i < len(todo):
+        if time.time() > DEADLINE: return ok, bad, False
         part, size = [], 0
         while i < len(todo) and len(part) < 16 and size < 4500:  # دفعات أصغر: الرد المشكول نحو ضعف النص، والطويل كان يُقطع
             part.append(todo[i]); size += len(head_tail(todo[i][2])[0]); i += 1
         accepted = []  # (t, k, head, tail, vocalized_head)
+        alive = False  # هل أجاب أحد المحركين؟ تعطلهما معًا ليس رفضًا للنص (كان يُسجَّل محاولةً فيُترك النص إلى الأبد)
         rest = list(part)
         try:
             import catt_engine  # الإنتاج لـ CATT-EO وحده (مجاني، توجيه المالك 56775911)
@@ -128,6 +130,7 @@ def run(todo, apply):
                 hs = [head_tail(v)[0] for _, _, v in part]
                 co = catt_engine.diacritize_lines(hs)
                 if co is not None and len(co) == len(part):
+                    alive = True
                     rest = []
                     for (t, k, v), h, nv in zip(part, hs, co):
                         if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
@@ -141,6 +144,7 @@ def run(todo, apply):
                 hs = [head_tail(v)[0] for _, _, v in rest]
                 vv = catt_engine.v3_lines(hs)
                 if vv is not None and len(vv) == len(rest):
+                    alive = True
                     rest2 = []
                     for (t, k, v), h, nv in zip(rest, hs, vv):
                         if isinstance(nv, str) and skel(nv) == skel(h) and ratio(nv) >= 0.3:
@@ -149,6 +153,8 @@ def run(todo, apply):
                     rest = rest2
             except ImportError:
                 pass
+        if not alive:
+            print("  المحركان المحليان غير متاحين؛ تتوقف الجولة وتُستأنف لاحقًا", flush=True); return None
         # لا إنتاج عبر Gemini (56775911 و94267749): ما لم يقبله المحركان المحليان يُدرج في المرفوضات للمراجعة البشرية
         for t, k, v in rest:
             bad.append(t + ":" + k)
@@ -232,8 +238,9 @@ def main():
     S = json.load(open(SP, encoding="utf-8")) if os.path.exists(SP) else {"done": {}, "n": 0}
     bs = sys.argv[1:] or (PRIO + sorted([b for b in LST if b not in PRIO], key=lambda b: LST[b].get("n", 0)))
     start = S.get("n", 0)
-    if S.get("v") != 2:  # بعد تعديل ٢٨ نوفمبر: «المكتمل» القديم كان يعني الأسانيد وحدها في أكثره، فيُعاد فحص كل جزء بالمنطق الجديد
-        S["done_v1"] = S.get("done", {}); S["done"] = {}; S["v"] = 2
+    if S.get("v") == 2: S["tries"] = {}; S["v"] = 3  # محاولات سُجّلت والمحركان معطلان
+    if S.get("v") not in (2, 3):  # بعد تعديل ٢٨ نوفمبر: «المكتمل» القديم كان يعني الأسانيد وحدها في أكثره، فيُعاد فحص كل جزء بالمنطق الجديد
+        S["done_v1"] = S.get("done", {}); S["done"] = {}; S["v"] = 3
     def save_state():
         S["upd"] = str(datetime.date.today()); json.dump(S, open(SP, "w", encoding="utf-8"), ensure_ascii=False)
     stop = False
@@ -257,7 +264,7 @@ def main():
             if b not in LST: continue
             nd = len([f for f in os.listdir(os.path.join(K, b)) if re.match(r"m\d+\.json$", f)]) if os.path.isdir(os.path.join(K, b)) else 0
             n = max((LST[b].get("n", 0) + 499) // 500, nd)  # القائمة قد تتأخر عن الملفات الفعلية (abdrazzaq وابن حبان وابن ماجه ومسند الشافعي)؛ العد من الملفات
-            done = set(S[key].get(b, []))
+            done = set()  # لا يُكتفى بالسجل: إعادة توليد المتون محت تشكيلها والسجل يعدّها مكتملة (٢٧ ديسمبر ٢٠٢٦)؛ والجزء المكتمل يُتخطى بفحصه
             for c in range(n):
                 if c in done or not os.path.exists(os.path.join(K, b, "m%d.json" % c)): continue
                 r = chunk(b, c, S, isnad=phase is True, mis=phase == "mis")
@@ -271,6 +278,7 @@ def main():
     print("إنتاج CATT-EO: %d، Tashkeel-v3 بديلًا: %d؛ مراجعة Gemini: %d (صحّح منها %d)" % (STAT.get("catt", 0), STAT.get("v3", 0), STAT.get("reviewed", 0), STAT.get("corrected", 0)), flush=True)
     msg = "✍️ <b>تشكيل أحاديث قسم الحديث</b>: شُكّل في هذه الجولة %d نصًّا (متون الأحاديث ومطالعها، والمختارات أولًا). الأجزاء المكتملة متونها %d من %d (كل جزء ٥٠٠ حديث)." % (S["n"] - start, full, tot)
     print(msg); open(os.path.join(ROOT, ".ht-report.txt"), "w", encoding="utf-8").write(msg)
+    if stop and S["n"] == start: sys.exit("::error::لم يُشكَّل شيء وبقيت متون بلا تشكيل: راجع المحركين")  # لا تظهر المهمة ناجحة وناتجها صفر
 
 
 if __name__ == "__main__":

@@ -29,7 +29,8 @@
     const idOf = new Map(L.map(b => [b.id, b]));
     L.forEach(b => { const u = b.set || b.id, ps = [];
       if (b.sharh) { const o = idOf.get(b.sharh) || books.find(x => x.id === b.sharh); if (o) ps.push(first.get(o.set || o.id) || o); }
-      if (b.matn) ps.push(...(byT.get(norm(b.matn)) || byT.get(main(b.matn)) || []));
+      const mt = b.matn || (u === "tawdihmulaqqin" ? "صحيح البخاري" : "");  // عنوانه «التوضيح لشرح الجامع الصحيح» لا يدل على أصله
+      if (mt) ps.push(...(byT.get(norm(mt)) || byT.get(main(mt)) || []));
       for (const c of cands(b.setTitle || b.title)) { const l = byT.get(c); if (l) { ps.push(...l.filter(x => (x.set || x.id) !== u && x.authorId !== b.authorId || (x.set || x.id) !== u && b.sharh)); if (l.length) break; } }
       const uniq = [...new Set(ps)].filter(x => (x.set || x.id) !== u).slice(0, 3); if (uniq.length) { up.set(u, uniq); uniq.forEach(p => add(kids, p.set || p.id, b)); } });
     IX = { L, first, byT, byW, byA, up, kids }; IXl = books; IXn = books.length; return IX;

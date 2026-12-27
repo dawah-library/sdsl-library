@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.
 ORDER = ["bukhari", "muslim", "abudawud", "nasai", "tirmidhi", "ibnmajah", "musnadahmad", "muwatta", "darimi"]
 NINE = set(ORDER)
 # شروح كل كتاب بترتيب الاعتماد (ما لم يُستورد بعد يُتجاوز)
-SHR = {"bukhari": ["fathbari", "fathbarirajab", "alamhadith"], "muslim": ["nawawimuslim", "mufhim"], "abudawud": ["maalimsunan", "tahdhibsunan", "awnmabud", "fathwadud"],
+SHR = {"bukhari": ["fathbari", "tawdihmulaqqin", "fathbarirajab", "alamhadith"], "muslim": ["nawawimuslim", "mufhim"], "abudawud": ["maalimsunan", "tahdhibsunan", "awnmabud", "fathwadud"],
        "tirmidhi": ["aridatahwadhi", "tuhfaahwadhi", "sinditirmidhi"], "nasai": ["suyutinasai", "sindinasai"], "ibnmajah": ["sindiibnmajah"],
        "musnadahmad": ["sindimusnad", "fathrabbani"], "muwatta": ["istidhkar", "tamhid", "qabas", "masalik"], "darimi": []}
 THEMATIC = ["naylawtar", "sayljarrar", "subulsalam", "faydqadir", "tarhtathrib", "fathrabbani", "jamiulum"]

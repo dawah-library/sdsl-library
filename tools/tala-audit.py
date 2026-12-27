@@ -60,7 +60,7 @@ def main():
     for x in J("data/tala-ex.json")["items"]:
         tr = "t3" if x.get("s") == "bunyan" else "t4" if x.get("s") == "bidaya" else ("t1" if int(x.get("v") or 1) <= 2 else "t2")
         key = "%s:%s:%s" % (x.get("b"), x.get("p"), norm(x.get("q"))[:40])
-        ok = bool(x.get("ok")) or bool(okmap.get(key))
+        ok = (bool(x.get("ok")) or bool(okmap.get(key))) and not x.get("hold")  # hold: سؤال أوقفته المراجعة العلمية حتى يُصحح
         iid = "ex:" + hashlib.md5(("%s|%s|%s" % (x.get("b"), x.get("p"), x.get("q"))).encode()).hexdigest()[:10]
         rows.append(("ex", iid, tr, subj(x.get("l"), x.get("q")), diff(x.get("k"), x.get("q"), tr), ok, x.get("a") not in (None, ""), bool(x.get("b")), norm(x.get("q"))))
         sb, df = rows[-1][3], rows[-1][4]

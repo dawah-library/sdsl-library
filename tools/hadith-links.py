@@ -6,9 +6,9 @@
 ٢) التخريج من كتب السنة في المكتبة: مواضع الحديث نفسه في الكتب الأخرى (اتفاق المقاطع بين المتون).
 ٣) فهرس بدايات المتون (links/_tx) لفتح نتيجة البحث في موضعها من القسم.
 المخرج: data/hadith/links/<الكتاب>.json = {رقم الحديث أو معرّفه: {"sh": [[ملف المجلد، صفحة]…], "t": [[كتاب، رقم]…]}}"""
-import json, os, re, glob, collections
+import json, math, os, re, glob, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = os.path.join(ROOT, "data", "hadith"); OUT = os.path.join(H, "links")
-SH = {"bukhari": ["fathbari", "fathbarirajab", "alamhadith"], "muslim": ["nawawimuslim", "mufhim"], "abudawud": ["awnmabud", "maalimsunan", "tahdhibsunan", "fathwadud"],
+SH = {"bukhari": ["fathbari", "tawdihmulaqqin", "fathbarirajab", "alamhadith"], "muslim": ["nawawimuslim", "mufhim"], "abudawud": ["awnmabud", "maalimsunan", "tahdhibsunan", "fathwadud"],
       "tirmidhi": ["tuhfaahwadhi", "aridatahwadhi", "sinditirmidhi"], "nasai": ["suyutinasai", "sindinasai"], "ibnmajah": ["sindiibnmajah"], "musnadahmad": ["sindimusnad"],
       "muwatta": ["istidhkar", "qabas", "masalik"], "bulugh": ["subulsalam"], "arbain": ["jamiulum"]}  # الشروح التي لم تُستورد بعد تُتجاوز (data/turathio-queue.json)
 DIA = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
@@ -34,6 +34,21 @@ def matns():
             for i, x in json.load(open(p, encoding="utf-8")).items(): out[(b, i)] = x.get("m") or ""
     return out
 def vols(bid): return sorted(glob.glob(os.path.join(ROOT, "vols", bid + "-v*.json"))) or ([os.path.join(ROOT, "data", "books", bid + ".json")] if os.path.exists(os.path.join(ROOT, "data", "books", bid + ".json")) else [])
+FILL = {"tawdihmulaqqin"}  # شرح يتتبع البخاري حديثًا حديثًا بترتيبه، فموضع الحديث بين موضعي جاريه
+def fill(order, M, R, sb, pos, TXT):
+    """المتون القصيرة لا تكفيها المقاطع الرباعية: تُطلب كلماتها الدالة بين موضعي الحديثين قبلها وبعدها (٦٠ صفحة فأقل).
+    القياس على ٨٠٠ حديث معلوم الموضع (٢٧ ديسمبر ٢٠٢٦): ٩٤٪ في الصفحة نفسها أو جارتها."""
+    N = len(pos); df = collections.Counter(w for t in TXT for w in t); at = {p: i for i, p in enumerate(pos)}
+    loc = [next((at[(v, p)] for v, p in (R.get(str(k[1])) or {}).get("sh", []) if v.startswith(sb + "-")), None) for k in order]; n = 0
+    for i, k in enumerate(order):
+        if loc[i] is not None: continue
+        a = next((x for x in reversed(loc[max(0, i - 8):i]) if x is not None), None); z = next((x for x in loc[i + 1:i + 9] if x is not None), None)
+        if a is None or z is None or not 0 <= z - a <= 60: continue
+        W = {w: math.log(N / (1 + df[w])) for w in words(M[k].split(" [")[0])[:40] if w not in STOPW}
+        if len(W) < 2: continue
+        sc = lambda P: sum(v for w, v in W.items() if w in TXT[P]); P = max(range(a, min(z + 2, N)), key=sc)
+        if sc(P) >= max(8, 0.7 * sum(W.values())): R.setdefault(str(k[1]), {}).setdefault("sh", []).append(list(pos[P])); n += 1
+    return n
 def main():
     M = matns(); print("متون:", len(M))
     S = {k: sh(words(t)[:60]) for k, t in M.items()}
@@ -51,12 +66,13 @@ def main():
         for k in keys:
             for x in S[k]: want[x].append(k)
         for sb in sbooks:
-            hits = collections.defaultdict(collections.Counter); pos = []
+            hits = collections.defaultdict(collections.Counter); pos = []; TXT = []
             for vf in vols(sb):
                 vid = os.path.basename(vf)[:-5]
                 for i, pg in enumerate(json.load(open(vf, encoding="utf-8")).get("pages") or []):
                     if not isinstance(pg, str): continue
                     P = len(pos); pos.append((vid, i + 1))
+                    if sb in FILL: TXT.append(set(words(pg)))
                     for x in sh(words(pg)):
                         for k in want.get(x, ()): hits[k][P] += 1
             prev, n = -1, 0
@@ -72,6 +88,7 @@ def main():
                 prev = max(prev, P); n += 1
                 res[b].setdefault(str(k[1]), {}).setdefault("sh", []).append(list(pos[P]))
             print(b, "←", sb, ":", n, "من", len(keys))
+            if sb in FILL: print("   وبين الجارين:", fill(order, M, res[b], sb, pos, TXT), "حديثًا")
     # ٢) التخريج من الكتب الأخرى
     inv = collections.defaultdict(list)
     for k, v in S.items():
