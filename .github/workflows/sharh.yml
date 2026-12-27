@@ -133,7 +133,8 @@ jobs:
           GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
           GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           TJ_KEY_ROLE: "sharh"  # دراسة المفاتيح (١٢ ديسمبر ٢٠٢٦): المفاتيح العشرون بتوزيع gkeys بدل المفتاح الأول وحده؛ السقف من ميزانية gbudget
-          SHARH_MAX: ${{ github.event.inputs.max || '7' }}
+          SHARH_MAX: ${{ github.event.inputs.max || '12' }}
+          SHARH_UPG_MAX: "20"  # تعزيز المشروح سابقًا بالشروح الجديدة ومجموع الروايات (طلب المدير ٢٧ ديسمبر)؛ والسقف حصة شرح السنة ١٢٪ في gbudget
           SHARH_ONLY: ${{ github.event.inputs.only }}
           SHARH_MINUTES: "90"
         run: python3 tools/sharh-ai.py
