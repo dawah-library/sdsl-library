@@ -39,6 +39,8 @@ jobs:
               print('::notice::T9 %s'%' '.join('%d=%s'%(i+1,u) for i,u in enumerate(urls[a:a+6],a)))
           pages=[fetch(x).decode('utf-8','replace') for x in urls]
           open('text-%s.txt'%BID,'w',encoding='utf-8').write('\n'.join('===== %s | صفحة %d =====\n%s'%(BID,i+1,p) for i,p in enumerate(pages)))
+          pdf5u=signed('prep=p591d5156')
+          print('::notice::PDF5 %s'%pdf5u)
           u5=[signed('prept=p591d5156:%d'%i) for i in (1,2,3)]
           print('::notice::T5 %s'%' '.join('%d=%s'%(i+1,x) for i,x in enumerate(u5)))
           p5=[fetch(x).decode('utf-8','replace') for x in u5]
