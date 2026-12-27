@@ -70,6 +70,7 @@ def load_pages(bid):
 
 
 MARFU = re.compile(r"(رسول الله|النبي)\s*(صلى الله عليه وسلم|ﷺ)?\s*[،,]?\s*(قال|يقول|أنه قال|كان يقول|فقال)|عن النبي|عن رسول الله|سمعت رسول الله|قال رسول الله|قال النبي|قال الله تعالى|قال الله عز وجل")
+NESTED = re.compile(r"^(?:و|ف)?(?:قال|قالت|سأل|سألت|سئل|كتب|قام|بلغ|بلغني|قيل|أرسل|قرأ|كنا|شاورت|وثب|مر رجل|وقال)\s")
 TAIL = re.compile(r"\s*(\[تعليق المحقق\].*|\[ص:\s*[\d٠-٩]+\]\s*|أخرجه .{0,80}$|رواه .{0,80}$)", re.S)
 
 
@@ -162,6 +163,7 @@ def main():
             q = clean_quote(txt[m.end():])
             if MARFU.search(q[:60]): continue  # يروي حديثًا مرفوعًا لا قوله
             if not (25 <= len(q) <= 900) or len(words(q)) < 5: continue
+            if NESTED.search(q): continue  # «عن الحسن قال قال علي…»: المذكور راوٍ والقائل غيره
             if re.search(r"^(حدثنا|أخبرنا|حدثني|أخبرني|عن\s|سمعت|رأيت|كنت|كان\s|كانوا|جاء|جئت|خطبنا|بينما|بينا|أوصاني رسول|قلت|قال رجل|أتيت|دخلت|دخل|خرج|خرجنا|لما|إن رسول|أن رسول|إن النبي|أن النبي)", q): continue  # سرد وقصص وروايات لا قول
             if re.search(r"رسول الله|النبي صلى|النبي ﷺ|حدثنا|أخبرنا|\bثنا\b|\bنا\s|\bأنا\s|حدثني|أخبرني|سمعت\s", q[:160]): continue  # مرفوع أو بقية إسناد
             if re.search(r"\bقال\s+[\u0621-\u064A]+\s*(بن|:)", q[:60]): continue  # قول منقول عن غيره
@@ -213,6 +215,17 @@ def import_external(by_person):
     return out
 
 
+def speaker_doubt(v):
+    """هل بين اسم المنسوب إليه وأول الأثر قائل آخر؟ (عن الحسن قال: قال علي: …) من سياق الأثر المحفوظ في u."""
+    u, q = " ".join(nz(v.get("u")).split()), " ".join(nz(v.get("q")).split())[:40]
+    k = u.rfind(q)
+    if k < 0 or not q: return False
+    pre = re.sub(r"( قال| يقول| قالت| فقال| كان يقول| انه قال)+$", "", " " + u[max(0, k - 160):k].strip())
+    seg = re.split(r" (?:عن|قال|سمعت|حدثنا|حدثني|اخبرنا|فقال|سالت) ", pre)[-1]
+    w = [x for x in nz(v.get("w")).split() if x not in ("بن", "ابن", "ابو", "عبد", "الله", "ام", "مولي")]
+    return bool(seg.strip()) and len(seg) < 45 and not any(x in seg for x in w)
+
+
 def publish():
     """ينشر المعتمد وحده: data/athar/<باب>.json و_index.json؛ والمسودات (ما أدرجه الفحص الآلي ولم تعتمده الإدارة بعد)
     وما اقتُرح نقله من باب إلى باب في data/athar/_drafts.json لواجهة المراجعة (#/athar/review)."""
@@ -226,6 +239,11 @@ def publish():
     cp = os.path.join(CAND_DIR, "cand.json")
     total = len(json.load(open(cp, encoding="utf-8"))["items"]) if os.path.exists(cp) else 0
     allok = [v for v in V["items"].values() if v.get("ok")]
+    US = {c["id"]: c.get("u") for c in json.load(open(cp, encoding="utf-8"))["items"]} if os.path.exists(cp) else {}
+    who = RV.get("who") or {}  # تصحيح القائل بعد مراجعة الإسناد في الكتاب: {معرّف الأثر: القائل}
+    for v in allok:
+        if v["id"] in who: v["w"] = who[v["id"]]
+        elif v.get("d") and speaker_doubt(dict(v, u=US.get(v["id"]))): v["why"] = "راجع القائل: يظهر من الإسناد أن «%s» راوٍ والقول لغيره. " % v["w"] + str(v.get("why") or "").split("والقول لغيره. ")[-1]
     for v in allok:  # قرار الإدارة يغلب: اعتماد أو رفض أو تعديل الأبواب
         d = dec.get(v["id"]) or {}
         if d.get("k"): v["k"] = d["k"]

@@ -2,6 +2,18 @@
  "note": "إعادة استيراد كتب التراث الأساسية من نسخ الشاملة المشكولة (turath.io). يُختار لكل كتاب أكثر نسخه تشكيلًا.",
  "items": [
   {
+   "id": "tawdihmulaqqin",
+   "q": "التوضيح لشرح الجامع الصحيح",
+   "death": 804,
+   "a": "ta_mulaqqin",
+   "an": "ابن الملقن",
+   "tp": "t3",
+   "new": 1,
+   "b": 13252,
+   "mintash": 0,
+   "note": "لرحلة شرح السنة (طلب المدير ٢٧ ديسمبر ٢٠٢٦)"
+  },
+  {
    "id": "tahdhibkamal",
    "q": "تهذيب الكمال في أسماء الرجال",
    "death": 742,
@@ -1965,6 +1977,7 @@
   "sahihqasas",
   "bidaamihna",
   "nahysuhba",
-  "musakhadir"
+  "musakhadir",
+  "tawdihmulaqqin"
  ]
 }

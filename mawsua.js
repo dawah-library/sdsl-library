@@ -73,7 +73,7 @@ const MAWS = (() => {
     const tot = I.items.reduce((a, x) => a + x.m, 0), ok = I.items.reduce((a, x) => a + x.ok, 0), AX = await getJ("data/athar/_index.json");
     // البطاقات: موسوعة آثار السلف أولًا ثم الموسوعات المتخصصة؛ وطريقتا عرض (طلب المدير): «استعراض» بأيقونات كتطبيقات الهاتف، و«قائمة» مفصلة
     const T = [{ k: "athar", h: "#/athar", n: "موسوعة آثار السلف", d: "وصايا الصحابة والتابعين ومن بعدهم إلى نهاية القرن الثالث وحكمهم ومواعظهم، بألفاظها معزوّة إلى مواضعها مع تخريجها", meta: AX ? `${toAr(AX.count || 0)} أثرًا من ${toAr((AX.people || []).length)} علمًا` : "آثار مرتبة بالأبواب والأعلام", p: 100 }]
-      .concat(I.items.map(x => ({ k: x.k, h: "#/mawsua/" + x.k, n: x.n, d: x.d, meta: x.m ? `${toAr(x.bab)} بابًا • ${toAr(x.m)} مسألة • ${toAr(adm() ? x.e : x.ok)} مادة ${adm() ? "محررة" : "منشورة"}` : "المخطط قيد الإعداد", p: x.m ? Math.round(100 * (adm() ? x.e : x.ok) / x.m) : 0 })));
+      .concat(I.items.map(x => ({ k: x.k, h: "#/mawsua/" + x.k, n: x.n, d: x.d, meta: x.m ? `${toAr(x.bab)} بابًا • ${toAr(x.m)} مسألة • ${!adm() && !x.ok ? "تُنشر موادها بعد مراجعتها" : toAr(adm() ? x.e : x.ok) + " مادة " + (adm() ? "محررة" : "منشورة")}` : "المخطط قيد الإعداد", p: x.m ? Math.round(100 * (adm() ? x.e : x.ok) / x.m) : 0 })));
     window.__mwT = T;
     view(`${pgHead("mawsua")}<section class="cmhero mwhero"><div>${SecDef.head("mawsua")}
       <p class="mut">${toAr(I.items.length + 1)} موسوعة${tot ? ` • ${toAr(tot)} مسألة في المخططات • ${toAr(ok)} مادة معتمدة` : " • تُعد المخططات الآن"}</p></div></section>
@@ -94,7 +94,7 @@ const MAWS = (() => {
   }
   // أحدث الإضافات والتحديثات: ما نما في الموسوعات من كتب مشايخ الدعوة وشروحهم الجديدة (tools/mawsua.py grow ← _growth.json)
   function recentHtml(I) {
-    const R = (I.recent || []).filter(x => x.k && x.id).slice(0, 12); if (!R.length) return "";
+    const R = (I.recent || []).filter(x => x.k && x.id && (x.ok || adm())).slice(0, 12); if (!R.length) return "";
     const nm = k => (((I.items || []).find(y => y.k === k) || {}).n || k).replace(/^موسوعة\s+/, "");
     return `<section class="card mwrecent"><h3>${ic("sparkles", 18)} أحدث الإضافات والتحديثات</h3><p class="mut">تنمو الموسوعات بكل كتاب أو شرح جديد يُرفع من كتب مشايخ الدعوة: تُضاف به مسائل جديدة، وتُدعَّم المسائل المنشورة بما فيه، بعد التحقق من صلته بالمسألة معنًى وسياقًا.</p>
       <ul class="mwlist">${R.map(x => `<li><span class="tag">${x.do === "new" ? "مسألة جديدة" : "تحديث"}</span> <a href="#/mawsua/${esc(x.k)}/${esc(x.id)}">${esc(x.t)}</a> <small class="mut">— ${esc(nm(x.k))}${(x.bt || []).length ? " • من «" + x.bt.map(esc).join("»، «") + "»" : ""} • ${esc(x.at || "")}</small></li>`).join("")}</ul></section>`;

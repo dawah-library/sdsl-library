@@ -128,7 +128,7 @@ async function dsharh(req, res, q) {
 
 // الشرح الموجز للحديث على طريقة «الموسوعة الحديثية»: يُلخَّص من نص شرحه المشهور في المكتبة وحده (فتح الباري، المنهاج للنووي، عون المعبود…)
 // الطلب: ?sharh=<كتاب>&n=<رقم الحديث>؛ المتن وموضع الشرح يُقرآن من المستودع (tools/hadith-links.py) لا من الطلب، والنتيجة تُخزَّن للجميع.
-const SNAME = { fathbari: "فتح الباري لابن حجر", fathbarirajab: "فتح الباري لابن رجب", nawawimuslim: "المنهاج شرح صحيح مسلم للنووي", awnmabud: "عون المعبود", tuhfaahwadhi: "تحفة الأحوذي", istidhkar: "الاستذكار لابن عبد البر", subulsalam: "سبل السلام للصنعاني", jamiulum: "جامع العلوم والحكم لابن رجب" };
+const SNAME = { fathbari: "فتح الباري لابن حجر", tawdihmulaqqin: "التوضيح لابن الملقن", fathbarirajab: "فتح الباري لابن رجب", nawawimuslim: "المنهاج شرح صحيح مسلم للنووي", awnmabud: "عون المعبود", tuhfaahwadhi: "تحفة الأحوذي", istidhkar: "الاستذكار لابن عبد البر", subulsalam: "سبل السلام للصنعاني", jamiulum: "جامع العلوم والحكم لابن رجب" };
 async function sharh(req, res, b, n) {
   res.setHeader("content-type", "application/json; charset=utf-8");
   b = String(b || ""); n = String(n || "");

@@ -31,7 +31,7 @@ const TSFX = (() => {
     const q = x => (/natural|neural|online|premium|enhanced|google/i.test(x.name) ? 4 : 0) + (/ar-(SA|EG)/i.test(x.lang) ? 1 : 0) + (g === "g" ? (/female|zariyah|salma|hoda|laila|amira|mariam|sana/i.test(x.name) ? 3 : 0) : (/male|hamed|shakir|naayf|tarik|maged|omar/i.test(x.name) && !/female/i.test(x.name) ? 3 : 0));
     return v.slice().sort((a, b) => q(b) - q(a))[0]; };
   function speak(text, o = {}) { try { if (!window.speechSynthesis || (muted() && !o.force)) return; speechSynthesis.cancel();
-    const g = o.g || sex(), parts = String(text || "").replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "").split(/(?<=[.!؟?،:\n])\s+/).map(x => x.trim()).filter(Boolean), vc = bestVoice(g);
+    const g = o.g || sex(), parts = String(text || "").replace(/﴿[^﴾]*(?:﴾|$)/g, " ")/* الآية تُعرض ولا تُتلى بصوت مصنَّع */.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "").split(/(?<=[.!؟?،:\n])\s+/).map(x => x.trim()).filter(Boolean), vc = bestVoice(g);
     const chunks = []; parts.forEach(p => { const l = chunks[chunks.length - 1]; if (l && (l + " " + p).length < 160) chunks[chunks.length - 1] = l + " " + p; else chunks.push(p); });
     chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = (vc && vc.lang) || "ar-SA"; if (vc) u.voice = vc; u.rate = o.rate || rate(); u.pitch = g === "g" ? 1.15 : 1; if (i === chunks.length - 1 && o.end) u.onend = o.end; speechSynthesis.speak(u); });
   } catch (e) { } }
@@ -128,7 +128,7 @@ const TPLAY = (() => {
   async function genExer(k, n) {
     const E = ((await getj("data/tala-ex.json")) || {}).items || [], OK = ((await getj("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/tala-ex-ok.json?t=" + Math.floor(Date.now() / 300e3))) || (await getj("data/tala-ex-ok.json")) || {}).ok || {};
     const key = x => x.b + ":" + x.p + ":" + norm(x.q).slice(0, 40), ser = k === "t3" ? "bunyan" : "asas";
-    const L = E.filter(x => (x.k === "tf" || x.k === "mcq") && key(x) in OK && (x.s === ser || k === "t4"));
+    const L = E.filter(x => !x.hold && (x.k === "tf" || x.k === "mcq") && key(x) in OK && (x.s === ser || k === "t4"));
     return mix(L).slice(0, n).map(x => { const v = OK[key(x)], QX = String(x.q || "").replace(/\(\s*(?:[✓✗×]|&nbsp[؛;]?\s*)+\s*\)/g, "").trim(), lk = "#/book/" + x.b + "/" + (x.lp || x.p), sub = "من درس «" + (x.l || "") + "»";
       if (x.k === "tf") return { q: QX, o: ["✅ صح", "❌ خطأ"], a: v === true || v === 1 || v === "1" ? 0 : 1, sub, why: x.why || "", link: lk, tag: "📚" };
       const o = (x.o || []).slice(); return { q: QX, o, a: +v, sub, why: x.why || "", link: lk, tag: "📚" }; }).filter(x => x.o.length >= 2 && x.a >= 0 && x.a < x.o.length);

@@ -715,3 +715,9 @@
 - السبب: gkeys.py يكتب في tools/aigw-state المتتبَّع أثناء التشغيل، فيفشل `git pull --rebase` («You have unstaged changes») ويضيع الناتج والمهمة خضراء. ثبت في tafrigh-fmt.yml وcurate.yml.
 - العلاج: الحفظ بـ`tools/git-save.sh` في tafrigh-fmt وkurrasa وquiz-review وsharh-mark وstudy-ai وtashjir وtts. وأُصلحت الأداة نفسها: الحفظ الثاني في التشغيلة الواحدة كان يطبع «حُفظ» وقد ضاع الناتج. الاختبار tools/test-git-save.sh في agent-ci.
 - **أي مهمة تستعمل Gemini تحفظ بـgit-save.sh، لا بـpull --rebase مباشرة.** وcurate.yml موقوفة بمفتاحها (ق-٣٨)، ويلزم إصلاح حفظها قبل إعادتها.
+
+## ٢٧ ديسمبر ٢٠٢٦: مراجعة مستجدات ٢٤–٢٧ ديسمبر وتحسين القراءة والسماع (claude/practical-hamilton-cwsszz)
+- ما تغيّر: DECISIONS ق-٤٣.
+- **متوقف يدويًّا وينتظر قرار المدير:** cf-deploy (النشر الاستدراكي)، watchdog، tafrigh-fmt (منذ ٢٦ ديسمبر)، وdaily-import وimport-islamweb وsources وmajalla-news (منذ ٢٤ ديسمبر)، وtts (منذ ١١ ديسمبر).
+- مواد الموسوعة الفقهية المكتوبة بالمحركات المجانية (٨١ من ٨٢) لا تصلح للنشر قبل إعادة كتابتها؛ وهي غير منشورة.
+- في التعبيرات النمطية لا يُكتب مدى التشكيل بالحروف نفسها؛ يُكتب \u0610-\u061a\u064b-\u065f، فالمدى المعكوس يحذف الحروف كلها.

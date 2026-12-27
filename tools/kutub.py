@@ -5,7 +5,9 @@
 والمتن (ما بين «» وإلا ما بعد آخر «قال» بعد ذكر النبي ﷺ)، والطرف، والصفحة للرجوع إلى النص كاملًا بإسناده.
 المخرج: data/hadith/k/<الكتاب>.json = {"t": العنوان، "items": [[رقم، صفحة، كتاب، باب، صحابي، طرف]], "m": {رقم: متن}}
 وdata/hadith/k/_list.json. يُحمَّل كل كتاب عند طلبه فلا يثقل القسم."""
-import json, os, re, glob
+import json, os, re, glob, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hadith_keep as HK  # لا يُكتب متن مجرد فوق مشكول طابقه حرفًا بحرف
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); OUT = os.path.join(D, "hadith", "k")
 BOOKS = [("bukhari", "صحيح البخاري"), ("muslim", "صحيح مسلم"), ("abudawud", "سنن أبي داود"), ("tirmidhi", "جامع الترمذي"), ("nasai", "سنن النسائي"), ("ibnmajah", "سنن ابن ماجه"), ("muwatta", "موطأ مالك"), ("darimi", "سنن الدارمي"),
          # كتب السنة المشهورة الأخرى (طلب المدير ١٣ نوفمبر): ما كان نصه في المكتبة يُستخرج الآن، وما يُستورد (tools/turath-list.json) يُستخرج حين يصل
@@ -40,6 +42,16 @@ def matn(t):
         k = [x.end() for x in re.finditer(r"(?:قال|قالت|يقول)\s*:\s*", r)]
         if k: r = r[k[-1]:]
     return r
+def revoc(m, t):
+    """المتن المستخرج من النص المجرد ← لفظه نفسه بتشكيل الكتاب المطبوع. صيغ الاستخراج تعمل على المجرد، فكان المتن يُحفظ بلا
+    حركات وإن كانت في الأصل (٢٧ ديسمبر ٢٠٢٦: البخاري كله تقريبًا). لا يُمس حرف: إن لم توجد قطعة بلفظها عاد المتن كما هو."""
+    pos = [i for i, c in enumerate(t) if not DIA.match(c)]; base = "".join(t[i] for i in pos); out, at = [], 0
+    for part in m.split(" … "):
+        i = base.find(part, at)
+        if i < 0: i = base.find(part)
+        if i < 0 or not part: return m
+        at = i + len(part); out.append(t[pos[i]:pos[at] if at < len(pos) else len(t)].strip())
+    return " … ".join(out)
 def pages_of(bid):
     fs = [os.path.join(D, "books", bid + ".json")] if os.path.exists(os.path.join(D, "books", bid + ".json")) else sorted(glob.glob(os.path.join(ROOT, "vols", bid + "-v*.json")))
     out = []
@@ -65,7 +77,7 @@ def parse(bid):
         nonlocal cur
         if cur:
             t = re.sub(r"\s+", " ", " ".join(cur["l"])).strip(); t0 = DIA.sub("", t); m = matn(t)
-            if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = matn(t0)  # النص المشكول: صيغ البحث تعمل على المجرد
+            if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = revoc(matn(t0), t)  # النص المشكول: صيغ البحث تعمل على المجرد، والمتن يُحفظ بتشكيله
             ok = len(nz(m)) >= 12  # الشرط على النص قبل التنقية: الجواب القصير («نعم.») متن صحيح بعد القطع فلا يسقط الحديث
             if bid == "bukhari": m = clean_bugha(m) or m
             if ok and len(nz(m)) >= (2 if bid == "bukhari" else 12): items.append([cur["n"], cur["v"], cur["p"], kitab, bab, sahabi(t0), " ".join(nz(m).split()[:7]), m])
@@ -99,11 +111,11 @@ def main():
     for bid, title in BOOKS:
         if not pages_of(bid): continue
         L = parse(bid)
-        seen = set(); rows, M = [], {}
+        seen = set(); rows, M = [], {}; voc = HK.index(HK.load(bid, base=OUT))
         for n, v, p, k, b, s, tarf, m in L:
             key = n
             while key in seen: key = round(key + 0.01, 2)  # رقم مكرر (روايات تحت رقم واحد)
-            seen.add(key); rows.append([key, v, p, k, b, s, tarf]); M[str(key)] = m
+            seen.add(key); rows.append([key, v, p, k, b, s, tarf]); M[str(key)] = HK.keep(m, voc)
         # الفهرس خفيف، والمتون في أجزاء (٥٠٠ حديث للجزء) تُحمَّل عند الحاجة
         for k in range(0, len(rows), 500):
             os.makedirs(os.path.join(OUT, bid), exist_ok=True)

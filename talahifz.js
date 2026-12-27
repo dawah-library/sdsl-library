@@ -13,7 +13,7 @@ const TLQ = (() => {
   const save = () => { saveS(); try { Prefs.push(); } catch (e) { } };
   const STG = { t1: "المستكشفون الصغار (٦–٨)", t2: "براعم المعرفة (٩–١٢)", t3: "رواد العلم (١٢–١٥)", t4: "فرسان الهمة (١٥–٢٠)" };
   const GOAL = { t1: "جزء عمّ", t2: "جزء تبارك", t3: "الجزء الثامن والعشرون، فيكتمل لك آخر ثلاثة أجزاء", t4: "ربع سورة يس" };
-  const stage = q => (q && /^t[1-4]$/.test(q.k || "") ? q.k : ((CTX.kid && CTX.kid()) || {}).track) || "t1";
+  const stage = q => (q && /^t[1-4]$/.test(q.k || "") ? q.k : ((CTX.kid && CTX.kid()) || {}).track) || (S.talaH || {}).stage || "t1";
   const units = k => (P.stages[k] || []);
   const byId = id => { for (const k of Object.keys(P.stages)) { const u = P.stages[k].find(x => x.id === id); if (u) return u; } return null; };
   // نص uthmani.json يبدأ أول آية من كل سورة (عدا الفاتحة والتوبة) بالبسملة: تُحذف كلماتها الأربع لتبقى الآية نفسها
