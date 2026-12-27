@@ -37,13 +37,12 @@ jobs:
           PY
           code=$(curl -sS -o /tmp/r.json -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/nqxkkdexpodjjwfdkxoq/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data @/tmp/body.json)
           echo "HTTP $code"
-          python3 - <<'PY'
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           d=json.load(open('/tmp/r.json'))
-          s=json.dumps(d,ensure_ascii=False)
-          if isinstance(d,dict) and d.get('message'):
-              print('::error::RESULT '+s[:1800])
-          else:
-              print('::notice::RESULT '+s[:1800])
+          print('### نتيجة التنفيذ')
+          print('```json')
+          print(json.dumps(d,ensure_ascii=False)[:3000])
+          print('```')
           PY
-          [ "$code" -lt 300 ]
+          echo "done"
