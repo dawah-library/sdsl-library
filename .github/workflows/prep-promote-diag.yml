@@ -1,6 +1,8 @@
-name: "مؤقت — تشخيص رفض /api/r2put عند التوقيع لـbooks"
+name: "مؤقت — تشخيص ترقية كتاب واحد مرحليًا"
 on:
   workflow_dispatch:
+    inputs:
+      id: { description: "معرّف الكتاب", required: true, default: "p4f6e01ac" }
 permissions:
   contents: read
   id-token: write
@@ -10,31 +12,74 @@ concurrency:
 jobs:
   diag:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - name: فحص الترويسات
+      - uses: actions/checkout@v4
+      - name: الأدوات
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
+          python3 -m pip install -q --break-system-packages pillow
+      - name: تشخيص
+        env:
+          BID: ${{ github.event.inputs.id }}
         run: |
           python3 - <<'PY'
-          import json,os,urllib.request,urllib.error
+          import json,os,subprocess,tempfile,traceback,urllib.request
           SITE='https://dawahlibrary.org'
           UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 sdsl-bot'}
-          u=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience=sdsl-library'
-          r=urllib.request.Request(u,headers={'Authorization':'bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
-          tok=json.loads(urllib.request.urlopen(r,timeout=30).read())['value']
-          keys=['books/p591d5156/p%04d.webp'%k for k in range(1,6)]
-          body=json.dumps({'keys':keys}).encode()
-          def attempt(label,extra):
-              h={'content-type':'application/json','authorization':'Bearer '+tok}
-              h.update(extra)
-              req=urllib.request.Request(SITE+'/api/r2put',data=body,method='POST',headers=h)
+          WIDTH=1100; QUALITY=62
+          bid=os.environ['BID']
+          def step(name,fn):
               try:
-                  resp=urllib.request.urlopen(req,timeout=60)
-                  d=json.loads(resp.read())
-                  print('::notice::%s OK %d urls=%d'%(label,resp.status,len(d.get('urls',{}))))
-              except urllib.error.HTTPError as e:
-                  print('::notice::%s HTTP %d body=%s'%(label,e.code,e.read().decode('utf-8','replace')[:300]))
+                  r=fn(); print('::notice::%s OK -> %s'%(name,str(r)[:160])); return r
               except Exception as e:
-                  print('::notice::%s ERR %s %s'%(label,type(e).__name__,str(e)[:200]))
-          attempt('no-UA',{})
-          attempt('with-UA',UA)
+                  tb=traceback.format_exc().splitlines()
+                  print('::error::%s FAIL %s: %s'%(name,type(e).__name__,str(e)[:200]))
+                  print('::error::%s AT %s'%(name,(tb[-2][:200] if len(tb)>1 else '')))
+                  raise SystemExit(0)
+          u=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience=sdsl-library'
+          rq=urllib.request.Request(u,headers={'Authorization':'bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+          TOK=step('oidc',lambda: json.loads(urllib.request.urlopen(rq,timeout=30).read())['value'])
+          def prep_url():
+              q=urllib.request.Request(SITE+'/api/r2put?prep='+bid,headers={'authorization':'Bearer '+TOK,**UA})
+              return json.loads(urllib.request.urlopen(q,timeout=60).read())['url']
+          url=step('presign-prep',prep_url)
+          tmp=tempfile.mkdtemp(); pdf=os.path.join(tmp,'book.pdf')
+          step('download',lambda: open(pdf,'wb').write(urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=600).read()))
+          def pg():
+              out=subprocess.run(['pdfinfo',pdf],capture_output=True,text=True).stdout
+              return int(next((l.split()[1] for l in out.splitlines() if l.startswith('Pages:')),'0'))
+          n=step('pdfinfo',pg)
+          def imgs():
+              out=subprocess.run(['pdfimages','-list',pdf],capture_output=True,text=True)
+              pages=set()
+              for l in out.stdout.splitlines():
+                  f=l.split()
+                  if len(f)>=5 and f[0].isdigit() and f[2] in ('image','smask'):
+                      try: w,h=int(f[3]),int(f[4])
+                      except ValueError: continue
+                      if w>=600 and h>=600: pages.add(int(f[0]))
+              return 'with600=%d/%d'%(len(pages),n)
+          step('pdfimages',imgs)
+          keys=['books/%s/book.pdf'%bid]+['books/%s/p%04d.webp'%(bid,k) for k in range(1,n+1)]
+          def presign():
+              out={}
+              for i in range(0,len(keys),200):
+                  body=json.dumps({'keys':keys[i:i+200]}).encode()
+                  r=urllib.request.Request(SITE+'/api/r2put',data=body,method='POST',headers={'content-type':'application/json','authorization':'Bearer '+TOK,**UA})
+                  out.update(json.loads(urllib.request.urlopen(r,timeout=60).read()).get('urls',{}))
+              return 'asked=%d got=%d'%(len(keys),len(out))
+          step('presign-books',presign)
+          def render():
+              subprocess.run(['pdftoppm','-r','130','-f','1','-l','3','-png',pdf,os.path.join(tmp,'x')],check=True)
+              return sorted(f for f in os.listdir(tmp) if f.endswith('.png'))
+          pngs=step('pdftoppm',render)
+          def pil():
+              from PIL import Image
+              f=pngs[0]; src=os.path.join(tmp,f); dst=src[:-4]+'.webp'
+              im=Image.open(src).convert('RGB')
+              if im.width>WIDTH: im=im.resize((WIDTH,round(im.height*WIDTH/im.width)),Image.LANCZOS)
+              im.save(dst,'WEBP',quality=QUALITY,method=6)
+              return '%s -> %d bytes'%(f,os.path.getsize(dst))
+          step('pillow-webp',pil)
           PY
