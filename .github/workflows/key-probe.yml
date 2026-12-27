@@ -1,0 +1,86 @@
+name: "مسبار مسارات نص الكتاب (أين يوجد النص فعلًا)"
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل"
+        required: false
+        default: "madar-v01,p00b5595d,p10c590e7"
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        env:
+          SITE_URL: https://dawahlibrary.org
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 - <<'PYEOF'
+          import os, json, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          IDS=[x.strip() for x in (os.environ.get("IDS") or "madar-v01").split(",") if x.strip()]
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0] > 240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def sign(key):
+              body=json.dumps({"keys":[key]}).encode()
+              r=urllib.request.Request(SITE+"/api/r2put", data=body, method="POST",
+                  headers={"content-type":"application/json","authorization":"Bearer "+oidc(),**UA})
+              try:
+                  u=json.loads(urllib.request.urlopen(r, timeout=60).read())["urls"].get(key)
+                  return u, None
+              except urllib.error.HTTPError as e:
+                  return None, "sign:%d"%e.code
+              except Exception as e:
+                  return None, "sign:%s"%e
+          def probe(key):
+              u,err=sign(key)
+              if not u: return err or "nosign", 0
+              for t in range(2):
+                  try:
+                      rq=urllib.request.Request(u, headers={**UA,"Range":"bytes=0-4095"})
+                      with urllib.request.urlopen(rq, timeout=90) as resp:
+                          return "200", len(resp.read())
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return "404", 0
+                      if e.code in (401,403): time.sleep(2); continue
+                      return str(e.code), 0
+                  except Exception as e:
+                      time.sleep(2)
+              return "err", 0
+          PATS=["prep/%s/txt/p0001.txt","prep/%s/text/p0001.txt","prep/%s/pages/p0001.txt","prep/%s/ocr/p0001.txt",
+                "prep/%s/p0001.txt","prep/%s/full.txt","prep/%s/text.json","prep/%s/meta.json","prep/%s/book.pdf",
+                "books/%s/text/p0001.txt","books/%s/txt/p0001.txt","books/%s/p0001.txt","books/%s/book.pdf","books/%s/meta.json",
+                "text/%s/p0001.txt","ocr/%s/p0001.txt","txt/%s/p0001.txt","%s/p0001.txt","%s/text.json"]
+          out={}
+          for bid in IDS:
+              out[bid]=[]
+              for pat in PATS:
+                  k=pat%bid
+                  st,n=probe(k)
+                  out[bid].append({"key":k,"status":st,"bytes":n})
+                  print(("FOUND " if st=="200" else "      ")+k+" -> "+st+" "+str(n), flush=True)
+          os.makedirs("data", exist_ok=True)
+          json.dump(out, open("data/key-probe.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "مسبار مسارات النص: نتيجة الفحص" || echo "no change"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
