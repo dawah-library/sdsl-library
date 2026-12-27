@@ -43,6 +43,16 @@ if drafts.exists() or drafts.is_symlink():
     moved.extend(draft_files)
     if drafts.exists() or drafts.is_symlink():
         sys.exit('::error::data/draft remains in the publish tree')
+# حزمة النشر تجاوزت حد Cloudflare Pages (٢٠ ألف ملف، ٢٧ ديسمبر): مجلدات التجهيز الداخلية
+# (إعدادات الطابور ومصورات scan-inbox الخام) لا يقرؤها الزائر من النشر، فتُخرج من الحزمة مؤقتًا.
+for d in ('prep-queue', 'scan-inbox'):
+    dp = Path(d)
+    if dp.is_dir():
+        files = sorted(str(f) for f in dp.rglob('*') if f.is_file())
+        dst = ASIDE / d
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(d, dst)
+        moved.extend(files)
 # إثبات ما قبل الرفع: كل مسار حُسب للاستبعاد يجب أن يغيب فعلًا عن شجرة النشر، وإلا أُوقف النشر
 leftover = [p for p in moved if Path(p).exists()]
 if leftover:
