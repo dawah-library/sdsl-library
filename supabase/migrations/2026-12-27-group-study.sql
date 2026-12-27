@@ -68,6 +68,29 @@ create table if not exists public.group_mark (
   group_id bigint primary key references public.group_reads on delete cascade,
   book_id  text not null,
   vol      int, page int, masala text,
+-- ملف مراجَع، **لا يُطبَّق** حتى موافقة المالك: فرع المعاينة والإنتاج يشتركان في قاعدة البيانات نفسها.
+-- يتبع نمط المجموعة القائم: جداول group_* + سياسات RLS + دوال security definer تتحقق بالعضوية عبر public.gs_member(g).
+-- التراجع في group-study-rollback.sql.
+-- مكانه المقصود بعد الموافقة: supabase/migrations/2026-12-27-group-study.sql — ولا يُنقل إليه قبلها.
+
+-- ١) موضع كل عضو في (مجموعة، كتاب)
+create table if not exists public.group_pos (
+  group_id bigint not null references public.group_reads on delete cascade,
+  user_id  uuid   not null references auth.users on delete cascade,
+  book_id  text   not null check (length(book_id) between 1 and 80),
+  vol      int    check (vol between 1 and 200),
+  page     int    check (page between 1 and 20000),
+  masala   text   check (length(masala) < 200),
+  at       timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+create index if not exists group_pos_group_idx on public.group_pos(group_id, at desc);
+
+-- ٢) علامة المجموعة «وصلنا هنا» يحرّكها مالك القراءة
+create table if not exists public.group_mark (
+  group_id bigint primary key references public.group_reads on delete cascade,
+  book_id  text not null,
+  vol      int, page int, masala text,
   at       timestamptz not null default now(),
   set_by   uuid references auth.users on delete set null
 );
@@ -96,6 +119,17 @@ create table if not exists public.group_quiz_ans (
   foreign key (group_id, qkey) references public.group_quiz(group_id, qkey) on delete cascade
 );
 
+-- عضوية المجموعة: دالة محلية مستقلة عن توقيع gr_member (كان bigint=text يوقف الهجرة).
+create or replace function public.gs_member(g bigint) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+           select 1 from public.group_members m
+           where m.group_id = g and m.user_id = auth.uid() and m.status <> 'left')
+      or exists (
+           select 1 from public.group_reads r
+           where r.id = g and r.owner = auth.uid());
+$$;
+
 alter table public.group_pos      enable row level security;
 alter table public.group_mark     enable row level security;
 alter table public.group_quiz     enable row level security;
@@ -104,26 +138,26 @@ alter table public.group_quiz_ans enable row level security;
 -- القراءة للأعضاء فقط، والكتابة كلها عبر الدوال (لا سياسات إدراج/تحديث مباشرة).
 drop policy if exists "group_pos read" on public.group_pos;
 create policy "group_pos read" on public.group_pos for select to authenticated
-  using (public.gr_member(group_id));
+  using (public.gs_member(group_id));
 
 drop policy if exists "group_mark read" on public.group_mark;
 create policy "group_mark read" on public.group_mark for select to authenticated
-  using (public.gr_member(group_id));
+  using (public.gs_member(group_id));
 
 drop policy if exists "group_quiz read" on public.group_quiz;
 create policy "group_quiz read" on public.group_quiz for select to authenticated
-  using (public.gr_member(group_id));
+  using (public.gs_member(group_id));
 
 -- إجابة العضو تُقرأ له وحده؛ والمشرف يرى الدرجات ومحاور الضعف لا الإجابات (انظر gs_quiz_board).
 drop policy if exists "group_quiz_ans read own" on public.group_quiz_ans;
 create policy "group_quiz_ans read own" on public.group_quiz_ans for select to authenticated
   using (user_id = auth.uid());
 
--- ٥) الدوال (تنبيه: في دوال language sql يُسبَق اسم المعامل باسم الدالة، لأن profiles فيه عمود g فيحجب المعامل)
+-- ٥) الدوال (في دوال language sql يُسبَق المعامل باسم الدالة: profiles فيه عمود g فيحجب الاسم)
 create or replace function public.gs_pos_set(g bigint, p_book text, p_vol int, p_page int, p_masala text default null)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null or not public.gr_member(g) then raise exception 'not a member'; end if;
+  if auth.uid() is null or not public.gs_member(g) then raise exception 'not a member'; end if;
   insert into public.group_pos(group_id, user_id, book_id, vol, page, masala, at)
   values (g, auth.uid(), p_book, p_vol, p_page, left(coalesce(p_masala,''),190), now())
   on conflict (group_id, user_id) do update
@@ -137,7 +171,7 @@ language sql stable security definer set search_path = public as $$
   select p.user_id, coalesce(pr.name,'عضو'), p.book_id, p.vol, p.page, p.masala, p.at
   from public.group_pos p
   left join public.profiles pr on pr.id = p.user_id
-  where p.group_id = gs_pos_list.g and public.gr_member(gs_pos_list.g)
+  where p.group_id = gs_pos_list.g and public.gs_member(gs_pos_list.g)
   order by p.at desc;
 $$;
 
@@ -170,13 +204,13 @@ end $$;
 
 create or replace function public.gs_quiz_get(g bigint, p_key text)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select q.items from public.group_quiz q where q.group_id = gs_quiz_get.g and q.qkey = gs_quiz_get.p_key and public.gr_member(gs_quiz_get.g);
+  select q.items from public.group_quiz q where q.group_id = g and q.qkey = p_key and public.gs_member(g);
 $$;
 
 create or replace function public.gs_quiz_submit(g bigint, p_key text, p_answers jsonb, p_score int, p_total int, p_weak jsonb default null)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null or not public.gr_member(g) then raise exception 'not a member'; end if;
+  if auth.uid() is null or not public.gs_member(g) then raise exception 'not a member'; end if;
   if not exists (select 1 from public.group_quiz where group_id = g and qkey = p_key) then raise exception 'no quiz'; end if;
   insert into public.group_quiz_ans(group_id, user_id, qkey, answers, score, total, weak, at)
   values (g, auth.uid(), p_key, p_answers, greatest(p_score,0), greatest(p_total,0), p_weak, now())
@@ -202,6 +236,7 @@ begin
 end $$;
 
 -- ٦) الصلاحيات: للمسجَّلين فقط، ولا تنفيذ لغير المسجَّل
+revoke execute on function public.gs_member(bigint) from public, anon;
 revoke execute on function public.gs_pos_set(bigint,text,int,int,text) from public, anon;
 revoke execute on function public.gs_pos_list(bigint) from public, anon;
 revoke execute on function public.gs_mark_set(bigint,text,int,int,text) from public, anon;
@@ -209,6 +244,7 @@ revoke execute on function public.gs_quiz_put(bigint,text,jsonb) from public, an
 revoke execute on function public.gs_quiz_get(bigint,text) from public, anon;
 revoke execute on function public.gs_quiz_submit(bigint,text,jsonb,int,int,jsonb) from public, anon;
 revoke execute on function public.gs_quiz_board(bigint,text) from public, anon;
+grant execute on function public.gs_member(bigint) to authenticated;
 grant execute on function public.gs_pos_set(bigint,text,int,int,text) to authenticated;
 grant execute on function public.gs_pos_list(bigint) to authenticated;
 grant execute on function public.gs_mark_set(bigint,text,int,int,text) to authenticated;
