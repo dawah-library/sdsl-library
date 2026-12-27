@@ -1,0 +1,293 @@
+{
+ "madar-v01": [
+  {
+   "key": "prep/madar-v01/txt/p0001.txt",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/text/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/pages/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/ocr/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/full.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/text.json",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/meta.json",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "prep/madar-v01/book.pdf",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "books/madar-v01/text/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/madar-v01/txt/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/madar-v01/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/madar-v01/book.pdf",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "books/madar-v01/meta.json",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "text/madar-v01/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "ocr/madar-v01/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "txt/madar-v01/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "madar-v01/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "madar-v01/text.json",
+   "status": "nosign",
+   "bytes": 0
+  }
+ ],
+ "p00b5595d": [
+  {
+   "key": "prep/p00b5595d/txt/p0001.txt",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/text/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/pages/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/ocr/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/full.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/text.json",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/meta.json",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p00b5595d/book.pdf",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "books/p00b5595d/text/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/p00b5595d/txt/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/p00b5595d/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/p00b5595d/book.pdf",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "books/p00b5595d/meta.json",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "text/p00b5595d/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "ocr/p00b5595d/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "txt/p00b5595d/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "p00b5595d/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "p00b5595d/text.json",
+   "status": "nosign",
+   "bytes": 0
+  }
+ ],
+ "p10c590e7": [
+  {
+   "key": "prep/p10c590e7/txt/p0001.txt",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/text/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/pages/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/ocr/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/full.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/text.json",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/meta.json",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "prep/p10c590e7/book.pdf",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "books/p10c590e7/text/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/p10c590e7/txt/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/p10c590e7/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "books/p10c590e7/book.pdf",
+   "status": "err",
+   "bytes": 0
+  },
+  {
+   "key": "books/p10c590e7/meta.json",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "text/p10c590e7/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "ocr/p10c590e7/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "txt/p10c590e7/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "p10c590e7/p0001.txt",
+   "status": "nosign",
+   "bytes": 0
+  },
+  {
+   "key": "p10c590e7/text.json",
+   "status": "nosign",
+   "bytes": 0
+  }
+ ]
+}
