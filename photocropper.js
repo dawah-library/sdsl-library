@@ -133,12 +133,38 @@
     try { return c.toDataURL("image/jpeg", Q); } catch (e) { return ""; }
   }
 
+  function hint(msg) {
+    const h = document.getElementById("pc-hint");
+    if (h) { h.textContent = msg; h.style.color = "#8a1f1f"; h.style.fontWeight = "600"; }
+  }
+
+  // تحويل dataURL إلى Blob بلا fetch: سياسة المحتوى في الموقع لا تسمح بـconnect-src data:،
+  // فكان fetch(dataURL) يُرفض فيبدو زر الحفظ كأنه لا يعمل.
+  function dataUrlToBlob(url) {
+    const comma = url.indexOf(",");
+    const meta = url.slice(0, comma), data = url.slice(comma + 1);
+    const mime = (meta.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+    const bin = atob(data);
+    const u = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    return new Blob([u], { type: mime });
+  }
+
   function save() {
     const url = render(OUT);
-    if (!url) { const h = document.getElementById("pc-hint"); if (h) h.textContent = "تعذّر قراءة الصورة، جرّب صورة أخرى."; return; }
-    okBtn.disabled = true;
-    fetch(url).then(r => r.blob()).then(b => { const cb = onSave; close(); if (cb) cb(b); })
-      .catch(() => { okBtn.disabled = false; });
+    if (!url) { hint("تعذّر قراءة الصورة، جرّب صورة أخرى."); return; }
+    if (okBtn) okBtn.disabled = true;
+    let blob;
+    try {
+      blob = dataUrlToBlob(url);
+    } catch (e) {
+      hint("تعذّر تجهيز الصورة للحفظ: " + (e && e.message ? e.message : e));
+      if (okBtn) okBtn.disabled = false;
+      return;
+    }
+    const cb = onSave;
+    close();
+    try { if (cb) cb(blob); } catch (e) { /* onSave يتولى رسالة الخطأ في الصفحة */ }
   }
 
   function close() {
