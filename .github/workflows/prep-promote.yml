@@ -1,0 +1,113 @@
+name: "مسار التجهيز — ترقية المصورة إلى موضع القارئ"
+# ينقل prep/<id>/book.pdf (R2 خاص) إلى موضع القارئ: books/<id>/book.pdf وصور books/<id>/pNNNN.webp،
+# ويضبط في الفهرس img="r2" وimgN وpdf="r2". الترقية قبل رفع الإخفاء دائمًا: لا بطاقة بلا مصورة.
+# يقرأ ويكتب عبر /api/r2put برمز OIDC (لا مفاتيح في GitHub). لا يحذف شيئًا من prep/.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل أو مسافات"
+        required: true
+      force:
+        description: "أعد الترقية ولو كان img مضبوطًا (1)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: prep-promote
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: الأدوات
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
+          python3 -m pip install -q --break-system-packages pillow
+      - name: الترقية
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+          FORCE: ${{ github.event.inputs.force }}
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, tempfile, time, urllib.request, urllib.error
+          SITE=os.environ.get('SITE_URL','https://dawahlibrary.org').rstrip('/')
+          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
+          WIDTH=int(os.environ.get('R2_IMG_WIDTH','1100')); QUALITY=int(os.environ.get('R2_IMG_QUALITY','62'))
+          def oidc():
+              u=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience=sdsl-library'
+              r=urllib.request.Request(u,headers={'Authorization':'bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              return json.loads(urllib.request.urlopen(r,timeout=30).read())['value']
+          TOK=oidc()
+          def get(url,timeout=120):
+              return urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=timeout).read()
+          def presign_put(keys):
+              out={}
+              for i in range(0,len(keys),200):
+                  body=json.dumps({'keys':keys[i:i+200]}).encode()
+                  r=urllib.request.Request(SITE+'/api/r2put',data=body,method='POST',
+                      headers={'content-type':'application/json','authorization':'Bearer '+TOK})
+                  out.update(json.loads(urllib.request.urlopen(r,timeout=60).read())['urls'])
+              return out
+          def put(url,path,mime):
+              data=open(path,'rb').read()
+              for t in range(4):
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(url,data=data,method='PUT',headers={'Content-Type':mime}),timeout=300).read(); return
+                  except Exception as e:
+                      if t==3: raise
+                      print('  إعادة رفع',e); time.sleep(3*(t+1))
+          cat_path='data/catalog.json'
+          cat=json.load(open(cat_path,encoding='utf-8'))
+          books={b['id']:b for b in cat['books']}
+          ids=[x for x in os.environ.get('IDS','').replace(',',' ').split() if x]
+          if not ids: raise SystemExit('لا معرّفات')
+          for bid in ids:
+            b=books.get(bid)
+            if not b: print('::error::لا قيد في الفهرس، شغّل prep-register أولًا:',bid); continue
+            if b.get('img')=='r2' and not os.environ.get('FORCE'): print('مُرقّى سابقًا، تخطٍّ:',bid); continue
+            cfgp=os.path.join('prep-queue',bid+'.json'); n_cfg=None
+            if os.path.exists(cfgp): n_cfg=int(json.load(open(cfgp,encoding='utf-8')).get('n') or 0)
+            r=urllib.request.Request(SITE+'/api/r2put?prep='+bid,headers={'authorization':'Bearer '+TOK,**UA})
+            pdf_url=json.loads(urllib.request.urlopen(r,timeout=60).read())['url']
+            with tempfile.TemporaryDirectory() as tmp:
+              pdf=os.path.join(tmp,'book.pdf'); open(pdf,'wb').write(get(pdf_url,timeout=600))
+              info=subprocess.run(['pdfinfo',pdf],capture_output=True,text=True).stdout
+              n=int(next((l.split()[1] for l in info.splitlines() if l.startswith('Pages:')),'0'))
+              if not n: print('::error::تعذر قراءة عدد صفحات',bid); continue
+              if n_cfg and n!=n_cfg: print('::error::عدد صفحات المصورة %d لا يطابق إعداد الطابور %d — أوقفت %s'%(n,n_cfg,bid)); continue
+              keys=['books/%s/book.pdf'%bid]+['books/%s/p%04d.webp'%(bid,k) for k in range(1,n+1)]
+              urls=presign_put(keys)
+              put(urls['books/%s/book.pdf'%bid],pdf,'application/pdf')
+              from PIL import Image
+              total=0
+              for a in range(1,n+1,20):
+                e=min(n,a+19)
+                subprocess.run(['pdftoppm','-r','130','-f',str(a),'-l',str(e),'-png',pdf,os.path.join(tmp,'x')],check=True)
+                for f in sorted(os.listdir(tmp)):
+                  if not f.endswith('.png'): continue
+                  k=int(f.rsplit('-',1)[1][:-4]); src=os.path.join(tmp,f); dst=src[:-4]+'.webp'
+                  im=Image.open(src).convert('RGB')
+                  if im.width>WIDTH: im=im.resize((WIDTH,round(im.height*WIDTH/im.width)),Image.LANCZOS)
+                  im.save(dst,'WEBP',quality=QUALITY,method=6); total+=os.path.getsize(dst)
+                  put(urls['books/%s/p%04d.webp'%(bid,k)],dst,'image/webp')
+                  os.remove(src); os.remove(dst)
+                print('  صفحات %d–%d من %d'%(a,e,n))
+              b['img']='r2'; b['imgN']=n; b['pdf']='r2'
+              print('::notice::رُقّي %s: %d صفحة، متوسط %.0f ك.ب'%(bid,n,total/n/1024))
+          cat['version']=int(time.time()*1000)
+          json.dump(cat,open(cat_path,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+          PY
+      - name: حفظ الفهرس
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/catalog.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "ترقية مصورات prep إلى موضع القارئ: ${{ github.event.inputs.ids }}"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
