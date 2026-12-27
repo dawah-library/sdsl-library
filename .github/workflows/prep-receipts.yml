@@ -1,0 +1,93 @@
+name: "إيصالات نصوص prep: كشف المفقود فعليًا وتصحيح العلامات"
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 2 * * *"
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: audit
+        env:
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PYEOF'
+          import os, json, glob, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0] > 240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def page(bid,i):
+              for t in range(3):
+                  try:
+                      r=urllib.request.Request(f"{SITE}/api/r2put?prept={bid}:{i}", headers={**UA,"authorization":"Bearer "+oidc()})
+                      return urllib.request.urlopen(r, timeout=60).read().decode("utf-8","replace")
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return None
+                      if e.code in (401,403): time.sleep(2); continue
+                      return None
+                  except Exception:
+                      time.sleep(2)
+              return None
+          rows=[]
+          for p in sorted(glob.glob("prep-queue/*.json")):
+              try: d=json.load(open(p,encoding="utf-8"))
+              except Exception: continue
+              n=int(d.get("n") or 0); done=int(d.get("ocr_done") or 0)
+              if n<=0: continue
+              r={"id":d.get("id"),"title":d.get("title") or "","n":n,"done":done,
+                 "vol":d.get("vol"),"author":d.get("author") or ""}
+              if done<=0:
+                  r["state"]="not_started"; rows.append(r); continue
+              first=page(d["id"],1); last=page(d["id"],n)
+              if first is None and last is None:
+                  r["state"]="missing"
+                  d["ocr_done"]=0; d["ocr_state"]="missing"; d["ocr_audit_at"]=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                  json.dump(d, open(p,"w",encoding="utf-8"), ensure_ascii=False, indent=1)
+              elif first is None or last is None:
+                  r["state"]="partial"
+              else:
+                  r["state"]="ok"; r["first_len"]=len(first); r["last_len"]=len(last)
+              rows.append(r)
+          summary={"at":time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),"total":len(rows),"rows":rows,
+                   "counts":{k:sum(1 for r in rows if r["state"]==k) for k in ("ok","missing","partial","not_started")}}
+          os.makedirs("data", exist_ok=True)
+          json.dump(summary, open("data/ocr-audit.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
+          lines=["# إيصالات نصوص prep","","وقت التدقيق: "+summary["at"],"",
+                 "| الحالة | العدد |","|---|---|"]
+          for k,v in summary["counts"].items(): lines.append("| %s | %d |" % (k,v))
+          lines += ["","## نصوص موجودة فعلًا (متحقَّق بقراءة أول وآخر صفحة)","","| المعرّف | العنوان | الصفحات |","|---|---|---|"]
+          for r in rows:
+              if r["state"]=="ok": lines.append("| %s | %s | %d |" % (r["id"], r["title"].replace("|","/"), r["n"]))
+          lines += ["","## مفقود فعلًا (العلامة كانت كاذبة)","","| المعرّف | العنوان | الصفحات |","|---|---|---|"]
+          for r in rows:
+              if r["state"]=="missing": lines.append("| %s | %s | %d |" % (r["id"], r["title"].replace("|","/"), r["n"]))
+          open("data/prep-ocr-receipts.md","w",encoding="utf-8").write("\n".join(lines)+"\n")
+          print("counts", summary["counts"])
+          for r in rows:
+              if r["state"] in ("ok","partial"): print("OK", r["id"], r["n"])
+          for r in rows[:0]: pass
+          print("MISSING count", summary["counts"]["missing"])
+          for r in [x for x in rows if x["state"]=="missing"][:60]: print("MISSING", r["id"], r["title"][:40], r["n"])
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "إيصالات نصوص prep: كشف المفقود فعليًا وتصحيح العلامات الكاذبة" || echo "no change"
+          for i in $(seq 1 20); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
