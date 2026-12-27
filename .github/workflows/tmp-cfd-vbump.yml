@@ -1,0 +1,63 @@
+name: "مؤقت — بوابة النشر: ترويسة متصفح + رفع إصدار القشرة تلقائيًا"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          p='.github/workflows/cf-deploy.yml'
+          s=open(p,encoding='utf-8').read()
+          changed=False
+          old="live_now=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json"
+          new="live_now=$(curl -fsS --max-time 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36' https://dawahlibrary.org/deploy.json"
+          if old in s:
+              s=s.replace(old,new,1); changed=True; print('ua added')
+          anchor='          npx wrangler pages deploy .'
+          if 'sw V ->' not in s and anchor in s:
+              ins = "\n".join([
+                "          # كل نشر يرفع إصدار قشرة العامل تلقائيًا، فيُحدَّث كاش الزائرين عند أول زيارة تالية",
+                "          python3 - <<'PYV'",
+                "          import re,subprocess",
+                "          sha=subprocess.check_output(['git','rev-parse','--short=8','HEAD']).decode().strip()",
+                "          p='sw.js'; s=open(p,encoding='utf-8').read()",
+                "          s2=re.sub(r'const V=\"sdsl-[^\"]+\"', 'const V=\"sdsl-'+sha+'\"', s, count=1)",
+                "          if s2!=s:",
+                "              open(p,'w',encoding='utf-8').write(s2)",
+                "              print('sw V ->', sha)",
+                "          PYV",
+                ""])
+              s=s.replace(anchor, ins+anchor, 1); changed=True; print('vbump added')
+          if changed: open(p,'w',encoding='utf-8').write(s)
+          PYEOF
+          grep -n "sw V ->" .github/workflows/cf-deploy.yml | head -2
+          grep -n "Mozilla/5.0 (X11" .github/workflows/cf-deploy.yml | head -2
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add .github/workflows/cf-deploy.yml
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -qm "النشر: ترويسة متصفح لقراءة deploy.json + رفع إصدار قشرة العامل تلقائيًا كل نشر"
+            for i in 1 2 3 4 5 6; do
+              git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo pushed && break
+              sleep 6
+            done
+          fi
+      - name: self delete
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase -X theirs origin main
+            git rm -q --ignore-unmatch .github/workflows/tmp-cfd-vbump.yml .github/workflows/tmp-cfd-fix.yml
+            git commit -qm "حذف سير عمل مؤقت (بوابة النشر)" || true
+            git push -q origin HEAD:main && echo deleted && break
+            sleep 6
+          done
