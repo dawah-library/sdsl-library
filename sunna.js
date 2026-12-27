@@ -26,7 +26,7 @@ const SUNNA = (() => {
   async function read(L, r) {
     const k = L.findIndex(x => x.id === r); if (k < 0) return view(`<p><a href="${url()}">← شرح السنة</a></p><p class="note">هذا الشرح يُعاد تحريره الآن، أو لم يُكتب بعد.</p>`);
     const x = L[k], [c, m] = await Promise.all([HSH.rec(x.f, x.id), HSH.matn(x.b, x.n)]); if (!c) return view(`<p><a href="${url()}">← شرح السنة</a></p><p class="note">تعذّر تحميل الشرح. تحقق من الاتصال ثم أعد المحاولة.</p>`);
-    const S_ = c.s || {}, refs = [], P = L[k - 1], N = L[k + 1];
+    const S_ = c.v || c.s || {}, refs = [], P = L[k - 1], N = L[k + 1];
     // العزو أرقام؛ والمرجع المكرر في الفقرة الواحدة يُكتب عند آخر موضع له
     const tx = s => { s = String(s || "").trim(); const R = /\s*\[\[([^\]\s]+?:\d+)\]\]/g, seen = {}; let z; while ((z = R.exec(s))) seen[z[1]] = z.index;
       let out = "", at = 0; R.lastIndex = 0; while ((z = R.exec(s))) { out += HSH.sym(esc(s.slice(at, z.index))); at = z.index + z[0].length; if (seen[z[1]] === z.index) { let n = refs.indexOf(z[1]); if (n < 0) n = refs.push(z[1]) - 1; out += `<a class="srcn" href="#snr${n + 1}" data-snr="${n + 1}" aria-label="المرجع ${n + 1}">${toAr(n + 1)}</a>`; } } return HSH.org(out + HSH.sym(esc(s.slice(at)))); };

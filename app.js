@@ -908,7 +908,16 @@ const TK={list:null,busy:false,ch:new Map(),
  info(b){return this.list&&b&&this.list[b.id]},
  get(b,text){if(!this.list){this.init();return null}const inf=this.list[b.id];if(!inf||!b.pages||!(inf.ok||Cloud.staff()))return null;const i=b.pages.indexOf(text);if(i<0)return null;const k=Math.floor(i/50),key=b.id+"/"+k;
   if(!this.ch.has(key)){this.ch.set(key,null);fetch(this.raw(b.id+"/"+k+".json")).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{this.ch.set(key,j||{});refreshPage()});return null}
-  const c=this.ch.get(key),e=c&&c[String(i+1)];return e&&e.h===fnv(text)?e.t:null}};
+  const c=this.ch.get(key),e=c&&c[String(i+1)];return e&&e.h===fnv(text)?(e.d?this.dec(text,e.d):this.ok(e.t,text)):null},
+ // الحركات وحدها رمزًا لكل حرف (pack في tools/tashkeel.py)
+ C:(()=>{const h=["\u064B","\u064C","\u064D","\u064E","\u064F","\u0650","\u0652","\u0670"],o={0:"",s:"\u0651"};h.forEach((x,i)=>{o["abcdefgh"[i]]=x;o["ABCDEFGH"[i]]="\u0651"+x});return o})(),
+ dec(t,d){let k=0;return String(t).replace(/[\u064B-\u0652\u0670]/g,"").replace(/[\u0621-\u064A\u0671-\u06D3]/g,c=>c+(this.C[d[k++]]||""))},
+ // كلمة اجتمعت فيها حركتان على حرف (خلط قديم يُعاد تشكيله) تُعرض كما هي في الأصل
+ BAD:/[\u064B-\u0650\u0652][\u0651\u0670]?[\u064B-\u0650\u0652]|\u0651\u0651|\u0670\u0670/,
+ ok(t,src){if(!t||!this.BAD.test(t))return t;const a=t.split(/(\s+)/),b=src.split(/(\s+)/);return a.length===b.length?a.map((w,i)=>this.BAD.test(w)?b[i]:w).join(""):t},
+ // نصوص شرح السنة: خريطة {بصمة النص: حركاته}
+ sh:{},sharh(f){return this.sh[f]||(this.sh[f]=fetch(this.raw("_sharh/"+f+".json")).then(r=>r.ok?r.json():{}).catch(()=>({})))},
+ voc(o,m){return typeof o==="string"?(m[fnv(o)]?this.dec(o,m[fnv(o)]):o):Array.isArray(o)?o.map(x=>this.voc(x,m)):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,k==="jami"?v:this.voc(v,m)])):o}};
 // النص كما يراه القارئ (بالتشكيل المدقق أو بدون تشكيل) — للنسخ والتصدير
 // تشكيل الطبعة الأصلي (كثير من كتب التراث مشكول في أصله): يُعرف من كثافة الحركات في صفحات من الكتاب
 const ORIG_TASH=new Map();
