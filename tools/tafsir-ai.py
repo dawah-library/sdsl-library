@@ -86,6 +86,22 @@ CHECK = """راجع بأشد الاحتياط تفسيرًا قبل نشره. ك
 ٥) لا تعلق له بهذا المقطع، أو ناقص المعنى، أو ركيك، أو مكرر لبند قبله.
 أخرج JSON وحده: {{"bad": [{{"i": رقم البند المرفوض, "why": "السبب بإيجاز"}}], "n": عدد البنود التي راجعتها}}"""
 
+FIX = """فقرات من تفسير مقطع من القرآن ردّتها المراجعة، ومع كل فقرة سبب ردها. أعد كتابة كل فقرة من نصوص التفاسير المرسلة وحدها بما يزيل السبب.
+المقطع: سورة {sura}، الآيات {ab}:
+{ayat}
+
+التفسير كله للسياق (لا تعد كتابة غير المردود):
+{all}
+
+الفقرات المردودة:
+{bad}
+
+النصوص:
+{ex}
+
+ضوابط: العزو [[المرجع]] كما أُرسل إلى الصفحة التي فيها المعنى نفسه، ولا زيادة على كلام المفسرين، والآية بنصها بين ﴿ ﴾، والصفات بلا تأويل. وإن لم تجد في النصوص ما يغني عن الفقرة فاجعلها فارغة "".
+أخرج JSON وحده: {{"p": ["الفقرة الأولى بعد الإصلاح", "الثانية"]}} بعدد الفقرات المردودة وترتيبها."""
+
 ALLQ = {}
 def in_quran(t):
     if not ALLQ:
@@ -168,15 +184,15 @@ def shape(o):
     return {"maana": lst(o.get("maana")), "gharib": pr(o.get("gharib"), "w", "m"), "nuzul": tx(o.get("nuzul")), "aqwal": pr(o.get("aqwal"), "q", "a"), "munasaba": tx(o.get("munasaba")), "fawaid": {k: lst(fw.get(k)) for k in FK}}
 def auto(rec, ok):
     """الفحص الآلي: يحذف ما لا يثبت، ويرد المقطع كله إن اختل معناه الإجمالي."""
-    n = 0
+    fix = []
     for kind, t, rm in walk(rec):
         if kind.startswith("كلام"): continue
         why = bad_of(t, ok)
         if not why: continue
-        n += 1; print("  رُد آليًّا (%s): %s — %s" % (why, kind, t[:90]))
+        print("  رُد آليًّا (%s): %s — %s" % (why, kind, t[:90]))
         if rm: rm()
-        else: rec["s"]["maana"].remove(t); rec["_m"] = 1
-    return n, len(rec["s"]["maana"]) >= 1 and not rec.pop("_m", 0)
+        else: fix.append([t, why])
+    return fix  # فقرات المعنى المردودة تُصلح ولا تُحذف
 def picks(o, tk, u):
     _, s, a, b, _ = u; Y = norm(" ".join(L.Q[s][a - 1:b])); imm, msh = [], []
     for x in (o.get("f") if isinstance(o, dict) else None) or []:
@@ -225,6 +241,7 @@ def main():
     today = sum(r.get("at") == day for s in ORDER for r in get(s).values()); quota = 1 if only else max(0, int(os.environ.get("TAF_DAY", "2")) - today); done = 0
     TODO = [u for u in U if (pend.get(u[0]) or {}).get("rec") or 0 < (pend.get(u[0]) or {}).get("try", 0) < 4] + [u for u in U if u[0] not in pend and (only or not get(u[1]).get(u[0])) and not get(u[1]).get(u[0], {}).get("ed")]
     print("مقاطع تنتظر:", len(TODO), "• الجولة:", quota, flush=True)
+    AGAIN = {}
     for u in TODO:
         if done >= quota: break
         if time.time() > T.DEADLINE[0] or len(T.EXH) >= max(1, len(T.KEYS) // 2): print("ضاقت الحصة أو الوقت"); break
@@ -238,14 +255,25 @@ def main():
             if out is None: print("تعذر المحرك (حصة)"); break
             S = shape(out)
             if not S or not S["maana"]: print(i, "رد غير صالح"); P["try"] = P.get("try", 0) + 1; pend[i] = P; js(PF, pend); continue
-            rec = {"s": S, "imm": [], "msh": [], "a": a, "b": b, "t": re.sub(r"\[\[.*?\]\]|[﴿﴾.]", "", str(out.get("t") or t0)).strip()[:90] or t0}; n, good = auto(rec, set(ok))
-            if not good: print(i, "رُد معناه الإجمالي؛ يُعاد في جولة تالية"); P["try"] = P.get("try", 0) + 1; pend[i] = P; js(PF, pend); continue
-            P = pend[i] = {"rec": rec, "ok": ok}; js(PF, pend)
+            rec = {"s": S, "imm": [], "msh": [], "a": a, "b": b, "t": re.sub(r"\[\[.*?\]\]|[﴿﴾.]", "", str(out.get("t") or t0)).strip()[:90] or t0}; P = pend[i] = {"rec": rec, "ok": ok, "try": P.get("try", 0), "fix": auto(rec, set(ok))}; js(PF, pend)
         rec = P["rec"]
         if not P.get("pk") and tk:
             out = T.gemini(PICK.format(sura=SUR, ab=AB, ayat=AY, have="\n".join("- " + REF.sub("", t)[:260] for _, t, _ in walk(rec)), ex="\n\n".join("[[%s]] (%s)\n%s" % (r, v[0], v[2]) for r, v in tk.items())))
             if out is None: print("تعذر المحرك (حصة)؛ حُفظت المسودة"); break
             rec["imm"], rec["msh"] = picks(out, tk, u); P["pk"] = 1; js(PF, pend)
+        for _ in range(2):
+            if not P.get("fix"): break
+            [SC.pw(r) for r in P["ok"]]
+            out = T.gemini(FIX.format(sura=SUR, ab=AB, ayat=AY, all="\n".join(rec["s"]["maana"]), bad="\n".join("%d- %s\nالسبب: %s" % (k + 1, t, w) for k, (t, w) in enumerate(P["fix"])), ex="\n\n".join("[[%s]]\n%s" % (r, SC.page(r)[:5000]) for r in P["ok"])))
+            new = out.get("p") if isinstance(out, dict) else None
+            if not isinstance(new, list) or len(new) != len(P["fix"]): break
+            M = dict(zip((t for t, _ in P["fix"]), (re.sub(r"\s+", " ", SC.refs_ok(str(x or ""))).strip() for x in new)))
+            rec["s"]["maana"] = [x for x in (M.get(t, t) for t in rec["s"]["maana"]) if x]; P["fix"] = auto(rec, set(P["ok"])); js(PF, pend)
+        if P.get("fix"): print(i, "بقيت فقرات تحتاج إصلاحًا؛ حُفظت المسودة"); 
+        if P.get("fix") or not rec["s"]["maana"]:
+            P["try"] = P.get("try", 0) + 1
+            if P["try"] >= 3 or not rec["s"]["maana"]: pend[i] = {"try": P["try"]}
+            js(PF, pend); continue
         W = walk(rec); need = list(dict.fromkeys(r for _, t, _ in W for r in refs(t))); page = lambda r: tk[r][2] if r in tk and not r.startswith(("ibnkathir", "tabari")) else SC.page(r)
         out = T.gemini(CHECK.format(sura=SUR, ab=AB, ayat=AY, items="\n".join("【%d】 (%s) %s" % (k + 1, w[0], w[1]) for k, w in enumerate(W)), ex="\n\n".join("[[%s]]\n%s" % (r, page(r)[:5000]) for r in need)))
         if not isinstance(out, dict) or not isinstance(out.get("bad"), list) or out.get("n") != len(W): print(i, "تعذرت المراجعة؛ حُفظت المسودة"); 
@@ -255,8 +283,12 @@ def main():
                 if k + 1 not in bad: continue
                 print("  ردته المراجعة:", kind, "—", t[:80], "—", bad[k + 1][:90]); fail += rm is None
                 if rm: rm()
+            if fail:
+                P["fix"] = [[t, bad[k + 1]] for k, (kind, t, rm) in enumerate(W) if rm is None and k + 1 in bad]; P["try"] = P.get("try", 0) + 1; print(i, "تُصلح فقراته المردودة ثم تُراجع", flush=True)
+                if P["try"] >= 4: pend[i] = {"try": 4}
+                else: AGAIN[i] = AGAIN.get(i, 0) + 1; AGAIN[i] < 3 and TODO.insert(TODO.index(u) + 1, u)
+                js(PF, pend); continue
             pend.pop(i)
-            if fail: print(i, "رُد معناه الإجمالي؛ يُعاد"); js(PF, pend); continue
             rec["refs"] = list(dict.fromkeys(r for _, t, _ in walk(rec) for r in refs(t))); rec["at"] = day; get(s)[i] = rec; js(os.path.join(C, "%d.json" % s), get(s)); js(PF, pend); done += 1
             print("-", i, rec["t"], "• بنود %d، والإمامان %d، والمشايخ %d" % (len(walk(rec)), len(rec["imm"]), len(rec["msh"])), flush=True); continue
         if out is None: break
