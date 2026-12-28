@@ -11,6 +11,8 @@
  "setTitle": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية",
  "vol": 2,
  "source": "نسخة مصورة (PDF بصور JBIG2 ~٢٨٨ نقطة)، دار ابن الجوزي للنشر والتوزيع بالدمام، الطبعة الأولى ١٤٤١هـ، إعداد أحمد ناصر الطيار — لا طبقة نص",
- "ocr_state": "missing",
- "ocr_audit_at": "2026-12-27T22:49:28Z"
+ "ocr_state": "ocr_failed",
+ "ocr_audit_at": "2026-12-27T22:49:28Z",
+ "ocr_failed_reason": "VERIFY_FAIL checksum mismatch: prep/taqrib-fatawa-v02/txt/p0001.txt",
+ "ocr_failed_at": "2026-12-28T09:00:33Z"
 }
