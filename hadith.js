@@ -91,8 +91,8 @@ const HDS = (() => {
     try { const L = await Promise.all(d.dataset.riw.split(",").map(async r => { const i = r.indexOf(":"), b2 = r.slice(0, i), n2 = r.slice(i + 1); return [b2, n2, await window.HSH.matn(b2, n2)]; }));
       d.querySelector("div").className = ""; d.querySelector("div").innerHTML = L.filter(x => x[2]).map(([b2, n2, m]) => `<div class="shr1"><b>${riwLink(b2, n2)}</b><p>${m}</p></div>`).join("") || '<p class="mut">لا نصوص متاحة.</p>'; }
     catch (x) { delete d.dataset.ok; d.querySelector("div").innerHTML = '<p class="note">تعذّر تحميل الروايات. أغلق القائمة ثم افتحها لإعادة المحاولة.</p>'; } }, true);
-  const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
-  const shPart = (title, content) => content ? `<details class="hfold shpart" open><summary>${title}</summary><div>${content}</div></details>` : "";
+  const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["hadith", "فوائد حديثية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
+  const shPart = (title, content, fold) => content ? `<details class="hfold shpart"${fold ? "" : " open"}><summary>${title}</summary><div>${content}</div></details>` : "";
   async function sharhHtml(c) {
     const S_ = c.v || c.s || {}, li = a => (a || []).filter(Boolean).map(x => `<li>${sx(x)}</li>`).join("");
     const riw = (c.riw || []).map(([b2, n2]) => `<a class="chip" href="#/hadith/k/${b2}/${encodeURIComponent(n2)}">${esc(bname(b2))} (${toAr(n2)})</a>`).join("");
@@ -101,14 +101,14 @@ const HDS = (() => {
       const items = li((S_.fawaid || {})[k]); return items ? `<h5>${n}</h5><ul>${items}</ul>` : "";
     }).join("");
     return `<div class="shbox">${c.hold ? `<p class="note">للإدارة وحدها: هذا الشرح محجوب عن الزوار حتى يُعاد شرحه (${esc(c.hold)}).</p>` : ""}
-      ${shPart("فقه الترجمة وصلة الحديث ببابه", await trjHtml(c))}
       ${shPart("الحديث بمجموع رواياته وألفاظه", jamiHtml(c))}${await nskHtml(c)}
-      ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "")}
       ${shPart("الشرح الإجمالي", (ij ? `<p>${sx(ij)}</p>` : "") + (mub ? `<ul>${mub}</ul>` : ""))}
-      ${shPart("ما تزيده الروايات الأخرى", S_.riwayat ? `<p>${sx(S_.riwayat)}</p>` : "")}
+      ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "")}
       ${shPart("الفوائد المستنبطة", benefits)}
       ${shPart("من كلام شيخ الإسلام ابن تيمية وابن القيم", await mshHtml(c, null, "imm"))}
       ${shPart("فوائد وترجيحات مشايخ الدعوة", await mshHtml(c))}
+      ${shPart("فقه الترجمة وصلة الحديث ببابه", await trjHtml(c), 1)}
+      ${shPart("ما تزيده الروايات الأخرى", HSH.more(S_.riwayat) ? `<p>${sx(S_.riwayat)}</p>` : "", 1)}
       ${shPart("الروايات المشروحة معه", riw ? `<p class="mut shr">${riw}</p>` : "")}
       <p class="mut shn">شرح مجموع من الشروح المعتمدة في المكتبة بعزو كل نقطة إلى موضعها، أُعدّ آليًّا (${esc(c.at || "")}) واعتُمد مبدئيًّا، وتُستقبل ملاحظات التصحيح.</p></div>`;
   }
@@ -130,7 +130,7 @@ const HDS = (() => {
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
   window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? voc(c, f) : null; },
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
-    norm: t => norm(t), sym: h => sym(h), refLink: (r, a) => refLink(r, a), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx), trj: (c, tx) => trjHtml(c, tx), mfth: async () => { const i = "bukhari:k:madkhal", o = (await sget("tarajim/bukhari-madkhal.json"))[i]; return o && (o.f || []).length ? trjOne(Object.assign({ id: i, file: "bukhari-madkhal" }, o, { t: "" }), sx) : ""; }, trk: async n => { const e = ((await sget("tarajim/ix.json")).n[n] || []).find(x => /:k:/.test(x[0])), o = e && (await sget("tarajim/" + e[1] + ".json"))[e[0]]; return o && (o.f || []).length ? trjOne(Object.assign({ id: e[0], file: e[1] }, o), sx) : ""; },
+    norm: t => norm(t), sym: h => sym(h), refLink: (r, a) => refLink(r, a), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx), trj: (c, tx) => trjHtml(c, tx), more: t => /^\s*لم (?:تزد رواية|ترد في الروايات)/.test(t || "") ? "" : t || "", mfth: async () => { const i = "bukhari:k:madkhal", o = (await sget("tarajim/bukhari-madkhal.json"))[i]; return o && (o.f || []).length ? trjOne(Object.assign({ id: i, file: "bukhari-madkhal" }, o, { t: "" }), sx) : ""; }, trk: async n => { const e = ((await sget("tarajim/ix.json")).n[n] || []).find(x => /:k:/.test(x[0])), o = e && (await sget("tarajim/" + e[1] + ".json"))[e[0]]; return o && (o.f || []).length ? trjOne(Object.assign({ id: e[0], file: e[1] }, o), sx) : ""; },
     swipe: (el, p, n) => swipeNav(el, p, n), map: b => sget("map/" + b + ".json"), sx: b => sget("sx/" + b + ".json"), NINE, bname: b => bname(b), takhrij: c => takhrijHtml(c), adm: () => shAdm() };
   /* طباعة شرح السنة وتنزيله للإدارة وحدها، والزائر يقرأ ويتصفح (طلب المدير ٢٨ ديسمبر ٢٠٢٦، ق-٥٨)؛ والحجب في style.css تحت html:not(.shadm) */
   const shAdm = () => typeof isAdmin === "function" && isAdmin();

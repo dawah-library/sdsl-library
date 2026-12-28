@@ -6,7 +6,7 @@
 import glob, json, math, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, "data", "sharh", "c")
-FK = ("aqida", "fiqh", "adab", "ilm", "lugha", "balagha")
+FK = ("aqida", "fiqh", "adab", "ilm", "lugha", "balagha", "hadith")
 REF = re.compile(r"\[\[([^\]\s]+:\d+)\]\]")
 LOW, GOOD, GAIN = .3, .62, .3  # ما دون LOW عزوه مشكوك، ولا يُنقل إلا إلى صفحة بلغت GOOD وزادت على الأولى GAIN
 NR = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي"})
