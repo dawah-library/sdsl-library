@@ -4,7 +4,7 @@ const read = p => JSON.parse(fs.readFileSync(path.join(process.cwd(), p), "utf8"
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 module.exports = (req, res) => {
   const base = (process.env.SITE_URL || "https://dawahlibrary.org").replace(/\/$/, "") + "/";
-  res.setHeader("cache-control", "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400");
+  res.setHeader("cache-control", "public, max-age=0, s-maxage=21600, stale-while-revalidate=300");
   if (/robots=1/.test(req.url || "")) {
     res.setHeader("content-type", "text/plain; charset=utf-8");
     return res.status(200).end(`User-agent: *\nAllow: /$\nAllow: /book/*/1$\nDisallow: /book/*/\nDisallow: /api/\nDisallow: /au/\nDisallow: /admin\nDisallow: /account\nDisallow: /favs\n\nSitemap: ${base}sitemap.xml\n`);
