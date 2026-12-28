@@ -1,0 +1,40 @@
+name: تسجيل كتب prep مخفية (دون نشر)
+# يدوي. ينقل نص prep (R2) إلى شظية كتاب وإدخال فهرس hidden=true. لا يرفع الإخفاء. OCR المكتمل فقط.
+on:
+  workflow_dispatch:
+    inputs:
+      books: { description: "id1,id2", required: true }
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: prep-register
+  cancel-in-progress: false
+jobs:
+  reg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          PREG_BOOKS: ${{ github.event.inputs.books }}
+        run: python3 tools/prep-register.py
+      - run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/books data/catalog.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "تسجيل كتب prep مخفية (دون نشر): ${{ github.event.inputs.books }}"
+          # Re-merge the catalog before pushing: concurrent runs rewrite data/catalog.json,
+          # and -X theirs let our stale copy erase entries another run had just written.
+          for i in 1 2 3 4 5; do
+            cp data/catalog.json "$RUNNER_TEMP/ours-catalog.json" 2>/dev/null || true
+            git fetch -q origin main || { sleep 5; continue; }
+            if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 5; continue; fi
+            [ -s "$RUNNER_TEMP/ours-catalog.json" ] && cp "$RUNNER_TEMP/ours-catalog.json" data/catalog.json
+            python3 tools/catalog-reapply.py || true
+            git add data/catalog.json
+            git commit -q --amend --no-edit
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
