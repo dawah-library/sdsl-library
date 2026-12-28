@@ -3401,3 +3401,7 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .crtpv .crtin{border:1px solid #b08d3c;padding:14px 10px}.crtpv h1{color:#0b7a55;font-size:1.8rem;margin:.1em 0}.crtpv .crtk{color:#7a5b16;margin:0}.crtpv .crtn{font-size:1.5rem;font-weight:700;border-bottom:1px dotted #b08d3c;display:inline-block;padding:0 1em;min-width:6em;min-height:1.4em}
 .crtpv .crta{color:#0b7a55;font-size:1.1rem}.crtpv .crtd{color:#555;font-size:.9rem}
 :root[data-theme=dark] .thqunits li{background:#2f2a45}:root[data-theme=dark] .thqunits li.ok{background:#3a4f45}
+/* «قصتي أختار» (المرحلة د) */
+.thqpl{display:grid;gap:8px}.thqpc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;background:color-mix(in srgb,var(--h1) 8%,#fff);border:2px solid color-mix(in srgb,var(--h1) 20%,#fff)}
+.thqpc span{font-size:1.4rem}.thqpc small{color:var(--hs);font-weight:700}.thqpc.ok{border-color:var(--h1)}
+:root[data-theme=dark] .thqpc{background:#2f2a45;border-color:#5a5080}

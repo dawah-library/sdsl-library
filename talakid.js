@@ -4,7 +4,7 @@
    والزائر بلا ملف يبقى على S.tala كما كان، ويُنقل ما جمعه إلى أول ملف يُنشأ.
    merge(قاعدة، محلي، بعيد): دمج ثلاثي، والقاعدة آخر ما حُفظ في الحساب، فلا يمحو جهازٌ تقدم جهاز. الفحص: tools/test-talakid.js */
 const TKID = (() => {
-  const XF = ["stars", "act", "ml", "daily", "best", "qs"], HF = ["done", "log", "stage", "tw", "hf", "hd", "hq", "wk", "hs", "sh", "pc", "rv", "ut", "x"];
+  const XF = ["stars", "act", "ml", "daily", "best", "qs"], HF = ["done", "log", "stage", "tw", "hf", "hd", "hq", "wk", "hs", "sh", "pc", "rv", "ut", "qp", "x"];
   const T = () => (S.tala = S.tala || { stars: 0, done: {} }), K = () => (S.talaK = S.talaK || {});
   const kid = () => { const L = T().kids || []; return L.find(x => x.id === T().cur) || L[0] || null; };
   const copy = v => v == null ? v : JSON.parse(JSON.stringify(v)), full = v => v != null && (typeof v === "object" ? Object.keys(v).length > 0 : !!v);

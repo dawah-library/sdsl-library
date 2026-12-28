@@ -117,6 +117,7 @@ const TALA = (() => {
     if (sub === "khitta" && typeof TWK !== "undefined") return TWK.view(q, { head, view_: view1, star, kid });
     if (sub === "halaqa" && typeof THQ !== "undefined") return THQ.view(q, { head, view_: view1, star, kid });
     if (sub === "sahifa" && typeof THQ !== "undefined") return THQ.sahifa(q, { head, view_: view1, star, kid });
+    if (sub === "qissa" && typeof THQ !== "undefined") return THQ.qissa(q, { head, view_: view1, star, kid });
     if (sub === "ikhtibar" && typeof THQ !== "undefined") return THQ.ikhtibar(q, { head, view_: view1, star, kid });
     if (sub === "shahada" && typeof THQ !== "undefined") return THQ.shahada(q, { head, view_: view1, star, kid });
     if (sub === "rihla" && typeof THQ !== "undefined") return THQ.rihla(q, { head, view_: view1, star, kid });
