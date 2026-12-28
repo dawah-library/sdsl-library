@@ -5,7 +5,7 @@
   ١) بلا نموذج: مواضع الكلام على الترجمة من الشروح، ومواضع تكرار البخاري للحديث وتراجمه في كل موضع (ix.json: m).
   ٢) Gemini ينتقي ويصوغ، ومع كل نقطة نقل حرفي يُتحقق منه آليًّا. ٣) مراجعة مستقلة. وما تعذرت مراجعته يُحفظ للجولة التالية.
 المخرج: data/sharh/tarajim/<ملف>.json = {"bukhari:<أول حديث في الباب>" أو "bukhari:k:<أول حديث في الكتاب>": {t, k, h, f: [{k, n, t, r, q}], s, at, rev}}
-  k: murad (مراد الترجمة) • rel (دلالة الحديث n عليها) • tartib (الترتيب والمناسبة) • lat (لطائف الصنيع)
+  k: murad (مراد الترجمة) • rel (دلالة الحديث n عليها) • tartib (الترتيب والمناسبة) • lat (لطائف الصنيع) • hajar (نكات ابن حجر في الفتح)
   python3 tools/sharh-tarajim.py [--cands 294,1] [--index]   والمتغير TRJ_MAX أبواب الجولة (٤)، وTRJ_DAY سقف اليوم (٦).
 البخاري وحده الآن: تراجمه من وضعه وعليها مدار الباب. وتراجم صحيح مسلم ليست من وضعه، فلا يُنسب إليه فقهها."""
 import glob, importlib.util, json, os, re, sys, time
@@ -13,12 +13,12 @@ os.environ.setdefault("TJ_KEY_ROLE", "sharh")
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 _s = importlib.util.spec_from_file_location("sa", os.path.join(HERE, "sharh-ai.py")); SA = importlib.util.module_from_spec(_s); _s.loader.exec_module(SA)
 T, jl, js, words = SA.T, SA.jl, SA.js, SA.words
-OUT = os.path.join(SA.OUT, "tarajim"); PF = os.path.join(SA.OUT, "_pend-tarajim.json"); REV = 1
+OUT = os.path.join(SA.OUT, "tarajim"); PF = os.path.join(SA.OUT, "_pend-tarajim.json"); REV = 2  # ٢: نكات ابن حجر عنوانًا مستقلًّا (طلب المدير)
 norm = lambda t: " ".join(words(t))
 # المفردة في التراجم أولًا، ثم الشروح (وما لم يُستورد بعد يُتجاوز)
-BOOKS = ["mutawari", "umdatqari", "fathbari", "tawdihmulaqqin", "fathbarirajab", "sharhibnbattal", "alamhadith"]
+BOOKS = ["mutawari", "umdatqari", "fathbari", "tawdihmulaqqin", "fathbarirajab", "sharhibnbattal", "alamhadith", "abwabtarajim"]
 RX = re.compile(r"الترجمه|للترجمه|ترجم(?:ه|ته|تي|تين)? (?:عليه|له|به|البخاري|المصنف|المولف|الباب)|ترجمه الباب|(?:ال)?تراجم|مناسبه|المناسبه|وجه (?:ادخال|ايراد|دخول)|(?:مراد|غرض|قصد|اراد) (?:البخاري|المصنف|المولف)|(?:البخاري|المصنف|المولف) (?:اراد|قصد)|(?:دخول|ادخال|ايراد) (?:هذا |هذه )?(?:ال)?(?:حديث|باب)|بوب|تبويب|عقب(?:ه)? ب")
-KIND = {"murad", "rel", "tartib", "lat"}
+KIND = {"murad", "rel", "tartib", "lat", "hajar"}
 
 ASK = """أنت باحث في فقه تراجم صحيح البخاري. هذا {what} بأحاديثه، ومواضع من شروحه المعتمدة.
 
@@ -33,10 +33,12 @@ ASK = """أنت باحث في فقه تراجم صحيح البخاري. هذا 
 - "rel": وجه دلالة حديث بعينه من أحاديث الباب على الترجمة، ولا سيما إن خفي، ورقمه في "n". نقطة واحدة لكل حديث على الأكثر.
 - "tartib": مناسبة الباب لما قبله أو بعده، أو سبب ترتيب أحاديثه، أو تقديم الكتاب على الكتاب.
 - "lat": لطيفة في صنيع البخاري هنا: صيغة الترجمة (استفهام أو إطلاق أو اقتباس آية)، أو إشارته إلى رواية ليست على شرطه، أو سبب إعادته الحديث في موضع آخر.
+- "hajar": نكتة للحافظ ابن حجر نفسه في هذه الترجمة: توجيهه لها، أو ما استظهره من مراد البخاري («والذي يظهر لي»، «كأنه أشار»)، أو جوابه عن اعتراض، أو تعقبه على من قبله. ومرجعها من فتح الباري لابن حجر العسقلاني وحده، ولا تجعل منها ما نقله عن غيره وسكت عنه، ولا تكرر بها ما في الأنواع الأخرى. فإن كان له في الموضع كلام على الترجمة فاحرص على ذكره.
+وكتاب «الأبواب والتراجم» لمؤلف معاصر (الكاندهلوي) يُستأنس به في التراجم وحدها، وما أُخذ منه يُنسب إليه باسمه، ويُقدَّم عليه المتقدمون.
 لا تذكر: شرح ألفاظ الحديث، ولا فوائده العامة، ولا الكلام على الإسناد الذي لا صلة له بالترجمة. وما لا كلام للشراح فيه فاتركه؛ والقائمة الفارغة جواب صحيح.
 وصفات الله تعالى تُثبت على ما يليق به بلا تأويل ولا تشبيه، ولا يُنقل تأويل شارح على أنه مراد البخاري.
 لكل نقطة: "r" مرجعها كما أُرسل، و"q" نقل حرفي متصل من ذلك الموضع (٦–٤٠ كلمة) هو الذي بُنيت عليه.
-أخرج JSON وحده: {{"f": [{{"k": "murad", "n": "", "t": "", "r": "", "q": ""}}]}}   (سبع نقاط على الأكثر، والأهم أولًا)"""
+أخرج JSON وحده: {{"f": [{{"k": "murad", "n": "", "t": "", "r": "", "q": ""}}]}}   (ثماني نقاط على الأكثر، والأهم أولًا)"""
 
 CHECK = """راجع بأشد الاحتياط نقاطًا في فقه تراجم صحيح البخاري قبل نشرها. لكل نقطة: عنوان الباب، والنقطة، وموضعها من كلام الشارح.
 ارفض النقطة إن وُجد فيها شيء مما يأتي:
@@ -44,7 +46,8 @@ CHECK = """راجع بأشد الاحتياط نقاطًا في فقه تراج�
 ٢) كلام الشارح عن باب آخر أو حديث آخر غير المذكور.
 ٣) القول حكاه الشارح ثم رده، ولم يُبيَّن ذلك.
 ٤) ليست في الترجمة ولا في الترتيب، بل فائدة عامة أو شرح لفظ.
-٥) غير تامة المعنى أو ركيكة، أو فيها تأويل لصفات الله تعالى.
+٥) نُسبت إلى ابن حجر وهو إنما نقلها عن غيره، أو تعقبها.
+٦) غير تامة المعنى أو ركيكة، أو فيها تأويل لصفات الله تعالى.
 {items}
 أخرج JSON وحده: {{"bad": [{{"i": رقم النقطة المرفوضة, "why": "السبب بإيجاز"}}], "n": عدد النقاط التي راجعتها}}"""
 
@@ -77,6 +80,7 @@ def places(U, links):
     out = {u["id"]: [] for u in U}; TS, OWN = {}, {}; U = [u for u in U if u["t"]]
     for u in U:
         w = words(re.sub(r"^(?:كتاب|باب)[\s:]*", "", u["t"])); TS[u["id"]] = SA.shingles(w[:14], 3) if len(w) > 3 else {"باب " + " ".join(w)}; OWN[u["id"]] = "باب " + " ".join(w[:4])
+    AB = babs(SA.load_book("bukhari")["items"])[0]; FB = {u["id"]: hajar(u, AB) for u in U}
     for bi, bid in enumerate(BOOKS):
         P = pages(bid); at = {r: i for i, (r, _) in enumerate(P)}
         for u in U:
@@ -93,8 +97,25 @@ def places(U, links):
                 if not own and hit < (.3 if i in near else .7): continue
                 m = len(RX.findall(t))
                 if m or bid == "mutawari" or head or own and i in near: cand.append((hit * 6 + own * 4 + head * 2 + min(m, 5) + near.get(i, 0) * 2, i))
-            for sc, i in sorted(cand, reverse=True)[:3]: out[u["id"]].append((sc - bi * .3, P[i][0]))
-    return {k: [r for _, r in sorted(v, reverse=True)[:9]] for k, v in out.items()}
+            for sc, i in sorted(cand, reverse=True)[:2]: out[u["id"]].append((sc - bi * .3, P[i][0]))
+    return {k: FB.get(k, []) + [r for r in (r for _, r in sorted(v, reverse=True)) if r not in FB.get(k, [])][:8] for k, v in out.items()}
+
+
+def hajar(u, B):
+    """موضع الباب من فتح الباري: برأسه «قوله باب كذا»، وإلا فبين رأسي ما قبله وما بعده؛ فابن حجر يختصر العنوان («قوله باب هو منون») ويمشي على ترتيب الأبواب."""
+    P = pages("fathbari"); i = next((j for j, b in enumerate(B) if b["id"] == u["id"]), None)
+    if i is None: return []
+    def at(b, n=4):
+        w = words(re.sub(r"^باب[\s:]*", "", b["t"]))[:n]
+        if len(w) < 2: return []
+        h = "قوله باب " + " ".join(w); return [j for j, (_, t) in enumerate(P) if h in t]
+    own = at(B[i]) or at(B[i], 3)
+    if len(own) == 1: return [P[own[0]][0]]
+    one = lambda js_: next((x[0] for x in (at(B[j]) for j in js_ if 0 <= j < len(B)) if len(x) == 1), None)
+    a, z = one(range(i - 1, i - 7, -1)), one(range(i + 1, i + 7))
+    if a is None or z is None or not 0 <= z - a <= 12: return []
+    w = words(re.sub(r"^باب[\s:]*", "", B[i]["t"])); L = [j for j in range(a, z + 1) if j in own] or sorted((j for j in range(a, z + 1) if "قوله باب" in P[j][1]), key=lambda j: -sum(" %s " % g in P[j][1] for g in set(w[:8])))
+    return [P[j][0] for j in L[:2]]
 
 
 def kitab_places(k, bab_refs):
@@ -117,6 +138,7 @@ def valid(x, ex, hs):
     t, q = clean(x.get("t")), norm(str(x.get("q") or ""))
     if x["r"] not in ex: return "مرجع غير مرسل"
     if not 40 <= len(t) <= 620: return "طول غير مناسب"
+    if x["k"] == "hajar" and not x["r"].startswith("fathbari-"): return "ليست من فتح الباري لابن حجر"
     if len(q.split()) < 5 or q not in norm(ex[x["r"]]): return "النقل غير موجود بحروفه"
     if x["k"] == "rel" and x["n"] not in hs: return "حديث ليس من الباب"
     if re.search(r"\[\[|النصوص المرسلة|المواضع المرسلة|الشارح", t): return "صياغة غير صالحة"
@@ -186,6 +208,7 @@ def main():
                 if n in bad: print("  رُدت:", u["id"], x["t"][:80], "—", bad[n][:90]); continue
                 keep.append({"k": x["k"], "n": x["n"] if x["k"] == "rel" else "", "t": clean(x["t"]) + ".", "r": x["r"], "q": str(x["q"]).strip(" «»\"")})
             fp = os.path.join(OUT, "bukhari-%d.json" % (int(u["h"][0]) // 100)); o = jl(fp, {})
+            if len(keep) < len((o.get(u["id"]) or {}).get("f") or []) / 2: keep = o[u["id"]]["f"]  # جولة ضعيفة لا تمحو ما قبلها
             o[u["id"]] = {"t": u["t"], "k": u["k"], "h": u["h"], "f": keep, "s": sorted(ex), "bk": bk, "at": time.strftime("%Y-%m-%d"), "rev": REV}; js(fp, o); tot += 1
             print("-", u["id"], u["t"][:60], "•", len(keep), "نقاط", flush=True)
         pend = []; js(PF, pend); return True
@@ -204,7 +227,7 @@ def main():
         if out is None: print("تعذر المحرك (حصة)"); break
         if not isinstance(out, dict) or not isinstance(out.get("f"), list): continue
         L, sn = [], []
-        for x in out["f"][:7]:
+        for x in out["f"][:8]:
             why = valid(x, ex, u["h"])
             if why: print("  رُدت آليًّا:", u["id"], why, "—", str((x or {}).get("t"))[:80] if isinstance(x, dict) else "")
             elif not SA.dup(x["t"], sn): sn.append(SA.sig(x["t"])); L.append(x)
