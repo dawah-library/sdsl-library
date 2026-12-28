@@ -1,0 +1,49 @@
+name: "tmp madar sample"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error
+          SITE="https://dawahlibrary.org"
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def page(bid,p):
+              for t in range(3):
+                  try:
+                      r=urllib.request.Request("%s/api/r2put?prept=%s:%d"%(SITE,bid,p), headers={"authorization":"Bearer "+oidc(), **UA})
+                      u=json.loads(urllib.request.urlopen(r,timeout=60).read())["url"]
+                      with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=90) as resp:
+                          return resp.read().decode("utf-8","replace")
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return None
+                      time.sleep(2)
+                  except Exception:
+                      time.sleep(2)
+              return None
+          for v in (1,7,14):
+              bid="madar-v%02d"%v
+              q=json.load(open("prep-queue/%s.json"%bid,encoding="utf-8"))
+              n=int(q.get("n") or 0)
+              for p in (1, max(1,n//2), n):
+                  t=page(bid,p)
+                  if t is None:
+                      print("MISS",bid,p,flush=True); continue
+                  s=" ".join(t.split())
+                  print("SAMPLE",bid,"p%d"%p,"len",len(t),"|",s[:220],flush=True)
+          print("DONE",flush=True)
+          PYEOF
