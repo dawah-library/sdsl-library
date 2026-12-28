@@ -1,0 +1,62 @@
+name: فحص عرض حيّ بعد النشر (وإعادة حجب عند الفشل)
+on:
+  workflow_dispatch:
+    inputs:
+      stem_id: { description: 'معرّف الكتاب (data/books/<stem_id>.json)', required: true, type: string }
+      samples: { description: 'أرقام الصفحات (٣+)', required: true, type: string }
+permissions: { contents: write }
+jobs:
+  verify:
+    if: >-
+      github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main' &&
+      github.actor_id == github.repository_owner_id && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: اقرأ الصفحات الحيّة وقارنها بالإيصال
+        env:
+          STEM_ID: ${{ inputs.stem_id }}
+          SAMPLES: ${{ inputs.samples }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, sys, time, urllib.request
+          E = os.environ
+          stem = E['STEM_ID']
+          samples = sorted({int(x) for x in E['SAMPLES'].replace(',', ' ').split()})
+          appr = pathlib.Path('tools/ocr-book-approvals.json')
+          m = json.loads(appr.read_text('utf-8')) if appr.is_file() else {}
+          rec = m.get(stem)
+          if not rec:
+              raise SystemExit('::error::لا إيصال اعتماد لهذا الكتاب: ' + stem)
+          body = json.loads((pathlib.Path('tools/ocr-book-receipts') / (rec + '.json')).read_text('utf-8'))
+          want = {int(k): v for k, v in body['sample_render_check']['text_sha256'].items()}
+          UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
+          url = 'https://dawahlibrary.org/data/books/%s.json?t=%d' % (stem, time.time())
+          live = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read())
+          pages = live.get('pages') or []
+          bad = []
+          for i in samples:
+              got = pages[i] if i < len(pages) else ''
+              if not isinstance(got, str) or not got.strip():
+                  bad.append((i, 'empty'))
+              elif i in want and hashlib.sha256(got.encode()).hexdigest() != want[i]:
+                  bad.append((i, 'differs'))
+          print('LIVE samples checked', samples, 'failures', bad)
+          if bad:
+              print('::error::فحص العرض الحيّ فشل: %s — يُعاد حجب الكتاب' % bad)
+              m.pop(stem, None)
+              appr.write_text(json.dumps(m, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+              sys.exit(4)
+          print('LIVE_RENDER_OK')
+          PY
+      - name: ادفع إعادة الحجب إن فشل الفحص
+        if: ${{ failure() }}
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add tools/ocr-book-approvals.json
+          git commit -qm "إعادة حجب: فشل فحص العرض الحيّ" || { echo NOCHANGE; exit 0; }
+          for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1; git push -q origin HEAD:main && break; sleep 4; done
