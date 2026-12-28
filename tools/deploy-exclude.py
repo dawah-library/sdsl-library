@@ -45,7 +45,7 @@ if drafts.exists() or drafts.is_symlink():
         sys.exit('::error::data/draft remains in the publish tree')
 # حزمة النشر تجاوزت حد Cloudflare Pages (٢٠ ألف ملف، ٢٧ ديسمبر): مجلدات التجهيز الداخلية
 # (إعدادات الطابور ومصورات scan-inbox الخام) لا يقرؤها الزائر من النشر، فتُخرج من الحزمة مؤقتًا.
-for d in ('prep-queue', 'scan-inbox', 'books-intake', 'data/idx-ner'):  # books-intake: حزم تسليم مُبين (ليست من خدمة الموقع)؛ data/idx-ner: فهرس الأعلام المساعد (١٥٣٦ ملفًا) — يُعاد متى انتقل إلى R2
+for d in ('prep-queue', 'scan-inbox', 'books-intake'):  # books-intake: حزم تسليم مُبين (ليست من خدمة الموقع)؛ سابقًا data/idx-ner: فهرس الأعلام المساعد (١٥٣٦ ملفًا) — يُعاد متى انتقل إلى R2
     dp = Path(d)
     if dp.is_dir():
         files = sorted(str(f) for f in dp.rglob('*') if f.is_file())
@@ -53,6 +53,18 @@ for d in ('prep-queue', 'scan-inbox', 'books-intake', 'data/idx-ner'):  # books-
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(d, dst)
         moved.extend(files)
+# ملفات عمل عامة لا يقرؤها الزائر من الاستضافة (٢٨ ديسمبر، لحد ٢٠ ألف ملف): مدخلات أدوات (idx-ner، fmt، quran-check)،
+# وما تقرؤه الواجهة من المستودع مباشرة (alam في alam.js، proof في proof.js). ليست سرية، فلا تدخل فحص الحجب ملفًا ملفًا
+# (كان يطيل كل نشر دقائق). قبل إضافة مجلد هنا: تأكد أن الواجهة وapi لا يطلبانه من الموقع.
+OPS = ('data/idx-ner', 'data/fmt', 'data/quran-check', 'data/alam', 'data/proof')
+light = 0
+for d in OPS:
+    if Path(d).is_dir():
+        light += sum(1 for f in Path(d).rglob('*') if f.is_file())
+        (ASIDE / d).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(d, ASIDE / d)
+        if Path(d).exists(): sys.exit(f'::error::{d} remains in the publish tree')
+print(f'::notice::أُخرج من النشر {light} ملف عمل لا يقرؤه الزائر من الاستضافة')
 # إثبات ما قبل الرفع: كل مسار حُسب للاستبعاد يجب أن يغيب فعلًا عن شجرة النشر، وإلا أُوقف النشر
 leftover = [p for p in moved if Path(p).exists()]
 if leftover:
