@@ -1,5 +1,6 @@
 // فحص «حلقتي» في الطلائع (المرحلة أ): node tools/test-talahalaqa.js
 global.toAr = x => String(x);
+global.TLH = { SERIES: { asas: "الأساس", bunyan: "البنيان", bidaya: "البداية" } }; global.esc = x => String(x);
 const H = require("../talahalaqa.js"), A = require("assert"); let n = 0; const t = (m, f) => { f(); n++; console.log("✓ " + m); };
 const ids = ["open", "wird", "lesson", "qs", "situ", "game", "task"];
 t("يوم جديد يبدأ جلسة جديدة، وما مضى يبقى في السجل", () => { const s = {}; let r = H.recOf(s, "t2", "2026-12-27"); r.ok = { open: 1, wird: 1, lesson: 1 }; r.f = 1;
@@ -16,4 +17,10 @@ t("نسبة الصحيفة: الصلوات نصفها وسائر البنود ن
 t("بنود الرواد والناشئة أوسع", () => { A.equal(H.SHI("t1").length, 5); A.equal(H.SHI("t4").length, 7); });
 t("الصحيفة تحفظ ٦٠ يومًا فقط", () => { const s = { sh: {} }; for (let i = 0; i < 70; i++) s.sh["2026-0" + (1 + (i / 28 | 0)) + "-" + String(1 + i % 28).padStart(2, "0")] = { p: [] }; H.shOf(s, "2026-12-28"); A.ok(Object.keys(s.sh).length <= 61); });
 t("الصحيفة بلا نجوم", () => A.equal(H.STAR.sahifa, 0));
+t("المراجعة: ١ ثم ٣ ثم ٧ أيام ثم تخرج متقنة", () => { const s = {}; H.rvAdd(s, "b:1", "2026-12-28"); A.deepEqual(s.rv["b:1"], [0, "2026-12-29"]);
+  H.rvDone(s, "b:1", true, "2026-12-29"); A.deepEqual(s.rv["b:1"], [1, "2027-01-01"]); H.rvDone(s, "b:1", true, "2027-01-01"); A.deepEqual(s.rv["b:1"], [2, "2027-01-08"]);
+  H.rvDone(s, "b:1", true, "2027-01-08"); A.equal(s.rv["b:1"], undefined); });
+t("خطأ المراجعة يعيدها إلى الغد بلا تقدم", () => { const s = { rv: { "b:1": [1, "2027-01-01"] } }; H.rvDone(s, "b:1", false, "2027-01-01"); A.deepEqual(s.rv["b:1"], [1, "2027-01-02"]); });
+t("الوحدات بالسلسلة والمستوى", () => { const U = H.groupUnits([{ s: "asas", v: 1, b: "a", p: 1 }, { s: "asas", v: 1, b: "a", p: 3 }, { s: "asas", v: 2, b: "c", p: 1 }]); A.equal(U.length, 2); A.equal(U[0].L.length, 2); });
+t("النجاح ٧٠٪", () => A.equal(H.PASS, 0.7));
 console.log("نجح " + n);

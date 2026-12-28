@@ -18,7 +18,7 @@ const THQ = (() => {
   function recOf(s, k, d) {
     let r = s.hs;
     if (!r || r.d !== d) { const h = (r && r.h) || {}; if (r && r.d) h[r.d] = [Object.keys(r.ok || {}).length, r.f ? 1 : 0]; Object.keys(h).sort().slice(0, -90).forEach(x => delete h[x]); r = s.hs = { d, k, i: -1, ok: {}, q: {}, n: 0, h }; }
-    if (k && r.k !== k) { r.k = k; r.i = -1; r.ok = {}; r.q = {}; r.p = undefined; }
+    if (k && r.k !== k) { r.k = k; r.i = -1; r.ok = {}; r.q = {}; r.p = undefined; delete r.rvl; r.rq = {}; }
     return r;
   }
   // الخطوة التالية التي لم تُنجز بعد الخطوة i؛ وإن أُنجز كل شيء فالختام (طول القائمة)
@@ -33,7 +33,24 @@ const THQ = (() => {
     return n;
   }
   // نجوم الجلسة: لكل خطوة نجومها مرة واحدة، والورد بلا نجوم
-  const STAR = { open: 1, wird: 0, lesson: 2, qs: 0, situ: 1, sahifa: 0, game: 1, task: 1 };
+  const STAR = { open: 1, wird: 0, lesson: 2, qs: 0, rev: 1, situ: 1, sahifa: 0, game: 1, task: 1 };
+
+  /* ---------- المراجعة المتباعدة (المرحلة ج) ----------
+     كل درس يُتم في الحلقة يدخل rv = {lid: [المرحلة, تاريخ الاستحقاق]}: يُراجَع بعد ١ ثم ٣ ثم ٧ أيام.
+     الإجابة كلها صحيحة تنقله إلى الفترة التالية (وبعد الثالثة يُعد متقنًا ويخرج)، والخطأ يعيده إلى الغد. */
+  const GAP = [1, 3, 7];
+  const idOfL = x => x.id || x.b + ":" + x.p;
+  const qOK = z => z.k === "tf" || (z.o || []).length >= 2;
+  const lessonsOf = async k => k === "t4" ? await TLH.t4Lessons() : ((await TLH.data()).lessons || {})[k] || [];
+  function rvAdd(s, lid, d) { const R = s.rv = s.rv || {}; if (!R[lid]) R[lid] = [0, dayAdd(d, GAP[0])]; }
+  function rvDone(s, lid, allOk, d) { const R = s.rv = s.rv || {}, x = R[lid]; if (!x) return;
+    if (!allOk) { R[lid] = [x[0], dayAdd(d, 1)]; return; } const n = x[0] + 1; if (n >= GAP.length) delete R[lid]; else R[lid] = [n, dayAdd(d, GAP[n])]; }
+  const revQs = (D, k, x, d) => (x ? TLH.lessonQs(D, k, x).filter(qOK) : []).sort((a, b) => hash(d + a.q) - hash(d + b.q)).slice(0, 2);
+  // أقدم درس حلّ موعده (عدا درس اليوم)؛ وما لا أسئلة له يخرج من الطابور
+  function rvPick(s, L, D, k, d, skip) { const R = s.rv || {};
+    for (const [lid, v] of Object.entries(R).sort((a, b) => a[1][1] < b[1][1] ? -1 : 1)) { if (v[1] > d || lid === skip) continue;
+      const x = L.find(y => idOfL(y) === lid), qs = revQs(D, k, x, d); if (qs.length < 2) { delete R[lid]; continue; } return lid; }
+    return ""; }
 
   /* ---------- «صحيفتي»: محاسبة يومية لطيفة (المرحلة ب) ----------
      بلا نجوم ولا ترتيب: بين الطفل وربه، ويراها والداه ليعيناه. sh = {تاريخ: {p: [الفجر…العشاء], am, pm, q, birr, sidq, lisan, sam}}، آخر ٦٠ يومًا */
@@ -55,11 +72,15 @@ const THQ = (() => {
     if (qs.length < 2 && x && x.b) qs = qs.concat(((D.pool || {})[k] || []).filter(z => z.b === x.b && Math.abs(z.p - x.p) < 12 && !qs.includes(z) && !/-{5}|…{2}/.test(z.q)).sort((a, b) => hash(TQY.wk() + a.q) - hash(TQY.wk() + b.q)));
     qs = qs.filter(z => z.k === "tf" || (z.o || []).length >= 2).slice(0, 3);
     const sit = typeof TQY.situ === "function" ? TQY.situ(k, g, v, TQY.wk() * 7 + wd) : null, gm = TWK.game(k, x);
+    // مراجعة اليوم تُثبَّت في سجل اليوم (rvl) فلا تتبدل الخطوات أثناء الجلسة
+    const s = TLH.st(), d = today(), r = recOf(s, k, d), L = await lessonsOf(k); if (r.rvl == null) r.rvl = rvPick(s, L, D, k, d, id);
+    const rx = r.rvl ? L.find(y => idOfL(y) === r.rvl) : null, rqs = revQs(D, k, rx, d);
     const S0 = [
       { id: "open", ic: "📖", t: "نفتتح", sub: "أتعلّم", min: 2, v, h },
       { id: "wird", ic: "🌙", t: "وردي من القرآن", sub: "أتعبّد", min: k === "t1" ? 3 : 5 },
       x ? { id: "lesson", ic: "📘", t: "درسي", sub: "أتعلّم", min: k === "t1" ? 5 : 8, x, lid: id } : null,
       x ? { id: "qs", ic: "❓", t: qs.length ? "هل فهمتُ؟" : "أشرح ما فهمت", sub: "أتفاعل", min: 3, qs } : null,
+      rx && rqs.length ? { id: "rev", ic: "🔁", t: "أراجع: " + rx.l, sub: "أتذكّر", min: 2, qs: rqs, rl: r.rvl, x: rx } : null,
       sit ? { id: "situ", ic: "🎒", t: "موقف وقرار", sub: "أتخلّق", min: 2, sit } : null,
       { id: "sahifa", ic: "📒", t: "صحيفتي", sub: "أحاسب نفسي", min: 2 },
       { id: "game", ic: "🎮", t: "ألعب: " + gm.n, sub: "أتفاعل", min: 4, gm },
@@ -77,10 +98,10 @@ const THQ = (() => {
   const btn = (a, t, cls, extra) => `<button class="btn ${cls || "p"}" data-thq="${a}"${extra || ""}>${t}</button>`;
   const go = (h, t, s) => `<a class="btn${s ? " s" : ""}" href="${h}">${t}</a>`;
 
-  function qHtml(st, r, j) {
-    const z = st.qs[j], a = r.q[j], opts = z.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : z.o.map((o, i) => [String(i), o]).sort((x, y) => hash(z.q + x[1]) - hash(z.q + y[1]));
+  function qHtml(st, r, j, A, act) {
+    A = A || r.q; const z = st.qs[j], a = A[j], opts = z.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : z.o.map((o, i) => [String(i), o]).sort((x, y) => hash(z.q + x[1]) - hash(z.q + y[1]));
     const right = z.k === "tf" ? String(!!z.a) : String(z.a);
-    return `<div class="thqq"><p class="thqqn">السؤال ${ar(j + 1)} من ${ar(st.qs.length)}</p><p class="thqqt">${esc(z.q)}</p><div class="thqopts">${opts.map(([v, t]) => `<button class="thqo${a != null ? (v === right ? " ok" : v === a ? " no" : "") : ""}" data-thq="ans" data-j="${j}" data-v="${esc(v)}"${a != null ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>
+    return `<div class="thqq"><p class="thqqn">السؤال ${ar(j + 1)} من ${ar(st.qs.length)}</p><p class="thqqt">${esc(z.q)}</p><div class="thqopts">${opts.map(([v, t]) => `<button class="thqo${a != null ? (v === right ? " ok" : v === a ? " no" : "") : ""}" data-thq="${act || "ans"}" data-j="${j}" data-v="${esc(v)}"${a != null ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>
       ${a != null ? `<p class="${a === right ? "okm" : "nom"}" role="status">${a === right ? "أحسنت! ⭐" : "ليست هذه؛ والصواب ما ظُلِّل بالأخضر."}</p>${z.w ? `<p class="mut">${esc(String(z.w).replace(/^\s*(?:أحسنت[مِيَ]*|ممتاز|رائع|أصبت|صحيح)[^.!،:]{0,30}[.!،:]\s*/, ""))}</p>` : ""}` : ""}</div>`;
   }
 
@@ -108,6 +129,8 @@ const THQ = (() => {
     if (st.id === "situ") { const x = st.sit, o = r.p != null ? x.o[r.p] : null;
       return `<p class="thqlead">${esc(T(x.t, g))}</p><p class="mut">${T("ماذا {تفعل|تفعلين}؟", g)}</p><div class="thqopts">${x.o.map((a, i) => `<button class="thqo${o ? (i === r.p ? (a.w <= 0 ? " ok" : " no") : "") : ""}" data-thq="pick" data-i="${i}"${o ? " disabled" : ""}>${esc(T(a.t, g))}</button>`).join("")}</div>
         ${o ? `<p class="${o.w <= 0 ? "okm" : "nom"}" role="status">${esc(T(o.r, g))}</p>${o.w > 0 && x.fix ? `<p>${T("والأحسن:", g)} <b>${esc(T(x.fix, g))}</b></p>` : ""}<div class="row">${done ? nx : btn("ok", "التالي ←")}</div>` : ""}`; }
+    if (st.id === "rev") { const A = r.rq = r.rq || {}, all = st.qs.every((_, j) => A[j] != null), j = all ? st.qs.length - 1 : st.qs.findIndex((_, j) => A[j] == null);
+      return `<p class="mut">${T("{درست|درستِ} هذا الدرس من قبل؛ والمراجعة بعد يوم ثم ثلاثة ثم أسبوع تثبّت العلم.", g)} ${go(lesH(st.x), "📘 الدرس", 1)}</p>` + st.qs.map((_, i) => i <= j ? qHtml(st, r, i, A, "rans") : "").join("") + (all ? `<div class="row">${done ? nx : btn("ok", "التالي ←")}</div>` : ""); }
     if (st.id === "sahifa") return shHtml(k, g, today(), 1) + `<div class="row">${done ? nx : btn("ok", T("✓ {حفظت|حفظتُ} صحيفتي", g))}</div>`;
     if (st.id === "game") return `<p>${T("لعبة قصيرة من باب درسك. {العب|العبي} جولة واحدة، ثم {عد|عودي} إلى هنا.", g)}</p><div class="row">${go(st.gm.h, "🎮 " + esc(st.gm.n), done)}${done ? nx : btn("ok", T("✓ {لعبت|لعبتُ}", g))}${done ? "" : btn("skip", "ليس اليوم", "s")}</div>`;
     if (st.id === "task") { const v = st.v, td = TWK.taskDone();
@@ -190,21 +213,99 @@ const THQ = (() => {
     const OFF = [0, 1, 2, 1], doneAll = L.filter(x => TLH.isDone(x, dn)).length;
     const unitH = (g, ui) => { const d = g.L.filter(x => TLH.isDone(x, dn)).length, full = d === g.L.length, has = cur && g.L.includes(cur);
       return `<details class="thru${full ? " full" : ""}${has ? " now" : ""}"${has || (!cur && ui === U.length - 1) ? " open" : ""}><summary><span class="thub" aria-hidden="true">${full ? "🏅" : has ? "📍" : "🔒"}</span><b>${g.n}</b><small>${ar(d)} من ${ar(g.L.length)}</small><i class="thubar"><i style="width:${Math.round(100 * d / g.L.length)}%"></i></i></summary>
+        ${(() => { const us = unitState(s, D, k, g); return us.full && us.test !== "none" ? `<p class="thut">${us.test === "ok" ? `🏅 اجتزت اختبار الوحدة (${ar(us.best)}٪)` : `<a class="btn s" href="#/talaea/ikhtibar?k=${k}&u=${encodeURIComponent(g.u)}">📝 اختبار الوحدة</a>`}</p>` : ""; })()}
         <ol class="thpath">${g.L.map((x, j) => { const ok = TLH.isDone(x, dn), now = x === cur; return `<li class="o${OFF[j % 4]}${ok ? " ok" : now ? " now" : ""}"><a href="${now ? `#/talaea/halaqa?k=${k}` : lesH(x)}"><i aria-hidden="true">${ok ? "✓" : now ? "▶" : ar(j + 1)}</i><span>${esc(x.l)}</span></a></li>`; }).join("")}</ol></details>`; };
     ctx.view_(ctx.head("رحلتي", true) + `<section class="tlh thq ${COL[k]}"><div class="thqtop"><div><small>${esc(S0[1])}</small><h2 class="talat">رحلتي في المنهج</h2></div>${ring(doneAll, L.length || 1)}</div>
       <p>${L.length ? `${T("قطعت {n} من {m} درسًا.", "b").replace("{n}", ar(doneAll)).replace("{m}", ar(L.length))} ${cur ? "محطتك القادمة: <b>" + esc(cur.l) + "</b>." : "أتممت منهج مرحلتك، بارك الله فيك! 🎉"}` : "تُضاف دروس مرحلتك قريبًا بإذن الله."}</p>
-      <div class="row">${cur ? go(`#/talaea/halaqa?k=${k}`, "▶ حلقة اليوم") : ""}${go(`#/talaea/manhaj?k=${k}`, "📘 المنهج كاملًا", 1)}</div>
+      <div class="row">${cur ? go(`#/talaea/halaqa?k=${k}`, "▶ حلقة اليوم") : ""}${go(`#/talaea/manhaj?k=${k}`, "📘 المنهج كاملًا", 1)}${go(`#/talaea/shahada?k=${k}`, "🎓 شهادتي", 1)}</div>
       ${U.map(unitH).join("")}</section></div>`);
+  }
+
+  /* ---------- اختبار الوحدة والشهادة (المرحلة ج) ----------
+     الاختبار بعد إتمام دروس الوحدة: حتى ١٢ سؤالًا من أسئلة دروسها المعتمدة، والنجاح ٧٠٪، ولا تصحيح أثناءه بل في آخره
+     مع الدروس التي تحتاج مراجعة. ut = {الوحدة: {b أفضل نسبة، ok، n المحاولات، at}}. الوحدة التي لا تكفي أسئلتها (أقل من ٥)
+     تُحسب بإتمام دروسها. والشهادة لمن أتم دروس مرحلته واجتاز اختبارات وحداتها. */
+  const PASS = 0.7, UMIN = 5, UMAX = 12;
+  const unitKey = x => x.s ? x.s + ":" + x.v : x.from || "دروس";
+  const unitName = x => x.s ? `«${TLH.SERIES[x.s]}» ${x.s === "asas" ? "المستوى" : "الجزء"} ${ar(x.v)}` : esc(x.from || "دروس");
+  const groupUnits = L => { const U = []; L.forEach(x => { const u = unitKey(x); let g = U.find(y => y.u === u); if (!g) U.push(g = { u, n: unitName(x), L: [] }); g.L.push(x); }); return U; };
+  const unitQs = (D, k, g) => g.L.flatMap(x => TLH.lessonQs(D, k, x).filter(qOK).map(z => Object.assign({ lid: idOfL(x) }, z)));
+  const rightOf = z => z.k === "tf" ? String(!!z.a) : String(z.a);
+  const pct = (a, m) => m ? Math.round(100 * a / m) : 0;
+  // حالة الوحدة: lessons تمت؟ test: "none" لا أسئلة كافية، "ok" اجتازه، "todo" لم يجتزه
+  function unitState(s, D, k, g) { const dn = s.done[k] || [], full = g.L.every(x => TLH.isDone(x, dn)), t = (s.ut || {})[g.u], nq = unitQs(D, k, g).length;
+    return { full, test: nq < UMIN ? "none" : t && t.ok ? "ok" : "todo", best: t ? t.b : null, nq }; }
+  let UT = null;
+  async function ikhtibar(q, ctx) {
+    C = ctx; Q = q; B = null; await TQY.load(); const k = stageOf(q), g = sexOf(), D = await TLH.data(), s = TLH.st(), U = groupUnits(await lessonsOf(k)), G = U.find(x => x.u === q.u), S0 = TLH.STG.find(x => x[0] === k);
+    const wrap = h => ctx.view_(ctx.head("اختبار الوحدة", true) + `<section class="tlh thq noprt ${COL[k]}"><div class="thqtop"><div><small>${esc(S0[1])}</small><h2 class="talat">📝 اختبار الوحدة</h2></div></div>${h}</section></div>`);
+    if (!G) return wrap(`<p>لم أجد هذه الوحدة.</p><div class="row">${go(`#/talaea/rihla?k=${k}`, "🗺️ رحلتي")}</div>`);
+    const us = unitState(s, D, k, G), back = go(`#/talaea/rihla?k=${k}`, "🗺️ رحلتي", 1);
+    if (!us.full && !s.unlock) return wrap(`<p class="thqlead">${G.n}</p><p>${T("{أتمم|أتممي} دروس الوحدة أولًا، ثم {تعال|تعالي} إلى اختبارها.", g)}</p><div class="row">${go(`#/talaea/halaqa?k=${k}`, "▶ حلقة اليوم")}${back}</div>`);
+    if (us.test === "none") return wrap(`<p class="thqlead">${G.n}</p><p>أسئلة هذه الوحدة لا تكفي لاختبار بعدُ، فتُحسب بإتمام دروسها ✓</p><div class="row">${back}</div>`);
+    if (!UT || UT.u !== G.u || UT.k !== k) UT = null;
+    if (!UT) { const t = (s.ut || {})[G.u] || {};
+      return wrap(`<div class="thqstep"><p class="thqlead">${G.n}</p><p>${T("{ستجيب|ستجيبين} عن {n} سؤالًا من دروس هذه الوحدة، والنجاح بسبعين في المئة. لا {ترى|تري} الصواب إلا في آخر الاختبار، فـ{تمهّل|تمهّلي}.", g).replace("{n}", ar(Math.min(UMAX, us.nq)))}</p>
+        ${t.n ? `<p class="mut">محاولاتك: ${ar(t.n)}، وأفضل نتيجة: ${ar(t.b)}٪${t.ok ? " ✓ ناجح" : ""}.</p>` : ""}<div class="row">${btn("ustart", "▶ " + T("{ابدأ|ابدئي} الاختبار", g), "p", ` data-u="${esc(G.u)}"`)}${back}</div></div>`); }
+    if (UT.i < UT.qs.length) { const z = UT.qs[UT.i], opts = z.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : z.o.map((o, i) => [String(i), o]).sort((x, y) => hash(z.q + x[1]) - hash(z.q + y[1]));
+      return wrap(`<ol class="thqbar" aria-label="أسئلة الاختبار">${UT.qs.map((_, j) => `<li class="${j < UT.i ? "ok" : ""}${j === UT.i ? " now" : ""}"><span class="vh">${ar(j + 1)}</span></li>`).join("")}</ol>
+        <div class="thqstep"><div class="thqq"><p class="thqqn">السؤال ${ar(UT.i + 1)} من ${ar(UT.qs.length)}</p><p class="thqqt">${esc(z.q)}</p><div class="thqopts">${opts.map(([v, t]) => `<button class="thqo" data-thq="uans" data-v="${esc(v)}">${esc(t)}</button>`).join("")}</div></div></div>
+        <nav class="thqnav noprint">${btn("uquit", "إيقاف الاختبار", "s")}</nav>`); }
+    // النتيجة
+    const ok = UT.qs.filter((z, j) => UT.a[j] === rightOf(z)).length, p = pct(ok, UT.qs.length), pass = p >= PASS * 100, wrong = UT.qs.map((z, j) => [z, UT.a[j]]).filter(([z, a]) => a !== rightOf(z));
+    const weak = [...new Set(wrong.map(([z]) => z.lid))].map(l => G.L.find(x => idOfL(x) === l)).filter(Boolean), ansT = z => z.k === "tf" ? (z.a ? "صح" : "خطأ") : z.o[z.a];
+    const stg = await stageState(k), certOk = stg.ok;
+    return wrap(`<div class="thqend"><div class="thqtop" style="justify-content:center">${ring(ok, UT.qs.length)}</div>
+      <h3>${pass ? T("ناجح{|ة}، بارك الله فيك! 🏅", g) : T("قاربت{|ِ}، {وتقدر|وتقدرين} عليها!", g)}</h3><p>${ar(ok)} من ${ar(UT.qs.length)} — ${ar(p)}٪</p>
+      ${pass ? (certOk ? `<p>${T("{أتممت|أتممتِ} مرحلتك كلها! شهادتك تنتظرك.", g)}</p>` : "") : `<p>${T("{راجع|راجعي} هذه الدروس، ثم {أعد|أعيدي} الاختبار:", g)}</p>`}
+      ${weak.length ? `<ul class="thqweak">${weak.map(x => `<li><a href="${lesH(x)}">📘 ${esc(x.l)}</a></li>`).join("")}</ul>` : ""}
+      ${wrong.length ? `<details class="thqrev"><summary>الأسئلة التي أخطأت فيها (${ar(wrong.length)})</summary>${wrong.map(([z, a]) => `<p><b>${esc(z.q)}</b><br><span class="okm">الصواب: ${esc(ansT(z))}</span>${z.w ? `<br><span class="mut">${esc(z.w)}</span>` : ""}</p>`).join("")}</details>` : ""}
+      <div class="row">${certOk ? go(`#/talaea/shahada?k=${k}`, "🎓 شهادتي") : ""}${pass ? "" : btn("ustart", "↻ أعد الاختبار", "p", ` data-u="${esc(G.u)}"`)}${back}</div></div>`);
+  }
+  async function stageState(k) {
+    const D = await TLH.data(), s = TLH.st(), U = groupUnits(await lessonsOf(k)), st = U.map(g => Object.assign({ g }, unitState(s, D, k, g)));
+    return { U: st, ok: st.length > 0 && st.every(x => x.full && x.test !== "todo"), done: st.filter(x => x.full && x.test !== "todo").length };
+  }
+  const hij = () => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(new Date()); } catch (e) { return ""; } };
+  function certBody(nm, k, g, n) {
+    const S0 = TLH.STG.find(x => x[0] === k);
+    return `<div class="crt"><div class="crtin"><p class="crtk">بسم الله الرحمن الرحيم</p><h1>شهادة إتمام</h1><p class="crtl">يسرّ ركن «الطلائع» أن يشهد بأن</p><p class="crtn">${esc(nm)}</p>
+      <p class="crtl">${T("{أتم|أتمت}", g)} منهج مرحلة «${esc(S0[1])}»، ${ar(n)} درسًا مع اختبارات وحداتها، بفضل الله وتوفيقه.</p>
+      <p class="crta">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ <small>[طه: ١١٤]</small></p>
+      <p class="crtl">${T("نسأل الله أن {يجعله|يجعلها} من أهل العلم والعمل، وأن {ينفع به|ينفع بها}.", g)}</p><p class="crtd">${esc(hij())}</p></div></div>`;
+  }
+  const CRT_CSS = `.crt{border:6px double #0b7a55;padding:10mm;margin:8mm auto;text-align:center;max-width:180mm}.crtin{border:1px solid #b08d3c;padding:10mm 8mm}
+    .crt h1{font-size:30pt;color:#0b7a55;margin:.2em 0}.crtk{color:#7a5b16}.crtn{font-size:24pt;font-weight:700;color:#14231f;border-bottom:1px dotted #b08d3c;display:inline-block;padding:0 1em .1em}
+    .crta{font-size:16pt;color:#0b7a55}.crtd{color:#555;font-size:11pt}`;
+  async function shahada(q, ctx) {
+    C = ctx; Q = q; B = null; await TQY.load(); const k = stageOf(q), g = sexOf(), kd = kidOf(), S0 = TLH.STG.find(x => x[0] === k), stg = await stageState(k), n = stg.U.reduce((a, x) => a + x.g.L.length, 0);
+    const row = x => `<li class="${x.full && x.test !== "todo" ? "ok" : ""}"><b>${x.g.n}</b><small>${x.full ? "✓ الدروس" : "الدروس لم تكتمل"} — ${x.test === "none" ? "بلا اختبار" : x.test === "ok" ? "✓ الاختبار " + ar(x.best) + "٪" : x.full ? `<a href="#/talaea/ikhtibar?k=${k}&u=${encodeURIComponent(x.g.u)}">📝 اختبار الوحدة</a>` : "الاختبار بعد الدروس"}</small></li>`;
+    ctx.view_(ctx.head("شهادتي", true) + `<section class="tlh thq noprt ${COL[k]}"><div class="thqtop"><div><small>${esc(S0[1])}</small><h2 class="talat">🎓 شهادتي</h2></div>${ring(stg.done, stg.U.length || 1)}</div>
+      ${stg.ok ? `<div class="crtpv">${certBody((kd && kd.name) || "", k, g, n)}</div><label class="inl">الاسم في الشهادة <input id="crtnm" value="${esc((kd && kd.name) || "")}" maxlength="40"></label>
+        <div class="row">${btn("cprint", "🖨 اطبع شهادتك", "p", ` data-k="${k}" data-n="${n}"`)}${go(`#/talaea/rihla?k=${k}`, "🗺️ رحلتي", 1)}</div>`
+      : `<p>${T("الشهادة لمن {أتم|أتمت} دروس مرحلته واجتاز اختبار كل وحدة. {قطعت|قطعتِ} {d} من {m} وحدة:", g).replace("{d}", ar(stg.done)).replace("{m}", ar(stg.U.length))}</p><ol class="thqunits">${stg.U.map(row).join("")}</ol><div class="row">${go(`#/talaea/halaqa?k=${k}`, "▶ حلقة اليوم")}${go(`#/talaea/rihla?k=${k}`, "🗺️ رحلتي", 1)}</div>`}</section></div>`);
   }
 
   /* ---------- الأحداث ---------- */
   function award(r, id) { if (r.ok[id]) return; r.ok[id] = 1; const n = STAR[id] || 0; if (n) { r.n = (r.n || 0) + n; TKID.star(n); } }
-  function lessonDone(B, k) { const st = B.steps.find(x => x.id === "lesson"); if (!st) return; const s = TLH.st(), D = s.done[k] = s.done[k] || []; if (!D.includes(st.lid)) D.push(st.lid); TWK.lesson(st.lid); }
+  function lessonDone(B, k) { const st = B.steps.find(x => x.id === "lesson"); if (!st) return; const s = TLH.st(), D = s.done[k] = s.done[k] || []; if (!D.includes(st.lid)) D.push(st.lid); TWK.lesson(st.lid); rvAdd(s, st.lid, today()); }
+  if (typeof document !== "undefined") document.addEventListener("input", e => { if (e.target.id !== "crtnm") return; const n = document.querySelector(".crtpv .crtn"); if (n) n.textContent = e.target.value; });
   if (typeof document !== "undefined") document.addEventListener("click", async e => {
     const b = e.target.closest("[data-thq]"); if (!b) return;
     if (b.dataset.thq === "sh") { const s = TLH.st(), x = shOf(s, b.dataset.d), f = b.dataset.f; if (f === "p") { x.p = x.p || [0, 0, 0, 0, 0]; x.p[+b.dataset.i] = x.p[+b.dataset.i] ? 0 : 1; } else x[f] = x[f] ? 0 : 1;
       TLH.save(); const y = scrollY; if (B && document.querySelector('.thqstep[data-id="sahifa"]')) await view(Q, C); else if (typeof route === "function") await route(); scrollTo(0, y); return; }
     if (b.dataset.thq === "pconf") { const id = b.dataset.id, h = (S.talaK = S.talaK || {})[id] = (S.talaK || {})[id] || {}, wk = TQY.wk(); h.pc = h.pc || {}; if (h.pc[wk]) return; h.pc[wk] = 1; h.x = h.x || {}; h.x.stars = (h.x.stars || 0) + 2; TLH.save(); toast("جزاك الله خيرًا. تأكيدك يفرح ابنك ويثبّته 🌿"); if (typeof route === "function") route(); return; }
+    const u0 = b.dataset.thq;
+    if (u0 === "ustart" || u0 === "uans" || u0 === "uquit") { const k = stageOf(Q || {}), s = TLH.st();
+      if (u0 === "uquit") UT = null;
+      else if (u0 === "ustart") { const D = await TLH.data(), G = groupUnits(await lessonsOf(k)).find(x => x.u === b.dataset.u); if (!G) return; const t = (s.ut || {})[G.u] || {}, seed = (t.n || 0) + ":" + today();
+        UT = { k, u: G.u, i: 0, a: {}, qs: unitQs(D, k, G).sort((x, y) => hash(seed + x.q) - hash(seed + y.q)).slice(0, UMAX) }; }
+      else if (UT && UT.i < UT.qs.length) { const z = UT.qs[UT.i]; UT.a[UT.i] = b.dataset.v; s.log.push({ q: z.q, s: z.s, ok: b.dataset.v === rightOf(z), v: b.dataset.v, at: new Date().toISOString() }); if (s.log.length > 400) s.log.splice(0, s.log.length - 400); UT.i++;
+        if (UT.i >= UT.qs.length) { const ok = UT.qs.filter((z, j) => UT.a[j] === rightOf(z)).length, p = pct(ok, UT.qs.length), R = s.ut = s.ut || {}, t = R[UT.u] || { b: 0, n: 0 }, first = !t.ok && p >= PASS * 100;
+          R[UT.u] = { b: Math.max(t.b || 0, p), ok: t.ok || p >= PASS * 100 ? 1 : 0, n: (t.n || 0) + 1, at: today() }; TLH.save(); if (first) { TKID.star(5); toast("⭐ خمس نجوم لنجاحك في الوحدة!"); } } }
+      TLH.save(); await ikhtibar({ k, u: (UT && UT.u) || b.dataset.u || (Q || {}).u }, C); scrollTo(0, 0); return; }
+    if (u0 === "cprint") { const nm = ((document.getElementById("crtnm") || {}).value || "").trim(); if (!nm) return toast("اكتب الاسم أولًا"); if (typeof PRT === "undefined") return toast("تعذر فتح الطباعة");
+      PRT.openW(PRT.shell("شهادة إتمام — " + nm, "A4", certBody(nm, b.dataset.k, sexOf(), +b.dataset.n), CRT_CSS)); return; }
     if (!B) return; const a = b.dataset.thq, k = B.k, r = recOf(TLH.st(), k, today()), ids = B.steps.map(x => x.id), st = B.steps[r.i];
     if (a === "start" || a === "again") { r.i = nextOf({ i: -1, ok: r.ok }, ids); if (a === "again") r.f = 0; }
     else if (a === "prev") r.i = Math.max(0, r.i - 1);
@@ -215,11 +316,14 @@ const THQ = (() => {
     else if (a === "ans" && st) { const j = +b.dataset.j, z = st.qs[j]; if (r.q[j] != null) return; r.q[j] = b.dataset.v; const right = z.k === "tf" ? String(!!z.a) : String(z.a), ok = b.dataset.v === right;
       const s = TLH.st(); s.log.push({ q: z.q, s: z.s, ok, v: b.dataset.v, at: new Date().toISOString() }); if (s.log.length > 400) s.log.splice(0, s.log.length - 400); if (ok) { r.n = (r.n || 0) + 1; TKID.star(1); }
       if (st.qs.every((_, i) => r.q[i] != null)) award(r, "qs"); }
+    else if (a === "rans" && st) { const A = r.rq = r.rq || {}, j = +b.dataset.j, z = st.qs[j]; if (A[j] != null) return; A[j] = b.dataset.v; const ok = b.dataset.v === (z.k === "tf" ? String(!!z.a) : String(z.a));
+      const s = TLH.st(); s.log.push({ q: z.q, s: z.s, ok, v: b.dataset.v, at: new Date().toISOString() }); if (s.log.length > 400) s.log.splice(0, s.log.length - 400); if (ok) { r.n = (r.n || 0) + 1; TKID.star(1); }
+      if (st.qs.every((_, i) => A[i] != null)) rvDone(s, st.rl, st.qs.every((q, i) => A[i] === (q.k === "tf" ? String(!!q.a) : String(q.a))), today()); }
     else if (a === "pick" && st) { if (r.p != null) return; r.p = +b.dataset.i; if (st.sit.o[r.p].w <= 0) { r.n = (r.n || 0) + 1; TKID.star(1); } }
     else return;
     if (r.i >= ids.length && !r.fin2) { r.fin2 = 1; if (doneN(r, ids) >= 3) { const x = TWK.today(); if (x === "week") toast("اكتمل أسبوعك! ثمرة جديدة على شجرتك 🌳"); } try { if (typeof TSFX !== "undefined") TSFX.chime(); } catch (x) { } }
     TLH.save(); await view(Q, C); scrollTo(0, 0);
   });
-  return { view, card, rihla, sahifa, kidLine, recOf, nextOf, streak, doneN, STAR, shPct, shOf, SHI };
+  return { view, card, rihla, sahifa, ikhtibar, shahada, kidLine, rvAdd, rvDone, rvPick, groupUnits, unitState, PASS, GAP, recOf, nextOf, streak, doneN, STAR, shPct, shOf, SHI };
 })();
 if (typeof module !== "undefined") module.exports = THQ;

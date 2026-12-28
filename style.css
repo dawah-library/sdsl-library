@@ -3392,3 +3392,12 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .thweek li.now a{color:var(--hs)}.thweek li.now svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
 .thkid{background:color-mix(in srgb,#06a77d 7%,#fff);border-radius:12px;padding:6px 10px;margin:6px 0}.thkid p{margin:.25em 0}
 :root[data-theme=dark] .thsh{background:#3a3456;color:#f1f1f1;border-color:#5a5080}:root[data-theme=dark] .thsh.on{background:#4a3f6e}:root[data-theme=dark] .thkid{background:#2f2a45}
+/* «حلقتي» المرحلة (ج): الاختبار والمراجعة والشهادة */
+.thut{margin:6px 0 2px}.thqweak{margin:.3em 0;padding-inline-start:1.2em}.thqweak a{font-weight:700}
+.thqrev{margin:8px 0;text-align:start}.thqrev summary{cursor:pointer;font-weight:700}.thqrev p{border-top:1px dashed color-mix(in srgb,var(--h1) 25%,#fff);padding-top:6px}
+.thqunits{list-style:none;padding:0;display:grid;gap:6px}.thqunits li{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--h1) 7%,#fff)}
+.thqunits li.ok{background:color-mix(in srgb,var(--h1) 16%,#fff)}.thqunits li.ok b:before{content:"✓ ";color:var(--h1)}
+.crtpv{background:#fffdf6;border-radius:12px;overflow:hidden;margin:8px 0;color:#14231f}.crtpv .crt{border:5px double #0b7a55;padding:10px;margin:0;text-align:center;font-family:Amiri,serif}
+.crtpv .crtin{border:1px solid #b08d3c;padding:14px 10px}.crtpv h1{color:#0b7a55;font-size:1.8rem;margin:.1em 0}.crtpv .crtk{color:#7a5b16;margin:0}.crtpv .crtn{font-size:1.5rem;font-weight:700;border-bottom:1px dotted #b08d3c;display:inline-block;padding:0 1em;min-width:6em;min-height:1.4em}
+.crtpv .crta{color:#0b7a55;font-size:1.1rem}.crtpv .crtd{color:#555;font-size:.9rem}
+:root[data-theme=dark] .thqunits li{background:#2f2a45}:root[data-theme=dark] .thqunits li.ok{background:#3a4f45}
