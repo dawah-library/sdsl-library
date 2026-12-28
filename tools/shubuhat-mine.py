@@ -295,7 +295,12 @@ def to_item(c, out, refs):
         cites += [lib("E%d" % (i + 1), e["q"][:300]) for i, e in enumerate(c["ev"][:4])]
     for i, x in enumerate(cites): x["n"] = i + 1
     sub = lambda s: re.sub(r"\[\[(S|E\d+)\]\]", lambda m: "[" + str(next((x["n"] for x in cites if x["id"] == refs[m.group(1)][1][1]), "")) + "]", s or "")
-    det = [sub(p) for p in (out or {}).get("detail") or []] or [c["ans"]]
+    def sub(s, one=sub):
+        """شاهد حُذف لأن نصه لم يثبت: تُرفع الجملة التي لم يبق لها عزو سواه، ولا يبقى قوس فارغ."""
+        s = one(s)
+        if "[]" not in s: return s
+        P = re.split(r"(?<=[.؟!])\s+", s); return " ".join(re.sub(r"\s*\[+\]+", "", p) for p in P if "[]" not in p or re.search(r"\[\d+\]", p)).strip()
+    det = [y for y in (sub(p) for p in (out or {}).get("detail") or []) if y] or [c["ans"]]
     q0 = re.sub(r"\s+", " ", re.sub(r"^[\u200e\u200f\s]*(?:ال)?شبهة(?: \S+)?\s*[:：]\s*(?:قولهم\s*[:：]\s*)?", "", c["claim"])).strip()
     return {"q": (out or {}).get("q") or q0[:160], "claim": c["claim"], "brief": sub((out or {}).get("brief", "")),
             "flaws": [{"t": sub(f.get("t", ""))} for f in (out or {}).get("flaws") or [] if isinstance(f, dict)],
