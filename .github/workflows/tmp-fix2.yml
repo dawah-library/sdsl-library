@@ -1,0 +1,80 @@
+name: تصحيح تقريب الفتاوى ورفع إخفاء dalilwaiz
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fix2.yml
+permissions: { contents: write, actions: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: صحّح وارفع الإخفاء
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import json, pathlib
+          p = pathlib.Path('data/catalog.json')
+          c = json.loads(p.read_text('utf-8'))
+          AID = 'ta_ahmadtayyar'
+          if not any(a.get('id') == AID for a in c['authors']):
+              c['authors'].append({'id': AID, 'name': 'أحمد بن ناصر الطيار', 'col': 'turath'})
+              print('added author', AID)
+          fixed = 0
+          for b in c['books']:
+              if str(b.get('id','')).startswith('taqrib-fatawa'):
+                  vol = b.get('vol')
+                  want = ('تقريب فتاوى ابن تيمية — ج %d' % vol) if vol else 'تقريب فتاوى ابن تيمية'
+                  if b.get('title') != want or b.get('authorId') != AID:
+                      b['title'] = want; b['authorId'] = AID; fixed += 1
+          print('taqrib fixed', fixed)
+          d = next((b for b in c['books'] if b.get('id') == 'dalilwaiz-v01'), None)
+          if d is None:
+              raise SystemExit('dalilwaiz-v01 missing')
+          print('dalilwaiz before', {k: d.get(k) for k in ('hidden','img','imgN','pdf')})
+          if d.get('hidden'):
+              d['hidden'] = False; print('dalilwaiz unhidden')
+          p.write_text(json.dumps(c, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+          PATCH
+      - name: ادفع مع إعادة تركيب مداخلنا فقط
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add data/catalog.json
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'تصحيح تقريب فتاوى ابن تيمية + إظهار dalilwaiz-v01'
+            for i in 1 2 3 4 5; do
+              cp data/catalog.json "$RUNNER_TEMP/ours.json"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.json" data/catalog.json
+              python3 tools/catalog-reapply.py --ids taqrib-fatawa,dalilwaiz-v01 || true
+              git add data/catalog.json
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import json, subprocess
+          raw = subprocess.run(['git','show','origin/main:data/catalog.json'], capture_output=True).stdout
+          c = json.loads(raw)
+          bs = [(b['id'], b.get('title'), b.get('authorId')) for b in c['books'] if str(b.get('id','')).startswith('taqrib-fatawa')]
+          d = next(b for b in c['books'] if b.get('id') == 'dalilwaiz-v01')
+          print('VERIFY taqrib', bs)
+          print('VERIFY dalilwaiz', {k: d.get(k) for k in ('hidden','img','imgN','pdf','n')})
+          assert all(a == 'ta_ahmadtayyar' and (t or '').startswith('تقريب فتاوى ابن تيمية') for _, t, a in bs)
+          assert d.get('hidden') is False and d.get('img') == 'r2'
+          print('VERIFY_OK')
+          VERIFY
+      - name: انشر
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          gh workflow run cf-deploy.yml -R "$GITHUB_REPOSITORY" --ref main
+          echo DISPATCHED_DEPLOY
