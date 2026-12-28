@@ -5,6 +5,8 @@ on:
     inputs:
       book: { required: true }
       pages: { required: true }
+      pub: { required: false, default: "", description: "مفتاح عام PEM بترميز base64 لجلسة المراجعة (فارغ = tools/scan-pages-pub.pem)" }
+      dpi: { required: false, default: "110" }
 permissions:
   contents: read
   id-token: write
@@ -14,13 +16,20 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - env:
+          BOOK: ${{ inputs.book }}
+          PAGES: ${{ inputs.pages }}
+          PUB: ${{ inputs.pub }}
+          SP_DPI: ${{ inputs.dpi }}
+        run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
-          python3 tools/scan-pages.py "${{ inputs.book }}" "${{ inputs.pages }}"
+          python3 tools/scan-pages.py "$BOOK" "$PAGES"
+          key=tools/scan-pages-pub.pem
+          if [ -n "$PUB" ]; then echo "$PUB" | base64 -d > pub.pem; openssl pkey -pubin -in pub.pem -noout; key=pub.pem; fi
           tar -C out -cf pages.tar .
           openssl rand -hex 32 > k
           openssl enc -aes-256-cbc -pbkdf2 -in pages.tar -out pages.tar.enc -pass file:k
-          openssl pkeyutl -encrypt -pubin -inkey tools/scan-pages-pub.pem -in k -out k.enc
+          openssl pkeyutl -encrypt -pubin -inkey "$key" -in k -out k.enc
           mkdir enc && mv pages.tar.enc k.enc enc/
       - uses: actions/upload-artifact@v4
         with: { name: scan-pages-enc, path: enc, retention-days: 1 }

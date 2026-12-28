@@ -22,3 +22,4 @@ dist/
 .tio-report.txt
 .shubuhat-report.txt
 .fb-export-report.txt
+.thb-cache/
