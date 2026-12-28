@@ -16,13 +16,17 @@ def oidc():
         _tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; _tok[0] = time.time()
     return _tok[1]
 def page(bid, i):
-    for t in range(8):
+    for t in range(3):
         try:
             r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, i), headers={"authorization": "Bearer " + oidc(), **UA})
             url = json.loads(urllib.request.urlopen(r, timeout=60).read())["url"]
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read().decode("utf-8")
-        except Exception as e:
-            if t == 7: return ""
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return None
+            if t == 2: return ""
+            time.sleep(2 * (t + 1))
+        except Exception:
+            if t == 2: return ""
             time.sleep(2 * (t + 1))
 def main():
     catp = IS.CATP
@@ -35,6 +39,10 @@ def main():
         if int(cfg.get("ocr_done") or 0) < n:
             print("OCR غير مكتمل، تخطّيت:", bid, cfg.get("ocr_done"), n); continue
         pages = [page(bid, i) for i in range(1, n + 1)]
+        missing = sum(1 for x in pages if x is None)
+        if missing:
+            print("prep text missing, skip:", bid, missing, "of", n)
+            continue
         entry = IS.register(cat, cfg, bid, n)
         shard = {"id": bid, "pages": pages, "toc": [], "pl": ["ص %d" % (i + 1) for i in range(n)], "lite": [i for i, p in enumerate(pages) if p.strip()]}
         s = json.dumps(shard, ensure_ascii=False, separators=(",", ":"))
