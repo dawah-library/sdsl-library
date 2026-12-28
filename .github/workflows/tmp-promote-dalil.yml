@@ -1,0 +1,27 @@
+name: إطلاق ترقية dalilwaiz واستيراد تقريب الفتاوى
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-promote-dalil.yml
+permissions: { actions: write, contents: read }
+jobs:
+  go:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: أطلق الترقية ثم الاستيراد واذكر أرقام التشغيل
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run prep-promote.yml -R "$GITHUB_REPOSITORY" --ref main -f ids=dalilwaiz-v01
+          sleep 8
+          gh workflow run import-turathio.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f book=879 -f id=taqrib-fatawa -f title='تقريب الفتاوى' -f author_id=ta2 \
+            -f author='شيخ الإسلام ابن تيمية' -f topic=t4
+          sleep 10
+          echo '--- prep-promote ---'
+          gh run list -R "$GITHUB_REPOSITORY" --workflow prep-promote.yml --limit 2
+          echo '--- import-turathio ---'
+          gh run list -R "$GITHUB_REPOSITORY" --workflow import-turathio.yml --limit 2
