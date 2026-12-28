@@ -89,6 +89,9 @@ jobs:
           GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
           GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
         run: python3 tools/gemini-probe.py && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+      - name: كلام مشايخ الدعوة على الأحاديث في كل كتبهم ومقالاتهم — بلا نموذج
+        if: always()
+        run: timeout 900 python3 tools/hadith-dawah.py || echo "::warning::تعذر تحديث كلام المشايخ؛ يبقى السابق"
       - name: الشرح
         if: steps.probe.outputs.ok == 'true'
         env:
@@ -189,7 +192,7 @@ jobs:
         run: python3 tools/sharh-dawah.py
       - name: الحفظ
         if: always()
-        run: bash tools/git-save.sh "رحلة شرح السنة" data/sharh data/hadith/links tools/sharh-report.md data/books data/shp data/catalog.json tools/aigw-state
+        run: bash tools/git-save.sh "رحلة شرح السنة" data/sharh data/hadith/links data/hadith/dw tools/sharh-report.md data/books data/shp data/catalog.json tools/aigw-state
       - name: إشعار
         if: always()
         run: '[ -s .sharh-report.txt ] && python3 tools/notify.py "$(cat .sharh-report.txt)" || true'

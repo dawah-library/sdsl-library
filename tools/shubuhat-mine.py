@@ -90,8 +90,9 @@ def art_pages(aid):
 
 def dawah_sources():
     """مصادر الشبهة: كتب الدعوة ثم مقالاتها (مكتبة الدعوة السلفية خاصة)."""
-    out = [("b", b["id"]) for b in cat()["b"].values() if b.get("col") == "dawah" and b.get("type") != "article"]
-    out += [("a", i) for i, v in sorted(articles().items(), key=lambda x: x[1][3]) if v[2] == "dawah"]  # بترتيب ملف الشهر: يُحمَّل كل ملف مرة
+    out = [("f", i) for i, _ in sorted(fb_posts().items(), key=lambda x: x[1][2], reverse=True)]  # منشورات الحسابات المرتبطة: الجديد يُفحص كل يوم
+    out += [("b", b["id"]) for b in cat()["b"].values() if b.get("col") == "dawah" and b.get("type") != "article"]
+    out += [("a", i) for i, v in sorted(articles().items(), key=lambda x: (not (ACC.search(x[1][0]) and DAWAH_RX.search(norm(x[1][0]))), x[1][3])) if v[2] == "dawah"]  # ما عنوانه رد على اتهام أولًا، ثم بترتيب ملف الشهر: يُحمَّل كل ملف مرة
     return out
 def label(kind, sid):
     if kind == "f":
@@ -144,7 +145,8 @@ def keyterms(t, n=6):
 
 def mine_source(kind, sid):
     """مواضع «شبهة ← جواب» في المصدر: النصان حرفيًّا والصفحة."""
-    pg = pages_of(sid) if kind == "b" else art_pages(sid); found = []
+    pg = pages_of(sid) if kind == "b" else [(fb_posts().get(sid) or ("",))[0]] if kind == "f" else art_pages(sid); found = mine_rebut(kind, sid)
+    if found: return found
     for i, p in enumerate(pg):
         t = plain(p)
         for m in Q_RX.finditer(t):
@@ -158,6 +160,23 @@ def mine_source(kind, sid):
             if len(ans) < 120 or not relevant(claim): continue
             found.append({"src": {"k": kind, "id": sid, "p": i + 1}, "claim": claim, "ans": ans, "kw": keyterms(claim)})
     return found
+
+# مقال أو منشور كتبه صاحبه كله ردًّا على اتهام (طلب المدير ٢٨ ديسمبر): لا تجتمع فيه صيغتا «فإن قيل… فالجواب»، فيُعرف بعنوانه أو مطلعه
+ACC = re.compile(r"(?<![ء-ي])(?:و|ب|ل)?(?:ال)?(?:رد(?:ود)?(?:ًا|ا)? على|اتهام|اتهامات|متهم|تهمة|افتراء|افتراءات|فرية|أكذوبة|أكاذيب|كذب|شبهة|شبهات|توضيح|حقيقة|تلبيس|مغالطة|مغالطات|دعوى|مزاعم|يزعم|زعموا|خيانة|خان|مداهنة|ركون|تناقض|متناقض|عمالة|عملاء|باعوا|خذلان)(?![ء-ي])")
+def mine_rebut(kind, sid):
+    if kind == "b": return []
+    if kind == "f": v = fb_posts().get(sid) or ("",); ttl, pg = "", [v[0]]
+    else: ttl, pg = articles().get(sid, ("",))[0], art_pages(sid)
+    t = plain("\n".join(x for x in pg[:3] if isinstance(x, str))); hd = ttl if kind == "a" else t[:220]
+    if re.search(r"هل يجوز|ما حكم|حكم |فتوى", hd) or not ACC.search(hd) or len(t) < 500: return []  # الفتاوى لها قسمها
+    t = re.sub(r"^\s*(?:الحمد لله[^؛\n]{0,160}أما بعد\s*[؛،:.]?|السؤال\s*:)\s*", "", t)
+    if kind == "f" and not re.search(r"اتهام|يتهم|افتراء|شبه|زعم|أكاذيب|يكذب|كذب|رد(?:ا|ًا)? على|تناقض|خيان|ينتقد|تشويه|مداهن", hd): return []
+    ent = len(DAWAH_RX.findall(norm(hd + " " + t[:2500])))
+    if ent < 2 and not (STRONG.search(hd) and TOPIC.search(norm(hd))): return []
+    p0 = t[:700]; cut = max(p0.rfind(x) for x in (".", "؛", "؟", "\n")); cut = cut if cut > 120 else 500
+    claim = (ttl + ": " if ttl else "") + t[:cut + 1].strip(); ans = t[cut + 1:cut + 2600]; z = max(ans.rfind("."), ans.rfind("\n")); ans = (ans[:z + 1] if z > 600 else ans).strip()
+    if len(ans) < 250: return []
+    return [{"src": {"k": kind, "id": sid, "p": 1}, "claim": claim[:900], "ans": ans, "kw": keyterms(hd + " " + t[:cut])}]
 
 def jacc(a, b):
     a, b = set(a), set(b); return len(a & b) / max(1, len(a | b))
@@ -210,9 +229,10 @@ DRAFT = """المطلوب: بطاقة «شبهة ورد» لقسم «شبهات 
 شواهد الرد من محتوى الموقع (كل شاهد بمرجعه):
 {ev}
 
+هذه بطاقة رد على شبهة، لا فتوى: لا تبدأ بـ«يجوز» أو «لا يجوز»، ولا تكتب جواب مستفتٍ. رتب الرد هكذا: تحرير الدعوى كما يقولها أصحابها بإنصاف، ثم موضع الخلل فيها، ثم الوقائع الثابتة بتواريخها ومصادرها، ثم التأصيل الشرعي، ثم خلاصة الموقف الصحيح. والواقعة التي لا دليل عليها في النصوص لا تُذكر، ولا يُتهم صاحب الشبهة في نيته.
 اكتب بعربية علمية هادئة، بلا سباب ولا تهويل، ولا تضف قولًا ولا حديثًا ولا حكمًا من عندك، وأتبع كل معلومة بمرجعها [[…]] كما ورد.
 أخرج JSON وحده:
-{{"q": "الشبهة بصيغة سؤال قصير كما يقولها صاحبها (≤ ٢٠ كلمة)",
+{{"q": "الشبهة بصيغة دعوى تُنسب إلى قائلها، لا سؤالًا: «دعوى أن …» أو «اتهام … بـ…» أو «شبهة أن …» (≤ ٢٠ كلمة)",
  "corner": "dawah أو islam — {hint}",
  "ax": ["محور أو محوران"],
  "brief": "الرد المختصر (٢–٣ جمل) [[مرجع]]",
@@ -273,15 +293,19 @@ def main():
         if not x.get("corner"):
             it = x.get("item") or {}; x["corner"] = it["corner"] = it.get("corner") or corner({"claim": it.get("claim", ""), "ans": " ".join((it.get("folds") or [{}])[0].get("p") or [])})
     done = set(st["done"]); pub = published(); have = [x["kw"] for x in dr["items"]]
-    srcs = [(k, i) for k, i in dawah_sources() if (only and i == only) or (not only and i not in done)]
-    qd = [x["id"] for x in qu["q"]]; srcs.sort(key=lambda s: (s[1] not in qd, s[0] != "b"))
+    rb = set(st.get("rb") or [])  # مقالات الرد على الاتهام تُفحص مرة بالطريقة الجديدة ولو سبق فحصها
+    again = lambda k, i: k == "a" and i not in rb and ACC.search(articles()[i][0])
+    srcs = [(k, i) for k, i in dawah_sources() if (only and i == only) or (not only and (i not in done or again(k, i)))]
+    qd = [x["id"] for x in qu["q"]]; srcs.sort(key=lambda s: (s[1] not in qd, {"f": 0, "b": 2}.get(s[0], 1 if ACC.search(articles().get(s[1], ("",))[0]) and DAWAH_RX.search(norm(articles()[s[1]][0])) else 3)))
     cands, used, t0 = [], [], time.time()
     for kind, sid in srcs:
         if len(cands) >= mx * 3 or time.time() - t0 > 60 * float(os.environ.get("SHB_MINE_MIN", "15")): break
+        if kind == "f" and sum(c["src"]["k"] == "f" for c in cands) >= max(1, mx // 3): continue  # لا تستأثر المنشورات بالجولة؛ والباقي للغد
         for c in mine_source(kind, sid):
             if any(jacc(c["kw"], k) >= .5 for _, k in pub) or any(jacc(c["kw"], k) >= .5 for k in have + [x["kw"] for x in cands]): continue
             cands.append(c)
         used.append(sid)
+    late = {c["src"]["id"] for c in cands[mx:]} - {c["src"]["id"] for c in cands[:mx]}; used = [u for u in used if u not in late]  # ما لم يسعه اليوم يعود غدًا ولا يضيع
     cands = cands[:mx]
     n, tot = witnesses(cands, float(os.environ.get("SHB_SCAN_MIN", "25"))) if cands else (0, 0)
     rep, made = [], 0
@@ -300,7 +324,7 @@ def main():
                             "src": {**s, "t": t, "a": au}, "nev": len(c["ev"]), "eng": "aigw" if out else "texts", "warn": warn, "item": item})
         made += 1; rep.append("- «%s» (%s ص %d)، %d شاهدًا%s" % (item["q"][:70], t[:40], s["p"], len(c["ev"]), "، صياغة مسودة" if out else ""))
         print(rep[-1], flush=True)
-    st["done"] = sorted(done | set(used)); st["at"] = time.strftime("%Y-%m-%d"); W(sp, st)
+    st["done"] = sorted(done | set(used)); st["rb"] = sorted(rb | {i for i in used if i in articles() and ACC.search(articles()[i][0])}); st["at"] = time.strftime("%Y-%m-%d"); W(sp, st)
     qu["q"] = [x for x in qu["q"] if x["id"] not in used]; W(qp, qu)
     dr["at"] = time.strftime("%Y-%m-%d"); W(dp, dr)
     open(os.path.join(ROOT, ".shubuhat-report.txt"), "w", encoding="utf-8").write(
