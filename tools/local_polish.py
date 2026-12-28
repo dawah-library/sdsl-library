@@ -19,7 +19,7 @@ class Kit:
         self.F, self.NQ, self.SQ = mod("book-format"), mod("nawawi-quran"), mod("scan-qa")
         try: self.O = self.F.load_ocr()
         except Exception as x: print("تنظيف رموز الترضي غير متاح:", type(x).__name__); self.O = None
-        self.qc = self.NQ.qc; self.ix, self.bi = self.NQ.build()
+        self.qc = self.NQ.qc; self.ix, self.bi = self.NQ.build(); q = self.qc.load_quran(); self.ix = self.qc.Index(q, self.qc.load_tash(q))  # بنص المصحف المشكول
         self.qv = {w for v in self._verses(self.qc.load_quran()) for w in self.qc.norm(v).split()}
 
     def _verses(self, q):
