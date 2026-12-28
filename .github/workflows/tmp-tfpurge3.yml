@@ -1,0 +1,81 @@
+name: تفريغ طبقات tfedit (٣)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: تفريغ الروابط الأربعة (رد Cloudflare بنصه)
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          Z=$(curl -s "https://api.cloudflare.com/client/v4/zones?name=dawahlibrary.org" -H "Authorization: Bearer $T" | jq -r '.result[0].id // empty')
+          echo "::notice::zone=$Z"
+          BODY='{"files":["https://dawahlibrary.org/data/tfedit/tfqfss2n022.json","https://dawahlibrary.org/data/tfedit/tfqfss2n023.json","https://dawahlibrary.org/data/tfedit/tfqfss2n024.json","https://dawahlibrary.org/data/tfedit/p1f08a935.json"]}'
+          R=$(curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$Z/purge_cache" -H "Authorization: Bearer $T" -H 'content-type: application/json' --data "$BODY")
+          echo "::notice::cloudflare-raw: $R"
+      - name: تطبيق الرقعة وحفظها (لا يفشل المهمة إن تعذر الدفع)
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('tools/cf-edge.py'); s = p.read_text(encoding='utf-8')
+          if 'TFEDIT = [' in s:
+              print('::notice::cf-edge.py يحوي النمط سابقًا')
+          else:
+              a = 'PRE = ["/book/", "/author/", "/hadith/", "/mushaf/", "/shubuhat/", "/post/"]'
+              if s.count(a) == 1:
+                  s = s.replace(a, a + '\n' + 'TFEDIT = ["https://dawahlibrary.org/data/tfedit/%s.json" % k for k in ("tfqfss2n022", "tfqfss2n023", "tfqfss2n024", "p1f08a935")]')
+                  l = '    if mode == "purge": r = call("POST", "/zones/%s/purge_cache" % z, {"purge_everything": True}); print("تفريغ:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")'
+                  if s.count(l) == 1:
+                      s = s.replace(l, l + '\n    if mode == "purge-tfedit": r = call("POST", "/zones/%s/purge_cache" % z, {"files": TFEDIT}); print("تفريغ طبقات التحرير:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")')
+                      p.write_text(s, encoding='utf-8'); print('::notice::cf-edge.py عُدّل')
+                  else:
+                      print('::warning::لم أجد سطر purge في cf-edge.py')
+              else:
+                  print('::warning::لم أجد سطر PRE في cf-edge.py')
+          w = pathlib.Path('.github/workflows/cf-edge.yml'); t = w.read_text(encoding='utf-8')
+          if 'options: [show, apply, undo, purge]' in t:
+              w.write_text(t.replace('options: [show, apply, undo, purge]', 'options: [show, apply, undo, purge, purge-tfedit]'), encoding='utf-8'); print('::notice::cf-edge.yml عُدّل')
+          PY
+          python3 -c "import ast;ast.parse(open('tools/cf-edge.py',encoding='utf-8').read());print('::notice::cf-edge.py صالح نحويًا')" || exit 1
+          git config user.name release-operator
+          git config user.email release-operator@users.noreply.github.com
+          git add tools/cf-edge.py .github/workflows/cf-edge.yml
+          if git diff --cached --quiet; then echo "::notice::لا تغيير"; exit 0; fi
+          git commit -m 'cf-edge: نمط purge-tfedit لتفريغ روابط طبقات التحرير الأربعة وحدها'
+          git push && echo "::notice::دُفعت الرقعة" || { echo "::warning::تعذر الدفع مباشرة، أحاول بعد rebase"; git pull --rebase --autostash origin main && git push && echo "::notice::دُفعت الرقعة بعد rebase" || echo "::warning::تعذر دفع الرقعة هذه الليلة"; }
+      - name: تحقق من الإغلاق
+        run: |
+          cat > /tmp/v.py <<'PY'
+          import sys, urllib.request, urllib.error
+          BASE = "https://dawahlibrary.org"
+          TARGETS = ["/data/tfedit/%s.json" % k for k in ("tfqfss2n022","tfqfss2n023","tfqfss2n024","p1f08a935")]
+          CONTROL = "/data/catalog.json"
+          def get(path):
+              r = urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0 (dawah-verify)"})
+              try:
+                  with urllib.request.urlopen(r, timeout=25) as resp:
+                      return resp.status, len(resp.read()), resp.headers.get("age")
+              except urllib.error.HTTPError as e:
+                  return e.code, 0, e.headers.get("age")
+              except Exception as e:
+                  return "ERR", str(e), None
+          ok = True
+          cs, cl, ca = get(CONTROL)
+          print("control %s -> %s (%s bytes, age %s)" % (CONTROL, cs, cl, ca))
+          if cs != 200: ok = False
+          for p in TARGETS:
+              s, n, age = get(p)
+              print("%-40s -> %s (%s bytes, age %s)" % (p, s, n, age))
+              if s not in (403, 404): ok = False
+          print("RESULT:", "closed" if ok else "still-open")
+          sys.exit(0 if ok else 1)
+          PY
+          set +e
+          python3 /tmp/v.py > /tmp/v.out 2>&1; rc=$?
+          while IFS= read -r l; do echo "::notice::verify: $l"; done < /tmp/v.out
+          echo "::notice::verify-exit=$rc"
