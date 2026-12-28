@@ -368,6 +368,14 @@ const KUR = (() => {
       c.fillStyle = tint(cc, .09); rr(c, x, ty, tw, 116, 18); c.fill(); c.fillStyle = cc; c.fillRect(x + tw - 8, ty + 14, 8, 88); c.font = "38px sans-serif"; c.textAlign = "left"; c.fillText(e, x + 20, ty + 72);
       c.textAlign = "right"; c.font = `700 50px ${F.s}`; c.fillText(toAr(v), x + tw - 26, ty + 62); c.font = `22px ${F.s}`; c.fillStyle = "#33433e"; c.fillText(l, x + tw - 26, ty + 98); });
     y += 2 * 132 + 26;
+    // مفتاح الكراسة: دلالة كل لون ونوع نصي، يُعلن قبل الصفحات كما في الكراسات المطبوعة
+    { const KEY = [["#1f6f8b", "آية قرآنية"], ["#6b4fa3", "حديث نبوي"], ["#b07a1e", "جملة محورية"], ["#0f5c4d", "كلام المصنف"], ["#a3462f", "شبهة وردها"], ["#6b7975", "حاشية وتخريج"]];
+      c.fillStyle = tint(col, .06); rr(c, M, y, CW, 128, 16); c.fill();
+      c.fillStyle = col; c.font = `700 24px ${F.s}`; c.textAlign = "right"; c.fillText("🔑 مفتاح الكراسة", PW - M - 18, y + 32);
+      const kw = (CW - 40) / 3; KEY.forEach(([cc, l], i) => { const kx = PW - M - 20 - (i % 3) * kw - kw, ky = y + 44 + Math.floor(i / 3) * 38;
+        c.fillStyle = cc; rr(c, kx - 24, ky + 4, 18, 18, 5); c.fill();
+        c.fillStyle = "#33433e"; c.font = `21px ${F.s}`; c.textAlign = "right"; c.fillText(l, kx - 32, ky + 20); });
+      y += 146; }
     c.fillStyle = col; c.font = `700 28px ${F.s}`; c.textAlign = "right"; c.fillText("📏 الأقسام بنسبة صفحاتها في الأصل", PW - M, y + 28); y += 48;
     const tot = Math.max(1, K.secs.reduce((n, s) => n + (s.p[1] - s.p[0] + 1), 0)); let bx = PW - M;
     K.secs.forEach((s, i) => { const w = CW * (s.p[1] - s.p[0] + 1) / tot, cc = COLS[i % COLS.length]; c.fillStyle = cc; c.fillRect(bx - w, y, Math.max(1, w - 2), 56); if (w > 34) { c.fillStyle = "#fff"; c.font = `700 22px ${F.s}`; c.textAlign = "center"; c.fillText(toAr(i + 1), bx - w / 2, y + 36); } bx -= w; });
