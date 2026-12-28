@@ -1,1 +1,126 @@
-{}
+{
+ "bukhari:104": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:114",
+   "alamhadith-v01:115",
+   "fathbari-v01:681",
+   "fathbari-v01:682",
+   "fathbari-v04:43",
+   "fathbari-v04:44",
+   "fathrabbani-v21:162",
+   "naylawtar-v07:47"
+  ],
+  "at": "2026-12-28",
+  "rev": 1
+ },
+ "bukhari:113": {
+  "st": "khilaf",
+  "s": [
+   "alamhadith-v02:539",
+   "alamhadith-v02:540",
+   "fathbari-v01:690",
+   "fathbari-v01:691",
+   "fathrabbani-v01:173",
+   "fathrabbani-v22:301",
+   "fathrabbani-v22:304",
+   "tarhtathrib-v01:60"
+  ],
+  "at": "2026-12-28",
+  "rev": 1,
+  "t": "الحكم المقصود هو الإذن في كتابة الحديث النبوي المعارض لحديث أبي سعيد في النهي عن كتابة غير القرآن [[fathbari-v01:691]]. وقيل إن النهي متقدم والإذن ناسخ له عند الأمن من الالتباس وهو أقرب الأوجه [[fathbari-v01:691]]. وقيل في الجمع بغير النسخ إن النهي خاص بوقت نزول القرآن أو بكتابة غيره معه أو بمن خشي منه الاتكال على الكتابة [[fathbari-v01:691]]. واستقر العمل بعد كراهة طائفة من الصحابة والتابعين على تدوين الحديث وتصنيفه لما قصرت الهمم وخشية ضياع العلم [[fathbari-v01:691]].",
+  "q": "أو النهي متقدم والإذن ناسخ له عند الأمن من الالتباس وهو أقربها مع أنه لا ينافيها",
+  "r": "fathbari-v01:691"
+ },
+ "bukhari:145": {
+  "st": "khilaf",
+  "s": [
+   "alamhadith-v01:144",
+   "alamhadith-v01:145",
+   "fathbari-v01:251",
+   "fathbari-v01:252",
+   "istidhkar-v02:442",
+   "istidhkar-v02:443",
+   "masalik-v03:333",
+   "masalik-v03:334",
+   "qabas-v01:383",
+   "qabas-v01:384"
+  ],
+  "at": "2026-12-28",
+  "rev": 1,
+  "t": "نقل الشارح قول أحمد بن حنبل بنسخ استقبال بيت المقدس واستدباره بالغائط والبول في حديث ابن عمر هذا [[istidhkar-v02:442]]. وتأول أبو عمر الحديث على أن النهي إنما أريد به الصحاري لا البيوت لما في ذلك من الضيق والحرج [[istidhkar-v02:442]]. ولم يذكر الشارح إجماعًا ولا قول أكثر العلماء على القول بالنسخ [[istidhkar-v02:442]].",
+  "q": "وقال أحمد بن حنبل في حديث بن عمر هذا إنما نسخ فيه استقبال بيت المقدس واستدباره بالغائط والبول",
+  "r": "istidhkar-v02:442"
+ },
+ "bukhari:177": {
+  "st": "mansukh",
+  "s": [
+   "alamhadith-v01:76",
+   "alamhadith-v01:77",
+   "fathbari-v01:348",
+   "fathbari-v01:349",
+   "fathbarirajab-v00:70",
+   "fathbarirajab-v00:71",
+   "fathrabbani-v02:107",
+   "subulsalam-v01:114"
+  ],
+  "at": "2026-12-28",
+  "rev": 1,
+  "t": "الحكم المقصود في الحديث هو اكتفاء من جامع ولم يمن بالوضوء وغسل الذكر من غير غسل [[subulsalam-v01:114]]. وقد بين الشارح أن الجمهور على أن هذا المفهوم منسوخ بحديث أبي هريرة رضي الله عنه [[subulsalam-v01:114]]. ويستقر العمل بموجب الناسخ على وجوب الغسل بمجرد الإيلاج وإن لم ينزل [[subulsalam-v01:114]].",
+  "q": "وقال الجمهور؛ هذا المفهوم منسوخ بحديث أبي هريرة الآتي:",
+  "r": "subulsalam-v01:114"
+ },
+ "bukhari:191": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:164",
+   "alamhadith-v01:165",
+   "fathbari-v08:235",
+   "fathbari-v08:236",
+   "mufhim-v04:567",
+   "mufhim-v04:568",
+   "naylawtar-v01:21"
+  ],
+  "at": "2026-12-28",
+  "rev": 1
+ },
+ "bukhari:204": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:295",
+   "alamhadith-v01:296",
+   "awnmabud-v01:199",
+   "awnmabud-v01:200",
+   "fathbarirajab-v00:203",
+   "fathbarirajab-v00:204",
+   "fathrabbani-v01:302",
+   "fathrabbani-v11:244",
+   "fathrabbani-v17:267",
+   "fathwadud-v01:133",
+   "fathwadud-v01:134",
+   "mufhim-v01:598",
+   "mufhim-v01:599",
+   "tarhtathrib-v02:3"
+  ],
+  "at": "2026-12-28",
+  "rev": 1
+ },
+ "bukhari:206": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:175",
+   "alamhadith-v01:176",
+   "fathbari-v04:387",
+   "fathbari-v04:388",
+   "fathbarirajab-v06:150",
+   "fathbarirajab-v06:151",
+   "fathrabbani-v02:103",
+   "fathrabbani-v15:114",
+   "fathrabbani-v15:38",
+   "fathrabbani-v16:228"
+  ],
+  "at": "2026-12-28",
+  "rev": 1,
+  "why": "لا تصريح بقول الأكثر أو الإجماع"
+ }
+}

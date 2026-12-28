@@ -1,26 +1,26 @@
 {
- "done": 254,
+ "done": 284,
  "books": {
-  "bukhari": 420,
-  "abudawud": 40,
-  "nasai": 137,
-  "ibnmajah": 46,
-  "musnadahmad": 293,
-  "muwatta": 16,
-  "muslim": 77,
+  "bukhari": 460,
+  "abudawud": 44,
+  "nasai": 141,
+  "ibnmajah": 50,
+  "musnadahmad": 300,
+  "muwatta": 17,
+  "muslim": 83,
   "tirmidhi": 16,
-  "darimi": 23
+  "darimi": 24
  },
  "cover": {
-  "bukhari": "399/7131",
-  "muslim": "77/7536",
-  "abudawud": "39/7360",
-  "nasai": "129/5716",
+  "bukhari": "442/7131",
+  "muslim": "83/7536",
+  "abudawud": "43/7360",
+  "nasai": "133/5716",
   "tirmidhi": "16/3505",
-  "ibnmajah": "45/4259",
-  "musnadahmad": "275/25473",
-  "muwatta": "15/1796",
-  "darimi": "24/3415"
+  "ibnmajah": "49/4259",
+  "musnadahmad": "282/25473",
+  "muwatta": "16/1796",
+  "darimi": "25/3415"
  },
  "wait": [],
  "skipped": [
@@ -56,5 +56,11 @@
   "tawdihmulaqqin",
   "tuhfaahwadhi"
  ],
- "hold": []
+ "hold": [],
+ "fail": {
+  "bukhari:234": [
+   1,
+   "2026-12-28"
+  ]
+ }
 }
