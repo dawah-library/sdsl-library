@@ -239,6 +239,7 @@ jobs:
         run: |  # التنبيه على النسخ، ثم فقه تراجم الأبواب (ق-٦٢) من حصة شرح السنة نفسها
           timeout 1500 python3 tools/sharh-naskh.py || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
           timeout 1400 python3 tools/sharh-tarajim.py || echo "::warning::لم يكتمل فقه التراجم؛ يُستكمل في الجولة التالية"
+          HAD_MAX=8 HAD_DAY=14 timeout 1200 python3 tools/sharh-hadith.py || echo "::warning::لم تكتمل الفوائد الحديثية؛ تُستكمل في الجولة التالية"
       - name: ضبط عزو كل فائدة إلى صفحتها — بلا نموذج
         if: always()
         run: python3 tools/sharh_cite.py --apply || true
