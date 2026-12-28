@@ -76,6 +76,21 @@ def load(path):
         return None
 
 
+def ok_snip(k, s):
+    """حاجز جودة: يرفض المقتطف المبتور أو الذي لا يصف مدخله."""
+    if len(s) < 45:
+        return False
+    low = DIAC.sub("", s)
+    words = [w for w in re.split(r"\s+", re.sub(r"[^\sء-ي]", " ", low)) if w]
+    if len(words) < 4:
+        return False
+    if re.match(r"^[\s.،(]*(?:ومعنى|معنى|والمراد ب|المراد ب)\s*[(«]?\s*(?:ال)?[ء-ي]{3,}\s*(?:وقيل|قيل|قال)\b", low):
+        return False
+    if len(re.findall(re.escape(k), norm(low))) <= 1 and len(words) < 5:
+        return False
+    return True
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     cat = load(os.path.join(ROOT, "data", "catalog.json")) or {"books": []}
@@ -121,8 +136,11 @@ def main():
                 sk = (k, bid)
                 if seen[sk] >= PER_BOOK:
                     continue
+                sn = snippet(t, at)
+                if not ok_snip(k, sn):
+                    continue
                 seen[sk] += 1
-                idx[k].append([bid, i + 1, typ, snippet(t, at)])
+                idx[k].append([bid, i + 1, typ, sn])
         print("%-22s %-7s مفاتيح جديدة %d (المجموع %d) %.0fs" % (bid, c, len(idx) - n0, len(idx), time.time() - t0), flush=True)
     rank = {"l": 0, "h": 0, "d": 1, "m": 2, "q": 3, "a": 4}
     shards = collections.defaultdict(dict)
