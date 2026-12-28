@@ -7,12 +7,15 @@
 الآيات والأشعار لا تُصحَّح من الطبعة الرقمية: مرجعها المصحف (data/quran).
 
 الاستعمال: DM_BOOK=<معرفنا> DM_TID=<رقم الكتاب في turath> [DM_ALL=1 كل الصفحات للقياس، وإلا الخفيفة وغير المدققة فقط]
-           [DM_APPLY=1 ليرفع علامة «خفيفة/غير مدققة» عن الصفحات التي بلغت العتبة] [DM_MIN=0.985] [DM_MAXMISS=3]"""
+           [DM_APPLY=1 ليرفع علامة «خفيفة/غير مدققة» عن الصفحات التي بلغت العتبة] [DM_MIN=0.985] [DM_MAXMISS=3]
+           DM_FILE=<ملف نص محفوظ {book, url, pages:[{text, page, vol}]}> بدل turath.io (كناتج tools/import-thahabi.py)، بلا شبكة.
+           ومعه DM_PLACE=1: يوزّع النص على صفحات مصورتنا ويكتبه مقترحًا مستقلًّا (DM_OUT) مع تقرير، ولا يغيّر الكتاب ولا الفهرس."""
 import difflib, json, os, re, sys, time, urllib.request, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BID, TID = os.environ.get("DM_BOOK", ""), os.environ.get("DM_TID", "0")
 ALL = os.environ.get("DM_ALL") == "1"; APPLY = os.environ.get("DM_APPLY") == "1"
 MIN = float(os.environ.get("DM_MIN", "0.985")); MAXMISS = int(os.environ.get("DM_MAXMISS", "3"))
+FILE = os.environ.get("DM_FILE", ""); SRC = json.load(open(FILE, encoding="utf-8")) if FILE else None
 CACHE = os.environ.get("DM_CACHE", "/tmp/dm-cache"); os.makedirs(os.path.join(CACHE, TID), exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 (compatible; DawahLibraryBot/1.0; +https://dawahlibrary.org)"}
 
@@ -39,6 +42,8 @@ def fetch_page(pg):
     return None
 
 def load_digital():
+    if SRC:
+        return [{"pg": i, "page": p.get("page"), "vol": p.get("vol"), "w": norm(p.get("text"))} for i, p in enumerate(SRC["pages"], 1)]
     from concurrent.futures import ThreadPoolExecutor
     mx = int(os.environ.get("DM_MAXPG", "0") or 0)
     if mx:  # جلب متوازٍ هادئ (6 خيوط) لحد أقصى معروف
@@ -69,6 +74,18 @@ def undo_main(path):
     cat["version"] = int(time.time() * 1000)
     json.dump(cat, open(os.path.join(ROOT, "data", "catalog.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("استُرجع:", len(u["lite_removed"]) + len(u["unrev_removed"]), "صفحة للكتاب", bid)
+
+def place_main():
+    """توزيع النص المحفوظ على صفحاتنا: ملف مقترح مستقل، والكتاب لا يُمس."""
+    from digital_place import place
+    ours = json.load(open(os.path.join(ROOT, "data", "books", BID + ".json"), encoding="utf-8"))["pages"]
+    rows, lost, st = place(ours, SRC["pages"])
+    out = os.environ.get("DM_OUT") or os.path.join(ROOT, "tools", "thahabi", BID + ".json")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    json.dump({"book": BID, "draft": 1, "from": {k: SRC.get(k) for k in ("book", "url", "source", "license", "title", "author", "edition")}, "stats": st,
+               "lost_notes": lost, "pages": rows}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    full = [r for r in rows if r["n"] >= 25]
+    print("وُزِّع على %d صفحة (%d فيها نص)؛ صفحات في حدّها شك: %d؛ حواشٍ لم توضع: %d؛ %s" % (len(rows), len(full), sum(r["doubt"] > 3 for r in full), len(lost), st))
 
 def main():
     shard = json.load(open(os.path.join(ROOT, "data", "books", BID + ".json"), encoding="utf-8"))
@@ -120,12 +137,12 @@ def main():
     ok = [i for i, r in res.items() if "cov" in r and r["cov"] >= MIN and r["miss"] <= max(MAXMISS, 0)]
     covs = sorted(r["cov"] for r in res.values() if "cov" in r)
     pct = lambda q: covs[int(q * (len(covs) - 1))] if covs else None
-    out = {"book": BID, "turath": TID, "edition": "turath.io/book/" + TID, "min": MIN, "maxmiss": MAXMISS, "layout_words": sorted(lay), "measured": len(res), "pass": len(ok),
+    out = {"book": BID, "turath": TID, "edition": SRC.get("url") if SRC else "turath.io/book/" + TID, "min": MIN, "maxmiss": MAXMISS, "layout_words": sorted(lay), "measured": len(res), "pass": len(ok),
            "p10": pct(.1), "p50": pct(.5), "p90": pct(.9), "pages": {str(k + 1): v for k, v in res.items()}}
     os.makedirs(os.path.join(ROOT, "data", "match"), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, "data", "match", "digital-%s.json" % BID), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("قيست %d صفحة؛ بلغت العتبة (≥%s وغير متطابق ≤%d): %d؛ التغطية p10=%s p50=%s p90=%s" % (len(res), MIN, MAXMISS, len(ok), out["p10"], out["p50"], out["p90"]))
-    if APPLY and ok:
+    if APPLY and ok and not SRC:  # النص المحفوظ يُقترح ولا يُطبَّق آليًّا
         flagged = set(shard.get("lite") or []) | set(shard.get("unrev") or [])
         done = [i for i in ok if i in flagged]
         lim = int(os.environ.get("DM_LIMIT", "0") or 0)
@@ -144,4 +161,4 @@ def main():
         print("رُفعت العلامة عن %d صفحة" % len(done))
 
 if __name__ == "__main__":
-    undo_main(os.environ["DM_UNDO"]) if os.environ.get("DM_UNDO") else main()
+    undo_main(os.environ["DM_UNDO"]) if os.environ.get("DM_UNDO") else place_main() if SRC and os.environ.get("DM_PLACE") == "1" else main()
