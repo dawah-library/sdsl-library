@@ -152,7 +152,7 @@ const MDR = (() => {
     }));
     return { ks, out };
   }
-  const refHtml = o => { const li = x => `<div class="mdrq"><p>${x.g ? `<em class="tag">${x.g}</em> ` : ""}${esc(x.t)}</p><p class="mut"><a href="#/book/${encodeURIComponent(x.id)}/${x.p}">${esc(setT(x.b))}${x.b.vol ? "، ج" + toAr(x.b.vol) : ""}${x.b.type === "article" ? "" : "، ص " + toAr(x.p)}</a></p></div>`;
+  const refHtml = o => { const li = x => `<div class="mdrq"><p>${x.g ? `<em class="tag">${x.g}</em> ` : ""}${tgated(x.b) ? TGAT : esc(x.t)}</p><p class="mut"><a href="#/book/${encodeURIComponent(x.id)}/${x.p}">${esc(setT(x.b))}${x.b.vol ? "، ج" + toAr(x.b.vol) : ""}${x.b.type === "article" ? "" : "، ص " + toAr(x.p)}</a></p></div>`;
     return `<details class="mdrref"${o.it.length ? " open" : ""}><summary><b>${esc(rname(o.r))}</b> <span class="mut">${o.it.length ? toAr(o.it.length) + " " + (o.it.length > 2 ? "مواضع" : "موضع") : "لا كلام له في هذا الباب وُجد آليًّا"}</span></summary>${o.it.slice(0, 2).map(li).join("")}${o.it.length > 2 ? `<details class="mdrmore"><summary>بقية المواضع (${toAr(o.it.length - 2)})</summary>${o.it.slice(2).map(li).join("")}</details>` : ""}</details>`; };
   const subsOf = (b, c) => (b.toc || []).filter(x => x && x.t && +x.p >= c.p && +x.p <= c.q && x.t !== c.t).map(x => String(x.t));
   async function refsInto(id, i) {

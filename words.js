@@ -281,7 +281,7 @@ async function hdExtra(st, txt, core) {
   // ١- مواضعه في كتب السنة
   (async () => { const el = $("#hdloc"); let r = null; try { r = await SX.search(core.split(" ").slice(0, 14).join(" "), { k: 30 }); } catch (e) { }
     if (window.__hd !== st || !el) return; const L = (r || []).filter(h => HD_SUNNA.test(h.ref.split(":")[0])).slice(0, 10);
-    el.className = ""; el.innerHTML = L.length ? L.map(h => { const [b, p] = h.ref.split(":"); return `<div class="gitem"><a href="#/book/${esc(b)}/${p}" data-act="closeSheet"><b>${esc(h.book)}</b> <span class="mut">${esc(h.page || "")}</span></a><p>${esc(String(h.text || "").slice(0, 260))}</p></div>`; }).join("") : '<p class="mut">لم يُعثر على مواضعه في كتب السنة المفهرسة. جرّب تحديد جزء أقصر من متن الحديث.</p>'; })();
+    el.className = ""; el.innerHTML = L.length ? L.map(h => { const [b, p] = h.ref.split(":"); return `<div class="gitem"><a href="#/book/${esc(b)}/${p}" data-act="closeSheet"><b>${esc(h.book)}</b> <span class="mut">${esc(h.page || "")}</span></a><p>${tgated(B(b)) ? TGAT : esc(String(h.text || "").slice(0, 260))}</p></div>`; }).join("") : '<p class="mut">لم يُعثر على مواضعه في كتب السنة المفهرسة. جرّب تحديد جزء أقصر من متن الحديث.</p>'; })();
   // ٢- غريب الكلمات: المعاجم وكتب الغريب أولًا
   (async () => { const el = $("#hdgh"), out = []; const B_ = await GL.meta().catch(() => ({}));
     for (const w of words) { if (out.length >= 8) break; let es = []; try { es = await GL.lookup(w); } catch (e) { } const kk = GL.key(w), lx = es.filter(e => (e[2] === "l" || /nihaya|mukhtar|lisan|qamus|maqayis|sihah|mufradat/.test(e[0])) && hdHead(e[3], w, kk)).sort((a, b) => (/nihaya/.test(b[0]) ? 1 : 0) - (/nihaya/.test(a[0]) ? 1 : 0) || a[4] - b[4]);
