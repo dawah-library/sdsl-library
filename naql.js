@@ -35,13 +35,14 @@ const NAQL = (() => {
     if (!R.length) { box.innerHTML = `<div class="empty"><p>لم أجد في ${q.b ? "هذا الكتاب" : "نصوص المكتبة"} نصًّا يجمع كلمات سؤالك.</p><p class="mut">جرّب كلمات أخرى أو أقل، أو وسّع النطاق${q.b ? ` (<a href="#/naql?q=${encodeURIComponent(q.q)}">المكتبة كلها</a>)` : ""}.</p></div>`; return; }
     box.innerHTML = `<p class="mut">الاقتباسات: ${toAr(R.length)}، مرتبة بقربها من السؤال. النص منقول كما هو في موضعه، والمقتطف جزء من الصفحة فاقرأ سياقه قبل الاستدلال به.</p>
       <div class="naqtools"><button class="btn s" type="button" data-naqall>نسخ الأجوبة كلها بإحالاتها</button></div>
-      <ol class="naqls">${R.map((r, i) => `<li><blockquote>«${mark(r.text, ws)}»</blockquote>
+      <ol class="naqls">${R.map((r, i) => `<li><blockquote>${dark(r) ? TGAT : `«${mark(r.text, ws)}»`}</blockquote>
         <p class="naqsrc">${esc(cite(r))}${r.kind ? ` <span class="chip">${esc(r.kind)}</span>` : ""}
           <a class="btn s" href="#/book/${esc(String(r.ref).split(":")[0])}/${esc(String(r.ref).split(":")[1])}">اقرأ في موضعه</a>
           <button class="btn s" type="button" data-naqc="${i}">نسخ بالإحالة</button>
           ${q.b ? "" : `<a class="btn s" href="#/naql?q=${encodeURIComponent(q.q)}&b=${encodeURIComponent(String(r.ref).split(":")[0])}">ابحث في هذا الكتاب وحده</a>`}</p></li>`).join("")}</ol>`;
   }
-  const txt = r => `«${r.text}»\n— ${cite(r)}\n${link(r)}`;
+  const dark = r => tgated(B(String(r.ref).split(":")[0]));  // كتاب لم يكتمل تدقيق نصه: الموضع وحده (ق-٦٠)
+  const txt = r => `${dark(r) ? "(موضعه في النسخة المصورة)" : `«${r.text}»`}\n— ${cite(r)}\n${link(r)}`;
   const copy = s => (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast("نُسخ بالإحالة"), () => toast("تعذر النسخ"));
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-naqc]"); if (c) { const r = LAST[+c.dataset.naqc]; if (r) copy(txt(r)); return; }
