@@ -172,7 +172,7 @@ def load_book(b):
     pos = {str(x[0]): i for i, x in enumerate(items)}
     LD = {}
     for f in glob.glob(os.path.join(H, "k", b, "l*.json")): LD.update(jl(f, {}))
-    return {"lead": LD, "t": idx.get("t") or b, "items": items, "pos": pos, "m": M, "links": jl(os.path.join(H, "links", b + ".json"), {})}
+    return {"lead": LD, "t": idx.get("t") or b, "items": items, "pos": pos, "pg": {str(x[0]): x[2] for x in items}, "m": M, "links": jl(os.path.join(H, "links", b + ".json"), {})}
 
 
 def book_page(vol, p):
@@ -217,6 +217,63 @@ def recheck():
                     w = origin(v, cid, mt) if "‹" in v else v
                     if w != v: vs[i] = w; ch += 1; print("مأخذ رُفع:", cid, v[-90:])
         if ch: js(fp, C)
+
+
+def page_matn(B_, b, n):
+    """متن الحديث من صفحة الكتاب حين يكون المخزون إحالة أو مقطوعًا.
+    يرفض ما ينتهي عند الإسناد («قال النبي ﷺ.») وما لا تُوجد صفحته؛ فلا يُشرح كلام غير الحديث."""
+    pg_no = (B_.get("pg") or {}).get(str(n))
+    if not pg_no: return ""
+    try: pg = book_page(b, int(pg_no))
+    except Exception: return ""
+    if not pg: return ""
+    ar = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+    m = re.search(r"(?m)^[ \t]*" + re.escape(str(n).translate(ar)) + r"[ \t]*[-–][ \t]*", pg)
+    if not m: return ""
+    seg = pg[m.end():]
+    nxt = re.search(r"(?m)^[ \t]*[٠-٩]+[ \t]*[-–][ \t]*", seg)
+    if nxt: seg = seg[:nxt.start()]
+    t = " ".join(seg.split("\n"))
+    for _ in range(8):  # ينزع طبقات الإسناد واحدة بعد أخرى حتى يبقى المتن
+        nb = body(t)
+        if not nb or nb == t: break
+        t = nb
+    w = words(t)
+    if len(w) < 2: return ""
+    if set(w[-3:]) & {"قال", "قالت", "سمعت", "رخص", "صلى", "وسلم", "عليه", "النبي", "عن", "رضي", "عنه", "عنها", "حدثنا", "اخبرنا"}: return ""  # ينتهي عند الإسناد
+    return t
+
+
+def pick_queue(BK, covered, HOLD, MAX):
+    """طابور الجولة: بالتناوب على الكتب التسعة، دورةً بعد دورة، حتى ٣×MAX أو نفاد الكتب.
+    (كان الطابور يمتلئ من البخاري وحده فيتوقف قبل بقية الكتب ما دام فيه غير مشروح.)
+    الأرقام العشرية أحاديث مستقلة تدخل كغيرها؛ وكانت `if "." in n` تُقصيها دائمًا.
+    قاعدة المتن القصير باقية كما هي عمدًا: لا تُوسَّع إلا بعيّنة مُراجعة."""
+    pools = {}
+    for b in ORDER:
+        if b not in BK or b in HOLD: continue
+        arr = []
+        for x in BK[b]["items"]:
+            n = str(x[0])
+            if covered(b, n): continue
+            m = BK[b]["m"].get(n) or ""
+            if len(words(body(m))) < 3:  # ليس متنًا مخزونًا (إحالة أو عنوان): يُقرأ من صفحة الكتاب
+                m = page_matn(BK[b], b, n)
+                if not m: continue
+                BK[b]["m"][n] = m
+            arr.append((b, n))
+            if len(arr) >= MAX * 3: break
+        if arr: pools[b] = arr
+    out = []
+    while len(out) < MAX * 3:
+        moved = False
+        for b in ORDER:
+            p = pools.get(b)
+            if not p: continue
+            out.append(p.pop(0)); moved = True
+            if len(out) >= MAX * 3: break
+        if not moved: break
+    return out
 
 
 def main():
@@ -318,17 +375,7 @@ def main():
     todo = []
     only = os.environ.get("SHARH_ONLY", "").strip()
     if only: b, n = only.split(":"); todo = [(b, n)]
-    else:
-        for b in ORDER:
-            if b not in BK or b in HOLD: continue
-            for x in BK[b]["items"]:
-                n = str(x[0])
-                if "." in n or covered(b, n): continue
-                m = BK[b]["m"].get(n) or ""
-                if len(words(body(m))) < 3: continue  # ليس متنًا (إحالة «حدثنا مسدد…» أو عنوان)
-                todo.append((b, n))
-                if len(todo) >= MAX * 3: break
-            if len(todo) >= MAX * 3: break
+    else: todo = pick_queue(BK, covered, HOLD, MAX)
     if not only: again = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in again if not covered(*x)] + [x for x in todo if x not in again]  # المحجوب والمُعاد أولًا
     # المرشحون من الشروح الموضوعية: فهرس مقاطع لمتون العمل وحده (قراءة كل كتاب مرة واحدة)
     want = {}
