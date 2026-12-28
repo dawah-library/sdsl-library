@@ -116,6 +116,7 @@ const TALA = (() => {
     if (sub === "liqa" && typeof TLH !== "undefined") return TLH.liqa(q, { head, view_: view1, kid });
     if (sub === "khitta" && typeof TWK !== "undefined") return TWK.view(q, { head, view_: view1, star, kid });
     if (sub === "halaqa" && typeof THQ !== "undefined") return THQ.view(q, { head, view_: view1, star, kid });
+    if (sub === "sahifa" && typeof THQ !== "undefined") return THQ.sahifa(q, { head, view_: view1, star, kid });
     if (sub === "rihla" && typeof THQ !== "undefined") return THQ.rihla(q, { head, view_: view1, star, kid });
     if (sub === "qima" && typeof TQY !== "undefined") return TQY.view(q, { head, view_: view1, star, kid });
     if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1");
@@ -552,7 +553,7 @@ const TALA = (() => {
     const rows = kids().map(x => { const p = (st().p || {})[x.id] || { done: {}, notes: {}, mins: 0 }, n = Object.keys(p.done).length, h = ((S.talaK || {}))[x.id] || {}, hd = Object.values(h.done || {}).reduce((m, a) => m + (a || []).length, 0), bd = ((h.done || {}).t4 || []).filter(d => /^bd:/.test(d)).length;
       return `<div class="talait"><b>${esc(x.av || "🙂")} ${esc(x.name)}</b><span class="mut">${esc((D.tracks.find(t => t[0] === x.track) || [])[1] || "")} • ${toAr(x.age || "")} سنة • ${toAr(n)} قراءة • ${toAr(hd)} درسًا من المنهج${bd ? " (منها " + toAr(bd) + " من «البداية»)" : ""} • ${toAr(p.mins || 0)} دقيقة</span>
         ${signed() ? `<label class="inl"><input type="checkbox" data-act="talarm" data-id="${x.id}"${x.rm !== false ? " checked" : ""}> نبّهني إن انقطع عن الدراسة</label> <select data-act="talard" data-id="${x.id}">${[2, 3, 5, 7].map(d => `<option value="${d}"${(x.rd || 3) === d ? " selected" : ""}>${toAr(d)} أيام</option>`).join("")}</select>` : ""}
-        <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>${TKID.line(x.id)}${typeof TWK !== "undefined" ? TWK.kidLine(x) : ""}
+        <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>${TKID.line(x.id)}${typeof THQ !== "undefined" ? THQ.kidLine(x) : ""}${typeof TWK !== "undefined" ? TWK.kidLine(x) : ""}
         ${Object.entries(p.notes).slice(-8).map(([kk, v]) => `<p class="mut talanote">💭 «${esc(v)}» — ${esc(itTitle(kk.startsWith("a:") ? { a: kk.slice(2) } : { b: kk.split(":")[1], p: +kk.split(":")[2] }) || "")}</p>`).join("")}`; }).join("");
     view_(head("ركن الوالدين", true) + `<h2 class="talat">👪 ركن الوالدين</h2>
       ${typeof TWK !== "undefined" ? await TWK.parentsHtml() : ""}

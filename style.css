@@ -3379,3 +3379,16 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 :root[data-theme=dark] .thqlist li,:root[data-theme=dark] .thqo,:root[data-theme=dark] .thqdua{background:#3a3456;color:#f1f1f1}
 :root[data-theme=dark] .thqstep h3,:root[data-theme=dark] .thqend h3,:root[data-theme=dark] .thqsub,:root[data-theme=dark] .thq .thqtop small,:root[data-theme=dark] .thru summary small,:root[data-theme=dark] .thqhi{color:#cdb4ff}
 :root[data-theme=dark] .thqo.ok{background:#124a35;color:#d8f7e9}:root[data-theme=dark] .thqo.no{background:#5a1d22;color:#ffe1e1}
+/* «صحيفتي» (المرحلة ب) */
+.thsheet{display:grid;gap:8px}.thshh{margin:.2em 0;font-weight:800;color:var(--hs)}
+.thshp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.thshl{display:grid;gap:6px}
+.thsh{display:flex;align-items:center;gap:8px;border:2px solid color-mix(in srgb,var(--h1) 25%,#fff);background:#fff;border-radius:14px;padding:9px 10px;font:inherit;font-weight:700;color:#2b2d42;cursor:pointer;text-align:start;min-height:44px}
+.thshp .thsh{flex-direction:column;justify-content:center;gap:2px;padding:8px 2px;font-size:.85rem}
+.thsh i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--h1) 10%,#fff);flex:none}
+.thsh.on{background:color-mix(in srgb,var(--h1) 12%,#fff);border-color:var(--h1)}.thsh.on i{background:var(--h1);color:#fff}
+.thweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;padding:0;margin:10px 0}
+.thweek a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;font-size:.78rem;font-weight:700}
+.thweek svg{width:36px;height:36px}.thweek .b{fill:none;stroke:color-mix(in srgb,var(--h1) 16%,#fff);stroke-width:5}.thweek .f{fill:none;stroke:var(--h1);stroke-width:5;stroke-linecap:round}
+.thweek li.now a{color:var(--hs)}.thweek li.now svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+.thkid{background:color-mix(in srgb,#06a77d 7%,#fff);border-radius:12px;padding:6px 10px;margin:6px 0}.thkid p{margin:.25em 0}
+:root[data-theme=dark] .thsh{background:#3a3456;color:#f1f1f1;border-color:#5a5080}:root[data-theme=dark] .thsh.on{background:#4a3f6e}:root[data-theme=dark] .thkid{background:#2f2a45}
