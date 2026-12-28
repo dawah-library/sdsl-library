@@ -1,0 +1,61 @@
+name: تصحيح فحص النشر (مؤقت)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: patch verification
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path('.github/workflows/cf-deploy.yml')
+          lines = p.read_text(encoding='utf-8').split('\n')
+          out = []
+          hit = {'chk': 0, 'api': 0, 'sum': 0, 'elif': 0}
+          pending = None
+          for ln in lines:
+              s = ln.strip()
+              ind = ln[:len(ln) - len(ln.lstrip())]
+              if pending is not None and s == 'else' and ind == pending:
+                  out.append(ind + 'elif [ "$confirmed" -eq 1 ] && [ "$fail" -eq 0 ]; then')
+                  out.append(ind + '  echo \'Production manifest confirmed, but function routes were NOT verified (functions unavailable). Do not report this release as fully verified.\' >> "$GITHUB_STEP_SUMMARY"')
+                  hit['elif'] += 1
+                  pending = None
+              if s.startswith('chk / 200; chk /quizzes 200'):
+                  out.append(ind + 'api=$(curl -s -o /dev/null -w "%{http_code}" "$B/api/pages?check=1" || true)')
+                  out.append(ind + 'fnok=0; verified=1')
+                  out.append(ind + 'if [ "$api" != 200 ]; then fnok=1; verified=0; echo "::warning::الدوال غير متاحة على المنشور ($api): مسارات الدوال تُفحص تحذيرًا لا فشلًا، والنشر لا يُعدّ متحققًا بالكامل"; fi')
+                  out.append(ind + 'chkf(){ c=$(curl -s -o /dev/null -w "%{http_code}" "$B$1" || true); if [ "$c" = "$2" ]; then echo "::notice::$1 -> $c"; elif [ "$fnok" = 1 ] && [ "$c" = 404 ] && [ "$2" = 200 ]; then echo "::warning::$1 -> $c (الدوال معطلة: لم يُتحقق)"; verified=0; else echo "::error::$1 -> $c وكان يجب $2"; fail=1; fi; }')
+                  out.append(ind + 'chk / 200; chk /learn.js 200; chk /tala.js 200; chk /data/sx/_docs.json 200; chk /app.js 200; chk /data/catalog.json 200')
+                  out.append(ind + 'chkf /quizzes 200; chkf /summary 200; chkf /talaea 200; chkf /releases 200; chkf /book/umdafiqh/3 200; chkf /book/sv2562 200; chkf /author/w53 200; chkf /sitemap.xml 200')
+                  hit['chk'] += 1
+              elif s.startswith('c=$(curl -s -o /dev/null -w "%{http_code}" "$B/api/pages?check=1")'):
+                  out.append(ind + '[ "$api" = 200 ] || echo "::warning::/api/pages?check=1 عاد $api (الدوال غير متاحة)"')
+                  hit['api'] += 1
+              elif s.startswith('if [ "$confirmed" -eq 1 ] && [ "$fail" -eq 0 ]; then'):
+                  out.append(ind + 'if [ "$confirmed" -eq 1 ] && [ "$fail" -eq 0 ] && [ "${verified:-1}" -eq 1 ]; then')
+                  pending = ind
+                  hit['sum'] += 1
+              else:
+                  out.append(ln)
+          missing = [k for k, v in hit.items() if v != 1]
+          if missing:
+              print('::error::لم أجد الموضع المتوقع للتعديل: ' + ','.join(missing) + ' — لم يُكتب شيء')
+              sys.exit(1)
+          p.write_text('\n'.join(out), encoding='utf-8')
+          print('patched:', hit)
+          PY
+          git diff --stat
+          git config user.name 'release-operator'
+          git config user.email 'release-operator@users.noreply.github.com'
+          git add .github/workflows/cf-deploy.yml
+          git commit -m 'فحص النشر: مسارات الدوال تُتحقق تحذيرًا لا فشلًا حين تكون الدوال معطلة (حصة)، والاستبعاد يبقى صارمًا'
+          git push
+          git rm --quiet .github/workflows/tmp-fixverify.yml
+          git commit -m 'حذف أداة التصحيح المؤقتة'
+          git push
