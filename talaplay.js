@@ -265,7 +265,7 @@ const TPLAY = (() => {
 
   // سلسلة أيام مسابقة اليوم المتتالية (تشجيع الاستمرار): تُحسب من سجل daily بصيغة "YYYY-MM-DDtN"
   function dayStreak() {
-    const D = (S.tala && S.tala.daily) || {}; if (!Object.keys(D).length) return 0;
+    const D = TKID.st().daily || {}; if (!Object.keys(D).length) return 0;
     const days = new Set(Object.keys(D).map(x => x.slice(0, 10)));
     const d = new Date(); let n = 0;
     const key = t => t.toISOString().slice(0, 10);
@@ -300,7 +300,7 @@ const TPLAY = (() => {
   let G0 = null;
   function start(g, k, day, L, ctx) {
     if (!L.length) return view(ctx.head(name(g), true) + `<div class="note">${g === "exer" ? "لم تُعتمد إجابات تمارين هذه المرحلة بعد؛ تُعتمد من الإدارة في «تمارين الأساس والبنيان»." : g === "typeit" ? "هذه اللعبة للمرحلتين الثالثة والرابعة (١٢ سنة فأكبر). جرّب «طريق الصواب»!" : "تعذّر تجهيز الأسئلة الآن."}</div></div>`);
-    const done = (S.tala && S.tala.daily || {})[day + k];
+    const done = (TKID.st().daily || {})[day + k];
     if (g === "daily" && done != null) return view(ctx.head(name(g), true) + `<div class="tpwin"><div class="tpbig">🎯</div><h2>أنهيت مسابقة اليوم</h2><p>نتيجتك: ${AR(done)} من ${AR(L.length)}</p><p class="mut">تعود غدًا بأسئلة جديدة. جرّب «سباق الدقيقة» الآن!</p><a class="btn p" href="#/talaea/games?g=race&k=${k}">⏱️ سباق الدقيقة</a></div></div>`);
     // ترتيب الخيارات عشوائي في كل دخول، حتى في مسابقة اليوم (الأسئلة ثابتة لليوم، أما مواضع الإجابات فتتبدل)
     L = L.map(x => { const t = String((x.o || [])[0] || ""); if (!x.o || x.o.length < 2 || /^(✅|❌)/.test(t)) return x; const r = x.o[x.a], o = x.o.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]); return Object.assign({}, x, { o, a: o.indexOf(r) }); });
@@ -480,7 +480,7 @@ const TPLAY = (() => {
   function finish() {
     clearInterval(TM); clearInterval(TMQ); const n = G.end ? G.i : G.L.length, sc = G.s, r = n ? sc / n : 0, stars = G.end ? Math.min(5, Math.floor(sc / 3)) : r >= .9 ? 3 : r >= .6 ? 2 : sc ? 1 : 0;
     if (stars) CTX.star(stars); TSFX.done(stars > 0);
-    const T = S.tala = S.tala || { stars: 0, done: {} }; let mileN = 0, mileB = 0;
+    const T = TKID.st(); let mileN = 0, mileB = 0;
     if (G.g === "daily") { T.daily = T.daily || {}; T.daily[G.day + G.k] = sc; mileN = dayStreak(); mileB = MILE[mileN] || 0; if (mileB) CTX.star(mileB); }
     T.best = T.best || {}; const bk = G.g + G.k, best = T.best[bk] || 0, nb = sc > best; if (nb) T.best[bk] = sc; saveS();
     view(CTX.head(name(G.g), true) + `<div class="tpwin"><div class="tpbig">${r >= .9 || (G.end && sc >= 12) ? "🏆" : r >= .6 || (G.end && sc >= 6) ? "🥈" : "🌱"}</div><h2>${G.end ? "انتهى السباق!" : "انتهت الجولة!"}</h2>${stars ? `<p class="tpcongrats">${esc(TSFX.text("done"))}</p>` : ""}

@@ -179,13 +179,13 @@ const TLH = (() => {
     const b = e.target.closest("[data-tlh]"); if (!b) return; e.preventDefault(); const a = b.dataset.tlh, s = st();
     if (a === "goto") { const el = document.getElementById(b.dataset.to); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("tlhflash"); setTimeout(() => el.classList.remove("tlhflash"), 1600); } return; }
     if (a === "stage") { s.stage = b.dataset.k; save(); location.hash = "#/talaea"; if (typeof route === "function") route(); return; }
-    if (a === "wkdone") { s.wk = s.wk || []; if (!s.wk.includes(b.dataset.id)) s.wk.push(b.dataset.id); const T = S.tala = S.tala || { stars: 0, done: {} }; T.stars = (T.stars || 0) + 3; save(); toast("⭐⭐⭐ أحسنت! يتجدد التحدي السبت القادم"); if (typeof route === "function") route(); return; }
+    if (a === "wkdone") { s.wk = s.wk || []; if (!s.wk.includes(b.dataset.id)) s.wk.push(b.dataset.id); TKID.star(3); save(); toast("⭐⭐⭐ أحسنت! يتجدد التحدي السبت القادم"); if (typeof route === "function") route(); return; }
     if (a === "change") { location.hash = "#/talaea?stage=1"; return; }
     if (a === "done") { const k = b.dataset.k; s.done[k] = s.done[k] || []; if (!s.done[k].includes(b.dataset.id)) s.done[k].push(b.dataset.id); if (typeof TWK !== "undefined") TWK.lesson(b.dataset.id); save(); toast("أحسنت! انتقل إلى الدرس التالي ⭐"); if (typeof route === "function") route(); return; }
     if (a === "ans") { const box = b.closest(".tlhq"), k = box.dataset.k, D = await data(), Q = todayQ(D, k); if (!Q || answered(Q)) return;
       const right = Q.k === "tf" ? String(!!Q.a) : String(Q.a), ok = b.dataset.v === right;
       s.log.push({ q: Q.q, s: Q.s, ok, v: b.dataset.v, at: new Date().toISOString() }); if (s.log.length > 400) s.log.splice(0, s.log.length - 400);
-      if (ok) { const T = S.tala = S.tala || { stars: 0, done: {} }; T.stars = (T.stars || 0) + 2; const el = $("#tstars"); if (el) el.textContent = toAr(T.stars); }
+      if (ok) TKID.star(2);
       save(); $("#tlhqb").innerHTML = qCard(Q, k, D.sub || {}); }
   });
   /* «لقاء الأسبوع» (طلب المدير، ٢٨ ديسمبر ٢٠٢٦): برنامج جاهز للأسرة أو المربي، يتجدد كل سبت، مركَّب من محتوى القسم المنشور نفسه بلا نموذج:

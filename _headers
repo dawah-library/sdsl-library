@@ -310,6 +310,9 @@
 /talahome.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/talakid.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /talamag.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -323,6 +326,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /talavid.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/talaweek.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /tamarin.js

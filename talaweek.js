@@ -23,7 +23,7 @@ const TWK = (() => {
     return t;
   }
   const rec = k => recOf(TLH.st(), k);
-  const stars = n => { const Z = S.tala = S.tala || { stars: 0, done: {} }; Z.stars = (Z.stars || 0) + n; const el = document.getElementById("tstars"); if (el) el.textContent = toAr(Z.stars); };
+  const stars = n => TKID.star(n);
   function count(t) { const n = cnt(t), ok = n >= need(t); t.h[t.w] = [n, ok ? 1 : 0]; Object.keys(t.h).sort((a, b) => a - b).slice(0, -80).forEach(x => delete t.h[x]); return ok; }
   // النجوم لأول تعليم فقط: d[i] = 1 منجز، 0 أُلغي بعد أن حُسب
   function mark(t, i, on) {
