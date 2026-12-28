@@ -33,7 +33,18 @@ const THQ = (() => {
     return n;
   }
   // نجوم الجلسة: لكل خطوة نجومها مرة واحدة، والورد بلا نجوم
-  const STAR = { open: 1, wird: 0, lesson: 2, qs: 0, situ: 1, game: 1, task: 1 };
+  const STAR = { open: 1, wird: 0, lesson: 2, qs: 0, situ: 1, sahifa: 0, game: 1, task: 1 };
+
+  /* ---------- «صحيفتي»: محاسبة يومية لطيفة (المرحلة ب) ----------
+     بلا نجوم ولا ترتيب: بين الطفل وربه، ويراها والداه ليعيناه. sh = {تاريخ: {p: [الفجر…العشاء], am, pm, q, birr, sidq, lisan, sam}}، آخر ٦٠ يومًا */
+  const PRAY = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
+  const SHI = k => [["am", "🌅", "أذكار الصباح"], ["pm", "🌇", "أذكار المساء"], ["q", "📖", "{قرأت|قرأتُ} وردي من القرآن"], ["birr", "🤲", "{أطعت|أطعتُ} والديّ {وبررتهما|وبررتُهما}"], ["sidq", "💬", "{صدقت|صدقتُ} في كلامي"]]
+    .concat(/t[34]/.test(k) ? [["lisan", "🤐", "{حفظت|حفظتُ} لساني من الغيبة والسخرية"], ["sam", "👁️", "{حفظت|حفظتُ} سمعي وبصري عما لا يرضي الله"]] : []);
+  const shOf = (s, d) => { const H = s.sh = s.sh || {}; Object.keys(H).sort().slice(0, -60).forEach(x => delete H[x]); return H[d] = H[d] || { p: [0, 0, 0, 0, 0] }; };
+  // نسبة اليوم: الصلوات الخمس نصفها، وسائر البنود نصفها
+  const shPct = (x, k) => { if (!x) return 0; const p = (x.p || []).filter(Boolean).length / 5, L = SHI(k), o = L.filter(([f]) => x[f]).length / L.length; return Math.round(50 * p + 50 * o); };
+  const dayAdd = (d, n) => new Date(new Date(d + "T12:00:00Z").getTime() + n * 864e5).toISOString().slice(0, 10);
+  const WDN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
   /* ---------- بناء الجلسة من المنشور ---------- */
   const lesH = x => x.h || `#/book/${esc(x.b)}/${x.p}`;
@@ -50,6 +61,7 @@ const THQ = (() => {
       x ? { id: "lesson", ic: "📘", t: "درسي", sub: "أتعلّم", min: k === "t1" ? 5 : 8, x, lid: id } : null,
       x ? { id: "qs", ic: "❓", t: qs.length ? "هل فهمتُ؟" : "أشرح ما فهمت", sub: "أتفاعل", min: 3, qs } : null,
       sit ? { id: "situ", ic: "🎒", t: "موقف وقرار", sub: "أتخلّق", min: 2, sit } : null,
+      { id: "sahifa", ic: "📒", t: "صحيفتي", sub: "أحاسب نفسي", min: 2 },
       { id: "game", ic: "🎮", t: "ألعب: " + gm.n, sub: "أتفاعل", min: 4, gm },
       v ? { id: "task", ic: "🏠", t: "عملي هذا الأسبوع", sub: "أعمل", min: 1, v } : null
     ].filter(Boolean);
@@ -96,6 +108,7 @@ const THQ = (() => {
     if (st.id === "situ") { const x = st.sit, o = r.p != null ? x.o[r.p] : null;
       return `<p class="thqlead">${esc(T(x.t, g))}</p><p class="mut">${T("ماذا {تفعل|تفعلين}؟", g)}</p><div class="thqopts">${x.o.map((a, i) => `<button class="thqo${o ? (i === r.p ? (a.w <= 0 ? " ok" : " no") : "") : ""}" data-thq="pick" data-i="${i}"${o ? " disabled" : ""}>${esc(T(a.t, g))}</button>`).join("")}</div>
         ${o ? `<p class="${o.w <= 0 ? "okm" : "nom"}" role="status">${esc(T(o.r, g))}</p>${o.w > 0 && x.fix ? `<p>${T("والأحسن:", g)} <b>${esc(T(x.fix, g))}</b></p>` : ""}<div class="row">${done ? nx : btn("ok", "التالي ←")}</div>` : ""}`; }
+    if (st.id === "sahifa") return shHtml(k, g, today(), 1) + `<div class="row">${done ? nx : btn("ok", T("✓ {حفظت|حفظتُ} صحيفتي", g))}</div>`;
     if (st.id === "game") return `<p>${T("لعبة قصيرة من باب درسك. {العب|العبي} جولة واحدة، ثم {عد|عودي} إلى هنا.", g)}</p><div class="row">${go(st.gm.h, "🎮 " + esc(st.gm.n), done)}${done ? nx : btn("ok", T("✓ {لعبت|لعبتُ}", g))}${done ? "" : btn("skip", "ليس اليوم", "s")}</div>`;
     if (st.id === "task") { const v = st.v, td = TWK.taskDone();
       return `<p class="thqlead">${v.ic} ${esc(T(v.task[k], g))}</p><p class="mut">العمل ثمرة العلم. ${td ? "" : T("{اعزم|اعزمي} عليها اليوم، {وأخبر|وأخبري} والديك إذا {أنجزتها|أنجزتِها}.", g)}</p>
@@ -138,6 +151,36 @@ const THQ = (() => {
   }
   const ring = (n, m) => { const p = m ? n / m : 0, c = 2 * Math.PI * 22; return `<svg class="thqring" viewBox="0 0 56 56" role="img" aria-label="${ar(n)} من ${ar(m)}"><circle cx="28" cy="28" r="22" class="b"/><circle cx="28" cy="28" r="22" class="f" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${ar(n)}/${ar(m)}</text></svg>`; };
 
+  /* ---------- صفحة «صحيفتي» وقائمتها ---------- */
+  function shHtml(k, g, d, inHalaqa) {
+    const s = TLH.st(), x = (s.sh || {})[d] || { p: [] }, tb = (f, i, on, t, ic) => `<button class="thsh${on ? " on" : ""}" data-thq="sh" data-d="${d}" data-f="${f}"${i != null ? ` data-i="${i}"` : ""} aria-pressed="${!!on}"><i aria-hidden="true">${on ? "✓" : ic}</i>${t}</button>`;
+    return `<div class="thsheet"><p class="thshh">🕌 ${T("{صليت|صليتُ} في الوقت", g)}</p><div class="thshp">${PRAY.map((n, i) => tb("p", i, (x.p || [])[i], n, "")).join("")}</div>
+      <div class="thshl">${SHI(k).map(([f, ic, t]) => tb(f, null, x[f], esc(T(t, g)), ic)).join("")}</div>
+      <p class="mut">${inHalaqa ? T("{علّم|علّمي} ما كان منك اليوم، وما بقي من يومك {تدركه|تدركينه} بإذن الله.", g) : T("صحيفتك بينك وبين ربك، ويراها والداك ليعيناك. وما فات {تدركه|تدركينه} بالتوبة والعزم، فلا {تحزن|تحزني}.", g)}</p></div>`;
+  }
+  function weekStrip(s, k, d) {
+    const L = [6, 5, 4, 3, 2, 1, 0].map(n => dayAdd(d, -n));
+    return `<ol class="thweek" aria-label="صحيفة الأسبوع">${L.map(x => { const p = shPct((s.sh || {})[x], k), wd = new Date(x + "T12:00:00Z").getUTCDay(); return `<li class="${x === d ? "now" : ""}"><a href="#/talaea/sahifa?d=${x}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="b"/><circle cx="18" cy="18" r="15" class="f" stroke-dasharray="${(94.2 * p / 100).toFixed(1)} 94.2" transform="rotate(-90 18 18)"/></svg><span>${WDN[wd].replace(/^ال/, "")}</span><span class="vh">${ar(p)}٪</span></a></li>`; }).join("")}</ol>`;
+  }
+  async function sahifa(q, ctx) {
+    C = ctx; B = null; await TQY.load(); const k = stageOf(q), g = sexOf(), d0 = today(), d = /^\d{4}-\d\d-\d\d$/.test(q.d || "") && q.d <= d0 && q.d >= dayAdd(d0, -6) ? q.d : d0, s = TLH.st(), S0 = TLH.STG.find(x => x[0] === k);
+    const lbl = d === d0 ? "اليوم" : d === dayAdd(d0, -1) ? "أمس" : WDN[new Date(d + "T12:00:00Z").getUTCDay()];
+    ctx.view_(ctx.head("صحيفتي", true) + `<section class="tlh thq noprt ${COL[k]}"><div class="thqtop"><div><small>${esc(S0[1])}</small><h2 class="talat">📒 صحيفتي: ${lbl}</h2></div></div>
+      <p class="thqlead">${T("قال عمر رضي الله عنه: «حاسبوا أنفسكم قبل أن تُحاسَبوا». {علّم|علّمي} ما كان منك، بلا نجوم ولا مقارنة.", g)}</p>
+      ${weekStrip(s, k, d)}<div class="thqstep">${shHtml(k, g, d)}</div>
+      <div class="row">${d !== dayAdd(d0, -1) ? `<a class="btn s" href="#/talaea/sahifa?d=${dayAdd(d0, -1)}">صحيفة أمس</a>` : ""}${d !== d0 ? `<a class="btn s" href="#/talaea/sahifa">صحيفة اليوم</a>` : ""}<a class="btn p" href="#/talaea/halaqa?k=${k}">🕌 حلقتي</a></div></section></div>`);
+  }
+  /* ركن الوالدين: حال كل طفل في حلقته وصحيفته، وتأكيد مهمة الأسبوع (تأكيد الوالد يضاعف نجومها) */
+  function kidLine(x) {
+    const h = (S.talaK || {})[x.id] || {}, d0 = today(), L = [6, 5, 4, 3, 2, 1, 0].map(n => dayAdd(d0, -n)), r = h.hs || {}, H = Object.assign({}, r.h || {}); if (r.d) H[r.d] = [Object.keys(r.ok || {}).length, r.f ? 1 : 0];
+    const hq = L.filter(d => H[d] && H[d][0] >= 3).length, sh = h.sh || {}, pr = L.reduce((a, d) => a + ((sh[d] || {}).p || []).filter(Boolean).length, 0), dz = L.reduce((a, d) => a + ((sh[d] || {}).am ? 1 : 0) + ((sh[d] || {}).pm ? 1 : 0), 0), any = L.some(d => sh[d]);
+    const tw = h.tw, wk = TQY.wk(), td = tw && tw.w === wk && tw.task, pc = (h.pc || {})[wk];
+    const f = x.sex === "f", hu = f ? "ها" : "ه";
+    return `<div class="thkid"><p>🕌 حلقتي: <b>${ar(hq)}</b> من ٧ أيام هذا الأسبوع${hq ? "" : `، فشجّع${hu} على جلسة قصيرة اليوم`}.</p>
+      <p>📒 صحيفة الأسبوع: ${any ? `الصلاة في وقتها <b>${ar(pr)}</b> من ٣٥، والأذكار <b>${ar(dz)}</b> من ١٤` : "لم يكتب فيها بعد"}. <span class="mut">للعون لا للعتاب.</span></p>
+      <p>🏠 مهمة الأسبوع: ${td ? pc ? `<b>✓ ${f ? "أنجزتها" : "أنجزها"}، وأكّدتَ ذلك</b>` : `${f ? "أنجزتها بقولها" : "أنجزها بقوله"}. <button class="btn s" data-thq="pconf" data-id="${esc(x.id)}">✓ أؤكد أن${hu} ${f ? "أنجزتها" : "أنجزها"} (نجمتان إضافيتان)</button>` : f ? "لم تنجزها بعد" : "لم ينجزها بعد"}</p></div>`;
+  }
+
   /* ---------- خريطة الرحلة ---------- */
   async function rihla(q, ctx) {
     C = ctx; const k = stageOf(q), S0 = TLH.STG.find(x => x[0] === k), D = await TLH.data(), s = TLH.st(), dn = s.done[k] || [];
@@ -158,7 +201,11 @@ const THQ = (() => {
   function award(r, id) { if (r.ok[id]) return; r.ok[id] = 1; const n = STAR[id] || 0; if (n) { r.n = (r.n || 0) + n; TKID.star(n); } }
   function lessonDone(B, k) { const st = B.steps.find(x => x.id === "lesson"); if (!st) return; const s = TLH.st(), D = s.done[k] = s.done[k] || []; if (!D.includes(st.lid)) D.push(st.lid); TWK.lesson(st.lid); }
   if (typeof document !== "undefined") document.addEventListener("click", async e => {
-    const b = e.target.closest("[data-thq]"); if (!b || !B) return; const a = b.dataset.thq, k = B.k, r = recOf(TLH.st(), k, today()), ids = B.steps.map(x => x.id), st = B.steps[r.i];
+    const b = e.target.closest("[data-thq]"); if (!b) return;
+    if (b.dataset.thq === "sh") { const s = TLH.st(), x = shOf(s, b.dataset.d), f = b.dataset.f; if (f === "p") { x.p = x.p || [0, 0, 0, 0, 0]; x.p[+b.dataset.i] = x.p[+b.dataset.i] ? 0 : 1; } else x[f] = x[f] ? 0 : 1;
+      TLH.save(); const y = scrollY; if (B && document.querySelector('.thqstep[data-id="sahifa"]')) await view(Q, C); else if (typeof route === "function") await route(); scrollTo(0, y); return; }
+    if (b.dataset.thq === "pconf") { const id = b.dataset.id, h = (S.talaK = S.talaK || {})[id] = (S.talaK || {})[id] || {}, wk = TQY.wk(); h.pc = h.pc || {}; if (h.pc[wk]) return; h.pc[wk] = 1; h.x = h.x || {}; h.x.stars = (h.x.stars || 0) + 2; TLH.save(); toast("جزاك الله خيرًا. تأكيدك يفرح ابنك ويثبّته 🌿"); if (typeof route === "function") route(); return; }
+    if (!B) return; const a = b.dataset.thq, k = B.k, r = recOf(TLH.st(), k, today()), ids = B.steps.map(x => x.id), st = B.steps[r.i];
     if (a === "start" || a === "again") { r.i = nextOf({ i: -1, ok: r.ok }, ids); if (a === "again") r.f = 0; }
     else if (a === "prev") r.i = Math.max(0, r.i - 1);
     else if (a === "next" || a === "skip") r.i = nextOf(r, ids);
@@ -173,6 +220,6 @@ const THQ = (() => {
     if (r.i >= ids.length && !r.fin2) { r.fin2 = 1; if (doneN(r, ids) >= 3) { const x = TWK.today(); if (x === "week") toast("اكتمل أسبوعك! ثمرة جديدة على شجرتك 🌳"); } try { if (typeof TSFX !== "undefined") TSFX.chime(); } catch (x) { } }
     TLH.save(); await view(Q, C); scrollTo(0, 0);
   });
-  return { view, card, rihla, recOf, nextOf, streak, doneN, STAR };
+  return { view, card, rihla, sahifa, kidLine, recOf, nextOf, streak, doneN, STAR, shPct, shOf, SHI };
 })();
 if (typeof module !== "undefined") module.exports = THQ;
