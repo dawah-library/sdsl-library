@@ -1,0 +1,25 @@
+name: الموجز اليومي لأعمال المكتبة
+# رسالة واحدة ٩ مساء بتوقيت الكويت تغني عن رسائل GitHub المتفرقة — docs/daily-brief.md
+on:
+  schedule:
+    - cron: "47 17 * * *"  # ٨:٤٧ مساء الكويت
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 600, filter: "blob:none", sparse-checkout: "tools\ndata/pulse.json", sparse-checkout-cone-mode: false }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BRIEF_EMAIL: ${{ secrets.BRIEF_EMAIL }}
+        run: python3 tools/daily-brief.py
