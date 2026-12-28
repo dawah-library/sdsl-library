@@ -1,0 +1,22 @@
+name: استيراد مجموع الفتاوى (تراث 7289)
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-import-majmu.yml
+permissions: { actions: write, contents: read }
+jobs:
+  go:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: أطلق استيراد مجموع الفتاوى
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run import-turathio.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f book=7289 -f id=tio7289 -f title='مجموع الفتاوى' -f author_id=ta2 \
+            -f author='شيخ الإسلام ابن تيمية' -f topic=t4
+          sleep 10
+          gh run list -R "$GITHUB_REPOSITORY" --workflow import-turathio.yml --limit 3
