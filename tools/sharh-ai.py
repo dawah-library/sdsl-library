@@ -277,6 +277,8 @@ def main():
     st = jl(os.path.join(OUT, "_state.json"), {"done": 0, "books": {}})
     # المحجوب لعيب في شرحه (hold) يُعاد شرحه أولًا، ويبقى محجوبًا عن الزائر حتى يصح
     held = {cid for f in glob.glob(os.path.join(OUT, "c", "*.json")) for cid, r in jl(f, {}).items() if r.get("hold")}
+    if not held:  # ثم ما كتبه نموذج أخف (redo): يبقى معروضًا حتى يُستبدل بشرح النموذج الدقيق، حصة يوم في كل مرة
+        held = set(sorted((cid for f in glob.glob(os.path.join(OUT, "c", "*.json")) for cid, r in jl(f, {}).items() if r.get("redo")), key=lambda c: int(re.sub(r"\D", "", c.split(":")[1]) or 0))[:int(os.environ.get("SHARH_DAY", "5"))])
     for b in MAP: MAP[b] = {n: v for n, v in MAP[b].items() if v[0] not in held}
     covered = lambda b, n: n in MAP.get(b, {})
     def collect():
@@ -327,6 +329,7 @@ def main():
                 todo.append((b, n))
                 if len(todo) >= MAX * 3: break
             if len(todo) >= MAX * 3: break
+    if not only: H = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in H if not covered(*x)] + [x for x in todo if x not in H]  # المحجوب والمُعاد أولًا
     # المرشحون من الشروح الموضوعية: فهرس مقاطع لمتون العمل وحده (قراءة كل كتاب مرة واحدة)
     want = {}
     for b, n in todo[:MAX * 2]:
@@ -413,8 +416,8 @@ def main():
         ok = set(refs); mt = {"%s:%s" % x: m for x, m in var[:14]}; jm = jami_ok(out.pop("jami", None), mt)
         def clean(v):  # لا يبقى إلا العزو إلى نصوص أُرسلت فعلًا
             if isinstance(v, str): return tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, "%s:%s" % seed, mt)))
-            if isinstance(v, list): return [y for y in (clean(z) for z in v) if y]
-            if isinstance(v, dict): return {k: clean(z) for k, z in v.items()}
+            if isinstance(v, list): return [y for y in (clean(next(iter(z.values())) if isinstance(z, dict) and len(z) == 1 else z) for z in v) if y]
+            if isinstance(v, dict): return {k.strip(): clean(z) for k, z in v.items()}
             return v
         out = clean(out); why = faults(out)
         if why: fail(seed, "لم يُنشر شرحه: " + why); continue
@@ -520,7 +523,7 @@ def upgrade(limit, cat, rep, BK):
         C = jl(fp, {}); changed = False
         for cid, rec in C.items():
             if n >= limit or time.time() > T.DEADLINE[0]: break
-            if not rec.get("refs") or rec.get("hold") or rec.get("ed"): continue  # ما عدّلته الإدارة بيدها لا تمسه الآلة
+            if not rec.get("refs") or rec.get("hold") or rec.get("redo") or rec.get("ed"): continue  # ما عدّلته الإدارة بيدها لا تمسه الآلة
             if (rec.get("rev", 0) >= UPG_REV) != bool(late) or late and (rec.get("uni", 0) >= 2 or rec.get("upg") == time.strftime("%Y-%m-%d") or not SC.need(rec)): continue
             if len(T.EXH) >= max(1, len(T.KEYS) // 2): rep.append("- ضاقت الحصة؛ يتوقف التعزيز"); js(fp, C) if changed else None; return n
             ex, refs, budget = [], [], 60000

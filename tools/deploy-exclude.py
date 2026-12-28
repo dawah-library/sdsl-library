@@ -28,6 +28,8 @@ for pat in ('data/bidaya/src/*', 'data/bidaya/l/*'):
 for p in OMIT:
     if Path(p).is_file():
         aside(p)
+for f in sorted(Path('data/sharh').glob('_pend-*.json')):  # فوائد لم تُراجع بعد (sharh-mashayikh.py)
+    aside(str(f))
 if not moved:
     print('::error::لم يُستبعد أي ملف رغم غياب دروس معتمدة — حالة غير متوقعة، أُوقف النشر')
     sys.exit(1)

@@ -200,6 +200,10 @@ def main():
     # ما لم يُفحص أولًا بترتيب الكتب، ثم ما زاد في المكتبة كلام عليه
     todo = sorted((c for c in R if new(c)), key=lambda c: (c in ST, pos(c))); mx = int(os.environ.get("MSH_MAX", "15")); print("ينتظر" + (" (الإمامان)" if IMM else "") + ":", len(todo), "• مواضع لـ", len(R), flush=True)
     rep, pend, tot = [], [], 0
+    # ما كُتب وتعذرت مراجعته يُحفظ ويُراجع أول الجولة التالية، فلا تضيع حصته (في ٢٨ ديسمبر ضاعت مسودات جولة كاملة)
+    PF = os.path.join(S, "_pend-%s.json" % os.path.basename(OUT)); pend = [(c, L, ex, set(s)) for c, L, ex, s in J(PF, []) or [] if c in C]
+    def save():
+        if pend or os.path.exists(PF): json.dump([[c, L, ex, sorted(s)] for c, L, ex, s in pend], open(PF, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     def flush():
         """مراجعة مستقلة لما اجتمع، ثم الحفظ. وإن لم يُجب المحرك لم يُحفظ شيء ويُعاد في الجولة التالية."""
@@ -221,8 +225,9 @@ def main():
             o[c] = {"f": old + [y for y in keep if norm(y["t"]) not in {norm(z["t"]) for z in old}], "s": sorted(set((o.get(c) or {}).get("s", [])) | seen), "at": time.strftime("%Y-%m-%d"), "rev": REV}
             json.dump(o, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); tot += len(keep)
             rep.append("- %s: %d فائدة (%s)" % (c, len(keep), "، ".join(sorted({y["an"] for y in keep})) or "لا يصلح من المواضع شيء")); print(rep[-1], flush=True)
-        pend = []; return True
+        pend = []; save(); return True
 
+    if pend: print("مسودات تنتظر المراجعة:", len(pend)); done = {x[0] for x in pend}; todo = [c for c in todo if c not in done]; flush()
     for c in todo[:mx]:
         if time.time() > T.DEADLINE[0] or len(T.EXH) >= max(1, len(T.KEYS) // 2): print("ضاقت الحصة أو الوقت"); break
         ex = {x[1]: x for x in new(c)}; M = matns(C[c]["mem"]); mw = [norm(f) for _, _, f in M]
@@ -237,8 +242,9 @@ def main():
             if why: print("  رُدت آليًّا:", c, why, "—", str((x or {}).get("t"))[:80] if isinstance(x, dict) else "")
             else: L.append(x)
         pend.append((c, L, ex, set(ex)))
-        if len(pend) >= 5 and not flush(): print("تعذرت المراجعة؛ يُعاد"); pend = []; break
-    if not flush(): print("تعذرت المراجعة؛ يُعاد")
+        save()
+        if len(pend) >= 5 and not flush(): break
+    if not flush(): print("تعذرت المراجعة؛ حُفظت المسودات للجولة التالية:", len(pend))
     print("فوائد منشورة:", tot, "لـ", len(rep), "حديثًا")
 
 
