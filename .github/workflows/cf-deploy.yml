@@ -85,6 +85,31 @@ jobs:
           # (أو تُفرَّغ إن لم تُنشر قط)، وتُسجَّل في deploy.json (held) فتبقى محجوبة في النشرات التالية حتى تُعتمد بإيصال أو تُراجَع
           python3 tools/ocr-lite-publish-gate.py "$BASE" "$(git rev-parse HEAD)" --hold /tmp/ocr-held.json --held-prev /tmp/ocr-held-prev.json
           printf 'base=%s\npublish=1\n' "$BASE" >> "$GITHUB_OUTPUT"
+      - name: حجب طبقات التحرير غير المعتمدة قبل النشر
+        if: steps.ocr_guard.outputs.publish == '1'
+        run: |
+          python3 - <<'PY'
+          import json, os, glob
+          A = set(json.load(open('data/tf-approved.json', encoding='utf-8')))
+          p = 'data/tfedit/_list.json'
+          if os.path.exists(p):
+              lst = json.load(open(p, encoding='utf-8'))
+              keep = {k: v for k, v in lst.items() if k in A}
+              dropped = sorted(k for k in lst if k not in A)
+              for k in dropped:
+                  f = 'data/tfedit/%s.json' % k
+                  if os.path.exists(f):
+                      os.remove(f)
+              json.dump(keep, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+              print('tfedit gate: kept', len(keep), 'of', len(lst), 'dropped', dropped)
+              if dropped:
+                  print('::warning::طبقات تحرير غير معتمدة اخرجت من هذا النشر: %s' % ','.join(dropped))
+          for f in glob.glob('data/tfedit/*.json'):
+              k = os.path.basename(f)[:-5]
+              if k != '_list' and k not in A:
+                  os.remove(f)
+                  print('removed unapproved file', k)
+          PY
       - if: steps.ocr_guard.outputs.publish == '1'
         uses: actions/setup-node@v4
         with: { node-version: 22 }
