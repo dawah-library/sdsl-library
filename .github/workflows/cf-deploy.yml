@@ -169,6 +169,7 @@ jobs:
           [ "$live_now" = "${{ steps.ocr_guard.outputs.base }}" ] || { echo "::error::تغيّر أساس الإنتاج بعد التحقق؛ أُوقف الرفع"; exit 1; }
           npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { tail -20 /tmp/d.log | sed 's/^/::error::/'; restore || true; exit 1; }
           tail -3 /tmp/d.log | sed 's/^/::notice::wrangler: /'
+          grep -inE 'function|compil|no functions|bundle' /tmp/d.log | head -12 | sed 's/^/::notice::wrangler-detail: /' || true
           restore || echo "::warning::تعذرت إعادة بعض الملفات المزاحة بعد النشر (لا يؤثر في المنشور)"
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
           echo "::notice::https://$sub"; echo "sub=$sub" >> $GITHUB_OUTPUT
@@ -258,3 +259,4 @@ jobs:
           K=d06f43ca0750d05af67a7238db81496c
           U=$(python3 -c 'import json;b="https://dawahlibrary.org/";print(json.dumps([b+p for p in ["","library?c=dawah","library?c=turath","articles","fatawa","ithra","alam","talaea","tashjir","radio","audio","authors","about"]]))')
           curl -s -o /dev/null -w "::notice::IndexNow → %{http_code}\n" -H "content-type: application/json" -d "{\"host\":\"dawahlibrary.org\",\"key\":\"$K\",\"keyLocation\":\"https://dawahlibrary.org/$K.txt\",\"urlList\":$U}" https://api.indexnow.org/indexnow
+
