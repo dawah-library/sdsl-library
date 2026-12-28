@@ -83,6 +83,8 @@
 - ق-٤٨ (طلب المدير ٢٨ ديسمبر): كلام مشايخ الدعوة في شرح السنة (tools/hadith-dawah.py)، ودراسة أي كتاب بمراجعه في مجلس المدارسة (madarasa.js)، وترتيب الشبهات (data/shubuhat/order.json) — docs/hadith-dawah.md، docs/madarasa-refs.md.
 - ق-٥٠ (طلب المدير ٢٨ ديسمبر): «حقيبة الخير» و«قيمة الأسبوع» في الطلائع (talaqiyam.js، data/tala-qiyam.json، تُعتمد في #/talaea/qima?rev=1) — docs/tala-qiyam.md.
 - ق-٥٣ (طلب المدير ٢٨ ديسمبر): الشبهات والردود تُنشر مباشرة بعد مراجعة آلية مستقلة (tools/shubuhat-publish.py) ويعدّلها المدير من البطاقة نفسها (inedit.js، والحقل man يحمي تعديله)؛ وفوائد المشايخ والتنبيه على النسخ في كل شرح (tools/sharh-mashayikh.py، sharh-naskh.py)؛ وصبغة الدعوة السلفية على كل الأقسام، والتنبيه المعزو آخر المادة الإثرائية المخالفة (tools/ithra-notes.py، docs/ithra-notes.md) — docs/hadith-dawah.md، docs/shubuhat-publish.md.
+- ق-٥٥ (طلب المدير ٢٨ ديسمبر): «خطتي هذا الأسبوع» في الطلائع مسار واحد للدراسة والأنشطة (talaweek.js، `#/talaea/khitta`)، يجدده tools/tala-week.py بلا نموذج، وكتب مصطفى دياب ومحمود عمارة تدخله تلقائيًّا — docs/tala-khitta.md.
+- ق-٥٤ (طلب المدير ٢٨ ديسمبر): تقدم كل ابن وبنت في الطلائع وحده (talakid.js، TKID.st/star لا S.tala.stars)، يُحفظ في حساب الوالد ويُدمج بين الأجهزة؛ الفحص tools/test-talakid.js — docs/tala-kids.md.
 - ق-٥٦ (طلب المدير ٢٨ ديسمبر): قسم «من كلام شيخ الإسلام ابن تيمية وابن القيم» في كل شرح (tools/sharh-mashayikh.py --imams ← data/sharh/imm)، والغاية كتاب مطبوع في مجلدات؛ فكل ما يُكتب في الشرح يصلح للطباعة بعزوه — docs/hadith-dawah.md.
 
 ## المهارات مفعّلة دائمًا (طلب المدير، ٦ ديسمبر ٢٠٢٦)

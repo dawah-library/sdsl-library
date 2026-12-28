@@ -1,2783 +1,3343 @@
 {
- "at": "2026-12-27T22:51:57Z",
- "total": 308,
- "counts": {
-  "ok": 0,
-  "partial": 0,
-  "missing": 308
- },
+ "at": "2026-12-28T09:54:46Z",
+ "total": 309,
  "rows": [
   {
    "id": "basam-v01",
    "title": "توضيح الأحكام من بلوغ المرام — ج 1: الطهارة - الصلاة (١–١٦١)",
    "n": 567,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basam-v02",
    "title": "توضيح الأحكام من بلوغ المرام — ج 2: تابع الصلاة (١٦٢–٣٨٦)",
    "n": 650,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basam-v03",
    "title": "توضيح الأحكام من بلوغ المرام — ج 3: تابع الصلاة - الصيام (٣٨٧–٥٩١)",
    "n": 619,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basam-v04",
    "title": "توضيح الأحكام من بلوغ المرام — ج 4: الحج - البيوع (٥٩٢–٧٧١)",
    "n": 622,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basam-v05",
    "title": "توضيح الأحكام من بلوغ المرام — ج 5: تابع البيوع - النكاح (٧٧٢–٩٧٧)",
    "n": 632,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basam-v06",
    "title": "توضيح الأحكام من بلوغ المرام — ج 6: تابع النكاح - الجهاد (٩٧٨–١١٤٨)",
    "n": 487,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 6,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basam-v07",
    "title": "توضيح الأحكام من بلوغ المرام — ج 7: الأطعمة - الجامع (١١٤٩–١٣٧١)",
    "n": 627,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 7,
+   "author": "عبد الله بن عبد الرحمن البسام",
+   "state": "not_started"
   },
   {
    "id": "basatin-v00",
    "title": "بساتين ورياض علاء الهمم — المقدمة",
    "n": 35,
    "done": 35,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 0,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v01",
    "title": "بساتين ورياض علاء الهمم — ج 1",
    "n": 650,
    "done": 650,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v02",
    "title": "بساتين ورياض علاء الهمم — ج 2",
    "n": 689,
    "done": 689,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v03",
    "title": "بساتين ورياض علاء الهمم — ج 3",
    "n": 687,
    "done": 687,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v04",
    "title": "بساتين ورياض علاء الهمم — ج 4",
    "n": 665,
    "done": 665,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v05",
    "title": "بساتين ورياض علاء الهمم — ج 5",
    "n": 818,
    "done": 818,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v06",
    "title": "بساتين ورياض علاء الهمم — ج 6",
    "n": 602,
    "done": 602,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 6,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v07",
    "title": "بساتين ورياض علاء الهمم — ج 7",
    "n": 491,
    "done": 491,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 7,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v08",
    "title": "بساتين ورياض علاء الهمم — ج 8",
    "n": 672,
    "done": 672,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 8,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v09",
    "title": "بساتين ورياض علاء الهمم — ج 9",
    "n": 604,
    "done": 604,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 9,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v10",
    "title": "بساتين ورياض علاء الهمم — ج 10",
    "n": 640,
    "done": 640,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 10,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v11",
    "title": "بساتين ورياض علاء الهمم — ج 11",
    "n": 559,
    "done": 559,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 11,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v12",
    "title": "بساتين ورياض علاء الهمم — ج 12",
    "n": 608,
    "done": 608,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 12,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v13",
    "title": "بساتين ورياض علاء الهمم — ج 13",
    "n": 656,
    "done": 656,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 13,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "basatin-v14",
    "title": "بساتين ورياض علاء الهمم — ج 14",
    "n": 480,
    "done": 480,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 14,
+   "author": "د. سيد بن حسين العفاني",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "dalilwaiz-v01",
    "title": "دليل الواعظ إلى أدلة المواعظ — ج 1",
    "n": 549,
    "done": 549,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "",
+   "state": "ok",
+   "first_len": 393,
+   "last_len": 393
   },
   {
    "id": "dvbidaya-l2",
    "title": "البداية لمن سلك طريق الهداية — المستوى الثاني",
    "n": 624,
    "done": 624,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 391,
+   "last_len": 391
   },
   {
    "id": "fiqhmanhaji-v01",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1: الطهارة والصلاة",
    "n": 272,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v02",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 2: الزكاة والصيام والحج",
    "n": 192,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v03",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 3: الأيمان والنذور والكفارات",
    "n": 136,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 136,
+   "vol": 3,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "ok",
+   "first_len": 395,
+   "last_len": 395
   },
   {
    "id": "fiqhmanhaji-v04",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 4: الأحوال الشخصية",
    "n": 230,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v05",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 5: الوقف والوصية والفرائض",
    "n": 278,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v06",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 6: المعاوضات وما يلحق بها",
    "n": 200,
    "done": 200,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 6,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "ok",
+   "first_len": 395,
+   "last_len": 395
   },
   {
    "id": "fiqhmanhaji-v07",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 7: المعاملات",
    "n": 230,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 7,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v08",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 8: الجنايات والحدود وتوابعها والإمامة العظمى",
    "n": 285,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 8,
+   "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
+   "state": "not_started"
+  },
+  {
+   "id": "khatlan-maamalat-1005335",
+   "title": "فقه المعاملات المالية المعاصرة — سعد بن تركي الخثلان",
+   "n": 256,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
   },
   {
    "id": "madar-v01",
    "title": "مدار الدليل على منار السبيل — ج 1",
    "n": 576,
    "done": 576,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v02",
    "title": "مدار الدليل على منار السبيل — ج 2",
    "n": 672,
    "done": 672,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v03",
    "title": "مدار الدليل على منار السبيل — ج 3",
    "n": 674,
    "done": 674,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v04",
    "title": "مدار الدليل على منار السبيل — ج 4",
    "n": 784,
    "done": 784,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v05",
    "title": "مدار الدليل على منار السبيل — ج 5",
    "n": 688,
    "done": 688,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v06",
    "title": "مدار الدليل على منار السبيل — ج 6",
    "n": 736,
    "done": 736,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 6,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v07",
    "title": "مدار الدليل على منار السبيل — ج 7",
    "n": 656,
    "done": 656,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 7,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v08",
    "title": "مدار الدليل على منار السبيل — ج 8",
    "n": 648,
    "done": 648,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 8,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v09",
    "title": "مدار الدليل على منار السبيل — ج 9",
    "n": 560,
    "done": 560,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 9,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v10",
    "title": "مدار الدليل على منار السبيل — ج 10",
    "n": 800,
    "done": 800,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 10,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v11",
    "title": "مدار الدليل على منار السبيل — ج 11",
    "n": 600,
    "done": 600,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 11,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v12",
    "title": "مدار الدليل على منار السبيل — ج 12",
    "n": 768,
    "done": 768,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 12,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v13",
    "title": "مدار الدليل على منار السبيل — ج 13",
    "n": 472,
    "done": 472,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 13,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "madar-v14",
    "title": "مدار الدليل على منار السبيل — ج 14",
    "n": 390,
    "done": 390,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 14,
+   "author": "الشيخ أحمد حطيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p00b5595d",
    "title": "الحضرة الصوفية حقيقتها ومفاسدها",
    "n": 23,
    "done": 23,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p00e8a0dd",
    "title": "دليل الواعظ إلى أدلة المواعظ — ج 2",
    "n": 706,
    "done": 706,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p03eb2730",
    "title": "الكتاب الجليل لشرح ابن عقيل",
    "n": 420,
    "done": 420,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p04133555",
    "title": "البيان في أعلام النحو — السفر الثاني",
    "n": 804,
    "done": 804,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. رجب أحمد عمر عبد الفتاح — دار البشائر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p04446a5d",
    "title": "المهدي",
    "n": 531,
    "done": 531,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p0530c325",
    "title": "تاريخ الأدب العربي ج6 (غلاف أزرق — دار المعارف)",
    "n": 755,
    "done": 755,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p09757eec",
    "title": "مختصر النصيحة في الأذكار والأدعية الصحيحة",
    "n": 240,
    "done": 240,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p099a7d2a",
    "title": "تحفة الأطفال والغلمان في تجويد القرآن",
    "n": 9,
    "done": 9,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "سليمان بن محمد الجمزوري (المتوفى: بعد 1198هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p0a85669c",
    "title": "الحاكمية (من سلسلة فضل الغني الحميد)",
    "n": 425,
    "done": 425,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p0d298209",
    "title": "تعظيم قدر الصلاة",
    "n": 150,
    "done": 150,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p0e48fa2e",
    "title": "من أعلام السلف",
    "n": 429,
    "done": 429,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p0f7705a4",
    "title": "النحو الميسر",
    "n": 146,
    "done": 146,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p10ae40d9",
    "title": "البداية لمن سلك طريق الهداية — المستوى الثاني",
    "n": 624,
    "done": 624,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "مصطفى دياب",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p10c590e7",
    "title": "فطرية الدين",
    "n": 228,
    "done": 228,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p10c6a70f",
    "title": "الألغاز النحوية",
    "n": 136,
    "done": 136,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "جمال الدين ابن هشام الأنصاري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p112a1108",
    "title": "أصول الاستدلال",
    "n": 169,
    "done": 169,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1167a588",
    "title": "التنبيه على أوهم أبي علي في الأمالي",
    "n": 281,
    "done": 281,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "ابن عبد البر النمري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p11699814",
    "title": "دروس البلاغة",
    "n": 148,
    "done": 148,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p12cfcdaa",
    "title": "تاريخ الدعوة السلفية",
    "n": 43,
    "done": 43,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1319f68e",
    "title": "علّم نفسك الخطوط العربية",
    "n": 159,
    "done": 159,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p141e3add",
    "title": "حوار هادئ حول كتاب «قراءة نقدية في ظاهرة الإرجاء» وما حوله من اعتراضات",
    "n": 321,
    "done": 321,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p15d7ffa2",
    "title": "شرح دروس اللغة العربية لغير الناطقين بها ج3",
    "n": 59,
    "done": 59,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. ف. عبد الرحيم — شرح حسين آل علي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p15dfbd58",
    "title": "الولاء والبراء (من سلسلة فضل الغني الحميد)",
    "n": 304,
    "done": 304,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1637dbf0",
    "title": "قواعد اللغة العربية لغير الناطقين بها",
    "n": 30,
    "done": 30,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عبد الرحيم الكردي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p187e37eb",
    "title": "جسور — كأس العالم كمظهر من مظاهر العولمة",
    "n": 27,
    "done": 27,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p18a43a18",
    "title": "فقه اللغة وخصائص العربية",
    "n": 347,
    "done": 347,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p18f6cf42",
    "title": "مفتاح العلوم",
    "n": 616,
    "done": 616,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "يوسف بن أبي بكر السكاكي الخوارزمي (المتوفى: 626هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1ae14545",
    "title": "الخصائص ج3",
    "n": 424,
    "done": 424,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عثمان بن جني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1b9483d7",
    "title": "علم العروض والقافية",
    "n": 211,
    "done": 211,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1c3fd8d6",
    "title": "وعاشروهن بالمعروف",
    "n": 243,
    "done": 243,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "سعيد عبد العظيم",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1ca33acd",
    "title": "البحر الرائق في الزهد والرقائق",
    "n": 336,
    "done": 336,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1cb75151",
    "title": "تقويم اليد في الكتابة",
    "n": 32,
    "done": 32,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "مجدي الأحمد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1e706b59",
    "title": "صناعة الأديب (مقالات)",
    "n": 144,
    "done": 144,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p1ff9e708",
    "title": "الأصمعيات ج2",
    "n": 379,
    "done": 379,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الأصمعي — هيئة مصر 1976",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p230e525b",
    "title": "لغة الشعر",
    "n": 428,
    "done": 428,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p25e1e862",
    "title": "الدين الإبراهيمي",
    "n": 324,
    "done": 324,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p26577ade",
    "title": "الموجز في قواعد اللغة العربية",
    "n": 432,
    "done": 432,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "سعيد الأفغاني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p2674c917",
    "title": "المصباح المنير في غريب الشرح الكبير",
    "n": 3580,
    "done": 3580,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أحمد بن محمد الفيومي الحموي (المتوفى: نحو 770هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p26abae72",
    "title": "أوضح المسالك إلى ألفية ابن مالك",
    "n": 1160,
    "done": 1160,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عبد الله بن يوسف بن أحمد بن عبد الله ابن يوسف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p274e76a3",
    "title": "الإيضاح في علوم البلاغة",
    "n": 390,
    "done": 390,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "جلال الدين محمد بن عبد الرحمن القزويني (المتوفى: 739هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p281f7a31",
    "title": "فقه الموازنات بين المصالح والمفاسد",
    "n": 94,
    "done": 94,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p298d5391",
    "title": "بصائر في الفتن",
    "n": 141,
    "done": 141,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p2d4eec4d",
    "title": "متن قطر الندى وبل الصدى",
    "n": 35,
    "done": 35,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عبد الله بن يوسف بن أحمد بن عبد الله ابن يوسف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p33eaa80a",
    "title": "حاشية الصبان على شرح الأشموني لألفية ابن مالك",
    "n": 2305,
    "done": 2305,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد بن علي الصبان الشافعي (المتوفى: 1206هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3460d90e",
    "title": "معاني النحو ج4",
    "n": 352,
    "done": 352,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "فاضل صالح السامرائي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3482d902",
    "title": "اختبر نفسك في كتاب أصول الإيمان",
    "n": 54,
    "done": 54,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p349fd979",
    "title": "فضل الغني الحميد — تعليقات هامة على كتاب التوحيد",
    "n": 216,
    "done": 216,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p34b0c446",
    "title": "بريّة بن أبي اليسر الرياضي",
    "n": 318,
    "done": 318,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "تحقيق الأعرجي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p35104333",
    "title": "البلاغة",
    "n": 230,
    "done": 230,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p35136518",
    "title": "أهمية اللغة العربية ومناقشة دعوى صعوبة النحو",
    "n": 43,
    "done": 43,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "التباني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p355f02e8",
    "title": "إعراب القرآن في قواعد اللغة العربية",
    "n": 112,
    "done": 112,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد محيي الدين",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p38428a0b",
    "title": "تاريخ الأدب العربي ج2 (العصر العباسي — قراءة غير محسومة)",
    "n": 673,
    "done": 673,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. أحمد هيكل (كما على الغلاف) — دار العلم للملايين",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p38b942e1",
    "title": "ألفية ابن مالك",
    "n": 140,
    "done": 140,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد بن عبد الله",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3976b9b3",
    "title": "مواقف إيمانية",
    "n": 506,
    "done": 506,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p39ed0dda",
    "title": "تيسير المنان في قصص القرآن",
    "n": 524,
    "done": 524,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3a3c462c",
    "title": "أسئلة وأجوبة حول السلفية",
    "n": 180,
    "done": 180,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3a7db978",
    "title": "حاشية على فقه الجهاد",
    "n": 111,
    "done": 111,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3b3eb332",
    "title": "نقد الشعر",
    "n": 91,
    "done": 91,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "قدامة بن جعفر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3c303c48",
    "title": "خطة علاج ضعاف اللغة العربية",
    "n": 67,
    "done": 67,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p3df90119",
    "title": "العمدة في محاسن الشعر وآدابه",
    "n": 634,
    "done": 634,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو علي الحسن بن رشيق القيرواني (المتوفى: 463هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4147a787",
    "title": "دروس في المذاهب النحوية",
    "n": 403,
    "done": 403,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p41e9fff0",
    "title": "معجم المسائل النحوية والصرفية",
    "n": 39,
    "done": 39,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4332dd58",
    "title": "تاريخ الأدب العربي — العصر الجاهلي",
    "n": 439,
    "done": 439,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p434ef8ee",
    "title": "صحوة أقطاب التغريب في مصر",
    "n": 226,
    "done": 226,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p441d926d",
    "title": "معاني النحو ج2",
    "n": 349,
    "done": 349,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "فاضل صالح السامرائي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p463873fd",
    "title": "إحياء النحو",
    "n": 226,
    "done": 226,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "إبراهيم مصطفى — لجنة التأليف والترجمة والنشر 1937",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p46f09863",
    "title": "الوسيط إلى علوم العربية ج1",
    "n": 574,
    "done": 574,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المرصفي — دار البشائر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4946642d",
    "title": "تاريخ الأدب العربي — عصر الدول والإمارات: الشام",
    "n": 355,
    "done": 355,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4b8c987e",
    "title": "التطبيق النحوي",
    "n": 450,
    "done": 450,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عبده الراجحي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4bdcb103",
    "title": "جامع الدروس العربية — جزء مرجّح ج2",
    "n": 330,
    "done": 330,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "مصطفى الغلاييني — ناصر خسرو (طهران)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4c7359d5",
    "title": "البيان والتبيين ج4",
    "n": 339,
    "done": 339,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الجاحظ — تحقيق عبد السلام هارون",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4e652e4c",
    "title": "تاريخ الأدب العربي — العصر العباسي الثاني",
    "n": 660,
    "done": 660,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4eb37b3b",
    "title": "الملخص المفيد في علم التجويد",
    "n": 192,
    "done": 192,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد أحمد معبد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4f519021",
    "title": "معاني النحو ج3",
    "n": 389,
    "done": 389,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "فاضل صالح السامرائي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4f6e01ac",
    "title": "متن الأزهرية (مشكول)",
    "n": 40,
    "done": 40,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "خالد بن عبد الله بن أبي بكر الأزهري الشافعي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p4fbb7a1f",
    "title": "تيسير النحو الميسر",
    "n": 335,
    "done": 335,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عبد الله بن صالح الفوزان",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p50e20a8c",
    "title": "أصول الإيمان في ضوء الكتاب والسنة",
    "n": 310,
    "done": 310,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p50e2fcb4",
    "title": "دلائل الإعجاز",
    "n": 445,
    "done": 445,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو بكر عبد القاهر الجرجاني (المتوفى: 471هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p52254f2a",
    "title": "أسرار البلاغة",
    "n": 427,
    "done": 427,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو بكر عبد القاهر الجرجاني (المتوفى: 471هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p53b1638c",
    "title": "الكامل في اللغة والأدب ج3",
    "n": 306,
    "done": 306,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المبرد — دار الفكر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p55661c88",
    "title": "فقه الصيام وأعمال شهر رمضان",
    "n": 50,
    "done": 50,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p57212fc0",
    "title": "الخصائص — المقدمة",
    "n": 73,
    "done": 73,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عثمان بن جني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p57541976",
    "title": "معالم على طريق النور",
    "n": 53,
    "done": 53,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p58c77910",
    "title": "عقل مع إيقاف التنفيذ",
    "n": 216,
    "done": 216,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p591cfc3e",
    "title": "لسان العرب",
    "n": 14975,
    "done": 14975,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد بن مكرم ابن منظور الأنصاري الإفريقي (المتوفى: 711هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 390
   },
   {
    "id": "p591d5156",
    "title": "الدروس النحوية — الكتب ١–٣ (تعليق وإعراب علاء الدين عطية)",
    "n": 338,
    "done": 338,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "حفني ناصف ومحمد دياب ومصطفى طموم ومحمد صالح",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5ac39a1f",
    "title": "الخصائص ج1",
    "n": 411,
    "done": 411,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عثمان بن جني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5bf17da6",
    "title": "شرح ملحة الإعراب",
    "n": 400,
    "done": 400,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الشنقيطي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5bf449b0",
    "title": "فقه الخلاف بين المسلمين",
    "n": 97,
    "done": 97,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5c4ecd91",
    "title": "مغني اللبيب عن كتب الأعاريب",
    "n": 907,
    "done": 907,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "جمال الدين عبد الله بن يوسف ابن هشام الأنصاري (المتوفى: 761هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5cb666e2",
    "title": "النشر في القراءات العشر",
    "n": 961,
    "done": 961,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شمس الدين أبو الخير ابن الجزري (المتوفى: 833هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5cd006d6",
    "title": "مدخل إلى علوم اللغة العربية (سلسلة مداخل العلوم الشرعية 07)",
    "n": 232,
    "done": 232,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5d530ade",
    "title": "طاقة ورد في فقه الورد",
    "n": 225,
    "done": 225,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5eba9695",
    "title": "الأخطاء الشائعة في النحو",
    "n": 511,
    "done": 511,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p5fdd92d3",
    "title": "شرح الأشموني على ألفية ابن مالك",
    "n": 1288,
    "done": 1288,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "نور الدين علي بن محمد الأشموني (المتوفى: 900هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6120b3ec",
    "title": "الوسيط إلى علوم العربية ج2",
    "n": 494,
    "done": 494,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المرصفي — دار البشائر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p63009983",
    "title": "ذيل الأمالي والنوادر",
    "n": 267,
    "done": 267,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "القالي البغدادي — هيئة مصر 1976",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p638bba3b",
    "title": "مقال: أثر اللسانيات الوظيفية",
    "n": 16,
    "done": 16,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6509b5c4",
    "title": "تاريخ الأدب العربي — (المغرب والأندلس)",
    "n": 799,
    "done": 799,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p653d71b5",
    "title": "الموسوعة العربية في النحو والصرف والبلاغة والإملاء",
    "n": 737,
    "done": 737,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المختار نجيب وهبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p65cac4d7",
    "title": "الحكم بما أنزل الله",
    "n": 32,
    "done": 32,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p66d1d9f3",
    "title": "إدارة العمل الدعوي",
    "n": 1953,
    "done": 1953,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6839087a",
    "title": "خصائص العربية ومميزاتها (مستل)",
    "n": 27,
    "done": 27,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p688f64e9",
    "title": "مطبوعة صفحة ويب: وصية أبي أسامة الغزي",
    "n": 2,
    "done": 2,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p699c4d76",
    "title": "جامع الدروس العربية — جزء مرجّح ج3",
    "n": 346,
    "done": 346,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "مصطفى الغلاييني — ناصر خسرو (طهران)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p69b5e75f",
    "title": "كيف تتعلم وتحفظ — عقد اللسان: أدوات الإنسان وعلاجها فصاحة وحفظًا",
    "n": 240,
    "done": 240,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. محمد حسان الطيان",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6a164847",
    "title": "بدر الأعراب في شرح قواعد الإعراب",
    "n": 44,
    "done": 44,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "ابن جماعة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6a241445",
    "title": "جامع الدروس العربية ج1",
    "n": 240,
    "done": 240,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "مصطفى الغلاييني — ناصر خسرو (طهران)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6bbcecce",
    "title": "حرز الأماني ووجه التهاني (الشاطبية)",
    "n": 101,
    "done": 101,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "القاسم بن فيره بن خلف بن أحمد الرعيني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6c2e0209",
    "title": "المرجع في تعليم اللغة العربية للأجانب من النظرية إلى التطبيق",
    "n": 396,
    "done": 396,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. فتحي علي يونس ود. محمد عبد الرؤوف الشيخ — مكتبة وهبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6c5355eb",
    "title": "خطط تعلم علوم اللغة العربية",
    "n": 52,
    "done": 52,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. فيصل المنصور",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p6d0fbf2f",
    "title": "عودوا إلى خير الهدي",
    "n": 224,
    "done": 224,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p73f52cab",
    "title": "العافية",
    "n": 296,
    "done": 296,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p764e0b64",
    "title": "الصحاح تاج اللغة وصحاح العربية",
    "n": 5082,
    "done": 5082,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو نصر إسماعيل بن حماد الجوهري (المتوفى: 393هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p7bf4a77b",
    "title": "البيان والتبيين — الكتاب الثاني ج2",
    "n": 366,
    "done": 366,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الجاحظ — تحقيق عبد السلام هارون (مكتبة الخانجي)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p80f4c45e",
    "title": "غاية المريد في علم التجويد",
    "n": 304,
    "done": 304,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عطية قابل نصر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p817bdac4",
    "title": "القاموس المحيط",
    "n": 3486,
    "done": 3486,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "مجد الدين محمد بن يعقوب الفيروزآبادي (المتوفى: 817هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p84e5ddd9",
    "title": "المعجم المفصل في علم العروض والقافية",
    "n": 487,
    "done": 487,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p85100c7f",
    "title": "الفريد في علم التجويد",
    "n": 169,
    "done": 169,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p85bff45c",
    "title": "معجم مصطلحات العروض",
    "n": 429,
    "done": 429,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد محيي الدين مينو",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p85c7a436",
    "title": "حرمة أهل العلم",
    "n": 417,
    "done": 417,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p87eb3915",
    "title": "النحو كاملًا بالخرائط الذهنية",
    "n": 32,
    "done": 32,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p880e0fe1",
    "title": "أدب الكاتب",
    "n": 717,
    "done": 717,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "ابن قتيبة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p886ba1fb",
    "title": "الإعراب الميسر",
    "n": 132,
    "done": 132,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p88cf0771",
    "title": "خطر الكتابة بالعامية",
    "n": 65,
    "done": 65,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p8c7f80c0",
    "title": "تعليم القراءة والكتابة للأطفال",
    "n": 28,
    "done": 28,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p8c874a3a",
    "title": "تاريخ الأدب العربي — عصر الدول والإمارات (الجزيرة والعراق وإيران)",
    "n": 685,
    "done": 685,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9050f8d7",
    "title": "متن الأزهرية",
    "n": 40,
    "done": 40,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "خالد بن عبد الله بن أبي بكر الأزهري الشافعي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9320baee",
    "title": "المغني في النحو والصرف والإملاء",
    "n": 57,
    "done": 57,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p98568127",
    "title": "تاريخ الأدب العربي — العصر الأموي",
    "n": 493,
    "done": 493,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p98d52de2",
    "title": "الكامل في اللغة والأدب ج1",
    "n": 272,
    "done": 272,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المبرد — دار الفكر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p99195dc4",
    "title": "تلخيص المفتاح",
    "n": 157,
    "done": 157,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p99ec2061",
    "title": "إتحاف الأحباب بتبسيط القضايا المنهجية في سؤال وجواب",
    "n": 312,
    "done": 312,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9a7f8dce",
    "title": "شرح العقيدة الواسطية",
    "n": 658,
    "done": 658,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9a800f6c",
    "title": "فقه أشراط الساعة",
    "n": 418,
    "done": 418,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9af39440",
    "title": "شرح المعلقات العشر",
    "n": 405,
    "done": 405,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "التبريزي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9d5c1c2d",
    "title": "تسهيل الفوائد وتكمليل المقاصد",
    "n": 338,
    "done": 338,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "p9e39e2b4",
    "title": "عوائق طلب العلم الشرعي",
    "n": 18,
    "done": 18,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "باسم عبد رب الرسول",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa158d312",
    "title": "حاشية أبي النجا التنتدائي على شرح الأزهري على الآجرمية",
    "n": 184,
    "done": 184,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو النجا محمد التنتدائي — مسح Google Books",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa1cb4b63",
    "title": "الجامع الصغير في النحو",
    "n": 148,
    "done": 148,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "جمال الدين ابن هشام الأنصاري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa1d62071",
    "title": "الممتع الكبير في التصريف",
    "n": 452,
    "done": 452,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "علي بن مؤمن ابن عصفور الحضرمي الإشبيلي (المتوفى: 669هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa2a1150f",
    "title": "رسالة دكتوراه: تحقيق «مفتاح العرب لمغلقات قسم الأدب»",
    "n": 252,
    "done": 252,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "Mehmet Yakışık — جامعة بينغول 2019",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa67ac42d",
    "title": "جسور — أضواء حول منهج الدكتور القرضاوي",
    "n": 35,
    "done": 35,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa70fa78f",
    "title": "صلاح الأمة في علو الهمة",
    "n": 784,
    "done": 784,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pa8bf5261",
    "title": "البيان والتبيين ج1",
    "n": 412,
    "done": 412,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الجاحظ — تحقيق عبد السلام هارون",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "paa8ce390",
    "title": "أسماء الله الحسنى شرح وبيان",
    "n": 537,
    "done": 537,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pac50265f",
    "title": "تعجيل الندى بشرح قطر الندى",
    "n": 348,
    "done": 348,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الفوزان",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pae2cbef0",
    "title": "موصل الطلاب إلى قواعد الإعراب",
    "n": 208,
    "done": 208,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "خالد بن عبد الله الأزهري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pae426de8",
    "title": "مظاهر القسوة في حياتنا — أسباب وعلاج",
    "n": 334,
    "done": 334,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pafc2b7e8",
    "title": "تقريب شذا العرف",
    "n": 67,
    "done": 67,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb0969551",
    "title": "تاريخ الأدب العربي ج9 (ليبيا وتونس وصقلية)",
    "n": 445,
    "done": 445,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb0ead397",
    "title": "تدريس فنون اللغة العربية",
    "n": 346,
    "done": 346,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb1fb2eb9",
    "title": "رسالة جامعية — جامعة ابن خلدون تيارت",
    "n": 82,
    "done": 82,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb25935a5",
    "title": "شذور الذهب في معرفة كلام العرب",
    "n": 101,
    "done": 101,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "جمال الدين ابن هشام الأنصاري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb298014a",
    "title": "الشامل في الإملاء",
    "n": 130,
    "done": 130,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb4c284ba",
    "title": "إرشاد الحيرة لتيسير اللغة العربية",
    "n": 113,
    "done": 113,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد محمود عبد الله",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb5597cab",
    "title": "الوسيط إلى علوم العربية ج3",
    "n": 481,
    "done": 481,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المرصفي (ت 1307هـ) — دار المعارف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb5a47a82",
    "title": "شرح شذور الذهب وبذيله محطات رحلة السرور إلى شرح وإعراب شذور الذهب",
    "n": 506,
    "done": 506,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "تحقيق بركات هبود",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb5a7f5c5",
    "title": "كتاب القطر على الكامل (طرر وحواشٍ على الكامل للمبرد)",
    "n": 752,
    "done": 752,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو الوليد الوقشي وابن السيد البطليوسي — تحقيق ظهور أحمد أظهر (جامعة پشاور 1401هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb5b67580",
    "title": "معارج الجنة — نظم كتاب المنة شرح اعتقاد أهل السنة والجماعة",
    "n": 208,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 208,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb620ac27",
    "title": "لامية الأفعال",
    "n": 11,
    "done": 11,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb65704e2",
    "title": "دليل الواعظ إلى أدلة المواعظ — ج 3",
    "n": 743,
    "done": 743,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pb7996e17",
    "title": "شرح دروس اللغة العربية لغير الناطقين بها ج2",
    "n": 62,
    "done": 62,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. ف. عبد الرحيم — شرح حسين آل علي (الجامعة الإسلامية)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbaba83ce",
    "title": "أهدى سبيل إلى علمي الخليل (العروض والقافية)",
    "n": 184,
    "done": 184,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbafade84",
    "title": "الأصمعيات ج1",
    "n": 338,
    "done": 338,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الأصمعي — هيئة مصر العامة للكتاب 1975",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbc2d1bbc",
    "title": "معجم مقاييس اللغة",
    "n": 2636,
    "done": 2636,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو الحسين أحمد بن فارس بن زكريا (المتوفى: 395هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbc37ec72",
    "title": "القواعد الثلاثون في علم العربية",
    "n": 112,
    "done": 112,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbd326c3b",
    "title": "تكوين الملكة اللغوية",
    "n": 229,
    "done": 229,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbd6ba008",
    "title": "شرح دروس اللغة العربية لغير الناطقين بها ج1",
    "n": 36,
    "done": 36,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. ف. عبد الرحيم — شرح حسين آل علي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pbeeca2ad",
    "title": "متممة الأجرومية",
    "n": 135,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 135,
+   "vol": null,
+   "author": "الرعيني المالكي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc078ae71",
    "title": "اللغة العربية م4",
    "n": 82,
    "done": 82,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc0ae26cf",
    "title": "كنوز سورة الكوثر",
    "n": 416,
    "done": 416,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc15e4063",
    "title": "القواعد الأساسية في النحو",
    "n": 256,
    "done": 256,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc3197702",
    "title": "الوساطة بين المتنبي وخصومه",
    "n": 478,
    "done": 478,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو الحسن علي بن عبد العزير القاضي الجرجاني (المتوفى: 392هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc33c662d",
    "title": "ميزان الذهب في صياغة شعر العرب",
    "n": 164,
    "done": 164,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc3bad83a",
    "title": "تيسير أحكام التجويد للمبتدئين",
    "n": 34,
    "done": 34,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "يحيى مير علي الغوثاني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc5dfb037",
    "title": "نقد رواية «قواعد العشق الأربعون»",
    "n": 19,
    "done": 19,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc604b9e0",
    "title": "عبقرية اللغة العربية",
    "n": 314,
    "done": 314,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc7c67d4b",
    "title": "البيان في أعلام النحو — السفر الأول",
    "n": 799,
    "done": 799,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc7fae3ec",
    "title": "اللغة العربية أداءً ونطقًا",
    "n": 236,
    "done": 236,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc8f562e6",
    "title": "المفصل في علوم البلاغة العربية",
    "n": 667,
    "done": 667,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc92d4adc",
    "title": "الفوائد البديعة في فضائل الصحابة وذم الشيعة",
    "n": 141,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 141,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc9cff013",
    "title": "قواعد الخط العربي",
    "n": 66,
    "done": 66,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pc9f71da5",
    "title": "معاني النحو ج1",
    "n": 392,
    "done": 392,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "فاضل صالح السامرائي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pcbbfc634",
    "title": "الوسيط في قواعد الإملاء والإنشاء",
    "n": 336,
    "done": 336,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pcc08f543",
    "title": "الخصائص ج2",
    "n": 512,
    "done": 512,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عثمان بن جني",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pcd355118",
    "title": "السلفية ومناهج التغيير",
    "n": 72,
    "done": 72,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pcdba977f",
    "title": "من عيون الشعر العربي",
    "n": 533,
    "done": 533,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "تقي البحارنة",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pd2ede5e1",
    "title": "كتاب العروض",
    "n": 192,
    "done": 192,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pd58b5037",
    "title": "شرح ديوان أبي العتاهية",
    "n": 308,
    "done": 308,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pd6b1d685",
    "title": "علّم نفسك الخطوط العربية",
    "n": 159,
    "done": 159,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pd71bd32b",
    "title": "تاريخ الأدب العربي — عصر الدول والإمارات: مصر",
    "n": 503,
    "done": 503,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pd816cc58",
    "title": "الموازنة بين شعر أبي تمام والبحتري",
    "n": 488,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 488,
+   "vol": null,
+   "author": "أبو القاسم الحسن بن بشر الآمدي (المتوفى: 370هـ)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pd9f39325",
    "title": "شذا العرف في فن الصرف",
    "n": 206,
    "done": 206,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الشيخ أحمد الحملاوي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdadb615d",
    "title": "شرح الآجرومية",
    "n": 412,
    "done": 412,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "السنهوري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdb1e7ba4",
    "title": "النحو التطبيقي",
    "n": 600,
    "done": 600,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "عبد الله محمد أحمد الفروز",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdb3820e5",
    "title": "أساليب تدريس",
    "n": 170,
    "done": 170,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "كامل الدليمي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdb76302b",
    "title": "الدرة المضية في القراءات الثلاث",
    "n": 31,
    "done": 31,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شمس الدين أبو الخير ابن الجزري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdba19750",
    "title": "تاريخ الأدب العربي ج1 (الأدب في الجاهلية)",
    "n": 775,
    "done": 775,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "د. أحمد هيكل (كما على الغلاف) — دار العلم للملايين",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdc44efec",
    "title": "السعادة الحقيقية",
    "n": 192,
    "done": 192,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "سعيد عبد العظيم",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdddb3365",
    "title": "شرح قطر الندى وبل الصدى",
    "n": 310,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 310,
+   "vol": null,
+   "author": "عبد الله بن يوسف بن أحمد بن عبد الله ابن يوسف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pdfc03bec",
    "title": "تاريخ الأدب العربي ج6 (غلاف أخضر)",
    "n": 551,
    "done": 551,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe0481431",
    "title": "وثيقة المدينة شرح جديد",
    "n": 162,
    "done": 162,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe07c666e",
    "title": "التحفة السنية بشرح المقدمة الآجرومية",
    "n": 183,
    "done": 183,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد محيي الدين عبد الحميد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe14c5c63",
    "title": "الإتقان في اللغة العربية",
    "n": 131,
    "done": 131,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "نبيل راغب",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe18f8d7d",
    "title": "لغة عربية م3",
    "n": 108,
    "done": 108,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe1a320f5",
    "title": "اللغة العربية أداءً ونطقًا وإملاءً وكتابة",
    "n": 236,
    "done": 236,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "فوزي محمد صالح — سلسلة العودة إلى الفصحى 201",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe202bad1",
    "title": "الوسيط إلى علوم العربية ج3",
    "n": 528,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 528,
+   "vol": null,
+   "author": "المرصفي — دار البشائر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe2b31aa2",
    "title": "الإحسان إلى الأموات",
    "n": 252,
    "done": 252,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe31514c8",
    "title": "مقال: نظرية النحو الوظيفي",
    "n": 16,
    "done": 16,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe355ff6f",
    "title": "البيان والتبيين — الكتاب الثاني ج3",
    "n": 379,
    "done": 379,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "الجاحظ — تحقيق عبد السلام هارون (مكتبة الخانجي)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe3a7a5aa",
    "title": "الكامل في اللغة والأدب ج2",
    "n": 242,
    "done": 242,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "المبرد — دار الفكر",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe3feed16",
    "title": "أريد أن ألتزم ولكن",
    "n": 46,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 46,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe46efb40",
    "title": "ذنوب الخلوات أصل الانتكاسات",
    "n": 164,
    "done": 164,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "دياب",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pe5e745c4",
    "title": "الأمالي",
    "n": 135,
    "done": 135,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "ابن خالويه (ت 370هـ) — تحقيق محمد علي عطا (ذخائر التراث 5، سراج)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pea3f2e9d",
    "title": "تاريخ الأدب العربي — العصر العباسي الأول",
    "n": 579,
    "done": 579,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "peb45b954",
    "title": "تيسير شرح كتاب الورقات",
    "n": 244,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 244,
+   "vol": null,
+   "author": "محمد صالح الأتربي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pebc6c05c",
    "title": "ملامح رئيسية للمنهج السلفي",
    "n": 400,
    "done": 400,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pedfe4989",
    "title": "التربية بالعقاب",
    "n": 596,
    "done": 596,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pee1a21d4",
    "title": "تاريخ الأدب العربي — الجزء الرابع (المغرب والأندلس)، غلاف أزرق",
    "n": 799,
    "done": 799,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شوقي ضيف",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pee3b97ac",
    "title": "من أخلاق السلف (1)",
    "n": 3,
    "done": 3,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pee83969e",
    "title": "اللغة العربية — المستوى الأول",
    "n": 103,
    "done": 103,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "peeff5ae8",
    "title": "شرح شذور الذهب في معرفة كلام العرب (مع منتهى الأرب)",
    "n": 496,
    "done": 496,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "ابن هشام الأنصاري؛ تحقيق محمد محيي الدين عبد الحميد",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "peff86ae3",
    "title": "تفريغ شرح قرة العينين على تفسير الجلالين",
    "n": 5186,
    "done": 5186,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pf08cb0c3",
    "title": "ألفية الحماسة",
    "n": 228,
    "done": 228,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "أبو مالك العوضي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pf09136a5",
    "title": "العروض الواضح والقافية",
    "n": 165,
    "done": 165,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد علي الهاشمي",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pf1c57f6b",
    "title": "شلالات الروح",
    "n": 152,
    "done": 152,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pf45cd036",
    "title": "لغة عربية م2",
    "n": 90,
    "done": 90,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pf4d25aec",
    "title": "المسيرة السياسية لحزب النور (الرد على كتاب: حزب النور من المسجد إلى البرلمان)",
    "n": 767,
    "done": 767,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pf50e596d",
    "title": "إسعاف الجريح بنسف شبهات غلاة التجريح",
    "n": 161,
    "done": 161,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pfb073eca",
    "title": "الكافي في الإملاء",
    "n": 90,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 90,
+   "vol": null,
+   "author": "غير محدد بعد (يُقرأ من الصفحات الأولى عند التجهيز)",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pfb4fc206",
    "title": "المنهج النبوي في تعليم اللغة العربية",
    "n": 96,
    "done": 96,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "محمد رزقي رمضان",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pfc227550",
    "title": "أشواق قلب",
    "n": 34,
    "done": 34,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pfdf04e59",
    "title": "مناجاة",
    "n": 45,
    "done": 45,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pfe61f4d5",
    "title": "التمهيد في علم التجويد",
    "n": 175,
    "done": 175,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": null,
+   "author": "شمس الدين أبو الخير ابن الجزري",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "pff6e93f3",
    "title": "الإعراب الميسر",
    "n": 192,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 192,
+   "vol": null,
+   "author": "محمد علي أبو العباس — دار الطلائع",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "rahiq-v01",
    "title": "شرح الرحيق المختوم — ج 1",
    "n": 682,
    "done": 682,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "rahiq-v02",
    "title": "شرح الرحيق المختوم — ج 2",
    "n": 646,
-   "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "done": 646,
+   "vol": 2,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "rahiq-v03",
    "title": "شرح الرحيق المختوم — ج 3",
    "n": 495,
    "done": 495,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "rahiq-v04",
    "title": "شرح الرحيق المختوم — ج 4",
    "n": 623,
    "done": 623,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "rahiq-v05",
    "title": "شرح الرحيق المختوم — ج 5",
    "n": 573,
    "done": 573,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "rahiq-v06",
    "title": "شرح الرحيق المختوم — ج 6",
    "n": 561,
    "done": 561,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 6,
+   "author": "",
+   "state": "ok",
+   "first_len": 389,
+   "last_len": 389
   },
   {
    "id": "shatharat-v01",
    "title": "الشذرات الفقهية في اختيارات شيخ الإسلام ابن تيمية — ج 1",
    "n": 552,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "ذياب بن سعد آل حمدان الغامدي",
+   "state": "not_started"
   },
   {
    "id": "shatharat-v02",
    "title": "الشذرات الفقهية في اختيارات شيخ الإسلام ابن تيمية — ج 2",
    "n": 572,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "ذياب بن سعد آل حمدان الغامدي",
+   "state": "not_started"
   },
   {
    "id": "shatharat-v03",
    "title": "الشذرات الفقهية في اختيارات شيخ الإسلام ابن تيمية — ج 3",
    "n": 572,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "ذياب بن سعد آل حمدان الغامدي",
+   "state": "not_started"
   },
   {
    "id": "shatharat-v04",
    "title": "الشذرات الفقهية في اختيارات شيخ الإسلام ابن تيمية — ج 4",
    "n": 617,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "ذياب بن سعد آل حمدان الغامدي",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v01",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 1",
    "n": 908,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v01",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 1",
    "n": 908,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v02",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 2",
    "n": 814,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v02",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 2",
    "n": 814,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v03",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 3",
    "n": 670,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v03",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 3",
    "n": 670,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v04",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 4",
    "n": 615,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v04",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 4",
    "n": 615,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 4,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v05",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 5",
    "n": 624,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "taqrib-fatawa-v05",
    "title": "تقريب فتاوى ورسائل شيخ الإسلام ابن تيمية — ج 5",
    "n": 624,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 5,
+   "author": "أحمد بن ناصر الطيار (تقريب) — عن شيخ الإسلام ابن تيمية",
+   "state": "not_started"
   },
   {
    "id": "uthaymin-durus-v01",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 1",
    "n": 768,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "محمد بن صالح العثيمين",
+   "state": "not_started"
   },
   {
    "id": "uthaymin-durus-v01",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 1",
    "n": 768,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 1,
+   "author": "محمد بن صالح العثيمين",
+   "state": "not_started"
   },
   {
    "id": "uthaymin-durus-v02",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 2",
    "n": 649,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "محمد بن صالح العثيمين",
+   "state": "not_started"
   },
   {
    "id": "uthaymin-durus-v02",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 2",
    "n": 649,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 2,
+   "author": "محمد بن صالح العثيمين",
+   "state": "not_started"
   },
   {
    "id": "uthaymin-durus-v03",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 3",
    "n": 849,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "محمد بن صالح العثيمين",
+   "state": "not_started"
   },
   {
    "id": "uthaymin-durus-v03",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 3",
    "n": 849,
    "done": 0,
-   "first_bytes": 0,
-   "last_bytes": 0,
-   "state": "missing"
+   "vol": 3,
+   "author": "محمد بن صالح العثيمين",
+   "state": "not_started"
   }
- ]
+ ],
+ "counts": {
+  "ok": 275,
+  "missing": 0,
+  "partial": 0,
+  "not_started": 34
+ }
 }

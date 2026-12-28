@@ -1,0 +1,174 @@
+name: جلب مصورتي الخثلان الباقيتين إلى prep (الوجيز والأوراق التجارية)
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fetch2.yml
+permissions: { contents: write, id-token: write }
+jobs:
+  fetch-wajiz:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: نزّل وارفع إلى prep
+        env:
+          BID: khatlan-wajiz-1029650
+          URL: https://huggingface.co/datasets/ieasybooks-org/prophet-mosque-library/resolve/main/pdf/4%D9%80%20217.0%20%D8%A7%D9%84%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85/00134%D9%80%20%D8%A7%D9%84%D9%88%D8%AC%D9%8A%D8%B2%20%D9%81%D9%8A%20%D8%B9%D9%82%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%8A%D8%AB%D8%A7%D9%82%20%D9%88%D8%A7%D9%84%D8%A7%D8%B1%D8%AA%D9%81%D8%A7%D9%82%20-%20%D8%A7%D9%84%D8%AE%D8%AB%D9%84%D8%A7%D9%86%20---%20%D8%B3%D8%B9%D8%AF%20%D8%A8%D9%86%20%D8%AA%D8%B1%D9%83%D9%8A%20%D8%A7%D9%84%D8%AE%D8%AB%D9%84%D8%A7%D9%86.PDF/KTB_0099721.pdf
+          TITLE: الوجيز في عقود الاستيثاق والارتفاق — سعد بن تركي الخثلان
+          AUTHOR_ID: ta_khathlan
+          AUTHOR: سعد بن تركي الخثلان
+          TOPIC: t4
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, time, urllib.request
+          E = os.environ
+          bid, url, title = E['BID'], E['URL'], E['TITLE']
+          UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot'}
+          SITE = E['SITE_URL'].rstrip('/')
+          tmp = pathlib.Path('/tmp/incoming.pdf')
+          req = urllib.request.Request(url, headers=UA)
+          with urllib.request.urlopen(req, timeout=900) as r, open(tmp, 'wb') as f:
+              while True:
+                  chunk = r.read(1 << 20)
+                  if not chunk:
+                      break
+                  f.write(chunk)
+          size = tmp.stat().st_size
+          if size < 20000:
+              raise SystemExit('downloaded file too small: %d bytes' % size)
+          if tmp.open('rb').read(5) != b'%PDF-':
+              raise SystemExit('not a PDF')
+          print('downloaded', size, 'bytes')
+          def oidc():
+              u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=sdsl-library'
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
+          keys = ['prep/%s/book.pdf' % bid, 'prep/%s/meta.json' % bid]
+          body = json.dumps({'keys': keys}).encode()
+          r = urllib.request.Request(SITE + '/api/r2put', data=body, method='POST',
+              headers={'content-type': 'application/json', 'authorization': 'Bearer ' + oidc(), **UA})
+          urls = json.loads(urllib.request.urlopen(r, timeout=60).read())['urls']
+          up = urllib.request.Request(urls[keys[0]], data=tmp.read_bytes(), method='PUT', headers={'Content-Type': 'application/pdf', **UA})
+          urllib.request.urlopen(up, timeout=900).read()
+          print('uploaded pdf')
+          meta = {'id': bid, 'title': title, 'author_id': E['AUTHOR_ID'], 'author': E['AUTHOR'], 'topic': E['TOPIC'], 'src': url, 'bytes': size, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+          up = urllib.request.Request(urls[keys[1]], data=json.dumps(meta, ensure_ascii=False).encode(), method='PUT', headers={'Content-Type': 'application/json', **UA})
+          urllib.request.urlopen(up, timeout=120).read()
+          print('uploaded meta')
+          q = pathlib.Path('prep-queue/%s.json' % bid)
+          rec = json.loads(q.read_text('utf-8')) if q.is_file() else {}
+          rec.update({'id': bid, 'title': title, 'authorId': E['AUTHOR_ID'], 'topic': E['TOPIC'], 'src': url,
+                      'pdf': 'r2', 'ocr_done': 0, 'ocr_state': 'missing', 'queued_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
+          rec.setdefault('n', 0)
+          q.write_text(json.dumps(rec, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print('wrote', q)
+          PY
+      - name: عدد الصفحات في السجل
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update && sudo apt-get install -y -qq poppler-utils
+          N=$(pdfinfo /tmp/incoming.pdf | awk '/^Pages:/{print $2}')
+          echo "pages=$N"
+          python3 - "$N" <<'PYN'
+          import json, pathlib, sys
+          n = int(sys.argv[1]); q = pathlib.Path('prep-queue/khatlan-wajiz-1029650.json')
+          d = json.loads(q.read_text('utf-8')); d['n'] = n; d['ocr_state'] = 'pending'
+          q.write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print('n set', n)
+          PYN
+      - name: ادفع
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add prep-queue
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm "جلب مصورة إلى prep: khatlan-wajiz-1029650"
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1; git push -q origin HEAD:main && break; sleep 4; done
+          fi
+
+  fetch-awraq:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: نزّل وارفع إلى prep
+        env:
+          BID: khatlan-awraq-1005487
+          URL: https://huggingface.co/datasets/ieasybooks-org/waqfeya-library/resolve/main/pdf/4%D9%80%20217.0%20(686)%20%D8%A7%D9%84%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85/00528%D9%80%20%D8%A3%D8%AD%D9%83%D8%A7%D9%85%20%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82%20%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D9%8A%20---%20%D8%B3%D8%B9%D8%AF%20%D8%A8%D9%86%20%D8%AA%D8%B1%D9%83%D9%8A%20%D8%A7%D9%84%D8%AE%D8%AB%D9%84%D8%A7%D9%86.PDF/%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8.pdf
+          TITLE: أحكام الأوراق التجارية في الفقه الإسلامي — سعد بن تركي الخثلان
+          AUTHOR_ID: ta_khathlan
+          AUTHOR: سعد بن تركي الخثلان
+          TOPIC: t4
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, time, urllib.request
+          E = os.environ
+          bid, url, title = E['BID'], E['URL'], E['TITLE']
+          UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot'}
+          SITE = E['SITE_URL'].rstrip('/')
+          tmp = pathlib.Path('/tmp/incoming.pdf')
+          req = urllib.request.Request(url, headers=UA)
+          with urllib.request.urlopen(req, timeout=900) as r, open(tmp, 'wb') as f:
+              while True:
+                  chunk = r.read(1 << 20)
+                  if not chunk:
+                      break
+                  f.write(chunk)
+          size = tmp.stat().st_size
+          if size < 20000:
+              raise SystemExit('downloaded file too small: %d bytes' % size)
+          if tmp.open('rb').read(5) != b'%PDF-':
+              raise SystemExit('not a PDF')
+          print('downloaded', size, 'bytes')
+          def oidc():
+              u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=sdsl-library'
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
+          keys = ['prep/%s/book.pdf' % bid, 'prep/%s/meta.json' % bid]
+          body = json.dumps({'keys': keys}).encode()
+          r = urllib.request.Request(SITE + '/api/r2put', data=body, method='POST',
+              headers={'content-type': 'application/json', 'authorization': 'Bearer ' + oidc(), **UA})
+          urls = json.loads(urllib.request.urlopen(r, timeout=60).read())['urls']
+          up = urllib.request.Request(urls[keys[0]], data=tmp.read_bytes(), method='PUT', headers={'Content-Type': 'application/pdf', **UA})
+          urllib.request.urlopen(up, timeout=900).read()
+          print('uploaded pdf')
+          meta = {'id': bid, 'title': title, 'author_id': E['AUTHOR_ID'], 'author': E['AUTHOR'], 'topic': E['TOPIC'], 'src': url, 'bytes': size, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+          up = urllib.request.Request(urls[keys[1]], data=json.dumps(meta, ensure_ascii=False).encode(), method='PUT', headers={'Content-Type': 'application/json', **UA})
+          urllib.request.urlopen(up, timeout=120).read()
+          print('uploaded meta')
+          q = pathlib.Path('prep-queue/%s.json' % bid)
+          rec = json.loads(q.read_text('utf-8')) if q.is_file() else {}
+          rec.update({'id': bid, 'title': title, 'authorId': E['AUTHOR_ID'], 'topic': E['TOPIC'], 'src': url,
+                      'pdf': 'r2', 'ocr_done': 0, 'ocr_state': 'missing', 'queued_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
+          rec.setdefault('n', 0)
+          q.write_text(json.dumps(rec, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print('wrote', q)
+          PY
+      - name: عدد الصفحات في السجل
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update && sudo apt-get install -y -qq poppler-utils
+          N=$(pdfinfo /tmp/incoming.pdf | awk '/^Pages:/{print $2}')
+          echo "pages=$N"
+          python3 - "$N" <<'PYN'
+          import json, pathlib, sys
+          n = int(sys.argv[1]); q = pathlib.Path('prep-queue/khatlan-awraq-1005487.json')
+          d = json.loads(q.read_text('utf-8')); d['n'] = n; d['ocr_state'] = 'pending'
+          q.write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print('n set', n)
+          PYN
+      - name: ادفع
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add prep-queue
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm "جلب مصورة إلى prep: khatlan-awraq-1005487"
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1; git push -q origin HEAD:main && break; sleep 4; done
+          fi

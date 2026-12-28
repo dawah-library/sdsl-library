@@ -49,9 +49,9 @@ const TQY = (() => {
     const L = mix(pool(k, g)).slice(0, 8).map(x => Object.assign({}, x, { o: mix(x.o) }));
     if (!L.length) return c.view_(c.head(GAME[1], true) + '<p class="note">مواقف هذه المرحلة قيد المراجعة، وتُفتح قريبًا بإذن الله.</p></div>');
     G = { k, g, L, i: 0, w: 4, good: 0, fixed: 0, heavy: [], pick: null, fix: false };
-    const s = st(), t = s.task && !s.task.done && val(s.task.v);
+    const t = week(), tdone = typeof TWK !== "undefined" && TWK.taskDone();
     c.view_(c.head(GAME[1], true) + `<div class="tplay hq"><h2 class="talat">🎒 حقيبة الخير</h2>${meter()}<div class="tpq"><p class="tpqt">${T("{تحمل|تحملين} حقيبة في يومك. من الاختيارات ما يُثقلها، ومنها ما يخففها. {فكّر واختر|فكّري واختاري} ما {كنت ستفعله|كنتِ ستفعلينه} حقًّا.", g)}</p><p class="mut">${toAr(L.length)} مواقف، بلا مؤقت. وإن ثقلت الحقيبة فباب الإصلاح مفتوح.</p></div>
-      ${t ? `<div class="hqtask"><b>🏠 مهمتك السابقة:</b><p>${esc(T(t.task[s.task.k] || t.task[k], g))}</p><button class="btn s" data-hq="taskdone">✓ فعلتها</button></div>` : ""}
+      ${t ? taskBox(t, k, g, tdone) : ""}
       <div class="row"><button class="btn p" data-hq="go">▶ ابدأ</button></div></div></div>`);
   }
   function draw() {
@@ -64,17 +64,20 @@ const TQY = (() => {
       <div class="tpo">${x.o.map((a, i) => `<button class="hqo${G.pick === i ? " on" : ""}" data-hq="pick" data-i="${i}"${o ? " disabled" : ""}>${esc(T(a.t, g))}</button>`).join("")}</div>${after}</div></div>`);
     if (o) { const r = document.getElementById("hqr"); if (r) { r.focus({ preventScroll: true }); r.scrollIntoView({ block: "nearest" }); } }
   }
-  const taskOf = () => { const id = G.heavy[0] || G.L[Math.floor(Math.random() * G.L.length)].v; return val(id); };
+  // مهمة الأسبوع واحدة أينما ظهرت: هنا وفي «خطتي» و«لقاء الأسبوع» وصفحة القيمة (ق-٥٥)
+  const taskBox = (v, k, g, done) => `<div class="hqtask"><b>🏠 مهمة هذا الأسبوع: ${v.ic} ${esc(v.n)}</b><p>${esc(T(v.task[k], g))}</p>${typeof TWK === "undefined" ? "" : done ? "<p><b>✓ أنجزتها هذا الأسبوع</b></p>" : '<button class="btn s" data-hq="taskdone">✓ فعلتها</button>'}</div>`;
   function finish() {
-    const g = G.g, light = G.w <= 3, s = st(), v = taskOf(), stars = light ? 3 : 2; s.n = (s.n || 0) + 1; s.task = { v: v.id, k: G.k, d: today(), done: 0 }; save(); C.star(stars); sfx("done", true);
+    const g = G.g, light = G.w <= 3, s = st(), v = week() || val(G.L[0].v), hv = G.heavy[0] && val(G.heavy[0]), stars = light ? 3 : 2; s.n = (s.n || 0) + 1; delete s.task; save(); C.star(stars); sfx("done", true);
     C.view_(C.head(GAME[1], true) + `<div class="tplay hq"><div class="tpwin"><h2>انتهت الجولة</h2>${meter()}<p>${light ? T("وصلت وحقيبتك خفيفة. {ثبّتك|ثبّتكِ} الله على الخير.", g) : T("في الحقيبة ما يُثقلها، وكل يوم فرصة جديدة لتخفيفها.", g)}</p>${G.fixed ? `<p>🔧 المواقف التي أصلحتها: ${toAr(G.fixed)}. الرجوع إلى الصواب قوة.</p>` : ""}<p>${"⭐".repeat(stars)}</p></div>
-      <div class="hqtask"><b>🏠 مهمتك في البيت: ${v.ic} ${esc(v.n)}</b><p>${esc(T(v.task[G.k], g))}</p><p class="mut">${T("حين {تنجزها ارجع|تنجزينها ارجعي} إلى أول اللعبة {واضغط|واضغطي} «فعلتها».", g)}</p></div>
+      ${taskBox(v, G.k, g, typeof TWK !== "undefined" && TWK.taskDone())}${hv && hv !== v ? `<p>ومما ثقلت به حقيبتك اليوم: <a href="#/talaea/qima?v=${hv.id}&k=${G.k}&s=${g}">${hv.ic} ${esc(hv.n)}</a>، ${T("{اقرأ|اقرئي} عنها قليلًا.", g)}</p>` : ""}
       <div class="hqtask par"><b>👪 لوالديك: سؤال للحوار</b><p>${esc(T(v.ask, g))}</p></div>
       <div class="row" style="justify-content:center"><button class="btn p" data-hq="again">🔁 جولة أخرى</button><a class="btn" href="#/talaea/qima?v=${v.id}&k=${G.k}&s=${g}">${v.ic} المزيد عن ${esc(v.n)}</a><a class="btn" href="#/talaea/games">🎮 كل الألعاب</a></div></div></div>`);
   }
 
   // ---------- قيمة الأسبوع ----------
-  const week = () => { const L = vals(); return L.length ? L[Math.floor((Date.now() / 864e5 + 2) / 7) % L.length] : null; };
+  // رقم الأسبوع، وأوله السبت بتوقيت الجهاز (كان الحساب يبدأ الثلاثاء؛ أُصلح في ق-٥٥). wd: السبت ٠ … الجمعة ٦
+  const dn = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + 5, wk = () => Math.floor(dn() / 7), wd = () => dn() % 7;
+  const week = () => { const L = vals(); return L.length ? L[wk() % L.length] : null; };
   async function view(q, c) {
     C = c; await load(); if (q.rev && adm()) return review();
     const k = stage(q, c), g = sexOf(q, c), v = vals().find(x => x.id === q.v) || week();
@@ -88,14 +91,11 @@ const TQY = (() => {
       ${sr ? `<li><div class="lqh"><span aria-hidden="true">🌟</span><h3>قدوة: ${esc(sr.n)}</h3></div>${(sr.fa || []).length ? `<p>${sr.fa.map(esc).join(" ")}</p>` : ""}<p><a class="btn s" href="#/talaea/qasas?id=${esc(sr.id)}&k=${kk}">اقرأ القصة</a></p></li>` : ""}
       ${pool(k, g).length >= 4 ? `<li class="noprint"><div class="lqh"><span aria-hidden="true">🎒</span><h3>نلعب ونختار</h3></div><p>في «حقيبة الخير» موقف عن ${esc(v.n)} ومواقف أخرى من يومك.</p><p><a class="btn p" href="#/talaea/games?g=haqiba&k=${k}&s=${g}">▶ العب</a></p></li>` : ""}
       ${od ? `<li><div class="lqh"><span aria-hidden="true">⛺</span><h3>نشاط: ${esc(od.t)}</h3></div><p>${esc(od.g)}. ${esc(od.gb)}.</p><p><a class="btn s" href="#/talaea/outdoor?o=${esc(od.id)}">الخطوات والضوابط</a></p></li>` : ""}
-      <li><div class="lqh"><span aria-hidden="true">🏠</span><h3>مهمة في البيت</h3></div><p>${esc(T(v.task[k], g))}</p></li>
+      <li><div class="lqh"><span aria-hidden="true">🏠</span><h3>${v === week() ? "مهمة هذا الأسبوع" : "مهمة في البيت"}</h3></div>${v === week() ? taskBox(v, k, g, typeof TWK !== "undefined" && TWK.taskDone()) : `<p>${esc(T(v.task[k], g))}</p>`}</li>
       <li><div class="lqh"><span aria-hidden="true">👪</span><h3>سؤال للحوار مع الوالدين</h3></div><p>${esc(T(v.ask, g))}</p></li></ol>
       <h3 class="noprint">كل القيم</h3><div class="chips noprint">${vals().map(x => `<a class="chip${x === v ? " x" : ""}" href="${u({ v: x.id })}">${x.ic} ${esc(x.n)}</a>`).join("")}</div>
       <p class="row noprint"><button class="btn s" onclick="print()">🖨 اطبعها</button></p></section></div>`);
   }
-  // سطر «لقاء الأسبوع»: مهمة القيمة المعتمدة (talahome.js)
-  const liqa = async (k, g) => { await load(); const v = week(); return v ? `<p><b>${v.ic} قيمة الأسبوع: ${esc(v.n)}.</b> ${esc(T(v.task[k], g || "b"))}</p><p class="noprint"><a class="btn s" href="#/talaea/qima?k=${k}${g ? "&s=" + g : ""}">افتح قيمة الأسبوع</a></p>` : ""; };
-
   // ---------- مراجعة الإدارة ----------
   const both = s => { const b = T(s, "b"), g = T(s, "g"); return b === g ? esc(b) : `${esc(b)}<br><span class="mut">للبنات: ${esc(g)}</span>`; };
   function review() {
@@ -112,7 +112,7 @@ const TQY = (() => {
       try { await GH.editJSON("data/tala-qiyam-ok.json", o => { o = o || {}; o.ok = o.ok || {}; ids.forEach(i => o.ok[i] = v); return o; }, "قيم الطلائع: " + (v === 1 ? "اعتماد " : "إخفاء ") + ids.length + " بند"); ids.forEach(i => OK[i] = v); toast(v === 1 ? "اعتُمد، ويظهر للزوار خلال دقائق" : "أُخفي عن الزوار"); const y = scrollY; review(); scrollTo(0, y); }
       catch (err) { a.disabled = false; toast("تعذّر الحفظ: " + (err.message || err)); } return; }
     const b = e.target.closest("[data-hq]"); if (!b) return; const t = b.dataset.hq;
-    if (t === "taskdone") { const s = st(); if (s.task && !s.task.done) { s.task.done = 1; save(); C.star(2); sfx("chime"); b.closest(".hqtask").innerHTML = "<b>أحسنت! العمل خير من اللعب ⭐⭐</b>"; } return; }
+    if (t === "taskdone") { if (TWK.task()) { sfx("chime"); b.closest(".hqtask").innerHTML = "<b>بارك الله فيك. العمل خير من اللعب ⭐⭐</b>"; } return; }
     if (!G) return;
     if (t === "go") draw();
     else if (t === "pick" && G.pick === null) { G.pick = +b.dataset.i; const w = G.L[G.i].o[G.pick].w; G.w = Math.max(0, Math.min(MAX, G.w + w)); if (w < 0) { G.good++; sfx("chime"); } else { G.heavy.push(G.L[G.i].v); sfx("bubble"); } draw(); }
@@ -120,5 +120,5 @@ const TQY = (() => {
     else if (t === "next") { G.i++; G.pick = null; G.fix = false; draw(); scrollTo(0, 0); }
     else if (t === "again") play({ g: "haqiba", k: G.k, s: G.g }, C);
   });
-  return { load, on, onVal, GAME, play, view, liqa, week, T };
+  return { load, on, onVal, GAME, play, view, week, wk, wd, T };
 })();

@@ -1,0 +1,55 @@
+name: كراسات — إصلاح قص مفتاح الكراسة من الحافة اليسرى
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fixkur.yml
+permissions: { contents: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: اربط عناصر المفتاح بحدود العمود بدل الحافة اليمنى
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import pathlib
+          p = pathlib.Path('kurrasa.js')
+          s = p.read_text('utf-8')
+          old = ('const kw = (CW - 40) / 3; KEY.forEach(([cc, l], i) => { const kx = PW - M - 20 - (i % 3) * kw - kw, ky = y + 44 + Math.floor(i / 3) * 38;\n'
+                 '        c.fillStyle = cc; rr(c, kx - 24, ky + 4, 18, 18, 5); c.fill();\n'
+                 '        c.fillStyle = "#33433e"; c.font = `21px ${F.s}`; c.textAlign = "right"; c.fillText(l, kx - 32, ky + 20); });')
+          new = ('const kw = (CW - 40) / 3; KEY.forEach(([cc, l], i) => { const cl = PW - M - (i % 3 + 1) * kw, ky = y + 44 + Math.floor(i / 3) * 38;\n'
+                 '        c.fillStyle = cc; rr(c, cl + 6, ky + 4, 18, 18, 5); c.fill();\n'
+                 '        c.fillStyle = "#33433e"; c.font = `21px ${F.s}`; c.textAlign = "left"; c.fillText(l, cl + 32, ky + 20); });')
+          assert s.count(old) == 1, ('anchor', s.count(old))
+          s = s.replace(old, new)
+          p.write_text(s, 'utf-8')
+          print('patched kurrasa.js', len(s))
+          PATCH
+          node --check kurrasa.js && echo SYNTAX_OK
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add kurrasa.js
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'كراسات: مفتاح الكراسة داخل حدود البطاقة (لا قص من اليسار)'
+            for i in 1 2 3 4 5; do
+              cp kurrasa.js "$RUNNER_TEMP/ours.js"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.js" kurrasa.js
+              git add kurrasa.js
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import subprocess
+          s = subprocess.run(['git','show','origin/main:kurrasa.js'], capture_output=True).stdout.decode('utf-8')
+          assert 'c.textAlign = "left"; c.fillText(l, cl + 32' in s, 'fix missing'
+          print('VERIFY_OK')
+          VERIFY

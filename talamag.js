@@ -3,7 +3,7 @@
    ووصايا السلف من موسوعة الآثار، وحدث وتعليق يواكب المستجدات، وركن للفتيات وركن للشباب، وفقرات تفاعلية (مسابقة بنجوم، أكمل الوصية، من القائل؟، اختبر نفسك،
    تحدي الشهر، رأيك يهمنا)، وروابط إلى أقسام المكتبة. كل فقرة تحيل إلى موضعها (#/book، #/post، #/athar).
    البيانات: data/tala-mag/index.json (الأعداد) و data/tala-mag/<n>.json (فقرات العدد). المسودات من tools/tala-mag.py (st=draft) لا تظهر حتى تعتمدها الإدارة.
-   التقدم (الإجابات والتحدي والتصويت) على هذا الجهاز في S.tmag. يُستدعى من tala.js (#/talaea/mag). */
+   التقدم (الإجابات والتحدي والتصويت) في ملف الطفل (TKID.mag)، وللزائر في S.tmag. يُستدعى من tala.js (#/talaea/mag). */
 const TMAG = (() => {
   let C = null, IDX = null; const ISS = {};
   const RAW = p => "https://raw.githubusercontent.com/" + ((typeof CFG !== "undefined" && CFG.repo) || "dawah-library/sdsl-library") + "/main/data/tala-mag/" + p + "?t=" + Math.floor(Date.now() / 300e3);
@@ -12,7 +12,7 @@ const TMAG = (() => {
   const idx = async f => { if (!IDX || f) IDX = (await get("index.json")) || { issues: [] }; return IDX; };
   const issue = async n => ISS[n] || (ISS[n] = await get(n + ".json"));
   const pub = () => (IDX.issues || []).filter(x => x.st === "ok" || staff()).sort((a, b) => b.n - a.n);
-  const T = () => { const s = (S.tmag = S.tmag || {}); s.a = s.a || {}; s.ch = s.ch || {}; s.p = s.p || {}; s.sf = s.sf || {}; return s; };
+  const T = () => { const s = TKID.mag(); s.a = s.a || {}; s.ch = s.ch || {}; s.p = s.p || {}; s.sf = s.sf || {}; return s; };
   const para = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).map(p => /\.\.\.\s/.test(p) && p.length < 120 ? `<p class="tmpoem">${esc(p).replace(/\s*\.\.\.\s*/, "<span>✦</span>")}</p>` : `<p>${esc(p)}</p>`).join("");
   // نص طويل: يظهر أوله، والباقي بزر «أكمل القراءة» (لا يُختصر النص، يُطوى فقط)
   const body = (t, lim = 520) => { const ps = String(t || "").split("\n").filter(x => x.trim()); let n = 0, i = 0; for (; i < ps.length; i++) { n += ps[i].length; if (n > lim && i) break; }
