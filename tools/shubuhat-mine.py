@@ -257,8 +257,10 @@ def draft(c, refs):
     import tashjir as T
     if c["src"]["k"] == "w": c = {**c, "ans": "(هذا اتهام منشور خارج المكتبة وليس معه جواب. الرد من الشواهد وحدها. ولا تنسب إلى صاحب الاتهام إلا ما في نصه أعلاه. وإن لم يكن في الشواهد رد على هذه الدعوى بعينها فأخرج {\"q\": \"\"} ولا تتكلف ردًّا.)"}
     ev = "\n\n".join("[[E%d]] %s\n%s" % (i + 1, refs["E%d" % (i + 1)][0], e["q"]) for i, e in enumerate(c["ev"][:5]))
+    os.environ["AIGW_PRIMARY"] = "0"  # الصياغة بـGemini الأدق من نصيب الشبهات نفسه (ق-٢٨)، والمجاني بديلًا إذا لم يُجب: أول جولة رصد أظهرت ضعف صياغة المجاني
     out = T.gemini(DRAFT.format(claim=c["claim"], ans=c["ans"], ev=ev or "(لا شواهد)", hint=CORNER_HINT))
     if not isinstance(out, dict) or not out.get("q"): return None, ["رد غير صالح من المحرك"]
+    if c["src"]["k"] == "w" and re.search(r"لم يرد في النصوص|لا يوجد دليل نصي|لم يرد في الشواهد|لا تتضمن النصوص|لا يوجد في النصوص", str(out.get("brief"))): return None, ["لا رد في الشواهد على هذه الدعوى"]
     texts = {"S": norm(c["claim"] + " " + c["ans"]), **{"E%d" % (i + 1): norm(e["q"]) for i, e in enumerate(c["ev"][:5])}}
     warn = []
     def clean(v):
@@ -274,6 +276,10 @@ def draft(c, refs):
         else: warn.append("اقتباس لم يوجد حرفيًّا فحُذف: " + str((x or {}).get("q"))[:60])
     out["cites"] = cites
     return out, warn
+
+def eng_of():
+    import tashjir as T
+    return (getattr(T, "LAST_ENG", None) or [None])[0] or "aigw"
 
 def to_item(c, out, refs):
     """بذرة بطاقة على صيغة data/shubuhat.json يفتحها المحرر القائم (محجوبة حتى تعتمدها الإدارة)."""
@@ -350,7 +356,7 @@ def main():
         item = to_item(c, out, refs)
         did = "d%s-%d-%d" % (s["id"], s["p"], len(dr["items"]) + 1)
         dr["items"].append({"did": did, "st": "draft", "corner": c["corner"], "at": time.strftime("%Y-%m-%d"), "x": "radd", "kw": c["kw"],
-                            "src": {**s, "t": t, "a": au}, "nev": len(c["ev"]), "eng": "aigw" if out else "texts", "warn": warn, "item": item})
+                            "src": {**s, "t": t, "a": au}, "nev": len(c["ev"]), "eng": eng_of() if out else "texts", "warn": warn, "item": item})
         made += 1; rep.append("- «%s» (%s ص %d)، %d شاهدًا%s" % (item["q"][:70], t[:40], s["p"], len(c["ev"]), "، صياغة مسودة" if out else ""))
         print(rep[-1], flush=True)
     st["done"] = sorted(done | set(used)); st["rb"] = sorted(rb | {i for i in used if i in articles() and ACC.search(articles()[i][0])}); st["at"] = time.strftime("%Y-%m-%d"); W(sp, st)
