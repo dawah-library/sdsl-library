@@ -1,0 +1,142 @@
+name: اعتماد دفعي لكتاب OCR (إيصال موقّع لكل كتاب)
+on:
+  workflow_dispatch:
+    inputs:
+      book_path:
+        description: 'مسار الكتاب (data/books/<id>.json أو vols/<id>.json)'
+        required: true
+        type: string
+      decision_ref:
+        description: 'مرجع القرار الذي يستند إليه الاعتماد'
+        required: true
+        type: string
+      samples:
+        description: 'أرقام الصفحات التي فُتحت في قارئ الزائر (مفصولة بفواصل)'
+        required: true
+        type: string
+      reader_note:
+        description: 'ما ظهر فعلًا عند فتح تلك الصفحات في القارئ'
+        required: true
+        type: string
+      dry_run:
+        description: '1 = اطبع الإيصال دون توقيع أو رفع'
+        required: false
+        default: '0'
+        type: string
+permissions: { contents: read }
+jobs:
+  approve:
+    if: >-
+      github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main' &&
+      github.actor_id == github.repository_owner_id && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ocr-editorial-signing
+    concurrency: { group: ocr-editorial-signing, cancel-in-progress: false }
+    permissions: { contents: write, actions: write }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/heads/main
+      - name: Build per-book receipt from the candidate and the live hold map
+        id: receipt
+        env:
+          BOOK_PATH: ${{ inputs.book_path }}
+          DECISION_REF: ${{ inputs.decision_ref }}
+          SAMPLES: ${{ inputs.samples }}
+          READER_NOTE: ${{ inputs.reader_note }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 20 "https://dawahlibrary.org/deploy.json?t=$(date +%s)" -o "$RUNNER_TEMP/live.json"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, time
+          E = os.environ
+          path = E['BOOK_PATH']
+          if not re.fullmatch(r'(?:data/books|vols)/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.json', path) or '..' in pathlib.PurePosixPath(path).parts:
+              raise SystemExit('Bad book path')
+          cand = pathlib.Path(path)
+          if cand.is_symlink() or not cand.resolve().is_relative_to(pathlib.Path.cwd()):
+              raise SystemExit('Reject indirect path')
+          raw = cand.read_bytes()
+          data = json.loads(raw)
+          pages = data.get('pages')
+          if not isinstance(pages, list) or not pages or any(not isinstance(x, str) for x in pages):
+              raise SystemExit('No page array in candidate')
+          live = json.loads((pathlib.Path(E['RUNNER_TEMP']) / 'live.json').read_text())
+          held = live.get('held') or {}
+          held_idx = sorted(int(k.rsplit('#', 1)[1]) for k in held if k.startswith(path + '#'))
+          if not held_idx:
+              raise SystemExit('No held page for this book on production: nothing to approve')
+          samples = sorted({int(x) for x in re.split(r'[,\s]+', E['SAMPLES'].strip()) if x})
+          if len(samples) < 3:
+              raise SystemExit('Need at least first/middle/last sample pages')
+          if any(i < 0 or i >= len(pages) for i in samples):
+              raise SystemExit('Sample index outside the book')
+          digest = lambda s: hashlib.sha256(s.encode('utf-8')).hexdigest()
+          body = {
+              'kind': 'ocr-book-batch-approval',
+              'book_path': path,
+              'book_sha256': hashlib.sha256(raw).hexdigest(),
+              'page_count': len(pages),
+              'held_pages': len(held_idx),
+              'decision_ref': E['DECISION_REF'],
+              'pages': [{'index': i, 'text_sha256': digest(pages[i])} for i in range(len(pages))],
+              'sample_render_check': {
+                  'status': 'pass',
+                  'pages': samples,
+                  'text_sha256': {str(i): digest(pages[i]) for i in samples},
+                  'reader_note': E['READER_NOTE'],
+              },
+              'recorded_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+          }
+          print(json.dumps({k: body[k] for k in ('book_path','book_sha256','page_count','held_pages','decision_ref','sample_render_check')}, ensure_ascii=False, indent=1))
+          stem = body['book_sha256']
+          out = pathlib.Path(E['RUNNER_TEMP']) / (stem + '.json')
+          out.write_text(json.dumps(body, ensure_ascii=False, indent=1) + '\n')
+          with open(E['GITHUB_OUTPUT'], 'a') as o:
+              print('stem=' + stem, file=o)
+          PY
+      - name: Sign the book receipt and verify it against the deploy key
+        if: ${{ inputs.dry_run != '1' }}
+        env:
+          STEM: ${{ steps.receipt.outputs.stem }}
+          EDITORIAL_PRIVATE_PEM_B64: ${{ secrets.OCR_EDITORIAL_SIGNER_PEM_B64 }}
+          DEPLOY_PUBLIC_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
+        run: |
+          set -euo pipefail
+          [[ "$STEM" =~ ^[a-f0-9]{64}$ ]]
+          test -n "$EDITORIAL_PRIVATE_PEM_B64" && test -n "$DEPLOY_PUBLIC_PEM"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/p.XXXXXX"); pub=$(mktemp "$RUNNER_TEMP/u.XXXXXX")
+          trap 'rm -f "$key" "$pub"' EXIT
+          printf '%s' "$EDITORIAL_PRIVATE_PEM_B64" | base64 --decode > "$key"
+          printf '%s\n' "$DEPLOY_PUBLIC_PEM" > "$pub"
+          unset EDITORIAL_PRIVATE_PEM_B64
+          mkdir -p tools/ocr-book-receipts
+          cp "$RUNNER_TEMP/$STEM.json" "tools/ocr-book-receipts/$STEM.json"
+          openssl dgst -sha256 -sign "$key" -out "tools/ocr-book-receipts/$STEM.sig" "tools/ocr-book-receipts/$STEM.json"
+          openssl dgst -sha256 -verify "$pub" -signature "tools/ocr-book-receipts/$STEM.sig" "tools/ocr-book-receipts/$STEM.json"
+      - name: Register the approval and queue guarded Pages
+        if: ${{ inputs.dry_run != '1' }}
+        env:
+          STEM: ${{ steps.receipt.outputs.stem }}
+          BOOK_PATH: ${{ inputs.book_path }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$STEM" =~ ^[a-f0-9]{64}$ ]]
+          python3 - "$BOOK_PATH" "$STEM" <<'PY'
+          import json, pathlib, sys
+          path, stem = sys.argv[1], sys.argv[2]
+          f = pathlib.Path('tools/ocr-book-approvals.json')
+          d = json.loads(f.read_text('utf-8')) if f.is_file() else {}
+          d[pathlib.Path(path).stem] = stem
+          f.write_text(json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+          PY
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add -- "tools/ocr-book-receipts/$STEM.json" "tools/ocr-book-receipts/$STEM.sig" tools/ocr-book-approvals.json
+          git commit -m "اعتماد دفعي لكتاب: $STEM"
+          for i in $(seq 1 12); do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1; git push -q origin HEAD:main && break; sleep 4; done
+          gh workflow run cf-deploy.yml -R "$GITHUB_REPOSITORY" --ref main
