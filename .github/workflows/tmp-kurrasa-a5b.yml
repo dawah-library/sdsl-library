@@ -1,0 +1,35 @@
+name: "tmp kurrasa a5b"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json
+          pairs=json.loads('''[["ICAgIGVsc2UgeyBjLmZvbnQgPSBgMjBweCAke0Yuc31gOyBjLmZpbGxTdHlsZSA9ICIjNmI3OTc1IjsgYy50ZXh0QWxpZ24gPSAicmlnaHQiOyBjLmZpbGxUZXh0KFNJVEVOQU1FICsgIiDigKIgZGF3YWhsaWJyYXJ5Lm9yZyIsIFBXIC0gTSwgUEggLSA0Nik7IGMudGV4dEFsaWduID0gImxlZnQiOyBjLmZpbGxUZXh0KHRvQXIobiArIDEpICsgIiAvICIgKyB0b0FyKHBhZ2VzLmxlbmd0aCksIE0sIFBIIC0gNDYpOyB9","ICAgIGVsc2UgeyBjLmZvbnQgPSBgMjBweCAke0Yuc31gOyBjLmZpbGxTdHlsZSA9ICIjNmI3OTc1IjsgYy50ZXh0QWxpZ24gPSAicmlnaHQiOyBjLmZpbGxUZXh0KFNJVEVOQU1FICsgIiDigKIgZGF3YWhsaWJyYXJ5Lm9yZyIsIFBXIC0gTSwgUEggLSA0Nik7IH0KICAgIHsgY29uc3QgYncyID0gMTA0LCBiaDIgPSAzNCwgYngyID0gTSwgYnkyID0gUEggLSA2MDsgYy5zdHJva2VTdHlsZSA9ICIjYzliZmE0IjsgYy5saW5lV2lkdGggPSAxLjY7IHJyKGMsIGJ4MiwgYnkyLCBidzIsIGJoMiwgOSk7IGMuc3Ryb2tlKCk7IGMuZmlsbFN0eWxlID0gIiM1NTY1NWYiOyBjLmZvbnQgPSBgNzAwIDE5cHggJHtGLnN9YDsgYy50ZXh0QWxpZ24gPSAiY2VudGVyIjsgYy5maWxsVGV4dCh0b0FyKG4gKyAxKSArICIgLyAiICsgdG9BcihwYWdlcy5sZW5ndGgpLCBieDIgKyBidzIgLyAyLCBieTIgKyAyNCk7IGMudGV4dEFsaWduID0gInJpZ2h0IjsgfQ=="],["QHBhZ2V7c2l6ZTpBNDttYXJnaW46MH1ib2R5e21hcmdpbjowfQ==","QHBhZ2V7c2l6ZTpBNTttYXJnaW46MH1ib2R5e21hcmdpbjowfQ=="],["d2lkdGg6MjEwbW07aGVpZ2h0OjI5N21tO3BhZ2UtYnJlYWstYWZ0ZXI6YWx3YXlz","d2lkdGg6MTQ4bW07aGVpZ2h0OjIxMG1tO3BhZ2UtYnJlYWstYWZ0ZXI6YWx3YXlz"]]''')
+          p="kurrasa.js"; s=open(p,encoding="utf-8").read()
+          for o,n in pairs:
+              o=base64.b64decode(o).decode(); n=base64.b64decode(n).decode()
+              print("count", s.count(o))
+              assert s.count(o)==1
+              s=s.replace(o,n,1)
+          open(p,"w",encoding="utf-8").write(s)
+          print("patched", len(s))
+          PYEOF
+          node -e "new Function(require('fs').readFileSync('kurrasa.js','utf8')); console.log('syntax ok')"
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add kurrasa.js
+          git commit -qm "كراسات: طباعة A5 ورقم صفحة داخل مربع أسفل كل صفحة"
+          for i in $(seq 1 20); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
