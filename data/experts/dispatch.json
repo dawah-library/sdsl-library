@@ -37,6 +37,12 @@
   "abuyala-v11",
   "abuyala-v12",
   "abuyala-v13",
+  "abwabtarajim-v01",
+  "abwabtarajim-v02",
+  "abwabtarajim-v03",
+  "abwabtarajim-v04",
+  "abwabtarajim-v05",
+  "abwabtarajim-v06",
   "aclamsalaf",
   "adabdunya",
   "adabdunyadin",
@@ -889,6 +895,7 @@
   "mustadrak-v03",
   "mustadrak-v04",
   "mustarshidin-v01",
+  "mutawari-v01",
   "muwafaqat-v00",
   "muwafaqat-v01",
   "muwafaqat-v02",
@@ -1187,6 +1194,16 @@
   "sharhbukharihweny-v07",
   "sharhbukharihweny-v08",
   "sharhbukharihweny-v09",
+  "sharhibnbattal-v01",
+  "sharhibnbattal-v02",
+  "sharhibnbattal-v03",
+  "sharhibnbattal-v04",
+  "sharhibnbattal-v05",
+  "sharhibnbattal-v06",
+  "sharhibnbattal-v07",
+  "sharhibnbattal-v08",
+  "sharhibnbattal-v09",
+  "sharhibnbattal-v10",
   "sharhilaltirmidhi-v01",
   "sharhilaltirmidhi-v02",
   "sharhmuntaha-v00",
@@ -1602,6 +1619,10 @@
   "tfqfss3n016",
   "tfqfss3n017",
   "tfqfss3n018",
+  "tfqfss3n019",
+  "tfqfss3n021",
+  "tfqfss3n022",
+  "tfqfss3n023",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2298,6 +2319,31 @@
   "umdathuffaz-v02",
   "umdathuffaz-v03",
   "umdathuffaz-v04",
+  "umdatqari-v01",
+  "umdatqari-v02",
+  "umdatqari-v03",
+  "umdatqari-v04",
+  "umdatqari-v05",
+  "umdatqari-v06",
+  "umdatqari-v07",
+  "umdatqari-v08",
+  "umdatqari-v09",
+  "umdatqari-v10",
+  "umdatqari-v11",
+  "umdatqari-v12",
+  "umdatqari-v13",
+  "umdatqari-v14",
+  "umdatqari-v15",
+  "umdatqari-v16",
+  "umdatqari-v17",
+  "umdatqari-v18",
+  "umdatqari-v19",
+  "umdatqari-v20",
+  "umdatqari-v21",
+  "umdatqari-v22",
+  "umdatqari-v23",
+  "umdatqari-v24",
+  "umdatqari-v25",
   "usdghaba-v01",
   "usdghaba-v02",
   "usdghaba-v03",
@@ -2324,6 +2370,140 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss3n019",
+   "t": "شرح فقه السنة — الدرس 107",
+   "col": "dawah",
+   "added": "2026-12-28",
+   "at": "2026-12-28",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "abwabtarajim-v01",
+   "t": "الأبواب والتراجم لصحيح البخاري — ج 1",
+   "col": "turath",
+   "added": "2026-12-28",
+   "at": "2026-12-28",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 7.5
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "sharhibnbattal-v01",
+   "t": "شرح صحيح البخاري لابن بطال — ج 1",
+   "col": "turath",
+   "added": "2026-12-28",
+   "at": "2026-12-28",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 10.0
+    },
+    {
+     "id": "aqadi",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    },
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "umdatqari-v01",
+   "t": "عمدة القاري شرح صحيح البخاري — ج 1",
+   "col": "turath",
+   "added": "2026-12-28",
+   "at": "2026-12-28",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 10.0
+    },
+    {
+     "id": "aqadi",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    },
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
+  {
+   "id": "mutawari-v01",
+   "t": "المتواري على أبواب البخاري — ج 1",
+   "col": "turath",
+   "added": "2026-12-28",
+   "at": "2026-12-28",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 7.5
+    },
+    {
+     "id": "faqih",
+     "s": 6.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    },
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    }
+   ],
+   "acts": []
+  },
   {
    "id": "rusukhjabari-v01",
    "t": "رسوخ الأحبار في منسوخ الأخبار — ج 1",
