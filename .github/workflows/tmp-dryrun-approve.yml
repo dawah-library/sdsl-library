@@ -1,0 +1,28 @@
+name: تجربة جافة لسير اعتماد الكتاب الدفعي
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-dryrun-approve.yml
+permissions: { actions: write, contents: read }
+jobs:
+  go:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: أطلق السير بوضع dry_run واقرأ مخرجه
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run ocr-approve-book.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f book_path=data/books/pf4d25aec.json \
+            -f decision_ref='قرار المالك 2026-12-28: نشر كل كتاب متحقق النص وفق تصنيف ملف Excel' \
+            -f samples=0,332,665 \
+            -f reader_note='dry run: الكتاب مخفي؛ فتح /book/pf4d25aec في الموقع الحيّ يعيد «الكتاب غير موجود»، فلا يمكن فحص عرض القارئ قبل النشر' \
+            -f dry_run=1
+          sleep 12
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ocr-approve-book.yml --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "RUN $id"
+          gh run watch "$id" -R "$GITHUB_REPOSITORY" --exit-status || echo "run $id ended non-zero"
+          gh run view "$id" -R "$GITHUB_REPOSITORY" --log | tail -60
