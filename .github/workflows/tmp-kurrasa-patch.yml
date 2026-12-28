@@ -1,0 +1,34 @@
+name: "tmp kurrasa patch"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          import base64
+          old=base64.b64decode("ICAgIHkgKz0gMiAqIDEzMiArIDI2OwogICAgYy5maWxsU3R5bGUgPSBjb2w7IGMuZm9udCA9IGA3MDAgMjhweCAke0Yuc31gOyBjLnRleHRBbGlnbiA9ICJyaWdodCI7IGMuZmlsbFRleHQoIvCfk48g2KfZhNij2YLYs9in2YUg2KjZhtiz2KjYqSDYtdmB2K3Yp9iq2YfYpyDZgdmKINin2YTYo9i12YQiLCBQVyAtIE0sIHkgKyAyOCk7IHkgKz0gNDg7").decode()
+          new=base64.b64decode("ICAgIHkgKz0gMiAqIDEzMiArIDI2OwogICAgLy8g2YXZgdiq2KfYrSDYp9mE2YPYsdin2LPYqTog2K/ZhNin2YTYqSDZg9mEINmE2YjZhiDZiNmG2YjYuSDZhti12YrYjCDZitmP2LnZhNmGINmC2KjZhCDYp9mE2LXZgdit2KfYqiDZg9mF2Kcg2YHZiiDYp9mE2YPYsdin2LPYp9iqINin2YTZhdi32KjZiNi52KkKICAgIHsgY29uc3QgS0VZID0gW1siIzFmNmY4YiIsICLYotmK2Kkg2YLYsdii2YbZitipIl0sIFsiIzZiNGZhMyIsICLYrdiv2YrYqyDZhtio2YjZiiJdLCBbIiNiMDdhMWUiLCAi2KzZhdmE2Kkg2YXYrdmI2LHZitipIl0sIFsiIzBmNWM0ZCIsICLZg9mE2KfZhSDYp9mE2YXYtdmG2YEiXSwgWyIjYTM0NjJmIiwgIti02KjZh9ipINmI2LHYr9mH2KciXSwgWyIjNmI3OTc1IiwgItit2KfYtNmK2Kkg2YjYqtiu2LHZitisIl1dOwogICAgICBjLmZpbGxTdHlsZSA9IHRpbnQoY29sLCAuMDYpOyBycihjLCBNLCB5LCBDVywgMTI4LCAxNik7IGMuZmlsbCgpOwogICAgICBjLmZpbGxTdHlsZSA9IGNvbDsgYy5mb250ID0gYDcwMCAyNHB4ICR7Ri5zfWA7IGMudGV4dEFsaWduID0gInJpZ2h0IjsgYy5maWxsVGV4dCgi8J+UkSDZhdmB2KrYp9itINin2YTZg9ix2KfYs9ipIiwgUFcgLSBNIC0gMTgsIHkgKyAzMik7CiAgICAgIGNvbnN0IGt3ID0gKENXIC0gNDApIC8gMzsgS0VZLmZvckVhY2goKFtjYywgbF0sIGkpID0+IHsgY29uc3Qga3ggPSBQVyAtIE0gLSAyMCAtIChpICUgMykgKiBrdyAtIGt3LCBreSA9IHkgKyA0NCArIE1hdGguZmxvb3IoaSAvIDMpICogMzg7CiAgICAgICAgYy5maWxsU3R5bGUgPSBjYzsgcnIoYywga3ggLSAyNCwga3kgKyA0LCAxOCwgMTgsIDUpOyBjLmZpbGwoKTsKICAgICAgICBjLmZpbGxTdHlsZSA9ICIjMzM0MzNlIjsgYy5mb250ID0gYDIxcHggJHtGLnN9YDsgYy50ZXh0QWxpZ24gPSAicmlnaHQiOyBjLmZpbGxUZXh0KGwsIGt4IC0gMzIsIGt5ICsgMjApOyB9KTsKICAgICAgeSArPSAxNDY7IH0KICAgIGMuZmlsbFN0eWxlID0gY29sOyBjLmZvbnQgPSBgNzAwIDI4cHggJHtGLnN9YDsgYy50ZXh0QWxpZ24gPSAicmlnaHQiOyBjLmZpbGxUZXh0KCLwn5OPINin2YTYo9mC2LPYp9mFINio2YbYs9io2Kkg2LXZgdit2KfYqtmH2Kcg2YHZiiDYp9mE2KPYtdmEIiwgUFcgLSBNLCB5ICsgMjgpOyB5ICs9IDQ4Ow==").decode()
+          p="kurrasa.js"; s=open(p,encoding="utf-8").read()
+          assert s.count(old)==1, "anchor count %d" % s.count(old)
+          s=s.replace(old,new,1)
+          open(p,"w",encoding="utf-8").write(s)
+          print("patched, len", len(s))
+          PYEOF
+          node -e "new Function(require('fs').readFileSync('kurrasa.js','utf8')); console.log('syntax ok')"
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add kurrasa.js
+          git commit -qm "كراسات: مفتاح الكراسة (دلالة الألوان والأنواع النصية) في صفحة بنية الكتاب"
+          for i in $(seq 1 20); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
