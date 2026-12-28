@@ -11,6 +11,8 @@
  "setTitle": "الدروس الفقهية من المحاضرات الجامعية",
  "vol": 3,
  "source": "نسخة مصورة (PDF بصور JBIG2 بدقة ٦٠٠ للصفحات وصورة غلاف JPX)، مؤسسة الشيخ محمد بن صالح العثيمين الخيرية، الطبعة الثانية ١٤٤٢هـ — لا طبقة نص",
- "ocr_state": "missing",
- "ocr_audit_at": "2026-12-27T22:51:57Z"
+ "ocr_state": "ocr_failed",
+ "ocr_audit_at": "2026-12-27T22:51:57Z",
+ "ocr_failed_reason": "VERIFY_FAIL checksum mismatch: prep/uthaymin-durus-v03/txt/p0001.txt",
+ "ocr_failed_at": "2026-12-28T09:05:48Z"
 }
