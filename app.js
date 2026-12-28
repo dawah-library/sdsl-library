@@ -2557,7 +2557,7 @@ if(e.key==="Escape"&&$("#sheet")&&!$("#sheet").hidden){closeSheet();return}if($(
 /* ---------- الإقلاع ---------- */
 /* أقسام لا تحتاج فهرس المقالات (٦م.ب) لعرضها: لا تنتظره عند فتحها مباشرة، ويُدمج بعد وصوله في الخلفية (الأداء، ٦ ديسمبر ٢٠٢٦) */
 const BOOT_NOIDX=new Set(["mushaf","hadith","khutab","athar","mawsua","misbar","radio","hub","brain"]);
-/* فهرس الكتب (ق-٥٩، ٢٨ ديسمبر ٢٠٢٦): كان فشل تحميله (شبكة ضعيفة) يُترك فارغًا بلا إعادة، فتظهر رموز الكتب بدل أسمائها ولا يفتح مرجع. فصار يُعاد حتى يصل، ثم تُعرض الصفحة من جديد */
+/* فهرس الكتب (ق-٦٠، ٢٨ ديسمبر ٢٠٢٦): كان فشل تحميله (شبكة ضعيفة) يُترك فارغًا بلا إعادة، فتظهر رموز الكتب بدل أسمائها ولا يفتح مرجع. فصار يُعاد حتى يصل، ثم تُعرض الصفحة من جديد */
 async function catFetch(){let r=window.__P&&await window.__P.cat;window.__P=null;if(!r||!r.ok){let cv=null;try{cv=await fetch("data/catalog-v.json",{cache:"no-cache"}).then(x=>x.ok?x.json():null)}catch(_){}r=await fetch("data/catalog.json"+(cv&&cv.v?"?v="+cv.v:""),cv&&cv.v?undefined:{cache:"no-cache"})}if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.books)||!j.books.length)throw 0;return j}
 let CATWAIT=null;
 function catRetry(){if(CATWAIT)return;let n=0,tm=0;const go=async()=>{clearTimeout(tm);if(!CATWAIT)return;try{CAT=await catFetch()}catch(e){tm=setTimeout(go,Math.min(30000,1500*Math.pow(1.7,n++)));return}CATWAIT=null;removeEventListener("online",go);merge();if(!document.activeElement||!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))route()};CATWAIT=go;addEventListener("online",go);tm=setTimeout(go,1500)}

@@ -16,13 +16,13 @@ def oidc():
         _tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; _tok[0] = time.time()
     return _tok[1]
 def page(bid, i):
-    for t in range(4):
+    for t in range(8):
         try:
             r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, i), headers={"authorization": "Bearer " + oidc(), **UA})
             url = json.loads(urllib.request.urlopen(r, timeout=60).read())["url"]
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read().decode("utf-8")
         except Exception as e:
-            if t == 3: raise
+            if t == 7: return ""
             time.sleep(2 * (t + 1))
 def main():
     catp = IS.CATP
