@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/tala-curate.py
-      - name: خطة أسبوع الطلائع (بلا نموذج — ق-٥٣)
+      - name: خطة أسبوع الطلائع (بلا نموذج — ق-٥٥)
         run: python3 tools/tala-week.py && python3 tools/tala-week.py --check
       - run: |
           git config user.name "sdsl-bot"

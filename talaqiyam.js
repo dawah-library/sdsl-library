@@ -64,7 +64,7 @@ const TQY = (() => {
       <div class="tpo">${x.o.map((a, i) => `<button class="hqo${G.pick === i ? " on" : ""}" data-hq="pick" data-i="${i}"${o ? " disabled" : ""}>${esc(T(a.t, g))}</button>`).join("")}</div>${after}</div></div>`);
     if (o) { const r = document.getElementById("hqr"); if (r) { r.focus({ preventScroll: true }); r.scrollIntoView({ block: "nearest" }); } }
   }
-  // مهمة الأسبوع واحدة أينما ظهرت: هنا وفي «خطتي» و«لقاء الأسبوع» وصفحة القيمة (ق-٥٣)
+  // مهمة الأسبوع واحدة أينما ظهرت: هنا وفي «خطتي» و«لقاء الأسبوع» وصفحة القيمة (ق-٥٥)
   const taskBox = (v, k, g, done) => `<div class="hqtask"><b>🏠 مهمة هذا الأسبوع: ${v.ic} ${esc(v.n)}</b><p>${esc(T(v.task[k], g))}</p>${typeof TWK === "undefined" ? "" : done ? "<p><b>✓ أنجزتها هذا الأسبوع</b></p>" : '<button class="btn s" data-hq="taskdone">✓ فعلتها</button>'}</div>`;
   function finish() {
     const g = G.g, light = G.w <= 3, s = st(), v = week() || val(G.L[0].v), hv = G.heavy[0] && val(G.heavy[0]), stars = light ? 3 : 2; s.n = (s.n || 0) + 1; delete s.task; save(); C.star(stars); sfx("done", true);
@@ -75,7 +75,7 @@ const TQY = (() => {
   }
 
   // ---------- قيمة الأسبوع ----------
-  // رقم الأسبوع، وأوله السبت بتوقيت الجهاز (كان الحساب يبدأ الثلاثاء؛ أُصلح في ق-٥٣). wd: السبت ٠ … الجمعة ٦
+  // رقم الأسبوع، وأوله السبت بتوقيت الجهاز (كان الحساب يبدأ الثلاثاء؛ أُصلح في ق-٥٥). wd: السبت ٠ … الجمعة ٦
   const dn = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + 5, wk = () => Math.floor(dn() / 7), wd = () => dn() % 7;
   const week = () => { const L = vals(); return L.length ? L[wk() % L.length] : null; };
   async function view(q, c) {

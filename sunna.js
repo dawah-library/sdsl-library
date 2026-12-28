@@ -32,9 +32,9 @@ const SUNNA = (() => {
       let out = "", at = 0; R.lastIndex = 0; while ((z = R.exec(s))) { out += HSH.sym(esc(s.slice(at, z.index))); at = z.index + z[0].length; if (seen[z[1]] === z.index) { let n = refs.indexOf(z[1]); if (n < 0) n = refs.push(z[1]) - 1; out += `<a class="srcn" href="#snr${n + 1}" data-snr="${n + 1}" aria-label="المرجع ${n + 1}">${toAr(n + 1)}</a>`; } } return HSH.org(out + HSH.sym(esc(s.slice(at)))); };
     const ps = s => String(s || "").split(/\n+/).filter(t => t.trim()).map(t => `<p>${tx(t)}</p>`).join(""), li = a => (a || []).filter(Boolean).map(t => `<li>${tx(t)}</li>`).join("");
     const sec = (t, h) => h ? `<section><h3>${t}</h3>${h}</section>` : "";
-    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), body = sec("الحديث بمجموع رواياته وألفاظه", HSH.jami(c)) + sec("معنى الحديث", ps(ij) + (li(S_.mubhamat) ? `<ul>${li(S_.mubhamat)}</ul>` : ""))
+    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), body = sec("الحديث بمجموع رواياته وألفاظه", HSH.jami(c)) + (await HSH.nsk(c, tx)) + sec("معنى الحديث", ps(ij) + (li(S_.mubhamat) ? `<ul>${li(S_.mubhamat)}</ul>` : ""))
       + sec("غريب الألفاظ", (S_.gharib || []).length ? `<dl>${S_.gharib.map(g => `<div><dt>${esc(g.w || "")}</dt><dd>${tx(g.m)}</dd></div>`).join("")}</dl>` : "") + sec("ما تزيده الروايات الأخرى", ps(S_.riwayat))
-      + HSH.FW.map(([kk, n]) => { const h = li((S_.fawaid || {})[kk]); return sec(n, h && `<ul>${h}</ul>`); }).join("");
+      + HSH.FW.map(([kk, n]) => { const h = li((S_.fawaid || {})[kk]); return sec(n, h && `<ul>${h}</ul>`); }).join("") + sec("فوائد وترجيحات مشايخ الدعوة", await HSH.msh(c, x.f));
     const words = body.replace(/<[^>]+>/g, " ").split(/\s+/).length;
     const nav = `<nav class="snnav" aria-label="التنقل بين الأحاديث المشروحة">${P ? `<a class="btn" rel="prev" href="${url(P.id)}">› السابق</a>` : "<span></span>"}<span class="mut">${toAr(k + 1)} من ${toAr(L.length)}</span>${N ? `<a class="btn p" rel="next" href="${url(N.id)}">التالي ‹</a>` : "<span></span>"}</nav>`;
     view(`<article class="snr"><p class="sncrumb"><a href="${url()}">← شرح السنة</a> <span class="mut">${esc(x.c)}${x.bab ? "، " + esc(x.bab) : ""}</span></p>

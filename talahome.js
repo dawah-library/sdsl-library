@@ -35,7 +35,7 @@ const TLH = (() => {
   // حديث الأسبوع: ثابت للأسبوع، ولا يعود حتى تمر أحاديث المرحلة كلها
   const hadithOf = (HB, k, w) => { const L = ((HB && HB.stages || {})[k] || []).filter(x => !/دم امرئ|الزاني|أقاتل الناس|نكاح|جماع/.test(strip(x.m))); return L.length ? L[(hash(k + "h") + w) % L.length] : null; };
   /* دروس الناشئة (١٥–٢٠) بترتيب واحد للرئيسية وللخطة: «البداية» الرسمي متى فُتحت دروسه، ثم المعتمد من المنهج المكمّل،
-     ثم بنود «ما لا يسع المسلم جهله»؛ فلا يبقى أسبوع بلا درس (ق-٥٣) */
+     ثم بنود «ما لا يسع المسلم جهله»؛ فلا يبقى أسبوع بلا درس (ق-٥٥) */
   async function t4Lessons() {
     const [plan, ix, MG, F] = await Promise.all([getB("plan.json"), getB("index.json"), getB("merge.json"), fardD()]), idx = (ix || {}).lessons || {}, DP = (MG && MG.dup) || {};
     const o = ((MG && MG.official) || []).filter(x => !x.h || staff()).map(x => ({ id: "bdo:" + x.b + ":" + x.p, l: x.l, h: `#/book/${x.b}/${x.p || 1}`, from: "كتاب «البداية»" }));
@@ -72,7 +72,7 @@ const TLH = (() => {
       : `<div class="tlhnext"><small>القادم لك</small><h3>${nl.L.length ? "أتممت منهج مرحلتك! 🎉" : "سُلّم القراءة لمرحلتك"}</h3><p>${nl.L.length ? "تابع القراءة من سُلّم مرحلتك، أو انتقل إلى المرحلة التالية." : "تمارين «البداية» قيد الإعداد؛ ابدأ بقراءات مرحلتك المختارة."}</p><a class="btn" href="#/talaea/ladder?k=${k}">📚 سُلّم القراءة</a></div>`;
     const magNew = typeof TMAG !== "undefined" && await TMAG.fresh();
     const tile = ([i, n, h, dot]) => `<a class="tlhtile" href="${h[0] === "#" && h[1] !== "/" ? "javascript:void 0" : h}"${h[0] === "#" && h[1] !== "/" ? ` data-tlh="goto" data-to="${h.slice(1)}"` : ""}><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`;
-    // المربعات مجموعات بعد أن كانت سبعة عشر مربعًا متجاورة تتنافس على وقت الطفل (ق-٥٣)
+    // المربعات مجموعات بعد أن كانت سبعة عشر مربعًا متجاورة تتنافس على وقت الطفل (ق-٥٥)
     const Q0 = typeof TQY !== "undefined", T = [
       ["أتعلّم", [["🗓️", "خطتي", `#/talaea/khitta?k=${k}`], ["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["🌙", "حفظ القرآن", "#/talaea/hifz"], ["📜", "حفظ الحديث", "#/talaea/hadith"], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""]]],
       ["أقرأ وأشاهد", [["📚", "قصص", "#/talaea/qasas"], ["📰", "مجلة تحت العشرين", "#/talaea/mag", magNew ? "جديد" : ""], ["🪜", "سُلّم القراءة", `#/talaea/ladder?k=${k}`], ["🎬", "مقاطع", "#/talaea/video"]]],

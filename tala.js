@@ -96,7 +96,7 @@ const TALA = (() => {
   const own = k => locked() ? kid().track : k;
   let SEQ = 0; const inT = () => /\/talaea(?![\w-])/.test(location.pathname + location.hash);   // العناوين نظيفة بلا «#»
   async function show(q, sub) {
-    // صفحة بطيئة التحميل لا تحل محل صفحة فتحها الطفل بعدها (ق-٥٣)
+    // صفحة بطيئة التحميل لا تحل محل صفحة فتحها الطفل بعدها (ق-٥٥)
     const my = ++SEQ, view1 = h => { if (my === SEQ && inT()) return view_(h); };
     if (signed() && KS.pulled !== Auth.user.id) kidsPull().then(ch => { if (ch && inT() && typeof route === "function") route(); });
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
