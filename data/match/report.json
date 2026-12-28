@@ -991,7 +991,7 @@
   },
   "riyad": {
    "t": "رياض الصالحين",
-   "err": "max() iterable argument is empty"
+   "err": "HTTP 404: <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/assets/404.js\"></script><title>غير موجود</title><p style=\"font-family:sans-"
   },
   "bulugh": {
    "t": "بلوغ المرام من أدلة الأحكام",
