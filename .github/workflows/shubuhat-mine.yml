@@ -36,6 +36,8 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      - name: رصد الشبهات والاتهامات الجديدة خارج المكتبة — بلا نموذج
+        run: timeout 600 python3 tools/shubuhat-watch.py || echo "::warning::تعذر الرصد اليوم؛ يبقى السابق"
       - name: الاستخراج والشواهد والصياغة
         env:
           AIGW_PRIMARY: "1"
