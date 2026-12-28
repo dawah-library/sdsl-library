@@ -106,6 +106,12 @@ def fw_of(rec): return rec.setdefault("s", {}).setdefault("fawaid", {})
 
 def main():
     F = sorted(glob.glob(os.path.join(C, "*.json"))); R = {f: jl(f, {}) for f in F}; pend = jl(PF, []); wait = {p[0] for p in pend}; day = time.strftime("%Y-%m-%d")
+    for f, D in R.items():  # دمج جولتين قد يعيد إلى «العلمية» ما نُقل إلى «الحديثية»: يبقى في الحديثية وحدها
+        ch = 0
+        for r in D.values():
+            fw = (r.get("s") or {}).get("fawaid") or {}; H = set(fw.get("hadith") or []); I = fw.get("ilm") or []
+            if H & set(I) and not r.get("ed"): fw["ilm"] = [v for v in I if v not in H]; ch = 1
+        if ch and "--cands" not in sys.argv: js(f, D)
     mx = min(int(os.environ.get("HAD_MAX", "8")), max(0, int(os.environ.get("HAD_DAY", "14")) - sum(r.get("hat") == day for D in R.values() for r in D.values())))
     todo = [(f, c) for f in F for c, r in R[f].items() if r.get("hfd") != REV and c not in wait and not (r.get("hold") or r.get("redo") or r.get("ed")) and (r.get("s") or {}).get("ijmali")]
     todo.sort(key=lambda x: (-(R[x[0]][x[1]].get("at") or "").__gt__(time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 86400))), 0))  # الجديد أولًا، ثم السابق على ترتيبه
