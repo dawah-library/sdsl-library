@@ -31,14 +31,19 @@ SEC = {h["key"]: h["value"] for h in sec}
   "  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });\n"
   "}\n", encoding="utf-8")
 dirs = sorted(p.name for p in R.iterdir() if p.is_dir() and not p.name.startswith((".", "_")) and p.name not in ("api", "functions", "lib", "node_modules", "tools", "supabase"))
-ex = ["/", "/index.html"] + [f"/{d}/*" for d in dirs] + [f"/{f}" for f in root]  # robots.txt ملف ثابت
+# قاعدة الامتداد (‎/*.js‎) تطابق الملف بهذا الامتداد في أي عمق (وثائق Cloudflare: Functions routing)، فقاعدة واحدة تغني
+# عن قاعدة لكل ملف. كانت ملفات الأقسام بعد المئة الأولى تمر بالدالة فتُحسب طلباتها (تجاوز الحد المجاني ٢٨ ديسمبر).
+# لا يدخلها .html ولا .xml لأن الدالة تخدم privacy.html وsitemap.xml وfeed.xml؛ ولا يمر بالدالة ملف بهذه الامتدادات
+# (api/* بلا امتداد، والكود عام في المستودع أصلًا).
+EXT = ("js", "css", "json", "txt", "png", "svg", "ico", "webmanifest", "jpg", "jpeg", "webp", "woff2", "mp3", "m4a", "pdf")
+ex = ["/", "/index.html"] + [f"/*.{e}" for e in EXT] + [f"/{d}/*" for d in dirs] + [f"/{f}" for f in root if f.rsplit(".", 1)[-1] not in EXT]
 # حد Cloudflare: ١٠٠ قاعدة (include + exclude). كان تجاوزه يُفشل النشر كله (٢٩ نوفمبر بعد talahifz.js) فلا يصل أي تحديث للموقع.
 # الملف الثابت غير المستثنى يُخدم سليمًا عبر functions/[[path]].js (ctx.next()) بكلفة استدعاء دالة فقط، فعند التجاوز
 # يُقدَّم ما يُحمَّل في كل زيارة (المذكور في index.html) ثم البقية، ويُترك الفائض للدالة مع تنبيه بدل إفشال النشر.
 LIM = 99
 if len(ex) > LIM:
     idx = (R / "index.html").read_text(encoding="utf-8")
-    head, files = ex[:2 + len(dirs)], ex[2 + len(dirs):]
+    head, files = ex[:2 + len(EXT) + len(dirs)], ex[2 + len(EXT) + len(dirs):]
     # ترتيب مستقر: عامل الخدمة أولًا دائمًا (لو مرّ بالدالة حوّلت www طلبه بـ 301 فيرفض المتصفح تسجيله)،
     # ثم المحمَّل في كل زيارة، ثم البقية
     files.sort(key=lambda x: -1 if x == "/sw.js" else 0 if x[1:] in idx else 1)
