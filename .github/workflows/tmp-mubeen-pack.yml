@@ -1,0 +1,74 @@
+name: "tmp mubeen intake pack"
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: "owner ids مفصولة بفواصل", required: true }
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          SITE_URL: https://dawahlibrary.org
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 - <<'PYEOF'
+          import os, json, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          IDS=[x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def page(bid,p):
+              for t in range(3):
+                  try:
+                      r=urllib.request.Request(f"{SITE}/api/r2put?prept={bid}:{p}", headers={"authorization":"Bearer "+oidc(), **UA})
+                      u=json.loads(urllib.request.urlopen(r,timeout=60).read())["url"]
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as resp:
+                          return resp.read().decode("utf-8","replace")
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return None
+                      time.sleep(2)
+                  except Exception:
+                      time.sleep(2)
+              return None
+          made=[]
+          for bid in IDS:
+              q=json.load(open(f"prep-queue/{bid}.json",encoding="utf-8"))
+              n=int(q.get("n") or 0); title=q.get("title") or ""; author=q.get("author") or ""
+              out=[]; missing=0
+              for p in range(1,n+1):
+                  t=page(bid,p)
+                  if t is None: missing+=1; t=""
+                  out.append("[[صفحة %d]]\n%s" % (p, t.strip()))
+              os.makedirs(f"books-intake/{bid}", exist_ok=True)
+              open(f"books-intake/{bid}/v01.txt","w",encoding="utf-8").write("\n\n".join(out)+"\n")
+              meta={"owner_id":bid,"title":title,"author":author,"died":"",
+                    "section":q.get("setTitle") and "" or "",
+                    "volumes":1,"pages":n,
+                    "edition":{"publisher":"","year":"","number":""},
+                    "collation":"ocr_not_collated","source":"تصوير المالك (استخراج آلي بلا مقابلة)",
+                    "rights":"مكتبة الدعوة السلفية الرقمية","missing_pages":missing}
+              json.dump(meta, open(f"books-intake/{bid}/book.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
+              made.append((bid,n,missing,len(open(f"books-intake/{bid}/v01.txt",encoding="utf-8").read())))
+              print("PACKED", bid, n, "missing", missing, flush=True)
+          print("TOTAL", len(made))
+          PYEOF
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add books-intake
+          git commit -qm "حزم تسليم مُبين: ${{ github.event.inputs.ids }}"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
