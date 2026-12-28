@@ -6,7 +6,7 @@
 process.env.GEMINI_API_KEY = "test"; process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "anon"; process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
 require("../search.js");
 const S = globalThis.SDSLSearch, AG = require("../lib/ask-guard.js");
-let claudeCalls = 0, modelCalls = 0, modelSystem = "", modelBody = null, modelReply = "", finishes = [], todayRows = [];
+let r2Calls = [], r2Ok = true, claudeCalls = 0, modelCalls = 0, modelSystem = "", modelBody = null, modelReply = "", finishes = [], todayRows = [];
 global.fetch = async (url, opt = {}) => {
   url = String(url);
   const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
@@ -21,6 +21,7 @@ global.fetch = async (url, opt = {}) => {
     const body = new ReadableStream({ start(c) { for (const ch of chunks) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text: ch }] } }] }) + "\n\n")); const fr = finishes.length ? finishes.shift() : "STOP"; if (fr) c.enqueue(new TextEncoder().encode("data: " + JSON.stringify({ candidates: [{ finishReason: fr }] }) + "\n\n")); c.close(); } });
     return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
   }
+  if (url.includes("r2.cloudflarestorage.com")) { r2Calls.push(url); return r2Ok ? new Response(new Uint8Array([82, 73, 70, 70])) : J({}, 403); }
   return J({}, 404);
 };
 // أي محاولة لتحميل مكتبة Claude تُعدّ استدعاءً له (المكتبة غير مثبتة في الاختبار، فكان الفشل يمر صامتًا إلى Gemini)
@@ -65,6 +66,14 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("✗ " + m); 
     n = modelCalls; finishes = ["", "", "STOP"]; r = await call("ما حكم الوتر؟"); ok(modelCalls === n + 3 && r.shown === modelReply.repeat(3), "انقطاع مرتين ثم تمام"); finishes = []; modelReply = keep; }
   { const c = [{ role: "user", parts: [{ text: "ما حكم الوتر؟" }] }, { role: "model", parts: [{ functionCall: { name: "search_library", args: { query: "وتر" } } }] }, { role: "user", parts: [{ functionResponse: { name: "search_library", response: { result: [] } } }] }];
     r = await call("", { contents: c, round: 3, last: true }); ok(modelBody.toolConfig.functionCallingConfig.mode === "NONE" && /انتهى البحث/.test(JSON.stringify(modelBody.contents.slice(-1))) && r.shown === modelReply, "الجولة الأخيرة: كتابة بلا بحث"); }
+  // ق-٥٩: صورة صفحة الكتاب الذي لم يكتمل تدقيق نصه تصل إلى النموذج من مخزننا وحده
+  { process.env.R2_ACCOUNT_ID = "acc"; process.env.R2_BUCKET = "bk"; const good = "https://acc.r2.cloudflarestorage.com/bk/books/p1/p0020.webp?X-Amz-Signature=s";
+    const mk = u => [{ role: "user", parts: [{ text: "ما حكم الوتر؟" }] }, { role: "model", parts: [{ functionCall: { name: "get_page", args: { ref: "p1:20" } } }] }, { role: "user", parts: [{ functionResponse: { name: "get_page", response: { result: { ref: "p1:20", text: "نص" } } } }, { pimg: { u, ref: "p1:20" } }] }];
+    r = await call("", { contents: mk(good), round: 1 }); let L = modelBody.contents.slice(-1)[0].parts;
+    ok(L[0].functionResponse && L.some(p => p.inlineData && p.inlineData.data === "UklGRg==") && !JSON.stringify(modelBody).includes("Signature") && r.shown === modelReply, "صورة الصفحة تصل إلى النموذج، ورابطها الموقَّع لا يصل");
+    r2Calls = []; for (const u of ["https://evil.test/bk/books/p1/p0020.webp?X-Amz-Signature=s", "https://acc.r2.cloudflarestorage.com/bk/murihat/x.webp?X-Amz-Signature=s", "https://acc.r2.cloudflarestorage.com/bk/books/p1/book.pdf?X-Amz-Signature=s", "https://acc.r2.cloudflarestorage.com/bk/books/../x/p0020.webp?X-Amz-Signature=s", "http://acc.r2.cloudflarestorage.com/bk/books/p1/p0020.webp?X-Amz-Signature=s"]) await call("", { contents: mk(u), round: 1 });
+    ok(!r2Calls.length, "رابط من غير مخزن الصفحات لا يُجلب");
+    r2Ok = false; r = await call("", { contents: mk(good), round: 1 }); r2Ok = true; ok(/تعذر إرفاق صورة الصفحة/.test(JSON.stringify(modelBody.contents)) && r.shown === modelReply, "تعذر الصورة: يجيب بمعنى النص بلا نقل لفظه"); }
   r = await call("س".repeat(5000));
   ok(r.status === 413, "السؤال الأطول من الحد: ٤١٣");
   // الوضع المجاني (قرار المدير ١٣ ديسمبر): Claude معطّل في الإعدادات ← لا يُستدعى في الوضع التلقائي ولو وُجد مفتاحه
