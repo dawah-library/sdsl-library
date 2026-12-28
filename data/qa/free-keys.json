@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T16:53:40Z",
+ "at": "2026-12-28T14:43:45Z",
  "providers": {
   "nv": {
    "key": true,
@@ -7,8 +7,8 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b",
      "ok": false,
-     "http": 400,
-     "why": "{\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function cannot be invoked\"}"
+     "http": 404,
+     "why": "{\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for account '138ShBukIhq9TPMXM0T_6HNMMtxuDs6miSvDReSeh2Q'\"}"
     }
    ],
    "n_models": 33,
@@ -119,15 +119,15 @@
    "probe": [
     {
      "model": "command-a-plus-05-2026",
-     "ok": true,
-     "ms": 1255,
-     "reply": "الإحسان هو عبادة الله تعالى كأنك تراه، فإن لم تكن تراه فإنه ير"
+     "ok": false,
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"You are using a Trial key, which is limited to 1000 API calls / month. You can continue to use the Trial key for free or upgrade to a Production key with higher rate limits at 'ht"
     },
     {
      "model": "command-a-03-2025",
-     "ok": true,
-     "ms": 685,
-     "reply": "الإحسان في حديث جبريل عليه السلام هو أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك."
+     "ok": false,
+     "http": 429,
+     "why": "{\"error\":{\"message\":\"You are using a Trial key, which is limited to 1000 API calls / month. You can continue to use the Trial key for free or upgrade to a Production key with higher rate limits at 'ht"
     }
    ],
    "n_models": 40,
@@ -587,8 +587,8 @@
     {
      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
      "ok": false,
-     "http": 400,
-     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400,\\\"title\\\":\\\"Bad Request\\\",\\\"detail\\\":\\\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function"
+     "http": 404,
+     "why": "{\"error\":{\"message\":\"Provider returned error\",\"code\":404,\"metadata\":{\"raw\":\"{\\\"status\\\":404,\\\"title\\\":\\\"Not Found\\\",\\\"detail\\\":\\\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for account "
     },
     {
      "model": "google/gemma-4-31b-it:free",
@@ -630,19 +630,6 @@
      "in": [
       "text",
       "audio"
-     ]
-    },
-    {
-     "id": "scaledown/toolcall-fast:free",
-     "endpoints": [
-      "/api/v1/chat/completions",
-      "/api/v1/completions",
-      "/api/v1/messages",
-      "/api/v1/responses"
-     ],
-     "context_length": 100000,
-     "in": [
-      "text"
      ]
     },
     {
@@ -695,6 +682,20 @@
      "context_length": 262144,
      "in": [
       "text"
+     ]
+    },
+    {
+     "id": "particle-ai/particle-1:free",
+     "endpoints": [
+      "/api/v1/chat/completions",
+      "/api/v1/completions",
+      "/api/v1/messages",
+      "/api/v1/responses"
+     ],
+     "context_length": 1048576,
+     "in": [
+      "text",
+      "image"
      ]
     },
     {
@@ -860,7 +861,7 @@
     {
      "model": "Fanar",
      "ok": true,
-     "ms": 1342,
+     "ms": 1660,
      "reply": "\"أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك\"."
     }
    ],
@@ -923,7 +924,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 547,
+    "ms": 902,
     "keys": [
      "text"
     ],
@@ -933,7 +934,7 @@
     "url": "https://api.cohere.com/v2/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 758,
+    "ms": 558,
     "keys": [
      "text"
     ],
@@ -943,7 +944,7 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-03-2026",
     "ok": true,
-    "ms": 864,
+    "ms": 995,
     "keys": [
      "text",
      "usage"
@@ -954,14 +955,14 @@
     "url": "https://api.cohere.ai/compatibility/v1/audio/transcriptions",
     "model": "cohere-transcribe-2.0",
     "ok": true,
-    "ms": 633,
+    "ms": 468,
     "keys": [
      "text",
      "usage"
     ],
-    "text": "لا إله إلا الله مرتين أشهد أن محمدا رسول الله مرتين حي على الصلاة مرتين حي على الفلاح مرتين قد قامت الصلاة قد قامت الصلاة الله أكبر الله أكبر لا إله إلا الله حديث أبي محذورة في الأذان تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، فهي فيها أربع جمل زيادة، والإقامة فيها"
+    "text": "لا إله إلا الله مرتين أشهد أن محمدا رسول الله مرتين حي على الصلاة مرتين حي على الفلاح مرتين قد قامت الصلاة قد قامت الصلاة الله أكبر الله أكبر لا إله إلا الله حديث أبي محذورة في الأذان تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، فيها أربع جمل زيادة، والإقامة فيها"
    }
   ],
-  "groq": "لا إله إلا الله مرتين ، أشهد أن رسول الله صلى الله عليه وسلم مرتين، حي على الصلاة مرتين، حي على الفلاح مرتين، قد قامت الصلاة، الله أكبر، الله أكبر، لا إله إلا الله. حديث أبي محظورة في الأدام تسع عشرة كلمة، لأنه يربع التكبير ويرجع الشهادتين، حيث فيها أربع جمل زيادة، والإقامة فيها أربع جمل زيادة،"
+  "groq": "لا إله إلا الله مرتين، أشهد أن رسول الله صلى الله عليه وسلم، محمد رسول الله فعلا، حيّ على الصلاة فعلا، حيّ على الفلاح فعلا، قد قامت الصلاة، قد قامت الصلاة، الله أكبر، الله أكبر، لا إله إن الله. حدث أبي محذورة في الأدام تسع عشرة كلمة لأنه يربع التكبير ويرجع الشهادتين، هذا فيها أربع جمل زيادة والإقامة فيها"
  }
 }
