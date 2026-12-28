@@ -232,6 +232,9 @@
 /qfix.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/refs.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /related.js
   Cache-Control: public, max-age=60, must-revalidate
 

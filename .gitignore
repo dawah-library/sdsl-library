@@ -6,6 +6,7 @@ __pycache__/
 .quran-report.txt
 .audit-report.txt
 data/sx/
+data/refpg/
 node_modules/
 .dev-*
 .qref-report.txt

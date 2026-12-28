@@ -69,7 +69,7 @@ const SUNNA = (() => {
       <div class="snm hdone"><p class="hdm">${m}</p><p class="mut">${esc(x.bt)}، رقم ${toAr(x.n)} <a href="#/hadith/k/${x.b}/${encodeURIComponent(x.n)}">صفحة الحديث في الكتاب</a></p>${sib.length ? `<p class="mut">وله شرح آخر عند رواية: ${sib.map(y => `<a href="${url(y.id)}">${toAr(y.n)}</a>`).join("، ")}</p>` : ""}</div>
       <details class="sns sntk"><summary><h3>التخريج وحكم الحديث</h3></summary><div class="mut">جارٍ التحميل…</div></details>
       <div class="snb${J("sdsl:sunna:nosrc", 0) ? " nosrc" : ""}">${body}</div>
-      ${refs.length ? `<details class="snrefs"><summary>المراجع (${toAr(refs.length)})</summary><ol>${refs.map((f, n) => `<li id="snr${n + 1}">${HSH.refLink(f)}</li>`).join("")}</ol></details>` : ""}
+      ${refs.length ? `<details class="snrefs"><summary>المراجع (${toAr(refs.length)})</summary><ol class="arn">${refs.map((f, n) => `<li id="snr${n + 1}">${HSH.refLink(f, 1)}</li>`).join("")}</ol></details>` : ""}
       <p class="mut snnote">شرح مجموع آليًّا من شروح المكتبة، وكل نقطة معزوّة إلى موضعها، واعتُمد مبدئيًّا، وتُستقبل ملاحظات التصحيح. ارجع إلى المصدر عند النقل والاستدلال.</p>${nav}<p class="mut snhint">اسحب الشاشة يمينًا أو يسارًا للانتقال بين الأحاديث.</p></article>`);
     const art = document.querySelector(".snr"), secs = [...art.querySelectorAll(".snb .sns")], fb = art.querySelector("[data-sn=fold]"), lab = () => { fb.textContent = secs.some(d => d.open) ? "طي العناصر" : "فتح العناصر"; };
     wire(L); HSH.swipe(art, P && url(P.id), N && url(N.id)); lab();
