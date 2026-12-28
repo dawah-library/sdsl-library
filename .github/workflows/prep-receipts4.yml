@@ -1,0 +1,112 @@
+name: "جرد موثق v4: مصورات ونصوص prep بروابط التنزيل الصحيحة"
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "5 3 * * *"
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: audit
+        env:
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PYEOF'
+          import os, json, glob, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0] > 240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def signed(qs):
+              """روابط التنزيل: api_get (GET) — وليس روابط الرفع التي يعيدها POST"""
+              r=urllib.request.Request(SITE+"/api/r2put?"+qs, headers={"authorization":"Bearer "+oidc(),**UA})
+              try:
+                  return json.loads(urllib.request.urlopen(r, timeout=60).read()).get("url"), ""
+              except urllib.error.HTTPError as e:
+                  return None, "get%d"%e.code
+              except Exception:
+                  return None, "geterr"
+          def fetch(url, nbytes=2048):
+              if not url: return "nourl", 0
+              for t in range(2):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as resp:
+                          return str(resp.status), len(resp.read(nbytes))
+                  except urllib.error.HTTPError as e:
+                      if e.code in (401,403): time.sleep(2); continue
+                      return str(e.code), 0
+                  except Exception:
+                      time.sleep(2)
+              return "err", 0
+          rows=[]
+          for p in sorted(glob.glob("prep-queue/*.json")):
+              try: d=json.load(open(p,encoding="utf-8"))
+              except Exception: continue
+              n=int(d.get("n") or 0)
+              if n<=0: continue
+              bid=d["id"]
+              u1,e1=signed("prept=%s:1"%bid); un,en=signed("prept=%s:%d"%(bid,n)); up,ep=signed("prep=%s"%bid)
+              s1,b1=fetch(u1); sn,bn=fetch(un); sp,bp=fetch(up)
+              r={"id":bid,"title":d.get("title") or "","n":n,
+                 "first":[s1,b1],"last":[sn,bn],"pdf":[sp,bp],"errs":[e1,en,ep]}
+              ok1 = s1 in ("200","206"); okn = sn in ("200","206")
+              r["text"] = "ok" if (ok1 and okn) else ("partial" if (ok1 or okn) else "missing")
+              r["scan"] = sp in ("200","206")
+              rows.append(r)
+              if r["text"]=="ok":
+                  d["ocr_state"]="verified"
+              else:
+                  d["ocr_state"]="missing"; d["ocr_done"]=0
+              json.dump(d, open(p,"w",encoding="utf-8"), ensure_ascii=False, indent=1)
+          counts={"text_ok":sum(1 for r in rows if r["text"]=="ok"),
+                  "text_partial":sum(1 for r in rows if r["text"]=="partial"),
+                  "text_missing":sum(1 for r in rows if r["text"]=="missing"),
+                  "scan_ok":sum(1 for r in rows if r["scan"]),
+                  "total":len(rows)}
+          st={}
+          for r in rows:
+              for k in ("first","last","pdf"):
+                  st[r[k][0]]=st.get(r[k][0],0)+1
+          summary={"at":time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),"counts":counts,"statuses":st,"rows":rows}
+          os.makedirs("data", exist_ok=True)
+          json.dump(summary, open("data/prep-receipts.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
+          L=["# جرد موثق v4: مصورات ونصوص prep (روابط تنزيل صحيحة)","","وقت التدقيق: "+summary["at"],"",
+             "| البند | العدد |","|---|---|"]+["| %s | %d |"%(k,v) for k,v in counts.items()]
+          L+=["","## المصورات المحفوظة فعلًا","","| المعرّف | العنوان | الصفحات | بايت PDF | نص |","|---|---|---|---|---|"]
+          for r in rows:
+              if r["scan"]: L.append("| %s | %s | %d | %d | %s |"%(r["id"],r["title"].replace("|","/"),r["n"],r["pdf"][1],r["text"]))
+          L+=["","## بلا مصورة (حالة الطلب)","","| المعرّف | العنوان | الصفحات | الحالة |","|---|---|---|---|"]
+          for r in rows:
+              if not r["scan"]: L.append("| %s | %s | %d | %s |"%(r["id"],r["title"].replace("|","/"),r["n"],r["pdf"][0]))
+          L+=["","## النص الموجود فعلًا","","| المعرّف | العنوان | الصفحات | بايت أول | بايت آخر |","|---|---|---|---|---|"]
+          for r in rows:
+              if r["text"]=="ok": L.append("| %s | %s | %d | %d | %d |"%(r["id"],r["title"].replace("|","/"),r["n"],r["first"][1],r["last"][1]))
+          open("data/prep-receipts.md","w",encoding="utf-8").write("\n".join(L)+"\n")
+          print("counts", json.dumps(counts, ensure_ascii=False))
+          print("statuses", json.dumps(st, ensure_ascii=False))
+          for r in rows:
+              if r["text"]=="ok": print("TEXT_OK", r["id"], r["n"])
+          for r in rows[:0]: pass
+          print("SCAN_OK", counts["scan_ok"])
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "جرد موثق v4: مصورات ونصوص prep بروابط التنزيل" || echo "no change"
+          for i in $(seq 1 20); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
