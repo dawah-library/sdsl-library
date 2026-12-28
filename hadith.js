@@ -92,7 +92,7 @@ const HDS = (() => {
     catch (x) { delete d.dataset.ok; d.querySelector("div").innerHTML = '<p class="note">تعذّر تحميل الروايات. أغلق القائمة ثم افتحها لإعادة المحاولة.</p>'; } }, true);
   const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
   const shPart = (title, content) => content ? `<details class="hfold shpart" open><summary>${title}</summary><div>${content}</div></details>` : "";
-  function sharhHtml(c) {
+  async function sharhHtml(c) {
     const S_ = c.v || c.s || {}, li = a => (a || []).filter(Boolean).map(x => `<li>${sx(x)}</li>`).join("");
     const riw = (c.riw || []).map(([b2, n2]) => `<a class="chip" href="#/hadith/k/${b2}/${encodeURIComponent(n2)}">${esc(bname(b2))} (${toAr(n2)})</a>`).join("");
     const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), mub = li(S_.mubhamat);
@@ -100,11 +100,12 @@ const HDS = (() => {
       const items = li((S_.fawaid || {})[k]); return items ? `<h5>${n}</h5><ul>${items}</ul>` : "";
     }).join("");
     return `<div class="shbox">${c.hold ? `<p class="note">للإدارة وحدها: هذا الشرح محجوب عن الزوار حتى يُعاد شرحه (${esc(c.hold)}).</p>` : ""}
-      ${shPart("الحديث بمجموع رواياته وألفاظه", jamiHtml(c))}
+      ${shPart("الحديث بمجموع رواياته وألفاظه", jamiHtml(c))}${await nskHtml(c)}
       ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "")}
       ${shPart("الشرح الإجمالي", (ij ? `<p>${sx(ij)}</p>` : "") + (mub ? `<ul>${mub}</ul>` : ""))}
       ${shPart("ما تزيده الروايات الأخرى", S_.riwayat ? `<p>${sx(S_.riwayat)}</p>` : "")}
       ${shPart("الفوائد المستنبطة", benefits)}
+      ${shPart("فوائد وترجيحات مشايخ الدعوة", await mshHtml(c))}
       ${shPart("الروايات المشروحة معه", riw ? `<p class="mut shr">${riw}</p>` : "")}
       <p class="mut shn">شرح مجموع من الشروح المعتمدة في المكتبة بعزو كل نقطة إلى موضعها، أُعدّ آليًّا (${esc(c.at || "")}) واعتُمد مبدئيًّا، وتُستقبل ملاحظات التصحيح.</p></div>`;
   }
@@ -120,13 +121,13 @@ const HDS = (() => {
   async function sharhInto(el, b, n, full) { if (!el) return; el.hidden = false; el.innerHTML = '<p class="mut">جارٍ تحميل الشرح…</p>';
     const c0 = await sharhOf(b, n), c = await voc(c0, c0 && c0._f);
     const bar = full ? `<div class="row shbar">${NINE.includes(b) ? `<button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(n))}">⬇ تنزيل الشرح</button>` : ""}${canEdit() && NINE.includes(b) ? `<button class="btn s" data-act="shedit" data-b="${b}" data-n="${esc(String(n))}">${c ? "✎ تعديل الشرح" : "＋ إضافة شرح"}</button>` : ""}</div>` : "";
-    const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + (await dwHtml(b, n)) + bar; }
+    const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? await sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + (await dwHtml(b, n)) + bar; }
 
   // أدوات مشتركة لصفحة قراءة «شرح السنة» (sunna.js)
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
   window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? voc(c, f) : null; },
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
-    norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h) };
+    norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l) => mshHtml(Object.assign({}, c, { _f: f }), l), nsk: (c, tx) => nskHtml(c, tx) };
   /* ===== من شروح مشايخ الدعوة (tools/sharh-dawah.py ← data/sharh/dawah): موضع شرح الشيخ للحديث، وفوائده وترجيحاته بنص كلامه — تظهر للقراء بعد اعتماد الإدارة ===== */
   async function dawahOf(b, n) { const D_ = await sget("dawah/" + b + ".json"); return D_[String(n)] || D_[String(n).split(".")[0]] || []; }
   async function dawahHtml(b, n) {
@@ -145,6 +146,24 @@ const HDS = (() => {
     const li = x => `<div class="shdw"><p><b>${esc(x[3])}</b>${x[6] ? ' <em class="tag">ترجيح</em>' : ""}</p><p class="shdwq">${esc(x[5])}</p><p class="mut"><a href="#/book/${esc(x[0])}/${x[1]}">${esc(x[2])}${/^sv/.test(x[0]) ? "" : "، ص " + toAr(x[1])}</a></p></div>`;
     return `<div class="shdawah shdwm"><h4>من كلام مشايخ الدعوة على الحديث</h4>${L.slice(0, 3).map(li).join("")}${L.length > 3 ? `<details><summary>مواضع أخرى (${toAr(L.length - 3)})</summary>${L.slice(3).map(li).join("")}</details>` : ""}<p class="mut">مقتطفات بنصها من كتبهم ومقالاتهم، جُمعت آليًّا؛ وتمام الكلام في موضعه.</p></div>`;
   }
+  /* فوائد وترجيحات مشايخ الدعوة (tools/sharh-mashayikh.py ← data/sharh/msh)، والتنبيه على النسخ (tools/sharh-naskh.py ← data/sharh/naskh.json): طلب المدير ٢٨ ديسمبر ٢٠٢٦ */
+  const mshOf = async c => c && c.id && c._f ? ((await sget("msh/" + c._f + ".json"))[c.id] || {}).f || [] : [];
+  const MSHN = 'منتقاة من كتبهم وفتاواهم ومقالاتهم بصياغة مختصرة، ومعها موضع كل فائدة.';
+  async function mshHtml(c, link) { const L = await mshOf(c); if (!L.length) return ""; const lk = link || refLink;
+    const one = x => { const i = L.indexOf(x); return `<li data-i="${i}">${x.x ? `<span class="shx">«${esc(x.x)}»</span> ` : ""}<b>${esc(x.an)}:</b> <span data-ep="${i}">${esc(x.t)}</span> ${lk(x.r)}${x.q ? `<details><summary class="mut">نص كلامه</summary><p class="shdwq">«${esc(x.q)}»</p></details>` : ""}${canEdit() ? ` <button type="button" class="btn s" data-act="mshdel" data-i="${i}">حذف</button>` : ""}</li>`; };
+    const T_ = L.filter(x => x.k === "tarjih"), F = L.filter(x => x.k !== "tarjih");
+    return `<div class="shmsh" data-cid="${esc(c.id)}" data-f="${esc(c._f)}">${T_.length ? `<h5>ترجيحات</h5><ul>${T_.map(one).join("")}</ul>` : ""}${F.length ? `${T_.length ? "<h5>فوائد</h5>" : ""}<ul>${F.map(one).join("")}</ul>` : ""}<p class="mut">${MSHN}</p>${canEdit() ? '<button type="button" class="btn s" data-act="mshedit">✏ تعديل النص</button>' : ""}</div>`; }
+  const NST = { mansukh: "حكم هذا الحديث منسوخ", juz: "بعض أحكام هذا الحديث منسوخ", nasikh: "هذا الحديث ناسخ لحكم سابق", khilaf: "اختلف العلماء في نسخ هذا الحديث", muhkam: "هذا الحديث محكم، والقول بنسخه خلاف قول الأكثر" };
+  async function nskHtml(c, tx) { const o = c && c.id ? (await sget("naskh.json"))[c.id] : null; if (!o || !NST[o.st] || !o.t) return ""; return `<aside class="shnsk" data-cid="${esc(c.id)}"><h4>${NST[o.st]}</h4><p data-ep="t">${tx ? tx(o.t) : sx(o.t)}</p>${canEdit() ? '<button type="button" class="btn s" data-act="nskedit">✏ تعديل النص</button>' : ""}</aside>`; }
+  const mshSave = async (box, fn, msg) => { const f = box.dataset.f, cid = box.dataset.cid; await GH.editJSON("data/sharh/msh/" + f + ".json", o => { fn(o[cid].f); return o; }, msg + cid); const m = SC["msh/" + f + ".json"]; if (m) fn((await m)[cid].f); toast("✓ حُفظ، ويظهر للجميع خلال دقائق."); };
+  const mshInl = (box, focus, word) => { if (!box || typeof INED === "undefined") return; const f = box.dataset.f, cid = box.dataset.cid; sget("msh/" + f + ".json").then(D => { const L = D[cid].f; INED.open(box, { focus, word, get: p => L[+p] ? L[+p].t : null, save: async ch => { const keep = {}; await mshSave(box, A2 => { Object.entries(ch).forEach(([p, [old, v]]) => { const x = A2[+p]; if (x && x.t === old && v) { x.t = v; x.ed = 1; } }); }, "فوائد المشايخ: تعديل "); Object.entries(ch).forEach(([p, [, v]]) => { keep[p] = v; }); INED.close(true); Object.entries(keep).forEach(([p, v]) => { const el = box.querySelector(`[data-ep="${p}"]`); if (el && v) el.textContent = v; }); } }); }); };
+  const nskInl = (box, focus, word) => { if (!box || typeof INED === "undefined") return; const cid = box.dataset.cid; sget("naskh.json").then(D => { const put = async fn => { await GH.editJSON("data/sharh/naskh.json", o => { fn(o[cid]); o[cid].ed = 1; return o; }, "التنبيه على النسخ: تعديل " + cid); fn(D[cid]); toast("✓ حُفظ، ويظهر للجميع خلال دقائق."); };
+    INED.open(box, { focus, word, get: () => D[cid].t, save: async ch => { const v = ch.t[1]; await put(o => { o.t = v; }); INED.close(true); box.querySelector("[data-ep]").innerHTML = sx(v); }, more: [["حذف التنبيه", async () => { await put(o => { o.st = "no"; }); INED.close(true); box.remove(); }]] }); }); };
+  if (typeof INED !== "undefined") { INED.sel(".shmsh", mshInl, () => canEdit()); INED.sel(".shnsk", nskInl, () => canEdit()); }
+  document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest('[data-act="mshedit"],[data-act="mshdel"],[data-act="nskedit"]'); if (!b || !canEdit()) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (b.dataset.act === "nskedit") return nskInl(b.closest(".shnsk")); const box = b.closest(".shmsh"); if (b.dataset.act === "mshedit") return mshInl(box);
+    if (!confirm("حذف هذه الفائدة؟")) return; const i = +b.dataset.i, t = (await sget("msh/" + box.dataset.f + ".json"))[box.dataset.cid].f[i].t; b.disabled = true;
+    try { await mshSave(box, A2 => { const k = A2.findIndex(x => x.t === t); if (k >= 0) A2.splice(k, 1); }, "فوائد المشايخ: حذف من "); const c = await window.HSH.rec(box.dataset.f, box.dataset.cid); box.outerHTML = await mshHtml(Object.assign({ _f: box.dataset.f }, c)); } catch (x) { b.disabled = false; toast(x.message || String(x)); } }, true);
   async function dawahSet(b, n, i, fn, msg) {
     const key = String(n); await GH.editJSON("data/sharh/dawah/" + b + ".json", o => { o = o || {}; const k = o[key] ? key : key.split(".")[0], e = (o[k] || [])[i]; if (e) fn(e); return o; }, msg);
     Object.keys(SC).filter(k => k.startsWith("dawah/")).forEach(k => delete SC[k]); toast("حُفظ، ويظهر للجميع خلال دقائق."); sharhInto($("#hdds"), b, n, true); }

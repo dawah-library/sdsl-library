@@ -9,12 +9,17 @@ const SHB = (() => {
     s.textContent += ".shb-fd:not(.op) .shb-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.shb-in.shb-fd:not(.op) .shb-body{display:none}.shb-in.shb-fd.op .shb-sum{display:none}.shb-in.shb-fd:not(.op) .shb-more{display:none}.shb-ink.shb-fd:not(.op) .shb-body p:not(:first-child){display:none}.shb-fb{background:none;border:0;color:#0e5a46;font:inherit;font-weight:700;cursor:pointer;padding:4px 0;margin:2px 0 6px}.shb-fb:focus-visible{outline:2px solid #b8892e;outline-offset:2px}.shbk .shv .shcir{margin:10px 0 0;padding:10px 12px;background:#00000026;border-radius:10px;color:#e8f1ec;font-size:13.5px;line-height:1.95}.shbk .shv .shcir b{color:#f1dfb0}@media(min-width:1100px){.shb-g{grid-template-columns:repeat(2,1fr)}.shb-in,.shb-ink{max-width:none}.shb-inc{grid-template-columns:1fr 1fr}}@media(min-width:1600px){.shb-g{grid-template-columns:repeat(3,1fr)}}.shbk .shcl{margin:8px 0 0;padding:10px 12px;background:rgba(255,255,255,.1);border-inline-start:4px solid #b8892e;border-radius:10px;color:#f7efe0;font-size:14.5px;line-height:1.9}";
     s.textContent += ".shbk .shv .chip{color:#fff;background:#ffffff1f;border:1px solid #ffffff66;font-size:12.5px;padding:4px 13px}.shbk .shv .chip.beta{background:#d9a441;border-color:#d9a441;color:#2a1c02}.shbk .shv .chip.rev{color:#fff}.shbk .shv h1{color:#fff;line-height:1.7;margin:10px 0 4px;font-size:22px}.shbk .shv .shr0{color:#f1dfb0;font-weight:700;display:flex;align-items:center;gap:8px;margin-top:6px}.shbk .shv .shh{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff2e}.shbk .shv .shr,.shbk .shv .shr a{color:#d7efe4}.shbk .shcl{margin:8px 0 0;padding:10px 12px;background:rgba(255,255,255,.1);border-inline-start:4px solid #b8892e;border-radius:10px;color:#f7efe0;font-size:14.5px;line-height:1.9}";
     document.head.appendChild(s); };
-  const load = async () => { try { const r = await fetch("data/shubuhat.json?t=" + Math.floor(Date.now() / 6e4)); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  /* الإدارة تقرأ آخر حفظ من المستودع، وما عدّلته في هذه الجلسة يظهر لها فورًا ولو لم يكتمل النشر */
+  const OV = () => { try { return JSON.parse(sessionStorage.getItem("shbov") || "{}"); } catch (e) { return {}; } };
+  const ovSet = o => { try { const v = OV(); v[o.id] = { t: Date.now(), x: o }; sessionStorage.setItem("shbov", JSON.stringify(v)); } catch (e) { } };
+  const load = async () => { const get = async u => { try { const r = await fetch(u + "?t=" + Math.floor(Date.now() / 6e4)); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+    if (!canEdit()) return get("data/shubuhat.json");
+    const d = await get(RAWGH + "data/shubuhat.json") || await get("data/shubuhat.json"), v = OV(); if (d) d.items = d.items.map(x => v[x.id] && Date.now() - v[x.id].t < 9e5 ? v[x.id].x : x); return d; };
   const card = (x, d, byId) => {
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
     const lk = t => esc(t).replace(/(https?:\/\/[^\s)،؛]+?)(?=[.،؛]?(?:\s|\)|$))/g, (m, u) => `<a href="${u}" target="_blank" rel="noopener" dir="ltr">${u.replace(/^https?:\/\/(www\.)?/, "")}</a>`);
-    const para = p => typeof p === "string" ? `<p>${lk(p)}</p>` : p && p.a ? `<p>${esc(p.t || "")} <a href="${esc(p.a)}"${/^https?:/.test(p.a) ? ' target="_blank" rel="noopener"' : ""}>${esc(p.l || host(p.a))}</a></p>` : "";
-    let folds = (x.folds || []).slice();
+    const para = (p, ep) => typeof p === "string" ? `<p${typeof ep === "string" ? ` data-ep="${ep}"` : ""}>${lk(p)}</p>` : p && p.a ? `<p>${esc(p.t || "")} <a href="${esc(p.a)}"${/^https?:/.test(p.a) ? ' target="_blank" rel="noopener"' : ""}>${esc(p.l || host(p.a))}</a></p>` : "";
+    let folds = (x.folds || []).map((f, i) => Object.assign({ _i: i }, f)); const fp = f => (f.p || []).map((p, j) => para(p, f._i >= 0 ? `folds.${f._i}.p.${j}` : 0)).join("");
     if (!folds.length) {
       if (x.detail) folds.push({ t: "الرد التفصيلي", open: true, p: [{ t: "المادة كاملة في الموقع:", a: "#/book/" + x.detail + "/1", l: "اقرأ الرد التفصيلي" }] });
       if ((x.confirm || []).length) folds.push({ t: "الروابط والشواهد", p: x.confirm.map(u => ({ t: "•", a: u })) });
@@ -22,22 +27,22 @@ const SHB = (() => {
     }
     const rel = (x.related || []).map(id => byId[id]).filter(Boolean);
     let nnC = 2; const hasN = Array.isArray(x.narr) && x.narr.length, mode = hasN && (() => { try { return localStorage.getItem("shbmode"); } catch (er) { return ""; } })() === "narr" ? "narr" : "str";
-    return mk(`<article class="shbk" data-mode="${mode}"><header class="shv"><div class="shr"><a href="#/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</div><div class="shr0">${+x.num > 0 ? `<span class="shnum">بطاقة ${toAr(+x.num)}</span>` : ""}الشبهة</div><h1>«${esc(x.q)}»</h1>${x.claim ? `<p class="shcl">${esc(x.claim)}</p>` : ""}${x.circ ? `<p class="shcir"><b>ملابسات الشبهة:</b> ${esc(x.circ)}</p>` : ""}<div class="shh">${(x.chips || x.ax || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="chip rev">قيد المراجعة على الصوت</span>' : ""}${x.hidden ? '<span class="chip rev">محجوبة عن الزوار</span>' : ""}${d.beta ? '<span class="chip beta">نسخة تجريبية قيد التحسين</span>' : ""}</div></header>
-    ${FZ.html()}<div class="shs"><button type="button" class="btn s" data-shb="copy" data-id="${esc(x.id)}">نسخ الشبهة وردّها</button><button type="button" class="btn s" data-shb="share" data-id="${esc(x.id)}">مشاركة</button>${canEdit() ? `<button type="button" class="btn s" data-shbe="edit" data-id="${esc(x.id)}">تحرير</button>` : ""}</div>
+    return mk(`<article class="shbk" data-bid="${esc(x.id)}" data-mode="${mode}"><header class="shv"><div class="shr"><a href="#/shubuhat">شبهات وردود</a>${x.axis ? " ‹ " + esc(x.axis) : ""}</div><div class="shr0">${+x.num > 0 ? `<span class="shnum">بطاقة ${toAr(+x.num)}</span>` : ""}الشبهة</div><h1>«<span data-ep="q">${esc(x.q)}</span>»</h1>${x.claim ? `<p class="shcl" data-ep="claim">${esc(x.claim)}</p>` : ""}${x.circ ? `<p class="shcir"><b>ملابسات الشبهة:</b> <span data-ep="circ">${esc(x.circ)}</span></p>` : ""}<div class="shh">${(x.chips || x.ax || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}${x.st === "review" ? '<span class="chip rev">قيد المراجعة على الصوت</span>' : ""}${x.hidden ? '<span class="chip rev">محجوبة عن الزوار</span>' : ""}${d.beta ? '<span class="chip beta">نسخة تجريبية قيد التحسين</span>' : ""}</div></header>
+    ${FZ.html()}<div class="shs"><button type="button" class="btn s" data-shb="copy" data-id="${esc(x.id)}">نسخ الشبهة وردّها</button><button type="button" class="btn s" data-shb="share" data-id="${esc(x.id)}">مشاركة</button>${canEdit() ? `<button type="button" class="btn s" data-shbe="inline" data-id="${esc(x.id)}">✏ تعديل النص</button><button type="button" class="btn s" data-shbe="edit" data-id="${esc(x.id)}">المحرر الكامل</button>` : ""}</div>
     ${hasN ? `<div class="shmode" role="group" aria-label="نمط العرض"><button type="button" data-shb="mode" data-m="str" aria-pressed="${mode === "str"}">العرض المنظَّم</button><button type="button" data-shb="mode" data-m="narr" aria-pressed="${mode === "narr"}">العرض السردي</button></div>` : ""}
     <div class="shstr">
-    <section class="shq"><div class="shql"><span class="shn">${toAr(1)}</span>⚡ الرد الموجز</div><p>${esc(x.brief)}</p></section>
+    <section class="shq"><div class="shql"><span class="shn">${toAr(1)}</span>⚡ الرد الموجز</div><p data-ep="brief">${esc(x.brief)}</p></section>
     ${(() => {
       const isT = f => /^التأصيل/.test(f.t), isD = f => f.t === "الرد التفصيلي", isR = f => /^(الرد العكسي|طرق الرد)$/.test(f.t), isL = f => /^(الروابط والشواهد|ثبت المراجع)$/.test(f.t);
-      const fold = (f, cls, n) => `<details class="shk ${cls}"${f.open ? " open" : ""}><summary>${n ? `<span class="shn">${toAr(n)}</span>` : ""}${esc(f.t)} <i>▾</i></summary><div class="shbd">${(f.p || []).map(para).join("")}${f.src ? `<span class="src">${esc(f.src)}</span>` : ""}</div></details>`;
+      const fold = (f, cls, n) => `<details class="shk ${cls}"${f.open ? " open" : ""}><summary>${n ? `<span class="shn">${toAr(n)}</span>` : ""}${esc(f.t)} <i>▾</i></summary><div class="shbd">${fp(f)}${f.src ? `<span class="src">${esc(f.src)}</span>` : ""}</div></details>`;
       const T = folds.filter(isT), D = folds.filter(isD), R = folds.filter(isR), L = folds.filter(isL), O = folds.filter(f => !isT(f) && !isD(f) && !isR(f) && !isL(f));
       let nn = 2; const nD = D.length ? nn++ : 0, nT = T.length ? nn++ : 0, nF = (x.flaws || []).length ? nn++ : 0, nR = R.length ? nn++ : 0, nL = L.length ? nn++ : 0; nnC = nn;
-      const flaws = (x.flaws || []).length ? `<section class="shf shk-s"><h2><span class="shn" style="--sc:#1d4f91">${toAr(nF)}</span>نقاط تكشف خطأ الشبهة ومغالطاتها</h2><ol>${x.flaws.map(f => `<li>${f.h ? `<strong>${esc(f.h)}${f.t ? ":" : ""}</strong> ` : ""}${esc(f.t || (f.h ? "" : f))}</li>`).join("")}</ol></section>` : "";
-      return `<section class="shd">${D.map(f => fold(f, "shk-s", nD)).join("")}</section><section class="shd">${T.map(f => fold(f, "shk-t", nT)).join("")}</section>${flaws}${R.map(f => `<section class="shm"><h2><span class="shn">${toAr(nR)}</span>طرق الرد</h2><div class="shbd">${(f.p || []).map(para).join("")}${f.src ? `<span class="src">${esc(f.src)}</span>` : ""}</div></section>`).join("")}<section class="shd">${O.map(f => fold(f, "shk-l", 0)).join("")}${L.map((f, i) => fold(f, "shk-l", i ? 0 : nL)).join("")}</section>`;
+      const flaws = (x.flaws || []).length ? `<section class="shf shk-s"><h2><span class="shn" style="--sc:#1d4f91">${toAr(nF)}</span>نقاط تكشف خطأ الشبهة ومغالطاتها</h2><ol>${x.flaws.map((f, i) => `<li>${f.h ? `<strong><span data-ep="flaws.${i}.h">${esc(f.h)}</span>${f.t ? ":" : ""}</strong> ` : ""}<span data-ep="flaws.${i}${typeof f === "string" ? "" : ".t"}">${esc(f.t || (f.h ? "" : f))}</span></li>`).join("")}</ol></section>` : "";
+      return `<section class="shd">${D.map(f => fold(f, "shk-s", nD)).join("")}</section><section class="shd">${T.map(f => fold(f, "shk-t", nT)).join("")}</section>${flaws}${R.map(f => `<section class="shm"><h2><span class="shn">${toAr(nR)}</span>طرق الرد</h2><div class="shbd">${fp(f)}${f.src ? `<span class="src">${esc(f.src)}</span>` : ""}</div></section>`).join("")}<section class="shd">${O.map(f => fold(f, "shk-l", 0)).join("")}${L.map((f, i) => fold(f, "shk-l", i ? 0 : nL)).join("")}</section>`;
     })()}
     </div>
-    ${hasN ? `<section class="shnar"><div class="shnb">${x.narr.map(para).join("")}</div></section>` : ""}
-    ${(x.closing || []).length ? `<section class="shc"><h2><span class="shn">${toAr(nnC)}</span>نقاط ختامية</h2><ul>${x.closing.map(c => `<li>${esc(c)}</li>`).join("")}</ul></section>` : ""}
+    ${hasN ? `<section class="shnar"><div class="shnb">${x.narr.map((p, i) => para(p, "narr." + i)).join("")}</div></section>` : ""}
+    ${(x.closing || []).length ? `<section class="shc"><h2><span class="shn">${toAr(nnC)}</span>نقاط ختامية</h2><ul>${x.closing.map((c, i) => `<li data-ep="closing.${i}">${esc(c)}</li>`).join("")}</ul></section>` : ""}
     <footer class="shl"><span>${rel.length || (x.relx || []).length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).concat((x.relx || []).map(esc)).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer>${canStd() ? `<section class="shsd" id="shsd" data-sid="${esc(x.id)}" hidden></section>` : ""}</article>`, x);
   };
   /* بطاقة التعريف بالقسم (نص المالك المعتمد حرفيًّا في data/shubuhat.json → intro)، بجزأين: ركن لكل جزء */
@@ -256,7 +261,7 @@ const SHB = (() => {
         doc.updated = arToday(); return doc;
       }, "شبهات: " + (isNew ? "بطاقة جديدة يدوية " : "تحرير يدوي ") + o.id, 2).then(() => {
         const i = (window.__shbItems || []).findIndex(it => it.id === o.id);
-        if (window.__shbItems) { if (i >= 0) window.__shbItems[i] = o; else window.__shbItems.push(o); }
+        ovSet(o); if (window.__shbItems) { if (i >= 0) window.__shbItems[i] = o; else window.__shbItems.push(o); }
         m.remove(); const tt = typeof toast === "function" ? toast : () => {}; tt("✓ حُفظت البطاقة " + o.id + "؛ يظهر التعديل للزوار بعد اكتمال النشر (دقائق).");
         if (isNew) location.hash = "#/shubuhat/" + encodeURIComponent(o.id); else if (typeof show === "function") show({}, o.id);
       }).catch(err => { st2.textContent = "تعذر الحفظ: " + (err && err.message ? err.message : err); });
@@ -277,6 +282,24 @@ const SHB = (() => {
     const L = (WT.items || []).filter(x => ["needs", "new", "look"].includes(x.st)); if (!L.length) return; el.hidden = false;
     el.innerHTML = `<summary><b>اتهامات جديدة تحتاج إلى رد (${toAr(L.length)})</b> — للإدارة وحدها</summary><p class="mut">رُصدت آليًّا في الأخبار ويوتيوب، وليس في المكتبة رد كافٍ عليها بعد، أو هي في انتظار المعالجة. اكتب ردها بنفسك، أو اتركها فتُستبعد.</p>` +
       L.slice(0, 40).map(x => `<div class="shb-dr"><b>${esc(x.t)}</b><br><span class="mut">${esc(x.src)}${x.d ? " • " + toAr(x.d) : ""} • ${({ needs: "لا رد في المكتبة", look: "يحتاج إلى مشاهدته لمعرفة الاتهام" })[x.st] || "جديد"}</span>${x.x ? `<p>${esc(x.x)}</p>` : ""} <a class="btn s" href="${escA(/^https?:/.test(x.u) ? x.u : "#")}" target="_blank" rel="noopener noreferrer">المصدر</a> <button type="button" class="btn s" data-shbe="wnew" data-id="${escA(x.id)}">اكتب ردها</button> <button type="button" class="btn s" data-shbe="wskip" data-id="${escA(x.id)}">استبعدها</button></div>`).join(""); };
+  /* التعديل المباشر على البطاقة نفسها (طلب المدير ٢٨ ديسمبر): النص يُكتب في مكانه، ولا يُحفظ إلا ما تغيّر، والبطاقة المعدلة لا تمسها الآلة بعدها (man) */
+  const at = (o, p) => p.split(".").reduce((v, k) => v == null ? v : v[k], o), shw = s => String(s).replace(/\[\[(\d+)\]\]/g, "[$1]"), raw = (s, o) => s.replace(/\[([\d٠-٩]+)\]/g, (m, n) => { const d = n.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)); return (o.cites || []).some(c => String(c.n) === d) ? "[[" + d + "]]" : m; });
+  const inApply = (o, ch) => { const cut = new Set();
+    for (const [p, [old, nv]] of Object.entries(ch)) { const K = p.split("."), k = K.pop(), par = K.length ? at(o, K.join(".")) : o;
+      if (!par || shw(par[k] == null ? "" : par[k]) !== old) throw new Error("تغيّرت البطاقة منذ فتحتها. انسخ تعديلك، ثم أعد فتح الصفحة.");
+      const v = raw(nv.trim(), o);
+      if (Array.isArray(par)) { par[k] = v.split("\n").map(t => t.trim()).filter(Boolean); cut.add(par); }
+      else if (v) par[k] = v.replace(/\n+/g, k === "q" ? " " : "\n"); else if (k === "q" || k === "brief") throw new Error("نص الشبهة والرد الموجز لا يُتركان فارغين."); else delete par[k]; }
+    cut.forEach(a => a.splice(0, a.length, ...a.flat())); if (o.flaws) o.flaws = o.flaws.filter(f => typeof f === "string" ? f : f.h || f.t);
+    if (o.folds) o.folds = o.folds.filter(f => (f.p || []).length); o.man = 1; o.upd = arToday(); return o; };
+  const inSave = async (id, fn, msg) => { if (!(typeof GH !== "undefined" && GH.on)) throw new Error("سجّل دخول الإدارة أولًا."); let out = null;
+    await GH.editJSON("data/shubuhat.json", doc => { const i = doc.items.findIndex(y => y.id === id); if (i < 0) throw new Error("لم توجد البطاقة."); out = doc.items[i] = fn(JSON.parse(JSON.stringify(doc.items[i]))); doc.updated = arToday(); return doc; }, msg + id, 2);
+    ovSet(out); toast("✓ حُفظ. يظهر للزوار بعد دقائق."); };
+  const inl = (root, id, focus, word) => { const x = (window.__shbItems || []).find(i => i.id === id); if (!root || !x || typeof INED === "undefined") return;
+    INED.open(root, { focus, word, get: p => { const v = at(x, p); return typeof v === "string" ? shw(v) : null; },
+      save: async ch => { await inSave(id, o => inApply(o, ch), "شبهات: تعديل نص البطاقة "); INED.close(false); show({}, id); },
+      more: [[x.hidden ? "إظهار البطاقة للزوار" : "إخفاء البطاقة عن الزوار", async () => { await inSave(id, o => { if (o.hidden) delete o.hidden; else o.hidden = true; return o; }, "شبهات: إظهار أو إخفاء البطاقة "); INED.close(true); show({}, id); }]] }); };
+  if (typeof INED !== "undefined") INED.sel(".shbk", (root, ep, w) => { inl(root, root.dataset.bid, ep, w); }, canEdit);
   if (!window.__shbEdit) { window.__shbEdit = 1; document.addEventListener("click", async e => {
     const b = e.target.closest && e.target.closest("[data-shbe]"); if (!b) return;
     if (!canEdit()) return;
@@ -285,6 +308,7 @@ const SHB = (() => {
     if (b.dataset.shbe === "draft") { const x = ((await drLoad()).items || []).find(i => i.did === b.dataset.did); if (x) { const pub = x.of && d.items.find(i => i.id === x.of); if (pub) edOpen(d, Object.assign({}, pub, x.item, { id: pub.id, num: pub.num })); else edOpen(d, null, x.item); } return; }
     if (b.dataset.shbe === "wnew") { const x = ((WT || {}).items || []).find(i => i.id === b.dataset.id); if (x) edOpen(d, null, { q: x.t, claim: x.t + (x.x ? ". " + x.x : ""), corner: x.c, ax: ["منهجية"], confirm: [x.u] }); return; }
     if (b.dataset.shbe === "wskip") { b.disabled = true; try { await GH.editJSON("data/shubuhat/watch.json", o => { const y = (o.items || []).find(i => i.id === b.dataset.id); if (y) y.st = "skip"; return o; }, "رصد الشبهات: استبعاد " + b.dataset.id); b.closest(".shb-dr").remove(); } catch (er) { b.disabled = false; toast(er.message); } return; }
+    if (b.dataset.shbe === "inline") { inl(document.querySelector(".shbk"), b.dataset.id); return; }
     if (b.dataset.shbe === "edit") { const x = d.items.find(i => i.id === b.dataset.id); if (x) edOpen(d, x); }
   }); }
   /* ===== نهاية محرر البطاقات ===== */
