@@ -11,7 +11,7 @@ const plain = s => String(s || "").replace(/^# /gm, "").replace(/\s+\n/g, "\n").
 const cut = (s, n) => { s = plain(s).replace(/\s+/g, " "); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 function cat() { if (!CAT) { CAT = read("data/catalog.json"); CAT.books = CAT.books.filter(b => !b.hidden); } return CAT; } // المخفي لا يُعرض لمحركات البحث
 function aidx() { if (!AIDX) { try { AIDX = (read("data/articles/index.json").items || []).filter(x => !x.h); } catch (e) { return []; } } return AIDX; }
-// بوابة ظهور النص (ق-٣٠، ق-٥٣): نص الكتاب المصور الذي لم يكتمل تدقيقه لا يُكتب في الصفحة لمحركات البحث ومعاينة الروابط كما لا يراه الزائر
+// بوابة ظهور النص (ق-٣٠، ق-٥٦): نص الكتاب المصور الذي لم يكتمل تدقيقه لا يُكتب في الصفحة لمحركات البحث ومعاينة الروابط كما لا يراه الزائر
 let GATE = null; const gated = b => { if (!GATE) { try { GATE = read("data/text-gate.json").b || {}; } catch (e) { return false; } } return !!(b.pdf && b.id in GATE); };
 let OGSM = null; const OGS = () => { if (!OGSM) { try { OGSM = read("data/og-sections.json"); } catch (e) { return {}; } } return OGSM; }; // بطاقات الأقسام من tools/og_text_cards.py
 const author = id => (cat().authors.find(a => a.id === id) || {});
