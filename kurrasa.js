@@ -243,7 +243,7 @@ const KUR = (() => {
     B.filter(b => b.k === "compare" || b.k === "table").slice(0, 2).forEach(b => b.t && R.push(cut(b.t, 55)));
     return [...new Set(R)].slice(0, 10); }
   function layout(K) {
-    const pages = [{ cover: 1 }, { info: 1 }]; let cur = null, y = 0; const keys = [], dpg = {}, study = MODE === "study";
+    const pages = [{ cover: 1 }, { info: 1 }, { toc: 1 }]; let cur = null, y = 0; const keys = [], dpg = {}, study = MODE === "study";
     const addKey = (si, s, items) => { const L = keys[keys.length - 1]; if (L && L.si === si) { const n0 = L.items.length; L.items = L.items.concat(items); return n0; } keys.push({ si, s, items }); return 0; }; // أسئلة القسم كلها بترقيم واحد في المفتاح
     const notes = () => { if (cur && !cur.info && room() > 230) { cur.items.push({ b: { k: "notes", h: room() - 6 }, si: cur.si || 0, y, h: room() - 6 }); y = PH; } };
     const newPage = (sec, si, cont) => { notes(); cur = { items: [], sec, si, cont, fn: [] }; pages.push(cur); y = 150; };
@@ -260,7 +260,7 @@ const KUR = (() => {
     K.secs.forEach((s, si) => {
       const lead = wrap(s.lead, CW - 40, `italic 25px ${F.r}`), hh = 120 + lead.length * 40 + 20 + 50;
       if (!cur || room() < hh + 260) newPage(s, si); else y += 20;
-      cur.items.push({ head: s, si, y, h: hh, lead }); y += hh + 14;
+      cur.items.push({ head: s, si, y, h: hh, lead }); s._pg = pages.length; y += hh + 14;
       s.blocks.filter(usable).flatMap(b => b.k === "para" && b.items.length > 1 ? b.items.map((x, i) => Object.assign({}, b, { t: i ? "" : b.t, items: [x] })) : [b]).forEach(b => {
         if (b.k === "qs" && study && (b.items || []).length) { const n0 = addKey(si, s, b.items); b = { k: "qsx", items: b.items, si, sp: s.p && s.p[0], n0 }; }
         if ((b.k === "mcq" || b.k === "tf") && study && (b.items || []).length) b = Object.assign({}, b, { n0: addKey(si, s, b.items.map(x => b.k === "mcq" ? { q: x.q, a: "(" + ["أ", "ب", "ج", "د"][x.a] + ") " + x.o[x.a] } : { q: x.s, a: x.a ? "صواب ✓" : "خطأ ✗" + (x.fix ? "، والصواب: " + x.fix : "") })) });
@@ -297,7 +297,7 @@ const KUR = (() => {
     const mapP = si < 0 ? -1 : (x => x >= 0 ? x : fi(q => secP(q) && has(q, it => it.head)))(fi(q => secP(q) && has(q, it => it.b && it.b.k === "map")));
     const keyP = fi(q => has(q, it => it.final && /مفتاح/.test(it.t || ""))), appP = fi(q => has(q, it => it.final && /ملحق/.test(it.t || "")));
     const exP = si < 0 ? keyP : (x => x >= 0 ? x : keyP)(fi(q => secP(q) && has(q, it => it.b && /^(qs|qsx|mcq|tf|recall)$/.test(it.b.k))));
-    const B = [["الفهرس", 0], ["خريطة القسم", mapP], ["السابق", n - 1], [toAr(n + 1), -2], ["التالي", n + 1 < pages.length ? n + 1 : -1], ["التدريبات", exP], ["المراجعة", appP]];
+    const B = [["الفهرس", 2], ["خريطة القسم", mapP], ["السابق", n - 1], [toAr(n + 1), -2], ["التالي", n + 1 < pages.length ? n + 1 : -1], ["التدريبات", exP], ["المراجعة", appP]];
     const bw = 128, gp = 12, tot = B.length * bw + (B.length - 1) * gp, x1 = PW / 2 + tot / 2;
     B.forEach(([l, to], i) => L.push({ x: x1 - (i + 1) * bw - i * gp, y: PH - 72, w: bw, h: 38, to, l, nav: 1, cur: to === -2 }));
     return L;
@@ -323,6 +323,7 @@ const KUR = (() => {
       c.fillStyle = "#0f5c4d"; c.font = `700 30px ${F.s}`; c.textAlign = "right"; c.fillText("🗺️ خريطة الكراسة", PW - M, yy + 30); yy += 54;
       P.tilesY = yy; const per = 2, w = (CW - 20) / per; K.secs.forEach((s, i) => { const col = COLS[i % COLS.length], x = PW - M - (i % per) * (w + 20) - w, y2 = yy + Math.floor(i / per) * 62; if (y2 > PH - 150) return; c.fillStyle = tint(col, .1); rr(c, x, y2, w, 52, 12); c.fill(); c.fillStyle = col; c.font = `700 22px ${F.s}`; c.textAlign = "right"; const t = wrap(toAr(i + 1) + ". " + s.t, w - 30, `700 22px ${F.s}`)[0]; c.fillText(t, x + w - 14, y2 + 34); });
     } else if (P.info) infoPage(c, K, pages);
+    else if (P.toc) tocPage(c, K);
     else if (P.back) backPage(c, K);
     else {
       const col = COLS[(P.si || 0) % COLS.length]; c.fillStyle = col; c.fillRect(0, 0, PW, 14); c.fillStyle = tint(col, .08); c.fillRect(0, 14, PW, 82);
@@ -360,6 +361,25 @@ const KUR = (() => {
     c.fillStyle = TH.acc; c.font = `700 30px ${F.s}`; c.fillText("ومن أدوات الدراسة في المكتبة لهذا الكتاب وغيره", PW / 2, y); y += 56;
     ["🌳 التشجير واللوحة الشجرية الجامعة", "📝 المختصر وبطاقات التذكر", "✍️ الاختبارات بمستوياتها", "⚖️ المقارنة العلمية بين الكتب", "🧭 المسارات العلمية المتدرجة"].forEach(t => { c.fillStyle = "#eaf4f0"; c.font = `26px ${F.s}`; c.fillText(t, PW / 2, y); y += 48; });
     c.fillStyle = "#cfe5dd"; c.font = `22px ${F.s}`; c.fillText(u.replace(/^https?:\/\//, ""), PW / 2, PH - 150);
+  }
+  /* صفحة الفهرس: الدروس وأرقام صفحاتها في الكراسة وفي الأصل */
+  function tocPage(c, K) {
+    const col = TH.c1; c.fillStyle = col; c.fillRect(0, 0, PW, 14); c.fillStyle = tint(col, .08); c.fillRect(0, 14, PW, 82);
+    c.font = `600 22px ${F.s}`; c.fillStyle = col; c.textAlign = "right"; c.fillText(K.t, PW - M, 66); c.textAlign = "left"; c.fillStyle = "#6b7975"; c.fillText("كراسة مذاكرة ومراجعة", M, 66);
+    let y = 140; c.textAlign = "right"; c.fillStyle = col; c.font = `700 40px ${F.s}`; c.fillText("📑 فهرس الدروس", PW - M, y + 30); y += 62;
+    c.font = `21px ${F.s}`; c.fillStyle = "#55655f"; c.fillText("رقم القسم وعنوانه، ثم رقم صفحته في هذه الكراسة، ثم مداه في الكتاب الأصل.", PW - M, y + 16); y += 44;
+    const rh = Math.max(34, Math.min(60, Math.floor((PH - 200 - y) / Math.max(1, K.secs.length))));
+    K.secs.forEach((s, i) => { if (y + rh > PH - 120) return; const cc = COLS[i % COLS.length];
+      if (i % 2 === 0) { c.fillStyle = tint(col, .045); c.fillRect(M, y, CW, rh); }
+      c.fillStyle = cc; rr(c, PW - M - 6, y + 7, 6, rh - 14, 3); c.fill();
+      c.fillStyle = col; c.font = `700 ${Math.min(25, rh - 14)}px ${F.s}`; c.textAlign = "right";
+      c.fillText(wrap(toAr(i + 1) + ". " + s.t, CW - 300, `700 ${Math.min(25, rh - 14)}px ${F.s}`)[0], PW - M - 22, y + rh * .68);
+      c.fillStyle = "#6b7975"; c.font = `19px ${F.s}`; c.textAlign = "left";
+      c.fillText("ص " + toAr(s.p[0]) + "–" + toAr(s.p[1]) + " من الأصل", M + 104, y + rh * .68);
+      c.fillStyle = cc; c.font = `700 23px ${F.s}`; c.textAlign = "center";
+      c.fillText(toAr(s._pg || 0), M + 50, y + rh * .68); y += rh; });
+    c.textAlign = "right"; c.font = `18px ${F.s}`; c.fillStyle = "#6b7975";
+    c.fillText("الرقم الأوسط: صفحة القسم في هذه الكراسة • يسارًا: مداه في الكتاب الأصل", PW - M, PH - 96);
   }
   /* صفحة «بنية الكتاب»: إنفوجرافيك بمكونات الكراسة، وخريطة الأقسام بنسبة صفحاتها، ومصفوفة أدوات كل قسم */
   function infoPage(c, K, pages) {
