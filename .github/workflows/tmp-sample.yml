@@ -1,0 +1,50 @@
+name: "tmp sample text dump"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PYEOF'
+          import os, json, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def page(bid,p):
+              r=urllib.request.Request(f"{SITE}/api/r2put?prept={bid}:{p}", headers={"authorization":"Bearer "+oidc(), **UA})
+              u=json.loads(urllib.request.urlopen(r,timeout=60).read())["url"]
+              with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as resp:
+                  return resp.read().decode("utf-8","replace")
+          out=[]
+          for bid,pages in (("basatin-v01",(1,300)),("basatin-v03",(2,600))):
+              for p in pages:
+                  try:
+                      t=page(bid,p); out.append("===== %s صفحة %d — %d حرفًا =====\n%s\n"%(bid,p,len(t),t[:900]))
+                  except Exception as e:
+                      out.append("===== %s صفحة %d — خطأ: %s =====\n"%(bid,p,e))
+          open("data/ocr-sample.txt","w",encoding="utf-8").write("\n".join(out))
+          print("written", sum(len(x) for x in out))
+          PYEOF
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/ocr-sample.txt
+          git commit -qm "عينة نص فعلية من مخزن prep للتحقق" || echo "no change"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
