@@ -15,7 +15,10 @@ jobs:
           import json, os, time, urllib.request, urllib.error
           SITE="https://dawahlibrary.org"
           UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          SUM=open(os.environ.get("GITHUB_STEP_SUMMARY","/dev/null"),"a",encoding="utf-8")
           tok=[0,""]
+          def say(s):
+              print(s,flush=True); SUM.write(s+"\n"); SUM.flush()
           def oidc():
               if time.time()-tok[0]>240:
                   u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
@@ -42,8 +45,8 @@ jobs:
               for p in (1, max(1,n//2), n):
                   t=page(bid,p)
                   if t is None:
-                      print("MISS",bid,p,flush=True); continue
+                      say("MISS %s p%d"%(bid,p)); continue
                   s=" ".join(t.split())
-                  print("SAMPLE",bid,"p%d"%p,"len",len(t),"|",s[:220],flush=True)
-          print("DONE",flush=True)
+                  say("SAMPLE %s p%d len %d :: %s"%(bid,p,len(t),s[:200]))
+          say("DONE")
           PYEOF
