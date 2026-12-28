@@ -329,7 +329,7 @@ def main():
                 todo.append((b, n))
                 if len(todo) >= MAX * 3: break
             if len(todo) >= MAX * 3: break
-    if not only: H = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in H if not covered(*x)] + [x for x in todo if x not in H]  # المحجوب والمُعاد أولًا
+    if not only: again = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in again if not covered(*x)] + [x for x in todo if x not in again]  # المحجوب والمُعاد أولًا
     # المرشحون من الشروح الموضوعية: فهرس مقاطع لمتون العمل وحده (قراءة كل كتاب مرة واحدة)
     want = {}
     for b, n in todo[:MAX * 2]:
