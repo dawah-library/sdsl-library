@@ -267,8 +267,10 @@ function badQuotes(ans, pool, imgs) {
   (String(ans).match(/«[^«»]{15,}»/g) || []).forEach(q => { const ps = q.slice(1, -1).split(/…|\.\.\.|\[[^\]]*\]/).map(_qk).filter(n => n.length >= 10); if (ps.some(n => !P.includes(n) && !_nearScan(n, imgs))) bad.push(q.slice(1, -1).trim()); });
   return bad;
 }
-function quoteCheck(ans, pool, imgs) {
+// dark: نص صفحةٍ مرفقةٍ صورتُها مشوه كليًّا فلا تصلح المطابقة عليه: لا يُحذف النقل ولا يُجزم بخطئه، ويُدل القارئ على الصورة
+function quoteCheck(ans, pool, imgs, dark) {
   const bad = badQuotes(ans, pool, imgs).map(q => q.slice(0, 60).trim() + (q.length > 60 ? "…" : ""));
+  if (bad.length && dark) return "\n\n> نُقل عن صورة الصفحة ما تتعذر مطابقته آليًّا: " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ".";
   return bad.length ? "\n\n> تنبيه توثيق: لم تُطابَق حرفيًّا في النصوص المسترجعة " + (bad.length === 1 ? "العبارة" : "العبارات") + ": " + bad.slice(0, 4).map(x => "«" + x + "»").join("، ") + ". تحقق منها في الكتاب قبل الاعتماد عليها." : "";
 }
 // تنبيه القارئ إلى ما استُند فيه إلى كتاب لم يكتمل تدقيق نصه
@@ -282,7 +284,7 @@ AI.viaServer = async function (o) {
   XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL; scope.bal = !XO.body.first && o.mode !== "draft";  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
   if (XO.att.length) contents[contents.length - 1].parts = XO.att.map(a => ({ inlineData: { mimeType: a.mime, data: a.data } })).concat(contents[contents.length - 1].parts);
   const label = (n, a) => n === "recall_knowledge" ? "يراجع ذاكرته العلمية عن: «" + (a.query || "") + "»" : n === "quran_ayah" ? "يراجع نص الآية في المصحف" : n === "find_ayah" ? "يحدد موضع الآية في المصحف" : n === "hadith_lookup" ? "يبحث عن الحديث في كتب السنة" : n === "word_meaning" ? "يراجع معنى «" + (a.word || "") + "» في المعاجم" : n === "person_bio" ? "يراجع ترجمة «" + (a.name || "") + "»" : n === "search_library" ? "يبحث في المكتبة عن: «" + (a.query || "") + "»" : n === "get_page" ? "يقرأ " + (a.ref || "") : n === "book_outline" ? "يطالع فهرس الكتاب" : "يراجع قائمة " + (n === "list_authors" ? "المؤلفين" : "الكتب");
-  let acc = "", retries = 0, POOL = "", IMGS = [], IMGN = 0, gotSrc = false, meta = null;
+  let acc = "", retries = 0, POOL = "", IMGS = [], IMGN = 0, DARK = false, gotSrc = false, meta = null;
   const KNOW = ["ask", "research", "compare", "gather", "summarize", "plan", "quiz"];
   const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
   const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)) + "?" + [XCOL || "", (XO.body.style || {}).form || "", (XO.body.style || {}).basis || "", XO.body.first || ""].join("|"); } catch (e) { return null; } })();
@@ -318,8 +320,8 @@ AI.viaServer = async function (o) {
       acc = splitRefs(acc);
       // مراجعة النقول (ق-٤١): ما نُقل بين «» ولم يوجد بحروفه في النصوص المسترجعة يُعاد إلى النموذج مرة واحدة؛ ولا يُقبل التصحيح إلا إن قلّت به المخالفة ولم يُختصر الجواب
       const bad = KNOW.includes(o.mode) ? badQuotes(acc, POOL, IMGS) : [];
-      if (bad.length && !/انقطع الجواب قبل تمامه/.test(acc)) { o.onStatus("يطابق النقول على نصوصها…"); const f = splitRefs(await fixQuotes(acc, bad)); if (f.length >= acc.length * .6 && badQuotes(f, POOL, IMGS).length < bad.length) { acc = f; o.onText(acc); } }
-      o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL, IMGS) + scanNote(acc); }
+      if (bad.length && !DARK && !/انقطع الجواب قبل تمامه/.test(acc)) { o.onStatus("يطابق النقول على نصوصها…"); const f = splitRefs(await fixQuotes(acc, bad)); if (f.length >= acc.length * .6 && badQuotes(f, POOL, IMGS).length < bad.length) { acc = f; o.onText(acc); } }
+      o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL, IMGS, DARK) + scanNote(acc); }
     if (acc.trim()) o.onStatus(acc.trim().split("\n").pop().slice(0, 140));
     o.onText("");
     contents.push({ role: "model", parts });
@@ -336,7 +338,7 @@ AI.viaServer = async function (o) {
     }
     // صور صفحات الكتب التي لم يكتمل تدقيق نصها: ثلاث صور في السؤال على الأكثر، يجلبها الخادم من الرابط الموقَّع (لا طلب زائدًا على النموذج)
     const pics = runs.filter(x => x.c.name === "get_page" && x.result && x.result.ref && SX.unrev(x.result.ref.split(":")[0])).slice(0, 3 - IMGN); IMGN += pics.length;
-    (await Promise.all(pics.map(async x => { const [id, p] = x.result.ref.split(":"), b = B(id); try { if (!b.pages) await loadBook(id); /* خريطة النص بالصور (pmap) في ملف الكتاب لا في الفهرس */ const u = await pimgUrl(b, pdfPageFor(b, +p)); return u ? { pimg: { u, ref: x.result.ref }, tx: x.result.text } : null; } catch (e) { return null; } }))).filter(Boolean).forEach(x => { resp.push({ pimg: x.pimg }); IMGS.push(_qk(x.tx)); });
+    (await Promise.all(pics.map(async x => { const [id, p] = x.result.ref.split(":"), b = B(id); try { if (!b.pages) await loadBook(id); /* خريطة النص بالصور (pmap) في ملف الكتاب لا في الفهرس */ const u = await pimgUrl(b, pdfPageFor(b, +p)); return u ? { pimg: { u, ref: x.result.ref }, tx: x.result.text } : null; } catch (e) { return null; } }))).filter(Boolean).forEach(x => { resp.push({ pimg: x.pimg }); IMGS.push(_qk(x.tx)); const g = TGATE.b[x.pimg.ref.split(":")[0]]; if ((g > 0 && g < 45) || pgBad(x.tx)) DARK = true;  /* درجة سلامة النص المقيسة؛ والصفر لم يُقس بعد */ });
     if (pics.length) o.onStatus("يقرأ صورة الصفحة من الكتاب المصور…");
     contents.push({ role: "user", parts: resp });
     o.onStatus("يحلل ما وجده (" + toAr(used.length) + " بحثًا حتى الآن)…");
