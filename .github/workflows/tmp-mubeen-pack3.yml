@@ -15,7 +15,7 @@ jobs:
       - name: meta
         run: |
           mkdir -p books-intake
-                - env:
+      - env:
           SITE_URL: https://dawahlibrary.org
           IDS: ${{ github.event.inputs.ids }}
         run: |
@@ -91,3 +91,4 @@ jobs:
             git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
             sleep 3
           done
+
