@@ -79,6 +79,17 @@ def fb_posts():
                     _FB[x["id"]] = (x.get("text") or "", x["authorId"], x.get("date") or "", x.get("url") or "")
         except Exception: pass
     return _FB
+_WT = None
+def watch():
+    """الاتهامات المرصودة خارج المكتبة (tools/shubuhat-watch.py ← data/shubuhat/watch.json)."""
+    global _WT
+    if _WT is None:
+        p = os.path.join(D, "watch.json"); _WT = J(p) if os.path.exists(p) else {"items": []}
+    return _WT
+def watch_due():
+    """الجديد، ثم ما لم يوجد له رد: يُعاد كل أسبوعين حتى أربع مرات لأن المكتبة ومنشورات المشايخ تزيد."""
+    old = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 14 * 86400)); I = watch()["items"]
+    return [x for x in I if x["st"] == "new"] + [x for x in I if x["st"] == "needs" and x.get("tr", "") < old and x.get("n", 0) < 4]
 _AF = {}
 def art_pages(aid):
     f = (articles().get(aid) or ("", "", "", ""))[3]
@@ -95,6 +106,8 @@ def dawah_sources():
     out += [("a", i) for i, v in sorted(articles().items(), key=lambda x: (not (ACC.search(x[1][0]) and DAWAH_RX.search(norm(x[1][0]))), x[1][3])) if v[2] == "dawah"]  # ما عنوانه رد على اتهام أولًا، ثم بترتيب ملف الشهر: يُحمَّل كل ملف مرة
     return out
 def label(kind, sid):
+    if kind == "w":
+        v = next((x for x in watch()["items"] if x["id"] == sid), {}); return "%s (%s%s)" % (v.get("t", ""), v.get("src", ""), "، " + v["d"] if v.get("d") else ""), v.get("src", "")
     if kind == "f":
         v = fb_posts().get(sid) or ("", "", "", ""); return "منشور على فيسبوك" + (" (" + v[2] + ")" if v[2] else ""), cat()["a"].get(v[1], v[1])
     if kind == "b":
@@ -242,6 +255,7 @@ DRAFT = """المطلوب: بطاقة «شبهة ورد» لقسم «شبهات 
 
 def draft(c, refs):
     import tashjir as T
+    if c["src"]["k"] == "w": c = {**c, "ans": "(هذا اتهام منشور خارج المكتبة وليس معه جواب. الرد من الشواهد وحدها. ولا تنسب إلى صاحب الاتهام إلا ما في نصه أعلاه. وإن لم يكن في الشواهد رد على هذه الدعوى بعينها فأخرج {\"q\": \"\"} ولا تتكلف ردًّا.)"}
     ev = "\n\n".join("[[E%d]] %s\n%s" % (i + 1, refs["E%d" % (i + 1)][0], e["q"]) for i, e in enumerate(c["ev"][:5]))
     out = T.gemini(DRAFT.format(claim=c["claim"], ans=c["ans"], ev=ev or "(لا شواهد)", hint=CORNER_HINT))
     if not isinstance(out, dict) or not out.get("q"): return None, ["رد غير صالح من المحرك"]
@@ -265,6 +279,8 @@ def to_item(c, out, refs):
     """بذرة بطاقة على صيغة data/shubuhat.json يفتحها المحرر القائم (محجوبة حتى تعتمدها الإدارة)."""
     def lib(r, q):
         k, i, p = refs[r][1]
+        if k == "w":  # موضع الاتهام خارج المكتبة برابطه وتاريخه
+            v = next((x for x in watch()["items"] if x["id"] == i), {}); return {"kind": "external", "id": i, "q": q, "t": v.get("t", ""), "a": v.get("src", ""), "d": v.get("d", ""), "l": v.get("u", "")}
         if k == "f":  # منشور فيسبوك: شاهد خارجي برابطه وتاريخه
             v = fb_posts().get(i) or ("", "", "", ""); return {"kind": "external", "id": i, "q": q, "t": "منشور على فيسبوك", "a": refs[r][2], "d": v[2], "l": v[3]}
         return {"kind": "library", "id": i, "p": p, "q": q, "t": refs[r][0].split(" — ص")[0], "a": refs[r][2]}
@@ -305,17 +321,30 @@ def main():
             if any(jacc(c["kw"], k) >= .5 for _, k in pub) or any(jacc(c["kw"], k) >= .5 for k in have + [x["kw"] for x in cands]): continue
             cands.append(c)
         used.append(sid)
+    if not only:  # المرصود خارج المكتبة أولًا: نصف الجولة، والاتهام بلا شاهدين من المكتبة لا يُصاغ له رد
+        W0 = [{"src": {"k": "w", "id": x["id"], "p": 1}, "claim": x["t"] + ((". " + x["x"]) if x.get("x") else ""), "ans": "", "kw": x["kw"][:6]} for x in watch_due()[:max(1, mx // 2) * 3]]
+        cands = W0 + cands
+    nw = sum(c["src"]["k"] == "w" for c in cands); mx = mx + nw
     late = {c["src"]["id"] for c in cands[mx:]} - {c["src"]["id"] for c in cands[:mx]}; used = [u for u in used if u not in late]  # ما لم يسعه اليوم يعود غدًا ولا يضيع
     cands = cands[:mx]
     n, tot = witnesses(cands, float(os.environ.get("SHB_SCAN_MIN", "25"))) if cands else (0, 0)
-    rep, made = [], 0
+    rep, made, wst, wq = [], 0, {x["id"]: x for x in watch()["items"]}, 0
     for c in cands:
+        if c["src"]["k"] == "w":
+            x = wst[c["src"]["id"]]; good = [e for e in c["ev"] if e["col"] in ("dawah", "fb")]
+            if len(good) < 2 and not (x["c"] == "islam" and len(c["ev"]) >= 2): x.update(st="needs", tr=time.strftime("%Y-%m-%d"), n=x.get("n", 0) + 1); continue
+            if wq >= max(1, (mx - nw) // 2): continue  # ما زاد على نصف الجولة يبقى جديدًا للغد
         s = c["src"]; t, au = label(s["k"], s["id"])
         refs = {"S": ("%s — ص %d" % (t, s["p"]), (s["k"], s["id"], s["p"]), au)}
         for i, e in enumerate(c["ev"][:5]):
             et, ea = label(e["k"], e["id"]); refs["E%d" % (i + 1)] = ((et if e["k"] == "f" else "%s — ص %d" % (et, e["p"])), (e["k"], e["id"], e["p"]), ea)
         out, warn = (draft(c, refs) if dodraft else (None, []))
-        loc = corner(c); ai = (out or {}).get("corner")
+        if s["k"] == "w":
+            wq += 1; x = wst[s["id"]]
+            if dodraft and not out:  # لا رد مناسب في الشواهد، أو لم يجب المحرك: لا تُختلق بطاقة
+                x.update(st="needs", tr=time.strftime("%Y-%m-%d"), n=x.get("n", 0) + 1); continue
+            x["st"] = "draft"; warn.append("اتهام مرصود خارج المكتبة: راجع رابطه الأصلي وسياقه قبل النشر")
+        loc = corner(c) if s["k"] != "w" else x["c"]; ai = (out or {}).get("corner")
         c["corner"] = "dawah" if loc == "dawah" else (ai if ai in ("dawah", "islam") else "islam")
         if ai in ("dawah", "islam") and ai != c["corner"]: warn.append("اقترح المحرك الركن «%s» وصنّفها الفحص المحلي «%s»؛ تُراجع" % (ai, c["corner"]))
         item = to_item(c, out, refs)
@@ -325,6 +354,9 @@ def main():
         made += 1; rep.append("- «%s» (%s ص %d)، %d شاهدًا%s" % (item["q"][:70], t[:40], s["p"], len(c["ev"]), "، صياغة مسودة" if out else ""))
         print(rep[-1], flush=True)
     st["done"] = sorted(done | set(used)); st["rb"] = sorted(rb | {i for i in used if i in articles() and ACC.search(articles()[i][0])}); st["at"] = time.strftime("%Y-%m-%d"); W(sp, st)
+    if watch()["items"]: W(os.path.join(D, "watch.json"), watch())
+    nd = sum(x["st"] == "needs" for x in watch()["items"])
+    if nd: rep.append("• اتهامات مرصودة لا رد لها في المكتبة بعد: %d (تنتظر رد المشايخ)" % nd)
     qu["q"] = [x for x in qu["q"] if x["id"] not in used]; W(qp, qu)
     dr["at"] = time.strftime("%Y-%m-%d"); W(dp, dr)
     open(os.path.join(ROOT, ".shubuhat-report.txt"), "w", encoding="utf-8").write(
