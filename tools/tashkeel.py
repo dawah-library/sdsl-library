@@ -456,8 +456,9 @@ def sharh_texts():
         elif isinstance(o, list):
             for v in o: yield from walk(v)
     n = 0
-    for f in sorted(glob.glob(os.path.join(ROOT, "data", "sharh", "c", "*.json"))):
-        p = os.path.join(OUT, "_sharh", os.path.basename(f)); old = jload(p, {}); new = {}
+    taf = [(f, "tafsir-" + os.path.basename(f)) for f in sorted(glob.glob(os.path.join(ROOT, "data", "tafsir", "c", "*.json")))]  # رحلة التفسير: النصوص نفسها بالطريقة نفسها
+    for f, nm in taf + [(f, os.path.basename(f)) for f in sorted(glob.glob(os.path.join(ROOT, "data", "sharh", "c", "*.json")))]:
+        p = os.path.join(OUT, "_sharh", nm); old = jload(p, {}); new = {}
         for r in jload(f, {}).values():
             for t in walk(r.get("s") or {}):
                 h = fnv(t)

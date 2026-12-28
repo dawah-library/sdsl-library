@@ -76,7 +76,7 @@ const MUS = (() => {
       res = `<p class="mut">${AR(hits.length)} آية${hits.length >= 200 ? " (أول ٢٠٠)" : ""}</p>` + hits.map(([s, a]) => `<a class="bk" href="#/mushaf/${s}?a=${a}"><p class="mqt">${esc(ayah(s, a))} ﴿${AR(a)}﴾</p><span>${esc(nm(s))} • الآية ${AR(a)}</span></a>`).join(""); }
     view(`<div class="cmhero"><div>${SecDef.head("mushaf")}</div></div>
     <form class="sbox" data-form="noop" id="musq"><input name="q" type="search" value="${esc(qq)}" placeholder="ابحث عن آية بكلماتها" aria-label="ابحث في الآيات"><button class="btn p">بحث</button></form>
-    ${(() => { let l = 0; try { l = +localStorage.getItem("mus_last") || 0; } catch (e) { } return `<div class="row"><a class="btn p" href="#/mushaf/p/${l || 1}">📖 ${l ? "تابع القراءة من الصفحة " + AR(l) : "اقرأ بصفحات المصحف"}</a><a class="btn" href="#/mushaf/t/${+localStorage.getItem("mus_tlast") || l || 1}">📚 ${+localStorage.getItem("mus_tlast") ? "تابع قراءة التفسير" : "اقرأ التفسير"}</a>${[1, 2, 5, 10, 20, 30].map(j => "").join("")}</div>`; })()}
+    ${(() => { let l = 0; try { l = +localStorage.getItem("mus_last") || 0; } catch (e) { } return `<div class="row"><a class="btn p" href="#/mushaf/p/${l || 1}">📖 ${l ? "تابع القراءة من الصفحة " + AR(l) : "اقرأ بصفحات المصحف"}</a><a class="btn" href="#/mushaf/t/${+localStorage.getItem("mus_tlast") || l || 1}">📚 ${+localStorage.getItem("mus_tlast") ? "تابع قراءة التفسير" : "اقرأ التفسير"}</a><a class="btn" href="#/mushaf?t=rihla">🧭 رحلة التفسير</a></div>`; })()}
     ${qq ? "" : `<div class="row mus-off"><button class="btn s" data-act="musoff" data-v="text">${offState("mushaf-text", "نص المصحف والمختصر والسراج")}</button><button class="btn s" data-act="musoff" data-v="pages">${offState("mushaf-pages", "صفحات المصحف بخطه")}</button></div>`}
     <div id="musres">${res}</div>${qq ? "" : ixHtml()}`);
     $("#musq").addEventListener("submit", e => { e.preventDefault(); const v = e.target.q.value.trim(); location.hash = "#/mushaf" + (v ? "?q=" + encodeURIComponent(v) : ""); });
@@ -300,6 +300,7 @@ const MUS = (() => {
     <div class="row shbtns">${inMus ? "" : `<a class="btn s p" href="#/mushaf/${s}?a=${a}" data-act="closeSheet">📖 موضعها في المصحف</a>`}<button class="btn s" data-act="musone" data-s="${s}" data-a="${a}">▶ استمع</button><a class="btn s" href="#/ask?m=irab&q=${encodeURIComponent("أعرب قوله تعالى: ﴿" + t + "﴾ [" + nmP(s) + ": " + a + "]")}" data-act="closeSheet">✍ إعراب الآية</a><button class="btn s${inSel ? "" : " p"}" data-act="musadd" data-k="${k}">${inSel ? "✓ في التصدير (إزالة)" : "＋ أضفها إلى التصدير"}</button><button class="btn s" data-act="muscopy" data-k="${k}">نسخ</button>${t.split(/\s+/).length >= 3 && typeof tafsirSheet === "function" ? `<button class="btn s" data-act="mustaf" data-k="${k}">اقرأ التفسير هنا</button>` : ""}</div>`, () => {
       $("#musn").addEventListener("input", e => { setNote(k, e.target.value.trim()); const b = document.querySelector(`#ay${a} .mno`); if (b) b.classList.toggle("hasn", !!e.target.value.trim()); });
     });
+    if (typeof RIHLA !== "undefined") RIHLA.of(s, a).then(x => { const el = document.querySelector(".shbtns"); if (x && el && $("#musgr")) el.insertAdjacentHTML("afterbegin", `<a class="btn s p" href="${RIHLA.url(x.id)}" data-act="closeSheet">🧭 تفسيرها في رحلة التفسير</a>`); }).catch(() => {});
     showTf(tk || tfk(), s, a);
     hidayat(s, a);
     gharibHtml(s, a, until).then(h => { const el = $("#musgr"); if (el) el.innerHTML = h; });
@@ -413,7 +414,7 @@ const MUS = (() => {
     if (full && reveal) { ptfDock = !!k; ptfDockUi(); }
     ptfShow(n).then(() => { fit(); const b = $("#mptfb"); if (reveal && !full && k && b) b.scrollIntoView({ behavior: "smooth", block: "start" }); });
   }
-  return { view: (q, s, n) => s === "p" ? mpage(n) : s === "t" ? tread(n, q) : s ? sura(s, q) : index(q), ref, gharib, gharibHtml, PTF, ptk, setPtf };
+  return { name: async s => { await load(); return nmP(s); }, ayah: async (s, a) => { await load(); return ayah(s, a); }, plain: async (s, a) => { await load(); return Q.suras[s - 1].ayat[a - 1] || ""; }, view: (q, s, n) => !s && q && q.t === "rihla" ? RIHLA.view(q) : s === "p" ? mpage(n) : s === "t" ? tread(n, q) : s ? sura(s, q) : index(q), ref, gharib, gharibHtml, PTF, ptk, setPtf };
 })();
 
 /* ربط الآيات في كل الكتب والمقالات بالمصحف (طلب المدير، ٧ نوفمبر): كل عزو بصيغة [السورة: رقم] أو (السورة: الآية رقم)

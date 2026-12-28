@@ -251,6 +251,9 @@
 /reviews.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/rihla.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /rijal.js
   Cache-Control: public, max-age=60, must-revalidate
 
