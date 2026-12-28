@@ -336,7 +336,7 @@ AI.viaServer = async function (o) {
     }
     // صور صفحات الكتب التي لم يكتمل تدقيق نصها: ثلاث صور في السؤال على الأكثر، يجلبها الخادم من الرابط الموقَّع (لا طلب زائدًا على النموذج)
     const pics = runs.filter(x => x.c.name === "get_page" && x.result && x.result.ref && SX.unrev(x.result.ref.split(":")[0])).slice(0, 3 - IMGN); IMGN += pics.length;
-    (await Promise.all(pics.map(async x => { const [id, p] = x.result.ref.split(":"), b = B(id); try { const u = await pimgUrl(b, pdfPageFor(b, +p)); return u ? { pimg: { u, ref: x.result.ref }, tx: x.result.text } : null; } catch (e) { return null; } }))).filter(Boolean).forEach(x => { resp.push({ pimg: x.pimg }); IMGS.push(_qk(x.tx)); });
+    (await Promise.all(pics.map(async x => { const [id, p] = x.result.ref.split(":"), b = B(id); try { if (!b.pages) await loadBook(id); /* خريطة النص بالصور (pmap) في ملف الكتاب لا في الفهرس */ const u = await pimgUrl(b, pdfPageFor(b, +p)); return u ? { pimg: { u, ref: x.result.ref }, tx: x.result.text } : null; } catch (e) { return null; } }))).filter(Boolean).forEach(x => { resp.push({ pimg: x.pimg }); IMGS.push(_qk(x.tx)); });
     if (pics.length) o.onStatus("يقرأ صورة الصفحة من الكتاب المصور…");
     contents.push({ role: "user", parts: resp });
     o.onStatus("يحلل ما وجده (" + toAr(used.length) + " بحثًا حتى الآن)…");
