@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""إعداد Cloudflare لتخفيف حصة الدوال المجانية (١٠٠ ألف طلب يوميًّا). تشغّله cf-edge.yml يدويًّا.
+
+show   يعرض الحال ولا يغيّر شيئًا.
+apply  (١) قاعدة تخزين مؤقت على حافة الشبكة للصفحات العامة المولّدة، فالزيارة المكررة خلال ساعة لا تستهلك دالة؛
+       (٢) fail_open: إن نفدت الحصة خُدمت الملفات الثابتة بدل صفحة العطل، و404.html ينقل روابط الكتب إلى التطبيق فيبقى الموقع عاملًا.
+undo   يحذف القاعدة التي أضفناها وحدها ويعيد fail_open إلى ما كان عليه قبلها إن حُدد في CE_FAIL_OPEN.
+purge  يفرغ المخزن المؤقت (بعد إخفاء كتاب مثلًا).
+القاعدة لا تشمل api ولا الحساب والإدارة، ولا تمس قواعد أخرى قائمة؛ ومدة الحفظ من ترويسة الصفحة نفسها (s-maxage)."""
+import json, os, sys, urllib.error, urllib.request
+CF, T, A = "https://api.cloudflare.com/client/v4", os.environ["T"], os.environ["A"]
+DOM, PRJ, REF = "dawahlibrary.org", "sdsl-library", "sdsl_public_pages_cache"
+PRE = ["/book/", "/author/", "/hadith/", "/mushaf/", "/shubuhat/", "/post/"]
+EXPR = '(http.host eq "%s" and http.request.method in {"GET" "HEAD"} and (%s or http.request.uri.path in {"/sitemap.xml" "/feed.xml"}))' % (DOM, " or ".join('starts_with(http.request.uri.path, "%s")' % p for p in PRE))
+RULE = {"ref": REF, "description": "sdsl: public rendered pages (tools/cf-edge.py)", "expression": EXPR, "action": "set_cache_settings", "enabled": True,
+        "action_parameters": {"cache": True, "edge_ttl": {"mode": "respect_origin"}, "browser_ttl": {"mode": "respect_origin"}}}
+def call(m, p, body=None):
+    r = urllib.request.Request(CF + p, method=m, data=json.dumps(body).encode() if body is not None else None, headers={"Authorization": "Bearer " + T, "content-type": "application/json"})
+    try: return json.loads(urllib.request.urlopen(r, timeout=40).read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try: return {"success": False, "http": e.code, "errors": json.loads(e.read()).get("errors")}
+        except ValueError: return {"success": False, "http": e.code}
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "show"; bad = 0
+    z = (call("GET", "/zones?name=" + DOM).get("result") or [{}])[0].get("id")
+    if not z: sys.exit("لا وصول إلى النطاق بهذا المفتاح")
+    ep = "/zones/%s/rulesets/phases/http_request_cache_settings/entrypoint" % z
+    rs = call("GET", ep); rules = (rs.get("result") or {}).get("rules") or []
+    if not rs.get("success") and rs.get("http") != 404: print("::warning::قواعد التخزين غير متاحة لهذا المفتاح:", rs); rules = None
+    else: print("قواعد التخزين القائمة:", json.dumps([{k: r.get(k) for k in ("ref", "description", "expression", "enabled")} for r in rules], ensure_ascii=False))
+    pj = call("GET", "/accounts/%s/pages/projects/%s" % (A, PRJ)); pc = (((pj.get("result") or {}).get("deployment_configs") or {}).get("production") or {})
+    print("fail_open الآن:", pc.get("fail_open"), "" if pj.get("success") else pj)
+    if mode in ("apply", "undo") and rules is not None:
+        keep = [r for r in rules if r.get("ref") != REF]; new = keep + ([RULE] if mode == "apply" else [])
+        # قواعد غيرنا تُعاد كما هي بحقولها المقبولة للكتابة وحدها
+        new = [{k: r[k] for k in ("ref", "description", "expression", "action", "action_parameters", "enabled") if k in r} for r in new]
+        r = call("PUT", ep, {"rules": new}); print("قاعدة التخزين:", mode, r.get("success"), r.get("errors") or ""); bad |= not r.get("success")
+    elif mode in ("apply", "undo"): bad = 1
+    want = True if mode == "apply" else {"true": True, "false": False}.get(os.environ.get("CE_FAIL_OPEN", "")) if mode == "undo" else None
+    if want is not None and pc.get("fail_open") != want:
+        r = call("PATCH", "/accounts/%s/pages/projects/%s" % (A, PRJ), {"deployment_configs": {"production": {"fail_open": want}}})
+        print("fail_open ←", want, r.get("success"), r.get("errors") or ""); bad |= not r.get("success")
+    if mode == "purge": r = call("POST", "/zones/%s/purge_cache" % z, {"purge_everything": True}); print("تفريغ:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")
+    if bad: sys.exit("::error::لم يكتمل: راجع صلاحيات مفتاح Cloudflare (Cache Rules: Edit، Pages: Edit)")
+if __name__ == "__main__": main()

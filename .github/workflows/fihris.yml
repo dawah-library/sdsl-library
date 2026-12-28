@@ -21,4 +21,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/fihris.py --stats
-      - run: bash tools/git-save.sh "تحديث الفهرس العام لكتب مكتبة الدعوة" data/fihris
+      - run: python3 tools/book-words.py   # عدد كلمات كل كتاب لبطاقته (data/words.json)
+      - run: bash tools/git-save.sh "تحديث الفهرس العام لكتب مكتبة الدعوة" data/fihris data/words.json
