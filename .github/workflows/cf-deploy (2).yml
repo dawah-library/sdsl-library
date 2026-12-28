@@ -1,0 +1,264 @@
+name: النشر على Cloudflare Pages
+# ينشر الموقع على Cloudflare Pages (مجاني) مع كل تحديث للفرع الرئيسي، برفع الملفات المتغيرة فقط.
+# التشغيل اليدوي مع «setup» يهيئ المشروع أول مرة: ينشئه، وينقل المفاتيح السرية من أسرار GitHub
+# (ومفتاح Supabase السري عبر SUPABASE_ACCESS_TOKEN)، ثم يربط النطاق dawahlibrary.org بعد نجاح الفحص.
+# يحتاج سرًّا واحدًا في GitHub: CLOUDFLARE_API_TOKEN (صلاحيات: Pages Edit، وDNS Edit وZone Read للنطاق).
+on:
+  push:
+    branches: [main]
+    paths: ["**", "!data/audio/**", "!data/tashkeel/**", "!data/draft/**", "!data/switches.json", "!data/admin-log.json", "!data/cf-usage.json", "!tools/**", "!*.md", "!.github/**", "!worker/**", "tools/deploy-exclude.py", ".github/workflows/cf-deploy.yml"]
+  workflow_run:
+    workflows: ["تحويل الكتب المصورة إلى نص", "تدقيق الكتب النصية (اقتراحات تصحيح)", "بطاقات التعريف بالكتب", "تغذية الموسوعات بالجديد", "إثراء الأقسام من الكتب الجديدة", "الفهارس الفنية (الآيات والأحاديث والأعلام)", "دمج تحديثات المكتبة"]
+    branches: [main]
+    types: [completed]
+  # نشر استدراكي (١٣ ديسمبر): إيداعات المهام الآلية بـGITHUB_TOKEN لا تشغّل النشر، فكانت مخرجاتها تتأخر حتى أول إيداع بشري.
+  # كل ساعة (ق-٥٢، كان كل ٣ ساعات) يُقارن إصدار الموقع الحي (deploy.json) بآخر إيداع في main، ولا يُنشر إلا إذا اختلفا.
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+    inputs:
+      setup: { description: "تهيئة المشروع والمفاتيح", type: boolean, default: false }
+      domain: { description: "ربط النطاق dawahlibrary.org بعد نجاح الفحص", type: boolean, default: false }
+      preview: { description: "نشر تجريبي على فرع معاينة بهذا الاسم (لا يمس الإنتاج ولا يبلّغ محركات البحث)", type: string, default: "" }
+permissions: { contents: read }
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: e54869c38d968d8f54d1a011d6cacca4
+  P: sdsl-library
+  CF: https://api.cloudflare.com/client/v4
+jobs:
+  deploy:
+    concurrency: { group: cf-deploy, cancel-in-progress: false }  # لا يُلغى النشر الجاري: كثرة الإيداعات كانت تلغي كل نشر فلا يكتمل أي منها؛ ويبقى في الانتظار أحدثها فقط
+    # The producer completion is a wake, not a trusted checkout or a source of artifacts.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.id == github.event.repository.id)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: التحقق من مفتاح Cloudflare
+        id: tok
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::لم يُضف السر CLOUDFLARE_API_TOKEN في GitHub بعد؛ لا نشر."; echo "ok=0" >> $GITHUB_OUTPUT; exit 0; fi
+          r=$(curl -s "$CF/user/tokens/verify" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result.status // .errors[0].message')
+          echo "::notice::token: $r"; [ "$r" = active ] || { echo "ok=0" >> $GITHUB_OUTPUT; exit 0; }
+          if [ "${{ github.event_name }}" = schedule ]; then
+            live=$(curl -s "https://dawahlibrary.org/deploy.json?t=$(date +%s)" | jq -r '.sha // empty' 2>/dev/null || true)
+            head=$(curl -s "https://api.github.com/repos/${{ github.repository }}/commits/main" -H "Authorization: Bearer ${{ github.token }}" | jq -r '.sha // empty')
+            if [ -n "$live" ] && [ "$live" = "$head" ]; then echo "::notice::الموقع الحي على آخر إيداع ($head): لا حاجة للنشر"; echo "ok=0" >> $GITHUB_OUTPUT; exit 0; fi
+            echo "::notice::نشر استدراكي: الحي ${live:-غير معروف} ← main $head"
+          fi
+          echo "ok=1" >> $GITHUB_OUTPUT
+      - if: steps.tok.outputs.ok == '1'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.preview || 'main' }}  # معاينة فرع: السحب من فرع المعاينة نفسه لا من main
+      - name: حجب OCR الخفيف قبل بناء أي معاينة أو إصدار
+        id: ocr_guard
+        if: steps.tok.outputs.ok == '1'
+        env:
+          OCR_LITE_APPROVAL_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json > /tmp/live-deploy.json
+          BASE=$(jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))' /tmp/live-deploy.json)
+          jq -e '.held // {} | if type=="object" then . else error("held") end' /tmp/live-deploy.json > /tmp/ocr-held-prev.json
+          git cat-file -e "$BASE^{commit}" 2>/tmp/ocr-base-check.err || git fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$BASE"
+          git cat-file -e "$BASE^{commit}"
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            # Only consider net reader-data changes versus live; logs, proposals and drafts alone don't redeploy.
+            count=$(git diff --name-only -z "$BASE" HEAD -- data/books/ vols/ data/catalog.json data/idx/ data/fihris/ data/mawsua/_feed.json data/tala-home.json data/tala-stories.json data/bidaya/merge.json | tr -cd '\000' | wc -c)
+            if [ "$count" -eq 0 ]; then
+              echo 'No production build: no eligible reader-data changes versus live.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            printf 'Eligible source paths versus live (not a publication count): %s\n' "$count" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # السجلات والأدوات وحدها لا تستدعي نشرًا (نفس ما يستثنيه push أعلاه)
+            count=$(git diff --name-only -z "$BASE" HEAD -- . ':!data/audio' ':!data/tashkeel' ':!data/draft' ':!data/usage' ':!data/switches.json' ':!data/admin-log.json' ':!data/cf-usage.json' ':!data/keys-status.json' ':!data/progress.json' ':!tools' ':!*.md' ':!.github' ':!worker' | tr -cd '\000' | wc -c)
+            if [ "$count" -eq 0 ]; then echo 'لا جديد يراه الزائر: لا نشر.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          fi
+          # حجب الصفحة وحدها لا النشر كله (١٩ ديسمبر، بعد تعطل النشر ٨ ساعات): الصفحة غير المعتمدة تُعاد في نسخة النشر إلى نصها المنشور
+          # (أو تُفرَّغ إن لم تُنشر قط)، وتُسجَّل في deploy.json (held) فتبقى محجوبة في النشرات التالية حتى تُعتمد بإيصال أو تُراجَع
+          python3 tools/ocr-lite-publish-gate.py "$BASE" "$(git rev-parse HEAD)" --hold /tmp/ocr-held.json --held-prev /tmp/ocr-held-prev.json
+          printf 'base=%s\npublish=1\n' "$BASE" >> "$GITHUB_OUTPUT"
+      - name: حجب طبقات التحرير غير المعتمدة قبل النشر
+        if: steps.ocr_guard.outputs.publish == '1'
+        run: |
+          python3 - <<'PY'
+          import json, os, glob
+          A = set(json.load(open('data/tf-approved.json', encoding='utf-8')))
+          p = 'data/tfedit/_list.json'
+          if os.path.exists(p):
+              lst = json.load(open(p, encoding='utf-8'))
+              keep = {k: v for k, v in lst.items() if k in A}
+              dropped = sorted(k for k in lst if k not in A)
+              for k in dropped:
+                  f = 'data/tfedit/%s.json' % k
+                  if os.path.exists(f):
+                      os.remove(f)
+              json.dump(keep, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+              print('tfedit gate: kept', len(keep), 'of', len(lst), 'dropped', dropped)
+              if dropped:
+                  print('::warning::طبقات تحرير غير معتمدة اخرجت من هذا النشر: %s' % ','.join(dropped))
+          for f in glob.glob('data/tfedit/*.json'):
+              k = os.path.basename(f)[:-5]
+              if k != '_list' and k not in A:
+                  os.remove(f)
+                  print('removed unapproved file', k)
+          PY
+      - if: steps.ocr_guard.outputs.publish == '1'
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: steps.ocr_guard.outputs.publish == '1'
+        run: npm install --no-audit --no-fund && npm install --no-save wrangler@4 && python3 tools/cf-config.py && (python3 -m pip install -q --break-system-packages numpy 2>/dev/null || python3 -m pip install -q numpy || true) && python3 tools/build-sx.py && python3 tools/ref-pages.py && python3 tools/text-ver.py  # بصمات النصوص والفهرس: يصل كل تصحيح إلى الزائر فورًا ولا يُعاد جلب ما لم يتغيّر
+      - name: إنشاء المشروع (أول مرة)
+        if: steps.ocr_guard.outputs.publish == '1'
+        run: |
+          code=$(curl -s -o /tmp/p -w "%{http_code}" "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          if [ "$code" != 200 ]; then npx wrangler pages project create "$P" --production-branch main 2>&1 | tail -3 | sed 's/^/::notice::/'; fi
+      - name: المفاتيح السرية
+        if: steps.ocr_guard.outputs.publish == '1' && inputs.setup
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          GITHUB_WRITE_TOKEN: ${{ secrets.GH_WRITE_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            SUPABASE_SECRET_KEY=$(curl -s "https://api.supabase.com/v1/projects/nqxkkdexpodjjwfdkxoq/api-keys?reveal=true" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" | jq -r 'if type=="array" then (([.[]|select(.type=="secret")][0].api_key) // ([.[]|select(.name=="service_role")][0].api_key) // empty) else empty end' 2>/dev/null || true)
+            [ -z "$SUPABASE_SECRET_KEY" ] && echo "::warning::تعذر جلب مفتاح Supabase السري عبر SUPABASE_ACCESS_TOKEN"
+            if [ -n "$SUPABASE_SECRET_KEY" ]; then echo "::add-mask::$SUPABASE_SECRET_KEY"; fi; export SUPABASE_SECRET_KEY
+          fi
+          for n in GEMINI_API_KEY MISTRAL_API_KEY GROQ_API_KEY ANTHROPIC_API_KEY R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY GITHUB_WRITE_TOKEN RESEND_API_KEY SUPABASE_SECRET_KEY; do
+            v="${!n}"
+            if [ -z "$v" ]; then echo "::warning::$n غير متوفر في أسرار GitHub — لم يُنقل"; continue; fi
+            printf %s "$v" | npx wrangler pages secret put "$n" --project-name "$P" >/dev/null 2>&1 && echo "::notice::$n ✓" || echo "::warning::$n فشل"
+          done
+      - name: النشر
+        if: steps.ocr_guard.outputs.publish == '1'
+        id: dep
+        run: |
+          mkdir -p /tmp/big; find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -size +24M -print | while read f; do echo "::notice::خارج النشر (أكبر من ٢٥ م.ب، يُقرأ من المستودع): $f"; mv "$f" /tmp/big/; done
+          # التفاسير المطولة (١٨١٢ ملفًا لكل صفحة) تُقرأ من المستودع لا من النشر: حد ٢٠ ألف ملف في Cloudflare Pages
+          [ -d vols/tafsir ] && mv vols/tafsir /tmp/big/vols-tafsir && echo "::notice::vols/tafsir خارج النشر (يُقرأ من المستودع)"
+          # حد ٢٠ ألف ملف: ملفات التشغيل (سجلات الاستعمال والأدوات والوثائق) لا يقرؤها الموقع من النشر (manage.js يقرؤها من المستودع)، فتُخرج مؤقتًا ثم تُعاد
+          # .claude (مهارات الوكلاء، نحو ٢٢٠٠ ملف) لا يحتاجها الموقع: تُخرج كذلك
+          # data/tashkeel (أكثر من ١٤ ألف ملف بعد استيراد التراث المشكول، ١٨ ديسمبر) يقرؤه الموقع من raw.githubusercontent (TK.raw في app.js) لا من النشر
+          # حماية: وثائق التشغيل الداخلية وإعدادات المنصة لا تُخدَّم للعموم (كانت HANDOFF.md وDECISIONS.md وAGENTS.md وvercel.json تُقرأ من الموقع)
+          mkdir -p /tmp/aside-f; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "$f" ] && mv "$f" "/tmp/aside-f/$f"; done
+          # حجب المسودات غير المعتمدة عن النشر (قرار المدير بعد انكشاف ١٣ ديسمبر): لا يُنشر درس «بداية» إلا باعتماده st=ok في data/bidaya/index.json؛
+          # الفشل هنا يوقف النشر كله حتى لا تنكشف المسودات، والقائمة تُكتب في /tmp/excluded.txt لفحص الحجب بعد النشر. يُستدعى قبل إزاحة tools/ جانبًا
+          python3 tools/deploy-exclude.py || exit 1
+          # prep-queue وscan-inbox أدوات تجهيز داخلية (إعدادات ومصورات خام) لا يقرؤها الزائر: تُخرج لتبقى حزمة النشر تحت حد ٢٠ ألف ملف
+          mkdir -p /tmp/aside; for d in data/usage data/qa data/tashkeel tools docs supabase prep-inbox .claude prep-queue scan-inbox; do [ -d "$d" ] && { mkdir -p "/tmp/aside/$(dirname $d)"; mv "$d" "/tmp/aside/$d"; }; done
+          restore() { [ -d /tmp/excluded-aside ] && cp -r /tmp/excluded-aside/. .; for f in HANDOFF.md DECISIONS.md AGENTS.md CLAUDE.md GEMINI.md README.md ROADMAP.md vercel.json; do [ -f "/tmp/aside-f/$f" ] && mv "/tmp/aside-f/$f" "$f"; done; for d in data/usage data/qa data/tashkeel tools docs supabase prep-inbox .claude prep-queue scan-inbox; do [ -d "/tmp/aside/$d" ] && { mkdir -p "$(dirname $d)"; mv "/tmp/aside/$d" "$d"; }; done; }
+          jq -cn --arg sha "$(git rev-parse HEAD)" --arg at "$(date -u +%FT%TZ)" --slurpfile h /tmp/ocr-held.json '{sha:$sha,at:$at,held:$h[0]}' > deploy.json   # إصدار النشر للنشر الاستدراكي (لا يُودع في المستودع)
+          nf=$(find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./functions -prune -o -type f -print | wc -l); echo "::notice::ملفات النشر: $nf"
+          [ "$nf" -gt 18500 ] && echo "::warning::ملفات النشر $nf تقترب من حد Cloudflare Pages (٢٠ ألفًا): أكبر المجلدات: $(find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -print | awk -F/ '{print $2"/"$3}' | sort | uniq -c | sort -rn | head -5 | tr '\n' ' ')"
+          live_now=$(curl -fsS --max-time 15 https://dawahlibrary.org/deploy.json | jq -er '.sha | select(type=="string" and test("^[a-f0-9]{40}$"))') || exit 1
+          [ "$live_now" = "${{ steps.ocr_guard.outputs.base }}" ] || { echo "::error::تغيّر أساس الإنتاج بعد التحقق؛ أُوقف الرفع"; exit 1; }
+          ls -d functions functions/api >/dev/null 2>&1 && echo "::notice::functions: $(find functions -type f | wc -l) ملفًا قبل الرفع" || echo "::error::مجلد functions غير موجود قبل الرفع"
+          pwd; ls functions/api | head -5
+          npx wrangler pages deploy . --project-name "$P" --branch "${{ inputs.preview || 'main' }}" --commit-dirty=true > /tmp/d.log 2>&1 || { tail -20 /tmp/d.log | sed 's/^/::error::/'; restore || true; exit 1; }
+          tail -3 /tmp/d.log | sed 's/^/::notice::wrangler: /'
+          grep -inE 'function|compil|no functions|bundle' /tmp/d.log | head -12 | sed 's/^/::notice::wrangler-detail: /' || true
+          restore || echo "::warning::تعذرت إعادة بعض الملفات المزاحة بعد النشر (لا يؤثر في المنشور)"
+          sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
+          echo "::notice::https://$sub"; echo "sub=$sub" >> $GITHUB_OUTPUT
+      - name: فحص الموقع المنشور
+        if: steps.ocr_guard.outputs.publish == '1'
+        env:
+          PREVIEW_BRANCH: ${{ inputs.preview }}
+        run: |
+          B="https://${{ steps.dep.outputs.sub }}"; fail=0; sleep 15
+          chk(){ c=$(curl -s -o /tmp/b -w "%{http_code}" "$B$1"); echo "::notice::$1 → $c $(grep -o '<title>[^<]*' /tmp/b | head -1)"; [ "$c" = "$2" ] || fail=1; }
+          while read xp; do [ -n "$xp" ] || continue; u=$(jq -rn --arg p "$xp" '$p|split("/")|map(@uri)|join("/")'); c=$(curl -s -o /dev/null -w "%{http_code}" "$B/$u?t=$(date +%s)" || true); [ "$c" = 404 ] || { echo "::error::$B/$xp عاد $c وكان يجب حجبه"; fail=1; }; done < /tmp/excluded.txt
+          chk / 200; chk /quizzes 200; chk /summary 200; chk /talaea 200; chk /releases 200; chk /learn.js 200; chk /tala.js 200; chk /data/sx/_docs.json 200; chk /book/umdafiqh/3 200; chk /book/sv2562 200; chk /author/w53 200; chk /app.js 200; chk /data/catalog.json 200; chk /sitemap.xml 200
+          c=$(curl -s -o /dev/null -w "%{http_code}" "$B/api/pages?check=1"); [ "$c" = 200 ] || { echo "::error::دوال /api لا تعمل على المنشور ($c) — النشر لا يُعتمد"; fail=1; }
+          L=https://dawahlibrary.org
+          while read xp; do [ -n "$xp" ] || continue; u=$(jq -rn --arg p "$xp" '$p|split("/")|map(@uri)|join("/")'); c=$(curl -s -o /dev/null -w "%{http_code}" "$L/$u?t=$(date +%s)" || true); [ "$c" = 404 ] || { echo "::error::حي: $L/$xp عاد $c وكان يجب حجبه"; fail=1; }; done < /tmp/excluded.txt
+          VR=""; v(){ curl -sL "$L/$1" | grep -q "$2" && VR="$VR ✓$3" || VR="$VR ✗$3"; }
+          v "" 'aria-label="مكتبة الدعوة السلفية الرقمية — الرئيسية"' "الرأس بلا اسم"
+          v app.js 'class="callig"' "العنوان المشكول"
+          v app.js 'يوسف: ١٠٨' "مرجع الآية"
+          v app.js 'أقسام جديدة' "بطاقات الأقسام الجديدة"
+          v "" 'learn.js' "سكربت الاختبارات والاختصار"
+          v "" 'tala.js' "سكربت الطلائع"
+          v "" 'askx.js' "سكربت المساعد الجديد"
+          v data/quizzes/index.json 'majmufatawa' "فهرس الاختبارات"
+          v sw.js "$(grep -o 'sdsl-v[0-9]*' sw.js | head -1)" "إصدار عامل الخدمة الحالي"
+          echo "::warning::LIVE:$VR"
+          for d in dawahlibrary.org www.dawahlibrary.org; do echo "::notice::live $d → $(curl -s -o /dev/null -w '%{http_code}' https://$d/ 2>&1 || echo "fail $?")"; done
+          if [ -z "$PREVIEW_BRANCH" ]; then
+            expected=$(git rev-parse HEAD)
+            confirmed=0
+            for delay in 0 5 10 15 20; do
+              sleep "$delay"
+              if curl -fsS --max-time 8 "$L/deploy.json?t=$(date +%s)" > /tmp/public-deploy.json \
+                && jq -e --arg sha "$expected" --slurpfile held /tmp/ocr-held.json '.sha == $sha and (.held // {}) == $held[0]' /tmp/public-deploy.json >/dev/null; then
+                confirmed=1
+                break
+              fi
+            done
+            if [ "$confirmed" -eq 1 ] && [ "$fail" -eq 0 ]; then
+              printf 'Production manifest confirmed: %s; OCR-held page entries: %s. Reader pages require separate verification.\n' "$expected" "$(jq 'length' /tmp/ocr-held.json)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo 'Production verification did not pass; do not report this release as verified.' >> "$GITHUB_STEP_SUMMARY"
+              fail=1
+            fi
+          fi
+          [ $fail = 0 ]
+      - name: إفراغ الصفحات المحفوظة على حافة الشبكة (ليظهر المنشور الأخير فورًا)
+        if: always() && steps.dep.outcome == 'success' && inputs.preview == ''
+        continue-on-error: true
+        env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ env.CLOUDFLARE_ACCOUNT_ID }}" }
+        run: for i in 1 2 3; do python3 tools/cf-edge.py purge && exit 0; sleep 10; done; echo "::warning::لم يُفرغ المحفوظ؛ يتجدد وحده خلال ساعة"
+      - name: ربط النطاق
+        if: steps.ocr_guard.outputs.publish == '1' && inputs.domain
+        run: |
+          H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"; sub="${{ steps.dep.outputs.sub }}"
+          for d in dawahlibrary.org www.dawahlibrary.org; do
+            curl -s -X POST "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P/domains" -H "$H" -H "content-type: application/json" -d "{\"name\":\"$d\"}" | jq -r '"::notice::domain '"$d"': " + (if .success then "added" else (.errors[0].message // "?") end)'
+          done
+          z=$(curl -s "$CF/zones?name=dawahlibrary.org" -H "$H" | jq -r '.result[0].id // empty')
+          curl -s "$CF/zones?name=dawahlibrary.org" -H "$H" | jq -r '"::notice::zone status: \(.result[0].status // "none") ns=\(.result[0].name_servers // [] | join(","))"' || true
+          curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P/domains" -H "$H" | jq -r '.result[]|"::notice::pages domain \(.name): \(.status) verify=\(.verification_data.status // "") cert=\(.certificate_authority // "") err=\(.verification_data.error_message // .validation_data.error_message // "")"' || true
+          dig +short dawahlibrary.org A | head -3 | sed 's/^/::notice::dig apex /' || true
+          for d in dawahlibrary.org www.dawahlibrary.org; do echo "::notice::live $d → $(curl -s -o /dev/null -w '%{http_code} %{remote_ip}' https://$d/ 2>&1 || echo "fail $?") $(curl -sI https://$d/ | grep -i '^server:' | tr -d '\r')"; done
+          if [ -z "$z" ]; then echo "::warning::النطاق ليس مُدارًا في Cloudflare: أضف عند مسجّل النطاق سجل CNAME للاسمين @ وwww إلى $sub"; exit 0; fi
+          # سجلات البريد (Resend) المنقولة من Vercel DNS، تُضاف إن لم تكن موجودة
+          jq -c '.[]' tools/dns-records.json | while read -r rec; do
+            nm=$(echo "$rec" | jq -r .name); ty=$(echo "$rec" | jq -r .type)
+            has=$(curl -s "$CF/zones/$z/dns_records?name=$nm&type=$ty" -H "$H" | jq '.result|length')
+            [ "$has" = 0 ] && curl -s -X POST "$CF/zones/$z/dns_records" -H "$H" -H "content-type: application/json" -d "$rec" | jq -r '"::notice::dns '"$nm"' '"$ty"': \(.success)"' || true
+          done
+          for d in dawahlibrary.org www.dawahlibrary.org; do
+            ids=$(curl -s "$CF/zones/$z/dns_records?name=$d" -H "$H" | jq -r '.result[]|select(.type=="A" or .type=="AAAA" or .type=="CNAME")|.id')
+            body="{\"type\":\"CNAME\",\"name\":\"$d\",\"content\":\"$sub\",\"proxied\":true,\"comment\":\"Cloudflare Pages (كان Vercel)\"}"
+            # بإذن صاحب المكتبة (٣٠ أكتوبر ٢٠٢٦): حذف سجلات A/AAAA/CNAME القديمة (كانت تشير إلى Vercel) ثم إنشاء CNAME إلى Pages
+            cur=$(curl -s "$CF/zones/$z/dns_records?name=$d&type=CNAME" -H "$H" | jq -r '.result[0].content // empty')
+            if [ "$cur" = "$sub" ]; then echo "::notice::dns $d already → $sub"; continue; fi
+            for x in $ids; do curl -s -X DELETE "$CF/zones/$z/dns_records/$x" -H "$H" | jq -r '"::notice::dns '"$d"' old record removed: \(.success)"' || true; done
+            curl -s -X POST "$CF/zones/$z/dns_records" -H "$H" -H "content-type: application/json" -d "$body" | jq -r '"::notice::dns '"$d"' → pages: \(.success) \(.errors[0].message // "")"' || true
+          done
+          for x in $(curl -s "$CF/zones/$z/dns_records?name=*.dawahlibrary.org" -H "$H" | jq -r '.result[]|select(.type=="A" or .type=="AAAA" or .type=="CNAME")|.id'); do
+            curl -s -X DELETE "$CF/zones/$z/dns_records/$x" -H "$H" | jq -r '"::notice::dns *.dawahlibrary.org removed: \(.success)"' || true
+          done
+      - name: "إشعار محركات البحث بالتحديث (IndexNow — Bing وYandex وغيرهما)"
+        if: steps.ocr_guard.outputs.publish == '1' && inputs.preview == ''
+        continue-on-error: true
+        run: |
+          K=d06f43ca0750d05af67a7238db81496c
+          U=$(python3 -c 'import json;b="https://dawahlibrary.org/";print(json.dumps([b+p for p in ["","library?c=dawah","library?c=turath","articles","fatawa","ithra","alam","talaea","tashjir","radio","audio","authors","about"]]))')
+          curl -s -o /dev/null -w "::notice::IndexNow → %{http_code}\n" -H "content-type: application/json" -d "{\"host\":\"dawahlibrary.org\",\"key\":\"$K\",\"keyLocation\":\"https://dawahlibrary.org/$K.txt\",\"urlList\":$U}" https://api.indexnow.org/indexnow
+
