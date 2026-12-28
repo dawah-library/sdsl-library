@@ -13,14 +13,18 @@ const REDIR = [[/^\/author\/w73\/?$/, "/author/w53", 301], [/^\/book\/umda(?:\/.
 
 // عدّاد استدعاءات الدالة (الحد المجاني ١٠٠ ألف يوميًا بتوقيت UTC): يتجمّع في الذاكرة ويُرسل دفعات إلى جدول notify_state (k=fn:اليوم:عشوائي)؛
 // القراءة المجمّعة من /__fnstat. هو حدّ أدنى (قد تضيع دفعة عند انتهاء العملية)، ويُقارَن بلوحة Cloudflare عند توفرها.
-let CN = 0, CI = 0, CT = Date.now();
+// ومعه تصنيف بلا بيانات شخصية لمعرفة مصدر الاستهلاك: أول جزء من المسار (by)، وعدد طلبات محركات البحث والزواحف المعلنة (bot)
+let CN = 0, CI = 0, CT = Date.now(), CB = {}, CBOT = 0;
+const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|bytespider|gptbot|claudebot|ccbot|ahrefs|semrush|mj12|petal|yandex|baidu/i;
 function count(ctx, p) {
   CN++; if (/^\/book\/[^/]+\/(?!1$)\d+/.test(p)) CI++;
+  const seg = (/^\/([a-z0-9_-]{1,20})(?=\/|$)/i.exec(p) || [, /\.[a-z0-9]{2,5}$/i.test(p) ? "(file)" : "(root)"])[1].toLowerCase();
+  CB[seg] = (CB[seg] || 0) + 1; if (BOTS.test(ctx.request.headers.get("user-agent") || "")) CBOT++;
   const e = ctx.env || {}, key = e.SUPABASE_SECRET_KEY, url = e.SUPABASE_URL;
   if (!key || !url || (CN < 10 && Date.now() - CT < 60000)) return;
-  const n = CN, i = CI; CN = 0; CI = 0; CT = Date.now();
+  const n = CN, i = CI, by = CB, bot = CBOT; CN = 0; CI = 0; CB = {}; CBOT = 0; CT = Date.now();
   const k = "fn:" + new Date().toISOString().slice(0, 10) + ":" + Math.random().toString(36).slice(2, 10);
-  ctx.waitUntil(fetch(url + "/rest/v1/notify_state", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ k, v: { n, i } }) }).catch(() => { }));
+  ctx.waitUntil(fetch(url + "/rest/v1/notify_state", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ k, v: { n, i, by, bot } }) }).catch(() => { }));
 }
 async function fnstat(ctx) {
   const e = ctx.env || {}, key = e.SUPABASE_SECRET_KEY, url = e.SUPABASE_URL;
