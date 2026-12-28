@@ -1,7 +1,7 @@
 {
 "note": "موسوعة آثار السلف — tools/athar.py ثم tools/athar-ai.py",
 "count": 893,
-"checked": 4501,
+"checked": 4508,
 "candidates": 5111,
 "topics": [
 {
@@ -679,5 +679,5 @@
 "t": "شعب الإيمان"
 }
 ],
-"drafts": 1656
+"drafts": 1686
 }
