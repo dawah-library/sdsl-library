@@ -1,0 +1,59 @@
+name: ضبط عدد صفحات كتاب prep من المصورة
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fixn.yml
+permissions: { contents: write, id-token: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
+      - name: اقرأ عدد الصفحات وحدّث السجل
+        env:
+          BID: khatlan-maamalat-1005335
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.request
+          E = os.environ
+          UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot'}
+          u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=sdsl-library'
+          r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+          tok = json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
+          site = E['SITE_URL'].rstrip('/')
+          r = urllib.request.Request(site + '/api/r2put?prep=' + E['BID'], headers={'authorization': 'Bearer ' + tok, **UA})
+          url = json.loads(urllib.request.urlopen(r, timeout=60).read())['url']
+          subprocess.run(['curl', '-fsSL', '--max-time', '600', '-A', UA['User-Agent'], '-o', '/tmp/book.pdf', url], check=True)
+          size = os.path.getsize('/tmp/book.pdf')
+          out = subprocess.run(['pdfinfo', '/tmp/book.pdf'], capture_output=True, text=True).stdout
+          pages = None
+          for line in out.splitlines():
+              if line.startswith('Pages:'):
+                  pages = int(line.split()[1])
+          print('R2 pdf bytes', size, 'pages', pages)
+          if not pages or pages < 1:
+              raise SystemExit('could not read page count')
+          p = 'prep-queue/%s.json' % E['BID']
+          d = json.load(open(p, encoding='utf-8'))
+          d['n'] = pages
+          d['bytes'] = size
+          d['ocr_state'] = 'pending'
+          json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          open(p, 'a', encoding='utf-8').write('\n')
+          print('updated', p, 'n=', pages)
+          PY
+      - name: ادفع
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add prep-queue
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm "prep: ضبط عدد صفحات khatlan-maamalat-1005335 من مصورتها"
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1; git push -q origin HEAD:main && break; sleep 4; done
+          fi
