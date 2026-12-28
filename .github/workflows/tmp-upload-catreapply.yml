@@ -1,0 +1,38 @@
+name: رفع نسخة catalog-reapply المقيّدة بالملكية
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-upload-catreapply.yml
+permissions: { contents: write }
+jobs:
+  up:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: اكتب وتحقّق وادفع
+        run: |
+          set -euo pipefail
+          python3 - <<'PUT'
+          import base64, gzip, hashlib, pathlib
+          raw = gzip.decompress(base64.b64decode('H4sIALIPMmsC/6VWy27bRhTd8ysmyYJkItF2uymUqkCApsiq6CI7RRBocixPQ5Esh7RlBAHydFwnaNFPaAPUD8RJ3TSL9EvIbb+k584MRVJWEKTVgiJn7uPccx8zVy6tFTJb2xTxGo93WLqXbyfx59bly5fLl+X78g0r31RPy1cMjzflUfm6esLKo+pJ9bB6Vp6Xb9VHeVodsuqweor1x1g/Ynj8gT+9Wf5V/o1dKL6HwI9soZtkYgq/M1/EWvRMmT70LEu9aHuH5QmDh5/Lt3juwxyBqfbZQuQhcJ02QJSzX8pzDeRxdQChQ6V6xJzQz/21zSS5K9e+FOFX3vcyicsXbCeJWguuVb6sDpRThH1e/UTmWPkOoI+A8aR6zsrj6kG/L0LpGRwddjQhT8j/fosVFcUpDD4mXE8VTwRY02Li2S+PwfsLYkkZAK3lWXVg1awB076hFjun1SP4RYpgnNJFPFfPVeBYOK6esTb/v5WvEYij9s6rR4paGHlXHajQQKKOG6GeYfMM8MH6cXnielQRlpilSZYz4qjHZLGZZknApcT7nrSs727cvsWGzFYcB3hEyVTxaVtWyLfYVOTOVd8dWAy/jOdFFreMeFkROyMbQnaPXfXHPRb4KWT4JCnytMiHt7OCu57MQ3xrg8G2H095OEEaHGMWe4BAnmy5nezClN3vx/6M95M42tOfW0k28/Mhfdy6eeNr2/VCHiQhd+wi3+p/QesZTyM/4LarjMI+jEqeO/obBlgkYs5Qt3DoyTQSOS0sYNBPSQzVH1BnIjXayuJWve5nudwV+bZjt0rTdpkfh1qEx6ER0Fy2PBhsnh+GDsmOIh4v2Rn01ZpRHTcIeLQKg+qDT/Aucz4zMWrnxsCS25WISdft7mwhPTs20UqbXVfLql6maHdIo8c23NH6R6NLkdb+DwUv+P9juGNnJcOmuqGqKzXZjaXD4zzbQ7H2WJ4UwTYPjSNArbcodLPZgDDGqP4X5ZevlGxZagees2sgFlAhcgU9Xr4q/0S7/0q9/woj5wCT42RABd7fWd9g/zz4vUPAsn/z/Y0fSa7Dm/FsyieRkLlTpD30RCaXgyzSmZ+iVO7NR7YI7fGAzVUgcwqkSAm6kCIG6jjgzrzHQhHkOkkkT1Lz+8rSTPfVSkPk+RNM6WkxGi9oNWhajGJ/7k3R+qTqfsg2BxXs2yTm7VQIMqbQkmtVAqKhRS3S7kiM2aWhJkh5EksFSCPGT1OUqWPk24Uu+Qel5+4iymsIU/MECPMamCfQSBhaGm2c5Dp8ytQqyON2+hdTmI7veu752VSNyj20TDbdGW0MtI6x0JmiqtvpCFUZIc0mkEb+nqyHp0Iva9kRPTwRh3zuGDMuynxj7Jmx0NPZWqjfr51SmBc6p3HYOVR0wP7upEiXj5XW5WVgwzOdfm7bh1ZrXKSZiKEfJ+17z3US3RbxFAjALBKHU8q9XpO8bnoHzmm+eFHiA5a2rJ2h2xsXqvxbok6COnAIWQ+DAWccHA3NKedqfT4PeJqzm+pPJCBXMn4BdODHKiTuh2w3ye4SYHPCD0AGbxBvWC01FBA4BZMkJHF14KFTF9No8Nk6Dnk7SIqYjnyaovWehmYygYDWFw16l+/12I4fURmoeUMh12XsdiZhq0+h0FPiuuv8KHI+OiGaeQBtvdfSKXSrAo5rLHe7cJNDnde5CItZKqEzgvxYMzHBq1R3GkqNpHuOLwMhhmqsds9FowhrnUFrrKngauaWz9P/6J4Gkg7h4iFcpwUjZWNlXtop6WQEQs2QGXwgRBi5ftGH6SmzvqI+VS0is1Sieywosgwn4YVOyvk8X07KKgJAEk/9zM+TTA5plqBQB3XLAIvuwObmsGnf6dwblB+Ap2U9g5tGtGl8XOhGbzcDZQ4puu0W0jNBgIs6Rsq+aihDRufGsW5ZgDeZ0JV3MmFDQJhMaNBMJraGR7OZzzHJ9Nx2rX8B9VgYnAIOAAA='))
+          got = hashlib.sha256(raw).hexdigest()
+          if got != '872230f91c9eb932743c5633e1c1c51ec4cdc9d4bb7c10a36e75c34997ecc26c':
+              raise SystemExit('checksum mismatch')
+          pathlib.Path('tools/catalog-reapply.py').write_bytes(raw)
+          print('wrote tools/catalog-reapply.py', len(raw), got)
+          PUT
+          python3 -m py_compile tools/catalog-reapply.py && echo COMPILES
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add tools/catalog-reapply.py
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'catalog-reapply: أعد تركيب مداخلنا فقط، واترك تعديلات غيرنا على المنبع'
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep 4; done
+          fi
+          git fetch -q origin main
+          echo "VERIFY $(git show origin/main:tools/catalog-reapply.py | sha256sum | cut -d' ' -f1)"
+          test "$(git show origin/main:tools/catalog-reapply.py | sha256sum | cut -d' ' -f1)" = "872230f91c9eb932743c5633e1c1c51ec4cdc9d4bb7c10a36e75c34997ecc26c"
+          echo CATREAPPLY_OK
