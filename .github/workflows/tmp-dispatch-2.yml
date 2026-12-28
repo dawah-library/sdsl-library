@@ -1,0 +1,34 @@
+name: إطلاق استيرادَي تراث بالتتابع
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-dispatch-2.yml
+permissions: { actions: write, contents: read }
+jobs:
+  dispatch:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: أطلق شرح العمدة ثم جامع المسائل، وانتظر كلًّا منهما
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_one() {
+            local book="$1" id="$2" title="$3"
+            echo "== DISPATCH book=$book id=$id"
+            gh workflow run import-turathio.yml -R "$GITHUB_REPOSITORY" --ref main \
+              -f book="$book" -f id="$id" -f title="$title" -f author_id=ta2 \
+              -f author='شيخ الإسلام ابن تيمية' -f topic=t4
+            sleep 10
+            local new
+            new=$(gh run list -R "$GITHUB_REPOSITORY" --workflow import-turathio.yml --limit 1 --json databaseId -q '.[0].databaseId')
+            echo "   run $new"
+            gh run watch "$new" -R "$GITHUB_REPOSITORY" --exit-status || echo "   run $new ended non-zero"
+            gh run view "$new" -R "$GITHUB_REPOSITORY" --json conclusion,displayTitle -q '"   " + .conclusion + " :: " + .displayTitle'
+          }
+          run_one 151    tio151    'شرح العمدة'
+          run_one 145376 tio145376 'جامع المسائل'
+          echo '--- آخر التشغيلات ---'
+          gh run list -R "$GITHUB_REPOSITORY" --workflow import-turathio.yml --limit 5
