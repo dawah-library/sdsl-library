@@ -1,0 +1,40 @@
+name: "tmp tafrigh switch off"
+# مؤقت: يضيف tafrigh_fmt=false إلى data/switches.json فيوقف صف التفريغات الآلي (الوركفلو يعتبر غياب المفتاح تشغيلًا).
+# data/switches.json خارج مسار النشر فلا يطلق نشرًا.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tmp-tafrigh-off
+  cancel-in-progress: false
+jobs:
+  off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: set switch
+        run: |
+          python3 - <<'PY'
+          import json
+          p = 'data/switches.json'
+          d = json.load(open(p, encoding='utf-8'))
+          s = d.setdefault('s', {})
+          s['tafrigh_fmt'] = False
+          d['at'] = '2026-12-28T13:05:00.000Z'
+          d['by'] = 'agent: ايقاف صف التفريغات الآلي tafrigh_fmt=false بطلب المنسق 28 ديسمبر حتى تستقر بوابة الاعتماد'
+          with open(p, 'w', encoding='utf-8') as f:
+              json.dump(d, f, ensure_ascii=False, indent=1)
+              f.write("\n")
+          print('tafrigh_fmt =', json.load(open(p, encoding='utf-8'))['s']['tafrigh_fmt'])
+          PY
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/switches.json
+          git commit -qm "إيقاف صف التفريغات الآلي: tafrigh_fmt=false"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
