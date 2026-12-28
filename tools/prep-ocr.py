@@ -254,7 +254,13 @@ def ocr_book(bid):
     print("== إيصال", bid, "| صفحات مطلوبة", expect, "| موثّقة", len(verified), "| عينة النهاية", len(sample), "سليمة")
     if reocr:
         meta.pop("reocr", None)
-        json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # الحالة تُكتب دائمًا: كان السجل يبقى على ocr_failed القديم بعد نجاح كل الصفحات
+    json.dump(meta, open(os.path.join(QUEUE, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    try:
+        _u = api_post(["prep/%s/meta.json" % bid])["prep/%s/meta.json" % bid]
+        put(_u, json.dumps(meta, ensure_ascii=False).encode(), "application/json")
+    except Exception as e:
+        print("  تعذر كتابة meta في المخزن", e)
     print("== اكتمل OCR:", bid)
 
 
