@@ -22,6 +22,8 @@ import subprocess, os as _o, sys as _s; _s.path.insert(0,_o.path.dirname(_o.path
 import glob, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
+import sharh_cite as SC  # noqa: E402  ضبط العزو والنمط الموحد، بلا نموذج
+from sharh_near import Near, bugha_muslim  # noqa: E402  جمع روايات الحديث الواحد
 import tashjir as T  # noqa: E402  gemini بالمفاتيح المحجوزة لخدمات الكتب وبدائل النماذج
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); H = os.path.join(D, "hadith"); OUT = os.path.join(D, "sharh")
@@ -243,7 +245,7 @@ def main():
             r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hadith-links.py")], cwd=ROOT)
             if r.returncode == 0: st1["links_books"] = present; js(os.path.join(OUT, "_state.json"), st1, 1)
     DRY = os.environ.get("SHARH_DRY") == "1"  # تجربة: يُبنى العنقود ونصوصه ويُطبع حجمه بلا طلب ولا حفظ
-    if not T.KEYS and not DRY: print("لا مفاتيح Gemini"); return
+    if not T.KEYS and not DRY and "--collect" not in sys.argv: print("لا مفاتيح Gemini"); return
     cat = jl(os.path.join(D, "catalog.json"), {"books": []})
     BK = {b: load_book(b) for b in ORDER if os.path.exists(os.path.join(H, "k", b + ".json"))}
     print("الكتب:", {b: len(v["items"]) for b, v in BK.items()}, flush=True)
@@ -263,48 +265,53 @@ def main():
             if br:
                 for x in re.split(r"[،,\s]+", br.group(1).translate(AR2EN)):
                     if x and x in BK["bukhari"]["pos"]: edge(("bukhari", n), ("bukhari", x))
-    # روايات لم تربطها روابط التخريج: اتفاق المتون في المقاطع الرباعية بين الكتب التسعة (بعد حذف المقاطع الشائعة)
-    SI, SK = {}, {}
-    for b, V in BK.items():
-        for n, m in V["m"].items():
-            if "." in n: continue
-            hs = {hash(x) for x in shingles(words(body(m))[:45])}
-            SK[(b, n)] = hs
-            for h in hs: SI.setdefault(h, []).append((b, n))
-    common = {h for h, l in SI.items() if len(l) > 60}
-    # والمقياس الثاني: الكلمات المميِّزة (غير الشائعة) مشتركةً في الاتجاهين، لاختلاف ألفاظ الروايات («بالنيات/بالنية»، «لكل امرئ/لامرئ»)
-    WK, WI, DF = {}, {}, {}
-    stem = lambda w: re.sub(r"^(و|ف|ب|ل|ك)(?=ال)", "", w)
-    for key in SK:
-        ws = {stem(w) for w in words(body(BK[key[0]]["m"].get(key[1], "")))[:45] if len(w) > 2}
-        WK[key] = ws
-        for w in ws: DF[w] = DF.get(w, 0) + 1
-    for key, ws in WK.items():
-        WK[key] = {w for w in ws if DF[w] <= 400}
-        for w in WK[key]: WI.setdefault(w, []).append(key)
-    def variants(key):
-        hs = SK.get(key, set()) - common
-        if len(hs) < 3: return []
-        cnt = {}
-        for h in hs:
-            for k2 in SI.get(h, ()):
-                if k2 != key: cnt[k2] = cnt.get(k2, 0) + 1
-        need = max(3, int(len(hs) * 0.3))
-        out = {k2 for k2, c in cnt.items() if c >= need}
-        R = WK.get(key, set())
-        if len(R) >= 4:
-            wc = {}
-            for w in R:
-                for k2 in WI.get(w, ()):
-                    if k2 != key: wc[k2] = wc.get(k2, 0) + 1
-            out |= {k2 for k2, c in wc.items() if c >= max(4, 0.6 * len(R)) and c >= 0.5 * len(WK.get(k2, ())) }
-        return [k2 for k2 in out if akin(BK[key[0]]["m"].get(key[1]), BK[k2[0]]["m"].get(k2[1]))]
+    # روايات لم تربطها روابط التخريج: بمقياس الندرة في المتون بلا أسانيدها (tools/sharh_near.py)
+    NRS = Near({(b, n): words(body(m)) for b, V in BK.items() for n, m in V["m"].items() if "." not in n and n in V["pos"]})
+    # عزو محقق البخاري إلى مسلم برقمه مقدَّم على المطابقة، ويُشترط له أدنى اتفاق في اللفظ احترازًا من اختلاف الترقيم
+    TRUST = {}
+    for n, k in bugha_muslim(jl(os.path.join(D, "books", "bukhari.json"), {}).get("pages") or []).items():
+        x, y = ("bukhari", n), ("muslim", k); sc = NRS.pair(x, y)
+        if sc >= .12: TRUST.setdefault(x, {})[y] = TRUST.setdefault(y, {})[x] = (1.0, 1.0, 99)
+    def variants(key): return {**NRS.of(key), **TRUST.get(key, {})}
     MAP = {b: jl(os.path.join(OUT, "map", b + ".json"), {}) for b in ORDER}
     st = jl(os.path.join(OUT, "_state.json"), {"done": 0, "books": {}})
     # المحجوب لعيب في شرحه (hold) يُعاد شرحه أولًا، ويبقى محجوبًا عن الزائر حتى يصح
     held = {cid for f in glob.glob(os.path.join(OUT, "c", "*.json")) for cid, r in jl(f, {}).items() if r.get("hold")}
     for b in MAP: MAP[b] = {n: v for n, v in MAP[b].items() if v[0] not in held}
     covered = lambda b, n: n in MAP.get(b, {})
+    def collect():
+        """يعيد جمع روايات كل حديث مشروح بالمطابقة الحالية (بلا نموذج): ما فات من الكتب التسعة يُضم إليه فيُعاد تعزيزه بلفظه، والمشروح مرتين في موضعين يُحال أحدهما إلى الآخر (sib) (ق-٥٨)."""
+        F = {fp: jl(fp, {}) for fp in sorted(glob.glob(os.path.join(OUT, "c", "*.json")))}; best, sibs, add = {}, {}, 0
+        for C in F.values():
+            for cid, rec in C.items():
+                seed = tuple(cid.split(":"))
+                if rec.get("hold"): continue
+                for x, (lo, hi, _) in variants(seed).items():
+                    if covered(*x): sibs.setdefault(cid, set()).add(MAP[x[0]][x[1]][0])
+                    elif lo + hi > best.get(x, (0,))[0]: best[x] = (lo + hi, cid)  # الرواية لأقرب حديث إليها لا لأول حديث
+        mine = {}
+        for x, (_, cid) in best.items(): mine.setdefault(cid, []).append(x)
+        for fp, C in F.items():
+            ch = 0; fn = os.path.basename(fp)[:-5]
+            for cid, rec in C.items():
+                me = BK.get(cid.split(":")[0], {}).get("m", {}).get(cid.split(":")[1])
+                if not me or rec.get("hold"): continue
+                sib = sorted(sibs.get(cid, set()) - {cid}, key=lambda c: int(re.sub(r"\D", "", c.split(":")[1]) or 0))
+                if sib != rec.get("sib", []): rec["sib"] = sib; ch = 1
+                new = sorted(mine.get(cid, []), key=lambda x: (ORDER.index(x[0]), int(x[1])))[:40]
+                if not new: continue
+                have = {" ".join(words(clean_matn(BK[x[0]]["m"].get(x[1], "")))[:30]) for x in map(tuple, rec.get("riw") or []) if x[0] in BK}
+                for x in new:
+                    rec["mem"].append(list(x)); MAP.setdefault(x[0], {})[x[1]] = [cid, fn]; k = " ".join(words(clean_matn(BK[x[0]]["m"].get(x[1], "")))[:30])
+                    if k and k not in have and len(rec["riw"]) < 14: have.add(k); rec["riw"].append(list(x)); rec["rev"] = min(rec.get("rev", 0), UPG_REV - 1)
+                add += len(new); ch = 1
+                if os.environ.get("SHARH_SHOW"): print(cid, "|", " ".join(words(body(me))[:14]), *("\n    + %s:%s %s" % (x + (" ".join(words(body(BK[x[0]]["m"][x[1]]))[:14]),)) for x in new))
+            if ch: js(fp, C)
+        for b in MAP:
+            if MAP[b] or os.path.exists(os.path.join(OUT, "map", b + ".json")): js(os.path.join(OUT, "map", b + ".json"), {**{n: v for n, v in jl(os.path.join(OUT, "map", b + ".json"), {}).items() if v[0] in held}, **MAP[b]})
+        print("جمع الروايات: ضُمت %d رواية إلى المشروح" % add, flush=True); return add
+    if not DRY and not os.environ.get("SHARH_ONLY", "").strip() or "--collect" in sys.argv: collect()
+    if "--collect" in sys.argv: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sharh-toc.py")]); return
     # قائمة العمل بالترتيب: ما لم يُشرح من كل كتاب
     todo = []
     only = os.environ.get("SHARH_ONLY", "").strip()
@@ -337,6 +344,9 @@ def main():
                 for key, c in hit.items():
                     if c >= 3: THM.setdefault(key, []).append((c, vol, i + 1))
     rep, made = [], 0
+    # سقف الجديد في اليوم كله لا في الجولة: خمسة أحاديث بدقة (طلب المدير ٢٨ ديسمبر ٢٠٢٦)، وما بقي من الحصة لتوحيد السابق
+    today = sum(r.get("at") == time.strftime("%Y-%m-%d") for f in glob.glob(os.path.join(OUT, "c", "*.json")) for r in jl(f, {}).values())
+    CAP = MAX if DRY or only else min(MAX, max(0, int(os.environ.get("SHARH_DAY", "5")) - today))
     def fail(seed, why):
         c = "%s:%s" % seed; f = st.setdefault("fail", {}); f[c] = [(f.get(c) or [0])[0] + 1, time.strftime("%Y-%m-%d")]; rep.append("- %s %s" % (c, why)); js(os.path.join(OUT, "_state.json"), st, 1)
     def join(seed):
@@ -359,7 +369,7 @@ def main():
         if UP[0]: UP[0] = False; upgrade(int(os.environ.get("SHARH_UPG_MAX", "0")) or max(1, MAX // 3), cat, rep, BK)
     for b, n in todo:
         if made >= FIRST: review()
-        if made >= MAX or time.time() > T.DEADLINE[0]: break
+        if made >= CAP or time.time() > T.DEADLINE[0]: break
         # خدمة غير مستعجلة: تتنحى عند أول علامة على ضيق الحصة (نفاد حصة يومية لأي مفتاح أو نموذج)، فلا تزاحم تجهيز الكتب وسائر الخدمات
         # (تعديل ٢٠ نوفمبر بطلب المدير «تفعيل الشرح»: كان التنحي عند نفاد أول مفتاح فلا يُشرح إلا ١–٣ أحاديث يوميًّا) — يتنحى عند نفاد نصف المفاتيح
         if len(T.EXH) >= max(1, len(T.KEYS) // 2): rep.append("- ضاقت حصة المفاتيح اليوم (نفد نصفها)؛ تتنحى الخدمة ويُستكمل في الجولة التالية"); break
@@ -368,7 +378,7 @@ def main():
         if not only and join(seed): continue
         fl = (st.get("fail") or {}).get("%s:%s" % seed)
         if fl and fl[0] >= 3 and not only and time.time() - time.mktime(time.strptime(fl[1], "%Y-%m-%d")) < 10 * 86400: continue  # تعذر ثلاثًا: يُعاد كل عشرة أيام ولا يستهلك حصة كل جولة
-        mem = [seed] + sorted((x for x in set(NB.get(seed, ())) | set(variants(seed)) if not covered(*x) and x != seed), key=lambda x: (ORDER.index(x[0]), float(x[1]) if re.match(r"^[\d.]+$", x[1]) else 0))[:40]
+        near = variants(seed); mem = [seed] + sorted((x for x in set(NB.get(seed, ())) | set(near) if (x in near or akin(BK[b]["m"].get(n), BK[x[0]]["m"].get(x[1]))) and not covered(*x) and x != seed), key=lambda x: (ORDER.index(x[0]), float(x[1]) if re.match(r"^[\d.]+$", x[1]) else 0))[:40]
         # الروايات: متن كل رواية مع كتابها ورقمها (المختلف لفظه أولًا)
         seen, var = set(), []
         for x in mem:
@@ -411,6 +421,7 @@ def main():
         cid = "%s:%s" % seed
         if jm: out["jami"] = jm
         rec = {"id": cid, "mem": [[x[0], x[1]] for x in mem], "riw": [[x[0], x[1]] for x, _ in var[:14]], "s": out, "refs": refs, "at": time.strftime("%Y-%m-%d"), "rev": UPG_REV if jm or len(var) < 2 else UPG_REV - 1}  # بالقالب المستقر نفسه، فلا يُعاد إلا إذا تعذر مجموع رواياته أو جدّت له رواية
+        SC.fix(rec, pick_refs(mem, BK))  # ضبط عزو كل فائدة إلى صفحتها، وما بقي مشكوكًا تراجعه جولة التوحيد
         fn = "%s-%d" % (b, BK[b]["pos"].get(n, 0) // 100)
         fp = os.path.join(OUT, "c", fn + ".json"); C = jl(fp, {}); C[cid] = rec; js(fp, C)
         for x in mem:
@@ -484,12 +495,13 @@ UPG = """أنت تعزز شرحًا موجودًا لحديث نبوي بما ف
 ٣) gharib: مفردات غريبة لم تُشرح، بالعزو.
 ٤) orig: الفوائد القائمة المأخوذة من لفظ رواية غير الأولى: رقمها ورمز الرواية واللفظ بحروفه منها.
 ٥) drop: أرقام فوائد قائمة لا تتعلق بهذا الحديث أصلًا (دخلت من شرح حديث مجاور)، ولا تذكر إلا ما تقطع به.
-٦) {jami}
+٦) cites: كل فائدة قائمة عليها علامة «(راجع عزوها)»: رقمها i والمرجع r الذي ورد فيه معناها نفسه من النصوص المرسلة. فإن لم تجد معناها في شيء منها فاجعل r فارغًا "" ولا تتكلف لها مرجعًا.
+٧) {jami}
 {orgn}
 - القول الذي حكاه الشارح ثم ضعّفه لا يُذكر على أنه الشرح. وصفات الله تعالى تُثبت على ما يليق به بلا تأويل ولا تشبيه، والعمل من الإيمان حقيقةً، والتبرك بذات النبي ﷺ وآثاره خاص به.
 أخرج JSON وحده:
 {{"fawaid": {{"aqida": [], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": []}}, "ijmali_plus": "", "gharib": [{{"w": "", "m": ""}}],
- "orig": [{{"i": 1, "r": "muslim:1907", "l": "اللفظ"}}], "drop": [], "jami": [{{"k": "b|z|l", "r": "bukhari:1", "t": "القطعة بحروفها"}}]}}
+ "orig": [{{"i": 1, "r": "muslim:1907", "l": "اللفظ"}}], "drop": [], "cites": [{{"i": 2, "r": "المرجع كما أُرسل"}}], "jami": [{{"k": "b|z|l", "r": "bukhari:1", "t": "القطعة بحروفها"}}]}}
 """
 
 
@@ -502,12 +514,14 @@ def dup(t, seen):
 def upgrade(limit, cat, rep, BK):
     """يعزز العناقيد المشروحة بنسخة أقدم: يضيف فوائد جديدة (لا يستبدل الشرح) بعد حذف المكرر، ثم يرفع rev."""
     n = 0
-    for fp in sorted(glob.glob(os.path.join(OUT, "c", "*.json"))):
+    # الجولة الأولى لما كُتب بقالب أقدم، والثانية لما نقص عن النمط الموحد (SC.need: مجموع الروايات، الفوائد، عزو كل فائدة)، مرتين على الأكثر (ق-٥٨)
+    for late, fp in [(q, f) for q in (0, 1) for f in sorted(glob.glob(os.path.join(OUT, "c", "*.json")))]:
         if n >= limit or time.time() > T.DEADLINE[0]: break
         C = jl(fp, {}); changed = False
         for cid, rec in C.items():
             if n >= limit or time.time() > T.DEADLINE[0]: break
-            if not rec.get("refs") or rec.get("hold") or rec.get("ed") or rec.get("rev", 0) >= UPG_REV: continue  # ما عدّلته الإدارة بيدها لا تمسه الآلة
+            if not rec.get("refs") or rec.get("hold") or rec.get("ed"): continue  # ما عدّلته الإدارة بيدها لا تمسه الآلة
+            if (rec.get("rev", 0) >= UPG_REV) != bool(late) or late and (rec.get("uni", 0) >= 2 or rec.get("upg") == time.strftime("%Y-%m-%d") or not SC.need(rec)): continue
             if len(T.EXH) >= max(1, len(T.KEYS) // 2): rep.append("- ضاقت الحصة؛ يتوقف التعزيز"); js(fp, C) if changed else None; return n
             ex, refs, budget = [], [], 60000
             mem = [tuple(x) for x in rec.get("mem") or [] if x[0] in BK]; used = {r.split("-v")[0].split(":")[0] for r in rec["refs"]}
@@ -523,23 +537,36 @@ def upgrade(limit, cat, rep, BK):
             mt = {"%s:%s" % x: m for x, m in var[:14]}
             if not ex: rec["rev"] = UPG_REV; changed = True; continue
             s = rec.get("s") or {}; fw = s.get("fawaid") or {}
+            _, bad = SC.fix(rec, pick_refs(mem, BK)); s = rec["s"]; fw = s.get("fawaid") or {}; bad = {v for _, _, v in bad} if not rec.get("chk") else set()
             flat = [(k, v) for k, vs in fw.items() for v in vs]
-            cur = "الشرح الإجمالي: " + (s.get("ijmali") or "")[:2500] + "\n" + "\n".join("%d- [%s] %s" % (i + 1, k, v) for i, (k, v) in enumerate(flat))
+            cur = "الشرح الإجمالي: " + (s.get("ijmali") or "")[:2500] + "\n" + "\n".join("%d- [%s] %s%s" % (i + 1, k, v, " (راجع عزوها)" if v in bad else "") for i, (k, v) in enumerate(flat))
             out = T.gemini(UPG.format(riw=riw_txt(var, BK), jami=JAMI, orgn=ORGN, cur=cur, ex="\n\n".join(ex)))
             if out is None: rep.append("- تعذّر النموذج أثناء التعزيز"); js(fp, C) if changed else None; return n
             if not isinstance(out, dict) or not isinstance(out.get("fawaid"), dict): continue
             ok = set(rec["refs"]) | set(refs); add = 0
             cite = lambda v: tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, cid, mt)))
             num = lambda i: i - 1 if isinstance(i, int) and 0 < i <= len(flat) else None
-            out = {k: v for k, v in out.items() if k not in ("orig", "drop", "gharib", "jami") or isinstance(v, list)}  # رد بغير الشكل المطلوب لا يُعطل الجولة
+            out = {k: v for k, v in out.items() if k not in ("orig", "drop", "gharib", "jami", "cites") or isinstance(v, list)}  # رد بغير الشكل المطلوب لا يُعطل الجولة
             for o in out.get("orig") or []:  # مأخذ الفوائد القائمة من الروايات الأخرى
                 i = num(o.get("i")) if isinstance(o, dict) else None
                 if i is None or "‹" in flat[i][1]: continue
                 k, v = flat[i]; mark = origin("‹%s|%s›" % (o.get("r"), o.get("l")), cid, mt)
-                if mark: fw[k][fw[k].index(v)] = flat[i][1] + mark; flat[i] = (k, v + mark)
+                if mark: fw[k][fw[k].index(v)] = flat[i][1] + mark; flat[i] = (k, v + mark); v in bad and bad.add(v + mark)
+            nosrc = []  # فائدة لم يُعثر على معناها في مواضع الشرح: تُرفع من العرض وتُحفظ في dropped
+            for o in out.get("cites") or []:
+                i = num(o.get("i")) if isinstance(o, dict) else None
+                if i is None or flat[i][1] not in bad: continue
+                k, v = flat[i]; r = re.sub(r"[\[\]\s]", "", str(o.get("r") or ""))
+                if r in ok:
+                    org = ORG.search(v); base = tidy(re.sub(r"\s*\[\[[^\]]*\]\]", "", ORG.sub("", v))).rstrip(". "); w = base + " [[%s]]." % r + (org.group(0) if org else "")
+                    if v in fw[k]: fw[k][fw[k].index(v)] = w; flat[i] = (k, w)
+                elif not r: nosrc.append(i)
+            if out.get("cites"): rec["chk"] = 1
             drop = [num(i) for i in out.get("drop") or []]; drop = [i for i in drop if i is not None]
             if len(drop) <= max(2, len(flat) // 5):  # ما زاد على ذلك فالحكم نفسه مشكوك فيه
-                for i in sorted(set(drop)): k, v = flat[i]; fw[k].remove(v); rec.setdefault("dropped", []).append([k, v])  # محفوظ لا يُحذف
+                nosrc += drop
+            if len(set(nosrc)) <= max(3, len(flat) // 3):
+                for i in sorted(set(nosrc)): k, v = flat[i]; v not in fw[k] or fw[k].remove(v); rec.setdefault("dropped", []).append([k, v])  # محفوظ لا يُحذف
             seen = [sig(v) for vs in fw.values() for v in vs]
             for k, vs in out["fawaid"].items():
                 if k not in ("aqida", "fiqh", "adab", "ilm", "lugha", "balagha") or not isinstance(vs, list): continue
@@ -556,7 +583,7 @@ def upgrade(limit, cat, rep, BK):
             jm = jami_ok(out.get("jami"), mt)
             if jm: s["jami"] = jm
             txt = json.dumps(s, ensure_ascii=False); rec["refs"] = rec["refs"] + [r for r in refs if r not in rec["refs"] and "[[%s]]" % r in txt]
-            s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
+            s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["uni"] = rec.get("uni", 0) + late; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
             rep.append("- تعزيز %s: +%d فائدة%s%s" % (cid, add, "، ومجموع رواياته" if s.get("jami") else "", "، ورُفعت %d لا تخصه" % len(rec["dropped"]) if rec.get("dropped") else "")); print(rep[-1], flush=True)
             js(fp, C)  # يُحفظ كل تعزيز فور إنجازه، فلا يضيع بعطل ما بعده
         if changed: js(fp, C)
