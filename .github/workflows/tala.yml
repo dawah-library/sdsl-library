@@ -5,7 +5,7 @@ on:
     - cron: "10 4 * * 1"   # أسبوعيًا: يضم الكتب والمقالات الجديدة
   push:
     branches: [main]   # فروع التطوير لا تستهلك حصة Gemini؛ تعمل المهمة بعد الدمج
-    paths: ["tools/tala-curate.py", "data/tala.json"]
+    paths: ["tools/tala-curate.py", "data/tala.json", "tools/tala-week.py"]
   workflow_run:
     workflows: ["استيراد كتب التراث من OpenITI", "الاستيراد اليومي لمقالات صوت السلف"]
     types: [completed]
@@ -37,10 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/tala-curate.py
+      - name: خطة أسبوع الطلائع (بلا نموذج — ق-٥٣)
+        run: python3 tools/tala-week.py && python3 tools/tala-week.py --check
       - run: |
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/tala-plan.json
+          git add data/tala-plan.json data/tala-week.json
           git diff --cached --quiet && exit 0
           git commit -qm "سلم القراءة للطلائع: تحديث"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done

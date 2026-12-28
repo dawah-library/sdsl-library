@@ -11,11 +11,13 @@ data/tala-bank.json (البنك المتجدد)، data/tala-riddles.json (الأ
   الباب: كلمات عنوان الدرس ونص السؤال على أبواب منهج الطلائع (data/tala-manhaj.json subjects).
   الصعوبة ١–٣: نوع السؤال (صح/خطأ ١، اختيار وإكمال ٢، مفتوح ٣) معدّلًا بطول السؤال وبالمرحلة."""
 import json, os, re, sys, time, hashlib, collections as C
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tala_lessons
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J = lambda p: json.load(open(os.path.join(ROOT, p), encoding="utf-8"))
 norm = lambda s: re.sub(r"\s+", " ", re.sub(r"[ً-ْـ]", "", str(s or "")).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")).strip()
-TRN = {"t1": "٥–٨", "t2": "٩–١٢", "t3": "١٢–١٥", "t4": "١٥–١٨", "t5": "١٨–٢٠"}
+TRN = {"t1": "٦–٨", "t2": "٩–١٢", "t3": "١٢–١٥", "t4": "١٥–١٨", "t5": "١٨–٢٠"}
 
 
 def main():
@@ -55,7 +57,7 @@ def main():
     okmap = (J("data/tala-ex-ok.json").get("ok") or {})
     pool = {t: [] for t in ("t1", "t2", "t3", "t4")}   # أسئلة معتمدة لها إجابة (صح/خطأ واختيار) لواجهة «سؤال اليوم»
     lessons = {t: [] for t in ("t1", "t2", "t3", "t4")}  # دروس المنهج مرتبة لـ«القادم لك»
-    seenL = set()
+    LQ = C.defaultdict(list)  # (السلسلة، الجزء، الكتاب) ← صفحات تمارينه وأبوابها
     rows = []  # (المصدر، المعرّف، المرحلة، الباب، الصعوبة، معتمد، له إجابة، له مصدر، نص)
     for x in J("data/tala-ex.json")["items"]:
         tr = "t3" if x.get("s") == "bunyan" else "t4" if x.get("s") == "bidaya" else ("t1" if int(x.get("v") or 1) <= 2 else "t2")
@@ -64,8 +66,7 @@ def main():
         iid = "ex:" + hashlib.md5(("%s|%s|%s" % (x.get("b"), x.get("p"), x.get("q"))).encode()).hexdigest()[:10]
         rows.append(("ex", iid, tr, subj(x.get("l"), x.get("q")), diff(x.get("k"), x.get("q"), tr), ok, x.get("a") not in (None, ""), bool(x.get("b")), norm(x.get("q"))))
         sb, df = rows[-1][3], rows[-1][4]
-        lk = (x.get("s"), int(x.get("v") or 1), x.get("b"), int(x.get("lp") or x.get("p") or 1), x.get("l"))
-        if lk not in seenL: seenL.add(lk); lessons[tr].append(lk)
+        if tr != "t4": LQ[(tr, x.get("s"), int(x.get("v") or 1), x.get("b"))].append((int(x.get("p") or 1), sb))
         if ok and x.get("k") in ("tf", "mcq") and x.get("a") not in (None, ""):
             it = {"q": x["q"], "k": x["k"], "a": x["a"], "b": x.get("b"), "p": x.get("p"), "l": x.get("l"), "s": sb, "d": df}
             if x.get("o"): it["o"] = x["o"]
@@ -106,7 +107,8 @@ def main():
     out = {"note": "tools/tala-audit.py — تصنيف أسئلة الطلائع بالمرحلة والباب والصعوبة (آلي بقواعد صريحة؛ لا يعدّل المصادر)", "m": M,
            "keys": {"tr": TRN, "sub": dict(SN, riddle="ألغاز", other="غير مصنف")}, "c": {r[1]: [r[2], r[3], r[4]] for r in rows}}
     json.dump(out, open(os.path.join(ROOT, "data", "tala-audit.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    for t in lessons: lessons[t].sort(key=lambda k: ({"asas": 0, "bunyan": 1}.get(k[0], 2), k[1], k[3]))
+    for (tr, sr, v, b), qs in sorted(LQ.items(), key=lambda z: z[0][:3]):  # دروس الكتاب من صفحاته (tools/tala_lessons.py)
+        lessons[tr] += tala_lessons.build(J("data/books/%s.json" % b)["pages"], qs, b, sr, v, subj, J("data/tala-lessons-fix.json"))
     for t in pool:  # بلا تكرار: السؤال نفسه من مصدرين (تمارين الكتاب الرسمي ودروس البداية المولَّدة أو البنك) يبقى مرة
         seenq, keep = set(), []
         for it in pool[t]:
@@ -115,7 +117,7 @@ def main():
             seenq.add(k); keep.append(it)
         pool[t] = keep
     json.dump({"note": "tools/tala-audit.py — مجمع «سؤال اليوم» (المعتمد ذو الإجابة) ودروس «القادم لك» لكل مرحلة، لواجهة الطلائع (talahome.js)", "at": M["at"],
-               "sub": dict(SN, riddle="ألغاز", other="متنوع"), "pool": pool, "lessons": {t: [{"s": k[0], "v": k[1], "b": k[2], "p": k[3], "l": k[4]} for k in L_] for t, L_ in lessons.items()}},
+               "sub": dict(SN, riddle="ألغاز", other="متنوع"), "pool": pool, "lessons": lessons},
               open(os.path.join(ROOT, "data", "tala-home.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     pc = lambda a: "%d٪" % round(100 * a / max(1, n))

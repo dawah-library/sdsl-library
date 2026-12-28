@@ -94,8 +94,11 @@ const TALA = (() => {
   const locked = () => !!(kid() && !st().allst);
   const vis = () => locked() ? D.tracks.filter(t => t[0] === kid().track) : D.tracks;
   const own = k => locked() ? kid().track : k;
+  let SEQ = 0; const inT = () => /\/talaea(?![\w-])/.test(location.pathname + location.hash);   // العناوين نظيفة بلا «#»
   async function show(q, sub) {
-    if (signed() && KS.pulled !== Auth.user.id) kidsPull().then(ch => { if (ch && /^#\/talaea/.test(location.hash) && typeof route === "function") route(); });
+    // صفحة بطيئة التحميل لا تحل محل صفحة فتحها الطفل بعدها (ق-٥٣)
+    const my = ++SEQ, view1 = h => { if (my === SEQ && inT()) return view_(h); };
+    if (signed() && KS.pulled !== Auth.user.id) kidsPull().then(ch => { if (ch && inT() && typeof route === "function") route(); });
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
     await load(); await loadBank(); await loadTL(); if (typeof TQY !== "undefined") await TQY.load(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
     if (sub === "about") return view_(aboutHtml());
@@ -110,15 +113,16 @@ const TALA = (() => {
     if (sub === "hifz" && typeof TLQ !== "undefined") return TLQ.view(q, { head, view_, star, kid });
     if (sub === "hadith" && typeof TLHD !== "undefined") return TLHD.view(q, { head, view_, star, kid });
     if (sub === "bidaya" && typeof TLH !== "undefined") return TLH.bidaya(q, { head, view_ });
-    if (sub === "liqa" && typeof TLH !== "undefined") return TLH.liqa(q, { head, view_, kid });
-    if (sub === "qima" && typeof TQY !== "undefined") return TQY.view(q, { head, view_, star, kid });
+    if (sub === "liqa" && typeof TLH !== "undefined") return TLH.liqa(q, { head, view_: view1, kid });
+    if (sub === "khitta" && typeof TWK !== "undefined") return TWK.view(q, { head, view_: view1, star, kid });
+    if (sub === "qima" && typeof TQY !== "undefined") return TQY.view(q, { head, view_: view1, star, kid });
     if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1");
     if (sub === "furqan") return furqan(q);
     if (sub === "mag" && typeof TMAG !== "undefined") return TMAG.view(q, { head, view_, star, kid, sx });
     if (sub === "video" && typeof TVID !== "undefined") return TVID.view(q, { head, view_, kid, sx });
     if (sub === "qasas" && typeof TQS !== "undefined") return TQS.view(q, { head, view_, star, kid, sx, vis, own, st });
     // الواجهة الجديدة (talahome.js، البند ١٦): «القادم لك» وأزرار كبيرة وسؤال اليوم؛ والصفحة الكاملة في «كل محتوى القسم» (?all=1)
-    if (!sub && !q.all && !q.s && typeof TLH !== "undefined") return TLH.home(q, { head, view_, kid });
+    if (!sub && !q.all && !q.s && typeof TLH !== "undefined") return TLH.home(q, { head, view_: view1, kid });
     const sg = GEN[q.s] ? q.s : (q.s === "all" ? "" : ((kid() || {}).g || "")), sq = sg ? "&s=" + sg : "";
     view_(head(sg ? GEN[sg].n : "تربيةٌ على صحيح الدين، وعلمٌ نافع يبني جيلًا ربانيًّا") + (sg ? "" : HERO) + `<h2 class="talat">${sg ? GEN[sg].ic + " " + GEN[sg].n : "مرحبًا بك في قسم «طلائع الدعوة السلفية»"}</h2><p>${sg ? esc(GEN[sg].d) : "«جيلٌ سلفيٌّ ربانيٌّ متميز»: نتربّى على صحيح الدين عقيدةً وعبادةً وخُلُقًا وسلوكًا، ونتعلّم القرآن والسنة والمعرفة النافعة من كتب مشايخنا."}</p>
       ${regCard()}${kid() ? await daily() : ""}
@@ -477,9 +481,9 @@ const TALA = (() => {
   /* ---------- حسابات الأبناء (طلب المدير، ٢٨ نوفمبر): لكل ابن أو بنت ملفه ومرحلته وتقدمه، يُحفظ في حساب الوالد إن كان داخلًا
      (جدول tala_kids، ترحيل 2026-11-28-tala-kids.sql) فيتابعه من أي جهاز، ويصله تنبيه إن انقطع ابنه عن الدراسة وتقرير أسبوعي (api/remind.js).
      بلا حساب: على هذا الجهاز وحده كما كان. الدمج عند السحب: اتحاد ما أُنجز على الأجهزة، وأحدث تعديل للملف. ---------- */
-  const KS = { pulled: null, sig: "", known: new Set(), cnt: {}, t: null };
+  const KS = { pulled: null, sig: "", known: new Set(), cnt: {}, act: {}, t: null };
   const signed = () => typeof Auth !== "undefined" && Auth.sb && Auth.user;
-  const migH = () => { const R = S.talaH || {}, k0 = kids()[0]; if (k0 && !R.moved && (R.done || R.log)) { const K = (S.talaK = S.talaK || {}); if (!K[k0.id]) K[k0.id] = { done: R.done || {}, log: R.log || [], stage: R.stage, qd: R.qd }; R.moved = 1; S.talaH = R; saveS(); } };  // كما في talahome.js
+  const migH = () => { const R = S.talaH || {}, k0 = kids()[0]; if (k0 && !R.moved && (R.done || R.log)) { const K = (S.talaK = S.talaK || {}); if (!K[k0.id]) K[k0.id] = { done: R.done || {}, log: R.log || [], stage: R.stage, qd: R.qd, tw: R.tw }; R.moved = 1; S.talaH = R; saveS(); } };  // كما في talahome.js
   const hOf = id => { const K = (S.talaK = S.talaK || {}); return K[id] = K[id] || {}; };
   const nDone = id => { const p = (st().p || {})[id] || {}, h = ((S.talaK || {}))[id] || {}; return Object.keys(p.done || {}).length + Object.values(h.done || {}).reduce((n, a) => n + (a || []).length, 0); };
   const ksig = () => JSON.stringify([kids(), st().p || {}, S.talaK || {}]);
@@ -493,7 +497,7 @@ const TALA = (() => {
         if (!x.at || Date.parse(r.updated_at) > x.at) { Object.assign(x, { name: r.name, g: r.g || x.g, age: r.age || x.age, track: r.track || x.track, av: r.av || x.av, rm: r.remind !== false, rd: r.remind_days || 3 }); ch = true; }
         const P = (r.prog || {}).p || {}, H = (r.prog || {}).h || {}, p = (st().p = st().p || {})[r.kid_id] = st().p[r.kid_id] || { done: {}, notes: {}, mins: 0 }, h = hOf(r.kid_id);
         p.done = Object.assign({}, P.done || {}, p.done); p.notes = Object.assign({}, P.notes || {}, p.notes); p.mins = Math.max(p.mins || 0, P.mins || 0);
-        h.done = h.done || {}; Object.entries(H.done || {}).forEach(([k, v]) => h.done[k] = union(h.done[k], v)); if (!h.stage && H.stage) h.stage = H.stage;
+        h.done = h.done || {}; Object.entries(H.done || {}).forEach(([k, v]) => h.done[k] = union(h.done[k], v)); if (!h.stage && H.stage) h.stage = H.stage; if (H.tw && typeof TWK !== "undefined") h.tw = TWK.merge(h.tw, H.tw);
         const lg = (h.log || []).concat(H.log || []), seen = new Set(); h.log = lg.filter(z => { const kk = z.q + z.at; if (seen.has(kk)) return false; seen.add(kk); return true; }).slice(-400);
       });
       if (!st().cur && kids().length) { st().cur = kids()[0].id; ch = true; }
@@ -506,9 +510,11 @@ const TALA = (() => {
       const uid = Auth.user.id, now = new Date().toISOString(), ids = kids().map(x => x.id);
       const rows = kids().map(x => { const n = nDone(x.id), p = (st().p || {})[x.id] || {}, h = ((S.talaK || {}))[x.id] || {};
         const r = { user_id: uid, kid_id: x.id, name: String(x.name || "").slice(0, 40), g: x.g === "g" ? "g" : "b", age: Math.min(25, Math.max(3, +x.age || 8)), track: x.track || null, av: x.av || null,
-          prog: { p: { done: p.done || {}, notes: p.notes || {}, mins: p.mins || 0 }, h: { done: h.done || {}, stage: h.stage || null, log: (h.log || []).slice(-150) } }, lessons: n, mins: p.mins || 0,
+          prog: { p: { done: p.done || {}, notes: p.notes || {}, mins: p.mins || 0 }, h: { done: h.done || {}, stage: h.stage || null, tw: h.tw || null, log: (h.log || []).slice(-150) } }, lessons: n, mins: p.mins || 0,
           remind: x.rm !== false, remind_days: Math.min(14, Math.max(1, +x.rd || 3)), updated_at: now };
-        if (n > (KS.cnt[x.id] ?? -1)) { if (KS.cnt[x.id] !== undefined) r.last_at = now; KS.cnt[x.id] = n; } return r; });
+        if (n > (KS.cnt[x.id] ?? -1)) { if (KS.cnt[x.id] !== undefined) r.last_at = now; KS.cnt[x.id] = n; }
+        // يوم أُنجز في خطة الأسبوع نشاط أيضًا، فلا يصل الوالد تنبيه انقطاع لابن يعمل بلا درس جديد (ق-٥٣)
+        const act = Object.values((h.tw || {}).h || {}).reduce((m, y) => m + y[0], 0); if (KS.act[x.id] !== undefined && act > KS.act[x.id]) r.last_at = now; KS.act[x.id] = act; return r; });
       if (rows.length) { const { error } = await Auth.sb.from("tala_kids").upsert(rows, { onConflict: "user_id,kid_id" }); if (error) { KS.sig = ""; return; } }
       const gone = [...KS.known].filter(id => !ids.includes(id)); KS.known = new Set(ids);
       if (gone.length) await Auth.sb.from("tala_kids").delete().eq("user_id", uid).in("kid_id", gone);
@@ -546,10 +552,10 @@ const TALA = (() => {
     const rows = kids().map(x => { const p = (st().p || {})[x.id] || { done: {}, notes: {}, mins: 0 }, n = Object.keys(p.done).length, h = ((S.talaK || {}))[x.id] || {}, hd = Object.values(h.done || {}).reduce((m, a) => m + (a || []).length, 0), bd = ((h.done || {}).t4 || []).filter(d => /^bd:/.test(d)).length;
       return `<div class="talait"><b>${esc(x.av || "🙂")} ${esc(x.name)}</b><span class="mut">${esc((D.tracks.find(t => t[0] === x.track) || [])[1] || "")} • ${toAr(x.age || "")} سنة • ${toAr(n)} قراءة • ${toAr(hd)} درسًا من المنهج${bd ? " (منها " + toAr(bd) + " من «البداية»)" : ""} • ${toAr(p.mins || 0)} دقيقة</span>
         ${signed() ? `<label class="inl"><input type="checkbox" data-act="talarm" data-id="${x.id}"${x.rm !== false ? " checked" : ""}> نبّهني إن انقطع عن الدراسة</label> <select data-act="talard" data-id="${x.id}">${[2, 3, 5, 7].map(d => `<option value="${d}"${(x.rd || 3) === d ? " selected" : ""}>${toAr(d)} أيام</option>`).join("")}</select>` : ""}
-        <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>
+        <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>${typeof TWK !== "undefined" ? TWK.kidLine(x) : ""}
         ${Object.entries(p.notes).slice(-8).map(([kk, v]) => `<p class="mut talanote">💭 «${esc(v)}» — ${esc(itTitle(kk.startsWith("a:") ? { a: kk.slice(2) } : { b: kk.split(":")[1], p: +kk.split(":")[2] }) || "")}</p>`).join("")}`; }).join("");
     view_(head("ركن الوالدين", true) + `<h2 class="talat">👪 ركن الوالدين</h2>
-      ${typeof TQY !== "undefined" && TQY.onVal() ? `<p><a class="btn s" href="#/talaea/qima">${TQY.week().ic} قيمة الأسبوع: مهمة في البيت وسؤال للحوار</a></p>` : ""}
+      ${typeof TWK !== "undefined" ? await TWK.parentsHtml() : ""}
       <h3>منهجية القراءة</h3><div class="card talameth">${esc(P_.method || "").split("\n").map(l => `<p>${l.trim()}</p>`).join("")}<p>يُفتح كل مستوى بعد إتمام ثلاثة أرباع ما قبله، والقراءة اليومية القصيرة المنتظمة خير من الطويلة المتقطعة؛ ويحسن أن يحاور الوالد الطفل فيما قرأ وأن يطّلع على تأملاته أدناه.</p></div>
       <label class="inl"><input type="checkbox" data-act="talaunlock"${st().unlock ? " checked" : ""}> فتح كل المستويات (يقرر الوالد)</label>
       <label class="inl"><input type="checkbox" data-act="talaallst"${st().allst ? " checked" : ""}> إظهار المراحل الأخرى للطفل (الأصل: لا يرى إلا مرحلة عمره)</label>

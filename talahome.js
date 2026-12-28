@@ -11,7 +11,7 @@ const TLH = (() => {
   // تقدم كل ابن على حدة (حسابات الأبناء، ٢٨ نوفمبر): S.talaK[معرّف الطفل] — يُزامَن مع جدول tala_kids في حساب الوالد (tala.js)، لا مع بيانات الدخول؛
   // ويُنقل التقدم القديم المشترك (S.talaH) إلى أول طفل مرة واحدة؛ وبلا ملف طفل يبقى المشترك ويتبع الحساب كما كان (Prefs)
   const st = () => { const R = (S.talaH = S.talaH || {}), id = (S.tala || {}).cur || (((S.tala || {}).kids || [])[0] || {}).id; let s = R;
-    if (id) { const K = (S.talaK = S.talaK || {}); if (!K[id]) { K[id] = !R.moved && (R.done || R.log) ? { done: R.done || {}, log: R.log || [], stage: R.stage, qd: R.qd } : {}; R.moved = 1; } s = K[id]; }
+    if (id) { const K = (S.talaK = S.talaK || {}); if (!K[id]) { K[id] = !R.moved && (R.done || R.log) ? { done: R.done || {}, log: R.log || [], stage: R.stage, qd: R.qd, tw: R.tw } : {}; R.moved = 1; } s = K[id]; }
     s.done = s.done || {}; s.log = s.log || []; return s; };
   const save = () => { saveS(); try { Prefs.push(); } catch (e) { } };
   const day = () => today();
@@ -25,8 +25,23 @@ const TLH = (() => {
   }
   // الدرس التالي: أول درس لم يُعلَّم منتهيًا في منهج المرحلة
   function nextLesson(D, k) {
-    const L = (D.lessons || {})[k] || [], dn = st().done[k] || [], i = L.findIndex(x => !dn.includes(x.b + ":" + x.p));
-    return { L, i, x: i >= 0 ? L[i] : null, pct: L.length ? Math.round(100 * dn.filter(d => L.some(x => x.b + ":" + x.p === d)).length / L.length) : 0 };
+    const L = (D.lessons || {})[k] || [], dn = st().done[k] || [], i = L.findIndex(x => !isDone(x, dn)), d = L.filter(x => isDone(x, dn)).length;
+    return { L, i, d, x: i >= 0 ? L[i] : null, pct: L.length ? Math.round(100 * d / L.length) : 0 };
+  }
+  // الدرس مُتم إن عُلِّم أي موضع من صفحاته p–e (فيبقى محسوبًا ما أتمه الطفل بالقائمة القديمة التي كانت مواضعها عناوين التمارين)
+  const isDone = (x, dn) => x.id ? dn.includes(x.id) : dn.some(d => { const [b, p] = d.split(":"); return b === x.b && +p >= x.p && +p <= (x.e || x.p); });
+  // أسئلة الدرس المعتمدة من صفحاته نفسها
+  const lessonQs = (D, k, x) => ((D.pool || {})[k] || []).filter(q => x && q.b === x.b && q.p >= x.p && q.p <= (x.e || x.p) && !/-{5}|…{2}/.test(q.q));
+  // حديث الأسبوع: ثابت للأسبوع، ولا يعود حتى تمر أحاديث المرحلة كلها
+  const hadithOf = (HB, k, w) => { const L = ((HB && HB.stages || {})[k] || []).filter(x => !/دم امرئ|الزاني|أقاتل الناس|نكاح|جماع/.test(strip(x.m))); return L.length ? L[(hash(k + "h") + w) % L.length] : null; };
+  /* دروس الناشئة (١٥–٢٠) بترتيب واحد للرئيسية وللخطة: «البداية» الرسمي متى فُتحت دروسه، ثم المعتمد من المنهج المكمّل،
+     ثم بنود «ما لا يسع المسلم جهله»؛ فلا يبقى أسبوع بلا درس (ق-٥٣) */
+  async function t4Lessons() {
+    const [plan, ix, MG, F] = await Promise.all([getB("plan.json"), getB("index.json"), getB("merge.json"), fardD()]), idx = (ix || {}).lessons || {}, DP = (MG && MG.dup) || {};
+    const o = ((MG && MG.official) || []).filter(x => !x.h || staff()).map(x => ({ id: "bdo:" + x.b + ":" + x.p, l: x.l, h: `#/book/${x.b}/${x.p || 1}`, from: "كتاب «البداية»" }));
+    const e = ((plan && plan.parts) || []).flatMap(p => p.lessons).filter(x => !DP[x.id] && ((idx[x.id] || {}).st === "ok" || (staff() && idx[x.id]))).map(x => ({ id: "bd:" + x.id, l: x.t, h: "#/talaea/bidaya?l=" + x.id, from: "«البداية»" }));
+    const f = (F.items || []).filter(x => !x.cond).map(x => ({ id: "f:" + x.id, l: x.t, h: "#/talaea/bidaya?fard=1#" + x.id, from: "«ما لا يسع المسلم جهله»", fd: x, who: ((F.basis || {})[(x.b || [])[0]] || {}).who || "" }));
+    return o.concat(e, f);
   }
   // سؤال اليوم: ثابت لليوم، لا يتكرر ما أُجيب عنه، ويقدّم الباب الأضعف أحيانًا
   function todayQ(D, k) {
@@ -49,29 +64,29 @@ const TLH = (() => {
     if (!k || q.stage) return stagePick(ctx);
     const S0 = STG.find(s => s[0] === k), kd = ctx.kid && ctx.kid(), nl = nextLesson(D, k), Q = todayQ(D, k), sts = stats(D), SN = D.sub || {};
     const best = Object.keys(sts.by).sort((x, y) => sts.by[y][0] / sts.by[y][1] - sts.by[x][0] / sts.by[x][1])[0], weak = weakest(D);
-    // ١٥–٢٠: «القادم لك» من منهج البداية (الدروس المعتمدة، والمسودات للمشرفين)
-    let bdNext = null; if (k === "t4") { const plan = await getB("plan.json"), idx = (await getB("index.json")) || { lessons: {} }, dn4 = st().done.t4 || [];
-      const MG = await getB("merge.json"), DP = (MG && MG.dup) || {}, OFF = ((MG && MG.official) || []).filter(o => !o.h || staff()), o1 = OFF.find(o => !dn4.includes("bdo:" + o.b + ":" + o.p));
-      if (o1) bdNext = { off: o1, n: OFF.length, d: OFF.filter(o => dn4.includes("bdo:" + o.b + ":" + o.p)).length, v: OFF.length };
-      else if (plan) { const all = plan.parts.flatMap(p => p.lessons.map(l => Object.assign({ pt: p.t }, l))).filter(x => !DP[x.id]), vis = all.filter(x => (idx.lessons[x.id] || {}).st === "ok" || (staff() && idx.lessons[x.id]));
-        bdNext = { x: vis.find(x => !dn4.includes("bd:" + x.id)), n: all.length, d: all.filter(x => dn4.includes("bd:" + x.id)).length, v: vis.length }; } }
-    const next = bdNext && bdNext.off ? `<div class="tlhnext"><small>القادم لك في كتاب «البداية»</small><h3>${esc(bdNext.off.l)}</h3><div class="bar"><i style="width:${Math.round(100 * bdNext.d / Math.max(1, bdNext.n))}%"></i></div><small>أتممت ${toAr(bdNext.d)} من ${toAr(bdNext.n)} درسًا</small>
-        <div class="row"><a class="btn" href="#/book/${esc(bdNext.off.b)}/${bdNext.off.p || 1}">▶ ادرس الدرس</a><button class="btn s" data-tlh="done" data-k="t4" data-id="${esc("bdo:" + bdNext.off.b + ":" + bdNext.off.p)}">✓ أتممته</button><a class="btn s" href="#/talaea/bidaya">📗 الفهرس</a></div></div>` : bdNext ? `<div class="tlhnext"><small>القادم لك في «البداية»${bdNext.x ? " — " + esc(bdNext.x.pt) : ""}</small><h3>${bdNext.x ? esc(bdNext.x.t) : bdNext.v ? "أتممت المتاح من البداية! 🎉" : "منهج البداية قيد الإعداد"}</h3><div class="bar"><i style="width:${Math.round(100 * bdNext.d / Math.max(1, bdNext.n))}%"></i></div><small>أتممت ${toAr(bdNext.d)} من ${toAr(bdNext.n)} درسًا</small>
-        <div class="row">${bdNext.x ? `<a class="btn" href="#/talaea/bidaya?l=${bdNext.x.id}">▶ ادرس الدرس</a>` : ""}<a class="btn s" href="#/talaea/bidaya">📗 فهرس البداية</a></div></div>` : nl.x ? `<div class="tlhnext"><small>القادم لك في «${SERIES[nl.x.s] || nl.x.s}» ${nl.x.s === "asas" ? "المستوى " + toAr(nl.x.v) : "الجزء " + toAr(nl.x.v)}</small><h3>${esc(nl.x.l)}</h3><div class="bar"><i style="width:${nl.pct}%"></i></div><small>أتممت ${toAr(nl.pct)}٪ من منهج مرحلتك (${toAr(nl.i)} من ${toAr(nl.L.length)} درسًا)</small>
+    // «القادم لك»: درس الأساس أو البنيان، وللناشئة أول ما لم يتم من t4Lessons
+    const L4 = k === "t4" ? await t4Lessons() : [], dn4 = st().done.t4 || [], x4 = L4.find(x => !isDone(x, dn4)), d4 = L4.filter(x => isDone(x, dn4)).length;
+    const next = x4 ? `<div class="tlhnext"><small>القادم لك في ${esc(x4.from)}</small><h3>${esc(x4.l)}</h3><div class="bar"><i style="width:${Math.round(100 * d4 / L4.length)}%"></i></div><small>أتممت ${toAr(d4)} من ${toAr(L4.length)} درسًا</small>
+        <div class="row"><a class="btn" href="${esc(x4.h)}">▶ ادرس الدرس</a><button class="btn s" data-tlh="done" data-k="t4" data-id="${esc(x4.id)}">✓ أتممته</button><a class="btn s" href="#/talaea/bidaya">📗 فهرس البداية</a></div></div>` : nl.x ? `<div class="tlhnext"><small>القادم لك في «${SERIES[nl.x.s] || nl.x.s}» ${nl.x.s === "asas" ? "المستوى " + toAr(nl.x.v) : "الجزء " + toAr(nl.x.v)}</small><h3>${esc(nl.x.l)}</h3><div class="bar"><i style="width:${nl.pct}%"></i></div><small>أتممت ${toAr(nl.pct)}٪ من منهج مرحلتك (${toAr(nl.d)} من ${toAr(nl.L.length)} درسًا)</small>
         <div class="row"><a class="btn" href="#/book/${esc(nl.x.b)}/${nl.x.p}">▶ ادرس الدرس</a><button class="btn s" data-tlh="done" data-k="${k}" data-id="${esc(nl.x.b + ":" + nl.x.p)}">✓ أتممته</button></div></div>`
       : `<div class="tlhnext"><small>القادم لك</small><h3>${nl.L.length ? "أتممت منهج مرحلتك! 🎉" : "سُلّم القراءة لمرحلتك"}</h3><p>${nl.L.length ? "تابع القراءة من سُلّم مرحلتك، أو انتقل إلى المرحلة التالية." : "تمارين «البداية» قيد الإعداد؛ ابدأ بقراءات مرحلتك المختارة."}</p><a class="btn" href="#/talaea/ladder?k=${k}">📚 سُلّم القراءة</a></div>`;
     const magNew = typeof TMAG !== "undefined" && await TMAG.fresh();
-    const T = [["👨‍👩‍👧‍👦", "لقاء الأسبوع", `#/talaea/liqa?k=${k}`], ...(typeof TQY !== "undefined" && TQY.onVal() ? [[TQY.week().ic, "قيمة الأسبوع", `#/talaea/qima?k=${k}`]] : []), ...(typeof TQY !== "undefined" && TQY.on(k) ? [["🎒", "حقيبة الخير", `#/talaea/games?g=haqiba&k=${k}`, "جديد"]] : []), ["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""], ["📰", "مجلة تحت العشرين", "#/talaea/mag", magNew ? "جديد" : ""], ["🌙", "حفظ القرآن", "#/talaea/hifz", "اليوم"], ["📜", "حفظ الحديث", "#/talaea/hadith"], ["📚", "قصص", "#/talaea/qasas"], ["🎮", "ألعاب", "#/talaea/games"], ["🎬", "مقاطع", "#/talaea/video"], ["🧩", "ألغاز", "#/talaea/games?g=lughz&k=" + k],
-      ["✅", "صح أم خطأ", "#/talaea/games?g=tf"], ["📿", "أذكاري", "#/talaea/games?g=adhkar"], ["📚", "سُلّم القراءة", `#/talaea/ladder?k=${k}`], ["🛤️", "مساري", `#/talaea/track?k=${k}`], ["👨‍👩‍👧", "للوالدين", "#/talaea/parents"], ["🗂️", "كل محتوى القسم", "#/talaea?all=1"]];
+    const tile = ([i, n, h, dot]) => `<a class="tlhtile" href="${h[0] === "#" && h[1] !== "/" ? "javascript:void 0" : h}"${h[0] === "#" && h[1] !== "/" ? ` data-tlh="goto" data-to="${h.slice(1)}"` : ""}><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`;
+    // المربعات مجموعات بعد أن كانت سبعة عشر مربعًا متجاورة تتنافس على وقت الطفل (ق-٥٣)
+    const Q0 = typeof TQY !== "undefined", T = [
+      ["أتعلّم", [["🗓️", "خطتي", `#/talaea/khitta?k=${k}`], ["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["🌙", "حفظ القرآن", "#/talaea/hifz"], ["📜", "حفظ الحديث", "#/talaea/hadith"], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""]]],
+      ["أقرأ وأشاهد", [["📚", "قصص", "#/talaea/qasas"], ["📰", "مجلة تحت العشرين", "#/talaea/mag", magNew ? "جديد" : ""], ["🪜", "سُلّم القراءة", `#/talaea/ladder?k=${k}`], ["🎬", "مقاطع", "#/talaea/video"]]],
+      ["ألعب وأختار", [...(Q0 && TQY.on(k) ? [["🎒", "حقيبة الخير", `#/talaea/games?g=haqiba&k=${k}`]] : []), ["✅", "صح أم خطأ", "#/talaea/games?g=tf"], ["🧩", "ألغاز", "#/talaea/games?g=lughz&k=" + k], ["📿", "أذكاري", "#/talaea/games?g=adhkar"], ["🎮", "كل الألعاب", "#/talaea/games"]]],
+      ["مع أسرتي", [["👨‍👩‍👧‍👦", "لقاء الأسبوع", `#/talaea/liqa?k=${k}`], ...(Q0 && TQY.onVal() ? [[TQY.week().ic, "قيمة الأسبوع", `#/talaea/qima?k=${k}`]] : []), ["🏕️", "أنشطة", "#/talaea/outdoor"], ["👪", "للوالدين", "#/talaea/parents"], ["🛤️", "مساري", `#/talaea/track?k=${k}`], ["🗂️", "كل محتوى القسم", "#/talaea?all=1"]]]];
     const path = (D.lessons || {})[k] || [], groups = [...new Map(path.map(x => [x.s + x.v, x])).values()], dn = st().done[k] || [];
-    const pathHtml = groups.length ? `<h4>مساري في المنهج</h4><div class="tlhpath">${groups.map(g => { const L = path.filter(x => x.s === g.s && x.v === g.v), d = L.filter(x => dn.includes(x.b + ":" + x.p)).length, cur = nl.x && nl.x.s === g.s && nl.x.v === g.v;
+    const pathHtml = groups.length ? `<div class="tlhpath">${groups.map(g => { const L = path.filter(x => x.s === g.s && x.v === g.v), d = L.filter(x => isDone(x, dn)).length, cur = nl.x && nl.x.s === g.s && nl.x.v === g.v;
       return `<div class="tlhstep${d === L.length ? " done" : cur ? " now" : ""}"><div class="c">${d === L.length ? "✓" : cur ? "📘" : "🔒"}</div>${SERIES[g.s] || g.s} ${toAr(g.v)}<small>${toAr(d)}/${toAr(L.length)}</small></div>`; }).join("")}</div>` : "";
     const qHtml = Q ? qCard(Q, k, SN) : '<p class="mut">تُضاف أسئلة مرحلتك قريبًا.</p>';
     ctx.view_(ctx.head(S0[1]) + `<section class="tlh"><div class="tlhtop"><div class="tlhav">${kd && kd.av ? esc(kd.av) : S0[3]}</div><div><b>أهلًا${kd && kd.name ? " يا " + esc(kd.name) : " بك"}</b><small>${S0[1]} • ${S0[2].split(" • ")[0]}</small></div>
         ${kd ? "" : `<button class="lnk" data-tlh="change">تغيير المرحلة</button>`}</div>
-      ${next}${k === "t4" ? await weekCard() : ""}
-      <div class="tlhgrid">${T.map(([i, n, h, dot]) => `<a class="tlhtile" href="${h[0] === "#" && h[1] !== "/" ? "javascript:void 0" : h}"${h[0] === "#" && h[1] !== "/" ? ` data-tlh="goto" data-to="${h.slice(1)}"` : ""}><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`).join("")}</div>
-      ${pathHtml}
+      ${typeof TWK !== "undefined" ? await TWK.card(k, kd) : ""}
+      ${T.map(([h, L]) => `<h4>${h}</h4><div class="tlhgrid">${L.map(tile).join("")}</div>`).join("")}
+      <h4>موضعي في المنهج</h4>${next}${pathHtml}
       <h4 id="tlhq">سؤال اليوم</h4><div id="tlhqb">${qHtml}</div>
       <h4>تقدمك هذا الأسبوع</h4><p class="mut">${sts.n ? `${toAr(sts.n)} سؤالًا • ${toAr(sts.ok)} صحيحة${best ? ` • أقوى أبوابك «${esc(SN[best] || best)}»` : ""}${weak && weak !== best ? `، ونقترح أن تراجع «${esc(SN[weak] || weak)}»` : ""}.` : "أجب عن سؤال اليوم ليبدأ سجل تقدمك."}</p>
       </section></div>`);
@@ -84,7 +99,7 @@ const TLH = (() => {
     const pool = Object.entries(idx.lessons).filter(([id, x]) => x.st === "ok" && (x.na || x.oq)).map(([id, x]) => ({ id: "l:" + id, t: T[id] || id, a: x.na, q: x.oq, h: "#/talaea/bidaya?l=" + id }))
       .concat((F.items || []).map(x => ({ id: "f:" + x.id, t: x.t, a: "راجع هذا البند مما لا يسع المسلم جهله في دروسه، ثم اكتب في ورقة ما الذي يجب عليك فيه، وطبّق منه شيئًا هذا الأسبوع.", q: "قال " + (((F.basis || {})[x.b[0]] || {}).who || "") + ": «" + x.q + "» — ناقش مع والديك: كيف يظهر هذا في يومك؟", h: "#/talaea/bidaya?fard=1#" + x.id })));
     if (!pool.length) return "";
-    const wk = Math.floor((Date.now() / 864e5 + 2) / 7), left = pool.filter(x => !W.includes(x.id)), P = left.length ? left : pool;
+    const wk = TQY.wk(), left = pool.filter(x => !W.includes(x.id)), P = left.length ? left : pool;
     let x = s.wkc && s.wkc.w === wk && pool.find(y => y.id === s.wkc.id); if (!x) { x = P[hash(wk + ":" + ((S.tala || {}).cur || "")) % P.length]; s.wkc = { w: wk, id: x.id }; } const dn = W.includes(x.id);
     return `<div class="tlhweek card"><small>🗓️ تحدي الأسبوع — يتجدد كل سبت</small><h3><a href="${x.h}">${esc(x.t)}</a></h3>${x.a ? `<p>🛠️ ${esc(x.a)}</p>` : ""}${x.q ? `<p class="mut">💬 ${esc(x.q)}</p>` : ""}
       <div class="row">${dn ? '<span class="tag">✓ أنجزته — أحسنت</span>' : `<button class="btn p s" data-tlh="wkdone" data-id="${esc(x.id)}">✓ أنجزت التحدي</button>`}<span class="mut">أنجزت ${toAr(W.length)} تحديًا</span></div></div>`;
@@ -166,7 +181,7 @@ const TLH = (() => {
     if (a === "stage") { s.stage = b.dataset.k; save(); location.hash = "#/talaea"; if (typeof route === "function") route(); return; }
     if (a === "wkdone") { s.wk = s.wk || []; if (!s.wk.includes(b.dataset.id)) s.wk.push(b.dataset.id); const T = S.tala = S.tala || { stars: 0, done: {} }; T.stars = (T.stars || 0) + 3; save(); toast("⭐⭐⭐ أحسنت! يتجدد التحدي السبت القادم"); if (typeof route === "function") route(); return; }
     if (a === "change") { location.hash = "#/talaea?stage=1"; return; }
-    if (a === "done") { const k = b.dataset.k; s.done[k] = s.done[k] || []; if (!s.done[k].includes(b.dataset.id)) s.done[k].push(b.dataset.id); save(); toast("أحسنت! انتقل إلى الدرس التالي ⭐"); if (typeof route === "function") route(); return; }
+    if (a === "done") { const k = b.dataset.k; s.done[k] = s.done[k] || []; if (!s.done[k].includes(b.dataset.id)) s.done[k].push(b.dataset.id); if (typeof TWK !== "undefined") TWK.lesson(b.dataset.id); save(); toast("أحسنت! انتقل إلى الدرس التالي ⭐"); if (typeof route === "function") route(); return; }
     if (a === "ans") { const box = b.closest(".tlhq"), k = box.dataset.k, D = await data(), Q = todayQ(D, k); if (!Q || answered(Q)) return;
       const right = Q.k === "tf" ? String(!!Q.a) : String(Q.a), ok = b.dataset.v === right;
       s.log.push({ q: Q.q, s: Q.s, ok, v: b.dataset.v, at: new Date().toISOString() }); if (s.log.length > 400) s.log.splice(0, s.log.length - 400);
@@ -177,30 +192,31 @@ const TLH = (() => {
      حديث، ثم الدرس التالي في «الأساس» أو «البنيان»، فأسئلته المعتمدة، فقصة، فنشاط، فقضية للناشئة، فعمل الأسبوع. #/talaea/liqa?k=<المرحلة>&n=<لقاء بديل> */
   const J1 = {}, j1 = f => J1[f] || (J1[f] = fetch("data/" + f + ".json").then(r => r.ok ? r.json() : null).catch(() => null));
   async function liqa(q, ctx) {
-    const kd = ctx.kid && ctx.kid(), k = STG.some(x => x[0] === q.k) ? q.k : stageOf(ctx) || "t1", S0 = STG.find(x => x[0] === k), wk = Math.floor((Date.now() / 864e5 + 2) / 7), n = +q.n || 0;
+    const kd = ctx.kid && ctx.kid(), k = STG.some(x => x[0] === q.k) ? q.k : stageOf(ctx) || "t1", S0 = STG.find(x => x[0] === k), wk = TQY.wk(), n = +q.n || 0;
     const [D, HB, QS, OD, FQ, F] = await Promise.all([data(), j1("tala-hadith"), j1("tala-qasas"), j1("tala-outdoor"), j1("tala-furqan"), k === "t4" ? fardD() : null]);
     const at = (L, salt, step = 1) => L && L.length ? L[((hash(k + salt) + (wk + n) * step) % L.length + L.length) % L.length] : null;  // دورة كاملة قبل أن يتكرر شيء
-    const L = (D.lessons || {})[k] || [], i0 = Math.max(0, nextLesson(D, k).i), ls = L.length ? L[(i0 + n) % L.length] : null, fd = !ls && F ? at(F.items.filter(x => !x.cond), "f") : null;
-    const P = (D.pool || {})[k] || [], own = ls ? P.filter(x => x.b === ls.b && x.l === ls.l) : [], qs = (own.length >= 2 ? own : own.concat(P.filter(x => ls ? x.b === ls.b && Math.abs(x.p - ls.p) < 12 && !own.includes(x) : true).sort((a, b) => hash(wk + n + a.q) - hash(wk + n + b.q)))).filter(x => !/-{5}|…{2}/.test(x.q)).slice(0, 4);
-    const h = at(((HB && HB.stages || {})[k] || []).filter(x => !/دم امرئ|الزاني|أقاتل الناس|نكاح|جماع/.test(strip(x.m))), "h"), kk = k === "t4" ? "t3" : k, st_ = at(((QS || {}).items || []).filter(x => x.s && x.s[kk]), "s"), od = at(((OD || {}).items || []).filter(x => x.k === k && !/camp|visit/.test(x.c)), "o"), fq = /t[34]/.test(k) ? at((FQ || {}).issues, "q") : null;
-    const qv = typeof TQY !== "undefined" ? await TQY.liqa(k, kd && kd.g) : "";
+    const L = (D.lessons || {})[k] || [], i0 = Math.max(0, nextLesson(D, k).i), W = typeof TWK !== "undefined" ? await TWK.plan(k, (kd && kd.g) || "b") : {}, mine = !n && W.ls && W.ls[0], ls = L.length ? mine || L[(i0 + n) % L.length] : null, l4 = k === "t4" && !n ? mine : null, fd = !ls && F && !l4 ? at(F.items.filter(x => !x.cond), "f") : (l4 || {}).fd || null;
+    const P = (D.pool || {})[k] || [], own = lessonQs(D, k, ls), qs = (own.length >= 2 ? own : own.concat(P.filter(x => ls ? x.b === ls.b && Math.abs(x.p - ls.p) < 12 && !own.includes(x) : true).sort((a, b) => hash(wk + n + a.q) - hash(wk + n + b.q)))).filter(x => !/-{5}|…{2}/.test(x.q)).slice(0, 4);
+    const h = hadithOf(HB, k, wk + n), kk = k === "t4" ? "t3" : k, sL = ((QS || {}).items || []).filter(x => x.s && x.s[kk]), oL = (OD || {}).items || [], st_ = (!n && W.w && sL.find(x => x.id === W.s)) || at(sL, "s"), od = (!n && W.w && oL.find(x => x.id === W.w.o)) || at(((OD || {}).items || []).filter(x => x.k === k && !/camp|visit/.test(x.c)), "o"), fq = /t[34]/.test(k) ? at((FQ || {}).issues, "q") : null;
+    const v = TQY.week(), tk = v ? TQY.T(v.task[k], (kd && kd.g) || "b") : "";
     const s = st(), id = k + ":" + (wk + n), R = (s.lq = s.lq || {}), T = R[id] = R[id] || [], ans = x => x.k === "tf" ? (x.a ? "صح" : "خطأ") : (x.o || [])[x.a];
     const steps = [
       h && ["📜", "نفتتح بحديث", 5, `<blockquote class="bdn">${esc(h.m)}<small>${esc(String(h.src).split(" • ")[0])}</small></blockquote><p>يقرؤه أحد الأبناء، ثم يعيده الباقون من حفظهم، ويذكر كل واحد كلمة فهمها منه.</p>`],
       ls ? ["📘", "درس اليوم من " + (SERIES[ls.s] || "المنهج"), 12, `<p><b>${esc(ls.l)}</b> — «${SERIES[ls.s]}» ${ls.s === "asas" ? "المستوى" : "الجزء"} ${toAr(ls.v)}، ص ${toAr(ls.p)}</p><p><a class="btn s" href="#/book/${esc(ls.b)}/${ls.p}">افتح الدرس</a></p><p>اسأل قبل القراءة: ماذا تعرفون عن «${esc(ls.l)}»؟ ثم اقرؤوا الدرس، وليشرح أحد الأبناء بلغته ما فهمه.</p>`]
+        : l4 && !fd ? ["📘", "درس الأسبوع من " + esc(l4.from), 12, `<p><b>${esc(l4.l)}</b></p><p><a class="btn s" href="${esc(l4.h)}">افتح الدرس</a></p>`]
         : fd && ["📌", "مما لا يسع المسلم جهله", 12, `<p><b>${esc(fd.t)}</b></p><blockquote class="bdn">${esc(fd.q || "")}<small>${esc(((F.basis || {})[(fd.b || [])[0]] || {}).who || "")}</small></blockquote><p><a class="btn s" href="#/talaea/bidaya?fard=1#${esc(fd.id)}">افتح البند ودروسه</a></p>`],
       qs.length && ["❓", "نختبر فهمنا", 8, `<ol class="lqq">${qs.map(x => `<li>${esc(x.q)}${x.k === "tf" ? " <small>(صح أم خطأ؟)</small>" : x.o ? `<br><small>${x.o.map(esc).join(" • ")}</small>` : ""}<details><summary>الجواب</summary>${esc(ans(x) || "")}${x.w ? ` — <small>${esc(x.w)}</small>` : ""}</details></li>`).join("")}</ol>`],
       st_ && ["🌟", "قصة وعبرة", 8, `<p><b>${esc(st_.n)}</b>${st_.lq ? " — " + esc(st_.lq) : ""}</p>${(st_.fa || []).length ? `<p>العبر: ${st_.fa.map(esc).join(" ")}</p>` : ""}<p><a class="btn s" href="#/talaea/qasas?id=${esc(st_.id)}&k=${kk}">اقرأ القصة</a></p>${k === "t4" && st_.nq ? `<p><b>للنقاش:</b> ${esc(st_.nq)}</p>` : ""}`],
       fq && ["🧭", "قضية نتبصّر فيها", 8, `<p><b>${esc(fq.n)}</b></p><p>${esc(fq.intro)}</p><p><a class="btn s" href="#/talaea/furqan?i=${esc(fq.k)}">المعالم وأقوال المشايخ</a></p>`],
       od && ["🏕️", "نشاط مشترك", 15, `<p><b>${esc(od.t)}</b> — ${esc(od.g)}</p>${(od.m || []).length ? `<p>نحتاج: ${od.m.map(esc).join("، ")}</p>` : ""}<ol>${(od.s || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="mut">السلامة: ${esc(od.safe || "")}. ${esc(((OD || {}).guard || {})[od.c] || "")}</p>`],
-      ["🌱", "عملنا هذا الأسبوع", 4, `<p>${esc(st_ && st_.act && st_.act[kk] || "اختاروا معًا خُلقًا من الدرس يعمل به كل واحد هذا الأسبوع.")}</p>${qv}<p>ويُسأل عنه في أول اللقاء القادم. ونختم بكفارة المجلس.</p>`]].filter(Boolean);
+      ["🌱", "عملنا هذا الأسبوع", 4, `${tk ? `<p><b>${v.ic} ${esc(v.n)}:</b> ${esc(tk)}</p>` : "<p>اختاروا معًا خُلقًا من الدرس يعمل به كل واحد هذا الأسبوع.</p>"}<p>ويُسأل عنه في أول اللقاء القادم. ونختم بكفارة المجلس.</p>`]].filter(Boolean);
     const u = o => "#/talaea/liqa?k=" + (o.k || k) + "&n=" + (o.n ?? n);
-    ctx.view_(ctx.head("لقاء الأسبوع", true) + `<section class="tlh lqw" data-id="${id}"><h2 class="talat">لقاء الأسبوع: ${esc(S0[1])}</h2><p>برنامج جاهز للأسرة أو المربي في نحو ${toAr(steps.reduce((a, x) => a + x[2], 0))} دقيقة. يتجدد كل سبت، ودرسه هو الدرس التالي${kd && kd.name ? " عند " + esc(kd.name) : " في منهج المرحلة"}.</p>
+    ctx.view_(ctx.head("لقاء الأسبوع", true) + `<section class="tlh lqw" data-id="${id}"><h2 class="talat">لقاء الأسبوع: ${esc(S0[1])}</h2><p>برنامج جاهز للأسرة أو المربي في نحو ${toAr(steps.reduce((a, x) => a + x[2], 0))} دقيقة. يتجدد كل سبت، وهو ختام <a href="#/talaea/khitta?k=${k}">خطة الأسبوع</a>: درسه وقصته ونشاطه وعمله منها${kd && kd.name ? ` (${esc(kd.name)})` : ""}.</p>
       <nav class="chips noprint" aria-label="المرحلة">${STG.map(([a, t]) => `<a class="chip${a === k ? " x" : ""}" href="${u({ k: a, n: 0 })}">${t}</a>`).join("")}</nav>
       <ol class="lqs">${steps.map(([ic, t, m, b], j) => `<li><div class="lqh"><span aria-hidden="true">${ic}</span><h3>${t}</h3><small>${toAr(m)} ${m > 10 ? "دقيقة" : "دقائق"}</small><label class="noprint"><input type="checkbox" data-lq="${j}"${T.includes(j) ? " checked" : ""}> تم</label></div>${b}</li>`).join("")}</ol>
       <div class="row noprint">${ls ? `<button class="btn p" data-tlh="done" data-k="${k}" data-id="${esc(ls.b + ":" + ls.p)}">✓ أتممنا اللقاء وانتقل الدرس</button>` : ""}<a class="btn s" href="${u({ n: n + 1 })}">لقاء آخر</a><button class="btn s" onclick="document.querySelectorAll('.lqw details').forEach(x=>x.open=true);print()">🖨 اطبعه</button></div></section></div>`);
   }
   document.addEventListener("change", e => { const x = e.target.closest("[data-lq]"); if (!x) return; const w = x.closest(".lqw"), s = st(), R = s.lq = s.lq || {}; R[w.dataset.id] = [...w.querySelectorAll("[data-lq]:checked")].map(y => +y.dataset.lq); Object.keys(R).slice(0, -8).forEach(z => delete R[z]); save(); });
 
-  return { home, bidaya, liqa };
+  return { home, bidaya, liqa, st, save, data, stageOf, nextLesson, isDone, lessonQs, hadithOf, t4Lessons, weekCard, j1, STG, SERIES };
 })();

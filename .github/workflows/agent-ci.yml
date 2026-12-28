@@ -32,6 +32,8 @@ jobs:
         run: python3 tools/check-about.py
       - name: قيم الطلائع (مطابقة الآيات والأحاديث واكتمال المواقف)
         run: python3 tools/tala-qiyam-check.py
+      - name: خطة أسبوع الطلائع (اكتمال الأسابيع وسلامة قائمة الدروس)
+        run: python3 tools/tala-week.py --check
       - name: سجل الخبراء (الشمول والتطابق والموجّه)
         run: python3 tools/check-experts.py
       - name: حارس المساعد العلمي (السرية والنطاق والتكلفة)
