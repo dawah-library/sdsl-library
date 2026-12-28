@@ -1,0 +1,63 @@
+name: إصلاح تعليق أقسام الوحدات المؤجلة (route)
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fixask.yml
+permissions: { contents: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: اضبط مقارنة المسار في route بدل الرابط الكامل
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import pathlib
+          p = pathlib.Path('app.js')
+          s = p.read_text('utf-8')
+          pairs = [
+            ('const nd=MODS.need&&MODS.need(v0),h0=location.href;',
+             'const nd=MODS.need&&MODS.need(v0),h0=(parse().p||[]).join("/");'),
+            ('const all=()=>MODS.ready.then(()=>{if(location.href===h0)routeNow()});',
+             'const all=()=>MODS.ready.then(()=>{if((parse().p||[]).join("/")===h0)routeNow()});'),
+            ('nd.then(()=>{if(location.href!==h0)return;',
+             'nd.then(()=>{if((parse().p||[]).join("/")!==h0)return;'),
+          ]
+          for o, n in pairs:
+              assert s.count(o) == 1, ('missing', o, s.count(o))
+              s = s.replace(o, n)
+          o4 = 'catch(e){if(e instanceof ReferenceError)all();else throw e}});return}return routeNow()}'
+          n4 = 'catch(e){if(e instanceof ReferenceError)all();else throw e}});setTimeout(()=>{const m=$("#app");if(!m||!m.querySelector("[data-modwait]"))return;if((parse().p||[]).join("/")!==h0)return;try{routeNow()}catch(e){}},4000);return}return routeNow()}'
+          assert s.count(o4) == 1, ('missing watchdog', s.count(o4))
+          s = s.replace(o4, n4)
+          p.write_text(s, 'utf-8')
+          print('patched', len(s))
+          PATCH
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add app.js
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'route: مقارنة المسار بدل الرابط الكامل، ومهلة إنقاذ لصفحة القسم'
+            for i in 1 2 3 4 5; do
+              cp app.js "$RUNNER_TEMP/ours.js"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.js" app.js
+              git add app.js
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import subprocess
+          s = subprocess.run(['git','show','origin/main:app.js'], capture_output=True).stdout.decode('utf-8')
+          assert 'h0=(parse().p||[]).join("/")' in s, 'guard missing'
+          assert 'location.href!==h0' not in s, 'old guard still present'
+          assert 'setTimeout(()=>{const m=$("#app");if(!m||!m.querySelector("[data-modwait]"))return;' in s, 'watchdog missing'
+          print('VERIFY_OK')
+          VERIFY
