@@ -1,0 +1,29 @@
+name: إطلاق استيرادات تراث الناقصة
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-dispatch-imports.yml
+permissions: { actions: write, contents: read }
+jobs:
+  dispatch:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: أطلق ثلاثة استيرادات واذكر أرقام التشغيل
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dispatch() {
+            echo "DISPATCH book=$1 id=$2 title=$3"
+            gh workflow run import-turathio.yml -R "$GITHUB_REPOSITORY" --ref main \
+              -f book="$1" -f id="$2" -f title="$3" -f author_id=ta2 \
+              -f author='شيخ الإسلام ابن تيمية' -f topic=t4
+            sleep 6
+          }
+          dispatch 151    tio151    'شرح العمدة'
+          dispatch 145376 tio145376 'جامع المسائل'
+          dispatch 132619 tio132619 'الاختيارات الفقهية'
+          echo '--- قائمة التشغيلات الحالية ---'
+          gh run list -R "$GITHUB_REPOSITORY" --workflow import-turathio.yml --limit 6
