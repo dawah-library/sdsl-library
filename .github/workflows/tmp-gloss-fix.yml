@@ -1,0 +1,108 @@
+name: "tmp gloss fix"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PYEOF'
+          import json, re, sys, subprocess, os
+
+          # 1) إزالة السجل المقتطع من شريحة 062a-0648
+          p2 = "data/gloss/062a-0648.json"
+          d = json.load(open(p2, encoding="utf-8"))
+          k = "توحيد"
+          before = len(d.get(k, []))
+          new = []
+          for e in d.get(k, []):
+              if e[0] == "tabari-v20" and int(e[1]) == 222 and e[2] == "m" and "الزمهرير" in e[3]:
+                  continue
+              new.append(e)
+          d[k] = new
+          json.dump(d, open(p2, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("JSON_REMOVED", before - len(new), "now", len(new), flush=True)
+
+          # 2) حاجز الجودة في tools/gloss.py
+          p = "tools/gloss.py"
+          s = open(p, encoding="utf-8").read()
+          if "def ok_snip(" in s:
+              print("GUARD_ALREADY", flush=True)
+          else:
+              fn = '''def ok_snip(k, s):
+              """حاجز جودة: يرفض المقتطف المبتور أو الذي لا يصف مدخله."""
+              if len(s) < 45:
+                  return False
+              low = DIAC.sub("", s)
+              words = [w for w in re.split(r"\\s+", re.sub(r"[^\\sء-ي]", " ", low)) if w]
+              if len(words) < 4:
+                  return False
+              if re.match(r"^[\\s.،(]*(?:ومعنى|معنى|والمراد ب|المراد ب)\\s*[(«]?\\s*(?:ال)?[ء-ي]{3,}\\s*(?:وقيل|قيل|قال)\\b", low):
+                  return False
+              if len(re.findall(re.escape(k), norm(low))) <= 1 and len(words) < 5:
+                  return False
+              return True
+
+
+          def main():'''
+              if "def main():" not in s:
+                  print("PATCH_FAIL_NO_MAIN", flush=True); sys.exit(1)
+              s = s.replace("def main():", fn, 1)
+              old = """                seen[sk] += 1
+                          idx[k].append([bid, i + 1, typ, snippet(t, at)])"""
+              newb = """                sn = snippet(t, at)
+                          if not ok_snip(k, sn):
+                              continue
+                          seen[sk] += 1
+                          idx[k].append([bid, i + 1, typ, sn])"""
+              if old not in s:
+                  print("PATCH_FAIL_NO_BLOCK", flush=True); sys.exit(1)
+              s = s.replace(old, newb, 1)
+              open(p, "w", encoding="utf-8").write(s)
+              print("GUARD_ADDED", flush=True)
+
+          # 3) إعادة البناء
+          r = subprocess.run([sys.executable, "tools/gloss.py"], capture_output=True, text=True)
+          print("BUILD_EXIT", r.returncode, flush=True)
+          print((r.stdout or "")[-3000:], flush=True)
+          if r.returncode != 0:
+              print("STDERR", (r.stderr or "")[-2000:], flush=True); sys.exit(1)
+
+          # 4) التحقق بعينة
+          for key in ("توحيد", "عبادة", "ايمان"):
+              sh = "-".join("%04x" % ord(ch) for ch in key[:2]) + ".json"
+              fp = os.path.join("data", "gloss", sh)
+              if not os.path.exists(fp):
+                  print("SAMPLE", key, "MISSING", sh, flush=True); continue
+              dd = json.load(open(fp, encoding="utf-8"))
+              lst = dd.get(key) or []
+              print("SAMPLE", key, "shard", sh, "count", len(lst), flush=True)
+              for e in lst[:3]:
+                  print("   -", e[0], e[1], e[2], "|", e[3][:110], flush=True)
+              bad = [e for e in lst if "الزمهرير" in e[3] or len(e[3]) < 45]
+              print("   BAD", len(bad), flush=True)
+
+          # 5) لا أثر للسجل المحذوف في أي شريحة
+          hits = 0
+          for fn in os.listdir("data/gloss"):
+              if not fn.endswith(".json"):
+                  continue
+              t = open(os.path.join("data/gloss", fn), encoding="utf-8").read()
+              if "الزمهرير" in t:
+                  hits += 1
+                  print("LEFTOVER in", fn, flush=True)
+          print("LEFTOVER_FILES", hits, flush=True)
+          PYEOF
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add -A data/gloss tools/gloss.py
+          git commit -qm "معجم المصطلحات: حذف مقتطف ملتصق + حاجز جودة يمنع المقتطفات المبتورة، وإعادة بناء الشرائح"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
