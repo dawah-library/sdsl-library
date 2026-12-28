@@ -130,7 +130,7 @@ const HDS = (() => {
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
     norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx),
     swipe: (el, p, n) => swipeNav(el, p, n), map: b => sget("map/" + b + ".json"), sx: b => sget("sx/" + b + ".json"), NINE, bname: b => bname(b), takhrij: c => takhrijHtml(c), adm: () => shAdm() };
-  /* طباعة شرح السنة وتنزيله للإدارة وحدها، والزائر يقرأ ويتصفح (طلب المدير ٢٨ ديسمبر ٢٠٢٦، ق-٥٧)؛ والحجب في style.css تحت html:not(.shadm) */
+  /* طباعة شرح السنة وتنزيله للإدارة وحدها، والزائر يقرأ ويتصفح (طلب المدير ٢٨ ديسمبر ٢٠٢٦، ق-٥٨)؛ والحجب في style.css تحت html:not(.shadm) */
   const shAdm = () => typeof isAdmin === "function" && isAdmin();
   addEventListener("beforeprint", () => document.documentElement.classList.toggle("shadm", !!shAdm()));
   /* الخدمة الإسنادية: مواضع الحديث في الكتب التسعة، وراوي كل رواية وإسنادها، وحكم من حكم عليها من المحدثين بموضعه؛ بلا حكم من عندنا */
@@ -640,7 +640,7 @@ const HDS = (() => {
     el.addEventListener("touchstart", e => { t0 = e.touches.length === 1 && !e.target.closest("input,select,textarea") && (!within || e.target.closest(within)) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
     el.addEventListener("touchend", e => { if (!t0) return; const c = e.changedTouches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0.t < 800 && !String(getSelection())) { const h = V(dx > 0 ? nextH : prevH), box = within ? e.target.closest(within) : el; if (h && box) { box.classList.add(dx > 0 ? "sw-n" : "sw-p"); location.hash = h; } } t0 = null; }, { passive: true }); }
-  // «حديث واحد»: الربط على الصفحة كلها لا على العنصر؛ فقد كان يُربط قبل رسمه فيتعطل التقليب (ق-٥٧)
+  // «حديث واحد»: الربط على الصفحة كلها لا على العنصر؛ فقد كان يُربط قبل رسمه فيتعطل التقليب (ق-٥٨)
   swipeNav(document, () => KEYH && KEYH[0], () => KEYH && KEYH[1], ".hread.one");
   let KEYH = null; addEventListener("keydown", e => { if (!KEYH || !document.querySelector(".hread.one") || e.target.closest("input,textarea,select")) return; if (e.key === "ArrowLeft" && KEYH[1]) location.hash = KEYH[1]; else if (e.key === "ArrowRight" && KEYH[0]) location.hash = KEYH[0]; });
   // قراءة كتاب السنة كاملًا كما في المكتبة: الأحاديث متتابعة بمتونها تحت كتبها وأبوابها، صفحةً صفحة،
