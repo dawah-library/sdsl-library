@@ -25,4 +25,16 @@ jobs:
           git add data/books data/catalog.json
           git diff --cached --quiet && exit 0
           git commit -qm "تسجيل كتب prep مخفية (دون نشر): ${{ github.event.inputs.books }}"
-          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          # الدفع مع إعادة دمج الفهرس: التشغيلان يتسابقان على data/catalog.json،
+          # و-X theirs كان يجعل فهرسنا المتقادم يمحو مداخل كتبها تشغيل آخر.
+          for i in 1 2 3 4 5; do
+            cp data/catalog.json "$RUNNER_TEMP/ours-catalog.json" 2>/dev/null || true
+            git fetch -q origin main || { sleep 5; continue; }
+            if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 5; continue; fi
+            [ -s "$RUNNER_TEMP/ours-catalog.json" ] && cp "$RUNNER_TEMP/ours-catalog.json" data/catalog.json
+            python3 tools/catalog-reapply.py || true
+            git add data/catalog.json
+            git commit -q --amend --no-edit
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
