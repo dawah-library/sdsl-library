@@ -120,5 +120,7 @@ const TQY = (() => {
     else if (t === "next") { G.i++; G.pick = null; G.fix = false; draw(); scrollTo(0, 0); }
     else if (t === "again") play({ g: "haqiba", k: G.k, s: G.g }, C);
   });
-  return { load, on, onVal, GAME, play, view, week, wk, wd, T };
+  // موقف واحد لـ«حلقتي»: من قيمة الأسبوع أولًا، ويتبدل كل يوم بالبذرة n
+  const situ = (k, g, v, n) => { const P = pool(k, g || "b"), A = v ? P.filter(x => x.v === v.id) : [], L = A.length ? A : P; return L.length ? L[((n || 0) % L.length + L.length) % L.length] : null; };
+  return { load, on, onVal, GAME, play, view, week, wk, wd, T, situ };
 })();

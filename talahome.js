@@ -74,7 +74,7 @@ const TLH = (() => {
     const tile = ([i, n, h, dot]) => `<a class="tlhtile" href="${h[0] === "#" && h[1] !== "/" ? "javascript:void 0" : h}"${h[0] === "#" && h[1] !== "/" ? ` data-tlh="goto" data-to="${h.slice(1)}"` : ""}><i aria-hidden="true">${i}</i>${n}${dot ? `<span class="dot">${dot}</span>` : ""}</a>`;
     // المربعات مجموعات بعد أن كانت سبعة عشر مربعًا متجاورة تتنافس على وقت الطفل (ق-٥٥)
     const Q0 = typeof TQY !== "undefined", T = [
-      ["أتعلّم", [["🗓️", "خطتي", `#/talaea/khitta?k=${k}`], ["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["🌙", "حفظ القرآن", "#/talaea/hifz"], ["📜", "حفظ الحديث", "#/talaea/hadith"], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""]]],
+      ["أتعلّم", [["🕌", "حلقتي", `#/talaea/halaqa?k=${k}`], ["🗺️", "رحلتي", `#/talaea/rihla?k=${k}`], ["📒", "صحيفتي", "#/talaea/sahifa"], ["🗓️", "خطتي", `#/talaea/khitta?k=${k}`], ["📖", "درسي", k === "t4" ? "#/talaea/bidaya" : `#/talaea/manhaj?k=${k}`], ["🌙", "حفظ القرآن", "#/talaea/hifz"], ["📜", "حفظ الحديث", "#/talaea/hadith"], ["❓", "سؤال اليوم", "#tlhq", Q && !answered(Q) ? "جديد" : ""]]],
       ["أقرأ وأشاهد", [["📚", "قصص", "#/talaea/qasas"], ["📰", "مجلة تحت العشرين", "#/talaea/mag", magNew ? "جديد" : ""], ["🪜", "سُلّم القراءة", `#/talaea/ladder?k=${k}`], ["🎬", "مقاطع", "#/talaea/video"]]],
       ["ألعب وأختار", [...(Q0 && TQY.on(k) ? [["🎒", "حقيبة الخير", `#/talaea/games?g=haqiba&k=${k}`]] : []), ["✅", "صح أم خطأ", "#/talaea/games?g=tf"], ["🧩", "ألغاز", "#/talaea/games?g=lughz&k=" + k], ["📿", "أذكاري", "#/talaea/games?g=adhkar"], ["🎮", "كل الألعاب", "#/talaea/games"]]],
       ["مع أسرتي", [["👨‍👩‍👧‍👦", "لقاء الأسبوع", `#/talaea/liqa?k=${k}`], ...(Q0 && TQY.onVal() ? [[TQY.week().ic, "قيمة الأسبوع", `#/talaea/qima?k=${k}`]] : []), ["🏕️", "أنشطة", "#/talaea/outdoor"], ["👪", "للوالدين", "#/talaea/parents"], ["🛤️", "مساري", `#/talaea/track?k=${k}`], ["🗂️", "كل محتوى القسم", "#/talaea?all=1"]]]];
@@ -84,6 +84,7 @@ const TLH = (() => {
     const qHtml = Q ? qCard(Q, k, SN) : '<p class="mut">تُضاف أسئلة مرحلتك قريبًا.</p>';
     ctx.view_(ctx.head(S0[1]) + `<section class="tlh"><div class="tlhtop"><div class="tlhav">${kd && kd.av ? esc(kd.av) : S0[3]}</div><div><b>أهلًا${kd && kd.name ? " يا " + esc(kd.name) : " بك"}</b><small>${S0[1]} • ${S0[2].split(" • ")[0]}</small></div>
         ${kd ? "" : `<button class="lnk" data-tlh="change">تغيير المرحلة</button>`}</div>
+      ${typeof THQ !== "undefined" ? await THQ.card(k, kd) : ""}
       ${typeof TWK !== "undefined" ? await TWK.card(k, kd) : ""}
       ${T.map(([h, L]) => `<h4>${h}</h4><div class="tlhgrid">${L.map(tile).join("")}</div>`).join("")}
       <h4>موضعي في المنهج</h4>${next}${pathHtml}

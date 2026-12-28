@@ -3324,3 +3324,71 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 /* طباعة شرح السنة للإدارة وحدها؛ hadith.js يضع shadm قبل الطباعة */
 @media print{html:not(.shadm) :is(.snr,.snx)>*,html:not(.shadm) .shbox>*{display:none!important}html:not(.shadm) .snr::before,html:not(.shadm) .shbox::before{content:"شرح السنة متاح للقراءة في الموقع، وطباعته غير متاحة الآن."}}
 .arn{list-style:arabic-indic}.snrefs .cite,.cpop .cite{white-space:normal}.snrefs li a{display:inline-block;padding:6px 0}
+/* «حلقتي» في الطلائع (talahalaqa.js، docs/tala-halaqa.md) */
+.thqcard,.thq{--h1:#f72585;--h2:#ff9e00;--hs:#b5179e}
+.thqcard.a1,.thq.a1{--h1:#c2410c;--h2:#ea580c;--hs:#9a3412}.thqcard.a2,.thq.a2{--h1:#0b7a55;--h2:#12a37a;--hs:#065f46}
+.thqcard.a3,.thq.a3{--h1:#1864ab;--h2:#1c7ed6;--hs:#1e3a8a}.thqcard.a4,.thq.a4{--h1:#5b3cc4;--h2:#7048e8;--hs:#3b2391}
+.thqcard{position:relative;overflow:hidden;background:linear-gradient(to left,var(--h1),var(--h2));color:#fff;border-radius:24px;padding:16px 16px 12px;margin:10px 0 14px;box-shadow:0 6px 0 var(--hs),0 10px 24px rgba(0,0,0,.12)}
+.thqcard:before{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.14)}
+.thqcard h3,.tala.kids .thqcard h3{all:unset;display:block;font-weight:800;font-size:1.2rem;line-height:1.5;color:#fff}
+.thqcard small{opacity:.92}.thqctop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.thqcard .btn.p,.tala.kids .thqcard .btn.p{background:#fff;color:var(--hs);box-shadow:0 4px 0 rgba(0,0,0,.18);border:0}
+.thqcard .btn.s{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.55)}
+.thqcard .mut{color:#fff;opacity:.9;margin:.4em 0 0}
+.thqchips{display:flex;gap:6px;list-style:none;padding:0;margin:10px 0;flex-wrap:wrap}
+.thqchips li{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:1.15rem}
+.thqchips li.ok{background:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.05)}
+.thqring{width:60px;height:60px;flex:none}.thqring .b{fill:none;stroke:rgba(255,255,255,.3);stroke-width:6}.thqring .f{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;transition:stroke-dasharray .6s}
+.thqring text{fill:#fff;font-weight:800;font-size:13px}
+.thq .thqring .b{stroke:color-mix(in srgb,var(--h1) 22%,transparent)}.thq .thqring .f{stroke:var(--h1)}.thq .thqring text{fill:var(--hs)}
+.thq .thqtop{display:flex;justify-content:space-between;align-items:center;gap:10px}.thq .thqtop small{color:var(--hs);font-weight:700}
+.thqstar{background:#fff;color:#e85d04;border-radius:999px;padding:4px 12px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.thqbar{display:flex;gap:4px;list-style:none;padding:0;margin:8px 0 14px}.thqbar li{flex:1;height:8px;border-radius:99px;background:color-mix(in srgb,var(--h1) 18%,#fff)}
+.thqbar li.ok{background:var(--h1)}.thqbar li.now{background:linear-gradient(90deg,var(--h1),var(--h2));box-shadow:0 0 0 2px color-mix(in srgb,var(--h1) 35%,transparent)}
+.thqstep,.thqintro,.thqend{background:#fff;border-radius:22px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.07);animation:thqin .35s ease-out}
+.thqstep h3,.tala.kids .thqstep h3,.thqend h3,.tala.kids .thqend h3{all:unset;display:block;font-weight:800;font-size:1.25rem;color:var(--hs);margin:.2em 0 .5em}
+.thqsub{margin:0;color:var(--hs);font-size:.85rem;font-weight:700;opacity:.85}
+.thqlead{font-size:1.1rem;line-height:1.9}.thqhi{font-size:1.3rem;font-weight:800;color:var(--hs);margin:.2em 0}
+.thqlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.thqlist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--h1) 9%,#fff)}
+.thqlist li span{font-size:1.3rem}.thqlist li small{margin-inline-start:auto;color:var(--hs);font-weight:700}.thqlist li.ok b:after{content:" ✓";color:#06a77d}
+.thqopts{display:grid;gap:8px;margin:10px 0}.thqo{border:0;text-align:start;border-radius:16px;padding:12px 16px;font:inherit;font-weight:700;font-size:1.02rem;background:color-mix(in srgb,var(--h1) 10%,#fff);color:#2b2d42;box-shadow:0 4px 0 color-mix(in srgb,var(--h1) 28%,#fff);cursor:pointer;transition:transform .1s}
+.thqo:hover:not([disabled]){transform:translateY(-2px)}.thqo:active:not([disabled]){transform:translateY(2px);box-shadow:none}
+.thqo.ok{background:#d8f7e9;box-shadow:0 4px 0 #06a77d;color:#05502f}.thqo.no{background:#ffe1e1;box-shadow:0 4px 0 #e5484d;color:#7a1518}.thqo[disabled]{cursor:default}
+.thqq{border-top:1px dashed color-mix(in srgb,var(--h1) 30%,#fff);padding-top:8px;margin-top:8px}.thqq:first-of-type{border:0}.thqqn{margin:0;font-size:.82rem;color:var(--hs);font-weight:700}.thqqt{font-weight:700;font-size:1.05rem}
+.thqnav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.thqend{text-align:center}.thqsun{width:150px;display:block;margin:0 auto}.thqsun .g{stroke:var(--h1);stroke-width:3;stroke-linecap:round}.thqsun .s{fill:var(--h2)}.thqsun .r{stroke:var(--h2);stroke-width:4;stroke-linecap:round}
+.thqdua{background:color-mix(in srgb,var(--h2) 14%,#fff);border-radius:16px;padding:10px 12px;line-height:2}.thqdua small{display:block;color:var(--hs)}
+/* خريطة الرحلة */
+.thru{background:#fff;border-radius:20px;margin:10px 0;box-shadow:0 4px 0 rgba(0,0,0,.06);overflow:hidden}
+.thru summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;flex-wrap:wrap}.thru summary::-webkit-details-marker{display:none}
+.thub{font-size:1.4rem}.thru summary small{color:var(--hs);font-weight:700}.thubar{flex-basis:100%;height:6px;border-radius:99px;background:color-mix(in srgb,var(--h1) 15%,#fff);overflow:hidden}.thubar i{display:block;height:100%;background:var(--h1)}
+.thru.full summary b:after{content:" — مكتملة";color:#06a77d;font-weight:700}
+.thpath{list-style:none;padding:6px 14px 18px;margin:0;position:relative}
+.thpath li{position:relative;display:flex;margin:4px 0;padding-inline-start:4%}.thpath li.o1{padding-inline-start:20%}.thpath li.o2{padding-inline-start:36%}
+.thpath li:not(:last-child):after{content:"";position:absolute;top:50px;inset-inline-start:calc(4% + 21px);height:18px;border-inline-start:4px dotted color-mix(in srgb,var(--h1) 35%,#fff)}
+.thpath li.o1:not(:last-child):after{inset-inline-start:calc(20% + 21px)}.thpath li.o2:not(:last-child):after{inset-inline-start:calc(36% + 21px)}
+.thpath a{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;max-width:calc(100% - 4px);min-width:0}.thpath a span{overflow-wrap:anywhere}.thpath a span{background:#fff;padding:2px 8px;border-radius:10px;font-size:.92rem;line-height:1.5}
+.thpath i{flex:none;font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--h1) 14%,#fff);color:var(--hs);box-shadow:0 4px 0 color-mix(in srgb,var(--h1) 30%,#fff)}
+.thpath li.ok i{background:var(--h1);color:#fff;box-shadow:0 4px 0 var(--hs)}
+.thpath li.now i{width:58px;height:58px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;box-shadow:0 5px 0 var(--hs);animation:thqpulse 1.8s ease-in-out infinite}
+.thpath li.now span{font-weight:800}
+@keyframes thqin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes thqpulse{0%,100%{box-shadow:0 5px 0 var(--hs),0 0 0 0 color-mix(in srgb,var(--h1) 45%,transparent)}50%{box-shadow:0 5px 0 var(--hs),0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.thqstep,.thqintro,.thqend,.thpath li.now i{animation:none}}
+:root[data-theme=dark] .thqstep,:root[data-theme=dark] .thqintro,:root[data-theme=dark] .thqend,:root[data-theme=dark] .thru,:root[data-theme=dark] .thpath a span{background:#2f2a45;color:#f1f1f1}
+:root[data-theme=dark] .thqlist li,:root[data-theme=dark] .thqo,:root[data-theme=dark] .thqdua{background:#3a3456;color:#f1f1f1}
+:root[data-theme=dark] .thqstep h3,:root[data-theme=dark] .thqend h3,:root[data-theme=dark] .thqsub,:root[data-theme=dark] .thq .thqtop small,:root[data-theme=dark] .thru summary small,:root[data-theme=dark] .thqhi{color:#cdb4ff}
+:root[data-theme=dark] .thqo.ok{background:#124a35;color:#d8f7e9}:root[data-theme=dark] .thqo.no{background:#5a1d22;color:#ffe1e1}
+/* «صحيفتي» (المرحلة ب) */
+.thsheet{display:grid;gap:8px}.thshh{margin:.2em 0;font-weight:800;color:var(--hs)}
+.thshp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.thshl{display:grid;gap:6px}
+.thsh{display:flex;align-items:center;gap:8px;border:2px solid color-mix(in srgb,var(--h1) 25%,#fff);background:#fff;border-radius:14px;padding:9px 10px;font:inherit;font-weight:700;color:#2b2d42;cursor:pointer;text-align:start;min-height:44px}
+.thshp .thsh{flex-direction:column;justify-content:center;gap:2px;padding:8px 2px;font-size:.85rem}
+.thsh i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--h1) 10%,#fff);flex:none}
+.thsh.on{background:color-mix(in srgb,var(--h1) 12%,#fff);border-color:var(--h1)}.thsh.on i{background:var(--h1);color:#fff}
+.thweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;padding:0;margin:10px 0}
+.thweek a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;font-size:.78rem;font-weight:700}
+.thweek svg{width:36px;height:36px}.thweek .b{fill:none;stroke:color-mix(in srgb,var(--h1) 16%,#fff);stroke-width:5}.thweek .f{fill:none;stroke:var(--h1);stroke-width:5;stroke-linecap:round}
+.thweek li.now a{color:var(--hs)}.thweek li.now svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+.thkid{background:color-mix(in srgb,#06a77d 7%,#fff);border-radius:12px;padding:6px 10px;margin:6px 0}.thkid p{margin:.25em 0}
+:root[data-theme=dark] .thsh{background:#3a3456;color:#f1f1f1;border-color:#5a5080}:root[data-theme=dark] .thsh.on{background:#4a3f6e}:root[data-theme=dark] .thkid{background:#2f2a45}
