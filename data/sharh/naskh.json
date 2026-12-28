@@ -122,5 +122,42 @@
   "at": "2026-12-28",
   "rev": 1,
   "why": "لا تصريح بقول الأكثر أو الإجماع"
+ },
+ "bukhari:111": {
+  "st": "no",
+  "s": [
+   "fathbari-v04:83",
+   "fathbari-v04:84",
+   "fathrabbani-v16:32",
+   "fathrabbani-v21:264",
+   "itibarhazimi-v01:190",
+   "rusukhjabari-v01:456"
+  ],
+  "at": "2026-12-28",
+  "rev": 1
+ },
+ "bukhari:134": {
+  "st": "no",
+  "s": [
+   "awnmabud-v05:186",
+   "awnmabud-v05:187",
+   "fathbari-v04:55",
+   "fathbari-v04:56",
+   "fathbarirajab-v00:142",
+   "fathbarirajab-v00:143",
+   "fathrabbani-v11:192",
+   "fathwadud-v02:336",
+   "fathwadud-v02:337",
+   "maalimsunan-v02:175",
+   "maalimsunan-v02:176",
+   "naylawtar-v01:18",
+   "rusukhjabari-v01:360",
+   "tahdhibsunan-v01:341",
+   "tahdhibsunan-v01:342",
+   "tarhtathrib-v05:39",
+   "tarhtathrib-v05:78"
+  ],
+  "at": "2026-12-28",
+  "rev": 1
  }
 }
