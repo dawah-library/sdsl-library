@@ -163,8 +163,13 @@ def extract(path, only=None):
                 m = re.search(r"(?:^|\s)([0-9٠-٩]{1,4})(?:$|\s)", x[6]); lab = lab or (m and m.group(1)); continue
             if x[6]: keep.append(x)
         left = min((x[2] for x in keep if x[4] == body), default=0); right = max((x[3] for x in keep if x[4] == body), default=1); w = max(1, right - left)
+        # الحاشية: ذيل متصل في أسفل الصفحة بخط أصغر من المتن
+        fi = len(keep)
+        while fi and keep[fi - 1][4] <= body * .9: fi -= 1
+        if fi == 0 or fi == len(keep) or keep[fi][0] < .45 * h or not re.match(r"[(\[*]?\s*[0-9٠-٩*]", keep[fi][6]): fi = len(keep) + 1
         par, prev = [], None
-        for x in keep:
+        for xi, x in enumerate(keep):
+            if xi == fi: par.append("______"); prev = None
             t = x[6]; hd = x[4] >= body * 1.14 and len(t) <= 110 and re.search("[ء-ي]", t) and not re.search("[﴿﴾]", t)
             if hd:
                 lv = 1 if x[4] >= body * 1.55 else 2

@@ -1,5 +1,6 @@
 name: استجلاب الكتب والتفريغات من قناة تيسير المعرفة
-# كتب وتفريغات فقط (data/tg-intake.json)، تدخل مخفية حتى يعتمدها المدير. بلا أي نموذج ولا حصة: استخراج نص ومعه Tesseract على الجهاز نفسه.
+# كتب وتفريغات فقط (data/tg-intake.json)، تدخل مخفية حتى يعتمدها المدير. بلا أي نموذج ولا حصة.
+# كل جهاز: جلب ← نص ← تدقيق الآيات والتنسيق والفهرس ومطابقة عينة بالصورة (tools/local_polish.py) ← رفع المصورة إلى R2؛ ثم مهمة حفظ واحدة وتقرير tools/tg-intake-report.md.
 on:
   workflow_dispatch:
     inputs:
@@ -8,18 +9,23 @@ on:
       pr: { description: "أعلى أولوية تُجلب (١ التجربة، ٤ الكل)", required: false, default: "1" }
 permissions:
   contents: write
+  id-token: write
 concurrency:
   group: tg-intake
   cancel-in-progress: false
 jobs:
   fetch:
     if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(github.event.inputs.trial != '' && '[0]' || '[0,1,2,3]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q setuptools wheel && /tmp/v/bin/pip install -q "telethon==1.46.0" pdfminer.six pypdf
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip install -q setuptools wheel && /tmp/v/bin/pip install -q "telethon==1.46.0" pdfminer.six pypdf pillow
       - env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
@@ -27,7 +33,20 @@ jobs:
           TRIAL: ${{ github.event.inputs.trial }}
           TG_MAX: ${{ github.event.inputs.max }}
           TG_PR: ${{ github.event.inputs.pr }}
-          TG_MINUTES: "110"
-        run: if [ -n "$TRIAL" ]; then /tmp/v/bin/python tools/tg-intake.py --trial "$TRIAL"; else /tmp/v/bin/python tools/tg-intake.py --run; fi
+          TG_SHARD: ${{ matrix.i }}/4
+          TG_MINUTES: "130"
+        run: if [ -n "$TRIAL" ]; then /tmp/v/bin/python tools/tg-intake.py --trial "$TRIAL"; else /tmp/v/bin/python tools/tg-intake.py --run --out /tmp/tgout; fi
       - if: ${{ always() && github.event.inputs.trial == '' }}
-        run: bash tools/git-save.sh "استجلاب تفريغات من قناة تيسير المعرفة" data/tg-intake.json data/catalog.json data/books
+        uses: actions/upload-artifact@v4
+        with: { name: "tg-${{ matrix.i }}", path: /tmp/tgout, retention-days: 7, if-no-files-found: ignore }
+  save:
+    needs: fetch
+    if: ${{ always() && github.ref == 'refs/heads/main' && github.event.inputs.trial == '' && needs.fetch.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/tgout }
+      - run: mkdir -p /tmp/tgout && python3 tools/tg-intake.py --save /tmp/tgout
+      - run: bash tools/git-save.sh "استجلاب تفريغات من قناة تيسير المعرفة" data/tg-intake.json data/catalog.json data/books tools/tg-intake-report.md
