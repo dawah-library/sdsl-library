@@ -29,7 +29,7 @@ const MUS = (() => {
   const sjTxt = v => Array.isArray(v) ? v.map(([w, m]) => "﴿" + w + "﴾: " + m).join("\n") : (v || "");
   const sk = t => strip(String(t || "")).replace(/[^\u0621-\u064A]/g, "").replace(/[أإآٱ]/g, "ا").replace(/[اوىي]/g, "");  // «السراج في بيان غريب القرآن»: يُضاف متى وُجد مصدر موثوق (نسخة spa5k الموسومة به هي تفسير السعدي في الحقيقة)
   const tfk = () => "mokhtasar";  // نافذة الآية تُفتح على «المختصر في التفسير» دائمًا (طلب المدير، ٢٧ نوفمبر)، والبقية بالاختيار
-  const nm = s => Q.suras[s - 1].name.replace(/^سُورَةُ\s*/, ""), nmP = s => strip(nm(s)).replace(/ٱ/g, "ا");
+  const nm = s => Q.suras[s - 1].name.replace(/^سُورَةُ\s*/, ""), nmP = s => strip(nm(s).replace(/ا\u0653/g, "آ")).replace(/ٱ/g, "ا");
   // البسملة تُفصل عن الآية الأولى في كل سورة (عدا الفاتحة، فهي آيتها الأولى)، وتُعرض سطرًا مستقلًا
   const BASM = /^بِسْمِ\s+[ٱا]للَّهِ\s+[ٱا]لرَّحْمَ[ٰـ]?نِ\s+[ٱا]لرَّحِيمِ\s*/;
   const unB = t => { const w = t.split(/\s+/); return w.length > 4 && norm(strip(w.slice(0, 4).join(" "))).replace(/[ٱ]/g, "ا") === norm("بسم الله الرحمن الرحيم") ? w.slice(4).join(" ") : t.replace(BASM, ""); };
@@ -76,7 +76,7 @@ const MUS = (() => {
       res = `<p class="mut">${AR(hits.length)} آية${hits.length >= 200 ? " (أول ٢٠٠)" : ""}</p>` + hits.map(([s, a]) => `<a class="bk" href="#/mushaf/${s}?a=${a}"><p class="mqt">${esc(ayah(s, a))} ﴿${AR(a)}﴾</p><span>${esc(nm(s))} • الآية ${AR(a)}</span></a>`).join(""); }
     view(`<div class="cmhero"><div>${SecDef.head("mushaf")}</div></div>
     <form class="sbox" data-form="noop" id="musq"><input name="q" type="search" value="${esc(qq)}" placeholder="ابحث عن آية بكلماتها" aria-label="ابحث في الآيات"><button class="btn p">بحث</button></form>
-    ${(() => { let l = 0; try { l = +localStorage.getItem("mus_last") || 0; } catch (e) { } return `<div class="row"><a class="btn p" href="#/mushaf/p/${l || 1}">📖 ${l ? "تابع القراءة من الصفحة " + AR(l) : "اقرأ بصفحات المصحف"}</a>${[1, 2, 5, 10, 20, 30].map(j => "").join("")}</div>`; })()}
+    ${(() => { let l = 0; try { l = +localStorage.getItem("mus_last") || 0; } catch (e) { } return `<div class="row"><a class="btn p" href="#/mushaf/p/${l || 1}">📖 ${l ? "تابع القراءة من الصفحة " + AR(l) : "اقرأ بصفحات المصحف"}</a><a class="btn" href="#/mushaf/t/${+localStorage.getItem("mus_tlast") || l || 1}">📚 ${+localStorage.getItem("mus_tlast") ? "تابع قراءة التفسير" : "اقرأ التفسير"}</a>${[1, 2, 5, 10, 20, 30].map(j => "").join("")}</div>`; })()}
     ${qq ? "" : `<div class="row mus-off"><button class="btn s" data-act="musoff" data-v="text">${offState("mushaf-text", "نص المصحف والمختصر والسراج")}</button><button class="btn s" data-act="musoff" data-v="pages">${offState("mushaf-pages", "صفحات المصحف بخطه")}</button></div>`}
     <div id="musres">${res}</div>${qq ? "" : ixHtml()}`);
     $("#musq").addEventListener("submit", e => { e.preventDefault(); const v = e.target.q.value.trim(); location.hash = "#/mushaf" + (v ? "?q=" + encodeURIComponent(v) : ""); });
@@ -86,7 +86,7 @@ const MUS = (() => {
     await load(); s = Math.max(1, Math.min(114, +s || 1)); const S_ = Q.suras[s - 1], sel = new Set(SEL()), notes = NOTE();
     view(`<div class="mnav"><a class="btn s" href="#/mushaf">☰ السور</a>${s > 1 ? `<a class="btn s" href="#/mushaf/${s - 1}">‹ ${esc(nm(s - 1))}</a>` : ""}${s < 114 ? `<a class="btn s" href="#/mushaf/${s + 1}">${esc(nm(s + 1))} ›</a>` : ""}</div>
     <div class="mpage"><h2 class="msh">${esc(Q.suras[s - 1].name)}</h2>${s !== 1 && s !== 9 ? '<p class="mbasm">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>' : ""}
-    ${PG ? `<p style="text-align:center"><a class="btn s" href="#/mushaf/p/${pageOf(s, 1)}">📖 اعرضها بصفحات المصحف (من الصفحة ${AR(pageOf(s, 1))})</a></p>` : ""}
+    ${PG ? `<p style="text-align:center"><a class="btn s" href="#/mushaf/p/${pageOf(s, 1)}">📖 اعرضها بصفحات المصحف (من الصفحة ${AR(pageOf(s, 1))})</a> <a class="btn s" href="#/mushaf/t/${pageOf(s, 1)}?a=${s}_1">📚 اقرأ تفسير السورة</a></p>` : ""}
     <p class="qtext">${S_.ayat.map((_, i) => { const a = i + 1, k = s + ":" + a, pb = PG && a > 1 && pageOf(s, a) !== pageOf(s, a - 1) ? `<span class="mpb">صفحة ${AR(pageOf(s, a))}</span>` : ""; return `${pb}<span class="may${sel.has(k) ? " sel" : ""}" id="ay${a}">${words(ayah(s, a), s, a)} <button class="mno${notes[k] ? " hasn" : ""}" data-act="musay" data-s="${s}" data-a="${a}" aria-label="الآية ${a}: التفسير وما قيل فيها">﴿${AR(a)}﴾</button></span> `; }).join("")}</p></div>
     <p class="mut" style="text-align:center;font-size:.85rem">اضغط رقم الآية لتفسيرها وما قيل فيها، ولإضافتها إلى «التصدير».</p>`);
     if (q && q.a) { const el = $("#ay" + q.a); if (el) { el.classList.add("hl"); setTimeout(() => el.scrollIntoView({ block: "center" }), 100); } }
@@ -170,7 +170,7 @@ const MUS = (() => {
       const intro = a === 1 && T[s] && typeof T[s][0] === "string" && T[s][0] ? `<details class="tfin"><summary>مقدمة السورة (${esc(name)})</summary>${tfHtml(T[s][0])}</details>` : "";
       const body = k === "siraj" ? (Array.isArray(v) && v.length ? `<dl class="qgr ptg">${v.map(([w, m]) => `<dt>﴿${esc(w)}﴾</dt><dd>${esc(m)}</dd>`).join("")}</dl>` : `<p class="mut ptn">لا غريب في هذه الآية في «السراج».</p>`)
         : !last ? "" : gr.t ? `${grpLbl(gr, s)}<div class="ptt${big ? " tfbig" : ""}">${tfHtml(gr.t)}</div>` : `<p class="mut ptn">غير متاح لهذه الآية بعد.</p>`;
-      return `${a === 1 ? `<div class="msban"><span>${esc(Q.suras[s - 1].name)}</span></div>${intro}` : ""}<div class="pti${last ? "" : " ptc"}"><div class="ptr">${esc(nmP(s))}: ${AR(a)}</div>${ay}${body}</div>`; }).join(""); }
+      return `${a === 1 ? `<div class="msban"><span>${esc(Q.suras[s - 1].name)}</span></div>${intro}` : ""}<div class="pti${last ? "" : " ptc"}" id="t${s}_${a}"><div class="ptr"><span>${esc(nmP(s))}: ${AR(a)}</span><span><button data-act="musone" data-s="${s}" data-a="${a}">استمع</button><button data-act="musay" data-s="${s}" data-a="${a}">تفاسير أخرى وفوائد</button></span></div>${ay}${body}</div>`; }).join(""); }
   const ptfOptions = () => PTF.map(([k, t]) => `<option value="${k}"${k === ptk() ? " selected" : ""}>${k ? t : "دون تفسير"}</option>`).join("");
   let ptfDock = false;
   function ptfDockUi() {
@@ -181,6 +181,29 @@ const MUS = (() => {
   }
   async function ptfShow(n) { const box = $("#mptfb"), k = ptk(), q4 = !!$(".qpage"); if (!box) return; document.querySelector(".mpin") && document.querySelector(".mpin").classList.toggle("on", !!k);
     if (!k) { box.innerHTML = ""; return; } box.innerHTML = '<p class="mut">…</p>'; const h = await ptfHtml(n, k, q4); if (curPage() === n && ptk() === k) box.innerHTML = h; }
+  /* «قراءة التفسير» (طلب المدير، ٢٨ ديسمبر ٢٠٢٦): صفحة قراءة متصلة للتفسير وحده: #/mushaf/t/<الصفحة>?k=<التفسير>
+     اختيار التفسير والخط في شريط ثابت، وأرقام الآيات للقفز، و«تابع التفسير» يضيف الصفحة التالية في موضعها بلا انتقال */
+  const rdz = () => +localStorage.getItem("mus_tz") || 1, RDT = PTF.filter(x => x[0]);
+  async function tpart(n, k) { const L = PG[n] || [], h = await ptfHtml(n, k, false);
+    return `<section class="mtp" data-n="${n}">${L.length > 1 ? `<nav class="mtj" aria-label="آيات الصفحة">${L.map(([s, a]) => `<button data-act="mtgo" data-k="${s}_${a}" aria-label="${esc(nmP(s))} آية ${a}">${AR(a)}</button>`).join("")}</nav>` : ""}${h}</section>`; }
+  const tnext = n => n < 604 ? `<button class="btn p" data-act="mtmore" data-n="${n + 1}">تابع التفسير: الصفحة ${AR(n + 1)}</button>` : '<p class="mut">تم بحمد الله.</p>';
+  async function tmore(el) { const n = +el.dataset.n, k = ($("#mtk") || {}).value; el.disabled = true; el.textContent = "جارٍ التحميل…";
+    let h = ""; try { h = await tpart(n, k); } catch (e) { el.disabled = false; el.textContent = "تعذر التحميل. أعد المحاولة"; return; }
+    const box = $("#mtr"); if (!box || !el.isConnected) return; box.insertAdjacentHTML("beforeend", h); $("#mtn").innerHTML = tnext(n);
+    try { localStorage.setItem("mus_tlast", n); } catch (e) { } history.replaceState(null, "", "#/mushaf/t/" + n + "?k=" + k); const x = box.lastElementChild; x.tabIndex = -1; x.focus({ preventScroll: true }); }
+  async function tread(n, q) {
+    await load(); if (!PG) return sura(1, {}); n = Math.max(1, Math.min(604, +n || 1));
+    const k = RDT.some(x => x[0] === (q || {}).k) ? q.k : ptk() || "mokhtasar", s0 = PG[n][0][0], a0 = +((q || {}).a || 0);
+    try { localStorage.setItem("mus_tlast", n); localStorage.setItem("mus_ptf", k); } catch (e) { }
+    document.title = "قراءة التفسير — " + nmP(s0);
+    view(`<div class="mtbar"><a class="btn s" href="#/mushaf/p/${n}">📖 صفحة المصحف</a><label class="honx" for="mts">السورة</label><select id="mts">${Q.suras.map((x, i) => `<option value="${i + 1}"${i + 1 === s0 ? " selected" : ""}>${AR(i + 1)}. ${esc(nmP(i + 1))}</option>`).join("")}</select><label class="honx" for="mtk">التفسير</label><select id="mtk">${RDT.map(([v, t]) => `<option value="${v}"${v === k ? " selected" : ""}>${t}</option>`).join("")}</select><span class="mtz"><button class="btn s" data-act="mtfont" data-d="-1" aria-label="تصغير الخط">أ−</button><button class="btn s" data-act="mtfont" data-d="1" aria-label="تكبير الخط">أ+</button></span></div>
+      <div id="mtr" class="mptf mtr" style="--tz:${rdz()}"><p class="mut" role="status">جارٍ تحميل التفسير…</p></div><div id="mtn" class="mtn"></div>`);
+    const nav = (p, kk) => { location.hash = "#/mushaf/t/" + p + "?k=" + kk; };
+    $("#mtk").onchange = e => { const P = [...document.querySelectorAll(".mtp")].filter(x => x.getBoundingClientRect().top < innerHeight / 2).pop(); nav(P ? P.dataset.n : n, e.target.value); };
+    $("#mts").onchange = e => nav(pageOf(+e.target.value, 1), k + "&a=" + e.target.value + "_1");
+    const h = await tpart(n, k), box = $("#mtr"); if (!box) return; box.innerHTML = h; $("#mtn").innerHTML = (n > 1 ? `<a class="btn" href="#/mushaf/t/${n - 1}?k=${k}">الصفحة ${AR(n - 1)}</a>` : "") + tnext(n);
+    const to = (q || {}).a && document.getElementById("t" + q.a); if (to) to.scrollIntoView({ block: "start" });
+  }
   async function mpage(n) {
     await load(); if (!PG) return sura(1, {});
     n = Math.max(1, Math.min(604, +n || 1)); const L = PG[n] || [], m0 = META[L[0][0]][L[0][1] - 1], suras = [...new Set(L.map(x => x[0]))];
@@ -189,7 +212,7 @@ const MUS = (() => {
     L.forEach(([s, a]) => { if (a === 1) body += `<div class="msban"><span>${esc(Q.suras[s - 1].name)}</span></div>${s !== 1 && s !== 9 ? `<p class="mbasm">${BASMT}</p>` : ""}`;
       const sj = META[s][a - 1][3]; body += `<span class="may" id="ay${s}_${a}">${words(ayah(s, a), s, a)} <button class="mno" data-act="musay" data-s="${s}" data-a="${a}" aria-label="الآية ${a}">${AR(a)}</button>${sj ? '<span class="msj" title="موضع سجدة">۩</span>' : ""}</span> `; });
     const Q4 = qmode() === "qcf" ? await qcfPage(n) : null;
-    view(`<div class="mnav"><a class="btn s" href="#/mushaf">☰ الفهرس</a><button class="btn s" data-act="musmode">${Q4 ? "Aa نص عادي" : "📖 خط المصحف"}</button><a class="btn s" href="#/mushaf/${suras[0]}">${esc(nm(suras[0]))} (سورة كاملة)</a><button class="btn s p" id="mplay" data-act="musplay" data-n="${n}">▶ تلاوة</button><button class="btn s" data-act="musfull" title="ملء الشاشة لقراءة صفحات المصحف">⛶ تكبير</button><select id="mptf" aria-label="التفسير مع الصفحة" title="تفسير الصفحة أو غريب كلماتها">${ptfOptions()}</select><select id="mrec" aria-label="القارئ">${RECS.map(([k, t]) => `<option value="${k}"${k === rec() ? " selected" : ""}>${t}</option>`).join("")}</select><form id="mpj" data-form="noop" class="row" style="gap:4px"><input name="p" type="number" min="1" max="604" value="${n}" style="width:6em" aria-label="رقم الصفحة"><button class="btn s">انتقل</button></form></div>${playerHtml()}
+    view(`<div class="mnav"><a class="btn s" href="#/mushaf">☰ الفهرس</a><button class="btn s" data-act="musmode">${Q4 ? "Aa نص عادي" : "📖 خط المصحف"}</button><a class="btn s" href="#/mushaf/${suras[0]}">${esc(nm(suras[0]))} (سورة كاملة)</a><button class="btn s p" id="mplay" data-act="musplay" data-n="${n}">▶ تلاوة</button><button class="btn s" data-act="musfull" title="ملء الشاشة لقراءة صفحات المصحف">⛶ تكبير</button><a class="btn s" href="#/mushaf/t/${n}">📚 اقرأ تفسيرها</a><select id="mptf" aria-label="التفسير مع الصفحة" title="تفسير الصفحة أو غريب كلماتها">${ptfOptions()}</select><select id="mrec" aria-label="القارئ">${RECS.map(([k, t]) => `<option value="${k}"${k === rec() ? " selected" : ""}>${t}</option>`).join("")}</select><form id="mpj" data-form="noop" class="row" style="gap:4px"><input name="p" type="number" min="1" max="604" value="${n}" style="width:6em" aria-label="رقم الصفحة"><button class="btn s">انتقل</button></form></div>${playerHtml()}
     <div class="mfbar"><button data-act="musfull" aria-label="خروج من ملء الشاشة">✕</button><button data-act="muszoom" data-d="-1" aria-label="تصغير">－</button><button data-act="muszoom" data-d="1" aria-label="تكبير">＋</button>${n > 1 ? `<a href="#/mushaf/p/${n - 1}" aria-label="الصفحة السابقة">›</a>` : ""}<span>${AR(n)}</span>${n < 604 ? `<a href="#/mushaf/p/${n + 1}" aria-label="الصفحة التالية">‹</a>` : ""}<button data-act="musplay" data-n="${n}" aria-label="تلاوة">▶</button><button data-act="musptfdock" aria-label="تفسير الصفحة" aria-expanded="false" aria-controls="mfpanel" title="تفسير الصفحة">📚</button><button data-act="musxmenu" aria-label="أدوات المصحف" title="أدوات المصحف">▦</button></div>
     <div class="mpwrap"><div class="mpin${ptk() ? " on" : ""}"><div class="mpage mp"><div class="mph"><span>${suras.map(s => esc(nm(s))).join(" • ")}</span><span>الجزء ${AR(m0[1])} • الحزب ${AR(Math.ceil(m0[2] / 4))}</span></div>
     ${!Q4 && qmode() === "qcf" ? `<p class="note mqerr">تعذّر تحميل خط المصحف على هذا الجهاز الآن، فعُرض النص العثماني. <button class="btn s p" data-act="musretry">إعادة المحاولة</button>${QERR.length ? `<small class="mut" dir="ltr">${esc(QERR.slice(-2).join(" | ").slice(0, 160))}</small>` : ""}</p>` : ""}
@@ -260,14 +283,16 @@ const MUS = (() => {
     const body = f === "json" ? JSON.stringify(dd, null, 1) : f === "md" ? `# هدايات ${nmP(s)}\n\n` + hdText(s, dd, 0).replace(/^﴿(.*)$/gm, "## ﴿$1") : hdText(s, dd, 0);
     const u = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" })), l = document.createElement("a"); l.href = u; l.download = nm + "." + f; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
   }
-  async function sheet(s, a) {
+  const near = (s, a, d) => { const n = Q.suras[s - 1].ayat.length; return a + d >= 1 && a + d <= n ? [s, a + d] : Q.suras[s - 1 + d] ? [s + d, d > 0 ? 1 : Q.suras[s - 2].ayat.length] : null; };
+  async function sheet(s, a, tk) {
+    const navB = d => { const x = near(s, a, d); return x ? `<button class="btn s" data-act="musnav" data-s="${x[0]}" data-a="${x[1]}">${d < 0 ? "› الآية السابقة" : "الآية التالية ‹"}</button>` : "<span></span>"; };
     const k = s + ":" + a, t = ayah(s, a), inSel = SEL().includes(k);
     const inMus = parse().p[0] === "mushaf", until = +(sheet.to || 0) > a ? +sheet.to : 0; sheet.to = 0;
-    openSheet(`${nmP(s)}: ${AR(a)}${until ? "–" + AR(until) : ""}`, `<p class="mqt big">${words(t, s, a)} ﴿${AR(a)}﴾${until ? Array.from({ length: Math.min(until, Q.suras[s - 1].ayat.length) - a }, (_, i) => " " + words(ayah(s, a + i + 1), s, a + i + 1) + ` ﴿${AR(a + i + 1)}﴾`).join("") : ""}</p>
+    openSheet(`${nmP(s)}: ${AR(a)}${until ? "–" + AR(until) : ""}`, `<div class="shnav">${navB(-1)}${navB(1)}</div><p class="mqt big">${words(t, s, a)} ﴿${AR(a)}﴾${until ? Array.from({ length: Math.min(until, Q.suras[s - 1].ayat.length) - a }, (_, i) => " " + words(ayah(s, a + i + 1), s, a + i + 1) + ` ﴿${AR(a + i + 1)}﴾`).join("") : ""}</p>
     <p class="mut" style="font-size:.82rem;margin-top:-4px">اضغط أي كلمة لمعناها وغريبها في كتب الغريب والمعاجم.</p>
     <details class="shs" open><summary>غريب الآية <small class="mut">(السراج في بيان غريب القرآن)</small></summary><div id="musgr" class="mut">…</div></details>
     <details class="shs" open><summary>التفسير <small class="mut">(الافتراضي: المختصر في التفسير، واختر غيره من الأزرار)</small></summary>
-    <div class="chips" id="mustk">${TFS.map(([k, n]) => `<button class="chip${k === tfk() ? " on" : ""}" data-act="mustk" data-k="${k}" data-s="${s}" data-a="${a}">${n}</button>`).join("")}</div><div id="musmk" class="mut tfbox">…</div></details>
+    <div class="chips" id="mustk">${TFS.map(([k, n]) => `<button class="chip${k === (tk || tfk()) ? " on" : ""}" data-act="mustk" data-k="${k}" data-s="${s}" data-a="${a}">${n}</button>`).join("")}</div><div id="musmk" class="mut tfbox">…</div></details>
     <details class="shs"><summary>هدايات وفوائد <small class="mut">(من التفاسير، بتحقق آلي من النص)</small></summary><div id="mushd" class="mut">…</div></details>
     <details class="shs"><summary>مواضع تفسيرها في التفاسير</summary><div id="mustf" class="mut">…</div></details>
     <details class="shs"><summary>ما قيل فيها في كتب الدعوة ومقالاتها</summary><div id="musct" class="mut">جارٍ التحميل…</div></details>
@@ -275,7 +300,7 @@ const MUS = (() => {
     <div class="row shbtns">${inMus ? "" : `<a class="btn s p" href="#/mushaf/${s}?a=${a}" data-act="closeSheet">📖 موضعها في المصحف</a>`}<button class="btn s" data-act="musone" data-s="${s}" data-a="${a}">▶ استمع</button><a class="btn s" href="#/ask?m=irab&q=${encodeURIComponent("أعرب قوله تعالى: ﴿" + t + "﴾ [" + nmP(s) + ": " + a + "]")}" data-act="closeSheet">✍ إعراب الآية</a><button class="btn s${inSel ? "" : " p"}" data-act="musadd" data-k="${k}">${inSel ? "✓ في التصدير (إزالة)" : "＋ أضفها إلى التصدير"}</button><button class="btn s" data-act="muscopy" data-k="${k}">نسخ</button>${t.split(/\s+/).length >= 3 && typeof tafsirSheet === "function" ? `<button class="btn s" data-act="mustaf" data-k="${k}">اقرأ التفسير هنا</button>` : ""}</div>`, () => {
       $("#musn").addEventListener("input", e => { setNote(k, e.target.value.trim()); const b = document.querySelector(`#ay${a} .mno`); if (b) b.classList.toggle("hasn", !!e.target.value.trim()); });
     });
-    showTf(tfk(), s, a);
+    showTf(tk || tfk(), s, a);
     hidayat(s, a);
     gharibHtml(s, a, until).then(h => { const el = $("#musgr"); if (el) el.innerHTML = h; });
     taf(s).then(ix => { const el = $("#mustf"); if (!el) return; const L = (ix && ix[a]) || [];
@@ -336,6 +361,10 @@ const MUS = (() => {
     else if (a === "musfull") { const on = !document.body.classList.contains("mfull"); setFull(on); }
     else if (a === "musptfdock") { ptfDock = !ptfDock; ptfDockUi(); fit(); if (!ptfDock) $(".mfbar [data-act=musptfdock]")?.focus({ preventScroll: true }); }
     else if (a === "muszoom") { const z = Math.max(1, Math.min(3, (+localStorage.getItem("mus_zoom") || 1) + 0.25 * +el.dataset.d)); try { localStorage.setItem("mus_zoom", z); } catch (x) { } applyFull(); }
+    else if (a === "musnav") { const on = document.querySelector("#mustk .chip.on"); sheet(+el.dataset.s, +el.dataset.a, on && on.dataset.k); }
+    else if (a === "mtfont") { const z = Math.max(.85, Math.min(1.9, rdz() + .1 * +el.dataset.d)); try { localStorage.setItem("mus_tz", z.toFixed(2)); } catch (x) { } const b = $("#mtr"); if (b) b.style.setProperty("--tz", z); }
+    else if (a === "mtgo") { const x = document.getElementById("t" + el.dataset.k); if (x) x.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }); }
+    else if (a === "mtmore") tmore(el);
     else if (a === "musay") sheet(+el.dataset.s, +el.dataset.a); else if (a === "mushdl") hdDown(+el.dataset.s, +el.dataset.a, el.dataset.f);
     else if (a === "musix" || a === "musixc") { const o = ixo(); o[el.dataset.k] = a === "musixc" ? (el.checked ? 1 : 0) : el.dataset.v; ixs(o); const r = $("#musres"); if (r) { const box = document.createElement("div"); box.innerHTML = ixHtml(); [...document.querySelectorAll(".mixc, .msuras")].forEach(x => x.remove()); r.after(...box.children); } }
     else if (a === "musretry") { Object.keys(FONTS).forEach(k => delete FONTS[k]); QERR.length = 0; const m = location.hash.match(/p\/(\d+)/); if (m) mpage(+m[1]); }
@@ -384,7 +413,7 @@ const MUS = (() => {
     if (full && reveal) { ptfDock = !!k; ptfDockUi(); }
     ptfShow(n).then(() => { fit(); const b = $("#mptfb"); if (reveal && !full && k && b) b.scrollIntoView({ behavior: "smooth", block: "start" }); });
   }
-  return { view: (q, s, n) => s === "p" ? mpage(n) : s ? sura(s, q) : index(q), ref, gharib, gharibHtml, PTF, ptk, setPtf };
+  return { view: (q, s, n) => s === "p" ? mpage(n) : s === "t" ? tread(n, q) : s ? sura(s, q) : index(q), ref, gharib, gharibHtml, PTF, ptk, setPtf };
 })();
 
 /* ربط الآيات في كل الكتب والمقالات بالمصحف (طلب المدير، ٧ نوفمبر): كل عزو بصيغة [السورة: رقم] أو (السورة: الآية رقم)
