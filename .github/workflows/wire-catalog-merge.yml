@@ -1,0 +1,77 @@
+name: وصل خطوة دمج الفهرس في سيراوتين الدفع
+on:
+  workflow_dispatch:
+    inputs:
+      rerun:
+        description: '1 = أعد تشغيل استيراد 13604 بعد الوصل'
+        required: false
+        default: '1'
+        type: string
+permissions: { contents: write, actions: write }
+jobs:
+  wire:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main, fetch-depth: 0 }
+      - name: اكتب خطوة الدفع المدمجة في السيراوتين
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          NEW = """          # Re-merge the catalog before pushing: concurrent runs rewrite data/catalog.json,
+          # and -X theirs let our stale copy erase entries another run had just written.
+          for i in 1 2 3 4 5; do
+            cp data/catalog.json "$RUNNER_TEMP/ours-catalog.json" 2>/dev/null || true
+            git fetch -q origin main || { sleep 5; continue; }
+            if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 5; continue; fi
+            [ -s "$RUNNER_TEMP/ours-catalog.json" ] && cp "$RUNNER_TEMP/ours-catalog.json" data/catalog.json
+            python3 tools/catalog-reapply.py || true
+            git add data/catalog.json
+            git commit -q --amend --no-edit
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
+          """
+          olds = {
+              '.github/workflows/prep-register.yml':
+                  "          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done\n",
+              '.github/workflows/import-turathio.yml':
+                  "          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done\n",
+          }
+          changed = []
+          for path, old in olds.items():
+              p = pathlib.Path(path)
+              s = p.read_text('utf-8')
+              if 'catalog-reapply.py' in s:
+                  print('already wired:', path); continue
+              if old not in s:
+                  raise SystemExit('anchor missing in ' + path)
+              p.write_text(s.replace(old, NEW), 'utf-8')
+              changed.append(path)
+          print('rewired:', changed)
+          PY
+      - name: ادفع وثبّت
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add .github/workflows/prep-register.yml .github/workflows/import-turathio.yml
+          if git diff --cached --quiet; then echo 'nothing to change'; else
+            git commit -qm 'وصل إعادة تركيب الفهرس في خطوتي الدفع (prep-register, import-turathio)'
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep 4; done
+          fi
+          echo '--- تحقق بعد الدفع ---'
+          git fetch -q origin main
+          for f in .github/workflows/prep-register.yml .github/workflows/import-turathio.yml; do
+            if git show origin/main:$f | grep -q 'catalog-reapply.py'; then echo "OK $f"; else echo "MISSING $f"; fi
+          done
+      - name: أعد تشغيل استيراد 13604
+        if: ${{ inputs.rerun == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run import-turathio.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f book=13604 -f id=tio13604 -f title='توضيح الأحكام من بلوغ المرام' -f author_id=ta_bassam -f author='عبد الله بن عبد الرحمن البسام' -f topic=t4
