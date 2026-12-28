@@ -1,0 +1,29 @@
+name: "tmp deploy headroom"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PYEOF'
+          import base64
+          old=base64.b64decode("Zm9yIGQgaW4gKCdwcmVwLXF1ZXVlJywgJ3NjYW4taW5ib3gnKTo=").decode(); new=base64.b64decode("Zm9yIGQgaW4gKCdwcmVwLXF1ZXVlJywgJ3NjYW4taW5ib3gnLCAnYm9va3MtaW50YWtlJywgJ2RhdGEvaWR4LW5lcicpOiAgIyBib29rcy1pbnRha2U6INit2LLZhSDYqtiz2YTZitmFINmF2Y/YqNmK2YYgKNmE2YrYs9iqINmF2YYg2K7Yr9mF2Kkg2KfZhNmF2YjZgti5KdibIGRhdGEvaWR4LW5lcjog2YHZh9ix2LMg2KfZhNij2LnZhNin2YUg2KfZhNmF2LPYp9i52K8gKNmh2aXZo9mmINmF2YTZgdmL2KcpIOKAlCDZitmP2LnYp9ivINmF2KrZiSDYp9mG2KrZgtmEINil2YTZiSBSMg==").decode()
+          p="tools/deploy-exclude.py"; s=open(p,encoding="utf-8").read()
+          assert s.count(old)==1, "anchor %d" % s.count(old)
+          s=s.replace(old,new,1); open(p,"w",encoding="utf-8").write(s)
+          print("patched")
+          PYEOF
+          python3 -c "import ast;ast.parse(open('tools/deploy-exclude.py',encoding='utf-8').read());print('syntax ok')"
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add tools/deploy-exclude.py
+          git commit -qm "النشر: استبعاد books-intake وdata/idx-ner لتفادي حد 20 ألف ملف (مؤقت)"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
