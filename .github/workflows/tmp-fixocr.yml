@@ -1,0 +1,59 @@
+name: إصلاح إيصال نصوص prep-ocr (قراءة الكائن لا JSON الرابط)
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fixocr.yml
+permissions: { contents: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: اجعل الإيصال يقرأ نص الصفحة من رابط R2 نفسه
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import pathlib
+          p = pathlib.Path('tools/prep-ocr.py')
+          s = p.read_text('utf-8')
+          old = '            with urllib.request.urlopen(r, timeout=120) as resp:\n                return resp.read()\n'
+          new = ('            with urllib.request.urlopen(r, timeout=120) as resp:\n'
+                 '                j = json.loads(resp.read())\n'
+                 '            # الواجهة تعيد رابط الكائن لا نصه: كان الإيصال يقارن النص بـJSON الرابط فيفشل دائمًا\n'
+                 '            u = (j or {}).get("url") or ""\n'
+                 '            if not u:\n'
+                 '                return None\n'
+                 '            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as obj:\n'
+                 '                return obj.read()\n')
+          assert s.count(old) == 1, ('missing', s.count(old))
+          s = s.replace(old, new)
+          p.write_text(s, 'utf-8')
+          print('patched prep-ocr.py', len(s))
+          PATCH
+          python3 -c "import ast,io;ast.parse(io.open('tools/prep-ocr.py',encoding='utf-8').read());print('SYNTAX_OK')"
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add tools/prep-ocr.py
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'prep-ocr: الإيصال يقرأ نص الصفحة من رابط R2 بدل JSON الواجهة'
+            for i in 1 2 3 4 5; do
+              cp tools/prep-ocr.py "$RUNNER_TEMP/ours.py"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.py" tools/prep-ocr.py
+              git add tools/prep-ocr.py
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import subprocess
+          s = subprocess.run(['git','show','origin/main:tools/prep-ocr.py'], capture_output=True).stdout.decode('utf-8')
+          assert 'return obj.read()' in s, 'obj read missing'
+          assert 'j = json.loads(resp.read())' in s, 'json parse missing'
+          print('VERIFY_OK')
+          VERIFY
