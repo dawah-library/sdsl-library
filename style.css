@@ -3275,3 +3275,4 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .lqs{list-style:none;padding:0;display:grid;gap:12px}.lqs>li{border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:var(--sf)}.lqs p{line-height:1.9;max-width:70ch}
 .lqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lqh>span{font-size:1.6rem}.lqh h3{margin:0;flex:1}.lqh small{color:var(--mut)}.lqh label{display:flex;gap:6px;align-items:center;min-height:44px}.lqq li{margin-bottom:8px;line-height:1.8}.lqq summary{cursor:pointer;color:var(--ac)}
 @media print{body:has(.lqw) .noprint,body:has(.lqw) .talanav{display:none!important}.lqs>li{break-inside:avoid;border-color:#999}}
+.lqw a.chip.x{color:#fff!important}.lqh h3{border:0;box-shadow:none;margin:0}
