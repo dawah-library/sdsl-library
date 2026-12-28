@@ -20,9 +20,16 @@ def words(t):
 
 def tess_words(pdf, p, td):
     base = os.path.join(td, "a%d" % p)
-    subprocess.run(["pdftoppm", "-r", "150", "-gray", "-f", str(p), "-l", str(p), "-singlefile", "-png", pdf, base], check=True)
-    r = subprocess.run(["tesseract", base + ".png", "-", "-l", "ara", "--psm", "3"], capture_output=True, text=True, timeout=180)
-    os.remove(base + ".png")
+    # صفحة تالفة أو خارج عدد صفحات المصورة (بسبب الإزاحة) لا تُسقط الفحص كله: تُعدّ صفرًا فتُتجاوز
+    try:
+        subprocess.run(["pdftoppm", "-r", "150", "-gray", "-f", str(p), "-l", str(p), "-singlefile", "-png", pdf, base], check=True, capture_output=True, timeout=180)
+        r = subprocess.run(["tesseract", base + ".png", "-", "-l", "ara", "--psm", "3"], capture_output=True, text=True, timeout=180)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        print("تجاوز الصفحة %d من %s: %s" % (p, os.path.basename(pdf), type(e).__name__), flush=True)
+        return 0
+    finally:
+        if os.path.exists(base + ".png"):
+            os.remove(base + ".png")
     return words(r.stdout)
 
 
