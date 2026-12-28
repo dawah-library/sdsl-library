@@ -174,7 +174,7 @@ def main():
         text_pct = 100.0 * text_pts / text_w
         # سقف ٦٠٪ لما لم تثبت مطابقته: كتاب مصور لم تُقس عينته، أو نص مركب/مفرغ آليًّا (طلب المدير ١٢ ديسمبر، ق-٢٣)
         unproven = (scanned and not img_only and not g.get("verified")) or (not scanned and P_.get("ver", 0.7) < 0.7 and not b.get("verified"))
-        text_raw = text_pct  # الدرجة المقيسة قبل السقف: عليها بوابة ظهور النص (ق-٥٦)
+        text_raw = text_pct  # الدرجة المقيسة قبل السقف: عليها بوابة ظهور النص (ق-٥٧)
         if unproven: text_pct = min(text_pct, 60.0)
         # بوابة الخدمات: درجة الحصر ٩٠ فأكثر (جاهز للإطلاق) ← تُحتسب كاملة؛ ٧٥–٩٠ ← نصفها؛ دون ذلك ← لا شيء
         sc = g.get("score")
@@ -208,7 +208,7 @@ def main():
             if rate > 0.05:
                 eta = round((100 - pct) / rate, 1)
         rv = next((x["f"] for x in st if x["k"] == "rev"), 1.0)
-        # الشرطان (ق-٥٦): التدقيق على الصور دون th (٨٠)، أو سلامة النص المقيسة دون min_text (٧٠) ولو كانت المقابلة صفحةً بصفحة ملغاة (nomatch)
+        # الشرطان (ق-٥٧): التدقيق على الصور دون th (٨٠)، أو سلامة النص المقيسة دون min_text (٧٠) ولو كانت المقابلة صفحةً بصفحة ملغاة (nomatch)
         if g.get("kind") == "text" and b.get("pdf") and bid not in gate_allow:
             low = [rv * 100] if not b.get("nomatch") and rv * 100 < GATE_TH else []
             if text_raw < GATE_TEXT: low.append(text_raw)

@@ -6,12 +6,26 @@
   ٢) مراجعة: أهي من كلام الشيخ نفسه لا مما يقرؤه أو يحكيه؟ ألها تعلق بالحديث؟ أهي تامة يحسن السكوت عليها؟
 المخرج: data/sharh/msh/<ملف الشرح>.json = {معرف الشرح: {f: [{an, r, t, k, c, x, q}], s: [المراجع المفحوصة], at}}
   python3 tools/sharh-mashayikh.py [--cands bukhari:1,…]   (الثاني يطبع المواضع بلا نموذج)
+ومع --imams (طلب المدير ٢٨ ديسمبر ٢٠٢٦): كلام شيخ الإسلام ابن تيمية وابن القيم على الأحاديث نفسها من كتبهما في المكتبة العامة،
+  شرحًا وجمعًا بين الأحاديث واستنباطًا وترجيحًا، بالفحصين أنفسهما ← data/sharh/imm/.
 المتغيرات: MSH_MAX عدد الأحاديث في الجولة (١٥)، MSH_MINUTES."""
 import collections, glob, importlib.util, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _s = importlib.util.spec_from_file_location("hd", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hadith-dawah.py")); H = importlib.util.module_from_spec(_s); _s.loader.exec_module(H)
 D, J, toks, clean = H.D, H.J, H.toks, H.clean
-S = os.path.join(D, "sharh"); OUT = os.path.join(S, "msh"); K = 3; REV = 1
+S = os.path.join(D, "sharh"); IMM = "--imams" in sys.argv; OUT = os.path.join(S, "imm" if IMM else "msh"); K = 3; REV = 1
+PER_AU, PER_SRC, NMAX, KEEP, LEN = (5, 3, 9, 7, 700) if IMM else (3, 2, 6, 5, 520)
+# كتب الإمامين. ولا يدخل: مكرر مجموع الفتاوى، ولا «تقريب الفتاوى» و«الاختيارات» (صياغة غيرهما)
+IMAMS = {"شيخ الإسلام ابن تيمية": "majmufatawa minhajsunna darutaarud iqtida tio151 tio145376 imantay istiqama saremmaslul siyasa ubudiyya rafmalam furqanawliya wasitiyya tadmuriyya hamawiyya muqusul amradqulub".split(),
+         "ابن قيم الجوزية": "zadmaad ilam tahdhibsunan madarij badaifawaid ighatha miftahsaada jawabkafi wabil fawaid tariqhijratayn hadiarwah shifaalil ruh tuhfatmawdud turuqhukmiyya ijtimajuyush hidayathayara iw105".split()}
+SHOW = {"ابن قيم الجوزية": "الإمام ابن القيم"}
+def imam_sources():
+    W = {b: a for a, L in IMAMS.items() for b in L}
+    for b in J(os.path.join(D, "catalog.json"))["books"]:
+        a = W.get(b["id"]) or W.get(b.get("set") or "")
+        if not a or b.get("hidden"): continue
+        d = J(os.path.join(H.ROOT, "vols", b["id"] + ".json")) or J(os.path.join(D, "books", b["id"] + ".json"))
+        if d: yield "b", b["id"], (b.get("setTitle") or b.get("title") or "").strip(), a, d.get("pages") or [], False
 ORDER = H.ORDER
 norm = lambda t: " ".join(toks(t or "")[0])
 CATS = {"aqida", "fiqh", "adab", "ilm", "lugha"}
@@ -47,7 +61,7 @@ def collect(C, names):
         for x in g: IX[x].add(cid)
     IX = {x: v for x, v in IX.items() if len(v) <= max(3, len(C) // 40)}
     rank = {n: i for i, n in enumerate(names)}; hits, df = [], collections.Counter()
-    for kind, sid, title, author, pages, tf in H.sources():
+    for kind, sid, title, author, pages, tf in (imam_sources() if IMM else H.sources()):
         if author not in rank: continue
         for i, pg in enumerate(pages):
             if not isinstance(pg, str) or len(pg) < 80: continue
@@ -68,19 +82,19 @@ def collect(C, names):
         if best < 3: continue
         t = clean(pg.split("\n______")[0]); _w, p = toks(t)
         if at >= len(p): continue
-        a = p[at][0]; body = (t + (" " + clean(str(nxt).split("\n______")[0])[:1200] if len(t) - a < 1500 else ""))
+        a = p[at][0]; body = (t + (" " + clean(str(nxt).split("\n______")[0])[:2000 if IMM else 1200] if len(t) - a < (2200 if IMM else 1500) else ""))
         after = body[a:a + 1600]; say = len(H.SAY.findall(after)); tar = bool(H.TAR.search(after))
         if not say and not tar: continue
         sc = min(best, 8) / 2 + min(say, 5) * .6 + 2 * tar + max(0, 3 - rank[author] * .4) - .3 * bool(tf)
-        R[cid].append((round(sc, 2), "%s:%d" % (sid, i + 1), title, author, body[max(0, a - 700):a + 2300]))
+        R[cid].append((round(sc, 2), "%s:%d" % (sid, i + 1), title, author, body[max(0, a - 700):a + (3000 if IMM else 2300)]))
     out = {}
     for cid, L in R.items():
         o, au, src, q = [], collections.Counter(), collections.Counter(), set()
         for x in sorted(L, key=lambda x: -x[0]):
             s, k = x[1].split(":")[0], norm(x[4][700:900])
-            if au[x[3]] >= 3 or src[s] >= 2 or k in q: continue
+            if au[x[3]] >= PER_AU or src[s] >= PER_SRC or k in q: continue
             au[x[3]] += 1; src[s] += 1; q.add(k); o.append(x)
-            if len(o) >= 6: break
+            if len(o) >= NMAX: break
         out[cid] = o
     return out
 
@@ -118,11 +132,38 @@ CHECK = """راجع فوائد منسوبة إلى مشايخ معاصرين ع�
 أخرج JSON وحده: {{"bad": [{{"i": رقم الفائدة المرفوضة, "why": "السبب بإيجاز"}}], "n": عدد الفوائد التي راجعتها}}"""
 
 
+CATI = {"sharh", "jam", "istinbat", "hikma", "tarjih"}
+ASKI = """حديث نبوي من «شرح السنة» في مكتبة الدعوة السلفية، ومواضع من كتب شيخ الإسلام ابن تيمية وتلميذه ابن القيم ورد فيها الحديث أو لفظ منه.
+
+الحديث برواياته:
+{matn}
+
+فوائد مذكورة في شرحه من قبل (لا تكررها، فالمطلوب ما ينفرد به الإمامان أو يزيدان فيه تحقيقًا):
+{have}
+
+كلام الإمامين (كل موضع بمرجعه وصاحبه):
+{ex}
+
+المطلوب: انتق من كلامهما أنفس ما يتعلق بهذا الحديث بعينه، من صفر إلى سبع، الأهم فالأهم، والقليل المتقن خير من الكثير. وابحث خاصة عن:
+- "sharh": بيان معنى لفظ أو جملة من الحديث بتحقيق لا يكاد يوجد عند غيرهما.
+- "jam": جمع بين الحديث وما ظاهره التعارض معه من آية أو حديث، أو كشف إشكال فيه.
+- "istinbat": وجه استدلالهما بالحديث على أصل أو قاعدة أو مسألة، وكيف أُخذ من لفظه.
+- "hikma": حكمة الحكم وسره ومقصد الشرع فيه، أو أثره في القلب والسلوك كما قرراه من الحديث.
+- "tarjih": اختيار صرحا به في مسألة خلاف يدل عليها الحديث؛ واذكر المسألة ومن خالف إن سمياه.
+شروط لا يُتنازل عنها:
+- لا يُنسب إلى الإمام إلا ما قاله هو. وما يحكيه عن خصم أو طائفة أو يورده ليرده فليس قوله، وكذلك ما ينقله أحدهما عن غيره إلا أن يقره، فيُذكر أنه نقله وأقره.
+- الاستنباط استنباط الإمام لا استنباطك: لا تضف حكمًا ولا دليلًا ولا تعليلًا ولا لازمًا لم يذكره.
+- من جملة إلى أربع بعربية فصيحة متينة قريبة من عبارته، تامة المعنى يفهمها من لم يقرأ الموضع: لا ضمير بلا مرجع ولا «كما سبق». وإن كان في كلامه قيد فاذكره.
+- لا تبدأ باسم الإمام (يُكتب آليًّا).
+أخرج JSON وحده:
+{{"f": [{{"r": "المرجع كما أُرسل", "k": "faida|tarjih", "c": "sharh|jam|istinbat|hikma|tarjih", "x": "اللفظ من متن الحديث الذي تتعلق به الفائدة، بحروفه (٢–٨ كلمات)", "t": "الفائدة بصياغتها التامة", "q": "نقل حرفي متصل من كلام الإمام في الموضع يدل عليها (٦–٤٠ كلمة)"}}]}}"""
+
+
 def valid(x, ex, mw):
     """الفحص الآلي: يعيد سبب الرد، أو فارغًا."""
     if not isinstance(x, dict) or x.get("r") not in ex: return "مرجع غير مرسل"
     t, q, w = (re.sub(r"\s+", " ", str(x.get(k) or "")).strip(" «»\"") for k in ("t", "q", "x"))
-    if not 45 <= len(t) <= 520: return "طول غير مناسب"
+    if not 45 <= len(t) <= LEN: return "طول غير مناسب"
     if DANGLE.search(t): return "غير مستقلة المعنى"
     if len(norm(q).split()) < 5 or norm(q) not in norm(ex[x["r"]][4]): return "النقل غير موجود بحروفه"
     if not norm(w) or not any(norm(w) in m for m in mw): return "اللفظ ليس من الحديث"
@@ -130,8 +171,11 @@ def valid(x, ex, mw):
     return ""
 
 
+CHECKI = CHECK.replace("راجع فوائد منسوبة إلى مشايخ معاصرين", "راجع فوائد منسوبة إلى شيخ الإسلام ابن تيمية وابن القيم").replace("الشيخ", "الإمام").replace("أو هي في كلام السائل", "أو هي في كلام السائل، أو من قول الخصم في المناظرة")
+
+
 def main():
-    names = (J(os.path.join(S, "mashayikh.json"), {}) or {}).get("n") or []; C, FN = {}, {}
+    names = list(IMAMS) if IMM else (J(os.path.join(S, "mashayikh.json"), {}) or {}).get("n") or []; C, FN = {}, {}
     for f in sorted(glob.glob(os.path.join(S, "c", "*.json"))):
         for cid, r in J(f, {}).items():
             if not r.get("hold"): C[cid] = r; FN[cid] = os.path.basename(f)
@@ -154,7 +198,7 @@ def main():
     pos = lambda c: (ORDER.index(c.split(":")[0]), float(c.split(":")[1]) if re.match(r"^[\d.]+$", c.split(":")[1]) else 0)
     new = lambda c: [x for x in R[c] if x[1] not in (ST.get(c) or {}).get("s", [])] if (ST.get(c) or {}).get("rev") == REV else R[c]
     # ما لم يُفحص أولًا بترتيب الكتب، ثم ما زاد في المكتبة كلام عليه
-    todo = sorted((c for c in R if new(c)), key=lambda c: (c in ST, pos(c))); mx = int(os.environ.get("MSH_MAX", "15")); print("ينتظر:", len(todo), "• مواضع لـ", len(R), flush=True)
+    todo = sorted((c for c in R if new(c)), key=lambda c: (c in ST, pos(c))); mx = int(os.environ.get("MSH_MAX", "15")); print("ينتظر" + (" (الإمامان)" if IMM else "") + ":", len(todo), "• مواضع لـ", len(R), flush=True)
     rep, pend, tot = [], [], 0
 
     def flush():
@@ -163,7 +207,7 @@ def main():
         if not pend: return True
         flat = [(c, x, ex) for c, L, ex, _ in pend for x in L]; bad = {}
         if flat:
-            out = T.gemini(CHECK.format(items="\n\n".join("【%d】 الحديث: «%s»\nالفائدة (%s، %s): %s\nموضعها من كلامه: …%s…" % (i + 1, matns(C[c]["mem"])[0][2][:350], ex[x["r"]][3], "ترجيح" if x["k"] == "tarjih" else "فائدة", x["t"], around(ex[x["r"]][4], x["q"])) for i, (c, x, ex) in enumerate(flat))))
+            out = T.gemini((CHECKI if IMM else CHECK).format(items="\n\n".join("【%d】 الحديث: «%s»\nالفائدة (%s، %s): %s\nموضعها من كلامه: …%s…" % (i + 1, matns(C[c]["mem"])[0][2][:350], ex[x["r"]][3], "ترجيح" if x["k"] == "tarjih" else "فائدة", x["t"], around(ex[x["r"]][4], x["q"])) for i, (c, x, ex) in enumerate(flat))))
             if not isinstance(out, dict) or not isinstance(out.get("bad"), list) or out.get("n") != len(flat): return False
             bad = {b.get("i"): str(b.get("why") or "") for b in out["bad"] if isinstance(b, dict)}
         n = 0
@@ -172,7 +216,7 @@ def main():
             for x in L:
                 n += 1
                 if n in bad: print("  رُدت:", c, x["t"][:80], "—", bad[n][:90]); continue
-                keep.append({"an": ex[x["r"]][3], "r": x["r"], "k": "tarjih" if x["k"] == "tarjih" else "faida", "c": x["c"] if x.get("c") in CATS else "fiqh", "x": x["x"].strip(" «»"), "t": x["t"].strip(), "q": x["q"].strip(" «»")})
+                keep.append({"an": SHOW.get(ex[x["r"]][3], ex[x["r"]][3]), "r": x["r"], "k": "tarjih" if x["k"] == "tarjih" else "faida", "c": x["c"] if x.get("c") in (CATI if IMM else CATS) else ("faida" if IMM else "fiqh"), "x": x["x"].strip(" «»"), "t": x["t"].strip(), "q": x["q"].strip(" «»")})
             fp = os.path.join(OUT, FN[c]); o = J(fp, {}) or {}; old = [y for y in (o.get(c) or {}).get("f", []) if y["r"] not in ex or y.get("ed")]  # ما عدّلته الإدارة لا يُمس
             o[c] = {"f": old + [y for y in keep if norm(y["t"]) not in {norm(z["t"]) for z in old}], "s": sorted(set((o.get(c) or {}).get("s", [])) | seen), "at": time.strftime("%Y-%m-%d"), "rev": REV}
             json.dump(o, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); tot += len(keep)
@@ -183,11 +227,11 @@ def main():
         if time.time() > T.DEADLINE[0] or len(T.EXH) >= max(1, len(T.KEYS) // 2): print("ضاقت الحصة أو الوقت"); break
         ex = {x[1]: x for x in new(c)}; M = matns(C[c]["mem"]); mw = [norm(f) for _, _, f in M]
         have = [re.sub(r"\[\[[^\]]*\]\]|‹[^›]*›", "", v) for vs in ((C[c].get("v") or C[c]["s"]).get("fawaid") or {}).values() for v in vs if isinstance(v, str)] + [y["t"] for y in (ST.get(c) or {}).get("f", [])]
-        out = T.gemini(ASK.format(matn="\n".join("- «%s»" % f[:900] for _, _, f in M[:5]), have="\n".join("- " + v[:160] for v in have[:30]) or "—", ex="\n\n".join("[[%s]] %s — «%s»\n%s" % (x[1], x[3], x[2], x[4]) for x in ex.values())))
+        out = T.gemini((ASKI if IMM else ASK).format(matn="\n".join("- «%s»" % f[:900] for _, _, f in M[:5]), have="\n".join("- " + v[:160] for v in have[:30]) or "—", ex="\n\n".join("[[%s]] %s — «%s»\n%s" % (x[1], x[3], x[2], x[4]) for x in ex.values())))
         if out is None: print("تعذر المحرك (حصة)"); break
         if not isinstance(out, dict) or not isinstance(out.get("f"), list): continue
         L = []
-        for x in out["f"][:5]:
+        for x in out["f"][:KEEP]:
             if isinstance(x, dict) and isinstance(x.get("r"), str): x["r"] = x["r"].strip("[] ")
             why = valid(x, ex, mw)
             if why: print("  رُدت آليًّا:", c, why, "—", str((x or {}).get("t"))[:80] if isinstance(x, dict) else "")
