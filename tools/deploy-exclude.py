@@ -45,7 +45,7 @@ if drafts.exists() or drafts.is_symlink():
         sys.exit('::error::data/draft remains in the publish tree')
 # حزمة النشر تجاوزت حد Cloudflare Pages (٢٠ ألف ملف، ٢٧ ديسمبر): مجلدات التجهيز الداخلية
 # (إعدادات الطابور ومصورات scan-inbox الخام) لا يقرؤها الزائر من النشر، فتُخرج من الحزمة مؤقتًا.
-for d in ('prep-queue', 'scan-inbox'):
+for d in ('prep-queue', 'scan-inbox', 'books-intake', 'data/idx-ner'):  # books-intake: حزم تسليم مُبين (ليست من خدمة الموقع)؛ data/idx-ner: فهرس الأعلام المساعد (١٥٣٦ ملفًا) — يُعاد متى انتقل إلى R2
     dp = Path(d)
     if dp.is_dir():
         files = sorted(str(f) for f in dp.rglob('*') if f.is_file())
