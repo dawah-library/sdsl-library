@@ -71,7 +71,7 @@ ${qs.map((x, i) => `<div class="q"><p><b>${toAr(i + 1)}.</b> ${esc(x.q)}</p><p c
 
   /* ===== أزرار الأقسام: تُضاف بعد رسم الصفحة ===== */
   function inject() {
-    const p = (typeof parse === "function" ? parse().p : []) || [], main = document.querySelector("main"); if (!main || main.querySelector(".prtbar")) return;
+    const p = (typeof parse === "function" ? parse().p : []) || [], main = document.querySelector("main"); if (!main || main.querySelector(".prtbar, .noprt")) return;   // .noprt: صفحة تفاعلية لا معنى لطباعتها (حلقتي)
     let html = "";
     if (p[0] === "quizzes" && p[1] && main.querySelector(".qz")) html = `<button class="btn s" data-prt="quiz" data-id="${esc(p[1])}">🖨 كراسة: ورقة اختبار أو مراجعة</button>`;
     else if (ROOTS[p[0]] && p[1]) html = `<button class="btn s" data-prt="page">🖨 طباعة بمقاس (A4، A5، B5)</button>`;

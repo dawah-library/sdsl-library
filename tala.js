@@ -115,6 +115,8 @@ const TALA = (() => {
     if (sub === "bidaya" && typeof TLH !== "undefined") return TLH.bidaya(q, { head, view_ });
     if (sub === "liqa" && typeof TLH !== "undefined") return TLH.liqa(q, { head, view_: view1, kid });
     if (sub === "khitta" && typeof TWK !== "undefined") return TWK.view(q, { head, view_: view1, star, kid });
+    if (sub === "halaqa" && typeof THQ !== "undefined") return THQ.view(q, { head, view_: view1, star, kid });
+    if (sub === "rihla" && typeof THQ !== "undefined") return THQ.rihla(q, { head, view_: view1, star, kid });
     if (sub === "qima" && typeof TQY !== "undefined") return TQY.view(q, { head, view_: view1, star, kid });
     if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1");
     if (sub === "furqan") return furqan(q);

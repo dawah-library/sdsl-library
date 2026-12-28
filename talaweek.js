@@ -150,6 +150,8 @@ const TWK = (() => {
   function lesson(id) { const t = rec(), j = (t.L || []).indexOf(id), i = j === 0 ? 0 : j === 1 ? 4 : -1; if (i >= 0) mark(t, i, true); }
   function task() { const t = rec(); if (t.task) return false; t.task = 1; stars(2); mark(t, 3, true); TLH.save(); return true; }
   const taskDone = () => !!rec().task;
+  // «حلقتي» (talahalaqa.js): إتمام جلسة اليوم يُتم يوم الخطة
+  const today_ = () => mark(rec(), TQY.wd(), true);
   // دمج سجلين من جهازين: اتحاد الأيام والأسابيع، ولا ينقص شيء
   function merge(a, b) {
     if (!a || !b) return a || b; const n = b.w > a.w ? b : a, o = n === a ? b : a, h = Object.assign({}, o.h);
@@ -170,5 +172,5 @@ const TWK = (() => {
     TLH.save(); if (msg) { toast(msg); try { if (typeof TSFX !== "undefined") TSFX.chime(); } catch (x) { } }
     const y = scrollY; if (document.querySelector(".twk") && C) await view(Q, C); else if (typeof route === "function") await route(); scrollTo(0, y);
   });
-  return { view, card, plan, lesson, task, taskDone, merge, kidLine, parentsHtml };
+  return { view, card, plan, lesson, task, taskDone, merge, kidLine, parentsHtml, game, today: today_ };
 })();

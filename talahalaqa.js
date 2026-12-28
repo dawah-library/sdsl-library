@@ -1,0 +1,178 @@
+/* «حلقتي» في الطلائع — المرحلة (أ) (طلب المدير، ٢٨ ديسمبر ٢٠٢٦): docs/tala-halaqa.md، والتصميم docs/superpowers/specs/2026-12-28-tala-halaqa-design.md
+   لمن لا يجد حلقة بمنهج الدعوة: جلسة يومية واحدة تقود الطفل خطوة خطوة، بأبعادها الأربعة: أتعلّم، أعمل، أتخلّق، أتفاعل.
+   #/talaea/halaqa?k=<المرحلة>   الجلسة: نفتتح ← وردي ← درسي ← فهمتُ؟ ← موقف وقرار ← ألعب ← عملي ← الختام
+   #/talaea/rihla?k=<المرحلة>    خريطة الرحلة: وحدات المنهج ومحطات دروسه، منجز والآن وقادم.
+   كل المحتوى من المنشور المعتمد بلا نموذج: الدرس من خطة الأسبوع (TWK.plan)، وأسئلته (TLH.lessonQs)، والحديث (TLH.hadithOf)،
+   والقيمة وآيتها ومواقفها ومهمتها (TQY)، واللعبة من باب الدرس (TWK.game). وإتمام الجلسة يُتم يوم الخطة، فلا يتكرر العمل.
+   المحفوظ في ملف الطفل: hs = {d اليوم، k، i الخطوة، ok الخطوات المنجزة، q إجابات الأسئلة، p الموقف المختار، n النجوم، f انتهت، h: {تاريخ: [منجز، انتهت]}}.
+   والعبادات (الورد) تُذكر ولا تُعد بالنجوم، ولا ترتيب بين الأطفال. */
+const THQ = (() => {
+  const MIN = { t1: 15, t2: 20, t3: 25, t4: 25 };
+  const COL = { t1: "a1", t2: "a2", t3: "a3", t4: "a4" };
+  const DUA = "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ";
+  const T = (s, g) => typeof TQY !== "undefined" ? TQY.T(s, g || "b") : String(s || "").replace(/\{([^{}|]*)\|([^{}|]*)\}/g, "$1");
+  const hash = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const ar = n => typeof toAr === "function" ? toAr(n) : String(n);
+
+  /* سجل جلسة اليوم: يوم جديد يبدأ جلسة جديدة، وما مضى يبقى في h (آخر ٩٠ يومًا) */
+  function recOf(s, k, d) {
+    let r = s.hs;
+    if (!r || r.d !== d) { const h = (r && r.h) || {}; if (r && r.d) h[r.d] = [Object.keys(r.ok || {}).length, r.f ? 1 : 0]; Object.keys(h).sort().slice(0, -90).forEach(x => delete h[x]); r = s.hs = { d, k, i: -1, ok: {}, q: {}, n: 0, h }; }
+    if (k && r.k !== k) { r.k = k; r.i = -1; r.ok = {}; r.q = {}; r.p = undefined; }
+    return r;
+  }
+  // الخطوة التالية التي لم تُنجز بعد الخطوة i؛ وإن أُنجز كل شيء فالختام (طول القائمة)
+  const nextOf = (r, ids) => { for (let j = r.i + 1; j < ids.length; j++) if (!r.ok[ids[j]]) return j; for (let j = 0; j < ids.length; j++) if (!r.ok[ids[j]]) return j; return ids.length; };
+  const doneN = (r, ids) => ids.filter(x => r.ok[x]).length;
+  // أيام متتالية حضر فيها الطفل حلقته (تُحسب الجلسة إذا أُنجزت نصف خطواتها)، لا يكسرها يوم الجمعة
+  function streak(r, d) {
+    const h = Object.assign({}, r.h || {}); if (r.d) h[r.d] = [Object.keys(r.ok || {}).length, r.f ? 1 : 0];
+    let n = 0, t = new Date(d + "T12:00:00Z");
+    if (!(h[d] && h[d][0] >= 3)) t = new Date(t - 864e5);
+    for (let i = 0; i < 400; i++) { const k = t.toISOString().slice(0, 10), x = h[k]; if (x && x[0] >= 3) n++; else if (t.getUTCDay() !== 5) break; t = new Date(t - 864e5); }
+    return n;
+  }
+  // نجوم الجلسة: لكل خطوة نجومها مرة واحدة، والورد بلا نجوم
+  const STAR = { open: 1, wird: 0, lesson: 2, qs: 0, situ: 1, game: 1, task: 1 };
+
+  /* ---------- بناء الجلسة من المنشور ---------- */
+  const lesH = x => x.h || `#/book/${esc(x.b)}/${x.p}`;
+  async function build(k, g) {
+    const D = await TLH.data(), P = await TWK.plan(k, g), wd = TQY.wd(), x = (wd === 4 && P.ls[1]) || P.ls[0] || null, id = x ? P.idOf(x) : "";
+    const v = TQY.week(), HB = await TLH.j1("tala-hadith"), h = TLH.hadithOf(HB, k, TQY.wk());
+    let qs = x ? TLH.lessonQs(D, k, x) : [];
+    if (qs.length < 2 && x && x.b) qs = qs.concat(((D.pool || {})[k] || []).filter(z => z.b === x.b && Math.abs(z.p - x.p) < 12 && !qs.includes(z) && !/-{5}|…{2}/.test(z.q)).sort((a, b) => hash(TQY.wk() + a.q) - hash(TQY.wk() + b.q)));
+    qs = qs.filter(z => z.k === "tf" || (z.o || []).length >= 2).slice(0, 3);
+    const sit = typeof TQY.situ === "function" ? TQY.situ(k, g, v, TQY.wk() * 7 + wd) : null, gm = TWK.game(k, x);
+    const S0 = [
+      { id: "open", ic: "📖", t: "نفتتح", sub: "أتعلّم", min: 2, v, h },
+      { id: "wird", ic: "🌙", t: "وردي من القرآن", sub: "أتعبّد", min: k === "t1" ? 3 : 5 },
+      x ? { id: "lesson", ic: "📘", t: "درسي", sub: "أتعلّم", min: k === "t1" ? 5 : 8, x, lid: id } : null,
+      x ? { id: "qs", ic: "❓", t: qs.length ? "هل فهمتُ؟" : "أشرح ما فهمت", sub: "أتفاعل", min: 3, qs } : null,
+      sit ? { id: "situ", ic: "🎒", t: "موقف وقرار", sub: "أتخلّق", min: 2, sit } : null,
+      { id: "game", ic: "🎮", t: "ألعب: " + gm.n, sub: "أتفاعل", min: 4, gm },
+      v ? { id: "task", ic: "🏠", t: "عملي هذا الأسبوع", sub: "أعمل", min: 1, v } : null
+    ].filter(Boolean);
+    return { k, g, D, P, x, v, steps: S0 };
+  }
+
+  /* ---------- العرض ---------- */
+  let C = null, Q = null, B = null;
+  const kidOf = () => C && C.kid && C.kid();
+  const stageOf = q => { const kd = kidOf(); return kd ? kd.track : TLH.STG.some(s => s[0] === q.k) ? q.k : TLH.stageOf(C) || "t2"; };
+  const sexOf = () => (kidOf() || {}).g || TLH.st().sx || "";
+  const bar = (r, ids) => `<ol class="thqbar" aria-label="خطوات الجلسة">${ids.map((x, j) => `<li class="${r.ok[x] ? "ok" : ""}${j === r.i ? " now" : ""}"><span class="vh">${r.ok[x] ? "تمت" : ""}</span></li>`).join("")}</ol>`;
+  const btn = (a, t, cls, extra) => `<button class="btn ${cls || "p"}" data-thq="${a}"${extra || ""}>${t}</button>`;
+  const go = (h, t, s) => `<a class="btn${s ? " s" : ""}" href="${h}">${t}</a>`;
+
+  function qHtml(st, r, j) {
+    const z = st.qs[j], a = r.q[j], opts = z.k === "tf" ? [["true", "✓ صح"], ["false", "✗ خطأ"]] : z.o.map((o, i) => [String(i), o]).sort((x, y) => hash(z.q + x[1]) - hash(z.q + y[1]));
+    const right = z.k === "tf" ? String(!!z.a) : String(z.a);
+    return `<div class="thqq"><p class="thqqn">السؤال ${ar(j + 1)} من ${ar(st.qs.length)}</p><p class="thqqt">${esc(z.q)}</p><div class="thqopts">${opts.map(([v, t]) => `<button class="thqo${a != null ? (v === right ? " ok" : v === a ? " no" : "") : ""}" data-thq="ans" data-j="${j}" data-v="${esc(v)}"${a != null ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>
+      ${a != null ? `<p class="${a === right ? "okm" : "nom"}" role="status">${a === right ? "أحسنت! ⭐" : "ليست هذه؛ والصواب ما ظُلِّل بالأخضر."}</p>${z.w ? `<p class="mut">${esc(String(z.w).replace(/^\s*(?:أحسنت[مِيَ]*|ممتاز|رائع|أصبت|صحيح)[^.!،:]{0,30}[.!،:]\s*/, ""))}</p>` : ""}` : ""}</div>`;
+  }
+
+  function stepHtml(st, r, g, k) {
+    const done = !!r.ok[st.id], nx = done ? btn("next", "التالي ←") : "";
+    if (st.id === "open") {
+      const v = st.v, h = st.h;
+      return `${v ? `<p class="thqlead">${v.ic} قيمة هذا الأسبوع: <b>${esc(v.n)}</b></p><p class="hqay">﴿${esc(v.q.t)}﴾ <small>[${esc(v.q.n)}: ${ar(v.q.a)}${v.q.b > v.q.a ? "–" + ar(v.q.b) : ""}]</small></p>` : ""}
+        ${h ? `<blockquote class="bdn">${esc(h.m)}<small>${esc(String(h.src).split(" • ")[0])}</small></blockquote>` : v ? `<p class="hqhd">قال النبي ﷺ: «${esc(v.h.t)}» <small>${esc(v.h.src)}</small></p>` : ""}
+        <p>${k === "t1" ? T("{اقرأها|اقرئيها} مع أحد والديك، ثم {رددها|ردديها} ثلاثًا.", g) : T("{اقرأ|اقرئي} بتدبر، ثم {اسأل|اسألي} نفسك: ماذا {أعمل|أعمل} بها اليوم؟", g)}</p>
+        <div class="row">${done ? nx : btn("ok", T("✓ {قرأتها|قرأتُها}", g))}</div>`;
+    }
+    if (st.id === "wird") return `<p>${k === "t1" ? T("{يسمع|تسمع} الآيات ثلاثًا، ثم {يرددها|ترددها} مع أحد الوالدين.", g) : T("{احفظ|احفظي} نصيب اليوم، ثم {راجع|راجعي} ما قبله.", g)}</p>
+      <p class="mut">الورد لله، فلا يُعد بالنجوم. وأجره أعظم من كل نجمة.</p><div class="row">${go("#/talaea/hifz", "🌙 افتح الحفظ", 1)}${done ? nx : btn("ok", T("✓ {أتممت|أتممتُ} وردي", g))}${done ? "" : btn("skip", "لاحقًا", "s")}</div>`;
+    if (st.id === "lesson") { const x = st.x;
+      return `<p class="thqlead"><b>${esc(x.l)}</b></p><p class="mut">${x.s ? `«${TLH.SERIES[x.s]}» ${x.s === "asas" ? "المستوى" : "الجزء"} ${ar(x.v)}، ص ${ar(x.p)}${x.e > x.p ? " إلى " + ar(x.e) : ""}` : "من " + esc(x.from || "")}</p>
+        ${x.fd ? `<blockquote class="bdn">${esc(x.fd.q)}<small>${esc(x.who || "")}</small></blockquote>` : ""}
+        <p>${k === "t1" ? T("{يقرأ|تقرأ} الدرس مع أحد الوالدين، ثم {يعود|تعود} إلى هنا.", g) : T("{افتح|افتحي} الدرس و{اقرأه|اقرئيه} كاملًا، ثم {عد|عودي} إلى هنا لتكمل حلقتك.", g)}</p>
+        <div class="row">${go(lesH(x), "📘 افتح الدرس", done)}${done ? nx : btn("ok", T("✓ {قرأت|قرأتُ} الدرس", g))}</div>`; }
+    if (st.id === "qs") {
+      if (!st.qs.length) return `<p>${T("{اشرح|اشرحي} الدرس لأحد من أهل البيت بكلامك، ثم {اسأله|اسأليه} سؤالين عنه.", g)}</p><div class="row">${done ? nx : btn("ok", T("✓ {شرحته|شرحتُه}", g))}</div>`;
+      const all = st.qs.every((_, j) => r.q[j] != null), j = all ? st.qs.length - 1 : st.qs.findIndex((_, j) => r.q[j] == null);
+      return st.qs.map((_, i) => i <= j ? qHtml(st, r, i) : "").join("") + (all ? `<div class="row">${done ? nx : btn("ok", "التالي ←")}</div>` : "");
+    }
+    if (st.id === "situ") { const x = st.sit, o = r.p != null ? x.o[r.p] : null;
+      return `<p class="thqlead">${esc(T(x.t, g))}</p><p class="mut">${T("ماذا {تفعل|تفعلين}؟", g)}</p><div class="thqopts">${x.o.map((a, i) => `<button class="thqo${o ? (i === r.p ? (a.w <= 0 ? " ok" : " no") : "") : ""}" data-thq="pick" data-i="${i}"${o ? " disabled" : ""}>${esc(T(a.t, g))}</button>`).join("")}</div>
+        ${o ? `<p class="${o.w <= 0 ? "okm" : "nom"}" role="status">${esc(T(o.r, g))}</p>${o.w > 0 && x.fix ? `<p>${T("والأحسن:", g)} <b>${esc(T(x.fix, g))}</b></p>` : ""}<div class="row">${done ? nx : btn("ok", "التالي ←")}</div>` : ""}`; }
+    if (st.id === "game") return `<p>${T("لعبة قصيرة من باب درسك. {العب|العبي} جولة واحدة، ثم {عد|عودي} إلى هنا.", g)}</p><div class="row">${go(st.gm.h, "🎮 " + esc(st.gm.n), done)}${done ? nx : btn("ok", T("✓ {لعبت|لعبتُ}", g))}${done ? "" : btn("skip", "ليس اليوم", "s")}</div>`;
+    if (st.id === "task") { const v = st.v, td = TWK.taskDone();
+      return `<p class="thqlead">${v.ic} ${esc(T(v.task[k], g))}</p><p class="mut">العمل ثمرة العلم. ${td ? "" : T("{اعزم|اعزمي} عليها اليوم، {وأخبر|وأخبري} والديك إذا {أنجزتها|أنجزتِها}.", g)}</p>
+        <div class="row">${td ? "<p><b>✓ أنجزتها هذا الأسبوع</b></p>" + (done ? nx : btn("ok", "التالي ←")) : done ? btn("taskdone", T("✓ {أنجزتها|أنجزتُها}", g), "s") + nx : btn("taskdone", T("✓ {أنجزتها|أنجزتُها}", g)) + btn("ok", T("{سأعملها|سأعملها} إن شاء الله", g), "s")}</div>`; }
+    return "";
+  }
+
+  function endHtml(B, r, g, k) {
+    const ids = B.steps.map(x => x.id), n = doneN(r, ids), sk = streak(r, today());
+    return `<div class="thqend"><svg class="thqsun" viewBox="0 0 120 70" aria-hidden="true"><path d="M10 64h100" class="g"/><circle cx="60" cy="58" r="26" class="s"/>${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = Math.PI * (i / 6); return `<path d="M${60 - 34 * Math.cos(a)} ${58 - 34 * Math.sin(a)}L${60 - 44 * Math.cos(a)} ${58 - 44 * Math.sin(a)}" class="r"/>`; }).join("")}</svg>
+      <h3>${n >= ids.length ? T("أتممت حلقتك اليوم، {بارك الله فيك|بارك الله فيكِ}", g) : T("ختمت حلقتك اليوم", g)}</h3>
+      <p>${ar(n)} من ${ar(ids.length)} خطوات${r.n ? `، ⭐ ${ar(r.n)} نجوم` : ""}${sk >= 2 ? `، 🔥 ${ar(sk)} أيام متتالية` : ""}</p>
+      <p class="thqdua">نختم بدعاء كفارة المجلس:<br><b>«${DUA}»</b><small>رواه أبو داود والترمذي</small></p>
+      <div class="row" style="justify-content:center">${go(`#/talaea/rihla?k=${k}`, "🗺️ رحلتي")}${go(`#/talaea/khitta?k=${k}`, "🗓️ خطة الأسبوع", 1)}${ids.some(x => !r.ok[x]) ? btn("again", "أكمل ما بقي", "s") : ""}</div></div>`;
+  }
+
+  async function view(q, ctx) {
+    C = ctx; Q = q; await TQY.load(); const k = stageOf(q), g = sexOf(), kd = kidOf(), S0 = TLH.STG.find(x => x[0] === k);
+    B = await build(k, g); const r = recOf(TLH.st(), k, today()), ids = B.steps.map(x => x.id);
+    if (r.i >= ids.length && ids.some(x => !r.ok[x]) && !r.f) r.i = nextOf({ i: -1, ok: r.ok }, ids);
+    let body;
+    if (r.i < 0) body = `<div class="thqintro"><p class="thqhi">${T("بسم الله نبدأ", g)}${kd && kd.name ? "، يا " + esc(kd.name) : ""}</p><p>${T("حلقتك اليوم نحو {n} دقيقة، خطوة بعد خطوة:", g).replace("{n}", ar(MIN[k]))}</p>
+      <ol class="thqlist">${B.steps.map(x => `<li class="${r.ok[x.id] ? "ok" : ""}"><span aria-hidden="true">${x.ic}</span><b>${esc(x.t)}</b><small>${x.sub}</small></li>`).join("")}</ol>
+      <div class="row">${btn("start", "▶ " + T("{ابدأ|ابدئي} الحلقة", g))}${go(`#/talaea/rihla?k=${k}`, "🗺️ رحلتي", 1)}</div></div>`;
+    else if (r.i >= ids.length) body = endHtml(B, r, g, k);
+    else { const st = B.steps[r.i]; body = `<div class="thqstep" data-id="${st.id}"><p class="thqsub">${st.sub} — ${ar(st.min)} ${st.min > 2 ? "دقائق" : "دقيقة"}</p><h3><span aria-hidden="true">${st.ic}</span> ${esc(st.t)}</h3>${stepHtml(st, r, g, k)}</div>
+      <nav class="thqnav noprint">${r.i > 0 ? btn("prev", "→ السابق", "s") : ""}${btn("end", "إنهاء الحلقة", "s")}</nav>`; }
+    ctx.view_(ctx.head("حلقتي", true) + `<section class="tlh thq noprt ${COL[k]}"><div class="thqtop"><div><small>${esc(S0[1])}</small><h2 class="talat">حلقتي اليوم</h2></div><span class="thqstar">⭐ ${ar(r.n || 0)}</span></div>
+      ${r.i >= 0 ? bar(r, ids) : ""}${body}</section></div>`);
+    const f = document.querySelector(".thqstep h3, .thqend h3"); if (f && r.i >= 0) { f.setAttribute("tabindex", "-1"); try { f.focus({ preventScroll: true }); } catch (e) { } }
+  }
+
+  // بطاقة الرئيسية: أول ما يراه الطفل
+  async function card(k, kd) {
+    await TQY.load(); const g = (kd && kd.g) || TLH.st().sx || "", b = await build(k, g), r = recOf(TLH.st(), k, today()), ids = b.steps.map(x => x.id), n = doneN(r, ids), sk = streak(r, today());
+    const fin = n >= ids.length || r.f, lbl = fin ? "✓ أتممت حلقة اليوم" : n ? "▶ " + T("{أكمل|أكملي} حلقتك", g) : "▶ " + T("{ابدأ|ابدئي} حلقة اليوم", g);
+    return `<section class="thqcard ${COL[k]}" aria-label="حلقتي اليوم"><div class="thqctop"><div><small>حلقتي اليوم — نحو ${ar(MIN[k])} دقيقة</small><h3>${b.x ? esc(b.x.l) : "حلقة اليوم"}</h3></div>${ring(n, ids.length)}</div>
+      <ul class="thqchips">${b.steps.map(x => `<li class="${r.ok[x.id] ? "ok" : ""}" title="${esc(x.t)}"><span aria-hidden="true">${x.ic}</span><span class="vh">${esc(x.t)}</span></li>`).join("")}</ul>
+      <div class="row"><a class="btn p" href="#/talaea/halaqa?k=${k}">${lbl}</a><a class="btn s" href="#/talaea/rihla?k=${k}">🗺️ رحلتي</a></div>${sk >= 2 ? `<p class="mut">🔥 ${ar(sk)} أيام متتالية في حلقتك</p>` : ""}</section>`;
+  }
+  const ring = (n, m) => { const p = m ? n / m : 0, c = 2 * Math.PI * 22; return `<svg class="thqring" viewBox="0 0 56 56" role="img" aria-label="${ar(n)} من ${ar(m)}"><circle cx="28" cy="28" r="22" class="b"/><circle cx="28" cy="28" r="22" class="f" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${ar(n)}/${ar(m)}</text></svg>`; };
+
+  /* ---------- خريطة الرحلة ---------- */
+  async function rihla(q, ctx) {
+    C = ctx; const k = stageOf(q), S0 = TLH.STG.find(x => x[0] === k), D = await TLH.data(), s = TLH.st(), dn = s.done[k] || [];
+    const L = k === "t4" ? await TLH.t4Lessons() : (D.lessons || {})[k] || [], idOf = x => x.id || x.b + ":" + x.p, cur = L.find(x => !TLH.isDone(x, dn));
+    const unitOf = x => x.s ? x.s + ":" + x.v : x.from || "دروس", uname = x => x.s ? `«${TLH.SERIES[x.s]}» ${x.s === "asas" ? "المستوى" : "الجزء"} ${ar(x.v)}` : esc(x.from || "دروس");
+    const U = []; L.forEach(x => { const u = unitOf(x); let g = U.find(y => y.u === u); if (!g) U.push(g = { u, n: uname(x), L: [] }); g.L.push(x); });
+    const OFF = [0, 1, 2, 1], doneAll = L.filter(x => TLH.isDone(x, dn)).length;
+    const unitH = (g, ui) => { const d = g.L.filter(x => TLH.isDone(x, dn)).length, full = d === g.L.length, has = cur && g.L.includes(cur);
+      return `<details class="thru${full ? " full" : ""}${has ? " now" : ""}"${has || (!cur && ui === U.length - 1) ? " open" : ""}><summary><span class="thub" aria-hidden="true">${full ? "🏅" : has ? "📍" : "🔒"}</span><b>${g.n}</b><small>${ar(d)} من ${ar(g.L.length)}</small><i class="thubar"><i style="width:${Math.round(100 * d / g.L.length)}%"></i></i></summary>
+        <ol class="thpath">${g.L.map((x, j) => { const ok = TLH.isDone(x, dn), now = x === cur; return `<li class="o${OFF[j % 4]}${ok ? " ok" : now ? " now" : ""}"><a href="${now ? `#/talaea/halaqa?k=${k}` : lesH(x)}"><i aria-hidden="true">${ok ? "✓" : now ? "▶" : ar(j + 1)}</i><span>${esc(x.l)}</span></a></li>`; }).join("")}</ol></details>`; };
+    ctx.view_(ctx.head("رحلتي", true) + `<section class="tlh thq ${COL[k]}"><div class="thqtop"><div><small>${esc(S0[1])}</small><h2 class="talat">رحلتي في المنهج</h2></div>${ring(doneAll, L.length || 1)}</div>
+      <p>${L.length ? `${T("قطعت {n} من {m} درسًا.", "b").replace("{n}", ar(doneAll)).replace("{m}", ar(L.length))} ${cur ? "محطتك القادمة: <b>" + esc(cur.l) + "</b>." : "أتممت منهج مرحلتك، بارك الله فيك! 🎉"}` : "تُضاف دروس مرحلتك قريبًا بإذن الله."}</p>
+      <div class="row">${cur ? go(`#/talaea/halaqa?k=${k}`, "▶ حلقة اليوم") : ""}${go(`#/talaea/manhaj?k=${k}`, "📘 المنهج كاملًا", 1)}</div>
+      ${U.map(unitH).join("")}</section></div>`);
+  }
+
+  /* ---------- الأحداث ---------- */
+  function award(r, id) { if (r.ok[id]) return; r.ok[id] = 1; const n = STAR[id] || 0; if (n) { r.n = (r.n || 0) + n; TKID.star(n); } }
+  function lessonDone(B, k) { const st = B.steps.find(x => x.id === "lesson"); if (!st) return; const s = TLH.st(), D = s.done[k] = s.done[k] || []; if (!D.includes(st.lid)) D.push(st.lid); TWK.lesson(st.lid); }
+  if (typeof document !== "undefined") document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-thq]"); if (!b || !B) return; const a = b.dataset.thq, k = B.k, r = recOf(TLH.st(), k, today()), ids = B.steps.map(x => x.id), st = B.steps[r.i];
+    if (a === "start" || a === "again") { r.i = nextOf({ i: -1, ok: r.ok }, ids); if (a === "again") r.f = 0; }
+    else if (a === "prev") r.i = Math.max(0, r.i - 1);
+    else if (a === "next" || a === "skip") r.i = nextOf(r, ids);
+    else if (a === "end") { r.i = ids.length; r.f = 1; }
+    else if (a === "ok" && st) { award(r, st.id); if (st.id === "lesson") lessonDone(B, k); r.i = nextOf(r, ids); }
+    else if (a === "taskdone" && st) { TWK.task(); award(r, st.id); r.i = nextOf(r, ids); toast("بارك الله فيك. العمل ثمرة العلم 🌿"); }
+    else if (a === "ans" && st) { const j = +b.dataset.j, z = st.qs[j]; if (r.q[j] != null) return; r.q[j] = b.dataset.v; const right = z.k === "tf" ? String(!!z.a) : String(z.a), ok = b.dataset.v === right;
+      const s = TLH.st(); s.log.push({ q: z.q, s: z.s, ok, v: b.dataset.v, at: new Date().toISOString() }); if (s.log.length > 400) s.log.splice(0, s.log.length - 400); if (ok) { r.n = (r.n || 0) + 1; TKID.star(1); }
+      if (st.qs.every((_, i) => r.q[i] != null)) award(r, "qs"); }
+    else if (a === "pick" && st) { if (r.p != null) return; r.p = +b.dataset.i; if (st.sit.o[r.p].w <= 0) { r.n = (r.n || 0) + 1; TKID.star(1); } }
+    else return;
+    if (r.i >= ids.length && !r.fin2) { r.fin2 = 1; if (doneN(r, ids) >= 3) { const x = TWK.today(); if (x === "week") toast("اكتمل أسبوعك! ثمرة جديدة على شجرتك 🌳"); } try { if (typeof TSFX !== "undefined") TSFX.chime(); } catch (x) { } }
+    TLH.save(); await view(Q, C); scrollTo(0, 0);
+  });
+  return { view, card, rihla, recOf, nextOf, streak, doneN, STAR };
+})();
+if (typeof module !== "undefined") module.exports = THQ;
