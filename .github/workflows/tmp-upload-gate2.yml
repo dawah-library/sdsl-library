@@ -1,0 +1,41 @@
+name: رفع بوابة OCR المعدلة (ملف أدوات فقط)
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-upload-gate2.yml
+permissions: { contents: write }
+jobs:
+  upload:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: اكتب البوابة وتحقّق
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip, hashlib, pathlib
+          raw = gzip.decompress(base64.b64decode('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'))
+          got = hashlib.sha256(raw).hexdigest()
+          if got != '32765a63b19c1c62ba27ec3e34b4738d8e57dc1153fddac03dd4102343c196f7':
+              raise SystemExit('checksum mismatch')
+          pathlib.Path('tools/ocr-lite-publish-gate.py').write_bytes(raw)
+          print('wrote tools/ocr-lite-publish-gate.py bytes', len(raw), 'sha256', got)
+          PY
+          python3 -m py_compile tools/ocr-lite-publish-gate.py && echo GATE_COMPILES
+      - name: ادفع وتحقّق من المنبع
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add tools/ocr-lite-publish-gate.py
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'بوابة OCR: اعتماد دفعي موقّع لكل كتاب (تحقّق من إيصال موقّع)'
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep 4; done
+          fi
+          git fetch -q origin main
+          echo "VERIFY bytes=$(git show origin/main:tools/ocr-lite-publish-gate.py | wc -c) sha=$(git show origin/main:tools/ocr-lite-publish-gate.py | sha256sum | cut -d' ' -f1)"
+          test "$(git show origin/main:tools/ocr-lite-publish-gate.py | sha256sum | cut -d' ' -f1)" = "32765a63b19c1c62ba27ec3e34b4738d8e57dc1153fddac03dd4102343c196f7"
+          echo GATE_SHA_MATCHES
