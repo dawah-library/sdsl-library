@@ -1,41 +1,150 @@
 {
- "at": "2026-12-27 11:51",
- "graphql_errors": [
-  "account 'e54869c38d968d8f54d1a011d6cacca4' does not have access to the path. Refer to this page for more details about access controls: https://developers.cloudflare.com/analytics/graphql-api/errors/"
+ "at": "2026-12-28 14:04",
+ "graphql_errors": {},
+ "functions_per_day": {
+  "2026-12-21": {
+   "errors": 0,
+   "requests": 30989,
+   "subrequests": 55359
+  },
+  "2026-12-22": {
+   "errors": 129,
+   "requests": 35748,
+   "subrequests": 57374
+  },
+  "2026-12-23": {
+   "errors": 0,
+   "requests": 32797,
+   "subrequests": 54412
+  },
+  "2026-12-24": {
+   "errors": 70,
+   "requests": 23216,
+   "subrequests": 51557
+  },
+  "2026-12-25": {
+   "errors": 18,
+   "requests": 26041,
+   "subrequests": 45196
+  },
+  "2026-12-26": {
+   "errors": 2998,
+   "requests": 44710,
+   "subrequests": 52818
+  },
+  "2026-12-27": {
+   "errors": 2791,
+   "requests": 54997,
+   "subrequests": 76210
+  },
+  "2026-12-28": {
+   "errors": 7,
+   "requests": 121120,
+   "subrequests": 55133
+  }
+ },
+ "workers_per_day": {
+  "2026-12-21": {
+   "requests": 294,
+   "errors": 0
+  },
+  "2026-12-22": {
+   "requests": 285,
+   "errors": 0
+  },
+  "2026-12-23": {
+   "requests": 284,
+   "errors": 0
+  },
+  "2026-12-24": {
+   "requests": 287,
+   "errors": 0
+  },
+  "2026-12-25": {
+   "requests": 287,
+   "errors": 0
+  },
+  "2026-12-26": {
+   "requests": 293,
+   "errors": 0
+  },
+  "2026-12-27": {
+   "requests": 292,
+   "errors": 0
+  },
+  "2026-12-28": {
+   "requests": 167,
+   "errors": 0
+  }
+ },
+ "r2_storage": [
+  {
+   "bucketName": "dawah-books",
+   "date": "2026-12-28",
+   "gb": 11.98,
+   "objects": 222796
+  },
+  {
+   "bucketName": "dawah-books",
+   "date": "2026-12-27",
+   "gb": 11.89,
+   "objects": 211563
+  },
+  {
+   "bucketName": "dawah-books",
+   "date": "2026-12-26",
+   "gb": 11.55,
+   "objects": 210390
+  },
+  {
+   "bucketName": "dawah-books",
+   "date": "2026-12-25",
+   "gb": 11.52,
+   "objects": 210098
+  },
+  {
+   "bucketName": "dawah-books",
+   "date": "2026-12-24",
+   "gb": 11.36,
+   "objects": 207937
+  }
  ],
- "functions_per_day": {},
- "workers_per_day": {},
- "r2_storage": [],
- "r2_ops_7d": {},
- "deployments_total": 1417,
+ "r2_ops_7d": {
+  "GetObject": 85546,
+  "PutObject": 28003,
+  "ListObjects": 184
+ },
+ "deployments_total": 1475,
  "deploy_err": null,
  "last_deploys": [
   {
-   "at": "2026-12-27T11:23:55.994819Z",
+   "at": "2026-12-28T13:52:53.516406Z",
    "status": "success"
   },
   {
-   "at": "2026-12-27T11:11:29.201672Z",
+   "at": "2026-12-28T13:35:09.383559Z",
    "status": "success"
   },
   {
-   "at": "2026-12-27T10:58:07.31592Z",
+   "at": "2026-12-28T12:48:39.818104Z",
    "status": "success"
   },
   {
-   "at": "2026-12-27T10:10:59.72563Z",
+   "at": "2026-12-28T12:35:59.094018Z",
    "status": "success"
   },
   {
-   "at": "2026-12-27T09:39:39.988798Z",
+   "at": "2026-12-28T12:22:03.901195Z",
    "status": "success"
   }
  ],
+ "fnstat_err": "HTTP Error 404: Not Found",
+ "fn_days": {},
  "live": {
   "/": 200,
-  "/book/umdafiqh/3": 200,
-  "/api/pages?check=1": 200,
+  "/book/umdafiqh/3": "404 <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/asset",
+  "/api/pages?check=1": "404 <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/asset",
   "/data/catalog.json": 200,
-  "/sitemap.xml": 200
+  "/sitemap.xml": "404 <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/asset"
  }
 }
