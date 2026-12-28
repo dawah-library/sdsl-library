@@ -1,0 +1,67 @@
+name: تصحيح نسبة تقريب فتاوى ابن تيمية
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fix-taqrib.yml
+permissions: { contents: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: صحّح الفهرس
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import json, pathlib
+          p = pathlib.Path('data/catalog.json')
+          c = json.loads(p.read_text('utf-8'))
+          AID = 'ta_ahmadtayyar'
+          if not any(a.get('id') == AID for a in c['authors']):
+              c['authors'].append({'id': AID, 'name': 'أحمد بن ناصر الطيار', 'col': 'turath'})
+              print('added author', AID)
+          n = 0
+          for b in c['books']:
+              if str(b.get('id','')).startswith('taqrib-fatawa'):
+                  vol = b.get('vol')
+                  b['title'] = ('تقريب فتاوى ابن تيمية — ج %d' % vol) if vol else 'تقريب فتاوى ابن تيمية'
+                  b['authorId'] = AID
+                  n += 1
+          print('books updated', n)
+          p.write_text(json.dumps(c, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+          PATCH
+      - name: ادفع وتحقّق من المنبع
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'
+          git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add data/catalog.json
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'تصحيح: تقريب فتاوى ابن تيمية — أحمد بن ناصر الطيار'
+            for i in 1 2 3 4 5; do
+              cp data/catalog.json "$RUNNER_TEMP/ours.json"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.json" data/catalog.json
+              python3 tools/catalog-reapply.py || true
+              git add data/catalog.json
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import json, subprocess
+          raw = subprocess.run(['git','show','origin/main:data/catalog.json'], capture_output=True).stdout
+          c = json.loads(raw)
+          bs = [b for b in c['books'] if str(b.get('id','')).startswith('taqrib-fatawa')]
+          au = [a for a in c['authors'] if a.get('id') == 'ta_ahmadtayyar']
+          print('VERIFY books', [(b['id'], b.get('title'), b.get('authorId')) for b in bs])
+          print('VERIFY author', au)
+          assert bs and all(b.get('authorId') == 'ta_ahmadtayyar' for b in bs) and au
+          print('VERIFY_OK')
+          VERIFY
