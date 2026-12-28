@@ -3276,3 +3276,11 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .lqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lqh>span{font-size:1.6rem}.lqh h3{margin:0;flex:1}.lqh small{color:var(--mut)}.lqh label{display:flex;gap:6px;align-items:center;min-height:44px}.lqq li{margin-bottom:8px;line-height:1.8}.lqq summary{cursor:pointer;color:var(--ac)}
 @media print{body:has(.lqw) .noprint,body:has(.lqw) .talanav{display:none!important}.lqs>li{break-inside:avoid;border-color:#999}}
 .lqw a.chip.x{color:#fff!important}.lqh h3{border:0;box-shadow:none;margin:0}
+/* «حقيبة الخير» و«قيمة الأسبوع» (talaqiyam.js) */
+.hqm{text-align:center;margin:6px 0}.hqm p{margin:0}.hqbag{width:150px;max-width:45vw;height:auto}
+.hqo{font:inherit;font-size:1.08rem;font-weight:700;line-height:1.7;text-align:start;min-height:52px;padding:12px 16px;border-radius:18px;border:2px solid #7b2cbf;background:#fff;color:#22223b;cursor:pointer}
+.hqo:hover:not(:disabled),.hqo.on{background:#efe3ff}.hqo:focus-visible{outline:3px solid #118ab2;outline-offset:2px}.hqo:disabled{cursor:default}.hqo:disabled:not(.on){opacity:.6}
+.hqr,.hqtask{background:#e9fbf0;color:#1b3a2a;border:2px solid #2d9d63;border-radius:18px;padding:12px 16px;margin:14px 0;line-height:1.9}.hqr:focus{outline:0}.hqr.hv{background:#fff4e0;color:#4a3000;border-color:#b87400}.hqtask{background:#fff;color:#22223b;border-color:#118ab2}.hqtask.par{border-color:#b88a2e}
+.hqr .row{margin-top:10px}.hqr .mut,.hqtask .mut{color:inherit;opacity:.85}.hqr .btn{white-space:normal}.hqay{font-family:"Amiri Quran","Amiri",serif;font-size:1.3rem;line-height:2.3}.hqay small,.hqhd small{font-family:inherit;font-size:.8rem}.hqb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+:root[data-theme=dark] .hqo,:root[data-theme=dark] .hqtask{background:#2f2a45;color:#f1f1f1}:root[data-theme=dark] .hqo{border-color:#b794f4}:root[data-theme=dark] .hqo.on,:root[data-theme=dark] .hqo:hover:not(:disabled){background:#4a3f70}
+:root[data-theme=dark] .hqr{background:#1d3a2b;color:#e8fff1}:root[data-theme=dark] .hqr.hv{background:#43310f;color:#fff1d6}
