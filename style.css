@@ -3291,6 +3291,7 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .inedbar{position:fixed;inset-inline:0;bottom:0;z-index:130;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0e3b2e;color:#fff;box-shadow:0 -4px 18px #0004}.inedbar .inedst{flex:1 1 200px;font-size:.88rem;line-height:1.6;color:#fff}.inedbar .btn{min-height:44px}
 .inedbub{position:fixed;z-index:131;min-height:44px;box-shadow:0 4px 14px #0005}body.ined-on{padding-bottom:110px}body.ined-on #bnav,body.ined-on .fab{visibility:hidden}
 .shmsh{margin-top:14px}.shmsh ul{list-style:none;padding:0;margin:0}.shmsh li{padding:10px 0;border-top:1px dashed var(--bd,#ddd);line-height:2}.shmsh li:first-child{border-top:0}.shmsh q{quotes:"«" "»"}.shmsh .shx{color:#8a5a12;font-size:.92em}:root[data-theme=dark] .shmsh .shx{color:#e2b866}
+.shtrj+.shtrj,.trm{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd,#ddd)}.shtrj .trt{margin:0 0 6px}.shtrj ul,.trm ul{margin:4px 0;padding-inline-start:20px;line-height:2}.shtrj h5,.trm h5{margin:10px 0 2px}.trm a{display:inline-block;padding:6px 0}.sntrk{padding:4px 12px 8px}
 .shnsk{margin:12px 0;padding:10px 14px;border:1px solid #b8892e;border-inline-start:5px solid #b8892e;border-radius:10px;background:#b8892e14;line-height:2}.shnsk h4{margin:0 0 4px}
 .shbk .shs{flex-wrap:wrap}.shbk .shs .btn{flex:1 1 40%}
 /* تنبيه آخر المادة الإثرائية */
@@ -3322,6 +3323,7 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .snr,.hdone,.hread.one{touch-action:pan-y pinch-zoom}
 /* طباعة شرح السنة للإدارة وحدها؛ hadith.js يضع shadm قبل الطباعة */
 @media print{html:not(.shadm) :is(.snr,.snx)>*,html:not(.shadm) .shbox>*{display:none!important}html:not(.shadm) .snr::before,html:not(.shadm) .shbox::before{content:"شرح السنة متاح للقراءة في الموقع، وطباعته غير متاحة الآن."}}
+.arn{list-style:arabic-indic}.snrefs .cite,.cpop .cite{white-space:normal}.snrefs li a{display:inline-block;padding:6px 0}
 /* «حلقتي» في الطلائع (talahalaqa.js، docs/tala-halaqa.md) */
 .thqcard,.thq{--h1:#f72585;--h2:#ff9e00;--hs:#b5179e}
 .thqcard.a1,.thq.a1{--h1:#c2410c;--h2:#ea580c;--hs:#9a3412}.thqcard.a2,.thq.a2{--h1:#0b7a55;--h2:#12a37a;--hs:#065f46}

@@ -26,6 +26,21 @@ async function userFrom(req) {
 }
 function clean(sc) { const o = JSON.parse(JSON.stringify(sc)); (function f(x) { if (x && typeof x === "object") { if (Array.isArray(x.enum)) { x.enum = x.enum.filter(v => v !== ""); if (!x.enum.length) delete x.enum; } Object.values(x).forEach(f); } })(o); if (o.properties && !Object.keys(o.properties).length) return undefined; return o; }
 const TOOLS = () => [{ functionDeclarations: S.TOOLS.map(t => Object.assign({ name: t.name, description: t.description }, clean(t.input_schema) ? { parameters: clean(t.input_schema) } : {})) }];
+// صورة صفحة كتاب من مخزننا (ق-٥٩): لا يُقبل إلا رابط موقَّع أصدره api/pages لصورة صفحة، فالإذن تحقق هناك والخادم لا يجلب من غير المخزن
+function pageImgOk(u) {
+  const acc = (process.env.R2_ACCOUNT_ID || "").trim(), bk = (process.env.R2_BUCKET || "").trim(); if (!acc || !bk || typeof u !== "string" || u.length > 2000) return false;
+  try { const x = new URL(u); return x.protocol === "https:" && x.host === acc + ".r2.cloudflarestorage.com" && x.pathname.startsWith("/" + bk + "/books/") && /^[\w-]+\/p\d{4,5}\.webp$/.test(x.pathname.slice(bk.length + 8)) && x.searchParams.has("X-Amz-Signature"); } catch (e) { return false; }
+}
+// تُستبدل الإشارة بالصورة نفسها (أو بالتنبيه إن تعذر جلبها أو كان المحرك لا يقرأ الصور)
+async function withPageImgs(contents, see) {
+  let left = 3;
+  return Promise.all(contents.map(async c => !c.parts.some(p => p.pimg) ? c : { role: c.role, parts: (await Promise.all(c.parts.map(async p => {
+    if (!p.pimg) return [p]; let d = "";
+    if (see && left-- > 0) try { const r = await fetch(p.pimg.u, { redirect: "error", signal: AbortSignal.timeout(8000) }); if (r.ok) { const a = await r.arrayBuffer(); if (a.byteLength < 2.5e6) d = Buffer.from(a).toString("base64"); } } catch (e) { }
+    return d ? [{ text: "صورة الصفحة " + p.pimg.ref + " من الكتاب المطبوع، وهي المرجع في لفظها لا النص الآلي أعلاه. اقرأ منها، وانقل بحروفها بين «»، وأحل إلى [[" + p.pimg.ref + "]]:" }, { inlineData: { mimeType: "image/webp", data: d } }]
+      : [{ text: "تعذر إرفاق صورة الصفحة " + p.pimg.ref + ": استفد من معنى نصها الآلي ولخصه بصياغتك مع الإحالة، ولا تضع لفظه بين «»." }];
+  }))).flat() }));
+}
 // صيغة المحادثة الواردة من المتصفح: أدوار user/model وأجزاء text/functionCall/functionResponse فقط، بحدود للحجم
 function sanitize(contents) {
   if (!Array.isArray(contents) || !contents.length || contents.length > 40) return null;
@@ -37,6 +52,7 @@ function sanitize(contents) {
       if (typeof p.text === "string") parts.push(Object.assign({ text: p.text.slice(0, 14000) }, p.thoughtSignature ? { thoughtSignature: String(p.thoughtSignature).slice(0, 20000) } : {}));
       else if (p.functionCall && typeof p.functionCall.name === "string") parts.push(Object.assign({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} } }, p.functionCall.id ? {} : {}, p.thoughtSignature ? { thoughtSignature: String(p.thoughtSignature).slice(0, 20000) } : {}));
       else if (p.inlineData && c.role === "user" && /^(image\/(png|jpeg|webp|gif)|application\/pdf|audio\/[a-z0-9.+-]+|text\/plain)$/.test(String(p.inlineData.mimeType)) && typeof p.inlineData.data === "string" && p.inlineData.data.length < 9e6) parts.push({ inlineData: { mimeType: p.inlineData.mimeType, data: p.inlineData.data } });
+      else if (p.pimg && c.role === "user" && pageImgOk(p.pimg.u) && /^[\w-]{1,80}:\d{1,5}$/.test(String(p.pimg.ref))) parts.push({ pimg: { u: String(p.pimg.u), ref: String(p.pimg.ref) } });
       else if (p.functionResponse && typeof p.functionResponse.name === "string") parts.push({ functionResponse: { name: p.functionResponse.name, response: p.functionResponse.response || {} } });
       else if (Array.isArray(p.cl) && c.role === "model" && JSON.stringify(p.cl).length < 300000) { const cl = p.cl.filter(b => b && ["text", "thinking", "redacted_thinking", "tool_use", "fallback"].includes(b.type)); if (cl.length) parts.push({ cl }); }
     }
@@ -334,11 +350,11 @@ module.exports = async (req, res) => {
   const hb = setInterval(() => { try { send({ t: "ping" }); } catch (e) { } }, 8000), _end = res.end.bind(res); res.end = (...a) => { clearInterval(hb); return _end(...a); };
   if (dropped) send({ t: "status", v: "تحليل المرفقات غير مفعّل لحسابك؛ أُرسل السؤال بلا مرفقات." });
   if (XP && !body.round) send({ t: "expert", id: XP.id, name: XP.name, title: XP.title, why: XP.why || [] });
-  const META = { t0, uid: user.id };
-  if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
+  const META = { t0, uid: user.id }, blind = await withPageImgs(contents, false);
+  if (engine === "groq" && process.env.GROQ_API_KEY) { if (await viaGroq(system, blind, body, deep, send, META)) return res.end(); }
   // Claude مدفوع: لا يُستعمل إذا بلغ إنفاق اليوم أو الشهر سقفه (ASK_DAILY_USD/ASK_MONTHLY_USD)، فيجيب المحرك المجاني
   if (engine !== "gemini" && engine !== "groq" && ENG.claude !== false && process.env.ANTHROPIC_API_KEY && await require("../lib/switch").on("ask_claude") && await AG.claudeAllowed().catch(() => true)) {
-    if (await viaClaude(system, contents, body, deep, send, META)) return res.end();
+    if (await viaClaude(system, await withPageImgs(contents, true), body, deep, send, META)) return res.end();
     if (!process.env.GEMINI_API_KEY) { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); }
     send({ t: "status", v: "يجرّب نموذجًا بديلًا…" });
   }
@@ -347,6 +363,7 @@ module.exports = async (req, res) => {
   if (!tries.length) { if (await require("../lib/switch").on("gemini")) tries.push([ASK_MODELS(deep)[0], process.env.GEMINI_API_KEY]); else { send({ t: "error", code: "server", v: "تعذر الاتصال بنموذج الذكاء الاصطناعي." }); return res.end(); } }
   // الجولة الأخيرة: لا بحث بعدها، فيُؤمر النموذج بالكتابة مما جمع (كان يظل يطلب البحث فينتهي السؤال بلا جواب)
   if (body.last && gcontents.length) { const L = gcontents[gcontents.length - 1]; if (L.role === "user" && L.parts.some(p => p.functionResponse)) gcontents[gcontents.length - 1] = { role: "user", parts: L.parts.concat([{ text: "انتهى البحث. اكتب الآن الجواب كاملًا بالشكل المطلوب مما جمعته أعلاه، ولا تطلب أداة أخرى. وما لم تجده فقل إنك لم تجده." }]) }; }
+  const seen = await withPageImgs(gcontents, true); gcontents.splice(0, gcontents.length, ...seen);
   let total = "", cont = 0; const LONG = deep || st.form === "jami";
   const cut = () => { send({ t: "text", v: "\n\n> انقطع الجواب قبل تمامه. اكتب «أكمل» ليتابع المساعد من حيث وقف." }); send({ t: "done", engine: "gemini" }); return res.end(); };
   for (let k = 0; k < tries.length; k++) {
@@ -362,7 +379,7 @@ module.exports = async (req, res) => {
       if (st === 429) DEAD.set(mdl + "|" + gk, Date.now() + 15 * 60e3); else if (st === 404) DEAD.set(mdl, Date.now() + 6 * 3600e3);
       if (k < tries.length - 1 && (st === 429 || st >= 500 || st === 404 || !r)) { if (k < 2) send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); continue; }
       if (total) return cut();
-      if (process.env.GROQ_API_KEY && await require("../lib/switch").on("ask_groq")) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); if (await viaGroq(system, contents, body, deep, send, META)) return res.end(); }
+      if (process.env.GROQ_API_KEY && await require("../lib/switch").on("ask_groq")) { send({ t: "status", v: "يجرّب نموذجًا بديلًا…" }); if (await viaGroq(system, blind, body, deep, send, META)) return res.end(); }
       let gm = ""; try { const e = JSON.parse(t).error || {}; gm = (e.status || "") + " " + String(e.message || "").slice(0, 160); } catch (x) { gm = String(t).slice(0, 160); }
       send({ t: "error", code: st === 429 ? "quota" : "server", detail: STAFF(prof.role) ? "Gemini " + st + " " + gm.trim() : undefined, v: st === 429 ? "نفدت الحصة المجانية للمساعد مؤقتًا. جرّب بعد قليل." : "تعذر الاتصال بنموذج الذكاء الاصطناعي." });
       return res.end();

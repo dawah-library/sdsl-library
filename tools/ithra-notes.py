@@ -33,12 +33,21 @@ JUDGE = """أنت محرر علمي في مكتبة الدعوة السلفية 
 - "khilaf": في النصوص تقرير صريح بخلاف القول في المسألة نفسها وبالقيود نفسها.
 - "wifaq": توافقه، أو الخلاف لفظي أو في جزء لا أثر له.
 - "unsure": النصوص لا تتكلم في المسألة نفسها، أو تحتمل. وهذا هو الأصل عند أي تردد؛ فلا يُنسب إلى الدعوة موقف بلا نص صريح، ولا يُتهم كاتب بما لم يقله.
+- "by": انظر في السياق: "katib" إن كان القول من تقرير الكاتب نفسه، و"manqul" إن كان ينقله عن غيره (كفرقة أو شخص ينتقده أو يحكي قوله).
 وإن اختلفت نصوص الدعوة في المسألة باختلاف الزمان والحال فالعبرة بآخرها، وما لم يتبين فيه الأخير فهو "unsure".
 وعند "khilaf" وحده اكتب "t": تنبيهًا من جملتين إلى أربع يحسن السكوت عليه: ما ورد في المادة بإنصاف، ثم ما تقرره الدعوة السلفية فيه كما في النصوص، ووجهه باختصار إن ذُكر. بلغة علمية هادئة بلا تجريح ولا وصف للكاتب، مع حفظ قدر العلماء. وفي "r" من نص إلى ثلاثة: رقم النص، و"q" موضع الشاهد منه بحروفه (من ٥٠ إلى ٤٠٠ حرف). و"k": "manhaj" للعقيدة والمنهج والفكر، و"fiqh" للأحكام.
 
 {x}
 
-أخرج JSON وحده: {{"items": [{{"n": 1, "v": "khilaf|wifaq|unsure", "k": "", "t": "", "r": [{{"n": 1, "q": ""}}]}}]}}"""
+أخرج JSON وحده: {{"items": [{{"n": 1, "v": "khilaf|wifaq|unsure", "by": "katib|manqul", "k": "", "t": "", "r": [{{"n": 1, "q": ""}}]}}]}}"""
+
+
+# قول مسبوق بـ«يقول في (ص …): «» أو نحوه كلام غير الكاتب (في ٢٨ ديسمبر نُسب كلام الحوثي إلى من يرد عليه)
+QUOTED = re.compile(r"(?:يقول|قال|قوله|كقوله|فيقول|زعم|ذكر)[^.«»]{0,60}[:：]?\s*[«\"“]\s*$")
+
+
+def around(t, q, w=450):
+    k = t.find(q[:25]); return t[max(0, k - w):k + len(q) + 200] if k >= 0 else q
 
 
 def evidence(claims, minutes=12):
@@ -105,13 +114,14 @@ def main():
     print("فُحص:", len(set(seen)), "• أقوال تُوازن:", len(C), flush=True)
     E = evidence(C) if C else []; L = [(c, e) for c, e in zip(C, E) if e]; fail = set(); add = 0
     for k in range(0, len(L), 3):
-        G = L[k:k + 3]; x = "\n\n".join("######## القول %d — من مادة «%s»\nالمسألة: %s\nنص المادة: «%s»\n%s" % (n + 1, I[c["id"]]["t"], c["m"], c["q"], "\n".join("[نص %d] %s — %s: %s" % (m + 1, y["t"], y["a"], y["x"]) for m, y in enumerate(e))) for n, (c, e) in enumerate(G))
+        G = L[k:k + 3]; x = "\n\n".join("######## القول %d — من مادة «%s»\nالمسألة: %s\nنص المادة: «%s»\nسياقه في المادة: …%s…\n%s" % (n + 1, I[c["id"]]["t"], c["m"], c["q"], around(TX[c["id"]], c["q"]), "\n".join("[نص %d] %s — %s: %s" % (m + 1, y["t"], y["a"], y["x"]) for m, y in enumerate(e))) for n, (c, e) in enumerate(G))
         r = T.gemini(JUDGE.format(x=x))
         if r is None or T.LAST_ENG[0] != "gemini": fail |= {c["id"] for c, _ in L[k:]}; print("ضاقت الحصة في الموازنة"); break
         for y in (r.get("items") if isinstance(r, dict) else None) or []:
             try: c, e = G[int(y["n"]) - 1]
             except Exception: continue
             t = str(y.get("t") or "").strip()
+            if y.get("v") == "khilaf" and (y.get("by") != "katib" or QUOTED.search(around(TX[c["id"]], c["q"]).split(c["q"][:25])[0])): print("  أُهمل، منقول عن غير الكاتب:", c["q"][:80]); continue
             if y.get("v") != "khilaf" or not 80 <= len(t) <= 900: continue
             R = []
             for z in (y.get("r") or [])[:3]:

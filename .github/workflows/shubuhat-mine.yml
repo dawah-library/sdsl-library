@@ -16,6 +16,9 @@ permissions:
 concurrency:
   group: shubuhat-mine
   cancel-in-progress: false
+env:  # النماذج الدقيقة وحدها: إذا نفدت حصتها توقفت المهمة إلى الجولة التالية، ولا يكتبها نموذج أخف (٢٨ ديسمبر: شروح ركيكة وردود بوقائع لا مصدر لها)
+  TJ_FALLBACK: "gemini-3.8-flash,gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-flash-latest"
+
 jobs:
   gate:
     runs-on: ubuntu-latest

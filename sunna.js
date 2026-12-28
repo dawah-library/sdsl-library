@@ -45,7 +45,8 @@ const SUNNA = (() => {
       <div class="sncont"><div><b>${last ? "تابع من حيث وقفت" : "ابدأ من أول حديث"}</b><span>${esc(at.c)}، الحديث ${toAr(at.n)}</span></div><a class="btn p" href="${url(at.id)}">${last ? "تابع القراءة" : "ابدأ القراءة"}</a></div>
       <p class="mut">${cnt(L.length)} مشروحًا حتى الآن${dn ? "، قرأت منها " + toAr(dn) : ""}. ويُضاف إليها تباعًا.</p>
       ${finder()}<div id="snall">
-      ${T.b.map(b => b.c.map(c => `<details class="snch"${at.c === c.c ? " open" : ""}><summary><b>${esc(c.c)}</b> <span class="mut">${cnt(c.i.length)}</span></summary><ol>${c.i.map(x => `<li><a href="${url(x[1])}"><span class="snn">${toAr(x[0])}</span><span>${esc(x[3])}…${x[5] ? `<small>${esc(x[5])}</small>` : ""}</span>${done.has(x[1]) ? '<span class="snok" title="قرأته">✓</span>' : ""}</a></li>`).join("")}</ol></details>`).join("")).join("")}</div></div>`);
+      ${T.b.map(b => b.c.map(c => `<details class="snch"${at.c === c.c ? " open" : ""}><summary><b>${esc(c.c)}</b> <span class="mut">${cnt(c.i.length)}</span></summary><div class="sntrk" data-kn="${b.b === "bukhari" ? esc(c.i.map(x => x[0]).join(",")) : ""}" hidden></div><ol>${c.i.map(x => `<li><a href="${url(x[1])}"><span class="snn">${toAr(x[0])}</span><span>${esc(x[3])}…${x[5] ? `<small>${esc(x[5])}</small>` : ""}</span>${done.has(x[1]) ? '<span class="snok" title="قرأته">✓</span>' : ""}</a></li>`).join("")}</ol></details>`).join("")).join("")}</div></div>`);
+    document.querySelectorAll(".sntrk").forEach(async d => { for (const n of d.dataset.kn.split(",")) { const h = n && await HSH.trk(n).catch(() => ""); if (h) { d.innerHTML = h; d.hidden = false; return; } } });
     wire(L, on => { document.getElementById("snall").hidden = on; });
   }
   let auto = false;
@@ -59,7 +60,7 @@ const SUNNA = (() => {
     const ps = s => String(s || "").split(/\n+/).filter(t => t.trim()).map(t => `<p>${tx(t)}</p>`).join(""), li = a => (a || []).filter(Boolean).map(t => `<li>${tx(t)}</li>`).join("");
     // كل عنصر يُطوى وحده، ويُحفظ اختيار القارئ على جهازه لكل الأحاديث
     const FD = J("sdsl:sunna:fold", {}), sec = (t, h, k = t) => h ? `<details class="sns" data-k="${k}"${FD[k] ? "" : " open"}><summary><h3>${t}</h3></summary><div>${h}</div></details>` : "";
-    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), body = sec("الحديث بمجموع رواياته وألفاظه", HSH.jami(c)) + (await HSH.nsk(c, tx)) + sec("معنى الحديث", ps(ij) + (li(S_.mubhamat) ? `<ul>${li(S_.mubhamat)}</ul>` : ""))
+    const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), body = sec("فقه الترجمة وصلة الحديث ببابه", await HSH.trj(c, tx)) + sec("الحديث بمجموع رواياته وألفاظه", HSH.jami(c)) + (await HSH.nsk(c, tx)) + sec("معنى الحديث", ps(ij) + (li(S_.mubhamat) ? `<ul>${li(S_.mubhamat)}</ul>` : ""))
       + sec("غريب الألفاظ", (S_.gharib || []).length ? `<dl>${S_.gharib.map(g => `<div><dt>${esc(g.w || "")}</dt><dd>${tx(g.m)}</dd></div>`).join("")}</dl>` : "") + sec("ما تزيده الروايات الأخرى", ps(S_.riwayat))
       + HSH.FW.map(([kk, n]) => { const h = li((S_.fawaid || {})[kk]); return sec(n, h && `<ul>${h}</ul>`); }).join("") + sec("من كلام شيخ الإسلام ابن تيمية وابن القيم", await HSH.msh(c, x.f, null, "imm")) + sec("فوائد وترجيحات مشايخ الدعوة", await HSH.msh(c, x.f));
     const words = body.replace(/<[^>]+>/g, " ").split(/\s+/).length;
@@ -69,7 +70,7 @@ const SUNNA = (() => {
       <div class="snm hdone"><p class="hdm">${m}</p><p class="mut">${esc(x.bt)}، رقم ${toAr(x.n)} <a href="#/hadith/k/${x.b}/${encodeURIComponent(x.n)}">صفحة الحديث في الكتاب</a></p>${sib.length ? `<p class="mut">وله شرح آخر عند رواية: ${sib.map(y => `<a href="${url(y.id)}">${toAr(y.n)}</a>`).join("، ")}</p>` : ""}</div>
       <details class="sns sntk"><summary><h3>التخريج وحكم الحديث</h3></summary><div class="mut">جارٍ التحميل…</div></details>
       <div class="snb${J("sdsl:sunna:nosrc", 0) ? " nosrc" : ""}">${body}</div>
-      ${refs.length ? `<details class="snrefs"><summary>المراجع (${toAr(refs.length)})</summary><ol>${refs.map((f, n) => `<li id="snr${n + 1}">${HSH.refLink(f)}</li>`).join("")}</ol></details>` : ""}
+      ${refs.length ? `<details class="snrefs"><summary>المراجع (${toAr(refs.length)})</summary><ol class="arn">${refs.map((f, n) => `<li id="snr${n + 1}">${HSH.refLink(f, 1)}</li>`).join("")}</ol></details>` : ""}
       <p class="mut snnote">شرح مجموع آليًّا من شروح المكتبة، وكل نقطة معزوّة إلى موضعها، واعتُمد مبدئيًّا، وتُستقبل ملاحظات التصحيح. ارجع إلى المصدر عند النقل والاستدلال.</p>${nav}<p class="mut snhint">اسحب الشاشة يمينًا أو يسارًا للانتقال بين الأحاديث.</p></article>`);
     const art = document.querySelector(".snr"), secs = [...art.querySelectorAll(".snb .sns")], fb = art.querySelector("[data-sn=fold]"), lab = () => { fb.textContent = secs.some(d => d.open) ? "طي العناصر" : "فتح العناصر"; };
     wire(L); HSH.swipe(art, P && url(P.id), N && url(N.id)); lab();

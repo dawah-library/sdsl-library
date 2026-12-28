@@ -1,0 +1,40 @@
+name: "تسجيل prep على دفعات (إيداع بعد كل كتاب)"
+# يسجّل كتب prep مخفية واحدًا واحدًا ويودع بعد كل كتاب، فلا يضيع عمل الدفعة إذا تعثّر كتاب واحد.
+# لا ينشر ولا يرفع الإخفاء.
+on:
+  workflow_dispatch:
+    inputs:
+      books:
+        description: "معرّفات مفصولة بفواصل أو مسافات"
+        required: true
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: prep-register-batch
+  cancel-in-progress: false
+jobs:
+  reg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: register one by one
+        env:
+          PREG_BOOKS: ${{ github.event.inputs.books }}
+        run: |
+          python3 -c "import os,sys; sys.stdout.write('\n'.join([x for x in os.environ.get('PREG_BOOKS','').replace(',',' ').split() if x])+'\n')" > /tmp/ids.txt
+          cat /tmp/ids.txt
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          while read -r bid; do
+            [ -z "$bid" ] && continue
+            echo "=== بدء: $bid"
+            PREG_BOOKS="$bid" python3 tools/prep-register.py || echo "تعثّر: $bid"
+            git add data/books data/catalog.json 2>/dev/null || true
+            git commit -qm "تسجيل prep: $bid" >/dev/null 2>&1 || echo "لا تغيير: $bid"
+            for i in $(seq 1 15); do
+              git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+              git push -q origin HEAD:main 2>/dev/null && { echo "أُودع: $bid"; break; }
+              sleep 3
+            done
+          done < /tmp/ids.txt
