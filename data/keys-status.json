@@ -5,13 +5,13 @@
  },
  "quota": {
   "day": "20261228",
-  "ok": 287,
-  "rej": 45,
-  "rej_pct": 14,
+  "ok": 423,
+  "rej": 52,
+  "rej_pct": 11,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 155,
+    "ok": 288,
     "rej": 0
    },
    {
@@ -21,18 +21,18 @@
    },
    {
     "n": "gemini-3.5-flash",
-    "ok": 32,
-    "rej": 6
+    "ok": 35,
+    "rej": 7
    },
    {
     "n": "gemini-3.6-flash",
     "ok": 13,
-    "rej": 6
+    "rej": 7
    },
    {
     "n": "gemini-flash-latest",
     "ok": 9,
-    "rej": 5
+    "rej": 7
    },
    {
     "n": "gemini-pro-latest",
@@ -42,12 +42,12 @@
    {
     "n": "gemini-3.8-flash",
     "ok": 1,
-    "rej": 7
+    "rej": 9
    },
    {
     "n": "gemini-3.7-flash",
     "ok": 3,
-    "rej": 4
+    "rej": 5
    }
   ],
   "jobs": [
@@ -55,6 +55,11 @@
     "n": "رحلة شرح السنة",
     "ok": 125,
     "rej": 22
+   },
+   {
+    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
+    "ok": 120,
+    "rej": 0
    },
    {
     "n": "شبهات وردود — استخراج الشبهات من مكتبة الدعوة وجمع الردود من كل المحتوى",
@@ -70,12 +75,22 @@
     "n": "تحويل الكتب المصورة إلى نص",
     "ok": 27,
     "rej": 4
+   },
+   {
+    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
+    "ok": 13,
+    "rej": 0
+   },
+   {
+    "n": "رحلة التفسير",
+    "ok": 3,
+    "rej": 7
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-28T14:54Z",
+ "at": "2026-12-28T16:23Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -109,7 +124,7 @@
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ",
    "project": "p5"
   },
@@ -265,7 +280,7 @@
   },
   {
    "name": "GEMINI_API_KEY_34",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ",
    "project": "p30"
   },
@@ -306,7 +321,7 @@
    "project": "p30"
   }
  ],
- "working": 37,
+ "working": 35,
  "untested_budget": 0,
  "projects": 6
 }
