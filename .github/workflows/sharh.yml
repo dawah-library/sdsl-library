@@ -95,6 +95,58 @@ jobs:
       - name: كلام مشايخ الدعوة على الأحاديث في كل كتبهم ومقالاتهم — بلا نموذج
         if: always()
         run: timeout 900 python3 tools/hadith-dawah.py || echo "::warning::تعذر تحديث كلام المشايخ؛ يبقى السابق"
+      # قبل المشايخ والإمامين: طلباتها قليلة محدودة، وكانت آخر الترتيب فتنفد الحصة قبلها (٢٨ ديسمبر)
+      - name: التنبيه على النسخ
+        if: always() && steps.probe.outputs.ok == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          TJ_KEY_ROLE: "sharh"
+          NSK_MAX: "12"
+          TRJ_MAX: "4"
+          TRJ_DAY: "6"
+        run: |  # التنبيه على النسخ، ثم فقه تراجم الأبواب (ق-٦٢) من حصة شرح السنة نفسها
+          timeout 1500 python3 tools/sharh-naskh.py || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
+          timeout 1400 python3 tools/sharh-tarajim.py || echo "::warning::لم يكتمل فقه التراجم؛ يُستكمل في الجولة التالية"
+          HAD_MAX=8 HAD_DAY=14 timeout 1200 python3 tools/sharh-hadith.py || echo "::warning::لم تكتمل الفوائد الحديثية؛ تُستكمل في الجولة التالية"
       - name: فوائد وترجيحات مشايخ الدعوة من كتبهم وفتاواهم ومقالاتهم
         if: always() && steps.probe.outputs.ok == 'true'
         env:
@@ -189,57 +241,6 @@ jobs:
           MSH_MAX: "20"
           MSH_MINUTES: "35"
         run: timeout 2700 python3 tools/sharh-mashayikh.py --imams || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
-      - name: التنبيه على النسخ
-        if: always() && steps.probe.outputs.ok == 'true'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
-          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
-          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
-          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
-          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
-          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
-          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
-          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
-          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
-          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
-          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
-          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
-          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
-          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
-          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
-          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
-          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
-          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
-          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
-          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
-          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
-          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
-          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
-          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
-          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
-          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
-          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
-          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
-          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
-          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
-          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
-          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
-          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
-          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
-          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
-          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
-          TJ_KEY_ROLE: "sharh"
-          NSK_MAX: "12"
-          TRJ_MAX: "4"
-          TRJ_DAY: "6"
-        run: |  # التنبيه على النسخ، ثم فقه تراجم الأبواب (ق-٦٢) من حصة شرح السنة نفسها
-          timeout 1500 python3 tools/sharh-naskh.py || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
-          timeout 1400 python3 tools/sharh-tarajim.py || echo "::warning::لم يكتمل فقه التراجم؛ يُستكمل في الجولة التالية"
-          HAD_MAX=8 HAD_DAY=14 timeout 1200 python3 tools/sharh-hadith.py || echo "::warning::لم تكتمل الفوائد الحديثية؛ تُستكمل في الجولة التالية"
       - name: ضبط عزو كل فائدة إلى صفحتها — بلا نموذج
         if: always()
         run: python3 tools/sharh_cite.py --apply || true
