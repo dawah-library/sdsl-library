@@ -3285,3 +3285,13 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 :root[data-theme=dark] .hqo,:root[data-theme=dark] .hqtask{background:#2f2a45;color:#f1f1f1}:root[data-theme=dark] .hqo{border-color:#b794f4}:root[data-theme=dark] .hqo.on,:root[data-theme=dark] .hqo:hover:not(:disabled){background:#4a3f70}
 :root[data-theme=dark] .hqr{background:#1d3a2b;color:#e8fff1}:root[data-theme=dark] .hqr.hv{background:#43310f;color:#fff1d6}
 .sxeg{margin:8px 0;align-items:center}
+/* التعديل المباشر على النص في مكانه (inedit.js) */
+.ined{outline:2px dashed #b8892e;outline-offset:3px;border-radius:6px;background:#fff8e6!important;color:#1d2b26!important;min-height:1.6em;white-space:pre-wrap;cursor:text}.ined:focus{outline:2px solid #14604a}
+.shbk .shv .ined{background:#fff8e6!important;color:#1d2b26!important}
+.inedbar{position:fixed;inset-inline:0;bottom:0;z-index:130;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0e3b2e;color:#fff;box-shadow:0 -4px 18px #0004}.inedbar .inedst{flex:1 1 200px;font-size:.88rem;line-height:1.6;color:#fff}.inedbar .btn{min-height:44px}
+.inedbub{position:fixed;z-index:131;min-height:44px;box-shadow:0 4px 14px #0005}body.ined-on{padding-bottom:110px}body.ined-on #bnav,body.ined-on .fab{visibility:hidden}
+.shmsh{margin-top:14px}.shmsh ul{list-style:none;padding:0;margin:0}.shmsh li{padding:10px 0;border-top:1px dashed var(--bd,#ddd);line-height:2}.shmsh li:first-child{border-top:0}.shmsh q{quotes:"«" "»"}.shmsh .shx{color:#8a5a12;font-size:.92em}:root[data-theme=dark] .shmsh .shx{color:#e2b866}
+.shnsk{margin:12px 0;padding:10px 14px;border:1px solid #b8892e;border-inline-start:5px solid #b8892e;border-radius:10px;background:#b8892e14;line-height:2}.shnsk h4{margin:0 0 4px}
+.shbk .shs{flex-wrap:wrap}.shbk .shs .btn{flex:1 1 40%}
+/* تنبيه آخر المادة الإثرائية */
+.ithnote{margin:22px 0 8px;padding:14px 16px;border:1px solid #14604a;border-inline-start:5px solid #14604a;border-radius:12px;background:#14604a0f;line-height:2}.ithnote h3{margin:0 0 8px;font-size:1.08em}.ithn1+.ithn1{border-top:1px dashed var(--bd,#ccc);margin-top:10px;padding-top:10px}.ithnr{font-size:.94em;padding-inline-start:12px;border-inline-start:2px solid #b8892e}

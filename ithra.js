@@ -81,6 +81,20 @@ const ITHRA = (() => {
   // المصدر وزر الحذف؛ يُضاف بعد وصول الوحدات إن لم يكن
   const fixOpen = () => { try { const p = parse().p; if (p[0] !== "book" || !p[1]) return; const b = B(decodeURIComponent(p[1])); if (!b || bc(b) !== "ithra" || document.querySelector(".src-note.ith")) return;
     const h = document.querySelector(".ahead,.rhead"); if (h) h.insertAdjacentHTML("beforeend", note(b)); } catch (e) { } };
+  /* تنبيه آخر المادة على ما يخالف ما تتبناه الدعوة السلفية، بنصها وعزوه (tools/ithra-notes.py ← data/ithra-notes.json، طلب المدير ٢٨ ديسمبر ٢٠٢٦) */
+  let NT = null; const ntGet = () => NT || (NT = (async () => { for (const u of ["https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/ithra-notes.json", "data/ithra-notes.json"]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) { } } return {}; })());
+  const ntAdm = () => typeof isAdmin === "function" && isAdmin() && typeof GH !== "undefined" && GH.on;
+  const ntHtml = L => `<h3>${L.some(x => x.k === "manhaj") ? "تنبيه: ما تقرره الدعوة السلفية في هذه المسألة" : "ترجيح مشايخ الدعوة السلفية في هذه المسألة"}</h3>${L.map((x, i) => `<div class="ithn1"><p class="mut">مما ورد في المادة: «${esc(x.q)}»</p><p data-ep="${i}">${esc(x.t)}</p>${x.r.map(r => { const [v, p] = r.r.split(":"); return `<p class="ithnr">«${esc(r.q)}» — <a href="#/book/${encodeURIComponent(v)}/${p}">${esc(r.t)}${r.a ? "، " + esc(r.a) : ""}${/^sv/.test(v) ? "" : "، ص " + toAr(p)}</a></p>`; }).join("")}${ntAdm() ? `<button type="button" class="btn s" data-ithn="del" data-i="${i}">حذف التنبيه</button>` : ""}</div>`).join("")}${ntAdm() ? '<button type="button" class="btn s" data-ithn="edit">✏ تعديل النص</button>' : ""}`;
+  async function notes() { const head = document.querySelector(".src-note.ith"), box = document.querySelector(".ithnote"), p = parse().p; if (p[0] !== "book" || !head && !box) return; const id = decodeURIComponent(p[1]), L = (await ntGet())[id]; if (!L || !L.length) { if (box) box.hidden = true; return; }
+    if (box && box.dataset.id === id) { box.innerHTML = ntHtml(L); box.hidden = false; }
+    if (head && !head.querySelector(".ithgo")) head.insertAdjacentHTML("beforeend", `<br><button type="button" class="linkbtn ithgo" data-ithn="go">في آخر المادة تنبيه على ما تقرره الدعوة السلفية في مسألة وردت فيها</button>`); }
+  const ntSave = async (id, fn, msg) => { await GH.editJSON("data/ithra-notes.json", o => { fn(o[id] = o[id] || []); if (!o[id].length) delete o[id]; return o; }, msg + id, 1); const o = await ntGet(); if (o[id]) fn(o[id]); toast("✓ حُفظ، ويظهر للجميع خلال دقائق."); };
+  const ntEdit = (box, focus, word) => { const id = box.dataset.id; ntGet().then(D => INED.open(box, { focus, word, get: p => D[id][+p] ? D[id][+p].t : null, save: async ch => { await ntSave(id, L => Object.entries(ch).forEach(([p, [old, v]]) => { const x = L.find(y => y.t === old); if (x && v) { x.t = v; x.ed = 1; } }), "تنبيه المصادر الإثرائية: تعديل "); INED.close(false); notes(); } })); };
+  document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-ithn]"); if (!b) return; const box = document.querySelector(".ithnote");
+    if (b.dataset.ithn === "go") { if (box && !box.hidden) return box.scrollIntoView({ block: "center" }); const p = parse().p, bk = B(decodeURIComponent(p[1])); return go("#/book/" + p[1] + "/" + ((bk.pages || []).length || 1)); }
+    if (!ntAdm() || !box) return; if (b.dataset.ithn === "edit") return ntEdit(box);
+    if (!confirm("حذف هذا التنبيه؟")) return; const id = box.dataset.id, t = (await ntGet())[id][+b.dataset.i].t; b.disabled = true; try { await ntSave(id, L => { const k = L.findIndex(x => x.t === t); if (k >= 0) L.splice(k, 1); }, "تنبيه المصادر الإثرائية: حذف من "); notes(); } catch (x) { b.disabled = false; toast(x.message || String(x)); } });
   if (typeof MODS !== "undefined" && MODS.ready) MODS.ready.then(fixOpen); else setTimeout(fixOpen, 0);
-  return { view: view_, note, SOURCES, srcName, items };
+  const ntSel = () => { if (typeof INED !== "undefined") INED.sel(".ithnote", ntEdit, ntAdm); }; if (typeof MODS !== "undefined" && MODS.ready) MODS.ready.then(() => { ntSel(); notes(); }); else setTimeout(() => { ntSel(); notes(); }, 0);
+  return { view: view_, note, notes, SOURCES, srcName, items };
 })();

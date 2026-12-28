@@ -422,6 +422,7 @@ def improve_targets():
 def review_shbpub(T, t):
     d = jl(SHB, {}); it = next((x for x in d.get("items") or [] if x.get("id") == t["id"]), None)
     if not it: return "· بطاقة %s غير موجودة" % t["id"]
+    if it.get("man"): stt = jl(SHB_ST, {}) or {}; stt[t["id"]] = sig(it); jw(SHB_ST, stt); return "· بطاقة %s عدّلها المدير بيده، فلا تمسها الآلة" % t["id"]
     body = {k: v for k, v in it.items() if k not in ("id", "num", "hidden", "st", "gx", "related", "relx", "chips", "ax", "axis", "corner")}
     src = []
     for c in (it.get("cites") or [])[:6]:
@@ -434,6 +435,12 @@ def review_shbpub(T, t):
     notes = [str(n)[:300] for n in r.get("note") or [] if n]
     stt = jl(SHB_ST, {}) or {}; stt[t["id"]] = sig(it); jw(SHB_ST, stt)
     if not (done or left or notes) and r["v"] == "ok": return "✓ بطاقة %s «%s»: سليمة" % (t["id"], t["t"][:50])
+    if done:  # طلب المدير ٢٨ ديسمبر ٢٠٢٦: لا مسودات؛ يُطبَّق التصحيح على البطاقة المنشورة مباشرة، والاقتباسات تبقى بحروفها
+        if it.get("cites") is not None: new["cites"] = it["cites"]
+        keep = {k: it.get(k) for k in ("id", "num", "ax", "axis", "corner", "hidden", "relx", "related") if k in it}; new.update(keep)
+        it.clear(); it.update(new); open(SHB, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n"); stt[t["id"]] = sig(it); jw(SHB_ST, stt)
+    if not (left or notes) and r["v"] == "ok": return "✎ بطاقة %s «%s»: طُبق %d تصحيحًا" % (t["id"], t["t"][:50], len(done))
+    # ما لا يُطبَّق آليًّا (ملاحظة علمية) يبقى تنبيهًا للإدارة وحدها
     dp = os.path.join(D, "shubuhat", "drafts.json"); dd = jl(dp, {"items": []}) or {"items": []}
     dd.setdefault("items", [])
     dd["items"] = [x for x in dd["items"] if not (x.get("of") == t["id"] and x.get("st") == "draft")]  # مسودة تحسين واحدة لكل بطاقة: الأحدث
