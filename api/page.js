@@ -11,6 +11,8 @@ const plain = s => String(s || "").replace(/^# /gm, "").replace(/\s+\n/g, "\n").
 const cut = (s, n) => { s = plain(s).replace(/\s+/g, " "); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 function cat() { if (!CAT) { CAT = read("data/catalog.json"); CAT.books = CAT.books.filter(b => !b.hidden); } return CAT; } // المخفي لا يُعرض لمحركات البحث
 function aidx() { if (!AIDX) { try { AIDX = (read("data/articles/index.json").items || []).filter(x => !x.h); } catch (e) { return []; } } return AIDX; }
+// بوابة ظهور النص (ق-٣٠، ق-٥٣): نص الكتاب المصور الذي لم يكتمل تدقيقه لا يُكتب في الصفحة لمحركات البحث ومعاينة الروابط كما لا يراه الزائر
+let GATE = null; const gated = b => { if (!GATE) { try { GATE = read("data/text-gate.json").b || {}; } catch (e) { return false; } } return !!(b.pdf && b.id in GATE); };
 let OGSM = null; const OGS = () => { if (!OGSM) { try { OGSM = read("data/og-sections.json"); } catch (e) { return {}; } } return OGSM; }; // بطاقات الأقسام من tools/og_text_cards.py
 const author = id => (cat().authors.find(a => a.id === id) || {});
 const topic = id => (cat().topics.find(t => t.id === id) || {});
@@ -86,7 +88,8 @@ async function build(p, q, base) {
     const it = await findItem(seg[1], base.replace(/\/$/, "")); if (!it) { r.noindex = true; r.title = "غير موجود — " + SITE; return r; }
     const b = it.b, a = author(b.authorId), art = b.type === "article", n = it.pages ? it.pages.length : (b.n || 1);
     const pg = Math.min(Math.max(1, parseInt(seg[2]) || 1), n), lbl = it.pl && it.pl[pg - 1] && !/^(?:ج\s*0\s*)?ص\s*0$/.test(String(it.pl[pg - 1]).trim()) ? it.pl[pg - 1] : (art ? "" : "ص " + pg);
-    const name = b.setTitle ? b.title : b.title, txt = it.pages ? it.pages[pg - 1] : "";
+    const name = b.setTitle ? b.title : b.title, tg = !art && gated(b), txt = it.pages && !tg ? it.pages[pg - 1] : "";
+    if (tg && pg > 1) r.noindex = true;
     r.title = name + (lbl && n > 1 ? " — " + lbl : "") + (a.name ? " | " + a.name : "");
     r.ogt = name + (pg > 1 && lbl && n > 1 ? " — " + lbl : "");
     r.desc = (pg === 1 && b.card && b.card.summary ? cut(b.card.summary, 180) : (plain(txt).length > 25 ? cut(txt, 180) : "")) || [b.setTitle || name, a.name, b.source].filter(Boolean).join(" — ");
@@ -101,7 +104,7 @@ async function build(p, q, base) {
     const nav = `<p>${pg > 1 ? `<a rel="nofollow" href="/book/${b.id}/${pg - 1}">الصفحة السابقة</a> ` : ""}${pg < n ? `<a rel="nofollow" href="/book/${b.id}/${pg + 1}">الصفحة التالية</a>` : ""}</p>`;
     const toc = (it.toc || []).slice(0, 80).map(t => `<li><a href="/book/${b.id}/${t.p}">${esc(t.t)}</a></li>`).join("");
     r.body = `<article><h1>${esc(b.setTitle ? b.title : b.title)}</h1><p><a href="/author/${esc(b.authorId)}">${esc(a.name || "")}</a>${topic(b.topicId).name ? " • " + esc(topic(b.topicId).name) : ""}${lbl ? " • " + esc(lbl) : ""}</p>
-${b.source ? `<p>${esc(b.source)}</p>` : ""}${String(txt).split("\n").map(l => l.trim()).filter(Boolean).map(l => { const h3 = l.startsWith("## "), h2 = !h3 && l.startsWith("# "), p = esc(plain(l).replace(/^#+\s*/, "")); return h3 ? `<h3>${p}</h3>` : h2 ? `<h2>${p}</h2>` : `<p>${p}</p>`; }).join("\n")}${nav}${toc && pg === 1 ? `<h2>الفهرس</h2><ul>${toc}</ul>` : ""}${art ? "" : relHtml(b)}</article>`;
+${b.source ? `<p>${esc(b.source)}</p>` : ""}${tg ? "<p>نص هذا الكتاب قيد التدقيق على صوره، ويُعرض الآن بنسخته المصورة لأعضاء المكتبة.</p>" : ""}${String(txt).split("\n").map(l => l.trim()).filter(Boolean).map(l => { const h3 = l.startsWith("## "), h2 = !h3 && l.startsWith("# "), p = esc(plain(l).replace(/^#+\s*/, "")); return h3 ? `<h3>${p}</h3>` : h2 ? `<h2>${p}</h2>` : `<p>${p}</p>`; }).join("\n")}${nav}${toc && pg === 1 ? `<h2>الفهرس</h2><ul>${toc}</ul>` : ""}${art ? "" : relHtml(b)}</article>`;
     r.ld = [r.ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: SITE, item: base }, ...(a.name ? [{ "@type": "ListItem", position: 2, name: a.name, item: base + "author/" + b.authorId }] : []), { "@type": "ListItem", position: a.name ? 3 : 2, name: b.setTitle || b.title, item: base + "book/" + b.id + "/1" }] }];
     if (art && b.fa && txt) r.ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: { "@type": "Question", name: b.title, acceptedAnswer: { "@type": "Answer", text: cut(txt, 2000), inLanguage: "ar" }, inLanguage: "ar" } });
     if (!art && b.set && (b.tags || []).includes("tafrigh")) r.ld.push({ "@context": "https://schema.org", "@type": "Course", name: b.setTitle || b.title, description: r.desc, inLanguage: "ar", isAccessibleForFree: true, provider: { "@type": "Organization", name: SITE, url: base }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "online" } });
