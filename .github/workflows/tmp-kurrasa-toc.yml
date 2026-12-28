@@ -1,0 +1,35 @@
+name: "tmp kurrasa toc"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json
+          pairs=json.loads('''[["Y29uc3QgcGFnZXMgPSBbeyBjb3ZlcjogMSB9LCB7IGluZm86IDEgfV07IGxldCBjdXIgPSBudWxs","Y29uc3QgcGFnZXMgPSBbeyBjb3ZlcjogMSB9LCB7IGluZm86IDEgfSwgeyB0b2M6IDEgfV07IGxldCBjdXIgPSBudWxs"],["ICAgICAgY3VyLml0ZW1zLnB1c2goeyBoZWFkOiBzLCBzaSwgeSwgaDogaGgsIGxlYWQgfSk7IHkgKz0gaGggKyAxNDs=","ICAgICAgY3VyLml0ZW1zLnB1c2goeyBoZWFkOiBzLCBzaSwgeSwgaDogaGgsIGxlYWQgfSk7IHMuX3BnID0gcGFnZXMubGVuZ3RoOyB5ICs9IGhoICsgMTQ7"],["fSBlbHNlIGlmIChQLmluZm8pIGluZm9QYWdlKGMsIEssIHBhZ2VzKTs=","fSBlbHNlIGlmIChQLmluZm8pIGluZm9QYWdlKGMsIEssIHBhZ2VzKTsKICAgIGVsc2UgaWYgKFAudG9jKSB0b2NQYWdlKGMsIEspOw=="],["Y29uc3QgQiA9IFtbItin2YTZgdmH2LHYsyIsIDBdLCBbItiu2LHZiti32Kkg2KfZhNmC2LPZhSIsIG1hcFBd","Y29uc3QgQiA9IFtbItin2YTZgdmH2LHYsyIsIDJdLCBbItiu2LHZiti32Kkg2KfZhNmC2LPZhSIsIG1hcFBd"],["ICAvKiDYtdmB2K3YqSDCq9io2YbZitipINin2YTZg9iq2KfYqMK7OiDYpdmG2YHZiNis2LHYp9mB2YrZgyDYqNmF2YPZiNmG2KfYqiDYp9mE2YPYsdin2LPYqQ==","ICAvKiDYtdmB2K3YqSDYp9mE2YHZh9ix2LM6INin2YTYr9ix2YjYsyDZiNij2LHZgtin2YUg2LXZgdit2KfYqtmH2Kcg2YHZiiDYp9mE2YPYsdin2LPYqSDZiNmB2Yog2KfZhNij2LXZhCAqLwogIGZ1bmN0aW9uIHRvY1BhZ2UoYywgSykgewogICAgY29uc3QgY29sID0gVEguYzE7IGMuZmlsbFN0eWxlID0gY29sOyBjLmZpbGxSZWN0KDAsIDAsIFBXLCAxNCk7IGMuZmlsbFN0eWxlID0gdGludChjb2wsIC4wOCk7IGMuZmlsbFJlY3QoMCwgMTQsIFBXLCA4Mik7CiAgICBjLmZvbnQgPSBgNjAwIDIycHggJHtGLnN9YDsgYy5maWxsU3R5bGUgPSBjb2w7IGMudGV4dEFsaWduID0gInJpZ2h0IjsgYy5maWxsVGV4dChLLnQsIFBXIC0gTSwgNjYpOyBjLnRleHRBbGlnbiA9ICJsZWZ0IjsgYy5maWxsU3R5bGUgPSAiIzZiNzk3NSI7IGMuZmlsbFRleHQoItmD2LHYp9iz2Kkg2YXYsNin2YPYsdipINmI2YXYsdin2KzYudipIiwgTSwgNjYpOwogICAgbGV0IHkgPSAxNDA7IGMudGV4dEFsaWduID0gInJpZ2h0IjsgYy5maWxsU3R5bGUgPSBjb2w7IGMuZm9udCA9IGA3MDAgNDBweCAke0Yuc31gOyBjLmZpbGxUZXh0KCLwn5ORINmB2YfYsdizINin2YTYr9ix2YjYsyIsIFBXIC0gTSwgeSArIDMwKTsgeSArPSA2MjsKICAgIGMuZm9udCA9IGAyMXB4ICR7Ri5zfWA7IGMuZmlsbFN0eWxlID0gIiM1NTY1NWYiOyBjLmZpbGxUZXh0KCLYsdmC2YUg2KfZhNmC2LPZhSDZiNi52YbZiNin2YbZh9iMINir2YUg2LHZgtmFINi12YHYrdiq2Ycg2YHZiiDZh9iw2Ycg2KfZhNmD2LHYp9iz2KnYjCDYq9mFINmF2K/Yp9mHINmB2Yog2KfZhNmD2KrYp9ioINin2YTYo9i12YQuIiwgUFcgLSBNLCB5ICsgMTYpOyB5ICs9IDQ0OwogICAgY29uc3QgcmggPSBNYXRoLm1heCgzNCwgTWF0aC5taW4oNjAsIE1hdGguZmxvb3IoKFBIIC0gMjAwIC0geSkgLyBNYXRoLm1heCgxLCBLLnNlY3MubGVuZ3RoKSkpKTsKICAgIEsuc2Vjcy5mb3JFYWNoKChzLCBpKSA9PiB7IGlmICh5ICsgcmggPiBQSCAtIDEyMCkgcmV0dXJuOyBjb25zdCBjYyA9IENPTFNbaSAlIENPTFMubGVuZ3RoXTsKICAgICAgaWYgKGkgJSAyID09PSAwKSB7IGMuZmlsbFN0eWxlID0gdGludChjb2wsIC4wNDUpOyBjLmZpbGxSZWN0KE0sIHksIENXLCByaCk7IH0KICAgICAgYy5maWxsU3R5bGUgPSBjYzsgcnIoYywgUFcgLSBNIC0gNiwgeSArIDcsIDYsIHJoIC0gMTQsIDMpOyBjLmZpbGwoKTsKICAgICAgYy5maWxsU3R5bGUgPSBjb2w7IGMuZm9udCA9IGA3MDAgJHtNYXRoLm1pbigyNSwgcmggLSAxNCl9cHggJHtGLnN9YDsgYy50ZXh0QWxpZ24gPSAicmlnaHQiOwogICAgICBjLmZpbGxUZXh0KHdyYXAodG9BcihpICsgMSkgKyAiLiAiICsgcy50LCBDVyAtIDMwMCwgYDcwMCAke01hdGgubWluKDI1LCByaCAtIDE0KX1weCAke0Yuc31gKVswXSwgUFcgLSBNIC0gMjIsIHkgKyByaCAqIC42OCk7CiAgICAgIGMuZmlsbFN0eWxlID0gIiM2Yjc5NzUiOyBjLmZvbnQgPSBgMTlweCAke0Yuc31gOyBjLnRleHRBbGlnbiA9ICJsZWZ0IjsKICAgICAgYy5maWxsVGV4dCgi2LUgIiArIHRvQXIocy5wWzBdKSArICLigJMiICsgdG9BcihzLnBbMV0pICsgIiDZhdmGINin2YTYo9i12YQiLCBNICsgMTA0LCB5ICsgcmggKiAuNjgpOwogICAgICBjLmZpbGxTdHlsZSA9IGNjOyBjLmZvbnQgPSBgNzAwIDIzcHggJHtGLnN9YDsgYy50ZXh0QWxpZ24gPSAiY2VudGVyIjsKICAgICAgYy5maWxsVGV4dCh0b0FyKHMuX3BnIHx8IDApLCBNICsgNTAsIHkgKyByaCAqIC42OCk7IHkgKz0gcmg7IH0pOwogICAgYy50ZXh0QWxpZ24gPSAicmlnaHQiOyBjLmZvbnQgPSBgMThweCAke0Yuc31gOyBjLmZpbGxTdHlsZSA9ICIjNmI3OTc1IjsKICAgIGMuZmlsbFRleHQoItin2YTYsdmC2YUg2KfZhNij2YjYs9i3OiDYtdmB2K3YqSDYp9mE2YLYs9mFINmB2Yog2YfYsNmHINin2YTZg9ix2KfYs9ipIOKAoiDZitiz2KfYsdmL2Kc6INmF2K/Yp9mHINmB2Yog2KfZhNmD2KrYp9ioINin2YTYo9i12YQiLCBQVyAtIE0sIFBIIC0gOTYpOwogIH0KICAvKiDYtdmB2K3YqSDCq9io2YbZitipINin2YTZg9iq2KfYqMK7OiDYpdmG2YHZiNis2LHYp9mB2YrZgyDYqNmF2YPZiNmG2KfYqiDYp9mE2YPYsdin2LPYqQ=="]]''')
+          p="kurrasa.js"; s=open(p,encoding="utf-8").read()
+          for o,n in pairs:
+              o=base64.b64decode(o).decode(); n=base64.b64decode(n).decode()
+              assert s.count(o)==1, "anchor count %d" % s.count(o)
+              s=s.replace(o,n,1)
+          open(p,"w",encoding="utf-8").write(s)
+          print("patched", len(s))
+          PYEOF
+          node -e "new Function(require('fs').readFileSync('kurrasa.js','utf8')); console.log('syntax ok')"
+          git diff --stat
+      - name: commit
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add kurrasa.js
+          git commit -qm "كراسات: صفحة فهرس الدروس بأرقام صفحاتها في الكراسة والأصل"
+          for i in $(seq 1 20); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
