@@ -22,6 +22,6 @@ module.exports = (req, res) => {
       + (a.d ? pd(a.d) : "") + `</item>`;
   }).join("\n");
   res.setHeader("content-type", "application/rss+xml; charset=utf-8");
-  res.setHeader("cache-control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
+  res.setHeader("cache-control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=300");
   res.status(200).end(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">\n<channel><title>${x(SITE)}</title><link>${x(base)}</link><description>جديد مقالات وفتاوى ${x(SITE)}</description><language>ar</language><atom:link href="${x(base + "feed.xml")}" rel="self" type="application/rss+xml"/>\n${body}\n</channel>\n</rss>`);
 };

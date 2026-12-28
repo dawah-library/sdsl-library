@@ -154,14 +154,20 @@ const VOL2=b=>!!(b.set&&b.vol>setMin(b.set))||(typeof ED!=="undefined"&&!!b.ed&&
 const COL={dawah:"مكتبة الدعوة السلفية",turath:"المكتبة العامة",ithra:"المصادر الإثرائية"}; // المعرّف الداخلي turath باقٍ في الروابط والبيانات
 const died=a=>a&&a.died?` (ت ${toAr(a.died)}هـ)`:"";
 const PL=(b,i)=>SS.label(b,i);
+/* النص المصحح دائمًا (ق-٥٢): يُطلب ملف الكتاب ببصمة محتواه (data/tv.json من tools/text-ver.py عند النشر) لا بحجمه، فكل تصحيح يصل ولو لم يغيّر الحجم.
+   وإن تعذرت البصمات طُلب بلا رقم فلا يثبت على الجهاز. وعند العودة إلى التبويب بعد ٥ دقائق تُراجع البصمات ويُترك ما تغيّر ليُقرأ من جديد */
+let TV=null,TVAT=0;const tvGet=()=>fetch("data/tv.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j){TV=j;TVAT=Date.now()}return j}).catch(()=>null);
+let TVP=tvGet();const BV=b=>TV&&TV[b.id]?"?v="+TV[b.id]:"";
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!TV||Date.now()-TVAT<3e5)return;const o=TV;TVP=tvGet().then(n=>{if(!n)return;const c=cur(),me=c&&c.b&&c.b.id;
+ for(const id in n)if(o[id]!==n[id]&&id!==me&&SH.has(id)&&!LOCAL.shards[id]){SH.delete(id);IXC.delete(id);const b=B(id);if(b)delete b.pages}})});
 async function loadBook(id){const b=B(id);if(!b)throw new Error("غير موجود");if(b.pages)return b;
  let sh=LOCAL.shards[id]||SH.get(id)||(window.__SHARDS__&&window.__SHARDS__[id]);
  if(!sh&&b.f){let g=GROUPS.get(b.f);if(!g){g=(window.__GROUPS__&&window.__GROUPS__[b.f])||fetch("data/articles/"+encodeURIComponent(b.f)+".json").then(r=>{if(!r.ok)throw new Error("تعذر تحميل المقال");return r.json()});GROUPS.set(b.f,g)}
   const gg=await g;if(!gg[id])throw new Error("المقال غير موجود في ملفه");sh={id,pages:gg[id].pages,toc:[],qadd:gg[id].qadd}}
- if(!sh){const q=encodeURIComponent(id)+".json"+(b.size?"?v="+b.size:"");let r=null;
+ if(!sh){await Promise.race([TVP,new Promise(r=>setTimeout(r,3000))]);const q=encodeURIComponent(id)+".json"+BV(b);let r=null;
   // مجلدات التراث الكبيرة تُحفظ في المستودع وتُقرأ من GitHub مباشرة (مخزن النصوص)، والاحتياط نسخة الموقع
-  if(b.vf){/* تخزين المجلدات الكبيرة على الجهاز (Cache Storage) بمفتاح حجمها: لا تُجلب ثانية إلا إن تغيّرت */let C=null;const ck=location.origin+"/__vol/"+q;try{C=await caches.open("sdsl-vols-v1");r=await C.match(ck)}catch(e){r=null}
-   if(!r){try{r=await fetch("https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/vols/"+q)}catch(e){r=null}if(!r||!r.ok)r=await fetch("vols/"+q).catch(()=>null);if(r&&r.ok&&C)C.put(ck,r.clone()).then(()=>C.keys()).then(ks=>{for(const k of ks.slice(0,Math.max(0,ks.length-40)))C.delete(k)}).catch(()=>{})}}
+  if(b.vf){/* تخزين المجلدات الكبيرة على الجهاز (Cache Storage) ببصمة محتواها: لا تُجلب ثانية إلا إن تغيّرت */let C=null;const ck=location.origin+"/__vol/"+q;try{C=await caches.open("sdsl-vols-v1");if(BV(b))r=await C.match(ck)}catch(e){r=null}
+   if(!r){try{r=await fetch("https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/vols/"+q)}catch(e){r=null}if(!r||!r.ok)r=await fetch("vols/"+q).catch(()=>null);if((!r||!r.ok)&&C)r=await C.match(ck,{ignoreSearch:true})||r;/* بلا اتصال: آخر نسخة محفوظة */else if(r&&r.ok&&C)C.put(ck,r.clone()).then(()=>C.keys()).then(async ks=>{const pn=new URL(ck).pathname;for(const k of ks)if(k.url!==new URL(ck).href&&new URL(k.url).pathname===pn)await C.delete(k);ks=await C.keys();for(const k of ks.slice(0,Math.max(0,ks.length-40)))C.delete(k)}).catch(()=>{})}}
   else r=await fetch("data/books/"+q);if(!r||!r.ok)throw new Error("تعذر تحميل النص");sh=await r.json()}
  SH.set(id,sh);attach(b,sh);return b}
 async function loadMany(list,onP){const q=list.filter(b=>!b.pages),n=q.length;let i=0;if(!n)return;
@@ -1298,7 +1304,7 @@ async function ixTabs(b){try{if(!IXL)IXL=await (await fetch("data/idx/_list.json
  seg.onclick=async e=>{const t=e.target.closest("[data-ix]");if(!t)return;$$("#ixseg button").forEach(x=>x.setAttribute("aria-checked",x===t));const k=t.dataset.ix,L=$("#ixlist"),TL=$("#toclist");$("#tocq").value="";
   if(k==="toc"){L.hidden=true;TL.hidden=false;return}TL.hidden=true;L.hidden=false;L.innerHTML='<p class="mut">جارٍ التحميل…</p>';
   if(k==="pt"){L.innerHTML='<p class="mut">فهرس الطبعة كما في النسخة المصورة، وأرقامه أرقام صفحات الطبعة.</p>'+pt.map(x=>x.p?`<a href="#/book/${b.id}/${x.p}" data-act="closeSheet">${esc(x.t)} <span class="mut">ص ${toAr(x.n)}</span></a>`:`<a href="#/book/${b.id}/${x.src}" data-act="closeSheet" class="mut">${esc(x.t)} <span class="mut">ص ${toAr(x.n)} (في صفحات الفهرس)</span></a>`).join("");return}
-  let ix=IXC.get(b.id);if(!ix){try{ix=await (await fetch("data/idx/"+b.id+".json?v="+(b.size||0))).json();IXC.set(b.id,ix)}catch(x){L.innerHTML='<p class="note">تعذر تحميل الفهرس.</p>';return}}
+  let ix=IXC.get(b.id);if(!ix){try{ix=await (await fetch("data/idx/"+b.id+".json")).json();IXC.set(b.id,ix)}catch(x){L.innerHTML='<p class="note">تعذر تحميل الفهرس.</p>';return}}
   const pg=p=>`<span class="mut">${esc(PL(b,p-1)||"ص "+toAr(p))}</span>`,go=p=>`href="#/book/${b.id}/${p}" data-act="closeSheet"`;
   L.innerHTML=(k==="q"?ix.q.map(([t,r,p])=>`<a ${go(p)}><span class="ixq">﴿${esc(t)}﴾</span>${r?` <em class="ixr">[${esc(r)}]</em>`:""} ${pg(p)}</a>`):k==="h"?ix.h.map(([t,p])=>`<a ${go(p)}>«${esc(t)}» ${pg(p)}</a>`):ix.a.map(([t,ps])=>`<a ${go(ps[0])}>${esc(t)} <span class="mut">${ps.slice(0,8).map(p=>esc(PL(b,p-1)||toAr(p))).join("، ")}${ps.length>8?"…":""}</span></a>`)).join("")+'<p class="mut ixn">فهرس مستخرج آليًا، وقد يفوته شيء أو يدخله ما ليس منه.</p>'}}
 function gotoSheet(){const c=cur();if(!c)return;const n=c.b.pages.length;

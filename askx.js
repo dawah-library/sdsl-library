@@ -57,7 +57,7 @@ const SX = (() => {
   async function offsets(id) { const D = await docs(); if (!D || !D.osh) return null; const k = Object.keys(D.k).find(x => D.k[x] === id) || null; if (!k) return null; const n = crc(k) % D.osh;
     if (!OF.has(n)) OF.set(n, fetch("data/sx/o/" + n + ".json").then(r => r.ok ? r.json() : {}).catch(() => ({}))); const o = (await OF.get(n))[k]; if (!o) return null;
     if (!Array.isArray(o)) return { z: o.z, s: o.s, l: o.l, e: o.e }; const l = o.slice(2), st = [o[1]]; for (let i = 0; i < l.length - 1; i++) st.push(st[i] + l[i] + 1); return { z: o[0], s: st, l }; }
-  const srcOf = b => b.vf ? "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/vols/" + encodeURIComponent(b.id) + ".json" : "data/books/" + encodeURIComponent(b.id) + ".json" + (b.size ? "?v=" + b.size : "");
+  const srcOf = b => b.vf ? "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/vols/" + encodeURIComponent(b.id) + ".json" + BV(b) : "data/books/" + encodeURIComponent(b.id) + ".json" + BV(b);
   async function onePage(b, O, p) {
     const key = b.id + ":" + p; if (PG.has(key)) return PG.get(key);
     const pr = (async () => { const url = srcOf(b), ck = new Request(location.origin + "/__pg/" + encodeURIComponent(key) + "?z=" + O.z), C = await pcache();
