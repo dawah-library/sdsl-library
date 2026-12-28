@@ -13,5 +13,5 @@ pages = []
 for part in spec.split(","):
     a, _, b = part.partition("-"); pages += range(int(a), int(b or a) + 1)
 for p in sorted(set(pages)):
-    subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", str(p), "-l", str(p), "-singlefile", "book.pdf", "out/page-%03d" % p], check=True)
+    subprocess.run(["pdftoppm", "-png", "-r", str(int(os.environ.get("SP_DPI") or 110)), "-f", str(p), "-l", str(p), "-singlefile", "book.pdf", "out/page-%03d" % p], check=True)
 print("pages", len(pages))
