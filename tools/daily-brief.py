@@ -67,10 +67,14 @@ def deploy(rs, live, now):
     for r in reversed(d):
         if r["conclusion"] == "success": break
         bad += r["conclusion"] in BAD
-    at = (live or {}).get("at"); h = (now - D.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=D.timezone.utc)).total_seconds() / 3600 if at else None
+    at = (live or {}).get("at") or ""
+    # الموقع الحي أحدث من بدء آخر محاولة فاشلة: النشر سليم وإن بقيت تشغيلته في الفحص الأخير
+    fails = [r["created_at"] for r in d if r["conclusion"] in BAD]; healed = bool(bad and at > max(fails) and any(r["status"] == "in_progress" for r in d if r["created_at"] > max(fails)))
+    if healed: bad = 0
+    h = (now - D.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=D.timezone.utc)).total_seconds() / 3600 if at else None
     age = "" if h is None else "، وآخر نشر قبل %s" % ("أقل من ساعة" if h < 1 else n_(round(h)) + " ساعة")
     if bad: return "🔴 النشر متعثر (المحاولات الفاشلة منذ آخر نجاح: %s)%s" % (n_(bad), age)
-    return ("🟢 الموقع يُنشر بانتظام (مرات النشر: %s)%s" % (n_(len(ok)), age)) if ok else "🟡 لم يُنشر جديد في هذه المدة" + age
+    return ("🟢 الموقع يُنشر بانتظام (مرات النشر: %s)%s" % (n_(len(ok) + healed), age)) if ok or healed else "🟡 لم يُنشر جديد في هذه المدة" + age
 
 
 def compose(rs, subjects, pulse, live, now):
@@ -79,7 +83,9 @@ def compose(rs, subjects, pulse, live, now):
     if g: L += ["", "<b>الجديد</b>"] + ["• " + x for x in g[:6]]
     w = works(subjects)
     if w: L += ["", "<b>ما عملت فيه المهام</b>"] + ["• %s (%s)" % (a, n_(b)) for a, b in w[:7]]
-    s = standing(rs); esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    s = standing(rs)
+    if not L[2].startswith("🔴"): s = [r for r in s if not r["path"].endswith("cf-deploy.yml")]  # لا يناقض سطر النشر
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     L += ["", "<b>⚠️ أعطال قائمة (%s)</b>" % n_(len(s))] + ["• " + esc(r["name"]) for r in s[:8]] if s else ["", "✅ لا أعطال قائمة"]
     if len(s) > 8: L.append("• وغيرها %s" % n_(len(s) - 8))
     c = collections.Counter(r["conclusion"] for r in rs)
