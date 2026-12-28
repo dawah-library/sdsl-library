@@ -232,6 +232,9 @@ jobs:
           TJ_KEY_ROLE: "sharh"
           NSK_MAX: "12"
         run: timeout 1500 python3 tools/sharh-naskh.py || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
+      - name: ضبط عزو كل فائدة إلى صفحتها — بلا نموذج
+        if: always()
+        run: python3 tools/sharh_cite.py --apply || true
       - name: الشرح
         if: steps.probe.outputs.ok == 'true'
         env:
@@ -277,6 +280,7 @@ jobs:
           GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           TJ_KEY_ROLE: "sharh"  # دراسة المفاتيح (١٢ ديسمبر ٢٠٢٦): المفاتيح العشرون بتوزيع gkeys بدل المفتاح الأول وحده؛ السقف من ميزانية gbudget
           SHARH_MAX: ${{ github.event.inputs.max || '12' }}
+          SHARH_DAY: ${{ github.event.inputs.max || '5' }}  # الجديد في اليوم كله لا في الجولة: خمسة بدقة، والباقي لتوحيد السابق (ق-٥٧)
           SHARH_UPG_MAX: "20"  # تعزيز المشروح سابقًا بالشروح الجديدة ومجموع الروايات (طلب المدير ٢٧ ديسمبر)؛ والسقف حصة شرح السنة ١٢٪ في gbudget
           SHARH_ONLY: ${{ github.event.inputs.only }}
           SHARH_MINUTES: "90"

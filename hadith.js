@@ -121,14 +121,32 @@ const HDS = (() => {
   const canEdit = () => typeof isAdmin === "function" && isAdmin() && typeof GH !== "undefined" && GH.on;
   async function sharhInto(el, b, n, full) { if (!el) return; el.hidden = false; el.innerHTML = '<p class="mut">جارٍ تحميل الشرح…</p>';
     const c0 = await sharhOf(b, n), c = await voc(c0, c0 && c0._f);
-    const bar = full ? `<div class="row shbar">${NINE.includes(b) ? `<button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(n))}">⬇ تنزيل الشرح</button>` : ""}${canEdit() && NINE.includes(b) ? `<button class="btn s" data-act="shedit" data-b="${b}" data-n="${esc(String(n))}">${c ? "✎ تعديل الشرح" : "＋ إضافة شرح"}</button>` : ""}</div>` : "";
+    const bar = full ? `<div class="row shbar">${NINE.includes(b) && shAdm() ? `<button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(n))}">⬇ تنزيل الشرح</button>` : ""}${canEdit() && NINE.includes(b) ? `<button class="btn s" data-act="shedit" data-b="${b}" data-n="${esc(String(n))}">${c ? "✎ تعديل الشرح" : "＋ إضافة شرح"}</button>` : ""}</div>` : "";
     const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? await sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + (await dwHtml(b, n)) + bar; }
 
   // أدوات مشتركة لصفحة قراءة «شرح السنة» (sunna.js)
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
   window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? voc(c, f) : null; },
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
-    norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx) };
+    norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx),
+    swipe: (el, p, n) => swipeNav(el, p, n), map: b => sget("map/" + b + ".json"), sx: b => sget("sx/" + b + ".json"), NINE, bname: b => bname(b), takhrij: c => takhrijHtml(c), adm: () => shAdm() };
+  /* طباعة شرح السنة وتنزيله للإدارة وحدها، والزائر يقرأ ويتصفح (طلب المدير ٢٨ ديسمبر ٢٠٢٦، ق-٥٧)؛ والحجب في style.css تحت html:not(.shadm) */
+  const shAdm = () => typeof isAdmin === "function" && isAdmin();
+  addEventListener("beforeprint", () => document.documentElement.classList.toggle("shadm", !!shAdm()));
+  /* الخدمة الإسنادية: مواضع الحديث في الكتب التسعة، وراوي كل رواية وإسنادها، وحكم من حكم عليها من المحدثين بموضعه؛ بلا حكم من عندنا */
+  async function takhrijHtml(c) {
+    const mem = ((c.mem || []).length ? c.mem : c.riw || []).filter(([b, n]) => NINE.includes(b) && !/\./.test(String(n))), by = NINE.map(b => [b, mem.filter(m => m[0] === b).map(m => String(m[1])).sort((x, y) => x - y)]).filter(x => x[1].length); if (!by.length) return "";
+    await klist(); const G = Object.fromEntries(await Promise.all(by.map(async ([b]) => [b, ((await kgrades(b)).g) || {}]))), sah = by.filter(([b]) => b === "bukhari" || b === "muslim");
+    const grs = (b, ns) => { const seen = new Set(); return ns.flatMap(n => (G[b][n] || []).map(([w, g, at]) => ({ w, g, at, n }))).filter(x => { const k = x.w + x.g; return !seen.has(k) && seen.add(k); }); };
+    const grl = (b, ns) => grs(b, ns).map(x => `<li><b>${esc(x.w)}</b>: <span class="grb ${grCls(x.g)}">${esc(x.g)}</span>${x.at ? ` <a class="mut" href="#/book/${esc(String(x.at).replace(":", "/"))}">${esc(gsrc(x.at))}، ص ${toAr(String(x.at).split(":")[1])}</a>` : ""}${ns.length > 1 ? ` <span class="mut">(رقم ${toAr(x.n)})</span>` : ""}</li>`).join("");
+    const top = sah.length ? `<p class="tkh0">أخرجه ${sah.map(([b, ns]) => `${b === "bukhari" ? "البخاري" : "مسلم"} (${ns.map(toAr).join("، ")})`).join("، و")} في ${sah.length > 1 ? "صحيحيهما" : "صحيحه"}.</p>`
+      : by.some(([b, ns]) => grs(b, ns).length) ? `<p class="tkh0">الحديث خارج الصحيحين، وهذه أحكام المحدثين على رواياته، كل حكم منسوب إلى قائله.</p>` : `<p class="tkh0">الحديث خارج الصحيحين، ولا يوجد في بيانات المكتبة حكم منقول عليه بعد؛ فارجع إلى كتب التخريج قبل الاحتجاج به.</p>`;
+    const rows = await Promise.all(by.map(async ([b, ns]) => { const D = await kidx(b), R = (c.riw || []).filter(r => r[0] === b).map(r => String(r[1])), one = R.length ? R : ns.slice(0, 1);
+      const is = await Promise.all(one.map(async n => { const k = (D.items || []).findIndex(x => String(x[0]) === n), x = D.items && D.items[k]; if (!x) return ""; const sp = splitMatn((await kmatn(b, Math.floor(k / 500)))[n] || x[6]);
+        return `<li>${riwLink(b, n)}${isnBox(x[1], x[2], sp.matn, "tools", sp.isnad)}</li>`; }));
+      const g = grl(b, ns); return `<div class="tkh1"><h4>${esc(bname(b))}</h4><ul class="tkhi">${is.join("")}</ul>${ns.some(n => !one.includes(n)) ? `<p>وبلفظ قريب: ${ns.filter(n => !one.includes(n)).map(n => `<a href="#/hadith/k/${b}/${encodeURIComponent(n)}">${toAr(n)}</a>`).join("، ")}</p>` : ""}${g ? `<ul class="hdgr">${g}</ul>` : ""}</div>`; }));
+    return top + rows.join("") + '<p class="mut">جُمعت المواضع بمطابقة آلية لألفاظ المتون، والأحكام منقولة عن أصحابها. والرواية التي لا حكم تحتها لم يُنقل فيها حكم في بيانات المكتبة.</p>';
+  }
   /* ===== من شروح مشايخ الدعوة (tools/sharh-dawah.py ← data/sharh/dawah): موضع شرح الشيخ للحديث، وفوائده وترجيحاته بنص كلامه — تظهر للقراء بعد اعتماد الإدارة ===== */
   async function dawahOf(b, n) { const D_ = await sget("dawah/" + b + ".json"); return D_[String(n)] || D_[String(n).split(".")[0]] || []; }
   async function dawahHtml(b, n) {
@@ -174,7 +192,7 @@ const HDS = (() => {
      كل حديث «صفحة» بتنسيق نصوص المكتبة، والعزو [[المرجع]] حاشية مرقمة تحته («(١) فتح الباري، ج١، ص ٤٩٩»)، وفي آخر الملف «المراجع».
      فتُبنى الصيغ كلها بأدوات التصدير القائمة: Word بحواشٍ حقيقية (DOCX)، وPDF وHTML وEPUB (EXT)، ونص. ===== */
   const SHPART = [["matn", "نص الحديث", 1], ["jami", "الحديث بمجموع رواياته", 1], ["ijmali", "الشرح الإجمالي", 1], ["gharib", "غريب الكلمات", 1], ["riwayat", "ما تزيده الروايات", 0], ["fawaid", "الفوائد المستنبطة", 1], ["imm", "من كلام ابن تيمية وابن القيم", 1], ["msh", "فوائد وترجيحات مشايخ الدعوة", 1], ["riw", "مواضع الروايات", 0]];
-  async function sharhExport(b, n) {
+  async function sharhExport(b, n) { if (!shAdm()) return toast("تنزيل الشرح غير متاح الآن.");
     const D = await kidx(b), it = D.items || [], k = it.findIndex(x => String(x[0]) === String(n)), x = it[k] || [];
     const P = typeof EXF !== "undefined" ? EXF.presets : {};
     openSheet("تنزيل الشرح", `<form id="shx" data-form="noop"><fieldset><legend>النطاق</legend>
@@ -618,10 +636,12 @@ const HDS = (() => {
     location.hash = "#/hadith?" + new URLSearchParams({ t: "kutub", kb: b, at }).toString(); }
   document.addEventListener("change", e => { const t = e.target; if (t.id === "hdper") setPer(t.value, t.dataset.kb, t.dataset.at); else if (t.id === "hdisn") { LSS("hd_isn", t.value); if (typeof route === "function") route(); } });
   // السحب بين الأحاديث في وضع «حديث واحد» ولوحة المفاتيح (السهم الأيسر: التالي، الأيمن: السابق)
-  function swipeNav(el, prevH, nextH) { if (!el) return; let t0 = null;
-    el.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+  function swipeNav(el, prevH, nextH, within) { if (!el) return; let t0 = null; const V = h => typeof h === "function" ? h() : h;
+    el.addEventListener("touchstart", e => { t0 = e.touches.length === 1 && !e.target.closest("input,select,textarea") && (!within || e.target.closest(within)) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
     el.addEventListener("touchend", e => { if (!t0) return; const c = e.changedTouches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0.t < 800 && !String(getSelection())) { const h = dx > 0 ? nextH : prevH; if (h) { el.classList.add(dx > 0 ? "sw-n" : "sw-p"); location.hash = h; } } t0 = null; }, { passive: true }); }
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0.t < 800 && !String(getSelection())) { const h = V(dx > 0 ? nextH : prevH), box = within ? e.target.closest(within) : el; if (h && box) { box.classList.add(dx > 0 ? "sw-n" : "sw-p"); location.hash = h; } } t0 = null; }, { passive: true }); }
+  // «حديث واحد»: الربط على الصفحة كلها لا على العنصر؛ فقد كان يُربط قبل رسمه فيتعطل التقليب (ق-٥٧)
+  swipeNav(document, () => KEYH && KEYH[0], () => KEYH && KEYH[1], ".hread.one");
   let KEYH = null; addEventListener("keydown", e => { if (!KEYH || !document.querySelector(".hread.one") || e.target.closest("input,textarea,select")) return; if (e.key === "ArrowLeft" && KEYH[1]) location.hash = KEYH[1]; else if (e.key === "ArrowRight" && KEYH[0]) location.hash = KEYH[0]; });
   // قراءة كتاب السنة كاملًا كما في المكتبة: الأحاديث متتابعة بمتونها تحت كتبها وأبوابها، صفحةً صفحة،
   // مع فهرس الكتب والانتقال إلى صفحة أو رقم حديث، وتحت كل حديث خدماته (الشرح من الدرر السنية، التخريج والأحكام، النسخ).
@@ -650,8 +670,8 @@ const HDS = (() => {
     const nav = top => one1 ? `<div class="pgn hrpg hrone-nav" data-noswipe>${pg > 1 ? `<a class="btn" href="${u(pg - 1)}" rel="prev">› السابق</a>` : "<span></span>"}<span class="mut">الحديث ${toAr(pg)} من ${toAr(np)}${sl[0] ? " • رقم " + toAr(sl[0][0]) : ""}</span>${pg < np ? `<a class="btn p" href="${u(pg + 1)}" rel="next">التالي ‹</a>` : "<span></span>"}</div>`
       : `<div class="pgn hrpg">${pg > 1 ? `<a class="btn s" href="${u(1)}" title="أول الكتاب">«</a><a class="btn s" href="${u(pg - 1)}">› السابقة</a>` : ""}<span class="mut">صفحة ${toAr(pg)} من ${toAr(np)} • الأحاديث ${toAr(sl[0][0])}–${toAr(sl[sl.length - 1][0])}</span>${pg < np ? `<a class="btn s" href="${u(pg + 1)}">التالية ‹</a><a class="btn s" href="${u(np)}" title="آخر الكتاب">»</a>` : ""}</div>`;
     KEYH = one1 ? [pg > 1 ? u(pg - 1) : null, pg < np ? u(pg + 1) : null] : null;
-    setTimeout(() => { const el = document.querySelector(".hread.one"); if (el && !el.dataset.sw) { el.dataset.sw = 1; swipeNav(el, KEYH && KEYH[0], KEYH && KEYH[1]); } isnOpenAll(); }, 60);
-    return `<p><a href="#/hadith?t=kutub">← كتب السنة</a> <b>${esc(D.t || b)}</b> <span class="mut">${toAr(it.length)} حديثًا</span> ${txtBtn()}${NINE.includes(b) && sl[0] ? ` <button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(sl[0][0]))}">⬇ تنزيل الشرح</button>` : ""}</p>
+    setTimeout(isnOpenAll, 60);
+    return `<p><a href="#/hadith?t=kutub">← كتب السنة</a> <b>${esc(D.t || b)}</b> <span class="mut">${toAr(it.length)} حديثًا</span> ${txtBtn()}${NINE.includes(b) && sl[0] && shAdm() ? ` <button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(sl[0][0]))}">⬇ تنزيل الشرح</button>` : ""}</p>
       <details class="hfold" id="hropts" data-noswipe><summary>فهرس الكتاب وخيارات القراءة</summary>
       <div><p><a class="btn s" href="${u(1)}">ابدأ من أول الكتاب</a></p><form class="sbox" data-form="noop" id="hkq"><input name="q" placeholder="ابحث في ${esc(D.t || "")}: طرف الحديث أو الصحابي أو الباب"><button class="btn p">بحث</button></form>
       <div class="row hrtools">${toc.length > 1 ? `<select id="hrtoc" aria-label="فهرس الكتاب"><option value="">📑 اختر كتابًا أو بابًا…</option>${toc.map(([t, n, k], i) => `<option value="${i + 1}" data-at="${esc(n)}" data-section="${k}">${esc(t.slice(0, 70))} (${toAr(n)})</option>`).join("")}</select>` : ""}
@@ -705,13 +725,13 @@ const HDS = (() => {
     if (o.SH === undefined) { try { o.SH = await sharhOf(o.b, o.x[0]) } catch (e) { o.SH = null } }
     const hasI = !!(o.SPX && o.SPX.isnad), S_ = (o.SH && o.SH.s) || {}, plain = t => clean(orgText(t).replace(/\[\[[^\]]*\]\]/g, "")).trim();
     const fw = FW.map(([k, n]) => ((S_.fawaid || {})[k] || []).map(plain).filter(Boolean)).flat(), gh = (S_.gharib || []).filter(g => g.w && g.m), ij = plain([S_.murad, S_.ijmali].filter(Boolean).join(" "));
-    const EX = [["gh", "معاني الكلمات", gh.length], ["ij", "شرح موجز", !!ij], ["fw", "فوائد", fw.length]], hasX = EX.some(e => e[2]);
+    const EX = !shAdm() ? [] : [["gh", "معاني الكلمات", gh.length], ["ij", "شرح موجز", !!ij], ["fw", "فوائد", fw.length]], hasX = EX.some(e => e[2]);
     openSheet("نسخ الحديث ومشاركته", `<div class="hdsh"><label class="inl"><input type="radio" name="hdsm" value="sah" checked> بالصحابي فقط</label> <label class="inl"><input type="radio" name="hdsm" value="isnad"${hasI ? "" : " disabled"}> بالإسناد</label>
-      <div class="row" style="margin-top:6px"><b>مع الحديث:</b> ${hasX ? EX.map(([k, n, ok]) => `<label class="inl"><input type="checkbox" name="hdx" value="${k}"${ok ? "" : " disabled"}> ${n}</label>`).join(" ") : '<span class="mut">لا شرح لهذا الحديث بعد</span>'}</div>
+      <div class="row" style="margin-top:6px"${shAdm() ? "" : " hidden"}><b>مع الحديث:</b> ${hasX ? EX.map(([k, n, ok]) => `<label class="inl"><input type="checkbox" name="hdx" value="${k}"${ok ? "" : " disabled"}> ${n}</label>`).join(" ") : '<span class="mut">لا شرح لهذا الحديث بعد</span>'}</div>
       <div class="row"><b>الصيغة:</b> <label class="inl"><input type="radio" name="hdf" value="plain" checked> نص</label> <label class="inl"><input type="radio" name="hdf" value="wa"> واتساب (خط عريض)</label></div>
       <textarea id="hdsx" rows="10" readonly style="width:100%;margin-top:8px;font-size:1.05rem;line-height:1.9"></textarea>
       <div class="row"><button class="btn p" data-hds="copy">نسخ</button> <button class="btn" data-hds="share">مشاركة</button> <button class="btn" data-hds="img">بطاقة صورة</button></div>
-      <p class="mut">الحكم يظهر حين يوجد في بياناتنا ومعه اسم المحدّث. والشرح والفوائد من شروح المكتبة، أُعدّت آليًّا وهي قيد المراجعة العلمية.</p></div>`);
+      <p class="mut">الحكم يظهر حين يوجد في بياناتنا ومعه اسم المحدّث. ${shAdm() ? "والشرح والفوائد من شروح المكتبة، أُعدّت آليًّا وهي قيد المراجعة العلمية." : ""}</p></div>`);
     const box = $("#sheetB"), ta = box.querySelector("#hdsx"), val = n => (box.querySelector(`[name=${n}]:checked`) || {}).value || "", mode = () => val("hdsm") || "sah";
     const extra = () => { const ch = [...box.querySelectorAll("[name=hdx]:checked")].map(x => x.value), out = [];
       if (ch.includes("gh")) out.push("معاني الكلمات:\n" + gh.map(g => "• " + g.w + ": " + plain(g.m)).join("\n"));

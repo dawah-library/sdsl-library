@@ -32,6 +32,26 @@ def shown(m, t):
                     return " ".join(s2.split()[:14]).strip(" .،:-")
     return t
 
+DIA = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")
+def plain(t): return re.sub(r"\s+", " ", re.sub(r"[^ء-ي ]", " ", DIA.sub("", (t or "").replace("ﷺ", " "))).translate(NRM)).strip()
+
+def sindex(C, IT, POS):
+    """فهرس ألفاظ البحث لكل كتاب: sx/<كتاب>.json = {معرّف الشرح: ألفاظ الحديث برواياته كلها متصلةً، بلا تشكيل}."""
+    MT, out = {}, {}
+    for cid, fn in C.items():
+        rec, seen, tx = jl(os.path.join(S, "c", fn + ".json"), {}).get(cid) or {}, set(), []
+        for b, n in rec.get("riw") or rec.get("mem") or []:
+            if n not in POS.get(b, {}): continue
+            g = POS[b][n] // 500
+            if (b, g) not in MT: MT[b, g] = jl(os.path.join(K, b, "m%d.json" % g), {})
+            m = plain(MT[b, g].get(n))[:2500]; new = [w for w in m.split() if w not in seen]
+            if tx and len(new) < 2: continue  # رواية لا تزيد لفظًا
+            seen.update(new); tx.append(m)
+        out.setdefault(cid.split(":")[0], {})[cid] = " | ".join(tx[:6])
+    os.makedirs(os.path.join(S, "sx"), exist_ok=True)
+    for b, d in out.items():
+        with open(os.path.join(S, "sx", b + ".json"), "w", encoding="utf-8") as fh: json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+
 def main():
     C, held = {}, 0
     for f in sorted(glob.glob(os.path.join(S, "c", "*.json"))):
@@ -55,6 +75,7 @@ def main():
         if ch: out.append({"b": b, "t": D.get("t") or b, "c": ch})
     o = {"n": len(seen), "h": held, "b": out}
     with open(os.path.join(S, "toc.json"), "w", encoding="utf-8") as fh: json.dump(o, fh, ensure_ascii=False, separators=(",", ":"))
+    sindex(C, IT, POS)
     print("فهرس شرح السنة: %d شرحًا منشورًا، %d محجوبًا لإعادة الشرح، %d بلا موضع" % (len(seen), held, len(set(C) - seen)))
     return o
 if __name__ == "__main__": main()

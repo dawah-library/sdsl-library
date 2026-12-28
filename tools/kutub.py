@@ -69,6 +69,46 @@ def clean_bugha(m):
     k = [x.start() for x in (REFBLK.search(m), TAKHRIJ.search(m)) if x]
     if k and min(k) > 0: m = m[:min(k)]
     return re.sub(r"\s+", " ", m).strip()
+FOLLOW = re.compile(r"^(?:و?قال أبو عبد الله|و?تابعه|و?رواه|و?زاد |و?قال [^()]{2,70}?[،:]\s*(?:حدثن|أخبرن|عن\s|سمعت))")
+def hlead(p=[None]):
+    if p[0] is None:
+        import importlib.util as iu
+        sp = iu.spec_from_file_location("hlead", os.path.join(ROOT, "tools", "hadith-lead.py")); p[0] = iu.module_from_spec(sp); sp.loader.exec_module(p[0])
+    return p[0]
+def sanad_end(t):
+    """موضع نهاية الإسناد في سطر متصل: أول نقطتين لا يليهما صيغة تحديث (قاعدة tools/hadith-lead.py نفسها)."""
+    H, q = hlead(), 0
+    while True:
+        c = t.find(":", q)
+        if c < 0: return -1
+        a = H.nmap(t[c + 1:c + 90])[0].strip()
+        if not H.CONT.match(" " + a + " ") and not H.MORE.match(a + " "): return c + 1
+        q = c + 1
+def bugha_matn(lines, m):
+    """متن البخاري من كتلته كلها حين أخطأه الاستخراج العام: كان يأخذ آخر «النبي ﷺ: …» وقد يكون متابعة أو جوابًا أخيرًا في القصة أو حاشية
+    (الحديث ١٠ كان يظهر بمتابعة عبد الأعلى بدل «المسلم من سلم المسلمون»؛ ٢٨ ديسمبر ٢٠٢٦، ق-٥٧). يُرد المتن العام إن كان صحيحًا."""
+    L, more = [], []  # more: متابعة فيها لفظ مرفوع تام فتبقى بعد المتن
+    for i, x in enumerate(lines):
+        x = PAGEMARK.sub(" ", x).strip(); d = DIA.sub("", x)
+        if re.match(r"^\[(?:ر:|انظر|وانظر)?\s*[٠-٩\d]", d) or TAKHRIJ.match(" " + d): break  # ما بعد أرقام الأطراف حواشٍ
+        if L and FOLLOW.match(d) and any("(" in DIA.sub("", y) or len(y) > 40 for y in L[1:] or L):  # المتابعات الإسنادية بعد تمام المتن
+            if len(d) > 110 and re.search(r"\([^()]{12,}\)", d): more.append(x)
+            continue
+        if x: L.append(x)
+    if not L: return m
+    q = max(re.findall(r"\(([^()]{12,})\)", " ".join(DIA.sub("", x) for x in L)), key=len, default="")
+    W = lambda t: set(re.sub(r"[^ء-ي ]", " ", nz(t)).split())
+    w = W(q or ""); have = W(m)
+    if q and (len(w) < 4 or len(w & have) >= .7 * len(w)): return m
+    if not q and len(L) > 1 and len(W(" ".join(L[1:])) & have) >= .5 * len(W(" ".join(L[1:]))): return m
+    t = " ".join(L); c = sanad_end(t)
+    if c < 0: return m
+    r = t[c:]
+    r = re.sub(r"\s+", " ", REFBLK.sub("", r)).strip()
+    if len(nz(r)) < 12: return m
+    # لا يُستبدل المعروض إلا بأتم منه: فإن كان المعروض لفظًا في متابعة طويلة بقيت بعد المتن
+    if more and len(have & W(" ".join(more))) > .6 * len(have) and len(have) > 6: r += " " + " ".join(more)
+    return re.sub(r"\s+", " ", REFBLK.sub("", r)).strip()
 NUMD = [0]
 def parse(bid):
     NUMD[0] = 0
@@ -79,7 +119,7 @@ def parse(bid):
             t = re.sub(r"\s+", " ", " ".join(cur["l"])).strip(); t0 = DIA.sub("", t); m = matn(t)
             if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = revoc(matn(t0), t)  # النص المشكول: صيغ البحث تعمل على المجرد، والمتن يُحفظ بتشكيله
             ok = len(nz(m)) >= 12  # الشرط على النص قبل التنقية: الجواب القصير («نعم.») متن صحيح بعد القطع فلا يسقط الحديث
-            if bid == "bukhari": m = clean_bugha(m) or m
+            if bid == "bukhari": m = bugha_matn(cur["l"], clean_bugha(m) or m)
             if ok and len(nz(m)) >= (2 if bid == "bukhari" else 12): items.append([cur["n"], cur["v"], cur["p"], kitab, bab, sahabi(t0), " ".join(nz(m).split()[:7]), m])
         cur = None
     for vid, p, pg in pages_of(bid):
@@ -111,7 +151,9 @@ def main():
     for bid, title in BOOKS:
         if not pages_of(bid): continue
         L = parse(bid)
-        seen = set(); rows, M = [], {}; voc = HK.index(HK.load(bid, base=OUT))
+        seen = set(); rows, M = [], {}; voc = HK.index(HK.load(bid, base=OUT)); M0, L0 = {}, {}
+        for d0, kd in ((M0, "m"), (L0, "l")):
+            for f in glob.glob(os.path.join(OUT, bid, kd + "[0-9]*.json")): d0.update(json.load(open(f, encoding="utf-8")))
         for n, v, p, k, b, s, tarf, m in L:
             key = n
             while key in seen: key = round(key + 0.01, 2)  # رقم مكرر (روايات تحت رقم واحد)
@@ -120,6 +162,16 @@ def main():
         for k in range(0, len(rows), 500):
             os.makedirs(os.path.join(OUT, bid), exist_ok=True)
             json.dump({str(r[0]): M[str(r[0])] for r in rows[k:k + 500]}, open(os.path.join(OUT, bid, "m%d.json" % (k // 500)), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        # المطلع (الراوي قبل المتن) يتبع متنه: ما تغير متنه يُعاد مطلعه، وما لم يتغير يبقى مطلعه بتشكيله؛ والأجزاء على ترتيب المتون
+        H, ch = hlead(), [r for r in rows if HK.skel(M0.get(str(r[0]), "")) != HK.skel(M[str(r[0])])]
+        if M0 and L0 and ch:
+            for r in ch:
+                k = str(r[0]); l = H.lead_of(H.pages_of(r[1]), int(r[2] or 0), M[k], r[5])
+                if bid in H.NINE: l = H.fuller(bid, r, M[k], l)
+                L0.pop(k, None)
+                if l: L0[k] = l
+            for k in range(0, len(rows), 500): json.dump({str(r[0]): L0[str(r[0])] for r in rows[k:k + 500] if str(r[0]) in L0}, open(os.path.join(OUT, bid, "l%d.json" % (k // 500)), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            print("  تغيّر متن %d حديثًا فأُعيد مطلعها" % len(ch))
         json.dump({"t": title, "items": rows}, open(os.path.join(OUT, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         lst[bid] = {"t": title, "n": len(rows), "seq": 1 if NUMD[0] < len(rows) * 0.5 else 0}; print(title, len(rows))
     json.dump(lst, open(os.path.join(OUT, "_list.json"), "w", encoding="utf-8"), ensure_ascii=False)
