@@ -23,8 +23,8 @@ const TALA = (() => {
     out.forEach(x => { seen.push(qkey(x)); }); if (seen.length > 600) seen.splice(0, seen.length - 600); saveS(); return out; }
   const kidBooks = k => { const ids = new Set(((D.books || {})[k] || [])); return lib.books.filter(b => !b.hidden && !b.demo && (ids.has(b.id) || (b.tags || []).includes("tala:" + k) || (!k && (b.tags || []).some(t => /^tala(:|$)/.test(t))))); };
   // الألعاب بحسب المرحلة (٢٩ نوفمبر، المرحلة ١): تُعرض لصاحب الملف ألعاب مرحلته وحدها، وتعمل داخل مرحلته وباسمه. القوائم قابلة للتعديل هنا.
-  const STAGEG = { t1: ["story", "quiz", "tf", "adhkar", "memory", "harakat", "ayah", "gharib", "suracount"], t2: ["story", "daily", "quiz", "tf", "ayah", "order", "tartib", "sura", "gharib", "word", "ws", "adhkar", "memory", "hadith", "lughz", "harakat", "suracount"],
-    t3: ["daily", "race", "quiz", "tf", "order", "tartib", "sura", "gharib", "haraka", "hadith", "rawi", "nazm", "jarr", "adhkar", "lughz", "exer", "ws", "suracount"], t4: ["daily", "race", "quiz", "tf", "hadith", "rawi", "nazm", "haraka", "jarr", "lughz", "exer", "tartib", "order", "sura", "adhkar", "suracount"] };
+  const STAGEG = { t1: ["haqiba", "story", "quiz", "tf", "adhkar", "memory", "harakat", "ayah", "gharib", "suracount"], t2: ["haqiba", "story", "daily", "quiz", "tf", "ayah", "order", "tartib", "sura", "gharib", "word", "ws", "adhkar", "memory", "hadith", "lughz", "harakat", "suracount"],
+    t3: ["haqiba", "daily", "race", "quiz", "tf", "order", "tartib", "sura", "gharib", "haraka", "hadith", "rawi", "nazm", "jarr", "adhkar", "lughz", "exer", "ws", "suracount"], t4: ["haqiba", "daily", "race", "quiz", "tf", "hadith", "rawi", "nazm", "haraka", "jarr", "lughz", "exer", "tartib", "order", "sura", "adhkar", "suracount"] };
   // ===== محاور التربية (بنائية/وقائية/علاجية) وصفحة التعريف: كلها من data/tala-landing.json =====
   let TL = null; const loadTL = async () => TL || (TL = await fetch("data/tala-landing.json").then(r => r.ok ? r.json() : null).catch(() => null) || { axes: [], games: {}, kinds: {}, sources: [], about: {} });
   const AXN = k => ((TL.axes || []).find(a => a.k === k) || {});
@@ -63,15 +63,16 @@ const TALA = (() => {
       <div class="talag">${L.map(x => `<a class="talac game" href="#/talaea/outdoor?o=${x.id}"><b>${esc(x.t)}</b><span>${esc(O.cats[x.c])} • ${esc(trackName(x.k))} • ${esc(x.age)} سنة</span><em class="axr">${axChips(x.ax)}</em></a>`).join("") || '<p class="mut">لا أنشطة بهذا التصفية.</p>'}</div></div>`; };
   const trackName = k => ((D.tracks || []).find(t => t[0] === k) || [])[1] || "";
   const kidChip = () => { const k = kid(); return k ? `<a class="tkid" href="#/talaea?all=1" title="الملف الحالي">${esc(k.av || "🙂")} ${esc(k.name)} • ${esc(trackName(k.track))}</a>` : `<a class="tkid guest" href="#/talaea?all=1" title="سجّل ملفًا">👤 زائر (تجربة)</a>`; };
-  const gameInfo = g => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES), x = all.find(a => a[0] === g); if (!x) return view_(head("اللعبة", true) + '<p class="note">لم أجد هذه اللعبة.</p></div>');
+  const allG = () => (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES, typeof TQY !== "undefined" && TQY.on((kid() || {}).track) ? [TQY.GAME] : []);
+  const gameInfo = g => { const all = allG(), x = all.find(a => a[0] === g); if (!x) return view_(head("اللعبة", true) + '<p class="note">لم أجد هذه اللعبة.</p></div>');
     const k = kid(), tr = k ? k.track : "t2", ok = (STAGEG[tr] || []).includes(g), stages = Object.keys(STAGEG).filter(t => STAGEG[t].includes(g)).map(trackName).join("، ");
     const go = `#/talaea/games?g=${g}&k=${tr}`;
     return view_(head(x[1], true) + `<h2 class="talat">${x[3]} ${x[1]}</h2><div class="card"><h3>فكرة النشاط</h3><p>${x[2]}</p><p>${axChips((TL.games || {})[g])} <a class="lnk" href="#/talaea/about">ما هذه المحاور؟</a></p><p class="mut">المراحل المناسبة: ${esc(stages || "كل المراحل")}</p></div>
       ${k ? `<p>${ok ? "تُلعب هذه اللعبة داخل مرحلتك" : "هذه اللعبة ليست من ألعاب مرحلتك، لكن يمكنك تجربتها"} <b>${esc(trackName(tr))}</b> وتُسجَّل باسم <b>${esc(k.name)}</b>.</p><p><a class="btn p" href="${go}">▶ ابدأ باسم ${esc(k.name)}</a> <a class="btn" href="#/talaea/games">← ألعاب مرحلتي</a></p>`
       : `<p class="note">أنت زائر: التجربة متاحة بلا حفظ لتقدمك. لإضافة ملف باسمك أو باسم طفلك (فيُحفظ تقدمه ومرحلته) <a href="#/talaea?all=1">سجّل ملفًا</a>.</p><p><a class="btn p" href="${go}">▶ جرّب الآن (تجربة)</a> <a class="btn" href="#/talaea/games">← الألعاب</a></p>`}</div>`); };
   // مركز الألعاب (٢٩ نوفمبر): قائمة واحدة مرتبة في مجموعات بدل شبكة مسطحة من ٢٢ بطاقة متشابهة الأسماء
-  const GGROUPS = [["🏁 مسابقات سريعة", ["daily", "race", "quiz", "tf"]], ["📖 القرآن الكريم", ["ayah", "order", "tartib", "sura", "gharib", "haraka", "word"]], ["📜 الحديث والأذكار والتجويد", ["hadith", "rawi", "adhkar", "nazm"]], ["🔤 اللغة العربية", ["harakat", "jarr"]], ["🧠 ذكاء وتسلية", ["story", "lughz", "memory", "ws"]], ["✏️ من دروس المنهج", ["exer"]]];
-  const gamesHtml = (only, ax) => { const all = (typeof TPLAY !== "undefined" ? TPLAY.GAMES : []).concat(GAMES).filter(x => (!only || only.includes(x[0])) && (!ax || ((TL.games || {})[x[0]] || []).includes(ax))), used = new Set(), card = ([g, n, d, ic]) => `<a class="talac game" href="#/talaea/games?info=${g}"><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span><em class="axr">${axChips((TL.games || {})[g])}</em></a>`;
+  const GGROUPS = [["🎒 مواقف واختيارات", ["haqiba"]], ["🏁 مسابقات سريعة", ["daily", "race", "quiz", "tf"]], ["📖 القرآن الكريم", ["ayah", "order", "tartib", "sura", "gharib", "haraka", "word"]], ["📜 الحديث والأذكار والتجويد", ["hadith", "rawi", "adhkar", "nazm"]], ["🔤 اللغة العربية", ["harakat", "jarr"]], ["🧠 ذكاء وتسلية", ["story", "lughz", "memory", "ws"]], ["✏️ من دروس المنهج", ["exer"]]];
+  const gamesHtml = (only, ax) => { const all = allG().filter(x => (!only || only.includes(x[0])) && (!ax || ((TL.games || {})[x[0]] || []).includes(ax))), used = new Set(), card = ([g, n, d, ic]) => `<a class="talac game" href="#/talaea/games?info=${g}"><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span><em class="axr">${axChips((TL.games || {})[g])}</em></a>`;
     const secs = GGROUPS.map(([t, ids]) => { const L = ids.map(id => all.find(x => x[0] === id)).filter(Boolean); L.forEach(x => used.add(x[0])); return L.length ? `<h4 class="tgh">${t}</h4><div class="talag tgames">${L.map(card).join("")}</div>` : ""; }).join("");
     const rest = all.filter(x => !used.has(x[0])); return secs + (rest.length ? `<h4 class="tgh">🎲 ألعاب أخرى</h4><div class="talag tgames">${rest.map(card).join("")}</div>` : ""); };
   const GAMES = [["ayah", "أكمل الآية", "اختر الكلمة التي تُكمل الآية من سور جزء عمّ", "📖"], ["order", "رتّب آيات السورة", "اختر سورة ثم رتّب آياتها كما في المصحف", "🔢"], ["tf", "صح أم خطأ؟", "ميّز المعلومة الصحيحة من الخاطئة مع الشرح", "✅"], ["memory", "ذاكرة الحروف", "اقلب البطاقات وطابق الحروف المتشابهة", "🃏"], ["adhkar", "أذكار المسلم", "اختر الذكر المناسب لكل موقف من يومك", "🤲"], ["quiz", "مسابقة المعرفة", "أسئلة في العقيدة والسيرة والقرآن تناسب مرحلتك", "🏆"], ["ws", "البحث عن الكلمات", "ابحث عن كلمات مخبأة في شبكة الحروف", "🔍"], ["harakat", "حروف وحركات", "التأسيس اللغوي: اقرأ الحرف بحركته واختر الصحيح", "🔤"], ["word", "ركّب الكلمة", "رتّب حروف كلمة من القرآن الكريم", "🔡"]];
@@ -96,7 +97,7 @@ const TALA = (() => {
   async function show(q, sub) {
     if (signed() && KS.pulled !== Auth.user.id) kidsPull().then(ch => { if (ch && /^#\/talaea/.test(location.hash) && typeof route === "function") route(); });
     if (q.k && locked() && q.k !== kid().track && /^(track|ladder|manhaj|games)$/.test(sub || "")) q.k = kid().track;
-    await load(); await loadBank(); await loadTL(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
+    await load(); await loadBank(); await loadTL(); if (typeof TQY !== "undefined") await TQY.load(); if (typeof TPLAY !== "undefined") TPLAY.font(); SX_ = GEN[q.s] ? q.s : ((kid() || {}).g || "");
     if (sub === "about") return view_(aboutHtml());
     if (sub === "outdoor") return view_(await outdoorHtml(q));
     if (sub === "games" && q.g) return game(q.g, q);
@@ -110,6 +111,7 @@ const TALA = (() => {
     if (sub === "hadith" && typeof TLHD !== "undefined") return TLHD.view(q, { head, view_, star, kid });
     if (sub === "bidaya" && typeof TLH !== "undefined") return TLH.bidaya(q, { head, view_ });
     if (sub === "liqa" && typeof TLH !== "undefined") return TLH.liqa(q, { head, view_, kid });
+    if (sub === "qima" && typeof TQY !== "undefined") return TQY.view(q, { head, view_, star, kid });
     if (sub === "manhaj") return manhaj(q.k || (kid() || {}).track || (S.talaH || {}).stage || "t1");
     if (sub === "furqan") return furqan(q);
     if (sub === "mag" && typeof TMAG !== "undefined") return TMAG.view(q, { head, view_, star, kid, sx });
@@ -169,6 +171,7 @@ const TALA = (() => {
   // ---------- الألعاب ----------
   let G = null;
   async function game(g, q) {
+    if (g === "haqiba" && typeof TQY !== "undefined") return TQY.play(q, { head, view_, star, kid });
     if (typeof TPLAY !== "undefined" && TPLAY.has(g)) { const k = q.k || (kid() || {}).track || (S.talaH || {}).stage || "t2", sg = GEN[q.s] ? q.s : ((kid() || {}).g || ""); return TPLAY.run(g, q, { k, head, star, kid: kid(), fresh: freshPick, qz: (QZ[k] || QZ.t2).concat(sg ? QZG[sg] : [], bankQZ(k, sg)) }); }
     if (g === "ayah" || g === "order") {
       const Qs = await quran(), am = Qs.filter(s => s.n >= 78), sn = +q.s || 0, s = am.find(x => x.n === sn);
@@ -546,6 +549,7 @@ const TALA = (() => {
         <select data-act="talatrack" data-id="${x.id}">${D.tracks.map(([t, nm]) => `<option value="${t}"${t === x.track ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select><button class="btn s" data-act="talakiddel" data-id="${x.id}">حذف الملف</button></div>
         ${Object.entries(p.notes).slice(-8).map(([kk, v]) => `<p class="mut talanote">💭 «${esc(v)}» — ${esc(itTitle(kk.startsWith("a:") ? { a: kk.slice(2) } : { b: kk.split(":")[1], p: +kk.split(":")[2] }) || "")}</p>`).join("")}`; }).join("");
     view_(head("ركن الوالدين", true) + `<h2 class="talat">👪 ركن الوالدين</h2>
+      ${typeof TQY !== "undefined" && TQY.onVal() ? `<p><a class="btn s" href="#/talaea/qima">${TQY.week().ic} قيمة الأسبوع: مهمة في البيت وسؤال للحوار</a></p>` : ""}
       <h3>منهجية القراءة</h3><div class="card talameth">${esc(P_.method || "").split("\n").map(l => `<p>${l.trim()}</p>`).join("")}<p>يُفتح كل مستوى بعد إتمام ثلاثة أرباع ما قبله، والقراءة اليومية القصيرة المنتظمة خير من الطويلة المتقطعة؛ ويحسن أن يحاور الوالد الطفل فيما قرأ وأن يطّلع على تأملاته أدناه.</p></div>
       <label class="inl"><input type="checkbox" data-act="talaunlock"${st().unlock ? " checked" : ""}> فتح كل المستويات (يقرر الوالد)</label>
       <label class="inl"><input type="checkbox" data-act="talaallst"${st().allst ? " checked" : ""}> إظهار المراحل الأخرى للطفل (الأصل: لا يرى إلا مرحلة عمره)</label>
