@@ -1,0 +1,38 @@
+name: "tmp prep probe"
+# مؤقت: يسبر وجود نص الصفحات في prep لكتابين (مدار والفقه المنهجي) برمز OIDC، ويطبع حالة كل طلب.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: probe
+        env:
+          SITE: https://dawahlibrary.org
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+          SITE = os.environ.get("SITE", "https://dawahlibrary.org").rstrip("/")
+          UA = {"User-Agent": "sdsl-bot"}
+          def tok():
+              u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+              r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+          t = tok()
+          for bid, p in [("madar-v01", 1), ("madar-v01", 2), ("fiqhmanhaji-v01", 1)]:
+              try:
+                  r = urllib.request.Request("%s/api/r2put?prept=%s:%d" % (SITE, bid, p), headers={"authorization": "Bearer " + t, **UA})
+                  body = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
+                  print(bid, p, "api=200", body[:120])
+                  url = json.loads(body).get("url")
+                  txt = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read().decode("utf-8", "replace")
+                  print(bid, p, "text_len=", len(txt), "head=", txt[:100].replace("\n", " "))
+              except urllib.error.HTTPError as e:
+                  print(bid, p, "HTTP", e.code, e.read()[:200])
+              except Exception as e:
+                  print(bid, p, "ERR", type(e).__name__, str(e)[:200])
+          PY
