@@ -11,6 +11,8 @@
  "setTitle": "الفقه المنهجي على مذهب الإمام الشافعي",
  "vol": 1,
  "source": "نسخة مصورة (PDF بصور JBIG2 بدقة ٣٠٠)، دار القلم بدمشق، الطبعة الرابعة ١٤١٣هـ/١٩٩٢م — لا طبقة نص فيها، فتحتاج تحويلًا آليًا كاملًا",
- "ocr_state": "missing",
- "ocr_audit_at": "2026-12-27T21:53:26Z"
+ "ocr_state": "ocr_failed",
+ "ocr_audit_at": "2026-12-27T21:53:26Z",
+ "ocr_failed_reason": "VERIFY_FAIL checksum mismatch: prep/fiqhmanhaji-v01/txt/p0001.txt",
+ "ocr_failed_at": "2026-12-28T08:52:36Z"
 }
