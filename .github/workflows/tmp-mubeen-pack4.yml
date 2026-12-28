@@ -1,0 +1,99 @@
+name: "tmp mubeen pack v4"
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: "owner ids مفصولة بفواصل", required: true }
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: meta
+        run: |
+          mkdir -p books-intake
+      - env:
+          SITE_URL: https://dawahlibrary.org
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 - <<'PYEOF'
+          import os, re, json, time, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          IDS=[x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
+          META=json.load(open("books-intake/_meta.json",encoding="utf-8"))
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def page(bid,p):
+              for t in range(3):
+                  try:
+                      r=urllib.request.Request(f"{SITE}/api/r2put?prept={bid}:{p}", headers={"authorization":"Bearer "+oidc(), **UA})
+                      u=json.loads(urllib.request.urlopen(r,timeout=60).read())["url"]
+                      with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as resp:
+                          return resp.read().decode("utf-8","replace")
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return None
+                      time.sleep(2)
+                  except Exception:
+                      time.sleep(2)
+              return None
+          def clean(t):
+              out=[]
+              for ln in (t or "").split("\n"):
+                  s=ln.strip()
+                  if not s: out.append(""); continue
+                  if re.match(r"^[جح]\s*\d+\s*ص\s*\d+$", s): continue
+                  s=re.sub(r"^\|?\s*\[?\s*CHECK\s*", "", s)
+                  s=re.sub(r"^\|?\s*AUTO\s*", "", s)
+                  s=re.sub(r"^\|\s*", "", s).strip()
+                  if not s: continue
+                  out.append(s)
+              return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+          rep=[]
+          for bid in IDS:
+              q=json.load(open("prep-queue/%s.json"%bid,encoding="utf-8"))
+              n=int(q.get("n") or 0); m=META.get(bid,{})
+              from concurrent.futures import ThreadPoolExecutor
+              def getp(p):
+                  t=page(bid,p)
+                  if t is None or not t.strip():
+                      return p,"",1
+                  return p,clean(t),0
+              with ThreadPoolExecutor(max_workers=4) as ex:
+                  res=sorted(ex.map(getp, range(1,n+1)))
+              parts=[]; empty=0; chars=0
+              for p,txt,emp in res:
+                  empty+=emp; chars+=len(txt)
+                  parts.append("[[صفحة %d]]\n%s" % (p, txt))
+              os.makedirs("books-intake/%s"%bid, exist_ok=True)
+              open("books-intake/%s/v01.txt"%bid,"w",encoding="utf-8").write("\n\n".join(parts)+"\n")
+              meta={"owner_id":bid,"title":m.get("title") or q.get("title") or "",
+                    "author":q.get("author") or "","died":"",
+                    "section":m.get("section") or "",
+                    "volumes":int(m.get("vols") or 1),"pages":n,
+                    "edition":{"publisher":"","year":"","number":""},
+                    "collation":"ocr_not_collated",
+                    "source":"تصوير المالك (استخراج آلي بلا مقابلة، منظَّف من آثار الاستخراج)",
+                    "rights":"مكتبة الدعوة السلفية الرقمية","empty_pages":empty}
+              json.dump(meta, open("books-intake/%s/book.json"%bid,"w",encoding="utf-8"), ensure_ascii=False, indent=1)
+              rep.append((bid,n,empty,chars)); print("PACKED",bid,n,"empty",empty,"chars",chars, flush=True)
+          print("TOTAL", len(rep))
+          PYEOF
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add books-intake
+          git commit -qm "حزم مُبين v2 (تنظيف + القسم): ${{ github.event.inputs.ids }}"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
+
