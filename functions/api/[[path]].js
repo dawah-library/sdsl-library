@@ -38,6 +38,18 @@ function over(ip, name, ua) {
   return e.n > cap ? Math.max(1, Math.ceil((e.t + W - now) / 1000)) : 0;
 }
 
+// عدّاد استدعاءات /api لكل واجهة (كان عدّاد الموقع يحصي الصفحات وحدها، فلم يُعرف من استنفد حصة ٢٨ ديسمبر):
+// يتجمع في الذاكرة ويُرسل دفعات إلى notify_state بالمفتاح fa:اليوم:عشوائي والقيمة {n, by:{الواجهة:العدد}}. حدّ أدنى لا حصر دقيق.
+let AN = 0, AB = {}, AT = Date.now();
+function countApi(ctx, name) {
+  AN++; AB[name] = (AB[name] || 0) + 1;
+  const e = ctx.env || {}, key = e.SUPABASE_SECRET_KEY, url = e.SUPABASE_URL;
+  if (!key || !url || (AN < 25 && Date.now() - AT < 60000)) return;
+  const v = { n: AN, by: AB }; AN = 0; AB = {}; AT = Date.now();
+  const k = "fa:" + new Date().toISOString().slice(0, 10) + ":" + Math.random().toString(36).slice(2, 10);
+  try { ctx.waitUntil(fetch(url + "/rest/v1/notify_state", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ k, v }) }).catch(() => { })); } catch (e) { }
+}
+
 export async function onRequest(ctx) {
   // CORS للنطاق الرئيس فقط: تنداء /api من dawahlibrary.org إلى هذا النطاق البديل عند تعذر الأول (بلا كوكيز، التفويض برمز Bearer من الصفحة نفسها)
   const origin = (ctx.env && ctx.env.API_CORS_ORIGIN) || "https://dawahlibrary.org";
@@ -45,6 +57,7 @@ export async function onRequest(ctx) {
   if (ctx.request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const name = String((ctx.params.path || [])[0] || "").replace(/\.js$/, "");
   const h = H[name];
+  countApi(ctx, h ? name : "?");
   const wait = h ? over(ctx.request.headers.get("cf-connecting-ip") || "-", name, ctx.request.headers.get("user-agent")) : 0;
   if (wait) return new Response(JSON.stringify({ message: "كثرت الطلبات، أعد المحاولة بعد قليل." }), { status: 429, headers: Object.assign({ "content-type": "application/json; charset=utf-8", "retry-after": String(wait), "x-robots-tag": "noindex" }, CORS, SEC) });
   if (!h) return new Response(JSON.stringify({ message: "غير موجود" }), { status: 404, headers: Object.assign({ "content-type": "application/json; charset=utf-8" }, CORS) });

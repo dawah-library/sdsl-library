@@ -8,6 +8,8 @@ root = sorted(p.name for p in R.iterdir() if p.is_file() and p.suffix in (".js",
 H = {h["source"]: h["headers"] for h in v["headers"]}
 sec = H["/((?!setup-db\\.html).*)"]
 out = ["/*"] + [f"  {h['key']}: {h['value']}" for h in sec] + ["", "/setup-db.html", "  ! Content-Security-Policy", ""]
+# مسودات تحرير التفريغ (أُضيفت يدويًّا في _headers يوم ٢٨ ديسمبر): لا تُخزَّن ولا تُفهرس — تُولَّد هنا حتى لا يُسقطها التوليد فيفشل فحص الاستضافة
+out += ["/data/tfedit/*", "  Cache-Control: no-store", "  X-Robots-Tag: noindex", ""]
 cc = lambda src: next(h["value"] for h in H[src] if h["key"] == "Cache-Control")
 for d in ("data", "assets", "vendor"):
     out += [f"/{d}/*", f"  Cache-Control: {cc('/data/(.*)' if d == 'data' else '/(assets|vendor)/(.*)')}", ""]

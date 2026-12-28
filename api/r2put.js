@@ -60,6 +60,13 @@ module.exports = async (req, res) => {
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(prm)) return out(400, { message: "bad id" });
       return out(200, { url: presignGet("prep/" + prm + "/meta.json", 900) });
     }
+    const prs = new URL(req.url, "http://x").searchParams.get("prepts") || "";
+    if (prs) {  // روابط قراءة لصفحات متتالية دفعة واحدة <id>:<من>-<إلى> (حتى ١٠٠٠ صفحة): استدعاء دالة واحد بدل استدعاء لكل صفحة
+      const mm = /^([A-Za-z0-9_-]{1,80}):(\d{1,5})-(\d{1,5})$/.exec(prs);
+      if (!mm || +mm[3] < +mm[2] || +mm[3] - +mm[2] >= 1000) return out(400, { message: "bad range" });
+      const urls = {}; for (let i = +mm[2]; i <= +mm[3]; i++) urls[i] = presignGet("prep/" + mm[1] + "/txt/p" + String(i).padStart(4, "0") + ".txt", 3600);
+      return out(200, { urls });
+    }
     const prt = new URL(req.url, "http://x").searchParams.get("prept") || "";
     if (prt) {  // صفحة نص واحدة من مسار التجهيز (prep/<id>/txt/pNNNN.txt) للمعاينة والتدقيق — بصيغة <id>:NNNN
       const mm = /^([A-Za-z0-9_-]{1,80}):(\d{1,5})$/.exec(prt);

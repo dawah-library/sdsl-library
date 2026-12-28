@@ -22,11 +22,29 @@ def oidc():
     return _tok[1]
 
 
+_RURL = {}
+
+
+def read_url(bid, i):
+    """روابط القراءة دفعةً (٥٠٠ صفحة باستدعاء دالة واحد) حفظًا لحصة دوال Cloudflare؛ وإلا فالطلب المفرد."""
+    if (bid, i) not in _RURL:
+        a = ((i - 1) // 500) * 500 + 1
+        try:
+            r = urllib.request.Request(SITE + "/api/r2put?prepts=%s:%d-%d" % (bid, a, a + 499), headers={"authorization": "Bearer " + oidc(), **UA})
+            for k, u in (json.loads(urllib.request.urlopen(r, timeout=60).read()).get("urls") or {}).items():
+                _RURL[(bid, int(k))] = u
+        except Exception:
+            pass
+    if (bid, i) in _RURL:
+        return _RURL[(bid, i)]
+    r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, i), headers={"authorization": "Bearer " + oidc(), **UA})
+    return json.loads(urllib.request.urlopen(r, timeout=60).read())["url"]
+
+
 def page(bid, i):
     for t in range(4):
         try:
-            r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, i), headers={"authorization": "Bearer " + oidc(), **UA})
-            url = json.loads(urllib.request.urlopen(r, timeout=60).read())["url"]
+            url = read_url(bid, i)
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read().decode("utf-8")
         except Exception:
             if t == 3:
