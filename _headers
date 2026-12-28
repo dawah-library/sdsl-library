@@ -148,6 +148,9 @@
 /igcards.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/inedit.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /install.js
   Cache-Control: public, max-age=60, must-revalidate
 

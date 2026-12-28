@@ -3293,3 +3293,5 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .shmsh{margin-top:14px}.shmsh ul{list-style:none;padding:0;margin:0}.shmsh li{padding:10px 0;border-top:1px dashed var(--bd,#ddd);line-height:2}.shmsh li:first-child{border-top:0}.shmsh q{quotes:"«" "»"}.shmsh .shx{color:#8a5a12;font-size:.92em}:root[data-theme=dark] .shmsh .shx{color:#e2b866}
 .shnsk{margin:12px 0;padding:10px 14px;border:1px solid #b8892e;border-inline-start:5px solid #b8892e;border-radius:10px;background:#b8892e14;line-height:2}.shnsk h4{margin:0 0 4px}
 .shbk .shs{flex-wrap:wrap}.shbk .shs .btn{flex:1 1 40%}
+/* تنبيه آخر المادة الإثرائية */
+.ithnote{margin:22px 0 8px;padding:14px 16px;border:1px solid #14604a;border-inline-start:5px solid #14604a;border-radius:12px;background:#14604a0f;line-height:2}.ithnote h3{margin:0 0 8px;font-size:1.08em}.ithn1+.ithn1{border-top:1px dashed var(--bd,#ccc);margin-top:10px;padding-top:10px}.ithnr{font-size:.94em;padding-inline-start:12px;border-inline-start:2px solid #b8892e}
