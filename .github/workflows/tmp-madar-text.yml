@@ -1,0 +1,95 @@
+name: "tmp madar text import (docx)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  imp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet requests
+      - env:
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PYEOF'
+          import os, re, json, time, zipfile, io, urllib.parse, urllib.request, urllib.error
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          BASE="https://huggingface.co/datasets/ieasybooks-org/prophet-mosque-library/resolve/main/"
+          DIR="docx/4ـ 217.4 الفقه الحنبلي/09024ـ مدار الدليل على منار السبيل - حطيبة 01-14-غيرملون --- أحمد حطيبة.PDF"
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def api_post(keys):
+              out={}
+              for i in range(0,len(keys),200):
+                  body=json.dumps({"keys":keys[i:i+200]}).encode()
+                  r=urllib.request.Request(SITE+"/api/r2put", data=body, method="POST",
+                      headers={"content-type":"application/json","authorization":"Bearer "+oidc(), **UA})
+                  out.update(json.loads(urllib.request.urlopen(r,timeout=60).read())["urls"])
+              return out
+          def put(url,data):
+              for t in range(4):
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(url,data=data,method="PUT",
+                          headers={"Content-Type":"text/plain; charset=utf-8", **UA}), timeout=120).read(); return
+                  except Exception as e:
+                      if t==3: raise
+                      time.sleep(2*(t+1))
+          def docx_text(b):
+              z=zipfile.ZipFile(io.BytesIO(b))
+              xml=z.read("word/document.xml").decode("utf-8","replace")
+              xml=re.sub(r"</w:p>","\n",xml)
+              t=re.sub(r"<[^>]+>","",xml)
+              t=re.sub(r"[ \t]+"," ",t)
+              return re.sub(r"\n{3,}","\n\n",t).strip()
+          def split_pages(txt,n):
+              paras=[p.strip() for p in txt.split("\n") if p.strip()]
+              total=sum(len(p) for p in paras); target=total/n
+              pages=[]; cur=[]; acc=0
+              for p in paras:
+                  cur.append(p); acc+=len(p)
+                  if acc>=target and len(pages)<n-1:
+                      pages.append("\n".join(cur)); cur=[]; acc=0
+              if cur: pages.append("\n".join(cur))
+              while len(pages)<n: pages.append("")
+              return pages[:n]
+          done=[]
+          for i in range(1,15):
+              bid="madar-v%02d"%i
+              fn="%02d_%d.docx"%(i, 137560+i)
+              url=BASE+urllib.parse.quote(DIR+"/"+fn)
+              b=urllib.request.urlopen(urllib.request.Request(url,headers=UA), timeout=300).read()
+              txt=docx_text(b)
+              q=json.load(open("prep-queue/%s.json"%bid,encoding="utf-8"))
+              n=int(q.get("n") or 0)
+              pages=split_pages(txt,n)
+              keys=["prep/%s/txt/p%04d.txt"%(bid,p) for p in range(1,n+1)]
+              urls=api_post(keys)
+              for p,pg in enumerate(pages,1):
+                  put(urls["prep/%s/txt/p%04d.txt"%(bid,p)], pg.encode("utf-8"))
+              meta=dict(q); meta["ocr_done"]=n; meta["ocr_state"]="verified_text_docx"
+              meta["text_source"]="نص مقابل من طبعة دار بحر العلوم (ط1 2012) — الترقيم المطبوع غير مُمثَّل؛ قُسِّم على عدد صفحات المصورة"
+              u=api_post(["prep/%s/meta.json"%bid])["prep/%s/meta.json"%bid]
+              put(u, json.dumps(meta,ensure_ascii=False).encode())
+              json.dump(meta, open("prep-queue/%s.json"%bid,"w",encoding="utf-8"), ensure_ascii=False, indent=1)
+              done.append((bid,n,len(txt)))
+              print("TEXT_UPLOADED", bid, "pages", n, "chars", len(txt), flush=True)
+          print("DONE", len(done))
+          PYEOF
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add prep-queue
+          git commit -qm "مدار الدليل: نص مقابل من docx (14 جزءًا) في prep — الترقيم المطبوع غير ممثل"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
