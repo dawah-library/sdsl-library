@@ -1,0 +1,21 @@
+name: ترقية dalilwaiz بوصف «نسخة معاد صفّها»
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-promote-dalil2.yml
+permissions: { actions: write, contents: read }
+jobs:
+  go:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: أطلق الترقية مع allow_retypeset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run prep-promote.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f ids=dalilwaiz-v01 -f allow_retypeset=dalilwaiz-v01
+          sleep 10
+          gh run list -R "$GITHUB_REPOSITORY" --workflow prep-promote.yml --limit 2
