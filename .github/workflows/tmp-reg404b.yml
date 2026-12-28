@@ -1,0 +1,30 @@
+name: "tmp reg404 fix v2"
+# مؤقت: إصلاح جذري — 404 في نص prep تُتخطّى فورًا بلا تكرار، والكتاب يُرفض إن نقصت صفحة.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tmp-reg404b
+  cancel-in-progress: false
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 -c "import base64;open('/tmp/p.py','wb').write(base64.b64decode('aW1wb3J0IHN5cwoKcCA9ICd0b29scy9wcmVwLXJlZ2lzdGVyLnB5JwpzID0gb3BlbihwLCBlbmNvZGluZz0ndXRmLTgnKS5yZWFkKCkKCk9MRCA9ICcnJ2RlZiBwYWdlKGJpZCwgaSk6CiAgICBmb3IgdCBpbiByYW5nZSg4KToKICAgICAgICB0cnk6CiAgICAgICAgICAgIHIgPSB1cmxsaWIucmVxdWVzdC5SZXF1ZXN0KFNJVEUgKyAiL2FwaS9yMnB1dD9wcmVwdD0lczolZCIgJSAoYmlkLCBpKSwgaGVhZGVycz17ImF1dGhvcml6YXRpb24iOiAiQmVhcmVyICIgKyBvaWRjKCksICoqVUF9KQogICAgICAgICAgICB1cmwgPSBqc29uLmxvYWRzKHVybGxpYi5yZXF1ZXN0LnVybG9wZW4ociwgdGltZW91dD02MCkucmVhZCgpKVsidXJsIl0KICAgICAgICAgICAgcmV0dXJuIHVybGxpYi5yZXF1ZXN0LnVybG9wZW4odXJsbGliLnJlcXVlc3QuUmVxdWVzdCh1cmwsIGhlYWRlcnM9VUEpLCB0aW1lb3V0PTYwKS5yZWFkKCkuZGVjb2RlKCJ1dGYtOCIpCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgICAgICBpZiB0ID09IDc6IHJldHVybiAiIgogICAgICAgICAgICB0aW1lLnNsZWVwKDIgKiAodCArIDEpKScnJwoKTkVXID0gJycnZGVmIHBhZ2UoYmlkLCBpKToKICAgIGZvciB0IGluIHJhbmdlKDMpOgogICAgICAgIHRyeToKICAgICAgICAgICAgciA9IHVybGxpYi5yZXF1ZXN0LlJlcXVlc3QoU0lURSArICIvYXBpL3IycHV0P3ByZXB0PSVzOiVkIiAlIChiaWQsIGkpLCBoZWFkZXJzPXsiYXV0aG9yaXphdGlvbiI6ICJCZWFyZXIgIiArIG9pZGMoKSwgKipVQX0pCiAgICAgICAgICAgIHVybCA9IGpzb24ubG9hZHModXJsbGliLnJlcXVlc3QudXJsb3BlbihyLCB0aW1lb3V0PTYwKS5yZWFkKCkpWyJ1cmwiXQogICAgICAgICAgICByZXR1cm4gdXJsbGliLnJlcXVlc3QudXJsb3Blbih1cmxsaWIucmVxdWVzdC5SZXF1ZXN0KHVybCwgaGVhZGVycz1VQSksIHRpbWVvdXQ9NjApLnJlYWQoKS5kZWNvZGUoInV0Zi04IikKICAgICAgICBleGNlcHQgdXJsbGliLmVycm9yLkhUVFBFcnJvciBhcyBlOgogICAgICAgICAgICBpZiBlLmNvZGUgPT0gNDA0OiByZXR1cm4gTm9uZQogICAgICAgICAgICBpZiB0ID09IDI6IHJldHVybiAiIgogICAgICAgICAgICB0aW1lLnNsZWVwKDIgKiAodCArIDEpKQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb246CiAgICAgICAgICAgIGlmIHQgPT0gMjogcmV0dXJuICIiCiAgICAgICAgICAgIHRpbWUuc2xlZXAoMiAqICh0ICsgMSkpJycnCgpPTEQyID0gJyAgICAgICAgcGFnZXMgPSBbcGFnZShiaWQsIGkpIGZvciBpIGluIHJhbmdlKDEsIG4gKyAxKV0nCk5FVzIgPSBPTEQyICsgJycnCiAgICAgICAgbWlzc2luZyA9IHN1bSgxIGZvciB4IGluIHBhZ2VzIGlmIHggaXMgTm9uZSkKICAgICAgICBpZiBtaXNzaW5nOgogICAgICAgICAgICBwcmludCgicHJlcCB0ZXh0IG1pc3NpbmcsIHNraXA6IiwgYmlkLCBtaXNzaW5nLCAib2YiLCBuKQogICAgICAgICAgICBjb250aW51ZScnJwoKaWYgJ2UuY29kZSA9PSA0MDQnIGluIHM6CiAgICBzeXMuZXhpdCgnYWxyZWFkeSBwYXRjaGVkJykKaWYgJ2ltcG9ydCB1cmxsaWIuZXJyb3InIG5vdCBpbiBzOgogICAgcyA9IHMucmVwbGFjZSgnaW1wb3J0IHVybGxpYi5yZXF1ZXN0JywgJ2ltcG9ydCB1cmxsaWIucmVxdWVzdCwgdXJsbGliLmVycm9yJywgMSkKaWYgT0xEIG5vdCBpbiBzOgogICAgc3lzLmV4aXQoJ3BhZ2UgYmxvY2sgbm90IGZvdW5kJykKcyA9IHMucmVwbGFjZShPTEQsIE5FVywgMSkKaWYgT0xEMiBub3QgaW4gczoKICAgIHN5cy5leGl0KCdwYWdlcyBsaW5lIG5vdCBmb3VuZCcpCnMgPSBzLnJlcGxhY2UoT0xEMiwgTkVXMiwgMSkKb3BlbihwLCAndycsIGVuY29kaW5nPSd1dGYtOCcpLndyaXRlKHMpCnByaW50KCdwYXRjaGVkIHByZXAtcmVnaXN0ZXIucHknKQo='))"
+          python3 /tmp/p.py
+          python3 -c "import ast; ast.parse(open('tools/prep-register.py',encoding='utf-8').read()); print('syntax ok')"
+          grep -n 'e.code == 404' tools/prep-register.py
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add tools/prep-register.py
+          git commit -qm "تسجيل prep: 404 تتخطى فورا والكتاب يرفض ان نقصت صفحة"
+          for i in $(seq 1 15); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 3
+          done
