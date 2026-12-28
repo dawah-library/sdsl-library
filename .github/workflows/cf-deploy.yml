@@ -12,9 +12,9 @@ on:
     branches: [main]
     types: [completed]
   # نشر استدراكي (١٣ ديسمبر): إيداعات المهام الآلية بـGITHUB_TOKEN لا تشغّل النشر، فكانت مخرجاتها تتأخر حتى أول إيداع بشري.
-  # كل ٣ ساعات يُقارن إصدار الموقع الحي (deploy.json) بآخر إيداع في main، ولا يُنشر إلا إذا اختلفا.
+  # كل ساعة (ق-٥٢، كان كل ٣ ساعات) يُقارن إصدار الموقع الحي (deploy.json) بآخر إيداع في main، ولا يُنشر إلا إذا اختلفا.
   schedule:
-    - cron: "37 */3 * * *"
+    - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
       setup: { description: "تهيئة المشروع والمفاتيح", type: boolean, default: false }
@@ -76,6 +76,11 @@ jobs:
             fi
             printf 'Eligible source paths versus live (not a publication count): %s\n' "$count" >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # السجلات والأدوات وحدها لا تستدعي نشرًا (نفس ما يستثنيه push أعلاه)
+            count=$(git diff --name-only -z "$BASE" HEAD -- . ':!data/audio' ':!data/tashkeel' ':!data/draft' ':!data/usage' ':!data/switches.json' ':!data/admin-log.json' ':!data/cf-usage.json' ':!data/keys-status.json' ':!data/progress.json' ':!tools' ':!*.md' ':!.github' ':!worker' | tr -cd '\000' | wc -c)
+            if [ "$count" -eq 0 ]; then echo 'لا جديد يراه الزائر: لا نشر.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          fi
           # حجب الصفحة وحدها لا النشر كله (١٩ ديسمبر، بعد تعطل النشر ٨ ساعات): الصفحة غير المعتمدة تُعاد في نسخة النشر إلى نصها المنشور
           # (أو تُفرَّغ إن لم تُنشر قط)، وتُسجَّل في deploy.json (held) فتبقى محجوبة في النشرات التالية حتى تُعتمد بإيصال أو تُراجَع
           python3 tools/ocr-lite-publish-gate.py "$BASE" "$(git rev-parse HEAD)" --hold /tmp/ocr-held.json --held-prev /tmp/ocr-held-prev.json
@@ -84,7 +89,7 @@ jobs:
         uses: actions/setup-node@v4
         with: { node-version: 22 }
       - if: steps.ocr_guard.outputs.publish == '1'
-        run: npm install --no-audit --no-fund && npm install --no-save wrangler@4 && python3 tools/cf-config.py && (python3 -m pip install -q --break-system-packages numpy 2>/dev/null || python3 -m pip install -q numpy || true) && python3 tools/build-sx.py && python3 -c "import json;json.dump({'v':json.load(open('data/catalog.json'))['version']},open('data/catalog-v.json','w'))"  # ملف إصدار صغير يثبّت الفهرس في كاش الزائر ولا يُعاد جلبه إلا عند تغيره
+        run: npm install --no-audit --no-fund && npm install --no-save wrangler@4 && python3 tools/cf-config.py && (python3 -m pip install -q --break-system-packages numpy 2>/dev/null || python3 -m pip install -q numpy || true) && python3 tools/build-sx.py && python3 tools/text-ver.py  # بصمات النصوص والفهرس: يصل كل تصحيح إلى الزائر فورًا ولا يُعاد جلب ما لم يتغيّر
       - name: إنشاء المشروع (أول مرة)
         if: steps.ocr_guard.outputs.publish == '1'
         run: |
@@ -185,6 +190,11 @@ jobs:
             fi
           fi
           [ $fail = 0 ]
+      - name: إفراغ الصفحات المحفوظة على حافة الشبكة (ليظهر المنشور الأخير فورًا)
+        if: always() && steps.dep.outcome == 'success' && inputs.preview == ''
+        continue-on-error: true
+        env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ env.CLOUDFLARE_ACCOUNT_ID }}" }
+        run: for i in 1 2 3; do python3 tools/cf-edge.py purge && exit 0; sleep 10; done; echo "::warning::لم يُفرغ المحفوظ؛ يتجدد وحده خلال ساعة"
       - name: ربط النطاق
         if: steps.ocr_guard.outputs.publish == '1' && inputs.domain
         run: |

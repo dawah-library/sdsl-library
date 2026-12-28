@@ -1,0 +1,73 @@
+name: شبهات: الركنان زران بارزان في صفحة القسم (إعادة تطبيق على main الحالي)
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-shb-corners.yml
+permissions: { contents: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: أضف صف الركنين البارزين إلى شبهات
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import pathlib
+          p = pathlib.Path('shubuhat.js')
+          s = p.read_text('utf-8')
+          css_old = '.shb-f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}";'
+          css_new = ('.shb-f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}'
+                     '.shb-corners{display:grid;gap:12px;margin:14px 0 6px}'
+                     '.shb-corner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0e3b2e,#14604a);color:#fff;border-radius:14px;padding:15px 18px;text-decoration:none;box-shadow:0 4px 14px rgba(14,59,46,.16);border:1px solid #0e3b2e}'
+                     '.shb-corner:hover{filter:brightness(1.07)}'
+                     '.shb-corner:focus-visible{outline:2px solid #b8892e;outline-offset:2px}'
+                     '.shb-corner .shb-cn{flex:1;font-weight:700;font-size:1.02rem;color:#f7efe0;line-height:1.8}'
+                     '.shb-corner .shb-cd{font-size:.8rem;color:#0e3b2e;background:#f7efe0;border-radius:999px;padding:3px 11px;white-space:nowrap;font-weight:700}'
+                     '.shb-corner .shb-ca{color:#b8892e;font-size:1.35rem;font-weight:700}'
+                     '.shb-corner.off{opacity:.55;cursor:default}'
+                     '@media(min-width:640px){.shb-corners{grid-template-columns:1fr 1fr}}";')
+          assert s.count(css_old) == 1, ('css anchor', s.count(css_old))
+          s = s.replace(css_old, css_new)
+          a_old = '<p class="shb-inl shb-sum">${esc(n.lead)}</p>'
+          row = ('${(n.corners||[]).length?`<div class="shb-corners">${n.corners.map(c=>{'
+                 'const k=(d.items||[]).filter(x=>x.corner===c.id&&!x.hidden).length;'
+                 'return k?`<a class="shb-corner" href="#/shubuhat?c=${esc(c.id)}"><span class="shb-cn">${esc(c.h)}</span>'
+                 '<span class="shb-cd">${toAr(k)} بطاقة</span><span class="shb-ca">←</span></a>`'
+                 ':`<span class="shb-corner off"><span class="shb-cn">${esc(c.h)}</span>'
+                 '<span class="shb-cd">لا بطاقات منشورة</span></span>`}).join("")}'
+                 '<a class="shb-corner" href="#/shubuhat"><span class="shb-cn">الركنان معًا</span>'
+                 '<span class="shb-cd">كل البطاقات</span><span class="shb-ca">←</span></a></div>`:""}')
+          assert s.count(a_old) == 1, ('intro anchor', s.count(a_old))
+          s = s.replace(a_old, a_old + row)
+          p.write_text(s, 'utf-8')
+          print('patched shubuhat.js', len(s))
+          PATCH
+          node --check shubuhat.js && echo SYNTAX_OK
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add shubuhat.js
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'شبهات: الركنان زران بارزان في صفحة القسم (إعادة تطبيق 1210 على main الحالي)'
+            for i in 1 2 3 4 5; do
+              cp shubuhat.js "$RUNNER_TEMP/ours.js"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.js" shubuhat.js
+              git add shubuhat.js
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import subprocess
+          s = subprocess.run(['git','show','origin/main:shubuhat.js'], capture_output=True).stdout.decode('utf-8')
+          assert s.count('.shb-corners{') >= 1, 'css missing'
+          assert 'class="shb-corners"' in s, 'markup missing'
+          assert 'الركنان معًا' in s, 'both-corners link missing'
+          print('VERIFY_OK')
+          VERIFY
