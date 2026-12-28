@@ -18,6 +18,14 @@
    "at": "2026-12-27T18:43:39.122Z"
   },
   {
+   "src": "fb-ahmdbdalslammady",
+   "k": "p70929286489050",
+   "u": "https://www.facebook.com/ahmd.bd.alslam.mady/posts/pfbid02X7BU7Yn839NuugpzmCiZ3HPUQYrXeNL2McJvJ4bzr4NQ77adZnB5cbBxB81QmKyPl",
+   "t": 1798375351,
+   "text": "قال شيخ الإسلام ابن تيمية رحمه الله:\n«المؤمن ترضيه كلمة الحق له وعليه، وتغضبه كلمة الباطل له وعليه».\n[مجموع الفتاوى | ٦٠٠/١٠]",
+   "at": "2026-12-28T09:42:43.779Z"
+  },
+  {
    "src": "fb-bsmserver",
    "k": "p83831509263591",
    "u": "https://www.facebook.com/abw.mar.llhj.wal.mrh.2025/posts/pfbid0mT9LMTcHwujXp7vYgEmwrdxRvjXTwk9PsDYMdEfD5HfdsErxAUVxkrt1TjuSCouxl",
@@ -33,6 +41,14 @@
    "t": 1798359757,
    "text": "قاعدة في إدارة البيزنس قد لا تجدها في كتب كوتلر وكتب إدارة الأعمال:\n\n\"اللي فيها لله مبتغرقش\".",
    "at": "2026-12-27T20:30:28.966Z"
+  },
+  {
+   "src": "fb-yasserabdrabelrasol",
+   "k": "p32408073084791",
+   "u": "https://www.facebook.com/yasser.abd.rab.elrasol/posts/pfbid02Y9nv8o1wSWQuXbJ5HmtuH1gbfJjAKv1UV9sQ2JzcWz23ebh6vtTjGgzr7JAPeDF3l",
+   "t": 1798351883,
+   "text": "لا تغتروا بمن يفرض عليه \"المنصب\" مخالفة ما أجمع عليه أئمة الدين..",
+   "at": "2026-12-28T09:42:17.401Z"
   },
   {
    "src": "fb-abobakrelkady",
@@ -3809,24 +3825,24 @@
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-amarhelal": {
-   "at": "2026-12-25T16:18:53.285Z",
-   "n": 1,
+   "at": "2026-12-28T09:41:59.926Z",
+   "n": 0,
    "lastNew": "2026-12-18T12:37:29.947Z",
    "lastSeen": "2026-12-25T16:18:53.285Z",
    "wn": 0
   },
   "fb-yasserabdrabelrasol": {
-   "at": "2026-12-25T16:19:10.663Z",
-   "n": 1,
-   "lastNew": "2026-12-22T12:17:14.461Z",
-   "lastSeen": "2026-12-25T16:19:10.663Z",
+   "at": "2026-12-28T09:42:17.401Z",
+   "n": 2,
+   "lastNew": "2026-12-28T09:42:17.401Z",
+   "lastSeen": "2026-12-28T09:42:17.401Z",
    "wn": 0
   },
   "fb-ahmdbdalslammady": {
-   "at": "2026-12-25T16:19:28.432Z",
+   "at": "2026-12-28T09:42:43.779Z",
    "n": 1,
-   "lastNew": "2026-12-24T03:26:29.442Z",
-   "lastSeen": "2026-12-25T16:19:28.432Z",
+   "lastNew": "2026-12-28T09:42:43.779Z",
+   "lastSeen": "2026-12-28T09:42:43.779Z",
    "wn": 0
   },
   "fb-drelsayedabdelhady7": {
@@ -3889,12 +3905,12 @@
    "lastSeen": "2026-12-21T13:22:26.612Z"
   },
   "fb-mhmwdbdalhmydalsqlany": {
-   "at": "2026-12-25T16:19:45.667Z",
+   "at": "2026-12-28T09:43:10.241Z",
    "n": 0,
    "wn": 0
   },
   "fb-ahmedalhamdon": {
-   "at": "2026-12-25T16:20:02.847Z",
+   "at": "2026-12-28T09:43:27.708Z",
    "n": 0,
    "wn": 0
   },
@@ -3926,10 +3942,10 @@
   },
   "fb-abdalrahmansoliman568": {
    "wn": 0,
-   "at": "2026-12-25T19:53:44.194Z",
+   "at": "2026-12-28T09:43:44.953Z",
    "n": 1,
    "lastNew": "2026-12-25T19:53:44.194Z",
-   "lastSeen": "2026-12-25T19:53:44.194Z"
+   "lastSeen": "2026-12-28T09:43:44.953Z"
   },
   "fb-rsaa2l": {
    "wn": 0,
@@ -4053,8 +4069,10 @@
   "fb-salafiacall",
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
+  "fb-abdelghaffartaha3",
   "fb-alshykhmstfydyab",
   "fb-engahmedtaherme",
+  "fb-mdarjup",
   "fb-abwhatmlabdaltwab",
   "fb-drelsayedabdelhady7",
   "fb-waellramadan",
@@ -4072,6 +4090,6 @@
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2026-12-28T01:37:11.583Z",
- "lastAdded": 0
+ "lastRun": "2026-12-28T09:43:48.008Z",
+ "lastAdded": 2
 }
