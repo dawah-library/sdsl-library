@@ -159,6 +159,46 @@ def pick_refs(mem, BK, skip=()):
     return out
 
 
+DWF = {}
+def dawah_refs(mem, k=4):
+    """كلام مشايخ الدعوة على الحديث في كل كتبهم ومقالاتهم (tools/hadith-dawah.py، بلا نموذج): {المرجع: (الاسم، نص الموضع)}،
+    أعلاها صلةً، ولا يزيد موضعان عن شيخ واحد (طلب المدير ٢٨ ديسمبر ٢٠٢٦)."""
+    L, out, au, seen = [], {}, {}, set()
+    for b, n in mem:
+        if not str(n).isdigit(): continue
+        f = "%s-%d" % (b, int(n) // 100)
+        if f not in DWF: DWF[f] = jl(os.path.join(H, "dw", f + ".json"), {}) or {}
+        L += DWF[f].get(str(n)) or []
+    for x in sorted(L, key=lambda x: (-x[6], -x[4])):
+        r, q = "%s:%d" % (x[0], x[1]), " ".join(words(x[5])[:10])
+        if r in out or q in seen or au.get(x[3], 0) >= 2: continue
+        t = art_page(x[0], x[1]) if re.match(r"sv\d+$", x[0]) else book_page(x[0], x[1])
+        if not t: continue
+        i = max(0, t.find(x[5][:25])); seen.add(q); au[x[3]] = au.get(x[3], 0) + 1
+        out[r] = ("مشايخ الدعوة: %s، «%s»" % (x[3], x[2]), t[max(0, i - 500):i + 2200])
+        if len(out) >= k: break
+    return out
+
+
+ARI = {}
+def art_page(aid, p):
+    if not ARI: ARI["i"] = {x["id"]: x.get("f") or "undated" for x in (jl(os.path.join(D, "articles", "index.json"), {}) or {}).get("items") or []}
+    f = ARI["i"].get(aid)
+    if not f: return ""
+    if ARI.get("f") != f: ARI["f"], ARI["d"] = f, jl(os.path.join(D, "articles", f + ".json"), {}) or {}
+    ps = (ARI["d"].get(aid) or {}).get("pages") or []; return ps[p - 1] if 0 < p <= len(ps) and isinstance(ps[p - 1], str) else ""
+
+
+TARJ = re.compile(r"رج[ّ]?ح|الراجح|الصواب عند|اختار الشيخ|اختيار الشيخ|يرى الشيخ|ذهب الشيخ")
+def dawah_true(v, dw):
+    """ما نُسب إلى شيخ من مشايخ الدعوة من ترجيح أو قول بنصه: لا يُقبل إلا بنقل حرفي موجود في الموضع المعزو إليه."""
+    rs = [r for r in re.findall(r"\[\[([^\]]+)\]\]", v) if r in dw]
+    if not rs: return True
+    src = " ".join(" ".join(words(dw[r][1])) for r in rs); qs = [" ".join(words(q)) for q in re.findall(r"«([^»]{15,})»", re.sub(r"‹[^›]*›", "", v))]
+    if any(q not in src for q in qs): return False
+    return bool(qs) or not TARJ.search(v)
+
+
 def shingles(ws, k=4): return {" ".join(ws[i:i + k]) for i in range(len(ws) - k + 1)}
 
 
@@ -199,7 +239,8 @@ JAMI = """«الحديث بمجموع رواياته» jami: إن كان للح�
    - "k":"z" زيادة لا توجد في الأصل، تُوضع بعد القطعة التي تتصل بها. و"k":"l" لفظ آخر مؤثر في المعنى لما قبله مباشرة. لا تذكر الفروق اليسيرة (قال/فقال) ولا تكرر زيادة.
    - "r" رمز الرواية كما بين ‹› (مثل muslim:1907). وإن لم يكن للحديث إلا لفظ واحد فاجعلها فارغة."""
 ORGN = """مأخذ الفائدة: كل فائدة مأخوذة من لفظ ليس في الرواية الأولى بل في رواية أخرى فألحق بها الوسم ‹كتاب:رقم|اللفظ› باللفظ بحروفه من تلك الرواية (مثل ‹muslim:1907|لفظ الرواية›)، ليعلم القارئ من أين أُخذت. ولا تسم فائدة مأخوذة من الرواية الأولى.
-الصفحة المرسلة قد تضم شرح أحاديث أخرى قبله أو بعده: لا تأخذ منها إلا ما يخص هذا الحديث."""
+الصفحة المرسلة قد تضم شرح أحاديث أخرى قبله أو بعده: لا تأخذ منها إلا ما يخص هذا الحديث.
+مشايخ الدعوة: النصوص الموسومة «مشايخ الدعوة» كلام معاصر على الحديث من كتبهم ومقالاتهم. خذ منها ما فيه فائدة أو تطبيق أو ترجيح يخص هذا الحديث ولم تذكره الشروح، فائدةً مستقلة تبدأ باسم صاحبها («قال الشيخ فلان: …») وتُعزى [[المرجع]]. والترجيح لا يُذكر إلا بنقل عبارته حرفيًّا بين «». واترك ما لا يتعلق بالحديث."""
 
 
 def recheck():
@@ -336,8 +377,12 @@ def main():
                 for key, c in hit.items():
                     if c >= 3: THM.setdefault(key, []).append((c, vol, i + 1))
     rep, made = [], 0
-    if not DRY and os.environ.get("SHARH_UPG", "1") == "1": upgrade(int(os.environ.get("SHARH_UPG_MAX", "0")) or max(1, MAX // 3), cat, rep, BK)  # تعزيز ما شُرح سابقًا بالشروح الجديدة ومجموع الروايات
+    FIRST = int(os.environ.get("SHARH_FIRST", "5")); UP = [not DRY and not only and os.environ.get("SHARH_UPG", "1") == "1"]
+    def review():
+        """مراجعة ما شُرح سابقًا وتعزيزه: بعد أول خمسة أحاديث جديدة، فلا يستأثر أحدهما بحصة اليوم (طلب المدير ٢٨ ديسمبر ٢٠٢٦)."""
+        if UP[0]: UP[0] = False; upgrade(int(os.environ.get("SHARH_UPG_MAX", "0")) or max(1, MAX // 3), cat, rep, BK)
     for b, n in todo:
+        if made >= FIRST: review()
         if made >= MAX or time.time() > T.DEADLINE[0]: break
         # خدمة غير مستعجلة: تتنحى عند أول علامة على ضيق الحصة (نفاد حصة يومية لأي مفتاح أو نموذج)، فلا تزاحم تجهيز الكتب وسائر الخدمات
         # (تعديل ٢٠ نوفمبر بطلب المدير «تفعيل الشرح»: كان التنحي عند نفاد أول مفتاح فلا يُشرح إلا ١–٣ أحاديث يوميًّا) — يتنحى عند نفاد نصف المفاتيح
@@ -362,6 +407,8 @@ def main():
             r = vol + ":" + str(p)
             if r in refs or budget <= 0: continue
             t = book_page(vol, p); refs.append(r); ex.append("[[%s]] (%s، ص %d)\n%s" % (r, title_of(cat, vol), p, t[:3500])); budget -= min(len(t), 3500)
+        dw = dawah_refs(mem) if ex else {}
+        for r, (nm, t) in dw.items(): refs.append(r); ex.append("[[%s]] (%s)\n%s" % (r, nm, t))
         if not ex:
             rep.append("- %s:%s لم تُوجد له نصوص شرح في المكتبة بعد؛ يُعاد في جولة قادمة" % seed); continue
         prompt = PROMPT.format(jami=JAMI, orgn=ORGN, riw=riw_txt(var, BK), ex="\n\n".join(ex))
@@ -378,10 +425,11 @@ def main():
             if isinstance(v, dict): return {k: clean(z) for k, z in v.items()}
             return v
         out = clean(out); why = faults(out)
+        if isinstance(out.get("fawaid"), dict): out["fawaid"] = {k: [v for v in vs if not isinstance(v, str) or dawah_true(v, dw)] if isinstance(vs, list) else vs for k, vs in out["fawaid"].items()}
         if why: rep.append("- %s:%s لم يُنشر شرحه: %s" % (seed + (why,))); continue
         cid = "%s:%s" % seed
         if jm: out["jami"] = jm
-        rec = {"id": cid, "mem": [[x[0], x[1]] for x in mem], "riw": [[x[0], x[1]] for x, _ in var[:14]], "s": out, "refs": refs, "at": time.strftime("%Y-%m-%d"), "rev": 0}
+        rec = {"id": cid, "mem": [[x[0], x[1]] for x in mem], "riw": [[x[0], x[1]] for x, _ in var[:14]], "s": out, "refs": refs, "at": time.strftime("%Y-%m-%d"), "rev": 0, "dw": sorted(dw)}
         fn = "%s-%d" % (b, BK[b]["pos"].get(n, 0) // 100)
         fp = os.path.join(OUT, "c", fn + ".json"); C = jl(fp, {}); C[cid] = rec; js(fp, C)
         for x in mem:
@@ -392,6 +440,7 @@ def main():
         js(os.path.join(OUT, "_state.json"), st, 1)
         rep.append("- %s: %d رواية، %d نصًّا من الشروح" % (cid, len(mem), len(refs)))
         print(rep[-1], flush=True)
+    review()
     if DRY: print("\n".join(rep)); return
     tot = {b: len(V["items"]) for b, V in BK.items()}
     st["cover"] = {b: "%d/%d" % (len(MAP.get(b, {})), tot[b]) for b in BK}; js(os.path.join(OUT, "_state.json"), st, 1)
@@ -471,12 +520,14 @@ def dup(t, seen):
 def upgrade(limit, cat, rep, BK):
     """يعزز العناقيد المشروحة بنسخة أقدم: يضيف فوائد جديدة (لا يستبدل الشرح) بعد حذف المكرر، ثم يرفع rev."""
     n = 0
-    for fp in sorted(glob.glob(os.path.join(OUT, "c", "*.json"))):
+    for old, fp in [(o, f) for o in (True, False) for f in sorted(glob.glob(os.path.join(OUT, "c", "*.json")))]:  # الأقدم نسخة أولًا، ثم ما زاد في المكتبة من كلام المشايخ عليه
         if n >= limit or time.time() > T.DEADLINE[0]: break
         C = jl(fp, {}); changed = False
         for cid, rec in C.items():
             if n >= limit or time.time() > T.DEADLINE[0]: break
-            if rec.get("rev", 0) >= UPG_REV or not rec.get("refs") or rec.get("hold"): continue
+            if not rec.get("refs") or rec.get("hold") or old != (rec.get("rev", 0) < UPG_REV): continue
+            dw = dawah_refs([tuple(x) for x in rec.get("mem") or []])
+            if not old and not set(dw) - set(rec.get("dw") or []): continue
             if len(T.EXH) >= max(1, len(T.KEYS) // 2): rep.append("- ضاقت الحصة؛ يتوقف التعزيز"); js(fp, C) if changed else None; return n
             ex, refs, budget = [], [], 60000
             mem = [tuple(x) for x in rec.get("mem") or [] if x[0] in BK]; used = {r.split("-v")[0].split(":")[0] for r in rec["refs"]}
@@ -485,6 +536,8 @@ def upgrade(limit, cat, rep, BK):
                 vol, _, pg = r.rpartition(":")
                 t = book_page(vol, int(pg)) if pg.isdigit() else ""
                 if t and budget > 0 and r not in refs: refs.append(r); ex.append("[[%s]] (%s)\n%s" % (r, title_of(cat, vol), t[:4000])); budget -= min(len(t), 4000)
+            for r, (nm, t) in dw.items():
+                if r not in refs: refs.append(r); ex.append("[[%s]] (%s)\n%s" % (r, nm, t))
             seen_, var = set(), []
             for x in mem:
                 m = clean_matn(BK[x[0]]["m"].get(x[1], "")); k = " ".join(words(m)[:30])
@@ -515,7 +568,7 @@ def upgrade(limit, cat, rep, BK):
                 for v in vs:
                     if not isinstance(v, str): continue
                     v = re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", v); v = cite(v)
-                    if len(v) < 12 or not re.search(r"\[\[", v) or dup(v, seen): continue
+                    if len(v) < 12 or not re.search(r"\[\[", v) or dup(v, seen) or not dawah_true(v, dw): continue
                     fw.setdefault(k, []).append(v); seen.append(sig(v)); add += 1
             plus = cite(str(out.get("ijmali_plus") or ""))
             if "[[" in plus and not META.search(plus) and not dup(plus, [sig(s.get("ijmali") or "")]): s["ijmali"] = (s.get("ijmali") or "").rstrip() + "\n" + plus
@@ -525,7 +578,7 @@ def upgrade(limit, cat, rep, BK):
             jm = jami_ok(out.get("jami"), mt)
             if jm: s["jami"] = jm
             txt = json.dumps(s, ensure_ascii=False); rec["refs"] = rec["refs"] + [r for r in refs if r not in rec["refs"] and "[[%s]]" % r in txt]
-            s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
+            s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["dw"] = sorted(set(rec.get("dw") or []) | set(dw)); rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
             rep.append("- تعزيز %s: +%d فائدة%s%s" % (cid, add, "، ومجموع رواياته" if s.get("jami") else "", "، ورُفعت %d لا تخصه" % len(rec["dropped"]) if rec.get("dropped") else "")); print(rep[-1], flush=True)
             js(fp, C)  # يُحفظ كل تعزيز فور إنجازه، فلا يضيع بعطل ما بعده
         if changed: js(fp, C)

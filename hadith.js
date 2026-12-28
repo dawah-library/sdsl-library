@@ -73,7 +73,7 @@ const HDS = (() => {
   }
   // التشكيل الآلي لنص الشرح (إن كان «إظهار التشكيل» مفعّلًا): في c.v، ويبقى c.s بأصله للتعديل
   const voc = async (c, f) => { if (c && f && !c.v && typeof TK !== "undefined" && S.tash) { const m = await TK.sharh(f); if (Object.keys(m).length) return Object.assign({}, c, { v: TK.voc(c.s || {}, m) }); } return c; };
-  const refLink = r => { const [v, p] = r.split(":"), bk = B(v); return `<a class="cite" href="#/book/${esc(v)}/${p}">(${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${bk && bk.vol ? "، ج" + toAr(bk.vol) : ""}، ص ${toAr(p)})</a>`; };
+  const refLink = r => { const [v, p] = r.split(":"), bk = B(v); if (/^sv\d+$/.test(v)) return `<a class="cite" href="#/book/${esc(v)}/${p}">(${esc(bk ? bk.title : "مقال في صوت السلف")}${bk && A(bk.authorId) ? "، " + esc(A(bk.authorId).name) : ""})</a>`; return `<a class="cite" href="#/book/${esc(v)}/${p}">(${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${bk && bk.vol ? "، ج" + toAr(bk.vol) : ""}، ص ${toAr(p)})</a>`; };
   const refBox = r => typeof citeBox === "function" ? citeBox(refLink(r)) : refLink(r);  // صندوق صغير ينبثق بجوار النص (أو العزو داخل النص بحسب إعداد القارئ)
   const sx = t => orgHtml(esc(t || "").replace(/\[\[([^\]\s]+?:\d+)\]\]/g, (m, r) => refBox(r))).replace(/\n+/g, "</p><p>");
   /* الحديث بمجموع رواياته (tools/sharh-ai.py: jami)، ومأخذ الفائدة من رواية أخرى ‹كتاب:رقم|اللفظ› (طلب المدير، ٢٧ ديسمبر ٢٠٢٦) */
@@ -120,7 +120,7 @@ const HDS = (() => {
   async function sharhInto(el, b, n, full) { if (!el) return; el.hidden = false; el.innerHTML = '<p class="mut">جارٍ تحميل الشرح…</p>';
     const c0 = await sharhOf(b, n), c = await voc(c0, c0 && c0._f);
     const bar = full ? `<div class="row shbar">${NINE.includes(b) ? `<button class="btn s" data-act="shexp" data-b="${b}" data-n="${esc(String(n))}">⬇ تنزيل الشرح</button>` : ""}${canEdit() && NINE.includes(b) ? `<button class="btn s" data-act="shedit" data-b="${b}" data-n="${esc(String(n))}">${c ? "✎ تعديل الشرح" : "＋ إضافة شرح"}</button>` : ""}</div>` : "";
-    const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + bar; }
+    const verifiedRefs = sharhRefHtml(b,n); el.innerHTML = (c ? sharhHtml(c) : verifiedRefs ? `<p class="mut">لم يُضَف شرح هذا الحديث إلى «رحلة شرح السنة» بعد.</p>` : NOSH) + verifiedRefs + (await dawahHtml(b, n)) + (await dwHtml(b, n)) + bar; }
 
   // أدوات مشتركة لصفحة قراءة «شرح السنة» (sunna.js)
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
@@ -135,6 +135,15 @@ const HDS = (() => {
       return `<div class="shdw"><p><b>${esc(e.an)}</b>${e.t ? " — " + esc(e.t.replace(" — " + e.an, "")) : ""} • <a href="#/book/${esc(e.sb)}/${e.p}">اقرأ شرحه لهذا الحديث (ص ${toAr(e.p)}${e.pz > e.p ? "–" + toAr(e.pz) : ""})</a></p>
         ${show ? `<ul class="shdwf">${e.f.map((x, k) => `<li>${x.k === "tarjih" ? '<em class="tag">ترجيح</em> ' : ""}${x.m ? "<b>" + esc(x.m) + ":</b> " : ""}«${esc(x.q)}»${canEdit() ? ` <button class="btn s" data-act="dwdel" data-b="${b}" data-n="${esc(String(n))}" data-i="${i}" data-k="${k}" title="حذف هذه الفائدة">✕</button>` : ""}</li>`).join("")}</ul>
           ${e.fst !== "ok" ? `<p class="mut"><em class="tag">مسودة للمشرفين</em> فوائد مستخرجة آليًّا بنص كلام الشيخ — <button class="btn s p" data-act="dwok" data-b="${b}" data-n="${esc(String(n))}" data-i="${i}">اعتماد ونشر</button></p>` : `<p class="mut">بنص كلام الشيخ من شرحه، ومراجعة الإدارة.</p>`}` : ""}</div>`; }).join("")}</div>`;
+  }
+  /* من كلام مشايخ الدعوة على الحديث في كتبهم ومقالاتهم (tools/hadith-dawah.py ← data/hadith/dw): نصه حرفيًّا بموضعه، يُجمع كل يوم بلا نموذج (طلب المدير ٢٨ ديسمبر ٢٠٢٦) */
+  const DW = new Map();
+  async function dwHtml(b, n) {
+    n = String(n).split(".")[0]; if (!NINE.includes(b) || !/^\d+$/.test(n)) return "";
+    const f = b + "-" + Math.floor(+n / 100); if (!DW.has(f)) DW.set(f, fetch("https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/hadith/dw/" + f + ".json").then(r => r.ok ? r.json() : {}).catch(() => { DW.delete(f); return {}; }));
+    const L = (await DW.get(f))[n] || []; if (!L.length) return "";
+    const li = x => `<div class="shdw"><p><b>${esc(x[3])}</b>${x[6] ? ' <em class="tag">ترجيح</em>' : ""}</p><p class="shdwq">${esc(x[5])}</p><p class="mut"><a href="#/book/${esc(x[0])}/${x[1]}">${esc(x[2])}${/^sv/.test(x[0]) ? "" : "، ص " + toAr(x[1])}</a></p></div>`;
+    return `<div class="shdawah shdwm"><h4>من كلام مشايخ الدعوة على الحديث</h4>${L.slice(0, 3).map(li).join("")}${L.length > 3 ? `<details><summary>مواضع أخرى (${toAr(L.length - 3)})</summary>${L.slice(3).map(li).join("")}</details>` : ""}<p class="mut">مقتطفات بنصها من كتبهم ومقالاتهم، جُمعت آليًّا؛ وتمام الكلام في موضعه.</p></div>`;
   }
   async function dawahSet(b, n, i, fn, msg) {
     const key = String(n); await GH.editJSON("data/sharh/dawah/" + b + ".json", o => { o = o || {}; const k = o[key] ? key : key.split(".")[0], e = (o[k] || [])[i]; if (e) fn(e); return o; }, msg);

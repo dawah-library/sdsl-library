@@ -54,9 +54,9 @@ for d in ('prep-queue', 'scan-inbox', 'books-intake'):  # books-intake: حزم �
         shutil.move(d, dst)
         moved.extend(files)
 # ملفات عمل عامة لا يقرؤها الزائر من الاستضافة (٢٨ ديسمبر، لحد ٢٠ ألف ملف): مدخلات أدوات (idx-ner، fmt، quran-check)،
-# وما تقرؤه الواجهة من المستودع مباشرة (alam في alam.js، proof في proof.js). ليست سرية، فلا تدخل فحص الحجب ملفًا ملفًا
+# وما تقرؤه الواجهة من المستودع مباشرة (alam في alam.js، proof في proof.js، hadith/dw في hadith.js). ليست سرية، فلا تدخل فحص الحجب ملفًا ملفًا
 # (كان يطيل كل نشر دقائق). قبل إضافة مجلد هنا: تأكد أن الواجهة وapi لا يطلبانه من الموقع.
-OPS = ('data/idx-ner', 'data/fmt', 'data/quran-check', 'data/alam', 'data/proof')
+OPS = ('data/idx-ner', 'data/fmt', 'data/quran-check', 'data/alam', 'data/proof', 'data/hadith/dw')
 light = 0
 for d in OPS:
     if Path(d).is_dir():
