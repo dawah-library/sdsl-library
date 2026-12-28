@@ -51,16 +51,41 @@ def put(url, data, ctype):
             print("  إعادة رفع", e); time.sleep(3 * (t + 1))
 
 
+_RURL = {}  # (bid, صفحة) ← (رابط قراءة موقّع، وقت انتهائه)
+
+
+def read_url(bid, p):
+    """رابط قراءة الصفحة من دفعة روابط (٥٠٠ صفحة باستدعاء دالة واحد) بدل استدعاء لكل صفحة؛
+    كانت إيصالات الصفحات تستهلك حصة دوال Cloudflare اليومية (١٠٠ ألف) فيتعطل الموقع كله.
+    إن لم تدعم الواجهة الدفعات بعد يُرجع إلى الطلب المفرد."""
+    hit = _RURL.get((bid, p))
+    if hit and hit[1] > time.time():
+        return hit[0]
+    a = ((p - 1) // 500) * 500 + 1
+    try:
+        r = urllib.request.Request(SITE + "/api/r2put?prepts=%s:%d-%d" % (bid, a, a + 499),
+                                   headers={"authorization": "Bearer " + oidc_token(), **UA})
+        urls = json.loads(urllib.request.urlopen(r, timeout=120).read()).get("urls") or {}
+        exp = time.time() + 3000
+        for k, u in urls.items():
+            _RURL[(bid, int(k))] = (u, exp)
+    except Exception:
+        pass
+    hit = _RURL.get((bid, p))
+    if hit:
+        return hit[0]
+    r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, p),
+                               headers={"authorization": "Bearer " + oidc_token(), **UA})
+    with urllib.request.urlopen(r, timeout=120) as resp:
+        # الواجهة تعيد رابط الكائن لا نصه: كان الإيصال يقارن النص بـJSON الرابط فيفشل دائمًا
+        return (json.loads(resp.read()) or {}).get("url") or ""
+
+
 def get_page_text(bid, p):
     """قراءة صفحة من المخزن نفسه (إيصال). None يعني غير موجودة."""
     for t in range(4):
         try:
-            r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, p),
-                                       headers={"authorization": "Bearer " + oidc_token(), **UA})
-            with urllib.request.urlopen(r, timeout=120) as resp:
-                j = json.loads(resp.read())
-            # الواجهة تعيد رابط الكائن لا نصه: كان الإيصال يقارن النص بـJSON الرابط فيفشل دائمًا
-            u = (j or {}).get("url") or ""
+            u = read_url(bid, p)
             if not u:
                 return None
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as obj:
