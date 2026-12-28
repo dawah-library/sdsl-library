@@ -208,6 +208,9 @@
 /paths.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/photocropper.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /portal.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -280,6 +283,9 @@
 /study.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/studygroup.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /studykit.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -311,6 +317,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /talaqasas.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/talaqiyam.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /talavid.js
