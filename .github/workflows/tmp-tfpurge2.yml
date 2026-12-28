@@ -1,0 +1,99 @@
+name: تفريغ طبقات tfedit (مؤقت)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: تطبيق الرقعة
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path('tools/cf-edge.py'); s = p.read_text(encoding='utf-8')
+          if 'TFEDIT = [' in s:
+              print('::notice::tools/cf-edge.py يحوي النمط سابقًا')
+          else:
+              anchor = 'PRE = ["/book/", "/author/", "/hadith/", "/mushaf/", "/shubuhat/", "/post/"]'
+              if s.count(anchor) != 1:
+                  print('::error::لم أجد سطر PRE — لم يُعدل شيء'); sys.exit(1)
+              tf = 'TFEDIT = ["https://dawahlibrary.org/data/tfedit/%s.json" % k for k in ("tfqfss2n022", "tfqfss2n023", "tfqfss2n024", "p1f08a935")]'
+              s = s.replace(anchor, anchor + '\n' + tf)
+              line = '    if mode == "purge": r = call("POST", "/zones/%s/purge_cache" % z, {"purge_everything": True}); print("تفريغ:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")'
+              if s.count(line) != 1:
+                  print('::error::لم أجد سطر purge — لم يُعدل شيء'); sys.exit(1)
+              s = s.replace(line, line + '\n    if mode == "purge-tfedit": r = call("POST", "/zones/%s/purge_cache" % z, {"files": TFEDIT}); print("تفريغ طبقات التحرير:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")')
+              p.write_text(s, encoding='utf-8'); print('::notice::cf-edge.py عُدّل')
+          w = pathlib.Path('.github/workflows/cf-edge.yml'); t = w.read_text(encoding='utf-8')
+          old = 'options: [show, apply, undo, purge]'
+          if old in t:
+              w.write_text(t.replace(old, 'options: [show, apply, undo, purge, purge-tfedit]'), encoding='utf-8'); print('::notice::cf-edge.yml عُدّل')
+          else:
+              print('::notice::cf-edge.yml لا يحتاج تعديلًا')
+          PY
+          python3 -c "import ast;ast.parse(open('tools/cf-edge.py',encoding='utf-8').read());print('::notice::cf-edge.py صالح نحويًا')"
+          git config user.name release-operator
+          git config user.email release-operator@users.noreply.github.com
+          git add tools/cf-edge.py .github/workflows/cf-edge.yml
+          if git diff --cached --quiet; then echo "::notice::لا تغيير"; else git commit -m 'cf-edge: نمط purge-tfedit لتفريغ روابط طبقات التحرير الأربعة وحدها'; git push; fi
+      - name: التفريغ مرة واحدة
+        id: purge
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: e54869c38d968d8f54d1a011d6cacca4
+        run: |
+          set +e
+          out=$(python3 tools/cf-edge.py purge-tfedit 2>&1); rc=$?
+          echo "$out" | while IFS= read -r l; do echo "::notice::cf-edge: $l"; done
+          echo "::notice::cf-edge exit=$rc"
+          echo "$out" > /tmp/purge.out
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+      - name: رد Cloudflare الخام إن فشل النمط
+        if: steps.purge.outputs.rc != '0'
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          Z=$(curl -s "https://api.cloudflare.com/client/v4/zones?name=dawahlibrary.org" -H "Authorization: Bearer $T" | jq -r '.result[0].id // empty')
+          echo "::notice::zone=$Z"
+          BODY='{"files":["https://dawahlibrary.org/data/tfedit/tfqfss2n022.json","https://dawahlibrary.org/data/tfedit/tfqfss2n023.json","https://dawahlibrary.org/data/tfedit/tfqfss2n024.json","https://dawahlibrary.org/data/tfedit/p1f08a935.json"]}'
+          R=$(curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$Z/purge_cache" -H "Authorization: Bearer $T" -H 'content-type: application/json' --data "$BODY")
+          echo "::notice::cloudflare-raw: $R"
+      - name: تحقق
+        run: |
+          cat > /tmp/v.py <<'PY'
+          import sys, urllib.request, urllib.error
+          BASE = "https://dawahlibrary.org"
+          TARGETS = ["/data/tfedit/%s.json" % k for k in ("tfqfss2n022","tfqfss2n023","tfqfss2n024","p1f08a935")]
+          CONTROL = "/data/catalog.json"
+          def get(path):
+              r = urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0 (dawah-verify)"})
+              try:
+                  with urllib.request.urlopen(r, timeout=25) as resp:
+                      return resp.status, len(resp.read()), resp.headers.get("age")
+              except urllib.error.HTTPError as e:
+                  return e.code, 0, e.headers.get("age")
+              except Exception as e:
+                  return "ERR", str(e), None
+          ok = True
+          cs, cl, ca = get(CONTROL)
+          print("control %s -> %s (%s bytes, age %s)" % (CONTROL, cs, cl, ca))
+          if cs != 200: ok = False
+          for p in TARGETS:
+              s, n, age = get(p)
+              print("%-40s -> %s (%s bytes, age %s)" % (p, s, n, age))
+              if s not in (403, 404): ok = False
+          print("RESULT:", "closed" if ok else "still-open")
+          sys.exit(0 if ok else 1)
+          PY
+          set +e
+          python3 /tmp/v.py 2>&1 | while IFS= read -r l; do echo "::notice::verify: $l"; done
+          echo "::notice::verify exit=${PIPESTATUS[0]}"
+      - name: حذف الأداة المؤقتة
+        if: always()
+        run: |
+          git rm --quiet .github/workflows/tmp-tfpurge2.yml 2>/dev/null || true
+          git commit -m 'حذف أداة التفريغ المؤقتة' 2>/dev/null || true
+          git push 2>/dev/null || true
