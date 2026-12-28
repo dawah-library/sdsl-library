@@ -310,6 +310,9 @@
 /tala.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/talahalaqa.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /talahifz.js
   Cache-Control: public, max-age=60, must-revalidate
 
