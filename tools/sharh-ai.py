@@ -219,6 +219,35 @@ def recheck():
         if ch: js(fp, C)
 
 
+def pick_queue(BK, covered, HOLD, MAX):
+    """طابور الجولة: بالتناوب على الكتب التسعة، دورةً بعد دورة، حتى ٣×MAX أو نفاد الكتب.
+    (كان الطابور يمتلئ من البخاري وحده فيتوقف قبل بقية الكتب ما دام فيه غير مشروح.)
+    الأرقام العشرية أحاديث مستقلة تدخل كغيرها؛ وكانت `if "." in n` تُقصيها دائمًا.
+    قاعدة المتن القصير باقية كما هي عمدًا: لا تُوسَّع إلا بعيّنة مُراجعة."""
+    pools = {}
+    for b in ORDER:
+        if b not in BK or b in HOLD: continue
+        arr = []
+        for x in BK[b]["items"]:
+            n = str(x[0])
+            if covered(b, n): continue
+            m = BK[b]["m"].get(n) or ""
+            if len(words(body(m))) < 3: continue  # ليس متنًا (إحالة «حدثنا مسدد…» أو عنوان)
+            arr.append((b, n))
+            if len(arr) >= MAX * 3: break
+        if arr: pools[b] = arr
+    out = []
+    while len(out) < MAX * 3:
+        moved = False
+        for b in ORDER:
+            p = pools.get(b)
+            if not p: continue
+            out.append(p.pop(0)); moved = True
+            if len(out) >= MAX * 3: break
+        if not moved: break
+    return out
+
+
 def main():
     if "--recheck" in sys.argv: return recheck()
     sw = (jl(os.path.join(D, "switches.json"), {}) or {}).get("s") or {}
@@ -318,17 +347,7 @@ def main():
     todo = []
     only = os.environ.get("SHARH_ONLY", "").strip()
     if only: b, n = only.split(":"); todo = [(b, n)]
-    else:
-        for b in ORDER:
-            if b not in BK or b in HOLD: continue
-            for x in BK[b]["items"]:
-                n = str(x[0])
-                if "." in n or covered(b, n): continue
-                m = BK[b]["m"].get(n) or ""
-                if len(words(body(m))) < 3: continue  # ليس متنًا (إحالة «حدثنا مسدد…» أو عنوان)
-                todo.append((b, n))
-                if len(todo) >= MAX * 3: break
-            if len(todo) >= MAX * 3: break
+    else: todo = pick_queue(BK, covered, HOLD, MAX)
     if not only: again = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in again if not covered(*x)] + [x for x in todo if x not in again]  # المحجوب والمُعاد أولًا
     # المرشحون من الشروح الموضوعية: فهرس مقاطع لمتون العمل وحده (قراءة كل كتاب مرة واحدة)
     want = {}
