@@ -9,6 +9,6 @@
  "ocr_done": 0,
  "authorGuess": true,
  "note": "العنوان الدقيق يُثبَّت عند التجهيز",
- "ocr_state": "missing",
+ "ocr_state": "verified",
  "ocr_audit_at": "2026-12-27T22:29:24Z"
 }
