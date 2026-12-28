@@ -1,0 +1,22 @@
+name: "Cloudflare: تخفيف حصة الدوال"
+# يدوي فقط: tools/cf-edge.py (show يعرض، apply يطبّق التخزين المؤقت للصفحات العامة وشبكة الأمان عند نفاد الحصة، undo يتراجع، purge يفرغ المخزن)
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { type: choice, options: [show, apply, undo, purge], default: show }
+      fail_open: { description: "عند undo فقط: القيمة السابقة (true/false)", required: false, default: "" }
+permissions:
+  contents: read
+concurrency: { group: cf-edge, cancel-in-progress: false }
+jobs:
+  edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: e54869c38d968d8f54d1a011d6cacca4
+          CE_FAIL_OPEN: ${{ inputs.fail_open }}
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/cf-edge.py "$MODE"

@@ -28,8 +28,12 @@ async function fnstat(ctx) {
   const out = { ok: true, note: "حدّ أدنى للاستدعاءات (UTC)", days: {} };
   for (const d of [0, 1]) {
     const day = new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
-    const r = await fetch(url + "/rest/v1/notify_state?select=v&k=like." + encodeURIComponent("fn:" + day + ":%") + "&limit=10000", { headers: { apikey: key, Authorization: "Bearer " + key } });
-    const rows = r.ok ? await r.json() : []; out.days[day] = { n: rows.reduce((a, x) => a + ((x.v || {}).n || 0), 0), inner_book: rows.reduce((a, x) => a + ((x.v || {}).i || 0), 0), flushes: rows.length };
+    // Supabase لا يعيد أكثر من ألف صف في الرد مهما كان limit (كان العدد يقف عند ١٠٠٠ دفعة فينقص عن الواقع): تُقرأ الصفوف ألفًا ألفًا، حتى ٢٠ ألفًا
+    const pg = o => fetch(url + "/rest/v1/notify_state?select=v&order=k&k=like." + encodeURIComponent("fn:" + day + ":%") + "&limit=1000&offset=" + o, { headers: { apikey: key, Authorization: "Bearer " + key, Prefer: "count=exact" } });
+    const r0 = await pg(0), all = +((r0.headers.get("content-range") || "").split("/")[1]) || 0, rows = r0.ok ? await r0.json() : [], step = rows.length || 1000, offs = [];
+    for (let o = step; o < all && offs.length < 19; o += step) offs.push(o);
+    (await Promise.all(offs.map(o => pg(o).then(r => r.ok ? r.json() : []).catch(() => [])))).forEach(x => rows.push(...x));
+    out.days[day] = { total_flushes: all, partial: !r0.ok || rows.length < all, n: rows.reduce((a, x) => a + ((x.v || {}).n || 0), 0), inner_book: rows.reduce((a, x) => a + ((x.v || {}).i || 0), 0), flushes: rows.length };
   }
   return new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "public, max-age=0, s-maxage=60", "x-robots-tag": "noindex" } });
 }

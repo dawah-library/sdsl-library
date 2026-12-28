@@ -3284,3 +3284,4 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .hqr .row{margin-top:10px}.hqr .mut,.hqtask .mut{color:inherit;opacity:.85}.hqr .btn{white-space:normal}.hqay{font-family:"Amiri Quran","Amiri",serif;font-size:1.3rem;line-height:2.3}.hqay small,.hqhd small{font-family:inherit;font-size:.8rem}.hqb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 :root[data-theme=dark] .hqo,:root[data-theme=dark] .hqtask{background:#2f2a45;color:#f1f1f1}:root[data-theme=dark] .hqo{border-color:#b794f4}:root[data-theme=dark] .hqo.on,:root[data-theme=dark] .hqo:hover:not(:disabled){background:#4a3f70}
 :root[data-theme=dark] .hqr{background:#1d3a2b;color:#e8fff1}:root[data-theme=dark] .hqr.hv{background:#43310f;color:#fff1d6}
+.sxeg{margin:8px 0;align-items:center}

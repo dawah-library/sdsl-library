@@ -194,11 +194,12 @@ ${r.noindex ? '<meta name="robots" content="noindex">' : ""}${r.ld ? `<script ty
       .replace("</head>", () => head + "\n</head>");
     if (r.body) html = html.replace(/(<main id="app"[^>]*>)[\s\S]*?(<\/main>)/, (m, a, b) => a + '<div class="ssr">' + r.body + "</div>" + b);
     res.setHeader("content-type", "text/html; charset=utf-8");
-    res.setHeader("cache-control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("cache-control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=300");
     res.status(r.noindex && r.title.startsWith("غير موجود") ? 404 : 200).end(html);
   } catch (e) {
     console.error(e);
     res.setHeader("content-type", "text/html; charset=utf-8");
+    res.setHeader("cache-control", "no-store"); // صفحة العطل لا تُخزَّن على حافة الشبكة
     res.status(200).end(TPL || '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/">');
   }
 };
