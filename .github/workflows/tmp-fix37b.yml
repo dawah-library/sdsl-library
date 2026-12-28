@@ -1,0 +1,58 @@
+name: إخراج فهرس مجموع الفتاوى من ترقيم الأجزاء
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-fix37b.yml
+permissions: { contents: write }
+jobs:
+  fix:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
+      - name: أزل vol و set عن الفهرس
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH'
+          import json, pathlib
+          p = pathlib.Path('data/catalog.json')
+          c = json.loads(p.read_text('utf-8'))
+          d = next((b for b in c['books'] if b.get('id') == 'tio7289-v37'), None)
+          if d is None:
+              raise SystemExit('missing')
+          d.pop('vol', None)
+          d.pop('set', None)
+          d.pop('setTitle', None)
+          d.pop('vols', None)
+          d['idxVol'] = True
+          d['title'] = 'مجموع الفتاوى — فهرس'
+          print('v37 now', d.get('title'), d.get('vol'), d.get('set'), d.get('idxVol'))
+          p.write_text(json.dumps(c, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+          PATCH
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add data/catalog.json
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm 'فهرس مجموع الفتاوى: إخراجه من ترقيم الأجزاء'
+            for i in 1 2 3 4 5; do
+              cp data/catalog.json "$RUNNER_TEMP/ours.json"
+              git fetch -q origin main || { sleep 4; continue; }
+              if ! git rebase -q -X theirs origin/main; then git rebase --abort >/dev/null 2>&1 || true; sleep 4; continue; fi
+              cp "$RUNNER_TEMP/ours.json" data/catalog.json
+              python3 tools/catalog-reapply.py --ids tio7289 || true
+              git add data/catalog.json
+              git commit -q --amend --no-edit
+              git push -q origin HEAD:main && break
+              sleep 4
+            done
+          fi
+          git fetch -q origin main
+          python3 - <<'VERIFY'
+          import json, subprocess
+          c = json.loads(subprocess.run(['git','show','origin/main:data/catalog.json'], capture_output=True).stdout)
+          d = next(b for b in c['books'] if b.get('id') == 'tio7289-v37')
+          print('VERIFY', d.get('title'), 'vol=', d.get('vol'), 'set=', d.get('set'), 'idxVol=', d.get('idxVol'))
+          assert d.get('vol') is None and d.get('set') is None
+          print('VERIFY_OK')
+          VERIFY
