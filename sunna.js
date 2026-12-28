@@ -44,8 +44,9 @@ const SUNNA = (() => {
       <p class="snlead">اقرأ الحديث ثم شرحه مجموعًا من فتح الباري وأعلام الحديث وغيرهما من شروح المكتبة، حديثًا بعد حديث على ترتيب صحيح البخاري.</p>
       <div class="sncont"><div><b>${last ? "تابع من حيث وقفت" : "ابدأ من أول حديث"}</b><span>${esc(at.c)}، الحديث ${toAr(at.n)}</span></div><a class="btn p" href="${url(at.id)}">${last ? "تابع القراءة" : "ابدأ القراءة"}</a></div>
       <p class="mut">${cnt(L.length)} مشروحًا حتى الآن${dn ? "، قرأت منها " + toAr(dn) : ""}. ويُضاف إليها تباعًا.</p>
-      ${finder()}<div id="snall">
+      ${finder()}<details class="snch" id="snmf" hidden><summary><b>مفتاح تراجم البخاري كما بيّنه ابن حجر</b></summary><div class="sntrk2"></div></details><div id="snall">
       ${T.b.map(b => b.c.map(c => `<details class="snch"${at.c === c.c ? " open" : ""}><summary><b>${esc(c.c)}</b> <span class="mut">${cnt(c.i.length)}</span></summary><div class="sntrk" data-kn="${b.b === "bukhari" ? esc(c.i.map(x => x[0]).join(",")) : ""}" hidden></div><ol>${c.i.map(x => `<li><a href="${url(x[1])}"><span class="snn">${toAr(x[0])}</span><span>${esc(x[3])}…${x[5] ? `<small>${esc(x[5])}</small>` : ""}</span>${done.has(x[1]) ? '<span class="snok" title="قرأته">✓</span>' : ""}</a></li>`).join("")}</ol></details>`).join("")).join("")}</div></div>`);
+    HSH.mfth().then(h => { const d = document.getElementById("snmf"); if (h && d) { d.querySelector("div").innerHTML = h; d.hidden = false; } }).catch(() => {});
     document.querySelectorAll(".sntrk").forEach(async d => { for (const n of d.dataset.kn.split(",")) { const h = n && await HSH.trk(n).catch(() => ""); if (h) { d.innerHTML = h; d.hidden = false; return; } } });
     wire(L, on => { document.getElementById("snall").hidden = on; });
   }
