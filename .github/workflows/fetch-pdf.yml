@@ -1,0 +1,83 @@
+name: جلب مصورة PDF من رابط إلى مخزن prep
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: 'معرّف الكتاب', required: true, type: string }
+      url: { description: 'رابط PDF مباشر', required: true, type: string }
+      title: { description: 'العنوان', required: true, type: string }
+      author_id: { description: 'معرّف المؤلف', required: true, type: string }
+      author: { description: 'اسم المؤلف', required: false, default: '', type: string }
+      topic: { description: 'القسم', required: false, default: 't4', type: string }
+permissions: { contents: write, id-token: write, actions: write }
+concurrency: { group: fetch-pdf, cancel-in-progress: false }
+jobs:
+  fetch:
+    if: github.repository == 'dawah-library/sdsl-library' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: نزّل وارفع إلى prep
+        env:
+          BID: ${{ inputs.id }}
+          URL: ${{ inputs.url }}
+          TITLE: ${{ inputs.title }}
+          AUTHOR_ID: ${{ inputs.author_id }}
+          AUTHOR: ${{ inputs.author }}
+          TOPIC: ${{ inputs.topic }}
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, time, urllib.request
+          E = os.environ
+          bid, url, title = E['BID'], E['URL'], E['TITLE']
+          UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot'}
+          SITE = E['SITE_URL'].rstrip('/')
+          tmp = pathlib.Path('/tmp/incoming.pdf')
+          req = urllib.request.Request(url, headers=UA)
+          with urllib.request.urlopen(req, timeout=900) as r, open(tmp, 'wb') as f:
+              while True:
+                  chunk = r.read(1 << 20)
+                  if not chunk:
+                      break
+                  f.write(chunk)
+          size = tmp.stat().st_size
+          if size < 20000:
+              raise SystemExit('downloaded file too small: %d bytes' % size)
+          if tmp.open('rb').read(5) != b'%PDF-':
+              raise SystemExit('not a PDF')
+          print('downloaded', size, 'bytes')
+          def oidc():
+              u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=sdsl-library'
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
+          keys = ['prep/%s/book.pdf' % bid, 'prep/%s/meta.json' % bid]
+          body = json.dumps({'keys': keys}).encode()
+          r = urllib.request.Request(SITE + '/api/r2put', data=body, method='POST',
+              headers={'content-type': 'application/json', 'authorization': 'Bearer ' + oidc(), **UA})
+          urls = json.loads(urllib.request.urlopen(r, timeout=60).read())['urls']
+          up = urllib.request.Request(urls[keys[0]], data=tmp.read_bytes(), method='PUT', headers={'Content-Type': 'application/pdf', **UA})
+          urllib.request.urlopen(up, timeout=900).read()
+          print('uploaded pdf')
+          meta = {'id': bid, 'title': title, 'author_id': E['AUTHOR_ID'], 'author': E['AUTHOR'], 'topic': E['TOPIC'], 'src': url, 'bytes': size, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+          up = urllib.request.Request(urls[keys[1]], data=json.dumps(meta, ensure_ascii=False).encode(), method='PUT', headers={'Content-Type': 'application/json', **UA})
+          urllib.request.urlopen(up, timeout=120).read()
+          print('uploaded meta')
+          q = pathlib.Path('prep-queue/%s.json' % bid)
+          rec = json.loads(q.read_text('utf-8')) if q.is_file() else {}
+          rec.update({'id': bid, 'title': title, 'authorId': E['AUTHOR_ID'], 'topic': E['TOPIC'], 'src': url,
+                      'pdf': 'r2', 'ocr_done': 0, 'ocr_state': 'missing', 'queued_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
+          rec.setdefault('n', 0)
+          q.write_text(json.dumps(rec, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print('wrote', q)
+          PY
+      - name: ادفع
+        run: |
+          set -euo pipefail
+          git config user.name 'sdsl-bot'; git config user.email 'sdsl-bot@users.noreply.github.com'
+          git add prep-queue
+          if git diff --cached --quiet; then echo NOTHING-STAGED; else
+            git commit -qm "جلب مصورة إلى prep: ${{ inputs.id }}"
+            for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1; git push -q origin HEAD:main && break; sleep 4; done
+          fi
