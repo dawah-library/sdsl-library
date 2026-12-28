@@ -1,0 +1,70 @@
+name: "tmp madar restore pdfs"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: أدوات
+        run: pip install --quiet pypdf requests
+      - name: تنزيل وتقسيم ورفع
+        env:
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          python3 - <<'PYEOF'
+          import os, io, json, time, urllib.parse, urllib.request, urllib.error
+          from pypdf import PdfReader, PdfWriter
+          SITE=os.environ.get("SITE_URL","https://dawahlibrary.org").rstrip("/")
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          SRC="https://huggingface.co/datasets/ieasybooks-org/prophet-mosque-library/resolve/main/" + urllib.parse.quote("docx/4ـ 217.4 الفقه الحنبلي/09024ـ مدار الدليل على منار السبيل - حطيبة 01-14-غيرملون --- أحمد حطيبة.PDF")
+          print("downloading", SRC, flush=True)
+          req=urllib.request.Request(SRC, headers=UA)
+          data=urllib.request.urlopen(req, timeout=600).read()
+          print("bytes", len(data), flush=True)
+          open("/tmp/big.pdf","wb").write(data)
+          rd=PdfReader("/tmp/big.pdf")
+          total=len(rd.pages)
+          print("TOTAL_PAGES", total, flush=True)
+          if total != 9024:
+              print("::error::عدد صفحات الملف لا يساوي 9024 — طبعة أخرى. توقفت.")
+              raise SystemExit(1)
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def put(key, payload):
+              body=json.dumps({"keys":[key]}).encode()
+              r=urllib.request.Request(SITE+"/api/r2put", data=body, method="POST",
+                  headers={"content-type":"application/json","authorization":"Bearer "+oidc(), **UA})
+              u=json.loads(urllib.request.urlopen(r,timeout=60).read())["urls"][key]
+              for t in range(3):
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(u, data=payload, method="PUT",
+                          headers={"Content-Type":"application/pdf", **UA}), timeout=600).read()
+                      return True
+                  except Exception as e:
+                      if t==2: raise
+                      time.sleep(3)
+          ids=[("madar-v%02d"%i) for i in range(1,15)]
+          ns=[int(json.load(open("prep-queue/%s.json"%b,encoding="utf-8"))["n"]) for b in ids]
+          print("vols", list(zip(ids,ns)), "sum", sum(ns), flush=True)
+          assert sum(ns)==total
+          start=0
+          for bid,n in zip(ids,ns):
+              w=PdfWriter()
+              for i in range(start, start+n): w.add_page(rd.pages[i])
+              buf=io.BytesIO(); w.write(buf); payload=buf.getvalue()
+              assert len(payload)>10000
+              put("prep/%s/book.pdf"%bid, payload)
+              print("UPLOADED", bid, n, len(payload), flush=True)
+              start+=n
+          print("DONE")
+          PYEOF
