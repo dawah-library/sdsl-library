@@ -47,9 +47,13 @@ const KUR = (() => {
     const frame = (hh, bg, border) => { if (!draw) return; rr(c, x0, y, bw, hh, 18); c.fillStyle = bg; c.fill(); if (border) { c.strokeStyle = border; c.lineWidth = 2; c.stroke(); } };
     const k = b.k;
     if (k === "points" || k === "steps") {
-      const items = b.items.map(t => wrap(t, bw - pad * 2 - 60, f2)); h = 58 + items.reduce((s, l) => s + l.length * lh + 10, 0) + 16;
+      // أشرطة مرقّمة ملوّنة بدل النقاط: أولًا/ثانيًا/ثالثًا بأرقامها البيضاء على شريط بلون القسم
+      const ORD = ["أولًا", "ثانيًا", "ثالثًا", "رابعًا", "خامسًا", "سادسًا", "سابعًا", "ثامنًا", "تاسعًا", "عاشرًا"];
+      const items = b.items.map(t => wrap(t, bw - pad * 2 - 118, f2)); h = 58 + items.reduce((s, l) => s + l.length * lh + 12, 0) + 16;
       frame(h, tint(col, .07), tint(col, .35)); head(b.t || TTL[k]); let yy = y + 58;
-      items.forEach((l, i) => { if (draw) { if (k === "steps") { c.fillStyle = col; c.beginPath(); c.arc(xr - pad - 18, yy + 22, 17, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = `700 20px ${F.s}`; c.textAlign = "center"; c.fillText(toAr(i + 1), xr - pad - 18, yy + 29); } else { c.fillStyle = col; c.beginPath(); c.arc(xr - pad - 14, yy + 21, 7, 0, 7); c.fill(); } text(c, l, xr - pad - 50, yy, lh, f2, "#1d2b27"); } yy += l.length * lh + 10; });
+      items.forEach((l, i) => { if (draw) { const bwid = 96; rr(c, xr - pad - bwid, yy + 2, bwid, 32, 10); c.fillStyle = col; c.fill();
+          c.fillStyle = "#fff"; c.font = `700 20px ${F.s}`; c.textAlign = "center"; c.fillText(ORD[i] || toAr(i + 1), xr - pad - bwid / 2, yy + 24); c.textAlign = "right";
+          text(c, l, xr - pad - bwid - 12, yy, lh, f2, "#1d2b27"); } yy += l.length * lh + 12; });
       return h;
     }
     if (k === "def") {
