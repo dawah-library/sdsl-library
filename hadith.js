@@ -73,7 +73,8 @@ const HDS = (() => {
   }
   // التشكيل الآلي لنص الشرح (إن كان «إظهار التشكيل» مفعّلًا): في c.v، ويبقى c.s بأصله للتعديل
   const voc = async (c, f) => { if (c && f && !c.v && typeof TK !== "undefined" && S.tash) { const m = await TK.sharh(f); if (Object.keys(m).length) return Object.assign({}, c, { v: TK.voc(c.s || {}, m) }); } return c; };
-  const refLink = r => { const [v, p] = r.split(":"), bk = B(v); if (/^sv\d+$/.test(v)) return `<a class="cite" href="#/book/${esc(v)}/${p}">(${esc(bk ? bk.title : "مقال في صوت السلف")}${bk && A(bk.authorId) ? "، " + esc(A(bk.authorId).name) : ""})</a>`; return `<a class="cite" href="#/book/${esc(v)}/${p}">(${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${bk && bk.vol ? "، ج" + toAr(bk.vol) : ""}، ص ${toAr(p)})</a>`; };
+  // كل عزو باسم الكتاب بالعربية؛ وrefs.js يضع رقم المطبوع وجزءه (وau: مع المؤلف في قائمة المراجع)
+  const refLink = (r, au) => { const [v, p] = r.split(":"), bk = B(v), an = bk && (A(bk.authorId) || {}).name || "", u = `<a class="cite" href="#/book/${esc(v)}/${p}">`; if (/^sv\d+$/.test(v)) return `${u}(${esc(bk ? bk.title : "مقال في صوت السلف")}${an ? "، " + esc(an) : ""})</a>`; return `${u}(${esc(bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v)}${au && an ? "، " + esc(an) : ""}${bk && bk.vol ? "، ج" + toAr(bk.vol) : ""}، ص ${toAr(p)})</a>`; };
   const refBox = r => typeof citeBox === "function" ? citeBox(refLink(r)) : refLink(r);  // صندوق صغير ينبثق بجوار النص (أو العزو داخل النص بحسب إعداد القارئ)
   const sx = t => orgHtml(esc(t || "").replace(/\[\[([^\]\s]+?:\d+)\]\]/g, (m, r) => refBox(r))).replace(/\n+/g, "</p><p>");
   /* الحديث بمجموع رواياته (tools/sharh-ai.py: jami)، ومأخذ الفائدة من رواية أخرى ‹كتاب:رقم|اللفظ› (طلب المدير، ٢٧ ديسمبر ٢٠٢٦) */
@@ -128,7 +129,7 @@ const HDS = (() => {
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
   window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? voc(c, f) : null; },
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
-    norm: t => norm(t), sym: h => sym(h), refLink: r => refLink(r), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx),
+    norm: t => norm(t), sym: h => sym(h), refLink: (r, a) => refLink(r, a), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx),
     swipe: (el, p, n) => swipeNav(el, p, n), map: b => sget("map/" + b + ".json"), sx: b => sget("sx/" + b + ".json"), NINE, bname: b => bname(b), takhrij: c => takhrijHtml(c), adm: () => shAdm() };
   /* طباعة شرح السنة وتنزيله للإدارة وحدها، والزائر يقرأ ويتصفح (طلب المدير ٢٨ ديسمبر ٢٠٢٦، ق-٥٨)؛ والحجب في style.css تحت html:not(.shadm) */
   const shAdm = () => typeof isAdmin === "function" && isAdmin();
@@ -219,7 +220,7 @@ const HDS = (() => {
     for (const y of L) {
       const e = map[String(y[0])]; if (!e) { none++; continue; }
       const c = (await sget("c/" + e[1] + ".json"))[e[0]]; if (!c) { none++; continue; }
-      const S_ = c.s || {}, fn = [], ref = new Map(), mark = t => orgText(t).replace(/\[\[([^\]\s]+?:\d+)\]\]/g, (m, r) => { if (!withFn) return ""; if (!ref.has(r)) { ref.set(r, ref.size + 1); const [v, pg] = r.split(":"), bk = B(v), au = bk ? (A(bk.authorId) || {}).name : ""; const t2 = bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v; books.set(t2, au || ""); fn.push("(" + toAr(ref.get(r)) + ") " + t2 + (au ? "، " + au : "") + (bk && bk.vol ? "، ج" + toAr(bk.vol) : "") + "، ص " + toAr(pg) + "."); } return " (" + toAr(ref.get(r)) + ")"; }).replace(/\s+\(/g, " (");
+      const S_ = c.s || {}, fn = [], ref = new Map(); if (typeof REFS !== "undefined") await Promise.all([...new Set([...JSON.stringify(c).matchAll(/\[\[([^\]\s:]+):\d+\]\]/g)].map(m => m[1]))].map(REFS.load)); const pgOf = (v, p, bk) => { const o = typeof REFS !== "undefined" && REFS.at(v, +p), g = o && o.v || bk && bk.vol; return (g ? "، ج" + toAr(g) : "") + "، ص " + toAr(o && o.p || p); }, mark = t => orgText(t).replace(/\[\[([^\]\s]+?:\d+)\]\]/g, (m, r) => { if (!withFn) return ""; if (!ref.has(r)) { ref.set(r, ref.size + 1); const [v, pg] = r.split(":"), bk = B(v), au = bk ? (A(bk.authorId) || {}).name : ""; const t2 = bk ? (bk.setTitle || bk.title).replace(/ — .*$/, "") : v; books.set(t2, au || ""); fn.push("(" + toAr(ref.get(r)) + ") " + t2 + (au ? "، " + au : "") + pgOf(v, pg, bk) + "."); } return " (" + toAr(ref.get(r)) + ")"; }).replace(/\s+\(/g, " (");
       const out = [];
       if (y[3] && y[3] !== lastKit) { toc.push({ t: y[3], p: pages.length + 1, l: 1 }); lastKit = y[3]; lastBab = ""; }
       if (y[4] && y[4] !== lastBab) { toc.push({ t: y[4], p: pages.length + 1, l: 2 }); lastBab = y[4]; }
