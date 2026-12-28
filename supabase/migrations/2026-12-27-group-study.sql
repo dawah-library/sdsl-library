@@ -82,7 +82,7 @@ create policy "group_quiz read" on public.group_quiz for select to authenticated
 -- إجابة العضو تُقرأ له وحده؛ والمشرف يرى الدرجات ومحاور الضعف لا الإجابات (انظر gs_quiz_board).
 drop policy if exists "group_quiz_ans read own" on public.group_quiz_ans;
 create policy "group_quiz_ans read own" on public.group_quiz_ans for select to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 -- ٥) الدوال (في دوال language sql يُسبَق المعامل باسم الدالة: profiles فيه عمود g فيحجب الاسم)
 create or replace function public.gs_pos_set(g bigint, p_book text, p_vol int, p_page int, p_masala text default null)
