@@ -58,7 +58,13 @@ def get_page_text(bid, p):
             r = urllib.request.Request(SITE + "/api/r2put?prept=%s:%d" % (bid, p),
                                        headers={"authorization": "Bearer " + oidc_token(), **UA})
             with urllib.request.urlopen(r, timeout=120) as resp:
-                return resp.read()
+                j = json.loads(resp.read())
+            # الواجهة تعيد رابط الكائن لا نصه: كان الإيصال يقارن النص بـJSON الرابط فيفشل دائمًا
+            u = (j or {}).get("url") or ""
+            if not u:
+                return None
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as obj:
+                return obj.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
