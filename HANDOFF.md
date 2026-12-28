@@ -731,7 +731,7 @@
 - لم يبدأ: مراجعة ٢٠ صفحة، ونسبة التطابق، وفروق الطبعتين.
 
 ## ٢٨ ديسمبر ٢٠٢٦ — أفكار «ذهبي» وحصة الدوال (ق-٥١)
-- الواجهة: SXEG وwordsRow وvAuthors (`#/authors?v=qarn`) في app.js، وpage-list في export.js. البيانات: data/words.json يوميًّا من fihris.yml (tools/book-words.py).
+- الواجهة: SXEG وwordsRow وvAuthors (`#/authors?by=qarn`) في app.js، وpage-list في export.js. البيانات: data/words.json يوميًّا من fihris.yml (tools/book-words.py).
 - العدّاد /__fnstat كان يقرأ ألف دفعة فقط من Supabase فينقص؛ صار يقرأ كل الصفوف ويصرّح بـ partial. ويُحفظ يوميًّا في data/cf-usage.json (fn_days).
 - Cloudflare: بعد الدمج شغّل cf-edge.yml بـ show ثم apply، وتحقق أن الطلب الثاني لصفحة كتاب يعود بـ cf-cache-status: HIT.
 - 404.html ينقل روابط الموقع المعروفة إلى التطبيق (assets/404.js)، وهو ما يعمل عند نفاد الحصة مع fail_open.
