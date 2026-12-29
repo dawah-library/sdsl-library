@@ -27,7 +27,7 @@ for d in doms:
     if not any(e.get("domain") == d for e in E): err.append("ميدان بلا خبير: " + d)
 # الشمول: الأقسام
 IGNORE = {"pick"}
-routes = set(re.findall(r'v==="([a-z-]+)"', rd("app.js"))) - IGNORE
+routes = set(re.findall(r'(?<![\w$.])v==="([a-z-]+)"', rd("app.js"))) - IGNORE
 cov = {s for e in E for s in e.get("sections", [])}
 miss = sorted(routes - cov)
 if miss: err.append("أقسام بلا خبير: " + "، ".join("#/" + r for r in miss))
