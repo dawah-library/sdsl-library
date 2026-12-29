@@ -13,7 +13,7 @@ jobs:
       - name: تطبيق الرقعة والتحقق
         run: |
           set -uo pipefail
-          rm -rf tools/tools
+          if [ -f tools/tools/typeset-ui-patch.py ]; then mv tools/tools/typeset-ui-patch.py tools/; rmdir tools/tools 2>/dev/null || rm -rf tools/tools; fi
           echo "== حالة الرقعة قبل =="
           python3 tools/typeset-ui-patch.py --check || true
           echo "== التطبيق =="
@@ -64,10 +64,10 @@ jobs:
           cp app.js sw.js data/catalog.json /tmp/keep/
           for i in 1 2 3 4 5 6; do
             git fetch -q origin main && git reset -q --hard origin/main
-            rm -rf tools/tools
             cp /tmp/keep/app.js /tmp/keep/sw.js ./ && cp /tmp/keep/catalog.json data/catalog.json
-            git add app.js sw.js data/catalog.json
+            git add app.js sw.js data/catalog.json tools/typeset-ui-patch.py
             git rm -r -q --cached tools/tools >/dev/null 2>&1 || true
+            rm -rf tools/tools
             if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
             git commit -qm "واجهة: تسمية «النسخة المعاد صفّها» (app.js) + sw v882 + عقد القيد typeset/typesetNote"
             if git push -q origin HEAD:main 2>/tmp/p.err; then
