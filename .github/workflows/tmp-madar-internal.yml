@@ -1,0 +1,119 @@
+name: "tmp madar internal prep (hidden) — نص محاذٍ + نسخ PDF + قيود مخفية"
+# الخطوات الثلاث المعتمدة (داخلية، لا يراها الزائر):
+#   ١) تسجيل القيود في الفهرس مخفية عبر tools/prep-register.py (المسار المعتمد نفسه)
+#   ٢) إحلال النص المحاذي (تقسيم فواصل صفحات DOCX) مكان نص prep المقسوم بالأحرف
+#   ٣) نسخ prep/<id>/book.pdf إلى books/<id>/book.pdf ليقرأه القارئ لاحقًا عند الإتاحة
+# لا يرفع الإخفاء ولا يمس كتابًا آخر.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: madar-internal
+  cancel-in-progress: false
+env:
+  IDS: "madar-v01,madar-v02,madar-v03,madar-v04,madar-v05,madar-v06,madar-v07,madar-v08,madar-v09,madar-v10,madar-v11,madar-v12,madar-v13,madar-v14"
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pypdf
+      - name: ١) تسجيل مخفي
+        env: { PREG_BOOKS: "${{ env.IDS }}" }
+        run: python3 tools/prep-register.py
+      - name: ٢) نص محاذٍ على فواصل الصفحات
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re, urllib.parse, urllib.request, zipfile, io
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          BASE="https://huggingface.co/datasets/ieasybooks-org/prophet-mosque-library/resolve/main/"
+          DD="docx/4ـ 217.4 الفقه الحنبلي/09024ـ مدار الدليل على منار السبيل - حطيبة 01-14-غيرملون --- أحمد حطيبة.PDF/"
+          def docx_pages(blob):
+              z=zipfile.ZipFile(io.BytesIO(blob))
+              xml=z.read("word/document.xml").decode("utf-8","replace").replace('<w:br w:type="page"/>',"\x0c")
+              xml=re.sub(r"</w:p>","\n",xml)
+              t=re.sub(r"<[^>]+>","",xml).replace("\u00a0"," ")
+              t=re.sub(r"[ \t]+"," ",t)
+              return [re.sub(r"\n{2,}","\n",p).strip() for p in t.split("\x0c")]
+          cat=json.load(open("data/catalog.json",encoding="utf-8"))
+          books={b["id"]:b for b in cat["books"]}
+          for i in range(1,15):
+              bid="madar-v%02d"%i
+              q=json.load(open("prep-queue/%s.json"%bid,encoding="utf-8")); n=int(q["n"])
+              fn="%02d_%07d.docx"%(i,137560+i)
+              blob=urllib.request.urlopen(urllib.request.Request(BASE+urllib.parse.quote(DD+fn),headers=UA),timeout=300).read()
+              pages=docx_pages(blob)
+              if len(pages)!=n:
+                  print("::error::%s فواصل %d والمصورة %d"%(bid,len(pages),n)); raise SystemExit(1)
+              shard={"id":bid,"pages":pages,"toc":[],"pl":["ص %d"%(k+1) for k in range(n)]}
+              s=json.dumps(shard,ensure_ascii=False,separators=(",",":"))
+              open("data/books/%s.json"%bid,"w",encoding="utf-8").write(s)
+              if bid in books:
+                  books[bid]["size"]=len(s.encode())
+                  books[bid]["lite"]=sum(1 for p in pages if p.strip())
+                  books[bid]["source"]="نسخة مصورة، النص محوَّل آليًا من طبعة دار بحر العلوم (ط١ ٢٠١٢) — الترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
+              print("%s: %d صفحة، %d بايت، فارغة %d"%(bid,n,len(s.encode()),sum(1 for p in pages if not p.strip())),flush=True)
+          import time
+          cat["version"]=int(time.time()*1000)
+          json.dump(cat,open("data/catalog.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+          PYEOF
+      - name: ٣) نسخ المصوّرات إلى books/
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error
+          SITE="https://dawahlibrary.org"
+          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
+          tok=[0,""]
+          def oidc():
+              if time.time()-tok[0]>240:
+                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
+                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
+              return tok[1]
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={"authorization":"Bearer "+oidc(), **UA}), timeout=60)
+          bad=[]
+          for i in range(1,15):
+              bid="madar-v%02d"%i
+              src=json.loads(get("%s/api/r2put?prep=%s"%(SITE,bid)).read())["url"]
+              data=urllib.request.urlopen(urllib.request.Request(src,headers=UA),timeout=900).read()
+              body=json.dumps({"keys":["books/%s/book.pdf"%bid]}).encode()
+              r=urllib.request.Request(SITE+"/api/r2put", data=body, method="POST",
+                  headers={"content-type":"application/json","authorization":"Bearer "+oidc(), **UA})
+              dst=json.loads(urllib.request.urlopen(r,timeout=60).read())["urls"]["books/%s/book.pdf"%bid]
+              for t in range(3):
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(dst,data=data,method="PUT",
+                          headers={"Content-Type":"application/pdf", **UA}), timeout=900).read(); break
+                  except Exception as e:
+                      if t==2: raise
+                      time.sleep(3*(t+1))
+              chk=json.loads(get("%s/api/r2put?pdf=%s"%(SITE,bid)).read())["url"]
+              try:
+                  h=urllib.request.Request(chk, headers={"Range":"bytes=0-1", **UA})
+                  with urllib.request.urlopen(h,timeout=120) as resp:
+                      cr=resp.headers.get("Content-Range") or ""
+                      ln=int(cr.split("/")[-1]) if "/" in cr else int(resp.headers.get("content-length") or 0)
+                      st=resp.status
+              except Exception as e:
+                  st, ln = "ERR", 0
+              ok = st==200 and abs(ln-len(data))<4096
+              print("%s %d بايت → %s %s/%d"%(bid,len(data),"✓" if ok else "✗",st,ln),flush=True)
+              if not ok: bad.append(bid)
+          if bad:
+              raise SystemExit("::error::نسخ ناقص: "+",".join(bad))
+          PYEOF
+      - name: إيداع
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/books data/catalog.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "مدار الدليل: قيود مخفية ونص محاذٍ لفواصل الصفحات (14 جزءًا، 9024 صفحة) ومصوّرات في books/"
+          for i in $(seq 1 5); do
+            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
+            sleep 4
+          done
