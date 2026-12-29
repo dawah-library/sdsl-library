@@ -54,11 +54,24 @@ jobs:
               if bid in books:
                   books[bid]["size"]=len(s.encode())
                   books[bid]["lite"]=sum(1 for p in pages if p.strip())
-                  books[bid]["source"]="نسخة مصورة، النص محوَّل آليًا من طبعة دار بحر العلوم (ط١ ٢٠١٢) — الترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
+                  books[bid]["source"]="نسخة مصورة من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125). النص محوَّل آليًا من نص الطبعة نفسه، والترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
               print("%s: %d صفحة، %d بايت، فارغة %d"%(bid,n,len(s.encode()),sum(1 for p in pages if not p.strip())),flush=True)
           import time
           cat["version"]=int(time.time()*1000)
           json.dump(cat,open("data/catalog.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+          PYEOF
+      - name: ٢ب) تصحيح text_source في prep-queue
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          TXT="نص مقابل من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125) — الترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
+          for i in range(1,15):
+              p="prep-queue/madar-v%02d.json"%i
+              d=json.load(open(p,encoding="utf-8"))
+              old=d.get("text_source","")
+              d["text_source"]=TXT
+              json.dump(d,open(p,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+              print("madar-v%02d: كان «%s»"%(i,old[:60]))
           PYEOF
       - name: ٣) نسخ المصوّرات إلى books/
         run: |
@@ -109,7 +122,7 @@ jobs:
       - name: إيداع
         run: |
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/books data/catalog.json
+          git add data/books data/catalog.json prep-queue
           git diff --cached --quiet && exit 0
           git commit -qm "مدار الدليل: قيود مخفية ونص محاذٍ لفواصل الصفحات (14 جزءًا، 9024 صفحة) ومصوّرات في books/"
           for i in $(seq 1 5); do
