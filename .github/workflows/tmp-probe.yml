@@ -1,38 +1,72 @@
-name: "tmp prep probe"
-# مؤقت: يسبر وجود نص الصفحات في prep لكتابين (مدار والفقه المنهجي) برمز OIDC، ويطبع حالة كل طلب.
-on:
-  workflow_dispatch:
-permissions:
-  contents: read
-  id-token: write
+name: "tmp purge host (dawahlibrary.org) + receipt"
+# لمرة واحدة: تطهير بمستوى المضيف للنطاق الأصلي، ثم إيصال في verify/cache-purge.txt بحالة كل ملف قبله وبعده.
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: { group: purge-host, cancel-in-progress: false }
 jobs:
-  probe:
+  purge:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: probe
+      - uses: actions/checkout@v4
+      - name: تطهير + إيصال
         env:
-          SITE: https://dawahlibrary.org
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: e54869c38d968d8f54d1a011d6cacca4
+          MODE: purge-host
+          CE_HOSTS: dawahlibrary.org
+          CE_URLS: /data/tfedit/p1f08a935.json,/data/tfedit/tfqfss2n022.json,/data/tfedit/tfqfss2n023.json,/data/tfedit/tfqfss2n024.json
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request, urllib.error
-          SITE = os.environ.get("SITE", "https://dawahlibrary.org").rstrip("/")
-          UA = {"User-Agent": "sdsl-bot"}
-          def tok():
-              u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
-              r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
-              return json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
-          t = tok()
-          for bid, p in [("madar-v01", 1), ("madar-v01", 2), ("fiqhmanhaji-v01", 1)]:
+          import json, os, subprocess, sys, time, urllib.request, urllib.error
+          DOM = "dawahlibrary.org"
+          urls = [x.strip() for x in (os.environ.get("CE_URLS") or "").replace(",", " ").split() if x.strip()]
+          def probe(u):
+              r = urllib.request.Request("https://" + DOM + u, headers={"User-Agent": "sdsl-bot"})
               try:
-                  r = urllib.request.Request("%s/api/r2put?prept=%s:%d" % (SITE, bid, p), headers={"authorization": "Bearer " + t, **UA})
-                  body = urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")
-                  print(bid, p, "api=200", body[:120])
-                  url = json.loads(body).get("url")
-                  txt = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read().decode("utf-8", "replace")
-                  print(bid, p, "text_len=", len(txt), "head=", txt[:100].replace("\n", " "))
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return {"code": resp.status, "bytes": len(resp.read()), "age": resp.headers.get("age"),
+                              "cc": resp.headers.get("cf-cache-status"), "etag": resp.headers.get("etag")}
               except urllib.error.HTTPError as e:
-                  print(bid, p, "HTTP", e.code, e.read()[:200])
+                  return {"code": e.code}
               except Exception as e:
-                  print(bid, p, "ERR", type(e).__name__, str(e)[:200])
+                  return {"error": type(e).__name__}
+          L = ["MODE=%s HOSTS=%s" % (os.environ.get("MODE"), os.environ.get("CE_HOSTS"))]
+          L.append("--- قبل ---")
+          for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
+          r = subprocess.run([sys.executable, "-u", "tools/cf-edge.py", "purge-host"], capture_output=True, text=True)
+          L.append("--- cf-edge.py rc=%s ---" % r.returncode)
+          L.append(r.stdout[-2500:]); L.append(r.stderr[-1500:])
+          time.sleep(15)
+          L.append("--- بعد ---")
+          for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
+          L.append("--- بعد + cb=1 ---")
+          for u in urls:
+              try:
+                  req = urllib.request.Request("https://" + DOM + u + "?cb=1", headers={"User-Agent": "sdsl-bot"})
+                  with urllib.request.urlopen(req, timeout=30) as resp: L.append("%s cb=1 %s" % (u, resp.status))
+              except urllib.error.HTTPError as e: L.append("%s cb=1 %s" % (u, e.code))
+              except Exception as e: L.append("%s cb=1 %s" % (u, type(e).__name__))
+          os.makedirs("verify", exist_ok=True)
+          open("verify/cache-purge.txt", "w", encoding="utf-8").write("\n".join(L))
+          print("\n".join(L))
+          if r.returncode != 0: sys.exit(r.returncode)
           PY
+      - name: إيداع الإيصال
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -f verify/cache-purge.txt ] || exit 0
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          cp verify/cache-purge.txt /tmp/receipt.txt
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p verify && cp /tmp/receipt.txt verify/cache-purge.txt
+            git add -f verify/cache-purge.txt
+            if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
+            git commit -qm "إيصال تطهير المضيف (verify/cache-purge.txt)"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع الإيصال"; exit 0; fi
+            echo "::warning::فشل دفع ($i)"
+            sleep $(( (RANDOM % 3) + 2 ))
+          done
+          exit 1
