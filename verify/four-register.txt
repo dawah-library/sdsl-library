@@ -1,18 +1,18 @@
 IDS=['p6d0fbf2f', 'rahiq-v01', 'rahiq-v02', 'rahiq-v04']
-p6d0fbf2f: n=224 ocr_done=0 ocr_state=missing textLayer=True
-  -> ocr_done set to 224
-rahiq-v01: n=682 ocr_done=0 ocr_state=missing textLayer=None
-  -> ocr_done set to 682
-rahiq-v02: n=646 ocr_done=0 ocr_state=missing textLayer=None
-  -> ocr_done set to 646
-rahiq-v04: n=623 ocr_done=0 ocr_state=missing textLayer=None
-  -> ocr_done set to 623
+p6d0fbf2f: typeset=true note=النصّ والترقيم على نسخة معاد صفّها، لا على مسح الطبعة
+rahiq-v01: typeset=true note=النصّ والترقيم على نسخة معاد صفّها، لا على مسح الطبعة
+rahiq-v02: typeset=true note=النصّ والترقيم على نسخة معاد صفّها، لا على مسح الطبعة
+rahiq-v04: typeset=true note=النصّ والترقيم على نسخة معاد صفّها، لا على مسح الطبعة
+p6d0fbf2f: n=224 ocr_done=224 ocr_state=verified-batch1 textLayer=True
+rahiq-v01: n=682 ocr_done=682 ocr_state=verified-batch1 textLayer=None
+rahiq-v02: n=646 ocr_done=646 ocr_state=verified-batch1 textLayer=None
+rahiq-v04: n=623 ocr_done=623 ocr_state=verified-batch1 textLayer=None
 register rc=0
 --- stdout ---
-سُجّل مخفيًا: p6d0fbf2f عودوا إلى خير الهدي 224 صفحة؛ غير فارغة: 207
-سُجّل مخفيًا: rahiq-v01 شرح الرحيق المختوم — ج 1 682 صفحة؛ غير فارغة: 682
-سُجّل مخفيًا: rahiq-v02 شرح الرحيق المختوم — ج 2 646 صفحة؛ غير فارغة: 646
-سُجّل مخفيًا: rahiq-v04 شرح الرحيق المختوم — ج 4 623 صفحة؛ غير فارغة: 623
+موجود في الفهرس، تخطّيت: p6d0fbf2f
+موجود في الفهرس، تخطّيت: rahiq-v01
+موجود في الفهرس، تخطّيت: rahiq-v02
+موجود في الفهرس، تخطّيت: rahiq-v04
 
 --- stderr ---
 
