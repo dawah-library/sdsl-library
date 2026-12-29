@@ -1,0 +1,96 @@
+name: "tmp batch1 dossier (image + page text per sample)"
+# لكل كتاب من دفعة ١: عدد صفحات PDF مقابل n، ولكل صفحة عينة (١/الوسط/الأخير) الصورة مع أول ٣٠٠ حرف من نص الصفحة نفسها.
+# يكتب verify/batch1/<id>.md (صورة + نص في ملف واحد) و verify/batch1/README.md جامعًا. لا ينشر ولا يغيّر كتابًا.
+on: { workflow_dispatch: {} }
+permissions: { contents: write, id-token: write }
+jobs:
+  dossier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: بناء الملفات
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, subprocess, time, urllib.request
+          SITE = "https://dawahlibrary.org"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          IDS = "peff86ae3,pa70fa78f,p6d0fbf2f,p66d1d9f3,basatin-v05,pb65704e2,p00e8a0dd,basatin-v02,basatin-v03,rahiq-v01,basatin-v08,basatin-v04,basatin-v13,basatin-v01,rahiq-v02,basatin-v10,p10ae40d9,rahiq-v04,basatin-v12,basatin-v09".split(",")
+          OUT = "verify/batch1"
+          os.makedirs(OUT, exist_ok=True)
+          tok = [0, ""]
+          def oidc():
+              if time.time() - tok[0] > 240:
+                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0] = time.time()
+              return tok[1]
+          def get(u, timeout=180):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={"authorization": "Bearer " + oidc(), **UA}), timeout=timeout)
+          def page_text(bid, p):
+              try:
+                  u = json.loads(get("%s/api/r2put?prept=%s:%d" % (SITE, bid, p)).read())["url"]
+                  return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode("utf-8", "replace")
+              except Exception as e:
+                  return "(تعذر جلب نص الصفحة: %s)" % str(e)[:60]
+          def pdf_pages(bid):
+              try:
+                  u = json.loads(get("%s/api/r2put?prep=%s" % (SITE, bid)).read())["url"]
+                  open("/tmp/x.pdf", "wb").write(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=900).read())
+                  info = subprocess.run(["pdfinfo", "/tmp/x.pdf"], capture_output=True, text=True).stdout
+                  os.remove("/tmp/x.pdf")
+                  for line in info.splitlines():
+                      if line.startswith("Pages:"):
+                          return int(line.split()[1])
+                  return None
+              except Exception as e:
+                  return "ERR " + str(e)[:40]
+          rows = []
+          for bid in IDS:
+              q = json.load(open("prep-queue/%s.json" % bid, encoding="utf-8"))
+              n = int(q["n"]); title = q.get("title") or bid
+              pp = pdf_pages(bid)
+              samples = sorted({1, max(1, n // 2), n})
+              lines = ["# %s — %s" % (bid, title), "",
+                       "- صفحات PDF: **%s**" % pp,
+                       "- n في prep-queue: **%d**" % n,
+                       "- الفرق (PDF − n): **%s**" % (pp - n if isinstance(pp, int) else "غير متاح"), ""]
+              for p in samples:
+                  img = "%s-p%04d.jpg" % (bid, p)
+                  t = (page_text(bid, p) or "").strip()
+                  lines += ["## صفحة %d" % p, ""]
+                  if os.path.exists(os.path.join(OUT, img)):
+                      lines += ["![%s](%s)" % (img, img), ""]
+                  else:
+                      lines += ["_(لا صورة محفوظة لهذه الصفحة)_", ""]
+                  lines += ["**أول ٣٠٠ حرف من نص الصفحة %d:**" % p, "", "```text", t[:300], "```", ""]
+              open(os.path.join(OUT, "%s.md" % bid), "w", encoding="utf-8").write("\n".join(lines))
+              rows.append((bid, title, n, pp, samples))
+              print("%-13s n=%-5d pdf=%-6s %s" % (bid, n, pp, title), flush=True)
+          rd = ["# دفعة ١ — ملف الحكم (صورة + نص كل صفحة عينة)", "",
+                "| الكتاب | المعرف | n | صفحات PDF | الفرق | الصفحات المعروضة |", "|---|---|---|---|---|---|"]
+          for bid, title, n, pp, samples in rows:
+              rd.append("| %s | `%s` | %d | %s | %s | %s |" % (title, bid, n, pp,
+                        (pp - n if isinstance(pp, int) else "?"), "، ".join(str(x) for x in samples)))
+          rd += ["", "لكل كتاب ملف `<id>.md` فيه الصور الثلاث ونص كل صفحة (أول ٣٠٠ حرف)."]
+          open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write("\n".join(rd))
+          print("::notice::ملفات %d" % len(rows))
+          PYEOF
+      - name: إيداع
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          rm -rf /tmp/keep && mkdir -p /tmp/keep && cp -a verify /tmp/keep/
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            rm -rf verify && cp -a /tmp/keep/verify verify
+            git add -f verify/batch1
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "دفعة ١: ملف حكم — صورة ونص كل صفحة عينة + صفحات PDF مقابل n"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر الدفع"; exit 1
