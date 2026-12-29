@@ -457,6 +457,7 @@ def main():
         if DRY:
             print("%s:%s روايات=%d (%s) نصوص=%d %s حجم=%d" % (seed[0], seed[1], len(mem), " ".join(x[0] + ":" + x[1] for x in mem[:8]), len(refs), " ".join(refs[:6]), len(prompt)), flush=True); made += 1; continue
         out = T.gemini(prompt)
+        if isinstance(out, dict) and "فوائد" in out: x = out.pop("فوائد"); out["fawaid"] = out.get("fawaid") or x  # خانة كتبها النموذج بالعربية فاختفت الفوائد عن الزائر (٢٩ ديسمبر)
         if out is None: rep.append("- تعذّر الوصول إلى النموذج (حصة أو عطل)؛ تتنحى الخدمة ويُستكمل غدًا"); break
         if not isinstance(out, dict) or not out.get("ijmali"):
             fail(seed, "تعذّر الشرح (رد غير صالح)"); continue
