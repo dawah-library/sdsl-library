@@ -1,12 +1,7 @@
 {
- "at": "2026-12-28 14:22",
+ "at": "2026-12-29 00:22",
  "graphql_errors": {},
  "functions_per_day": {
-  "2026-12-21": {
-   "errors": 0,
-   "requests": 30989,
-   "subrequests": 55359
-  },
   "2026-12-22": {
    "errors": 129,
    "requests": 35748,
@@ -41,13 +36,14 @@
    "errors": 7,
    "requests": 121120,
    "subrequests": 55133
+  },
+  "2026-12-29": {
+   "errors": 0,
+   "requests": 586,
+   "subrequests": 1053
   }
  },
  "workers_per_day": {
-  "2026-12-21": {
-   "requests": 294,
-   "errors": 0
-  },
   "2026-12-22": {
    "requests": 285,
    "errors": 0
@@ -73,11 +69,21 @@
    "errors": 0
   },
   "2026-12-28": {
-   "requests": 171,
+   "requests": 283,
+   "errors": 0
+  },
+  "2026-12-29": {
+   "requests": 5,
    "errors": 0
   }
  },
  "r2_storage": [
+  {
+   "bucketName": "dawah-books",
+   "date": "2026-12-29",
+   "gb": 11.98,
+   "objects": 222796
+  },
   {
    "bucketName": "dawah-books",
    "date": "2026-12-28",
@@ -101,50 +107,58 @@
    "date": "2026-12-25",
    "gb": 11.52,
    "objects": 210098
-  },
-  {
-   "bucketName": "dawah-books",
-   "date": "2026-12-24",
-   "gb": 11.36,
-   "objects": 207937
   }
  ],
  "r2_ops_7d": {
-  "GetObject": 85546,
-  "PutObject": 28003,
-  "ListObjects": 184
+  "GetObject": 84911,
+  "PutObject": 18300,
+  "ListObjects": 158
  },
- "deployments_total": 1476,
+ "deployments_total": 1494,
  "deploy_err": null,
  "last_deploys": [
   {
-   "at": "2026-12-28T14:07:01.352565Z",
+   "at": "2026-12-28T23:27:23.765943Z",
    "status": "success"
   },
   {
-   "at": "2026-12-28T13:52:53.516406Z",
+   "at": "2026-12-28T23:05:29.060698Z",
    "status": "success"
   },
   {
-   "at": "2026-12-28T13:35:09.383559Z",
+   "at": "2026-12-28T22:50:19.502799Z",
    "status": "success"
   },
   {
-   "at": "2026-12-28T12:48:39.818104Z",
+   "at": "2026-12-28T21:17:23.874614Z",
    "status": "success"
   },
   {
-   "at": "2026-12-28T12:35:59.094018Z",
+   "at": "2026-12-28T20:05:52.344395Z",
    "status": "success"
   }
  ],
- "fnstat_err": "HTTP Error 404: Not Found",
- "fn_days": {},
+ "fn_days": {
+  "2026-12-28": {
+   "total_flushes": 10451,
+   "partial": false,
+   "n": 34283,
+   "inner_book": 15720,
+   "flushes": 10451
+  },
+  "2026-12-29": {
+   "total_flushes": 294,
+   "partial": false,
+   "n": 587,
+   "inner_book": 286,
+   "flushes": 294
+  }
+ },
  "live": {
   "/": 200,
-  "/book/umdafiqh/3": "404 <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/asset",
-  "/api/pages?check=1": "404 <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/asset",
+  "/book/umdafiqh/3": 200,
+  "/api/pages?check=1": 200,
   "/data/catalog.json": 200,
-  "/sitemap.xml": "404 <!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><script src=\"/asset"
+  "/sitemap.xml": 200
  }
 }
