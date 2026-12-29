@@ -1,63 +1,52 @@
-name: "tmp fix source (four typeset books) + receipt"
-# لمرة واحدة: يصحّح حقل source للأربعة من «نسخة مصورة…» إلى «نسخة معاد صفّها (PDF نصي)» — لا يمسّ typeset ولا الإخفاء.
+name: "tmp token verify + receipt"
+# لمرة واحدة: يتحقق من هوية مفتاح CLOUDFLARE_API_TOKEN (id و status) ويودع الإيصال.
 on: { workflow_dispatch: {} }
 permissions: { contents: write }
-concurrency: { group: fix-source, cancel-in-progress: false }
+concurrency: { group: token-verify, cancel-in-progress: false }
 jobs:
-  fix:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: تصحيح المصدر
+      - name: verify
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, time
-          IDS = ["p6d0fbf2f", "rahiq-v01", "rahiq-v02", "rahiq-v04"]
-          NEW = ("نسخة معاد صفّها (PDF نصي) — النص من المكتبة الشاملة عبر تراث (كتاب 13604)، "
-                 "مقابَل بالنسخة المعاد صفّها بقاعدة إزاحة صفر؛ وترقيم الصفحات ترقيم هذه النسخة لا ترقيم المطبوع.")
-          cat = json.load(open("data/catalog.json", encoding="utf-8"))
-          idx = {b["id"]: b for b in cat["books"]}
-          for i in IDS:
-              b = idx.get(i)
-              if not b:
-                  raise SystemExit("::error::%s ليس في الفهرس" % i)
-              print("%s: OLD %s" % (i, (b.get("source") or "")[:70]))
-              b["source"] = NEW
-              b["typeset"] = True
-          cat["version"] = int(time.time() * 1000)
-          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-          print("NEW source:", NEW)
+          import json, os, urllib.request, urllib.error
+          t = os.environ.get("T") or ""
+          L = ["token_len=%d" % len(t)]
+          for path in ("/user/tokens/verify",):
+              try:
+                  r = urllib.request.Request("https://api.cloudflare.com/client/v4" + path,
+                                             headers={"Authorization": "Bearer " + t})
+                  with urllib.request.urlopen(r, timeout=40) as resp:
+                      body = json.loads(resp.read())
+                  res = body.get("result") or {}
+                  L.append("%s -> success=%s status=%s id=%s" % (path, body.get("success"), res.get("status"), res.get("id")))
+              except urllib.error.HTTPError as e:
+                  L.append("%s -> HTTP %s %s" % (path, e.code, (e.read() or b"")[:300].decode("utf-8", "replace")))
+              except Exception as e:
+                  L.append("%s -> %s %s" % (path, type(e).__name__, str(e)[:200]))
+          os.makedirs("verify", exist_ok=True)
+          open("verify/token-verify.txt", "w", encoding="utf-8").write("\n".join(L))
+          print("\n".join(L))
           PY
-      - name: إيداع + تحقق من المرفوع
+      - name: commit
+        if: always()
         run: |
           set -uo pipefail
+          [ -f verify/token-verify.txt ] || exit 0
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          cp data/catalog.json /tmp/cat.json
-          for i in 1 2 3 4 5 6; do
+          cp verify/token-verify.txt /tmp/r.txt
+          for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/cat.json data/catalog.json
-            git add data/catalog.json
-            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
-            git commit -qm "فهرس: تصحيح حقل المصدر للأربعة إلى «نسخة معاد صفّها (PDF نصي)»"
-            if git push -q origin HEAD:main 2>/tmp/p.err; then
-              sleep 3; git fetch -q origin main
-              python3 - <<'PY'
-          import json, subprocess, sys
-          cat = json.loads(subprocess.check_output(["git", "show", "origin/main:data/catalog.json"]).decode())
-          idx = {b["id"]: b for b in cat["books"]}
-          bad = []
-          for i in ["p6d0fbf2f", "rahiq-v01", "rahiq-v02", "rahiq-v04"]:
-              s = (idx.get(i) or {}).get("source") or ""
-              ok = s.startswith("نسخة معاد صفّها")
-              print("%s: %s | typeset=%s" % (i, s[:60], (idx.get(i) or {}).get("typeset")))
-              if not ok: bad.append(i)
-          if bad:
-              print("::error::لم يُصحَّح: " + ",".join(bad)); sys.exit(1)
-          print("كل الفحوص تمر")
-          PY
-              exit 0
-            fi
+            mkdir -p verify && cp /tmp/r.txt verify/token-verify.txt
+            git add -f verify/token-verify.txt
+            if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
+            git commit -qm "إيصال التحقق من هوية مفتاح Cloudflare"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع"; exit 0; fi
             sleep $(( (RANDOM % 3) + 2 ))
           done
           exit 1
