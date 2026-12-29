@@ -1,61 +1,63 @@
-name: "tmp prep pdf probe (four books) + receipt"
-# لمرة واحدة، قراءة فقط: يطبع لكل معرّف هل توجد مصورة prep/<id>/book.pdf وما حجمها، عبر /api/r2put?prep=<id> برمز OIDC.
+name: "tmp fix source (four typeset books) + receipt"
+# لمرة واحدة: يصحّح حقل source للأربعة من «نسخة مصورة…» إلى «نسخة معاد صفّها (PDF نصي)» — لا يمسّ typeset ولا الإخفاء.
 on: { workflow_dispatch: {} }
-permissions: { contents: write, id-token: write }
-concurrency: { group: prep-pdf-probe, cancel-in-progress: false }
+permissions: { contents: write }
+concurrency: { group: fix-source, cancel-in-progress: false }
 jobs:
-  probe:
+  fix:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: فحص
+      - name: تصحيح المصدر
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request, urllib.error
-          SITE = "https://dawahlibrary.org"
-          UA = {"User-Agent": "Mozilla/5.0 sdsl-bot"}
-          _t = [0, ""]
-          def oidc():
-              if time.time() - _t[0] > 240:
-                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
-                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
-                  _t[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; _t[0] = time.time()
-              return _t[1]
-          L = []
-          for bid in ["rahiq-v01", "p6d0fbf2f", "rahiq-v02", "rahiq-v04"]:
-              try:
-                  r = urllib.request.Request(SITE + "/api/r2put?prep=" + bid, headers={"authorization": "Bearer " + oidc(), **UA})
-                  with urllib.request.urlopen(r, timeout=60) as resp:
-                      body = json.loads(resp.read())
-                  url = body.get("url")
-                  if not url:
-                      L.append("%s: لا رابط — الرد %s" % (bid, json.dumps(body, ensure_ascii=False)[:300])); continue
-                  req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-1"})
-                  with urllib.request.urlopen(req, timeout=60) as resp2:
-                      L.append("%s: المصورة موجودة (%s) bytes=%s" % (bid, resp2.status, resp2.headers.get("content-range")))
-              except urllib.error.HTTPError as e:
-                  L.append("%s: HTTP %s — %s" % (bid, e.code, (e.read() or b"")[:200].decode("utf-8", "replace")))
-              except Exception as e:
-                  L.append("%s: %s %s" % (bid, type(e).__name__, str(e)[:200]))
-          os.makedirs("verify", exist_ok=True)
-          open("verify/prep-pdf-probe.txt", "w", encoding="utf-8").write("\n".join(L))
-          print("\n".join(L))
+          import json, time
+          IDS = ["p6d0fbf2f", "rahiq-v01", "rahiq-v02", "rahiq-v04"]
+          NEW = ("نسخة معاد صفّها (PDF نصي) — النص من المكتبة الشاملة عبر تراث (كتاب 13604)، "
+                 "مقابَل بالنسخة المعاد صفّها بقاعدة إزاحة صفر؛ وترقيم الصفحات ترقيم هذه النسخة لا ترقيم المطبوع.")
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          idx = {b["id"]: b for b in cat["books"]}
+          for i in IDS:
+              b = idx.get(i)
+              if not b:
+                  raise SystemExit("::error::%s ليس في الفهرس" % i)
+              print("%s: OLD %s" % (i, (b.get("source") or "")[:70]))
+              b["source"] = NEW
+              b["typeset"] = True
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("NEW source:", NEW)
           PY
-      - name: إيداع الإيصال
-        if: always()
+      - name: إيداع + تحقق من المرفوع
         run: |
           set -uo pipefail
-          [ -f verify/prep-pdf-probe.txt ] || exit 0
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          cp verify/prep-pdf-probe.txt /tmp/r.txt
-          for i in 1 2 3 4 5; do
+          cp data/catalog.json /tmp/cat.json
+          for i in 1 2 3 4 5 6; do
             git fetch -q origin main && git reset -q --hard origin/main
-            mkdir -p verify && cp /tmp/r.txt verify/prep-pdf-probe.txt
-            git add -f verify/prep-pdf-probe.txt
-            if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
-            git commit -qm "إيصال فحص مصورة prep للأربعة"
-            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع"; exit 0; fi
+            cp /tmp/cat.json data/catalog.json
+            git add data/catalog.json
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "فهرس: تصحيح حقل المصدر للأربعة إلى «نسخة معاد صفّها (PDF نصي)»"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then
+              sleep 3; git fetch -q origin main
+              python3 - <<'PY'
+          import json, subprocess, sys
+          cat = json.loads(subprocess.check_output(["git", "show", "origin/main:data/catalog.json"]).decode())
+          idx = {b["id"]: b for b in cat["books"]}
+          bad = []
+          for i in ["p6d0fbf2f", "rahiq-v01", "rahiq-v02", "rahiq-v04"]:
+              s = (idx.get(i) or {}).get("source") or ""
+              ok = s.startswith("نسخة معاد صفّها")
+              print("%s: %s | typeset=%s" % (i, s[:60], (idx.get(i) or {}).get("typeset")))
+              if not ok: bad.append(i)
+          if bad:
+              print("::error::لم يُصحَّح: " + ",".join(bad)); sys.exit(1)
+          print("كل الفحوص تمر")
+          PY
+              exit 0
+            fi
             sleep $(( (RANDOM % 3) + 2 ))
           done
           exit 1
