@@ -1,0 +1,128 @@
+name: "tmp basam import (7 volumes)"
+# استيراد توضيح الأحكام (البسام) — 7 أجزاء: يرفع مسح تراث إلى prep/<id>/book.pdf،
+# ثم يبني data/books/<id>.json من نص تراث بقاعدة المطور: صفحة المصورة i = الصفحة المطبوعة i،
+# وما لا نص له في تراث يبقى فارغًا (154 صفحة في السبعة: أغلفة وفهارس وأرقام أسقطها تراث).
+# ويسجّل الأجزاء مخفية في الفهرس (لا إظهار هنا). لا يمسّ كتبًا أخرى.
+on: { workflow_dispatch: {} }
+permissions: { contents: write, id-token: write }
+jobs:
+  imp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: ١) رفع المسح إلى prep + بناء النص
+        run: |
+          python3 - <<'PYEOF'
+          import importlib.util, json, os, time, urllib.parse, urllib.request
+          spec = importlib.util.spec_from_file_location("intake_scan", "tools/intake-scan.py")
+          IS = importlib.util.module_from_spec(spec); spec.loader.exec_module(IS)
+          SITE = "https://dawahlibrary.org"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          ROOTDIR = "فقه عام/توضيح الأحكام من بلوغ المرام - البسام ط الأسدي 1 -7"
+          tok = [0, ""]
+          def oidc():
+              if time.time() - tok[0] > 240:
+                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0] = time.time()
+              return tok[1]
+          # نص تراث كامل
+          t = json.loads(urllib.request.urlopen(urllib.request.Request(
+              "https://files.turath.io/books-v3/13604.json", headers=UA), timeout=600).read())
+          byv = {}
+          for x in t.get("pages") or []:
+              try:
+                  byv.setdefault(str(x.get("vol")), {})[int(x.get("page"))] = (x.get("text") or "")
+              except Exception:
+                  pass
+          cat = json.load(open(IS.CATP, encoding="utf-8"))
+          have = {b["id"] for b in cat["books"]}
+          SRC = ("نسخة مصورة من طبعة مكتبة العلوم — دمنهور/مكتبة الأسدي، الطبعة الأولى (رقم الإيداع 2012/15125). "
+                 "النص من نسخة المكتبة الشاملة عبر تراث (كتاب 13604)، مقابَل بمصورتنا بقاعدة إزاحة صفر: "
+                 "صفحة المصورة i = الصفحة المطبوعة i، وما لا نص له يبقى فارغًا.")
+          for v in range(1, 8):
+              bid = "basam-v%02d" % v
+              cfg = json.load(open("prep-queue/%s.json" % bid, encoding="utf-8"))
+              n = int(cfg["n"])
+              # ١) رفع المسح
+              up = "skip"
+              try:
+                  u = json.loads(urllib.request.urlopen(urllib.request.Request(
+                      "%s/api/r2put?prep=%s" % (SITE, bid), headers={"authorization": "Bearer " + oidc(), **UA}), timeout=120).read())["url"]
+                  pdfurl = "https://files.turath.io/pdf/" + urllib.parse.quote(ROOTDIR) + "/tabm%d.pdf" % v
+                  blob = urllib.request.urlopen(urllib.request.Request(pdfurl, headers=UA), timeout=900).read()
+                  req = urllib.request.Request(u, data=blob, method="PUT", headers={"Content-Type": "application/pdf", **UA})
+                  urllib.request.urlopen(req, timeout=900).read()
+                  up = "ok %d" % len(blob)
+              except Exception as e:
+                  up = "ERR " + str(e)[:60]
+              # ٢) بناء النص
+              pages = []
+              filled = 0
+              for i in range(1, n + 1):
+                  txt = byv.get(str(v), {}).get(i) or ""
+                  if txt.strip():
+                      filled += 1
+                  pages.append(txt)
+              shard = {"id": bid, "pages": pages, "toc": [], "pl": ["ص %d" % i for i in range(1, n + 1)]}
+              s = json.dumps(shard, ensure_ascii=False, separators=(",", ":"))
+              open("data/books/%s.json" % bid, "w", encoding="utf-8").write(s)
+              if bid in have:
+                  b = next(x for x in cat["books"] if x["id"] == bid)
+              else:
+                  b = IS.register(cat, cfg, bid, n)
+                  cat["books"].append(b)
+              b.update({"hidden": True, "size": len(s.encode()), "lite": filled, "n": n, "pdf": "r2", "source": SRC})
+              # ٣) prep-queue: النص صار متاحًا
+              cfg["ocr_done"] = n
+              cfg["ocr_state"] = "verified-turath"
+              cfg["text_source"] = ("نص المكتبة الشاملة (تراث 13604) — مقابَل بمصورتنا بقاعدة إزاحة صفر "
+                                    "(صفحة المصورة i = الصفحة المطبوعة i)؛ %d صفحة بلا نص تبقى فارغة" % (n - filled))
+              cfg["text_imported_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+              json.dump(cfg, open("prep-queue/%s.json" % bid, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("%s: n=%d نص=%d رفع=%s" % (bid, n, filled, up), flush=True)
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open(IS.CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("::notice::اكتمل استيراد السبعة")
+          PYEOF
+      - name: ٢) إيداع
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          cp data/catalog.json /tmp/runner-catalog.json
+          rm -rf /tmp/keep && mkdir -p /tmp/keep/books /tmp/keep/pq
+          cp data/books/basam-v*.json /tmp/keep/books/
+          cp prep-queue/basam-v*.json /tmp/keep/pq/
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/keep/books/* data/books/
+            cp /tmp/keep/pq/* prep-queue/
+            python3 - <<'PYEOF'
+          import json
+          run = json.load(open('/tmp/runner-catalog.json', encoding='utf-8'))
+          rm = {b['id']: b for b in run['books'] if str(b.get('id', '')).startswith('basam-v')}
+          cat = json.load(open('data/catalog.json', encoding='utf-8'))
+          idx = {b['id']: b for b in cat['books']}
+          added = 0
+          for k, b in rm.items():
+              if k in idx:
+                  idx[k].update(b)
+              else:
+                  cat['books'].append(b); added += 1
+          for a in run.get('authors') or []:
+              if not any(x['id'] == a['id'] for x in cat.get('authors') or []):
+                  cat.setdefault('authors', []).append(a)
+          cat['version'] = int(__import__('time').time() * 1000)
+          json.dump(cat, open('data/catalog.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          print('::notice::فهرس: أُضيف %d، حُدّث %d' % (added, len(rm) - added))
+          PYEOF
+            git add data/books prep-queue data/catalog.json
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "استيراد توضيح الأحكام (7 أجزاء): نص تراث بقاعدة إزاحة صفر + رفع المسح إلى prep"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر الدفع"; exit 1
