@@ -131,6 +131,13 @@
   "baghawitafsir-v08",
   "bahja-v01",
   "barbahari",
+  "basam-v01",
+  "basam-v02",
+  "basam-v03",
+  "basam-v04",
+  "basam-v05",
+  "basam-v06",
+  "basam-v07",
   "basatin-v00",
   "bayantabyin",
   "bayquniyya",
@@ -309,6 +316,14 @@
   "faydqadir-v06",
   "faydqadir-v07",
   "fiqhlugha",
+  "fiqhmanhaji-v01",
+  "fiqhmanhaji-v02",
+  "fiqhmanhaji-v03",
+  "fiqhmanhaji-v04",
+  "fiqhmanhaji-v05",
+  "fiqhmanhaji-v06",
+  "fiqhmanhaji-v07",
+  "fiqhmanhaji-v08",
   "fiqhsunna-banna",
   "fiqhsunna-v01",
   "fiqhsunna-v02",
@@ -1058,6 +1073,7 @@
   "p6649ddf2",
   "p69369cf8",
   "p6c9b38fc",
+  "p6d0fbf2f",
   "p74e3b604",
   "p770dc172",
   "p7719f53a",
@@ -1162,6 +1178,9 @@
   "raddmuhtar-v06",
   "rafmalam",
   "rahbiyya",
+  "rahiq-v01",
+  "rahiq-v02",
+  "rahiq-v04",
   "rawdatalibin-v00",
   "rawdatalibin-v01",
   "rawdatalibin-v02",
@@ -1641,6 +1660,10 @@
   "tfqfss3n025",
   "tfqfss4n001",
   "tfqfss4n002",
+  "tfqfss4n003",
+  "tfqfss4n004",
+  "tfqfss4n005",
+  "tfqfss4n006",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2388,6 +2411,135 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "fiqhmanhaji-v01",
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1: الطهارة والصلاة",
+   "col": "dawah",
+   "added": "2026-12-29",
+   "at": "2026-12-29",
+   "x": [
+    {
+     "id": "faqih",
+     "s": 9.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "tfqfss4n003",
+   "t": "شرح فقه السنة — الدرس 115",
+   "col": "dawah",
+   "added": "2026-12-29",
+   "at": "2026-12-29",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "rahiq-v01",
+   "t": "شرح الرحيق المختوم — ج 1",
+   "col": "dawah",
+   "added": "2026-12-29",
+   "at": "2026-12-29",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "muarrikh",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "p6d0fbf2f",
+   "t": "عودوا إلى خير الهدي",
+   "col": "dawah",
+   "added": "2026-12-29",
+   "at": "2026-12-29",
+   "x": [
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "basam-v01",
+   "t": "توضيح الأحكام من بلوغ المرام — ج 1: الطهارة - الصلاة (١–١٦١)",
+   "col": "dawah",
+   "added": "2026-12-29",
+   "at": "2026-12-29",
+   "x": [],
+   "feeds": [
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "madar-v01",
    "t": "مدار الدليل على منار السبيل — ج 1",
