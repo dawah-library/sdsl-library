@@ -77,6 +77,14 @@
    "at": "2026-12-28T09:42:43.779Z"
   },
   {
+   "src": "fb-mazhari-w211",
+   "k": "p72062493175068",
+   "u": "https://www.facebook.com/M0azhary/posts/pfbid02zJHUdWYcTnJGXEmZfZtRCyT8Xr8JqHt3j6yyASRKXQPJqPsnmYjPtJLwaj1UBwKYl",
+   "t": 1798374618,
+   "text": "رحم الله دكتور / نصر فريد واصل \nوأخلف على الأمة خيرا منه",
+   "at": "2026-12-29T01:03:41.286Z"
+  },
+  {
    "src": "fb-bsmserver",
    "k": "p83831509263591",
    "u": "https://www.facebook.com/abw.mar.llhj.wal.mrh.2025/posts/pfbid0mT9LMTcHwujXp7vYgEmwrdxRvjXTwk9PsDYMdEfD5HfdsErxAUVxkrt1TjuSCouxl",
@@ -4068,24 +4076,24 @@
    "n": 0
   },
   "fb-hshamrmyh2025": {
-   "wn": 1,
-   "at": "2026-12-26T03:04:02.032Z",
-   "n": 0,
-   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
+   "wn": 0,
+   "at": "2026-12-29T01:03:24.193Z",
+   "n": 0
   },
   "fb-mazhari-w211": {
    "wn": 0,
-   "at": "2026-12-26T05:19:59.977Z",
-   "n": 1,
-   "lastNew": "2026-12-24T13:53:08.545Z",
-   "lastSeen": "2026-12-26T05:19:59.977Z"
+   "at": "2026-12-29T01:03:41.286Z",
+   "n": 2,
+   "lastNew": "2026-12-29T01:03:41.286Z",
+   "lastSeen": "2026-12-29T01:03:41.286Z"
   },
   "fb-abdraoh": {
-   "wn": 0,
+   "wn": 1,
    "at": "2026-12-26T05:20:17.908Z",
    "n": 1,
    "lastNew": "2026-12-20T23:15:48.030Z",
-   "lastSeen": "2026-12-26T05:20:17.908Z"
+   "lastSeen": "2026-12-26T05:20:17.908Z",
+   "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)"
   },
   "fb-samehhabib330": {
    "wn": 0,
@@ -4124,7 +4132,7 @@
    "n": 0
   }
  },
- "wall": "2026-12-28T23:12:55.752Z",
+ "wall": "2026-12-29T01:03:57.681Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -4150,6 +4158,6 @@
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2026-12-28T23:18:04.496Z",
- "lastAdded": 0
+ "lastRun": "2026-12-29T01:03:57.752Z",
+ "lastAdded": 1
 }
