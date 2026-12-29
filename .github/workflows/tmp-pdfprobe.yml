@@ -1,0 +1,30 @@
+name: فحص بصمة مصدر دليل الواعظ (مؤقت)
+on: { workflow_dispatch: {} }
+permissions: { contents: read, id-token: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: تنزيل book.pdf من R2 وفحص بصمته
+        env:
+          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+        run: |
+          set -uo pipefail
+          TOK=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sdsl-library" | jq -r '.value // empty')
+          if [ -z "$TOK" ]; then echo "::error::تعذر الحصول على رمز OIDC"; exit 1; fi
+          RESP=$(curl -s -H "Authorization: Bearer $TOK" -H "User-Agent: Mozilla/5.0 sdsl-bot" "https://dawahlibrary.org/api/r2put?prep=dalilwaiz-v01")
+          echo "::notice::api-resp: $(echo "$RESP" | head -c 300)"
+          URL=$(echo "$RESP" | jq -r '.url // empty')
+          if [ -z "$URL" ]; then echo "::error::لا رابط للملف"; exit 1; fi
+          curl -s -o /tmp/book.pdf "$URL"
+          echo "::notice::bytes=$(wc -c < /tmp/book.pdf)"
+          file /tmp/book.pdf | sed 's/^/::notice::file: /'
+          command -v pdfimages >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null; }
+          echo "::notice::pdfinfo:: $(pdfinfo /tmp/book.pdf 2>&1 | tr '\n' '|' | head -c 600)"
+          echo "::notice::pdffonts-count:: $(pdffonts /tmp/book.pdf 2>/dev/null | tail -n +3 | wc -l)"
+          echo "::notice::pdffonts-head:: $(pdffonts /tmp/book.pdf 2>/dev/null | head -8 | tr '\n' '|' | head -c 500)"
+          IMGN=$(pdfimages -list /tmp/book.pdf 2>/dev/null | tail -n +3 | wc -l)
+          echo "::notice::pdfimages-count:: $IMGN"
+          echo "::notice::pdfimages-head:: $(pdfimages -list /tmp/book.pdf 2>/dev/null | head -12 | tr '\n' '|' | head -c 800)"
+          echo "::notice::pdftotext-firstpage:: $(pdftotext -f 1 -l 1 /tmp/book.pdf - 2>/dev/null | tr '\n' ' ' | head -c 300)"
