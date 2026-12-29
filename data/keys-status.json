@@ -4,93 +4,48 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261228",
-  "ok": 423,
-  "rej": 52,
-  "rej_pct": 11,
+  "day": "20261229",
+  "ok": 142,
+  "rej": 3,
+  "rej_pct": 2,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 288,
+    "ok": 124,
     "rej": 0
    },
    {
     "n": "gemini-3-flash-preview",
-    "ok": 74,
-    "rej": 5
-   },
-   {
-    "n": "gemini-3.5-flash",
-    "ok": 35,
-    "rej": 7
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 13,
-    "rej": 7
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 9,
-    "rej": 7
-   },
-   {
-    "n": "gemini-pro-latest",
-    "ok": 0,
-    "rej": 12
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 1,
-    "rej": 9
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 3,
-    "rej": 5
+    "ok": 18,
+    "rej": 3
    }
   ],
   "jobs": [
    {
-    "n": "رحلة شرح السنة",
-    "ok": 125,
-    "rej": 22
-   },
-   {
-    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
-    "ok": 120,
-    "rej": 0
-   },
-   {
-    "n": "شبهات وردود — استخراج الشبهات من مكتبة الدعوة وجمع الردود من كل المحتوى",
-    "ok": 83,
-    "rej": 19
-   },
-   {
-    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 52,
-    "rej": 0
-   },
-   {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 27,
-    "rej": 4
+    "ok": 84,
+    "rej": 2
    },
    {
-    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
-    "ok": 13,
+    "n": "بطاقات التعريف بالكتب",
+    "ok": 47,
     "rej": 0
    },
    {
-    "n": "رحلة التفسير",
+    "n": "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين",
+    "ok": 8,
+    "rej": 1
+   },
+   {
+    "n": "الموسوعات العلمية المتخصصة",
     "ok": 3,
-    "rej": 7
+    "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-28T16:23Z",
+ "at": "2026-12-29T07:25Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -124,7 +79,7 @@
   },
   {
    "name": "GEMINI_API_KEY_6",
-   "status": "http503",
+   "status": "ok",
    "type": "AQ",
    "project": "p5"
   },
@@ -256,7 +211,7 @@
   },
   {
    "name": "GEMINI_API_KEY_30",
-   "status": "ok",
+   "status": "http503",
    "type": "AQ",
    "project": "p30"
   },
@@ -280,7 +235,7 @@
   },
   {
    "name": "GEMINI_API_KEY_34",
-   "status": "http503",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
@@ -321,7 +276,7 @@
    "project": "p30"
   }
  ],
- "working": 35,
+ "working": 36,
  "untested_budget": 0,
  "projects": 6
 }
