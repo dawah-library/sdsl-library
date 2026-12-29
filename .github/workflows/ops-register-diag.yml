@@ -18,13 +18,13 @@ jobs:
       - name: تشغيل التسجيل والتقاط المخرجات
         env: { PREG_BOOKS: "${{ github.event.inputs.ids }}" }
         run: |
-          set -uo pipefail
           mkdir -p verify
-          echo "IDS=[$PREG_BOOKS]" | tee verify/register-diag.txt
-          python3 -u tools/prep-register.py 2>&1 | tee -a verify/register-diag.txt
-          echo "---- exit: $? ----" | tee -a verify/register-diag.txt
+          { echo "IDS=[$PREG_BOOKS]"; echo "python: $(python3 -V 2>&1)"; echo "pwd: $(pwd)"; ls tools/prep-register.py tools/intake-scan.py; } > verify/register-diag.txt 2>&1
+          python3 -u tools/prep-register.py >> verify/register-diag.txt 2>&1
+          echo "EXIT=$?" >> verify/register-diag.txt
+          cat verify/register-diag.txt
           echo "==== فحص النتيجة ====" | tee -a verify/register-diag.txt
-          python3 - <<'PYEOF' | tee -a verify/register-diag.txt
+          python3 - >> verify/register-diag.txt 2>&1 <<'PYEOF' 
           import json, os
           cat = json.load(open("data/catalog.json", encoding="utf-8"))
           idx = {b["id"]: b for b in cat["books"]}
@@ -37,6 +37,7 @@ jobs:
                   i, "نعم" if e else "لا", (e or {}).get("hidden"), sz))
           PYEOF
       - name: إيداع التقرير
+        if: always()
         run: |
           set -uo pipefail
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
