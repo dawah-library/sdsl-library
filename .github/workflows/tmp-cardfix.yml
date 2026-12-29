@@ -1,0 +1,32 @@
+name: تصحيح وصف بطاقة دليل الواعظ (مؤقت)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: تصحيح حقل source في prep-queue
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('prep-queue/dalilwaiz-v01.json')
+          d = json.loads(p.read_text(encoding='utf-8'))
+          new = "نسخة معاد صفّها (ملف المكتبة الشاملة، PDF بطبقة نصية لا صور مسح)، النص محوَّل آليًا ويحتاج مراجعة"
+          old = d.get('source')
+          if old == new:
+              print('::notice::الوصف مصحح سابقًا'); raise SystemExit(0)
+          d['source'] = new
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+          print('::notice::old-source: %s' % old)
+          print('::notice::new-source: %s' % new)
+          PY
+          git config user.name release-operator
+          git config user.email release-operator@users.noreply.github.com
+          git add prep-queue/dalilwaiz-v01.json
+          if git diff --cached --quiet; then echo "::notice::لا تغيير"; exit 0; fi
+          git commit -m 'دليل الواعظ: تصحيح وصف المصدر إلى «نسخة معاد صفّها» بعد إثبات أن ملفه PDF بطبقة نصية بلا صور مسح'
+          git push && echo "::notice::دُفع التصحيح" || { echo "::warning::تعذر الدفع مباشرة، أحاول بعد rebase"; git pull --rebase --autostash origin main && git push && echo "::notice::دُفع بعد rebase" || echo "::warning::تعذر دفع التصحيح"; }
