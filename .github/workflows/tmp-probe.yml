@@ -1,20 +1,18 @@
-name: "tmp purge host (dawahlibrary.org) + receipt"
-# لمرة واحدة: تطهير بمستوى المضيف للنطاق الأصلي، ثم إيصال في verify/cache-purge.txt بحالة كل ملف قبله وبعده.
+name: "tmp block removed layers (WAF, exact four paths) + receipt"
+# لمرة واحدة: قاعدة WAF تحجب العناوين الأربعة بالضبط فقط — لا /data/tfedit/* كله (فيه 44 ملفًا معتمدًا).
 on: { workflow_dispatch: {} }
 permissions: { contents: write }
-concurrency: { group: purge-host, cancel-in-progress: false }
+concurrency: { group: block-paths, cancel-in-progress: false }
 jobs:
-  purge:
+  block:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: تطهير + إيصال
+      - name: WAF + إيصال
         env:
           T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           A: e54869c38d968d8f54d1a011d6cacca4
-          MODE: purge-host
-          CE_HOSTS: dawahlibrary.org
           CE_URLS: /data/tfedit/p1f08a935.json,/data/tfedit/tfqfss2n022.json,/data/tfedit/tfqfss2n023.json,/data/tfedit/tfqfss2n024.json
         run: |
           python3 - <<'PY'
@@ -22,31 +20,26 @@ jobs:
           DOM = "dawahlibrary.org"
           urls = [x.strip() for x in (os.environ.get("CE_URLS") or "").replace(",", " ").split() if x.strip()]
           def probe(u):
-              r = urllib.request.Request("https://" + DOM + u, headers={"User-Agent": "sdsl-bot"})
-              try:
-                  with urllib.request.urlopen(r, timeout=30) as resp:
-                      return {"code": resp.status, "bytes": len(resp.read()), "age": resp.headers.get("age"),
-                              "cc": resp.headers.get("cf-cache-status"), "etag": resp.headers.get("etag")}
-              except urllib.error.HTTPError as e:
-                  return {"code": e.code}
-              except Exception as e:
-                  return {"error": type(e).__name__}
-          L = ["MODE=%s HOSTS=%s" % (os.environ.get("MODE"), os.environ.get("CE_HOSTS"))]
+              for q in ("", "?cb=1"):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request("https://" + DOM + u + q, headers={"User-Agent": "sdsl-bot"}), timeout=30) as resp:
+                          return {"q": q or "bare", "code": resp.status, "bytes": len(resp.read())}
+                  except urllib.error.HTTPError as e:
+                      return {"q": q or "bare", "code": e.code}
+                  except Exception as e:
+                      return {"q": q or "bare", "error": type(e).__name__}
+          L = ["MODE=block-paths", "URLS=%s" % json.dumps(urls)]
           L.append("--- قبل ---")
           for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
-          r = subprocess.run([sys.executable, "-u", "tools/cf-edge.py", "purge-host"], capture_output=True, text=True)
+          r = subprocess.run([sys.executable, "-u", "tools/cf-edge.py", "block-paths"], capture_output=True, text=True)
           L.append("--- cf-edge.py rc=%s ---" % r.returncode)
           L.append(r.stdout[-2500:]); L.append(r.stderr[-1500:])
-          time.sleep(15)
+          time.sleep(20)
           L.append("--- بعد ---")
           for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
-          L.append("--- بعد + cb=1 ---")
-          for u in urls:
-              try:
-                  req = urllib.request.Request("https://" + DOM + u + "?cb=1", headers={"User-Agent": "sdsl-bot"})
-                  with urllib.request.urlopen(req, timeout=30) as resp: L.append("%s cb=1 %s" % (u, resp.status))
-              except urllib.error.HTTPError as e: L.append("%s cb=1 %s" % (u, e.code))
-              except Exception as e: L.append("%s cb=1 %s" % (u, type(e).__name__))
+          L.append("--- تحقق أن المسار المعتمد لم يُحجب ---")
+          for u in ("/data/tfedit/_list.json",):
+              L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
           os.makedirs("verify", exist_ok=True)
           open("verify/cache-purge.txt", "w", encoding="utf-8").write("\n".join(L))
           print("\n".join(L))
@@ -64,9 +57,8 @@ jobs:
             mkdir -p verify && cp /tmp/receipt.txt verify/cache-purge.txt
             git add -f verify/cache-purge.txt
             if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
-            git commit -qm "إيصال تطهير المضيف (verify/cache-purge.txt)"
+            git commit -qm "إيصال حجب الطبقات المزالة (WAF)"
             if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع الإيصال"; exit 0; fi
-            echo "::warning::فشل دفع ($i)"
             sleep $(( (RANDOM % 3) + 2 ))
           done
           exit 1
