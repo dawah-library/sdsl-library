@@ -133,12 +133,61 @@ jobs:
           PYEOF
       - name: إيداع
         run: |
+          set -uo pipefail
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          git add data/books data/catalog.json prep-queue
-          git diff --cached --quiet && exit 0
-          git commit -qm "مدار الدليل: قيود مخفية ونص محاذٍ لفواصل الصفحات (14 جزءًا، 9024 صفحة) ومصوّرات في books/"
-          for i in $(seq 1 5); do
-            git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
-            git push -q origin HEAD:main 2>/dev/null && { echo pushed; break; }
-            sleep 4
-          done
+          push_loop() {
+            for i in 1 2 3 4 5; do
+              if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع $1 (محاولة $i)"; return 0; fi
+              echo "::warning::دفع $1 فشل ($i): $(tail -1 /tmp/p.err | head -c 160)"
+              git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+              sleep 5
+            done
+            return 1
+          }
+          git add data/books prep-queue
+          if git diff --cached --quiet; then echo "::notice::لا جديد في النصوص"; else
+            git commit -qm "مدار الدليل: نص محاذٍ لفواصل الصفحات (14 جزءًا) وتصحيح text_source"
+            push_loop "النصوص" || { echo "::error::تعذر دفع النصوص"; exit 1; }
+          fi
+          cp data/catalog.json /tmp/runner-catalog.json
+          git fetch -q origin main
+          git checkout -q origin/main -- data/catalog.json
+          python3 - <<'PYEOF'
+          import json, pathlib, time
+          cat = json.load(open('data/catalog.json', encoding='utf-8'))
+          idx = {b['id']: b for b in cat['books']}
+          try:
+              runner = json.load(open('/tmp/runner-catalog.json', encoding='utf-8'))
+          except Exception:
+              runner = {'books': []}
+          rmap = {b['id']: b for b in runner.get('books', [])}
+          src = "نسخة مصورة من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125). النص محوَّل آليًا من نص الطبعة نفسه، والترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
+          n_add = n_upd = 0
+          for i in range(1, 15):
+              bid = "madar-v%02d" % i
+              p = pathlib.Path('data/books/%s.json' % bid)
+              if not p.exists():
+                  print('::warning::لا ملف نص لـ%s' % bid); continue
+              d = json.loads(p.read_text(encoding='utf-8'))
+              txt = p.read_text(encoding='utf-8')
+              b = idx.get(bid)
+              if b is None:
+                  b = rmap.get(bid)
+                  if b is None:
+                      print('::warning::%s غير مسجل في الفهرس ولا في نسخة التشغيل' % bid); continue
+                  cat['books'].append(b); idx[bid] = b; n_add += 1
+              else:
+                  n_upd += 1
+              b['size'] = len(txt.encode())
+              b['lite'] = sum(1 for x in d['pages'] if x.strip())
+              b['source'] = src
+              b['hidden'] = True
+          cat['version'] = int(time.time()*1000)
+          json.dump(cat, open('data/catalog.json','w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
+          print('::notice::الفهرس: أُضيف %d وتم تحديث %d' % (n_add, n_upd))
+          PYEOF
+          git add data/catalog.json
+          if git diff --cached --quiet; then echo "::notice::لا جديد في الفهرس"; else
+            git commit -qm "الفهرس: قيود مدار المخفية (14 جزءًا) ووصف المصدر الصحيح"
+            push_loop "الفهرس" || { echo "::error::تعذر دفع الفهرس"; exit 1; }
+          fi
