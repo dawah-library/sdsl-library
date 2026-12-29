@@ -7,7 +7,7 @@
  "source": "نسخة مصورة، النص قيد التحويل",
  "authorId": "a2",
  "n": 111,
- "ocr_done": 111,
- "ocr_state": "verified",
- "ocr_audit_at": "2026-12-27T22:09:33Z"
+ "ocr_done": 0,
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-29T10:20:50Z"
 }

@@ -4,15 +4,15 @@
  "col": "dawah",
  "scan": 1,
  "n": 192,
- "ocr_done": 192,
+ "ocr_done": 0,
  "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
  "authorGuess": false,
  "set": "fiqhmanhaji",
  "setTitle": "الفقه المنهجي على مذهب الإمام الشافعي",
  "vol": 2,
  "source": "نسخة مصورة (PDF بصور JBIG2 بدقة ٣٠٠)، دار القلم بدمشق، الطبعة الرابعة ١٤١٣هـ/١٩٩٢م — لا طبقة نص فيها، فتحتاج تحويلًا آليًا كاملًا",
- "ocr_state": "verified",
- "ocr_audit_at": "2026-12-27T21:53:38Z",
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-29T10:04:26Z",
  "ocr_failed_at": "2026-12-28T08:52:28Z",
  "ocr_verified_at": "2026-12-28T10:48:43Z"
 }

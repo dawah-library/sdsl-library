@@ -6,9 +6,9 @@
  "scan": 1,
  "n": 82,
  "source": "مرفق المالك الدفعة الثانية 69222626-69222771 (ملف b2_4d52407e)",
- "ocr_done": 82,
+ "ocr_done": 0,
  "authorGuess": true,
  "note": "العنوان الدقيق يُثبَّت عند التجهيز",
- "ocr_state": "verified",
- "ocr_audit_at": "2026-12-27T22:29:24Z"
+ "ocr_state": "missing",
+ "ocr_audit_at": "2026-12-29T10:40:34Z"
 }
