@@ -1,64 +1,102 @@
-name: "tmp fix basatin titles v2"
-# تصحيح عنوان الأجزاء الأربعة عشر إلى «صلاح الأمة في علو الهمة — ج N» وتعليق pa70fa78f.
-# لا يمسّ catalog.json، فالإيداع بسيط: commit ثم push مع rebase-retry، وتشخيص مطبوع.
+name: "tmp typeset ui patch (app.js + sw.js + catalog typesetNote)"
+# لمرة واحدة: تطبيق رقعة «النسخة المعاد صفّها» على app.js، رفع إصدار sw.js،
+# وضبط عقد القيد typeset/typesetNote للأربعة. يتحقق بعد الكتابة ويودع الإيصال.
 on: { workflow_dispatch: {} }
 permissions: { contents: write }
+concurrency: { group: typeset-ui, cancel-in-progress: false }
 jobs:
-  fix:
+  patch:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: تصحيح
+      - name: تطبيق الرقعة والتحقق
         run: |
-          python3 - <<'PYEOF'
-          import json, os, time
-          TITLE = "صلاح الأمة في علو الهمة"
-          n = 0
-          for i in range(1, 15):
-              bid = "basatin-v%02d" % i
-              p = "prep-queue/%s.json" % bid
-              if not os.path.exists(p):
-                  print("::warning::لا سجل لـ%s" % bid); continue
-              d = json.load(open(p, encoding="utf-8"))
-              print("قبل:", bid, "|", d.get("title"), "|", d.get("setTitle"))
-              d["title"] = "%s — ج %d" % (TITLE, i)
-              d["setTitle"] = TITLE
-              d["title_fixed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-              d["title_fix_note"] = "صفحة العنوان في المصورة تقول «%s» — تصحيح عنوان فقط، المصورة سليمة" % TITLE
-              json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-              print("بعد:", bid, "|", d["title"])
-              n += 1
-          os.makedirs("data/publish", exist_ok=True)
-          sp = "data/publish/suspended.json"
-          cur = {"items": []}
-          if os.path.exists(sp):
-              try:
-                  cur = json.load(open(sp, encoding="utf-8"))
-              except Exception:
-                  cur = {"items": []}
-          items = [x for x in cur.get("items", []) if x.get("id") != "pa70fa78f"]
-          items.append({"id": "pa70fa78f", "title": "صلاح الأمة في علو الهمة",
-                        "reason": "فحص ازدواج مع أجزاء مجموعة صلاح الأمة (basatin-v01..v14) قبل أي نشر",
-                        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-          cur["items"] = items
-          cur["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-          json.dump(cur, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-          print("::notice::صُحّح %d سجلًا، وكُتب %s" % (n, sp))
-          PYEOF
-          echo "--- git status ---"; git status --short | head -20
-      - name: إيداع
+          set -uo pipefail
+          rm -rf tools/tools
+          echo "== حالة الرقعة قبل =="
+          python3 tools/typeset-ui-patch.py --check || true
+          echo "== التطبيق =="
+          python3 tools/typeset-ui-patch.py
+          echo "== node --check =="
+          node --check app.js && echo "app.js OK" || { echo "::error::app.js لا يجتاز node --check"; exit 1; }
+          echo "== إصدار sw.js =="
+          python3 - <<'PY'
+          import re
+          s = open("sw.js", encoding="utf-8").read()
+          m = re.search(r'const V\s*=\s*"sdsl-v(\d+)"', s) or re.search(r'"sdsl-v(\d+)"', s)
+          if not m:
+              raise SystemExit("::error::لم أجد إصدار sw.js")
+          old = m.group(0)
+          new = old.replace("v%s" % m.group(1), "v%d" % (int(m.group(1)) + 1))
+          s2 = s.replace(old, new, 1)
+          open("sw.js", "w", encoding="utf-8").write(s2)
+          print("sw.js:", old, "->", new)
+          PY
+          echo "== عقد القيد =="
+          python3 - <<'PY'
+          import json, time
+          NOTE = ("المحاذاة أُثبتت على النسخة المعاد صفّها لا على مسح الطبعة المطبوعة؛ "
+                  "وترقيم الصفحات ترقيم هذه النسخة.")
+          IDS = ["p6d0fbf2f", "rahiq-v01", "rahiq-v02", "rahiq-v04"]
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          idx = {b["id"]: b for b in cat["books"]}
+          for i in IDS:
+              b = idx.get(i)
+              if not b:
+                  raise SystemExit("::error::%s ليس في الفهرس" % i)
+              b["typeset"] = True
+              b["typesetNote"] = NOTE
+              b.pop("note", None)
+              print(i, "typeset=%s typesetNote=%s" % (b.get("typeset"), b.get("typesetNote")[:40]))
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          PY
+          echo "== فحص الملفات الناتجة =="
+          grep -c "typeset" app.js
+          grep -o 'النسخة المعاد صفّها' app.js | head -2
+          grep -o 'sdsl-v[0-9]*' sw.js | head -2
+      - name: إيداع + تحقق من المرفوع
         run: |
           set -uo pipefail
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          git add -A prep-queue data/publish
-          git status --short | head -20
-          if git diff --cached --quiet; then echo "::error::لا تغيير مرحّأ"; exit 1; fi
-          git commit -qm "تصحيح عنوان أجزاء صلاح الأمة (14) وتعليق pa70fa78f لفحص الازدواج"
-          for i in 1 2 3 4 5 6 7 8; do
-            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع (محاولة $i)"; exit 0; fi
-            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
-            git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
-            sleep $(( (RANDOM % 4) + 2 ))
+          rm -rf /tmp/keep && mkdir -p /tmp/keep
+          cp app.js sw.js data/catalog.json /tmp/keep/
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            rm -rf tools/tools
+            cp /tmp/keep/app.js /tmp/keep/sw.js ./ && cp /tmp/keep/catalog.json data/catalog.json
+            git add app.js sw.js data/catalog.json
+            git rm -r -q --cached tools/tools >/dev/null 2>&1 || true
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "واجهة: تسمية «النسخة المعاد صفّها» (app.js) + sw v882 + عقد القيد typeset/typesetNote"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then
+              sleep 3; git fetch -q origin main
+              echo "== تحقق من origin/main =="
+              python3 - <<'PY'
+          import json, subprocess, sys
+          app = subprocess.check_output(["git", "show", "origin/main:app.js"]).decode()
+          sw = subprocess.check_output(["git", "show", "origin/main:sw.js"]).decode()
+          cat = json.loads(subprocess.check_output(["git", "show", "origin/main:data/catalog.json"]).decode())
+          idx = {b["id"]: b for b in cat["books"]}
+          bad = []
+          if "typeset" not in app: bad.append("app.js:typeset")
+          if "النسخة المعاد صفّها" not in app: bad.append("app.js:label")
+          import re
+          v = re.search(r'sdsl-v(\d+)', sw)
+          print("sw:", v.group(0) if v else "?")
+          if not v or int(v.group(1)) < 882: bad.append("sw:version")
+          for i in ["p6d0fbf2f", "rahiq-v01", "rahiq-v02", "rahiq-v04"]:
+              b = idx.get(i) or {}
+              print(i, "typeset=%s typesetNote=%s note=%s" % (b.get("typeset"), bool(b.get("typesetNote")), b.get("note")))
+              if not b.get("typeset") or not b.get("typesetNote") or b.get("note"): bad.append(i)
+          if bad:
+              print("::error::تحقق فشل: " + ",".join(bad)); sys.exit(1)
+          print("كل الفحوص تمر")
+          PY
+              exit 0
+            fi
+            echo "::warning::فشل دفع ($i): $(tail -1 /tmp/p.err | head -c 120)"
+            sleep $(( (RANDOM % 3) + 2 ))
           done
-          echo "::error::تعذر الدفع"; exit 1
+          exit 1
