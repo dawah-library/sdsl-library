@@ -1,0 +1,64 @@
+name: "tmp fix basatin titles v2"
+# تصحيح عنوان الأجزاء الأربعة عشر إلى «صلاح الأمة في علو الهمة — ج N» وتعليق pa70fa78f.
+# لا يمسّ catalog.json، فالإيداع بسيط: commit ثم push مع rebase-retry، وتشخيص مطبوع.
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: تصحيح
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time
+          TITLE = "صلاح الأمة في علو الهمة"
+          n = 0
+          for i in range(1, 15):
+              bid = "basatin-v%02d" % i
+              p = "prep-queue/%s.json" % bid
+              if not os.path.exists(p):
+                  print("::warning::لا سجل لـ%s" % bid); continue
+              d = json.load(open(p, encoding="utf-8"))
+              print("قبل:", bid, "|", d.get("title"), "|", d.get("setTitle"))
+              d["title"] = "%s — ج %d" % (TITLE, i)
+              d["setTitle"] = TITLE
+              d["title_fixed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+              d["title_fix_note"] = "صفحة العنوان في المصورة تقول «%s» — تصحيح عنوان فقط، المصورة سليمة" % TITLE
+              json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("بعد:", bid, "|", d["title"])
+              n += 1
+          os.makedirs("data/publish", exist_ok=True)
+          sp = "data/publish/suspended.json"
+          cur = {"items": []}
+          if os.path.exists(sp):
+              try:
+                  cur = json.load(open(sp, encoding="utf-8"))
+              except Exception:
+                  cur = {"items": []}
+          items = [x for x in cur.get("items", []) if x.get("id") != "pa70fa78f"]
+          items.append({"id": "pa70fa78f", "title": "صلاح الأمة في علو الهمة",
+                        "reason": "فحص ازدواج مع أجزاء مجموعة صلاح الأمة (basatin-v01..v14) قبل أي نشر",
+                        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+          cur["items"] = items
+          cur["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+          json.dump(cur, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("::notice::صُحّح %d سجلًا، وكُتب %s" % (n, sp))
+          PYEOF
+          echo "--- git status ---"; git status --short | head -20
+      - name: إيداع
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add -A prep-queue data/publish
+          git status --short | head -20
+          if git diff --cached --quiet; then echo "::error::لا تغيير مرحّأ"; exit 1; fi
+          git commit -qm "تصحيح عنوان أجزاء صلاح الأمة (14) وتعليق pa70fa78f لفحص الازدواج"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر الدفع"; exit 1
