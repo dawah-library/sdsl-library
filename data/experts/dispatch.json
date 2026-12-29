@@ -680,6 +680,20 @@
   "maalimsunan-v03",
   "maalimsunan-v04",
   "maarifqutayba",
+  "madar-v01",
+  "madar-v02",
+  "madar-v03",
+  "madar-v04",
+  "madar-v05",
+  "madar-v06",
+  "madar-v07",
+  "madar-v08",
+  "madar-v09",
+  "madar-v10",
+  "madar-v11",
+  "madar-v12",
+  "madar-v13",
+  "madar-v14",
   "madarij-v00",
   "madarij-v01",
   "madarij-v02",
@@ -2374,6 +2388,28 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "madar-v01",
+   "t": "مدار الدليل على منار السبيل — ج 1",
+   "col": "dawah",
+   "added": "2026-12-29",
+   "at": "2026-12-29",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss3n024",
    "t": "شرح فقه السنة — الدرس 111",
