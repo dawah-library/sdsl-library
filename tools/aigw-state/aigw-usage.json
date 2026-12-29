@@ -1119,75 +1119,143 @@
   "2026-12-28": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 182,
-    "429": 4,
+    "429": 6,
     "err": 0,
-    "skip": 509
+    "skip": 600
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 55,
-    "429": 38,
-    "err": 16,
-    "skip": 555
+    "ok": 62,
+    "429": 44,
+    "err": 24,
+    "skip": 629
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 20,
-    "429": 10,
-    "err": 10,
-    "skip": 451
+    "ok": 26,
+    "429": 14,
+    "err": 25,
+    "skip": 514
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 0,
-    "429": 4,
+    "429": 6,
     "err": 0,
-    "skip": 484
+    "skip": 567
    },
    "co|command-a-plus-05-2026": {
     "ok": 0,
-    "429": 62,
+    "429": 72,
     "err": 0,
-    "skip": 426
+    "skip": 501
    },
    "co|command-a-03-2025": {
     "ok": 0,
-    "429": 62,
+    "429": 72,
     "err": 0,
-    "skip": 426
+    "skip": 501
    },
    "fanar|Fanar": {
-    "ok": 266,
+    "ok": 315,
     "429": 0,
-    "err": 5,
+    "err": 6,
     "skip": 0
    },
    "nv|nvidia/nemotron-3-ultra-550b-a55b": {
     "ok": 0,
     "429": 0,
-    "err": 4,
-    "skip": 218
+    "err": 6,
+    "skip": 251
    },
    "or|nvidia/nemotron-3-ultra-550b-a55b:free": {
     "ok": 0,
     "429": 0,
-    "err": 4,
-    "skip": 218
+    "err": 6,
+    "skip": 251
    },
    "or|google/gemma-4-31b-it:free": {
     "ok": 2,
-    "429": 56,
+    "429": 63,
     "err": 0,
-    "skip": 164
+    "skip": 192
    },
    "or|z-ai/glm-5.3:free": {
     "ok": 0,
-    "429": 56,
+    "429": 63,
     "err": 0,
-    "skip": 164
+    "skip": 192
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 118,
     "429": 0,
     "err": 0,
     "skip": 0
+   }
+  },
+  "2026-12-29": {
+   "fanar|Fanar": {
+    "ok": 49,
+    "429": 0,
+    "err": 0,
+    "skip": 0
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 95
+   },
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 95
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 95
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 95
+   },
+   "co|command-a-plus-05-2026": {
+    "ok": 0,
+    "429": 10,
+    "err": 0,
+    "skip": 86
+   },
+   "co|command-a-03-2025": {
+    "ok": 0,
+    "429": 10,
+    "err": 0,
+    "skip": 86
+   },
+   "nv|nvidia/nemotron-3-ultra-550b-a55b": {
+    "ok": 0,
+    "429": 0,
+    "err": 1,
+    "skip": 47
+   },
+   "or|nvidia/nemotron-3-ultra-550b-a55b:free": {
+    "ok": 0,
+    "429": 0,
+    "err": 1,
+    "skip": 47
+   },
+   "or|google/gemma-4-31b-it:free": {
+    "ok": 0,
+    "429": 10,
+    "err": 0,
+    "skip": 38
+   },
+   "or|z-ai/glm-5.3:free": {
+    "ok": 0,
+    "429": 10,
+    "err": 0,
+    "skip": 38
    }
   }
  }
