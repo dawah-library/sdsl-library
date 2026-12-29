@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29 07:24",
+ "at": "2026-12-29 09:07",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -7354,6 +7354,54 @@
    "weak": [],
    "nweak": 0,
    "fixed": []
+  },
+  "tio12304-v01": {
+   "t": "تفسير المنار — ج ١",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v02": {
+   "t": "تفسير المنار — ج ٢",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v03": {
+   "t": "تفسير المنار — ج ٣",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v04": {
+   "t": "تفسير المنار — ج ٤",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v05": {
+   "t": "تفسير المنار — ج ٥",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v06": {
+   "t": "تفسير المنار — ج ٦",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v07": {
+   "t": "تفسير المنار — ج ٧",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v08": {
+   "t": "تفسير المنار — ج ٨",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v09": {
+   "t": "تفسير المنار — ج ٩",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v10": {
+   "t": "تفسير المنار — ج ١٠",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v11": {
+   "t": "تفسير المنار — ج ١١",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+  },
+  "tio12304-v12": {
+   "t": "تفسير المنار — ج ١٢",
+   "err": "cannot access local variable 'fixed' where it is not associated with a value"
   }
  }
 }

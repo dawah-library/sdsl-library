@@ -15,5 +15,5 @@
 - tio12304-v10 ← https://files.turath.io/pdf/%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B3%D9%8A%D8%B1/%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%20-%20%D8%B1%D8%B6%D8%A7%20-%20%D8%B7%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%20%201-12/tmnar10.pdf (13 م.ب)
 - tio12304-v11 ← https://files.turath.io/pdf/%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B3%D9%8A%D8%B1/%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%20-%20%D8%B1%D8%B6%D8%A7%20-%20%D8%B7%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%20%201-12/tmnar11.pdf (10 م.ب)
 - tio12304-v12 ← https://files.turath.io/pdf/%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B3%D9%8A%D8%B1/%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%20-%20%D8%B1%D8%B6%D8%A7%20-%20%D8%B7%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1%20%201-12/tmnar12.pdf (7 م.ب)
-## tio6947
-- لم يُربط: عدد الملفات (22) لا يوافق المجلدات (35): almanar00.pdf|الغلاف، almanar01.pdf، almanar02.pdf، almanar03.pdf، almanar04.pdf، almanar05.pdf، almanar06.pdf، almanar07.pdf
+## tio8613
+- لم يُربط: عدد الملفات (2) لا يوافق المجلدات (2): 70462.pdf|0، 70462p.pdf|المقدمة
