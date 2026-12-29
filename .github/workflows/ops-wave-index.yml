@@ -1,0 +1,95 @@
+name: "أداة دائمة: ضبط حقول المصورات ورفع الإخفاء في إيداع واحد"
+# أداة دائمة (قاعدة المالك ٢٩ ديسمبر): كل تشغيل ترقية يبدأ من فهرس قديم فيطمس قيد ما قبله،
+# فنُجمّع ضبط img/imgN ورفع الإخفاء في إيداع واحد، ثم نعيد القراءة من origin/main بعد ٦٠ ثانية
+# ونفشل إن لم تثبت الحقول. لا تنشر ولا تلمس الموقع.
+# الاستعمال: books="id=عددالصفحات,id=عددالصفحات"  unhide="id,id"
+on:
+  workflow_dispatch:
+    inputs:
+      books:
+        description: "معرّف=عدد الصفحات، مفصولة بفواصل (يُضبط img=r2 وimgN وpdf=r2)"
+        required: true
+      unhide:
+        description: "معرّفات يُرفع إخفاؤها بشرط img=r2 وimgN (اختياري)"
+        required: false
+        default: ""
+permissions: { contents: write }
+concurrency: { group: ops-wave-index, cancel-in-progress: false }
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: كتابة الأداة المساعدة
+        run: |
+          cat > /tmp/wave.py <<'PY'
+          import json, os, sys, time
+          MODE = sys.argv[1]
+          books = {}
+          for part in os.environ.get("BOOKS", "").replace(",", " ").split():
+              i, _, n = part.partition("=")
+              if i.strip():
+                  books[i.strip()] = int(n) if n.strip().isdigit() else 0
+          unhide = [x for x in os.environ.get("UNHIDE", "").replace(",", " ").split() if x]
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          idx = {b["id"]: b for b in cat["books"]}
+          if MODE == "verify":
+              bad = []
+              for i, n in books.items():
+                  b = idx.get(i) or {}
+                  if b.get("img") != "r2" or int(b.get("imgN") or 0) != n:
+                      bad.append("%s img=%s imgN=%s والمطلوب %s" % (i, b.get("img"), b.get("imgN"), n))
+              for i in unhide:
+                  b = idx.get(i) or {}
+                  if b.get("hidden") is not False:
+                      bad.append("%s ما زال مخفيًا" % i)
+              if bad:
+                  print("::error::لم تثبت الحقول: " + " | ".join(bad)); sys.exit(1)
+              print("::notice::التحقق نجح: %d مضبوطًا و%d مرفوع الإخفاء" % (len(books), len(unhide)))
+              sys.exit(0)
+          for i, n in books.items():
+              b = idx.get(i)
+              if b is None:
+                  print("::error::%s ليس في الفهرس" % i); sys.exit(2)
+              print("%s: قبل img=%s imgN=%s hidden=%s" % (i, b.get("img"), b.get("imgN"), b.get("hidden")))
+              b["img"] = "r2"; b["pdf"] = "r2"
+              if n: b["imgN"] = n
+          for i in unhide:
+              b = idx.get(i)
+              if b is None:
+                  print("::error::%s ليس في الفهرس" % i); sys.exit(3)
+              if b.get("img") == "r2" and int(b.get("imgN") or 0) > 0:
+                  b["hidden"] = False
+                  print("::notice::أُظهر %s — %s صفحة" % (i, b.get("imgN")))
+              else:
+                  print("::error::%s ليس مرقّى (img=%s imgN=%s) — لم يُظهر" % (i, b.get("img"), b.get("imgN"))); sys.exit(4)
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          PY
+      - name: إيداع واحد + تحقق بعد ٦٠ ثانية
+        env:
+          BOOKS: ${{ github.event.inputs.books }}
+          UNHIDE: ${{ github.event.inputs.unhide }}
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"
+          git config user.email "sdsl-bot@users.noreply.github.com"
+          for round in 1 2 3 4 5 6; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 /tmp/wave.py apply || exit 1
+            git add data/catalog.json
+            if git diff --cached --quiet; then echo "::notice::لا تغيير مطلوب — الفهرس مطابق"; break; fi
+            git commit -qm "أداة دائمة: img/imgN ورفع الإخفاء في إيداع واحد"
+            if git push -q origin HEAD:main; then echo "::notice::دُفع في الدورة $round"; break; fi
+            echo "::warning::تعارض في الدورة $round — إعادة"; sleep 5
+          done
+          echo "== تحقق من origin/main =="
+          for round in 1 2 3 4 5; do
+            sleep 60
+            git fetch -q origin main && git reset -q --hard origin/main
+            if python3 /tmp/wave.py verify; then exit 0; fi
+            echo "::warning::لم تثبت بعد — إعادة التطبيق"
+            python3 /tmp/wave.py apply && git add data/catalog.json && git commit -qm "أداة دائمة: إعادة تطبيق بعد طمس" && git push -q origin HEAD:main
+          done
+          echo "::error::الحقول لم تثبت في origin/main بعد ٥ محاولات"; exit 1
