@@ -1,0 +1,136 @@
+name: "tmp batch1 verify (alignment samples for 20 books)"
+# يقيس محاذاة النص لصفحات المصورة في دفعة ١، ويحفظ صورة ثلاث صفحات (أول/وسط/آخر) لكل كتاب
+# في verify/batch1/ ليقابلها المطور بالعين. لا ينشر ولا يغيّر أي كتاب.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل (فارغ = دفعة ١)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils imagemagick >/dev/null
+      - name: فحص
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 - <<'PYEOF'
+          import concurrent.futures as cf, json, os, re, subprocess, time, urllib.request, collections
+          SITE = "https://dawahlibrary.org"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          DEFAULT = "peff86ae3,pa70fa78f,p6d0fbf2f,p66d1d9f3,basatin-v05,pb65704e2,p00e8a0dd,basatin-v02,basatin-v03,rahiq-v01,basatin-v08,basatin-v04,basatin-v13,basatin-v01,rahiq-v02,basatin-v10,p10ae40d9,rahiq-v04,basatin-v12,basatin-v09"
+          ids = [x.strip() for x in (os.environ.get("IDS") or DEFAULT).split(",") if x.strip()]
+          OUT = "verify/batch1"
+          os.makedirs(OUT, exist_ok=True)
+          tok = [0, ""]
+          def oidc():
+              if time.time() - tok[0] > 240:
+                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0] = time.time()
+              return tok[1]
+          def get(u, timeout=120):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={"authorization": "Bearer " + oidc(), **UA}), timeout=timeout)
+          def fetch(u):
+              for t in range(3):
+                  try:
+                      return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90).read().decode("utf-8", "replace")
+                  except Exception:
+                      time.sleep(1 + t)
+              return None
+          def pages_text(bid, n):
+              urls = {}
+              for a in range(1, n + 1, 500):
+                  b = min(n, a + 499)
+                  try:
+                      j = json.loads(get("%s/api/r2put?prepts=%s:%d-%d" % (SITE, bid, a, b)).read())
+                  except Exception as e:
+                      print("::warning::batch %s %d-%d: %s" % (bid, a, b, str(e)[:60])); continue
+                  for k, u in (j.get("urls") or {}).items():
+                      urls[int(k)] = u
+              out = {}
+              with cf.ThreadPoolExecutor(max_workers=16) as ex:
+                  fut = {ex.submit(fetch, u): i for i, u in urls.items()}
+                  for f in cf.as_completed(fut):
+                      out[fut[f]] = f.result()
+              return out
+          NUM = re.compile(r"(?<!\d)([0-9\u0660-\u0669]{1,4})(?!\d)")
+          def num_of(s):
+              try:
+                  return int(s.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")))
+              except Exception:
+                  return None
+          def shot(bid, pdf_path, p):
+              pref = "/tmp/shot-%s-%04d" % (bid, p)
+              subprocess.run(["pdftoppm", "-r", "100", "-png", "-f", str(p), "-l", str(p), pdf_path, pref], check=True)
+              files = [x for x in os.listdir("/tmp") if x.startswith(os.path.basename(pref)) and x.endswith(".png")]
+              if not files:
+                  raise RuntimeError("no render")
+              src = "/tmp/" + sorted(files)[0]
+              subprocess.run(["convert", src, "-resize", "900x900", "-quality", "82", "%s/%s-p%04d.jpg" % (OUT, bid, p)], check=True)
+              os.remove(src)
+          rows = []
+          for bid in ids:
+              cp = "prep-queue/%s.json" % bid
+              if not os.path.exists(cp):
+                  print("::warning::لا سجل prep-queue لـ%s" % bid); continue
+              q = json.load(open(cp, encoding="utf-8")); n = int(q["n"])
+              txt = pages_text(bid, n)
+              empty = sum(1 for v in txt.values() if not (v or "").strip())
+              diffs = []
+              numbered = 0
+              for i in range(1, n + 1):
+                  t = txt.get(i) or ""
+                  head = NUM.findall(t[:70]); tail = NUM.findall(t[-70:])
+                  cands = [num_of(x) for x in (head[:1] + tail[-1:])]
+                  cands = [c for c in cands if c is not None]
+                  if cands:
+                      numbered += 1
+                      diffs.append(min(cands, key=lambda c: abs(c - i)) - i)
+              exact = sum(1 for d in diffs if d == 0)
+              mode, mshare = (0, 0.0)
+              if diffs:
+                  mode, cnt = collections.Counter(diffs).most_common(1)[0]
+                  mshare = round(cnt / len(diffs), 3)
+              rate = round(exact / numbered, 3) if numbered else 0.0
+              img = "ok"
+              try:
+                  pdf = json.loads(get("%s/api/r2put?prep=%s" % (SITE, bid)).read())["url"]
+                  tmp_pdf = "/tmp/pdf-%s.pdf" % bid
+                  open(tmp_pdf, "wb").write(urllib.request.urlopen(urllib.request.Request(pdf, headers=UA), timeout=900).read())
+                  for p in sorted({1, max(1, n // 2), n}):
+                      shot(bid, tmp_pdf, p)
+                  os.remove(tmp_pdf)
+              except Exception as e:
+                  img = "ERR " + str(e)[:50]
+              rows.append(dict(id=bid, n=n, empty=empty, numbered=numbered, exact=exact, rate=rate,
+                               mode_offset=mode, mode_share=mshare, img=img, title=q.get("title")))
+              print("%-13s n=%-5d empty=%-4d numbered=%-5d exact=%-5d rate=%.2f mode=%+d(%0.2f) img=%s" % (bid, n, empty, numbered, exact, rate, mode, mshare, img), flush=True)
+          json.dump(rows, open(OUT + "/summary.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("::notice::صفوف %d | معدل منخفض: %s" % (len(rows), [r["id"] for r in rows if r["numbered"] >= 20 and r["rate"] < 0.6]))
+          PYEOF
+      - name: إيداع العيّنات
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          rm -rf /tmp/vkeep && cp -a verify /tmp/vkeep
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            rm -rf verify && cp -a /tmp/vkeep verify
+            git add -f verify/batch1
+            if git diff --cached --quiet; then echo "::notice::لا عيّنات جديدة"; exit 0; fi
+            git commit -qm "فحص محاذاة دفعة ١: عيّنات صور ومعدلات"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفعت العيّنات (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر دفع العيّنات"; exit 1
