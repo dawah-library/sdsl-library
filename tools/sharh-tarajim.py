@@ -141,8 +141,18 @@ def valid(x, ex, hs):
     if x["k"] == "hajar" and not x["r"].startswith("fathbari-"): return "ليست من فتح الباري لابن حجر"
     if len(q.split()) < 5 or q not in norm(ex[x["r"]]): return "النقل غير موجود بحروفه"
     if x["k"] == "rel" and x["n"] not in hs: return "حديث ليس من الباب"
+    if re.match(r"(?:وجه|مناسبة|حكمة|لطيفة|نكتة|سبب|بيان)\s", t) and not re.search(r"\bأن\b|لأن|؛|:|\bهو\b|\bهي\b", t): return "عنوان بلا بيان"
     if re.search(r"\[\[|النصوص المرسلة|المواضع المرسلة|الشارح", t): return "صياغة غير صالحة"
     return ""
+
+
+def at(r, q):
+    """رقم الصفحة التي فيها النقل نفسه؛ فالموضع المرسل قد يمتد إلى الصفحات التالية."""
+    b, _, n = r.rpartition(":"); q = norm(str(q)); w = " ".join(q.split()[:6])
+    for z in (q, w):
+        for d in range(4):
+            if z and z in norm(SA.book_page(b, int(n) + d) or ""): return "%s:%d" % (b, int(n) + d)
+    return r
 
 
 def index(items):
@@ -206,7 +216,7 @@ def main():
             for x in L:
                 n += 1
                 if n in bad: print("  رُدت:", u["id"], x["t"][:80], "—", bad[n][:90]); continue
-                keep.append({"k": x["k"], "n": x["n"] if x["k"] == "rel" else "", "t": clean(x["t"]) + ".", "r": x["r"], "q": str(x["q"]).strip(" «»\"")})
+                keep.append({"k": x["k"], "n": x["n"] if x["k"] == "rel" else "", "t": clean(x["t"]) + ".", "r": at(x["r"], x["q"]), "q": str(x["q"]).strip(" «»\"")})
             fp = os.path.join(OUT, "bukhari-%d.json" % (int(u["h"][0]) // 100)); o = jl(fp, {})
             if len(keep) < len((o.get(u["id"]) or {}).get("f") or []) / 2: keep = o[u["id"]]["f"]  # جولة ضعيفة لا تمحو ما قبلها
             o[u["id"]] = {"t": u["t"], "k": u["k"], "h": u["h"], "f": keep, "s": sorted(ex), "bk": bk, "at": time.strftime("%Y-%m-%d"), "rev": REV}; js(fp, o); tot += 1
