@@ -1,0 +1,30 @@
+name: نظافة الأدوات المؤقتة (٢)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: حذف
+        run: |
+          set -uo pipefail
+          n=0
+          for f in tmp-madar-img.yml tmp-madar-verify.yml tmp-madar-v2.yml tmp-rule.yml tmp-tfpurge2.yml tmp-tfpurge3.yml tmp-pdfprobe.yml tmp-cardfix.yml tmp-cleanup.yml tmp-fixverify.yml tmp-cleanup2.yml; do
+            p=".github/workflows/$f"
+            if [ -f "$p" ]; then git rm -q "$p" && echo "::notice::حُذف $f" && n=$((n+1)); fi
+          done
+          echo "::notice::حُذف $n ملفًا"
+          git config user.name release-operator
+          git config user.email release-operator@users.noreply.github.com
+          if git diff --cached --quiet; then echo "::notice::لا شيء يُحذف"; exit 0; fi
+          git commit -m 'نظافة: حذف أدوات مؤقتة (مدار، القاعدة، tfedit، الفحص)'
+          for t in 1 2 3; do
+            if git push; then echo "::notice::دُفع (محاولة $t)"; exit 0; fi
+            echo "::warning::تعارض دفع، محاولة $t"
+            git pull --rebase --autostash origin main || true
+            sleep 5
+          done
+          echo "::warning::تعذر الدفع بعد ٣ محاولات"
