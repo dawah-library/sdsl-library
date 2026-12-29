@@ -1,0 +1,124 @@
+name: "tmp mubeen batch1 packs (text+pdf from prep)"
+# يجهّز حزم التسليم لثمانية كتب مُبين: book.json + v01.txt بعلامات [[صفحة N]] + source.pdf
+# يقرأ من prep (نص الصفحات + PDF المصورة) عبر /api/r2put برمز OIDC. لا ينشر ولا يغيّر أي كتاب.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل (فارغ = الثمانية)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: تجهيز الحزم
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 - <<'PYEOF'
+          import concurrent.futures as cf, hashlib, json, os, subprocess, time, urllib.request
+          SITE = "https://dawahlibrary.org"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          DEFAULT = "p38b942e1,p2d4eec4d,p6bbcecce,pdb76302b,p099a7d2a,pfe61f4d5,p274e76a3,p99195dc4"
+          ids = [x.strip() for x in (os.environ.get("IDS") or DEFAULT).split(",") if x.strip()]
+          OUT = "deliver/mubeen-batch1"
+          os.makedirs(OUT, exist_ok=True)
+          tok = [0, ""]
+          def oidc():
+              if time.time() - tok[0] > 240:
+                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0] = time.time()
+              return tok[1]
+          def get(u, timeout=120):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={"authorization": "Bearer " + oidc(), **UA}), timeout=timeout)
+          def fetch(u):
+              for t in range(3):
+                  try:
+                      return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90).read().decode("utf-8", "replace")
+                  except Exception:
+                      time.sleep(1 + t)
+              return None
+          def pages_text(bid, n):
+              urls = {}
+              for a in range(1, n + 1, 500):
+                  b = min(n, a + 499)
+                  try:
+                      j = json.loads(get("%s/api/r2put?prepts=%s:%d-%d" % (SITE, bid, a, b)).read())
+                  except Exception as e:
+                      print("::warning::batch %s %d-%d: %s" % (bid, a, b, str(e)[:60])); continue
+                  for k, u in (j.get("urls") or {}).items():
+                      urls[int(k)] = u
+              out = {}
+              with cf.ThreadPoolExecutor(max_workers=16) as ex:
+                  fut = {ex.submit(fetch, u): i for i, u in urls.items()}
+                  for f in cf.as_completed(fut):
+                      out[fut[f]] = f.result()
+              return out
+          rows = []
+          for bid in ids:
+              cp = "prep-queue/%s.json" % bid
+              if not os.path.exists(cp):
+                  print("::warning::لا سجل prep-queue لـ%s" % bid); continue
+              q = json.load(open(cp, encoding="utf-8")); n = int(q["n"])
+              txt = pages_text(bid, n)
+              missing = [i for i in range(1, n + 1) if txt.get(i) is None]
+              d = os.path.join(OUT, bid); os.makedirs(d, exist_ok=True)
+              parts = []
+              written = 0
+              for i in range(1, n + 1):
+                  t = txt.get(i)
+                  if t is None:
+                      parts.append("[[صفحة %d]]\n" % i); continue
+                  if t.strip():
+                      written += 1
+                  parts.append("[[صفحة %d]]\n%s\n" % (i, t.rstrip()))
+              open(os.path.join(d, "v01.txt"), "w", encoding="utf-8").write("\n".join(parts))
+              pdf_pages = None; sha = None; psize = None
+              try:
+                  pdf = json.loads(get("%s/api/r2put?prep=%s" % (SITE, bid)).read())["url"]
+                  blob = urllib.request.urlopen(urllib.request.Request(pdf, headers=UA), timeout=900).read()
+                  open(os.path.join(d, "source.pdf"), "wb").write(blob)
+                  psize = len(blob); sha = hashlib.sha256(blob).hexdigest()
+                  info = subprocess.run(["pdfinfo", os.path.join(d, "source.pdf")], capture_output=True, text=True).stdout
+                  for line in info.splitlines():
+                      if line.startswith("Pages:"):
+                          pdf_pages = int(line.split()[1])
+              except Exception as e:
+                  print("::warning::pdf %s: %s" % (bid, str(e)[:60]))
+              meta = dict(id=bid, title=q.get("title"), author=q.get("author"), set=q.get("set"),
+                          vol=int(q.get("vol") or 1), n=n, pages_written=written, missing_pages=missing[:20],
+                          source=q.get("source"), text_source=q.get("text_source"),
+                          pdf_pages=pdf_pages, pdf_bytes=psize, pdf_sha256=sha,
+                          built_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+              json.dump(meta, open(os.path.join(d, "book.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              rows.append(meta)
+              print("%-11s n=%-4d written=%-4d missing=%-3d pdf_pages=%-4s pdf_MB=%.1f | %s" % (
+                  bid, n, written, len(missing), pdf_pages, (psize or 0) / 1048576.0, q.get("title")), flush=True)
+          json.dump(rows, open(OUT + "/index.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("::notice::حزم %d كتابًا، مجموع الصفحات %d" % (len(rows), sum(r["n"] for r in rows)))
+          PYEOF
+      - name: إيداع الحزم
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          rm -rf /tmp/keep && mkdir -p /tmp/keep && cp -a deliver /tmp/keep/
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            rm -rf deliver && cp -a /tmp/keep/deliver deliver
+            git add -f deliver/mubeen-batch1
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "حزم مُبين دفعة ١: نص+PDF لثمانية كتب"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفعت الحزم (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر دفع الحزم"; exit 1
