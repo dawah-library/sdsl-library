@@ -1,0 +1,55 @@
+name: "ops register diagnostic (batch1 four)"
+# أداة دائمة: تشغّل tools/prep-register.py بالمعرّفات المطلوبة وتلتقط مخرجاته الكاملة في verify/register-diag.txt
+# ثم تتحقق: هل دخلت المعرّفات catalog.json وهل data/books/<id>.json غير فارغ. لا تنشر ولا ترفع إخفاء.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل"
+        required: false
+        default: "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
+permissions: { contents: write, id-token: write }
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: تشغيل التسجيل والتقاط المخرجات
+        env: { PREG_BOOKS: "${{ github.event.inputs.ids }}" }
+        run: |
+          set -uo pipefail
+          mkdir -p verify
+          echo "IDS=[$PREG_BOOKS]" | tee verify/register-diag.txt
+          python3 -u tools/prep-register.py 2>&1 | tee -a verify/register-diag.txt
+          echo "---- exit: $? ----" | tee -a verify/register-diag.txt
+          echo "==== فحص النتيجة ====" | tee -a verify/register-diag.txt
+          python3 - <<'PYEOF' | tee -a verify/register-diag.txt
+          import json, os
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          idx = {b["id"]: b for b in cat["books"]}
+          print("كتب الفهرس:", len(cat["books"]))
+          for i in [x.strip() for x in os.environ["IDS"].split(",") if x.strip()]:
+              e = idx.get(i)
+              p = "data/books/%s.json" % i
+              sz = os.path.getsize(p) if os.path.exists(p) else -1
+              print("%-12s في الفهرس: %-5s hidden=%s | ملف النص: %s بايت" % (
+                  i, "نعم" if e else "لا", (e or {}).get("hidden"), sz))
+          PYEOF
+      - name: إيداع التقرير
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          rm -rf /tmp/keep && mkdir -p /tmp/keep && cp -a verify /tmp/keep/
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            rm -rf verify && cp -a /tmp/keep/verify verify
+            git add -f verify/register-diag.txt
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "أداة دائمة: تقرير تشخيص تسجيل دفعة ١ (verify/register-diag.txt)"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع التقرير (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر دفع التقرير"; exit 1
