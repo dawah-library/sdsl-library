@@ -1,56 +1,147 @@
-name: "ops register diagnostic (batch1 four)"
-# أداة دائمة: تشغّل tools/prep-register.py بالمعرّفات المطلوبة وتلتقط مخرجاته الكاملة في verify/register-diag.txt
-# ثم تتحقق: هل دخلت المعرّفات catalog.json وهل data/books/<id>.json غير فارغ. لا تنشر ولا ترفع إخفاء.
-on:
-  workflow_dispatch:
-    inputs:
-      ids:
-        description: "معرّفات مفصولة بفواصل"
-        required: false
-        default: "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
+name: "ops basam reimport + register diag"
+# أداة دائمة: (١) تعيد بناء نص الباسام السبعة من تراث بقاعدة الإزاحة صفر مع بوابة تحقق صارمة،
+# (٢) تشغّل prep-register للأربعة وتلتقط مخرجاته. كل شيء يُطبع ويُودع في verify/.
+on: { workflow_dispatch: {} }
 permissions: { contents: write, id-token: write }
 jobs:
-  diag:
+  run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: تشغيل التسجيل والتقاط المخرجات
-        env: { PREG_BOOKS: "${{ github.event.inputs.ids }}" }
+      - name: بناء + تشخيص
         run: |
-          mkdir -p verify
-          { echo "IDS=[$PREG_BOOKS]"; echo "python: $(python3 -V 2>&1)"; echo "pwd: $(pwd)"; ls tools/prep-register.py tools/intake-scan.py; } > verify/register-diag.txt 2>&1
-          python3 -u tools/prep-register.py >> verify/register-diag.txt 2>&1
-          echo "EXIT=$?" >> verify/register-diag.txt
-          cat verify/register-diag.txt
-          echo "==== فحص النتيجة ====" | tee -a verify/register-diag.txt
-          python3 - >> verify/register-diag.txt 2>&1 <<'PYEOF' 
-          import json, os
-          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          python3 - <<'PYEOF'
+          import importlib.util, json, os, subprocess, sys, time, urllib.request
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          L = []
+          os.makedirs("verify", exist_ok=True)
+          # ---------- ١) الباسام ----------
+          t = json.loads(urllib.request.urlopen(urllib.request.Request(
+              "https://files.turath.io/books-v3/13604.json", headers=UA), timeout=900).read())
+          pages_all = t.get("pages") or []
+          L.append("تراث: صفحات=%d" % len(pages_all))
+          byv = {}
+          for x in pages_all:
+              try:
+                  byv.setdefault(str(x.get("vol")), {})[int(x.get("page"))] = (x.get("text") or "")
+              except Exception:
+                  pass
+          L.append("أجزاء في النص: %s" % {k: len(v) for k, v in sorted(byv.items())})
+          spec = importlib.util.spec_from_file_location("intake_scan", "tools/intake-scan.py")
+          IS = importlib.util.module_from_spec(spec); spec.loader.exec_module(IS)
+          cat = json.load(open(IS.CATP, encoding="utf-8"))
           idx = {b["id"]: b for b in cat["books"]}
-          print("كتب الفهرس:", len(cat["books"]))
-          for i in [x.strip() for x in os.environ["IDS"].split(",") if x.strip()]:
-              e = idx.get(i)
-              p = "data/books/%s.json" % i
-              sz = os.path.getsize(p) if os.path.exists(p) else -1
-              print("%-12s في الفهرس: %-5s hidden=%s | ملف النص: %s بايت" % (
-                  i, "نعم" if e else "لا", (e or {}).get("hidden"), sz))
+          SRC = ("نسخة مصورة من طبعة مكتبة العلوم — دمنهور/مكتبة الأسدي، الطبعة الأولى (رقم الإيداع 2012/15125). "
+                 "النص من نسخة المكتبة الشاملة عبر تراث (كتاب 13604)، مقابَل بمصورتنا بقاعدة إزاحة صفر: "
+                 "صفحة المصورة i = الصفحة المطبوعة i، وما لا نص له يبقى فارغًا.")
+          for v in range(1, 8):
+              bid = "basam-v%02d" % v
+              cfg = json.load(open("prep-queue/%s.json" % bid, encoding="utf-8"))
+              n = int(cfg["n"])
+              src = byv.get(str(v), {})
+              pages = [(src.get(i) or "") for i in range(1, n + 1)]
+              filled = sum(1 for p in pages if p.strip())
+              if filled < max(10, int(0.5 * n)):
+                  L.append("::error::%s نص غير كافٍ: %d/%d — لم يُكتب" % (bid, filled, n))
+                  continue
+              # (1) register FIRST: IS.register writes data/books/<id>.json itself, so if it ran
+              #     after our write it would wipe the text with empty pages - that is the root cause.
+              b = idx.get(bid)
+              if b is None:
+                  b = IS.register(cat, cfg, bid, n)
+                  cat["books"].append(b); idx[bid] = b
+              # (2) then write our text
+              shard = {"id": bid, "pages": pages, "toc": [], "pl": ["ص %d" % i for i in range(1, n + 1)]}
+              s = json.dumps(shard, ensure_ascii=False, separators=(",", ":"))
+              p = "data/books/%s.json" % bid
+              open(p, "w", encoding="utf-8").write(s)
+              # (3) re-read from disk and verify (developer gate: non-empty > 0, size delta < 2%)
+              chk = json.load(open(p, encoding="utf-8"))
+              chk_filled = sum(1 for x in chk["pages"] if (x or "").strip())
+              real = os.path.getsize(p)
+              want = len(s.encode())
+              if chk_filled == 0 or abs(real - want) > max(2, int(0.02 * want)):
+                  L.append("::error::%s verify failed after write (filled=%d/%d size=%d/%d)" % (bid, chk_filled, filled, real, want))
+                  continue
+              b.update({"hidden": True, "size": real, "lite": chk_filled, "n": n, "pdf": "r2", "source": SRC})
+              cfg["ocr_done"] = n; cfg["ocr_state"] = "verified-turath"
+              cfg["text_source"] = ("نص المكتبة الشاملة (تراث 13604) — قاعدة إزاحة صفر؛ %d صفحة بلا نص تبقى فارغة" % (n - filled))
+              json.dump(cfg, open("prep-queue/%s.json" % bid, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              L.append("%s: n=%d نص=%d حجم=%d" % (bid, n, filled, real))
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open(IS.CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          # ---------- ٢) تشخيص تسجيل الأربعة ----------
+          IDS = "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
+          L.append("==== prep-register diag ====")
+          env = dict(os.environ, PREG_BOOKS=IDS)
+          t0 = time.time()
+          try:
+              r = subprocess.run([sys.executable, "-u", "tools/prep-register.py"], capture_output=True, text=True, env=env, timeout=5400)
+              L.append("rc=%s elapsed=%.1fs" % (r.returncode, time.time() - t0))
+              L.append("--- stdout ---"); L.append(r.stdout[-5000:])
+              L.append("--- stderr ---"); L.append(r.stderr[-5000:])
+          except Exception as e:
+              L.append("EXC %s: %s" % (type(e).__name__, str(e)[:300]))
+          cat2 = json.load(open(IS.CATP, encoding="utf-8"))
+          idx2 = {b["id"]: b for b in cat2["books"]}
+          for i in IDS.split(","):
+              e = idx2.get(i)
+              pp = "data/books/%s.json" % i
+              L.append("%-12s فهرس=%s حجم=%s" % (i, "نعم" if e else "لا", os.path.getsize(pp) if os.path.exists(pp) else -1))
+          open("verify/register-diag.txt", "w", encoding="utf-8").write("\n".join(L))
+          print("\n".join(L))
           PYEOF
-      - name: إيداع التقرير
+      - name: إيداع
         if: always()
         run: |
-          set -uo pipefail
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          rm -rf /tmp/keep && mkdir -p /tmp/keep && cp -a verify /tmp/keep/
-          for i in 1 2 3 4 5 6; do
+          rm -rf /tmp/keep && mkdir -p /tmp/keep/books /tmp/keep/pq
+          cp data/books/basam-v*.json /tmp/keep/books/ 2>/dev/null || true
+          cp prep-queue/basam-v*.json /tmp/keep/pq/ 2>/dev/null || true
+          cp data/catalog.json /tmp/runner-catalog.json 2>/dev/null || true
+          cp verify/register-diag.txt /tmp/keep/ 2>/dev/null || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do
             git fetch -q origin main
             git reset -q --hard origin/main
-            rm -rf verify && cp -a /tmp/keep/verify verify
+            cp /tmp/keep/books/* data/books/ 2>/dev/null || true
+            python3 - <<'PYV'
+          import glob, json, os, sys
+          bad = []
+          for f in sorted(glob.glob('data/books/basam-v*.json')):
+              d = json.load(open(f, encoding='utf-8'))
+              nf = sum(1 for x in d.get('pages') or [] if (x or '').strip())
+              if nf == 0:
+                  bad.append(f)
+              print('%s: pages=%d nonempty=%d bytes=%d' % (os.path.basename(f), len(d.get('pages') or []), nf, os.path.getsize(f)))
+          if bad:
+              print('::error::empty files after copy: ' + ','.join(bad)); sys.exit(1)
+          PYV
+            cp /tmp/keep/pq/* prep-queue/ 2>/dev/null || true
+            mkdir -p verify && cp /tmp/keep/register-diag.txt verify/ 2>/dev/null || true
+            python3 - <<'PYEOF'
+          import json, time
+          run = json.load(open('/tmp/runner-catalog.json', encoding='utf-8'))
+          rm = {b['id']: b for b in run['books'] if str(b.get('id','')).startswith('basam-v')}
+          cat = json.load(open('data/catalog.json', encoding='utf-8'))
+          idx = {b['id']: b for b in cat['books']}
+          for k, b in rm.items():
+              if k in idx:
+                  idx[k].update(b)
+              else:
+                  cat['books'].append(b)
+          for a in run.get('authors') or []:
+              if not any(x['id'] == a['id'] for x in cat.get('authors') or []):
+                  cat.setdefault('authors', []).append(a)
+          cat['version'] = int(time.time() * 1000)
+          json.dump(cat, open('data/catalog.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          PYEOF
+            git add data/books prep-queue data/catalog.json
             git add -f verify/register-diag.txt
-            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
-            git commit -qm "أداة دائمة: تقرير تشخيص تسجيل دفعة ١ (verify/register-diag.txt)"
-            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع التقرير (محاولة $i)"; exit 0; fi
-            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
+            git commit -qm "أداة دائمة: إعادة استيراد الباسام ببوابة تحقق + تقرير تشخيص prep-register"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع (محاولة $i)"; exit 0; fi
+            echo "فشل دفع ($i): $(tail -1 /tmp/p.err | head -c 120)"
             sleep $(( (RANDOM % 4) + 2 ))
           done
-          echo "::error::تعذر دفع التقرير"; exit 1
+          exit 1
