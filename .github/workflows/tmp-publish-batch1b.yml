@@ -1,0 +1,115 @@
+name: "tmp publish batch1 (4 books)"
+# ينفّذ سلسلة النشر للكتب المجتازة في دفعة ١: تسجيل ← ترقية المصورة ← رفع الإخفاء + allow ← نشر النص.
+# المعرّفات تأتي من مدخل السير (لا من env العلوي) لأن env العلوي لا يُحلّ داخل env الخطوات.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل"
+        required: false
+        default: "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
+permissions: { contents: write, id-token: write, actions: write }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: ١) تسجيل مخفي
+        env: { PREG_BOOKS: "${{ github.event.inputs.ids }}" }
+        run: |
+          echo "IDS=[$PREG_BOOKS]"
+          python3 tools/prep-register.py
+      - name: ١ب) إيداع التسجيل
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/books data/catalog.json
+          if git diff --cached --quiet; then echo "::error::التسجيل لم ينتج شيئًا"; exit 1; fi
+          git commit -qm "تسجيل مخفي لكتب دفعة النشر ١: ${{ github.event.inputs.ids }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع التسجيل (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر دفع التسجيل"; exit 1
+      - name: ٢) ترقية المصورة (سير قائم، مع انتظار التشغيل الجديد بعينه)
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          set -uo pipefail
+          BEFORE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow prep-promote.yml --limit 1 --json databaseId -q '.[0].databaseId' || echo "")
+          echo "BEFORE=$BEFORE"
+          gh workflow run prep-promote.yml --repo "$GITHUB_REPOSITORY" -f ids="${{ github.event.inputs.ids }}" -f force="" -f allow_retypeset=""
+          RUN=""
+          for i in $(seq 1 30); do
+            sleep 10
+            NEW=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow prep-promote.yml --limit 1 --json databaseId -q '.[0].databaseId')
+            if [ -n "$NEW" ] && [ "$NEW" != "$BEFORE" ]; then RUN="$NEW"; break; fi
+          done
+          [ -n "$RUN" ] || { echo "::error::لم يظهر تشغيل ترقية جديد"; exit 1; }
+          echo "::notice::prep-promote run $RUN"
+          gh run watch "$RUN" --repo "$GITHUB_REPOSITORY" --exit-status --interval 60 || { echo "::error::فشلت الترقية"; exit 1; }
+      - name: ٣) رفع الإخفاء + allow
+        env: { IDS: "${{ github.event.inputs.ids }}" }
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time
+          IDS = [x.strip() for x in os.environ["IDS"].split(",") if x.strip()]
+          print("IDS:", IDS)
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          books = {b["id"]: b for b in cat["books"]}
+          done = []
+          for i in IDS:
+              b = books.get(i)
+              if not b:
+                  print("::warning::%s غير مسجّل، تخطّيت" % i); continue
+              b["hidden"] = False
+              done.append(i)
+              print("أُظهر:", i, b.get("title"))
+          if not done:
+              raise SystemExit("لم يُظهر أي كتاب — التسجيل لم يصل")
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          g = json.load(open("data/text-gate.json", encoding="utf-8"))
+          allow = g.get("allow") or []
+          for i in done:
+              if i not in allow:
+                  allow.append(i)
+          g["allow"] = allow
+          json.dump(g, open("data/text-gate.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("::notice::أُضيف إلى allow: %s" % ",".join(done))
+          PYEOF
+      - name: ٣ب) إيداع الإظهار
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/catalog.json data/text-gate.json
+          if git diff --cached --quiet; then echo "::error::لا تغيير في الإظهار"; exit 1; fi
+          git commit -qm "إظهار كتب دفعة النشر ١ وفتحها في البوابة: ${{ github.event.inputs.ids }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع الإظهار (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر دفع الإظهار"; exit 1
+      - name: ٤) نشر النص
+        env: { PUB_BOOKS: "${{ github.event.inputs.ids }}" }
+        run: |
+          echo "PUB=[$PUB_BOOKS]"
+          python3 tools/prep-publish.py
+      - name: ٤ب) إيداع النشر
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add data/books data/catalog.json
+          if git diff --cached --quiet; then echo "::error::النشر لم ينتج شيئًا"; exit 1; fi
+          git commit -qm "نشر نص كتب دفعة النشر ١: ${{ github.event.inputs.ids }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع النشر (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر دفع النشر"; exit 1
