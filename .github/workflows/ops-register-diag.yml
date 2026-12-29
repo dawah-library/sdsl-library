@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       ids:
-        description: "ids separated by commas"
+        description: "ids separated by commas (register + verify)"
+        required: false
+        default: "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
+      mark_typeset:
+        description: "ids to mark typeset:true + honest note (no unhide, no publish)"
         required: false
         default: "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
 permissions: { contents: write, id-token: write }
@@ -22,6 +26,7 @@ jobs:
       - name: fix flags + register + verify
         env:
           IDS: ${{ github.event.inputs.ids }}
+          MARK_TYPESET: ${{ github.event.inputs.mark_typeset }}
         run: |
           python3 - <<'PYEOF'
           import json, os, subprocess, sys, time
@@ -30,6 +35,21 @@ jobs:
           L.append("IDS=%s" % ids)
           if not ids:
               sys.exit("::error::no ids")
+          # 0) honest labelling for retypeset copies (no unhide, no publish here)
+          TYPESET_NOTE = ("النصّ والترقيم على نسخة معاد صفّها، لا على مسح الطبعة")
+          mark = [x for x in (os.environ.get("MARK_TYPESET") or "").replace(",", " ").split() if x.strip()]
+          if mark:
+              cat0 = json.load(open("data/catalog.json", encoding="utf-8"))
+              idx0 = {b["id"]: b for b in cat0["books"]}
+              for bid in mark:
+                  b = idx0.get(bid)
+                  if not b:
+                      L.append("::error::%s ليس في الفهرس — لم يُوسم" % bid); continue
+                  b["typeset"] = True
+                  b["note"] = TYPESET_NOTE
+                  L.append("%s: typeset=true note=%s" % (bid, b["note"]))
+              cat0["version"] = int(time.time() * 1000)
+              json.dump(cat0, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           # 1) correct the stale OCR flag, record why
           for bid in ids:
               p = "prep-queue/%s.json" % bid
@@ -107,7 +127,12 @@ jobs:
           cat = json.loads(subprocess.check_output(["git", "show", "origin/main:data/catalog.json"]).decode())
           idx = {b["id"]: b for b in cat["books"]}
           bad = []
-          for i in ids:
+          for i in ids + ["__typeset__"]:
+              if i == "__typeset__":
+                  miss = [x for x in ("p6d0fbf2f","rahiq-v01","rahiq-v02","rahiq-v04") if not (idx.get(x) or {}).get("typeset")]
+                  print("typeset flags missing:", miss)
+                  if miss: bad.append("typeset")
+                  continue
               try:
                   d = json.loads(subprocess.check_output(["git", "show", "origin/main:data/books/%s.json" % i]).decode())
                   ne = sum(1 for x in (d.get("pages") or []) if (x or "").strip())
