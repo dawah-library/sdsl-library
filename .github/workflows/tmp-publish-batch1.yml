@@ -1,0 +1,121 @@
+name: "tmp publish batch1 (4 books)"
+# ينفّذ سلسلة النشر للكتب المجتازة في دفعة ١: دفع ملف الحكم ← تسجيل ← ترقية المصورة ← رفع الإخفاء + allow ← نشر النص.
+# كل إيداع يعيد الاشتقاق من أحدث main في كل محاولة (لا تعارض على catalog.json).
+on: { workflow_dispatch: {} }
+permissions: { contents: write, id-token: write, actions: write }
+env:
+  IDS: "p6d0fbf2f,rahiq-v01,rahiq-v02,rahiq-v04"
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: ٠) دفع ملف حكم المطور
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          mkdir -p data/publish
+          cat > /tmp/verdict.json <<'JSON'
+          {
+           "batch": "batch1",
+           "ids": [
+            "p6d0fbf2f",
+            "rahiq-v01",
+            "rahiq-v02",
+            "rahiq-v04"
+           ],
+           "at": "2026-12-29T14:10:39+03:00",
+           "basis": "visual 3 pages + paired text + rate — 4 من 20 اجتازت؛ البقية موقوفة لسبب موثق في جدول الحكم"
+          }
+          JSON
+          cp /tmp/verdict.json data/publish/batch1.json
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main; git reset -q --hard origin/main
+            cp /tmp/verdict.json data/publish/batch1.json
+            git add data/publish/batch1.json
+            git diff --cached --quiet && { echo "::notice::الملف موجود كما هو"; break; }
+            git commit -qm "دفعة النشر ١: حكم المطور (4 كتب مجتازة)"
+            git push -q origin HEAD:main 2>/tmp/p.err && { echo "::notice::دُفع ملف الحكم"; break; }
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+      - name: ١) تسجيل مخفي
+        env: { PREG_BOOKS: "${{ env.IDS }}" }
+        run: python3 tools/prep-register.py
+      - name: ١ب) إيداع التسجيل
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git add data/books data/catalog.json
+            git diff --cached --quiet && { echo "::notice::لا جديد"; break; }
+            git commit -qm "تسجيل مخفي لكتب دفعة النشر ١: ${{ env.IDS }}"
+            git push -q origin HEAD:main 2>/tmp/p.err && { echo "::notice::دُفع التسجيل"; break; }
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 120)"
+            git fetch -q origin main && git reset -q --soft origin/main || true
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+      - name: ٢) ترقية المصورة إلى موضع القارئ (سير قائم)
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          set -uo pipefail
+          gh workflow run prep-promote.yml --repo "$GITHUB_REPOSITORY" -f ids="$IDS" -f force="" -f allow_retypeset=""
+          sleep 30
+          RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow prep-promote.yml --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "::notice::prep-promote run $RUN"
+          gh run watch "$RUN" --repo "$GITHUB_REPOSITORY" --exit-status --interval 60 || { echo "::error::فشلت الترقية"; exit 1; }
+      - name: ٣) رفع الإخفاء + allow
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time
+          IDS = [x.strip() for x in os.environ["IDS"].split(",") if x.strip()]
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          books = {b["id"]: b for b in cat["books"]}
+          done = []
+          for i in IDS:
+              b = books.get(i)
+              if not b:
+                  print("::warning::%s غير مسجّل، تخطّيت" % i); continue
+              b["hidden"] = False
+              done.append(i)
+              print("أُظهر:", i, b.get("title"))
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          g = json.load(open("data/text-gate.json", encoding="utf-8"))
+          allow = g.get("allow") or []
+          for i in done:
+              if i not in allow:
+                  allow.append(i)
+          g["allow"] = allow
+          json.dump(g, open("data/text-gate.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("::notice::أُضيف إلى allow: %s" % ",".join(done))
+          PYEOF
+      - name: ٣ب) إيداع الإظهار
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git add data/catalog.json data/text-gate.json
+            git diff --cached --quiet && { echo "::notice::لا جديد"; break; }
+            git commit -qm "إظهار كتب دفعة النشر ١ وفتحها في البوابة: ${{ env.IDS }}"
+            git push -q origin HEAD:main 2>/tmp/p.err && { echo "::notice::دُفع الإظهار"; break; }
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 120)"
+            git fetch -q origin main && git reset -q --soft origin/main || true
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+      - name: ٤) نشر النص
+        env: { PUB_BOOKS: "${{ env.IDS }}" }
+        run: python3 tools/prep-publish.py
+      - name: ٤ب) إيداع النشر
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git add data/books data/catalog.json
+            git diff --cached --quiet && { echo "::notice::لا جديد"; break; }
+            git commit -qm "نشر نص كتب دفعة النشر ١: ${{ env.IDS }}"
+            git push -q origin HEAD:main 2>/tmp/p.err && { echo "::notice::دُفع النشر"; break; }
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 120)"
+            git fetch -q origin main && git reset -q --soft origin/main || true
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
