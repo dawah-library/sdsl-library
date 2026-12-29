@@ -1,22 +1,10 @@
-MODE=block-paths
-URLS=["/data/tfedit/p1f08a935.json", "/data/tfedit/tfqfss2n022.json", "/data/tfedit/tfqfss2n023.json", "/data/tfedit/tfqfss2n024.json"]
---- قبل ---
-/data/tfedit/p1f08a935.json {"q": "bare", "code": 404}
-/data/tfedit/tfqfss2n022.json {"q": "bare", "code": 404}
-/data/tfedit/tfqfss2n023.json {"q": "bare", "code": 404}
-/data/tfedit/tfqfss2n024.json {"q": "bare", "code": 404}
---- cf-edge.py rc=1 ---
+MODE=purge-host
+URLS=[]
+--- cf-edge.py rc=0 ---
 قواعد التخزين القائمة: [{"ref": "sdsl_tfedit_bypass", "description": "sdsl: bypass edge cache for tfedit layers", "expression": "(http.host eq \"dawahlibrary.org\" or http.host eq \"www.dawahlibrary.org\") and starts_with(http.request.uri.path, \"/data/tfedit/\")", "enabled": true}, {"ref": "sdsl_public_pages_cache", "description": "sdsl: public rendered pages (tools/cf-edge.py)", "expression": "(http.host eq \"dawahlibrary.org\" and http.request.method in {\"GET\" \"HEAD\"} and (starts_with(http.request.uri.path, \"/book/\") or starts_with(http.request.uri.path, \"/author/\") or starts_with(http.request.uri.path, \"/hadith/\") or starts_with(http.request.uri.path, \"/mushaf/\") or starts_with(http.request.uri.path, \"/shubuhat/\") or starts_with(http.request.uri.path, \"/post/\") or http.request.uri.path in {\"/sitemap.xml\" \"/feed.xml\"}))", "enabled": true}]
 fail_open الآن: True 
-قاعدة WAF: {"ref": "sdsl_block_removed_layers", "description": "sdsl: block removed tafrigh layers (tools/cf-edge.py)", "expression": "(http.host eq \"dawahlibrary.org\" and http.request.uri.path in {\"/data/tfedit/p1f08a935.json\" \"/data/tfedit/tfqfss2n022.json\" \"/data/tfedit/tfqfss2n023.json\" \"/data/tfedit/tfqfss2n024.json\"})", "action": "block", "enabled": true}
-نتيجة WAF: False [{'message': 'request is not authorized'}]
+مضيفو التطهير: ["sdsl-library.pages.dev"]
+تفريغ بالمضيف: True 
 
-::error::لم يكتمل: راجع صلاحيات مفتاح Cloudflare (Cache Rules: Edit، Pages: Edit)
 
 --- بعد ---
-/data/tfedit/p1f08a935.json {"q": "bare", "code": 404}
-/data/tfedit/tfqfss2n022.json {"q": "bare", "code": 404}
-/data/tfedit/tfqfss2n023.json {"q": "bare", "code": 404}
-/data/tfedit/tfqfss2n024.json {"q": "bare", "code": 404}
---- تحقق أن المسار المعتمد لم يُحجب ---
-/data/tfedit/_list.json {"q": "bare", "code": 200, "bytes": 4102}
