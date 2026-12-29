@@ -1,8 +1,4 @@
-# مطابقة النسخ المصورة بالنصية — 2026-12-28 12:25
-
-## بساتين ورياض علاء الهمم — المقدمة (basatin-v00)
-- صفحات النص 35، المصورة 35، متوسط التطابق 67٪، الترتيب مطابق
-- صفحات لا تشبه صورتها: 0
+# مطابقة النسخ المصورة بالنصية — 2026-12-29 07:24
 
 ## تفريغ شرح الشيخ ياسر برهامي لكتاب المنهاج للنووي على صحيح مسلم — كتاب الزكاة (p015f44bc)
 - صفحات النص 291، المصورة 291، متوسط التطابق 0٪، الترتيب مطابق
@@ -156,19 +152,19 @@
 - تعذر: max() iterable argument is empty
 
 ## رياض الصالحين
-- تعذر: HTTP 404: <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><script src="/assets/404.js"></script><title>غير موجود</title><p style="font-family:sans-
+- تعذر: max() iterable argument is empty
 
 ## بلوغ المرام من أدلة الأحكام
-- تعذر: HTTP 404: <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><script src="/assets/404.js"></script><title>غير موجود</title><p style="font-family:sans-
+- تعذر: max() iterable argument is empty
 
 ## ألفية ابن مالك
-- تعذر: HTTP 404: <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><script src="/assets/404.js"></script><title>غير موجود</title><p style="font-family:sans-
+- تعذر: max() iterable argument is empty
 
 ## الأدب المفرد
-- تعذر: HTTP 404: <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><script src="/assets/404.js"></script><title>غير موجود</title><p style="font-family:sans-
+- تعذر: max() iterable argument is empty
 
 ## سنن ابن ماجه
-- تعذر: HTTP 404: <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><script src="/assets/404.js"></script><title>غير موجود</title><p style="font-family:sans-
+- تعذر: max() iterable argument is empty
 
 ## جامع بيان العلم وفضله
-- تعذر: HTTP 404: <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><script src="/assets/404.js"></script><title>غير موجود</title><p style="font-family:sans-
+- تعذر: max() iterable argument is empty
