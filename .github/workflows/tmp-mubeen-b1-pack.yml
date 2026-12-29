@@ -80,7 +80,11 @@ jobs:
                   if t.strip():
                       written += 1
                   parts.append("[[صفحة %d]]\n%s\n" % (i, t.rstrip()))
-              open(os.path.join(d, "v01.txt"), "w", encoding="utf-8").write("\n".join(parts))
+              vpath = os.path.join(d, "v01.txt")
+              open(vpath, "w", encoding="utf-8").write("\n".join(parts))
+              # تطبيع النص المستورد قبل التحزيم (انقلاب لام-ألف ومخلفات التخطيط) — tools/text-normalize.md
+              nz = subprocess.run(["python3", "tools/text-normalize.py", vpath], capture_output=True, text=True)
+              print("  تطبيع: %s" % (nz.stdout.strip().splitlines()[-1] if nz.stdout.strip() else nz.stderr.strip()[:80]), flush=True)
               pdf_pages = None; sha = None; psize = None
               try:
                   pdf = json.loads(get("%s/api/r2put?prep=%s" % (SITE, bid)).read())["url"]
