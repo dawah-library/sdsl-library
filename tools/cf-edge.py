@@ -5,7 +5,8 @@ show   يعرض الحال ولا يغيّر شيئًا.
 apply  (١) قاعدة تخزين مؤقت على حافة الشبكة للصفحات العامة المولّدة، فالزيارة المكررة خلال ساعة لا تستهلك دالة؛
        (٢) fail_open: إن نفدت الحصة خُدمت الملفات الثابتة بدل صفحة العطل، و404.html ينقل روابط الكتب إلى التطبيق فيبقى الموقع عاملًا.
 undo   يحذف القاعدة التي أضفناها وحدها ويعيد fail_open إلى ما كان عليه قبلها إن حُدد في CE_FAIL_OPEN.
-purge  يفرغ المخزن المؤقت (بعد إخفاء كتاب مثلًا).
+purge  يفرغ المخزن المؤقت كله (purge_everything) — لا يُستعمل إلا عند الضرورة القصوى.
+purge-urls  يطهّر مسارات محددة فقط (CE_URLS) — هو المطلوب عند إزالة ملفات بعينها.
 القاعدة لا تشمل api ولا الحساب والإدارة، ولا تمس قواعد أخرى قائمة؛ ومدة الحفظ من ترويسة الصفحة نفسها (s-maxage)."""
 import json, os, sys, urllib.error, urllib.request
 CF, T, A = "https://api.cloudflare.com/client/v4", os.environ["T"], os.environ["A"]
@@ -41,5 +42,19 @@ def main():
         r = call("PATCH", "/accounts/%s/pages/projects/%s" % (A, PRJ), {"deployment_configs": {"production": {"fail_open": want}}})
         print("fail_open ←", want, r.get("success"), r.get("errors") or ""); bad |= not r.get("success")
     if mode == "purge": r = call("POST", "/zones/%s/purge_cache" % z, {"purge_everything": True}); print("تفريغ:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")
+    if mode == "purge-urls":
+        # تطهير مسارات محددة لا Purge Everything: مسارات نسبية تُكمَّل بالنطاق، وكل رابط يُتحقق قبل الإرسال
+        files = []
+        for u in os.environ.get("CE_URLS", "").replace(",", " ").split():
+            u = u.strip()
+            if not u: continue
+            if u.startswith("/"): u = "https://" + DOM + u
+            if not u.startswith("https://" + DOM + "/"): print("::warning::تخطّيت رابطًا خارج النطاق:", u); continue
+            files.append(u)
+        if not files: sys.exit("::error::CE_URLS فارغة")
+        print("مسارات التطهير:", json.dumps(files, ensure_ascii=False))
+        r = call("POST", "/zones/%s/purge_cache" % z, {"files": files})
+        print("تفريغ بالمسارات:", r.get("success"), r.get("errors") or "")
+        bad |= not r.get("success")
     if bad: sys.exit("::error::لم يكتمل: راجع صلاحيات مفتاح Cloudflare (Cache Rules: Edit، Pages: Edit)")
 if __name__ == "__main__": main()
