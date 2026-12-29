@@ -1,5 +1,7 @@
 name: "Cloudflare: تخفيف حصة الدوال"
-# يدوي فقط: tools/cf-edge.py (show يعرض، apply يطبّق التخزين المؤقت للصفحات العامة وشبكة الأمان عند نفاد الحصة، undo يتراجع، purge يفرغ المخزن)
+# يدوي فقط. الأوضاع في tools/cf-edge.py: show يعرض، apply يطبّق، undo يتراجع، purge يفرغ الكل،
+# purge-urls يطهّر مسارات محددة فقط (CE_URLS) — لا Purge Everything.
+# في وضع purge-urls يُكتب إيصال في verify/cache-purge.txt: الوضع المُستلَم، الروابط، ردّ الواجهة، وحالة كل رابط قبل/بعد.
 on:
   workflow_dispatch:
     inputs:
@@ -7,18 +9,71 @@ on:
       fail_open: { description: "عند undo فقط: القيمة السابقة (true/false)", required: false, default: "" }
       urls: { description: "عند purge-urls فقط: مسارات أو روابط مفصولة بفواصل", required: false, default: "" }
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: cf-edge, cancel-in-progress: false }
 jobs:
   edge:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - env:
+      - name: تنفيذ + إيصال
+        env:
           T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           A: e54869c38d968d8f54d1a011d6cacca4
-          CE_FAIL_OPEN: ${{ inputs.fail_open }}
-          MODE: ${{ inputs.mode }}
-          CE_URLS: ${{ inputs.urls }}
-        run: python3 tools/cf-edge.py "$MODE"
+          CE_FAIL_OPEN: ${{ github.event.inputs.fail_open }}
+          MODE: ${{ github.event.inputs.mode }}
+          CE_URLS: ${{ github.event.inputs.urls }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys, time, urllib.request, urllib.error
+          mode = os.environ.get("MODE") or "show"
+          urls = [x.strip() for x in (os.environ.get("CE_URLS") or "").replace(",", " ").split() if x.strip()]
+          DOM = "dawahlibrary.org"
+          def full(u):
+              return "https://" + DOM + u if u.startswith("/") else u
+          def probe(u):
+              r = urllib.request.Request(full(u), headers={"User-Agent": "sdsl-bot"})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return {"code": resp.status, "bytes": len(resp.read()),
+                              "age": resp.headers.get("age"), "cc": resp.headers.get("cf-cache-status"),
+                              "etag": resp.headers.get("etag")}
+              except urllib.error.HTTPError as e:
+                  return {"code": e.code}
+              except Exception as e:
+                  return {"error": type(e).__name__}
+          L = ["MODE=%s" % mode, "URLS=%s" % json.dumps(urls, ensure_ascii=False)]
+          if mode == "purge-urls":
+              L.append("--- قبل ---")
+              for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
+          r = subprocess.run([sys.executable, "-u", "tools/cf-edge.py", mode], capture_output=True, text=True)
+          L.append("--- cf-edge.py rc=%s ---" % r.returncode)
+          L.append(r.stdout[-3000:]); L.append(r.stderr[-2000:])
+          if mode == "purge-urls":
+              time.sleep(8)
+              L.append("--- بعد ---")
+              for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
+              os.makedirs("verify", exist_ok=True)
+              open("verify/cache-purge.txt", "w", encoding="utf-8").write("\n".join(L))
+          print("\n".join(L))
+          if r.returncode != 0: sys.exit(r.returncode)
+          PY
+      - name: إيداع الإيصال
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -f verify/cache-purge.txt ] || exit 0
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          cp verify/cache-purge.txt /tmp/receipt.txt
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p verify && cp /tmp/receipt.txt verify/cache-purge.txt
+            git add -f verify/cache-purge.txt
+            if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
+            git commit -qm "إيصال تطهير الكاش (verify/cache-purge.txt)"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع الإيصال"; exit 0; fi
+            echo "::warning::فشل دفع ($i): $(tail -1 /tmp/p.err | head -c 100)"
+            sleep $(( (RANDOM % 3) + 2 ))
+          done
+          exit 1
