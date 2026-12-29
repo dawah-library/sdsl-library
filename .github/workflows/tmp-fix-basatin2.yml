@@ -1,67 +1,71 @@
-name: "tmp typeset ui patch v3 (11+12) + sw v883"
-# لمرة واحدة: يطبّق الرقعة idempotent على app.js وstyle.css، يتحقق، يرفع sw.js إلى v883، ويودع مع تحقق من origin/main.
+name: "tmp apply img fields (four books) + verify"
+# لمرة واحدة: يضبط img=r2 و imgN لكل من رُقّي فعلًا (لأن كل تشغيل ترقية يطمس قيد سابقه في catalog.json)،
+# ويتحقق بعد الدفع من origin/main. لا يرفع إخفاء ولا ينشر.
 on: { workflow_dispatch: {} }
 permissions: { contents: write }
-concurrency: { group: typeset-ui3, cancel-in-progress: false }
+concurrency: { group: apply-img, cancel-in-progress: false }
 jobs:
-  patch:
+  apply:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: تطبيق
+      - name: ضبط الحقول
         run: |
-          set -uo pipefail
-          echo "== قبل =="
-          python3 tools/typeset-ui-patch.py --check || true
-          echo "== تطبيق =="
-          python3 tools/typeset-ui-patch.py
-          echo "== node --check =="
-          node --check app.js && echo "app.js OK" || { echo "::error::app.js لا يجتاز node --check"; exit 1; }
-          echo "== sw.js -> v883 =="
           python3 - <<'PY'
-          import re
-          s = open("sw.js", encoding="utf-8").read()
-          m = re.search(r'sdsl-v(\d+)', s)
-          if not m:
-              raise SystemExit("::error::لم أجد إصدار sw.js")
-          old = m.group(0)
-          new = "sdsl-v883"
-          s = s.replace(old, new, 1)
-          open("sw.js", "w", encoding="utf-8").write(s)
-          print("sw.js:", old, "->", new)
+          import json, time
+          IDS = {"p6d0fbf2f": 224, "rahiq-v01": 682, "rahiq-v02": 646, "rahiq-v04": 623}
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          idx = {b["id"]: b for b in cat["books"]}
+          for i, n in IDS.items():
+              b = idx.get(i)
+              if not b:
+                  print("::warning::%s ليس في الفهرس" % i); continue
+              print("%s: قبل img=%s imgN=%s" % (i, b.get("img"), b.get("imgN")))
+              b["img"] = "r2"; b["imgN"] = n; b["pdf"] = "r2"
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           PY
-          echo "== فحص =="
-          grep -c "في هذه النسخة" app.js || true
-          grep -c "nowrap" style.css || true
-          grep -o 'sdsl-v[0-9]*' sw.js | head -1
-      - name: إيداع + تحقق
+      - name: إيداع + تحقق بعد الدفع
         run: |
           set -uo pipefail
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          rm -rf /tmp/keep && mkdir -p /tmp/keep && cp app.js style.css sw.js /tmp/keep/
-          for i in 1 2 3 4 5 6; do
+          cp data/catalog.json /tmp/cat.json
+          for i in 1 2 3 4 5 6 7 8; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/keep/app.js /tmp/keep/style.css /tmp/keep/sw.js ./
-            git add app.js style.css sw.js
+            python3 - <<'PY'
+          import json
+          IDS = {"p6d0fbf2f": 224, "rahiq-v01": 682, "rahiq-v02": 646, "rahiq-v04": 623}
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          idx = {b["id"]: b for b in cat["books"]}
+          for i, n in IDS.items():
+              b = idx.get(i)
+              if b is not None:
+                  b["img"] = "r2"; b["imgN"] = n; b["pdf"] = "r2"
+          cat["version"] = int(__import__("time").time() * 1000)
+          json.dump(cat, open("data/catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          PY
+            git add data/catalog.json
             if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
-            git commit -qm "واجهة: تذييل «في هذه النسخة» + CSS nowrap لكتب typeset، وsw v883"
+            git commit -qm "فهرس: ضبط img=r2 و imgN للأربعة المرقّاة"
             if git push -q origin HEAD:main 2>/tmp/p.err; then
-              sleep 3; git fetch -q origin main
+              sleep 5; git fetch -q origin main
               python3 - <<'PY'
-          import re, subprocess, sys
-          app = subprocess.check_output(["git", "show", "origin/main:app.js"]).decode()
-          css = subprocess.check_output(["git", "show", "origin/main:style.css"]).decode()
-          sw = subprocess.check_output(["git", "show", "origin/main:sw.js"]).decode()
+          import json, subprocess, sys, time
+          IDS = {"p6d0fbf2f": 224, "rahiq-v01": 682, "rahiq-v02": 646, "rahiq-v04": 623}
+          time.sleep(60)
+          subprocess.run(["git", "fetch", "-q", "origin", "main"])
+          cat = json.loads(subprocess.check_output(["git", "show", "origin/main:data/catalog.json"]).decode())
+          idx = {b["id"]: b for b in cat["books"]}
           bad = []
-          if "في هذه النسخة" not in app: bad.append("app.js:footer")
-          if "nowrap" not in css: bad.append("css:nowrap")
-          v = re.search(r"sdsl-v(\d+)", sw)
-          print("sw:", v.group(0) if v else "?")
-          if not v or int(v.group(1)) < 883: bad.append("sw")
+          for i, n in IDS.items():
+              b = idx.get(i) or {}
+              ok = b.get("img") == "r2" and int(b.get("imgN") or 0) == n
+              print("%s: img=%s imgN=%s %s" % (i, b.get("img"), b.get("imgN"), "OK" if ok else "MISSING"))
+              if not ok: bad.append(i)
           if bad:
-              print("::error::تحقق فشل: " + ",".join(bad)); sys.exit(1)
-          print("كل الفحوص تمر")
+              print("::error::بعد دقيقة على الدفع ما زال ناقصًا: " + ",".join(bad)); sys.exit(1)
+          print("كل الفحوص تمر بعد دقيقة من الدفع")
           PY
               exit 0
             fi
