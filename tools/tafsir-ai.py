@@ -79,7 +79,7 @@ CHECK = """راجع بأشد الاحتياط تفسيرًا قبل نشره. ك
 {ex}
 
 ارفض البند إن وُجد فيه شيء مما يأتي:
-١) لا يدل عليه كلام المفسر في الصفحة المعزو إليها، أو يزيد عليه، أو يجزم بما احتمله، أو ينسب القول إلى غير قائله.
+١) لا يدل عليه كلام المفسر في الصفحة المعزو إليها، أو يزيد عليه، أو يجزم بما احتمله، أو ينسب القول إلى غير قائله؛ ولو كانت الزيادة عبارة واحدة صحيحة في نفسها (كتخصيص بدنيا أو آخرة، أو حكمة أو سبب لم يذكره، أو سرد خلاف ترك موضع الاتفاق فيه أو جعل القول الواحد قولين).
 ٢) قول حكاه المفسر ثم رده، ولم يُبيَّن رده.
 ٣) تأويل لصفة من صفات الله تعالى، أو ما يخالف عقيدة السلف.
 ٤) حديث ضعفه المفسر أو خبر إسرائيلي ذُكر محتجًّا به.
@@ -216,7 +216,7 @@ def index():
         R = J(f, {}); s = int(os.path.basename(f)[:-5]); row = []
         for i, r in sorted(R.items(), key=lambda x: x[1]["a"]):
             g = {x for a in range(r["a"], r["b"] + 1) for x in L.grams(L.ayah(s, a), 4)} or {L.ayah(s, r["a"])}
-            hit = sorted(((3 * (" %s " % names[s] in " %s " % h and "سوره" in h) + min(3, sum(x in b for x in g)), i2, t) for i2, t, h, b in ent), reverse=True); mw = [[i2, t] for k, i2, t in hit if k >= 2][:4]
+            hit = sorted(((3 * (" %s " % names[s] in " %s " % h and "سوره" in h and (" %s " % names[s] in " %s " % norm(t) or any(x in b for x in g))) + min(3, sum(x in b for x in g)), i2, t) for i2, t, h, b in ent), reverse=True); mw = [[i2, t] for k, i2, t in hit if k >= 2][:4]
             r["mw"] = mw; r.pop("hold", None) if not r.get("hold") else None
             if r.get("hold"): continue
             for i2, _ in mw: MW[i2].append([i, r["t"], s, r["a"], r["b"]])
