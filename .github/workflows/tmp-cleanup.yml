@@ -1,0 +1,39 @@
+name: تنظيف أدوات مؤقتة وإدراج نمط purge-tfedit (مؤقت)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: تنظيف وإدراج
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('tools/cf-edge.py'); s = p.read_text(encoding='utf-8')
+          if 'TFEDIT = [' in s:
+              print('::notice::cf-edge.py يحوي النمط سابقًا')
+          else:
+              a = 'PRE = ["/book/", "/author/", "/hadith/", "/mushaf/", "/shubuhat/", "/post/"]'
+              l = '    if mode == "purge": r = call("POST", "/zones/%s/purge_cache" % z, {"purge_everything": True}); print("تفريغ:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")'
+              if s.count(a) == 1 and s.count(l) == 1:
+                  s = s.replace(a, a + '\n' + 'TFEDIT = ["https://dawahlibrary.org/data/tfedit/%s.json" % k for k in ("tfqfss2n022", "tfqfss2n023", "tfqfss2n024", "p1f08a935")]')
+                  s = s.replace(l, l + '\n    if mode == "purge-tfedit": r = call("POST", "/zones/%s/purge_cache" % z, {"files": TFEDIT}); print("تفريغ طبقات التحرير:", r.get("success"), r.get("errors") or ""); bad |= not r.get("success")')
+                  p.write_text(s, encoding='utf-8'); print('::notice::cf-edge.py عُدّل')
+              else:
+                  print('::warning::لم أجد موضعي التعديل في cf-edge.py')
+          w = pathlib.Path('.github/workflows/cf-edge.yml'); t = w.read_text(encoding='utf-8')
+          if 'options: [show, apply, undo, purge]' in t:
+              w.write_text(t.replace('options: [show, apply, undo, purge]', 'options: [show, apply, undo, purge, purge-tfedit]'), encoding='utf-8'); print('::notice::cf-edge.yml عُدّل')
+          PY
+          python3 -c "import ast;ast.parse(open('tools/cf-edge.py',encoding='utf-8').read());print('::notice::cf-edge.py صالح نحويًا')"
+          for f in .github/workflows/tmp-tfpurge2.yml .github/workflows/tmp-tfpurge3.yml .github/workflows/tmp-pdfprobe.yml .github/workflows/tmp-cardfix.yml .github/workflows/tmp-cleanup.yml; do
+            if [ -f "$f" ]; then git rm -q "$f" && echo "::notice::حُذف $f"; fi
+          done
+          git config user.name release-operator
+          git config user.email release-operator@users.noreply.github.com
+          git add tools/cf-edge.py .github/workflows/cf-edge.yml
+          if git diff --cached --quiet; then echo "::notice::لا تغيير في الشيفرة"; else git commit -m 'cf-edge: نمط purge-tfedit لتفريغ روابط طبقات التحرير وحدها؛ وحذف أدوات مؤقتة'; git push && echo "::notice::دُفع" || { git pull --rebase --autostash origin main && git push && echo "::notice::دُفع بعد rebase" || echo "::warning::تعذر الدفع"; }; fi
