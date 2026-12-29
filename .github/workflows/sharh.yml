@@ -144,9 +144,9 @@ jobs:
           TRJ_MAX: "4"
           TRJ_DAY: "6"
         run: |  # التنبيه على النسخ، ثم فقه تراجم الأبواب (ق-٦٢) من حصة شرح السنة نفسها
-          timeout 1500 python3 tools/sharh-naskh.py || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
           timeout 1400 python3 tools/sharh-tarajim.py || echo "::warning::لم يكتمل فقه التراجم؛ يُستكمل في الجولة التالية"
           HAD_MAX=8 HAD_DAY=14 timeout 1200 python3 tools/sharh-hadith.py || echo "::warning::لم تكتمل الفوائد الحديثية؛ تُستكمل في الجولة التالية"
+          timeout 1500 python3 tools/sharh-naskh.py || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
       - name: فوائد وترجيحات مشايخ الدعوة من كتبهم وفتاواهم ومقالاتهم
         if: always() && steps.probe.outputs.ok == 'true'
         env:
