@@ -1,19 +1,10 @@
 MODE=purge-urls
-URLS=["/data/tfedit/p1f08a935.json", "/data/tfedit/tfqfss2n022.json", "/data/tfedit/tfqfss2n023.json", "/data/tfedit/tfqfss2n024.json"]
+URLS=[]
 --- قبل ---
-/data/tfedit/p1f08a935.json {"code": 404}
-/data/tfedit/tfqfss2n022.json {"code": 200, "bytes": 43203, "age": "87454", "cc": "DYNAMIC", "etag": "\"ec21fe942948bd034cb5f5e9c6e12a2c\""}
-/data/tfedit/tfqfss2n023.json {"code": 404}
-/data/tfedit/tfqfss2n024.json {"code": 404}
---- cf-edge.py rc=0 ---
+--- cf-edge.py rc=1 ---
 قواعد التخزين القائمة: [{"ref": "sdsl_tfedit_bypass", "description": "sdsl: bypass edge cache for tfedit layers", "expression": "(http.host eq \"dawahlibrary.org\" or http.host eq \"www.dawahlibrary.org\") and starts_with(http.request.uri.path, \"/data/tfedit/\")", "enabled": true}, {"ref": "sdsl_public_pages_cache", "description": "sdsl: public rendered pages (tools/cf-edge.py)", "expression": "(http.host eq \"dawahlibrary.org\" and http.request.method in {\"GET\" \"HEAD\"} and (starts_with(http.request.uri.path, \"/book/\") or starts_with(http.request.uri.path, \"/author/\") or starts_with(http.request.uri.path, \"/hadith/\") or starts_with(http.request.uri.path, \"/mushaf/\") or starts_with(http.request.uri.path, \"/shubuhat/\") or starts_with(http.request.uri.path, \"/post/\") or http.request.uri.path in {\"/sitemap.xml\" \"/feed.xml\"}))", "enabled": true}]
 fail_open الآن: True 
-مسارات التطهير: ["https://dawahlibrary.org/data/tfedit/p1f08a935.json", "https://dawahlibrary.org/data/tfedit/tfqfss2n022.json", "https://dawahlibrary.org/data/tfedit/tfqfss2n023.json", "https://dawahlibrary.org/data/tfedit/tfqfss2n024.json"]
-تفريغ بالمسارات: True 
 
+::error::CE_URLS فارغة
 
 --- بعد ---
-/data/tfedit/p1f08a935.json {"code": 404}
-/data/tfedit/tfqfss2n022.json {"code": 200, "bytes": 43203, "age": "87464", "cc": "DYNAMIC", "etag": "\"ec21fe942948bd034cb5f5e9c6e12a2c\""}
-/data/tfedit/tfqfss2n023.json {"code": 404}
-/data/tfedit/tfqfss2n024.json {"code": 404}
