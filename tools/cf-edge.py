@@ -7,6 +7,7 @@ apply  (١) قاعدة تخزين مؤقت على حافة الشبكة للصف
 undo   يحذف القاعدة التي أضفناها وحدها ويعيد fail_open إلى ما كان عليه قبلها إن حُدد في CE_FAIL_OPEN.
 purge  يفرغ المخزن المؤقت كله (purge_everything) — لا يُستعمل إلا عند الضرورة القصوى.
 purge-urls  يطهّر مسارات محددة فقط (CE_URLS) — هو المطلوب عند إزالة ملفات بعينها.
+purge-host  يطهّر مضيفًا كاملًا (CE_HOSTS، الافتراضي dawahlibrary.org) — أوسع من مسار وأضيق من Purge Everything.
 القاعدة لا تشمل api ولا الحساب والإدارة، ولا تمس قواعد أخرى قائمة؛ ومدة الحفظ من ترويسة الصفحة نفسها (s-maxage)."""
 import json, os, sys, urllib.error, urllib.request
 CF, T, A = "https://api.cloudflare.com/client/v4", os.environ["T"], os.environ["A"]
@@ -55,6 +56,12 @@ def main():
         print("مسارات التطهير:", json.dumps(files, ensure_ascii=False))
         r = call("POST", "/zones/%s/purge_cache" % z, {"files": files})
         print("تفريغ بالمسارات:", r.get("success"), r.get("errors") or "")
+        bad |= not r.get("success")
+    if mode == "purge-host":
+        hosts = [h.strip() for h in (os.environ.get("CE_HOSTS") or DOM).replace(",", " ").split() if h.strip()]
+        print("مضيفو التطهير:", json.dumps(hosts, ensure_ascii=False))
+        r = call("POST", "/zones/%s/purge_cache" % z, {"hosts": hosts})
+        print("تفريغ بالمضيف:", r.get("success"), r.get("errors") or "")
         bad |= not r.get("success")
     if bad: sys.exit("::error::لم يكتمل: راجع صلاحيات مفتاح Cloudflare (Cache Rules: Edit، Pages: Edit)")
 if __name__ == "__main__": main()
