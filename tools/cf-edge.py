@@ -8,6 +8,7 @@ undo   يحذف القاعدة التي أضفناها وحدها ويعيد fai
 purge  يفرغ المخزن المؤقت كله (purge_everything) — لا يُستعمل إلا عند الضرورة القصوى.
 purge-urls  يطهّر مسارات محددة فقط (CE_URLS) — هو المطلوب عند إزالة ملفات بعينها.
 purge-host  يطهّر مضيفًا كاملًا (CE_HOSTS، الافتراضي dawahlibrary.org) — أوسع من مسار وأضيق من Purge Everything.
+block-paths  يضيف قاعدة WAF تحجب مسارات محددة بالضبط (CE_URLS) — تُكتب قائمة المسارات لا نمط المسار كله.
 القاعدة لا تشمل api ولا الحساب والإدارة، ولا تمس قواعد أخرى قائمة؛ ومدة الحفظ من ترويسة الصفحة نفسها (s-maxage)."""
 import json, os, sys, urllib.error, urllib.request
 CF, T, A = "https://api.cloudflare.com/client/v4", os.environ["T"], os.environ["A"]
@@ -62,6 +63,25 @@ def main():
         print("مضيفو التطهير:", json.dumps(hosts, ensure_ascii=False))
         r = call("POST", "/zones/%s/purge_cache" % z, {"hosts": hosts})
         print("تفريغ بالمضيف:", r.get("success"), r.get("errors") or "")
+        bad |= not r.get("success")
+    if mode == "block-paths":
+        paths = []
+        for u in (os.environ.get("CE_URLS") or "").replace(",", " ").split():
+            u = u.strip()
+            if not u: continue
+            paths.append(u if u.startswith("/") else "/" + u.split("/", 3)[-1])
+        if not paths: sys.exit("::error::CE_URLS فارغة")
+        ep2 = "/zones/%s/rulesets/phases/http_request_firewall_custom/entrypoint" % z
+        cur = call("GET", ep2)
+        rules2 = ((cur.get("result") or {}).get("rules") or []) if cur.get("success") else []
+        REF2 = "sdsl_block_removed_layers"
+        expr = "(http.host eq \"%s\" and http.request.uri.path in {%s})" % (DOM, " ".join('"%s"' % x for x in paths))
+        rule = {"ref": REF2, "description": "sdsl: block removed tafrigh layers (tools/cf-edge.py)",
+                "expression": expr, "action": "block", "enabled": True}
+        keep = [{k: r[k] for k in ("ref", "description", "expression", "action", "action_parameters", "enabled") if k in r and r.get("ref") != REF2} for r in rules2]
+        r = call("PUT", ep2, {"rules": keep + [rule]})
+        print("قاعدة WAF:", json.dumps(rule, ensure_ascii=False))
+        print("نتيجة WAF:", r.get("success"), r.get("errors") or "")
         bad |= not r.get("success")
     if bad: sys.exit("::error::لم يكتمل: راجع صلاحيات مفتاح Cloudflare (Cache Rules: Edit، Pages: Edit)")
 if __name__ == "__main__": main()
