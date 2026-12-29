@@ -13,7 +13,7 @@ jobs:
       - name: تطبيق الرقعة والتحقق
         run: |
           set -uo pipefail
-          if [ -f tools/tools/typeset-ui-patch.py ]; then mv tools/tools/typeset-ui-patch.py tools/; rmdir tools/tools 2>/dev/null || rm -rf tools/tools; fi
+          rm -rf tools/tools
           echo "== حالة الرقعة قبل =="
           python3 tools/typeset-ui-patch.py --check || true
           echo "== التطبيق =="
