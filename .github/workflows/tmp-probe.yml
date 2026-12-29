@@ -1,64 +1,61 @@
-name: "tmp block removed layers (WAF, exact four paths) + receipt"
-# لمرة واحدة: قاعدة WAF تحجب العناوين الأربعة بالضبط فقط — لا /data/tfedit/* كله (فيه 44 ملفًا معتمدًا).
+name: "tmp prep pdf probe (four books) + receipt"
+# لمرة واحدة، قراءة فقط: يطبع لكل معرّف هل توجد مصورة prep/<id>/book.pdf وما حجمها، عبر /api/r2put?prep=<id> برمز OIDC.
 on: { workflow_dispatch: {} }
-permissions: { contents: write }
-concurrency: { group: block-paths, cancel-in-progress: false }
+permissions: { contents: write, id-token: write }
+concurrency: { group: prep-pdf-probe, cancel-in-progress: false }
 jobs:
-  block:
+  probe:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: WAF + إيصال
-        env:
-          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          A: e54869c38d968d8f54d1a011d6cacca4
-          CE_URLS: /data/tfedit/p1f08a935.json,/data/tfedit/tfqfss2n022.json,/data/tfedit/tfqfss2n023.json,/data/tfedit/tfqfss2n024.json
+      - name: فحص
         run: |
           python3 - <<'PY'
-          import json, os, subprocess, sys, time, urllib.request, urllib.error
-          DOM = "dawahlibrary.org"
-          urls = [x.strip() for x in (os.environ.get("CE_URLS") or "").replace(",", " ").split() if x.strip()]
-          def probe(u):
-              for q in ("", "?cb=1"):
-                  try:
-                      with urllib.request.urlopen(urllib.request.Request("https://" + DOM + u + q, headers={"User-Agent": "sdsl-bot"}), timeout=30) as resp:
-                          return {"q": q or "bare", "code": resp.status, "bytes": len(resp.read())}
-                  except urllib.error.HTTPError as e:
-                      return {"q": q or "bare", "code": e.code}
-                  except Exception as e:
-                      return {"q": q or "bare", "error": type(e).__name__}
-          L = ["MODE=block-paths", "URLS=%s" % json.dumps(urls)]
-          L.append("--- قبل ---")
-          for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
-          r = subprocess.run([sys.executable, "-u", "tools/cf-edge.py", "block-paths"], capture_output=True, text=True)
-          L.append("--- cf-edge.py rc=%s ---" % r.returncode)
-          L.append(r.stdout[-2500:]); L.append(r.stderr[-1500:])
-          time.sleep(20)
-          L.append("--- بعد ---")
-          for u in urls: L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
-          L.append("--- تحقق أن المسار المعتمد لم يُحجب ---")
-          for u in ("/data/tfedit/_list.json",):
-              L.append("%s %s" % (u, json.dumps(probe(u), ensure_ascii=False)))
+          import json, os, time, urllib.request, urllib.error
+          SITE = "https://dawahlibrary.org"
+          UA = {"User-Agent": "Mozilla/5.0 sdsl-bot"}
+          _t = [0, ""]
+          def oidc():
+              if time.time() - _t[0] > 240:
+                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  _t[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; _t[0] = time.time()
+              return _t[1]
+          L = []
+          for bid in ["rahiq-v01", "p6d0fbf2f", "rahiq-v02", "rahiq-v04"]:
+              try:
+                  r = urllib.request.Request(SITE + "/api/r2put?prep=" + bid, headers={"authorization": "Bearer " + oidc(), **UA})
+                  with urllib.request.urlopen(r, timeout=60) as resp:
+                      body = json.loads(resp.read())
+                  url = body.get("url")
+                  if not url:
+                      L.append("%s: لا رابط — الرد %s" % (bid, json.dumps(body, ensure_ascii=False)[:300])); continue
+                  req = urllib.request.Request(url, headers={**UA, "Range": "bytes=0-1"})
+                  with urllib.request.urlopen(req, timeout=60) as resp2:
+                      L.append("%s: المصورة موجودة (%s) bytes=%s" % (bid, resp2.status, resp2.headers.get("content-range")))
+              except urllib.error.HTTPError as e:
+                  L.append("%s: HTTP %s — %s" % (bid, e.code, (e.read() or b"")[:200].decode("utf-8", "replace")))
+              except Exception as e:
+                  L.append("%s: %s %s" % (bid, type(e).__name__, str(e)[:200]))
           os.makedirs("verify", exist_ok=True)
-          open("verify/cache-purge.txt", "w", encoding="utf-8").write("\n".join(L))
+          open("verify/prep-pdf-probe.txt", "w", encoding="utf-8").write("\n".join(L))
           print("\n".join(L))
-          if r.returncode != 0: sys.exit(r.returncode)
           PY
       - name: إيداع الإيصال
         if: always()
         run: |
           set -uo pipefail
-          [ -f verify/cache-purge.txt ] || exit 0
+          [ -f verify/prep-pdf-probe.txt ] || exit 0
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          cp verify/cache-purge.txt /tmp/receipt.txt
+          cp verify/prep-pdf-probe.txt /tmp/r.txt
           for i in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main
-            mkdir -p verify && cp /tmp/receipt.txt verify/cache-purge.txt
-            git add -f verify/cache-purge.txt
+            mkdir -p verify && cp /tmp/r.txt verify/prep-pdf-probe.txt
+            git add -f verify/prep-pdf-probe.txt
             if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
-            git commit -qm "إيصال حجب الطبقات المزالة (WAF)"
-            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع الإيصال"; exit 0; fi
+            git commit -qm "إيصال فحص مصورة prep للأربعة"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع"; exit 0; fi
             sleep $(( (RANDOM % 3) + 2 ))
           done
           exit 1
