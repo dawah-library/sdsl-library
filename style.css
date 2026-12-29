@@ -461,8 +461,8 @@ body.fmtp .rd p.ph2{text-align:start;text-indent:0}
 .toclist a.l2::before{content:"◦ ";opacity:.6}
 .chnav{margin-bottom:10px}.chnav .btn{flex:1;text-align:center}
 /* النص والمصورة */
-.pvseg{max-width:330px;margin:0 auto 12px}
-.pvseg button{padding:6px 4px;font-size:.85rem}
+.pvseg{max-width:min(100%,380px);margin:0 auto 12px}
+.pvseg button{padding:6px 4px;font-size:.85rem;white-space:nowrap}
 @media(max-width:999px){.pbody.both{display:flex;flex-direction:column-reverse;gap:14px}.paper:has(.pbody.both){max-width:40em}}
 .pdfcal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px 0;font-size:.8rem;font-family:"IBM Plex Sans Arabic",sans-serif}
 /* بطاقة الكتاب */
