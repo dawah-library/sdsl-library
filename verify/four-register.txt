@@ -1,0 +1,22 @@
+IDS=['p6d0fbf2f', 'rahiq-v01', 'rahiq-v02', 'rahiq-v04']
+p6d0fbf2f: n=224 ocr_done=0 ocr_state=missing textLayer=True
+  -> ocr_done set to 224
+rahiq-v01: n=682 ocr_done=0 ocr_state=missing textLayer=None
+  -> ocr_done set to 682
+rahiq-v02: n=646 ocr_done=0 ocr_state=missing textLayer=None
+  -> ocr_done set to 646
+rahiq-v04: n=623 ocr_done=0 ocr_state=missing textLayer=None
+  -> ocr_done set to 623
+register rc=0
+--- stdout ---
+سُجّل مخفيًا: p6d0fbf2f عودوا إلى خير الهدي 224 صفحة؛ غير فارغة: 207
+سُجّل مخفيًا: rahiq-v01 شرح الرحيق المختوم — ج 1 682 صفحة؛ غير فارغة: 682
+سُجّل مخفيًا: rahiq-v02 شرح الرحيق المختوم — ج 2 646 صفحة؛ غير فارغة: 646
+سُجّل مخفيًا: rahiq-v04 شرح الرحيق المختوم — ج 4 623 صفحة؛ غير فارغة: 623
+
+--- stderr ---
+
+p6d0fbf2f: hidden=True pages=224 nonempty=207 bytes=360580 img=None
+rahiq-v01: hidden=True pages=682 nonempty=682 bytes=1173341 img=None
+rahiq-v02: hidden=True pages=646 nonempty=646 bytes=1159164 img=None
+rahiq-v04: hidden=True pages=623 nonempty=623 bytes=1120329 img=None
