@@ -1,193 +1,67 @@
-name: "tmp madar internal prep (hidden) — نص محاذٍ + نسخ PDF + قيود مخفية"
-# الخطوات الثلاث المعتمدة (داخلية، لا يراها الزائر):
-#   ١) تسجيل القيود في الفهرس مخفية عبر tools/prep-register.py (المسار المعتمد نفسه)
-#   ٢) إحلال النص المحاذي (تقسيم فواصل صفحات DOCX) مكان نص prep المقسوم بالأحرف
-#   ٣) نسخ prep/<id>/book.pdf إلى books/<id>/book.pdf ليقرأه القارئ لاحقًا عند الإتاحة
-# لا يرفع الإخفاء ولا يمس كتابًا آخر.
-on:
-  workflow_dispatch:
-permissions:
-  contents: write
-  id-token: write
-concurrency:
-  group: madar-internal
-  cancel-in-progress: false
+name: "tmp madar register (hidden entries)"
+on: { workflow_dispatch: {} }
+permissions: { contents: write, id-token: write }
 env:
   IDS: "madar-v01,madar-v02,madar-v03,madar-v04,madar-v05,madar-v06,madar-v07,madar-v08,madar-v09,madar-v10,madar-v11,madar-v12,madar-v13,madar-v14"
 jobs:
-  prep:
+  reg:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet pypdf
-      - name: ١) تسجيل مخفي
-        env: { PREG_BOOKS: "${{ env.IDS }}" }
-        run: python3 tools/prep-register.py
-      - name: ٢) نص محاذٍ على فواصل الصفحات
+      - name: ١) تشخيص نص prep + تسجيل مخفي في الفهرس
         run: |
           python3 - <<'PYEOF'
-          import json, os, re, urllib.parse, urllib.request, zipfile, io
-          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
-          BASE="https://huggingface.co/datasets/ieasybooks-org/prophet-mosque-library/resolve/main/"
-          DD="docx/4ـ 217.4 الفقه الحنبلي/09024ـ مدار الدليل على منار السبيل - حطيبة 01-14-غيرملون --- أحمد حطيبة.PDF/"
-          def docx_pages(blob):
-              z=zipfile.ZipFile(io.BytesIO(blob))
-              xml=z.read("word/document.xml").decode("utf-8","replace").replace('<w:br w:type="page"/>',"\x0c")
-              xml=re.sub(r"</w:p>","\n",xml)
-              t=re.sub(r"<[^>]+>","",xml).replace("\u00a0"," ")
-              t=re.sub(r"[ \t]+"," ",t)
-              return [re.sub(r"\n{2,}","\n",p).strip() for p in t.split("\x0c")]
-          cat=json.load(open("data/catalog.json",encoding="utf-8"))
-          books={b["id"]:b for b in cat["books"]}
-          for i in range(1,15):
-              bid="madar-v%02d"%i
-              q=json.load(open("prep-queue/%s.json"%bid,encoding="utf-8")); n=int(q["n"])
-              fn="%02d_%07d.docx"%(i,137560+i)
-              blob=urllib.request.urlopen(urllib.request.Request(BASE+urllib.parse.quote(DD+fn),headers=UA),timeout=300).read()
-              pages=docx_pages(blob)
-              if len(pages)!=n:
-                  print("::error::%s فواصل %d والمصورة %d"%(bid,len(pages),n)); raise SystemExit(1)
-              shard={"id":bid,"pages":pages,"toc":[],"pl":["ص %d"%(k+1) for k in range(n)]}
-              s=json.dumps(shard,ensure_ascii=False,separators=(",",":"))
-              open("data/books/%s.json"%bid,"w",encoding="utf-8").write(s)
-              if bid in books:
-                  books[bid]["size"]=len(s.encode())
-                  books[bid]["lite"]=sum(1 for p in pages if p.strip())
-                  books[bid]["source"]="نسخة مصورة من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125). النص محوَّل آليًا من نص الطبعة نفسه، والترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
-              print("%s: %d صفحة، %d بايت، فارغة %d"%(bid,n,len(s.encode()),sum(1 for p in pages if not p.strip())),flush=True)
-          import time
-          cat["version"]=int(time.time()*1000)
-          json.dump(cat,open("data/catalog.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
-          PYEOF
-      - name: ٢ب) تصحيح text_source في prep-queue
-        run: |
-          python3 - <<'PYEOF'
-          import json
-          TXT="نص مقابل من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125) — الترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
-          for i in range(1,15):
-              p="prep-queue/madar-v%02d.json"%i
-              d=json.load(open(p,encoding="utf-8"))
-              old=d.get("text_source","")
-              d["text_source"]=TXT
-              json.dump(d,open(p,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
-              print("madar-v%02d: كان «%s»"%(i,old[:60]))
-          PYEOF
-      - name: ٣) نسخ المصوّرات إلى books/
-        run: |
-          python3 - <<'PYEOF'
-          import json, os, time, urllib.request, urllib.error
-          SITE="https://dawahlibrary.org"
-          UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 sdsl-bot"}
-          tok=[0,""]
+          import importlib.util, json, os, time, urllib.request
+          spec = importlib.util.spec_from_file_location("intake_scan", "tools/intake-scan.py")
+          IS = importlib.util.module_from_spec(spec); spec.loader.exec_module(IS)
+          SITE = "https://dawahlibrary.org"
           def oidc():
-              if time.time()-tok[0]>240:
-                  u=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience=sdsl-library"
-                  r=urllib.request.Request(u, headers={"Authorization":"bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
-                  tok[1]=json.loads(urllib.request.urlopen(r,timeout=30).read())["value"]; tok[0]=time.time()
-              return tok[1]
-          def get(u):
-              return urllib.request.urlopen(urllib.request.Request(u, headers={"authorization":"Bearer "+oidc(), **UA}), timeout=60)
-          def rsize(u):
+              u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+              r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+          tok = oidc()
+          cat = json.load(open(IS.CATP, encoding="utf-8"))
+          have = {b["id"] for b in cat["books"]}
+          SRC = "نسخة مصورة من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125). النص محوَّل آليًا من نص الطبعة نفسه، والترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
+          added = 0
+          for bid in [x for x in os.environ["IDS"].split(",") if x]:
+              cfg = json.load(open("prep-queue/%s.json" % bid, encoding="utf-8"))
+              n = int(cfg["n"])
+              # تشخيص: هل نص prep موجود في R2؟
+              st = "?"
               try:
-                  h=urllib.request.Request(u, headers={"Range":"bytes=0-1", **UA})
-                  with urllib.request.urlopen(h,timeout=120) as resp:
-                      cr=resp.headers.get("Content-Range") or ""
-                      return resp.status, int(cr.split("/")[-1]) if "/" in cr else int(resp.headers.get("content-length") or 0)
-              except urllib.error.HTTPError as e: return e.code, 0
-              except Exception: return "ERR", 0
-          bad=[]
-          for i in range(1,15):
-              bid="madar-v%02d"%i
-              src=json.loads(get("%s/api/r2put?prep=%s"%(SITE,bid)).read())["url"]
-              _ps,_ls=rsize(src)
-              _ds,_ld=rsize(json.loads(get("%s/api/r2put?pdf=%s"%(SITE,bid)).read())["url"])
-              if _ls and _ds in (200,206) and _ld==_ls:
-                  print("%s موجود مسبقًا %d بايت → ✓"%(bid,_ld),flush=True); continue
-              data=urllib.request.urlopen(urllib.request.Request(src,headers=UA),timeout=900).read()
-              body=json.dumps({"keys":["books/%s/book.pdf"%bid]}).encode()
-              r=urllib.request.Request(SITE+"/api/r2put", data=body, method="POST",
-                  headers={"content-type":"application/json","authorization":"Bearer "+oidc(), **UA})
-              dst=json.loads(urllib.request.urlopen(r,timeout=60).read())["urls"]["books/%s/book.pdf"%bid]
-              for t in range(3):
-                  try:
-                      urllib.request.urlopen(urllib.request.Request(dst,data=data,method="PUT",
-                          headers={"Content-Type":"application/pdf", **UA}), timeout=900).read(); break
-                  except Exception as e:
-                      if t==2: raise
-                      time.sleep(3*(t+1))
-              chk=json.loads(get("%s/api/r2put?pdf=%s"%(SITE,bid)).read())["url"]
-              try:
-                  h=urllib.request.Request(chk, headers={"Range":"bytes=0-1", **UA})
-                  with urllib.request.urlopen(h,timeout=120) as resp:
-                      cr=resp.headers.get("Content-Range") or ""
-                      ln=int(cr.split("/")[-1]) if "/" in cr else int(resp.headers.get("content-length") or 0)
-                      st=resp.status
+                  u = SITE + "/api/r2put?prept=%s:1" % bid
+                  r = urllib.request.Request(u, headers={"authorization": "Bearer " + tok})
+                  st = json.loads(urllib.request.urlopen(r, timeout=45).read())["url"][:0] or "url-ok"
               except Exception as e:
-                  st, ln = "ERR", 0
-              ok = st in (200,206) and abs(ln-len(data))<4096
-              print("%s %d بايت → %s %s/%d"%(bid,len(data),"✓" if ok else "✗",st,ln),flush=True)
-              if not ok: bad.append(bid)
-          if bad:
-              raise SystemExit("::error::نسخ ناقص: "+",".join(bad))
+                  st = "ERR %s" % str(e)[:60]
+              print("%s: prep-page1=%s" % (bid, st), flush=True)
+              if bid in have:
+                  print("   مسجل سابقًا، تخطّيت"); continue
+              entry = IS.register(cat, cfg, bid, n)
+              d = json.load(open("data/books/%s.json" % bid, encoding="utf-8"))
+              s = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+              entry["hidden"] = True; entry["size"] = len(s.encode())
+              entry["lite"] = sum(1 for p in d["pages"] if (p or "").strip())
+              entry["pdf"] = "r2"; entry["source"] = SRC
+              have.add(bid); added += 1
+              print("   سُجّل مخفيًا:", bid, cfg.get("title"), n, "صفحة", flush=True)
+          cat["version"] = int(time.time() * 1000)
+          json.dump(cat, open(IS.CATP, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("::notice::أُضيف %d قيدًا إلى الفهرس" % added)
           PYEOF
-      - name: إيداع
+      - name: ٢) إيداع
         run: |
           set -uo pipefail
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
-          push_loop() {
-            for i in 1 2 3 4 5; do
-              if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع $1 (محاولة $i)"; return 0; fi
-              echo "::warning::دفع $1 فشل ($i): $(tail -1 /tmp/p.err | head -c 160)"
-              git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
-              sleep 5
-            done
-            return 1
-          }
-          git add data/books prep-queue
-          if git diff --cached --quiet; then echo "::notice::لا جديد في النصوص"; else
-            git commit -qm "مدار الدليل: نص محاذٍ لفواصل الصفحات (14 جزءًا) وتصحيح text_source"
-            push_loop "النصوص" || { echo "::error::تعذر دفع النصوص"; exit 1; }
-          fi
-          cp data/catalog.json /tmp/runner-catalog.json
-          git fetch -q origin main
-          git checkout -q origin/main -- data/catalog.json
-          python3 - <<'PYEOF'
-          import json, pathlib, time
-          cat = json.load(open('data/catalog.json', encoding='utf-8'))
-          idx = {b['id']: b for b in cat['books']}
-          try:
-              runner = json.load(open('/tmp/runner-catalog.json', encoding='utf-8'))
-          except Exception:
-              runner = {'books': []}
-          rmap = {b['id']: b for b in runner.get('books', [])}
-          src = "نسخة مصورة من طبعة مكتبة العلوم — دمنهور، الطبعة الأولى (رقم الإيداع بدار الكتب المصرية 2012/15125). النص محوَّل آليًا من نص الطبعة نفسه، والترقيم المطبوع مُمثَّل بفواصل صفحات المصورة"
-          n_add = n_upd = 0
-          for i in range(1, 15):
-              bid = "madar-v%02d" % i
-              p = pathlib.Path('data/books/%s.json' % bid)
-              if not p.exists():
-                  print('::warning::لا ملف نص لـ%s' % bid); continue
-              d = json.loads(p.read_text(encoding='utf-8'))
-              txt = p.read_text(encoding='utf-8')
-              b = idx.get(bid)
-              if b is None:
-                  b = rmap.get(bid)
-                  if b is None:
-                      print('::warning::%s غير مسجل في الفهرس ولا في نسخة التشغيل' % bid); continue
-                  cat['books'].append(b); idx[bid] = b; n_add += 1
-              else:
-                  n_upd += 1
-              b['size'] = len(txt.encode())
-              b['lite'] = sum(1 for x in d['pages'] if x.strip())
-              b['source'] = src
-              b['hidden'] = True
-          cat['version'] = int(time.time()*1000)
-          json.dump(cat, open('data/catalog.json','w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
-          print('::notice::الفهرس: أُضيف %d وتم تحديث %d' % (n_add, n_upd))
-          PYEOF
           git add data/catalog.json
-          if git diff --cached --quiet; then echo "::notice::لا جديد في الفهرس"; else
-            git commit -qm "الفهرس: قيود مدار المخفية (14 جزءًا) ووصف المصدر الصحيح"
-            push_loop "الفهرس" || { echo "::error::تعذر دفع الفهرس"; exit 1; }
-          fi
+          if git diff --cached --quiet; then echo "::notice::لا تغيير في الفهرس"; exit 0; fi
+          git commit -qm "الفهرس: قيود مدار المخفية (14 جزءًا)"
+          for i in 1 2 3 4 5; do
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفع (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 160)"
+            git fetch -q origin main && git rebase -q --autostash origin/main >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+            sleep 5
+          done
+          echo "::error::تعذر الدفع"; exit 1
