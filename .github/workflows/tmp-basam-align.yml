@@ -1,0 +1,109 @@
+name: "tmp basam align (v01 pages 1-12 vs turath text)"
+# يبني حزمة محاذاة للجزء ١ من توضيح الأحكام (البسام): صور صفحاتنا ١-١٢ + نص تراث لنفس أرقام الصفحات المطبوعة
+# في ملف واحد align.md. لا يكتب في data/books ولا يغيّر أي كتاب.
+on: { workflow_dispatch: {} }
+permissions: { contents: write, id-token: write }
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils imagemagick >/dev/null
+      - name: بناء الحزمة
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, subprocess, time, urllib.request
+          SITE = "https://dawahlibrary.org"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          BID = "basam-v01"
+          OUT = "deliver/basam-align"
+          os.makedirs(OUT, exist_ok=True)
+          tok = [0, ""]
+          def oidc():
+              if time.time() - tok[0] > 240:
+                  u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+                  r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+                  tok[1] = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]; tok[0] = time.time()
+              return tok[1]
+          # ١) صور مصورتنا: الصفحات ١-١٢
+          pdf = json.loads(urllib.request.urlopen(urllib.request.Request(
+              "%s/api/r2put?prep=%s" % (SITE, BID), headers={"authorization": "Bearer " + oidc(), **UA}), timeout=120).read())["url"]
+          blob = urllib.request.urlopen(urllib.request.Request(pdf, headers=UA), timeout=900).read()
+          open("/tmp/src.pdf", "wb").write(blob)
+          info = subprocess.run(["pdfinfo", "/tmp/src.pdf"], capture_output=True, text=True).stdout
+          pdf_pages = None
+          for line in info.splitlines():
+              if line.startswith("Pages:"):
+                  pdf_pages = int(line.split()[1])
+          shots = []
+          for p in range(1, 13):
+              pref = "/tmp/al-%04d" % p
+              subprocess.run(["pdftoppm", "-r", "110", "-png", "-f", str(p), "-l", str(p), "/tmp/src.pdf", pref], check=True)
+              files = [x for x in os.listdir("/tmp") if x.startswith(os.path.basename(pref)) and x.endswith(".png")]
+              if not files:
+                  continue
+              subprocess.run(["convert", "/tmp/" + sorted(files)[0], "-resize", "950x950", "-quality", "85",
+                              "%s/%s-p%04d.jpg" % (OUT, BID, p)], check=True)
+              os.remove("/tmp/" + sorted(files)[0])
+              shots.append(p)
+          # ٢) نص تراث لنفس أرقام الصفحات المطبوعة
+          t = json.loads(urllib.request.urlopen(urllib.request.Request(
+              "https://files.turath.io/books-v3/13604.json", headers=UA), timeout=300).read())
+          vol1 = {}
+          for x in t.get("pages") or []:
+              if str(x.get("vol")) != "1":
+                  continue
+              try:
+                  vol1[int(x.get("page"))] = (x.get("text") or "")
+              except Exception:
+                  pass
+          q = json.load(open("prep-queue/%s.json" % BID, encoding="utf-8"))
+          ours = {"1": 567, "2": 650, "3": 619, "4": 622, "5": 632, "6": 487, "7": 627}
+          lines = ["# محاذاة توضيح الأحكام (البسام) — الجزء ١", "",
+                   "المصدر: تراث 13604 (نفس الطبعة: مصححة ومحققة، مكتبة الأسدي، مكة). صفحات مصورتنا: %s." % pdf_pages, "",
+                   "## أعداد الصفحات لكل جزء (تراث × مصورتنا)", "",
+                   "| الجزء | تراث | مصورتنا | الفرق |", "|---|---|---|---|"]
+          tt = {}
+          for x in t.get("pages") or []:
+              tt[str(x.get("vol"))] = tt.get(str(x.get("vol")), 0) + 1
+          for v in ["1", "2", "3", "4", "5", "6", "7"]:
+              lines.append("| %s | %d | %d | %+d |" % (v, tt.get(v, 0), ours[v], ours[v] - tt.get(v, 0)))
+          lines += ["", "## الصفحات ١-١٢", "",
+                    "لكل صفحة: صورة مصورتنا (رقم الصفحة عندنا) ثم نص تراث للصفحة المطبوعة بنفس الرقم.", ""]
+          for p in range(1, 13):
+              img = "%s-p%04d.jpg" % (BID, p)
+              lines.append("### صفحة %d" % p)
+              lines.append("")
+              if p in shots:
+                  lines.append("![%s](%s)" % (img, img))
+              else:
+                  lines.append("_(لم تُرسم الصفحة %d من المصورة)_" % p)
+              lines.append("")
+              txt = (vol1.get(p) or "").strip()
+              lines.append("**نص تراث للصفحة المطبوعة %d:**" % p)
+              lines.append("")
+              lines.append("```")
+              lines.append(txt[:1200] if txt else "(لا نص)")
+              lines.append("```")
+              lines.append("")
+          open(os.path.join(OUT, "align.md"), "w", encoding="utf-8").write("\n".join(lines))
+          print("::notice::صور %d | صفحات تراث للجزء ١: %d | pdf_pages=%s" % (len(shots), len(vol1), pdf_pages))
+          PYEOF
+      - name: إيداع
+        run: |
+          set -uo pipefail
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          rm -rf /tmp/keep && mkdir -p /tmp/keep && cp -a deliver /tmp/keep/
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            rm -rf deliver && cp -a /tmp/keep/deliver deliver
+            git add -f deliver/basam-align
+            if git diff --cached --quiet; then echo "::notice::لا جديد"; exit 0; fi
+            git commit -qm "حزمة محاذاة توضيح الأحكام ج١ (صور ١-١٢ + نص تراث)"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "::notice::دُفعت الحزمة (محاولة $i)"; exit 0; fi
+            echo "::warning::دفع فشل ($i): $(tail -1 /tmp/p.err | head -c 140)"
+            sleep $(( (RANDOM % 4) + 2 ))
+          done
+          echo "::error::تعذر الدفع"; exit 1
