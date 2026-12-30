@@ -178,6 +178,11 @@ jobs:
             if [ -z "$v" ]; then echo "::warning::$n غير متوفر في أسرار GitHub — لم يُنقل"; continue; fi
             printf %s "$v" | npx wrangler pages secret put "$n" --project-name "$P" >/dev/null 2>&1 && echo "::notice::$n ✓" || echo "::warning::$n فشل"
           done
+      - name: "حارس النشر — لا نص كتاب مخفي في شجرة الرفع"
+        if: steps.ocr_guard.outputs.publish == '1'
+        # يمر على كل معرّف hidden:true في الكتالوج ويفشل إن بقي نص في data/books/<id>.json
+        # أو مقتطفات في data/idx/<id>.json — شبكة أمان بعد خطوة الحجب، وقبل أي رفع.
+        run: python3 tools/hidden-deploy-guard.py
       - name: النشر
         if: steps.ocr_guard.outputs.publish == '1'
         id: dep
