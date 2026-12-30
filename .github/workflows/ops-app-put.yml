@@ -1,0 +1,63 @@
+name: "أداة دائمة: كتابة app.js وsw.js من data/publish/app-put"
+# أداة دائمة (ops-): تقرأ حزمة base64 من data/publish/app-put/*.json وتكتب app.js وsw.js فقط،
+# تتحقق من صحة صياغة app.js (node --check) ومن أن إصدار عامل الخدمة لم يتراجع، ثم تودع.
+on:
+  push:
+    paths:
+      - "data/publish/app-put/*.json"
+      - ".github/workflows/ops-app-put.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-app-put, cancel-in-progress: false }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        run: |
+          cp sw.js /tmp/sw.before.js || true
+          cp app.js /tmp/app.before.js || true
+          python3 - <<'PY'
+          import base64, glob, json, os, sys
+          ALLOW = {"app.js", "sw.js"}
+          wrote = []
+          for f in sorted(glob.glob("data/publish/app-put/*.json")):
+              items = json.load(open(f, encoding="utf-8"))
+              for it in items:
+                  p, b = it.get("path",""), it.get("b64","")
+                  if p not in ALLOW:
+                      sys.exit("::error::مسار غير مسموح: %s" % p)
+                  data = base64.b64decode(b)
+                  old = open(p,"rb").read() if os.path.exists(p) else b""
+                  if old == data:
+                      print("::notice::%s مطابق سابقًا، تخطٍّ" % p); continue
+                  open(p,"wb").write(data)
+                  wrote.append((p, len(data)))
+                  print("::notice::كتب %s (%d بايت)" % (p, len(data)))
+          if not wrote:
+              print("::notice::لا تغيير"); sys.exit(0)
+          open("/tmp/wrote.txt","w").write("\n".join(p for p,_ in wrote))
+          PY
+          if [ -f /tmp/wrote.txt ] && grep -q '^app.js$' /tmp/wrote.txt; then
+            node --check app.js || { echo "::error::صياغة app.js غير سليمة"; exit 1; }
+            echo "::notice::node --check سليم"
+          fi
+          python3 - <<'PY'
+          import re, sys, os
+          if not os.path.exists('/tmp/sw.before.js'): sys.exit(0)
+          a = open('/tmp/sw.before.js', encoding='utf-8').read()
+          b = open('sw.js', encoding='utf-8').read()
+          va = int(re.search(r'sdsl-v(\d+)', a).group(1)); vb = int(re.search(r'sdsl-v(\d+)', b).group(1))
+          print("::notice::إصدار عامل الخدمة %d -> %d" % (va, vb))
+          if vb < va: sys.exit("::error::إصدار عامل الخدمة تراجع")
+          PY
+      - name: الإيداع
+        run: |
+          if [ -f /tmp/wrote.txt ]; then
+            bash tools/git-save.sh "أداة دائمة: كتابة app.js/sw.js من data/publish (باب الجنائز)" $(cat /tmp/wrote.txt | tr '\n' ' ')
+          else
+            echo "لا تغيير للإيداع"
+          fi
