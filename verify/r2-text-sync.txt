@@ -1,11 +1,7 @@
 MODE apply=false check=true
-TIME 2026-12-30T07:30:46Z
+TIME 2026-12-30T08:17:19Z
 ملفات مرشحة: 103 من 56 كتابًا مخفيًا
-::notice::توقيع المفاتيح: 103/103
-MISSING books/umda.json -> 403
-MISSING idx/umda.json -> 403
-MISSING books/adabdunyadin.json -> 403
-MISSING idx/adabdunyadin.json -> 403
-MISSING books/rahbiyya.json -> 403
-::notice::فحص الوجود: موجود 0، مفقود 103
-RESULT apply=False check=True uploaded=0 failed=1
+::notice::توقيع مفاتيح الفحص: 103/103
+::notice::فحص الوجود: موجود 103، مفقود 0 من 103
+RESULT apply=False check=True uploaded=0 failed=0
+EXIT 0
