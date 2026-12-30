@@ -91,24 +91,25 @@ const HDS = (() => {
     try { const L = await Promise.all(d.dataset.riw.split(",").map(async r => { const i = r.indexOf(":"), b2 = r.slice(0, i), n2 = r.slice(i + 1); return [b2, n2, await window.HSH.matn(b2, n2)]; }));
       d.querySelector("div").className = ""; d.querySelector("div").innerHTML = L.filter(x => x[2]).map(([b2, n2, m]) => `<div class="shr1"><b>${riwLink(b2, n2)}</b><p>${m}</p></div>`).join("") || '<p class="mut">لا نصوص متاحة.</p>'; }
     catch (x) { delete d.dataset.ok; d.querySelector("div").innerHTML = '<p class="note">تعذّر تحميل الروايات. أغلق القائمة ثم افتحها لإعادة المحاولة.</p>'; } }, true);
-  const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["hadith", "فوائد حديثية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
+  const FW = [["aqida", "فوائد عقدية"], ["fiqh", "فوائد فقهية"], ["adab", "فوائد تربوية وأدبية"], ["hadith", "الفوائد الحديثية رواية ودراية"], ["ilm", "فوائد علمية"], ["lugha", "فوائد لغوية"], ["balagha", "فوائد بلاغية"]];
+  // أركان العرض: اللغة والبلاغة ركن واحد (طلب المدير ٣٠ ديسمبر)، والمحرر يبقى بخانتيه
+  const FWJ = FW.filter(([k]) => k !== "balagha").map(([k, n]) => k === "lugha" ? [["lugha", "balagha"], "فوائد لغوية وبلاغية"] : [[k], n]), fwOf = (S, ks) => ks.flatMap(k => ((S || {}).fawaid || {})[k] || []);
   const shPart = (title, content, fold) => content ? `<details class="hfold shpart"${fold ? "" : " open"}><summary>${title}</summary><div>${content}</div></details>` : "";
   async function sharhHtml(c) {
     const S_ = c.v || c.s || {}, li = a => (a || []).filter(Boolean).map(x => `<li>${sx(x)}</li>`).join("");
     const riw = (c.riw || []).map(([b2, n2]) => `<a class="chip" href="#/hadith/k/${b2}/${encodeURIComponent(n2)}">${esc(bname(b2))} (${toAr(n2)})</a>`).join("");
     const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).join("\n"), mub = li(S_.mubhamat);
-    const benefits = FW.map(([k, n]) => {
-      const items = li((S_.fawaid || {})[k]); return items ? `<h5>${n}</h5><ul>${items}</ul>` : "";
+    const benefits = FWJ.map(([k, n]) => {
+      const items = li(fwOf(S_, k)); return items ? `<h5>${n}</h5><ul>${items}</ul>` : "";
     }).join("");
     return `<div class="shbox">${c.hold ? `<p class="note">للإدارة وحدها: هذا الشرح محجوب عن الزوار حتى يُعاد شرحه (${esc(c.hold)}).</p>` : ""}
-      ${shPart("الحديث بمجموع رواياته وألفاظه", jamiHtml(c))}${await nskHtml(c)}
-      ${shPart("الشرح الإجمالي", (ij ? `<p>${sx(ij)}</p>` : "") + (mub ? `<ul>${mub}</ul>` : ""))}
+      ${shPart("الحديث بمجموع رواياته وألفاظه", jamiHtml(c) + (HSH.more(S_.riwayat) ? `<h5>ما تزيده الروايات الأخرى</h5><p>${sx(S_.riwayat)}</p>` : ""))}${await nskHtml(c)}
       ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "")}
+      ${shPart("الشرح الإجمالي", (ij ? `<p>${sx(ij)}</p>` : "") + (mub ? `<ul>${mub}</ul>` : ""))}
       ${shPart("الفوائد المستنبطة", benefits)}
       ${shPart("من كلام شيخ الإسلام ابن تيمية وابن القيم", await mshHtml(c, null, "imm"))}
       ${shPart("فوائد وترجيحات مشايخ الدعوة", await mshHtml(c))}
       ${shPart("فقه الترجمة وصلة الحديث ببابه", await trjHtml(c), 1)}
-      ${shPart("ما تزيده الروايات الأخرى", HSH.more(S_.riwayat) ? `<p>${sx(S_.riwayat)}</p>` : "", 1)}
       ${shPart("الروايات المشروحة معه", riw ? `<p class="mut shr">${riw}</p>` : "")}
       <p class="mut shn">شرح مجموع من الشروح المعتمدة في المكتبة بعزو كل نقطة إلى موضعها، أُعدّ آليًّا (${esc(c.at || "")}) واعتُمد مبدئيًّا، وتُستقبل ملاحظات التصحيح.</p></div>`;
   }
@@ -130,7 +131,7 @@ const HDS = (() => {
   const shset = async b => { const T = await sget("toc.json"), M = await sget("map/" + b + ".json"), ok = new Set((T.b || []).flatMap(x => x.c.flatMap(c => c.i.map(i => i[1])))); return new Set(Object.keys(M).filter(n => ok.has(M[n][0]))); };
   window.HSH = { into: (el, b, n, f) => sharhInto(el, b, n, f), of: sharhOf, set: shset, toc: () => sget("toc.json"), rec: async (f, id) => { const c = (await sget("c/" + f + ".json"))[id]; return c && !c.hold ? voc(c, f) : null; },
     matn: async (b, n) => { const D = await kidx(b), k = (D.items || []).findIndex(x => String(x[0]) === String(n)); if (k < 0) return ""; const x = D.items[k], c = Math.floor(k / 500), [M, LL] = await Promise.all([kmatn(b, c), klead(b, c)]), sp = splitMatn(M[n] || x[6]); return withLead(LL[n] || (x[5] ? "عن " + x[5] : ""), sp.matn, x[5]); },
-    norm: t => norm(t), sym: h => sym(h), refLink: (r, a) => refLink(r, a), txtBtn: () => txtBtn(), FW, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx), trj: (c, tx) => trjHtml(c, tx), more: t => /^\s*لم (?:تزد رواية|ترد في الروايات)/.test(t || "") ? "" : t || "", mfth: async () => { const i = "bukhari:k:madkhal", o = (await sget("tarajim/bukhari-madkhal.json"))[i]; return o && (o.f || []).length ? trjOne(Object.assign({ id: i, file: "bukhari-madkhal" }, o, { t: "" }), sx) : ""; }, trk: async n => { const e = ((await sget("tarajim/ix.json")).n[n] || []).find(x => /:k:/.test(x[0])), o = e && (await sget("tarajim/" + e[1] + ".json"))[e[0]]; return o && (o.f || []).length ? trjOne(Object.assign({ id: e[0], file: e[1] }, o), sx) : ""; },
+    norm: t => norm(t), sym: h => sym(h), refLink: (r, a) => refLink(r, a), txtBtn: () => txtBtn(), FW, FWJ, fwOf, jami: c => jamiHtml(c), org: h => orgHtml(h), msh: (c, f, l, d) => mshHtml(Object.assign({}, c, { _f: f }), l, d), nsk: (c, tx) => nskHtml(c, tx), trj: (c, tx) => trjHtml(c, tx), more: t => /^\s*لم (?:تزد رواية|ترد في الروايات)/.test(t || "") ? "" : t || "", mfth: async () => { const i = "bukhari:k:madkhal", o = (await sget("tarajim/bukhari-madkhal.json"))[i]; return o && (o.f || []).length ? trjOne(Object.assign({ id: i, file: "bukhari-madkhal" }, o, { t: "" }), sx) : ""; }, trk: async n => { const e = ((await sget("tarajim/ix.json")).n[n] || []).find(x => /:k:/.test(x[0])), o = e && (await sget("tarajim/" + e[1] + ".json"))[e[0]]; return o && (o.f || []).length ? trjOne(Object.assign({ id: e[0], file: e[1] }, o), sx) : ""; },
     swipe: (el, p, n) => swipeNav(el, p, n), map: b => sget("map/" + b + ".json"), sx: b => sget("sx/" + b + ".json"), NINE, bname: b => bname(b), takhrij: c => takhrijHtml(c), adm: () => shAdm() };
   /* طباعة شرح السنة وتنزيله للإدارة وحدها، والزائر يقرأ ويتصفح (طلب المدير ٢٨ ديسمبر ٢٠٢٦، ق-٥٨)؛ والحجب في style.css تحت html:not(.shadm) */
   const shAdm = () => typeof isAdmin === "function" && isAdmin();
@@ -249,11 +250,11 @@ const HDS = (() => {
         mt = mt.trim().replace(/^\((.+)\)\.?$/s, "$1"); out.push((y[5] ? "عن " + y[5] + ": " : "") + "«" + mt + "»"); }
       for (const o of await trjOf(c, 1)) out.push("## " + (/:k:/.test(o.id) ? "مناسبة " : "فقه الترجمة: ") + o.t, ...o.f.map((v, i) => toAr(i + 1) + ". " + mark(v.t + " [[" + v.r + "]]")));
       if (parts.has("jami") && (S_.jami || []).length) out.push("## الحديث بمجموع رواياته وألفاظه", S_.jami.map(x => { const i = x.r.indexOf(":"), w = bname(x.r.slice(0, i)) + " " + toAr(x.r.slice(i + 1)); return x.k === "b" ? x.t : x.k === "z" ? "[" + x.t + "] (زاده " + w + ")" : "(وفي لفظ " + w + ": " + x.t + ")"; }).join(" "), "جُمعت الألفاظ لتيسير الفهم، ولم ترد مجموعة في رواية واحدة.");
+      if (parts.has("riwayat") && HSH.more(S_.riwayat)) out.push("## ما تزيده الروايات الأخرى", mark(S_.riwayat));
       { const o = (await sget("naskh.json"))[e[0]]; if (o && NST[o.st] && o.t) out.push("## تنبيه: " + NST[o.st], mark(o.t)); }
       if (parts.has("gharib") && (S_.gharib || []).length) out.push("## غريب الكلمات", ...S_.gharib.map(g => (g.w || "") + ": " + mark(g.m)));
       { const ij = [S_.murad, S_.ijmali, S_.usul].filter(Boolean).concat(S_.mubhamat || []).join("\n"); if (ij) out.push("## الشرح الإجمالي", ...mark(ij).split("\n").filter(Boolean)); }
-      if (parts.has("riwayat") && S_.riwayat) out.push("## ما تزيده الروايات الأخرى", mark(S_.riwayat));
-      if (parts.has("fawaid")) FW.forEach(([k2, l2]) => { const a = (S_.fawaid || {})[k2] || []; if (a.length) out.push("## " + l2, ...a.map((v, i) => toAr(i + 1) + ". " + mark(v))); });
+      if (parts.has("fawaid")) FWJ.forEach(([k2, l2]) => { const a = fwOf(S_, k2); if (a.length) out.push("## " + l2, ...a.map((v, i) => toAr(i + 1) + ". " + mark(v))); });
       for (const [k2, l2] of [["imm", "من كلام شيخ الإسلام ابن تيمية وابن القيم"], ["msh", "فوائد وترجيحات مشايخ الدعوة"]]) if (parts.has(k2)) { const a = await mshOf(Object.assign({ _f: e[1] }, c), k2); if (a.length) out.push("## " + l2, ...a.map((v, i) => toAr(i + 1) + ". " + v.an + ": " + mark(v.t + " [[" + v.r + "]]"))); }
       if (parts.has("riw") && (c.riw || []).length > 1) out.push("## مواضع الروايات", c.riw.map(([b2, n2]) => bname(b2) + " (" + toAr(n2) + ")").join("، "));
       if (fn.length) out.push("______", ...fn);

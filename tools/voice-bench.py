@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""مقارنة الأصوات العربية المفتوحة على متون البخاري (طلب المدير ٣٠ ديسمبر ٢٠٢٦: قراءة الحديث بصوت مجاني بلا حصص) — docs/hadith-voice.md
+لا مفتاح ولا حصة: النماذج على خادم المستودع نفسه. ولا تغيّر شيئًا في الموقع: العينات أثر للاستماع، والأرقام في سجل التشغيل.
+  python3 tools/voice-bench.py gen <silma|omni|habibi|super|piper>     ثم     python3 tools/voice-bench.py score <اسم>"""
+import glob, json, os, re, subprocess, sys, time
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = "/tmp/vb"; os.makedirs(OUT, exist_ok=True)
+IDS = os.environ.get("VB_IDS") or "1,6,9,13,33"
+
+
+def texts():
+    """المتن المشكول من بيانات الموقع بحروفه؛ والرموز تُفك إلى عبارتها."""
+    M = json.load(open(os.path.join(ROOT, "data", "hadith", "k", "bukhari", "m0.json"), encoding="utf-8")); T = []
+    for n in IDS.split(","):
+        t = re.sub(r"\s+", " ", str(M[n]).replace("ﷺ", " صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ ")); t = re.sub(r"\[[^\]]*\]|[«»\"“”()]", " ", t)
+        T.append((n, re.sub(r"\s+", " ", t).strip()[:420]))
+    return T
+
+
+def curl(u, f): os.path.exists(f) or subprocess.run(["curl", "-sfL", "--retry", "3", "-o", f, u], check=True); return f
+
+
+def engine(e):
+    """دالة (نص، ملف) لكل محرك؛ والصوت المرجعي عينة منشورة مع النموذج نفسه."""
+    if e == "silma":
+        import silma_tts; from silma_tts.api import SilmaTTS
+        m = SilmaTTS(); ref = glob.glob(os.path.dirname(silma_tts.__file__) + "/**/ar.ref.24k.wav", recursive=True)
+        ref = ref[0] if ref else curl("https://raw.githubusercontent.com/SILMA-AI/silma-tts/main/src/silma_tts/infer/ref_audio_samples/ar.ref.24k.wav", "/tmp/ref.wav")
+        rt = "ويدقق النظر في القرآن الكريم وسائر الكتب السماوية ويتبع مسالك الرسل العظام عليهم الصلاة والسلام."
+        return lambda t, f: m.infer(ref_file=ref, ref_text=rt, gen_text=t, file_wave=f, seed=7, speed=1)
+    if e == "omni":
+        import soundfile as sf, torch; from omnivoice import OmniVoice
+        m = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu", dtype=torch.float32)
+        ref = curl("https://raw.githubusercontent.com/SILMA-AI/silma-tts/main/src/silma_tts/infer/ref_audio_samples/ar.ref.24k.wav", "/tmp/ref.wav")
+        rt = "ويدقق النظر في القرآن الكريم وسائر الكتب السماوية ويتبع مسالك الرسل العظام عليهم الصلاة والسلام."
+        return lambda t, f: sf.write(f, m.generate(text=t, ref_audio=ref, ref_text=rt, num_step=16)[0], 24000)
+    if e == "habibi":
+        ref = curl("https://raw.githubusercontent.com/SWivid/Habibi-TTS/main/assets/MSA.mp3", "/tmp/msa.mp3")
+        rt = "كان اللعيب حاضرًا في العديد من الأنشطة والفعاليات المرتبطة بكأس العالم، مما سمح للجماهير بالتفاعل معه والتقاط الصور التذكارية."
+        return lambda t, f: subprocess.run(["habibi-tts_infer-cli", "-m", "Specialized", "--dialect", "MSA", "--ref_audio", ref, "--ref_text", rt, "--gen_text", t, "--output_dir", OUT, "--output_file", os.path.basename(f), "--device", "cpu", "--nfe_step", "16"], check=True)
+    if e == "super":
+        from supertonic import TTS
+        m = TTS(auto_download=True); st = m.get_voice_style(voice_name=os.environ.get("VB_VOICE", "M1"))
+        def go(t, f): w, _ = m.synthesize(text=t, voice_style=st, total_steps=10, speed=0.95, lang="ar"); m.save_audio(w, f)
+        return go
+    if e == "piper":
+        b = "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx"; curl(b, "/tmp/k.onnx"); curl(b + ".json", "/tmp/k.onnx.json")
+        return lambda t, f: subprocess.run([sys.executable, "-m", "piper", "-m", "/tmp/k.onnx", "-f", f], input=t, text=True, check=True)
+    raise SystemExit("محرك غير معروف: " + e)
+
+
+def secs(f): return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout or 0)
+
+
+def gen(e):
+    t0 = time.time(); go = engine(e); print("تحميل النموذج: %d ث" % (time.time() - t0), flush=True); R = []
+    for n, t in texts():
+        f, t1 = "%s/%s-%s.wav" % (OUT, e, n), time.time()
+        try: go(t, f); d = secs(f); g = time.time() - t1; R.append({"n": n, "gen": round(g, 1), "sec": round(d, 1), "rtf": round(g / max(d, .1), 2)})
+        except Exception as x: R.append({"n": n, "err": str(x)[:300]})
+        print(e, R[-1], flush=True); json.dump(R, open("%s/%s.json" % (OUT, e), "w"))
+    if not any("rtf" in r for r in R): raise SystemExit("لم تُولَّد عينة")
+
+
+def score(e):
+    """الوضوح: يُفرَّغ الصوت ويُقابل بالمتن بلا حركات. قياس نسبي بين الأصوات، والحكم للسمع."""
+    from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L
+    nz = lambda t: re.sub(r"\s+", " ", re.sub(r"[^\u0621-\u064a ]", "", re.sub(r"[أإآٱ]", "ا", t).replace("ى", "ي").replace("ة", "ه"))).strip()
+    w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8"); T = dict(texts()); R = json.load(open("%s/%s.json" % (OUT, e)))
+    for r in R:
+        if "rtf" not in r: continue
+        h = nz(" ".join(s.text for s in w.transcribe("%s/%s-%s.wav" % (OUT, e, r["n"]), language="ar", beam_size=1)[0])); g = nz(T[r["n"]]); r["cer"] = round(L.distance(h, g) / max(len(g), 1), 3); r["heard"] = h[:200]; print(e, r, flush=True)
+    ok = [r for r in R if "cer" in r]; print("الخلاصة", e, "خطأ الحروف", round(sum(r["cer"] for r in ok) / max(len(ok), 1), 3), "زمن التوليد لكل ثانية صوت", round(sum(r["gen"] for r in ok) / max(sum(r["sec"] for r in ok), .1), 2))
+    json.dump(R, open("%s/%s.json" % (OUT, e), "w"), ensure_ascii=False)
+
+
+if __name__ == "__main__": {"gen": gen, "score": score}[sys.argv[1]](sys.argv[2])
