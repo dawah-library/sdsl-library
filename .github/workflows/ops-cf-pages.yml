@@ -1,0 +1,66 @@
+name: جرد نشرات Cloudflare Pages (أداة دائمة)
+# أداة دائمة (ليست مؤقتة): تقرأ من واجهة Cloudflare إعداد مصدر مشروع Pages (هل هو مربوط بـGit؟)،
+# والنشرة القانونية في الإنتاج، وآخر ٣٠ نشرة مع نوع مُطلِق كل نشرة (github:push أو ad_hoc) وبصمة الإيداع،
+# لتحديد الطريق الذي أنتج أي نشرة حية. النتيجة في verify/cf-pages.txt وفي السجل.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  A: e54869c38d968d8f54d1a011d6cacca4
+  CF: https://api.cloudflare.com/client/v4
+  P: sdsl-library
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: الجرد
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T = os.environ.get('T') or ''
+          A, CF, P = os.environ['A'], os.environ['CF'], os.environ['P']
+          if not T:
+              print('::error::لا مفتاح Cloudflare في الأسرار'); raise SystemExit(1)
+          def get(p):
+              r = urllib.request.Request(CF + p, headers={'Authorization': 'Bearer ' + T})
+              try:
+                  return json.loads(urllib.request.urlopen(r, timeout=40).read() or b'{}')
+              except urllib.error.HTTPError as e:
+                  return {'success': False, 'errors': [{'message': 'HTTP %s' % e.code}]}
+              except Exception as e:
+                  return {'success': False, 'errors': [{'message': repr(e)}]}
+          lines = []
+          def out(s):
+              lines.append(s); print('::notice::' + s)
+          pr = get('/accounts/%s/pages/projects/%s' % (A, P))
+          res = pr.get('result') or {}
+          if not res:
+              print('::error::تعذرت قراءة المشروع: %s' % json.dumps(pr.get('errors'), ensure_ascii=False)); raise SystemExit(1)
+          src = res.get('source')
+          out('المشروع: %s | فرع الإنتاج: %s | النطاق: %s' % (P, res.get('production_branch'), res.get('subdomain')))
+          out('مصدر Git: %s' % (json.dumps(src, ensure_ascii=False) if src else 'لا شيء (source=null): غير مربوط بـGit'))
+          cd = res.get('canonical_deployment') or {}
+          out('النشرة القانونية: %s | %s | env=%s' % (str(cd.get('id'))[:8], cd.get('created_on'), cd.get('environment')))
+          dp = get('/accounts/%s/pages/projects/%s/deployments?per_page=30' % (A, P))
+          r = dp.get('result') or []
+          out('نشرات الصفحة: %d من إجمالي %s' % (len(r), (dp.get('result_info') or {}).get('total_count')))
+          for d in r:
+              tr = d.get('deployment_trigger') or {}
+              md = tr.get('metadata') or {}
+              s = d.get('source') or {}
+              out('نشرة %s | %s | env=%s | trigger=%s | commit=%s | branch=%s | source=%s' % (
+                  str(d.get('id'))[:8], d.get('created_on'), d.get('environment'), tr.get('type'),
+                  (md.get('commit_hash') or '-')[:12], md.get('branch') or '-', s.get('type') or '-'))
+          open('verify/cf-pages.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+          PY
+      - name: إيداع الكشف
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add verify/cf-pages.txt
+          git diff --cached --quiet && exit 0
+          git commit -qm "جرد نشرات Cloudflare Pages"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
