@@ -133,8 +133,8 @@ def google(voices):
     if sty: t = sty + "\n\n" + t
     for v in voices.split(","):
         body = json.dumps({"contents": [{"parts": [{"text": t}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}}).encode(); ok = 0
-        for m in ("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"):
-            for i in range(min(4, len(ks))):
+        for m in (("gemini-3.1-flash-tts-preview",) if sty else ("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts")):  # 3.8 يقرأ التوجيه بصوت مسموع (قيس ٣٠ ديسمبر)
+            for i in range(min(8, len(ks))):
                 n = (at + i) % len(ks)
                 try:
                     j = json.load(urllib.request.urlopen(urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % m, data=body, headers={"content-type": "application/json", "x-goog-api-key": ks[n]}), timeout=240))
