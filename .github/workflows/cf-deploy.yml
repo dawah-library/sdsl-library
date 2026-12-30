@@ -110,6 +110,12 @@ jobs:
                   os.remove(f)
                   print('removed unapproved file', k)
           PY
+      - name: حجب نصوص الكتب المخفية قبل النشر
+        if: steps.ocr_guard.outputs.publish == '1'
+        run: |
+          # قرار المالك: المخفي يكون مخفيًا فعلًا. تُفرَّغ صفحات كل كتاب hidden في شجرة النشر
+          # وتُسقط فهارسه data/idx، ويبقى النص في المستودع لمسار الإدارة (manage.js عبر GitHub API).
+          python3 tools/hidden-books-gate.py
       - if: steps.ocr_guard.outputs.publish == '1'
         uses: actions/setup-node@v4
         with: { node-version: 22 }
