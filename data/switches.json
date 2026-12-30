@@ -1,7 +1,7 @@
 {
  "v": 2,
- "at": "2026-12-30T08:00:00.000Z",
- "by": "agent: إعادة تشغيل صف التفريغات (tafrigh_fmt=true) بموافقة المدير ٣٠ ديسمبر، بعد ضبط الأمانة",
+ "at": "2026-12-30T08:25:00.000Z",
+ "by": "agent: فتح بوابة نص الكتب المخفية (hiddenTextViaR2=true) بأمر المدير ٣٠ ديسمبر، بعد تحقق 103/103 في R2",
  "s": {
   "translate": true,
   "i18n": true,
@@ -24,6 +24,7 @@
   "brain": true,
   "ask_match": false,
   "curate": false,
-  "tafrigh_fmt": true
+  "tafrigh_fmt": true,
+  "hiddenTextViaR2": true
  }
 }
