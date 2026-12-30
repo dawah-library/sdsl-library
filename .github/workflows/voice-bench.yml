@@ -4,14 +4,45 @@ on:
   workflow_dispatch:
     inputs:
       engines: { description: "المحركات", required: false, default: '["silma","omni","habibi","super-M1","super-M2","super-M3","super-M4","super-M5","piper"]' }
+      google: { description: "أصوات جوجل (فاصلة بينها)؛ إن كُتبت شُغّلت وحدها", required: false, default: "" }
       ids: { description: "أرقام أحاديث البخاري", required: false, default: "1,6,9,13,33" }
 permissions:
   contents: write   # العينات في إصدار voice-bench للسماع
 concurrency:
-  group: "voice-bench-${{ github.event.inputs.engines }}"
+  group: "voice-bench-${{ github.event.inputs.engines }}${{ github.event.inputs.google }}"
   cancel-in-progress: false
 jobs:
+  google:
+    if: github.event.inputs.google != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: which ffmpeg || (sudo apt-get -qq update; sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - name: عينة أصوات جوجل
+        env:
+          VB_IDS: "${{ github.event.inputs.ids }}"
+          VB_G: "${{ github.event.inputs.google }}"
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+        run: python3 -u tools/voice-bench.py google "$VB_G"
+      - name: رفع العينات للسماع
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd /tmp/vb && for f in *.wav; do ffmpeg -v error -y -i "$f" -af loudnorm=I=-18 -ar 44100 -b:a 128k "${f%.wav}.mp3"; done
+          gh release upload voice-bench -R "$GITHUB_REPOSITORY" --clobber *.mp3
   voice:
+    if: github.event.inputs.google == ''
     strategy:
       fail-fast: false
       matrix:

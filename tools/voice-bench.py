@@ -80,4 +80,24 @@ def score(e):
     json.dump(R, open("%s/%s.json" % (OUT, e), "w"), ensure_ascii=False)
 
 
-if __name__ == "__main__": {"gen": gen, "score": score}[sys.argv[1]](sys.argv[2])
+def google(voices):
+    """عينة بأصوات جوجل المعتمدة (إذن المدير ٣٠ ديسمبر): طلب واحد لكل صوت من نماذج الصوت وحدها، ويُذكر سبب كل رفض ليُعرف نوع الحصة."""
+    import base64, urllib.error, urllib.request
+    ks = [os.environ[k] for k in sorted(os.environ, key=lambda k: int(re.sub(r"\D", "", k) or 1)) if k.startswith("GEMINI_API_KEY") and os.environ[k]]; at = 0
+    t = "\n\n".join(x[1] for x in texts())
+    for v in voices.split(","):
+        body = json.dumps({"contents": [{"parts": [{"text": t}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}}).encode(); ok = 0
+        for m in ("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"):
+            for i in range(min(4, len(ks))):
+                n = (at + i) % len(ks)
+                try:
+                    j = json.load(urllib.request.urlopen(urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % m, data=body, headers={"content-type": "application/json", "x-goog-api-key": ks[n]}), timeout=240))
+                    pcm = base64.b64decode(j["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "%s/google-%s.wav" % (OUT, v)], input=pcm, check=True)
+                    print("نجح", v, m, "ترتيب المفتاح", n + 1, "ثوانٍ", round(len(pcm) / 48000, 1), j.get("usageMetadata"), flush=True); at = n + 1; ok = 1; break
+                except urllib.error.HTTPError as e:
+                    b = e.read().decode("utf-8", "ignore"); print("رُفض", v, m, "ترتيب المفتاح", n + 1, e.code, sorted(set(re.findall(r'"quota(?:Id|Value)": "([^"]+)"', b))), re.sub(r"\s+", " ", b)[:160] if e.code != 429 else "", flush=True)
+                except Exception as e: print("تعذر", v, m, type(e).__name__, flush=True)
+            if ok: break
+
+
+if __name__ == "__main__": {"gen": gen, "score": score, "google": google}[sys.argv[1]](sys.argv[2])
