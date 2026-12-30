@@ -44,9 +44,6 @@
 /alam.js
   Cache-Control: public, max-age=60, must-revalidate
 
-/app (2).js
-  Cache-Control: public, max-age=60, must-revalidate
-
 /app-late.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -300,6 +297,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /standards.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/start.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /stats.js
