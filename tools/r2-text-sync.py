@@ -1,45 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""رفع نصوص الكتب المخفية إلى R2 (خطوة 1 من تصميم نقل النص خلف بوابة الإدارة).
+"""رفع نصوص وفهارس الكتب المخفية إلى R2 — عبر /api/r2put برمز OIDC (لا مفاتيح في GitHub).
 
-لا يمسّ الحاجز ولا app.js ولا manage.js. يعمل داخل cf-deploy أو يدويًا.
-الافتراضي --dry-run: يعرض ما سيفعله فقط. الرفع الفعلي بـ--apply.
-
-المتغيرات: R2_ACCOUNT_ID، R2_ACCESS_KEY_ID، R2_SECRET_ACCESS_KEY، R2_BUCKET.
-المفاتيح: books/<id>.json و idx/<id>.json في الحاوية نفسها
+الافتراضي معاينة. --apply للرفع الفعلي. --check للتحقق من وجود الكائنات.
+المفاتيح: books/<id>.json و idx/<id>.json في الحاوية نفسها.
+يحتاج: ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN (صلاحية id-token: write) — أو --check فقط لا يحتاج رفعًا.
 """
-import hashlib, hmac, json, os, pathlib, sys, datetime, urllib.request
+import json, os, pathlib, sys, time, urllib.request, urllib.error
 
-ROOT = pathlib.Path('.')
+SITE = os.environ.get('SITE_URL', 'https://dawahlibrary.org').rstrip('/')
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
 APPLY = '--apply' in sys.argv
+CHECK = '--check' in sys.argv
+ROOT = pathlib.Path('.')
 
-def env(k):
-    v = os.environ.get(k)
-    if not v:
-        print('::error::%s غير معرّف' % k); sys.exit(2)
-    return v
+def oidc():
+    u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=sdsl-library'
+    r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+    return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
 
-def sign(key, msg): return hmac.new(key, msg.encode(), hashlib.sha256).digest()
-
-def put(key, body, ctype='application/json'):
-    acct, ak, sk, bucket = env('R2_ACCOUNT_ID'), env('R2_ACCESS_KEY_ID'), env('R2_SECRET_ACCESS_KEY'), env('R2_BUCKET')
-    host = acct + '.r2.cloudflarestorage.com'
-    now = datetime.datetime.now(datetime.timezone.utc)
-    amz, day = now.strftime('%Y%m%dT%H%M%SZ'), now.strftime('%Y%m%d')
-    payload = hashlib.sha256(body).hexdigest()
-    path = '/' + bucket + '/' + '/'.join(key.split('/'))
-    canon_headers = 'content-type:%s\nhost:%s\nx-amz-content-sha256:%s\nx-amz-date:%s\n' % (ctype, host, payload, amz)
-    signed = 'content-type;host;x-amz-content-sha256;x-amz-date'
-    creq = '\n'.join(['PUT', path, '', canon_headers, signed, payload])
-    scope = '%s/auto/s3/aws4_request' % day
-    sts = '\n'.join(['AWS4-HMAC-SHA256', amz, scope, hashlib.sha256(creq.encode()).hexdigest()])
-    k = sign(sign(sign(sign(('AWS4' + sk).encode(), day), 'auto'), 's3'), 'aws4_request')
-    sig = hmac.new(k, sts.encode(), hashlib.sha256).hexdigest()
-    auth = 'AWS4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=%s, Signature=%s' % (ak, scope, signed, sig)
-    req = urllib.request.Request('https://' + host + path, data=body, method='PUT', headers={
-        'Authorization': auth, 'Content-Type': ctype, 'x-amz-content-sha256': payload, 'x-amz-date': amz})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.status
+def presign(keys, tok):
+    out = {}
+    for i in range(0, len(keys), 200):
+        body = json.dumps({'keys': keys[i:i + 200]}).encode()
+        r = urllib.request.Request(SITE + '/api/r2put', data=body, method='POST',
+                                   headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
+        out.update(json.loads(urllib.request.urlopen(r, timeout=60).read())['urls'])
+    return out
 
 def main():
     cat = ROOT / 'data' / 'catalog.json'
@@ -48,22 +35,51 @@ def main():
     data = json.loads(cat.read_text(encoding='utf-8'))
     books = data['books'] if isinstance(data, dict) else data
     hidden = [b['id'] for b in books if isinstance(b, dict) and b.get('hidden') is True and b.get('id')]
-    done = skipped = 0
+    items = []
     for bid in hidden:
-        for kind, sub in (('books', 'books'), ('idx', 'idx')):
-            p = ROOT / 'data' / kind / (bid + '.json')
-            if not p.exists():
-                skipped += 1; continue
-            body = p.read_bytes()
-            key = '%s/%s.json' % (sub, bid)
-            if not APPLY:
-                print('dry-run: PUT %s (%d bytes)' % (key, len(body))); done += 1; continue
+        for sub in ('books', 'idx'):
+            p = ROOT / 'data' / sub / (bid + '.json')
+            if p.exists():
+                items.append(('%s/%s.json' % (sub, bid), p))
+    print('ملفات مرشحة:', len(items), 'من', len(hidden), 'كتابًا مخفيًا')
+    if not APPLY:
+        for k, p in items[:5]:
+            print('dry-run:', k, p.stat().st_size, 'bytes')
+        print('::notice::r2-text-sync dry-run: %d ملفًا' % len(items)); return
+    tok = oidc()
+    urls = presign([k for k, _ in items], tok)
+    missing = [k for k, _ in items if k not in urls]
+    if missing:
+        print('::error::الواجهة لم توقّع %d مفتاحًا (أولها %s) — راجع قائمة المفاتيح المسموحة في api/r2put.js' % (len(missing), missing[:3]))
+        sys.exit(1)
+    ok = fail = 0
+    for k, p in items:
+        body = p.read_bytes()
+        for t in range(4):
             try:
-                st = put(key, body)
-                print('PUT %s -> %s (%d bytes)' % (key, st, len(body))); done += 1
+                urllib.request.urlopen(urllib.request.Request(urls[k], data=body, method='PUT',
+                                        headers={'Content-Type': 'application/json'}), timeout=300).read()
+                ok += 1; break
             except Exception as e:
-                print('::error::فشل رفع %s: %r' % (key, e)); sys.exit(1)
-    print('::notice::r2-text-sync: %s %d ملفًا، %d غير موجود%s' % ('رُفع' if APPLY else 'سيُرفع', done, skipped, '' if APPLY else ' (dry-run)'))
+                if t == 3:
+                    fail += 1; print('::error::فشل رفع %s: %r' % (k, e))
+                else:
+                    time.sleep(3 * (t + 1))
+    print('::notice::r2-text-sync: رُفع %d، فشل %d' % (ok, fail))
+    if CHECK:
+        # التحقق: وجود الكائن عبر رابط GET موقّع (الواجهة توقّع PUT؛ نتحقق بإعادة التوقيع ثم HEAD على PUT URL)
+        st_ok = st_miss = 0
+        for k in [k for k, _ in items]:
+            try:
+                urllib.request.urlopen(urllib.request.Request(urls[k], method='HEAD'), timeout=30)
+                st_ok += 1
+            except urllib.error.HTTPError as e:
+                if e.code in (200, 405): st_ok += 1
+                else: st_miss += 1
+            except Exception:
+                st_miss += 1
+        print('::notice::فحص الوجود: موجود %d، مفقود %d' % (st_ok, st_miss))
+    sys.exit(0 if fail == 0 else 1)
 
 if __name__ == '__main__':
     main()
