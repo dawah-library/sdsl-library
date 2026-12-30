@@ -1,4 +1,31 @@
 المشروع: sdsl-library | فرع الإنتاج: main | النطاق: sdsl-library.pages.dev
 مصدر Git: لا شيء (source=null): غير مربوط بـGit
-النشرة القانونية: 1ea69cb0 | 2026-12-30T07:23:28.953823Z | env=production
-نشرات الصفحة: 0 من إجمالي None
+canonical_deployment: نشرة 8a2f9d79-3dec-4352-83c4-3091265c5e71 | 2026-12-30T07:59:20.475267Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=https://dawahlibrary.org,https://www.dawahlibrary.org
+latest_deployment: نشرة 8a2f9d79-3dec-4352-83c4-3091265c5e71 | 2026-12-30T07:59:20.475267Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=https://dawahlibrary.org,https://www.dawahlibrary.org
+طلب النشرات [?page=1&per_page=25]: success=True errors=[] عدد=25
+إجمالي النشرات: 1545
+نشرة 8a2f9d79-3dec-4352-83c4-3091265c5e71 | 2026-12-30T07:59:20.475267Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=https://dawahlibrary.org,https://www.dawahlibrary.org
+نشرة 6a000858-e849-46ec-aec0-50db98b2bb15 | 2026-12-30T07:42:21.609854Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 1ea69cb0-6d46-4df6-8392-e3c08cb7dac2 | 2026-12-30T07:23:28.953823Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 6a610f47-8d30-4b1c-8f7e-6d6683227640 | 2026-12-30T07:05:31.190395Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 9040df8d-dd0f-4e53-9d0a-7a23f9b65a38 | 2026-12-30T06:51:53.279422Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 3068406e-b71d-4b23-92a5-00437fe8bd8d | 2026-12-30T06:37:16.96507Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 65dfbf3b-5602-435a-a2ab-39047d501fe0 | 2026-12-30T06:21:09.253023Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 1b5a4a37-9017-42c6-86dd-a92264587650 | 2026-12-30T05:39:58.880735Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 13d037ea-51f0-4f69-b0f2-fd9d27ac9b02 | 2026-12-30T05:21:34.605984Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 2f3c804e-7b3d-4b6a-b9cd-014ab3d1ec32 | 2026-12-30T05:03:58.225015Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة f6a20831-fdd9-426e-b814-0103bd6d48eb | 2026-12-30T04:44:41.676272Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 45e12ae8-65da-43cd-a4e5-5c8ea4503d73 | 2026-12-30T04:27:26.272225Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 8a979d16-4561-43b6-8571-4593c92d4576 | 2026-12-30T04:07:53.01206Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 6e9482d6-e4e1-488d-8e22-9ed23bd15768 | 2026-12-30T03:49:59.583414Z | env=preview | trigger=ad_hoc | commit=- | branch=fix-nfc-aria-2026-12-30 | source=- | aliases=https://fix-nfc-aria-2026-12-30.sdsl-library.pages.dev
+نشرة 7c279960-36fa-4783-8bd9-f7683fde48fd | 2026-12-30T02:47:58.501948Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة e2496f61-d562-46a8-a6a4-7a19a097321c | 2026-12-30T02:25:51.074185Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 13801b74-be9a-4850-a57c-6b33e9b17be4 | 2026-12-30T00:18:04.117238Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة aded2892-6738-4ac5-9c9c-34d086087aaf | 2026-12-29T23:59:33.156638Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة d1152797-3007-49b4-a325-a4c533abe750 | 2026-12-29T23:13:08.403699Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة ee448a3b-6600-419f-887f-5837a4a33458 | 2026-12-29T21:32:43.542285Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 626c9b71-1a36-41d9-92e3-37c3a0a56658 | 2026-12-29T21:13:11.388455Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 3d6fcfaf-47b5-40ef-a214-7522e7e66a1e | 2026-12-29T20:55:48.550527Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة a450b70c-da04-4bbb-ad28-f461dad2f204 | 2026-12-29T20:36:31.368891Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة f28ae32d-9f8c-44ff-a46f-45e774e02183 | 2026-12-29T20:20:55.967166Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
+نشرة 4c671e5c-ff15-4a80-80d9-329ef2eedfff | 2026-12-29T17:55:25.086975Z | env=production | trigger=ad_hoc | commit=- | branch=main | source=- | aliases=-
