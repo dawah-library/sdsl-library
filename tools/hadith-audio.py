@@ -45,6 +45,12 @@ def text(b, n, C={}):
     t = re.sub(r"\[[^\]]*\]|⦗[^⦘]*⦘|[0-9٠-٩]+", " ", t); t = re.sub("[«»\"“”()]", " ", t); return re.sub(r"\s+([،.؛:؟!])", r"\1", re.sub(r"\s+", " ", t)).strip()
 
 
+GL = re.compile(r"(?<=[.\])»])\s*\([^()]{1,70}\)\s+(?!(?:[فو]?َ?قَ?ا?ل|قِيلَ|قُلْتُ|ثُمَّ))[\u0621-\u064a]|\[|انظر|أخرجه|رقم:")  # بقايا حواشي المحقق
+def MT(b, C={}):
+    if b not in C: C[b] = {}; [C[b].update(jl(f, {})) for f in glob.glob(os.path.join(K, b, "m[0-9]*.json"))]
+    return C[b]
+
+
 def plan(M):
     Q = quran(); T, skip = [], {}
     for f in glob.glob(os.path.join(D, "sharh", "c", "*.json")):
@@ -54,6 +60,8 @@ def plan(M):
             w = nz(t).split()
             if re.search("[﴿{]", t) or any(" ".join(w[k:k + 5]) in Q for k in range(len(w) - 4)): skip[i] = "فيه آية"; continue
             if re.search("[^\\s\u0600-\u06ff،؛؟.:!\\-–…]", t): skip[i] = "فيه رمز غير معروف"; print("رمز غير معروف", i, set(re.findall("[^\\s\u0600-\u06ff،؛؟.:!\\-–…]", t))); continue
+            m = str(MT(b).get(n) or "")
+            if GL.search(m) or len(re.findall("[\u064b-\u0652]", t)) < .3 * len(HAR.sub("", t)): skip[i] = "شرح ملتصق أو تشكيل ناقص"; print("يراجع", i, m[-90:]); continue
             if BADH.search(t): skip[i] = "حركات متراكبة"; print("حركات متراكبة", i, t[:80]); continue
             if len(HAR.sub("", t)) > 2500: skip[i] = "طويل جدًّا"; continue
             h = hashlib.sha1(("%s|%s|%d|%s" % (VOICE, MODEL, REV, t)).encode()).hexdigest()[:10]; o = (M.get("items") or {}).get(i)
