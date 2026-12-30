@@ -1235,12 +1235,18 @@ const GH={repo:CFG.repo||"dawah-library/sdsl-library",branch:CFG.branch||"main",
  async editJSON(path,fn,msg,compact){const ind=typeof compact==="number"?compact:(compact?0:1);for(let t=0;t<3;t++){let cur;try{cur=await this.get(path)}catch(e){cur={sha:null,text:"null"}}
    const obj=fn(JSON.parse(cur.text));try{return await this.put(path,JSON.stringify(obj,null,ind),msg,cur.sha||null)}catch(e){if(!/تعارض/.test(e.message)||t===2)throw e}}}};
 async function ghSaveBook(meta,pages,toc){const sh={id:meta.id,pages,toc:toc||[]};const s=JSON.stringify(sh);meta.n=pages.length;meta.size=s.length;meta.added=meta.added||today();
- await GH.put("data/books/"+meta.id+".json",s,"إضافة: "+meta.title);
+ if(meta.hidden&&(await swx()).hiddenTextViaR2===true){await saveHiddenFull(meta,pages,toc)}else await GH.put("data/books/"+meta.id+".json",s,"إضافة: "+meta.title);
  await GH.editJSON("data/catalog.json",c=>{c.books=c.books.filter(b=>b.id!==meta.id);if(meta.cont&&!meta.set)volCont(c,meta.cont,meta,meta.contVol);delete meta.contVol;c.books.push(meta);c.version=Date.now();return c},"فهرس: "+meta.title,true);
  SH.set(meta.id,sh);CAT.books=CAT.books.filter(b=>b.id!==meta.id).concat([meta]);merge();renderTicker()}
 async function ghSaveAuthor(a){await GH.editJSON("data/catalog.json",c=>{if(!c.authors.some(x=>x.id===a.id))c.authors.push(a);return c},"مؤلف: "+a.name,true);if(!CAT.authors.some(x=>x.id===a.id))CAT.authors.push(a);merge()}
+// كتابة نص الكتاب المخفي: إلى البوابة (R2) لا إلى المستودع العام. تُستعمل حين يكون الكتاب مخفيًا والعلم مفتوحًا.
+async function hText(b){const r=await fetch("api/booktext?b="+encodeURIComponent(b.id||b),{headers:{Authorization:"Bearer "+(Auth.token||"")},cache:"no-store"});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||"تعذر تحميل النص")}return r.json()}
+async function hWrite(body){const r=await fetch("api/bookwrite",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+(Auth.token||"")},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||"تعذر الحفظ");return j}
+async function saveHiddenPage(b,i,text){const sh=await hText(b);sh.pages[i]=text;if(sh.unc){delete sh.unc[String(i)];if(!Object.keys(sh.unc).length)delete sh.unc}if(sh.unrev)sh.unrev=sh.unrev.filter(x=>x!==i);await hWrite({b:b.id,op:"full",pages:sh.pages,toc:sh.toc||[],pl:sh.pl,rev:sh.rev||0})}
+async function saveHiddenFull(meta,pages,toc){await hWrite({b:meta.id,op:"full",pages:pages,toc:toc||[],rev:0})}
 async function ghSavePage(b,i,text){
  if(b.f){const path="data/articles/"+b.f+".json";await GH.editJSON(path,g=>{g[b.id].pages[i]=text;return g},"تصحيح: "+b.title,true);const gg=await GROUPS.get(b.f);if(gg&&gg[b.id])gg[b.id].pages[i]=text}
+ else if(b.hidden&&(await swx()).hiddenTextViaR2===true){await saveHiddenPage(b,i,text)}
  else{const path=(b.vf?"vols/":"data/books/")+b.id+".json";await GH.editJSON(path,sh=>{sh.pages[i]=text;if(sh.unc){delete sh.unc[String(i)];if(!Object.keys(sh.unc).length)delete sh.unc}if(sh.unrev)sh.unrev=sh.unrev.filter(x=>x!==i);return sh},"تصحيح ص "+(i+1)+": "+b.title,true)}
  b.pages[i]=text;if(b.unc)delete b.unc[String(i)]}
 
