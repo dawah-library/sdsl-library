@@ -98,9 +98,14 @@ jobs:
           ONLY: ${{ github.event.inputs.only }}
         run: |
           if [ -n "$ONLY" ]; then python3 tools/bidaya.py --only "$ONLY"; else python3 tools/bidaya.py; fi
+          # إثراء أسئلة التقييم إلى ٦ في كل درس من نصه وحده (المحرك المجاني أولًا، ويراجعه مدقق Gemini) — docs/barnamaj.md
+          [ -z "$ONLY" ] && { python3 tools/bidaya-qs.py --max "${QS_MAX:-20}" || echo "تعذر إثراء الأسئلة في هذه الجولة"; }
+          python3 tools/barnamaj.py || true
       - name: الحفظ
         if: always()
-        run: bash tools/git-save.sh "منهج البداية — دروس مسودة" data/bidaya
+        run: bash tools/git-save.sh "منهج البداية — دروس مسودة وإثراء الأسئلة" data/bidaya data/barnamaj
       - name: إشعار
         if: always()
-        run: '[ -s .bidaya-report.txt ] && python3 tools/notify.py "$(cat .bidaya-report.txt)" || true'
+        run: |
+          [ -s .bidaya-report.txt ] && python3 tools/notify.py "$(cat .bidaya-report.txt)" || true
+          [ -s .bidaya-qs-report.txt ] && python3 tools/notify.py "$(cat .bidaya-qs-report.txt)" || true

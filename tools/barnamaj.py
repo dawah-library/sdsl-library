@@ -28,6 +28,10 @@ def minutes(L):
     return round(w / WPM + 1.5 * len(L.get("qs") or []) + (5 if L.get("nashat") else 0))
 
 def bidaya():
+    global DUP, BOOKS, L2
+    DUP = (jl(os.path.join(B, "merge.json")) or {}).get("dup") or {}
+    BOOKS = {b["id"]: b for b in (jl(os.path.join(ROOT, "data", "catalog.json")) or {}).get("books", []) if b["id"] in {d.get("b") for d in DUP.values()}}
+    L2 = (jl(os.path.join(B, "level2.json")) or {}).get("lessons") or []
     P = jl(os.path.join(B, "plan.json"))
     courses = []
     for i, pt in enumerate(P["parts"], 1):
@@ -35,7 +39,12 @@ def bidaya():
         for x in pt["lessons"]:
             L = jl(os.path.join(B, "l", x["id"] + ".json"))
             if not L:
-                ls.append({"id": x["id"], "t": x["t"], "u": x["u"], "m": 0, "n": 0, "q": 0, "na": 1})  # لم تُصغ بطاقته بعد
+                d = DUP.get(x["id"]); bk = BOOKS.get((d or {}).get("b"))
+                if d and bk and not bk.get("hidden"):  # يغطيه الكتاب الرسمي: درس قراءة من صفحاته، يظهر تلقائيًّا متى نُشر الكتاب
+                    q2 = next((u.get("q") for u in L2 if u.get("id") == d.get("id")), d["p"])
+                    ls.append({"id": x["id"], "t": x["t"], "u": x["u"], "m": 3 * (q2 - d["p"] + 1), "n": 0, "q": 0, "rd": {"b": d["b"], "p": d["p"], "q": q2, "bt": bk.get("title", "")}})
+                else:
+                    ls.append({"id": x["id"], "t": x["t"], "u": x["u"], "m": 0, "n": 0, "q": 0, "na": 1})  # لم تُصغ بطاقته بعد
                 continue
             q = [y for y in L.get("qs") or [] if y.get("k") in ("tf", "mcq")]
             ls.append({"id": x["id"], "t": L.get("t") or x["t"], "u": x["u"], "m": minutes(L), "n": len(L.get("sharh") or []), "q": len(q)})

@@ -22,7 +22,8 @@ const BRN = (() => {
   const hrs = h => h[0] === h[1] ? ar(h[0]) : ar(h[0]) + "–" + ar(h[1]);
   const dur = m => m < 60 ? ar(Math.max(5, Math.round(m / 5) * 5)) + " دقيقة" : ar(Math.round(m / 6) / 10) + " ساعة";
   const idx = async () => ((await get("bidaya/index.json")) || { lessons: {} }).lessons;
-  const okL = (I, id) => (I[id] || {}).st === "ok", visL = (I, id) => okL(I, id) || (staff() && !!I[id]);
+  const RD = {}; /* دروس القراءة من الكتاب الرسمي (rd من tools/barnamaj.py): معتمدة بنفسها، والاجتياز بإتمام القراءة */
+  const okL = (I, id) => !!RD[id] || (I[id] || {}).st === "ok", visL = (I, id) => okL(I, id) || (staff() && !!I[id]);
   const passed = id => !!(st().l[id] || {}).ok;
   const qsOf = L => (L.qs || []).filter(x => x.k === "tf" || x.k === "mcq");
   const right = x => (x.k === "tf" ? String(!!x.a) : String(x.a));
@@ -41,7 +42,7 @@ const BRN = (() => {
   const crumbs = a => `<nav class="brncr" aria-label="مسار الصفحة">${a.map((x, i) => i < a.length - 1 ? `<a href="${x[1]}">${esc(x[0])}</a>` : `<span aria-current="page">${esc(x[0])}</span>`).join(" / ")}</nav>`;
 
   /* الدرس الذي لم تُكتب بطاقته بعد (na) لا يظهر ولا يُحسب، فلا يحجز اختبار مقرره ولا نسبة الإتمام */
-  const ready = P => { if (!P || P._r) return P; P._r = 1; P.courses.forEach(c => { c.lessons = c.lessons.filter(x => !x.na); }); P.stat.l = P.courses.reduce((n, c) => n + c.lessons.length, 0); return P; };
+  const ready = P => { if (!P || P._r) return P; P._r = 1; P.courses.forEach(c => { c.lessons = c.lessons.filter(x => !x.na); c.lessons.forEach(x => { if (x.rd) RD[x.id] = x.rd; }); }); P.stat.l = P.courses.reduce((n, c) => n + c.lessons.length, 0); return P; };
   let CUR = null; /* البرنامج المعروض (الموقع يحوّل #/… إلى مسار، فلا يُعتمد على location.hash) */
   async function show(q, id) {
     if (!id) return list();
@@ -94,7 +95,7 @@ const BRN = (() => {
       <dl class="brnstat"><div><dt>درسًا</dt><dd>${ar(c.lessons.length)}</dd></div><div><dt>فقرة</dt><dd>${ar(c.np)}</dd></div><div><dt>ساعات</dt><dd>${hrs(c.h)}</dd></div><div><dt>اجتزت</dt><dd>${ar(L.filter(x => x.p).length)}</dd></div></dl>
       <h2>دروس المقرر</h2><ol class="brnls">${L.map((x, i) => `<li class="${x.p ? "done" : x.o ? "open" : "lock"}">
         <span class="brnn" aria-hidden="true">${x.p ? "✓" : ar(i + 1)}</span><div>${x.o ? `<a href="#/barnamaj/${P.id}?l=${x.id}">${esc(x.t)}</a>` : `<span>${esc(x.t)}</span>`}
-        <small>${x.na ? "قيد الإعداد" : `${ar(x.n)} فقرات · ${ar(x.q)} أسئلة · ${dur(x.m)}`}${!x.ok ? (x.v ? " · <em class=\"tag\">مسودة</em>" : " · قيد المراجعة") : !x.o ? " · بعد اجتياز ما قبله" : ""}${(st().l[x.id] || {}).sc != null ? " · " + ar(Math.round(100 * st().l[x.id].sc / st().l[x.id].n)) + "٪" : ""}</small></div></li>`).join("")}</ol>
+        <small>${x.na ? "قيد الإعداد" : x.rd ? `درس قراءة من الكتاب المعتمد (ص ${ar(x.rd.p)}–${ar(x.rd.q)}) · ${dur(x.m)}` : `${ar(x.n)} فقرات · ${ar(x.q)} أسئلة · ${dur(x.m)}`}${!x.ok ? (x.v ? " · <em class=\"tag\">مسودة</em>" : " · قيد المراجعة") : !x.o ? " · بعد اجتياز ما قبله" : ""}${(st().l[x.id] || {}).sc != null ? " · " + ar(Math.round(100 * st().l[x.id].sc / st().l[x.id].n)) + "٪" : ""}</small></div></li>`).join("")}</ol>
       <div class="brnfin"><h2>الاختبار النهائي</h2>${f ? `<p>🏅 اجتزته بنسبة ${ar(Math.round(100 * f.sc / f.n))}٪.</p>${f.code ? `<a class="btn p" href="#/verify/${esc(f.code)}">شهادة المقرر</a>` : `<button class="btn p" data-brn="ccert" data-p="${esc(P.id)}" data-c="${c.n}">احصل على شهادة المقرر</button>`}` : can ? `<p>${ar(P.pass.fmin)}–${ar(P.pass.fmax)} سؤالًا تُسحب عشوائيًّا من دروس المقرر، والنجاح بـ${ar(Math.round(P.pass.final * 100))}٪.</p><a class="btn p" href="#/barnamaj/${P.id}?x=${c.n}">ابدأ الاختبار النهائي</a>${staff() && !courseDone(c, I) ? '<p class="mut">مفتوح لك للتجربة لأنك مشرف.</p>' : ""}` : `<p class="mut">يُفتح بعد اجتياز دروس المقرر كلها${okAll ? "" : "، واعتماد ما بقي منها"}.</p>`}</div>
       ${HOW(P)}`);
   }
@@ -103,7 +104,16 @@ const BRN = (() => {
   let R = null;
   async function lesson(P, I, id, q) {
     const c = P.courses.find(x => x.lessons.some(y => y.id === id)); if (!c) return program(P, I);
-    const S0 = lessonsState(c, I), me = S0.find(x => x.id === id), L = visL(I, id) ? await get("bidaya/l/" + id + ".json") : null;
+    const S0 = lessonsState(c, I), me = S0.find(x => x.id === id);
+    if (RD[id]) { const d = RD[id], pos = S0.findIndex(x => x.id === id), nxt = S0.slice(pos + 1).find(x => x.v), done = passed(id);
+      if (!me.o) return shell(P.t, `${crumbs([["برنامج " + P.t, "#/barnamaj/" + P.id], [c.t, "#/barnamaj/" + P.id + "?c=" + c.n]])}<p class="note">يُفتح هذا الدرس بعد اجتياز الدرس الذي قبله.</p>`);
+      return shell(me.t, `${crumbs([["برنامج " + P.t, "#/barnamaj/" + P.id], ["المقرر " + (ORD[c.n - 1] || ar(c.n)), "#/barnamaj/" + P.id + "?c=" + c.n], ["الدرس " + ar(pos + 1), ""]])}
+        <article class="brnl"><small class="brnkick">الدرس ${ar(pos + 1)} من ${ar(c.lessons.length)} · درس قراءة</small><h1 class="brnh">${esc(me.t)}</h1>
+        <div class="brnstep"><h2>اقرأ من الكتاب المعتمد</h2><p>هذا الدرس مقرَّر من كتاب «${esc(d.bt)}» نفسه، من الصفحة ${ar(d.p)} إلى الصفحة ${ar(d.q)}. اقرأه متمهّلًا، وقيّد فوائده، ثم ارجع إلى هنا.</p>
+        <p><a class="btn p" href="#/book/${esc(d.b)}/${d.p}">📖 افتح الكتاب على الصفحة ${ar(d.p)}</a></p>
+        <div class="brnrec"><p><b>تذكّر:</b> بعد القراءة، اكتب في دفترك ثلاث فوائد من الدرس وعملًا واحدًا تبدأ به.</p></div></div>
+        <nav class="brnnav"><span></span>${done ? (nxt ? `<a class="btn p" href="#/barnamaj/${P.id}?l=${nxt.id}">الدرس التالي ←</a>` : `<a class="btn p" href="#/barnamaj/${P.id}?c=${c.n}">دروس المقرر</a>`) : `<button class="btn p" data-brn="rdone" data-id="${esc(id)}">✓ قرأت الدرس</button>`}</nav></article>`); }
+    const L = visL(I, id) ? await get("bidaya/l/" + id + ".json") : null;
     if (!L || !me.o) return shell(P.t, `${crumbs([["برنامج " + P.t, "#/barnamaj/" + P.id], [c.t, "#/barnamaj/" + P.id + "?c=" + c.n]])}<p class="note">${!L ? "الدرس قيد الإعداد والمراجعة." : "يُفتح هذا الدرس بعد اجتياز الدرس الذي قبله."}</p><a class="btn" href="#/barnamaj/${P.id}?c=${c.n}">دروس المقرر</a>`);
     const sec = L.sharh || [], steps = ["intro", "map"].concat(sec.map((_, k) => "s" + k), L.nashat || (L.qs || []).some(x => x.k === "open") ? ["act"] : [], ["sum", "test"]);
     if (!R || R.id !== id) R = { id, i: 0, seen: {}, ans: {}, chk: false, seed: Date.now() % 9973 + 1 };
@@ -180,6 +190,7 @@ const BRN = (() => {
       if (P && sc >= Math.ceil(P.pass.lesson * tq.length)) { const was = passed(R.id); b.l[R.id] = { ok: 1, sc, n: tq.length, at: day() }; if (!was) b.rv[R.id] = { i: 0, due: addD(day(), GAP[0]) }; save(); }
       return re(); }
     if (a === "rvdone") { const r = b.rv[R.id]; if (r) { if (r.i + 1 >= GAP.length) delete b.rv[R.id]; else b.rv[R.id] = { i: r.i + 1, due: addD(day(), GAP[r.i + 1]) }; save(); } if (typeof toast === "function") toast("أحسنت، تعود إليك البطاقات في موعدها"); return route(); }
+    if (a === "rdone") { const id = t.dataset.id; if (!passed(id)) { b.l[id] = { ok: 1, rd: 1, at: day() }; save(); } return re(); }
     if (a === "fans") { if (X.chk) return; X.ans[t.dataset.j] = t.dataset.v; return re(); }
     if (a === "fretry") { X = null; return route(); }
     if (a === "fcheck") { X.chk = true; const sc = X.qs.filter((x, j) => X.ans[j] === right(x)).length, c = P.courses.find(x => x.n === +t.dataset.c);
