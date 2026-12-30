@@ -1,14 +1,26 @@
 name: تسجيل شرح الحديث بصوت بلا حصص (تجربة لسماع المدير)
-# ق-٧٥: الصوت «٤ المحسَّن» على خادم المستودع، بلا مفتاح ولا حصة. لا ينشر شيئًا في الموقع: العينات في إصدار voice-bench.
+# ق-٧٥: الصوت «٤ المحسَّن» على خادم المستودع، بلا مفتاح ولا حصة. العينات في إصدار voice-bench؛ والنشر (publish) لما أذن فيه المدير وحده: ينقل ملفاته إلى audio-sharh.
 on:
   workflow_dispatch:
     inputs:
       ids: { description: "أرقام أحاديث البخاري (قائمة JSON)", required: false, default: '["1","2","9","10","12","13","14","16","39","52"]' }
+      publish: { description: "نقل المأذون فيه إلى إصدار الموقع بدل التسجيل", type: boolean, required: false, default: false }
 permissions:
   contents: write
 concurrency: { group: nass-audio, cancel-in-progress: false }
 jobs:
+  pub:
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: "${{ github.token }}", IDS: "${{ github.event.inputs.ids }}" }
+    steps:
+      - name: نقل المأذون فيه إلى إصدار الموقع
+        run: |
+          gh release view audio-sharh -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create audio-sharh -R "$GITHUB_REPOSITORY" --latest=false --title "صوتيات شروح الأحاديث" --notes "معنى الحديث بصوت آلي اعتمدته الإدارة، يُعرض في صفحة شرح السنة."
+          for n in $(echo "$IDS" | jq -r '.[]|select(test("^[0-9]+$"))'); do gh release download voice-bench -R "$GITHUB_REPOSITORY" -p "sharh-$n.mp3" -O "bukhari-$n.mp3" && gh release upload audio-sharh -R "$GITHUB_REPOSITORY" --clobber "bukhari-$n.mp3"; done
   rec:
+    if: ${{ !inputs.publish }}
     strategy:
       fail-fast: false
       max-parallel: 8
