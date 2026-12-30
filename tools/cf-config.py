@@ -38,7 +38,9 @@ dirs = sorted({"kitab"} | set(p.name for p in R.iterdir() if p.is_dir() and not 
 # عن قاعدة لكل ملف. كانت ملفات الأقسام بعد المئة الأولى تمر بالدالة فتُحسب طلباتها (تجاوز الحد المجاني ٢٨ ديسمبر).
 # لا يدخلها .html ولا .xml لأن الدالة تخدم privacy.html وsitemap.xml وfeed.xml؛ ولا يمر بالدالة ملف بهذه الامتدادات
 # (api/* بلا امتداد، والكود عام في المستودع أصلًا).
-EXT = ("js", "css", "json", "txt", "png", "svg", "ico", "webmanifest", "jpg", "jpeg", "webp", "woff2", "mp3", "m4a", "pdf")
+# الصوت والصور والفيديو خارج القاعدة: ممرّ /au يقدمها بهذه الامتدادات في عمقه، وقد قطعت ‎/*.mp3‎ صوتيات الموقع كلها (٢٨-٣٠ ديسمبر).
+# وصور الجذر تُستثنى بأسمائها، ووسائط المجلدات مستثناة بمجلداتها.
+EXT = ("js", "css", "json", "txt", "svg", "ico", "webmanifest", "woff2")
 ex = ["/", "/index.html"] + [f"/*.{e}" for e in EXT] + [f"/{d}/*" for d in dirs] + [f"/{f}" for f in root if f.rsplit(".", 1)[-1] not in EXT]
 # حد Cloudflare: ١٠٠ قاعدة (include + exclude). كان تجاوزه يُفشل النشر كله (٢٩ نوفمبر بعد talahifz.js) فلا يصل أي تحديث للموقع.
 # الملف الثابت غير المستثنى يُخدم سليمًا عبر functions/[[path]].js (ctx.next()) بكلفة استدعاء دالة فقط، فعند التجاوز
@@ -53,6 +55,9 @@ if len(ex) > LIM:
     keep = head + files[:LIM - len(head)]
     print("تنبيه: قواعد الاستثناء %d تتجاوز حد Cloudflare؛ تُخدم عبر الدالة: %s" % (len(ex), " ".join(x for x in ex if x not in keep)))
     ex = sorted(keep, key=ex.index)
+import fnmatch
+for t in ("/au/hadith/bukhari-1.mp3", "/au/v/x/a.mp4", "/au/v/x/a.jpg", "/au/v/x/a.png", "/au/v/x/a.webp", "/sitemap.xml", "/feed.xml", "/api/pages"):
+    assert not any(fnmatch.fnmatchcase(t, r) for r in ex), "قاعدة استثناء تقطع ممرّ الدالة: " + t
 assert len(ex) + 1 <= 100, "Cloudflare: 100 rules max"
 (R / "_routes.json").write_text(json.dumps({"version": 1, "include": ["/*"], "exclude": ex}, indent=1) + "\n", encoding="utf-8")
 print("headers:", len(out), "lines | routes exclude:", len(ex))

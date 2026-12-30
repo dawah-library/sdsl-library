@@ -22,6 +22,9 @@ def jl(p, d=None):
 def nz(t): return re.sub(r"\s+", " ", re.sub("[^\u0621-\u064a ]", " ", re.sub("[أإآٱ]", "ا", HAR.sub("", t)).replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي").replace("ء", ""))).strip()
 
 
+def hom(t): return re.sub(r"[اي]\b", "ا", t)  # «حمى» و«حما» لفظ واحد
+
+
 def quran():
     """خمس كلمات متوالية من المصحف في المتن = آية، ولو بلا أقواسها."""
     S = set()
@@ -112,7 +115,7 @@ def main():
         pcm = ks.ask(t)
         if not pcm: continue
         x = np.frombuffer(pcm[:len(pcm) // 2 * 2], np.int16).astype(np.float32) / 32768; n16 = int(len(x) * 2 / 3)
-        heard = nz(" ".join(s.text for s in w.transcribe(np.interp(np.linspace(0, len(x) - 1, n16), np.arange(len(x)), x).astype(np.float32), language="ar", beam_size=3)[0])); g = nz(t); e = L.distance(heard, g) / max(len(g), 1)
+        heard = nz(" ".join(s.text for s in w.transcribe(np.interp(np.linspace(0, len(x) - 1, n16), np.arange(len(x)), x).astype(np.float32), language="ar", beam_size=3)[0])); g = nz(t); e = L.distance(hom(heard), hom(g)) / max(len(g), 1)
         f = "/tmp/ha/%s.mp3" % i.replace(":", "-"); af = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.4,areverse,loudnorm=I=-18:TP=-1.5:LRA=9"
         if e <= CER and subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "-af", af, "-ar", "24000", "-b:a", "64k", f], input=pcm).returncode == 0 and gh("release", "upload", TAG, f, "--clobber").returncode == 0:
             d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout or 0)
