@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30 06:44",
+ "at": "2026-12-30 12:54",
  "graphql_errors": {},
  "functions_per_day": {
   "2026-12-23": {
@@ -39,8 +39,8 @@
   },
   "2026-12-30": {
    "errors": 66,
-   "requests": 14833,
-   "subrequests": 23139
+   "requests": 26357,
+   "subrequests": 39357
   }
  },
  "workers_per_day": {
@@ -73,7 +73,7 @@
    "errors": 0
   },
   "2026-12-30": {
-   "requests": 81,
+   "requests": 154,
    "errors": 0
   }
  },
@@ -81,8 +81,8 @@
   {
    "bucketName": "dawah-books",
    "date": "2026-12-30",
-   "gb": 13.24,
-   "objects": 232471
+   "gb": 13.29,
+   "objects": 232574
   },
   {
    "bucketName": "dawah-books",
@@ -110,31 +110,31 @@
   }
  ],
  "r2_ops_7d": {
-  "GetObject": 140265,
-  "PutObject": 29593,
-  "ListObjects": 181
+  "GetObject": 141886,
+  "PutObject": 31289,
+  "ListObjects": 197
  },
- "deployments_total": 1540,
+ "deployments_total": 1554,
  "deploy_err": null,
  "last_deploys": [
   {
-   "at": "2026-12-30T06:37:16.96507Z",
+   "at": "2026-12-30T11:27:19.488532Z",
    "status": "success"
   },
   {
-   "at": "2026-12-30T06:21:09.253023Z",
+   "at": "2026-12-30T11:05:09.262121Z",
    "status": "success"
   },
   {
-   "at": "2026-12-30T05:39:58.880735Z",
+   "at": "2026-12-30T10:15:27.49141Z",
    "status": "success"
   },
   {
-   "at": "2026-12-30T05:21:34.605984Z",
+   "at": "2026-12-30T09:59:35.371397Z",
    "status": "success"
   },
   {
-   "at": "2026-12-30T05:03:58.225015Z",
+   "at": "2026-12-30T09:43:49.066365Z",
    "status": "success"
   }
  ],
@@ -154,11 +154,11 @@
    "flushes": 20000
   },
   "2026-12-30": {
-   "total_flushes": 5205,
+   "total_flushes": 8967,
    "partial": false,
-   "n": 11476,
-   "inner_book": 7302,
-   "flushes": 5207
+   "n": 19738,
+   "inner_book": 14752,
+   "flushes": 8967
   }
  },
  "live": {
