@@ -2080,7 +2080,7 @@ form:has(.gosug){position:relative}
 .mwadl{line-height:2.1}.mwtj{margin:8px 0}.mwdw{margin:10px 0;padding:8px 12px;border-inline-start:4px solid var(--ac);border-radius:8px;background:color-mix(in srgb,var(--ac) 5%,transparent)}.mwdw[data-k="عرض"]{border-inline-start-color:var(--line)}
 .mwij{margin:8px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--sf)}.mwij[data-st="ثابت"]{border-inline-start:4px solid #15803d}.mwij[data-st="نقله واحد"]{border-inline-start:4px solid #d97706}.mwij[data-st="حُكي فيه خلاف"]{border-inline-start:4px solid #b91c1c}.mwij ul{margin:4px 0;line-height:2}
 .mwwarn{color:#b45309}:root[data-theme=dark] .mwwarn{color:#fcd34d}.mwchg{margin:6px 0;line-height:1.9;font-size:.9rem}.mwnv ul,.mwhist ul{line-height:1.9;font-size:.88rem}.mwrevl ol{line-height:2}.mwfm{margin:10px 0}
-/* مستويات القراءة وخريطة الباب في كل الموسوعات (ق-٦٧) */
+/* مستويات القراءة وخريطة الباب في كل الموسوعات (ق-٦٨) */
 .mwart[data-mwlv=b] :is([data-mwl=m],[data-mwl=a]),.mwart[data-mwlv=m] [data-mwl=a],.mwart:not([data-mwlv=b]) .mwlvn,.mwart[data-mwlv=b] .mwtoc,.mwart:not([data-mwlv=a]) .mwfq>h3>.mwn{display:none}
 .mwlvs{display:flex;gap:6px;margin:12px 0;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--sf)}
 .mwlvs button{flex:1 1 0;min-width:0;min-height:48px;padding:5px 6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;line-height:1.5;cursor:pointer}.mwlvs b,.mwlvs small{display:block}.mwlvs small{font-size:.76rem}
@@ -3436,3 +3436,5 @@ body.reading{background:var(--bg)!important}
  #side .sdtoc a{display:block;padding:7px 10px;border-radius:8px;font-size:.87rem;line-height:1.65;color:var(--ink);text-decoration:none;background:none;border:0;border-inline-start:3px solid transparent}#side .sdtoc a.l2{padding-inline-start:22px;color:var(--mut)}#side .sdtoc a:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}#side .sdtoc a.on{border-inline-start-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--ink);font-weight:700}}
 /* صفحة شرح الحديث والتفسير عناصرها مطوية: لا يغطي زر عائم أول عنوان؛ والوضع الليلي في الشريط العلوي، والدليل في القائمة */
 body:has(.snr) :is(#nightfab,#gdbtn){display:none}
+/* أفكار التطوير في دراسة الموقع */
+.rid{margin:10px 0;padding:14px}.rid p b{display:inline;font-size:inherit;color:inherit;margin:0}.rid h4{margin:0 0 4px}.rid p{margin:4px 0}.rid .row{align-items:center;margin-top:8px}.rid .row>*{flex:0 0 auto;min-width:0}.rid select{width:auto;min-height:40px}

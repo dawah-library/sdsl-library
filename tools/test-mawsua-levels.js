@@ -1,4 +1,4 @@
-// فحص مستويات القراءة وخريطة الباب في الموسوعات كلها (ق-٦٧): node tools/test-mawsua-levels.js [مجلد اللقطات]
+// فحص مستويات القراءة وخريطة الباب في الموسوعات كلها (ق-٦٨): node tools/test-mawsua-levels.js [مجلد اللقطات]
 // يشغّل خادمًا محليًّا بنفسه ثم يغلقه. يفتح مادة من كل موسوعة، ومواد مختارة من الفقه.
 const { chromium } = require("playwright"), { spawn } = require("child_process"), fs = require("fs"), path = require("path"), A = require("assert");
 const ROOT = path.join(__dirname, ".."), PORT = 8766, U = `http://localhost:${PORT}/`, shots = process.argv[2];

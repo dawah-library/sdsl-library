@@ -130,7 +130,7 @@ const MAWS = (() => {
   const revList = (k, L) => { const R = L.filter(m => m.rev); return R.length ? `<details class="card mwrevl"><summary>${ic("history", 16)} تحديثات مقترحة بانتظار المراجعة: ${toAr(R.length)}</summary><ol>${R.map(m => `<li><a href="#/mawsua/${k}/${encodeURIComponent(m.id)}?rev=1">${esc(m.t)}</a> <small class="mut">— ${esc(m.bab)}</small></li>`).join("")}</ol></details>` : ""; };
   const admBar = (k, t) => `<div class="mwadm card"><b>🛡️ الإدارة:</b> <button class="btn s p" data-mw="q" data-k="${k}" data-n="20">حرّر ٢٠ مسألة تالية</button> <button class="btn s" data-mw="q" data-k="${k}" data-n="60">٦٠ مسألة</button> <button class="btn s" data-mw="plan" data-k="${k}">${t ? "إعادة المخطط" : "إعداد المخطط"}</button>${t && !t.ok ? ` <button class="btn s" data-mw="tok" data-k="${k}">اعتماد المخطط</button>` : ""} <span class="mut">التعديل اليدوي: data/mawsua/${k}/_tree.json</span> <span class="mwst mut"></span></div>`;
 
-  // مستويات القراءة (طلب المدير، ٣٠ ديسمبر ٢٠٢٦، ق-٦٧): مبتدئ ومتوسط ومتقدم، بشكل واحد في كل الموسوعات. لا نص جديد ولا حذف:
+  // مستويات القراءة (طلب المدير، ٣٠ ديسمبر ٢٠٢٦، ق-٦٨): مبتدئ ومتوسط ومتقدم، بشكل واحد في كل الموسوعات. لا نص جديد ولا حذف:
   // كل قسم يُوسم بأدنى مستوى يظهر فيه (data-mwl)، والمستوى المختار (data-mwlv على المادة) يخفي ما فوقه بـ CSS. الأصل «متقدم» (المادة كاملة).
   const LVN = { b: ["مبتدئ", "خلاصة المسألة"], m: ["متوسط", "أهم الأدلة والأقوال"], a: ["متقدم", "المادة كاملة"] }, LVO = ["b", "m", "a"];
   const lvOf = (h, ps) => /شبهات|المخالف|المناقش|وجه الاستدلال|سبب الخلاف|تحقيق الروايات|توجيه/.test(h) ? "a"
@@ -149,7 +149,7 @@ const MAWS = (() => {
     A.dataset.mwlv = v; A.querySelectorAll('[data-mw="lv"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
     A.querySelectorAll(".mwtoc li").forEach(li => { const h = document.getElementById("mws-" + li.firstElementChild.dataset.n); li.hidden = !!h && !h.getClientRects().length; });
   }
-  // خريطة الباب (ق-٦٧): الباب ← فصوله ← مسائله من المخطط نفسه، وكل مسألة منشورة رابط إلى مادتها؛ تتبع المخطط فلا تحتاج إلى إعداد
+  // خريطة الباب (ق-٦٨): الباب ← فصوله ← مسائله من المخطط نفسه، وكل مسألة منشورة رابط إلى مادتها؛ تتبع المخطط فلا تحتاج إلى إعداد
   const mapHtml = (k, b, cur) => `<div class="mwmap" style="--h:${MWH(k)}"><b class="mwmr">${esc(b.t)}</b><ul>${b.f.filter(f => f.m.length).map(f => `<li><span class="mwmf">${esc(f.t)}</span><ul>${f.m.map(m => `<li>${m.id === cur ? `<span class="mwmm cur" aria-current="page">${esc(m.t)}</span>` : vis(m) ? `<a class="mwmm" href="#/mawsua/${k}/${m.id}">${esc(m.t)}</a>` : `<span class="mwmm off" title="قيد التحرير">${esc(m.t)}</span>`}</li>`).join("")}</ul></li>`).join("")}</ul>${b.f.some(f => f.m.some(m => !vis(m))) ? '<p class="mut">الإطار المتقطع: مسألة قيد التحرير.</p>' : ""}</div>`;
 
   async function art(k, id, q) {

@@ -1,0 +1,123 @@
+[
+ {
+  "date": "2026-12-30",
+  "since": "2026-12-01",
+  "why": "دوري",
+  "sites": 31,
+  "ok": 10,
+  "off": [],
+  "hot": [],
+  "chg": [
+   "المكتبة الشاملة",
+   "المكتبة الوقفية",
+   "تراث",
+   "مكتبة إسلام ويب"
+  ],
+  "n": {
+   "new": 17,
+   "asked": 0,
+   "doing": 0,
+   "done": 4,
+   "watch": 0
+  },
+  "done": [
+   "وضع قراءة هادئ وفهرس الكتاب بجوار النص",
+   "صفحات فصول ثابتة لمحركات البحث",
+   "شارة حال النص في نتائج البحث",
+   "اختيار المؤلف بالكتابة في البحث"
+  ],
+  "next": [
+   "«ابدأ من هنا» بأربعة مسارات",
+   "مجموعة رمضان",
+   "صفحة كتاب موحدة لها رابط",
+   "نسخة حفظ خارج شركة الاستضافة",
+   "تبسيط الرئيسية بخانة بحث واحدة"
+  ],
+  "ideas": [
+   {
+    "id": "calm-reader",
+    "st": "done"
+   },
+   {
+    "id": "static-chapters",
+    "st": "done"
+   },
+   {
+    "id": "status-results",
+    "st": "done"
+   },
+   {
+    "id": "author-type",
+    "st": "done"
+   },
+   {
+    "id": "start-here",
+    "st": "new"
+   },
+   {
+    "id": "ramadan",
+    "st": "new"
+   },
+   {
+    "id": "book-page",
+    "st": "new"
+   },
+   {
+    "id": "home-simple",
+    "st": "new"
+   },
+   {
+    "id": "kind-label",
+    "st": "new"
+   },
+   {
+    "id": "topic-tree",
+    "st": "new"
+   },
+   {
+    "id": "audio-shelf",
+    "st": "new"
+   },
+   {
+    "id": "human-answer",
+    "st": "new"
+   },
+   {
+    "id": "help-page",
+    "st": "new"
+   },
+   {
+    "id": "public-roadmap",
+    "st": "new"
+   },
+   {
+    "id": "impact",
+    "st": "new"
+   },
+   {
+    "id": "research-view",
+    "st": "new"
+   },
+   {
+    "id": "second-copy",
+    "st": "new"
+   },
+   {
+    "id": "web-archive",
+    "st": "new"
+   },
+   {
+    "id": "light-catalog",
+    "st": "new"
+   },
+   {
+    "id": "iiif",
+    "st": "new"
+   },
+   {
+    "id": "intro-film",
+    "st": "new"
+   }
+  ]
+ }
+]
