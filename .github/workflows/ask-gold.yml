@@ -36,7 +36,7 @@ jobs:
         run: |
           case "$MODE" in
             real) python3 tools/build-sx.py | tail -2; npm i --no-save --silent playwright; npx playwright install --with-deps chromium >/dev/null; node tools/ask-real-test.js $(case "$LIMIT" in *,*) echo "--only $LIMIT";; esac) ;;  # اختبار حيّ كامل (ق-٤١)
-            samples) python3 tools/build-sx.py | tail -2; npm i --no-save --silent playwright; npx playwright install --with-deps chromium >/dev/null; node tools/ask-real-test.js --samples ;;  # أجوبة «هكذا يجيب المساعد» (ق-٧٧): تُقابل ثم تُحفظ في data/ask-samples.json
+            samples) python3 tools/build-sx.py | tail -2; npm i --no-save --silent playwright; npx playwright install --with-deps chromium >/dev/null; case "$LIMIT" in *"؟"*) node tools/ask-real-test.js --samples --q "$LIMIT" ;; *) node tools/ask-real-test.js --samples ;; esac ;;  # أجوبة «هكذا يجيب المساعد» (ق-٧٧): تُقابل ثم تُحفظ في data/ask-samples.json
             page) node tools/ask-page-test.js ;;  # قراءة صورة صفحة كتاب لم يكتمل تدقيقه (ق-٥٩)
             match) node tools/ask-match-test.js ;;  # المطابقة بالمعنى (ق-٤٠): النتيجة في السجل ولا تُحفظ
             model) node tools/ask-gold.js --model --limit "$LIMIT" --minutes 130 ;;

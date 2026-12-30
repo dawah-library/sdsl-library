@@ -1,10 +1,10 @@
 // اختبار حيّ للمساعد العلمي (ق-٤١): متصفح + فهرس data/sx + api/ask.js نفسه + النموذج الحقيقي. يفحص توازن المصادر وشكل الجواب وصحة المراجع والنقول.
 // يلزم: GEMINI_API_KEY، وdata/sx مبني (python3 tools/build-sx.py)، وPlaywright. --dry: البحث وحده بلا نموذج. --only 1,3
-// --samples: أسئلة «هكذا يجيب المساعد» المعروضة للزائر قبل التسجيل (ق-٧٧)؛ يُطبع كل جواب سطرًا SAMPLE::{json} ومعه نص كل موضع أحال إليه، ليُقابَل قبل حفظه في data/ask-samples.json
+// --samples [--q "س١|س٢"]: أسئلة «هكذا يجيب المساعد» المعروضة للزائر قبل التسجيل (ق-٧٧)؛ يُطبع كل جواب سطرًا SAMPLE::{json} ومعه نص كل موضع أحال إليه، ليُقابَل قبل حفظه في data/ask-samples.json
 "use strict";
 const path = require("path"), http = require("http"), fs = require("fs"), R = path.join(__dirname, ".."), DRY = process.argv.includes("--dry"), SMP = process.argv.includes("--samples");
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",").map(Number) : null;
-const CASES = SMP ? [["ما شروط التوبة؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما ضوابط هجر المبتدع؟", "brief"], ["كيف أبدأ في طلب العلم؟", "brief"]] : DRY && process.argv.includes("--q") ? process.argv[process.argv.indexOf("--q") + 1].split("|").map(q => [q, "generated"]) : [["ما حكم صلاة الوتر؟ وما أدلته؟", "generated"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "composed"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "guide"],
+const CASES = SMP ? (process.argv.includes("--q") ? process.argv[process.argv.indexOf("--q") + 1] : "ما شروط التوبة؟|كيف أبدأ في طلب العلم؟").split("|").map(q => [q.trim(), "brief"]) : DRY && process.argv.includes("--q") ? process.argv[process.argv.indexOf("--q") + 1].split("|").map(q => [q, "generated"]) : [["ما حكم صلاة الوتر؟ وما أدلته؟", "generated"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "composed"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "guide"],
   ["ما ضوابط هجر المبتدع؟", "jami"], ["ما ضوابط هجر المبتدع؟", "generated", "dfirst"], ["ما شروط لا إله إلا الله؟", "brief", "turath"], ["أريد مقالات أقرأ فيها عن تربية الأبناء", "generated"]];
 process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "a"; process.env.SUPABASE_SECRET_KEY = "s";
 const F = global.fetch, J = o => new Response(JSON.stringify(o), { headers: { "content-type": "application/json" } });
