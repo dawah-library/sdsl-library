@@ -1,83 +1,69 @@
 {
- "at": "2026-12-30T03:56:49Z",
+ "at": "2026-12-30T09:26:15Z",
  "total": 311,
  "rows": [
   {
    "id": "basam-v01",
    "title": "توضيح الأحكام من بلوغ المرام — ج 1: الطهارة - الصلاة (١–١٦١)",
    "n": 567,
-   "done": 567,
+   "done": 0,
    "vol": 1,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basam-v02",
    "title": "توضيح الأحكام من بلوغ المرام — ج 2: تابع الصلاة (١٦٢–٣٨٦)",
    "n": 650,
-   "done": 650,
+   "done": 0,
    "vol": 2,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basam-v03",
    "title": "توضيح الأحكام من بلوغ المرام — ج 3: تابع الصلاة - الصيام (٣٨٧–٥٩١)",
    "n": 619,
-   "done": 619,
+   "done": 0,
    "vol": 3,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basam-v04",
    "title": "توضيح الأحكام من بلوغ المرام — ج 4: الحج - البيوع (٥٩٢–٧٧١)",
    "n": 622,
-   "done": 622,
+   "done": 0,
    "vol": 4,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basam-v05",
    "title": "توضيح الأحكام من بلوغ المرام — ج 5: تابع البيوع - النكاح (٧٧٢–٩٧٧)",
    "n": 632,
-   "done": 632,
+   "done": 0,
    "vol": 5,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basam-v06",
    "title": "توضيح الأحكام من بلوغ المرام — ج 6: تابع النكاح - الجهاد (٩٧٨–١١٤٨)",
    "n": 487,
-   "done": 487,
+   "done": 0,
    "vol": 6,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basam-v07",
    "title": "توضيح الأحكام من بلوغ المرام — ج 7: الأطعمة - الجامع (١١٤٩–١٣٧١)",
    "n": 627,
-   "done": 627,
+   "done": 0,
    "vol": 7,
    "author": "عبد الله بن عبد الرحمن البسام",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "basatin-v00",
@@ -2603,23 +2589,19 @@
    "id": "rahiq-v01",
    "title": "شرح الرحيق المختوم — ج 1",
    "n": 682,
-   "done": 682,
+   "done": 0,
    "vol": 1,
    "author": "",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "rahiq-v02",
    "title": "شرح الرحيق المختوم — ج 2",
    "n": 646,
-   "done": 646,
+   "done": 0,
    "vol": 2,
    "author": "",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "rahiq-v03",
@@ -2634,12 +2616,10 @@
    "id": "rahiq-v04",
    "title": "شرح الرحيق المختوم — ج 4",
    "n": 623,
-   "done": 623,
+   "done": 0,
    "vol": 4,
    "author": "",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "rahiq-v05",
@@ -2841,9 +2821,9 @@
   }
  ],
  "counts": {
-  "ok": 19,
+  "ok": 9,
   "missing": 0,
   "partial": 0,
-  "not_started": 292
+  "not_started": 302
  }
 }
