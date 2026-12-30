@@ -153,7 +153,8 @@ CODES = dict([("", "0"), ("\u0651", "s")] + [(h, "abcdefgh"[i]) for i, h in enum
 UNC = {v: k for k, v in CODES.items()}
 
 
-def norm(t): return re.sub("([\u064B-\u0650\u0652\u0670])\u0651", "\u0651\\1", t)
+def tnw(t): return re.sub("\u064B([اى])\u064B", "\u064B\\1", t)  # «أنواعًاً»: تنوين الأصل وتنوين المشكّل معًا
+def norm(t): return tnw(re.sub("([\u064B-\u0650\u0652\u0670])\u0651", "\u0651\\1", t))
 
 
 def pack(src, t):
@@ -167,7 +168,7 @@ def unpack(src, d):
     for c in strip_d(src):
         out.append(c)
         if AR.match(c): out.append(UNC[d[k]] if k < len(d) else ""); k += 1
-    return "".join(out)
+    return tnw("".join(out))
 
 
 def page_text(e, src):
