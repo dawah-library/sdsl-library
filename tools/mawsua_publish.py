@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """ناشر الموسوعات (طلب المدير ٣٠ ديسمبر ٢٠٢٦، ق-٧١): آخر حلقة في الإثراء المستمر، بلا نموذج ولا حصة — docs/ithra-daim.md
 كان الجديد يُطابَق بالمسائل ويُحرَّر ويُدقَّق ثم يقف عند باب الاعتماد فلا يراه الزائر. فهذه الأداة تنشر ما اجتاز:
-  auto     تحديثات المواد المنشورة (<id>.new.json): ما كتبه المحرك المجاني يُشترط له ختم مدقق Gemini بلا ملاحظة معلقة، وما دمجه Gemini
-           من «مصدر جديد» يكفيه الفحص الآلي (والمادة المعاد تحريرها كلها «ترقية» تنتظر المراجعة)؛ وفي الحالين ألا يسقط من المنشور مصدر ولا قسم. والسابق يُحفظ (<id>.prev.json). وما عدّله المدير بيده (man) لا يُمس،
-           والسياسة الشرعية وما كان في التكفير والحكام والقتال يبقى للمدير.
+  auto     الاعتماد بالمدقق (طلب المدير ٣٠ ديسمبر ٢٠٢٦): تُنشر المسودة وتحديث المنشور إذا أجازه مدقق Gemini علميًّا ونصيًّا (gx.pub)
+           واجتاز الفحص الآلي هنا؛ والتحديث لا يُسقط من المنشور مصدرًا ولا قسمًا، والسابق يُحفظ (<id>.prev.json). وما عدّله المدير بيده (man)
+           لا يُمس. والمسائل الدقيقة (TWICE) تلزمها مراجعتان.
   refix    يطبق من ملاحظات المدقق تصحيحاته التي تُركت لأن النص متكرر (كل فقرة مكتوبة مرتين: في المتن وفي حقول الفقه).
   approve <id>…  نشر مواد بعينها اعتمدها المدير، بعد الفحص الآلي نفسه (تُسجل في _audit.jsonl).
   check [k]      ما يجتاز الفحص الآلي من المسودات (بلا كتابة).
@@ -113,7 +113,6 @@ def log(**r):
     with open(os.path.join(M, "_audit.jsonl"), "a", encoding="utf-8") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def by_gemini(eng): return str(eng or "").startswith("gemini") or str(eng or "").endswith("+gx")  # كما في gemini-review.free
 def losses(old, new):
     """ما كان في المنشور وليس في التحديث: التحديث يضيف ولا يُسقط."""
     a = {(s.get("b"), s.get("p")) for s in (old.get("src") or {}).values()}; b = {(s.get("b"), s.get("p")) for s in (new.get("src") or {}).values()}
@@ -153,24 +152,46 @@ def refix(dry=False):
     print("طُبق %d تصحيحًا متكررًا في %d مادة" % (n, f))
 
 
-HOLD = re.compile("تكفير|كفر (?:الحاكم|من لم يحكم)|الخروج على|عزل (?:الحاكم|الإمام|الولاة)|الديمقراطي|الانتخاب|البرلمان|المظاهرات|الجهاد|الردة|المرتد|الاغتيال|العمليات")
+# الاعتماد يتوقف على التدقيق العلمي والنصي للمدقق (طلب المدير ٣٠ ديسمبر ٢٠٢٦): بختمه تُنشر المادة أول مرة وتحديثُها، وما كان في هذه المسائل تلزمه مراجعتان
+TWICE = re.compile("تكفير|كفر (?:الحاكم|من لم يحكم)|الخروج على|عزل (?:الحاكم|الإمام|الولاة)|الديمقراطي|الانتخاب|البرلمان|النيابية|المظاهرات|الجهاد|الردة|المرتد|الاغتيال|العمليات|الزواج العرفي|زواج الصغيرة")
+def verdict(e):
+    """سبب عدم الاعتماد، وفارغ إذا أجازه المدقق."""
+    g = e.get("gx") or {}
+    if not g: return "تنتظر المدقق"
+    if g.get("sig") != sig(e): return "تغيرت بعد المراجعة وتنتظر المدقق"
+    if g.get("v") not in ("ok", "fix"): return "ردّها المدقق"
+    if any("لم يُعثر" in str(x) or "متكرر فلم" in str(x) or str(x).startswith("يمنع النشر") for x in (e.get("chg") or {}).get("gnote") or []): return "تصحيح للمدقق لم يُطبق"
+    if "pub" in g:
+        if not g["pub"]: return "لم يجزها المدقق للنشر"
+    elif (e.get("chg") or {}).get("gnote"): return "ملاحظات معلقة للمراجعة"  # ختم قديم بلا حكم صريح
+    if TWICE.search(e.get("t") or "") and int(g.get("pass") or 1) < 2: return "مسألة دقيقة تنتظر المراجعة الثانية"
+    return ""
+def again(e):
+    """يعود إلى المدقق مرة: ما لم يُجَز (بعد تطبيق تصحيحاته الأولى)، والمسائل الدقيقة. وما ردّه يبقى مسودة."""
+    g = e.get("gx") or {}
+    return g.get("v") in ("ok", "fix") and int(g.get("pass") or 1) < 2 and bool(verdict(e))
+
+
 def auto(cap=30, dry=False):
     why, done = collections.Counter(), []
     for tp in sorted(glob.glob(os.path.join(M, "*", "_tree.json"))):
         k = os.path.basename(os.path.dirname(tp)); t = jl(tp); ch = False
         for m in each(t):
-            np = ep(k, m["id"], ".new"); old = jl(ep(k, m["id"])) if m.get("ok") else None
-            if len(done) >= cap or not old or not old.get("ok") or not os.path.exists(np): continue
-            N = jl(np) or {}; g, c = N.get("gx") or {}, N.get("chg") or {}
-            r = "عدّلها المدير بيده" if old.get("man") else "حساسة تبقى للمدير" if k == "siyasa" or HOLD.search(m["t"]) else "تنتظر المدقق" if g.get("v") not in ("ok", "fix") and not (by_gemini(N.get("eng")) and str(c.get("why") or "").startswith("مصدر جديد")) else "ملاحظات معلقة للمراجعة" if c.get("gnote") else ""
-            if not r: L = check(N) or losses(old, N); r = re.split(r"[:«]", L[0])[0].strip() if L else ""
-            if r: why[r] += 1; continue
-            done.append((k, m["id"], m["t"]))
+            if len(done) >= cap or not m.get("e"): continue
+            np = ep(k, m["id"], ".new"); old = jl(ep(k, m["id"])); N = jl(np)
+            if not old or old.get("ok") and not N: continue
+            pub = bool(old.get("ok")); E = N or old; c = E.get("chg") or {}
+            r = "عدّلها المدير بيده" if old.get("man") else verdict(E)
+            if not r: L = check(E) or (losses(old, E) if pub else []); r = re.split(r"[:«]", L[0])[0].strip() if L else ""
+            if r: why[("تحديث: " if pub else "مسودة: ") + r] += 1; continue
+            done.append((k, m["id"], m["t"], "تحديث" if pub else "أول نشر"))
             if dry: continue
-            N.update(ok=1, okAt=TODAY, okBy="auto"); jw(ep(k, m["id"], ".prev"), old); jw(ep(k, m["id"]), N); os.remove(np)
-            m.pop("rev", None); m["v"] = N.get("v") or m.get("v"); ch = True; log(id=m["id"], mawsua=k, stage="publish", agent="mawsua_publish auto", result="pass", note="تحديث: " + str(c.get("why") or "")[:160])
+            if pub: jw(ep(k, m["id"], ".prev"), old)
+            E = dict(E, ok=1, okAt=TODAY, okBy="auto" if pub else "gemini-review"); jw(ep(k, m["id"]), E)
+            if N: os.remove(np)
+            m.pop("rev", None); m["ok"] = 1; m["v"] = E.get("v") or m.get("v"); ch = True; log(id=m["id"], mawsua=k, stage="publish", agent="mawsua_publish auto", result="pass", note=("تحديث: " if pub else "أول نشر: ") + str(c.get("why") or "أجازها المدقق")[:160])
         if ch: jw(tp, t)
-    print("نُشر %d تحديثًا%s" % (len(done), " (تجربة)" if dry else "")); [print("  ✓", *x) for x in done]
+    print("نُشر %d%s" % (len(done), " (تجربة)" if dry else "")); [print("  ✓", *x) for x in done]
     print("بقي:", "، ".join("%s %d" % x for x in why.most_common()) or "لا شيء"); return done
 
 
