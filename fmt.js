@@ -113,8 +113,8 @@
     if (!root) return; honWords(root); const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [];
     for (let n = w.nextNode(); n; n = w.nextNode()) { if (!HQ0.test(n.data) || n.parentElement && n.parentElement.closest("a,button,input,textarea,select,script,style,.hon,[contenteditable=true],code,pre")) continue; L.push(n); }
     L.forEach(n => { const s = n.data; HRX.lastIndex = 0; let m, last = 0, fr = null;
-      while ((m = HRX.exec(s))) { const kk = hkey(m[0]), g = HG[kk]; if (!g && HTV.indexOf(kk) < 0) continue; fr = fr || document.createDocumentFragment(); if (m.index > last) fr.appendChild(document.createTextNode(s.slice(last, m.index)));
-        const sp = document.createElement("span"); if (g) { sp.className = "hon g"; sp.dataset.g = g; sp.title = kk; const x = document.createElement("span"); x.className = "honx"; x.textContent = m[0]; sp.appendChild(x); } else { sp.className = "hon t"; sp.textContent = m[0]; } fr.appendChild(sp); last = m.index + m[0].length; }
+      while ((m = HRX.exec(s))) { const kk = hkey(m[0]), g = HG[kk]; if (!g && HTV.indexOf(kk) < 0) continue; fr = fr || document.createDocumentFragment(); const o = (m[0].match(/^[-–(]\s*/) || [""])[0], z = (m[0].match(/\s*[-–)]$/) || [""])[0], one = !o !== !z, T = one ? m[0].slice(o.length, m[0].length - z.length) : m[0];  /* القوس المفرد من كلام المؤلف: لا يُخفى مع الصيغة */ if (m.index > last) fr.appendChild(document.createTextNode(s.slice(last, m.index)));
+        if (one && o) fr.appendChild(document.createTextNode(o)); const sp = document.createElement("span"); if (g) { sp.className = "hon g"; sp.dataset.g = g; sp.title = kk; const x = document.createElement("span"); x.className = "honx"; x.textContent = T; sp.appendChild(x); } else { sp.className = "hon t"; sp.textContent = T; } fr.appendChild(sp); if (one && z) fr.appendChild(document.createTextNode(z)); last = m.index + m[0].length; }
       if (fr) { if (last < s.length) fr.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(fr, n); } });
   }
   /* تغطية كل الصفحات (البطاقات والمقالات والجوامع...) بما يُضاف إلى الصفحة لاحقًا */
