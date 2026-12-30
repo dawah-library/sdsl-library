@@ -197,7 +197,8 @@ def main():
                 st["pages"][u] = sn
             if changes:
                 hist.append({"date": today, "site": s["id"], "changes": changes[:12]})
-                h = hot(changes)
+                old_ch = {c for x in hist[:-1] if x["site"] == s["id"] for c in x["changes"]}  # وصف يتبدل ويعود (كصفحة تنزيل الشاملة) ليس جديدًا
+                h = [c for c in hot(changes) if c not in old_ch]
                 if h:
                     fresh.append((s, h))
                 print("%s: %s" % (s["name"], "؛ ".join(changes)[:300]))
