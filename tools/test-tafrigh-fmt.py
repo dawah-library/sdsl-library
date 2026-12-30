@@ -27,4 +27,22 @@ d = json.load(open(os.path.join(F.OUT, "b1.json")))
 t("المجاني أولًا ثم Gemini لما حُجب", C == ["free", "gemini"] and set(d["pages"]) == {"1", "2"} and d["pages"]["2"]["e"] == "gemini" and "held" not in d)
 F.T.gemini = lambda p: (C.append(1), F.T.LAST_ENG.__setitem__(0, "gemini"), {"pages": [{"p": i, "f": BAD, "r": BAD} for i in (1, 2)]})[2]; C.clear()
 t("ما أخفق فيه Gemini يبقى محجوبًا ولا يُعاد", F.do_book("b2", {"books": []}, L) is True and L["b2"]["held"] == 2 and len(C) == 1 and F.do_book("b2", {"books": []}, L) is True and len(C) == 1)
+# الاعتماد بالمدقق
+F.ROOT = tempfile.mkdtemp(); os.makedirs(F.ROOT + "/data"); ap = F.ROOT + "/data/tf-approved.json"; open(ap, "w").write("[]"); cat = {"books": []}
+def setup(b): json.dump({"id": b, "pages": {str(i): {"f": GOOD, "r": GOOD, "m": 1, "e": "gemini"} for i in (1, 2)}}, open(os.path.join(F.OUT, b + ".json"), "w")); return {b: {"n": 2, "of": 2, "done": 1, "held": 0}}
+def judge(*v, eng="gemini"):
+    def g(p): F.T.LAST_ENG[0] = eng; return {"pages": [dict({"p": i + 1}, **x) for i, x in enumerate(v)]}
+    F.T.gemini = g
+get = lambda b: json.load(open(os.path.join(F.OUT, b + ".json")))
+A = lambda: json.load(open(ap))
+L = setup("c1"); judge({"ok": True}, {"ok": True, "fix": [{"in": "f", "old": "وهذا هو الراجح", "new": "وهو الراجح"}]}); F.approve_all(cat, L, 5)
+t("المجاز يُعتمد بتصحيحه", A() == ["c1"] and "وهو الراجح" in get("c1")["pages"]["2"]["f"] and L["c1"]["rv"] == 1)
+L = setup("c2"); judge({"ok": False, "why": "زيادة"}, {"ok": False, "why": "زيادة"}); F.approve_all(cat, L, 5)
+t("المردود لا يُعتمد ولا يُعرض", "c2" not in A() and not get("c2")["pages"] and len(get("c2")["held"]) == 2)
+L = setup("c3"); judge({"ok": True}, {"ok": True}, eng="aigw:x|y"); F.approve_all(cat, L, 5)
+t("حكم غير Gemini لا يُعتد به", "c3" not in A())
+L = setup("c4"); judge({"ok": True}); F.approve_all(cat, L, 5)
+t("صفحة بلا حكم تمنع الاعتماد", "c4" not in A())
+L = setup("c5"); judge({"ok": True}, {"ok": True, "fix": [{"in": "f", "old": "ليس في النص", "new": "س"}]}); F.approve_all(cat, L, 5)
+t("تصحيح لم يُطبق يحجب صفحته وحدها", "c5" in A() and list(get("c5")["held"]) == ["2"])
 print("نجح %d فحصًا" % N[0])

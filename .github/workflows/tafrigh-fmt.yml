@@ -101,7 +101,7 @@ jobs:
       - name: الحفظ
         if: always()
         run: |
-          bash tools/git-save.sh "صف التفريغات: تنسيق آلي بتمييز الآيات والأحاديث" data/tfedit tools/aigw-state/free-first.json
+          bash tools/git-save.sh "صف التفريغات: تنسيق آلي بتمييز الآيات والأحاديث" data/tfedit data/tf-approved.json tools/aigw-state/free-first.json
       - name: إشعار
         if: always()
         run: '[ -s .tf-report.txt ] && python3 tools/notify.py "$(cat .tf-report.txt)"; true'
