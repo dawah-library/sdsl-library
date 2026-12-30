@@ -688,7 +688,7 @@
    "id": "alnour",
    "name": "الموقع الرسمي لحزب النور",
    "col": "dawah",
-   "on": false,
+   "on": true,
    "lists": [
     "https://alnourpartyeg.com/ar/category/articles"
    ],
