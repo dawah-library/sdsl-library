@@ -60,7 +60,7 @@ def pages_of(bid):
         for i, p in enumerate(json.load(open(f, encoding="utf-8")).get("pages") or []): out.append((vid, i + 1, p if isinstance(p, str) else ""))
     return out
 PAGEMARK = re.compile(r"\s*⦗[^⦘]*⦘\s*")
-REFBLK = re.compile(r"\s*\[(?:ر:|انظر|وانظر)?\s*[٠-٩\d][^\]]*\]")
+REFBLK = re.compile(r"\s*\[(?:ر:|انظر:?|وانظر:?)?\s*[٠-٩\d][^\]]*\]\.?")
 TAKHRIJ = re.compile(r"\s*أخرجه (?:مسلم|أبو داود|الترمذي|النسائي|ابن ماجه|أحمد|مالك)\b")
 def clean_bugha(m):
     """نسخة البخاري (تحقيق مصطفى البغا): بعد المتن تأتي كتلة أرقام الأطراف [٥٤، …] ثم «أخرجه مسلم…» ثم شرح الغريب
@@ -109,6 +109,25 @@ def bugha_matn(lines, m):
     # لا يُستبدل المعروض إلا بأتم منه: فإن كان المعروض لفظًا في متابعة طويلة بقيت بعد المتن
     if more and len(have & W(" ".join(more))) > .6 * len(have) and len(have) > 6: r += " " + " ".join(more)
     return re.sub(r"\s+", " ", REFBLK.sub("", r)).strip()
+GLOSS = re.compile(r"(?<=[.\])»])\s*\(([^()]{2,70})\)\s+(?=(\S+))")
+NEXTN = re.compile(r"(?:^|\s)([٠-٩\d]{1,4}\s*-\s+(?=[(«]?[ء-ي]))")
+def cut_gloss(m, lead=""):
+    """يقطع الشرح، ويُبقي ما بعده إن كان حديثًا تاليًا برقمه (٣٨٦٢ وبعده «٣٨٦٣ - وعن قتادة…»)."""
+    k = cut_gloss1(m, lead)
+    if k == m: return m
+    x = NEXTN.search(m[len(k):])
+    return k + (" " + cut_gloss(m[len(k):][x.start(1):], k) if x else "")
+def cut_gloss1(m, lead=""):
+    """شرح الغريب للبغا الملتصق بالمتن: «…. (لفظ) شرحه» بعد تمام جملة، واللفظ المشروح مذكور قبله بحروفه في الحديث (٣٠ ديسمبر ٢٠٢٦، ق-٧٥).
+    ولا يُقطع عند قوس لم يُذكر لفظه من قبل: فقد يكون من كلام النبي ﷺ في الحوار."""
+    for x in GLOSS.finditer(m):
+        if re.match(r"^(?:ف|و)?(?:قال|قالت|قلت|قالوا|قلنا|ثم)\b", DIA.sub("", x[2])): continue
+        b = nz(lead + " " + m[:x.start()]).split(); w = [t for t in nz(x[1]).split() if len(t) > 1]
+        near = lambda t: any(t == y or (len(t) > 2 and (t in y or (len(y) > 2 and y in t))) for y in b)
+        tail = m[x.end():]; bare = lambda t: len(re.findall("[ً-ْ]", t)) < .12 * max(1, len(t))
+        if len(tail) >= 5 and bare(x[1] + tail) and not bare(m[:x.start()]) or ".." in x[1]: return m[:x.start()].strip()  # شرح غير مشكول بعد متن مشكول
+        if w and sum(map(near, w)) >= .75 * len(w) and len(nz(m[:x.start()])) >= 8: return re.sub(r"\s*\[[^\]]*[٠-٩\d][^\]]*\]\.?\s*$", "", m[:x.start()]).strip()
+    return m
 NUMD = [0]
 def parse(bid):
     NUMD[0] = 0
@@ -119,7 +138,7 @@ def parse(bid):
             t = re.sub(r"\s+", " ", " ".join(cur["l"])).strip(); t0 = DIA.sub("", t); m = matn(t)
             if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = revoc(matn(t0), t)  # النص المشكول: صيغ البحث تعمل على المجرد، والمتن يُحفظ بتشكيله
             ok = len(nz(m)) >= 12  # الشرط على النص قبل التنقية: الجواب القصير («نعم.») متن صحيح بعد القطع فلا يسقط الحديث
-            if bid == "bukhari": m = bugha_matn(cur["l"], clean_bugha(m) or m)
+            if bid == "bukhari": m = bugha_matn(cur["l"], clean_bugha(m) or m); m = cut_gloss(m, t[:400])
             if ok and len(nz(m)) >= (2 if bid == "bukhari" else 12): items.append([cur["n"], cur["v"], cur["p"], kitab, bab, sahabi(t0), " ".join(nz(m).split()[:7]), m])
         cur = None
     for vid, p, pg in pages_of(bid):
