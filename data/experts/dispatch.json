@@ -334,6 +334,9 @@
   "fisal-v03",
   "fisal-v04",
   "fisal-v05",
+  "fqhmanhaji-v01",
+  "fqhmanhaji-v02",
+  "fqhmanhaji-v03",
   "furqanawliya",
   "fusul",
   "ghayatmuntaha",
@@ -1668,6 +1671,10 @@
   "tfqfss4n008",
   "tfqfss4n009",
   "tfqfss4n010",
+  "tfqfss4n011",
+  "tfqfss4n012",
+  "tfqfss4n013",
+  "tfqfss4n014",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2339,6 +2346,7 @@
   "tirmidhi-v06",
   "tiryaq-v01",
   "trmwanw2x7",
+  "trmwanw2x7-v01",
   "trmx4o4vrj",
   "tuhfaahwadhi-v00",
   "tuhfaahwadhi-v01",
@@ -2415,6 +2423,62 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "fqhmanhaji-v01",
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1",
+   "col": "dawah",
+   "added": "2026-12-30",
+   "at": "2026-12-30",
+   "x": [
+    {
+     "id": "faqih",
+     "s": 9.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "tfqfss4n011",
+   "t": "شرح فقه السنة — الدرس 123",
+   "col": "dawah",
+   "added": "2026-12-30",
+   "at": "2026-12-30",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss4n007",
    "t": "شرح فقه السنة — الدرس 119",
