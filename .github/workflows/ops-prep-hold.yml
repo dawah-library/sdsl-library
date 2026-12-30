@@ -1,0 +1,54 @@
+name: "أداة دائمة: تعليق OCR لكتاب له نص جاهز"
+# أداة دائمة (ops-): تُعلّق OCR لكتب لها نص من مصدر معتمد (كالمكتبة الشاملة) بتعيين ocr_done=n
+# مع وسم ocr_state/textSource، فيتخطاها مخطط prep-ocr. لا تمس أي كتاب آخر.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "معرّفات مفصولة بفواصل"
+        required: true
+        default: ""
+      state:
+        description: "قيمة ocr_state"
+        required: false
+        default: "held_text_source"
+      source:
+        description: "مصدر النص (مثال shamela:6369)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: prep-hold, cancel-in-progress: false }
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: التعليق
+        env:
+          IDS: ${{ inputs.ids }}
+          STATE: ${{ inputs.state }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          ids = [x.strip() for x in (os.environ.get("IDS") or "").replace(",", " ").split() if x.strip()]
+          if not ids:
+              raise SystemExit("::error::لا معرّفات")
+          for bid in ids:
+              p = os.path.join("prep-queue", bid + ".json")
+              if not os.path.exists(p):
+                  print("::warning::لا ملف طابور:", bid); continue
+              m = json.load(open(p, encoding="utf-8"))
+              n = int(m.get("n") or 0)
+              m["ocr_done"] = n
+              m["ocr_state"] = os.environ.get("STATE") or "held_text_source"
+              if os.environ.get("SOURCE"):
+                  m["textSource"] = os.environ["SOURCE"]
+              json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("::notice::علق", bid, "n=", n, "state=", m["ocr_state"])
+          PY
+      - name: الإيداع
+        run: |
+          bash tools/git-save.sh "أداة دائمة: تعليق OCR لكتب لها نص جاهز" prep-queue
