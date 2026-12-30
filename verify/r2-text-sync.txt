@@ -1,5 +1,5 @@
 MODE apply=false check=true
-TIME 2026-12-30T07:19:25Z
+TIME 2026-12-30T07:22:39Z
 ملفات مرشحة: 103 من 56 كتابًا مخفيًا
 dry-run: books/umda.json 282120 bytes
 dry-run: idx/umda.json 8623 bytes
