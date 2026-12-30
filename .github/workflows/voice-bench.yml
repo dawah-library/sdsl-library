@@ -3,22 +3,68 @@ name: مقارنة الأصوات المفتوحة لقراءة الحديث (ي
 on:
   workflow_dispatch:
     inputs:
+      engines: { description: "المحركات", required: false, default: '["silma","omni","habibi","super-M1","super-M2","super-M3","super-M4","super-M5","piper"]' }
+      google: { description: "أصوات جوجل (فاصلة بينها)؛ إن كُتبت شُغّلت وحدها", required: false, default: "" }
+      style: { description: "توجيه الأداء لأصوات جوجل", required: false, default: "" }
       ids: { description: "أرقام أحاديث البخاري", required: false, default: "1,6,9,13,33" }
 permissions:
-  contents: read
-concurrency: { group: voice-bench, cancel-in-progress: false }
+  contents: write   # العينات في إصدار voice-bench للسماع
+concurrency:
+  group: "voice-bench-${{ github.event.inputs.engines }}${{ github.event.inputs.google }}"
+  cancel-in-progress: false
 jobs:
+  google:
+    if: github.event.inputs.google != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: which ffmpeg || (sudo apt-get -qq update; sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - name: عينة أصوات جوجل
+        env:
+          VB_IDS: "${{ github.event.inputs.ids }}"
+          VB_G: "${{ github.event.inputs.google }}"
+          VB_STYLE: "${{ github.event.inputs.style }}"
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+        run: python3 -u tools/voice-bench.py google "$VB_G"
+      - name: رفع العينات للسماع
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd /tmp/vb && for f in *.wav; do ffmpeg -v error -y -i "$f" -af loudnorm=I=-18 -ar 44100 -b:a 128k "${f%.wav}.mp3"; done
+          gh release upload voice-bench -R "$GITHUB_REPOSITORY" --clobber *.mp3
+      - name: فحص اللفظ
+        continue-on-error: true
+        run: |
+          pip install -q faster-whisper >/dev/null 2>&1; python3 - <<'E'
+          import glob, subprocess, numpy as np; from faster_whisper import WhisperModel
+          w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
+          for f in sorted(glob.glob("/tmp/vb/*.wav")):
+              x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
+              print("سُمع", f, " ".join(s.text for s in w.transcribe(x, language="ar", beam_size=1)[0]), flush=True)
+          E
   voice:
+    if: github.event.inputs.google == ''
     strategy:
       fail-fast: false
       matrix:
-        e: [silma, omni, habibi, super, piper]
+        e: ${{ fromJSON(github.event.inputs.engines) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     env: { VB_IDS: "${{ github.event.inputs.ids }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1, sparse-checkout: "tools\ndata/hadith/k/bukhari" }
+        with: { fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/tools/\n/data/hadith/k/bukhari/\n/data/books/riyad.json" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: التثبيت
@@ -26,10 +72,12 @@ jobs:
           (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg libsndfile1 >/dev/null
           python -m venv /tmp/asr && /tmp/asr/bin/pip install -q faster-whisper rapidfuzz
           case "${{ matrix.e }}" in
-            silma)  pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts ;;
+            silma)  pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
             omni)   pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q omnivoice soundfile ;;
-            habibi) pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q habibi-tts ;;
-            super)  pip install -q supertonic ;;
+            habibi) pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q habibi-tts && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
+            vox*)   pip install -q voxcpm soundfile faster-whisper rapidfuzz && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 torchcodec==0.7.0 --index-url https://download.pytorch.org/whl/cpu ;;
+            chatter) pip install -q chatterbox-tts soundfile "setuptools<81" && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch==2.6.0 torchaudio==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu ;;
+            super*) pip install -q supertonic ;;
             piper)  pip install -q piper-tts ;;
           esac
       - name: التوليد
@@ -37,6 +85,10 @@ jobs:
       - name: الوضوح
         if: always()
         run: /tmp/asr/bin/python -u tools/voice-bench.py score ${{ matrix.e }}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "voice-${{ matrix.e }}", path: /tmp/vb, retention-days: 30, if-no-files-found: ignore }
+      - name: رفع العينات للسماع
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd /tmp/vb && for f in *.wav; do ffmpeg -v error -y -i "$f" -c:a libmp3lame -q:a 3 "${f%.wav}.mp3"; done
+          gh release view voice-bench -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create voice-bench -R "$GITHUB_REPOSITORY" --prerelease --title "عينات أصوات للتجربة" --notes "عينات آلية للمقارنة، غير معتمدة." || sleep 5
+          gh release upload voice-bench -R "$GITHUB_REPOSITORY" --clobber *.mp3 *.json

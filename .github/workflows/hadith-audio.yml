@@ -1,0 +1,39 @@
+name: تسجيل متون الأحاديث المشروحة (صوت الرصين)
+# إذن المدير ٣٠ ديسمبر ٢٠٢٦ (ق-٧٥): حصة الصوت وحدها، بعد تجددها. يوقف بـ hadith_audio=false في data/switches.json.
+on:
+  schedule: [{ cron: "41 9 * * *" }]
+  workflow_dispatch:
+    inputs:
+      max: { description: "أقصى عدد للتسجيلات", required: false, default: "60" }
+permissions:
+  contents: write
+concurrency: { group: hadith-audio, cancel-in-progress: false }
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          which ffprobe || ((sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          pip install -q faster-whisper rapidfuzz numpy
+      - name: التسجيل وفحص اللفظ
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HA_MAX: ${{ github.event.inputs.max || '60' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+        run: python3 -u tools/hadith-audio.py
+      - name: الحفظ
+        if: always()
+        run: bash tools/git-save.sh "تسجيل متون الأحاديث" data/hadith/audio.json
