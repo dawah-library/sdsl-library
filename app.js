@@ -170,8 +170,15 @@ async function loadBook(id){const b=B(id);if(!b)throw new Error("غير موجو
   // مجلدات التراث الكبيرة تُحفظ في المستودع وتُقرأ من GitHub مباشرة (مخزن النصوص)، والاحتياط نسخة الموقع
   if(b.vf){/* تخزين المجلدات الكبيرة على الجهاز (Cache Storage) ببصمة محتواها: لا تُجلب ثانية إلا إن تغيّرت */let C=null;const ck=location.origin+"/__vol/"+q;try{C=await caches.open("sdsl-vols-v1");if(BV(b))r=await C.match(ck)}catch(e){r=null}
    if(!r){try{r=await fetch("https://raw.githubusercontent.com/"+(CFG.repo||"dawah-library/sdsl-library")+"/main/vols/"+q)}catch(e){r=null}if(!r||!r.ok)r=await fetch("vols/"+q).catch(()=>null);if((!r||!r.ok)&&C)r=await C.match(ck,{ignoreSearch:true})||r;/* بلا اتصال: آخر نسخة محفوظة */else if(r&&r.ok&&C)C.put(ck,r.clone()).then(()=>C.keys()).then(async ks=>{const pn=new URL(ck).pathname;for(const k of ks)if(k.url!==new URL(ck).href&&new URL(k.url).pathname===pn)await C.delete(k);ks=await C.keys();for(const k of ks.slice(0,Math.max(0,ks.length-40)))C.delete(k)}).catch(()=>{})}}
-  else r=await fetch("data/books/"+q);if(!r||!r.ok)throw new Error("تعذر تحميل النص");sh=await r.json()}
+  else r=await bookText(b,id,q);if(!r||!r.ok)throw new Error("تعذر تحميل النص");sh=await r.json()}
  SH.set(id,sh);attach(b,sh);return b}
+// نص الكتاب: من المسار العام، أو عبر بوابة الإدارة حين يكون مخفيًا ويُفتح العلم hiddenTextViaR2.
+// 401 = ليس من الإدارة/التحرير (رسالة نظيفة)، وأي فشل آخر = «غير متاح الآن» بلا كسر الواجهة.
+async function bookText(b,id,q){if(!(b&&b.hidden))return fetch("data/books/"+q);
+ let on=false;try{on=(await swx()).hiddenTextViaR2===true}catch(e){on=false}
+ if(!on)return fetch("data/books/"+q);
+ const r=await fetch("api/booktext?b="+encodeURIComponent(id),{headers:{Authorization:"Bearer "+(Auth.token||"")},cache:"no-store"});
+ if(r&&r.ok)return r;throw new Error(r&&r.status===401?"نص هذا الكتاب للإدارة والمحررين فقط.":"نص هذا الكتاب غير متاح الآن.")}
 async function loadMany(list,onP){const q=list.filter(b=>!b.pages),n=q.length;let i=0;if(!n)return;
  const w=async()=>{while(q.length){const b=q.shift();try{await loadBook(b.id)}catch(e){}onP&&onP(++i,n)}};await Promise.all([w(),w(),w()])}
 
@@ -1323,13 +1330,15 @@ function tocSheet(){const c=cur();if(!c)return;const b=c.b,ch=chapterOf(b,c.p);i
  ()=>{$("#tocq").oninput=e=>{const q=norm(e.target.value);$$("#toclist a,#ixlist a").forEach(a=>a.hidden=q&&!norm(a.textContent).includes(q))};const on=$("#toclist a.on");if(on)on.scrollIntoView({block:"center"});ixTabs(b)})}
 // الفهارس الفنية الآلية: الآيات والأحاديث والأعلام (data/idx)
 let IXL=null;const IXC=new Map();
+async function ixGet(b){let u="data/idx/"+encodeURIComponent(b.id)+".json",h={};try{if(b.hidden&&(await swx()).hiddenTextViaR2===true){u="api/booktext?b="+encodeURIComponent(b.id)+"&idx=1";h={Authorization:"Bearer "+(Auth.token||"")}}}catch(e){}
+ const r=await fetch(u,{headers:h,cache:"no-store"});if(!r.ok)throw new Error("idx");return r.json()}
 async function ixTabs(b){try{if(!IXL)IXL=await (await fetch("data/idx/_list.json")).json()}catch(e){IXL={}}const n=IXL[b.id]||[0,0,0],seg=$("#ixseg");if(!seg)return;const pt=printedToc(b);
  const T=[["toc","فهرس الموقع",(b.toc||[]).length||1],["pt","الفهرس الأصلي",pt.length],["q","الآيات",n[0]],["h","الأحاديث",n[1]],["a","الأعلام",n[2]]].filter(x=>x[2]);if(T.length<2)return;
  seg.innerHTML=T.map(([k,t,c],i)=>`<button type="button" data-ix="${k}" aria-checked="${i===0}">${t} <small>${toAr(c)}</small></button>`).join("");seg.hidden=false;
  seg.onclick=async e=>{const t=e.target.closest("[data-ix]");if(!t)return;$$("#ixseg button").forEach(x=>x.setAttribute("aria-checked",x===t));const k=t.dataset.ix,L=$("#ixlist"),TL=$("#toclist");$("#tocq").value="";
   if(k==="toc"){L.hidden=true;TL.hidden=false;return}TL.hidden=true;L.hidden=false;L.innerHTML='<p class="mut">جارٍ التحميل…</p>';
   if(k==="pt"){L.innerHTML='<p class="mut">فهرس الطبعة كما في النسخة المصورة، وأرقامه أرقام صفحات الطبعة.</p>'+pt.map(x=>x.p?`<a href="#/book/${b.id}/${x.p}" data-act="closeSheet">${esc(x.t)} <span class="mut">ص ${toAr(x.n)}</span></a>`:`<a href="#/book/${b.id}/${x.src}" data-act="closeSheet" class="mut">${esc(x.t)} <span class="mut">ص ${toAr(x.n)} (في صفحات الفهرس)</span></a>`).join("");return}
-  let ix=IXC.get(b.id);if(!ix){try{ix=await (await fetch("data/idx/"+b.id+".json")).json();IXC.set(b.id,ix)}catch(x){L.innerHTML='<p class="note">تعذر تحميل الفهرس.</p>';return}}
+  let ix=IXC.get(b.id);if(!ix){try{ix=await ixGet(b);IXC.set(b.id,ix)}catch(x){L.innerHTML='<p class="note">تعذر تحميل الفهرس.</p>';return}}
   const pg=p=>`<span class="mut">${esc(PL(b,p-1)||"ص "+toAr(p))}</span>`,go=p=>`href="#/book/${b.id}/${p}" data-act="closeSheet"`;
   L.innerHTML=(k==="q"?ix.q.map(([t,r,p])=>`<a ${go(p)}><span class="ixq">﴿${esc(t)}﴾</span>${r?` <em class="ixr">[${esc(r)}]</em>`:""} ${pg(p)}</a>`):k==="h"?ix.h.map(([t,p])=>`<a ${go(p)}>«${esc(t)}» ${pg(p)}</a>`):ix.a.map(([t,ps])=>`<a ${go(ps[0])}>${esc(t)} <span class="mut">${ps.slice(0,8).map(p=>esc(PL(b,p-1)||toAr(p))).join("، ")}${ps.length>8?"…":""}</span></a>`)).join("")+'<p class="mut ixn">فهرس مستخرج آليًا، وقد يفوته شيء أو يدخله ما ليس منه.</p>'}}
 function gotoSheet(){const c=cur();if(!c)return;const n=c.b.pages.length;
@@ -1958,7 +1967,7 @@ async function saveAuthor(f){const st=$("#aest"),fd=new FormData(f),id=fd.get("i
 function updatePayload(){return{format:"sdsl-update-1",created:new Date().toISOString(),authors:LOCAL.catalog.authors,topics:LOCAL.catalog.topics,books:LOCAL.catalog.books,shards:LOCAL.shards,deleted:LOCAL.deleted}}
 async function applyUpdate(u){if(!u||u.format!=="sdsl-update-1")throw new Error("bad");LOCAL.catalog.authors=byId(LOCAL.catalog.authors,u.authors||[]);LOCAL.catalog.topics=byId(LOCAL.catalog.topics,u.topics||[]);
  LOCAL.catalog.books=byId(LOCAL.catalog.books,u.books||[]);Object.assign(LOCAL.shards,u.shards||{});await DB.set("local",LOCAL);SH.clear();merge();renderTicker()}
-async function offline(){const st=$("#offst");const all=lib.books.filter(b=>!b.vf);let i=0;
+async function offline(){const st=$("#offst");const all=lib.books.filter(b=>!b.vf&&!b.hidden);let i=0;
  try{const c=await caches.open("sdsl-data");const urls=[...new Set(all.map(b=>b.f?"data/articles/"+b.f+".json":"data/books/"+b.id+".json"))];for(const u of urls){progress(st,++i,urls.length,"جارٍ تنزيل النصوص");await c.add(u).catch(()=>{})}
   await c.addAll(["./","index.html","style.css","config.js","search.js","app.js","manifest.webmanifest","data/catalog.json","data/articles/index.json","data/dict/mukhtar.json","assets/logo.jpg","assets/cal.jpg","assets/logo-sdsl.png","assets/logo-sdsl-128.png"]).catch(()=>{});
   st.innerHTML='<p class="mut">تم التنزيل. المكتبة تعمل الآن دون إنترنت.</p>'}catch(e){st.innerHTML='<p class="note">تعذر التنزيل هنا. يعمل من الموقع المنشور.</p>'}}
