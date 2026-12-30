@@ -141,7 +141,10 @@
   "f-tahara"
  ],
  "warn": [],
- "st": "draft",
+ "st": "ok",
  "at": "2026-12-13",
- "eng": "gemini"
+ "eng": "gemini",
+ "okby": "المدير (اعتماد مبدئي)",
+ "okat": "2026-12-30",
+ "pre": 1
 }
