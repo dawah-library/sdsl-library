@@ -4,10 +4,11 @@
  "topic": "t15",
  "src": "delivered:311076464",
  "pdf": null,
- "ocr_state": "missing",
+ "ocr_state": "verified",
  "bytes": 1585032,
  "note": "مُبين — مرجع لعلم الإملاء (توجيه 311099589)؛ الصورة تُرفع إلى R2 عند بدء التجهيز",
  "id": "ibnfaris-ishtishhad-311076464",
  "n": 239,
- "ocr_done": 0
+ "ocr_done": 239,
+ "ocr_verified_at": "2026-12-30T15:08:46Z"
 }
