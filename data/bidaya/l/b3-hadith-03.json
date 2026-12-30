@@ -153,7 +153,10 @@
   "f-akhlaq"
  ],
  "warn": [],
- "st": "draft",
+ "st": "ok",
  "at": "2026-12-16",
- "eng": "aigw:groq|qwen/qwen3.8-27b"
+ "eng": "aigw:groq|qwen/qwen3.8-27b",
+ "okby": "المدير (اعتماد مبدئي)",
+ "okat": "2026-12-30",
+ "pre": 1
 }
