@@ -56,8 +56,11 @@ def targets():
         if not isinstance(o, dict) or not o.get("s"): continue
         isnew = f.endswith(".new.json")
         if not isnew and os.path.exists(f[:-5] + ".new.json"): continue  # للمادة تحديث مقترح: يُدقق هو
-        if not free(o.get("eng"), o.get("built")) or reviewed(o): continue
-        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": 1 if isnew else (0 if o.get("ok") else 2),
+        # تحديث مادة منشورة أولًا (ق-٧١): بختمه يُنشر آليًّا (mawsua_publish.py)؛ ومنه ما أعاد Gemini تحريره كله «ترقية»، فيراجعه مدقق مستقل
+        upd = isnew and bool((jl(f[:-9] + ".json", {}) or {}).get("ok"))
+        redo = upd and not str((o.get("chg") or {}).get("why") or "").startswith("مصدر جديد")
+        if not (free(o.get("eng"), o.get("built")) or redo) or reviewed(o): continue
+        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": -1 if upd else 1 if isnew else (0 if o.get("ok") else 2),
                     "x": "faqih" if o.get("meth") == "fiqh3" else ("aqadi" if o.get("meth") == "disc3" else "bahith")})
     for f in sorted(glob.glob(os.path.join(D, "bidaya", "l", "*.json"))):
         o = jl(f, {}) or {}
@@ -162,10 +165,12 @@ def apply_fixes(o, fixes):
             elif isinstance(x, str) and old in x:
                 hits.append((path, x.count(old)))
         walk(o, [])
-        if len(hits) == 1 and hits[0][1] == 1:
-            path = hits[0][0]; ref = o
-            for key in path[:-1]: ref = ref[key]
-            ref[path[-1]] = ref[path[-1]].replace(old, new)
+        # مواد الموسوعات تُكتب فقراتها مرتين (المتن s، والحقول fq)، فكان ٦٨٠ تصحيحًا صحيحًا يُترك لأنه «متكرر» (ق-٧١): يُبدل التصويب اليسير في مواضعه كلها
+        if len(hits) == 1 and hits[0][1] == 1 or hits and len(old) >= 4 and len(new) <= 1.6 * len(old) + 25 and old not in new and not re.match(r"^[\[(][^\])]*[\])]$", old):
+            for path, _ in hits:
+                ref = o
+                for key in path[:-1]: ref = ref[key]
+                ref[path[-1]] = ref[path[-1]].replace(old, new)
             done.append("«%s» ← «%s»%s" % (old[:120], new[:120], (" (%s)" % str(fx.get("why") or "")[:160]) if fx.get("why") else ""))
         else:
             left.append("«%s» ← «%s» (%s)%s" % (old[:120], new[:120], str(fx.get("why") or "")[:160], " — لم يُعثر على النص بحروفه" if not hits else " — النص متكرر فلم يُبدل آليًّا"))

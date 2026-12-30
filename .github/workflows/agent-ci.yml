@@ -40,6 +40,8 @@ jobs:
         run: python3 tools/check-experts.py
       - name: حارس المساعد العلمي (السرية والنطاق والتكلفة)
         run: node tools/test-ask-guard.js && node tools/test-ask-e2e.js
+      - name: الإثراء الدوري (شروط النشر الآلي وربط الجديد)
+        run: python3 tools/test-ithra-daim.py
       - name: أداة حفظ نتائج المهام (لا ضياع صامت)
         run: bash tools/test-git-save.sh
       - name: فحص الأسرار

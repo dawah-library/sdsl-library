@@ -63,3 +63,12 @@ const REFS = (() => {
   return { load, at, land, scan, best, st };
 })();
 if (document.querySelector(".rd[data-id]")) REFS.land();
+/* «جديد المكتبة في هذا الموضوع» أسفل مواد الأقسام (ق-٧١): البيانات data/jadid/<قسم>.json من tools/jadid-link.py بلا نموذج — docs/ithra-daim.md */
+const JADID = (() => {
+  const C = {}, T = { f: "فتوى", a: "مقال", s: "بيان", b: "كتاب", o: "كتاب دعوي" };
+  const get = s => C[s] || (C[s] = fetch("data/jadid/" + s + ".json").then(r => r.ok ? r.json() : null).catch(() => null));
+  const html = L => (L || []).length ? `<section class="card mwlinks"><h3>جديد المكتبة في هذا الموضوع</h3><p class="mut">أُضيف حديثًا لمشايخ الدعوة، ويُربط بالموضوع آليًّا من عنوانه.</p><ul class="mwlist">${L.map(x => `<li><span class="tag">${T[x.s] || "مصدر"}</span> <a href="#/book/${esc(x.b)}/${x.p || 1}">${x.h ? "«" + esc(x.h) + "» من " : ""}«${esc(x.t)}»${x.a ? " — " + esc(x.a) : ""}</a></li>`).join("")}</ul></section>` : "";
+  /* موضع يُملأ بعد العرض: لا يؤخر الصفحة، ويبقى مخفيًّا إن لم يكن جديد */
+  let n = 0; const slot = (sec, id) => { const k = "jad" + (++n); get(sec).then(j => { const h = html(j && j.m && j.m[id]); if (!h) return; let c = 0; (function put() { const el = document.getElementById(k); if (el) { el.innerHTML = h; el.hidden = false; } else if (++c < 40) setTimeout(put, 100); })(); }); return `<div id="${k}" hidden></div>`; };
+  return { slot };
+})();

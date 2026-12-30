@@ -43,7 +43,7 @@ const SHB = (() => {
     </div>
     ${hasN ? `<section class="shnar"><div class="shnb">${x.narr.map((p, i) => para(p, "narr." + i)).join("")}</div></section>` : ""}
     ${(x.closing || []).length ? `<section class="shc"><h2><span class="shn">${toAr(nnC)}</span>نقاط ختامية</h2><ul>${x.closing.map((c, i) => `<li data-ep="closing.${i}">${esc(c)}</li>`).join("")}</ul></section>` : ""}
-    <footer class="shl"><span>${rel.length || (x.relx || []).length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).concat((x.relx || []).map(esc)).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer>${canStd() ? `<section class="shsd" id="shsd" data-sid="${esc(x.id)}" hidden></section>` : ""}</article>`, x);
+    ${typeof JADID !== "undefined" ? JADID.slot("shubuhat", x.id) : ""}<footer class="shl"><span>${rel.length || (x.relx || []).length ? "بطاقات ذات صلة: " + rel.map(r => `<a href="#/shubuhat/${esc(r.id)}">«${esc(r.q)}»</a>`).concat((x.relx || []).map(esc)).join("، ") : ""}</span><span>${x.upd ? "آخر تحديث: " + esc(x.upd) : ""}</span></footer>${canStd() ? `<section class="shsd" id="shsd" data-sid="${esc(x.id)}" hidden></section>` : ""}</article>`, x);
   };
   /* بطاقة التعريف بالقسم (نص المالك المعتمد حرفيًّا في data/shubuhat.json → intro)، بجزأين: ركن لكل جزء */
   /* طلب المالك 78263236: لا عنوان داخلي للمقدمة؛ تبدأ البطاقة بالفقرة (الحقل intro.title باقٍ في البيانات دون عرض) */

@@ -33,7 +33,7 @@ const ATH = (() => {
     view('<p class="mut">جارٍ تحميل الموسوعة…</p>');
     try { await index(); } catch (e) { return view('<div class="note">تعذر تحميل الموسوعة.</div>'); }
     q = q || {};
-    if (a === "t" && b) { const t = IX.topics.find(x => x.k === b); return listView(crumbs(t ? t.n : "") + `<h2>${esc(t ? t.n : b)}</h2>` + searchBox(), await topic(b).catch(() => [])); }
+    if (a === "t" && b) { const t = IX.topics.find(x => x.k === b); return listView(crumbs(t ? t.n : "") + `<h2>${esc(t ? t.n : b)}</h2>` + searchBox() + (typeof JADID !== "undefined" ? JADID.slot("athar", b) : ""), await topic(b).catch(() => [])); }
     if (a === "w" && b) { const w = decodeURIComponent(b), p = per(w), L = (await all()).filter(x => x.w === w); return listView(crumbs(w) + `<h2>${esc(w)}</h2><p class="mut">${esc(TIER1[p.t] || "")}${p.d ? " • توفي سنة " + toAr(p.d) + "هـ" : ""}</p>`, L); }
     if (a === "my") return mine();
     if (a === "review") return review();
