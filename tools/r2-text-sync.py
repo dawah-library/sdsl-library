@@ -42,7 +42,7 @@ def main():
             if p.exists():
                 items.append(('%s/%s.json' % (sub, bid), p))
     print('ملفات مرشحة:', len(items), 'من', len(hidden), 'كتابًا مخفيًا')
-    if not APPLY:
+    if not APPLY and not CHECK:
         for k, p in items[:5]:
             print('dry-run:', k, p.stat().st_size, 'bytes')
         print('::notice::r2-text-sync dry-run: %d ملفًا' % len(items)); return
