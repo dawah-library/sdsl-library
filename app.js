@@ -97,7 +97,9 @@ function loadArticleIndex(){return articleIndexPending||(articleIndexPending=fet
  .then(r=>{if(!r.ok)throw new Error("article index HTTP "+r.status);return r.json()})
  .then(j=>{if(!Array.isArray(j&&j.items))throw new Error("article index invalid");return j})
  .catch(()=>{const j=window.__ARTIDX__;return{items:Array.isArray(j&&j.items)?j.items:[],unavailable:true}}))}
-const artFromIdx=x=>Object.assign({id:x.id,title:x.t,authorId:x.a,topicId:x.tp,tps:x.tps,src:x.src,lic:x.lic,sum:x.sum,ik:x.ik,date:x.d,url:x.u,f:x.f,n:x.n,added:x.ad,c:x.c,fa:x.fa,type:"article",col:x.col||"dawah"},x.co?{co:x.co}:{},x.h?{hidden:true}:{});
+/* مقال وصل بعد دمج مؤلفه يُنسب إلى السجل الموحد */
+let MGI=null;const mgi=id=>{if(!MGI||MGI.n!==CAT.authors.length)MGI={n:CAT.authors.length,m:new Map(CAT.authors.filter(a=>a.mergedInto).map(a=>[a.id,a.mergedInto]))};return MGI.m.get(id)||id};
+const artFromIdx=x=>Object.assign({id:x.id,title:x.t,authorId:mgi(x.a),topicId:x.tp,tps:x.tps,src:x.src,lic:x.lic,sum:x.sum,ik:x.ik,date:x.d,url:x.u,f:x.f,n:x.n,added:x.ad,c:x.c,fa:x.fa,type:"article",col:x.col||"dawah"},x.co?{co:x.co}:{},x.h?{hidden:true}:{});
 const isFatwa=b=>!!(b.fa||/^(أسئلة|الاستفتاء|من فقه الواقع)/.test(b.c||""));
 const byId=(a,b)=>{const m=new Map();a.forEach(x=>m.set(x.id,x));b.forEach(x=>m.set(x.id,Object.assign({},m.get(x.id)||{},x)));return[...m.values()]};
 function attach(b,sh){b.pages=sh.pages;b.toc=sh.toc||[];b.unc=sh.unc||null;b.unrev=sh.unrev||null;if(sh.pl)b.pl=sh.pl;else delete b.pl;if(sh.pmap)b.pmap=sh.pmap;else delete b.pmap;if(sh.fna){b.fna=sh.fna;b.fnaSrc=sh.fnaSrc}else delete b.fna;if(sh.basl){b.basl=sh.basl;b.baslSrc=sh.baslSrc}else delete b.basl;delete b._fnaS;delete b._bas;b.n=sh.pages.length}
@@ -1180,7 +1182,7 @@ function cardWire(b){wordsRow(b);const f=$("#covup");if(!f)return;f.onchange=asy
    await GH.editJSON("data/covers.json",o=>{o=o||{};o.ids=[...new Set([...(o.ids||[]),id])].sort();o.manual=[...new Set([...(o.manual||[]),id])];o.bw=(o.bw||[]).filter(x=>x!==id);o.v=Object.assign(o.v||{},{[id]:ver});return o},"غلاف مرفوع: "+(b.setTitle||b.title));
    COVERS.set(id,ver);st.textContent="✓ رُفع، ويظهر خلال دقائق بعد النشر"}catch(e){st.textContent="تعذّر: "+(e.message||e)}}}
 function cardSheet(){const c=cur();if(!c)return;closeSheet();openSheet("بطاقة الكتاب",cardHtml(c.b),()=>cardWire(c.b))}
-/* صفحة الكتاب (#/card/<id>، ق-٧٢): البطاقة نفسها في صفحة لها رابط، ومعها الفهرس كاملًا والمجلدات وكتب المؤلف والقسم */
+/* صفحة الكتاب (#/card/<id>، ق-٧٤): البطاقة نفسها في صفحة لها رابط، ومعها الفهرس كاملًا والمجلدات وكتب المؤلف والقسم */
 async function vCard(id){const b0=B(id);if(!b0||b0.hidden&&!isAdmin())return view('<p class="note">لم يوجد هذا الكتاب. <a href="#/library">تصفّح المكتبة</a>.</p>');if(isArt(b0)){location.replace("#/book/"+id+"/1");return}
  view('<p class="mut">جارٍ تحميل بيانات الكتاب…</p>');let b;try{b=await loadBook(id)}catch(e){return view(`<p class="note">${esc(e.message)}. تحقق من الاتصال وأعد المحاولة.</p>`)}if(parse().p[0]!=="card"||parse().p[1]!==id)return;
  document.title=toAr(b.setTitle||b.title)+" — "+SITENAME;const last=S.lastBy&&S.lastBy[id]>1?S.lastBy[id]:0,vols=b.set?lib.books.filter(x=>x.set===b.set&&!x.hidden).sort((x,y)=>x.vol-y.vol):[],

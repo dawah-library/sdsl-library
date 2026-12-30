@@ -17,4 +17,4 @@
 
 **الفحص:** `python3 tools/kitab.py --check` (لا كتاب محجوب، ولا صفحة ناقصة، ولا عنوان مكرر).
 
-**خطوة يدوية نافعة مرة واحدة:** إضافة الخريطة `kitab/sitemap.xml` في Google Search Console (ملكية الموقع موثقة).
+**عند Google:** روابطها داخل `sitemap.xml` المسجلة أصلًا (api/sitemap.js ← data/kitab.json)، فلا خطوة يدوية.
