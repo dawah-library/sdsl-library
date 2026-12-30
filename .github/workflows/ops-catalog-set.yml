@@ -1,0 +1,63 @@
+name: "أداة دائمة: استبدال مدخل كتاب في الفهرس بالمعرّف"
+# أداة دائمة (ops-): تستبدل كائن كتاب واحدًا في data/catalog.json بالمعرّف (نصيًا، بلا إعادة تنسيق)،
+# وترفع version، وتتحقق أن العدد لم يتغير وأن كل مدخل آخر بقي كما هو حرفًا بحرف.
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: "الكائن الجديد بترميز base64 (يجب أن يحوي id)"
+        required: true
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-set, cancel-in-progress: false }
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الاستبدال والتحقق
+        env:
+          ENTRY_B64: ${{ inputs.entry }}
+        run: |
+          printf '%s' "$ENTRY_B64" | base64 -d > /tmp/entry.json
+          cp data/catalog.json /tmp/catalog.before.json
+          python3 - <<'PY'
+          import json, sys, time
+          new = json.load(open("/tmp/entry.json", encoding="utf-8"))
+          bid = new.get("id") or ""
+          if not bid:
+              sys.exit("::error::المدخل بلا id")
+          raw = open("data/catalog.json", encoding="utf-8").read()
+          cat = json.loads(raw)
+          books = cat["books"]
+          idx = [i for i, b in enumerate(books) if isinstance(b, dict) and b.get("id") == bid]
+          if len(idx) != 1:
+              sys.exit("::error::عدد مطابقات المعرّف %d لا 1" % len(idx))
+          old = books[idx[0]]
+          old_s = json.dumps(old, ensure_ascii=False, separators=(",", ":"))
+          if raw.count(old_s) != 1:
+              sys.exit("::error::تعذّر تحديد الكائن القديم نصيًا بشكل فريد")
+          new_s = json.dumps(new, ensure_ascii=False, separators=(",", ":"))
+          out = raw.replace(old_s, new_s, 1)
+          # رفع version (طابع زمني بالملي ثانية)
+          old_ver = cat.get("version")
+          new_ver = int(time.time() * 1000)
+          needle = '"version":%d' % int(old_ver)
+          if needle not in out:
+              sys.exit("::error::تعذّر إيجاد version في الفهرس")
+          out = out.replace(needle, '"version":%d' % new_ver, 1)
+          chk = json.loads(out)
+          if len(chk["books"]) != len(books):
+              sys.exit("::error::عدد الكتب تغيّر")
+          changed = [i for i, (a, b) in enumerate(zip(books, chk["books"])) if a != b]
+          if changed != [idx[0]]:
+              sys.exit("::error::تغيّر أكثر من مدخل: %s" % changed)
+          open("data/catalog.json", "w", encoding="utf-8").write(out)
+          print("::notice::استُبدل %s، version %s -> %s، العدد %d كما هو" % (bid, old_ver, new_ver, len(books)))
+          print("::notice::تغيّرت الحقول:", [k for k in set(old) | set(new) if old.get(k) != new.get(k)])
+          PY
+      - name: الإيداع
+        run: |
+          bash tools/git-save.sh "أداة دائمة: استبدال مدخل كتاب في الفهرس" data/catalog.json
