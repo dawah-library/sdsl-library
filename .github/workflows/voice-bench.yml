@@ -3,6 +3,7 @@ name: مقارنة الأصوات المفتوحة لقراءة الحديث (ي
 on:
   workflow_dispatch:
     inputs:
+      engines: { description: "المحركات", required: false, default: '["silma","omni","habibi","super-M1","super-M2","super-M3","super-M4","super-M5","piper"]' }
       ids: { description: "أرقام أحاديث البخاري", required: false, default: "1,6,9,13,33" }
 permissions:
   contents: write   # العينات في إصدار voice-bench للسماع
@@ -12,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        e: [silma, omni, habibi, super-M1, super-M2, super-M3, super-M4, super-M5, piper]
+        e: ${{ fromJSON(github.event.inputs.engines) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { VB_IDS: "${{ github.event.inputs.ids }}" }
@@ -26,9 +27,9 @@ jobs:
           (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg libsndfile1 >/dev/null
           python -m venv /tmp/asr && /tmp/asr/bin/pip install -q faster-whisper rapidfuzz
           case "${{ matrix.e }}" in
-            silma)  pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts ;;
+            silma)  pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
             omni)   pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q omnivoice soundfile ;;
-            habibi) pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q habibi-tts ;;
+            habibi) pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q habibi-tts && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
             super*) pip install -q supertonic ;;
             piper)  pip install -q piper-tts ;;
           esac
