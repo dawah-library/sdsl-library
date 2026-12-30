@@ -416,5 +416,140 @@
   "at": "2026-12-30",
   "rev": 1,
   "why": "لا تصريح بقول الأكثر أو الإجماع"
+ },
+ "bukhari:217": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:179",
+   "alamhadith-v01:180",
+   "itibarhazimi-v01:70",
+   "naylawtar-v01:48",
+   "rusukhjabari-v01:261",
+   "rusukhjabari-v01:277",
+   "suyutinasai-v01:44",
+   "suyutinasai-v01:45",
+   "tarhtathrib-v02:143"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:231": {
+  "st": "khilaf",
+  "s": [
+   "alamhadith-v01:188",
+   "alamhadith-v01:189",
+   "fathbari-v01:253",
+   "fathbari-v01:254",
+   "itibarhazimi-v01:195",
+   "itibarhazimi-v01:197",
+   "jamiulum:382"
+  ],
+  "at": "2026-12-30",
+  "rev": 1,
+  "t": "اختلف العلماء في الحكم المقصود من عقوبة هؤلاء والتمثيل بهم [[jamiulum:382]]. فقيل نُسخ ما فُعل بالعرنيين بالنهي عن المثلة أو كان قبل نزول الحدود وآية المحاربة فنُسخ بها وهو قول الأوزاعي وأبي عبيد [[jamiulum:382]]. وقيل هو محكم ولم يُنسخ؛ فإما أن يُعمل به فيمن تغلظت جرائمه وهو رواية عن أحمد وقول ابن عقيل، أو أنه أُقيم بآية المحاربة [[jamiulum:382]].",
+  "q": "وقد اختلف العلماء في وجه عقوبة هؤلاء. فمنهم من قال: من فعل مثل فعلهم فارتد، وحارب، وأخذ المال، صنع به كما صنع بهؤلاء",
+  "r": "jamiulum:382"
+ },
+ "bukhari:264": {
+  "st": "no",
+  "s": [
+   "fathbarirajab-v00:46",
+   "fathbarirajab-v00:47",
+   "fathrabbani-v11:126",
+   "faydqadir-v05:847",
+   "itibarhazimi-v01:149",
+   "tarhtathrib-v05:75",
+   "tawdihmulaqqin-v04:576",
+   "tawdihmulaqqin-v04:577"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:265": {
+  "st": "no",
+  "s": [
+   "alamhadith-v04:66",
+   "alamhadith-v04:67",
+   "fathbari-v01:254",
+   "fathbari-v01:255",
+   "fathbari-v09:111",
+   "fathbari-v09:112",
+   "fathbari-v10:261",
+   "fathbari-v10:262",
+   "fathbari-v11:140",
+   "fathbari-v11:141",
+   "fathbarirajab-v00:47",
+   "fathbarirajab-v00:48",
+   "fathbarirajab-v01:310",
+   "fathbarirajab-v01:311",
+   "fathbarirajab-v09:218",
+   "fathbarirajab-v09:219",
+   "fathrabbani-v22:148",
+   "fathrabbani-v22:41",
+   "itibarhazimi-v01:230",
+   "naylawtar-v01:277",
+   "naylawtar-v06:174",
+   "tawdihmulaqqin-v04:576",
+   "tawdihmulaqqin-v04:577",
+   "tawdihmulaqqin-v17:639",
+   "tawdihmulaqqin-v17:640",
+   "tawdihmulaqqin-v20:123",
+   "tawdihmulaqqin-v20:124",
+   "tawdihmulaqqin-v24:179",
+   "tawdihmulaqqin-v24:180"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:267": {
+  "st": "no",
+  "s": [
+   "fathbari-v01:854",
+   "fathbari-v01:855",
+   "fathbarirajab-v00:49",
+   "fathbarirajab-v00:50",
+   "fathrabbani-v11:126",
+   "itibarhazimi-v01:149",
+   "rusukhjabari-v01:363",
+   "tarhtathrib-v05:74",
+   "tawdihmulaqqin-v04:590",
+   "tawdihmulaqqin-v04:591"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:268": {
+  "st": "no",
+  "s": [
+   "fathbari-v10:357",
+   "fathbari-v10:358",
+   "fathbarirajab-v00:50",
+   "fathbarirajab-v00:51",
+   "fathrabbani-v11:124",
+   "fathwadud-v02:295",
+   "fathwadud-v02:296",
+   "ilalibnabihatim-v03:180",
+   "itibarhazimi-v01:147",
+   "itibarhazimi-v01:149",
+   "maalimsunan-v02:149",
+   "maalimsunan-v02:150",
+   "naylawtar-v04:356",
+   "naylawtar-v05:10",
+   "rusukhjabari-v01:361",
+   "sindiibnmajah-v02:943",
+   "sindiibnmajah-v02:944",
+   "sindiibnmajah-v02:945",
+   "sindiibnmajah-v02:946",
+   "tarhtathrib-v05:75",
+   "tawdihmulaqqin-v04:590",
+   "tawdihmulaqqin-v04:591",
+   "tawdihmulaqqin-v11:88",
+   "tawdihmulaqqin-v11:89",
+   "tawdihmulaqqin-v28:142",
+   "tawdihmulaqqin-v28:143"
+  ],
+  "at": "2026-12-30",
+  "rev": 1,
+  "why": "ردته المراجعة: دعوى النسخ غير مسلّمة عند جماهير أهل العلم؛ لأن الواجب عند تعارض الظواهر هو الجمع بين النصوص متى أمكن (كحمل النهي والغسل على الجرم والخلوق أو التطيب بعد الإحرام، وحمل حديث عائشة على ما تطيب به قبل الإ"
  }
 }
