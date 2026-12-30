@@ -128,7 +128,8 @@ const fqsh=b=>!!b&&b.set===FQSH_SET&&b.authorId==="a2";
 const FQSH_BABS=[
  {k:"مقدمة الكتاب",t:"مقدمة الكتاب",p:1,q:11},
  {k:"الطهارة",t:"كتاب الطهارة",p:12,q:84},
- {k:"الصلاة",t:"كتاب الصلاة",p:85,q:321}
+ {k:"الصلاة",t:"كتاب الصلاة",p:85,q:321},
+ {k:"الجنائز",t:"كتاب الجنائز",p:479,q:570}
 ];
 const fqshGroups=()=>FQSH_BABS.map(g=>({...g,lessons:lib.books.filter(x=>fqsh(x)&&!x.hidden&&!x.demo&&!x.dupOf&&!tgated(x)&&((+x.edvol===1&&x.bab===g.k)||(x.id==="tfqfss2n044"&&g.k==="الصلاة"))).sort((a,b)=>(+a.vol||0)-(+b.vol||0)||a.id.localeCompare(b.id))}));
 const fqshOrder=()=>fqshGroups().flatMap(g=>g.lessons);
@@ -137,7 +138,7 @@ function fqshToc(b,dialog=false){
  if(!rows.length)return "";
  const pHref=p=>`#/book/fiqhsunna-v01/${p}`;
  const close=dialog?' data-act="closeSheet"':"";
- return `<nav class="volstrip vedstrip fqsh-index" aria-label="فهرس شرح فقه السنة"><div class="ved"><b class="vedt">المجلد الأول: المقدمة والطهارة والصلاة</b><p class="mut">${toAr(rows.length)} درسًا مرتبة بحسب أبواب الأصل. أرقام الدروس للتصفح، وليست أرقام مجلدات.</p>${gs.filter(g=>g.lessons.length).map(g=>`<details class="fqsh-bab"${dialog&&g===g0?" open":""}><summary><b>${esc(g.t)}</b> <small class="mut">(${toAr(g.lessons.length)} درسًا)</small></summary><div class="vrow"><span class="chips"><a class="chip" href="${pHref(g.p)}"${close}>الباب في أصل فقه السنة</a></span></div><ol style="list-style:none;padding-inline-start:0">${g.lessons.map((x,i)=>{const p=+x.secpg,exact=(x.edhow==="secExact"||x.edhow==="secIn")&&x.sec&&p>=g.p&&p<=g.q;const label=x.sec||x.trt||"";return `<li style="padding-block:3px"><a href="#/book/${esc(x.id)}/1"${close}${x.id===b.id?' aria-current="page" class="on"':""}>الدرس ${toAr(i+1)}${label?" · "+esc(label):""}</a>${exact?` <a class="chip" href="${pHref(p)}"${close}>${x.edhow==="secExact"?"المبحث في الأصل":"المبحث الأقرب في الأصل"}</a>`:""}</li>`}).join("")}</ol></details>`).join("")}</div></nav>`;
+ return `<nav class="volstrip vedstrip fqsh-index" aria-label="فهرس شرح فقه السنة"><div class="ved"><b class="vedt">المجلد الأول: المقدمة والطهارة والصلاة والجنائز</b><p class="mut">${toAr(rows.length)} درسًا مرتبة بحسب أبواب الأصل. أرقام الدروس للتصفح، وليست أرقام مجلدات.</p>${gs.filter(g=>g.lessons.length).map(g=>`<details class="fqsh-bab"${dialog&&g===g0?" open":""}><summary><b>${esc(g.t)}</b> <small class="mut">(${toAr(g.lessons.length)} درسًا)</small></summary><div class="vrow"><span class="chips"><a class="chip" href="${pHref(g.p)}"${close}>الباب في أصل فقه السنة</a></span></div><ol style="list-style:none;padding-inline-start:0">${g.lessons.map((x,i)=>{const p=+x.secpg,exact=(x.edhow==="secExact"||x.edhow==="secIn")&&x.sec&&p>=g.p&&p<=g.q;const label=x.sec||x.trt||"";return `<li style="padding-block:3px"><a href="#/book/${esc(x.id)}/1"${close}${x.id===b.id?' aria-current="page" class="on"':""}>الدرس ${toAr(i+1)}${label?" · "+esc(label):""}</a>${exact?` <a class="chip" href="${pHref(p)}"${close}>${x.edhow==="secExact"?"المبحث في الأصل":"المبحث الأقرب في الأصل"}</a>`:""}</li>`}).join("")}</ol></details>`).join("")}</div></nav>`;
 }
 const setVol=(b,d)=>{if(!b.set)return null;const vs=fqsh(b)?fqshOrder():lib.books.filter(x=>x.set===b.set).sort((x,y)=>(x.vol||0)-(y.vol||0)),i=vs.findIndex(x=>x.id===b.id);return i<0?null:vs[i+d]||null};
 const favId=b=>{if(!b.set)return b.id;const vs=lib.books.filter(x=>x.set===b.set&&+x.vol>0).sort((x,y)=>x.vol-y.vol);return(vs[0]||b).id};
