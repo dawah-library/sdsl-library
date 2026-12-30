@@ -56,7 +56,7 @@ def commit(msg):
     if os.environ.get("TF_COMMIT") != "1":
         return
     # git-save.sh لا pull --rebase: سجل Gemini المتتبَّع (tools/aigw-state) يتغير أثناء التشغيل فكان يُفشل الدمج ويضيع الناتج (٢٣ ديسمبر ٢٠٢٦)
-    subprocess.run(["bash", "tools/git-save.sh", msg, "data/tfedit"], cwd=ROOT)
+    subprocess.run(["bash", "tools/git-save.sh", msg, "data/tfedit", "data/tf-approved.json"], cwd=ROOT)
 
 
 def body(pg):
@@ -166,9 +166,68 @@ def do_book(bid, cat, lst):
     jsave(fp, d)
     full = all(str(i + 1) in d["pages"] or fin(str(i + 1)) for i, pg in enumerate(pages) if len(body(pg).strip()) > 30)
     mk = MK if full and all(fin(str(i + 1)) for i, pg in enumerate(pages) if len(body(pg).strip()) > 30) else 0
-    lst[bid] = {"t": title, "n": len(d["pages"]), "of": len(pages), "done": 1 if full else 0, "mk": mk, "held": len(d.get("held") or {}), "upd": str(datetime.date.today())}
+    lst[bid] = {"t": title, "n": len(d["pages"]), "of": len(pages), "done": 1 if full else 0, "mk": mk, "held": len(d.get("held") or {}), "rv": 1 if d["pages"] and all(x.get("v") for x in d["pages"].values()) else 0, "upd": str(datetime.date.today())}
     jsave(os.path.join(OUT, "_list.json"), lst)
     return full
+
+
+REV = """أنت مدقق علمي ولغوي لتفريغات دروس شرعية، وحكمك هو الاعتماد: ما أجزته نُشر للقراء منسوبًا إلى الشيخ بلا مراجعة بعدك.
+لكل صفحة من تفريغ «{title}» لـ{author} ثلاثة نصوص: [الأصل] كما أُلقي (وفيه أخطاء سماع)، و[f] المنسق بألفاظ الشيخ، و[r] المصوغ بأسلوب كتابي.
+قارن f وr بالأصل. أجز الصفحة إذا كان المعنى معنى الشيخ بلا زيادة ولا نقص مؤثر. وتصحيح خطأ السماع الظاهر وردّ الآية أو الحديث المشهور إلى لفظه الصحيح جائز، وحذف الحشو والتكرار جائز.
+ولا تُجزها إذا كان في f أو r: حكم أو ترجيح لم يقله الشيخ أو يخالف قوله، أو آية أو حديث أو أثر ليس في الأصل ما يدل عليه، أو نسبة قول إلى غير قائله، أو مسألة سقطت.
+وما أمكن إصلاحه بتبديل نص قصير فضعه في fix بحروفه كما في النسخة (in: f أو r)، وأجز الصفحة إن كانت تصلح بعده.
+أخرج JSON فقط: {{"pages":[{{"p":رقم,"ok":true,"why":"سبب المنع إن مُنعت","fix":[{{"in":"f","old":"…","new":"…"}}]}}]}}
+
+{text}"""
+
+
+def review_book(bid, cat, lst):
+    """الاعتماد بالمدقق (ق-٧٦): صفحة بعد صفحة على الأصل. المجازة تُختم v=1، والمردودة تُحجب ويبقى نصها كما أُلقي. يعيد True إذا رُوجعت كلها."""
+    src = T.source(bid, cat); fp = os.path.join(OUT, bid + ".json"); d = jload(fp, None)
+    if not src or not d: return False
+    title, au, pages, _ = src; todo = sorted((int(k) for k, x in d["pages"].items() if not x.get("v")))
+    if os.environ.get("AI_SMART") != "0": os.environ["AI_SMART"] = "0"; T._SM.clear()  # الحكم لـ Gemini وحده
+    for i in range(0, len(todo), 3):
+        if time.time() > T.DEADLINE[0]: return False
+        grp = todo[i:i + 3]
+        r = T.gemini(REV.format(title=title, author=au, text="\n\n".join("[ص %d]\n[الأصل]\n%s\n[f]\n%s\n[r]\n%s" % (p, body(pages[p - 1])[:6000], d["pages"][str(p)].get("f"), d["pages"][str(p)].get("r")) for p in grp)))
+        if not r or T.LAST_ENG[0] != "gemini": return False
+        for x in (r if isinstance(r, list) else r.get("pages") or []) if isinstance(r, (dict, list)) else []:
+            try: k = str(int(x.get("p")))
+            except Exception: continue
+            if int(k) not in grp or k not in d["pages"] or not isinstance(x.get("ok"), bool): continue
+            pg = d["pages"][k]; miss = ""
+            for f in x.get("fix") or []:
+                w, a, b = (f.get("in"), str(f.get("old") or ""), str(f.get("new") or "")) if isinstance(f, dict) else ("", "", "")
+                if w in ("f", "r") and a and a != b and (pg.get(w) or "").count(a) == 1: pg[w] = pg[w].replace(a, b)
+                elif a != b: miss = "تصحيح للمدقق لم يُطبق: " + a[:80]
+            why = "" if x["ok"] else "ردّها المدقق: " + str(x.get("why") or "")[:200]
+            why = why or miss or unfaithful(body(pages[int(k) - 1]), pg)
+            if why: d.setdefault("held", {})[k] = dict(d["pages"].pop(k), why=why)
+            else: pg["v"] = 1
+        jsave(fp, d)
+    ok = sum(1 for x in d["pages"].values() if x.get("v")); left = len(d["pages"]) - ok; H = d.get("held") or {}
+    e = lst.setdefault(bid, {}); e.update(n=len(d["pages"]), held=len(H), rv=0 if left else 1)
+    if any(x.get("e") != "gemini" for x in H.values()): e.update(done=0, mk=0)  # يعيد Gemini كتابتها في جولة التنسيق ثم تُراجع
+    jsave(os.path.join(OUT, "_list.json"), lst)
+    print("  المدقق %s: أجاز %d، وحُجبت %d، وبقي %d" % (bid, ok, len(H), left), flush=True)
+    return not left
+
+
+def approve_all(cat, lst, cap):
+    """يراجع المكتمل غير المعتمد أولًا، ثم المعتمد قديمًا بلا مراجعة. ويدخل قائمة النشر ما أُجيز نصف صفحاته فأكثر (وسائرها بنصها كما أُلقي)."""
+    ap = os.path.join(ROOT, "data", "tf-approved.json"); A = jload(ap, None)
+    if not isinstance(A, list): return
+    todo = sorted((k for k, v in lst.items() if v.get("done") and v.get("n") and not v.get("rv")), key=lambda k: (k in A, lst[k].get("of") or 999))
+    for bid in todo[:cap]:
+        if time.time() > T.DEADLINE[0] or (T.KEYS and len(T.EXH) >= len(T.KEYS)): break
+        try: full = review_book(bid, cat, lst)
+        except Exception as e: print("  خطأ:", str(e)[:200], flush=True); continue
+        v = lst[bid]
+        if full and bid not in A and v["n"] >= v["held"]:
+            A.append(bid); json.dump(A, open(ap, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+            b = next((x for x in cat["books"] if x["id"] == bid), {}); REPORT.append("✓ اعتمد المدقق تفريغ «%s» فيظهر منسقًا للزائر" % b.get("title", bid))
+        commit("مراجعة التفريغات: %s" % bid)
 
 
 def screen_all():
@@ -190,6 +249,7 @@ def main():
     q, lst = jload(qp, {"items": []}), jload(lp, {})
     T.DEADLINE[0] = time.time() + 60 * float(os.environ.get("TF_MINUTES", "120"))
     only = [x for x in os.environ.get("TF_ONLY", "").split(",") if x]
+    if not only: approve_all(cat, lst, int(os.environ.get("TF_REVIEW", "8")))
     todo = only or [x["id"] if isinstance(x, dict) else x for x in q.get("items", [])]
     if not only:
         tf = [b for b in cat["books"] if not b.get("notf") and ("tafrigh" in (b.get("tags") or []) or re.search(r"تفريغ|دروس صوتية", b.get("source") or "")) and not b.get("hidden") and not b.get("demo")
@@ -218,6 +278,7 @@ def main():
         if r is True:
             REPORT.append("✓ تفريغ «%s»: منسَّق ومدقَّق وبأسلوب كتابي، بتمييز الآيات والأحاديث" % b.get("title", bid))
         commit("تجهيز التفريغات: %s" % b.get("title", bid))
+    if not only: approve_all(cat, lst, 8)  # ما اكتمل في هذه الجولة
     open(os.path.join(ROOT, ".tf-report.txt"), "w", encoding="utf-8").write(("🎙 <b>تجهيز التفريغات</b>\n" + "\n".join(REPORT)) if REPORT else "")
     print("\n".join(REPORT))
 
