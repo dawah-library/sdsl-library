@@ -165,14 +165,14 @@ const AISTEPS=["يفهم السؤال ويخطط للبحث…","يبحث في �
 const svcIcon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 /* فهرس المقالات يصل بعد الصفحة: لا يُعرض عددها قبله (كان يظهر «٤ مقالًا») */function aiStatsLate(n=0){if(ARTS_IDX.length||n>30)return;setTimeout(()=>{const el=document.querySelector(".aistat");if(!el)return;if(ARTS_IDX.length)el.textContent=aiStats();else aiStatsLate(n+1)},1000)}
 function aiStats(){const books=lib.books.filter(b=>!b.demo),arts=books.filter(isArt).length;return`${toAr(books.length-arts)} كتابًا • ${ARTS_IDX.length?toAr(arts)+" مقالًا وفتوى وبيانًا • ":""}${toAr(new Set(books.map(b=>b.authorId)).size)} مؤلفًا`}
-/* «هكذا يجيب المساعد» (ق-٧٧): أجوبة حقيقية محفوظة (data/ask-samples.json) يراها الزائر قبل التسجيل، بلا نموذج ولا حصة */
+/* «هكذا يجيب المساعد» (ق-٧٧): أجوبة للمساعد محفوظة بعد مقابلتها بمصادرها (data/ask-samples.json) يراها الزائر قبل التسجيل، بلا نموذج ولا حصة */
 async function aiSamples(i){const box=$("#aismp");if(!box)return;let S;try{const r=await fetch("data/ask-samples.json",{cache:"no-cache"});S=r.ok?await r.json():null}catch(e){}
  if(S&&!ARTS_IDX.length){const j=await loadArticleIndex();if(!ARTS_IDX.length){ARTS_IDX=(j.items||[]).map(artFromIdx);merge()}}/* روابط المقالات في الجواب */
  const L=(S&&S.items||[]).filter(x=>x.st==="ok");if(!L.length||!document.contains(box))return;i=Math.min(+i||0,L.length-1);const x=L[i],open=box.dataset.open==="1";
  box.innerHTML=`<h3 class="aih">هكذا يجيب المساعد</h3><div class="aiex" role="tablist" aria-label="أمثلة الأسئلة">${L.map((y,k)=>`<button type="button" role="tab" data-smp="${k}" aria-selected="${k===i}">${esc(y.q)}</button>`).join("")}</div>
  <article class="card aismp"><div class="aimd smpb${open?"":" clip"}">${md(aiSplit(x.a).body)}</div>${open?"":'<button type="button" class="btn s" data-smp="more">اقرأ الجواب كاملًا</button>'}
  <h4>مصادر هذا الجواب</h4><ul class="smps">${(x.src||[]).map(s=>`<li><a href="#/book/${esc(s.r.replace(":","/"))}"><b>${esc(s.t)}</b></a><small class="mut">${esc([s.a,s.l,s.d?fmtDate(s.d):""].filter(Boolean).join(" • "))}</small></li>`).join("")}</ul>
- <p class="mut">جواب حقيقي كما كتبه المساعد${x.at?" في "+fmtDate(x.at):""}، حُفظ مثالًا.</p></article>
+ <p class="mut">كتبه المساعد${x.at?" في "+fmtDate(x.at):""}، ثم قوبل بمصادره وصُحّح قبل عرضه مثالًا.</p></article>
  <details class="aifrom"><summary>من أين يأتي الجواب؟</summary><p>يبحث المساعد في نصوص الكتب والمقالات والفتاوى المنشورة في هذه المكتبة، ثم يكتب جوابه منها ويضع بعد كل نقل رابطًا إلى موضعه. فافتح الرابط وقابل النقل بأصله قبل أن تعتمد عليه. وإن كان سؤالك عن حالة تخصك فاسأل عنها عالمًا تعرفه.</p></details>`;
  box.onclick=e=>{const b=e.target.closest("[data-smp]");if(!b)return;const k=b.dataset.smp;if(k==="more"){box.dataset.open="1";aiSamples(i);return}box.dataset.open="";aiSamples(+k).then(()=>{const n=box.querySelector(`[data-smp="${k}"]`);if(n)n.focus()})}}
 async function vAsk(q){
