@@ -63,7 +63,7 @@ jobs:
             silma)  pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
             omni)   pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q omnivoice soundfile ;;
             habibi) pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q habibi-tts && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
-            vox)    pip install -q voxcpm soundfile && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch torchaudio torchvision torchcodec --index-url https://download.pytorch.org/whl/cpu ;;
+            vox)    pip install -q voxcpm soundfile && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 torchcodec==0.7.0 --index-url https://download.pytorch.org/whl/cpu ;;
             chatter) pip install -q chatterbox-tts soundfile "setuptools<81" && pip uninstall -q -y torch torchaudio torchvision torchcodec && pip install -q torch==2.6.0 torchaudio==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu ;;
             super*) pip install -q supertonic ;;
             piper)  pip install -q piper-tts ;;
