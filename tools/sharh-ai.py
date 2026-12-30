@@ -204,6 +204,14 @@ ORGN = """مأخذ الفائدة: كل فائدة مأخوذة من لفظ لي
 الصفحة المرسلة قد تضم شرح أحاديث أخرى قبله أو بعده: لا تأخذ منها إلا ما يخص هذا الحديث."""
 
 
+def plain(v):
+    """بقايا قالب النموذج في نص الفائدة: «{"fiqh": "…"}» و«(ilm) …» والمرجع بقوس واحد (٣٠ ديسمبر ٢٠٢٦)."""
+    K = "aqida|fiqh|adab|ilm|lugha|balagha|hadith"
+    m = re.match(r'^\s*\{\s*"(?:%s)"\s*:\s*"(.*)"\s*\}(.*)$' % K, v, re.S); v = m.group(1) + m.group(2) if m else v
+    v = re.sub(r"^\s*\((?:%s)\)\s*" % K, "", v); v = re.sub(r"\s*\bvisual\b", "", v)
+    v = re.sub(r"\[\[([^\[\]]+:)(\d+)\]–(\d+)\]", r"[[\1\2]] [[\1\3]]", v)
+    return re.sub(r"(?<!\[)\[([a-z]+(?:-v\d+)?:\d+)\](?!\])", r"[[\1]]", v)
+
 def recheck():
     """يعيد فحص المنشور بالضوابط الحالية (بلا نموذج): مجموع روايات ناقص الأول يُرفع ويُعاد إنتاجه، ومأخذ فائدة لفظه في الرواية الظاهرة يُرفع."""
     BK = {b: load_book(b) for b in ORDER}
@@ -214,7 +222,7 @@ def recheck():
             if s.get("jami") and not jami_ok(s["jami"], mt): s.pop("jami"); r["rev"] = UPG_REV - 1; ch += 1; print("مجموع الروايات يُعاد:", cid)
             for k, vs in (s.get("fawaid") or {}).items():
                 for i, v in enumerate(vs):
-                    w = origin(v, cid, mt) if "‹" in v else v
+                    v0 = v; v = plain(v); w = origin(v, cid, mt) if "‹" in v else v; v = v0
                     if w != v: vs[i] = w; ch += 1; print("مأخذ رُفع:", cid, v[-90:])
         if ch: js(fp, C)
 
@@ -463,7 +471,7 @@ def main():
             fail(seed, "تعذّر الشرح (رد غير صالح)"); continue
         ok = set(refs); mt = {"%s:%s" % x: m for x, m in var[:14]}; jm = jami_ok(out.pop("jami", None), mt)
         def clean(v):  # لا يبقى إلا العزو إلى نصوص أُرسلت فعلًا
-            if isinstance(v, str): return tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, "%s:%s" % seed, mt)))
+            if isinstance(v, str): return tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", plain(origin(v, "%s:%s" % seed, mt))))
             if isinstance(v, list): return [y for y in (clean(next(iter(z.values())) if isinstance(z, dict) and len(z) == 1 else z) for z in v) if y]
             if isinstance(v, dict): return {k.strip(): clean(z) for k, z in v.items()}
             return v
@@ -595,7 +603,7 @@ def upgrade(limit, cat, rep, BK):
             if out is None: rep.append("- تعذّر النموذج أثناء التعزيز"); js(fp, C) if changed else None; return n
             if not isinstance(out, dict) or not isinstance(out.get("fawaid"), dict): continue
             ok = set(rec["refs"]) | set(refs); add = 0
-            cite = lambda v: tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", origin(v, cid, mt)))
+            cite = lambda v: tidy(re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", plain(origin(v, cid, mt))))
             num = lambda i: i - 1 if isinstance(i, int) and 0 < i <= len(flat) else None
             out = {k: v for k, v in out.items() if k not in ("orig", "drop", "gharib", "jami", "cites") or isinstance(v, list)}  # رد بغير الشكل المطلوب لا يُعطل الجولة
             for o in out.get("orig") or []:  # مأخذ الفوائد القائمة من الروايات الأخرى

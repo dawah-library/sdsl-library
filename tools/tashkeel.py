@@ -460,8 +460,9 @@ def sharh_texts():
     taf = [(f, "tafsir-" + os.path.basename(f)) for f in sorted(glob.glob(os.path.join(ROOT, "data", "tafsir", "c", "*.json")))]  # رحلة التفسير: النصوص نفسها بالطريقة نفسها
     for f, nm in taf + [(f, os.path.basename(f)) for f in sorted(glob.glob(os.path.join(ROOT, "data", "sharh", "c", "*.json")))]:
         p = os.path.join(OUT, "_sharh", nm); old = jload(p, {}); new = {}
-        for r in jload(f, {}).values():
-            for t in walk(r.get("s") or {}):
+        D_ = jload(f, {}); X_ = [jload(os.path.join(ROOT, "data", "sharh", d, nm), {}) for d in ("imm", "msh")] if not nm.startswith("tafsir-") else []
+        for i, r in D_.items():  # ومعها فوائد الإمامين والمشايخ المبثوثة في الأركان (ق-٧٨)
+            for t in [*walk(r.get("s") or {}), *(y["t"] for y in [z for x in X_ for z in (x.get(i) or {}).get("f", [])] + (r.get("imm") or []) + (r.get("msh") or []) if y.get("t"))]:
                 h = fnv(t)
                 if len(skel(t)) < 3: continue
                 if h in old: new[h] = old[h]; continue
