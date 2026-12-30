@@ -97,7 +97,9 @@ function loadArticleIndex(){return articleIndexPending||(articleIndexPending=fet
  .then(r=>{if(!r.ok)throw new Error("article index HTTP "+r.status);return r.json()})
  .then(j=>{if(!Array.isArray(j&&j.items))throw new Error("article index invalid");return j})
  .catch(()=>{const j=window.__ARTIDX__;return{items:Array.isArray(j&&j.items)?j.items:[],unavailable:true}}))}
-const artFromIdx=x=>Object.assign({id:x.id,title:x.t,authorId:x.a,topicId:x.tp,tps:x.tps,src:x.src,lic:x.lic,sum:x.sum,ik:x.ik,date:x.d,url:x.u,f:x.f,n:x.n,added:x.ad,c:x.c,fa:x.fa,type:"article",col:x.col||"dawah"},x.co?{co:x.co}:{},x.h?{hidden:true}:{});
+/* مقال وصل بعد دمج مؤلفه يُنسب إلى السجل الموحد */
+let MGI=null;const mgi=id=>{if(!MGI||MGI.n!==CAT.authors.length)MGI={n:CAT.authors.length,m:new Map(CAT.authors.filter(a=>a.mergedInto).map(a=>[a.id,a.mergedInto]))};return MGI.m.get(id)||id};
+const artFromIdx=x=>Object.assign({id:x.id,title:x.t,authorId:mgi(x.a),topicId:x.tp,tps:x.tps,src:x.src,lic:x.lic,sum:x.sum,ik:x.ik,date:x.d,url:x.u,f:x.f,n:x.n,added:x.ad,c:x.c,fa:x.fa,type:"article",col:x.col||"dawah"},x.co?{co:x.co}:{},x.h?{hidden:true}:{});
 const isFatwa=b=>!!(b.fa||/^(أسئلة|الاستفتاء|من فقه الواقع)/.test(b.c||""));
 const byId=(a,b)=>{const m=new Map();a.forEach(x=>m.set(x.id,x));b.forEach(x=>m.set(x.id,Object.assign({},m.get(x.id)||{},x)));return[...m.values()]};
 function attach(b,sh){b.pages=sh.pages;b.toc=sh.toc||[];b.unc=sh.unc||null;b.unrev=sh.unrev||null;if(sh.pl)b.pl=sh.pl;else delete b.pl;if(sh.pmap)b.pmap=sh.pmap;else delete b.pmap;if(sh.fna){b.fna=sh.fna;b.fnaSrc=sh.fnaSrc}else delete b.fna;if(sh.basl){b.basl=sh.basl;b.baslSrc=sh.baslSrc}else delete b.basl;delete b._fnaS;delete b._bas;b.n=sh.pages.length}
