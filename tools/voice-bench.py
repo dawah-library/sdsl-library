@@ -11,9 +11,15 @@ def texts():
     """المتن المشكول من بيانات الموقع بحروفه؛ والرموز تُفك إلى عبارتها."""
     M = json.load(open(os.path.join(ROOT, "data", "hadith", "k", "bukhari", "m0.json"), encoding="utf-8")); T = []
     for n in IDS.split(","):
+        if n == "nathr":  # نثر مشكول من مقدمة باب التوبة في رياض الصالحين: ليُسمع الأداء في الشرح لا في الحديث وحده
+            t = json.load(open(os.path.join(ROOT, "data", "books", "riyad.json"), encoding="utf-8"))["pages"][7]; t = t.split("\n\n", 1)[1].replace("\n", " ")
+            T.append((n, re.sub(r"\s+", " ", t).strip()[:420])); continue
         t = re.sub(r"\s+", " ", str(M[n]).replace("ﷺ", " صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ ")); t = re.sub(r"\[[^\]]*\]|[«»\"“”()]", " ", t)
         T.append((n, re.sub(r"\s+", " ", t).strip()[:420]))
     return T
+
+
+nz = lambda t: re.sub(r"\s+", " ", re.sub(r"[^\u0621-\u064a ]", "", re.sub(r"[أإآٱ]", "ا", t).replace("ى", "ي").replace("ة", "ه"))).strip()
 
 
 def curl(u, f): os.path.exists(f) or subprocess.run(["curl", "-sfL", "--retry", "3", "-o", f, u], check=True); return f
@@ -32,10 +38,35 @@ def engine(e):
         ref = curl("https://raw.githubusercontent.com/SILMA-AI/silma-tts/main/src/silma_tts/infer/ref_audio_samples/ar.ref.24k.wav", "/tmp/ref.wav")
         rt = "ويدقق النظر في القرآن الكريم وسائر الكتب السماوية ويتبع مسالك الرسل العظام عليهم الصلاة والسلام."
         return lambda t, f: sf.write(f, m.generate(text=t, ref_audio=ref, ref_text=rt, num_step=16)[0], 24000)
-    if e == "vox":  # تصميم الصوت بالوصف، بلا تقليد لأحد
-        import soundfile as sf; from voxcpm import VoxCPM
-        m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
-        return lambda t, f: sf.write(f, m.generate(text="(A mature man with a deep, warm, dignified voice, calm classical Arabic narration, slow and clear)" + t, cfg_value=2.0, inference_timesteps=10), m.tts_model.sample_rate)
+    if e.startswith("vox"):  # تصميم الصوت بالوصف، بلا تقليد لأحد: جملة تأسيس بالوصف، ثم تُقرأ كل جملة بصوتها ويُتحقق من لفظها
+        import numpy as np, soundfile as sf; from voxcpm import VoxCPM; from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L
+        m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False); sr = m.tts_model.sample_rate; w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
+        D = {"1": "A mature Arab scholar, deep warm baritone voice, calm dignified classical Arabic narration, unhurried, natural pauses",
+             "2": "A middle-aged Arab man, warm gentle and intimate storytelling voice, soft and soothing, studio quality audiobook narrator",
+             "3": "An Arab documentary narrator, resonant confident male voice, expressive intonation, clear eloquent classical Arabic, moderate pace",
+             "4": "A young Arab man, clear smooth pleasant tenor voice, sincere and reverent, softly spoken, measured pace"}[(e.split("-") + ["1"])[1]]
+        def cer(x, t): h = nz(" ".join(z.text for z in w.transcribe(rs(x), language="ar", beam_size=1)[0])); g = nz(t); return L.distance(h, g) / max(len(g), 1)
+        def rs(x): n = int(len(x) * 16000 / sr); return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
+        def trim(x): k = np.where(np.abs(x) > 0.008)[0]; return x[max(0, k[0] - sr // 25):k[-1] + sr // 12] if len(k) else x
+        def best(t, **kw):
+            B = None
+            for sd in (7, 21, 99):
+                x = np.asarray(m.generate(text=kw.get("_p", "") + t, cfg_value=2.0, inference_timesteps=12, seed=sd, **{k: v for k, v in kw.items() if k[0] != "_"}), dtype=np.float32).squeeze(); c = cer(x, t)
+                if B is None or c < B[0]: B = (c, trim(x))
+                if c <= 0.03: break
+            print("   جملة", round(B[0], 3), t[:40], flush=True); return B[1]
+        at = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى نَبِيِّنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ."; ap = "/tmp/anchor.wav"
+        sf.write(ap, best(at, _p="(" + D + ")"), sr)
+        def go(t, f):
+            P = []; b = ""
+            for x in re.findall(r"[^.؟!:؛،]+[.؟!:؛،]*\s*", t):
+                if len(b) > 70 or (b and re.search(r"[.؟!:؛]\s*$", b) and len(b) > 25): P.append(b); b = ""
+                b += x
+            if b.strip(" ."): P.append(b)
+            O = []
+            for x in P: O += [best(x.strip(), reference_wav_path=ap, prompt_wav_path=ap, prompt_text=at), np.zeros(int(sr * (0.32 if x.strip()[-1] == "،" else 0.55)), np.float32)]
+            sf.write(f, np.concatenate(O), sr)
+        return go
     if e == "chatter":
         import soundfile as sf; from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
@@ -71,7 +102,6 @@ def gen(e):
 def score(e):
     """الوضوح: يُفرَّغ الصوت ويُقابل بالمتن بلا حركات. قياس نسبي بين الأصوات، والحكم للسمع."""
     import numpy as np; from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L
-    nz = lambda t: re.sub(r"\s+", " ", re.sub(r"[^\u0621-\u064a ]", "", re.sub(r"[أإآٱ]", "ا", t).replace("ى", "ي").replace("ة", "ه"))).strip()
     w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8"); T = dict(texts()); pcm = lambda f: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768; R = json.load(open("%s/%s.json" % (OUT, e)))
     for r in R:
         if "rtf" not in r: continue
