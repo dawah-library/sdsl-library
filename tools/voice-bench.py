@@ -32,6 +32,14 @@ def engine(e):
         ref = curl("https://raw.githubusercontent.com/SILMA-AI/silma-tts/main/src/silma_tts/infer/ref_audio_samples/ar.ref.24k.wav", "/tmp/ref.wav")
         rt = "ويدقق النظر في القرآن الكريم وسائر الكتب السماوية ويتبع مسالك الرسل العظام عليهم الصلاة والسلام."
         return lambda t, f: sf.write(f, m.generate(text=t, ref_audio=ref, ref_text=rt, num_step=16)[0], 24000)
+    if e == "vox":  # تصميم الصوت بالوصف، بلا تقليد لأحد
+        import soundfile as sf; from voxcpm import VoxCPM
+        m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
+        return lambda t, f: sf.write(f, m.generate(text="(A mature man with a deep, warm, dignified voice, calm classical Arabic narration, slow and clear)" + t, cfg_value=2.0, inference_timesteps=10), m.tts_model.sample_rate)
+    if e == "chatter":
+        import soundfile as sf; from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+        return lambda t, f: sf.write(f, m.generate(t, language_id="ar", exaggeration=0.4, cfg_weight=0.5).squeeze().cpu().numpy(), m.sr)
     if e == "habibi":
         ref = curl("https://raw.githubusercontent.com/SWivid/Habibi-TTS/main/src/habibi_tts/assets/MSA.mp3", "/tmp/msa.mp3")
         rt = "كان اللعيب حاضرًا في العديد من الأنشطة والفعاليات المرتبطة بكأس العالم، مما سمح للجماهير بالتفاعل معه والتقاط الصور التذكارية."
