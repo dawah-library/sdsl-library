@@ -1,0 +1,55 @@
+name: "أداة دائمة: كتابة ملفات واجهة محددة (index.html/sw.js/tfedit-link.js)"
+# أداة دائمة (ops-): تكتب ملفات الواجهة الثلاثة فقط، من bundle base64، في إيداع واحد،
+# وترفض أي مسار آخر، وتتحقق أن sw.js رُفع إصداره (V) قبل الإيداع.
+on:
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: "JSON: [{path,b64},...] — المسموح: index.html, sw.js, tfedit-link.js"
+        required: true
+        default: ""
+      note:
+        description: "وصف الإيداع"
+        required: false
+        default: "أداة دائمة: كتابة ملفات واجهة"
+permissions:
+  contents: write
+concurrency: { group: ops-web-put, cancel-in-progress: false }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        env:
+          BUNDLE: ${{ inputs.bundle }}
+        run: |
+          cp sw.js /tmp/sw.before.js
+          python3 - <<'PY'
+          import base64, json, os, re, sys
+          items = json.loads(os.environ.get("BUNDLE") or "[]")
+          ALLOW = {"index.html", "sw.js", "tfedit-link.js"}
+          for it in items:
+              p, b = it.get("path",""), it.get("b64","")
+              if p not in ALLOW:
+                  sys.exit("::error::مسار غير مسموح: %s" % p)
+              data = base64.b64decode(b)
+              open(p, "wb").write(data)
+              print("::notice::كتب %s (%d بايت)" % (p, len(data)))
+          PY
+          python3 - <<'PY'
+          import re, sys
+          a = open('/tmp/sw.before.js', encoding='utf-8').read()
+          b = open('sw.js', encoding='utf-8').read()
+          va = int(re.search(r'sdsl-v(\d+)', a).group(1))
+          vb = int(re.search(r'sdsl-v(\d+)', b).group(1))
+          print("::notice::إصدار عامل الخدمة %d -> %d" % (va, vb))
+          if vb < va:
+              sys.exit("::error::إصدار عامل الخدمة تراجع")
+          if 'tfedit-link.js' not in open('index.html', encoding='utf-8').read():
+              sys.exit("::error::index.html لا يشير إلى tfedit-link.js")
+          PY
+      - name: الإيداع
+        run: |
+          bash tools/git-save.sh "${{ inputs.note }}" index.html sw.js tfedit-link.js
