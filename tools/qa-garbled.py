@@ -19,6 +19,7 @@ AR = re.compile(r"[ء-ي]")
 TASHKEEL = re.compile(r"[ً-ْٰـ]")
 JUNK_IN_WORD = re.compile(r"[ء-ي][^\sء-ْٰـ۰-۹٠-٩.,،؛:!؟?()\[\]«»\"'\-–—/ﷺ﴾﴿*]+[ء-ي]")
 LATIN_MIX = re.compile(r"[ء-ي][A-Za-z]|[A-Za-z][ء-ي]")
+GLUED = re.compile(r"[ء-ي]ة[ء-ي]")  # تاء مربوطة في وسط الكلمة: كلمتان التصقتا (رأس صفحة أو غلاف أُخذ سؤالًا)
 REPEAT = re.compile(r"(.)\1{4,}")
 SPLIT_LETTERS = re.compile(r"(?:^|\s)(?:[ء-ي]\s){5,}")
 QWORDS = re.compile(r"^(ما|ماذا|من|متى|أين|كيف|كم|لماذا|لم|هل|أي|أيّ|بم|علام|عم|فيم|اذكر|عرّف|عرف|بين|بيّن|وضح|وضّح|ما هو|ما هي)\b")
@@ -45,6 +46,8 @@ def reasons(q, a):
             out.append(f"{name}: تكرار حرف أو رمز")
         if SPLIT_LETTERS.search(plain):
             out.append(f"{name}: كلمات مقطعة حرفًا حرفًا")
+    if GLUED.search(TASHKEEL.sub("", q)):
+        out.append("السؤال: كلمات ملتصقة")
     pq = TASHKEEL.sub("", q)
     if q and len(pq) < 8:
         out.append("السؤال أقصر من أن يُفهم")

@@ -105,12 +105,15 @@
    "fathrabbani-v17:267",
    "fathwadud-v01:133",
    "fathwadud-v01:134",
+   "itibarhazimi-v01:48",
    "mufhim-v01:598",
    "mufhim-v01:599",
+   "rusukhjabari-v01:190",
    "tarhtathrib-v02:3"
   ],
-  "at": "2026-12-28",
-  "rev": 1
+  "at": "2026-12-30",
+  "rev": 1,
+  "why": "لا تصريح بقول الأكثر أو الإجماع"
  },
  "bukhari:206": {
   "st": "no",
@@ -124,9 +127,11 @@
    "fathrabbani-v02:103",
    "fathrabbani-v15:114",
    "fathrabbani-v15:38",
-   "fathrabbani-v16:228"
+   "fathrabbani-v16:228",
+   "itibarhazimi-v01:51",
+   "rusukhjabari-v01:190"
   ],
-  "at": "2026-12-28",
+  "at": "2026-12-30",
   "rev": 1,
   "why": "لا تصريح بقول الأكثر أو الإجماع"
  },
@@ -290,5 +295,126 @@
   "t": "الحكم المقصود هو نفي وجوب الغسل واكتفاء الجماع بغير إنزال بالوضوء [[itibarhazimi-v01:29]]. وقد اختلف أهل العلم من أصحاب النبي ﷺ في هذا الباب، فقالت طائفة بعدم وجوب الغسل إذا جامع ولم ينزل [[itibarhazimi-v01:29]].",
   "q": "وَقَدِ اخْتَلَفَ أَهْلُ الْعِلْمِ مِنْ أَصْحَابِ النَّبِيِّ - ﷺ - فِي هَذَا الْبَابِ، فَقَالَتْ طَائِفَةٌ: لَا غُسْلَ عَلَيْهِ إِذَا جَامَعَ وَلَمْ يُنْزِلْ.",
   "r": "itibarhazimi-v01:29"
+ },
+ "bukhari:181": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:135",
+   "alamhadith-v01:136",
+   "awnmabud-v04:166",
+   "awnmabud-v04:167",
+   "fathbari-v02:478",
+   "fathbari-v02:479",
+   "fathbari-v03:15",
+   "fathbari-v03:16",
+   "fathbarirajab-v00:462",
+   "fathbarirajab-v00:463",
+   "fathbarirajab-v00:687",
+   "fathbarirajab-v00:688",
+   "fathrabbani-v04:248",
+   "fathrabbani-v04:249",
+   "fathrabbani-v07:201",
+   "fathrabbani-v12:97",
+   "fathwadud-v02:89",
+   "fathwadud-v02:90",
+   "mufhim-v02:390",
+   "mufhim-v02:391",
+   "nawawimuslim-v06:44",
+   "nawawimuslim-v06:45",
+   "rusukhjabari-v01:433"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:183": {
+  "st": "no",
+  "s": [
+   "awnmabud-v01:110",
+   "awnmabud-v01:111",
+   "fathrabbani-v02:14",
+   "fathrabbani-v02:33",
+   "fathwadud-v01:86",
+   "fathwadud-v01:87",
+   "istidhkar-v01:111",
+   "istidhkar-v01:112",
+   "masalik-v02:20",
+   "masalik-v02:21",
+   "naylawtar-v01:184",
+   "rusukhjabari-v01:206",
+   "sindiibnmajah-v01:559",
+   "sindiibnmajah-v01:560",
+   "subulsalam-v01:52"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:112": {
+  "st": "muhkam",
+  "s": [
+   "itibarhazimi-v01:153",
+   "rusukhjabari-v01:370",
+   "tawdihmulaqqin-v03:549",
+   "tawdihmulaqqin-v03:550"
+  ],
+  "at": "2026-12-30",
+  "rev": 1,
+  "t": "الصواب عند الجعبري أن تحريم مكة وحرمة البدأة بالقتال فيها محكمة وليست بمنسوخة، وإنما كان إحلالها له ﷺ رخصة مؤقتة [[rusukhjabari-v01:370]]. وقد قال بإحكام حرمتها ابن عباس وطاووس ومجاهد [[rusukhjabari-v01:370]]. وأورد الحازمي الحديث في باب نسخ الإذن بالقتال وإعادة حرمتها كما كانت [[itibarhazimi-v01:153]].",
+  "q": "والصواب: أن حرمة البدأة محكمة، وبه قال ابن عباس - رضي الله عنهما - وطاووس، ومجاهد، وكان بدايتها به ﵇ رخصة مؤقتة",
+  "r": "rusukhjabari-v01:370"
+ },
+ "bukhari:163": {
+  "st": "no",
+  "s": [
+   "rusukhjabari-v01:207",
+   "tawdihmulaqqin-v04:193",
+   "tawdihmulaqqin-v04:194"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:203": {
+  "st": "muhkam",
+  "s": [
+   "alamhadith-v01:171",
+   "alamhadith-v01:172",
+   "naylawtar-v01:217",
+   "subulsalam-v01:70",
+   "subulsalam-v01:71",
+   "subulsalam-v01:72"
+  ],
+  "at": "2026-12-30",
+  "rev": 1,
+  "t": "ذهب الهادوية والإمامية والخوارج إلى أن أحاديث المسح على الخفين منسوخة بآية المائدة [[subulsalam-v01:72]]. ورُدَّ زعم النسخ بأن مسح النبي ﷺ كان في غزوة تبوك وآية الوضوء نزلت في المريسيع فلا ينسخ المتقدمُ المتأخرَ، ولو سُلّم تأخر الآية فلا منافاة؛ لأن الخاص يقضي على العام [[subulsalam-v01:72]]. وقد نقل ابن المبارك إجماع الصحابة على إثبات المسح، وصرح جمع من الحفاظ بتواتره وعليه العمل عند أبي حنيفة والشافعي وجماهير السلف [[subulsalam-v01:72]].",
+  "q": "وأجيب بأن آية الوضوء نزلت في غزوة المريسيع، ومسحه - صلى الله عليه وسلم - في غزوة تبوك كما عرفت، فكيف ينسخ المتقدم المتأخر. بأنه لو سلم تأخر آية المائدة فلا منافاة بين المسح والآية",
+  "r": "subulsalam-v01:72"
+ },
+ "bukhari:207": {
+  "st": "no",
+  "s": [
+   "alamhadith-v02:209",
+   "alamhadith-v02:210",
+   "fathbarirajab-v00:746",
+   "fathbarirajab-v00:747",
+   "mufhim-v01:598",
+   "mufhim-v01:599",
+   "nawawimuslim-v04:45",
+   "nawawimuslim-v04:46",
+   "tawdihmulaqqin-v04:357",
+   "tawdihmulaqqin-v04:358"
+  ],
+  "at": "2026-12-30",
+  "rev": 1
+ },
+ "bukhari:212": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:175",
+   "alamhadith-v01:176",
+   "itibarhazimi-v01:51",
+   "rusukhjabari-v01:190"
+  ],
+  "at": "2026-12-30",
+  "rev": 1,
+  "why": "لا تصريح بقول الأكثر أو الإجماع"
  }
 }
