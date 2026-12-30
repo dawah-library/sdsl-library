@@ -41,13 +41,18 @@ jobs:
       - name: رفع العينات للسماع
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          pip install -q faster-whisper >/dev/null 2>&1 && python3 - <<'E'
-          import glob; from faster_whisper import WhisperModel
-          w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
-          for f in sorted(glob.glob("/tmp/vb/*.wav")): print("سُمع", f, " ".join(s.text for s in w.transcribe(f, language="ar", beam_size=1)[0]), flush=True)
-          E
           cd /tmp/vb && for f in *.wav; do ffmpeg -v error -y -i "$f" -af loudnorm=I=-18 -ar 44100 -b:a 128k "${f%.wav}.mp3"; done
           gh release upload voice-bench -R "$GITHUB_REPOSITORY" --clobber *.mp3
+      - name: فحص اللفظ
+        continue-on-error: true
+        run: |
+          pip install -q faster-whisper >/dev/null 2>&1; python3 - <<'E'
+          import glob, subprocess, numpy as np; from faster_whisper import WhisperModel
+          w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
+          for f in sorted(glob.glob("/tmp/vb/*.wav")):
+              x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
+              print("سُمع", f, " ".join(s.text for s in w.transcribe(x, language="ar", beam_size=1)[0]), flush=True)
+          E
   voice:
     if: github.event.inputs.google == ''
     strategy:
