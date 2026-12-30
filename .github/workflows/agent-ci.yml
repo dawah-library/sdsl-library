@@ -42,6 +42,8 @@ jobs:
         run: node tools/test-ask-guard.js && node tools/test-ask-e2e.js
       - name: الإثراء الدوري (شروط النشر الآلي وربط الجديد)
         run: python3 tools/test-ithra-daim.py
+      - name: ضابط الأمانة في تنسيق التفريغات
+        run: python3 tools/test-tafrigh-fmt.py
       - name: أداة حفظ نتائج المهام (لا ضياع صامت)
         run: bash tools/test-git-save.sh
       - name: فحص الأسرار
