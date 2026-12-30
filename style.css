@@ -3499,3 +3499,9 @@ body.phome .top .hsearch{display:none}
 .cptoc{list-style:none;margin:0;padding:0}.cptoc li{border-top:1px solid var(--line)}.cptoc li.l2 a{padding-inline-start:20px}.cptoc a{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;text-decoration:none;color:var(--ink)}.cptoc a:hover{color:var(--ac)}.cptoc small{color:var(--mut);white-space:nowrap}.cpage details>summary{cursor:pointer;color:var(--ac);font-weight:700;padding:10px 2px}
 /* الترويسة على الشاشات العريضة (ق-٧٤): الشعار والبحث والدخول في سطر، والأدوات تحتها، فلا ينزل زر الدخول وحده */
 @media (min-width:641px){.top .hsearch{order:2;flex:1 1 240px;max-width:none}.top .tools{order:4;flex:1 1 100%;justify-content:flex-start}}
+/* أمثلة أجوبة المساعد للزائر (ق-٧٧) */
+.aiex button[aria-selected=true]{border-color:var(--ac);color:var(--ac);font-weight:700}
+.aismp h4{margin:14px 0 6px}.smpb.clip{max-height:15em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.smps{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.smps li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.aifrom{margin:10px 0}.aifrom summary{cursor:pointer;font-weight:700;padding:8px 0}
+.masd{border-inline-start:2px solid var(--line);padding-inline-start:14px}.masd h3{margin:16px 0 4px}

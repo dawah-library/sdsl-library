@@ -113,6 +113,17 @@ const OUTR = (() => {
       <h3>السلسلة كاملة</h3><div class="wkser">${W.weeks.map(x => `<a href="#/weekly?w=${x.w}" class="${x.w === w.w ? "on" : ""}">${B(x.b) ? coverOf(B(x.b)) : ""}<small>الأسبوع ${toAr(x.w)}${c && c.w === x.w ? " • الحالي" : ""}</small><b>${esc(x.t)}</b><span class="mut">${esc(x.a)}</span></a>`).join("")}</div>`);
   }
   /* ---------- المسألة الواحدة ---------- */
+  // المواضع من الفهرس الجاهز (SX.all) ثم تُقرأ صفحاتها وحدها، بدل تنزيل نصوص المكتبة كلها؛ ولا يستأثر شيخ واحد بأكثر من ٤٠ موضعًا
+  async function masalaIdx(term, okb, onP) {
+    try {
+      if (typeof SX === "undefined") { if (MODS.one) await MODS.one("askx.js"); for (let i = 0; i < 40 && typeof SX === "undefined"; i++) await new Promise(r => setTimeout(r, 100)); }
+      const R = await SX.all(term, { mode: "all", mo: "stem" }); if (!R) return null;
+      const nA = {}, want = new Map(); let n = 0;
+      for (const h of R.hits.sort((a, b) => b.s - a.s)) { const b = B(h.id); if (!okb(b) || (nA[b.authorId] || 0) >= 40) continue; nA[b.authorId] = (nA[b.authorId] || 0) + 1; if (!want.has(h.id)) want.set(h.id, []); want.get(h.id).push(h.p); if (++n >= 240) break; }
+      const ids = [...want.keys()], out = []; let k = 0; const run = async () => { while (ids.length) { const id = ids.shift(); try { const b = await SX.pagesOf(id, want.get(id)); if (b) out.push(b); } catch (e) { } onP(++k, want.size); } };
+      await Promise.all(Array.from({ length: 10 }, run)); return out.length || !want.size ? out : null;
+    } catch (e) { return null; }
+  }
   async function masala(q) {
     const term = String(q.q || "").trim(), M = (await getJ("data/masail/_index.json")) || { items: [] };
     if (q.s) return masalaPub(q.s);
@@ -120,7 +131,11 @@ const OUTR = (() => {
       <form class="sbox" data-form="outmas" style="max-width:none"><input name="q" type="search" value="${esc(term)}" placeholder="اكتب المسألة، مثل: حكم المشاركة السياسية، أو: الولاء والبراء"><button class="btn p">اجمع الأقوال</button></form>
       ${M.items.length ? `<h3>مسائل محررة</h3><div class="chips">${M.items.map(x => `<a class="chip" href="#/masala?s=${encodeURIComponent(x.s)}">${esc(x.t)} <small>${toAr(x.n)}</small></a>`).join("")}</div>` : ""}<div id="masout"></div>`);
     if (!term) return; const out = $("#masout");
-    const books = lib.books.filter(b => bc(b) === "dawah" && !b.hidden && !b.demo); await loadMany(books, (i, k) => progress(out, i, k, "جارٍ جمع النصوص"));
+    // فهرس المقالات قد يتأخر عند الفتح المباشر، فكانت المقالات والفتاوى تغيب عن الجمع كله (٣٠ ديسمبر)
+    progress(out, 0, 1, "جارٍ البحث في الكتب والمقالات والفتاوى"); if (!ARTS_IDX.length) { const j = await loadArticleIndex(); if (!ARTS_IDX.length) { ARTS_IDX = (j.items || []).map(artFromIdx); merge(); } }
+    const okb = b => b && bc(b) === "dawah" && !b.hidden && !b.demo; let books = await masalaIdx(term, okb, (i, k) => out.isConnected && progress(out, i, k, "جارٍ قراءة المواضع"));
+    if (!books) { books = lib.books.filter(okb); await loadMany(books, (i, k) => out.isConnected && progress(out, i, k, "جارٍ جمع النصوص")); }
+    if (!out.isConnected) return;
     const MM = typeof ARMORPH !== "undefined" ? ARMORPH.matcher(term, "stem") : null, w = norm(term).split(/\s+/).filter(Boolean), hits = [];
     // الصلة: كلمات المسألة متقاربة (في نافذة ١٠ كلمات) أو العبارة بنصها؛ وتُرتب المواضع بقوة الصلة
     const ST = typeof ARMORPH !== "undefined" ? ARMORPH.stem : (x => norm(x)), qs = (typeof ARMORPH !== "undefined" ? ARMORPH.words(term) : w).map(ST), ph = norm(term).trim();
@@ -132,10 +147,19 @@ const OUTR = (() => {
     const by = {}; hits.forEach(h => (by[h.b.authorId] = by[h.b.authorId] || []).push(h));
     const snip = t => { const n = norm(t); let k = n.indexOf(w[0] || ""); k = Math.max(0, k - 120); return (k ? "…" : "") + strip(t).slice(k, k + 420) + "…"; };
     window.__mas = { term, hits };
-    out.innerHTML = `<p class="mut">${toAr(hits.length)} موضعًا عند ${toAr(Object.keys(by).length)} من المشايخ${hits.length >= 400 ? " (أول ٤٠٠)" : ""}.</p>
-      ${Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([aid, L]) => `<section class="card masa"><h3>${esc(A(aid).name)} <small class="mut">${toAr(L.length)} موضعًا</small></h3>${L.slice(0, 12).map((h, j) => `<div class="masq"><p>${esc(snip(h.t))}</p><p class="mut">— «${esc(h.b.setTitle || h.b.title)}»${isArt(h.b) ? " (مقال)" : ""}، <a href="#/book/${esc(h.b.id)}/${h.i + 1}?h=${encodeURIComponent(term)}">${esc(PL(h.b, h.i) || "ص " + toAr(h.i + 1))}</a>${adm() ? ` <label class="inl"><input type="checkbox" data-mas="${hits.indexOf(h)}"> للنشر</label>` : ""}</p></div>`).join("")}${L.length > 12 ? `<p class="mut">و${toAr(L.length - 12)} موضعًا آخر.</p>` : ""}</section>`).join("") || '<div class="note">لا نصوص مطابقة؛ جرّب صيغة أخرى للمسألة.</div>'}
+    const cite = h => `<p class="mut">— ${window.__mas.o === "date" ? `<b>${esc(A(h.b.authorId).name)}</b>، ` : ""}«${esc(h.b.setTitle || h.b.title)}»${isArt(h.b) ? (h.b.fa ? " (فتوى)" : " (مقال)") : ""}، <a href="#/book/${esc(h.b.id)}/${h.i + 1}?h=${encodeURIComponent(term)}">${esc(PL(h.b, h.i) || "ص " + toAr(h.i + 1))}</a>${window.__mas.o === "date" && h.b.date ? "، " + fmtDate(h.b.date) : ""}${adm() ? ` <label class="inl"><input type="checkbox" data-mas="${hits.indexOf(h)}"> للنشر</label>` : ""}</p>`;
+    const item = h => `<div class="masq"><p>${esc(snip(h.t))}</p>${cite(h)}</div>`;
+    const bySheikh = () => Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([aid, L]) => `<section class="card masa"><h3>${esc(A(aid).name)} <small class="mut">${toAr(L.length)} موضعًا</small></h3>${L.slice(0, 12).map(item).join("")}${L.length > 12 ? `<p class="mut">و${toAr(L.length - 12)} موضعًا آخر.</p>` : ""}</section>`).join("");
+    // تدرّج الأقوال (ق-٧٧): أقوى ٦٠ مادة صلةً، لكل مادة موضع واحد، من الأقدم إلى الأحدث بتاريخ نشرها؛ والكتب لا تاريخ مسجلًا لها فتُذكر آخرها
+    const byDate = () => { const seen = new Set(), U = hits.filter(h => !seen.has(h.b.id) && seen.add(h.b.id)), D = U.filter(h => /^\d{4}/.test(h.b.date || "")).slice(0, 60).sort((x, y) => x.b.date.localeCompare(y.b.date)), N = U.filter(h => !/^\d{4}/.test(h.b.date || "")).slice(0, 12), Y = new Map();
+      D.forEach(h => { const y = h.b.date.slice(0, 4); if (!Y.has(y)) Y.set(y, []); Y.get(y).push(h); });
+      return `<p class="note">التاريخ هو تاريخ نشر المقال أو الفتوى في موقعها، وقد يكون القول أقدم منه.</p>${D.length ? `<div class="masd">${[...Y].map(([y, L]) => `<section class="masa"><h3>${toAr(y)}</h3>${L.map(item).join("")}</section>`).join("")}</div>` : '<p class="mut">لا مواد مؤرخة في هذه المسألة.</p>'}${N.length ? `<section class="card masa"><h3>مواد لا تاريخ مسجلًا لها</h3>${N.map(item).join("")}</section>` : ""}`; };
+    window.__mas.o = q.o === "date" ? "date" : "";
+    const draw = () => { const d = window.__mas.o === "date"; out.innerHTML = `<p class="mut">${toAr(hits.length)} موضعًا عند ${toAr(Object.keys(by).length)} من المشايخ${hits.length >= 400 ? " (أول ٤٠٠)" : ""}.</p>
+      ${hits.length ? `<div class="tabs" role="tablist" aria-label="ترتيب الأقوال">${[["", "بحسب الشيخ"], ["date", "من الأقدم إلى الأحدث"]].map(([k, l]) => `<button type="button" role="tab" data-maso="${k}" aria-selected="${window.__mas.o === k}">${l}</button>`).join("")}</div>${d ? byDate() : bySheikh()}` : '<div class="note">لا نصوص مطابقة؛ جرّب صيغة أخرى للمسألة.</div>'}
       ${adm() && hits.length ? `<div class="savebar"><input id="mast" placeholder="عنوان المسألة المحررة" value="${esc(term)}"><button class="btn p" data-outr="maspub">نشر المسألة بالمواضع المختارة</button> <span id="masst" class="mut"></span></div>` : ""}
-      <p class="note">جمع آلي من نصوص المكتبة؛ اقرأ كل قول في سياقه من موضعه قبل نسبته أو الاستشهاد به.</p>`;
+      <p class="note">جمع آلي من نصوص المكتبة؛ اقرأ كل قول في سياقه من موضعه قبل نسبته أو الاستشهاد به.</p>`; };
+    draw(); out.onclick = e => { const t = e.target.closest("[data-maso]"); if (!t || t.dataset.maso === window.__mas.o) return; window.__mas.o = t.dataset.maso; try { history.replaceState(null, "", "#/masala?" + new URLSearchParams(Object.assign({ q: term }, t.dataset.maso ? { o: "date" } : {}))); } catch (x) { } draw(); const n = out.querySelector('[data-maso][aria-selected="true"]'); if (n) n.focus(); };
   }
   async function masalaPub(s) {
     const M = await getJ("data/masail/" + encodeURIComponent(s) + ".json"); if (!M) return view('<p class="note">المسألة غير موجودة.</p>');

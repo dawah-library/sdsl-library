@@ -1,9 +1,10 @@
 // اختبار حيّ للمساعد العلمي (ق-٤١): متصفح + فهرس data/sx + api/ask.js نفسه + النموذج الحقيقي. يفحص توازن المصادر وشكل الجواب وصحة المراجع والنقول.
 // يلزم: GEMINI_API_KEY، وdata/sx مبني (python3 tools/build-sx.py)، وPlaywright. --dry: البحث وحده بلا نموذج. --only 1,3
+// --samples: أسئلة «هكذا يجيب المساعد» المعروضة للزائر قبل التسجيل (ق-٧٧)؛ يُطبع كل جواب سطرًا SAMPLE::{json} ومعه نص كل موضع أحال إليه، ليُقابَل قبل حفظه في data/ask-samples.json
 "use strict";
-const path = require("path"), http = require("http"), fs = require("fs"), R = path.join(__dirname, ".."), DRY = process.argv.includes("--dry");
+const path = require("path"), http = require("http"), fs = require("fs"), R = path.join(__dirname, ".."), DRY = process.argv.includes("--dry"), SMP = process.argv.includes("--samples");
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",").map(Number) : null;
-const CASES = DRY && process.argv.includes("--q") ? process.argv[process.argv.indexOf("--q") + 1].split("|").map(q => [q, "generated"]) : [["ما حكم صلاة الوتر؟ وما أدلته؟", "generated"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "composed"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "guide"],
+const CASES = SMP ? [["ما شروط التوبة؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما ضوابط هجر المبتدع؟", "brief"], ["كيف أبدأ في طلب العلم؟", "brief"]] : DRY && process.argv.includes("--q") ? process.argv[process.argv.indexOf("--q") + 1].split("|").map(q => [q, "generated"]) : [["ما حكم صلاة الوتر؟ وما أدلته؟", "generated"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "brief"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "composed"], ["ما حكم صلاة الوتر؟ وما أدلته؟", "guide"],
   ["ما ضوابط هجر المبتدع؟", "jami"], ["ما ضوابط هجر المبتدع؟", "generated", "dfirst"], ["ما شروط لا إله إلا الله؟", "brief", "turath"], ["أريد مقالات أقرأ فيها عن تربية الأبناء", "generated"]];
 process.env.SUPABASE_URL = "https://sb.test"; process.env.SUPABASE_ANON_KEY = "a"; process.env.SUPABASE_SECRET_KEY = "s";
 const F = global.fetch, J = o => new Response(JSON.stringify(o), { headers: { "content-type": "application/json" } });
@@ -33,8 +34,10 @@ const run = body => new Promise(done => { const out = []; let st = 200; const re
         if (DRY) { const h = await SX.runTool("search_library", { query: q, k: 9 }, { col: src === "turath" ? src : "", bal: src !== "dfirst" }); return { cols: count((Array.isArray(h) ? h : []).map(x => x.ref)), a: (Array.isArray(h) ? h : []).map(x => x.collection + " | " + x.book + " | " + x.text.replace(/\s+/g, " ").slice(0, 90)).join("\n") }; }
         Auth.token = "t"; __seen = {}; localStorage.setItem("askx_o", JSON.stringify({ form, src: src || "auto" })); try { await caches.delete("sdsl-ask-v1"); } catch (e) { }
         let a; const oo = { mode: "ask", col: "", turns: [{ role: "user", content: q }], onText() { }, onStatus() { } }; try { a = await AI.viaServer(oo); } catch (e) { return { err: JSON.stringify(e).slice(0, 300) }; }
-        const refs = [...new Set([...a.matchAll(/\[\[([^\]\s]+?:\d+)\]\]/g)].map(x => x[1]))]; return { a, m: (oo.meta || {}).model || (oo.meta || {}).engine || "", refs: refs.length, cols: count(refs), seen: count(Object.keys(__seen)), ghost: refs.filter(r => !__seen[r]), unq: /تنبيه توثيق/.test(a), cutx: /انقطع الجواب قبل تمامه/.test(a) };
+        const refs = [...new Set([...a.matchAll(/\[\[([^\]\s]+?:\d+)\]\]/g)].map(x => x[1]))]; const src2 = []; for (const r of refs) { const [id, n] = r.split(":"); let b = B(id); if (!b) continue; try { b = await loadBook(id) || b; } catch (e) { } src2.push({ r, t: b.setTitle || b.title, a: (A(b.authorId) || {}).name || "", l: PL(b, +n - 1) || "", d: b.date || "", x: plain((b.pages || [])[n - 1] || "").slice(0, 4000) }); }
+        return { a, src: src2, m: (oo.meta || {}).model || (oo.meta || {}).engine || "", refs: refs.length, cols: count(refs), seen: count(Object.keys(__seen)), ghost: refs.filter(r => !__seen[r]), unq: /تنبيه توثيق/.test(a), cutx: /انقطع الجواب قبل تمامه/.test(a) };
       }, [q, form, src, DRY]);
+      if (SMP && !o.err) console.log("SAMPLE::" + JSON.stringify({ q, a: o.a, m: o.m, ghost: o.ghost, unq: o.unq, src: o.src }));
       const s = Math.round((Date.now() - t) / 1000); if (o.err || (o.ghost || []).length || o.unq || o.cutx) bad++;
       console.log(`\n=== ${i + 1}. ${q} | ${form} | ${src || "متوازن"} | ${s} ث، ${calls} جولات`); if (o.err) { console.log("✗", o.err); continue; }
       console.log("مراجع الجواب", JSON.stringify(o.cols), DRY ? "" : `ما عُرض عليه ${JSON.stringify(o.seen)} | مراجع لم تظهر في النتائج: ${o.ghost.length ? o.ghost.join(" ") : "لا"} | نقل غير مطابق: ${o.unq ? "نعم" : "لا"} | ${o.a.length} حرف | ${o.m}${o.cutx ? " | منقطع" : ""}`); console.log(o.a.slice(0, DRY ? 1500 : 5000));

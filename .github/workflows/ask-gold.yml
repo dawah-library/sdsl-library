@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "retrieval أو model أو match أو real أو page أو compare (عينة واحدة مرتين: مع الذاكرة العلمية وبدونها)"
+        description: "retrieval أو model أو match أو real أو samples أو page أو compare (عينة واحدة مرتين: مع الذاكرة العلمية وبدونها)"
         default: retrieval
       limit:
         description: "عدد الأسئلة في القياس بالنموذج (عينة ثابتة)"
@@ -36,6 +36,7 @@ jobs:
         run: |
           case "$MODE" in
             real) python3 tools/build-sx.py | tail -2; npm i --no-save --silent playwright; npx playwright install --with-deps chromium >/dev/null; node tools/ask-real-test.js $(case "$LIMIT" in *,*) echo "--only $LIMIT";; esac) ;;  # اختبار حيّ كامل (ق-٤١)
+            samples) python3 tools/build-sx.py | tail -2; npm i --no-save --silent playwright; npx playwright install --with-deps chromium >/dev/null; node tools/ask-real-test.js --samples ;;  # أجوبة «هكذا يجيب المساعد» (ق-٧٧): تُقابل ثم تُحفظ في data/ask-samples.json
             page) node tools/ask-page-test.js ;;  # قراءة صورة صفحة كتاب لم يكتمل تدقيقه (ق-٥٩)
             match) node tools/ask-match-test.js ;;  # المطابقة بالمعنى (ق-٤٠): النتيجة في السجل ولا تُحفظ
             model) node tools/ask-gold.js --model --limit "$LIMIT" --minutes 130 ;;
@@ -43,5 +44,5 @@ jobs:
                      node tools/ask-gold.js --model --brain off --limit "$LIMIT" --minutes 65 ;;
             *) node tools/ask-gold.js ;;
           esac
-      - if: github.event.inputs.mode != 'match' && github.event.inputs.mode != 'real' && github.event.inputs.mode != 'page'
+      - if: github.event.inputs.mode != 'match' && github.event.inputs.mode != 'real' && github.event.inputs.mode != 'samples' && github.event.inputs.mode != 'page'
         run: bash tools/git-save.sh "اختبار دقة المساعد بالأسئلة الذهبية (${{ github.event.inputs.mode || 'retrieval' }})" data/qa/ask-eval docs/ask-gold.md

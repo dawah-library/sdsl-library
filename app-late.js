@@ -165,6 +165,16 @@ const AISTEPS=["يفهم السؤال ويخطط للبحث…","يبحث في �
 const svcIcon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 /* فهرس المقالات يصل بعد الصفحة: لا يُعرض عددها قبله (كان يظهر «٤ مقالًا») */function aiStatsLate(n=0){if(ARTS_IDX.length||n>30)return;setTimeout(()=>{const el=document.querySelector(".aistat");if(!el)return;if(ARTS_IDX.length)el.textContent=aiStats();else aiStatsLate(n+1)},1000)}
 function aiStats(){const books=lib.books.filter(b=>!b.demo),arts=books.filter(isArt).length;return`${toAr(books.length-arts)} كتابًا • ${ARTS_IDX.length?toAr(arts)+" مقالًا وفتوى وبيانًا • ":""}${toAr(new Set(books.map(b=>b.authorId)).size)} مؤلفًا`}
+/* «هكذا يجيب المساعد» (ق-٧٧): أجوبة حقيقية محفوظة (data/ask-samples.json) يراها الزائر قبل التسجيل، بلا نموذج ولا حصة */
+async function aiSamples(i){const box=$("#aismp");if(!box)return;let S;try{const r=await fetch("data/ask-samples.json",{cache:"no-cache"});S=r.ok?await r.json():null}catch(e){}
+ if(S&&!ARTS_IDX.length){const j=await loadArticleIndex();if(!ARTS_IDX.length){ARTS_IDX=(j.items||[]).map(artFromIdx);merge()}}/* روابط المقالات في الجواب */
+ const L=(S&&S.items||[]).filter(x=>x.st==="ok");if(!L.length||!document.contains(box))return;i=Math.min(+i||0,L.length-1);const x=L[i],open=box.dataset.open==="1";
+ box.innerHTML=`<h3 class="aih">هكذا يجيب المساعد</h3><div class="aiex" role="tablist" aria-label="أمثلة الأسئلة">${L.map((y,k)=>`<button type="button" role="tab" data-smp="${k}" aria-selected="${k===i}">${esc(y.q)}</button>`).join("")}</div>
+ <article class="card aismp"><div class="aimd smpb${open?"":" clip"}">${md(aiSplit(x.a).body)}</div>${open?"":'<button type="button" class="btn s" data-smp="more">اقرأ الجواب كاملًا</button>'}
+ <h4>مصادر هذا الجواب</h4><ul class="smps">${(x.src||[]).map(s=>`<li><a href="#/book/${esc(s.r.replace(":","/"))}"><b>${esc(s.t)}</b></a><small class="mut">${esc([s.a,s.l,s.d?fmtDate(s.d):""].filter(Boolean).join(" • "))}</small></li>`).join("")}</ul>
+ <p class="mut">جواب حقيقي كما كتبه المساعد${x.at?" في "+fmtDate(x.at):""}، حُفظ مثالًا.</p></article>
+ <details class="aifrom"><summary>من أين يأتي الجواب؟</summary><p>يبحث المساعد في نصوص الكتب والمقالات والفتاوى المنشورة في هذه المكتبة، ثم يكتب جوابه منها ويضع بعد كل نقل رابطًا إلى موضعه. فافتح الرابط وقابل النقل بأصله قبل أن تعتمد عليه. وإن كان سؤالك عن حالة تخصك فاسأل عنها عالمًا تعرفه.</p></details>`;
+ box.onclick=e=>{const b=e.target.closest("[data-smp]");if(!b)return;const k=b.dataset.smp;if(k==="more"){box.dataset.open="1";aiSamples(i);return}box.dataset.open="";aiSamples(+k).then(()=>{const n=box.querySelector(`[data-smp="${k}"]`);if(n)n.focus()})}}
 async function vAsk(q){
  if(q.id&&Auth.user){try{CONV=(await Chats.get(q.id))||newConv()}catch(e){CONV=newConv()}}else if(!CONV||q.new||q.b||q.q||q.a||q.m)CONV=newConv();
  if(q.m&&SS.MODES[q.m])CONV.mode=q.m;
@@ -177,7 +187,7 @@ async function vAsk(q){
  <section class="aihero" id="aihub"${fresh?"":" hidden"}><div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
   <h2>المساعد العلمي</h2><p>نموذج ذكاء اصطناعي مرجعه كتب المكتبة ومقالاتها وفتاواها: يبحث ويجمع ويحلّل ويناقش ويقترح الحلول، ويوثّق كل نقل بالكتاب والصفحة.</p><span class="aistat">${aiStats()}</span></section>
  <div id="aisvcw"${fresh?"":" hidden"}>
-  <h3 class="aih">جرّب أن تسأل</h3><div class="aiex">${AIEX.map(t=>`<button data-act="aiex">${esc(t)}</button>`).join("")}</div>${recent}</div>
+  <h3 class="aih">جرّب أن تسأل</h3><div class="aiex">${AIEX.map(t=>`<button data-act="aiex">${esc(t)}</button>`).join("")}</div>${recent}${Auth.user?"":'<section id="aismp"></section>'}</div>
  ${fresh?"":`<div class="askhead"><h2>المساعد العلمي</h2><div class="row" style="flex:none"><a class="btn s nf" href="#/ask?new=1">محادثة جديدة</a>${Auth.user?'<a class="btn s nf" href="#/account">محادثاتي</a>':""}</div></div>`}
  ${CONV.ctx&&B(CONV.ctx.b)?`<p class="note">النص المرفق: ${esc(B(CONV.ctx.b).title)}${B(CONV.ctx.b).n>1?"، صفحة "+CONV.ctx.p:""}</p>`:""}
  <div id="msgs" aria-live="polite"></div>
@@ -185,7 +195,7 @@ async function vAsk(q){
   <select id="ac" aria-label="نطاق البحث">${so("","كل المكتبة",CONV.bookId?"x":CONV.col)}${so("dawah",COL.dawah+" فقط (كامل القسم)",CONV.bookId?"x":CONV.col)}${so("turath",COL.turath,CONV.bookId?"x":CONV.col)}${so("ithra",COL.ithra,CONV.bookId?"x":CONV.col)}${CONV.col&&CONV.col.includes(",")?`<option value="${esc(CONV.col)}" selected>${CONV.col.split(",").map(c=>COL[c]).join(" + ")}</option>`:""}<option value="multi">اختيار متعدد…</option>${cb?`<option value="book:${cb.id}" selected>${isArt(cb)?"هذا المقال":"هذا الكتاب"}: ${esc(cb.title)}</option>`:""}<option value="pick">اختيار كتاب…</option></select></div>
   <div class="aiin"><textarea name="m" rows="2" data-voice data-nosubmit placeholder="اسأل، أو اطلب بحثًا أو دراسة أو خطة…" aria-label="رسالتك">${esc(pre)}</textarea><button class="aisend" id="asend" aria-label="إرسال">${svcIcon('<path d="M20 12H5M11 6l-6 6 6 6"/>')}</button><button type="button" class="aisend stop" id="astop" hidden aria-label="إيقاف">${svcIcon('<rect x="7" y="7" width="10" height="10" rx="1.5"/>')}</button></div>
   <span id="ast" class="mut aist"></span></form>
- <p class="mut aidisc">إجابات المساعد آلية وقد تخطئ، فراجع المراجع المحال إليها، وليست فتوى. ${Auth.user?"":'المساعد متاح للأعضاء: <a href="#/account?m=signup&next=%23%2Fask">أنشئ حسابًا مجانيًا</a>.'}</p></div>`);aiStatsLate();
+ <p class="mut aidisc">إجابات المساعد آلية وقد تخطئ، فراجع المراجع المحال إليها، وليست فتوى. ${Auth.user?"":'المساعد متاح للأعضاء: <a href="#/account?m=signup&next=%23%2Fask">أنشئ حسابًا مجانيًا</a>.'}</p></div>`);aiStatsLate();aiSamples();
  CONV.messages.forEach(m=>addMsg(m));
  const ta=$("[name=m]");if(matchMedia("(max-width:900px)").matches)ta.rows=1;ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,220)+"px"});
  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();ta.form.requestSubmit()}});
