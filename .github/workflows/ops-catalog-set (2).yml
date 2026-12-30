@@ -1,0 +1,65 @@
+name: "أداة دائمة: تطبيق تعديل مدخل فهرس من data/publish"
+# أداة دائمة (ops-): أي ملف data/publish/catalog-set-*.json يحوي كائن كتاب كاملًا يُطبَّق على
+# data/catalog.json نصيًا بلا إعادة تنسيق، مع رفع version، وتحقق أن العدد لم يتغير وأن لا مدخل
+# آخر تغيّر. إعادة التطبيق لا تُحدث شيئًا (تخطٍّ). التقرير في سجل التشغيل.
+on:
+  push:
+    paths:
+      - "data/publish/catalog-set-*.json"
+      - ".github/workflows/ops-catalog-set.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-set, cancel-in-progress: false }
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: تطبيق التعديلات والتحقق
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys, time
+          raw = open("data/catalog.json", encoding="utf-8").read()
+          cat = json.loads(raw); books = cat["books"]; n0 = len(books)
+          out = raw; applied = []
+          for f in sorted(glob.glob("data/publish/catalog-set-*.json")):
+              new = json.load(open(f, encoding="utf-8"))
+              bid = new.get("id")
+              if not bid: sys.exit("::error::%s بلا id" % f)
+              cur = json.loads(out)
+              idx = [i for i, b in enumerate(cur["books"]) if isinstance(b, dict) and b.get("id") == bid]
+              if len(idx) != 1: sys.exit("::error::%s: عدد مطابقات المعرّف %d" % (bid, len(idx)))
+              old = cur["books"][idx[0]]
+              old_s = json.dumps(old, ensure_ascii=False, separators=(",", ":"))
+              new_s = json.dumps(new, ensure_ascii=False, separators=(",", ":"))
+              if old_s == new_s:
+                  print("::notice::%s مطبَّق سابقًا، تخطٍّ" % bid); continue
+              if out.count(old_s) != 1: sys.exit("::error::%s: الكائن القديم غير فريد نصيًا" % bid)
+              out = out.replace(old_s, new_s, 1)
+              applied.append((bid, [k for k in sorted(set(old) | set(new)) if old.get(k) != new.get(k)]))
+          if not applied:
+              print("::notice::لا تغيير"); sys.exit(0)
+          chk = json.loads(out)
+          if len(chk["books"]) != n0: sys.exit("::error::عدد الكتب تغيّر")
+          diffs = [i for i, (a, b) in enumerate(zip(books, chk["books"])) if a != b]
+          exp = set()
+          for bid, _ in applied:
+              exp |= {i for i, b in enumerate(chk["books"]) if b.get("id") == bid}
+          if set(diffs) != exp: sys.exit("::error::تغيّر مدخل غير مستهدف: %s" % diffs)
+          old_ver = cat.get("version"); new_ver = int(time.time() * 1000)
+          needle = '"version":%d' % int(old_ver)
+          if needle not in out: sys.exit("::error::تعذّر إيجاد version في الفهرس")
+          out = out.replace(needle, '"version":%d' % new_ver, 1)
+          open("data/catalog.json", "w", encoding="utf-8").write(out)
+          print("::notice::طُبّق %s" % (applied,))
+          print("::notice::version %s -> %s، عدد الكتب %d كما هو" % (old_ver, new_ver, n0))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain data/catalog.json)" ]; then
+            bash tools/git-save.sh "أداة دائمة: تعديل مدخل فهرس من data/publish" data/catalog.json
+          else
+            echo "لا تغيير للإيداع"
+          fi
