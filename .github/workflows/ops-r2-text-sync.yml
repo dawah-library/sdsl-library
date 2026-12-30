@@ -1,14 +1,13 @@
 name: "ops: رفع نصوص الكتب المخفية إلى R2"
 # أداة دائمة (ops-). ترفع نصوص وفهارس الكتب المخفية إلى R2 بلا حذف أي شيء من المستودع أو النشر.
-# الهوية برمز OIDC عبر /api/r2put (لا مفاتيح R2 في GitHub).
-# الافتراضي معاينة؛ التنفيذ بـapply=true، والتحقق بـcheck=true.
+# الهوية برمز OIDC عبر /api/r2put (لا مفاتيح R2 في GitHub). تكتب إيصالًا في verify/r2-text-sync.txt.
 on:
   workflow_dispatch:
     inputs:
-      apply: { description: "true = رفع فعلي إلى R2 (وإلا معاينة فقط)", type: string, default: "false" }
-      check: { description: "true = فحص وجود الكائنات في R2 بعد الرفع", type: string, default: "false" }
+      apply: { description: "true = رفع فعلي إلى R2 (وإلا فحص فقط)", type: string, default: "false" }
+      check: { description: "true = فحص وجود الكائنات في R2", type: string, default: "true" }
 permissions:
-  contents: read
+  contents: write
   id-token: write
 concurrency: { group: ops-r2-text-sync, cancel-in-progress: false }
 jobs:
@@ -17,7 +16,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: رفع/معاينة/تحقق
+      - name: رفع/فحص
         env:
           SITE_URL: https://dawahlibrary.org
           APPLY: ${{ github.event.inputs.apply }}
@@ -27,4 +26,21 @@ jobs:
           args=""
           [ "${APPLY}" = "true" ] && args="--apply"
           [ "${CHECK}" = "true" ] && args="$args --check"
-          python3 tools/r2-text-sync.py $args
+          { echo "MODE apply=${APPLY} check=${CHECK}"; echo "TIME $(date -u +%FT%TZ)"; python3 tools/r2-text-sync.py $args; echo "EXIT $?"; } | tee /tmp/receipt.txt
+      - name: إيداع الإيصال
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -f /tmp/receipt.txt ] || exit 0
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          cp /tmp/receipt.txt /tmp/r.txt
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p verify && cp /tmp/r.txt verify/r2-text-sync.txt
+            git add -f verify/r2-text-sync.txt
+            if git diff --cached --quiet; then echo "لا جديد"; exit 0; fi
+            git commit -qm "إيصال رفع نصوص المخفية إلى R2 (verify/r2-text-sync.txt)"
+            if git push -q origin HEAD:main 2>/tmp/p.err; then echo "دُفع الإيصال"; exit 0; fi
+            sleep $(( (RANDOM % 3) + 2 ))
+          done
+          exit 1
