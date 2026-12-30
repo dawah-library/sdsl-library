@@ -52,11 +52,10 @@ def parts(t):
     return P
 
 
-def gen(n):
-    t, why = text(n)
-    if not t: return print(n, "تُرك:", why)
-    import numpy as np, soundfile as sf, torch; from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L; from voxcpm import VoxCPM
-    os.makedirs(OUT, exist_ok=True); t0 = time.time(); m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False); sr = m.tts_model.sample_rate; w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
+def engine():
+    """(قارئ الجملة: يعيدها حتى يطابق لفظها، ومعدل العينات)؛ ومنه tools/rihla-audio.py."""
+    import numpy as np, torch; from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L; from voxcpm import VoxCPM
+    m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False); sr = m.tts_model.sample_rate; w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
     subprocess.run(["curl", "-sfL", "--retry", "3", "-o", "/tmp/a.mp3", ANCHOR], check=True); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "/tmp/a.mp3", "-ac", "1", "/tmp/anchor.wav"], check=True); at = mod("voice-bench").mt("6")
     rs = lambda x: np.interp(np.linspace(0, len(x) - 1, int(len(x) * 16000 / sr)), np.arange(len(x)), x).astype(np.float32)
     def best(s):
@@ -67,7 +66,14 @@ def gen(n):
             if B is None or c < B[0]: k = np.where(np.abs(x) > 0.008)[0]; B = (c, x[max(0, k[0] - sr // 25):k[-1] + sr // 12] if len(k) else x, h)
             if c <= GOOD: break
         return B
-    O, R = [], []
+    return best, sr
+
+
+def gen(n):
+    t, why = text(n)
+    if not t: return print(n, "تُرك:", why)
+    import numpy as np, soundfile as sf
+    os.makedirs(OUT, exist_ok=True); t0 = time.time(); best, sr = engine(); O, R = [], []
     for s in parts(t):
         c, x, h = best(s.strip()); O += [x, np.zeros(int(sr * (0.9 if "\n" in s else 0.32 if s.strip()[-1] == "،" else 0.55)), np.float32)]; R.append([round(c, 3), s.strip(), h]); print(round(c, 3), HA.nz(s)[:70], "" if c <= GOOD else "| سُمع: " + h[:90], flush=True)
     sf.write(OUT + "/x.wav", np.concatenate(O), sr); f = "%s/sharh-%s.mp3" % (OUT, n)

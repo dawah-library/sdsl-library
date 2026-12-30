@@ -1,0 +1,35 @@
+name: تسجيل رحلة التفسير بالصوت المعتمد
+# الصوت «٤ المحسَّن» على خادم المستودع، بلا مفتاح ولا حصة. يُسجَّل ما روجع تشكيله في data/tafsir/_voice.json وحده؛ والنشر بسطره في data/tafsir/audio.json (tools/rihla-audio.py publish).
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: "المقاطع (قائمة JSON)", required: false, default: '["1:1","1:5","1:6","78:1","103:1"]' }
+permissions:
+  contents: write
+concurrency: { group: rihla-audio, cancel-in-progress: false }
+jobs:
+  rec:
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: { n: "${{ fromJSON(github.event.inputs.ids) }}" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/tools/\n/data/tafsir/_voice.json\n/data/hadith/k/bukhari/m0.json\n/data/*.json" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: التثبيت
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg libsndfile1 >/dev/null
+          pip install -q voxcpm soundfile faster-whisper rapidfuzz && pip uninstall -q -y torch torchaudio torchvision torchcodec
+          pip install -q torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 torchcodec==0.7.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: التسجيل وفحص اللفظ
+        env: { N: "${{ matrix.n }}" }
+        run: python -u tools/rihla-audio.py gen "$N"
+      - name: الرفع
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view audio-tafsir -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create audio-tafsir -R "$GITHUB_REPOSITORY" --latest=false --title "صوتيات رحلة التفسير" --notes "معنى الآيات بصوت آلي اعتمدته الإدارة، والآيات نفسها بتلاوة قارئ." || true
+          gh release upload audio-tafsir -R "$GITHUB_REPOSITORY" --clobber /tmp/ra/*
