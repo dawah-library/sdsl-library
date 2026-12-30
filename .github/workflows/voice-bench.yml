@@ -52,7 +52,7 @@ jobs:
     env: { VB_IDS: "${{ github.event.inputs.ids }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1, sparse-checkout: "tools\ndata/hadith/k/bukhari" }
+        with: { fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/tools/\n/data/hadith/k/bukhari/\n/data/books/riyad.json" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: التثبيت

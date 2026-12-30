@@ -39,7 +39,7 @@ def engine(e):
         rt = "ويدقق النظر في القرآن الكريم وسائر الكتب السماوية ويتبع مسالك الرسل العظام عليهم الصلاة والسلام."
         return lambda t, f: sf.write(f, m.generate(text=t, ref_audio=ref, ref_text=rt, num_step=16)[0], 24000)
     if e.startswith("vox"):  # تصميم الصوت بالوصف، بلا تقليد لأحد: جملة تأسيس بالوصف، ثم تُقرأ كل جملة بصوتها ويُتحقق من لفظها
-        import numpy as np, soundfile as sf; from voxcpm import VoxCPM; from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L
+        import numpy as np, soundfile as sf, torch; from voxcpm import VoxCPM; from faster_whisper import WhisperModel; from rapidfuzz.distance import Levenshtein as L
         m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False); sr = m.tts_model.sample_rate; w = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
         D = {"1": "A mature Arab scholar, deep warm baritone voice, calm dignified classical Arabic narration, unhurried, natural pauses",
              "2": "A middle-aged Arab man, warm gentle and intimate storytelling voice, soft and soothing, studio quality audiobook narrator",
@@ -51,7 +51,7 @@ def engine(e):
         def best(t, **kw):
             B = None
             for sd in (7, 21, 99):
-                x = np.asarray(m.generate(text=kw.get("_p", "") + t, cfg_value=2.0, inference_timesteps=12, seed=sd, **{k: v for k, v in kw.items() if k[0] != "_"}), dtype=np.float32).squeeze(); c = cer(x, t)
+                torch.manual_seed(sd); x = np.asarray(m.generate(text=kw.get("_p", "") + t, cfg_value=2.0, inference_timesteps=12, **{k: v for k, v in kw.items() if k[0] != "_"}), dtype=np.float32).squeeze(); c = cer(x, t)
                 if B is None or c < B[0]: B = (c, trim(x))
                 if c <= 0.03: break
             print("   جملة", round(B[0], 3), t[:40], flush=True); return B[1]
