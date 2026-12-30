@@ -1,16 +1,15 @@
 {
- "at": "2026-12-30T04:35:18Z",
+ "at": "2026-12-30T10:41:50Z",
  "counts": {
-  "text_ok": 263,
-  "text_partial": 35,
-  "text_missing": 13,
-  "scan_ok": 277,
+  "text_ok": 281,
+  "text_partial": 21,
+  "text_missing": 9,
+  "scan_ok": 288,
   "total": 311
  },
  "statuses": {
   "404": 62,
-  "200": 838,
-  "nourl": 33
+  "200": 871
  },
  "rows": [
   {
@@ -4966,28 +4965,28 @@
     0
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    85
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
     "",
-    "get429",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pb5a7f5c5",
    "title": "كتاب القطر على الكامل (طرر وحواشٍ على الكامل للمبرد)",
    "n": 752,
    "first": [
-    "nourl",
-    0
+    "200",
+    201
    ],
    "last": [
     "200",
@@ -4998,11 +4997,11 @@
     2048
    ],
    "errs": [
-    "get429",
+    "",
     "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -5010,72 +5009,72 @@
    "title": "معارج الجنة — نظم كتاب المنة شرح اعتقاد أهل السنة والجماعة",
    "n": 208,
    "first": [
-    "nourl",
-    0
+    "200",
+    34
    ],
    "last": [
     "200",
     706
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
-    "get429",
     "",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pb620ac27",
    "title": "لامية الأفعال",
    "n": 11,
    "first": [
-    "nourl",
-    0
+    "200",
+    251
    ],
    "last": [
     "200",
     10
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
-    "get429",
     "",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pb65704e2",
    "title": "دليل الواعظ إلى أدلة المواعظ — ج 3",
    "n": 743,
    "first": [
-    "nourl",
-    0
+    "200",
+    753
    ],
    "last": [
     "200",
     227
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
-    "get429",
     "",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pb7996e17",
@@ -5086,8 +5085,8 @@
     107
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    1570
    ],
    "pdf": [
     "200",
@@ -5095,10 +5094,10 @@
    ],
    "errs": [
     "",
-    "get429",
+    "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -5110,7 +5109,7 @@
     0
    ],
    "last": [
-    "nourl",
+    "200",
     0
    ],
    "pdf": [
@@ -5119,10 +5118,10 @@
    ],
    "errs": [
     "",
-    "get429",
+    "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6650,24 +6649,24 @@
     1232
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
     "",
     "",
-    "get429"
+    ""
    ],
    "text": "ok",
-   "scan": false
+   "scan": true
   },
   {
    "id": "pf4d25aec",
    "title": "المسيرة السياسية لحزب النور (الرد على كتاب: حزب النور من المسجد إلى البرلمان)",
    "n": 767,
    "first": [
-    "nourl",
-    0
+    "200",
+    140
    ],
    "last": [
     "200",
@@ -6678,11 +6677,11 @@
     2048
    ],
    "errs": [
-    "get429",
+    "",
     "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6714,24 +6713,24 @@
    "title": "الكافي في الإملاء",
    "n": 90,
    "first": [
-    "nourl",
-    0
+    "200",
+    284
    ],
    "last": [
     "200",
     993
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
-    "get429",
     "",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pfb4fc206",
@@ -6746,39 +6745,39 @@
     0
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
     "",
     "",
-    "get429"
+    ""
    ],
    "text": "ok",
-   "scan": false
+   "scan": true
   },
   {
    "id": "pfc227550",
    "title": "أشواق قلب",
    "n": 34,
    "first": [
-    "nourl",
-    0
+    "200",
+    117
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    281
    ],
    "pdf": [
     "200",
     2048
    ],
    "errs": [
-    "get429",
-    "get429",
+    "",
+    "",
     ""
    ],
-   "text": "missing",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6790,44 +6789,44 @@
     0
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    909
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
     "",
-    "get429",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pfe61f4d5",
    "title": "التمهيد في علم التجويد",
    "n": 175,
    "first": [
-    "nourl",
-    0
+    "200",
+    1277
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    10
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
-    "get429",
-    "get429",
-    "get429"
+    "",
+    "",
+    ""
    ],
-   "text": "missing",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "pff6e93f3",
@@ -6838,8 +6837,8 @@
     173
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    1001
    ],
    "pdf": [
     "200",
@@ -6847,10 +6846,10 @@
    ],
    "errs": [
     "",
-    "get429",
+    "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6862,28 +6861,28 @@
     238
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    1329
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
     "",
-    "get429",
-    "get429"
+    "",
+    ""
    ],
-   "text": "partial",
-   "scan": false
+   "text": "ok",
+   "scan": true
   },
   {
    "id": "rahiq-v02",
    "title": "شرح الرحيق المختوم — ج 2",
    "n": 646,
    "first": [
-    "nourl",
-    0
+    "200",
+    268
    ],
    "last": [
     "200",
@@ -6894,11 +6893,11 @@
     2048
    ],
    "errs": [
-    "get429",
+    "",
     "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6906,23 +6905,23 @@
    "title": "شرح الرحيق المختوم — ج 3",
    "n": 495,
    "first": [
-    "nourl",
-    0
+    "200",
+    253
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    88
    ],
    "pdf": [
     "200",
     2048
    ],
    "errs": [
-    "get429",
-    "get429",
+    "",
+    "",
     ""
    ],
-   "text": "missing",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6934,8 +6933,8 @@
     233
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    819
    ],
    "pdf": [
     "200",
@@ -6943,10 +6942,10 @@
    ],
    "errs": [
     "",
-    "get429",
+    "",
     ""
    ],
-   "text": "partial",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6954,23 +6953,23 @@
    "title": "شرح الرحيق المختوم — ج 5",
    "n": 573,
    "first": [
-    "nourl",
-    0
+    "200",
+    250
    ],
    "last": [
-    "nourl",
-    0
+    "200",
+    686
    ],
    "pdf": [
     "200",
     2048
    ],
    "errs": [
-    "get429",
-    "get429",
+    "",
+    "",
     ""
    ],
-   "text": "missing",
+   "text": "ok",
    "scan": true
   },
   {
@@ -6986,16 +6985,16 @@
     565
    ],
    "pdf": [
-    "nourl",
-    0
+    "200",
+    2048
    ],
    "errs": [
     "",
     "",
-    "get429"
+    ""
    ],
    "text": "ok",
-   "scan": false
+   "scan": true
   },
   {
    "id": "shatharat-v01",
