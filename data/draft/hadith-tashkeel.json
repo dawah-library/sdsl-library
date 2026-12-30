@@ -11976,17 +11976,15 @@
  },
  "usage": {
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
-  "groq|qwen/qwen3.8-27b|429": 1,
-  "groq|qwen/qwen3.8-27b|200": 2,
+  "groq|qwen/qwen3.8-27b|429": 2,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 2,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 43,
-  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 42,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|skipped": 1,
+  "groq|qwen/qwen3.8-27b|200": 1,
   "groq|openai/gpt-oss-120b|200": 9,
-  "cf|@cf/openai/gpt-oss-120b|429": 3,
-  "groq|qwen/qwen3.8-27b|skipped": 41,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 40,
+  "cf|@cf/openai/gpt-oss-120b|429": 1,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 42,
+  "groq|qwen/qwen3.8-27b|skipped": 42,
+  "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 42,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 42,
   "groq|openai/gpt-oss-120b|429": 1,
   "groq|openai/gpt-oss-120b|skipped": 34
  },
@@ -43517,12 +43515,52 @@
     "agree": 0,
     "of": 2,
     "at": "2026-12-29"
+   },
+   "307": {
+    "chunks": [
+     {
+      "status": "fail",
+      "why": "pass1",
+      "draft": null,
+      "alt": null,
+      "src": "# اليقين: علم القلب، وعمله\nاليقين: هو العلم التام الذي ليس فيه أدنى شك، الموجب للعمل.\nقال شيخ الإسلام ابن تيمية رَحِمَهُ اللَّهُ: «اليقين يراد به العلم المستقر في القلب، ويراد به العمل بهذا العلم، فلا يطلق الموقن إلا على من استقر في قلبه العلم واليقين»(١).\nوقال ابن القيم رَحِمَهُ اللَّهُ: «واليقين استقرار الإيمان في القلب علمًا وعملًا» (٢).",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "«ثم اليقين ينتظم منه أمران: علم القلب، وعمل القلب، فإن العبد قد يعلم علمًا جازمًا بأمر، ومع هذا فيكون في قلبه حركة واختلاج من العمل الذي يقتضيه ذلك العلم، كعلم العبد أن الله رب كل شيء ومليكه، ولا خالق غيره، وأنه ما شاء كان، وما لم يشأ لم يكن، فهذا قد تصحبه الطمأنينة إلى الله والتوكل عليه، وقد لا يصحبه العمل بذلك، إما لغفلة القلب عن هذا العلم -والغفلة هي ضد العلم التام، وإن لم تكن ضدًا لأصل العلم-، وإما للخواطر التي تسنح في القلب من الالتفات إلى الأسباب، وإما لغير ذلك»(٣).\n## - اليقين: أصل، وكمال:\nاليقين كسائر أعمال القلوب يتكون من أصلٍ وكمال، وفاقد الأصل يكفر بزواله، بخلاف الكمال.",
+      "m": [
+       null,
+       null
+      ]
+     },
+     {
+      "status": "flag",
+      "why": "letters-changed-pass1",
+      "draft": null,
+      "alt": null,
+      "src": "والناس يتفاوتون في كمال اليقين بالله، وفي تحصيل درجاته، وترك ما يخل بكماله ويقدح فيه.\n______\n(١) «مجموع الفتاوى» (١٦ / ٣٣٧).\n(٢) «الفوائد» (ص٢٥٦).\n(٣) «مجموع الفتاوى» (٣ / ٣٢٩).",
+      "m": [
+       null,
+       null
+      ]
+     }
+    ],
+    "agree": 0,
+    "of": 3,
+    "at": "2026-12-30"
    }
   }
  },
  "books_stats": {
-  "pages": 741,
+  "pages": 742,
   "chunks_agree": 950,
-  "chunks": 2407
+  "chunks": 2410
  }
 }
