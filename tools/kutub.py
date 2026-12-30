@@ -60,7 +60,7 @@ def pages_of(bid):
         for i, p in enumerate(json.load(open(f, encoding="utf-8")).get("pages") or []): out.append((vid, i + 1, p if isinstance(p, str) else ""))
     return out
 PAGEMARK = re.compile(r"\s*⦗[^⦘]*⦘\s*")
-REFBLK = re.compile(r"\s*\[(?:ر:|انظر|وانظر)?\s*[٠-٩\d][^\]]*\]")
+REFBLK = re.compile(r"\s*\[(?:ر:|انظر:?|وانظر:?)?\s*[٠-٩\d][^\]]*\]\.?")
 TAKHRIJ = re.compile(r"\s*أخرجه (?:مسلم|أبو داود|الترمذي|النسائي|ابن ماجه|أحمد|مالك)\b")
 def clean_bugha(m):
     """نسخة البخاري (تحقيق مصطفى البغا): بعد المتن تأتي كتلة أرقام الأطراف [٥٤، …] ثم «أخرجه مسلم…» ثم شرح الغريب
