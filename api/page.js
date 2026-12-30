@@ -76,7 +76,7 @@ const SECTIONS = {
 function relHtml(b) { let G = []; try { G = REL.of(b, cat().books); } catch (e) { return ""; } if (!G.length) return "";
   return `<nav aria-label="كتب متصلة">${G.map(g => `<h2>${esc(g.t)}</h2><ul>${g.items.map(x => `<li><a href="/book/${esc(x.id)}/1">${esc(x.setTitle || x.title)}</a>${x.authorId !== b.authorId && author(x.authorId).name ? " — " + esc(author(x.authorId).name) : ""}</li>`).join("")}</ul>`).join("")}</nav>`; }
 async function build(p, q, base) {
-  // صفحة الكتاب (#/card، ق-٧٠): بطاقتها لمحركات البحث ومعاينة الروابط هي صفحة الكتاب الأولى، وهي المعتمدة
+  // صفحة الكتاب (#/card، ق-٧١): بطاقتها لمحركات البحث ومعاينة الروابط هي صفحة الكتاب الأولى، وهي المعتمدة
   const cd = /^\/card\/([^/]+)/.exec(p); if (cd) { const r = await build("/book/" + cd[1] + "/1", q, base); r.canon = "book/" + decodeURIComponent(cd[1]) + "/1"; return r; }
   const seg = p.split("/").filter(Boolean).map(decodeURIComponent), v = (seg[0] || "").toLowerCase();
   const r = { title: SITE, desc: "", body: "", ld: null, type: "website", noindex: false };
