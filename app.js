@@ -940,7 +940,7 @@ const TK={list:null,busy:false,ch:new Map(),
   const c=this.ch.get(key),e=c&&c[String(i+1)];return e&&e.h===fnv(text)?(e.d?this.dec(text,e.d):this.ok(e.t,text)):null},
  // الحركات وحدها رمزًا لكل حرف (pack في tools/tashkeel.py)
  C:(()=>{const h=["\u064B","\u064C","\u064D","\u064E","\u064F","\u0650","\u0652","\u0670"],o={0:"",s:"\u0651"};h.forEach((x,i)=>{o["abcdefgh"[i]]=x;o["ABCDEFGH"[i]]="\u0651"+x});return o})(),
- dec(t,d){let k=0;return String(t).replace(/[\u064B-\u0652\u0670]/g,"").replace(/[\u0621-\u064A\u0671-\u06D3]/g,c=>c+(this.C[d[k++]]||""))},
+ dec(t,d){let k=0;return String(t).replace(/[\u064B-\u0652\u0670]/g,"").replace(/[\u0621-\u064A\u0671-\u06D3]/g,c=>c+(this.C[d[k++]]||"")).replace(/\u064B([اى])\u064B/g,"\u064B$1")},
  // كلمة اجتمعت فيها حركتان على حرف (خلط قديم يُعاد تشكيله) تُعرض كما هي في الأصل
  BAD:/[\u064B-\u0650\u0652][\u0651\u0670]?[\u064B-\u0650\u0652]|\u0651\u0651|\u0670\u0670/,
  ok(t,src){if(!t||!this.BAD.test(t))return t;const a=t.split(/(\s+)/),b=src.split(/(\s+)/);return a.length===b.length?a.map((w,i)=>this.BAD.test(w)?b[i]:w).join(""):t},
