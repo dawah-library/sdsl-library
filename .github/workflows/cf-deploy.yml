@@ -128,6 +128,27 @@ jobs:
           fi
       - if: steps.ocr_guard.outputs.publish == '1'
         run: npm install --no-audit --no-fund && npm install --no-save wrangler@4 && python3 tools/cf-config.py && (python3 -m pip install -q --break-system-packages numpy 2>/dev/null || python3 -m pip install -q numpy || true) && python3 tools/build-sx.py && python3 tools/ref-pages.py && (python3 tools/barnamaj.py || true) && python3 tools/text-ver.py  # بصمات النصوص والفهرس: يصل كل تصحيح إلى الزائر فورًا ولا يُعاد جلب ما لم يتغيّر
+      - name: "فحص وقائي — لا معرّف مخفي في فهرس البحث data/sx"
+        if: steps.ocr_guard.outputs.publish == '1'
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          books = cat["books"] if isinstance(cat, dict) else cat
+          hid = {b["id"] for b in books if isinstance(b, dict) and b.get("hidden") is True and b.get("id")}
+          sx = pathlib.Path("data/sx")
+          hits = {}
+          if hid and sx.exists():
+              for f in sx.rglob("*.json"):
+                  try: t = f.read_text(encoding="utf-8")
+                  except Exception: continue
+                  for i in hid:
+                      if '"%s"' % i in t: hits.setdefault(i, []).append(str(f))
+          if hits:
+              print("::error::معرّفات مخفية داخل فهرس البحث: %s" % json.dumps({k: v[:3] for k, v in list(hits.items())[:10]}, ensure_ascii=False))
+              sys.exit(1)
+          print("::notice::فهرس البحث نظيف من الكتب المخفية (%d معرّفًا مخفيًا مفحوصًا)" % len(hid))
+          PY
       - name: إنشاء المشروع (أول مرة)
         if: steps.ocr_guard.outputs.publish == '1'
         run: |
@@ -188,6 +209,47 @@ jobs:
           restore || echo "::warning::تعذرت إعادة بعض الملفات المزاحة بعد النشر (لا يؤثر في المنشور)"
           sub=$(curl -s "$CF/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$P" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r .result.subdomain)
           echo "::notice::https://$sub"; echo "sub=$sub" >> $GITHUB_OUTPUT
+      - name: تطهير ذاكرة الحافة لمسارات النصوص المخفية
+        if: steps.dep.outcome == 'success'
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          # الحذف من الحزمة لا يكفي: الحافة قد تُبقي نسخة قديمة أيامًا. نطهّر مساري
+          # /data/books و/data/idx لكل معرّف مخفي (٣٠ رابطًا في الطلب، حد الخطة).
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T = os.environ.get("T") or ""
+          if not T:
+              print("::warning::لا مفتاح Cloudflare: لم يُنفَّذ التطهير"); raise SystemExit(0)
+          CF, DOM = "https://api.cloudflare.com/client/v4", "dawahlibrary.org"
+          def call(m, p, body=None):
+              r = urllib.request.Request(CF + p, method=m, data=json.dumps(body).encode() if body is not None else None,
+                                         headers={"Authorization": "Bearer " + T, "content-type": "application/json"})
+              try:
+                  return json.loads(urllib.request.urlopen(r, timeout=40).read() or b"{}")
+              except urllib.error.HTTPError as e:
+                  try: return {"success": False, "http": e.code, "errors": json.loads(e.read()).get("errors")}
+                  except ValueError: return {"success": False, "http": e.code}
+          z = (call("GET", "/zones?name=" + DOM).get("result") or [{}])[0].get("id")
+          if not z:
+              print("::error::لا وصول إلى النطاق بهذا المفتاح: لم يُنفَّذ التطهير"); raise SystemExit(1)
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          books = cat["books"] if isinstance(cat, dict) else cat
+          hid = [b["id"] for b in books if isinstance(b, dict) and b.get("hidden") is True and b.get("id")]
+          urls = []
+          for i in hid:
+              urls.append("https://%s/data/books/%s.json" % (DOM, i))
+              urls.append("https://%s/data/idx/%s.json" % (DOM, i))
+          ok = 0
+          for k in range(0, len(urls), 30):
+              chunk = urls[k:k + 30]
+              r = call("POST", "/zones/%s/purge_cache" % z, {"files": chunk})
+              print("purge %d-%d: success=%s errors=%s" % (k, k + len(chunk), r.get("success"), r.get("errors") or ""))
+              ok += 1 if r.get("success") else 0
+          print("::notice::تطهير الحافة: %d رابطًا، %d دفعة ناجحة" % (len(urls), ok))
+          if ok == 0:
+              raise SystemExit(1)
+          PY
       - name: فحص الموقع المنشور
         if: steps.ocr_guard.outputs.publish == '1'
         env:
