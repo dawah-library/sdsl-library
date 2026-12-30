@@ -40,10 +40,12 @@ const BRN = (() => {
   const re = () => { KEEP = 1; return route(); };
   const crumbs = a => `<nav class="brncr" aria-label="مسار الصفحة">${a.map((x, i) => i < a.length - 1 ? `<a href="${x[1]}">${esc(x[0])}</a>` : `<span aria-current="page">${esc(x[0])}</span>`).join(" / ")}</nav>`;
 
+  /* الدرس الذي لم تُكتب بطاقته بعد (na) لا يظهر ولا يُحسب، فلا يحجز اختبار مقرره ولا نسبة الإتمام */
+  const ready = P => { if (!P || P._r) return P; P._r = 1; P.courses.forEach(c => { c.lessons = c.lessons.filter(x => !x.na); }); P.stat.l = P.courses.reduce((n, c) => n + c.lessons.length, 0); return P; };
   let CUR = null; /* البرنامج المعروض (الموقع يحوّل #/… إلى مسار، فلا يُعتمد على location.hash) */
   async function show(q, id) {
     if (!id) return list();
-    const P = CUR = await get("barnamaj/" + id + ".json"); if (!P) return shell("البرامج الدراسية", '<p class="note">تعذّر تحميل البرنامج.</p>');
+    const P = CUR = ready(await get("barnamaj/" + id + ".json")); if (!P) return shell("البرامج الدراسية", '<p class="note">تعذّر تحميل البرنامج.</p>');
     const I = await idx();
     if (q.l) return lesson(P, I, q.l, q);
     if (q.x) return final(P, I, +q.x);

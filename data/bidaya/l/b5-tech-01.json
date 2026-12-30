@@ -169,7 +169,10 @@
  ],
  "fardi": [],
  "warn": [],
- "st": "draft",
+ "st": "ok",
  "at": "2026-12-20",
- "eng": "aigw:groq|openai/gpt-oss-120b"
+ "eng": "aigw:groq|openai/gpt-oss-120b",
+ "okby": "المدير (اعتماد مبدئي)",
+ "okat": "2026-12-30",
+ "pre": 1
 }
