@@ -1,0 +1,79 @@
+name: "أداة دائمة: إضافة مدخل كتاب إلى فهرس الموقع"
+# أداة دائمة (ops-): تضيف مدخلًا واحدًا إلى data/catalog.json بإدخال نصي يحفظ الملف كما هو بايتًا ببايت
+# عدا المدخل المضاف، وترفض إن كان المعرّف موجودًا. لا تحذف ولا تعدّل أي مدخل قائم.
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: "مدخل الفهرس بترميز base64"
+        required: true
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-add, cancel-in-progress: false }
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الإضافة والتحقق
+        env:
+          ENTRY_B64: ${{ inputs.entry }}
+        run: |
+          printf '%s' "$ENTRY_B64" | base64 -d > /tmp/entry.json
+          cp data/catalog.json /tmp/catalog.before.json
+          python3 - <<'PY'
+          import json, os, sys
+          entry = json.load(open("/tmp/entry.json", encoding="utf-8"))
+          bid = entry.get("id") or ""
+          if not bid:
+              sys.exit("::error::المدخل بلا id")
+          cat_path = "data/catalog.json"
+          raw = open(cat_path, encoding="utf-8").read()
+          cat = json.loads(raw)
+          books = cat["books"] if isinstance(cat, dict) else cat
+          if any(isinstance(b, dict) and b.get("id") == bid for b in books):
+              sys.exit("::error::المعرّف موجود سابقًا: %s" % bid)
+          i = raw.find('"books":')
+          if i < 0:
+              sys.exit("::error::لا مفتاح books")
+          j = raw.find("[", i)
+          depth = 0; in_str = False; esc = False; k = j; end = -1
+          while k < len(raw):
+              c = raw[k]
+              if in_str:
+                  if esc: esc = False
+                  elif c == "\\": esc = True
+                  elif c == '"': in_str = False
+              else:
+                  if c == '"': in_str = True
+                  elif c == "[": depth += 1
+                  elif c == "]":
+                      depth -= 1
+                      if depth == 0: end = k; break
+              k += 1
+          if end < 0:
+              sys.exit("::error::لم أجد نهاية مصفوفة books")
+          payload = json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
+          inner = raw[j+1:end].strip()
+          sep = "" if not inner else ","
+          new = raw[:end] + sep + payload + raw[end:]
+          out = json.loads(new)
+          assert len(out["books"] if isinstance(out, dict) else out) == len(books) + 1
+          open(cat_path, "w", encoding="utf-8").write(new)
+          print("::notice::أُضيف %s: %d -> %d" % (bid, len(books), len(books) + 1))
+          PY
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/catalog.before.json',encoding='utf-8'))['books']
+          b=json.load(open('data/catalog.json',encoding='utf-8'))['books']
+          assert len(b) == len(a) + 1, "العدد لم يزد واحدًا"
+          ids_a = {x.get('id') for x in a if isinstance(x, dict)}
+          ids_b = {x.get('id') for x in b if isinstance(x, dict)}
+          assert ids_a <= ids_b, "اختفى مدخل قائم"
+          print("::notice::تحقق: كل المدخلات القائمة باقية، والمضاف واحد")
+          PY
+      - name: الإيداع
+        run: |
+          bash tools/git-save.sh "أداة دائمة: إضافة مدخل كتاب إلى الفهرس" data/catalog.json
