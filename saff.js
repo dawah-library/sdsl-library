@@ -170,7 +170,7 @@ section[data-align-last-split-element],div[data-align-last-split-element],h2,h3,
   // صفحة الخدمة: التعريف بها، وقائمة التفريغات
   async function list(q) {
     const l = lib.books.filter(b => !b.demo && !b.hidden && isTranscript(b) && !(typeof VOL2 === "function" && VOL2(b)));
-    const ready = (await getJ("tfedit/_list.json")) || {}, w = norm(q.q || "").trim(), r = w ? l.filter(b => norm((b.setTitle || b.title) + " " + (A(b.authorId).name || "")).includes(w)) : l;
+    const ready = Object.fromEntries(Object.entries((await getJ("tfedit/_list.json")) || {}).filter(([, x]) => x.n)), w = norm(q.q || "").trim(), r = w ? l.filter(b => norm((b.setTitle || b.title) + " " + (A(b.authorId).name || "")).includes(w)) : l;
     r.sort((x, y) => (ready[y.id] ? 1 : 0) - (ready[x.id] ? 1 : 0) || (y.added || "").localeCompare(x.added || ""));
     view(`<section class="saff"><h1>${ic("printer", 26)} صف التفريغ</h1>
       <div class="saffi"><div><h3>${ic("pen-line", 18)} تنسيق التفريغ للقراءة</h3><p>يُصحَّح التفريغ ويُرقَّم ويُقسَّم فقرات وعناوين ويُحذف الحشو الكلامي («منسَّق ومدقَّق»)، أو يُصاغ بأسلوب كتابي، ويُقرأ في الموقع بجانب النص كما أُلقي.</p><a class="btn s" href="#/tahrir">خدمة التنسيق</a></div>
