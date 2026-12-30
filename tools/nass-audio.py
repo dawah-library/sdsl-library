@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """تسجيل النصوص الطويلة بصوت بلا سقف ولا حصص: «٤ المحسَّن» (VoxCPM2 على خادم المستودع)، اعتمده المدير ٣٠ ديسمبر ٢٠٢٦ (ق-٧٥) — docs/hadith-voice.md
 البداية: ركن «معنى الحديث» من شرح السنة. يُقرأ من النص المشكول جملة جملة، وتُفرَّغ كل جملة وتُقابل بأصلها وتُعاد إن خالفت.
-لا يُسجَّل نص فيه آية (لا تُتلى بصوت آلي) ولا أرقام ولا نص بلا تشكيل محفوظ. ولا يُنشر شيء: العينات في إصدار voice-bench لسماع المدير.
-  python3 tools/nass-audio.py plan [أرقام]      python3 tools/nass-audio.py gen <رقم حديث البخاري>"""
-import glob, importlib.util as iu, json, os, re, subprocess, sys, time
+لا يُسجَّل نص فيه آية (لا تُتلى بصوت آلي) ولا أرقام ولا نص بلا تشكيل محفوظ. والعينات في إصدار voice-bench، ولا يُنشر منها إلا ما أذن فيه المدير: publish يكتب data/sharh/audio.json بعد نقل الملفات إلى audio-sharh (nass-audio.yml بخيار publish).
+  python3 tools/nass-audio.py plan [أرقام]      python3 tools/nass-audio.py gen <رقم حديث البخاري>      python3 tools/nass-audio.py publish <أرقام> <مجلد العينات>"""
+import glob, hashlib, importlib.util as iu, json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); OUT = "/tmp/na"
 ANCHOR = "https://github.com/dawah-library/sdsl-library/releases/download/voice-bench/vox-4-6.mp3"  # عينة الصوت الرابع: حديث البخاري ٦
 STEPS, SEEDS, GOOD, BAD = 24, (7, 21, 99, 1234), 0.03, 0.12
@@ -77,8 +77,20 @@ def gen(n):
     print("الخلاصة", n, "ثوانٍ", round(d), "زمن", round(time.time() - t0), "جمل", len(R), "تحتاج سماعًا", len(bad), flush=True)
 
 
+def publish(ns, d):
+    """سطر لكل تسجيل: [ثوانٍ، بصمة الملف، بصمة النص المكتوب]؛ والواجهة تخفي ما تغيّر نصه بعد تسجيله. ويُرد ما خالف نصُّه الحالي ما سُجِّل."""
+    p = os.path.join(D, "sharh", "audio.json"); M = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"voice": "voxcpm2:4+", "items": {}}
+    for n in ns.split(","):
+        i = "bukhari:" + n; t, why = text(n); r = json.load(open("%s/sharh-%s.json" % (d, n), encoding="utf-8"))
+        if why or HA.nz(t) != HA.nz(" ".join(x[1] for x in r["parts"])): print(n, "لم يُنشر:", why or "تغيّر نصه"); M["items"].pop(i, None); continue
+        s = next(c[i]["s"] for c in (json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(D, "sharh", "c", "bukhari-*.json"))) if i in c)
+        M["items"][i] = [r["sec"], hashlib.sha1(open("%s/sharh-%s.mp3" % (d, n), "rb").read()).hexdigest()[:10], TK.fnv("\n".join(s[k] for k in ("murad", "ijmali", "usul") if s.get(k)))]
+    json.dump(M, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print(len(M["items"]), "منشور")
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "gen": gen(sys.argv[2])
+    if sys.argv[1] == "publish": publish(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "gen": gen(sys.argv[2])
     else:
         for n in (sys.argv[2] if len(sys.argv) > 2 else "1,2,9,10,12,13,14,16,39,52").split(","):
             t, y = text(n); print(n, y or "%d حرفًا، %d جملة" % (len(HA.HAR.sub("", t)), len(parts(t))), "|", t[:230])
