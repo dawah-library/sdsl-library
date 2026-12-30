@@ -3,6 +3,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0e1714;--sf:#16231f;--ink:#e8efeb;--mut:#adc0b8;--line:#27382f;--ac:#3fb59a;--on:#06130f;--gold:#d9ae55;--gold-t:#d9ae55;--tr:#3a2a0e}}
 :root[data-theme=dark]{--gold-t:#d9ae55;--bg:#0e1714;--sf:#16231f;--ink:#e8efeb;--mut:#adc0b8;--line:#27382f;--ac:#3fb59a;--on:#06130f;--gold:#d9ae55;--tr:#3a2a0e}
 *,*::before,*::after{box-sizing:inherit}
+/* المتصفحات الحديثة تلف محتوى <details> بصندوق يقطع وراثة box-sizing فتخرج الخانات عن حدها */
+::details-content{box-sizing:inherit}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "IBM Plex Sans Arabic",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 a{color:inherit}
@@ -3405,3 +3407,18 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .thqpl{display:grid;gap:8px}.thqpc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;background:color-mix(in srgb,var(--h1) 8%,#fff);border:2px solid color-mix(in srgb,var(--h1) 20%,#fff)}
 .thqpc span{font-size:1.4rem}.thqpc small{color:var(--hs);font-weight:700}.thqpc.ok{border-color:var(--h1)}
 :root[data-theme=dark] .thqpc{background:#2f2a45;border-color:#5a5080}
+
+/* ---------- القراءة الهادئة (٣٠ ديسمبر ٢٠٢٦): النص في الثلث الأول من الشاشة، وخدمات الكتاب في سطر يُفتح عند الحاجة ---------- */
+.rhead h1{margin:4px 0 0}.rmore{margin:0}.rmore>summary{cursor:pointer;color:var(--mut);font-size:.86rem;min-height:28px;width:max-content;max-width:100%}.rmore[open]>summary{margin-bottom:2px}
+.snw{opacity:.6;font-size:.88rem}
+@media (min-width:761px){.rhead:not(.p1){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}.rhead:not(.p1)>*{flex:0 0 100%}.rhead:not(.p1)>h1,.rhead:not(.p1)>div.mut,.rhead:not(.p1)>.rmore{flex:0 1 auto}.rhead:not(.p1)>.bcov{display:none}}
+/* البحث داخل الكتاب: زره العائم حاضر في كل صفحة، والخانة الكبيرة في أول الكتاب وحده */
+.rhead:not(.p1)+.ibsin.bk1{display:none}
+body.reading{background:var(--bg)!important}
+@media (max-width:640px){body.reading .top .hsearch{display:none}.rhead:not(.p1) h1{font-size:1.3rem}.rhead:not(.p1)>.bcov{display:none}}
+/* فهرس الكتاب في الشريط الجانبي (الشاشات العريضة وحدها) */
+#sdbk{display:none}
+@media (min-width:1100px){#sdbk{display:block}#side.bktoc>*:not(#sdbk){display:none}
+ .sdseg{display:flex;gap:6px;padding:4px 0 8px;position:sticky;top:0;background:var(--sf);z-index:2}.sdseg button{flex:1;min-height:36px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:.86rem;cursor:pointer}.sdseg button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:transparent}
+ .sdtoc{display:none}#side.bktoc .sdtoc{display:block}.sdtoc>b{display:block;padding:4px 6px 8px;font-size:.95rem}
+ #side .sdtoc a{display:block;padding:7px 10px;border-radius:8px;font-size:.87rem;line-height:1.65;color:var(--ink);text-decoration:none;background:none;border:0;border-inline-start:3px solid transparent}#side .sdtoc a.l2{padding-inline-start:22px;color:var(--mut)}#side .sdtoc a:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}#side .sdtoc a.on{border-inline-start-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--ink);font-weight:700}}

@@ -7,6 +7,9 @@ __pycache__/
 .audit-report.txt
 data/sx/
 data/refpg/
+kitab/
+kitab.tmp/
+data/kitab.json
 node_modules/
 .dev-*
 .qref-report.txt

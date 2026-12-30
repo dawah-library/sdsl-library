@@ -47,7 +47,7 @@ async function catalogFetch(r,u){const c=await caches.open(DATA),fresh=u.searchP
 }
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
  if(u.origin===location.origin){const p=u.pathname;
-  if(p.startsWith("/api/")||p==="/sw.js")return;
+  if(p.startsWith("/api/")||p==="/sw.js"||p==="/kitab"||p.startsWith("/kitab/"))return;/* صفحات الفصول الثابتة ليست من قشرة الموقع */
   // التنقل: الشبكة أولًا (لتصل نسخة index.html الجديدة) مع الرجوع إلى المحفوظ دون اتصال
   // التنقل: المحفوظ فورًا مع التجديد في الخلفية (فتح الصفحات لا ينتظر الشبكة)، والشبكة أولًا عند غياب المحفوظ
   if(r.mode==="navigate"){e.respondWith((async()=>{const c=await caches.open(V);let m=await c.match("index.html",{ignoreSearch:true});

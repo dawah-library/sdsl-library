@@ -21,6 +21,14 @@ def usage(cu, day):
     if not d.get("n") or d.get("partial") is not False: return None, "لا قياس كامل ليوم " + day
     return d["n"], None
 
+def static_ids():
+    """كتب لها صفحات فصول ثابتة (tools/kitab.py): لا تُفتح صفحاتها الداخلية فتتكرر وتستهلك الدوال."""
+    try:
+        import importlib.util
+        s = importlib.util.spec_from_file_location("kitab", os.path.join(R, "tools", "kitab.py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+        return set(m.ids()) | set((J("data/seo/kitab.json", {}) or {}).get("skip") or {})
+    except Exception as e: print("::warning::تعذرت قائمة الصفحات الثابتة:", e); return None
+
 def pick(books, opened, gate):
     out, tot = [], 0
     for b in sorted((b for b in books if ready(b, gate) and b["id"] not in opened), key=lambda b: (b.get("added") or "", b["id"])):
@@ -36,7 +44,9 @@ def main():
         n, why = usage(J("data/cf-usage.json", {}) or {}, (today - datetime.timedelta(days=1)).isoformat()); last = max([b.get("at") or "" for b in B] or [""])
         if not why and n >= MAXFN: why = "استهلاك أمس %d بلغ الحد %d" % (n, MAXFN)
         if not why and last and (today - datetime.date.fromisoformat(last)).days < DAYS: why = "آخر دفعة %s" % last
-        ids, tot = pick(books, {i for b in B for i in b["ids"]}, gate) if not why else ([], 0)
+        st = static_ids() if not why else set()
+        if st is None: why = "لم تُعرف الكتب ذات الصفحات الثابتة"
+        ids, tot = pick(books, {i for b in B for i in b["ids"]} | st, gate) if not why else ([], 0)
         if ids:
             B.append({"name": "كتب الدعوة المدققة (%d)" % (len(B)), "at": today.isoformat(), "fn": n, "ids": ids}); print("فُتحت دفعة: %d كتابًا، %d صفحة؛ استهلاك أمس %d" % (len(ids), tot, n))
             json.dump(o, open(os.path.join(R, "data/seo/open-batches.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

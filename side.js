@@ -27,8 +27,20 @@ const SIDE = (() => {
       ${groups.map(([g, l], k) => `<section class="sdg${F[k] ? " fold" : ""}" data-k="${k}"><button class="sdgt" data-act="sdfold">${esc(g)}</button>${l.map(([h, t, i]) => !h ? `<p class="sdsub">${esc(t)}</p>` : `<a href="${h}" data-t="${esc(norm(t))}"><i class="sdic" aria-hidden="true">${ic(i, 18)}</i><span>${esc(t)}</span></a>`).join("")}</section>`).join("")}
       <div class="sdf"><button data-act="skin">${ic("palette", 16)} قالب الواجهة</button><button data-act="gdshow">${ic("compass", 16)} دليل الموقع</button><button data-act="theme">◐ ليلي / نهاري</button><button data-act="uilang" data-noi18n>${(typeof S!=="undefined"&&S.ui==="en")?"ع":"إنجليزي"}</button><button data-act="pwainst" id="sdinst" hidden>${ic("download", 16)} ثبّت التطبيق</button><button data-act="shareSite">${ic("rss", 16)} مشاركة المكتبة</button><a class="sdfa" href="#/favs">${ic("heart", 16)} المفضلة</a></div>`;
     $("#sdq").oninput = e => { const w = norm(e.target.value).trim(); el.querySelectorAll("a[data-t]").forEach(a => a.hidden = !!w && !a.dataset.t.includes(w)); el.querySelectorAll(".sdg").forEach(s => { s.classList.toggle("q", !!w); }); };
-    soon(); mark();
+    soon(); mark(); if (BK) book(BK.b, BK.p);
   }
+  /* فهرس الكتاب المفتوح في الشريط نفسه على الشاشات العريضة (٣٠ ديسمبر ٢٠٢٦): القارئ يرى موضعه من الكتاب بدل قائمة الأقسام،
+     وزر «الأقسام» يعيد القائمة، ويُحفظ اختياره على جهازه. ولا يتغير شيء على الجوال. */
+  let BK = null;
+  const tocOn = () => { try { return localStorage.getItem("side_toc") !== "0"; } catch (e) { return true; } };
+  function book(b, p) { const el = $("#side"); BK = b && b.toc && b.toc.length > 1 ? { b, p } : null; if (!el) return; let bx = $("#sdbk");
+    if (!BK) { if (bx) bx.remove(); el.classList.remove("bktoc"); return; }
+    if (!bx || bx.dataset.id !== b.id || !bx.isConnected) { if (bx) bx.remove(); el.insertAdjacentHTML("afterbegin", `<div id="sdbk" data-id="${esc(b.id)}"><div class="sdseg" role="group" aria-label="محتوى الشريط"><button type="button" data-sdv="1">فهرس الكتاب</button><button type="button" data-sdv="0">الأقسام</button></div><nav class="sdtoc" aria-label="فهرس الكتاب"><b>${esc(toAr(b.setTitle || b.title))}</b>${b.toc.map(x => `<a href="#/book/${b.id}/${x.p}" data-p="${x.p}"${x.l === 2 ? ' class="l2"' : ""}>${esc(x.t)}</a>`).join("")}</nav></div>`); bx = $("#sdbk");
+      bx.querySelectorAll("[data-sdv]").forEach(k => k.onclick = () => { try { localStorage.setItem("side_toc", k.dataset.sdv); } catch (e) { } show(); if (k.dataset.sdv === "1" && BK) here(BK.p); }); }
+    show(); here(p); }
+  function show() { const el = $("#side"), on = tocOn(); el.classList.toggle("bktoc", on); el.querySelectorAll("[data-sdv]").forEach(k => k.setAttribute("aria-pressed", String((k.dataset.sdv === "1") === on))); }
+  function here(p) { let c = null; const as = document.querySelectorAll("#sdbk .sdtoc a"); as.forEach(a => { a.classList.remove("on"); a.removeAttribute("aria-current"); if (+a.dataset.p <= p) c = a; }); if (!c) return; c.classList.add("on"); c.setAttribute("aria-current", "true");
+    const el = $("#side"); if (el.classList.contains("bktoc")) { const r = c.getBoundingClientRect(), s = el.getBoundingClientRect(); if (r.top < s.top + 90 || r.bottom > s.bottom - 40) el.scrollTop += r.top - s.top - s.height / 3; } }
   // «ادعم الموقع»: معتّم لغير المدير حتى تفتحه الإدارة من «الإدارة ← دعم الموقع»؛ والنقر عليه يعرض رسالة «قريبًا» بدل الصفحة
   function soon() { const a = document.querySelector('#side a[href="#/support"]'); if (!a) return; const apply = () => { const ok = (typeof isAdmin === "function" && isAdmin()) || window.__supOpen; a.classList.toggle("sdsoon", !ok); a.title = ok ? "" : "قريبًا"; };
     apply(); if (window.__supOpen === undefined) fetch("data/support.json", { cache: "no-cache" }).then(r => r.json()).then(d => { window.__supOpen = !!d.open; apply(); }).catch(() => { window.__supOpen = false; }); }
@@ -36,7 +48,7 @@ const SIDE = (() => {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#side a[href]'); if (a && !wide()) close(); }, true);
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#side a[href="#/support"]'); if (a && a.classList.contains("sdsoon")) { e.preventDefault(); e.stopPropagation(); if (typeof toast === "function") toast("🤲 ركن «ادعم الموقع» قريبًا بإذن الله"); } }, true);
   function mark() { const el = $("#side"); if (!el) return; const h = (location.hash && location.hash !== "#") ? location.hash : (location.pathname.length > 1 ? "#" + location.pathname : "#/"), p = h.split("?")[0];
-    el.querySelectorAll("a[href]").forEach(a => { const ah = a.getAttribute("href"); a.classList.toggle("on", ah === h || (ah.split("?")[0] === p && p !== "#/" && !(ah.includes("?") && !h.includes(ah.split("?")[1])))); }); }
+    el.querySelectorAll("a[href]").forEach(a => { if (a.closest("#sdbk")) return; const ah = a.getAttribute("href"); a.classList.toggle("on", ah === h || (ah.split("?")[0] === p && p !== "#/" && !(ah.includes("?") && !h.includes(ah.split("?")[1])))); }); }
   const wide = () => matchMedia("(min-width:1100px)").matches;
   function open() { render(); document.body.classList.add("sdopen"); $("#sidebg").hidden = wide(); setTimeout(() => { const q = $("#sdq"); if (q && !wide()) q.focus(); }, 50); }
   function close() { document.body.classList.remove("sdopen"); const b = $("#sidebg"); if (b) b.hidden = true; }
@@ -46,7 +58,7 @@ const SIDE = (() => {
     document.body.classList.add("has-side"); render();
     const top = document.querySelector("header.top"); if (top && !$("#sdbtn")) { const b = document.createElement("button"); b.id = "sdbtn"; b.className = "ic"; b.setAttribute("aria-label", "الأقسام"); b.dataset.act = "sdtoggle"; b.innerHTML = ic("menu", 20); top.prepend(b); }
     new MutationObserver(() => deco($("#app"))).observe($("#app"), { childList: true });
-    window.addEventListener("hashchange", () => { mark(); if (!wide()) close(); });
+    window.addEventListener("hashchange", () => { mark(); if (!/^(#\/|\/)book\//.test(location.hash || location.pathname)) book(null); if (!wide()) close(); });
   }
   document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act;
     if (a === "sdtoggle" || a === "mega") { e.preventDefault(); e.stopImmediatePropagation(); document.body.classList.contains("sdopen") && !wide() ? close() : open(); }
@@ -56,5 +68,5 @@ const SIDE = (() => {
   document.addEventListener("click", e => { const l = e.target.closest("#side a[href]"); if (l && !wide()) setTimeout(close, 0); }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("sdopen") && !wide()) close(); });
   if (document.readyState !== "loading") setTimeout(init, 0); else document.addEventListener("DOMContentLoaded", init);
-  return { open, close, render, deco };
+  return { open, close, render, deco, book };
 })();
