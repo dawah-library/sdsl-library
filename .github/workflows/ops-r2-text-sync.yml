@@ -1,0 +1,64 @@
+name: "ops: رفع نصوص الكتب المخفية إلى R2"
+# أداة دائمة (ops-). ترفع نصوص وفهارس الكتب المخفية إلى R2 بلا حذف أي شيء من المستودع أو النشر.
+# الافتراضي معاينة (dry-run)؛ التنفيذ بـapply=true. تتحقق من وجود الكائنات بـcheck=true.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = رفع فعلي إلى R2 (وإلا معاينة فقط)", type: string, default: "false" }
+      check: { description: "true = فحص وجود الكائنات في R2 بعد الرفع", type: string, default: "false" }
+permissions:
+  contents: read
+concurrency: { group: ops-r2-text-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: رفع/معاينة
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          APPLY: ${{ github.event.inputs.apply }}
+          CHECK: ${{ github.event.inputs.check }}
+        run: |
+          set -uo pipefail
+          if [ "${APPLY}" = "true" ]; then python3 tools/r2-text-sync.py --apply; else python3 tools/r2-text-sync.py; fi
+          rc=$?
+          if [ "${CHECK}" = "true" ] && [ "${APPLY}" = "true" ]; then
+            python3 - <<'PY'
+          import json, os, hashlib, hmac, datetime, urllib.request, urllib.error
+          acct, ak, sk, bucket = os.environ["R2_ACCOUNT_ID"], os.environ["R2_ACCESS_KEY_ID"], os.environ["R2_SECRET_ACCESS_KEY"], os.environ["R2_BUCKET"]
+          host = acct + ".r2.cloudflarestorage.com"
+          def sign(k, m): return hmac.new(k, m.encode(), hashlib.sha256).digest()
+          def head(key):
+              now = datetime.datetime.now(datetime.timezone.utc)
+              amz, day = now.strftime("%Y%m%dT%H%M%SZ"), now.strftime("%Y%m%d")
+              path = "/" + bucket + "/" + key
+              ch = "host:%s\nx-amz-content-sha256:UNSIGNED-PAYLOAD\nx-amz-date:%s\n" % (host, amz)
+              creq = "\n".join(["HEAD", path, "", ch, "host;x-amz-content-sha256;x-amz-date", "UNSIGNED-PAYLOAD"])
+              scope = "%s/auto/s3/aws4_request" % day
+              sts = "\n".join(["AWS4-HMAC-SHA256", amz, scope, hashlib.sha256(creq.encode()).hexdigest()])
+              k = sign(sign(sign(sign(("AWS4" + sk).encode(), day), "auto"), "s3"), "aws4_request")
+              sig = hmac.new(k, sts.encode(), hashlib.sha256).hexdigest()
+              auth = "AWS4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=%s" % (ak, scope, sig)
+              r = urllib.request.Request("https://" + host + path, method="HEAD", headers={"Authorization": auth, "x-amz-content-sha256": "UNSIGNED-PAYLOAD", "x-amz-date": amz})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp: return resp.status, resp.headers.get("content-length")
+              except urllib.error.HTTPError as e: return e.code, None
+          cat = json.load(open("data/catalog.json", encoding="utf-8"))
+          books = cat["books"] if isinstance(cat, dict) else cat
+          hid = [b["id"] for b in books if isinstance(b, dict) and b.get("hidden") is True and b.get("id")]
+          ok = miss = 0
+          for i in hid:
+              for sub in ("books", "idx"):
+                  st, ln = head("%s/%s.json" % (sub, i))
+                  if st == 200: ok += 1
+                  else: miss += 1; print("MISSING %s/%s.json -> %s" % (sub, i, st))
+          print("::notice::فحص R2: موجود %d، مفقود %d" % (ok, miss))
+          raise SystemExit(0 if miss == 0 else 1)
+          PY
+          fi
+          exit $rc
