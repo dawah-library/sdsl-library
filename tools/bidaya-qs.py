@@ -54,8 +54,10 @@ def valid(q, L, seen):
     return None
 
 RPROMPT = """أنت مراجع علمي لأسئلة تقييم درس «{t}» في منهج للشباب. راجع كل سؤال على نص الدرس الآتي:
-هل هو صحيح علميًّا، وجوابه هو المذكور، ولا لبس فيه، ومأخوذ من الدرس؟
-أخرج JSON فقط: {{"bad":[أرقام الأسئلة المرفوضة],"fix":[{{"i":رقم,"a":الجواب الصحيح,"w":"تعليل مصحح"}}]}} — والمقبول كما هو لا يُذكر.
+هل هو صحيح علميًّا، وجوابه هو المذكور، ولا لبس فيه، ومأخوذ من الدرس، وصياغته عربية سليمة واضحة؟
+- ارفض الخاطئ والملتبس وما لا يصلح، وارفض الخيار الهزلي أو الواضح البطلان لكل قارئ.
+- وإن كانت صياغة السؤال ضعيفة والمعنى صحيحًا فأعد صياغته في q.
+أخرج JSON فقط: {{"bad":[أرقام الأسئلة المرفوضة],"fix":[{{"i":رقم,"q":"صياغة مصححة إن لزم","a":الجواب الصحيح,"w":"تعليل مصحح"}}]}} — والمقبول كما هو لا يُذكر.
 
 الأسئلة:
 {qs}
@@ -83,6 +85,7 @@ def review(a):
             if q["k"] == "tf" and isinstance(x.get("a"), bool): q["a"] = x["a"]
             if q["k"] == "mcq" and isinstance(x.get("a"), int) and 0 <= x["a"] < 4: q["a"] = x["a"]
             if x.get("w"): q["w"] = str(x["w"])[:300]
+            if x.get("q") and 12 <= len(str(x["q"])) <= 260 and not re.search(r"[{}\[\]]", str(x["q"])): q["q"] = str(x["q"]).strip()
         for i in idx:
             if i not in bad: qs[i]["rv"] = 1
         L["qs"] = [q for i, q in enumerate(qs) if i not in bad]; done += 1
@@ -114,7 +117,9 @@ def main(a):
             why = valid(q, L, seen)
             if why: continue
             seen.add(norm(q["q"])); x = {"k": q["k"], "q": q["q"].strip(), "a": q["a"], "w": q["w"].strip(), "ax": 1, "eng": eng}
-            if q["k"] == "mcq": x["o"] = [s.strip() for s in q["o"]]
+            if q["k"] == "mcq":  # موضع الجواب يُوزَّع (المحرك يميل إلى الخيار الأول)
+                o = [s.strip() for s in q["o"]]; ans = o[q["a"]]; k = (len(L.get("qs", [])) + len(ok)) % 4
+                rest = [v for i, v in enumerate(o) if i != q["a"]]; o = rest[:k] + [ans] + rest[k:]; x["o"], x["a"] = o, k
             ok.append(x)
             if len(ok) >= need: break
         qx = L.get("qx") or {}; qx.update(at=time.strftime("%Y-%m-%d"), tries=qx.get("tries", 0) + (0 if ok else 1), n=qx.get("n", 0) + len(ok))

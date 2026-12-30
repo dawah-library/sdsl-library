@@ -132,7 +132,7 @@ const BRN = (() => {
       <div class="brnflip">${sec.map((x, k) => `<button class="brnfc" data-brn="flip" aria-pressed="false"><span class="f">${esc(x.h)}؟</span><span class="b">${cite((L.fawaid || [])[k] || (x.p.split(/(?<=[.؛!؟])\s/)[0] || x.p), L)}</span></button>`).join("")}</div>
       ${(st().rv[id] && st().rv[id].due <= day()) ? `<button class="btn p" data-brn="rvdone">✓ راجعت بطاقات اليوم</button>` : ""}`;
     else { const A = R.ans, need = Math.ceil(P.pass.lesson * tq.length), sc = tq.filter((x, j) => A[j] === right(x)).length, all = tq.every((_, j) => A[j] != null), win = R.chk && sc >= need;
-      body = `<p class="mut">${ar(tq.length)} أسئلة، والنجاح بـ${ar(need)} إجابات صحيحة فأكثر.</p>${tq.map((x, j) => { const opts = x.k === "tf" ? [["true", "صح"], ["false", "خطأ"]] : (x.o || []).map((o, i) => [String(i), o]), wrong = R.chk && A[j] !== right(x);
+      body = `<p class="mut">${ar(tq.length)} أسئلة، والنجاح بـ${ar(need)} إجابات صحيحة فأكثر.</p>${tq.map((x, j) => { const opts = x.k === "tf" ? [["true", "صح"], ["false", "خطأ"]] : shuf((x.o || []).map((o, i) => [String(i), o]), R.seed + 7 * j + 1), wrong = R.chk && A[j] !== right(x);
         return `<fieldset class="brnq${R.chk ? (wrong ? " no" : " ok") : ""}"><legend>${ar(j + 1)}. ${esc(x.q)}</legend>${opts.map(([v, t]) => `<button class="tlhopt${A[j] === v ? " sel" : ""}${win && v === right(x) ? " ok" : ""}" data-brn="ans" data-j="${j}" data-v="${v}"${R.chk ? " disabled" : ""} aria-pressed="${A[j] === v}">${esc(t)}</button>`).join("")}${win && x.w ? `<p class="mut">${esc(x.w)}</p>` : ""}</fieldset>`; }).join("")}
         ${!R.chk ? `<button class="btn p" data-brn="check"${all ? "" : " disabled"}>صحّح إجاباتي</button>` : win ? `<p class="okm" role="status">✓ اجتزت الدرس: ${ar(sc)} من ${ar(tq.length)}.</p>` : `<p class="nom" role="status">${ar(sc)} من ${ar(tq.length)}. الأسئلة المعلّمة بالأحمر تحتاج مراجعة؛ ارجع إلى فقراتها ثم أعد المحاولة.</p><button class="btn p" data-brn="retry">أعد المحاولة</button>`}`; }
     const last = R.i === steps.length - 1, done = passed(id);
@@ -154,12 +154,12 @@ const BRN = (() => {
     if (!X || X.c !== c.id) {
       const Ls = (await Promise.all(c.lessons.filter(x => visL(I, x.id)).map(x => get("bidaya/l/" + x.id + ".json")))).filter(Boolean), pool = Ls.flatMap(L => qsOf(L).map(x => Object.assign({ lt: L.t }, x)));
       const k = Math.min(P.pass.fmax, Math.max(P.pass.fmin, Math.round(pool.length / 8)), pool.length);
-      X = { c: c.id, qs: shuf(pool, Date.now() % 9973 + 1).slice(0, k), ans: {}, chk: false };
+      X = { c: c.id, qs: shuf(pool, Date.now() % 9973 + 1).slice(0, k), ans: {}, chk: false, seed: Date.now() % 7919 + 3 }; /* ترتيب الخيارات يتبدل مع كل اختبار، فلا يُحفظ موضع الجواب */
     }
     const A = X.ans, sc = X.qs.filter((x, j) => A[j] === right(x)).length, need = Math.ceil(P.pass.final * X.qs.length), all = X.qs.every((_, j) => A[j] != null), win = X.chk && sc >= need;
     shell("الاختبار النهائي", `${crumbs([["برنامج " + P.t, "#/barnamaj/" + P.id], ["المقرر " + (ORD[c.n - 1] || ar(c.n)), "#/barnamaj/" + P.id + "?c=" + c.n], ["الاختبار النهائي", ""]])}
       <h1 class="brnh">الاختبار النهائي: ${esc(c.t)}</h1><p class="mut">${ar(X.qs.length)} سؤالًا من دروس المقرر، والنجاح بـ${ar(need)} إجابة صحيحة فأكثر (${ar(Math.round(P.pass.final * 100))}٪).</p>
-      ${X.qs.map((x, j) => { const opts = x.k === "tf" ? [["true", "صح"], ["false", "خطأ"]] : (x.o || []).map((o, i) => [String(i), o]), wrong = X.chk && A[j] !== right(x);
+      ${X.qs.map((x, j) => { const opts = x.k === "tf" ? [["true", "صح"], ["false", "خطأ"]] : shuf((x.o || []).map((o, i) => [String(i), o]), X.seed + 7 * j + 1), wrong = X.chk && A[j] !== right(x);
         return `<fieldset class="brnq${X.chk ? (wrong ? " no" : " ok") : ""}"><legend>${ar(j + 1)}. ${esc(x.q)} <small class="mut">(${esc(x.lt)})</small></legend>${opts.map(([v, t]) => `<button class="tlhopt${A[j] === v ? " sel" : ""}" data-brn="fans" data-j="${j}" data-v="${v}"${X.chk ? " disabled" : ""} aria-pressed="${A[j] === v}">${esc(t)}</button>`).join("")}</fieldset>`; }).join("")}
       ${!X.chk ? `<button class="btn p" data-brn="fcheck" data-p="${esc(P.id)}" data-c="${c.n}"${all ? "" : " disabled"}>سلّم الاختبار</button>` : win ? `<div class="brncert"><p class="okm" role="status">🏅 اجتزت المقرر بنسبة ${ar(Math.round(100 * sc / X.qs.length))}٪.</p><div id="brncw"></div><a class="btn s" href="#/barnamaj/${P.id}">صفحة البرنامج</a></div>` : `<p class="nom" role="status">${ar(sc)} من ${ar(X.qs.length)}. راجع الدروس التي فيها الأسئلة المعلّمة، ثم أعد الاختبار بأسئلة جديدة.</p><button class="btn p" data-brn="fretry" data-p="${esc(P.id)}" data-c="${c.n}">اختبار جديد</button>`}`);
     if (win) claim(P, c, "#brncw");
