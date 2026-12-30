@@ -326,6 +326,6 @@
 {"id": "dawa-3-3-3", "mawsua": "dawa", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: أجازها المدقق", "at": "2026-12-30T04:50Z"}
 {"id": "fikr-7-1-2", "mawsua": "fikr", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T04:50Z"}
 {"id": "tarikh-k5-2-3", "mawsua": "tarikh", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: أجازها المدقق", "at": "2026-12-30T04:50Z"}
-{"id": "siyasa-1-1-2", "mawsua": "siyasa", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T19:46Z"}
-{"id": "usra-k3-2-3", "mawsua": "usra", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T19:46Z"}
-{"id": "usra-3-3-3", "mawsua": "usra", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T19:46Z"}
+{"id": "siyasa-1-1-2", "mawsua": "siyasa", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T19:49Z"}
+{"id": "usra-k3-2-3", "mawsua": "usra", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T19:49Z"}
+{"id": "usra-3-3-3", "mawsua": "usra", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T19:49Z"}
