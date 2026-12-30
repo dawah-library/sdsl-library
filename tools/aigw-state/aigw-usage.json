@@ -1273,15 +1273,15 @@
   "2026-12-30": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 0,
-    "429": 6,
+    "429": 8,
     "err": 0,
-    "skip": 86
+    "skip": 396
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 3,
-    "429": 3,
-    "err": 0,
-    "skip": 85
+    "ok": 29,
+    "429": 32,
+    "err": 29,
+    "skip": 327
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 0,
@@ -1290,22 +1290,64 @@
     "skip": 86
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 18,
-    "429": 2,
-    "err": 0,
-    "skip": 69
+    "ok": 36,
+    "429": 13,
+    "err": 32,
+    "skip": 308
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 0,
-    "429": 2,
+    "429": 4,
     "err": 0,
-    "skip": 84
+    "skip": 372
    },
    "cf|@cf/mistralai/mistral-small-3.1-24b-instruct": {
     "ok": 0,
     "429": 1,
     "err": 0,
     "skip": 0
+   },
+   "co|command-a-plus-05-2026": {
+    "ok": 0,
+    "429": 73,
+    "err": 0,
+    "skip": 217
+   },
+   "co|command-a-03-2025": {
+    "ok": 0,
+    "429": 73,
+    "err": 0,
+    "skip": 217
+   },
+   "fanar|Fanar": {
+    "ok": 167,
+    "429": 0,
+    "err": 5,
+    "skip": 0
+   },
+   "nv|nvidia/nemotron-3-ultra-550b-a55b": {
+    "ok": 121,
+    "429": 0,
+    "err": 1,
+    "skip": 0
+   },
+   "or|nvidia/nemotron-3-ultra-550b-a55b:free": {
+    "ok": 35,
+    "429": 0,
+    "err": 2,
+    "skip": 0
+   },
+   "or|google/gemma-4-31b-it:free": {
+    "ok": 0,
+    "429": 17,
+    "err": 0,
+    "skip": 3
+   },
+   "or|z-ai/glm-5.3:free": {
+    "ok": 3,
+    "429": 14,
+    "err": 0,
+    "skip": 3
    }
   }
  }
