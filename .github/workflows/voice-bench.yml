@@ -1,0 +1,42 @@
+name: مقارنة الأصوات المفتوحة لقراءة الحديث (يدوي)
+# طلب المدير ٣٠ ديسمبر ٢٠٢٦: أفضل صوت مجاني بلا حصص لقراءة الحديث. لا مفاتيح، ولا يغيّر شيئًا في الموقع: عينات للاستماع وأرقام في السجل.
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: "أرقام أحاديث البخاري", required: false, default: "1,6,9,13,33" }
+permissions:
+  contents: read
+concurrency: { group: voice-bench, cancel-in-progress: false }
+jobs:
+  voice:
+    strategy:
+      fail-fast: false
+      matrix:
+        e: [silma, omni, habibi, super, piper]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { VB_IDS: "${{ github.event.inputs.ids }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, sparse-checkout: "tools\ndata/hadith/k/bukhari" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: التثبيت
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg libsndfile1 >/dev/null
+          python -m venv /tmp/asr && /tmp/asr/bin/pip install -q faster-whisper rapidfuzz
+          case "${{ matrix.e }}" in
+            silma)  pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q silma-tts ;;
+            omni)   pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install -q omnivoice soundfile ;;
+            habibi) pip install -q torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q habibi-tts ;;
+            super)  pip install -q supertonic ;;
+            piper)  pip install -q piper-tts ;;
+          esac
+      - name: التوليد
+        run: python -u tools/voice-bench.py gen ${{ matrix.e }}
+      - name: الوضوح
+        if: always()
+        run: /tmp/asr/bin/python -u tools/voice-bench.py score ${{ matrix.e }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "voice-${{ matrix.e }}", path: /tmp/vb, retention-days: 30, if-no-files-found: ignore }
