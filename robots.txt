@@ -61,4 +61,5 @@ User-agent: serpstatbot
 Disallow: /
 
 Sitemap: https://dawahlibrary.org/sitemap.xml
+Sitemap: https://dawahlibrary.org/kitab/sitemap.xml
 Sitemap: https://dawahlibrary.org/sitemap-open-1.xml

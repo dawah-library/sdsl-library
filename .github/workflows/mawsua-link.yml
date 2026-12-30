@@ -2,12 +2,14 @@ name: الإثراء المستمر للموسوعات (ربط الجديد با
 # tools/mawsua.py link (طلب المدير، ٢٧ نوفمبر ٢٠٢٦): كل ما يُضاف إلى المكتبة — كتب مشايخ الدعوة ومقالات المعتمدين وفتاوى صوت السلف والبيانات
 # أولًا، ثم مراجع كل فن والكتب الجديدة المتصلة بالموسوعة (_feed.json) — يُربط بمسائل الموسوعات كلها في data/mawsua/<k>/_links.json،
 # فيظهر في صفحة المسألة «إضافات حديثة في المكتبة متصلة بالمسألة». بلا Gemini ولا حصة؛ ودمجه في نص المادة يتولاه grow في mawsua.yml.
-# مفتاح الإيقاف: mawsua_link.
+# ثم (ق-٧١، docs/ithra-daim.md): ينشر من المواد وتحديثاتها ما أجازه المدقق واجتاز الفحص الآلي (tools/mawsua_publish.py)،
+# ويربط الجديد بسائر الأقسام: الشبهات والخطب والآثار ورحلة التفسير و«البداية» (tools/jadid-link.py). بلا نموذج ولا حصة.
+# مفاتيح الإيقاف: mawsua_link للربط، وmawsua_publish لنشر التحديثات.
 on:
   schedule:
     - cron: "23 */6 * * *"
   workflow_run:
-    workflows: ["تغذية الموسوعات بالجديد"]
+    workflows: ["تغذية الموسوعات بالجديد", "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين"]
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -21,15 +23,16 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       on: ${{ steps.s.outputs.on }}
+      pub: ${{ steps.s.outputs.pub }}
     steps:
       - id: s
         run: |
           j=$(curl -sf --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/main/data/switches.json" || echo '{}')
-          on=$(python3 -c 'import json,sys
+          sw() { python3 -c 'import json,sys
           try: s=(json.loads(sys.argv[1]) or {}).get("s") or {}
           except Exception: s={}
-          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" mawsua_link)
-          echo "on=$on" >> "$GITHUB_OUTPUT"
+          print("false" if s.get("all_jobs") is False or s.get(sys.argv[2]) is False else "true")' "$j" "$1"; }
+          echo "on=$(sw mawsua_link)" >> "$GITHUB_OUTPUT"; echo "pub=$(sw mawsua_publish)" >> "$GITHUB_OUTPUT"
   link:
     needs: gate
     if: ${{ needs.gate.outputs.on == 'true' }}
@@ -39,10 +42,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: ربط الجديد بالمسائل
         run: python3 tools/mawsua.py link
+      - name: نشر ما أجازه المدقق
+        if: ${{ needs.gate.outputs.pub == 'true' }}
+        run: python3 tools/mawsua_publish.py auto
+      - name: ربط الجديد بسائر الأقسام
+        run: python3 tools/jadid-link.py
       - name: الحفظ والنشر
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           before=$(git rev-parse HEAD)
-          bash tools/git-save.sh "الموسوعات: ربط الجديد من المكتبة بالمسائل" data/mawsua/_link_seen.json data/mawsua/aqeeda data/mawsua/fiqh data/mawsua/tafsir data/mawsua/quran data/mawsua/fikr data/mawsua/dawa data/mawsua/lugha data/mawsua/tarikh data/mawsua/adab data/mawsua/tarbiya data/mawsua/usra data/mawsua/siyasa
+          bash tools/git-save.sh "الإثراء الدوري: ربط الجديد بالموسوعات والأقسام ونشر المراجَع" data/jadid data/mawsua/_link_seen.json data/mawsua/_index.json data/mawsua/_audit.jsonl data/mawsua/aqeeda data/mawsua/fiqh data/mawsua/tafsir data/mawsua/quran data/mawsua/fikr data/mawsua/dawa data/mawsua/lugha data/mawsua/tarikh data/mawsua/adab data/mawsua/tarbiya data/mawsua/usra data/mawsua/siyasa
           if [ "$(git rev-parse HEAD)" != "$before" ]; then gh workflow run cf-deploy.yml -R "${{ github.repository }}" --ref main || echo "تعذر تشغيل النشر"; fi

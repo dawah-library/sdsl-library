@@ -35,11 +35,15 @@ jobs:
       - name: خطة أسبوع الطلائع (اكتمال الأسابيع وسلامة قائمة الدروس)
         run: python3 tools/tala-week.py --check
       - name: حفظ تقدم أبناء الطلائع (لكل طفل وحده، ودمج الأجهزة)
-        run: node tools/test-talakid.js && node tools/test-talahalaqa.js
+        run: node tools/test-talakid.js && node tools/test-talahalaqa.js && node tools/test-barnamaj.js
       - name: سجل الخبراء (الشمول والتطابق والموجّه)
         run: python3 tools/check-experts.py
       - name: حارس المساعد العلمي (السرية والنطاق والتكلفة)
         run: node tools/test-ask-guard.js && node tools/test-ask-e2e.js
+      - name: الإثراء الدوري (شروط النشر الآلي وربط الجديد)
+        run: python3 tools/test-ithra-daim.py
+      - name: ضابط الأمانة في تنسيق التفريغات
+        run: python3 tools/test-tafrigh-fmt.py
       - name: أداة حفظ نتائج المهام (لا ضياع صامت)
         run: bash tools/test-git-save.sh
       - name: فحص الأسرار

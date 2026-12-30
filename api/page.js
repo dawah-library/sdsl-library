@@ -38,6 +38,8 @@ async function findItem(id, origin) {
   return { b: { id, title: x.t, authorId: x.a, topicId: x.tp, date: x.d, type: "article", col: x.col || "dawah", url: x.u, fa: x.fa }, pages };
 }
 const SECTIONS = {
+  start: ["ابدأ من هنا", "دليل الزائر الجديد: لطالب العلم، ولمن يعد خطبة، وللباحث في مسألة، ولمن يربي أبناءه، ولكل منهم ثلاث خطوات."],
+  mawsim: ["مجموعة رمضان", "أحكام الصيام والقيام والاعتكاف وزكاة الفطر والعيد، والاستعداد لشهر رمضان: كتب مشايخ الدعوة السلفية وفتاواهم ومقالاتهم وخطب مختارة في صفحة واحدة."],
   library: ["المكتبة", "كتب مشايخ الدعوة السلفية بمصر، والمكتبة العامة: كتب التراث الإسلامي والمراجع وكتب العلماء والباحثين من خارج الدعوة، للقراءة والبحث."],
   quizzes: ["اختبارات الكتب", "اختبر فهمك لكتب المكتبة بثلاثة مستويات مع التصحيح الفوري."],
   summary: ["اختصار الكتب", "اختصر أي كتاب من كتب المكتبة بالنسبة التي تختارها، بألفاظ المؤلف، وحمّله PDF."],
@@ -74,6 +76,8 @@ const SECTIONS = {
 function relHtml(b) { let G = []; try { G = REL.of(b, cat().books); } catch (e) { return ""; } if (!G.length) return "";
   return `<nav aria-label="كتب متصلة">${G.map(g => `<h2>${esc(g.t)}</h2><ul>${g.items.map(x => `<li><a href="/book/${esc(x.id)}/1">${esc(x.setTitle || x.title)}</a>${x.authorId !== b.authorId && author(x.authorId).name ? " — " + esc(author(x.authorId).name) : ""}</li>`).join("")}</ul>`).join("")}</nav>`; }
 async function build(p, q, base) {
+  // صفحة الكتاب (#/card، ق-٧٢): بطاقتها لمحركات البحث ومعاينة الروابط هي صفحة الكتاب الأولى، وهي المعتمدة
+  const cd = /^\/card\/([^/]+)/.exec(p); if (cd) { const r = await build("/book/" + cd[1] + "/1", q, base); r.canon = "book/" + decodeURIComponent(cd[1]) + "/1"; return r; }
   const seg = p.split("/").filter(Boolean).map(decodeURIComponent), v = (seg[0] || "").toLowerCase();
   const r = { title: SITE, desc: "", body: "", ld: null, type: "website", noindex: false };
   if (!v) { // الرئيسية: بيانات منظمة للموقع والجهة، ونص ورابط داخلي لأهم الأقسام يقرؤه الزاحف
@@ -88,7 +92,7 @@ async function build(p, q, base) {
     const it = await findItem(seg[1], base.replace(/\/$/, "")); if (!it) { r.noindex = true; r.title = "غير موجود — " + SITE; return r; }
     const b = it.b, a = author(b.authorId), art = b.type === "article", n = it.pages ? it.pages.length : (b.n || 1);
     const pg = Math.min(Math.max(1, parseInt(seg[2]) || 1), n), lbl = it.pl && it.pl[pg - 1] && !/^(?:ج\s*0\s*)?ص\s*0$/.test(String(it.pl[pg - 1]).trim()) ? it.pl[pg - 1] : (art ? "" : "ص " + pg);
-    const name = b.setTitle ? b.title : b.title, tg = !art && gated(b), txt = it.pages && !tg ? it.pages[pg - 1] : "";
+    const name = b.setTitle ? b.title : b.title, tg = !art && gated(b), txt = it.pages && !tg ? String(it.pages[pg - 1] || "").replace(/-*\s*NO\s+PAGE\s+NO\s*-*/gi, "\n") : "";
     if (tg && pg > 1) r.noindex = true;
     r.title = name + (lbl && n > 1 ? " — " + lbl : "") + (a.name ? " | " + a.name : "");
     r.ogt = name + (pg > 1 && lbl && n > 1 ? " — " + lbl : "");
@@ -102,9 +106,12 @@ async function build(p, q, base) {
     r.ld = art ? { "@context": "https://schema.org", "@type": "Article", headline: b.title, author: { "@type": "Person", name: a.name }, datePublished: b.date || undefined, inLanguage: "ar", isPartOf: { "@type": "WebSite", name: SITE } }
       : { "@context": "https://schema.org", "@type": "Book", name: b.setTitle || b.title, author: { "@type": "Person", name: a.name }, inLanguage: "ar", genre: topic(b.topicId).name, publisher: b.source || undefined };
     const nav = `<p>${pg > 1 ? `<a rel="nofollow" href="/book/${b.id}/${pg - 1}">الصفحة السابقة</a> ` : ""}${pg < n ? `<a rel="nofollow" href="/book/${b.id}/${pg + 1}">الصفحة التالية</a>` : ""}</p>`;
-    const toc = (it.toc || []).slice(0, 80).map(t => `<li><a href="/book/${b.id}/${t.p}">${esc(t.t)}</a></li>`).join("");
+    // كتاب له صفحات فصول ثابتة (tools/kitab.py ← data/kitab.json): فهرسه يشير إليها لأن الصفحات الداخلية محجوبة عن محركات البحث
+    let KB = null; if (!art && pg === 1 && !tg) { try { KB = read("data/kitab.json")[b.id] || null; } catch (e) { } }
+    const kn = p => KB.reduce((k, a, i) => a <= p ? i + 1 : k, 1);
+    const toc = (it.toc || []).slice(0, KB ? 400 : 80).map(t => `<li><a href="${KB ? `/kitab/${b.id}/${kn(t.p)}` : `/book/${b.id}/${t.p}`}">${esc(t.t)}</a></li>`).join("");
     r.body = `<article><h1>${esc(b.setTitle ? b.title : b.title)}</h1><p><a href="/author/${esc(b.authorId)}">${esc(a.name || "")}</a>${topic(b.topicId).name ? " • " + esc(topic(b.topicId).name) : ""}${lbl ? " • " + esc(lbl) : ""}</p>
-${b.source ? `<p>${esc(b.source)}</p>` : ""}${tg ? "<p>نص هذا الكتاب قيد التدقيق على صوره، ويُعرض الآن بنسخته المصورة لأعضاء المكتبة.</p>" : ""}${String(txt).split("\n").map(l => l.trim()).filter(Boolean).map(l => { const h3 = l.startsWith("## "), h2 = !h3 && l.startsWith("# "), p = esc(plain(l).replace(/^#+\s*/, "")); return h3 ? `<h3>${p}</h3>` : h2 ? `<h2>${p}</h2>` : `<p>${p}</p>`; }).join("\n")}${nav}${toc && pg === 1 ? `<h2>الفهرس</h2><ul>${toc}</ul>` : ""}${art ? "" : relHtml(b)}</article>`;
+${b.source ? `<p>${esc(b.source)}</p>` : ""}${tg ? "<p>نص هذا الكتاب قيد التدقيق على صوره، ويُعرض الآن بنسخته المصورة لأعضاء المكتبة.</p>" : ""}${String(txt).split("\n").map(l => l.trim()).filter(Boolean).map(l => { const h3 = l.startsWith("## "), h2 = !h3 && l.startsWith("# "), p = esc(plain(l).replace(/^#+\s*/, "")); return h3 ? `<h3>${p}</h3>` : h2 ? `<h2>${p}</h2>` : `<p>${p}</p>`; }).join("\n")}${nav}${toc && pg === 1 ? `<h2>الفهرس</h2>${KB ? `<p><a href="/kitab/${b.id}/">نص الكتاب مقسمًا على فصوله</a></p>` : ""}<ul>${toc}</ul>` : ""}${art ? "" : relHtml(b)}</article>`;
     r.ld = [r.ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: SITE, item: base }, ...(a.name ? [{ "@type": "ListItem", position: 2, name: a.name, item: base + "author/" + b.authorId }] : []), { "@type": "ListItem", position: a.name ? 3 : 2, name: b.setTitle || b.title, item: base + "book/" + b.id + "/1" }] }];
     if (art && b.fa && txt) r.ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: { "@type": "Question", name: b.title, acceptedAnswer: { "@type": "Answer", text: cut(txt, 2000), inLanguage: "ar" }, inLanguage: "ar" } });
     if (!art && b.set && (b.tags || []).includes("tafrigh")) r.ld.push({ "@context": "https://schema.org", "@type": "Course", name: b.setTitle || b.title, description: r.desc, inLanguage: "ar", isAccessibleForFree: true, provider: { "@type": "Organization", name: SITE, url: base }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "online" } });

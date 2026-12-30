@@ -16,6 +16,7 @@
 المرشحات: ما خُتم eng بالمحرك المجاني (aigw:…) أو «texts» (مسودة شبهة مجمعة من النصوص بلا نموذج)، وما بُني بعد تحويل الموسوعات
 إلى المحرك المجاني (١٢ ديسمبر) ولا ختم له. والأولوية: المنشور الظاهر للزوار، ثم التحديثات المقترحة، ثم المسودات."""
 import datetime, glob, hashlib, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mawsua_publish as PUB
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE); D = os.path.join(ROOT, "data")
@@ -56,8 +57,12 @@ def targets():
         if not isinstance(o, dict) or not o.get("s"): continue
         isnew = f.endswith(".new.json")
         if not isnew and os.path.exists(f[:-5] + ".new.json"): continue  # للمادة تحديث مقترح: يُدقق هو
-        if not free(o.get("eng"), o.get("built")) or reviewed(o): continue
-        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": 1 if isnew else (0 if o.get("ok") else 2),
+        # تحديث مادة منشورة أولًا (ق-٧١): بختمه يُنشر آليًّا (mawsua_publish.py)؛ ومنه ما أعاد Gemini تحريره كله «ترقية»، فيراجعه مدقق مستقل
+        upd = isnew and bool((jl(f[:-9] + ".json", {}) or {}).get("ok"))
+        # الاعتماد كله بالمدقق (طلب المدير ٣٠ ديسمبر): كل مادة لم تُراجع تدخل الدور أيًّا كان كاتبها، ويُعاد مرة ما لم يُجَز، أو كان حساسًا
+        if reviewed(o) and not PUB.again(o): continue
+        late = 0 if o.get("ok") or upd else 2 if PUB.check(dict(o, gx={})) else 0  # مسودة لا تجتاز الفحص الآلي (مصدرها لم يكتمل تدقيقه مثلًا): آخر الدور
+        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
                     "x": "faqih" if o.get("meth") == "fiqh3" else ("aqadi" if o.get("meth") == "disc3" else "bahith")})
     for f in sorted(glob.glob(os.path.join(D, "bidaya", "l", "*.json"))):
         o = jl(f, {}) or {}
@@ -104,8 +109,8 @@ def sources_block(src, lim=6, per=1600):
     return "\n\n".join(L)
 
 
-PROMPT = """أنت المدقق العلمي الأخير في مكتبة الدعوة السلفية. المادة الآتية ({what}) كتبها محرك ذكاء اصطناعي أضعف منك، وستُعرض على الإدارة
-لتعتمدها ثم تُنشر للزوار. دققها تدقيقًا علميًّا صارمًا:
+PROMPT = """أنت المدقق العلمي الأخير في مكتبة الدعوة السلفية. المادة الآتية ({what}) كتبها محرك ذكاء اصطناعي أضعف منك، وحكمك هو
+الاعتماد: ما أجزته نُشر للزوار بلا مراجعة بعدك. دققها تدقيقًا علميًّا صارمًا:
 ١) نسبة الأقوال والمذاهب والترجيحات إلى أصحابها، ومطابقة كل كلام معزوٍّ (برموز مثل م1 ود2) لنص مصدره المرفق إن وُجد.
 ٢) الآيات بحروفها وأرقامها وسورها، والأحاديث بألفاظها وعزوها ودرجتها؛ ولا تقبل حديثًا بلا عزو ولا تصحيحًا بلا مستند.
 ٣) الأخطاء العقدية والمنهجية المخالفة لمنهج أهل السنة والجماعة، والتعميم والمبالغة، وما لا يصح نسبته إلى مشايخ الدعوة.
@@ -118,7 +123,8 @@ PROMPT = """أنت المدقق العلمي الأخير في مكتبة الد
 بالطريقة نفسها (مرساة فريدة ثم المضاف)، ولا تزد على ثلاث إضافات، ولا تُضف شيئًا لا يدل عليه مصدر.
 ٧) الترتيب والصياغة: تصوير المسألة ثم الحكم ثم الأقوال بأدلتها ثم الترجيح، بلا تكرار فقرة بين قسمين، وبعبارة فقهية منضبطة؛ وما لا يُصحح بتبديل نص فاذكره في note.
 أخرج JSON وحده:
-{{"v":"ok|fix|reject","why":"خلاصة الحكم في سطر","fix":[{{"old":"النص الخطأ بحروفه","new":"الصواب","why":"السبب"}}],"note":["ملاحظات لا تُصحح بتبديل نص (مثل مصدر لا يدل على المعزو إليه)"]}}
+{{"v":"ok|fix|reject","why":"خلاصة الحكم في سطر","fix":[{{"old":"النص الخطأ بحروفه","new":"الصواب","why":"السبب"}}],"note":["ملاحظات لا تُصحح بتبديل نص (مثل مصدر لا يدل على المعزو إليه)"],"pub":true,"must":["ما يمنع النشر"]}}
+pub: true إذا كانت المادة بعد تطبيق تصحيحاتك صالحة للنشر علميًّا ونصيًّا؛ وfalse إذا بقي فيها خطأ أو عزو لا يدل عليه مصدره أو نسبة مشكوك فيها، واذكره في must.
 reject: إذا كانت المادة في جملتها لا تصلح للنشر (خطأ عقدي جوهري، أو مادة بلا مستند، أو مخالفة لموضوعها).
 
 نصوص المصادر المعزو إليها (صفحاتها من المكتبة):
@@ -162,10 +168,12 @@ def apply_fixes(o, fixes):
             elif isinstance(x, str) and old in x:
                 hits.append((path, x.count(old)))
         walk(o, [])
-        if len(hits) == 1 and hits[0][1] == 1:
-            path = hits[0][0]; ref = o
-            for key in path[:-1]: ref = ref[key]
-            ref[path[-1]] = ref[path[-1]].replace(old, new)
+        # مواد الموسوعات تُكتب فقراتها مرتين (المتن s، والحقول fq)، فكان ٦٨٠ تصحيحًا صحيحًا يُترك لأنه «متكرر» (ق-٧١): يُبدل التصويب اليسير في مواضعه كلها
+        if len(hits) == 1 and hits[0][1] == 1 or hits and len(old) >= 4 and len(new) <= 1.6 * len(old) + 25 and old not in new and not re.match(r"^[\[(][^\])]*[\])]$", old):
+            for path, _ in hits:
+                ref = o
+                for key in path[:-1]: ref = ref[key]
+                ref[path[-1]] = ref[path[-1]].replace(old, new)
             done.append("«%s» ← «%s»%s" % (old[:120], new[:120], (" (%s)" % str(fx.get("why") or "")[:160]) if fx.get("why") else ""))
         else:
             left.append("«%s» ← «%s» (%s)%s" % (old[:120], new[:120], str(fx.get("why") or "")[:160], " — لم يُعثر على النص بحروفه" if not hits else " — النص متكرر فلم يُبدل آليًّا"))
@@ -173,7 +181,8 @@ def apply_fixes(o, fixes):
 
 
 def stamp(o, r, n):
-    o["gx"] = {"at": TODAY, "v": r["v"], "n": n, "why": str(r.get("why") or "")[:300]}
+    # pub: حكم الصلاحية للنشر، وpass: عدد المراجعات (ق-٧١: الاعتماد يتوقف على التدقيق؛ mawsua_publish.py ينشر بهذا الختم)
+    o["gx"] = {"at": TODAY, "v": r["v"], "n": n, "why": str(r.get("why") or "")[:300], "pub": 1 if r.get("pub") is True and not r.get("must") and r["v"] != "reject" else 0, "pass": int((o.get("gx") or {}).get("pass") or 0) + 1}
     o["gx"]["sig"] = sig(o)
 
 
@@ -186,8 +195,9 @@ def review_one(T, t):
         o = jl(t["f"], {}); body = strip_meta(o)
         r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src")))
         if r is None: return None
-        notes = [str(x)[:300] for x in r.get("note") or [] if x]
+        notes = [str(x)[:300] for x in r.get("note") or [] if x] + ["يمنع النشر: " + str(x)[:280] for x in r.get("must") or [] if x]
         if r["v"] == "ok" and not r.get("fix") and not notes:
+            if isinstance(o.get("chg"), dict): o["chg"]["gnote"] = []  # ملاحظات المراجعة السابقة زالت بإجازته
             stamp(o, r, 0); jw(t["f"], o); return "✓ %s «%s»: سليمة" % (t["k"], o.get("t", ""))
         new = json.loads(json.dumps(o)); done, left = apply_fixes(new, r.get("fix"))
         isnew = t["f"].endswith(".new.json")

@@ -32,6 +32,12 @@
 /404.html
   Cache-Control: public, max-age=86400
 
+/kitab/*
+  Cache-Control: public, max-age=3600
+
+/kitab/index.json
+  X-Robots-Tag: noindex
+
 /about.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -60,6 +66,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /backnav.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/barnamaj.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /brain.js
@@ -288,6 +297,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /standards.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/start.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /stats.js

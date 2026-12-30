@@ -153,7 +153,10 @@
  "warn": [
   "نص منقول لم يوجد حرفيًّا في مصدره فحُذف: إن الحرية المقبولة هي حرية الإنسان في اختيار ما يريد ويشتهي "
  ],
- "st": "draft",
+ "st": "ok",
  "at": "2026-12-19",
- "eng": "aigw:or|nvidia/nemotron-3-ultra-550b-a55b:free"
+ "eng": "aigw:or|nvidia/nemotron-3-ultra-550b-a55b:free",
+ "okby": "المدير (اعتماد مبدئي)",
+ "okat": "2026-12-30",
+ "pre": 1
 }

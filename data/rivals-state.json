@@ -1,6 +1,6 @@
 {
  "shamela": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -53,7 +53,7 @@
    },
    "https://shamela.ws/page/download": {
     "title": "تنزيل المكتبة - المكتبة الشاملة",
-    "desc": "اختر الإصدار المناسب لنظامك ويندوز ويندوز 7 فما فوق أنظمة 32 و 64 بت iso (110 mb) ماكينتوش Mojave (10.14) فما فوق Intel & Apple Silicon dmg (217 mb) لينكس…",
+    "desc": "اختر الإصدار المناسب لنظامك ويندوز ويندوز 7 فما فوق أنظمة 32 و 64 بت iso (110 mb) ماكينتوش Mojave (10.14) فما فوق Intel & Apple Silicon dmg (218 mb) لينكس…",
     "heads": [
      "البحث في المكتبة",
      "نتائج البحث",
@@ -61,14 +61,24 @@
     ],
     "nums": [],
     "vers": [],
-    "sig": "3d627eb35f03"
+    "sig": "b634edb2a5bb"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 66,
+   "ms": 72,
+   "f": [
+    "ai",
+    "ld",
+    "search"
+   ]
   }
  },
  "islamweb-lib": {
-  "checked": "2026-12-26",
-  "ok": true,
-  "err": "",
+  "checked": "2026-12-30",
+  "ok": false,
+  "err": "HTTPError 403",
   "pages": {
    "https://www.islamweb.net/ar/library/": {
     "title": "المكتبة الإسلامية - أضخم مكتبة إسلامية على الإنترنت - إسلام ويب",
@@ -120,10 +130,11 @@
     "vers": [],
     "sig": "c418f996e5de"
    }
-  }
+  },
+  "miss": 1
  },
  "turath": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -169,10 +180,23 @@
     "vers": [],
     "sig": "427fb0d1d3f5"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 45,
+   "ms": 612,
+   "f": [
+    "ai",
+    "api",
+    "app",
+    "ld",
+    "pwa",
+    "search"
+   ]
   }
  },
  "ketabonline": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -217,10 +241,22 @@
     "vers": [],
     "sig": "be5f91b0e939"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 410,
+   "ms": 1004,
+   "f": [
+    "ai",
+    "app",
+    "ld",
+    "search",
+    "video"
+   ]
   }
  },
  "dorar": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -232,10 +268,22 @@
     "vers": [],
     "sig": "17e456ce6480"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 186,
+   "ms": 454,
+   "f": [
+    "api",
+    "app",
+    "ld",
+    "pwa",
+    "search"
+   ]
   }
  },
  "waqfeya": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -304,10 +352,20 @@
     "vers": [],
     "sig": "7afcac580454"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 385,
+   "ms": 2112,
+   "f": [
+    "ai",
+    "app",
+    "search"
+   ]
   }
  },
  "quran": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -345,10 +403,26 @@
     "vers": [],
     "sig": "763bec3aba6e"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 463,
+   "ms": 1155,
+   "f": [
+    "ai",
+    "api",
+    "app",
+    "audio",
+    "langs",
+    "ld",
+    "pwa",
+    "search",
+    "video"
+   ]
   }
  },
  "sunnah": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -360,10 +434,20 @@
     "vers": [],
     "sig": "be9cfd92259e"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 20,
+   "ms": 55,
+   "f": [
+    "api",
+    "audio",
+    "search"
+   ]
   }
  },
  "sefaria": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -371,6 +455,7 @@
     "title": "Sefaria: a Living Library of Jewish Texts Online",
     "desc": "The largest free library of Jewish texts available to read online in Hebrew and English including Torah, Tanakh, Talmud, Mishnah, Midrash, commentaries and more.",
     "heads": [
+     "Currently Learning",
      "Browse the Library",
      "A Living Library of Torah",
      "Translations",
@@ -379,12 +464,25 @@
     ],
     "nums": [],
     "vers": [],
-    "sig": "4170e8447a80"
+    "sig": "4904f2e10613"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 61,
+   "ms": 695,
+   "f": [
+    "ai",
+    "api",
+    "langs",
+    "pwa",
+    "search",
+    "video"
+   ]
   }
  },
  "archive": {
-  "checked": "2026-12-26",
+  "checked": "2026-12-30",
   "ok": true,
   "err": "",
   "pages": {
@@ -396,6 +494,550 @@
     "vers": [],
     "sig": "f9b5328b58e0"
    }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 2,
+   "ms": 113,
+   "f": []
+  }
+ },
+ "goldenshamela": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://goldenshamela.com/": {
+    "title": "Golden-Shamela",
+    "desc": "",
+    "heads": [],
+    "nums": [],
+    "vers": [],
+    "sig": "416acf08f91b"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 2,
+   "ms": 737,
+   "f": [
+    "pwa"
+   ]
+  }
+ },
+ "bahith": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://bahith.app/": {
+    "title": "الباحث العلمي",
+    "desc": "محرك بحث تحتوي على مئات الألوف من الكتب والدروس",
+    "heads": [],
+    "nums": [],
+    "vers": [],
+    "sig": "c853c93e35fe"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 82,
+   "ms": 1178,
+   "f": [
+    "ai",
+    "api",
+    "audio",
+    "pwa",
+    "search",
+    "video"
+   ]
+  }
+ },
+ "kholasah": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://kholasah.com/": {
+    "title": "لحظة واحدة من فضلك…",
+    "desc": "",
+    "heads": [],
+    "nums": [],
+    "vers": [],
+    "sig": "44e76e7bef2d"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 12,
+   "ms": 620,
+   "f": [
+    "search"
+   ]
+  }
+ },
+ "safahat": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.safahat.org/books/collections/98357923/": {
+    "title": "الكتب - كتب صوتية | صفحات",
+    "desc": "",
+    "heads": [
+     "زائر",
+     "كتب صوتية",
+     "مؤسسة هنداوي"
+    ],
+    "nums": [
+     "٨٣ كتاب"
+    ],
+    "vers": [],
+    "sig": "6a17611a214a"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 41,
+   "ms": 459,
+   "f": [
+    "ai",
+    "audio",
+    "search"
+   ]
+  }
+ },
+ "hindawi": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.hindawi.org/": {
+    "title": "Home | Hindawi Foundation",
+    "desc": "",
+    "heads": [
+     "Reading Changes Everything",
+     "What We Do",
+     "Booktime",
+     "Safahat",
+     "Folios",
+     "Why We Do It",
+     "1 in 3",
+     "90%",
+     "Over 20%",
+     "48%",
+     "Impact",
+     "Testimonials",
+     "Help Us Spread the Joy of Reading",
+     "Partners"
+    ],
+    "nums": [],
+    "vers": [],
+    "sig": "c708a5505ed5"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 30,
+   "ms": 865,
+   "f": [
+    "ai"
+   ]
+  }
+ },
+ "alsalafiyah": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.alsalafiyah-library.com/?m=1": {
+    "title": "المكتبة السلفية",
+    "desc": "",
+    "heads": [
+     "المكتبة السلفية",
+     "أهم التصنيفات",
+     "الفقه وأصولة",
+     "التوحيد والعقيدة",
+     "القرآن الكريم وعلومه",
+     "الحديث وعلومة",
+     "الآداب والأخلاق والرقائق والأدعية والأذكار",
+     "السيرة والتاريخ الإسلامي",
+     "الفرق الضالة والمبتدعة",
+     "محاربة البدع والردود",
+     "فوائد ونصائح متنوعة",
+     "محاربة الإلحاد",
+     "الرد على الشبهات",
+     "السيَّر والتراجم",
+     "كتب تستحق القرأة",
+     "أهم الكُتّاب",
+     "ابن قيم الجوزية",
+     "شيخ الإسلام ابن تيمية",
+     "ابن العثيمين",
+     "إبراهيم السكران",
+     "إياد قنيبي",
+     "عبد الرحمن ذاكر الهاشمي",
+     "محمد بن صالح العثيمين",
+     "صالح المنجد",
+     "جلال الدين السيوطي"
+    ],
+    "nums": [
+     "6 كتاب"
+    ],
+    "vers": [],
+    "sig": "10eb3d924a73"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 338,
+   "ms": 244,
+   "f": [
+    "api",
+    "app",
+    "audio",
+    "ld",
+    "rss",
+    "search",
+    "video"
+   ]
+  }
+ },
+ "kadl": {
+  "checked": "2026-12-30",
+  "ok": false,
+  "err": "URLError",
+  "pages": {},
+  "miss": 1
+ },
+ "kfnl": {
+  "checked": "2026-12-30",
+  "ok": false,
+  "err": "URLError",
+  "pages": {},
+  "miss": 1
+ },
+ "sdl": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://sdl.edu.sa/": {
+    "title": "",
+    "desc": "customer support platform",
+    "heads": [
+     "مصادر المعرفة",
+     "المستودع الرقمي",
+     "الوعي المعلوماتي والتـدريـب",
+     "بوابة المعرفة في أرقام",
+     "ISI المجلات السعودية الأعلى تقييم المصنفة في",
+     "npj Climate and Atmospheric sciences",
+     "npj Genomic Medicine",
+     "BULLETIN OF MATHEMATICAL SCIENCES",
+     "Earth Systems & Environment",
+     "Scopus المجلات السعودية الأعلى تقييم المصنفة في",
+     "Journal of the Saudi Society of Agricultural Sciences",
+     "Arabian Journal of Chemistry",
+     "Journal of King Saud University- Engineering Sciences",
+     "الرسائل العلمية للمبتعثين",
+     "ABDULLAH MOHAMMAD ABDULLAH ALQARNI",
+     "BADRIAH AYAD ALSHALAWI",
+     "REEM ABDULRAHMAN ABDULAZIZ ALOMIRAH",
+     "ABDULAZIZ ABDULRAHMAN ABDULAZIZ ALOMIRAH",
+     "آخر الأخبار",
+     "الدورات",
+     "19 جمادى الثانية"
+    ],
+    "nums": [
+     "250,000 + كتاب"
+    ],
+    "vers": [],
+    "sig": "788b26eff663"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 111,
+   "ms": 3193,
+   "f": [
+    "api",
+    "search",
+    "video"
+   ]
+  }
+ },
+ "dpla": {
+  "checked": "2026-12-30",
+  "ok": false,
+  "err": "HTTPError 403",
+  "pages": {},
+  "miss": 1
+ },
+ "aco": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://aco.dlib.nyu.edu/about": {
+    "title": "Arabic Collections Online : About",
+    "desc": "Arabic Collections Online is a publicly available digital library of public domain Arabic language content. Funded by New York University Abu Dhabi, this project aims to expose 23,000 volumes from NYU and partner institutions over a period of five years.",
+    "heads": [
+     "Arabic Collections Online",
+     "المجموعات العربية على الانترنت",
+     "About",
+     "عن هذا المشروع",
+     "What is Arabic Collections Online?",
+     "ما هي المجموعات العربية على الانترنت؟",
+     "What is the purpose of the project?",
+     "ما هو هدف هذا المشروع؟",
+     "Which institutions are involved in the project?",
+     "ما هي المؤسسات المشاركة في المشروع؟",
+     "Who does the project serve?",
+     "من يخدم هذا المشروع؟",
+     "What are the standards used for digitization?",
+     "ما هي المواصفات المستخدمة في الرقمنة؟",
+     "How are items selected for digitization?",
+     "كيف تم اختيار العناوين للرقمنة؟",
+     "What are ACO’s copyright guidelines?",
+     "ما هي إرشادات حقوق الطبع والنشر لهذا المشروع ؟",
+     "Is ACO metadata available?",
+     "هل البيانات الوصفية متاحة ؟",
+     "Have more questions?",
+     "هل لديك المزيد من الأسئلة؟",
+     "ACO Advisory Board",
+     "المجلس الاستشاري للموقع",
+     "Project Management"
+    ],
+    "nums": [
+     "17,698 volumes",
+     "17,698 كتاب"
+    ],
+    "vers": [],
+    "sig": "4e145272e0cf"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 25,
+   "ms": 445,
+   "f": [
+    "search"
+   ]
+  }
+ },
+ "jstor": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.jstor.org/": {
+    "title": "Client Challenge",
+    "desc": "",
+    "heads": [],
+    "nums": [],
+    "vers": [],
+    "sig": "e545ac620354"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 3,
+   "ms": 173,
+   "f": []
+  }
+ },
+ "bnf": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.bnf.fr/fr/francois-mitterrand": {
+    "title": "François-Mitterrand | BnF - Site institutionnel",
+    "desc": ".",
+    "heads": [
+     "François-Mitterrand",
+     "Informations générales",
+     "Adresse",
+     "Bus",
+     "Métro",
+     "Emplacements des parkings pour vélos",
+     "Horaires du site",
+     "Fermeture annuelle",
+     "EXPOSITIONS",
+     "Accessibilité",
+     "Bibliothèque tous publics",
+     "Inscription",
+     "Caisse",
+     "Ticket lecture 1 jour",
+     "Ticket lecture 17h - 20h",
+     "Pass BnF lecture / culture illimité*",
+     "Pass BnF lecture / culture illimité – Tarif réduit* :",
+     "Accès jeunesse salle I",
+     "Des collections en accès libre sont proposées dans tous les domaines :",
+     "Accès des enfants à la salle I (La Joie par les livres)",
+     "Dans les salles de lecture – personnes à mobilité réduite",
+     "À savoir :",
+     "Acheter votre titre d’accès",
+     "Renouveler votre titre d’accès",
+     "Offre de services"
+    ],
+    "nums": [],
+    "vers": [],
+    "sig": "4d3ba38f2789"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 297,
+   "ms": 2200,
+   "f": [
+    "api",
+    "audio",
+    "langs",
+    "search",
+    "video"
+   ]
+  }
+ },
+ "gbooks": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://support.google.com/websearch/answer/9690276?hl=en": {
+    "title": "About the Library Project - Google Search Help",
+    "desc": "",
+    "heads": [
+     "About the Library Project",
+     "View a book in the Library Project",
+     "How libraries partner with Google",
+     "Was this helpful?",
+     "Need more help?",
+     "Try these next steps:",
+     "Use Google Books"
+    ],
+    "nums": [],
+    "vers": [],
+    "sig": "e321b22a1798"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 1622,
+   "ms": 322,
+   "f": [
+    "ai",
+    "api",
+    "app",
+    "audio",
+    "ld",
+    "search",
+    "video"
+   ]
+  }
+ },
+ "pandora": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://pandora.nla.gov.au/": {
+    "title": "PANDORA Web Archive",
+    "desc": "",
+    "heads": [
+     "Browse Subjects"
+    ],
+    "nums": [],
+    "vers": [],
+    "sig": "9d2a8fe2659b"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 23,
+   "ms": 827,
+   "f": [
+    "search"
+   ]
+  }
+ },
+ "ibiblio": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.ibiblio.org/": {
+    "title": "Making sure you're not a bot!",
+    "desc": "",
+    "heads": [
+     "Making sure you're not a bot!"
+    ],
+    "nums": [],
+    "vers": [
+     "v1.29.1"
+    ],
+    "sig": "0aeb1b3d5dee"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 7,
+   "ms": 350,
+   "f": [
+    "ai",
+    "api"
+   ]
+  }
+ },
+ "springer": {
+  "checked": "2026-12-30",
+  "ok": false,
+  "err": "HTTPError 302",
+  "pages": {},
+  "miss": 1
+ },
+ "wdl": {
+  "checked": "2026-12-30",
+  "ok": false,
+  "err": "HTTPError 403",
+  "pages": {},
+  "miss": 1
+ },
+ "bl": {
+  "checked": "2026-12-30",
+  "ok": true,
+  "err": "",
+  "pages": {
+   "https://www.bl.uk/": {
+    "title": "The British Library - the national Library of the UK",
+    "desc": "Visit the national library of the UK. Explore our buildings, study, meet friends, attend an event and get free access to over 170 million items. Join us.",
+    "heads": [
+     "Welcome to the British Library",
+     "Amended opening hours and reduced services",
+     "Everything for",
+     "What do you want to do today?",
+     "Events and exhibitions",
+     "Treasures of the British Library",
+     "Agatha Christie: A World of Mystery",
+     "All events",
+     "Latest updates",
+     "2026: A year of stories and discoveries",
+     "The changes we must make",
+     "We're a charity",
+     "Contact us"
+    ],
+    "nums": [],
+    "vers": [],
+    "sig": "dcc912667728"
+   }
+  },
+  "miss": 0,
+  "tech": {
+   "kb": 161,
+   "ms": 1296,
+   "f": [
+    "search",
+    "video"
+   ]
   }
  }
 }

@@ -52,6 +52,7 @@ const RIHLA = (() => {
       <div class="snm"><p class="mqt big rha">${AY.map((t, i) => `${esc(t)} <button type="button" class="rhn" data-a="${x.a + i}" aria-label="تفاسير الآية ${toAr(x.a + i)}">﴿${toAr(x.a + i)}﴾</button>`).join(" ")}</p><p class="mut">اضغط رقم الآية لتفاسيرها كلها. <a href="#/mushaf/${x.s}?a=${x.a}">موضعها في المصحف</a></p></div>
       <div class="snb${off ? " nosrc" : ""}">${body}</div>
       ${(c0.mw || []).length ? `<div class="rhm"><h3>تتمة البحث في موسوعة التفسير</h3><p>${c0.mw.map(([i, t]) => `<a class="chip" href="#/mawsua/tafsir/${encodeURIComponent(i)}">${esc(t)}</a>`).join(" ")}</p></div>` : ""}
+      ${typeof JADID !== "undefined" ? JADID.slot("tafsir", String(x.s)) : ""}
       ${refs.length ? `<details class="snrefs"><summary>المراجع (${toAr(refs.length)})</summary><ol class="arn">${refs.map((f, n) => `<li id="snr${n + 1}">${HSH.refLink(f, 1)}</li>`).join("")}</ol></details>` : ""}
       <p class="mut snnote">تفسير مجموع آليًّا من كتب التفسير في المكتبة، وكل نقطة معزوّة إلى موضعها، وتُستقبل ملاحظات التصحيح. ارجع إلى المصدر عند النقل والاستدلال.</p>${nav}<p class="mut snhint">اسحب الشاشة يمينًا أو يسارًا للانتقال بين المقاطع.</p></article>`);
     const art = document.querySelector(".snr"), secs = [...art.querySelectorAll(".snb .sns")], fb = art.querySelector("[data-sn=fold]"), lb = () => { fb.textContent = secs.some(d => d.open) ? "طي العناصر" : "فتح العناصر"; };

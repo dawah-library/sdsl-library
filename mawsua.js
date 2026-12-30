@@ -120,12 +120,37 @@ const MAWS = (() => {
     view(crumbs([x.n]) + `<section class="mwhead" style="--h:${MWH(k)}">${mwaiOf(k, 30, ic(MWI[k] || "book-marked", 30))}<div><h2>${esc(x.n)}</h2><p class="mut">${esc(x.d)}</p><p class="mut">${toAr(t.b.length)} بابًا • ${toAr(L.length)} مسألة • ${toAr(done)} مادة ${adm() ? "محررة" : "منشورة"}${t.ok ? "" : adm() ? ' • <em class="tag">المخطط مسودة</em>' : ""}</p>${typeof prBtn==="function"?prBtn("موسوعة"):""}</div></section>
       <div id="msbenc"></div>${adm() && k !== "tazkiya" ? admBar(k, t) + revList(k, L) : ""}${k === "fiqh" ? fiqhMethod(I, false) : discMethod(I, k)}
       <div class="mwtree">${t.b.map((b, i) => `<details${i === 0 || q.b == i + 1 ? " open" : ""}><summary><b>الباب ${ord(i + 1)}:</b> ${esc(b.t)} <small class="mut">${toAr(b.f.reduce((a, f) => a + f.m.filter(vis).length, 0))}/${toAr(b.f.reduce((a, f) => a + f.m.length, 0))}</small></summary>
+        <details class="mwmapd" data-bab="${i}"><summary>${ic("network", 16)} خريطة الباب</summary></details>
         ${b.f.map((f, j) => `<div class="mwf"><h4>الفصل ${ord(j + 1)}: ${esc(f.t)}</h4><ol>${f.m.map(m => `<li>${vis(m) ? `<a href="#/mawsua/${k}/${m.id}">${esc(m.t)}</a>${m.ok ? "" : ' <em class="tag">مسودة</em>'}${m.rev && adm() ? ' <em class="tag">تحديث مقترح</em>' : ""}` : (LKm[m.id] || []).length ? `<a class="mwpend" href="#/mawsua/${k}/${m.id}">${esc(m.t)}</a> <em class="tag">مصادر جديدة</em>` : `<span class="mwpend">${esc(m.t)}</span>${adm() && m.skip ? ` <small class="mut">(${esc(m.skip)})</small>` : ""}`}</li>`).join("")}</ol></div>`).join("")}</details>`).join("")}</div>`);
     if (typeof MSB !== "undefined") MSB.encBlock($("#msbenc"), k);
+    // تُرسم الخريطة عند فتحها أول مرة فقط
+    document.querySelectorAll(".mwtree .mwmapd").forEach(d => d.addEventListener("toggle", () => { if (d.open && !d.querySelector(".mwmap")) d.insertAdjacentHTML("beforeend", mapHtml(k, t.b[+d.dataset.bab])); }));
   }
   // التحديثات المقترحة بانتظار المراجعة (التحديث المحافظ): للإدارة وحدها
   const revList = (k, L) => { const R = L.filter(m => m.rev); return R.length ? `<details class="card mwrevl"><summary>${ic("history", 16)} تحديثات مقترحة بانتظار المراجعة: ${toAr(R.length)}</summary><ol>${R.map(m => `<li><a href="#/mawsua/${k}/${encodeURIComponent(m.id)}?rev=1">${esc(m.t)}</a> <small class="mut">— ${esc(m.bab)}</small></li>`).join("")}</ol></details>` : ""; };
   const admBar = (k, t) => `<div class="mwadm card"><b>🛡️ الإدارة:</b> <button class="btn s p" data-mw="q" data-k="${k}" data-n="20">حرّر ٢٠ مسألة تالية</button> <button class="btn s" data-mw="q" data-k="${k}" data-n="60">٦٠ مسألة</button> <button class="btn s" data-mw="plan" data-k="${k}">${t ? "إعادة المخطط" : "إعداد المخطط"}</button>${t && !t.ok ? ` <button class="btn s" data-mw="tok" data-k="${k}">اعتماد المخطط</button>` : ""} <span class="mut">التعديل اليدوي: data/mawsua/${k}/_tree.json</span> <span class="mwst mut"></span></div>`;
+
+  // مستويات القراءة (طلب المدير، ٣٠ ديسمبر ٢٠٢٦، ق-٦٨): مبتدئ ومتوسط ومتقدم، بشكل واحد في كل الموسوعات. لا نص جديد ولا حذف:
+  // كل قسم يُوسم بأدنى مستوى يظهر فيه (data-mwl)، والمستوى المختار (data-mwlv على المادة) يخفي ما فوقه بـ CSS. الأصل «متقدم» (المادة كاملة).
+  const LVN = { b: ["مبتدئ", "خلاصة المسألة"], m: ["متوسط", "أهم الأدلة والأقوال"], a: ["متقدم", "المادة كاملة"] }, LVO = ["b", "m", "a"];
+  const lvOf = (h, ps) => /شبهات|المخالف|المناقش|وجه الاستدلال|سبب الخلاف|تحقيق الروايات|توجيه/.test(h) ? "a"
+    : /^(الخلاصة|التعريف|تعريف|حكم |الحكم)/.test(h) && (ps || []).reduce((n, p) => n + p.t.length, 0) <= 900 ? "b" : "m";
+  const lvGet = () => { try { const v = localStorage.getItem("mw_lv"); return LVN[v] ? v : "a"; } catch (e) { return "a"; } };
+  function lvInit(A, want) {
+    const len = e => (e.innerText || "").trim().length, sum = q => [...A.querySelectorAll(q)].filter(e => !e.classList.contains("mwhist")).reduce((n, e) => n + len(e), 0);
+    A.dataset.mwlv = "a"; const hidA = sum('[data-mwl="a"]') >= 150, hidM = hidA || sum('[data-mwl="m"]') >= 150;
+    A.dataset.mwlv = "b"; const short = sum('.mwlead,[data-mwl="b"]');
+    const has = { b: hidM && short >= 120, m: hidA, a: true }, L = LVO.filter(v => has[v]);
+    if (L.length < 2) { A.dataset.mwlv = "a"; return; }
+    (A.querySelector(".mwlead") || A.querySelector("h2")).insertAdjacentHTML("beforebegin", `<div class="mwlvs" role="group" aria-label="مستوى القراءة">${L.map(v => `<button type="button" data-mw="lv" data-v="${v}"><b>${LVN[v][0]}</b><small>${LVN[v][1]}</small></button>`).join("")}</div>`);
+    lvSet(A, LVO.slice(LVO.indexOf(want)).find(v => has[v]));
+  }
+  function lvSet(A, v) {
+    A.dataset.mwlv = v; A.querySelectorAll('[data-mw="lv"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+    A.querySelectorAll(".mwtoc li").forEach(li => { const h = document.getElementById("mws-" + li.firstElementChild.dataset.n); li.hidden = !!h && !h.getClientRects().length; });
+  }
+  // خريطة الباب (ق-٦٨): الباب ← فصوله ← مسائله من المخطط نفسه، وكل مسألة منشورة رابط إلى مادتها؛ تتبع المخطط فلا تحتاج إلى إعداد
+  const mapHtml = (k, b, cur) => `<div class="mwmap" style="--h:${MWH(k)}"><b class="mwmr">${esc(b.t)}</b><ul>${b.f.filter(f => f.m.length).map(f => `<li><span class="mwmf">${esc(f.t)}</span><ul>${f.m.map(m => `<li>${m.id === cur ? `<span class="mwmm cur" aria-current="page">${esc(m.t)}</span>` : vis(m) ? `<a class="mwmm" href="#/mawsua/${k}/${m.id}">${esc(m.t)}</a>` : `<span class="mwmm off" title="قيد التحرير">${esc(m.t)}</span>`}</li>`).join("")}</ul></li>`).join("")}</ul>${b.f.some(f => f.m.some(m => !vis(m))) ? '<p class="mut">الإطار المتقطع: مسألة قيد التحرير.</p>' : ""}</div>`;
 
   async function art(k, id, q) {
     q = q || {}; const t = await tree(k), L = flat(t), i = L.findIndex(m => m.id === id), m = L[i];
@@ -145,15 +170,19 @@ const MAWS = (() => {
         <div class="row">${showNew ? `<a class="btn s" href="#/mawsua/${k}/${encodeURIComponent(id)}">عرض المنشور</a>` : `<a class="btn s" href="#/mawsua/${k}/${encodeURIComponent(id)}?rev=1">عرض التحديث</a>`}<button class="btn s p" data-mw="rev" data-k="${k}" data-id="${esc(id)}">✓ اعتماد التحديث ونشره</button><button class="btn s" data-mw="norev" data-k="${k}" data-id="${esc(id)}">رفض التحديث</button> <span class="mwst mut"></span></div></div>` : ""}
       ${E.upd && (E.new || []).length && !NE ? `<p class="mut mwupd">${ic("sparkles", 14)} دُعِّمت هذه المادة في ${esc(E.upd)} من: ${E.new.map(b => `«${esc(((typeof B === "function" && B(b)) || {}).title || b)}»`).join("، ")}</p>` : ""}
       ${E.lead ? `<p class="mwlead">${esc(E.lead)}</p>` : ""}
-      ${E.fq ? (E.meth === "disc3" ? dqView(E, sup, ((I || {}).disc || {})[k]) : fqView(E, sup, where, num)) : (E.s || []).map(s => `<section><h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${p.ty === "نقل" ? "«" + esc(p.t) + "»" : esc(p.t)}${sup(p.c)}${p.ty && p.ty !== "تحرير" ? tyB(p.ty) : ""}</p>`).join("")}</section>`).join("")}
-      ${(E.q || []).length ? `<section><h3>نصوص مختارة</h3>${E.q.map(q => `<blockquote class="mwq">«${esc(q.t)}» <small>— ${where(E.src[q.c])} <a href="#/book/${esc(E.src[q.c].b)}/${E.src[q.c].p}?h=${encodeURIComponent(q.t.slice(0, 40))}">موضعه</a></small></blockquote>`).join("")}</section>` : ""}
+      ${E.fq ? (E.meth === "disc3" ? dqView(E, sup, ((I || {}).disc || {})[k]) : fqView(E, sup, where, num)) : (E.s || []).map(s => `<section data-mwl="${lvOf(s.h, s.p)}"><h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${p.ty === "نقل" ? "«" + esc(p.t) + "»" : esc(p.t)}${sup(p.c)}${p.ty && p.ty !== "تحرير" ? tyB(p.ty) : ""}</p>`).join("")}</section>`).join("")}
+      ${lvNote(E)}
+      ${(E.q || []).length ? `<section data-mwl="m"><h3>نصوص مختارة</h3>${E.q.map(q => `<blockquote class="mwq">«${esc(q.t)}» <small>— ${where(E.src[q.c])} <a href="#/book/${esc(E.src[q.c].b)}/${E.src[q.c].p}?h=${encodeURIComponent(q.t.slice(0, 40))}">موضعه</a></small></blockquote>`).join("")}</section>` : ""}
       ${E.fq ? fqRefs(E, where, num) : `<section class="mwsrc"><h3>المصادر</h3><ol>${tags.map(g => `<li id="mwsrc-${num[g]}"><span class="tag">${srcTag(E.src[g])}</span> <a href="#/book/${esc(E.src[g].b)}/${E.src[g].p}">${where(E.src[g])}</a></li>`).join("")}</ol></section>`}
-      ${k === "tafsir" ? '<div id="mwrh"></div>' : ""}${linksHtml(LK)}${nvHtml(E)}${histHtml(E)}
+      ${k === "tafsir" ? '<div id="mwrh"></div>' : ""}${E.okBy === "auto" && E.chg ? `<p class="mut">حُدِّثت المادة في ${esc(E.okAt || "")} (${esc(E.chg.why || "")})${(E.chg.add || []).length ? "، ومنه: " + E.chg.add.slice(0, 3).map(t => esc(typeof t === "string" ? t : t.t || "")).join("، ") : ""}.</p>` : ""}${linksHtml(LK)}${nvHtml(E)}${histHtml(E)}
+      <details class="mwmapd"><summary>${ic("network", 16)} خريطة الباب وموضع المسألة فيه</summary>${mapHtml(k, t.b[m.bi], id)}</details>
       ${seeL.length ? `<p><b>مسائل ذات صلة:</b> ${seeL.map(y => `<a class="chip" href="#/mawsua/${k}/${y.id}">${esc(y.t)}</a>`).join(" ")}</p>` : ""}
       <div class="row"><button class="btn s" data-mw="copy">نسخ المادة بالعزو</button>${adm() && !(E.ok || m.ok) ? `<button class="btn s p" data-mw="ok" data-k="${k}" data-id="${esc(id)}">✓ اعتماد المادة ونشرها</button>` : ""}${adm() ? `<button class="btn s" data-mw="redo" data-k="${k}" data-id="${esc(id)}">إعادة التحرير</button><button class="btn s" data-mw="edit">✎ تعديل يدوي</button>` : ""} <span class="mwst mut"></span></div>
       ${adm() ? `<div class="mwedit card" hidden><p class="mut">تعديل المادة (JSON): lead التمهيد، s الأقسام وفقراتها (t النص، c رموز المصادر)، q النصوص المختارة، src المصادر. المادة المعدلة يدويًّا لا يغيرها التحرير التلقائي، بل يقترح تحديثها بجوارها.</p><textarea rows="18" dir="rtl" style="width:100%;font-family:monospace">${esc(JSON.stringify(E, null, 1))}</textarea><div class="row"><button class="btn s p" data-mw="esave" data-k="${k}" data-id="${esc(id)}">حفظ ونشر</button> <span class="mwst mut"></span></div></div>` : ""}
       <nav class="mwnav">${prev ? `<a href="#/mawsua/${k}/${prev.id}">→ ${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="#/mawsua/${k}/${next.id}">${esc(next.t)} ←</a>` : ""}</nav></article>`);
     window.__mwE = E; window.__mwNE = NE; toc();
+    // الطلائع مادتها للصغار أصلًا فلا مستويات لها؛ والمسودة والتحديث المقترح يُعرضان كاملين للمراجعة
+    const AR = document.querySelector(".mwart"); if (AR && k !== "talaea") lvInit(AR, showNew || !(E.ok || m.ok) ? "a" : LVN[q.lv] ? q.lv : lvGet());
     if (k === "tafsir") MODS.one("rihla.js").then(() => MODS.one("mushaf.js")).then(() => RIHLA.mawsua(id)).then(h => { const el = document.getElementById("mwrh"); if (el && h) el.innerHTML = h; }).catch(() => {});
   }
   // محتويات المادة (روابط قفز إلى أقسامها) وزر نسخ الرابط: للمواد الطويلة فقط (٤ أقسام فأكثر)
@@ -164,44 +193,48 @@ const MAWS = (() => {
     const tgt = A.querySelector(".mwlead") || A.querySelector("h2");
     tgt.insertAdjacentHTML("afterend", `<details class="mwtoc"><summary>محتويات المادة</summary><ol>${H.map((h, n) => `<li><a href="#" data-mw="jump" data-n="${n}">${esc(h.textContent)}</a></li>`).join("")}</ol></details>`);
   }
+  // تنبيه المبتدئ إلى أن وراء الخلاصة خلافًا أو تفصيلًا، فلا يظنها كل ما في المسألة
+  const lvNote = E => `<p class="note mwlvn">${((E.fq || {}).aqwal || []).length > 1 ? "هذه خلاصة المسألة، وفيها أقوال لأهل العلم بأدلتها" : "هذه خلاصة المسألة، وللتفصيل والأدلة"} — <button type="button" class="linkbtn" data-mw="lvup">اعرض المزيد</button></p>`;
   // ---------- عرض المسألة الفقهية بالهيكل التسعي (E.fq) ----------
   const FQN = [0]; // ترقيم أقسام المسألة متتابعًا بحسب ما وُجد منها
+  // أول اختيار صريح لمشايخ الدعوة يظهر للمبتدئ، إلا إذا اختلف النقل عنهم فيظهر الكل من المتوسط
+  const dwB = F => F.dawah_diff ? -1 : (F.dawah || []).findIndex(x => x.kind === "صريح");
   function fqView(E, sup, where, num) {
     FQN[0] = 0;
-    const F = E.fq, AQ = F.aqwal || [], n0 = FQN, H = (t, body) => body ? `<section class="mwfq"><h3><span class="mwn">${toAr(++n0[0])}</span> ${esc(t)}</h3>${body}</section>` : "";
+    const F = E.fq, AQ = F.aqwal || [], n0 = FQN, H = (t, body, lv) => body ? `<section class="mwfq" data-mwl="${lv || "m"}"><h3><span class="mwn">${toAr(++n0[0])}</span> ${esc(t)}</h3>${body}</section>` : "";
     const P = ps => (ps || []).map(p => `<p>${p.ty === "نقل" ? "«" + esc(p.t) + "»" : esc(p.t)}${sup(p.c)}${tyB(p.ty)}</p>`).join("");
     const vB = x => `<span class="mwv" data-v="${x.v}" title="${esc(VL[x.v] || "")}">${x.v === 2 ? "✓✓" : x.v === 1 ? "✓" : "⚠"}</span>`;
     const md = x => `<span class="chip mwmd">${MDH[x.m] || x.m}: ${esc(x.lvl)} ${vB(x)}${sup(x.c)}</span>`;
     // جدول المذاهب: لكل مذهب ما نُسب إليه من الأقوال بدرجته وثبوته
     const rows = ["ha", "ma", "sh", "hb"].map(m => { const L = AQ.filter(a => a.mdh.some(x => x.m === m)); return `<tr><th>${MDH[m]}</th><td>${L.length ? L.map(a => { const x = a.mdh.find(y => y.m === m); return `${esc(a.n)} <small class="mut">(${esc(x.lvl)})</small> ${vB(x)}${sup(x.c)}`; }).join("<br>") : '<span class="mut">لم يرد في المصادر المعزو إليها</span>'}</td></tr>`; }).join("");
-    const aqH = AQ.length ? `<div class="tblw"><table class="mwmdt"><thead><tr><th>المذهب</th><th>القول ودرجته وثبوت نسبته</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="mut mwleg">${vB({ v: 2 })} ${VL[2]} • ${vB({ v: 1 })} ${VL[1]} • ${vB({ v: 0 })} ${VL[0]}</p>
-      ${AQ.map(a => `<div class="mwqawl"><h4>${esc(a.n)}</h4><p>${esc(a.t)}${sup(a.c)}</p>${a.mdh.length ? `<p class="mwchips">${a.mdh.map(md).join(" ")}</p>` : ""}${a.by.length ? `<p class="mwchips">${a.by.map(x => `<span class="chip mwby">${esc(x.kind)}: ${esc(x.who)}${sup(x.c)}</span>`).join(" ")}</p>` : ""}</div>`).join("")}
-      ${(F.dakhil || []).length ? `<h4>الخلاف داخل المذهب</h4>${F.dakhil.map(x => `<p>${x.m ? `<b>${MDH[x.m] || ""}:</b> ` : ""}${esc(x.t)}${sup(x.c)}</p>`).join("")}` : ""}` : "";
+    const aqH = AQ.length ? `<div data-mwl="a"><div class="tblw"><table class="mwmdt"><thead><tr><th>المذهب</th><th>القول ودرجته وثبوت نسبته</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="mut mwleg">${vB({ v: 2 })} ${VL[2]} • ${vB({ v: 1 })} ${VL[1]} • ${vB({ v: 0 })} ${VL[0]}</p></div>
+      ${AQ.map(a => `<div class="mwqawl"><h4>${esc(a.n)}</h4><p>${esc(a.t)}${sup(a.c)}</p>${a.mdh.length ? `<p class="mwchips" data-mwl="a">${a.mdh.map(md).join(" ")}</p>` : ""}${a.by.length ? `<p class="mwchips">${a.by.map(x => `<span class="chip mwby">${esc(x.kind)}: ${esc(x.who)}${sup(x.c)}</span>`).join(" ")}</p>` : ""}</div>`).join("")}
+      ${(F.dakhil || []).length ? `<div data-mwl="a"><h4>الخلاف داخل المذهب</h4>${F.dakhil.map(x => `<p>${x.m ? `<b>${MDH[x.m] || ""}:</b> ` : ""}${esc(x.t)}${sup(x.c)}</p>`).join("")}</div>` : ""}` : "";
     const adlH = AQ.filter(a => a.adl.length).map(a => `<h4>أدلة ${esc(a.n)}</h4><ol class="mwadl">${a.adl.map(d => `<li><span class="tag">${esc(d.ty)}</span> ${esc(d.t)}${d.takh ? ` <small class="mut">(${esc(d.takh)})</small>` : ""}${sup(d.c)}${d.nf ? ' <small class="mwwarn" title="لم يُعثر على لفظه في الموضع المعزو إليه">— بالمعنى</small>' : ""}</li>`).join("")}</ol>`).join("");
     const wjH = AQ.filter(a => a.wajh.length || a.mun.length).map(a => `<h4>${esc(a.n)}</h4>${a.wajh.length ? `<p class="mut">وجه الاستدلال:</p>${P(a.wajh)}` : ""}${a.mun.length ? `<p class="mut">المناقشة والجواب:</p>${P(a.mun)}` : ""}`).join("");
     const tjH = (F.tarjih || []).map(x => `<div class="mwtj"><p><b>${esc(x.who)}:</b> ${esc(x.t)}${sup(x.c)}</p><blockquote class="mwq">«${esc(x.nass)}»</blockquote></div>`).join("");
-    const dwH = (F.dawah || []).map(x => `<div class="mwdw" data-k="${esc(x.kind)}"><p><b>«${esc(x.src || (E.src[(x.c || [])[0]] || {}).t || "")}»</b> <span class="tag">${DKD[x.kind] || ""}</span>${x.d ? ` <small class="mut">${esc(x.d)}</small>` : ""}${x.u ? ` <a class="mut" href="${esc(x.u)}" target="_blank" rel="noopener">صوت السلف ↗</a>` : ""}</p><p>${esc(x.t)}${sup(x.c)}</p>${x.nass ? `<blockquote class="mwq">«${esc(x.nass)}»</blockquote>` : ""}</div>`).join("")
+    const dwH = (F.dawah || []).map((x, i) => `<div class="mwdw" data-k="${esc(x.kind)}" data-mwl="${i === dwB(F) ? "b" : "m"}"><p><b>«${esc(x.src || (E.src[(x.c || [])[0]] || {}).t || "")}»</b> <span class="tag">${DKD[x.kind] || ""}</span>${x.d ? ` <small class="mut">${esc(x.d)}</small>` : ""}${x.u ? ` <a class="mut" href="${esc(x.u)}" target="_blank" rel="noopener">صوت السلف ↗</a>` : ""}</p><p>${esc(x.t)}${sup(x.c)}</p>${x.nass ? `<blockquote class="mwq">«${esc(x.nass)}»</blockquote>` : ""}</div>`).join("")
       + (F.dawah_diff ? `<p class="note">${ic("history", 16)} ${esc(F.dawah_diff.t)}${sup(F.dawah_diff.c)}</p>` : "");
     // الإجماع: مضمونه، وحاله (ثابت بنقل فقيهين فأكثر، أو نقله واحد، أو حُكي فيه خلاف)، وكل ناقل بصيغته ونصه وموضعه
     const IJS = { "ثابت": "إجماع ثابت: نقله أكثر من فقيه", "نقله واحد": "حكاه ناقل واحد — لم يثبت بعد", "حُكي فيه خلاف": "حُكي فيه خلاف أو تُعقِّب" };
     const ijH = (F.ijma || []).map(x => `<div class="mwij" data-st="${esc(x.st)}"><p><b>${esc(x.t)}</b> <span class="tag">${esc(IJS[x.st] || x.st)}</span></p><ul>${x.naql.map(q => `<li><b>${esc(q.who)}</b>${q.f ? ` <small class="mut">(${esc(q.f)})</small>` : ""}: «${esc(q.nass)}»${sup(q.c)}</li>`).join("")}</ul>${x.khilaf ? `<p class="mwwarn">${esc(x.khilaf.t)}${sup(x.khilaf.c)}</p>` : ""}</div>`).join("");
-    return H("تصوير المسألة وتحرير محل النزاع", P(F.tasw)) + H("حكم المسألة إجمالًا", P(F.hukm)) + H("الإجماع", ijH) + H("أقوال الفقهاء", aqH) + H("الأدلة", adlH)
-      + H("وجه الاستدلال والمناقشة", wjH) + H("سبب الخلاف", P(F.sabab)) + H("الترجيح", tjH) + H("اختيارات مشايخ الدعوة السلفية", dwH)
-      + (F.extra || []).map(x => `<section class="mwfq"><h3>${esc(x.h)}</h3>${P(x.p)}</section>`).join("") + (F.jm ? `<p class="note mwwarn">${esc(F.jm)}</p>` : "");
+    return H("تصوير المسألة وتحرير محل النزاع", P(F.tasw)) + H("حكم المسألة إجمالًا", P(F.hukm), "b") + H("الإجماع", ijH) + H("أقوال الفقهاء", aqH) + H("الأدلة", adlH)
+      + H("وجه الاستدلال والمناقشة", wjH, "a") + H("سبب الخلاف", P(F.sabab), "a") + H("الترجيح", tjH) + H("اختيارات مشايخ الدعوة السلفية", dwH, dwB(F) < 0 ? "m" : "b")
+      + (F.extra || []).map(x => `<section class="mwfq" data-mwl="${lvOf(x.h, x.p)}"><h3>${esc(x.h)}</h3>${P(x.p)}</section>`).join("") + (F.jm ? `<p class="note mwwarn">${esc(F.jm)}</p>` : "");
   }
   // عرض مادة سائر الموسوعات بالمنهج الموسع (meth=disc3): أقسام الفن، ثم الأقوال وأدلتها ومناقشتها، والترجيح، واختيارات مشايخ الدعوة
   function dqView(E, sup, P) {
-    FQN[0] = 0; const F = E.fq, AQ = F.aqwal || [], H = (t, body) => body ? `<section class="mwfq"><h3><span class="mwn">${toAr(++FQN[0])}</span> ${esc(t)}</h3>${body}</section>` : "";
+    FQN[0] = 0; const F = E.fq, AQ = F.aqwal || [], H = (t, body, lv) => body ? `<section class="mwfq" data-mwl="${lv || "m"}"><h3><span class="mwn">${toAr(++FQN[0])}</span> ${esc(t)}</h3>${body}</section>` : "";
     const Pp = ps => (ps || []).map(p => `<p>${p.ty === "نقل" ? "«" + esc(p.t) + "»" : esc(p.t)}${sup(p.c)}${tyB(p.ty)}</p>`).join("");
     const X = F.extra || [], aqH = AQ.length ? AQ.map(a => `<div class="mwqawl"><h4>${esc(a.n)}</h4><p>${esc(a.t)}${sup(a.c)}</p>${a.by.length ? `<p class="mwchips">${a.by.map(x => `<span class="chip mwby">${esc(x.kind)}: ${esc(x.who)}${sup(x.c)}</span>`).join(" ")}</p>` : ""}
       ${a.adl.length ? `<p class="mut">الأدلة والشواهد:</p><ol class="mwadl">${a.adl.map(d => `<li><span class="tag">${esc(d.ty)}</span> ${esc(d.t)}${d.takh ? ` <small class="mut">(${esc(d.takh)})</small>` : ""}${sup(d.c)}${d.nf ? ' <small class="mwwarn">— بالمعنى</small>' : ""}</li>`).join("")}</ol>` : ""}
-      ${a.wajh.length ? `<p class="mut">وجه الاستدلال:</p>${Pp(a.wajh)}` : ""}${a.mun.length ? `<p class="mut">المناقشة والرد:</p>${Pp(a.mun)}` : ""}</div>`).join("") : "";
+      ${a.wajh.length || a.mun.length ? `<div data-mwl="a">${a.wajh.length ? `<p class="mut">وجه الاستدلال:</p>${Pp(a.wajh)}` : ""}${a.mun.length ? `<p class="mut">المناقشة والرد:</p>${Pp(a.mun)}` : ""}</div>` : ""}</div>`).join("") : "";
     const tjH = (F.tarjih || []).map(x => `<div class="mwtj"><p><b>${esc(x.who)}:</b> ${esc(x.t)}${sup(x.c)}</p><blockquote class="mwq">«${esc(x.nass)}»</blockquote></div>`).join("");
-    const dwH = (F.dawah || []).map(x => `<div class="mwdw" data-k="${esc(x.kind)}"><p><b>«${esc(x.src || (E.src[(x.c || [])[0]] || {}).t || "")}»</b> <span class="tag">${DKD[x.kind] || ""}</span>${x.d ? ` <small class="mut">${esc(x.d)}</small>` : ""}${x.u ? ` <a class="mut" href="${esc(x.u)}" target="_blank" rel="noopener">صوت السلف ↗</a>` : ""}</p><p>${esc(x.t)}${sup(x.c)}</p>${x.nass ? `<blockquote class="mwq">«${esc(x.nass)}»</blockquote>` : ""}</div>`).join("")
+    const dwH = (F.dawah || []).map((x, i) => `<div class="mwdw" data-k="${esc(x.kind)}" data-mwl="${i === dwB(F) ? "b" : "m"}"><p><b>«${esc(x.src || (E.src[(x.c || [])[0]] || {}).t || "")}»</b> <span class="tag">${DKD[x.kind] || ""}</span>${x.d ? ` <small class="mut">${esc(x.d)}</small>` : ""}${x.u ? ` <a class="mut" href="${esc(x.u)}" target="_blank" rel="noopener">صوت السلف ↗</a>` : ""}</p><p>${esc(x.t)}${sup(x.c)}</p>${x.nass ? `<blockquote class="mwq">«${esc(x.nass)}»</blockquote>` : ""}</div>`).join("")
       + (F.dawah_diff ? `<p class="note">${ic("history", 16)} ${esc(F.dawah_diff.t)}${sup(F.dawah_diff.c)}</p>` : "");
-    return X.slice(0, 2).map(x => H(x.h, Pp(x.p))).join("") + H((P && P.aq) || "الأقوال وأدلتها ومناقشتها", aqH) + X.slice(2).map(x => H(x.h, Pp(x.p))).join("")
-      + H("الترجيح", tjH) + H("تقريرات مشايخ الدعوة السلفية واختياراتهم", dwH);
+    return X.slice(0, 2).map(x => H(x.h, Pp(x.p), lvOf(x.h, x.p))).join("") + H((P && P.aq) || "الأقوال وأدلتها ومناقشتها", aqH) + X.slice(2).map(x => H(x.h, Pp(x.p), lvOf(x.h, x.p))).join("")
+      + H("الترجيح", tjH) + H("تقريرات مشايخ الدعوة السلفية واختياراتهم", dwH, dwB(F) < 0 ? "m" : "b");
   }
   // المراجع مجموعة بالمسارات، ثم «للتوسع»: مواضع أخرى من المسألة في المراجع لم يُنقل منها (E.more)
   function fqRefs(E, where, num) {
@@ -209,10 +242,10 @@ const MAWS = (() => {
     const by = tr => tags.filter(g => (E.src[g].tr || (E.src[g].k === "d" ? "dawah" : E.meth === "disc3" ? "asl" : "muq")) === tr);
     const more = E.more || [];
     return `<section class="mwsrc mwfq"><h3><span class="mwn">${toAr(FQN[0] + 1)}</span> المراجع والتوسعات</h3>${grp.map(tr => by(tr).length ? `<h4>${TRK[tr]}</h4><ol>${by(tr).map(li).join("")}</ol>` : "").join("")}
-      ${more.length ? `<details><summary>للتوسع: مواضع أخرى للمسألة في المراجع (${toAr(more.length)})</summary><ul class="mwlist">${more.map(x => `<li><span class="tag">${TRK[x.tr] || "مرجع"}${MDH[x.m] ? " — " + MDH[x.m] : ""}</span> <a href="#/book/${esc(x.b)}/${x.p}">«${esc(x.t)}»${x.a ? " — " + esc(x.a) : ""}${x.v ? "، ج " + toAr(x.v) : ""}، ص ${toAr(x.p)}</a></li>`).join("")}</ul></details>` : ""}</section>`;
+      ${more.length ? `<details data-mwl="a"><summary>للتوسع: مواضع أخرى للمسألة في المراجع (${toAr(more.length)})</summary><ul class="mwlist">${more.map(x => `<li><span class="tag">${TRK[x.tr] || "مرجع"}${MDH[x.m] ? " — " + MDH[x.m] : ""}</span> <a href="#/book/${esc(x.b)}/${x.p}">«${esc(x.t)}»${x.a ? " — " + esc(x.a) : ""}${x.v ? "، ج " + toAr(x.v) : ""}، ص ${toAr(x.p)}</a></li>`).join("")}</ul></details>` : ""}</section>`;
   }
-  const nvHtml = E => { const L = (E.fq && E.fq.nv) || E.nv || []; return L.length ? `<details class="card mwnv"><summary>${ic("shield", 16)} ضبط النسبة: ما تعذر التحقق من نسبته (${toAr(L.length)})</summary><ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""; };
-  const histHtml = E => (E.hist || []).length > 1 ? `<details class="mwhist"><summary class="mut">التاريخ التحريري (${toAr(E.hist.length)})</summary><ul>${E.hist.map(h => `<li><small>${esc(h.at || "")} — ${esc(h.why || "")}${h.n ? " • " + toAr(h.n) + " مصدرًا" : ""}</small></li>`).join("")}</ul></details>` : "";
+  const nvHtml = E => { const L = (E.fq && E.fq.nv) || E.nv || []; return L.length ? `<details class="card mwnv" data-mwl="m"><summary>${ic("shield", 16)} ضبط النسبة: ما تعذر التحقق من نسبته (${toAr(L.length)})</summary><ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""; };
+  const histHtml = E => (E.hist || []).length > 1 ? `<details class="mwhist" data-mwl="a"><summary class="mut">التاريخ التحريري (${toAr(E.hist.length)})</summary><ul>${E.hist.map(h => `<li><small>${esc(h.at || "")} — ${esc(h.why || "")}${h.n ? " • " + toAr(h.n) + " مصدرًا" : ""}</small></li>`).join("")}</ul></details>` : "";
   // سجل التغيير في التحديث المقترح: ما أُضيف وما تغير وسببه (للمراجعة قبل الاعتماد)
   function chgHtml(c) {
     if (!c) return ""; const L = (t, a) => (a || []).length ? `<li><b>${t}:</b> ${a.map(esc).join("؛ ")}</li>` : "";
@@ -244,6 +277,9 @@ const MAWS = (() => {
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-mw]"); if (!el) return; const a = el.dataset.mw, k = el.dataset.k, st = el.parentNode.querySelector(".mwst") || { textContent: "" };
     if (a === "fn") { fnPop(el); return; }
+    if (a === "lv" || a === "lvup") { const A = el.closest(".mwart"), bs = [...A.querySelectorAll('[data-mw="lv"]')], v = a === "lv" ? el.dataset.v : (bs[1] || {}).dataset.v;
+      closePop(); lvSet(A, v); try { localStorage.setItem("mw_lv", v); } catch (x) { }
+      if (a === "lvup") { bs[1].focus({ preventScroll: true }); bs[1].scrollIntoView({ block: "center" }); } return; }
     if (a === "jump") { e.preventDefault(); const t = document.getElementById("mws-" + el.dataset.n); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "link") return navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => toast("نُسخ الرابط"));
     if (a === "fnall") { closePop(); const t = document.getElementById("mwsrc-" + el.dataset.n); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("hl"); setTimeout(() => t.classList.remove("hl"), 1800); } return; }

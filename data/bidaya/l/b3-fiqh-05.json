@@ -157,7 +157,10 @@
   "f-haram"
  ],
  "warn": [],
- "st": "draft",
+ "st": "ok",
  "at": "2026-12-17",
- "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it"
+ "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it",
+ "okby": "المدير (اعتماد مبدئي)",
+ "okat": "2026-12-30",
+ "pre": 1
 }

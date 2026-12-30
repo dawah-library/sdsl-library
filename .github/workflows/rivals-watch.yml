@@ -2,9 +2,11 @@ name: رصد تحديثات المواقع المقارنة في دراسة ال
 # يراجع الصفحات العامة للمواقع المقارنة (data/rivals.json: الشاملة، ومكتبة إسلام ويب، وتراث، وجامع الكتب، والدرر…)،
 # ويسجل ما تغيّر (العنوان والوصف والأرقام المعلنة والإصدارات) في data/rivals-history.json،
 # ويكتب جدول الرصد في القسم ٥د من data/site-study.html (#/sitestudy). لا يغيّر جدول المقارنة: يُعدَّل بعد مراجعة بشرية.
+# ويكتب المقارنة التفصيلية وتقريرها كل أسبوعين أو عند تغيّر مؤثر، ويضيف الجديد المرصود إلى أفكار التطوير (data/rival-ideas.json، ق-٦٧).
 on:
   schedule:
     - cron: "41 2 * * 6"   # السبت 02:41 UTC (05:41 الكويت)
+    - cron: "11 3 1,15 * *"  # تقرير المقارنة: يوما ١ و١٥ من الشهر (06:11 الكويت)
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,4 +20,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/rivals-watch.py
-      - run: bash tools/git-save.sh "رصد تحديثات المواقع المقارنة" data/rivals-state.json data/rivals-history.json data/site-study.html
+      - run: bash tools/git-save.sh "رصد تحديثات المواقع المقارنة" data/rivals-state.json data/rivals-history.json data/rivals-reports.json data/rival-ideas.json docs/rivals-brief.md data/site-study.html

@@ -104,8 +104,8 @@ const DEV = (() => {
     const h = await fetch("data/site-study.html?v=" + Date.now()).then(r => r.ok ? r.text() : null).catch(() => null);
     if (!/sitestudy/.test(location.hash + location.pathname)) return; // غادر الصفحة قبل اكتمال التحميل
     view(h || '<div class="note">تعذر تحميل الدراسة. أعد المحاولة.</div>');
-    plan();
-    const top = $(".sstudy .row"); if (top && isAdmin()) top.insertAdjacentHTML("beforeend", '<button class="btn s p" data-act="opsrun" data-w="site-study.yml" data-n="تحديث دراسة الموقع">حدّث الدراسة الآن</button>');
+    plan(); ideas();
+    const top = $(".sstudy .row"); if (top && isAdmin()) top.insertAdjacentHTML("beforeend", '<button class="btn s p" data-act="opsrun" data-w="site-study.yml" data-n="تحديث دراسة الموقع">حدّث الدراسة الآن</button><button class="btn s" data-act="opsrun" data-w="rivals-watch.yml" data-n="رصد المواقع المرجعية ومقارنتها">افحص المواقع المرجعية الآن</button>');
   }
   // متابعة خطة التدشين (data/launch-plan.json): تظهر أعلى الدراسة، والمدير يغيّر حالة كل بند فيُحفظ في المستودع
   const LPS = { todo: "لم يبدأ", doing: "جارٍ", done: "منجز" };
@@ -121,6 +121,31 @@ const DEV = (() => {
       try { await GH.editJSON("data/launch-plan.json", o => { const y = (o.items || []).find(z => z.id === sl.dataset.lp); if (y) y.st = sl.value; o.upd = today(); return o; }, "خطة التدشين: " + sl.value); sl.parentElement.className = "st " + sl.value; toast("حُفظت الحالة"); }
       catch (x) { toast("تعذر الحفظ: " + x.message); } sl.disabled = false; };
   }
+  // أفكار التطوير من المواقع المرجعية (data/rival-ideas.json، ق-٦٧): يطلب المدير تنفيذ الفكرة بزر فتصير طلبًا للمساعد التقني، أو ينسخها لأي مبرمج
+  const RIP = "data/rival-ideas.json", RST = { new: "مقترحة", watch: "مرصودة تنتظر نظرك", asked: "طُلب تنفيذها", doing: "جارية", done: "منجزة", no: "لا تناسبنا" };
+  let RID = null, RNM = {}, RF = "new";
+  const rtext = x => `فكرة تطوير من دراسة الموقع (${x.id}): ${x.t}\nالمصدر: ${x.src.map(i => RNM[i] || i).join("، ")}\nالسبب: ${x.why}\nالمطلوب: ${x.do}\nمعيار القبول: ${x.ok}\nالتزم AGENTS.md وdocs/rivals-brief.md، واستفد من الفكرة لا من شكل الموقع ولا نصه، وحدّث حالها في data/rival-ideas.json عند التمام.`;
+  async function ideas() {
+    const box = document.createElement("section"); box.className = "lplan"; box.id = "rideas"; const at = $("#lplan") || $(".sstudy header.hero"); if (!at) return; at.after(box);
+    const J = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null), [O, V, D] = await Promise.all([J(RIP), J("data/rivals.json"), J(P)]);
+    if (!O) { box.innerHTML = '<p class="mut">تعذر تحميل أفكار التطوير.</p>'; return; }
+    RNM = Object.fromEntries(((V && V.sites) || []).map(x => [x.id, x.name])); const rq = Object.fromEntries(((D && D.items) || []).map(x => [x.id, x.st]));
+    (O.items || []).forEach(x => { const r = rq[x.req]; if (r) x.rs = r; if (r === "done" && x.st === "asked") x.st = "done"; }); RID = O.items || []; drawIdeas();
+  }
+  function drawIdeas() { const box = $("#rideas"); if (!box || !RID) return; const n = k => RID.filter(x => x.st === k).length, ed = isAdmin(), L = RID.filter(x => x.st === RF).sort((a, b) => (a.p || 9) - (b.p || 9));
+    box.innerHTML = `<h3 style="margin-top:0">أفكار التطوير من المواقع المرجعية</h3><p class="mut">مأخوذة من مقارنة موقعنا بـ${toAr(Object.keys(RNM).length)} موقعًا، وتُراجع كل أسبوعين أو عند رصد جديد. ${ed ? "«اطلب التنفيذ» يرسل الفكرة إلى المساعد التقني، ولا يُنشر شيء إلا باعتمادك. و«انسخ الطلب» لأي مبرمج آخر." : ""} <a href="#" data-ss="refsites">المقارنة التفصيلية</a> • <a href="#" data-ss="rivalreport">تقرير المقارنة الدوري</a></p>
+      <div class="chips" role="group" aria-label="حال الأفكار">${Object.entries(RST).map(([k, t]) => n(k) || k === "new" ? `<button type="button" class="chip${k === RF ? " x" : ""}" data-rif="${k}" aria-pressed="${k === RF}">${t} ${toAr(n(k))}</button>` : "").join("")}</div>
+      ${L.map(x => `<article class="card rid"><h4>${esc(x.t)}</h4><p class="mut">من: ${x.src.map(i => esc(RNM[i] || i)).join("، ")}${x.done ? " • أُنجزت " + esc(toAr(x.done)) : ""}${x.rs && ST[x.rs] ? " • الطلب: " + esc(ST[x.rs][1]) : ""}</p><p><b>السبب:</b> ${esc(x.why)}.<br><b>المطلوب:</b> ${esc(x.do)}.<br><b>معيار القبول:</b> ${esc(x.ok)}.</p>
+        <div class="row nf">${ed && /^(new|watch|no)$/.test(x.st) ? `<button type="button" class="btn s p" data-rask="${esc(x.id)}">اطلب التنفيذ</button>` : ""}<button type="button" class="btn s" data-rcopy="${esc(x.id)}">انسخ الطلب</button>${ed ? `<label class="mut">الحال <select data-rst="${esc(x.id)}">${Object.entries(RST).map(([k, t]) => `<option value="${k}"${k === x.st ? " selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}</div></article>`).join("") || '<p class="mut">لا أفكار في هذا الحال.</p>'}`; }
+  const setIdea = (id, f, m) => GH.editJSON(RIP, o => { const y = (o.items || []).find(z => z.id === id); if (y) f(y); return o; }, m);
+  document.addEventListener("change", async e => { const sl = e.target.closest("[data-rst]"); if (!sl) return; const x = RID.find(y => y.id === sl.dataset.rst); sl.disabled = true;
+    try { const f = y => { y.st = sl.value; if (sl.value === "done") y.done = y.done || today(); else delete y.done; }; await setIdea(x.id, f, "دراسة الموقع: حال فكرة"); f(x); toast("حُفظت الحال"); drawIdeas(); } catch (er) { toast("تعذر الحفظ: " + (er.message || er)); sl.disabled = false; } });
+  document.addEventListener("click", async e => { const fl = e.target.closest("[data-rif]"); if (fl) { RF = fl.dataset.rif; drawIdeas(); return; }
+    const c = e.target.closest("[data-rcopy]"); if (c) { const x = RID.find(y => y.id === c.dataset.rcopy); try { await navigator.clipboard.writeText(rtext(x)); toast("نُسخ الطلب، فألصقه لأي مبرمج"); } catch (er) { prompt("انسخ الطلب:", rtext(x)); } return; }
+    const b = e.target.closest("[data-rask]"); if (!b) return; const x = RID.find(y => y.id === b.dataset.rask); if (!x || !confirm("إرسال «" + x.t + "» إلى المساعد التقني لتنفيذه؟ تراجعه قبل نشره.")) return; b.disabled = true;
+    const at = new Date().toISOString(), it = { id: "d" + Date.now().toString(36), t: rtext(x), k: x.k || "feature", p: x.p || 2, del: 0, st: "pending", at, eng: "auto", auto: 0, by: "admin", h: [{ at, by: "admin", m: "طلبتُ تنفيذ فكرة من دراسة الموقع: " + x.t }] };
+    try { await GH.editJSON(P, o => { o = o && o.items ? o : { items: [] }; o.items.push(it); return o; }, "طلب للمساعد التقني: " + x.t.slice(0, 60)); const f = y => { y.st = "asked"; y.req = it.id; }; await setIdea(x.id, f, "دراسة الموقع: طُلب تنفيذ فكرة"); f(x); x.rs = "pending"; toast("أُرسل الطلب، وتتابعه في «المساعد التقني»"); drawIdeas(); }
+    catch (er) { toast("تعذّر: " + (er.message || er)); b.disabled = false; } });
   document.addEventListener("click", e => { const a = e.target.closest("[data-ss]"); if (!a) return; e.preventDefault(); const t = document.getElementById(a.dataset.ss); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
   return { view: page, ops, badge, study };
 })();

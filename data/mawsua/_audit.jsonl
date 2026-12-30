@@ -267,3 +267,62 @@
 {"id": "s21", "mawsua": "shubuhat", "hash": "7833d865c90e2e2b", "stage": "publish", "agent": "library-agent", "result": "pass", "note": "نشر ضمن دفعة v9 بعد اكتمال البوابة (آلي+مراجعة+تدقيق على نفس البصمة)", "at": "2026-12-11T00:36Z"}
 {"id": "s22", "mawsua": "shubuhat", "hash": "720a040899db2dba", "stage": "publish", "agent": "library-agent", "result": "pass", "note": "نشر ضمن دفعة v9 بعد اكتمال البوابة (آلي+مراجعة+تدقيق على نفس البصمة)", "at": "2026-12-11T00:36Z"}
 {"id": "s35", "mawsua": "shubuhat", "hash": "1bc168efe4ce4c0b", "stage": "publish", "agent": "library-agent", "result": "pass", "note": "نشر ضمن دفعة v9 بعد اكتمال البوابة (آلي+مراجعة+تدقيق على نفس البصمة)", "at": "2026-12-11T00:36Z"}
+{"id": "adab-2-1-1", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-2-1-2", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-1-2-2", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-k3-1-5", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-7-2-2", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-8-2-1", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-k9-1-2", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-8-2-3", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-k11-1-2", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-2-2-6", "mawsua": "adab", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k4-3-2", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k8-3-1", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-6-1-1", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k4-1-3", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k4-3-3", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k5-3-3", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k6-1-4", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k6-4-1", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-6-2-2", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "dawa-k6-4-3", "mawsua": "dawa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-1-1-2", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-1-1-3", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-1-2-2", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-1-3-1", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-k6-1-4", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-7-2-1", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-6-2-1", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-4-1-1", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-4-2-3", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "siyasa-k2-3-1", "mawsua": "siyasa", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-2-3-5", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-2-2-3", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-8-3-2", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-2-2-1", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-4-3-3", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-k3-2-2", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-14-1-3", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-4-2-4", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-5-2-2", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "tarbiya-6-3-2", "mawsua": "tarbiya", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-k8-2-5", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-5-2-2", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-4-3-1", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-k9-2-2", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-3-3-3", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-k7-2-1", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-6-2-3", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-4-1-3", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-6-1-1", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "usra-k3-2-3", "mawsua": "usra", "stage": "publish", "agent": "claude", "result": "pass", "note": "اعتماد المدير المباشر ٣٠ ديسمبر ٢٠٢٦ (العشر الأولى لكل موسوعة)", "at": "2026-12-30T04:29Z"}
+{"id": "adab-2-2-6", "mawsua": "adab", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: مصدر جديد", "at": "2026-12-30T04:32Z"}
+{"id": "aqeeda-1-1-9", "mawsua": "aqeeda", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: مصدر جديد", "at": "2026-12-30T04:32Z"}
+{"id": "fikr-1-1-2", "mawsua": "fikr", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: مصدر جديد", "at": "2026-12-30T04:32Z"}
+{"id": "fikr-k1-4-3", "mawsua": "fikr", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: مصدر جديد", "at": "2026-12-30T04:32Z"}
+{"id": "tarbiya-4-2-4", "mawsua": "tarbiya", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "تحديث: مصدر جديد", "at": "2026-12-30T04:32Z"}
+{"id": "dawa-3-3-2", "mawsua": "dawa", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T04:50Z"}
+{"id": "dawa-3-3-3", "mawsua": "dawa", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: أجازها المدقق", "at": "2026-12-30T04:50Z"}
+{"id": "fikr-7-1-2", "mawsua": "fikr", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: تدقيق Gemini لما كتبه المحرك المجاني", "at": "2026-12-30T04:50Z"}
+{"id": "tarikh-k5-2-3", "mawsua": "tarikh", "stage": "publish", "agent": "mawsua_publish auto", "result": "pass", "note": "أول نشر: أجازها المدقق", "at": "2026-12-30T04:50Z"}

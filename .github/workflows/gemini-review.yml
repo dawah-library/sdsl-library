@@ -1,6 +1,6 @@
 name: مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين
 # طلب المدير (١٣ ديسمبر ٢٠٢٦، ق-٢٤): Gemini يدقق ويصحح ما كتبته المحركات المجانية في الموسوعات و«البداية» ومسودات الشبهات.
-# التصحيح تحديث مقترح أو مسودة تعتمدها الإدارة، ولا يُنشر شيء آليًّا — tools/gemini-review.py، docs/gemini-review.md
+# التصحيح تحديث مقترح أو مسودة تعتمدها الإدارة، وتحديثات المنشور المراجَعة ينشرها mawsua_publish.py (ق-٧١) — tools/gemini-review.py، docs/gemini-review.md
 on:
   workflow_dispatch:
     inputs:
@@ -70,6 +70,7 @@ jobs:
         run: |
           python3 tools/gemini-review.py
           python3 tools/author-verify.py || echo "تعذر تدقيق أسماء المؤلفين في هذه الجولة"
+          python3 tools/bidaya-qs.py --review --max 20 || echo "تعذرت مراجعة أسئلة البداية المضافة في هذه الجولة"
       - run: bash tools/git-save.sh "مدقق Gemini لما كتبه المحرك المجاني" data/mawsua data/bidaya data/shubuhat data/qa/authors-verify.json docs/authors-verify-report.md data/hadith/arbain.json data/hadith/bulugh.json data/i18n-en.json data/i18n-cat-en.json data/draft/review-audit.json data/qa/gemini-fixes.jsonl data/books
       - if: always()
         run: |

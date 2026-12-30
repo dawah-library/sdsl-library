@@ -16,6 +16,7 @@ for d in ("data", "assets", "vendor"):
 for f in ("favicon.ico", "manifest.webmanifest", "404.html"):
     _pat = '/(favicon\\.ico|manifest\\.webmanifest|404\\.html)'  # خارج f-string لتوافق Python < 3.12
     out += [f"/{f}", f"  Cache-Control: {cc(_pat)}", ""]
+out += ["/kitab/*", "  Cache-Control: public, max-age=3600", "", "/kitab/index.json", "  X-Robots-Tag: noindex", ""]
 for f in root:
     if f.endswith((".js", ".css")) and f != "sw.js":
         _pat2 = '/:file([^/]+\\.(?:js|css))'
@@ -32,7 +33,7 @@ SEC = {h["key"]: h["value"] for h in sec}
   "  for (const k in SEC) if (!h.has(k)) h.set(k, SEC[k]);\n"
   "  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });\n"
   "}\n", encoding="utf-8")
-dirs = sorted(p.name for p in R.iterdir() if p.is_dir() and not p.name.startswith((".", "_")) and p.name not in ("api", "functions", "lib", "node_modules", "tools", "supabase"))
+dirs = sorted({"kitab"} | set(p.name for p in R.iterdir() if p.is_dir() and not p.name.startswith((".", "_")) and p.name not in ("api", "functions", "lib", "node_modules", "tools", "supabase")))  # kitab يُولَّد وقت النشر (tools/kitab.py)
 # قاعدة الامتداد (‎/*.js‎) تطابق الملف بهذا الامتداد في أي عمق (وثائق Cloudflare: Functions routing)، فقاعدة واحدة تغني
 # عن قاعدة لكل ملف. كانت ملفات الأقسام بعد المئة الأولى تمر بالدالة فتُحسب طلباتها (تجاوز الحد المجاني ٢٨ ديسمبر).
 # لا يدخلها .html ولا .xml لأن الدالة تخدم privacy.html وsitemap.xml وfeed.xml؛ ولا يمر بالدالة ملف بهذه الامتدادات
