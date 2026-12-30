@@ -24,19 +24,32 @@ AR = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 START = re.compile(r"^\s*#?\s*(?:\(?\s*([\d٠-٩]{1,5})\s*\)?\s*[-–.]?\s*)?(?:\(\s*([\d٠-٩]{1,5})\s*\)\s*[-–.]?\s*)?(?:و)?(?:حدثنا|حدثني|حدثناه|حدثنيه|أخبرنا|أخبرني|أخبرناه|أنبأنا|أنبأني|ثنا|نا)\b")
 NUMLINE = re.compile(r"^\s*#?\s*([\d٠-٩]{1,5})\s*[-–]\s*$")
 PROPHET = r"(?:رسول الله|النبي|نبي الله)"
+LAST = [""]
 def sahabi(t):
-    m = re.search(r"عن\s+((?:أبي|أبى|أم|ابن|عبد)?\s*[ء-ي]+(?:\s+(?:بن|ابن|بنت)\s+(?:عبد\s+)?[ء-ي]+){0,3})[،,\s]+(?:رضي الله[^،:]*[،:]?\s*)?(?:قال|قالت|أن|أنه|أنها|يقول|عن)\s*:?\s*(?:قال\s+)?" + PROPHET, t)
-    if m: return m.group(1).strip()
-    L = re.findall(r"عن\s+((?:أبي|أبى|أم|ابن|عبد)?\s*[ء-ي]+(?:\s+(?:بن|ابن|بنت)\s+(?:عبد\s+)?[ء-ي]+){0,3})", t.split("«")[0])
-    r = L[-1].strip() if L else ""
-    return "" if r in ("أبيه", "أمه", "جده", "رجل", "عمه", "أبي") or r.startswith("بن") or len(r) < 3 else r
+    """الراوي الأعلى من السند وحده (tools/hadith_rawi.py)؛ وما لم يثبت يبقى فارغًا."""
+    import hadith_rawi as W
+    c = W.clean(t); return W.rawi(c, sanad_end(c))[0]
+def lead_from(t, m, r, at, c):
+    """مطلع الحديث من حلقة الصحابي في السند إلى أول المتن، بلفظ الكتاب وتشكيله."""
+    H = hlead(); N, ix = H.nmap(re.sub(r"⦗[^⦘]*⦘", lambda x: " " * len(x[0]), t)); w = [x for x in H.nmap(m)[0].split() if len(x) > 1]
+    if not r or at < 0 or len(w) < 2: return ""
+    nm = H.nmap(c[at:at + 60])[0].strip(); st = N.find(nm[:40].strip()); st0 = st
+    while st0 >= 0: st, st0 = st0, N.find(nm[:40].strip(), st0 + 1)  # آخر موضع
+    if st < 0: return ""
+    k = -1
+    for L in (6, 4, 3, 2):
+        k = N.find(" ".join(w[:L]), st)
+        if k >= 0: break
+    if k <= st: return ""
+    l = re.sub(r"⦗[^⦘]*⦘|#?\s*\[ص:[^\]]*\]", " ", t[ix[st]:ix[k]]); l = re.sub(r"\s+", " ", l).strip(); l = re.sub(r"[\s«\"(\[،:-]+$", "", l).strip()
+    return l if 4 <= len(l) <= 900 and not re.search(r"\(\s*ح\s*\)", l) else ""
 def matn(t):
     if " * " in t: return t.split(" * ", 1)[1][:1500].strip()  # نسخة النسائي وغيرها: «*» بين الإسناد والمتن
     q = re.findall(r"«([^»]{6,})»", t) or re.findall(r'"([^"]{6,})"', t)
     if q: return " … ".join(x.strip() for x in q)[:1500]
     m2 = list(re.finditer(PROPHET + r"(?:\s*-?\s*صلى الله عليه (?:وآله )?وسلم\s*-?)?\s*(?:(?:قال|يقول|فقال)\s*)?:\s*", t))
     if m2: return t[m2[-1].end():][:1500].strip(" *")
-    m = list(re.finditer(PROPHET + r"[^:]{0,40}?(?:قال|يقول|فقال)\s*:?\s*", t))
+    m = list(re.finditer(PROPHET + r"[^:]{0,40}?(?:قال|يقول|فقال)(?![ء-ي])\s*:?\s*", t))
     r = (t[m[-1].end():] if m else t)[:1500].strip(" *")
     if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", r):  # لا متن ظاهر: ما بعد آخر «قال:» بعد الإسناد
         k = [x.end() for x in re.finditer(r"(?:قال|قالت|يقول)\s*:\s*", r)]
@@ -135,7 +148,7 @@ def parse(bid):
     def close():
         nonlocal cur
         if cur:
-            t = re.sub(r"\s+", " ", " ".join(cur["l"])).strip(); t0 = DIA.sub("", t); m = matn(t)
+            t = re.sub(r"\s+", " ", " ".join(cur["l"])).strip(); t0 = DIA.sub("", t); m = matn(t); LAST[0] = t
             if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = revoc(matn(t0), t)  # النص المشكول: صيغ البحث تعمل على المجرد، والمتن يُحفظ بتشكيله
             ok = len(nz(m)) >= 12  # الشرط على النص قبل التنقية: الجواب القصير («نعم.») متن صحيح بعد القطع فلا يسقط الحديث
             if bid == "bukhari": m = bugha_matn(cur["l"], clean_bugha(m) or m); m = cut_gloss(m, t[:400])
@@ -159,6 +172,7 @@ def parse(bid):
             if m:
                 close(); seq += 1; NUMD[0] += 1 if (m.group(1) or pend) else 0; g1 = m.group(2) or m.group(1)  # «١ - (٨)» في مسلم: الأول تسلسل الكتاب، وما بين القوسين الرقم المعتمد (عبد الباقي)
                 n = int(g1.translate(AR)) if g1 else (pend or seq); pend = None
+                if bid == "bukhari" and n == 63 and "عوف" in l: n = 63.01  # أثر الحسن في القراءة على العالم؛ والحديث ٦٣ هو حديث ضمام بعده
                 cur = {"n": n, "v": vid, "p": p, "l": [re.sub(r"^\s*#?\s*(?:\(?\s*[\d٠-٩]{1,5}\s*\)?\s*[-–.]?\s*){1,2}", "", lv)]}
             elif cur is not None and not l.startswith("#"):
                 if re.match(r"^قال (?:أبو عيسى|أبو داود|أبو عبد الرحمن|مالك|أبو محمد)", l): close(); continue  # كلام المصنف بعد الحديث
@@ -194,5 +208,6 @@ def main():
         json.dump({"t": title, "items": rows}, open(os.path.join(OUT, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         lst[bid] = {"t": title, "n": len(rows), "seq": 1 if NUMD[0] < len(rows) * 0.5 else 0}; print(title, len(rows))
     json.dump(lst, open(os.path.join(OUT, "_list.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    import subprocess; subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hadith_rawi.py")] + "bukhari muslim abudawud nasai tirmidhi ibnmajah muwatta darimi musnadahmad".split(), check=True)  # الراوي ومطلع الحديث
 if __name__ == "__main__":
     main()
