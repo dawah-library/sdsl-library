@@ -4,7 +4,10 @@
 
 الافتراضي معاينة. --apply للرفع الفعلي. --check للتحقق من وجود الكائنات.
 المفاتيح: books/<id>.json و idx/<id>.json في الحاوية نفسها.
-يحتاج: ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN (صلاحية id-token: write) — أو --check فقط لا يحتاج رفعًا.
+الفحص: POST {check:[...]} يعيد روابط قراءة موقّعة (900 ثانية) لمجموعة المفاتيح،
+ثم GET لكل رابط بترويسة Range: bytes=0-0 — فـ200/206 = موجود، و404 = غير موجود.
+(لا HEAD على رابط موقّع لـPUT: توقيع S3 يغطي الطريقة، فترد 403 بطبيعتها.)
+يحتاج: ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN (صلاحية id-token: write).
 """
 import json, os, pathlib, sys, time, urllib.request, urllib.error
 
@@ -19,13 +22,21 @@ def oidc():
     r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
     return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
 
+def post(body, tok):
+    r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps(body).encode(), method='POST',
+                               headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
+    return json.loads(urllib.request.urlopen(r, timeout=60).read())
+
 def presign(keys, tok):
     out = {}
     for i in range(0, len(keys), 200):
-        body = json.dumps({'keys': keys[i:i + 200]}).encode()
-        r = urllib.request.Request(SITE + '/api/r2put', data=body, method='POST',
-                                   headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
-        out.update(json.loads(urllib.request.urlopen(r, timeout=60).read())['urls'])
+        out.update(post({'keys': keys[i:i + 200]}, tok)['urls'])
+    return out
+
+def sign_check(keys, tok):
+    out = {}
+    for i in range(0, len(keys), 200):
+        out.update(post({'check': keys[i:i + 200]}, tok)['check'])
     return out
 
 def main():
@@ -48,14 +59,14 @@ def main():
         print('::notice::r2-text-sync dry-run: %d ملفًا' % len(items)); return
     tok = oidc()
     keys = [k for k, _ in items]
-    urls = presign(keys, tok)
-    missing = [k for k in keys if k not in urls]
-    if missing:
-        print('::error::الواجهة لم توقّع %d مفتاحًا (أولها %s)' % (len(missing), missing[:3]))
-        sys.exit(1)
-    print('::notice::توقيع المفاتيح: %d/%d' % (len(urls), len(keys)))
     ok = fail = 0
     if APPLY:
+        urls = presign(keys, tok)
+        missing = [k for k in keys if k not in urls]
+        if missing:
+            print('::error::الواجهة لم توقّع %d مفتاحًا (أولها %s)' % (len(missing), missing[:3]))
+            sys.exit(1)
+        print('::notice::توقيع مفاتيح الرفع: %d/%d' % (len(urls), len(keys)))
         for k, p in items:
             body = p.read_bytes()
             for t in range(4):
@@ -70,21 +81,28 @@ def main():
                         time.sleep(3 * (t + 1))
         print('::notice::r2-text-sync: رُفع %d، فشل %d' % (ok, fail))
     if CHECK:
+        cu = sign_check(keys, tok)
+        miss = [k for k in keys if k not in cu]
+        if miss:
+            print('::error::الواجهة لم توقّع قراءة %d مفتاحًا (أولها %s)' % (len(miss), miss[:3]))
+            sys.exit(1)
+        print('::notice::توقيع مفاتيح الفحص: %d/%d' % (len(cu), len(keys)))
         st_ok = st_miss = 0
         for k in keys:
-            code = None
+            code = 0
             try:
-                urllib.request.urlopen(urllib.request.Request(urls[k], method='HEAD'), timeout=30)
-                code = 200
+                r = urllib.request.urlopen(urllib.request.Request(cu[k], headers={'Range': 'bytes=0-0', **UA}), timeout=30)
+                code = r.status
             except urllib.error.HTTPError as e:
                 code = e.code
             except Exception:
                 code = 0
-            if code in (200, 405): st_ok += 1
+            if code in (200, 206):
+                st_ok += 1
             else:
                 st_miss += 1
-                if st_miss <= 5: print('MISSING %s -> %s' % (k, code))
-        print('::notice::فحص الوجود: موجود %d، مفقود %d' % (st_ok, st_miss))
+                if st_miss <= 8: print('MISSING %s -> %s' % (k, code))
+        print('::notice::فحص الوجود: موجود %d، مفقود %d من %d' % (st_ok, st_miss, len(keys)))
         if st_miss: fail = max(fail, 1)
     print('RESULT apply=%s check=%s uploaded=%d failed=%d' % (APPLY, CHECK, ok, fail))
     sys.exit(0 if fail == 0 else 1)
