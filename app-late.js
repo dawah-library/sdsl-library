@@ -163,7 +163,8 @@ const AISHORT=["ask","fatwa","hadith","tafsir","research","summarize","explain"]
 const AIEX=["ما شروط التوبة؟","اجمع ما ورد في المكتبة عن علو الهمة","قارن بين أقوال العلماء في حكم تارك الصلاة","ضع لي منهجًا لدراسة العقيدة وأنا مبتدئ","لخّص كتاب رياض الصالحين","كيف أنظّم وقتي لطلب العلم مع العمل؟"];
 const AISTEPS=["يفهم السؤال ويخطط للبحث…","يبحث في الكتب والمقالات…","يقرأ سياق النصوص…","يوازن بين النصوص ويحلّلها…","يرتّب الإجابة ويوثّقها…"];
 const svcIcon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-function aiStats(){const books=lib.books.filter(b=>!b.demo),arts=books.filter(isArt).length;return`${toAr(books.length-arts)} كتابًا • ${toAr(arts)} مقالًا وفتوى وبيانًا • ${toAr(new Set(books.map(b=>b.authorId)).size)} مؤلفًا`}
+/* فهرس المقالات يصل بعد الصفحة: لا يُعرض عددها قبله (كان يظهر «٤ مقالًا») */function aiStatsLate(n=0){if(ARTS_IDX.length||n>30)return;setTimeout(()=>{const el=document.querySelector(".aistat");if(!el)return;if(ARTS_IDX.length)el.textContent=aiStats();else aiStatsLate(n+1)},1000)}
+function aiStats(){const books=lib.books.filter(b=>!b.demo),arts=books.filter(isArt).length;return`${toAr(books.length-arts)} كتابًا • ${ARTS_IDX.length?toAr(arts)+" مقالًا وفتوى وبيانًا • ":""}${toAr(new Set(books.map(b=>b.authorId)).size)} مؤلفًا`}
 async function vAsk(q){
  if(q.id&&Auth.user){try{CONV=(await Chats.get(q.id))||newConv()}catch(e){CONV=newConv()}}else if(!CONV||q.new||q.b||q.q||q.a||q.m)CONV=newConv();
  if(q.m&&SS.MODES[q.m])CONV.mode=q.m;
@@ -184,7 +185,7 @@ async function vAsk(q){
   <select id="ac" aria-label="نطاق البحث">${so("","كل المكتبة",CONV.bookId?"x":CONV.col)}${so("dawah",COL.dawah+" فقط (كامل القسم)",CONV.bookId?"x":CONV.col)}${so("turath",COL.turath,CONV.bookId?"x":CONV.col)}${so("ithra",COL.ithra,CONV.bookId?"x":CONV.col)}${CONV.col&&CONV.col.includes(",")?`<option value="${esc(CONV.col)}" selected>${CONV.col.split(",").map(c=>COL[c]).join(" + ")}</option>`:""}<option value="multi">اختيار متعدد…</option>${cb?`<option value="book:${cb.id}" selected>${isArt(cb)?"هذا المقال":"هذا الكتاب"}: ${esc(cb.title)}</option>`:""}<option value="pick">اختيار كتاب…</option></select></div>
   <div class="aiin"><textarea name="m" rows="2" data-voice data-nosubmit placeholder="اسأل، أو اطلب بحثًا أو دراسة أو خطة…" aria-label="رسالتك">${esc(pre)}</textarea><button class="aisend" id="asend" aria-label="إرسال">${svcIcon('<path d="M20 12H5M11 6l-6 6 6 6"/>')}</button><button type="button" class="aisend stop" id="astop" hidden aria-label="إيقاف">${svcIcon('<rect x="7" y="7" width="10" height="10" rx="1.5"/>')}</button></div>
   <span id="ast" class="mut aist"></span></form>
- <p class="mut aidisc">إجابات المساعد آلية وقد تخطئ، فراجع المراجع المحال إليها، وليست فتوى. ${Auth.user?"":'المساعد متاح للأعضاء: <a href="#/account?m=signup&next=%23%2Fask">أنشئ حسابًا مجانيًا</a>.'}</p></div>`);
+ <p class="mut aidisc">إجابات المساعد آلية وقد تخطئ، فراجع المراجع المحال إليها، وليست فتوى. ${Auth.user?"":'المساعد متاح للأعضاء: <a href="#/account?m=signup&next=%23%2Fask">أنشئ حسابًا مجانيًا</a>.'}</p></div>`);aiStatsLate();
  CONV.messages.forEach(m=>addMsg(m));
  const ta=$("[name=m]");if(matchMedia("(max-width:900px)").matches)ta.rows=1;ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,220)+"px"});
  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();ta.form.requestSubmit()}});
