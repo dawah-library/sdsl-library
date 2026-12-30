@@ -42,9 +42,9 @@ const PORTAL = (() => {
   const tn=k=>{if(typeof lib==="undefined"||!lib.books)return"";const col=k==="dawah"?"dawah":k==="aam"?"turath":null;if(!col)return"";const n=lib.books.filter(b=>!b.demo&&!b.hidden&&bc(b)===col).length;return n?`<span class="ptot">${toAr(n)} مادة</span>`:""};
   // بطاقات الواجهة الأولى (تُدرج بعد الترويسة في الرئيسية)
   function home() {
-    return `<section class="portal" aria-label="الأقسام الرئيسية">${modeSw()}<div class="ptrack" id="ptrack" role="list" tabindex="0" data-noswipe>${HUBS.map(tile).join("")}</div>
+    return `<section class="portal" aria-label="الأقسام الرئيسية"><div class="ptrack" id="ptrack" role="list" tabindex="0" data-noswipe>${HUBS.map(tile).join("")}</div>
       <div class="pdots" role="tablist" aria-label="الأقسام">${HUBS.map((h, i) => `<button role="tab" data-act="pdot" data-i="${i}" aria-label="${esc(h.t)}"${i ? "" : ' class="on"'}></button>`).join("")}</div>
-      <div class="popts"><button class="btn s" data-act="psnd" aria-pressed="${snd()}" title="مؤثرات التقليب الصوتية">${snd() ? "🔊" : "🔇"}</button><button class="btn s" data-act="p3d" aria-pressed="${d3()}" title="تأثير العمق">${d3() ? "◉ عمق" : "○ عمق"}</button></div>
+      <div class="popts"><button class="btn s" data-act="psnd" aria-pressed="${snd()}" title="مؤثرات التقليب الصوتية">${snd() ? "🔊" : "🔇"}</button><button class="btn s" data-act="p3d" aria-pressed="${d3()}" title="تأثير العمق">${d3() ? "◉ عمق" : "○ عمق"}</button></div>${modeSw()}
       <div id="wkhome"></div>
       <button class="btn s pmore" data-act="hfull" aria-expanded="${full()}">${full() ? "طيّ بقية الرئيسية ▲" : "عرض بقية الرئيسية ▼"}</button></section>`;
   }
