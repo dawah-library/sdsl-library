@@ -1,0 +1,52 @@
+name: "أداة دائمة: كتابة ملفات محددة في المستودع من base64"
+# أداة دائمة (ops-): تكتب ملفات مساراتها ضمن قائمة مسموحة، من محتوى base64، في إيداع واحد.
+# المسموح: data/tfedit/*.json و data/tf-approved.json (لا تمسّ data/books ولا أي مسار آخر).
+on:
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: "JSON: [{path,b64},...]"
+        required: true
+        default: ""
+      note:
+        description: "وصف الإيداع"
+        required: false
+        default: "أداة دائمة: كتابة ملفات محددة"
+permissions:
+  contents: write
+concurrency: { group: ops-put, cancel-in-progress: false }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        env:
+          BUNDLE: ${{ inputs.bundle }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, sys
+          raw = os.environ.get("BUNDLE") or ""
+          try:
+              items = json.loads(raw)
+          except Exception as e:
+              sys.exit("::error::bundle غير صالح: %s" % e)
+          ALLOW = (re.compile(r"^data/tfedit/[A-Za-z0-9_.-]+\.json$"), re.compile(r"^data/tf-approved\.json$"))
+          ok = 0
+          for it in items:
+              p, b = it.get("path",""), it.get("b64","")
+              if not any(r.match(p) for r in ALLOW):
+                  sys.exit("::error::مسار غير مسموح: %s" % p)
+              data = base64.b64decode(b)
+              if p.endswith(".json"):
+                  json.loads(data.decode("utf-8"))
+              os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+              open(p, "wb").write(data)
+              print("::notice::كتب %s (%d بايت)" % (p, len(data)))
+              ok += 1
+          print("ملفات مكتوبة:", ok)
+          PY
+      - name: الإيداع
+        run: |
+          bash tools/git-save.sh "${{ inputs.note }}" data/tfedit data/tf-approved.json
