@@ -1,10 +1,11 @@
 MODE apply=false check=true
-TIME 2026-12-30T07:22:39Z
+TIME 2026-12-30T07:30:46Z
 ملفات مرشحة: 103 من 56 كتابًا مخفيًا
-dry-run: books/umda.json 282120 bytes
-dry-run: idx/umda.json 8623 bytes
-dry-run: books/adabdunyadin.json 863450 bytes
-dry-run: idx/adabdunyadin.json 13174 bytes
-dry-run: books/rahbiyya.json 17375 bytes
-::notice::r2-text-sync dry-run: 103 ملفًا
-EXIT 0
+::notice::توقيع المفاتيح: 103/103
+MISSING books/umda.json -> 403
+MISSING idx/umda.json -> 403
+MISSING books/adabdunyadin.json -> 403
+MISSING idx/adabdunyadin.json -> 403
+MISSING books/rahbiyya.json -> 403
+::notice::فحص الوجود: موجود 0، مفقود 103
+RESULT apply=False check=True uploaded=0 failed=1
