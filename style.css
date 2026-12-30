@@ -3405,3 +3405,5 @@ body.reading #apbar{bottom:calc(76px + env(safe-area-inset-bottom))}.sopt>summar
 .thqpl{display:grid;gap:8px}.thqpc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;background:color-mix(in srgb,var(--h1) 8%,#fff);border:2px solid color-mix(in srgb,var(--h1) 20%,#fff)}
 .thqpc span{font-size:1.4rem}.thqpc small{color:var(--hs);font-weight:700}.thqpc.ok{border-color:var(--h1)}
 :root[data-theme=dark] .thqpc{background:#2f2a45;border-color:#5a5080}
+/* صفحة شرح الحديث والتفسير عناصرها مطوية: لا يغطي زر عائم أول عنوان؛ والوضع الليلي في الشريط العلوي، والدليل في القائمة */
+body:has(.snr) :is(#nightfab,#gdbtn){display:none}
