@@ -1,6 +1,6 @@
 name: جرد نشرات Cloudflare Pages (أداة دائمة)
 # أداة دائمة (ليست مؤقتة): تقرأ من واجهة Cloudflare إعداد مصدر مشروع Pages (هل هو مربوط بـGit؟)،
-# والنشرة القانونية في الإنتاج، وآخر ٣٠ نشرة مع نوع مُطلِق كل نشرة (github:push أو ad_hoc) وبصمة الإيداع،
+# والنشرة القانونية والأحدث، وقائمة النشرات مع نوع مُطلِق كل نشرة (github:push أو ad_hoc) وبصمة الإيداع،
 # لتحديد الطريق الذي أنتج أي نشرة حية. النتيجة في verify/cf-pages.txt وفي السجل.
 on:
   workflow_dispatch:
@@ -30,12 +30,22 @@ jobs:
               try:
                   return json.loads(urllib.request.urlopen(r, timeout=40).read() or b'{}')
               except urllib.error.HTTPError as e:
-                  return {'success': False, 'errors': [{'message': 'HTTP %s' % e.code}]}
+                  try: body = e.read().decode('utf-8', 'replace')[:300]
+                  except Exception: body = ''
+                  return {'success': False, 'errors': [{'message': 'HTTP %s %s' % (e.code, body)}]}
               except Exception as e:
                   return {'success': False, 'errors': [{'message': repr(e)}]}
           lines = []
           def out(s):
               lines.append(s); print('::notice::' + s)
+          def dep_line(d):
+              tr = d.get('deployment_trigger') or {}
+              md = tr.get('metadata') or {}
+              s = d.get('source') or {}
+              al = d.get('aliases') or []
+              return 'نشرة %s | %s | env=%s | trigger=%s | commit=%s | branch=%s | source=%s | aliases=%s' % (
+                  d.get('id'), d.get('created_on'), d.get('environment'), tr.get('type'),
+                  (md.get('commit_hash') or '-'), md.get('branch') or '-', s.get('type') or '-', ','.join(al) or '-')
           pr = get('/accounts/%s/pages/projects/%s' % (A, P))
           res = pr.get('result') or {}
           if not res:
@@ -43,18 +53,19 @@ jobs:
           src = res.get('source')
           out('المشروع: %s | فرع الإنتاج: %s | النطاق: %s' % (P, res.get('production_branch'), res.get('subdomain')))
           out('مصدر Git: %s' % (json.dumps(src, ensure_ascii=False) if src else 'لا شيء (source=null): غير مربوط بـGit'))
-          cd = res.get('canonical_deployment') or {}
-          out('النشرة القانونية: %s | %s | env=%s' % (str(cd.get('id'))[:8], cd.get('created_on'), cd.get('environment')))
-          dp = get('/accounts/%s/pages/projects/%s/deployments?per_page=30' % (A, P))
-          r = dp.get('result') or []
-          out('نشرات الصفحة: %d من إجمالي %s' % (len(r), (dp.get('result_info') or {}).get('total_count')))
-          for d in r:
-              tr = d.get('deployment_trigger') or {}
-              md = tr.get('metadata') or {}
-              s = d.get('source') or {}
-              out('نشرة %s | %s | env=%s | trigger=%s | commit=%s | branch=%s | source=%s' % (
-                  str(d.get('id'))[:8], d.get('created_on'), d.get('environment'), tr.get('type'),
-                  (md.get('commit_hash') or '-')[:12], md.get('branch') or '-', s.get('type') or '-'))
+          for k in ('canonical_deployment', 'latest_deployment'):
+              d = res.get(k) or {}
+              if d: out('%s: %s' % (k, dep_line(d)))
+          for q in ('?page=1&per_page=25', '?per_page=100', ''):
+              dp = get('/accounts/%s/pages/projects/%s/deployments%s' % (A, P, q))
+              r = dp.get('result')
+              out('طلب النشرات [%s]: success=%s errors=%s عدد=%s' % (q or '(بلا معامل)', dp.get('success'),
+                  json.dumps(dp.get('errors'), ensure_ascii=False)[:200], (len(r) if isinstance(r, list) else 'n/a')))
+              if isinstance(r, list) and r:
+                  info = dp.get('result_info') or {}
+                  out('إجمالي النشرات: %s' % info.get('total_count'))
+                  for d in r[:30]: out(dep_line(d))
+                  break
           open('verify/cf-pages.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
           PY
       - name: إيداع الكشف
@@ -62,5 +73,5 @@ jobs:
           git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
           git add verify/cf-pages.txt
           git diff --cached --quiet && exit 0
-          git commit -qm "جرد نشرات Cloudflare Pages"
+          git commit -qm "جرد نشرات Cloudflare Pages [skip ci]"
           for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
