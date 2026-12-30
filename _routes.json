@@ -10,17 +10,10 @@
   "/*.css",
   "/*.json",
   "/*.txt",
-  "/*.png",
   "/*.svg",
   "/*.ico",
   "/*.webmanifest",
-  "/*.jpg",
-  "/*.jpeg",
-  "/*.webp",
   "/*.woff2",
-  "/*.mp3",
-  "/*.m4a",
-  "/*.pdf",
   "/art/*",
   "/assets/*",
   "/books-intake/*",
@@ -43,7 +36,11 @@
   "/vols/*",
   "/worker/*",
   "/404.html",
+  "/ed.png",
+  "/gal.png",
   "/privacy.html",
-  "/setup-db.html"
+  "/setup-db.html",
+  "/ui1.png",
+  "/ui2.png"
  ]
 }
