@@ -47,38 +47,46 @@ def main():
             print('dry-run:', k, p.stat().st_size, 'bytes')
         print('::notice::r2-text-sync dry-run: %d ملفًا' % len(items)); return
     tok = oidc()
-    urls = presign([k for k, _ in items], tok)
-    missing = [k for k, _ in items if k not in urls]
+    keys = [k for k, _ in items]
+    urls = presign(keys, tok)
+    missing = [k for k in keys if k not in urls]
     if missing:
-        print('::error::الواجهة لم توقّع %d مفتاحًا (أولها %s) — راجع قائمة المفاتيح المسموحة في api/r2put.js' % (len(missing), missing[:3]))
+        print('::error::الواجهة لم توقّع %d مفتاحًا (أولها %s)' % (len(missing), missing[:3]))
         sys.exit(1)
+    print('::notice::توقيع المفاتيح: %d/%d' % (len(urls), len(keys)))
     ok = fail = 0
-    for k, p in items:
-        body = p.read_bytes()
-        for t in range(4):
-            try:
-                urllib.request.urlopen(urllib.request.Request(urls[k], data=body, method='PUT',
-                                        headers={'Content-Type': 'application/json'}), timeout=300).read()
-                ok += 1; break
-            except Exception as e:
-                if t == 3:
-                    fail += 1; print('::error::فشل رفع %s: %r' % (k, e))
-                else:
-                    time.sleep(3 * (t + 1))
-    print('::notice::r2-text-sync: رُفع %d، فشل %d' % (ok, fail))
+    if APPLY:
+        for k, p in items:
+            body = p.read_bytes()
+            for t in range(4):
+                try:
+                    urllib.request.urlopen(urllib.request.Request(urls[k], data=body, method='PUT',
+                                            headers={'Content-Type': 'application/json'}), timeout=300).read()
+                    ok += 1; break
+                except Exception as e:
+                    if t == 3:
+                        fail += 1; print('::error::فشل رفع %s: %r' % (k, e))
+                    else:
+                        time.sleep(3 * (t + 1))
+        print('::notice::r2-text-sync: رُفع %d، فشل %d' % (ok, fail))
     if CHECK:
-        # التحقق: وجود الكائن عبر رابط GET موقّع (الواجهة توقّع PUT؛ نتحقق بإعادة التوقيع ثم HEAD على PUT URL)
         st_ok = st_miss = 0
-        for k in [k for k, _ in items]:
+        for k in keys:
+            code = None
             try:
                 urllib.request.urlopen(urllib.request.Request(urls[k], method='HEAD'), timeout=30)
-                st_ok += 1
+                code = 200
             except urllib.error.HTTPError as e:
-                if e.code in (200, 405): st_ok += 1
-                else: st_miss += 1
+                code = e.code
             except Exception:
+                code = 0
+            if code in (200, 405): st_ok += 1
+            else:
                 st_miss += 1
+                if st_miss <= 5: print('MISSING %s -> %s' % (k, code))
         print('::notice::فحص الوجود: موجود %d، مفقود %d' % (st_ok, st_miss))
+        if st_miss: fail = max(fail, 1)
+    print('RESULT apply=%s check=%s uploaded=%d failed=%d' % (APPLY, CHECK, ok, fail))
     sys.exit(0 if fail == 0 else 1)
 
 if __name__ == '__main__':
