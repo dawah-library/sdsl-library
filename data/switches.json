@@ -1,7 +1,7 @@
 {
  "v": 2,
- "at": "2026-12-28T13:05:00.000Z",
- "by": "agent: ايقاف صف التفريغات الآلي tafrigh_fmt=false بطلب المنسق 28 ديسمبر حتى تستقر بوابة الاعتماد",
+ "at": "2026-12-30T08:00:00.000Z",
+ "by": "agent: إعادة تشغيل صف التفريغات (tafrigh_fmt=true) بموافقة المدير ٣٠ ديسمبر، بعد ضبط الأمانة",
  "s": {
   "translate": true,
   "i18n": true,
@@ -24,6 +24,6 @@
   "brain": true,
   "ask_match": false,
   "curate": false,
-  "tafrigh_fmt": false
+  "tafrigh_fmt": true
  }
 }

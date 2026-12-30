@@ -3494,8 +3494,8 @@ body.phome .top .hsearch{display:none}
 .brnnav{display:flex;justify-content:space-between;gap:10px;margin:14px 0}
 .brnsrc{margin-top:10px}.okm{color:var(--ac);font-weight:600}.nom{color:#b3261e;font-weight:600}
 [data-theme=dark] .nom,[data-theme=dark] .brnq.no{color:#f2b8b5;border-color:#f2b8b5}
-/* صفحة الكتاب (ق-٧٢) */
+/* صفحة الكتاب (ق-٧٤) */
 .cpage{max-width:52rem;margin-inline:auto}.cpage section{margin:22px 0}.cpage section h2{margin:0 0 6px;font-size:1.3rem}.cphead{margin:4px 0 10px}.cphead .row>*{flex:0 0 auto;min-width:0}
 .cptoc{list-style:none;margin:0;padding:0}.cptoc li{border-top:1px solid var(--line)}.cptoc li.l2 a{padding-inline-start:20px}.cptoc a{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;text-decoration:none;color:var(--ink)}.cptoc a:hover{color:var(--ac)}.cptoc small{color:var(--mut);white-space:nowrap}.cpage details>summary{cursor:pointer;color:var(--ac);font-weight:700;padding:10px 2px}
-/* الترويسة على الشاشات العريضة (ق-٧٣): الشعار والبحث والدخول في سطر، والأدوات تحتها، فلا ينزل زر الدخول وحده */
+/* الترويسة على الشاشات العريضة (ق-٧٤): الشعار والبحث والدخول في سطر، والأدوات تحتها، فلا ينزل زر الدخول وحده */
 @media (min-width:641px){.top .hsearch{order:2;flex:1 1 240px;max-width:none}.top .tools{order:4;flex:1 1 100%;justify-content:flex-start}}

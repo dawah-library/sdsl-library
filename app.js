@@ -1182,7 +1182,7 @@ function cardWire(b){wordsRow(b);const f=$("#covup");if(!f)return;f.onchange=asy
    await GH.editJSON("data/covers.json",o=>{o=o||{};o.ids=[...new Set([...(o.ids||[]),id])].sort();o.manual=[...new Set([...(o.manual||[]),id])];o.bw=(o.bw||[]).filter(x=>x!==id);o.v=Object.assign(o.v||{},{[id]:ver});return o},"غلاف مرفوع: "+(b.setTitle||b.title));
    COVERS.set(id,ver);st.textContent="✓ رُفع، ويظهر خلال دقائق بعد النشر"}catch(e){st.textContent="تعذّر: "+(e.message||e)}}}
 function cardSheet(){const c=cur();if(!c)return;closeSheet();openSheet("بطاقة الكتاب",cardHtml(c.b),()=>cardWire(c.b))}
-/* صفحة الكتاب (#/card/<id>، ق-٧٢): البطاقة نفسها في صفحة لها رابط، ومعها الفهرس كاملًا والمجلدات وكتب المؤلف والقسم */
+/* صفحة الكتاب (#/card/<id>، ق-٧٤): البطاقة نفسها في صفحة لها رابط، ومعها الفهرس كاملًا والمجلدات وكتب المؤلف والقسم */
 async function vCard(id){const b0=B(id);if(!b0||b0.hidden&&!isAdmin())return view('<p class="note">لم يوجد هذا الكتاب. <a href="#/library">تصفّح المكتبة</a>.</p>');if(isArt(b0)){location.replace("#/book/"+id+"/1");return}
  view('<p class="mut">جارٍ تحميل بيانات الكتاب…</p>');let b;try{b=await loadBook(id)}catch(e){return view(`<p class="note">${esc(e.message)}. تحقق من الاتصال وأعد المحاولة.</p>`)}if(parse().p[0]!=="card"||parse().p[1]!==id)return;
  document.title=toAr(b.setTitle||b.title)+" — "+SITENAME;const last=S.lastBy&&S.lastBy[id]>1?S.lastBy[id]:0,vols=b.set?lib.books.filter(x=>x.set===b.set&&!x.hidden).sort((x,y)=>x.vol-y.vol):[],
