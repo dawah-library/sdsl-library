@@ -1,0 +1,4 @@
+المشروع: sdsl-library | فرع الإنتاج: main | النطاق: sdsl-library.pages.dev
+مصدر Git: لا شيء (source=null): غير مربوط بـGit
+النشرة القانونية: 1ea69cb0 | 2026-12-30T07:23:28.953823Z | env=production
+نشرات الصفحة: 0 من إجمالي None

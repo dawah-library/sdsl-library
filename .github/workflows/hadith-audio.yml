@@ -1,5 +1,5 @@
 name: تسجيل متون الأحاديث المشروحة (صوت الرصين)
-# إذن المدير ٣٠ ديسمبر ٢٠٢٦ (ق-٧٢): حصة الصوت وحدها، بعد تجددها. يوقف بـ hadith_audio=false في data/switches.json.
+# إذن المدير ٣٠ ديسمبر ٢٠٢٦ (ق-٧٥): حصة الصوت وحدها، بعد تجددها. يوقف بـ hadith_audio=false في data/switches.json.
 on:
   schedule: [{ cron: "41 9 * * *" }]
   workflow_dispatch:

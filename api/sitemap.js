@@ -18,6 +18,8 @@ module.exports = (req, res) => {
   add("", upd, "1.0");
   ["start", "mawsim/ramadan", "library?c=dawah", "library?c=turath", "articles", "fatawa", "bayanat", "furqan", "ithra", "majalla", "alam", "tafrighat", "posts", "authors", "tarajim", "about", "dawah", "history", "contact", "ask", "talaea", "tashjir", "qa", "releases", "quizzes", "summary", "paths", "hifz", "audio", "radio"].forEach(p => add(p, upd, "0.8"));
   cat.books.filter(b => !b.demo && !b.hidden).forEach(b => add("book/" + b.id + "/1", b.added || upd, b.col === "dawah" ? "0.9" : "0.7"));
+  // صفحات فصول الكتب الثابتة (tools/kitab.py): في الخريطة المسجلة نفسها عند Google، فلا تحتاج إضافة يدوية (ق-٧٤)
+  try { const K = read("data/kitab.json"); add("kitab/", upd, "0.8"); Object.keys(K).forEach(i => { add("kitab/" + i + "/", null, "0.8"); K[i].forEach((_, n) => add("kitab/" + i + "/" + (n + 1), null, "0.7")); }); } catch (e) { }
   arts.filter(a => !a.h).forEach(a => add("book/" + a.id + "/1", a.d || (a.ad ? a.ad : upd), "0.6"));
   cat.authors.filter(a => !a.mergedInto).forEach(a => add("author/" + a.id, upd, "0.6")); // المدموج يُفهرس بالسجل الموحَّد
   posts.filter(p => !p.demo).forEach(p => add("post/" + p.id, p.date || upd, "0.4"));
