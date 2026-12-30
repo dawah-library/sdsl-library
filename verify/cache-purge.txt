@@ -1,10 +1,13 @@
-MODE=purge-host
-URLS=[]
+MODE=purge-urls
+URLS=["/data/idx/madar-v01.json"]
+--- قبل ---
+/data/idx/madar-v01.json {"code": 200, "bytes": 2629, "age": "28490", "cc": "DYNAMIC", "etag": "\"8880c857d02cd68c220236f69a9e2941\""}
 --- cf-edge.py rc=0 ---
 قواعد التخزين القائمة: [{"ref": "sdsl_tfedit_bypass", "description": "sdsl: bypass edge cache for tfedit layers", "expression": "(http.host eq \"dawahlibrary.org\" or http.host eq \"www.dawahlibrary.org\") and starts_with(http.request.uri.path, \"/data/tfedit/\")", "enabled": true}, {"ref": "sdsl_public_pages_cache", "description": "sdsl: public rendered pages (tools/cf-edge.py)", "expression": "(http.host eq \"dawahlibrary.org\" and http.request.method in {\"GET\" \"HEAD\"} and (starts_with(http.request.uri.path, \"/book/\") or starts_with(http.request.uri.path, \"/author/\") or starts_with(http.request.uri.path, \"/hadith/\") or starts_with(http.request.uri.path, \"/mushaf/\") or starts_with(http.request.uri.path, \"/shubuhat/\") or starts_with(http.request.uri.path, \"/post/\") or http.request.uri.path in {\"/sitemap.xml\" \"/feed.xml\"}))", "enabled": true}]
 fail_open الآن: True 
-مضيفو التطهير: ["sdsl-library.pages.dev"]
-تفريغ بالمضيف: True 
+مسارات التطهير: ["https://dawahlibrary.org/data/idx/madar-v01.json"]
+تفريغ بالمسارات: True 
 
 
 --- بعد ---
+/data/idx/madar-v01.json {"code": 200, "bytes": 2629, "age": "28501", "cc": "DYNAMIC", "etag": "\"8880c857d02cd68c220236f69a9e2941\""}
