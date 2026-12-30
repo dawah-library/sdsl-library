@@ -7,6 +7,7 @@
  "id": "fqhmanhaji-v02",
  "ocr_done": 465,
  "sitepdf": true,
- "ocr_state": "verified",
- "ocr_verified_at": "2026-12-30T14:38:28Z"
+ "ocr_state": "held_text_source",
+ "ocr_verified_at": "2026-12-30T14:38:28Z",
+ "textSource": "shamela:6369"
 }
