@@ -44,6 +44,9 @@
 /alam.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/app (2).js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /app-late.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -66,6 +69,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /backnav.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/barnamaj.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /brain.js
