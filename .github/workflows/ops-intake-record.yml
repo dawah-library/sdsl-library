@@ -1,0 +1,41 @@
+name: "أداة دائمة: كتابة سجل books-intake وإعادة بناء الفهرس"
+# أداة دائمة (ops-): تكتب books-intake/<pid>/book.json من محتوى base64 (لتجاوز تلف الرفع عبر الواجهة)،
+# ثم تعيد بناء books-intake/_meta.json عبر tools/intake-meta.py دون حذف أي مدخل قائم.
+on:
+  workflow_dispatch:
+    inputs:
+      pid:
+        description: "معرّف السجل (pXXXXXXXX)"
+        required: true
+        default: ""
+      b64:
+        description: "محتوى book.json بترميز base64 (سطر واحد)"
+        required: true
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: intake-record, cancel-in-progress: false }
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: كتابة السجل والتحقق منه
+        env:
+          PID: ${{ inputs.pid }}
+          B64: ${{ inputs.b64 }}
+        run: |
+          set -e
+          echo "$PID" | grep -Eq '^p[0-9a-f]{8}$' || { echo "::error::معرّف غير صالح: $PID"; exit 1; }
+          mkdir -p "books-intake/$PID"
+          printf '%s' "$B64" | base64 -d > "books-intake/$PID/book.json"
+          python3 - <<'PY'
+          import json, os
+          p = os.path.join("books-intake", os.environ["PID"], "book.json")
+          d = json.load(open(p, encoding="utf-8"))
+          print("::notice::JSON صالح:", d.get("title"), "| صفحات", d.get("pages"), "| بايت", os.path.getsize(p))
+          PY
+          sha256sum "books-intake/$PID/book.json"
+      - run: python3 tools/intake-meta.py
+      - run: bash tools/git-save.sh "أداة دائمة: سجل books-intake/${{ inputs.pid }} وإعادة بناء _meta" books-intake
