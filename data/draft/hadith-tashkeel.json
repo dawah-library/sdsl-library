@@ -11978,14 +11978,13 @@
   "cf|@cf/google/gemma-4-26b-a4b-it|429": 3,
   "groq|qwen/qwen3.8-27b|429": 1,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|429": 1,
-  "groq|qwen/qwen3.8-27b|200": 2,
+  "groq|qwen/qwen3.8-27b|skipped": 44,
   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast|skipped": 44,
-  "cf|@cf/mistralai/mistral-small-3.1-24b-instruct|429": 1,
-  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 44,
   "groq|openai/gpt-oss-120b|200": 9,
+  "groq|qwen/qwen3.8-27b|200": 1,
+  "cf|@cf/google/gemma-4-26b-a4b-it|skipped": 43,
   "cf|@cf/openai/gpt-oss-120b|429": 1,
-  "groq|qwen/qwen3.8-27b|skipped": 43,
-  "cf|@cf/openai/gpt-oss-120b|skipped": 42,
+  "cf|@cf/openai/gpt-oss-120b|skipped": 41,
   "groq|openai/gpt-oss-120b|429": 1,
   "groq|openai/gpt-oss-120b|skipped": 35
  },
@@ -43543,8 +43542,8 @@
      },
      {
       "status": "flag",
-      "why": "no-independent-pass2",
-      "draft": "وَالنَّاسُ يَتَفَاوَتُونَ فِي كَمَالِ الْيَقِينِ بِاللَّهِ، وَفِي تَحْصِيلِ دَرَجَاتِهِ، وَتَرْكِ مَا يُخِلُّ بِكَمَالِهِ وَيُقْدِحُ فِيهِ.\n______\n(١) «مَجْمُوعُ الْفَتَاوَى» (١٦ / ٣٣٧).\n(٢) «الْفَوَائِد» (ص٢٥٦).\n(٣) «مَجْمُوعُ الْفَتَاوَى» (٣ / ٣٢٩).",
+      "why": "letters-changed-pass1",
+      "draft": null,
       "alt": null,
       "src": "والناس يتفاوتون في كمال اليقين بالله، وفي تحصيل درجاته، وترك ما يخل بكماله ويقدح فيه.\n______\n(١) «مجموع الفتاوى» (١٦ / ٣٣٧).\n(٢) «الفوائد» (ص٢٥٦).\n(٣) «مجموع الفتاوى» (٣ / ٣٢٩).",
       "m": [
@@ -43555,7 +43554,7 @@
     ],
     "agree": 0,
     "of": 3,
-    "at": "2026-12-30"
+    "at": "2026-12-31"
    }
   }
  },

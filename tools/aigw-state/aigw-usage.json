@@ -1349,6 +1349,38 @@
     "err": 0,
     "skip": 25
    }
+  },
+  "2026-12-31": {
+   "cf|@cf/google/gemma-4-26b-a4b-it": {
+    "ok": 0,
+    "429": 3,
+    "err": 0,
+    "skip": 43
+   },
+   "groq|qwen/qwen3.8-27b": {
+    "ok": 1,
+    "429": 1,
+    "err": 0,
+    "skip": 44
+   },
+   "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 44
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 9,
+    "429": 1,
+    "err": 0,
+    "skip": 35
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 1,
+    "err": 0,
+    "skip": 41
+   }
   }
  }
 }
