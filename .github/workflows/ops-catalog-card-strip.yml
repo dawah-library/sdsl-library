@@ -1,0 +1,76 @@
+name: "أداة دائمة: حذف حقول بطاقة من مداخل الفهرس"
+# أداة دائمة (ops-): تقرأ data/publish/catalog-card-strip.json = [{"id":"...","drop":["card.publisher", ...]}]
+# وتحذف تلك الحقول فقط من مدخل الكتاب، بلا أي تغيير آخر: ترفض معرّفًا غير موجود أو حقلًا غير موجود،
+# وتتحقق أن المتغيّر هو المستهدف وحده وأن لا شيء غير الحقول المطلوبة تغيّر، وأن عدد الكتب كما هو، وترفع version.
+on:
+  push:
+    paths:
+      - "data/publish/catalog-card-strip.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-card-strip, cancel-in-progress: false }
+jobs:
+  strip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الحذف والتحقق
+        run: |
+          python3 - <<'PY'
+          import json, sys, time
+          spec = json.load(open("data/publish/catalog-card-strip.json", encoding="utf-8"))
+          if not isinstance(spec, list) or not spec: sys.exit("::error::الطلب فارغ أو ليس قائمة")
+          raw = open("data/catalog.json", encoding="utf-8").read()
+          cat = json.loads(raw); books = cat["books"]; n0 = len(books)
+          B = {b.get("id"): b for b in books}
+          out = raw; changed = []
+          for item in spec:
+              bid = item.get("id") or ""
+              drop = item.get("drop") or []
+              if not bid or not drop: sys.exit("::error::عنصر ناقص id أو drop")
+              if bid not in B: sys.exit("::error::معرّف غير موجود: %s" % bid)
+              old = B[bid]
+              new = json.loads(json.dumps(old, ensure_ascii=False))
+              for path in drop:
+                  parts = path.split(".")
+                  if len(parts) != 2 or parts[0] != "card": sys.exit("::error::مسار غير مسموح: %s" % path)
+                  f = parts[1]
+                  if f not in (new.get("card") or {}): sys.exit("::error::%s: الحقل card.%s غير موجود" % (bid, f))
+                  del new["card"][f]
+              if not new.get("card"): new.pop("card", None)
+              old_s = json.dumps(old, ensure_ascii=False, separators=(",", ":"))
+              new_s = json.dumps(new, ensure_ascii=False, separators=(",", ":"))
+              if old_s == new_s: print("::notice::%s لا تغيير" % bid); continue
+              if out.count(old_s) != 1: sys.exit("::error::مدخل %s غير فريد نصيًا" % bid)
+              out = out.replace(old_s, new_s, 1); changed.append((bid, drop))
+          if not changed: print("::notice::لا تغيير"); sys.exit(0)
+          chk = json.loads(out)
+          if len(chk["books"]) != n0: sys.exit("::error::عدد الكتب تغيّر")
+          diffs = [j for j, (a, b) in enumerate(zip(books, chk["books"])) if a != b]
+          exp = {j for j, b in enumerate(chk["books"]) if b.get("id") in {c[0] for c in changed}}
+          if set(diffs) != exp: sys.exit("::error::تغيّر مدخل غير مستهدف: %s" % diffs)
+          for j in diffs:
+              a = books[j]; b = chk["books"][j]
+              ca = dict(a.get("card") or {}); cb = dict(b.get("card") or {})
+              drops = [d for (i, dd) in changed if i == a.get("id") for d in dd]
+              for d in drops: ca.pop(d.split(".")[1], None)
+              if ca != cb: sys.exit("::error::تغيّر غير مطلوب في بطاقة %s" % a.get("id"))
+              a2 = {k: v for k, v in a.items() if k != "card"}; b2 = {k: v for k, v in b.items() if k != "card"}
+              if a2 != b2: sys.exit("::error::تغيّر حقل غير البطاقة في %s" % a.get("id"))
+          old_ver = cat.get("version"); new_ver = int(time.time() * 1000)
+          needle = '"version":%d' % int(old_ver)
+          if needle not in out: sys.exit("::error::تعذّر إيجاد version في الفهرس")
+          out = out.replace(needle, '"version":%d' % new_ver, 1)
+          open("data/catalog.json", "w", encoding="utf-8").write(out)
+          print("::notice::حُذف: %s" % (changed,))
+          print("::notice::version %s -> %s، عدد الكتب %d كما هو" % (old_ver, new_ver, n0))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain data/catalog.json)" ]; then
+            bash tools/git-save.sh "أداة دائمة: حذف حقول بطاقة من مدخل الفهرس" data/catalog.json
+          else
+            echo "لا تغيير للإيداع"
+          fi
