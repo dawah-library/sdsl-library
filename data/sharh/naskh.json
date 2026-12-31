@@ -551,5 +551,218 @@
   "at": "2026-12-30",
   "rev": 1,
   "why": "ردته المراجعة: دعوى النسخ غير مسلّمة عند جماهير أهل العلم؛ لأن الواجب عند تعارض الظواهر هو الجمع بين النصوص متى أمكن (كحمل النهي والغسل على الجرم والخلوق أو التطيب بعد الإحرام، وحمل حديث عائشة على ما تطيب به قبل الإ"
+ },
+ "bukhari:226": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:186",
+   "alamhadith-v01:187",
+   "fathbarirajab-v02:66",
+   "fathbarirajab-v02:67",
+   "itibarhazimi-v01:55",
+   "mufhim-v01:584",
+   "mufhim-v01:585",
+   "nawawimuslim-v04:16",
+   "nawawimuslim-v04:17",
+   "naylawtar-v01:322",
+   "naylawtar-v01:330",
+   "subulsalam-v01:138",
+   "subulsalam-v01:80"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:287": {
+  "st": "nasikh",
+  "s": [
+   "alamhadith-v01:213",
+   "alamhadith-v01:214",
+   "fathbarirajab-v00:69",
+   "fathbarirajab-v00:70",
+   "fathrabbani-v02:109",
+   "fathrabbani-v02:113",
+   "fathwadud-v01:150",
+   "fathwadud-v01:151",
+   "itibarhazimi-v01:30",
+   "mufhim-v01:595",
+   "mufhim-v01:596",
+   "nawawimuslim-v04:35",
+   "nawawimuslim-v04:36",
+   "naylawtar-v01:264",
+   "sindiibnmajah-v01:767",
+   "sindiibnmajah-v01:768",
+   "subulsalam-v01:114",
+   "tawdihmulaqqin-v04:650",
+   "tawdihmulaqqin-v04:651"
+  ],
+  "at": "2026-12-31",
+  "rev": 1,
+  "t": "يدل الحديث على وجوب الغسل بمجرد الجماع وإن لم يكن معه إنزال [[nawawimuslim-v04:35]]. وهذا الحديث ناسخ عند جمهور الصحابة والعلماء لحكم عدم الغسل إلا بالإنزال الوارد في حديث «الماء من الماء» [[subulsalam-v01:114]] [[naylawtar-v01:264]]. وذكر النووي أن العمل استقر عند العلماء على ما في هذا الحديث [[nawawimuslim-v04:35]].",
+  "q": "وقال الجمهور؛ هذا المفهوم منسوخ بحديث أبي هريرة الآتي:",
+  "r": "subulsalam-v01:114"
+ },
+ "bukhari:289": {
+  "st": "khilaf",
+  "s": [
+   "fathbarirajab-v00:71",
+   "fathbarirajab-v00:72",
+   "naylawtar-v01:120",
+   "tawdihmulaqqin-v04:655",
+   "tawdihmulaqqin-v04:656"
+  ],
+  "at": "2026-12-31",
+  "rev": 1,
+  "t": "الحكم المذكور في الحديث هو الاكتفاء بالوضوء وغسل ما مس المرأة منه مع ترك الغسل إذا جامع ولم يُنزل [[naylawtar-v01:120]]. وقد نقل الشوكاني عن ابن تيمية (المصنف) أن حكم هذا الخبر في ترك الغسل من ذلك منسوخ [[naylawtar-v01:120]]. وبيّن الشوكاني أن محل بسط الكلام على الحديث هو في الغسل وسيأتي الخلاف في نسخه وعدمه دون جزم [[naylawtar-v01:120]].",
+  "q": "الكلام على الحديث محله الغسل وسيأتي الخلاف في نسخه وعدمه",
+  "r": "naylawtar-v01:120"
+ },
+ "bukhari:40": {
+  "st": "mansukh",
+  "s": [
+   "fathbari-v06:523",
+   "fathbari-v06:524",
+   "fathbarirajab-v01:180",
+   "fathbarirajab-v01:181",
+   "fathrabbani-v03:114",
+   "fathrabbani-v03:115",
+   "fathrabbani-v21:28",
+   "itibarhazimi-v01:62",
+   "jamiulum:525",
+   "tawdihmulaqqin-v03:83"
+  ],
+  "at": "2026-12-31",
+  "rev": 1,
+  "t": "الحكم المقصود في الحديث هو استقبال بيت المقدس في الصلاة، وناخسه آية التوجه نحو الكعبة المشرفة [[itibarhazimi-v01:62]]. وقد بين الحازمي اتفاق الناس على أن التوجه إلى بيت المقدس كان في بداية الأمر ثم نزلت آية النسخ بالتحويل إلى الكعبة [[itibarhazimi-v01:62]]. والعمل المنعقد عليه بين المسلمين استقرار التوجه إلى بيت الله الحرام في الصلاة [[itibarhazimi-v01:62]].",
+  "q": "اتَّفَقَ النَّاسُ عَلَى أَنَّ النَّبِيَّ - ﷺ - قَبْلَ أَنْ يُؤْمَرَ بِالتَّوَجُّهِ نَحْوَ الْكَعْبَةِ كَانَ يُصَلِّي إِلَى بَيْتِ الْمَقْدِسِ، وَذَلِكَ قَبْلَ أَنْ يُهَاجِرَ، وَبَعْدَ الْهِجْرَةِ بِسَنَةٍ وَأَشْهُرَ، غَيْرَ أَنَّهُ كَانَ يَجْعَلُ الْكَعْبَةَ بَيْنَهُ وَبَيْنَ بَيْتِ الْمَقْدِسِ، ثُمَّ نَزَلَتْ آيَةُ النَّسْخِ.",
+  "r": "itibarhazimi-v01:62"
+ },
+ "bukhari:56": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:588",
+   "alamhadith-v01:589",
+   "fathbari-v05:356",
+   "fathbari-v05:357",
+   "faydqadir-v03:984",
+   "jamiulum:580",
+   "jamiulum:582",
+   "jamiulum:63",
+   "tawdihmulaqqin-v27:295"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:60": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:160",
+   "alamhadith-v01:161",
+   "naylawtar-v01:199",
+   "rusukhjabari-v01:207"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:76": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:466",
+   "alamhadith-v01:467",
+   "fathbari-v01:1054",
+   "fathbari-v01:1055",
+   "fathbarirajab-v00:261",
+   "fathbarirajab-v00:262",
+   "itibarhazimi-v01:76",
+   "mufhim-v02:100",
+   "mufhim-v02:101",
+   "nawawimuslim-v04:219",
+   "nawawimuslim-v04:220",
+   "naylawtar-v03:15",
+   "rusukhjabari-v01:272",
+   "tarhtathrib-v02:388",
+   "tawdihmulaqqin-v03:379"
+  ],
+  "at": "2026-12-31",
+  "rev": 1,
+  "why": "لا تصريح بقول الأكثر أو الإجماع"
+ },
+ "bukhari:97": {
+  "st": "no",
+  "s": [
+   "fathrabbani-v14:153",
+   "faydqadir-v03:962",
+   "itibarhazimi-v01:121",
+   "naylawtar-v03:186",
+   "naylawtar-v06:180",
+   "sindiibnmajah-v01:2385",
+   "sindiibnmajah-v01:2386",
+   "tawdihmulaqqin-v03:465"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:110": {
+  "st": "no",
+  "s": [
+   "fathbari-v10:571",
+   "fathbari-v10:572",
+   "fathbari-v12:381",
+   "fathbari-v12:382",
+   "fathrabbani-v07:123",
+   "fathrabbani-v17:224",
+   "fathrabbani-v17:225",
+   "fathrabbani-v23:168",
+   "mufhim-v06:19",
+   "mufhim-v06:20",
+   "nawawimuslim-v15:23",
+   "nawawimuslim-v15:24",
+   "sindiibnmajah-v02:2047",
+   "sindiibnmajah-v02:2048",
+   "sinditirmidhi-v03:233",
+   "sinditirmidhi-v03:234"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:142": {
+  "st": "no",
+  "s": [
+   "fathbari-v01:727",
+   "fathbari-v01:728",
+   "fathrabbani-v01:269",
+   "faydqadir-v04:300",
+   "naylawtar-v01:85",
+   "subulsalam-v01:96"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:143": {
+  "st": "no",
+  "s": [
+   "fathbari-v01:727",
+   "fathbari-v01:728"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
+ },
+ "bukhari:146": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:147",
+   "alamhadith-v01:148",
+   "fathbari-v11:21",
+   "fathbari-v11:22",
+   "fathrabbani-v08:94",
+   "fathrabbani-v18:246",
+   "fathrabbani-v21:261",
+   "mufhim-v05:492",
+   "mufhim-v05:493",
+   "nawawimuslim-v14:146",
+   "nawawimuslim-v14:147",
+   "subulsalam-v02:299"
+  ],
+  "at": "2026-12-31",
+  "rev": 1
  }
 }
