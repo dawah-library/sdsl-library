@@ -1065,3 +1065,35 @@ const SHBADM=(()=>{
  },true);
  return{init,ST,AXES};
 })();
+
+/* v2 — الضغط المطول على زر العزو: القفز إلى الحاشية المرقمة المطابقة أو إلى كتلة الحواشي (.fns) وفتحها إن كانت مطوية. */
+(function(){let t=null,fired=false;
+ const stop=()=>{if(t){clearTimeout(t);t=null}};
+ const art=el=>el.closest('article,.mwart,.rd')||document;
+ const srcLink=el=>{const c=el.closest('.cit');const a=c&&c.querySelector("a[href^='#/book/'],a[href^='#/hadith/'],a[href^='#/mawsua/'],a[href^='#/tafsir/']");return a?a.getAttribute('href'):null};
+ const fnEntry=el=>{const fn=el.dataset&&el.dataset.fn;if(!fn)return null;const a=art(el);
+   const b=a.querySelector('.fnb .fnbk[data-fn="'+fn+'"]')||a.querySelector('.fnbk[data-fn="'+fn+'"]');
+   return b?(b.closest('p')||b):null};
+ const noteBlock=el=>art(el).querySelector('.fns,.cfoot,.jwsrc,.cfwrap,.mwlist,.snrefs');
+ const reveal=blk=>{if(!blk)return;if(blk.classList.contains('fold')){const b=blk.querySelector('.fnt');if(b)b.click()}};
+ const flash=el=>{if(!el)return;const old=el.getAttribute('style')||'';
+   el.setAttribute('style',old+';outline:3px solid #c9a227;outline-offset:3px;background:#fff6d5;border-radius:4px;transition:background .3s');
+   setTimeout(()=>el.setAttribute('style',old),2200)};
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.cit .cbx')||e.target.closest('[data-mw="fn"]')||e.target.closest('[data-cite]');if(!b)return;fired=false;
+  t=setTimeout(()=>{fired=true;
+   if(b.dataset.cite){const box=art(b);const li=box.querySelector('#shc-'+b.dataset.cite);if(li){li.scrollIntoView({behavior:'smooth',block:'center'});flash(li);return}}
+   if(b.dataset.mw==='fn'){const box=art(b);const li=box.querySelector('#mwsrc-'+b.dataset.n);if(li){const sec=li.closest('.mwsrc');if(sec)sec.open=true;li.scrollIntoView({behavior:'smooth',block:'center'});flash(li);return}}
+   const sn=b.dataset.snr;if(sn){const box=art(b);const li=box.querySelector('#snr'+sn);const det=box.querySelector('.snrefs');if(det)det.open=true;if(li){li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.add('lsn-on');setTimeout(()=>li.classList.remove('lsn-on'),2400);return}}
+   if(b.classList.contains('cbn')||b.dataset.fn){
+     const f=fnEntry(b);if(f){reveal(f.closest('.fns'));f.scrollIntoView({behavior:'smooth',block:'center'});flash(f);return}
+     const h=srcLink(b);if(h){location.hash=h;return}
+   }
+   const blk=noteBlock(b);
+   if(blk){reveal(blk);blk.scrollIntoView({behavior:'smooth',block:'center'});flash(blk);return}
+   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  },500);},{passive:true});
+ document.addEventListener('pointerup',stop,{passive:true});
+ document.addEventListener('pointercancel',stop,{passive:true});
+ document.addEventListener('pointermove',e=>{if(t&&(Math.abs(e.movementX||0)>5||Math.abs(e.movementY||0)>5))stop()},{passive:true});
+ document.addEventListener('click',e=>{if(!e.target.closest('.cbx')&&!e.target.closest('[data-mw="fn"]')&&!e.target.closest('[data-cite]'))return;if(fired){fired=false;e.stopPropagation();e.preventDefault();}},true);
+})();
