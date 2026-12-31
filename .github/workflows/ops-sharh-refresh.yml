@@ -1,7 +1,9 @@
 name: "أداة دائمة: تحديث حواشي شرح فقه السنة من طبقات التحرير"
 # أداة دائمة (ops-): تُحدِّث كتل حواشي الدروس داخل data/books/trmwanw2x7-v01.json من طبقات التحرير المعتمدة
-# (data/tfedit/<id>.json)، ولا تمسّ متن الطبعة: كل بايت خارج كتلة الحاشية يبقى كما هو (تحقق بايت-مطابقة قبل الكتابة).
-# تفشل عند: عدم مطابقة الصيغة، أو تغيّر عدد الصفحات، أو تغيّر صفحة غير مستهدفة، أو وجود حواشٍ أخرى بعد الكتلة.
+# (كل معرّف في data/tf-approved.json يبدأ بـ tfqfss وله كتاب ومدخل فهرس)، ولا تمسّ متن الطبعة:
+# كل بايت خارج كتلة الحاشية يبقى كما هو (تحقق بايت-مطابقة قبل الكتابة).
+# تفشل عند: عدم مطابقة الصيغة، أو تغيّر عدد الصفحات، أو تغيّر صفحة غير مستهدفة، أو تغيّر مفتاح غير pages،
+# أو وجود حواشٍ أخرى بعد كتلة الدرس. وتتخطى بتحذير أي درس لا تُطابق بنيته.
 # التراجع: تشغيل هذه الأداة بالمدخل restore = sha الالتزام السابق، فتعيد الملف كما كان في إيداع واحد.
 on:
   workflow_dispatch:
@@ -31,11 +33,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, re, sys
+          import json, os, re, sys
           BK = 'data/books/trmwanw2x7-v01.json'
           LABEL = 'تعليق الشيخ ياسر برهامي (اعتماد مبدئي، تفريغ آلي)'
           ANCHOR = 'د/ ياسر برهامي.'
-          IDS = ['tfqfss2n044', 'tfqfss2n046', 'tfqfss2n049', 'tfqfss2n051', 'tfqfss2n052']
           AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
           raw = open(BK, encoding='utf-8').read()
           book = json.loads(raw)
@@ -43,6 +44,7 @@ jobs:
               sys.exit('::error::الملف ليس مطابقًا بايتًا بعد التحليل وإعادة التسلسل؛ لا كتابة')
           cat = json.load(open('data/catalog.json', encoding='utf-8'))
           B = {b.get('id'): b for b in cat['books']}
+          approved = json.load(open('data/tf-approved.json', encoding='utf-8'))
           pages = book['pages']
           orig = list(pages)
           n0 = len(pages)
@@ -60,13 +62,17 @@ jobs:
               return re.sub(r'\s{2,}', ' ', ' '.join(out)).strip()
 
           changed = []
-          for bid in IDS:
-              meta = B.get(bid)
-              if not meta:
-                  print('::warning::لا مدخل فهرس للطبقة %s' % bid)
+          skipped = []
+          for bid in approved:
+              if not str(bid).startswith('tfqfss'):
                   continue
-              n = str(int(meta.get('vol') or 0)).translate(AR)
-              layer = json.load(open('data/tfedit/%s.json' % bid, encoding='utf-8'))
+              meta = B.get(bid)
+              lay = 'data/tfedit/%s.json' % bid
+              if not meta or not meta.get('vol') or not os.path.exists(lay):
+                  skipped.append((bid, 'لا مدخل فهرس أو لا طبقة'))
+                  continue
+              n = str(int(meta.get('vol'))).translate(AR)
+              layer = json.load(open(lay, encoding='utf-8'))
               if int(layer.get('n') or 0) != len(layer.get('pages') or {}):
                   sys.exit('::error::%s: الحقل n لا يطابق عدد الصفحات' % bid)
               txt = flat(layer)
@@ -75,28 +81,30 @@ jobs:
               needle = LABEL + ': الدرس ' + n
               hit = [i for i, s in enumerate(pages) if needle in s]
               if len(hit) != 1:
-                  sys.exit('::error::%s: موضع حاشية الدرس %s غير وحيد (%d)' % (bid, n, len(hit)))
+                  skipped.append((bid, 'موضع الحاشية غير وحيد (%d)' % len(hit)))
+                  continue
               i = hit[0]
               s = pages[i]
               k = s.index(needle)
               j = s.find(ANCHOR, k)
               if j < 0:
-                  sys.exit('::error::%s: لا نهاية لسطر تعريف الحاشية' % bid)
+                  skipped.append((bid, 'لا نهاية لسطر التعريف'))
+                  continue
               cut = j + len(ANCHOR)
               tail = s[cut:]
               if re.search(r'\((?:٢|٣|٤|٥)\)', tail):
-                  sys.exit('::error::%s: بعد كتلة الدرس حواشٍ أخرى، ولا أمسحها' % bid)
+                  skipped.append((bid, 'بعد الكتلة حواشٍ أخرى'))
+                  continue
               new = s[:cut] + ' ' + txt
               if new == s:
-                  print('::notice::%s: لا تغيير (الطبقة مطبَّقة سابقًا)' % bid)
                   continue
               pages[i] = new
               changed.append((bid, n, i + 1, len(tail), len(txt)))
-
+          for bid, why in skipped:
+              print('::warning::%s: %s' % (bid, why))
           if not changed:
               print('::notice::لا تغيير في أي درس')
               sys.exit(0)
-
           out = json.dumps(book, ensure_ascii=False, separators=(',', ':'))
           chk = json.loads(out)
           if len(chk['pages']) != n0:
@@ -118,7 +126,7 @@ jobs:
           open(BK, 'w', encoding='utf-8').write(out)
           for c in changed:
               print('::notice::%s الدرس %s صفحة %d: الحاشية القديمة %d حرفًا ← الجديدة %d حرفًا' % c)
-          print('صفحات متغيرة:', len(changed), 'من', n0)
+          print('صفحات متغيرة:', len(changed), 'من', n0, '| متخطّاة:', len(skipped))
           PY
           git diff --stat -- data/books/trmwanw2x7-v01.json
-          bash tools/git-save.sh "شرح فقه السنة ج1: حواشي خمسة دروس من طبقات التحرير المعتمدة (المتن كما هو)" data/books
+          bash tools/git-save.sh "شرح فقه السنة ج1: حواشي الدروس من طبقات التحرير المعتمدة (المتن كما هو)" data/books
