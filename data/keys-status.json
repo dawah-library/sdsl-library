@@ -4,113 +4,48 @@
   "voices": 21
  },
  "quota": {
-  "day": "20261230",
-  "ok": 1630,
-  "rej": 37,
-  "rej_pct": 2,
+  "day": "20261231",
+  "ok": 551,
+  "rej": 0,
+  "rej_pct": 0,
   "models": [
    {
     "n": "gemini-flash-lite-latest",
-    "ok": 1309,
-    "rej": 3
-   },
-   {
-    "n": "gemini-3.1-flash-lite",
-    "ok": 256,
+    "ok": 413,
     "rej": 0
    },
    {
-    "n": "gemini-3.5-flash",
-    "ok": 33,
-    "rej": 4
-   },
-   {
-    "n": "gemini-flash-latest",
-    "ok": 14,
-    "rej": 5
-   },
-   {
-    "n": "gemini-3.6-flash",
-    "ok": 10,
-    "rej": 3
-   },
-   {
-    "n": "gemini-pro-latest",
-    "ok": 0,
-    "rej": 12
-   },
-   {
-    "n": "gemini-3.8-flash",
-    "ok": 6,
-    "rej": 5
-   },
-   {
-    "n": "gemini-3.5-flash-lite",
-    "ok": 1,
-    "rej": 2
-   },
-   {
-    "n": "gemini-3.7-flash",
-    "ok": 0,
-    "rej": 3
-   },
-   {
-    "n": "gemini-3-flash-preview",
-    "ok": 1,
+    "n": "gemini-3.1-flash-lite",
+    "ok": 138,
     "rej": 0
    }
   ],
   "jobs": [
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 1354,
-    "rej": 11
-   },
-   {
-    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
-    "ok": 120,
+    "ok": 452,
     "rej": 0
    },
    {
-    "n": "رحلة شرح السنة",
-    "ok": 38,
-    "rej": 23
-   },
-   {
     "n": "بطاقات التعريف بالكتب",
-    "ok": 46,
+    "ok": 45,
     "rej": 0
    },
    {
     "n": "صف التفريغات وتنسيقها (آلي)",
-    "ok": 26,
-    "rej": 1
+    "ok": 43,
+    "rej": 0
    },
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 24,
-    "rej": 0
-   },
-   {
-    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
-    "ok": 15,
-    "rej": 0
-   },
-   {
-    "n": "رحلة التفسير",
-    "ok": 6,
-    "rej": 2
-   },
-   {
-    "n": "منهج البداية للطلائع (١٥–٢٠ سنة) من نصوص المكتبة",
-    "ok": 1,
+    "ok": 11,
     "rej": 0
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2026-12-30T14:07Z",
+ "at": "2026-12-31T07:23Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -204,73 +139,73 @@
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_21",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_22",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_23",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_24",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_25",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_26",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_27",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
