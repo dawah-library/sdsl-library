@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T04:51:23Z",
+ "at": "2026-12-31T09:31:57Z",
  "total": 326,
  "rows": [
   {
@@ -332,12 +332,10 @@
    "id": "fqhmanhaji-v03",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 3",
    "n": 719,
-   "done": 719,
+   "done": 0,
    "vol": null,
    "author": "",
-   "state": "ok",
-   "first_len": 394,
-   "last_len": 394
+   "state": "not_started"
   },
   {
    "id": "ibnfaris-ishtishhad-311076464",
@@ -2970,9 +2968,9 @@
   }
  ],
  "counts": {
-  "ok": 16,
+  "ok": 15,
   "missing": 0,
   "partial": 0,
-  "not_started": 310
+  "not_started": 311
  }
 }
