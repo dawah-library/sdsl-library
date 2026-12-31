@@ -5941,7 +5941,7 @@
   },
   "p1ca33acd": {
    "t": "البحر الرائق في الزهد والرقائق",
-   "pages": 4,
+   "pages": 2,
    "at": "2026-12-31"
   },
   "p3976b9b3": {
@@ -7107,8 +7107,8 @@
  },
  "summary": {
   "at": "2026-12-31",
-  "books_last_run": 12,
-  "pages_last_run": 1363,
+  "books_last_run": 2,
+  "pages_last_run": 11,
   "unknown_symbols_books": 19
  }
 }
