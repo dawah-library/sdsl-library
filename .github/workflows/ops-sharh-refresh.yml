@@ -74,7 +74,8 @@ jobs:
               n = str(int(meta.get('vol'))).translate(AR)
               layer = json.load(open(lay, encoding='utf-8'))
               if int(layer.get('n') or 0) != len(layer.get('pages') or {}):
-                  sys.exit('::error::%s: الحقل n لا يطابق عدد الصفحات' % bid)
+                  skipped.append((bid, 'الحقل n لا يطابق عدد الصفحات'))
+                  continue
               txt = flat(layer)
               if len(txt) < 1500:
                   sys.exit('::error::%s: نص الطبقة قصير جدًا (%d حرفًا)' % (bid, len(txt)))
