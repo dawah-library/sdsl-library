@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31 08:09",
+ "at": "2026-12-31 11:34",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -8760,6 +8760,110 @@
     "خريطة صفحات (304 صفحة خارج الترتيب البسيط)",
     "88 صفحة لا تشبه صورتها ← إعادة القراءة"
    ]
+  },
+  "fiqhmanhaji-v01": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1: الطهارة والصلاة",
+   "textPages": 272,
+   "pdfPages": 272,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.716,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v02": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 2: الزكاة والصيام والحج",
+   "textPages": 192,
+   "pdfPages": 192,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.661,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v03": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 3: الأيمان والنذور والكفارات",
+   "textPages": 136,
+   "pdfPages": 136,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.613,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v04": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 4: الأحوال الشخصية",
+   "textPages": 230,
+   "pdfPages": 230,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.656,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v05": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 5: الوقف والوصية والفرائض",
+   "textPages": 278,
+   "pdfPages": 278,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.649,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v06": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 6: المعاوضات وما يلحق بها",
+   "textPages": 200,
+   "pdfPages": 200,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.651,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v07": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 7: المعاملات",
+   "textPages": 230,
+   "pdfPages": 230,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.677,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
+  },
+  "fiqhmanhaji-v08": {
+   "t": "الفقه المنهجي على مذهب الإمام الشافعي — ج 8: الجنايات والحدود وتوابعها والإمامة العظمى",
+   "textPages": 285,
+   "pdfPages": 285,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.669,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   }
  }
 }
