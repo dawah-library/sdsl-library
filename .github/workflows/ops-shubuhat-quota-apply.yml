@@ -1,0 +1,56 @@
+name: "أداة دائمة: تطبيق ملفات رقعة حصة شبهات (4 ملفات، بلا ملفات سير)"
+# أداة دائمة (ops-): تقرأ حزمة base64 من data/publish/shubuhat-quota/*.json وتكتب الملفات الأربعة فقط.
+# ملفات .github/workflows لا تُكتب من هنا: رمز Actions لا يملك صلاحية تعديل سير العمل، فتُرفض عند الرفع (تعلّم ٣١ ديسمبر).
+on:
+  push:
+    paths:
+      - "data/publish/shubuhat-quota/*.json"
+      - ".github/workflows/ops-shubuhat-quota-apply.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-shubuhat-quota-apply, cancel-in-progress: false }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        run: |
+          python3 - <<'PY'
+          import base64, glob, json, os, sys
+          ALLOW = {"tools/gbudget.py","tools/shubuhat-publish.py","tools/tashjir.py","data/gemini-budget.json"}
+          wrote = []
+          for f in sorted(glob.glob("data/publish/shubuhat-quota/*.json")):
+              for it in json.load(open(f, encoding="utf-8")):
+                  p, b = it.get("path",""), it.get("b64","")
+                  if p not in ALLOW:
+                      sys.exit("::error::مسار غير مسموح: %s" % p)
+                  data = base64.b64decode(b)
+                  old = open(p,"rb").read() if os.path.exists(p) else b""
+                  if old == data:
+                      print("::notice::%s مطابق سابقًا، تخطٍّ" % p); continue
+                  open(p,"wb").write(data); wrote.append(p)
+                  print("::notice::كتب %s (%d بايت)" % (p, len(data)))
+          open("/tmp/wrote.txt","w").write("\n".join(wrote))
+          PY
+          python3 -m py_compile tools/gbudget.py tools/shubuhat-publish.py tools/tashjir.py || { echo "::error::فشل التحقق من الصياغة"; exit 1; }
+          python3 - <<'PY'
+          import json, sys
+          pol = json.load(open("data/gemini-budget.json", encoding="utf-8"))
+          print("::notice::floor_pct =", pol.get("floor_pct"), "| shares shubuhat =", (pol.get("shares_pct") or {}).get("shubuhat"), "| stop_pct =", pol.get("stop_pct"))
+          if (pol.get("floor_pct") or {}).get("shubuhat") != 2: sys.exit("::error::floor_pct.shubuhat ليس 2")
+          if "floor_pct" not in open("tools/gbudget.py", encoding="utf-8").read(): sys.exit("::error::gbudget بلا أرضية")
+          src = open("tools/shubuhat-publish.py", encoding="utf-8").read()
+          if "brk = " not in src or "لم يُنشر شيء هذه الجولة" not in src: sys.exit("::error::shubuhat-publish بلا تسجيل سبب")
+          if "if e.code == 404:" not in open("tools/tashjir.py", encoding="utf-8").read(): sys.exit("::error::tashjir بلا تخطي 404")
+          print("::notice::التحققات سليمة")
+          PY
+      - name: الإيداع
+        run: |
+          if [ -s /tmp/wrote.txt ]; then
+            bash tools/git-save.sh "رقعة حصة شبهات وردود: أرضية ٢٪ في gbudget، سبب التوقف في التقرير، تخطي أسماء النماذج الميتة" $(cat /tmp/wrote.txt | tr '\n' ' ')
+          else
+            echo "لا تغيير للإيداع"
+          fi
