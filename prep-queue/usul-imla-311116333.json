@@ -4,11 +4,12 @@
  "topic": "t15",
  "src": "delivered:311116333",
  "pdf": null,
- "ocr_state": "verified",
+ "ocr_state": "missing",
  "bytes": 3492314,
  "note": "مُبين — مرجع لعلم الإملاء (توجيه 311099589)",
  "id": "usul-imla-311116333",
  "n": 227,
- "ocr_done": 227,
- "ocr_verified_at": "2026-12-30T15:09:13Z"
+ "ocr_done": 0,
+ "ocr_verified_at": "2026-12-30T15:09:13Z",
+ "ocr_audit_at": "2026-12-31T10:55:16Z"
 }
