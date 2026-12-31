@@ -39,6 +39,14 @@
    "at": "2026-12-31T04:51:45.824Z"
   },
   {
+   "src": "fb-ragababomo3awya",
+   "k": "p20161180971087",
+   "u": "https://www.facebook.com/ragab.abomo3awya/posts/pfbid0MgNLBie2eBeVzqx3yDmG4u9BfehaWERQJqsofFVzjfvQ54LByZBGSW1rnY6LZFLel",
+   "t": 1798673985,
+   "text": "https://www.facebook.com/share/1Fj4WoWtap/\nبإذن الله، كل يوم خميس، الساعة الثامنة مساءً.",
+   "at": "2026-12-31T11:04:05.477Z"
+  },
+  {
    "src": "fb-ehabalsharef",
    "k": "p57730332576095",
    "u": "https://www.facebook.com/ehab.alsharef",
@@ -4118,14 +4126,14 @@
    "wn": 0
   },
   "fb-ragababomo3awya": {
-   "at": "2026-12-30T04:50:44.642Z",
-   "n": 2,
-   "lastNew": "2026-12-30T04:50:44.642Z",
-   "lastSeen": "2026-12-30T04:50:44.642Z",
+   "at": "2026-12-31T11:04:05.477Z",
+   "n": 1,
+   "lastNew": "2026-12-31T11:04:05.477Z",
+   "lastSeen": "2026-12-31T11:04:05.477Z",
    "wn": 0
   },
   "fb-engahmedtaherme": {
-   "at": "2026-12-30T04:51:11.039Z",
+   "at": "2026-12-31T11:04:31.931Z",
    "n": 0,
    "wn": 0
   },
@@ -4144,10 +4152,10 @@
    "wn": 0
   },
   "fb-aye7ia": {
-   "at": "2026-12-30T05:00:41.567Z",
+   "at": "2026-12-31T11:05:23.467Z",
    "n": 1,
    "lastNew": "2026-12-27T20:30:28.966Z",
-   "lastSeen": "2026-12-30T05:00:41.567Z",
+   "lastSeen": "2026-12-31T11:05:23.467Z",
    "wn": 0
   },
   "fb-ghrybabwalhsn2025": {
@@ -4186,13 +4194,13 @@
    "wn": 0
   },
   "fb-drelsayedabdelhady7": {
-   "at": "2026-12-30T04:51:27.778Z",
+   "at": "2026-12-31T11:04:48.983Z",
    "n": 0,
    "wn": 0
   },
   "fb-tltmrzwq": {
-   "at": "2026-12-30T04:51:45.020Z",
-   "n": 1,
+   "at": "2026-12-31T11:05:06.466Z",
+   "n": 0,
    "lastNew": "2026-12-21T15:08:57.418Z",
    "lastSeen": "2026-12-30T04:51:45.020Z",
    "wn": 0
@@ -4276,10 +4284,10 @@
   },
   "fb-khaldalrhym": {
    "wn": 0,
-   "at": "2026-12-30T04:50:27.827Z",
+   "at": "2026-12-31T11:03:48.334Z",
    "n": 1,
    "lastNew": "2026-12-27T18:43:39.122Z",
-   "lastSeen": "2026-12-30T04:50:27.827Z"
+   "lastSeen": "2026-12-31T11:03:48.334Z"
   },
   "fb-abdalrahmansoliman568": {
    "wn": 0,
@@ -4430,6 +4438,6 @@
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2026-12-31T09:18:29.152Z",
+ "lastRun": "2026-12-31T11:05:26.523Z",
  "lastAdded": 1
 }
