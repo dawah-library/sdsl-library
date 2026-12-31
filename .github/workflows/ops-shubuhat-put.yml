@@ -1,0 +1,48 @@
+name: "أداة دائمة: كتابة shubuhat.js من data/publish/shubuhat-put"
+# أداة دائمة (ops-): تقرأ حزمة base64 من data/publish/shubuhat-put/*.json وتكتب shubuhat.js فقط،
+# بعد فحص الصياغة بـ node --check وقياس الحجم، ثم تودع. لا تمسّ أي ملف آخر.
+on:
+  push:
+    paths:
+      - "data/publish/shubuhat-put/*.json"
+      - ".github/workflows/ops-shubuhat-put.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-shubuhat-put, cancel-in-progress: false }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        run: |
+          python3 - <<'PY'
+          import base64, glob, json, os, sys
+          ALLOW = {"shubuhat.js"}
+          wrote = []
+          for f in sorted(glob.glob("data/publish/shubuhat-put/*.json")):
+              for it in json.load(open(f, encoding="utf-8")):
+                  p, b = it.get("path",""), it.get("b64","")
+                  if p not in ALLOW:
+                      sys.exit("::error::مسار غير مسموح: %s" % p)
+                  data = base64.b64decode(b)
+                  old = open(p,"rb").read() if os.path.exists(p) else b""
+                  if old == data:
+                      print("::notice::%s مطابق سابقًا، تخطٍّ" % p); continue
+                  open(p,"wb").write(data)
+                  wrote.append(p)
+                  print("::notice::كتب %s (%d بايت)" % (p, len(data)))
+          if not wrote:
+              print("::notice::لا تغيير"); sys.exit(0)
+          PY
+          node --check shubuhat.js || { echo "::error::صياغة shubuhat.js غير سليمة"; exit 1; }
+          echo "::notice::node --check سليم"
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain shubuhat.js)" ]; then
+            bash tools/git-save.sh "شبهات: أيقونة العزو في قائمة القسم + شارة «جديد» (حزمة المطوّر 31 ديسمبر)" shubuhat.js
+          else
+            echo "لا تغيير للإيداع"
+          fi
