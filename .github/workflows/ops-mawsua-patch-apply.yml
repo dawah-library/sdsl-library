@@ -1,0 +1,59 @@
+name: "أداة دائمة: تطبيق رقعة موسوعة من data/publish/mawsua"
+# أداة دائمة (ops-): تقرأ ملفات data/publish/mawsua/*.patch وتطبقها بـgit apply على الشجرة،
+# ثم تتحقق من صحة JSON للملفات الملموسة ومن أعداد الفهرس (tarbiya e=98، ok=10)، وتودع.
+on:
+  push:
+    paths:
+      - "data/publish/mawsua/*.patch"
+      - ".github/workflows/ops-mawsua-patch-apply.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-mawsua-patch-apply, cancel-in-progress: false }
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: التطبيق والتحقق
+        run: |
+          shopt -s nullglob
+          files=(data/publish/mawsua/*.patch)
+          if [ ${#files[@]} -eq 0 ]; then echo "لا رقعة"; exit 0; fi
+          for p in "${files[@]}"; do
+            echo "::notice::رقعة: $p"
+            if git apply --reverse --check "$p" 2>/dev/null; then echo "::notice::مطبقة سابقًا، تخطٍّ"; continue; fi
+            git apply --check -v "$p" || { echo "::error::الرقعة لا تنطبق على الشجرة الحالية"; exit 1; }
+            git apply "$p" || { echo "::error::فشل التطبيق"; exit 1; }
+            echo "$p" >> /tmp/applied.txt
+          done
+          git status --porcelain | sed 's/^/::notice::/'
+          python3 - <<'PY'
+          import json, subprocess, sys
+          paths = [l[3:].strip() for l in subprocess.run(["git","status","--porcelain"], capture_output=True, text=True).stdout.splitlines() if l.strip()]
+          for f in paths:
+              if f.endswith(".json"):
+                  json.load(open(f, encoding="utf-8"))
+                  print("::notice::JSON سليم: %s" % f)
+          idx = json.load(open("data/mawsua/_index.json", encoding="utf-8"))
+          def nodes(o, out):
+              if isinstance(o, dict):
+                  if o.get("k") == "tarbiya" and "e" in o: out.append(o)
+                  for v in o.values(): nodes(v, out)
+              elif isinstance(o, list):
+                  for v in o: nodes(v, out)
+              return out
+          t = nodes(idx, [])
+          if len(t) != 1: sys.exit("::error::عدد عقد tarbiya %d" % len(t))
+          print("::notice::tarbiya e=%s ok=%s rev=%s" % (t[0].get("e"), t[0].get("ok"), t[0].get("rev")))
+          if t[0].get("e") != 98: sys.exit("::error::عدد عناصر التربية ليس 98")
+          if t[0].get("ok") != 10: sys.exit("::error::عداد المعتمد تغيّر عن 10")
+          PY
+      - name: الإيداع
+        run: |
+          if [ -f /tmp/applied.txt ]; then
+            bash tools/git-save.sh "موسوعة التربية: باب ٣-٣-١ و٣-٣-٣ (رقعة المطوّر، الفهرس 96→98، المعتمد ١٠)" data/mawsua
+          else
+            echo "لا تغيير للإيداع"
+          fi
