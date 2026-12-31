@@ -1680,6 +1680,10 @@
   "tfqfss4n016",
   "tfqfss4n017",
   "tfqfss4n018",
+  "tfqfss4n019",
+  "tfqfss4n020",
+  "tfqfss4n021",
+  "tfqfss4n022",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2428,6 +2432,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss4n019",
+   "t": "شرح فقه السنة — الدرس 131",
+   "col": "dawah",
+   "added": "2026-12-31",
+   "at": "2026-12-31",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss4n015",
    "t": "شرح فقه السنة — الدرس 127",
