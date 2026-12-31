@@ -1,6 +1,6 @@
 {
- "at": "2026-12-30T09:26:15Z",
- "total": 311,
+ "at": "2026-12-31T04:51:23Z",
+ "total": 326,
  "rows": [
   {
    "id": "basam-v01",
@@ -307,6 +307,50 @@
    "last_len": 395
   },
   {
+   "id": "fqhmanhaji-v01",
+   "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1",
+   "n": 561,
+   "done": 561,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 394,
+   "last_len": 394
+  },
+  {
+   "id": "fqhmanhaji-v02",
+   "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 2",
+   "n": 465,
+   "done": 465,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 394,
+   "last_len": 394
+  },
+  {
+   "id": "fqhmanhaji-v03",
+   "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 3",
+   "n": 719,
+   "done": 719,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 394,
+   "last_len": 394
+  },
+  {
+   "id": "ibnfaris-ishtishhad-311076464",
+   "title": "أبيات الاستشهاد للعلامة ابن فارس: دراسة وشرح، يليه ذيل أبيات الاستشهاد — محمد بن إبراهيم الحمد",
+   "n": 239,
+   "done": 239,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 409,
+   "last_len": 409
+  },
+  {
    "id": "khatlan-awraq-1005487",
    "title": "أحكام الأوراق التجارية في الفقه الإسلامي — سعد بن تركي الخثلان",
    "n": 528,
@@ -458,6 +502,17 @@
    "vol": 14,
    "author": "الشيخ أحمد حطيبة",
    "state": "not_started"
+  },
+  {
+   "id": "muwatta-imla-311116334",
+   "title": "الموطأ في الإملاء",
+   "n": 56,
+   "done": 56,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 402,
+   "last_len": 402
   },
   {
    "id": "p00b5595d",
@@ -2586,6 +2641,17 @@
    "state": "not_started"
   },
   {
+   "id": "qawaid-imla-311118111",
+   "title": "قواعد الإملاء — د. فهمي النجار",
+   "n": 46,
+   "done": 46,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 401,
+   "last_len": 401
+  },
+  {
    "id": "rahiq-v01",
    "title": "شرح الرحيق المختوم — ج 1",
    "n": 682,
@@ -2637,6 +2703,78 @@
    "done": 0,
    "vol": 6,
    "author": "",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v01",
+   "title": "السلسبيل في شرح الدليل — ج 1",
+   "n": 473,
+   "done": 0,
+   "vol": 1,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v02",
+   "title": "السلسبيل في شرح الدليل — ج 2",
+   "n": 468,
+   "done": 0,
+   "vol": 2,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v03",
+   "title": "السلسبيل في شرح الدليل — ج 3",
+   "n": 475,
+   "done": 0,
+   "vol": 3,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v04",
+   "title": "السلسبيل في شرح الدليل — ج 4",
+   "n": 496,
+   "done": 0,
+   "vol": 4,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v05",
+   "title": "السلسبيل في شرح الدليل — ج 5",
+   "n": 506,
+   "done": 0,
+   "vol": 5,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v06",
+   "title": "السلسبيل في شرح الدليل — ج 6",
+   "n": 552,
+   "done": 0,
+   "vol": 6,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v07",
+   "title": "السلسبيل في شرح الدليل — ج 7",
+   "n": 588,
+   "done": 0,
+   "vol": 7,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v08",
+   "title": "السلسبيل في شرح الدليل — ج 8",
+   "n": 575,
+   "done": 0,
+   "vol": 8,
+   "author": "سعد بن تركي الخثلان",
    "state": "not_started"
   },
   {
@@ -2766,6 +2904,17 @@
    "state": "not_started"
   },
   {
+   "id": "usul-imla-311116333",
+   "title": "أصول الإملاء — د. عبداللطيف محمد الخطيب",
+   "n": 227,
+   "done": 227,
+   "vol": null,
+   "author": "",
+   "state": "ok",
+   "first_len": 399,
+   "last_len": 399
+  },
+  {
    "id": "uthaymin-durus-v01",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 1",
    "n": 768,
@@ -2821,9 +2970,9 @@
   }
  ],
  "counts": {
-  "ok": 9,
+  "ok": 16,
   "missing": 0,
   "partial": 0,
-  "not_started": 302
+  "not_started": 310
  }
 }
