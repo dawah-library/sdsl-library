@@ -1,0 +1,73 @@
+name: "أداة دائمة: توحيد دروس مدموجة (hidden + mergedInto + mergedPage)"
+# أداة دائمة (ops-): تقرأ data/publish/catalog-merge-lessons.json = {"into":"<id>","rows":[{"id":"<lesson>","page":N}]}
+# وتضبط لكل درس: hidden=true وmergedInto=<into> وmergedPage=<page>، بلا أي تغيير آخر.
+# ترفض معرّفًا غير موجود أو مكررًا، وتتحقق أن المتغيّر هو المستهدف وحده، وأن الحقول الثلاثة وحدها تغيّرت،
+# وأن عدد الكتب كما هو، وترفع version. إعادة التشغيل لا تُحدث شيئًا.
+on:
+  push:
+    paths:
+      - "data/publish/catalog-merge-lessons.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-merge-lessons, cancel-in-progress: false }
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: التوحيد والتحقق
+        run: |
+          python3 - <<'PY'
+          import json, sys, time
+          spec = json.load(open("data/publish/catalog-merge-lessons.json", encoding="utf-8"))
+          into = spec.get("into") or ""
+          rows = spec.get("rows") or []
+          if not into or not rows: sys.exit("::error::الطلب ناقص into أو rows")
+          raw = open("data/catalog.json", encoding="utf-8").read()
+          cat = json.loads(raw); books = cat["books"]; n0 = len(books)
+          B = {b.get("id"): b for b in books}
+          if into not in B: sys.exit("::error::المجلد المدموج غير موجود: %s" % into)
+          ids = [r.get("id") for r in rows]
+          if len(set(ids)) != len(ids): sys.exit("::error::معرّفات مكرّرة في الطلب")
+          miss = [i for i in ids if i not in B]
+          if miss: sys.exit("::error::معرّفات غير موجودة: %s" % miss[:10])
+          out = raw; changed = []
+          for r in rows:
+              i = r["id"]; page = int(r.get("page") or 0)
+              if page <= 0: sys.exit("::error::%s بلا صفحة صحيحة" % i)
+              old = B[i]
+              new = dict(old); new["hidden"] = True; new["mergedInto"] = into; new["mergedPage"] = page
+              old_s = json.dumps(old, ensure_ascii=False, separators=(",", ":"))
+              new_s = json.dumps(new, ensure_ascii=False, separators=(",", ":"))
+              if old_s == new_s: continue
+              if out.count(old_s) != 1: sys.exit("::error::مدخل %s غير فريد نصيًا" % i)
+              out = out.replace(old_s, new_s, 1); changed.append(i)
+          if not changed: print("::notice::كلها موحّدة سابقًا، لا تغيير"); sys.exit(0)
+          chk = json.loads(out)
+          if len(chk["books"]) != n0: sys.exit("::error::عدد الكتب تغيّر")
+          diffs = [j for j, (a, b) in enumerate(zip(books, chk["books"])) if a != b]
+          exp = {j for j, b in enumerate(chk["books"]) if b.get("id") in set(changed)}
+          if set(diffs) != exp: sys.exit("::error::تغيّر مدخل غير مستهدف: %s" % diffs)
+          ALLOW = {"hidden", "mergedInto", "mergedPage"}
+          for j in diffs:
+              a = {k: v for k, v in books[j].items() if k not in ALLOW}
+              b = {k: v for k, v in chk["books"][j].items() if k not in ALLOW}
+              if a != b: sys.exit("::error::تغيّر حقل غير مسموح في %s" % chk["books"][j].get("id"))
+              if chk["books"][j].get("mergedInto") != into: sys.exit("::error::mergedInto خطأ في %s" % chk["books"][j].get("id"))
+          old_ver = cat.get("version"); new_ver = int(time.time() * 1000)
+          needle = '"version":%d' % int(old_ver)
+          if needle not in out: sys.exit("::error::تعذّر إيجاد version في الفهرس")
+          out = out.replace(needle, '"version":%d' % new_ver, 1)
+          open("data/catalog.json", "w", encoding="utf-8").write(out)
+          print("::notice::وُحّد %d درسًا في %s" % (len(changed), into))
+          print("::notice::version %s -> %s، عدد الكتب %d كما هو" % (old_ver, new_ver, n0))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain data/catalog.json)" ]; then
+            bash tools/git-save.sh "أداة دائمة: توحيد دروس مدموجة (hidden + mergedInto + mergedPage)" data/catalog.json
+          else
+            echo "لا تغيير للإيداع"
+          fi
