@@ -129,11 +129,16 @@ const FQSH_BABS=[
  {k:"مقدمة الكتاب",t:"مقدمة الكتاب",p:1,q:11},
  {k:"الطهارة",t:"كتاب الطهارة",p:12,q:84},
  {k:"الصلاة",t:"كتاب الصلاة",p:85,q:321},
+ {k:"الزكاة",t:"كتاب الزكاة",p:317,q:419},
  {k:"الجنائز",t:"كتاب الجنائز",p:479,q:570}
 ];
 const fqshGroups=()=>FQSH_BABS.map(g=>({...g,lessons:lib.books.filter(x=>fqsh(x)&&!x.hidden&&!x.demo&&!x.dupOf&&!tgated(x)&&((+x.edvol===1&&x.bab===g.k)||(x.id==="tfqfss2n044"&&g.k==="الصلاة"))).sort((a,b)=>(+a.vol||0)-(+b.vol||0)||a.id.localeCompare(b.id))}));
 const fqshOrder=()=>fqshGroups().flatMap(g=>g.lessons);
 function fqshToc(b,dialog=false){
+ const mv=B("trmwanw2x7-v01"),lesT=(mv&&mv.toc||[]).filter(x=>x.les);
+ if(lesT.length){const gs2=FQSH_BABS.map(g=>({...g,rows:lesT.filter(x=>x.bab===g.k).sort((a,c)=>a.p-c.p)})).filter(g=>g.rows.length);
+  const cur=+(parse().p[1]||0);
+  return `<nav class="volstrip vedstrip fqsh-index" aria-label="فهرس شرح فقه السنة"><div class="ved"><b class="vedt">المجلد الأول: المقدمة والطهارة والصلاة والزكاة والجنائز</b><p class="mut">${toAr(lesT.length)} درسًا مرتبة بحسب أبواب الأصل. أرقام الدروس للتصفح، وليست أرقام مجلدات.</p>${gs2.map(g=>`<details class="fqsh-bab"${dialog&&g.rows.some(x=>x.p===cur)?" open":""}><summary><b>${esc(g.t)}</b> <small class="mut">(${toAr(g.rows.length)} درسًا)</small></summary><div class="vrow"><span class="chips"><a class="chip" href="#/book/fiqhsunna-v01/${g.p}"${dialog?' data-act="closeSheet"':''}>الباب في أصل فقه السنة</a></span></div><ol style="list-style:none;padding-inline-start:0">${g.rows.map(x=>`<li style="padding-block:3px"><a href="#/book/${esc(mv.id)}/${x.p}"${dialog?' data-act="closeSheet"':''}${x.p===cur?' aria-current="page" class="on"':''}>الدرس ${toAr(x.n)}${x.t?" · "+esc(x.t):""}</a></li>`).join("")}</ol></details>`).join("")}</div></nav>`}
  const gs=fqshGroups(),rows=gs.flatMap(g=>g.lessons),g0=gs.find(g=>g.lessons.some(x=>x.id===b.id));
  if(!rows.length)return "";
  const pHref=p=>`#/book/fiqhsunna-v01/${p}`;
@@ -1393,7 +1398,8 @@ function rfUi(){let x=document.getElementById("rfx");if(document.body.classList.
 let rfT=0;document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("reading-full"))return;if(e.clientY>innerHeight-110||e.clientY<70){document.body.classList.add("rf-ui");clearTimeout(rfT);rfT=setTimeout(()=>document.body.classList.remove("rf-ui"),3500)}},{passive:true});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&S.full&&document.body.classList.contains("reading")){S.full=false;saveS();document.body.classList.remove("reading-full");const fb=$("[data-act=full]");if(fb)fb.innerHTML=svg("full")+"<span>ملء الشاشة</span>"}});
 async function vBook(id,p,h){
- let b0=B(id);if(!b0&&CATWAIT){CATWAIT();return view('<p class="note" role="status">فهرس الكتب لم يصل بعد لضعف الاتصال، ونعيد المحاولة الآن، وتُفتح الصفحة وحدها عند وصوله.</p>')}
+ let b0=B(id);
+ if(!b0&&!isAdmin()){const m=(CAT.books||[]).find(x=>x.id===id&&x.hidden&&x.mergedInto);if(m){location.replace('#/book/'+m.mergedInto+'/'+(m.mergedPage||1));return}}if(!b0&&CATWAIT){CATWAIT();return view('<p class="note" role="status">فهرس الكتب لم يصل بعد لضعف الاتصال، ونعيد المحاولة الآن، وتُفتح الصفحة وحدها عند وصوله.</p>')}
  if(!b0){const where=location.href;
   view('<p class="mut" role="status" aria-live="polite" style="padding:30px 0;text-align:center">جارٍ البحث في فهرس المقالات…</p>');
   const redirect=fetch("data/redirects.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>(j&&j.book)||{}).catch(()=>({}));
