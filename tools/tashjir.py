@@ -145,6 +145,8 @@ def _gemini_pool(prompt):
                     # نفاد الحصة اليومية (رسالته «exceeded your current quota» وتفصيلها PerDay في آخرها) أو نموذج غير متاح: إلى البديل فورًا
                     if (e.code == 429 and re.search(r"PerDay|per day|exceeded your current quota", msg, re.I) and not re.search(r"PerMinute", msg)) or e.code in (400, 403, 404):
                         MEXH.add((k, model))
+                        if e.code == 404:  # اسم نموذج غير موجود: عيب في الاسم لا في المفتاح، فلا يُكرَّر على كل مفتاح (٣١ ديسمبر: ١٢ محاولة 404 على gemini-pro-latest)
+                            for _k in range(len(KEYS)): MEXH.add((_k, model))
                         if "pro" in model and "flash" not in model and sum(1 for (_k, _m) in MEXH if _m == model) >= 2:
                             for _k in range(len(KEYS)): MEXH.add((_k, model))  # لا حصة مجانية لهذا النموذج الأقوى: يُترك لبقية التشغيل ولا يستهلك محاولات
                         continue

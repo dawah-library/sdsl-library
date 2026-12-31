@@ -109,7 +109,7 @@ def main():
     os.environ["AIGW_PRIMARY"] = "0"; os.environ["SDSL_EXPERT"] = "radd"; L = L[:mx]
     redo = [x for x in L if x["eng"] != "gemini" or x["st"] == "held" or gate(card_of(x, 0))]; C = {x["did"]: cand(x) for x in redo}
     if C: M.witnesses(list(C.values()), float(os.environ.get("SHB_SCAN_MIN", "20")))
-    pub, rep = 0, []
+    pub, rep, brk = 0, [], ""
     def hold(x, why, st="held"): x.update(st=st, h=why, ha=now, n=x.get("n", 0) + 1); rep.append("- لم تُنشر «%s»: %s" % (x["item"]["q"][:70], why)); print(rep[-1], flush=True)
     for x in L:
         ev = []
@@ -119,9 +119,9 @@ def main():
             if s["k"] != "w" and len(c["ans"]) < 200: hold(x, "نص الجواب في المصدر غير كافٍ"); continue
             out, warn = M.draft(c, refs)
             if not out: 
-                if len(T.EXH) >= max(1, len(T.KEYS) // 2): print("ضاقت الحصة"); break
+                if len(T.EXH) >= max(1, len(T.KEYS) // 2): brk = "ضاقت حصة Gemini (نفدت مفاتيح الصياغة)"; print(brk); break
                 hold(x, "؛ ".join(warn)[:160] or "لم يُصغ لها رد"); continue
-            if M.eng_of() != "gemini": print("أجاب المحرك المجاني؛ تنتظر Gemini"); break
+            if M.eng_of() != "gemini": brk = "أجاب المحرك المجاني ولم تُصغ Gemini (حصة)"; print(brk); break
             x["item"] = M.to_item(c, out, refs); x["eng"] = "gemini"; ev = [e["q"] for e in c.get("ev", [])[:5]]
         o = card_of(x, max(i["num"] for i in P["items"]) + 1); why = gate(o)
         if why: hold(x, why); continue
@@ -129,7 +129,7 @@ def main():
         src = "المصدر: " + str(x["src"].get("t")) + " — " + str(x["src"].get("a")) + "\n" + (source_text(x["src"], x["item"].get("claim") or "") or x["item"].get("claim", ""))
         src += "\n\n" + "\n\n".join("شاهد [%s] %s — %s: %s" % (c["n"], c.get("t", ""), c.get("a", ""), next((e for e in ev if norm(c["q"])[:50] in norm(e)), c["q"])[:1800]) for c in o["cites"][1:])
         r = T.gemini(JUDGE.format(card=json.dumps({k: o[k] for k in ("q", "brief", "flaws", "folds")}, ensure_ascii=False), src=src[:22000], ax="، ".join(AX), g="، ".join("%s (%s)" % tuple(g) for g in O["g"]), w="، ".join(WHO)))
-        if r is None or T.LAST_ENG[0] != "gemini": print("تعذرت المراجعة (حصة)؛ يُستكمل في الجولة التالية"); break
+        if r is None or T.LAST_ENG[0] != "gemini": brk = "تعذرت مراجعة Gemini (حصة أو قاطع ميزانية)"; print(brk); break
         if not isinstance(r, dict) or r.get("v") not in ("ok", "reject"): hold(x, "رد المراجعة غير صالح"); continue
         if r["v"] == "reject": hold(x, str(r.get("why") or "")[:260], "skip" if r.get("kind") == "not" else "held"); continue
         cites = o.pop("cites"); G.apply_fixes(o, r.get("fix")); o["cites"] = cites  # الاقتباسات تبقى بحروف مصادرها
@@ -141,7 +141,13 @@ def main():
         P["items"].append(o); P["updated"] = today(); have.append(M.keyterms(o["q"], 10)); x.update(st="pub", id=o["id"], pa=now); x.pop("h", None); pub += 1
         W(DR, dr); W(ORD, O); open(CARDS, "w", encoding="utf-8").write(json.dumps(P, ensure_ascii=False, indent=2) + "\n"); rep.append("- نُشرت «%s» https://dawahlibrary.org/shubuhat/%s" % (o["q"][:90], o["id"])); print(rep[-1], flush=True)
     W(DR, dr); print("نُشر:", pub)
-    if pub: open(os.path.join(M.ROOT, ".shubuhat-report.txt"), "w", encoding="utf-8").write("🛡️ <b>شبهات وردود</b>: نُشرت %d بطاقة، وتعديلها من البطاقة نفسها\n%s" % (pub, "\n".join(r for r in rep if "نُشرت" in r)[:3000]))
+    _rp = os.path.join(M.ROOT, ".shubuhat-report.txt")
+    if pub:
+        open(_rp, "w", encoding="utf-8").write("🛡️ <b>شبهات وردود</b>: نُشرت %d بطاقة، وتعديلها من البطاقة نفسها\n%s" % (pub, "\n".join(r for r in rep if "نُشرت" in r)[:3000]))
+    elif L:  # لم يُنشر شيء: يُكتب السبب صريحًا فتصل الرسالة بدل التوقف الصامت
+        _why = brk or ("لم تجتز أي مسودة: " + (rep[-1][2:] if rep else "بلا سبب مسجل"))
+        open(_rp, "w", encoding="utf-8").write("⚠️ <b>شبهات وردود</b>: لم يُنشر شيء هذه الجولة — %s. المسودات المنتظرة: %d\n%s" % (_why, len(L), "\n".join(rep[-5:])[:1200]))
+        print("سبب التوقف:", _why, flush=True)
 
 
 if __name__ == "__main__": main()
