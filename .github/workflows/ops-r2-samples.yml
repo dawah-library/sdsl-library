@@ -4,6 +4,7 @@ name: "أداة دائمة: عيّنات صفحات مصورة من R2 (لإثب
 # التشغيل: تلقائيًا عند رفع هذا الملف، أو يدويًا بـ workflow_dispatch مع تحديد الكتب والصفحات.
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/ops-r2-samples.yml"
   workflow_dispatch:
@@ -22,6 +23,7 @@ permissions:
 concurrency: { group: r2-samples, cancel-in-progress: false }
 jobs:
   samples:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
