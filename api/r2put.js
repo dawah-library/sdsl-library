@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
     try { const r = await fetch(presignGet("prep/" + m[1] + "/txt/p" + m[2].padStart(4, "0") + ".txt", 300)); if (!r.ok) return out(404, { message: "no page" }); return out(200, { text: await r.text() }); } catch (e) { return out(502, { message: "fetch failed" }); }
   }
   if (req.method === "GET") {
-    try { await verifyOidc(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); } catch (e) { return out(403, { message: "forbidden" }); }
+    try { await verifyOidc(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); } catch (e) { return out(403, { message: "forbidden", why: String((e && e.message) || e).slice(0, 40) }); }  // سبب الرفض يظهر لصاحب الرمز وحده، ليمكن تشخيص الشرط الساقط
     const bk = new URL(req.url, "http://x").searchParams.get("pdf") || "";
     if (bk) {  // نسخة الكتاب المصور من مخزن R2 الخاص (لإعادة التحويل أو إكمال المراجعة)
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(bk)) return out(400, { message: "bad id" });
@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
   }
   if (req.method === "DELETE") {
     // حذف كتاب من مسار التجهيز الخاص (prep/<id>/) بأمر المالك — لمهام Actions فقط برمز OIDC
-    try { await verifyOidc(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); } catch (e) { return out(403, { message: "forbidden" }); }
+    try { await verifyOidc(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); } catch (e) { return out(403, { message: "forbidden", why: String((e && e.message) || e).slice(0, 40) }); }  // سبب الرفض يظهر لصاحب الرمز وحده، ليمكن تشخيص الشرط الساقط
     const prd = new URL(req.url, "http://x").searchParams.get("prep") || "";
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(prd)) return out(400, { message: "bad id" });
     const np = Math.min(2000, parseInt(new URL(req.url, "http://x").searchParams.get("pages") || "0", 10) || 0);
