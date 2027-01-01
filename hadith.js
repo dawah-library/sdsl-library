@@ -4,6 +4,19 @@
    التصدير: يختار القارئ ما يظهر (الراوي، المتن، التخريج، الحكم، الشرح، المصدر) والخط والحجم والقالب، نصًا أو Word أو صورة. */
 const HDS = (() => {
   let IX = null, BK = {}; const DET = {};
+  /* غريب الحديث: تجميع الكلمة الواحدة بلا تكرار (2027-01-01) — لا يُحذف تعريف، بل يُعرض تحت كلمة واحدة مرقّمًا */
+  const ghNorm=t=>String(t||"").replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0621-\u064A\s]/g," ").split(/\s+/).filter(Boolean).map(w=>w.length>3&&w.slice(0,2)==="ال"?w.slice(2):w).join(" ");
+  function ghMerge(list){const out=[];for(const e of (list||[])){const k=ghNorm(e&&e.w);const m=(e&&e.m)||"";if(!k){out.push({k:"",w:e&&e.w,ms:m?[m]:[]});continue}
+   let hit=out.find(o=>o.k&&ghMergeAllowed(o.k,k));
+   if(hit){if(m&&hit.ms.indexOf(m)<0)hit.ms.push(m)}else out.push({k:k,w:e.w,ms:m?[m]:[]})}return out}
+  
+  /* حدود الكلمة: الاحتواء مقبول فقط عند بداية كلمة، وليس داخل كلمة أخرى */
+  function ghWordStart(a,b){const short=a.length<=b.length?a:b,long=a.length<=b.length?b:a;let i=long.indexOf(short);while(i>=0){if(i===0||long[i-1]===" ")return true;i=long.indexOf(short,i+1)}return false}
+  /* أزواج معتمدة بمراجعة بشرية حين يكون أحد الطرفين عبارة من كلمتين فأكثر (2027-01-01) */
+  const GH_OK=[["جذع", "جذعا"], ["بوادر", "بوادره"], ["مؤزرا", "نصرا مؤزرا"], ["ذروه", "ذروه جبل"], ["اماطه", "اماطه اذي"], ["ايه"], ["حج مبرور", "مبرور"], ["انتدب", "انتدب له"], ["ارهقنا", "ارهقنا عصر ارهقتنا"], ["شقه", "شقه بعيده"], ["عجله نقير", "نقير"], ["اول", "اول منك"], ["كدره", "كدره والصفره"]];
+  /* لا دمج تلقائي لعبارة إلا بمراجعة: كلمة/كلمة تُدمج، وعبارة/كلمة تحتاج اعتمادًا صريحًا */
+  const GH_NO=[["ثري","ثرياء"]];
+  function ghMergeAllowed(a,b){if(!a||!b)return false;if(GH_NO.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)))return false;if(a===b)return true;if(!ghWordStart(a,b))return false;const long=a.length>=b.length?a:b;if(long.indexOf(" ")<0)return true;return GH_OK.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a))}
   const load = async () => { if (!IX) { try { const j = await (await fetch("data/hadith/index.json")).json(); IX = j.items || []; BK = j.books || {}; } catch (e) { IX = []; } } return IX; };
   const det = async b => DET[b] || (DET[b] = fetch("data/hadith/" + b + ".json").then(r => r.json()).then(D => { for (const k in D) { const d = D[k]; if (d && d.mv) d.m = d.mv; if (d && d.fv) d.full = d.fv; } return D; }).catch(() => ({})));  // mv/fv: المتن والنص مشكولين (tools/hadith-tashkeel.py)
   const F = r => ({ id: r[0], b: r[1], p: r[2], k: r[3], bab: r[4], sah: r[5], tarf: r[6], t: r[7], h: r[8] });
@@ -121,7 +134,7 @@ const HDS = (() => {
     }).join("");
     return `<div class="shbox">${c.hold ? `<p class="note">للإدارة وحدها: هذا الشرح محجوب عن الزوار حتى يُعاد شرحه (${esc(c.hold)}).</p>` : ""}
       ${shPart("الحديث بمجموع رواياته وألفاظه", jamiHtml(c) + (HSH.more(S_.riwayat) ? `<h5>ما تزيده الروايات الأخرى</h5>${paras(S_.riwayat, sx)}` : ""))}${await nskHtml(c)}
-      ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${S_.gharib.map(g => `<dt>${esc(g.w || "")}</dt><dd>${sx(g.m)}</dd>`).join("")}</dl>` : "")}
+      ${shPart("غريب الحديث", (S_.gharib || []).length ? `<dl class="shg">${ghMerge(S_.gharib).map(d => `<dt>${esc(d.w || "")}</dt><dd>${(d.ms || []).map((x, i) => sx(x) + (d.ms.length > 1 ? ` <span class="mut">(${toAr(i + 1)})</span>` : "")).join("<br>")}</dd>`).join("")}</dl>` : "")}
       ${shPart("الشرح الإجمالي", paras(ij, sx) + (mub ? `<ul>${mub}</ul>` : ""))}
       ${shPart("الفوائد المستنبطة", benefits)}
       ${shPart("فقه الترجمة وصلة الحديث ببابه", await trjHtml(c), 1)}
