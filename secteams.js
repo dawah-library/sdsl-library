@@ -39,7 +39,7 @@
   const rj = async p => { for (const u of [RAWD(p), "data/" + p + "?t=" + Date.now()]) { try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) { } } return null; };
   const mine = () => isAdmin() ? TEAMS : teamsOf(Cloud.perms || []);
   const SWN = { majalla_news: "الركن الإخباري للمجلة (كل ثلاث ساعات)", tts: "تحويل النص إلى صوت", edit: "خدمة التنسيق وإعادة الصياغة", ocr: "تحويل الكتب المصورة إلى نص", tashkeel: "التشكيل", review: "مراجعة الصفحات", proof_auto: "تطبيق تصحيحات التدقيق الصغيرة", edition: "ربط كتب التراث بمصورات طبعاتها", cards: "بطاقات تعريف الكتب",
-    tashjir: "تشجير الكتب", study_ai: "الاختبارات والاختصارات", edu_ai: "الكراسات وتجهيز التفريغات", tafrigh_fmt: "صف التفريغات وتنسيقها آليًّا", sharh_std: "الآلية الموحدة للشروح", translate: "الترجمة السياقية وترجمة الصفحات", i18n: "ترجمة الأسماء والعناوين للواجهة", tala_qasas: "قصص القدوات للطلائع",
+    tashjir: "تشجير الكتب", study_ai: "الاختبارات والاختصارات", edu_ai: "الكراسات وتجهيز التفريغات", tafrigh_fmt: "صف التفريغات وتنسيقها آليًّا", sharh_std: "الآلية الموحدة للشروح", sharh_audio: "متابعة الشروح على تسجيلاتها", ithra_write: "زيادات الأقسام من الجديد", translate: "الترجمة السياقية وترجمة الصفحات", i18n: "ترجمة الأسماء والعناوين للواجهة", tala_qasas: "قصص القدوات للطلائع",
     ask_review: "المراجعة اللغوية لأجوبة المساعد", ask_expand: "توسيع صيغ البحث", ask_groq: "محرك Groq البديل", brain: "العقل المتعلّم: القراءة والتعلّم", brain_learn: "حفظ الأسئلة والتقييم للتعلّم" };
   const ST = { await: "بانتظار إذن المدير", pending: "بانتظار التنفيذ", doing: "قيد التنفيذ", review: "نُفّذ وينتظر اعتماد المدير", approved: "معتمد", done: "نُفِّذ", need: "يحتاج توضيحًا", rejected: "لم يُنفَّذ" };
   async function view0(q) {

@@ -7,7 +7,7 @@ on:
     - cron: "43 6 * * *"  # بعد جولة صف التفريغات
   push:  # كتب بُنيت في طلب دمج: تدخل الفهرس مخفيةً بعد دمجه
     branches: [main]
-    paths: ["data/sharh-std-pending.json"]
+    paths: ["data/sharh-std-pending.json", "data/transcribe/ready/**"]
   workflow_dispatch:
     inputs:
       action:
@@ -45,13 +45,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test-sharh-std.py
+          pip install -q pdfminer.six >/dev/null || true
           python3 tools/sharh_std.py register
+          python3 tools/tafrigh_ready.py enter   # كتب جُهِّزت خارج الموقع: تدخل مخفيةً بعد فحصها (docs/tafrigh-ready.md)
           case "$ACTION" in
             register) python3 tools/test-burhami.py ;;
-            auto) python3 tools/sharh_std.py auto ;;
+            auto) python3 tools/sharh_std.py auto; python3 tools/sharh_watch.py auto ;;   # ثم ربط كل شرح بتسجيله
             publish) python3 tools/sharh_std.py publish "$ID" --ok "$OK" ;;
             build) python3 tools/sharh_std.py build "$ID" --show ;;
             find) python3 tools/sharh_std.py find "$ID" ;;
           esac
           python3 tools/sharh_std.py check
-          bash tools/git-save.sh "الآلية الموحدة للشروح: $ACTION $ID" data/sharh-std.json data/sharh-std data/catalog.json vols data/books
+          bash tools/git-save.sh "الآلية الموحدة للشروح: $ACTION $ID" data/sharh-std.json data/sharh-std data/catalog.json vols data/books data/transcribe/series data/transcribe/ready data/qa/tafrigh-ready.json

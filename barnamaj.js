@@ -142,7 +142,7 @@ const BRN = (() => {
       <ol class="brnsteps" aria-label="خطوات الدرس">${steps.map((x, j) => `<li class="${j < R.i ? "ok" : ""}${j === R.i ? " now" : ""}"><button data-brn="go" data-i="${j}" aria-current="${j === R.i ? "step" : "false"}" title="${lab(x)}"><span class="vh">${lab(x)}</span></button></li>`).join("")}</ol>
       <div class="brnstep"><h2>${lab(s)}</h2>${body}</div>
       <nav class="brnnav">${R.i > 0 ? `<button class="btn s" data-brn="go" data-i="${R.i - 1}">→ السابق</button>` : "<span></span>"}${!last ? `<button class="btn p" data-brn="go" data-i="${R.i + 1}">التالي ←</button>` : done && nxt ? `<a class="btn p" href="#/barnamaj/${P.id}?l=${nxt.id}">الدرس التالي ←</a>` : done ? `<a class="btn p" href="#/barnamaj/${P.id}?c=${c.n}">دروس المقرر</a>` : "<span></span>"}</nav>
-      <details class="brnsrc"><summary>مصادر الدرس</summary><ul class="mut">${(L.src || []).map(x => `<li>${esc(x.src)}</li>`).join("")}</ul></details></article>`);
+      <details class="brnsrc"><summary>مصادر الدرس</summary><ul class="mut">${(L.src || []).map(x => `<li>${esc(x.src)}</li>`).join("")}</ul></details>${typeof JADID !== "undefined" ? JADID.slot("bidaya", id) : ""}</article>`);
   }
 
   /* ---------- الاختبار النهائي ---------- */

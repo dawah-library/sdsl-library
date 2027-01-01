@@ -36,9 +36,10 @@ jobs:
           set -euo pipefail
           python3 tools/test-fiqh-sharh.py
           python3 tools/fiqh_sharh.py
+          python3 tools/sharh_gaps.py apply trtrmwanw2x7   # ما قُبل استدراكه من تسجيلات الدروس يعود بعد كل بناء (ق-٩٣)
           python3 tools/qref-fix.py trmwanw2x7-v01
           git diff --stat
-          bash tools/git-save.sh "شرح فقه السنة ج١: تعليق الشيخ ياسر برهامي من آخر الدروس المحررة" data/books/trmwanw2x7-v01.json data/catalog.json data/qref data/fq-sharh-report.json
+          bash tools/git-save.sh "شرح فقه السنة ج١: تعليق الشيخ ياسر برهامي من آخر الدروس المحررة" data/books/trmwanw2x7-v01.json data/catalog.json data/qref data/fq-sharh-report.json data/sharh-std-pending.json
       - name: تمييز كلام صاحب الرحيق من كلام الشيخ ياسر برهامي (tools/rahiq_matn.py)
         if: ${{ always() && github.event.inputs.restore == '' }}
         run: |

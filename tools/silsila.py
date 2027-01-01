@@ -3,6 +3,7 @@
 
     python3 tools/silsila.py find "شرح العقيدة الواسطية" [--sheikh "ياسر برهامي"]   # المرشحات بلا كتابة
     python3 tools/silsila.py add  "شرح العقيدة الواسطية" [--sheikh …] [--url رابط القسم] [--set شرح قائم] [--force]
+         --ext: لا يُفرَّغ هنا، وتُكتب «حقيبة التجهيز» لأداة خارجية (tools/tafrigh_ready.py)
          بلا --set: تُفرَّغ كتابًا جديدًا. ومع --set: يُسمع لإكمال ما فات شرحًا مطبوعًا (tools/sharh_gaps.py)
     python3 tools/silsila.py ask      # ينفذ طلبات الإدارة في data/transcribe/series/_ask.json
     python3 tools/silsila.py feed     # يُدخل الدروس التالية بترتيبها طابور التفريغ (قبل كل تشغيلة)
@@ -121,7 +122,7 @@ def same(t):
 def plans(): return [(os.path.basename(f)[:-5], json.load(open(f, encoding="utf-8"))) for f in sorted(glob.glob(P(SER, "*.json"))) if not os.path.basename(f).startswith("_")]
 
 
-def add(name, sheikh=None, url=None, st=None, force=False):
+def add(name, sheikh=None, url=None, st=None, force=False, ext=False):
     """يعيد {state: done|choose|none|have|noauthor، …}."""
     cat = jl(CAT)
     if not url:
@@ -134,7 +135,7 @@ def add(name, sheikh=None, url=None, st=None, force=False):
     sid = "as" + hashlib.md5(urllib.parse.unquote(url).encode()).hexdigest()[:7]; old = jl("%s/%s.json" % (SER, sid))
     k = key(title); dup = [b for b in cat["books"] if b["authorId"] == aid and not b.get("hidden") and b.get("set") != sid and set(k) and set(k) == set(key(b.get("setTitle") or b["title"]))]
     if dup and not (st or force or old): return {"state": "have", "why": "في المكتبة شرح للشيخ بهذا الاسم: " + (dup[0].get("setTitle") or dup[0]["title"]), "id": dup[0].get("set") or dup[0]["id"], "u": url}
-    if st and not glob.glob(P("vols", st + "-v*.json")): return {"state": "none", "why": "لا مجلدات للشرح المطبوع: " + st}
+    if st and not glob.glob(P("vols", st + "-v*.json")) and not any(b["id"] == st or b.get("set") == st for b in cat["books"]): return {"state": "none", "why": "لا مجلدات للشرح المطبوع: " + st}
     L = lessons(url); was = {x["id"]: x for x in (old or {}).get("lessons", [])}
     with cf.ThreadPoolExecutor(5) as ex: M = list(ex.map(lambda x: was[x["id"]].get("mp3") or audio(x) if x["id"] in was else audio(x), L))
     cnt = {}
@@ -147,8 +148,10 @@ def add(name, sheikh=None, url=None, st=None, force=False):
         x["state"] = o["state"] if o and o["state"] != "review" else "review" if not u or cnt[u] > 1 or twin else "pending"
         if x["state"] == "review": x["why"] = "بلا تسجيل صوتي" if not u else "درس مكرر"
     if not L: return {"state": "none", "why": "القسم بلا دروس", "u": url}
-    L.sort(key=lambda x: int(x["no"])); jw("%s/%s.json" % (SER, sid), {"v": 2, "sid": sid, "t": title, "sheikh": sh, "a": aid, "url": url, "mode": "gaps" if st else "book", **({"set": st} if st else {}), **{k: v for k, v in (old or {}).items() if k in ("first", "last", "pause", "added")}, **({} if old else {"added": time.strftime("%Y-%m-%d")}), "at": time.strftime("%Y-%m-%d"), "lessons": L})
-    bad = sum(x["state"] == "review" for x in L); return {"state": "done", "sid": sid, "t": title, "s": sh, "n": len(L), "rev": bad, "u": url}
+    L.sort(key=lambda x: int(x["no"])); jw("%s/%s.json" % (SER, sid), {"v": 2, "sid": sid, "t": title, "sheikh": sh, "a": aid, "url": url, "mode": "gaps" if st else "ext" if ext else "book", **({"set": st} if st else {}), **{k: v for k, v in (old or {}).items() if k in ("first", "last", "pause", "added")}, **({} if old else {"added": time.strftime("%Y-%m-%d")}), "at": time.strftime("%Y-%m-%d"), "lessons": L})
+    bad = sum(x["state"] == "review" for x in L)
+    if ext and not st: import tafrigh_ready; tafrigh_ready.pack(sid)
+    return {"state": "done", "sid": sid, "t": title, "s": sh, "n": len(L), "rev": bad, "u": url}
 
 
 def matn(t): return re.sub(r"\s+", " ", re.sub(r"^[\s:«\"]*(?:سلسلة\s*:?\s*)?(?:ال)?(?:شرح|تعليقات? على|دروس)?\s*(?:كتاب\s+)?|[\"«»]|\(\s*جديد\s*\)|_", " ", t)).strip(" -–:")
@@ -178,7 +181,7 @@ def ask():
     for i in A["items"]:
         if i.get("state", "new") != "new": continue
         print("##", i["t"], i.get("s") or ""); n += 1
-        try: r = add(i["t"], i.get("s"), i.get("u"), i.get("set"), i.get("force"))
+        try: r = add(i["t"], i.get("s"), i.get("u"), i.get("set"), i.get("force"), i.get("how") == "ext")
         except Exception as e: r = {"state": "err", "why": str(e)[:200]}
         for k in ("c", "why"): i.pop(k, None)
         i.update({k: v for k, v in r.items() if k not in ("t", "s", "u")}); i.update(at=time.strftime("%Y-%m-%d %H:%M"), **({"ft": r["t"]} if r.get("t") else {})); print(json.dumps(r, ensure_ascii=False)[:600])
@@ -191,7 +194,7 @@ def main(a):
     if c == "find" and len(a) > 1:
         C, why = find(a[1], opt("--sheikh")); print(why or "\n".join("%.2f  %s ← %s\n      %s" % (d, s, t, u) for d, s, t, u in C) or "لا سلسلة بهذا الاسم")
     elif c == "add" and len(a) > 1:
-        r = add(a[1], opt("--sheikh"), opt("--url"), opt("--set"), "--force" in a); print(json.dumps(r, ensure_ascii=False, indent=1)); sys.exit(r["state"] != "done")
+        r = add(a[1], opt("--sheikh"), opt("--url"), opt("--set"), "--force" in a, "--ext" in a); print(json.dumps(r, ensure_ascii=False, indent=1)); sys.exit(r["state"] != "done")
     elif c == "ask": ask()
     elif c == "feed": feed()
     elif c == "list":
