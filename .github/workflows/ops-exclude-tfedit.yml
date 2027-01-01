@@ -1,0 +1,32 @@
+name: "أداة دائمة: استثناء data/tfedit من حزمة النشر"
+# أداة دائمة (ops-). تطبّق رقعة المطور على tools/deploy-exclude.py (إضافة data/tfedit إلى قائمة الإخراج)،
+# تتحقق بـpatch --dry-run وpython -m py_compile، وتودع. لا تلمس .github/workflows.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: التطبيق
+        run: |
+          set -uo pipefail
+          printf '%s' 'LS0tIGRlLnB5CTIwMjctMDEtMDEgMTk6MDU6NDQuMzM1ODc4NDg4ICswMzAwCisrKyBmaXgvZGUyLnB5CTIwMjctMDEtMDEgMTk6MDY6NTguNjk2NTQxMzUwICswMzAwCkBAIC00Nyw3ICs0Nyw4IEBACiAgICAgICAgIHN5cy5leGl0KCc6OmVycm9yOjpkYXRhL2RyYWZ0IHJlbWFpbnMgaW4gdGhlIHB1Ymxpc2ggdHJlZScpCiAjINit2LLZhdipINin2YTZhti02LEg2KrYrNin2YjYstiqINit2K8gQ2xvdWRmbGFyZSBQYWdlcyAo2aLZoCDYo9mE2YEg2YXZhNmB2Iwg2aLZpyDYr9mK2LPZhdio2LEpOiDZhdis2YTYr9in2Kog2KfZhNiq2KzZh9mK2LIg2KfZhNiv2KfYrtmE2YrYqQogIyAo2KXYudiv2KfYr9in2Kog2KfZhNi32KfYqNmI2LEg2YjZhdi12YjYsdin2Kogc2Nhbi1pbmJveCDYp9mE2K7Yp9mFKSDZhNinINmK2YLYsdik2YfYpyDYp9mE2LLYp9im2LEg2YXZhiDYp9mE2YbYtNix2Iwg2YHYqtmP2K7YsdisINmF2YYg2KfZhNit2LLZhdipINmF2KTZgtiq2YvYpy4KLWZvciBkIGluICgncHJlcC1xdWV1ZScsICdzY2FuLWluYm94JywgJ2Jvb2tzLWludGFrZScpOiAgIyBib29rcy1pbnRha2U6INit2LLZhSDYqtiz2YTZitmFINmF2Y/YqNmK2YYgKNmE2YrYs9iqINmF2YYg2K7Yr9mF2Kkg2KfZhNmF2YjZgti5KdibINiz2KfYqNmC2YvYpyBkYXRhL2lkeC1uZXI6INmB2YfYsdizINin2YTYo9i52YTYp9mFINin2YTZhdiz2KfYudivICjZodml2aPZpiDZhdmE2YHZi9inKSDigJQg2YrZj9i52KfYryDZhdiq2Ykg2KfZhtiq2YLZhCDYpdmE2YkgUjIKKyMgZGF0YS90ZmVkaXQgKNmhINmK2YbYp9mK2LEpOiDZhdiz2YjYr9in2Kog2KrZgdix2YrYuiDYutmK2LEg2YXZhti02YjYsdipIOKAlCDYqtmP2K7YsdisINmF2YYg2KfZhNit2LLZhdip2Iwg2YjYutmK2KfYqNmH2Kcg2YrZj9mB2K3YtSA0MDQg2KjYudivINin2YTYsdmB2LkuCitmb3IgZCBpbiAoJ3ByZXAtcXVldWUnLCAnc2Nhbi1pbmJveCcsICdib29rcy1pbnRha2UnLCAnZGF0YS90ZmVkaXQnKTogICMgYm9va3MtaW50YWtlOiDYrdiy2YUg2KrYs9mE2YrZhSDZhdmP2KjZitmGICjZhNmK2LPYqiDZhdmGINiu2K/ZhdipINin2YTZhdmI2YLYuSnYmyDYs9in2KjZgtmL2KcgZGF0YS9pZHgtbmVyOiDZgdmH2LHYsyDYp9mE2KPYudmE2KfZhSDYp9mE2YXYs9in2LnYryAo2aHZpdmj2aYg2YXZhNmB2YvYpykg4oCUINmK2Y/Yudin2K8g2YXYqtmJINin2YbYqtmC2YQg2KXZhNmJIFIyCiAgICAgZHAgPSBQYXRoKGQpCiAgICAgaWYgZHAuaXNfZGlyKCk6CiAgICAgICAgIGZpbGVzID0gc29ydGVkKHN0cihmKSBmb3IgZiBpbiBkcC5yZ2xvYignKicpIGlmIGYuaXNfZmlsZSgpKQo=' | base64 -d > /tmp/de.patch
+          if grep -q "data/tfedit" tools/deploy-exclude.py; then echo "::notice::مطبَّق سابقًا"; else
+            patch --dry-run -s -p0 --input=/tmp/de.patch tools/deploy-exclude.py || { echo "::error::الرقعة لا تُطابق"; exit 1; }
+            patch -s -p0 --input=/tmp/de.patch tools/deploy-exclude.py || exit 1
+          fi
+          python3 -m py_compile tools/deploy-exclude.py && echo "COMPILES"
+          grep -n "data/tfedit" tools/deploy-exclude.py | head -3
+      - name: الإيداع
+        run: |
+          set -uo pipefail
+          bash tools/git-save.sh "أداة دائمة: استثناء مسودات data/tfedit من حزمة النشر (فحص 404 بعد الرفع)" tools/deploy-exclude.py
+          git fetch -q origin main
+          echo "VERIFY $(git show origin/main:tools/deploy-exclude.py | grep -c 'data/tfedit')"
