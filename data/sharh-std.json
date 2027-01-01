@@ -1,0 +1,102 @@
+{
+ "note": "سجل الشروح: متن كل شرح وحاله. form: lessons شرح يُوضع على متنه، printed كتاب ألفه الشيخ يبقى على طبعته، free سلسلة بلا متن، own له أداته الخاصة. tools/sharh_std.py وdocs/sharh-standard.md",
+ "items": [
+  {
+   "id": "burhamimuslim",
+   "t": "شرح صحيح مسلم: تعليقات الشيخ ياسر برهامي على المنهاج للنووي",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/burhami_sharh.py",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "nawawiburhami",
+   "t": "شرح المنهاج",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/minhaj-book.py",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "minhajmuslim",
+   "t": "تفريغ شرح الشيخ ياسر برهامي لكتاب المنهاج للنووي على صحيح مسلم",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/minhaj-book.py",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "p1f08a935",
+   "t": "تعليقات على شرح النووي لصحيح مسلم",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/burhami_sharh.py",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "trmwanw2x7",
+   "t": "شرح فقه السنة",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/fiqh_sharh.py",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "rahiq",
+   "t": "شرح الرحيق المختوم",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/rahiq_matn.py",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "p25133794",
+   "t": "المنة شرح اعتقاد أهل السنة",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "pb73bc08d",
+   "t": "كشف الشبهات  تعليقات د.طلعت مرزوق",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "p274f1526",
+   "t": "ذكريات د.ياسر برهامي",
+   "form": "free",
+   "state": "keep",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "p59c75278",
+   "t": "بحث الإمامة",
+   "form": "free",
+   "state": "keep",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "p349fd979",
+   "t": "فضل الغني الحميد — تعليقات هامة على كتاب التوحيد",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "p9a7f8dce",
+   "t": "شرح العقيدة الواسطية",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "paa8ce390",
+   "t": "أسماء الله الحسنى شرح وبيان",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01"
+  }
+ ]
+}
