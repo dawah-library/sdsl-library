@@ -1,0 +1,55 @@
+name: "أداة دائمة: تطهير ذاكرة الحافة باسم النطاق (Purge by host)"
+# أداة دائمة (ops-). تنادي purge_cache بـ{"hosts":["dawahlibrary.org","www.dawahlibrary.org"]}
+# ثم تقيس مسار tfedit ومسار كتاب مرجعي. لا تلمس المحتوى ولا النشر.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm: { description: "اكتب purge-host للتأكيد", type: string, default: "" }
+permissions: {}
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: التطهير بالنطاق والقياس
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request, urllib.error
+          tok = os.environ.get("CF_TOKEN") or ""
+          if not tok:
+              raise SystemExit("::error::لا سر CLOUDFLARE_API_TOKEN")
+          if (os.environ.get("CONFIRM") or "") != "purge-host":
+              raise SystemExit("::error::لم يُؤكَّد (confirm != purge-host)")
+          def call(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body else None,
+                                           headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+              try:
+                  return json.loads(urllib.request.urlopen(req, timeout=90).read())
+              except urllib.error.HTTPError as e:
+                  try: return json.loads(e.read())
+                  except Exception: return {"success": False, "errors": [str(e)]}
+          z = (call("GET", "/zones?name=dawahlibrary.org").get("result") or [{}])[0].get("id")
+          if not z:
+              raise SystemExit("::error::لم أجد منطقة dawahlibrary.org")
+          out = ["zone %s" % z]
+          r = call("POST", "/zones/%s/purge_cache" % z, {"hosts": ["dawahlibrary.org", "www.dawahlibrary.org"]})
+          out.append("purge_hosts success=%s errors=%s" % (r.get("success"), r.get("errors") or ""))
+          r2 = call("POST", "/zones/%s/purge_cache" % z, {"files": ["https://dawahlibrary.org/data/tfedit/tfqab1fs.json", "https://dawahlibrary.org/data/tfedit/trmx4o4vrj.json"]})
+          out.append("purge_files success=%s errors=%s" % (r2.get("success"), r2.get("errors") or ""))
+          import time, urllib.request as u
+          for uu in ("https://dawahlibrary.org/data/tfedit/tfqab1fs.json", "https://dawahlibrary.org/data/books/basam-v01.json"):
+              try:
+                  rq = u.Request(uu, method="GET", headers={"User-Agent": "Mozilla/5.0 ops"})
+                  resp = u.urlopen(rq, timeout=30); out.append("%s -> %s %s bytes" % (uu, resp.status, len(resp.read())))
+              except urllib.error.HTTPError as e:
+                  out.append("%s -> %s" % (uu, e.code))
+              except Exception as e:
+                  out.append("%s -> ERR %s" % (uu, e))
+          print("\n".join(out))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("```\n" + "\n".join(out) + "\n```\n")
+          PYEOF
