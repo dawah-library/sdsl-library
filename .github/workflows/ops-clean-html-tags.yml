@@ -1,13 +1,15 @@
 name: "أداة دائمة: تنظيف وسوم HTML الخام من صفحات كتب بسام (7 مجلدات)"
-# أداة دائمة (ops-). تزيل وسم <span data-type="title" id=toc-N> ووسم </span> من نصوص صفحات
-# data/books/basam-v01..v07.json فقط، مع إبقاء نص العنوان، وتطبع عدًّا قبل/بعد لكل مجلد.
-# ترفض الإيداع إن بقي أي وسم، أو تغيّر ملف غير مستهدف، أو تغيّر عدد الصفحات.
+# أداة دائمة (ops-). تزيل من الملف الخام data/books/basam-v01..v07.json وسم <span data-type="title" id=toc-N>
+# ووسم </span> (وهما يظهران للزائر حرفيًا في القارئ)، مع إبقاء نص العنوان، وتبقي كل بايت آخر كما هو
+# (استبدال نصي خام، بلا إعادة تنسيق JSON). تطبع عدًّا قبل/بعد لكل مجلد، وترفض الإيداع إن بقي أي وسم
+# أو تغيّر عدد الصفحات أو تغيّر أي نص بعد إزالة الوسوم.
 on:
   workflow_dispatch:
     inputs:
       apply: { description: "true = تنظيف وإيداع", type: string, default: "false" }
 permissions:
   contents: write
+concurrency: { group: ops-clean-html-tags, cancel-in-progress: false }
 jobs:
   clean:
     if: github.ref == 'refs/heads/main'
@@ -24,45 +26,46 @@ jobs:
           import json, re, sys
           from pathlib import Path
           IDS = ['basam-v%02d' % i for i in range(1, 8)]
-          OPEN = re.compile(r'<span data-type="title" id=toc-\d+>')
+          OPEN = re.compile(r'<span data-type=[^>]{0,80}>')
           CLOSE = re.compile(r'</span>')
           ANY = re.compile(r'</?span\b[^>]*>')
-          rows = []
           for bid in IDS:
               p = Path('data/books/%s.json' % bid)
               if not p.is_file():
                   sys.exit('::error::لا ملف لـ %s' % bid)
               raw = p.read_text(encoding='utf-8')
-              d = json.loads(raw)
-              pages = d.get('pages') or []
-              before_pages = sum(1 for x in pages if ANY.search(x or ''))
-              before_tags = sum(len(ANY.findall(x or '')) for x in pages)
-              new = []
-              for x in pages:
-                  y = OPEN.sub('', x or '')
-                  y = CLOSE.sub('', y)
-                  new.append(y)
-              after_pages = sum(1 for x in new if ANY.search(x or ''))
-              after_tags = sum(len(ANY.findall(x or '')) for x in new)
-              if after_tags:
-                  sys.exit('::error::%s بقي %d وسمًا' % (bid, after_tags))
-              if len(new) != len(pages):
-                  sys.exit('::error::%s تغيّر عدد الصفحات' % bid)
-              d['pages'] = new
-              p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-              rows.append((bid, len(pages), before_pages, before_tags, after_pages))
-              print('CLEAN %s pages=%d pages_with_tags %d->%d tags %d->0' % (bid, len(pages), before_pages, after_pages, before_tags))
-          print('TOTAL volumes %d' % len(rows))
+              before = json.loads(raw)
+              pages = before.get('pages') or []
+              bp = sum(1 for x in pages if ANY.search(x or ''))
+              bt = sum(len(ANY.findall(x or '')) for x in pages)
+              new_raw = CLOSE.sub('', OPEN.sub('', raw))
+              if ANY.search(new_raw):
+                  sys.exit('::error::%s بقي وسم بعد التنظيف' % bid)
+              after = json.loads(new_raw)
+              npages = after.get('pages') or []
+              if len(npages) != len(pages):
+                  sys.exit('::error::%s تغيّر عدد الصفحات %d->%d' % (bid, len(pages), len(npages)))
+              for a, b in zip(pages, npages):
+                  if ANY.sub('', a or '') != (b or ''):
+                      sys.exit('::error::%s تغيّر نص غير الوسوم' % bid)
+              ap = sum(1 for x in npages if ANY.search(x or ''))
+              p.write_text(new_raw, encoding='utf-8')
+              print('CLEAN %s pages=%d pages_with_tags %d->%d tags_removed=%d bytes %d->%d'
+                    % (bid, len(pages), bp, ap, bt, len(raw.encode('utf-8')), len(new_raw.encode('utf-8'))))
+          print('TOTAL volumes=%d' % len(IDS))
           PYEOF
-          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط (الملفات تغيّرت في الشجرة بلا إيداع)"; git checkout -- data/books; exit 0; fi
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط (لا إيداع)"; git checkout -- data/books; exit 0; fi
           git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
           git add data/books
           git diff --cached --name-only | tee /tmp/changed.txt
           if [ "$(wc -l < /tmp/changed.txt)" -gt 7 ]; then echo "::error::تغيّر أكثر من 7 ملفات"; exit 1; fi
-          git commit -q -m "بسام 1-7: إزالة وسوم HTML الخام من نصوص الصفحات (تظهر للزائر حرفيًا)" || { echo "::warning::لا تغيير"; exit 0; }
-          for i in 1 2 3 4 5; do
-            git pull --rebase -q origin main || true
-            if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
-            sleep 3
-          done
-          echo "::error::تعذّر الدفع"; exit 1
+          if git commit -q -m "بسام 1-7: إزالة وسوم HTML الخام من نصوص الصفحات (كانت تظهر للزائر حرفيًا)"; then
+            for i in 1 2 3 4 5; do
+              git pull --rebase -q origin main || true
+              if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+              sleep 3
+            done
+            echo "::error::تعذّر الدفع"; exit 1
+          else
+            echo "::warning::لا تغيير"; exit 0
+          fi
