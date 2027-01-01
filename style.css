@@ -1242,6 +1242,8 @@ a.card:hover,a.col:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(
 .tpburst{position:fixed;pointer-events:none;z-index:9999}.tpburst i{position:absolute;font-style:normal;font-size:1.4rem;animation:tpfly .85s ease-out forwards}
 @keyframes tpfly{from{transform:rotate(var(--a)) translateY(0);opacity:1}to{transform:rotate(var(--a)) translateY(-90px);opacity:0}}
 :root[data-theme=dark] .tala.kids{background:linear-gradient(160deg,#2a2140,#1b2b3a);color:#f1f1f1}:root[data-theme=dark] .tala.kids .talac,:root[data-theme=dark] .tpq,:root[data-theme=dark] .tpwin,:root[data-theme=dark] .tala.kids h3{background:#2f2a45;color:#f1f1f1}
+/* النص الثانوي والروابط في ركن الطلائع ليلًا: كان رماديًّا داكنًا على كحلي (تباين ١٫٩) */
+:root[data-theme=dark] .tala.kids{--mut:#c3c9d6}:root[data-theme=dark] .tala.kids .mut a{color:#cdb4ff}
 :root[data-theme=dark] .tpqt{color:#fff}:root[data-theme=dark] .tala.kids h2,:root[data-theme=dark] .tala.kids h3{color:#cdb4ff}
 @media(prefers-reduced-motion:reduce){.tala.kids .talac i,.tpbig,.tpload{animation:none}}
 
