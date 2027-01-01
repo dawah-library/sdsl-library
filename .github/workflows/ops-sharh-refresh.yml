@@ -1,11 +1,13 @@
 name: "أداة دائمة: تحديث حواشي شرح فقه السنة من طبقات التحرير"
-# أداة دائمة (ops-): تُحدِّث كتل حواشي الدروس داخل data/books/trmwanw2x7-v01.json من طبقات التحرير المعتمدة
-# (كل معرّف في data/tf-approved.json يبدأ بـ tfqfss وله كتاب ومدخل فهرس)، ولا تمسّ متن الطبعة:
-# كل بايت خارج كتلة الحاشية يبقى كما هو (تحقق بايت-مطابقة قبل الكتابة).
-# تفشل عند: عدم مطابقة الصيغة، أو تغيّر عدد الصفحات، أو تغيّر صفحة غير مستهدفة، أو تغيّر مفتاح غير pages،
-# أو وجود حواشٍ أخرى بعد كتلة الدرس. وتتخطى بتحذير أي درس لا تُطابق بنيته.
+# تبني data/books/trmwanw2x7-v01.json من متن «فقه السنة» (vols/fiqhsunna-v01.json) ودروس الشيخ ياسر برهامي
+# بأداة tools/fiqh_sharh.py: المتن كما هو بلا تغيير، وتعليق الشيخ وحده في الحاشية عند موضعه، وما قرأه من المتن لا يُكرر.
+# بلا نموذج ولا حصة. تعمل بعد كل جولة تحرير يومية للتفريغات، وباليد. والبوابة تفشل إن تغيّر المتن أو ضاع موضع حاشية.
+# وما عُدّل باليد في صفحة يبقى ما دام تعليقها لم يتغير. التفصيل: docs/fiqh-sharh.md
 # التراجع: تشغيل هذه الأداة بالمدخل restore = sha الالتزام السابق، فتعيد الملف كما كان في إيداع واحد.
 on:
+  workflow_run:
+    workflows: ["صف التفريغات وتنسيقها (آلي)"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       restore:
@@ -28,106 +30,12 @@ jobs:
           git checkout "${{ github.event.inputs.restore }}" -- data/books/trmwanw2x7-v01.json
           python3 -c "import json;d=json.load(open('data/books/trmwanw2x7-v01.json',encoding='utf-8'));print('::notice::أُعيد الملف، صفحات:',len(d['pages']))"
           bash tools/git-save.sh "شرح فقه السنة ج1: إرجاع حواشي الدروس إلى ${{ github.event.inputs.restore }}" data/books
-      - name: تحديث الحواشي والتحقق
+      - name: بناء الكتاب المشروح من المتن والدروس المحررة
         if: ${{ github.event.inputs.restore == '' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json, os, re, sys
-          BK = 'data/books/trmwanw2x7-v01.json'
-          LABEL = 'تعليق الشيخ ياسر برهامي (اعتماد مبدئي، تفريغ آلي)'
-          ANCHOR = 'د/ ياسر برهامي.'
-          AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
-          raw = open(BK, encoding='utf-8').read()
-          book = json.loads(raw)
-          if json.dumps(book, ensure_ascii=False, separators=(',', ':')) != raw:
-              sys.exit('::error::الملف ليس مطابقًا بايتًا بعد التحليل وإعادة التسلسل؛ لا كتابة')
-          cat = json.load(open('data/catalog.json', encoding='utf-8'))
-          B = {b.get('id'): b for b in cat['books']}
-          approved = json.load(open('data/tf-approved.json', encoding='utf-8'))
-          pages = book['pages']
-          orig = list(pages)
-          n0 = len(pages)
-
-          def flat(layer):
-              P = layer.get('pages') or {}
-              out = []
-              for k in sorted(P, key=lambda x: int(x)):
-                  t = (P[k] or {}).get('f') or ''
-                  t = t.replace('\ufdfa', 'صلى الله عليه وسلم')
-                  t = re.sub(r'(?m)^\s*#{1,6}\s*', '', t)
-                  t = t.replace('%%', ' ')
-                  t = re.sub(r'\s*\n+\s*', ' ', t)
-                  out.append(t.strip())
-              return re.sub(r'\s{2,}', ' ', ' '.join(out)).strip()
-
-          changed = []
-          skipped = []
-          for bid in approved:
-              if not str(bid).startswith('tfqfss'):
-                  continue
-              meta = B.get(bid)
-              lay = 'data/tfedit/%s.json' % bid
-              if not meta or not meta.get('vol') or not os.path.exists(lay):
-                  skipped.append((bid, 'لا مدخل فهرس أو لا طبقة'))
-                  continue
-              n = str(int(meta.get('vol'))).translate(AR)
-              layer = json.load(open(lay, encoding='utf-8'))
-              if int(layer.get('n') or 0) != len(layer.get('pages') or {}):
-                  skipped.append((bid, 'الحقل n لا يطابق عدد الصفحات'))
-                  continue
-              txt = flat(layer)
-              if len(txt) < 1500:
-                  sys.exit('::error::%s: نص الطبقة قصير جدًا (%d حرفًا)' % (bid, len(txt)))
-              needle = LABEL + ': الدرس ' + n
-              hit = [i for i, s in enumerate(pages) if needle in s]
-              if len(hit) != 1:
-                  skipped.append((bid, 'موضع الحاشية غير وحيد (%d)' % len(hit)))
-                  continue
-              i = hit[0]
-              s = pages[i]
-              k = s.index(needle)
-              j = s.find(ANCHOR, k)
-              if j < 0:
-                  skipped.append((bid, 'لا نهاية لسطر التعريف'))
-                  continue
-              cut = j + len(ANCHOR)
-              tail = s[cut:]
-              if re.search(r'\((?:٢|٣|٤|٥)\)', tail):
-                  skipped.append((bid, 'بعد الكتلة حواشٍ أخرى'))
-                  continue
-              new = s[:cut] + ' ' + txt
-              if new == s:
-                  continue
-              pages[i] = new
-              changed.append((bid, n, i + 1, len(tail), len(txt)))
-          for bid, why in skipped:
-              print('::warning::%s: %s' % (bid, why))
-          if not changed:
-              print('::notice::لا تغيير في أي درس')
-              sys.exit(0)
-          out = json.dumps(book, ensure_ascii=False, separators=(',', ':'))
-          chk = json.loads(out)
-          if len(chk['pages']) != n0:
-              sys.exit('::error::عدد الصفحات تغيّر: %d ← %d' % (n0, len(chk['pages'])))
-          diffs = [i for i, (a, b) in enumerate(zip(orig, chk['pages'])) if a != b]
-          want = sorted(c[2] - 1 for c in changed)
-          if diffs != want:
-              sys.exit('::error::صفحات متغيرة غير مستهدفة: %s مقابل %s' % (diffs, want))
-          for a, b in zip(orig, chk['pages']):
-              if a == b:
-                  continue
-              pre = a.split(LABEL)[0]
-              if not b.startswith(pre) or LABEL not in b:
-                  sys.exit('::error::تغيّر المتن أو الحاشية في صفحة غير متوقعة')
-          ka = {k: v for k, v in book.items() if k != 'pages'}
-          kb = {k: v for k, v in chk.items() if k != 'pages'}
-          if json.dumps(ka, ensure_ascii=False, sort_keys=True) != json.dumps(kb, ensure_ascii=False, sort_keys=True):
-              sys.exit('::error::تغيّر مفتاح غير pages')
-          open(BK, 'w', encoding='utf-8').write(out)
-          for c in changed:
-              print('::notice::%s الدرس %s صفحة %d: الحاشية القديمة %d حرفًا ← الجديدة %d حرفًا' % c)
-          print('صفحات متغيرة:', len(changed), 'من', n0, '| متخطّاة:', len(skipped))
-          PY
-          git diff --stat -- data/books/trmwanw2x7-v01.json
-          bash tools/git-save.sh "شرح فقه السنة ج1: حواشي الدروس من طبقات التحرير المعتمدة (المتن كما هو)" data/books
+          python3 tools/test-fiqh-sharh.py
+          python3 tools/fiqh_sharh.py
+          python3 tools/qref-fix.py trmwanw2x7-v01
+          git diff --stat
+          bash tools/git-save.sh "شرح فقه السنة ج١: تعليق الشيخ ياسر برهامي من آخر الدروس المحررة" data/books/trmwanw2x7-v01.json data/catalog.json data/qref data/fq-sharh-report.json
