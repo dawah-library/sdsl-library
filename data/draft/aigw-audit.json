@@ -101,6 +101,17 @@
    "agree_pct": 0.0,
    "pulled": [],
    "usage": {}
+  },
+  {
+   "at": "2027-01-01",
+   "sample": 0,
+   "same": 0,
+   "diff": 0,
+   "flag": 0,
+   "fail": 0,
+   "agree_pct": 0.0,
+   "pulled": [],
+   "usage": {}
   }
  ]
 }
