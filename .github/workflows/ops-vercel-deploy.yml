@@ -1,0 +1,32 @@
+name: "أداة دائمة: نشر دوال api على Vercel (عبر VERCEL_TOKEN)"
+# أداة دائمة (ops-). تنشر المشروع على Vercel إنتاجيًا باستخدام السر VERCEL_TOKEN إن وُجد،
+# وتتحقق قبل النشر وبعده من سلوك /api/booktext?draft=1. لا تطبع الرمز ولا تكتبه في أي ملف.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy: { description: "true = نشر فعلي (وإلا فحص وجود الرمز فقط)", type: string, default: "false" }
+permissions: {}
+jobs:
+  vercel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: فحص الرمز والنشر
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DO: ${{ inputs.deploy }}
+        run: |
+          set -uo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ]; then echo "::warning::السر VERCEL_TOKEN غير موجود في المستودع"; echo "HAVE_TOKEN=0" >> $GITHUB_ENV; exit 0; fi
+          echo "HAVE_TOKEN=1" >> $GITHUB_ENV
+          echo "::notice::طول الرمز ${#VERCEL_TOKEN} حرفًا (لا يُطبع)"
+          echo "== قبل النشر"
+          curl -s -o /tmp/b1 -w 'draft1 %{http_code}\n' "https://dawahlibrary.org/api/booktext?b=p59c75278&draft=1"; head -c 120 /tmp/b1; echo
+          if [ "${DO}" != "true" ]; then echo "فحص فقط"; exit 0; fi
+          npx --yes vercel@latest pull --yes --environment=production --token "$VERCEL_TOKEN" > /tmp/pull.log 2>&1 || { echo "::warning::pull تعذّر"; tail -5 /tmp/pull.log; }
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" > /tmp/dep.log 2>&1 || { echo "::error::فشل النشر"; tail -20 /tmp/dep.log; exit 1; }
+          tail -5 /tmp/dep.log | sed 's/^/::notice::vercel: /'
+          sleep 25
+          echo "== بعد النشر"
+          curl -s -o /tmp/b2 -w 'draft1 %{http_code}\n' "https://dawahlibrary.org/api/booktext?b=p59c75278&draft=1"; head -c 160 /tmp/b2; echo
