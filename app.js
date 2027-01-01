@@ -2370,7 +2370,7 @@ function parse(){const h=(location.hash.startsWith("#/")?location.hash.slice(1):
 (function(){const b=document.querySelector('[data-act="uilang"]');if(b)b.textContent=S.ui==="en"?"ع":"إنجليزي"})();
 /* عنوان المتصفح ورأس الصفحة: كانت أكثر الأقسام تفتح بالعنوان العام نفسه، أو بعنوان الكتاب الذي غادره القارئ.
    القسم الذي يضع عنوانه بنفسه لا يُمس، وما سواه يأخذ عنوانه من أول رأس في الصفحة؛ وإن لم يكن فيها h1 عُدَّ أول رأس رئيسًا لقارئ الشاشة. */
-const PTITLE=(()=>{let auto="",ob=null,tm=0,end=0,last=null;const landed=location.pathname.replace(/^\/index\.html$/,"/")!=="/"&&!location.hash.startsWith("#/");
+const PTITLE=(()=>{let auto="",ob=null,tm=0,end=0,last=null;const landed=location.pathname.replace(/^\/index\.html$/,"/")!=="/"&&!location.hash.startsWith("#/")&&/ [—|] /.test(document.title);/* عنوان الخادم يُبقى إن كان خاصًّا بالصفحة */
  const fix=()=>{tm=0;const m=$("#app"),v=parse().p[0]||"";if(!m||m.querySelector("[data-modwait]"))return;
   const hs=[...m.querySelectorAll("h1,h2")].filter(h=>!h.closest("details:not([open]),[hidden],dialog")&&h.textContent.trim().length>1),h=hs[0],nm={talaea:"الطلائع"}[v];if(!h&&!nm)return;
   if(h&&!m.querySelector("h1,[aria-level='1']")){h.setAttribute("role","heading");h.setAttribute("aria-level","1")}
