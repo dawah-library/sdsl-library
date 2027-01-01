@@ -1,0 +1,25 @@
+name: "أداة دائمة: تحديث متغير المفتاح العام للاعتماد (OCR_LITE_APPROVAL_PEM)"
+# أداة دائمة (ops-). تحدّث متغير المستودع OCR_LITE_APPROVAL_PEM إلى المفتاح العام المدمج (base64)
+# عبر GitHub API برمز GH_WRITE_TOKEN (لا يُطبع)، ثم تقرأ القيمة وتتحقق من مطابقتها.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = تحديث فعلي", type: string, default: "false" }
+permissions: {}
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH: ${{ secrets.GH_WRITE_TOKEN }}
+      APPLY: ${{ inputs.apply }}
+      REPO: dawah-library/sdsl-library
+    steps:
+      - name: التحديث
+        run: |
+          set -euo pipefail
+          if [ -z "${GH:-}" ]; then echo "::error::لا سر GH_WRITE_TOKEN"; exit 1; fi
+          echo 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUEvUzVQRjYwZjhxWUZZMjgrclJJNgpSL2lDTXJFMmp1a1ZHbGgyZHRXSmxjbTgrRXJyeFh1elNNdk0yZ2dKT0xaQUdHbEFEbFQ4dmEzbmcxTlNaNjl6CmV5Uk10cTRFbnh4MnI5em1UTUFlVDlLRm9mVVlRRzJ3MytjMWdWcDZxTUNVV0hJM3I1OTJRdjNtazlIV1VkWXcKMU9rcEJodjAyNEw1OURWL0FvU1RnbmFZZVhlQUNGNFpGT3ZOOFdhMDR3cE5NdmpGTlpCM0l5ZzBRWG45QzdVZApmK3YyWkVVM3l6aVU2Njcrc1BCYmtFd0E4R1VkOVdXUzJKNUEwdzBJNi9YTytzNTI4OE9lUHQzSlRIT0NzMEwwCkNpd3NGdTFqYjRGb3h0bkZPL0d5eVZVKzdSWU1MMXhRc2R0d3YxM3dJS3U3czBmcmswMmpRRlhjRkp5Q3FuSUIKMkFnRS9KS2txWTAzQVVZT0NGM3ZMeE9kVkZmNWJpZEFlQ2xrMGRCVlY2b3JBTEpXNjVyVEVjMmswT2lQUU53MwpSNVpYS2xMS2xrOWFhVllRZVZpMkVMWWRrNGxneXJyKzhJOXRWRFFmeFRlSVpYa3hzd0UyVHNoYU9yN09nUjF5Cm5vUkZZbUNHMFhIZ1crQkxVQ2NGM3dJVVc2WWs1aHhNQkl5dTB1T004L0RWQWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==' | base64 -d > /tmp/new.pem
+          echo 'aW1wb3J0IGpzb24sIG9zLCB1cmxsaWIucmVxdWVzdCwgdXJsbGliLmVycm9yCnRvayA9IG9zLmVudmlyb25bIkdIIl07IHJlcG8gPSBvcy5lbnZpcm9uWyJSRVBPIl07IGFwcGx5ID0gb3MuZW52aXJvbi5nZXQoIkFQUExZIikgPT0gInRydWUiCnBlbSA9IG9wZW4oJy90bXAvbmV3LnBlbScsIGVuY29kaW5nPSd1dGYtOCcpLnJlYWQoKQpkZWYgY2FsbChtZXRob2QsIHBhdGgsIGJvZHk9Tm9uZSk6CiAgICByZXEgPSB1cmxsaWIucmVxdWVzdC5SZXF1ZXN0KCJodHRwczovL2FwaS5naXRodWIuY29tIiArIHBhdGgsIG1ldGhvZD1tZXRob2QsCiAgICAgICAgZGF0YT1qc29uLmR1bXBzKGJvZHkpLmVuY29kZSgpIGlmIGJvZHkgZWxzZSBOb25lLAogICAgICAgIGhlYWRlcnM9eyJBdXRob3JpemF0aW9uIjogIkJlYXJlciAiICsgdG9rLCAiQWNjZXB0IjogImFwcGxpY2F0aW9uL3ZuZC5naXRodWIranNvbiIsCiAgICAgICAgICAgICAgICAgIlgtR2l0SHViLUFwaS1WZXJzaW9uIjogIjIwMjItMTEtMjgiLCAiY29udGVudC10eXBlIjogImFwcGxpY2F0aW9uL2pzb24ifSkKICAgIHRyeToKICAgICAgICByID0gdXJsbGliLnJlcXVlc3QudXJsb3BlbihyZXEsIHRpbWVvdXQ9NjApCiAgICAgICAgcmV0dXJuIHIuc3RhdHVzLCBqc29uLmxvYWRzKHIucmVhZCgpIG9yIGIne30nKQogICAgZXhjZXB0IHVybGxpYi5lcnJvci5IVFRQRXJyb3IgYXMgZToKICAgICAgICB0cnk6IHJldHVybiBlLmNvZGUsIGpzb24ubG9hZHMoZS5yZWFkKCkgb3IgYid7fScpCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjogcmV0dXJuIGUuY29kZSwgeyJtZXNzYWdlIjogc3RyKGUpfQpzdCwgY3VyID0gY2FsbCgiR0VUIiwgIi9yZXBvcy8lcy9hY3Rpb25zL3ZhcmlhYmxlcy9PQ1JfTElURV9BUFBST1ZBTF9QRU0iICUgcmVwbykKcHJpbnQoIkdFVCIsIHN0LCAidmFsdWVfaGVhZD0iLCAoY3VyLmdldCgidmFsdWUiKSBvciAiIilbOjMwXS5yZXBsYWNlKCJcbiIsICIgIikpCmlmIG5vdCBhcHBseToKICAgIHByaW50KCI6Om5vdGljZTo62YHYrdi1INmB2YLYtyIpOyByYWlzZSBTeXN0ZW1FeGl0KDApCnN0LCByZXMgPSBjYWxsKCJQQVRDSCIsICIvcmVwb3MvJXMvYWN0aW9ucy92YXJpYWJsZXMvT0NSX0xJVEVfQVBQUk9WQUxfUEVNIiAlIHJlcG8sIHsibmFtZSI6ICJPQ1JfTElURV9BUFBST1ZBTF9QRU0iLCAidmFsdWUiOiBwZW19KQpwcmludCgiUEFUQ0giLCBzdCwganNvbi5kdW1wcyhyZXMsIGVuc3VyZV9hc2NpaT1GYWxzZSlbOjMwMF0pCnN0MiwgY3VyMiA9IGNhbGwoIkdFVCIsICIvcmVwb3MvJXMvYWN0aW9ucy92YXJpYWJsZXMvT0NSX0xJVEVfQVBQUk9WQUxfUEVNIiAlIHJlcG8pCnByaW50KCJBRlRFUiB2YWx1ZV9oZWFkPSIsIChjdXIyLmdldCgidmFsdWUiKSBvciAiIilbOjMwXS5yZXBsYWNlKCJcbiIsICIgIikpCmlmIChjdXIyLmdldCgidmFsdWUiKSBvciAiIikuc3RyaXAoKSAhPSBwZW0uc3RyaXAoKToKICAgIHJhaXNlIFN5c3RlbUV4aXQoIjo6ZXJyb3I6Otin2YTZgtmK2YXYqSDYqNi52K8g2KfZhNiq2K3Yr9mK2Ksg2YTYpyDYqti32KfYqNmCINin2YTZhdmB2KrYp9itINin2YTYrNiv2YrYryIpCnByaW50KCI6Om5vdGljZTo62KrZhSDYp9mE2KrYrdiv2YrYqyDZiNin2YTYqtit2YLZgiIpCg==' | base64 -d > /tmp/upd.py
+          echo "بصمة المفتاح الجديد: $(openssl pkey -pubin -in /tmp/new.pem -outform DER | openssl dgst -sha256 -r | cut -c1-64)"
+          python3 /tmp/upd.py
