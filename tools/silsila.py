@@ -48,12 +48,12 @@ def anchors(t): return [(urllib.parse.unquote(html.unescape(u)), clean(x)) for u
 
 def page(t):
     """صفحة قسم: (أقسامه، دروس هذه الصفحة، عدد الصفحات، أسماء ما فوقه)."""
-    i = t.find('class="part item-row"'); j = t.find('class="footer', i); b = re.sub(r"<!--[\s\S]*?-->", "", t[i:j if j > 0 else None])
+    i = t.find('class="part item-row"'); j = t.find("</section>", i); pg = t[j:t.find("</section>", j + 9) + 1] if t[j + 9:j + 200].find("pagination") > 0 else ""; b = re.sub(r"<!--[\s\S]*?-->", "", t[i:j if j > 0 else None])
     m = re.search(r'<ul id="tags">([\s\S]*?)</ul>', b); subs = [a for a in anchors(m[1]) if "/category/" in a[0]] if m else []; L = {}
     for u, x in anchors(b):
         g = re.match(re.escape(BASE) + r"(\d+)-", u)
         if g and x and len(x) > len(L.get(g[1], ("", ""))[1]): L[g[1]] = (u, x)
-    n = max([int(x) for x in re.findall(r"[?&]page=(\d+)", b)] or [1]); bc = re.search(r'<ol class="breadcrumb">([\s\S]*?)</ol>', t)
+    n = max([int(x) for x in re.findall(r"[?&]page=(\d+)", pg)] or [1]); bc = re.search(r'<ol class="breadcrumb">([\s\S]*?)</ol>', t)
     return subs, [(k, u, x) for k, (u, x) in L.items()], n, [clean(x) for x in re.findall(r"<li[^>]*>([\s\S]*?)</li>", bc[1])] if bc else []
 
 
@@ -112,6 +112,12 @@ def author(cat, name):
     return H[0]["id"] if len(H) == 1 else None
 
 
+def same(t):
+    """بصمة الدرس المرفوع مرتين: رقمه وتاريخ إلقائه، أو رقمه وعنوانه الطويل نفسه."""
+    n, d = order(t), re.search(r"\d{1,2}\s*[-/]\s*\d{1,2}\s*[-/]\s*\d{4}", t.translate(NUM)); w = norm(t)
+    return (n, re.sub(r"\s", "", d[0])) if n is not None and d else (n, w) if n is not None and len(w.split()) > 4 else None
+
+
 def plans(): return [(os.path.basename(f)[:-5], json.load(open(f, encoding="utf-8"))) for f in sorted(glob.glob(P(SER, "*.json"))) if not os.path.basename(f).startswith("_")]
 
 
@@ -133,13 +139,13 @@ def add(name, sheikh=None, url=None, st=None, force=False):
     with cf.ThreadPoolExecutor(5) as ex: M = list(ex.map(lambda x: was[x["id"]].get("mp3") or audio(x) if x["id"] in was else audio(x), L))
     cnt = {}
     for u in M: cnt[u] = cnt.get(u, 0) + 1
-    top = max([int(x["no"]) for x in was.values()] or [0]); fresh = not was
+    top = max([int(x["no"]) for x in was.values()] or [0]); fresh = not was; seen = set()
     for i, (x, u) in enumerate(zip(L, M)):
-        x["mp3"] = u; o = was.get(x["id"])
+        x["mp3"] = u; k = same(x["title"]); twin = k and k in seen; seen.add(k); o = was.get(x["id"])
         if o: x["no"] = o["no"]  # الرقم ثابت بعد أول جلب؛ والجديد يُزاد آخرًا
         else: top += 1; x["no"] = "%03d" % (i + 1 if fresh else top)
-        x["state"] = o["state"] if o and o["state"] != "review" else "review" if not u or cnt[u] > 1 else "pending"
-        if x["state"] == "review": x["why"] = "بلا تسجيل صوتي" if not u else "تسجيل مكرر"
+        x["state"] = o["state"] if o and o["state"] != "review" else "review" if not u or cnt[u] > 1 or twin else "pending"
+        if x["state"] == "review": x["why"] = "بلا تسجيل صوتي" if not u else "درس مكرر"
     if not L: return {"state": "none", "why": "القسم بلا دروس", "u": url}
     L.sort(key=lambda x: int(x["no"])); jw("%s/%s.json" % (SER, sid), {"v": 2, "sid": sid, "t": title, "sheikh": sh, "a": aid, "url": url, "mode": "gaps" if st else "book", **({"set": st} if st else {}), **{k: v for k, v in (old or {}).items() if k in ("last", "pause", "added")}, **({} if old else {"added": time.strftime("%Y-%m-%d")}), "at": time.strftime("%Y-%m-%d"), "lessons": L})
     bad = sum(x["state"] == "review" for x in L); return {"state": "done", "sid": sid, "t": title, "s": sh, "n": len(L), "rev": bad, "u": url}

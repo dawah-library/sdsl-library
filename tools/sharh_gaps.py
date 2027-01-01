@@ -150,7 +150,7 @@ def listen(sid, k, n, mins):
     t0 = time.time(); done = 0
     pl = plan(sid); late = pl.get("last") or []  # أقسام لم يُبنَ شرحها بعد تُسمع آخرًا
     for j, x in enumerate(sorted(pl["lessons"], key=lambda x: x["sec"] in late)):
-        if j % n != k or not x.get("mp3") or os.path.exists(P(LIS % (sid, x["no"]))): continue
+        if j % n != k or not x.get("mp3") or x["state"] == "review" or os.path.exists(P(LIS % (sid, x["no"]))): continue
         if time.time() - t0 > mins * 60: print("انتهى الوقت، ويُستكمل في التشغيلة التالية"); break
         try:
             with tempfile.TemporaryDirectory() as tmp:
@@ -274,7 +274,7 @@ def todo(sid, shards):
     for i in L:
         pl = plan(i)
         if pl.get("mode") != "gaps" or pl.get("pause"): continue
-        left = sum(1 for x in pl["lessons"] if x.get("mp3") and not os.path.exists(P(LIS % (i, x["no"])))); k = json.loads(shards)[:max(1, left)]
+        left = sum(1 for x in pl["lessons"] if x.get("mp3") and x["state"] != "review" and not os.path.exists(P(LIS % (i, x["no"])))); k = json.loads(shards)[:max(1, left)]
         if left or any(g["state"] == "new" and not g.get("y") for _, d in each(i) for g in d["items"]): print("sid=%s\nshards=%s\nn=%d" % (i, json.dumps(k), len(k))); return
     print("sid=")
 
