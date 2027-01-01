@@ -6,7 +6,7 @@ name: "أداة دائمة: تحديث حواشي شرح فقه السنة من 
 # التراجع: تشغيل هذه الأداة بالمدخل restore = sha الالتزام السابق، فتعيد الملف كما كان في إيداع واحد.
 on:
   workflow_run:
-    workflows: ["صف التفريغات وتنسيقها (آلي)"]
+    workflows: ["صف التفريغات وتنسيقها (آلي)", "تحويل الكتب المصورة إلى نص"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -39,3 +39,9 @@ jobs:
           python3 tools/qref-fix.py trmwanw2x7-v01
           git diff --stat
           bash tools/git-save.sh "شرح فقه السنة ج١: تعليق الشيخ ياسر برهامي من آخر الدروس المحررة" data/books/trmwanw2x7-v01.json data/catalog.json data/qref data/fq-sharh-report.json
+      - name: تمييز كلام صاحب الرحيق من كلام الشيخ ياسر برهامي (tools/rahiq_matn.py)
+        if: ${{ always() && github.event.inputs.restore == '' }}
+        run: |
+          set -euo pipefail
+          python3 tools/rahiq_matn.py
+          bash tools/git-save.sh "شرح الرحيق المختوم: تمييز كلام المباركفوري في الصفحات المراجعة" data/books/rahiq-v*.json
