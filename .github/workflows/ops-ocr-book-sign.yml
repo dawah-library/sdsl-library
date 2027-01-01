@@ -32,6 +32,8 @@ jobs:
           echo "المفتاح العام المشتق من الخاص:"
           openssl pkey -in /tmp/signer.pem -pubout -out /tmp/derived.pem 2>/dev/null || { echo "::error::تعذّر استخراج المفتاح العام من السر"; exit 1; }
           if ! openssl pkey -pubin -in /tmp/pub.pem -pubout -out /tmp/pub_norm.pem 2>/dev/null; then echo "::warning::المتغير العام ليس PEM صالحًا كما هو"; cp /tmp/pub.pem /tmp/pub_norm.pem; fi
+          echo "بصمة المفتاح العام المشتق من السر: $(openssl pkey -pubin -in /tmp/derived.pem -outform DER 2>/dev/null | openssl dgst -sha256 -r | cut -c1-32)"
+          echo "بصمة المفتاح العام في متغير المستودع: $(openssl pkey -pubin -in /tmp/pub_norm.pem -outform DER 2>/dev/null | openssl dgst -sha256 -r | cut -c1-32)"
           if cmp -s /tmp/derived.pem /tmp/pub_norm.pem; then echo "::notice::المفتاحان متطابقان"; else echo "::error::المفتاح الخاص لا يطابق المتغير العام"; exit 1; fi
           n=0
           for f in tools/ocr-book-receipts/*.json; do
