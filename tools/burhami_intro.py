@@ -60,8 +60,9 @@ def build():
             if n and (n + len(x) > MAX or len(pages) == 1 and len(pages[0]) == 2): pages.append([]); pl.append(N["pl"][pg]); n = 0
             pages[-1].append(x.strip()); n += len(x)
     for i, L in enumerate(pages):
-        for l in L:
-            if l.startswith("#"): toc.append({"t": re.sub(r"^#+ *", "", l), "p": i + 1, "l": 2 if l.startswith("# ") else 3})
+        for q, l in enumerate(L):
+            nx = (L[q + 1:] or (pages[i + 1:] or [[""]])[0])[0].split()[:7]  # «فصل» وحدها لا تدل القارئ على موضوعها
+            if l.startswith("#"): toc.append({"t": re.sub(r"^#+ *", "", l) + (": " + " ".join(nx) + "…" if l == "## فصل" else ""), "p": i + 1, "l": 2 if l.startswith("# ") else 3})
     out = ["\n".join(L) for L in pages]
     cnt = lambda s: len(Z.norm(s)); src = sum(cnt(a[i]) for i in range(1, end)) + cnt(fin); mw = sum(cnt(" ".join(L)) for L in mu)
     got = sum(cnt(t) for t in out) - cnt(NOTE) - cnt("مقدمة الكتاب")
