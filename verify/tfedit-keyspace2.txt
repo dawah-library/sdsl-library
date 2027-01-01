@@ -1,0 +1,154 @@
+MODE apply=True DRAFTS=74
+SIGNED 74/74
+PUT-OK trmx4o4vrj 68683
+PUT-OK tfqab1fs 65469
+PUT-OK tfqfss2n044 56506
+PUT-OK tfqfss2n031 53713
+PUT-OK tfqfss2n022 52446
+PUT-OK tfqab0fs 52411
+PUT-OK tfqfss2n034 49493
+PUT-OK tfqfss2n036 49015
+PUT-OK tfqfss2n021 47607
+PUT-OK tfqfss2n040 47124
+PUT-OK tfqfssl01 44934
+PUT-OK tfqab2fs 44496
+PUT-OK tfqfss2n037 44345
+PUT-OK tfqfsth23 43984
+PUT-OK tfqfss2n033 43719
+PUT-OK tfqfss2n056 43140
+PUT-OK tfqfss2n049 42879
+PUT-OK tfqfss2n043 42435
+PUT-OK tfqfss2n035 41968
+PUT-OK tfqfss2n061 40960
+PUT-OK tfqfsth09 40836
+PUT-OK tfqfss2n055 40831
+PUT-OK tfqfsth25 40769
+PUT-OK tfqfss2n046 40380
+PUT-OK tfqfsth17 40317
+PUT-OK tfqfss2n030 40206
+PUT-OK tfqfss2n018 39994
+PUT-OK tfqfsth04 38670
+PUT-OK tfqfss2n017 37982
+PUT-OK tfqfss2n060 37912
+PUT-OK tfqfsth12 37891
+PUT-OK tfqfsth13 37840
+PUT-OK tfqfss2n010 36079
+PUT-OK tfqfss2n015 35990
+PUT-OK tfqfss2n027 35234
+PUT-OK tfqfss2n020 34555
+PUT-OK tfqfss2n023 34396
+PUT-OK tfqfsth02 34270
+PUT-OK tfqfss2n058 34055
+PUT-OK tfqfsth01 33952
+PUT-OK tfqfss2n014 33850
+PUT-OK tfqfss2n024 33463
+PUT-OK tfqfss2n059 32494
+PUT-OK tfqfsth08 32487
+PUT-OK tfqfss2n062 32472
+PUT-OK tfqfsth18 30807
+PUT-OK tfqfss2n051 30130
+PUT-OK tfqfss2n039 30122
+PUT-OK tfqfsth11 28794
+PUT-OK tfqfss2n045 28135
+PUT-OK tfqfss2n032 27908
+PUT-OK tfqfsth22 27614
+PUT-OK tfqfss2n019 27279
+PUT-OK tfqfsth21 27067
+PUT-OK tfqfss2n011 26872
+PUT-OK tfqfsth10 26857
+PUT-OK tfqfsth07 26651
+PUT-OK tfqfss2n025 26352
+PUT-OK tfqfssl02 26012
+PUT-OK tfqfsth06 25913
+PUT-OK tfqfsth16 25796
+PUT-OK tfqfsth14 24932
+PUT-OK tfqfsth05 24671
+PUT-OK tfqfss2n012 24517
+PUT-OK tfqfsth15 24208
+PUT-OK tfqfss2n026 23844
+PUT-OK tfqfss2n013 22868
+PUT-OK tfqfsth20 22758
+PUT-OK tfqfsth03 22752
+PUT-OK tfqfsth19 21412
+PUT-OK tfqfss2n038 20005
+PUT-OK tfqfss2n042 14651
+PUT-OK tfqfsth24 14643
+PUT-OK tfqfss2n053 37834
+UPLOADED 74 FAILED 0
+SPACE books present=74/74
+SPACE tfedit present=74/74
+PAIR trmx4o4vrj books=True tfedit=True
+PAIR tfqab1fs books=True tfedit=True
+PAIR tfqfss2n044 books=True tfedit=True
+PAIR tfqfss2n031 books=True tfedit=True
+PAIR tfqfss2n022 books=True tfedit=True
+PAIR tfqab0fs books=True tfedit=True
+PAIR tfqfss2n034 books=True tfedit=True
+PAIR tfqfss2n036 books=True tfedit=True
+PAIR tfqfss2n021 books=True tfedit=True
+PAIR tfqfss2n040 books=True tfedit=True
+PAIR tfqfssl01 books=True tfedit=True
+PAIR tfqab2fs books=True tfedit=True
+PAIR tfqfss2n037 books=True tfedit=True
+PAIR tfqfsth23 books=True tfedit=True
+PAIR tfqfss2n033 books=True tfedit=True
+PAIR tfqfss2n056 books=True tfedit=True
+PAIR tfqfss2n049 books=True tfedit=True
+PAIR tfqfss2n043 books=True tfedit=True
+PAIR tfqfss2n035 books=True tfedit=True
+PAIR tfqfss2n061 books=True tfedit=True
+PAIR tfqfsth09 books=True tfedit=True
+PAIR tfqfss2n055 books=True tfedit=True
+PAIR tfqfsth25 books=True tfedit=True
+PAIR tfqfss2n046 books=True tfedit=True
+PAIR tfqfsth17 books=True tfedit=True
+PAIR tfqfss2n030 books=True tfedit=True
+PAIR tfqfss2n018 books=True tfedit=True
+PAIR tfqfsth04 books=True tfedit=True
+PAIR tfqfss2n017 books=True tfedit=True
+PAIR tfqfss2n060 books=True tfedit=True
+PAIR tfqfsth12 books=True tfedit=True
+PAIR tfqfsth13 books=True tfedit=True
+PAIR tfqfss2n010 books=True tfedit=True
+PAIR tfqfss2n015 books=True tfedit=True
+PAIR tfqfss2n027 books=True tfedit=True
+PAIR tfqfss2n020 books=True tfedit=True
+PAIR tfqfss2n023 books=True tfedit=True
+PAIR tfqfsth02 books=True tfedit=True
+PAIR tfqfss2n058 books=True tfedit=True
+PAIR tfqfsth01 books=True tfedit=True
+PAIR tfqfss2n014 books=True tfedit=True
+PAIR tfqfss2n024 books=True tfedit=True
+PAIR tfqfss2n059 books=True tfedit=True
+PAIR tfqfsth08 books=True tfedit=True
+PAIR tfqfss2n062 books=True tfedit=True
+PAIR tfqfsth18 books=True tfedit=True
+PAIR tfqfss2n051 books=True tfedit=True
+PAIR tfqfss2n039 books=True tfedit=True
+PAIR tfqfsth11 books=True tfedit=True
+PAIR tfqfss2n045 books=True tfedit=True
+PAIR tfqfss2n032 books=True tfedit=True
+PAIR tfqfsth22 books=True tfedit=True
+PAIR tfqfss2n019 books=True tfedit=True
+PAIR tfqfsth21 books=True tfedit=True
+PAIR tfqfss2n011 books=True tfedit=True
+PAIR tfqfsth10 books=True tfedit=True
+PAIR tfqfsth07 books=True tfedit=True
+PAIR tfqfss2n025 books=True tfedit=True
+PAIR tfqfssl02 books=True tfedit=True
+PAIR tfqfsth06 books=True tfedit=True
+PAIR tfqfsth16 books=True tfedit=True
+PAIR tfqfsth14 books=True tfedit=True
+PAIR tfqfsth05 books=True tfedit=True
+PAIR tfqfss2n012 books=True tfedit=True
+PAIR tfqfsth15 books=True tfedit=True
+PAIR tfqfss2n026 books=True tfedit=True
+PAIR tfqfss2n013 books=True tfedit=True
+PAIR tfqfsth20 books=True tfedit=True
+PAIR tfqfsth03 books=True tfedit=True
+PAIR tfqfsth19 books=True tfedit=True
+PAIR tfqfss2n038 books=True tfedit=True
+PAIR tfqfss2n042 books=True tfedit=True
+PAIR tfqfsth24 books=True tfedit=True
+PAIR tfqfss2n053 books=True tfedit=True
+NOTE tfqfss2n053 خارج الفهرس وليس له نص كتاب في git — يُترك كما هو
