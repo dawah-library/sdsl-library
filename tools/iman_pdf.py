@@ -11,7 +11,7 @@ BID, OUT = "p1f08a935", os.path.join(ROOT, "data", "sharh", "iman-pdf.json")
 
 
 def oidc(path):
-    E = os.environ; g = lambda u, t: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + t}), timeout=60).read())
+    E = os.environ; g = lambda u, t: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + t, "User-Agent": "sdsl-bot"}), timeout=60).read())
     tok = g(E["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library", E["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])["value"]
     return g(E.get("SITE_URL", "https://dawahlibrary.org").rstrip("/") + path, tok)
 
