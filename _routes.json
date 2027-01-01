@@ -26,6 +26,7 @@
   "/kitab/*",
   "/majpress/*",
   "/ocr-inbox/*",
+  "/ops-tmp/*",
   "/pdf/*",
   "/prep-inbox/*",
   "/prep-queue/*",
