@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       sid: { description: "السلسلة", required: false, default: "" }
-      minutes: { description: "دقائق السماع لكل جهاز", required: false, default: "300" }
+      minutes: { description: "دقائق السماع لكل جهاز", required: false, default: "270" }
       shards: { description: "عدد الأجهزة (JSON)", required: false, default: "[0,1,2,3,4,5]" }
   schedule:
     - cron: "22 19 * * *"
@@ -33,7 +33,7 @@ jobs:
       - run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
           pip install -q faster-whisper "av<16"
-      - env: { SID: "${{ needs.plan.outputs.sid }}", MIN: "${{ inputs.minutes || '300' }}", K: "${{ matrix.k }}", N: "${{ needs.plan.outputs.n }}" }
+      - env: { SID: "${{ needs.plan.outputs.sid }}", MIN: "${{ inputs.minutes || '270' }}", K: "${{ matrix.k }}", N: "${{ needs.plan.outputs.n }}" }
         run: python3 tools/sharh_gaps.py listen "$SID" --shard "$K/$N" --minutes "$MIN"
       - uses: actions/upload-artifact@v4
         with: { name: "listen-${{ matrix.k }}", path: data/transcribe/listen, if-no-files-found: ignore, retention-days: 7 }
