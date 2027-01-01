@@ -1,0 +1,72 @@
+name: "أداة دائمة: توليد أجسام إيصالات اعتماد كتب OCR (تنتظر التوقيع)"
+# أداة دائمة (ops-). تولّد لكل معرّف في القائمة: جسم إيصال ocr-book-batch-approval
+# (بصمة الملف، عدد الصفحات، بصمة كل صفحة) في tools/ocr-book-receipts/<sha>.json،
+# وتضيف المدخل إلى tools/ocr-book-approvals.json. لا تولّد التوقيع .sig:
+# المفتاح الخاص خارج المستودع، ويُوقَّع بأمر openssl من مالكه.
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: "معرّفات مفصولة بمسافة", type: string, default: "basam-v01 basam-v02 basam-v03 basam-v04 basam-v05 basam-v06 basam-v07 taqrib-fatawa-v01" }
+      sample: { description: "صفحات فحص العرض (أرقام مفصولة بمسافة، ٣ على الأقل)", type: string, default: "" }
+      apply: { description: "true = كتابة وإيداع", type: string, default: "false" }
+permissions:
+  contents: write
+jobs:
+  gen:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: التوليد
+        env:
+          IDS: ${{ inputs.ids }}
+          SAMPLE: ${{ inputs.sample }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          python3 - <<'PYEOF'
+          import hashlib, json, os, sys
+          from pathlib import Path
+          ids = (os.environ.get('IDS') or '').split()
+          sample = [int(x) for x in (os.environ.get('SAMPLE') or '').split() if x.isdigit()]
+          if len(sample) < 3:
+              print('::warning::لم تُعطَ 3 صفحات فحص عرض؛ ستُكتب الأجسام بحقل sample_render_check معلَّقًا (لن يقبلها الحاجز حتى يُضاف)')
+          ap_path = Path('tools/ocr-book-approvals.json')
+          ap = json.loads(ap_path.read_text(encoding='utf-8')) if ap_path.is_file() else {}
+          rdir = Path('tools/ocr-book-receipts'); rdir.mkdir(parents=True, exist_ok=True)
+          made = []
+          for i in ids:
+              p = Path(f'data/books/{i}.json')
+              if not p.is_file():
+                  print('::warning::لا ملف لـ', i); continue
+              raw = p.read_bytes()
+              sha = hashlib.sha256(raw).hexdigest()
+              d = json.loads(raw)
+              pages = d.get('pages') or []
+              hashes = [hashlib.sha256((x or '').encode('utf-8')).hexdigest() for x in pages]
+              body = {'kind': 'ocr-book-batch-approval', 'book_path': f'data/books/{i}.json',
+                      'book_sha256': sha, 'page_count': len(pages), 'pages': hashes,
+                      'sample_render_check': {'status': 'pass', 'pages': sample} if len(sample) >= 3 else {'status': 'pending', 'pages': []},
+                      'note': 'أُعدّ آليًّا من الملف عند HEAD؛ يلزمه توقيع openssl بالمفتاح الخاص خارج المستودع.'}
+              (rdir / f'{sha}.json').write_text(json.dumps(body, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+              ap[i] = sha
+              made.append((i, sha, len(pages)))
+          ap_path.write_text(json.dumps(ap, ensure_ascii=False) + '\n', encoding='utf-8')
+          for i, sha, n in made:
+              print('RECEIPT %s pages=%d sha=%s' % (i, n, sha[:16]))
+          print('TOTAL', len(made))
+          if (os.environ.get('APPLY') or '') != 'true':
+              print('::notice::فحص فقط بلا إيداع'); raise SystemExit(0)
+          import subprocess
+          subprocess.run(['git', 'config', 'user.name', 'ops-bot'], check=True)
+          subprocess.run(['git', 'config', 'user.email', 'ops@dawahlibrary.org'], check=True)
+          subprocess.run(['git', 'add', 'tools/ocr-book-receipts', 'tools/ocr-book-approvals.json'], check=True)
+          if subprocess.run(['git', 'commit', '-q', '-m', 'إيصالات اعتماد كتب OCR: أجسام الإيصالات الثمانية (بانتظار التوقيع)']).returncode != 0:
+              print('::warning::لا تغيير'); raise SystemExit(0)
+          for k in range(5):
+              subprocess.run(['git', 'pull', '--rebase', '-q', 'origin', 'main'])
+              if subprocess.run(['git', 'push', '-q', 'origin', 'HEAD:main']).returncode == 0:
+                  print('::notice::تم الإيداع في المحاولة', k + 1); raise SystemExit(0)
+          print('::error::تعذّر الدفع'); raise SystemExit(1)
+          PYEOF
