@@ -2,6 +2,7 @@
 import { run } from "../_lib/adapter.js";
 import { SEC } from "../_lib/sec.js";
 import ask from "../../api/ask.js";
+import askshare from "../../api/askshare.js";
 import gh from "../../api/gh.js";
 import imp from "../../api/import.js";
 import mpost from "../../api/mpost.js";
@@ -22,7 +23,7 @@ import booktext from "../../api/booktext.js";
 import bookwrite from "../../api/bookwrite.js";
 
 // المساعد العلمي: وسيط خفيف، والبحث في المتصفح على الفهرس المقلوب data/sx (انظر askx.js)
-const H = { gh, import: imp, mpost, notify, page, pages, r2put, remind, sitemap, tglink, translate, ask, edit, fbr, drafts, tpl, tgbot, booktext, bookwrite };
+const H = { gh, import: imp, mpost, notify, page, pages, r2put, remind, sitemap, tglink, translate, ask, askshare, edit, fbr, drafts, tpl, tgbot, booktext, bookwrite };
 const DATA = { booktext: ["data/catalog.json"], bookwrite: ["data/catalog.json"], pages: ["data/catalog.json", "data/switches.json"], page: ["index.html", "data/catalog.json"], sitemap: ["data/catalog.json"], translate: ["data/catalog.json"], mpost: ["data/catalog.json"], tgbot: ["data/catalog.json"] };
 
 // تحديد معدل عام لكل عنوان IP (بذاكرة العملية: أفضل جهد لا حصر دقيق). سقف سخي لا يمس الزائر العادي؛ محركات البحث الكبرى مستثناة.

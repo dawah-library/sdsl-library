@@ -175,6 +175,16 @@ ${b.source ? `<p>${esc(b.source)}</p>` : ""}${tg ? "<p>نص هذا الكتاب 
 ${x.brief ? `<p>${esc(x.brief)}</p>` : ""}${fl ? `<h2>نقاط تكشف خطأ الشبهة ومغالطاتها</h2><ol>${fl}</ol>` : ""}${fo}${cl ? `<h2>نقاط ختامية</h2><ul>${cl}</ul>` : ""}${x.detail ? `<p><a href="/book/${esc(x.detail)}/1">الرد التفصيلي: المادة كاملة في الموقع</a></p>` : ""}</article>`;
     return r;
   }
+  if (v === "ask" && seg[1] === "s" && seg[2]) { // إجابة شاركها عضو (ق-٩١): معاينتها في فيسبوك وواتساب سؤالها وأول جوابها؛ ولا تُفهرس لأنها جواب آلي لم يُراجع
+    const SH = require("../lib/ask-share.js"), x = await SH.get(seg[2]); r.noindex = true; r.cc = "public, max-age=0, s-maxage=120";
+    if (!x) { r.title = "غير موجود — " + SITE; return r; }
+    const nm = id => (cat().books.find(b => b.id === id) || {}).title || (aidx().find(a => a.id === id) || {}).t || "", bare = s => s.replace(/\[\[[^\]]+\]\]/g, "").replace(/\*\*/g, "").replace(/^\s*(#+|>|[-*•])\s*/, "").replace(/\s+([.،؛:])/g, "$1").trim();
+    const main = x.a.split(/\n#{1,4}\s*للمتابعة\s*\n/)[0], L = main.split("\n").filter(l => l.trim()), P = L.filter(l => !/^#/.test(l)).map(bare).join(" ");
+    r.title = cut(x.q, 90) + " — المساعد العلمي | " + SITE; r.ogt = cut(x.q, 110); r.desc = cut(P, 200); r.type = "article"; r.image = base + "assets/og/s-ask.jpg?v=2";
+    const refs = [...new Set([...main.matchAll(/\[\[([\w.-]+):(\d+)\]\]/g)].map(m => m[1] + "/" + m[2]))].map(k => [k, nm(k.split("/")[0])]).filter(k => k[1]);
+    r.body = `<article><h1>${esc(x.q)}</h1>${x.nosrc ? "<p>تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق هذا الجواب.</p>" : ""}${L.map(l => /^#/.test(l) ? `<h2>${esc(bare(l))}</h2>` : `<p>${esc(bare(l))}</p>`).join("\n")}${refs.length ? `<h2>المصادر</h2><ul>${refs.map(k => `<li><a href="/book/${esc(k[0])}">${esc(k[1])}</a></li>`).join("")}</ul>` : ""}<p>إجابة آلية من المساعد العلمي، وليست فتوى. <a href="/ask">اسأل المساعد</a></p></article>`;
+    return r;
+  }
   if (v === "library" && q.c) { const c = COL()[q.c] || "المكتبة"; r.title = c + " — " + SITE; r.ogt = c; const list = cat().books.filter(b => (b.col || "dawah") === q.c && !(b.set && b.vol > Math.min(...cat().books.filter(y => y.set === b.set).map(y => y.vol)))); r.desc = q.c === "turath" ? "المكتبة العامة: كتب التراث الإسلامي في الحديث والتفسير والعقيدة والفقه بترقيم الطبعات المطبوعة، وكتب العلماء والباحثين من خارج الدعوة السلفية." : "كتب مشايخ الدعوة السلفية بمصر."; r.body = `<h1>${esc(c)}</h1><ul>${list.map(b => `<li><a href="/book/${b.id}/1">${esc(b.setTitle || b.title)}</a> — ${esc(author(b.authorId).name || "")}</li>`).join("")}</ul>`; return r; }
   if (!SECTIONS[v] && OGS()[v]) { const o = OGS()[v]; r.title = o.t + " — " + SITE; r.ogt = o.t; r.desc = o.d || r.desc; r.image = base + "assets/og/s-" + v + ".jpg?v=2"; r.body = `<h1>${esc(o.t)}</h1><p>${esc(o.d || "")}</p>`; return r; }
   if (SECTIONS[v]) { try { if (OGS()[v]) r.image = base + "assets/og/s-" + v + ".jpg?v=2"; } catch (e) { } r.title = SECTIONS[v][0] + " — " + SITE; r.ogt = SECTIONS[v][0]; r.desc = SECTIONS[v][1]; r.body = `<h1>${esc(SECTIONS[v][0])}</h1><p>${esc(SECTIONS[v][1])}</p>`; if (["account", "admin", "favs"].includes(v)) r.noindex = true; else r.ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: SECTIONS[v][0], description: SECTIONS[v][1], inLanguage: "ar", url: base + v, isPartOf: { "@type": "WebSite", name: SITE, url: base } }; return r; }
@@ -204,7 +214,7 @@ ${r.noindex ? '<meta name="robots" content="noindex">' : ""}${r.ld ? `<script ty
       .replace("</head>", () => head + "\n</head>");
     if (r.body) html = html.replace(/(<main id="app"[^>]*>)[\s\S]*?(<\/main>)/, (m, a, b) => a + '<div class="ssr">' + r.body + "</div>" + b);
     res.setHeader("content-type", "text/html; charset=utf-8");
-    res.setHeader("cache-control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=300");
+    res.setHeader("cache-control", r.cc || "public, max-age=0, s-maxage=3600, stale-while-revalidate=300");
     res.status(r.noindex && r.title.startsWith("غير موجود") ? 404 : 200).end(html);
   } catch (e) {
     console.error(e);

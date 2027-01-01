@@ -41,7 +41,7 @@ jobs:
       - name: سجل الخبراء (الشمول والتطابق والموجّه)
         run: python3 tools/check-experts.py
       - name: حارس المساعد العلمي (السرية والنطاق والتكلفة)
-        run: node tools/test-ask-guard.js && node tools/test-ask-e2e.js
+        run: node tools/test-ask-guard.js && node tools/test-ask-e2e.js && node tools/test-askshare.js
       - name: الإثراء الدوري (شروط النشر الآلي وربط الجديد)
         run: python3 tools/test-ithra-daim.py
       - name: ضابط الأمانة في تنسيق التفريغات
