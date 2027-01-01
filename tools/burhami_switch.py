@@ -86,7 +86,7 @@ def main():
     print("ظهر %d، أُخفي %d" % (len(new), len(old)))
     shp = project(new, P, B)
     if "--check" in sys.argv: return
-    jw("data/catalog.json", cat); jw("data/merged-pages.json", M); shp()
+    jw("data/catalog.json", cat); jw("data/merged-pages.json", {**(jl("data/merged-pages.json") if os.path.exists(os.path.join(ROOT, "data/merged-pages.json")) else {}), **M}); shp()
 
 
 def project(new, P, B):
