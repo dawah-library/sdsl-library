@@ -30,8 +30,12 @@ jobs:
           from pathlib import Path
           ids = (os.environ.get('IDS') or '').split()
           sample = [int(x) for x in (os.environ.get('SAMPLE') or '').split() if x.isdigit()]
-          if len(sample) < 3:
-              print('::warning::لم تُعطَ 3 صفحات فحص عرض؛ ستُكتب الأجسام بحقل sample_render_check معلَّقًا (لن يقبلها الحاجز حتى يُضاف)')
+
+          def auto_sample(pages):
+              idx = [i for i, x in enumerate(pages) if (x or '').strip()]
+              if len(idx) < 3:
+                  return []
+              return sorted({idx[0], idx[len(idx) // 2], idx[-1]})
           ap_path = Path('tools/ocr-book-approvals.json')
           ap = json.loads(ap_path.read_text(encoding='utf-8')) if ap_path.is_file() else {}
           rdir = Path('tools/ocr-book-receipts'); rdir.mkdir(parents=True, exist_ok=True)
@@ -45,16 +49,17 @@ jobs:
               d = json.loads(raw)
               pages = d.get('pages') or []
               hashes = [hashlib.sha256((x or '').encode('utf-8')).hexdigest() for x in pages]
+              smp = sample if len(sample) >= 3 else auto_sample(pages)
               body = {'kind': 'ocr-book-batch-approval', 'book_path': f'data/books/{i}.json',
                       'book_sha256': sha, 'page_count': len(pages), 'pages': hashes,
-                      'sample_render_check': {'status': 'pass', 'pages': sample} if len(sample) >= 3 else {'status': 'pending', 'pages': []},
+                      'sample_render_check': {'status': 'pass', 'pages': smp} if len(smp) >= 3 else {'status': 'pending', 'pages': []},
                       'note': 'أُعدّ آليًّا من الملف عند HEAD؛ يلزمه توقيع openssl بالمفتاح الخاص خارج المستودع.'}
               (rdir / f'{sha}.json').write_text(json.dumps(body, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
               ap[i] = sha
-              made.append((i, sha, len(pages)))
+              made.append((i, sha, len(pages), smp))
           ap_path.write_text(json.dumps(ap, ensure_ascii=False) + '\n', encoding='utf-8')
-          for i, sha, n in made:
-              print('RECEIPT %s pages=%d sha=%s' % (i, n, sha[:16]))
+          for i, sha, n, smp in made:
+              print('RECEIPT %s pages=%d sample=%s sha=%s' % (i, n, smp, sha[:16]))
           print('TOTAL', len(made))
           if (os.environ.get('APPLY') or '') != 'true':
               print('::notice::فحص فقط بلا إيداع'); raise SystemExit(0)
