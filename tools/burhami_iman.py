@@ -152,6 +152,8 @@ def build():
     idx = {a: k for k, a in enumerate(F.at)}; ks = sorted(mp); import bisect
     def where(j):  # موضع كلمة الأصل في الكتاب الجديد
         q = bisect.bisect_right(ks, j) - 1; return F.nat[mp[ks[max(q, 0)]]]
+    F.first = {}
+    for j, i in enumerate(own): F.first.setdefault(i, where(j))  # أول كل صفحة من النسخة القديمة في الجديد: لتحويل روابطها
     flow = lambda p: bisect.bisect_left(F.at, p)
     start = {}
     for j, i in enumerate(own): start.setdefault(i, flow(where(j)))
@@ -244,13 +246,16 @@ def vocab():
     return _V
 
 
+PM = re.compile("\x02\\d*\x02?")  # علامة أول صفحة من النسخة القديمة، لا تُعد من النص
 def render(E, F, out):
     at = collections.defaultdict(list)
-    for n, x in enumerate(out): at[x["at"][0]].append((x["at"][1], n))
+    for n, x in enumerate(out): at[x["at"][0]].append((x["at"][1], "\x01%d\x01" % n))
+    for i, (e, o) in F.first.items(): at[e].append((o, "\x02%d\x02" % i))
+    F.pages = {}
     L = []
     for e, x in enumerate(E):
         t, o, k = x[1], "", 0
-        for p, n in sorted(at.get(e, [])): o += t[k:p] + "\x01%d\x01" % n; k = p
+        for p, n in sorted(at.get(e, []), key=lambda y: y[0]): o += t[k:p] + n; k = p
         o += t[k:]; o = re.sub(r"\[(\d+)\]", lambda m: m[0].translate(Z.AR), o) if x[0] == "n" else o
         L.append(("# " if x[0] == "h" and "كتاب" not in t[:5] else "%% " if x[0] == "m" else "", o.strip(), x[0]))
     pages, cur, nb, nn = [], [], 0, 0
@@ -262,16 +267,19 @@ def render(E, F, out):
         if z == 0: cur.append("# " + CFG["name"]); continue
         if k == "h" and nb > MAX * .55: close()
         parts = [pre + t]
-        while len(parts[-1]) > MAX * 1.15:  # القطعة الطويلة تُقطع عند وقف أو مسافة
-            s = parts[-1]; c = max((m.end() for m in re.finditer(r"والله أعلم |[.؛] ", s[:MAX])), default=0); c = c if c > MAX * .5 else s.rfind(" ", 0, MAX) + 1
-            parts[-1:] = [s[:c].strip(), (pre if k == "m" else "") + s[c:].strip()]
+        while len(PM.sub("", parts[-1])) > MAX * 1.15:  # القطعة الطويلة تُقطع عند وقف أو مسافة
+            s = PM.sub("", parts[-1]); c = max((m.end() for m in re.finditer(r"والله أعلم |[.؛] ", s[:MAX])), default=0); c = c if c > MAX * .5 else s.rfind(" ", 0, MAX) + 1
+            s = parts[-1]; q = 0
+            while len(PM.sub("", s[:q])) < c or s[:q].count("\x02") % 2: q += 1
+            c = q; parts[-1:] = [s[:c].strip(), (pre if k == "m" else "") + s[c:].strip()]
         for p in parts:
-            ln = len(re.sub("\x01\\d+\x01", "", p)); ns = sum(len(out[int(n)]["t"]) for n in re.findall("\x01(\\d+)\x01", p))
+            ln = len(re.sub("([\x01\x02])\\d+\\1", "", p)); ns = sum(len(out[int(n)]["t"]) for n in re.findall("\x01(\\d+)\x01", p))
             if nb and (nb + ln > MAX or nn + ns > NMAX) and not (len(cur) == 1 and cur[0].startswith("#")): close()
             cur.append(p); nb += ln; nn += ns
     close(); res, toc = [], []
     for i, L in enumerate(pages):
-        num = []
+        for l in L: F.pages.update((int(x), i + 1) for x in re.findall("\x02(\\d+)\x02", l))
+        L = [re.sub("\x02\\d+\x02", "", l) for l in L]; num = []
         for l in L:
             if l.startswith("# "): toc.append({"t": re.sub("\x01\\d+\x01", "", l[2:]).strip(), "p": i + 1, "l": 1 if not toc else 2})
         def rep(m): num.append(int(m[1])); return " (%s)" % str(len(num)).translate(Z.AR)
@@ -317,9 +325,12 @@ def verify(out, held):
     return res, [t[0] for t in T]
 
 
-def save(res, toc, n):
+def save(res, toc, n, first):
     """ملف المجلد، وسجله: في الفهرس إن كان فيه، وإلا ففي سجلات الانتظار (يُدخلها sharh_std.py register مخفيةً)."""
     f = os.path.join(Z.ROOT, "vols", CFG["id"] + ".json"); json.dump({"id": CFG["id"], "toc": toc, "pages": res}, open(f, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    at, c = [], 1
+    for i in range(P0, P1 + 1): c = max(c, first.get(i, c)); at.append(c)
+    json.dump({"note": "صفحة المجلد الجديد لكل صفحة من النسخة القديمة (minhajmuslim-v01 وp1f08a935) بدءًا من %d؛ يقرؤها tools/burhami_switch.py" % P0, "from": P0, "at": at}, open(os.path.join(Z.ROOT, "data/sharh/iman-pages.json"), "w", encoding="utf-8"), ensure_ascii=False)
     cp, pp = (os.path.join(Z.ROOT, "data", x) for x in ("catalog.json", "sharh-std-pending.json"))
     cat = json.load(open(cp, encoding="utf-8")); P = json.load(open(pp, encoding="utf-8")); new = {"n": len(res), "size": os.path.getsize(f), "fnCount": n}
     old = next((b for b in cat["books"] if b["id"] == CFG["id"]), None); wait = next((b for b in P if b["id"] == CFG["id"]), None)
@@ -348,5 +359,5 @@ if __name__ == "__main__":
     for p in [int(x) for x in sys.argv[1:] if x.isdigit()]: print("=====", p); print(res[p - 1])
     if err: sys.exit(1)
     if "--check" not in sys.argv:
-        save(res, toc, len(out)); json.dump({"note": "تعليقات في النسخة النصية القديمة لكتاب الإيمان لم تدخل المجلد: مشوهة من التحويل، أو ضاع رقمها ولم يُعرف موضعها، أو لم يثبت أنها من كلام الشيخ. تُراجع على التسجيل (tools/burhami_iman.py --verify).", "items": held},
+        save(res, toc, len(out), F.pages); json.dump({"note": "تعليقات في النسخة النصية القديمة لكتاب الإيمان لم تدخل المجلد: مشوهة من التحويل، أو ضاع رقمها ولم يُعرف موضعها، أو لم يثبت أنها من كلام الشيخ. تُراجع على التسجيل (tools/burhami_iman.py --verify).", "items": held},
                   open(os.path.join(Z.ROOT, "data/sharh/iman-held.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
