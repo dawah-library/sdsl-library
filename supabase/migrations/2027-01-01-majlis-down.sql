@@ -1,0 +1,3 @@
+-- تراجع عن 2027-01-01-majlis.sql. يحذف بيانات المجالس (الخطط والنقاش والتقدم)؛ لا يُشغَّل إلا بإذن المدير.
+drop function if exists public.md_hide(bigint), public.md_talk(bigint,int), public.md_say(bigint,int,text,text,bigint), public.md_set(bigint,int,text), public.md_board(bigint), public.md_done(bigint,text,int,int,boolean), public.md_mine(), public.md_join(bigint,text), public.md_get(bigint,text), public.md_create(text,text,text,date,int,int[],int,text,text,jsonb,text), public.md_lead(bigint), public.md_in(bigint);
+drop table if exists public.group_talk, public.group_done, public.group_study, public.study_state;
