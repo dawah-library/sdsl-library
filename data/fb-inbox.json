@@ -36,6 +36,16 @@
    "at": "2026-12-31T21:37:34.760Z"
   },
   {
+   "src": "fb-msoaslm",
+   "k": "p16824078459356",
+   "u": "https://www.facebook.com/mso.aslm",
+   "t": 1798712598,
+   "text": "السجن أهون من الذنب",
+   "video": true,
+   "shared": true,
+   "at": "2027-01-01T01:11:27.298Z"
+  },
+  {
    "src": "fb-ghrybabwalhsn2025",
    "k": "p53333944855954",
    "u": "https://www.facebook.com/ghryb.abw.alhsn.2025",
@@ -4402,7 +4412,7 @@
    "lastSeen": "2026-12-20T19:44:03.992Z"
   },
   "fb-mhmdryad796": {
-   "wn": 0,
+   "wn": 1,
    "err": "تحويل إلى صفحة الدخول (حساب غير عام أو مقيّد)",
    "at": "2026-12-30T19:23:43.437Z",
    "n": 0
@@ -4440,8 +4450,10 @@
   },
   "fb-msoaslm": {
    "wn": 0,
-   "at": "2026-12-30T17:38:27.017Z",
-   "n": 0
+   "at": "2027-01-01T01:11:27.298Z",
+   "n": 1,
+   "lastNew": "2027-01-01T01:11:27.298Z",
+   "lastSeen": "2027-01-01T01:11:27.298Z"
   },
   "fb-daslamsbry": {
    "wn": 0,
@@ -4463,7 +4475,7 @@
    "n": 0
   }
  },
- "wall": "2026-12-31T19:36:12.396Z",
+ "wall": "2027-01-01T01:11:44.717Z",
  "stale": [
   "fb-100010404454280",
   "fb-ywnsmkhywn152345",
@@ -4485,10 +4497,9 @@
   "fb-mhmdryad796",
   "fb-hshamrmyh2025",
   "fb-ahmedsocckar",
-  "fb-msoaslm",
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2026-12-31T23:25:57.096Z",
- "lastAdded": 0
+ "lastRun": "2027-01-01T01:11:44.788Z",
+ "lastAdded": 1
 }
