@@ -1,0 +1,55 @@
+name: "أداة دائمة: توقيع إيصالات اعتماد كتب OCR بالمفتاح التحريري"
+# أداة دائمة (ops-). تقرأ السر OCR_EDITORIAL_SIGNER_PEM_B64 (مفتاح خاص base64) داخل التشغيل فقط،
+# تتحقق أن مفتاحه العام يطابق متغير المستودع OCR_LITE_APPROVAL_PEM، ثم توقّع كل جسم إيصال
+# في tools/ocr-book-receipts/*.json لا يوجد له .sig، وتودع التوقيعات. لا يخرج المفتاح من التشغيل ولا يُطبع.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = توقيع وإيداع", type: string, default: "false" }
+permissions:
+  contents: write
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: التوقيع
+        env:
+          SIGNER_B64: ${{ secrets.OCR_EDITORIAL_SIGNER_PEM_B64 }}
+          PUBLIC_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIGNER_B64:-}" ]; then echo "::error::لا سر OCR_EDITORIAL_SIGNER_PEM_B64"; exit 1; fi
+          if [ -z "${PUBLIC_PEM:-}" ]; then echo "::error::لا متغير OCR_LITE_APPROVAL_PEM"; exit 1; fi
+          printf '%s' "$SIGNER_B64" | base64 -d > /tmp/signer.pem
+          chmod 600 /tmp/signer.pem
+          printf '%s\n' "$PUBLIC_PEM" > /tmp/pub.pem
+          echo "المفتاح العام المشتق من الخاص:"
+          openssl pkey -in /tmp/signer.pem -pubout -out /tmp/derived.pem 2>/dev/null || { echo "::error::تعذّر استخراج المفتاح العام من السر"; exit 1; }
+          if ! openssl pkey -pubin -in /tmp/pub.pem -pubout -out /tmp/pub_norm.pem 2>/dev/null; then echo "::warning::المتغير العام ليس PEM صالحًا كما هو"; cp /tmp/pub.pem /tmp/pub_norm.pem; fi
+          if cmp -s /tmp/derived.pem /tmp/pub_norm.pem; then echo "::notice::المفتاحان متطابقان"; else echo "::error::المفتاح الخاص لا يطابق المتغير العام"; exit 1; fi
+          n=0
+          for f in tools/ocr-book-receipts/*.json; do
+            [ -e "$f" ] || continue
+            s="${f%.json}.sig"
+            if [ -f "$s" ]; then continue; fi
+            if [ "${APPLY}" != "true" ]; then echo "DRY $f"; continue; fi
+            openssl dgst -sha256 -sign /tmp/signer.pem -out "$s" "$f"
+            openssl dgst -sha256 -verify /tmp/pub_norm.pem -signature "$s" "$f" > /dev/null && echo "SIGNED $(basename "$f")" && n=$((n+1))
+          done
+          echo "SIGNED_TOTAL $n"
+          rm -f /tmp/signer.pem /tmp/derived.pem
+          if [ "${APPLY}" != "true" ] || [ "$n" -eq 0 ]; then exit 0; fi
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add tools/ocr-book-receipts
+          git commit -q -m "إيصالات اعتماد كتب OCR: توقيع الأجسام بالمفتاح التحريري" || { echo "::warning::لا تغيير"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main || true
+            if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::تعذّر الدفع"; exit 1
