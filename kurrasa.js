@@ -563,9 +563,11 @@ const KUR = (() => {
 
   /* ---------- التفريغات في القارئ: كما أُلقي / منسَّق ومدقَّق / بأسلوب كتابي ---------- */
   const TFE = new Map();
+  /* مسودة التفريغ تُقرأ من المخزن الخاص عبر api/booktext برمز الموظف، لا من ملف عام. */
+  const tfDraft = async id => { try { const r = await fetch("api/booktext?b=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + ((typeof Auth !== "undefined" && Auth.token) || "") }, cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   async function tfReader(b, p) {
     if (!(typeof isTranscript === "function" ? isTranscript(b) : (b.tags || []).includes("tafrigh"))) return; const rb = $("#rb"), paper = $("#paper"); if (!rb || !paper || $(".tfseg")) return;
-    if (!TFE.has(b.id)) TFE.set(b.id, getJ("tfedit/" + b.id + ".json")); const d = await TFE.get(b.id), pg = d && d.pages && d.pages[String(p)];
+    if (!TFE.has(b.id)) TFE.set(b.id, tfDraft(b.id)); const d = await TFE.get(b.id), pg = d && d.pages && d.pages[String(p)];
     if (!pg || $(".tfseg")) return; const v = S.tfv || "o";
     paper.insertAdjacentHTML("afterbegin", `<div class="seg tfseg" role="radiogroup" aria-label="نص التفريغ">${[["o", "كما أُلقي"], ["f", "منسَّق ومدقَّق"], ["r", "بأسلوب كتابي"]].map(([k, t]) => `<button type="button" role="radio" data-tfv="${k}" aria-checked="${v === k}">${t}</button>`).join("")}</div><p class="mut tfnote" ${v === "r" ? "" : "hidden"}>صياغة المكتبة بتصرف لكلام الشيخ، بلا زيادة ولا نقص في المعنى؛ والأصل ما أُلقي.</p><p class="tflink"><a href="#/tfbook/${esc(b.id)}?v=${v === "r" ? "r" : "f"}">📘 اقرأ النسخة المحررة كاملة ككتاب معد للنشر والطباعة</a></p>`);
     const orig = rb.innerHTML, set = k => { rb.innerHTML = k === "o" ? orig : pageHtml(pg[k] || "", "", [], null); $$(".tfseg [data-tfv]").forEach(x => x.setAttribute("aria-checked", x.dataset.tfv === k)); const n = $(".tfnote"); if (n) n.hidden = k !== "r"; };
@@ -578,7 +580,7 @@ const KUR = (() => {
     const b0 = B(id); if (!b0) return view('<p class="note">التفريغ غير موجود.</p>');
     view('<p class="mut" style="padding:30px;text-align:center">جارٍ إعداد النسخة المحررة…</p>');
     let b; try { b = await loadBook(id); } catch (e) { return view(`<p class="note">${esc(e.message)}</p>`); }
-    if (!TFE.has(id)) TFE.set(id, getJ("tfedit/" + id + ".json")); const d = await TFE.get(id);
+    if (!TFE.has(id)) TFE.set(id, tfDraft(id)); const d = await TFE.get(id);
     const v = q.v === "r" ? "r" : "f", refs = q.ref === "1", a = A(b.authorId), title = b.setTitle || b.title;
     // مراجعة المؤلف: نص ثابت يبقى في الطباعة والتصدير (الأصل «لم يراجعه المؤلف» حتى تثبتها الإدارة)
     let arv = ""; if (typeof ARV !== "undefined") { try { await ARV.load(); } catch (e) { } const ok = ARV.ok(b0), r = ARV.get(b0) || {}; arv = `<p class="tfb-arv"><span class="arvb ${ok ? "ok" : "no"}">${ok ? "✓ راجعه المؤلف" : "لم يراجعه المؤلف"}</span>${ok && r.note ? ` <small>${esc(r.note)}</small>` : ""}</p>`; }
