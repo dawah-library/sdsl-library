@@ -8,6 +8,6 @@
  "authorId": "a4",
  "n": 3,
  "ocr_done": 0,
- "ocr_state": "missing",
+ "ocr_state": "verified",
  "ocr_audit_at": "2026-12-31T10:46:02Z"
 }
