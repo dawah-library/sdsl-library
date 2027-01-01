@@ -136,6 +136,7 @@ function md(t){const lines=esc(t).split("\n");let h="",inList=false;
   if(inList){h+="</ul>";inList=false}
   if(/^\s*\|.*\|\s*$/.test(l)){if(/^\s*\|[\s:|-]+\|\s*$/.test(l))continue;const cells=l.trim().slice(1,-1).split("|").map(c=>inline(c.trim()));if(!h.endsWith("</tr>"))h+='<div class="tblw"><table>';h+="<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>";continue}
   if(h.endsWith("</tr>"))h+="</table></div>";const hd=/^#{1,4}\s+(.*)/.exec(l);if(hd){h+="<h3>"+inline(hd[1])+"</h3>";continue}
+  const nt=/^&gt;\s?(.*)/.exec(l);if(nt){if(nt[1].trim())h+='<p class="mdnt">'+inline(nt[1])+"</p>";continue}
   if(l.trim())h+="<p>"+inline(l)+"</p>"}
  return h+(inList?"</ul>":"")+(h.endsWith("</tr>")?"</table></div>":"")}
 let CONV=null,ASKCTL=null;
@@ -176,6 +177,7 @@ async function aiSamples(i){const box=$("#aismp");if(!box)return;let S;try{const
  <details class="aifrom"><summary>من أين يأتي الجواب؟</summary><p>يبحث المساعد في نصوص الكتب والمقالات والفتاوى المنشورة في هذه المكتبة، ثم يكتب جوابه منها ويضع بعد كل نقل رابطًا إلى موضعه. فافتح الرابط وقابل النقل بأصله قبل أن تعتمد عليه. وإن كان سؤالك عن حالة تخصك فاسأل عنها عالمًا تعرفه.</p></details>`;
  box.onclick=e=>{const b=e.target.closest("[data-smp]");if(!b)return;const k=b.dataset.smp;if(k==="more"){box.dataset.open="1";aiSamples(i);return}box.dataset.open="";aiSamples(+k).then(()=>{const n=box.querySelector(`[data-smp="${k}"]`);if(n)n.focus()})}}
 async function vAsk(q){
+ const sh=typeof ASKSH!=="undefined"?await ASKSH.route(q):null;if(sh==="stop")return;if(sh){/* إجابة مشارَكة: تُعرض محادثةً يمكن متابعتها */}else
  if(q.id&&Auth.user){try{CONV=(await Chats.get(q.id))||newConv()}catch(e){CONV=newConv()}}else if(!CONV||q.new||q.b||q.q||q.a||q.m)CONV=newConv();
  if(q.m&&SS.MODES[q.m])CONV.mode=q.m;
  let pre="";if(q.b&&B(q.b)){CONV.mode="explain";CONV.bookId=q.b;CONV.ctx={b:q.b,p:+q.p||1};pre=isArt(B(q.b))?"اشرح هذا المقال ولخّص أهم مسائله":"اشرح هذه الصفحة"}else if(q.q)pre=q.q;else if(q.a)pre=`ما أهم الموضوعات في كتب ${A(q.a).name}؟`;
@@ -190,7 +192,7 @@ async function vAsk(q){
   <h3 class="aih">جرّب أن تسأل</h3><div class="aiex">${AIEX.map(t=>`<button data-act="aiex">${esc(t)}</button>`).join("")}</div>${recent}${Auth.user?"":'<section id="aismp"></section>'}</div>
  ${fresh?"":`<div class="askhead"><h2>المساعد العلمي</h2><div class="row" style="flex:none"><a class="btn s nf" href="#/ask?new=1">محادثة جديدة</a>${Auth.user?'<a class="btn s nf" href="#/account">محادثاتي</a>':""}</div></div>`}
  ${CONV.ctx&&B(CONV.ctx.b)?`<p class="note">النص المرفق: ${esc(B(CONV.ctx.b).title)}${B(CONV.ctx.b).n>1?"، صفحة "+CONV.ctx.p:""}</p>`:""}
- <div id="msgs" aria-live="polite"></div>
+ ${sh?ASKSH.banner():""}<div id="msgs" aria-live="polite"></div>
  <form data-form="ask" class="askbox"><div class="aiopts"><button type="button" class="axtog" data-act="axtog" aria-label="خيارات إضافية" aria-expanded="false">⋯</button><select id="am" aria-label="نوع الخدمة">${AISVC.filter(x=>AISHORT.includes(x[0])||x[0]===CONV.mode).map(([m,t])=>so(m,t,CONV.mode)).join("")}</select>
   <select id="ac" aria-label="نطاق البحث">${so("","كل المكتبة",CONV.bookId?"x":CONV.col)}${so("dawah",COL.dawah+" فقط (كامل القسم)",CONV.bookId?"x":CONV.col)}${so("turath",COL.turath,CONV.bookId?"x":CONV.col)}${so("ithra",COL.ithra,CONV.bookId?"x":CONV.col)}${CONV.col&&CONV.col.includes(",")?`<option value="${esc(CONV.col)}" selected>${CONV.col.split(",").map(c=>COL[c]).join(" + ")}</option>`:""}<option value="multi">اختيار متعدد…</option>${cb?`<option value="book:${cb.id}" selected>${isArt(cb)?"هذا المقال":"هذا الكتاب"}: ${esc(cb.title)}</option>`:""}<option value="pick">اختيار كتاب…</option></select></div>
   <div class="aiin"><textarea name="m" rows="2" data-voice data-nosubmit placeholder="اسأل، أو اطلب بحثًا أو دراسة أو خطة…" aria-label="رسالتك">${esc(pre)}</textarea><button class="aisend" id="asend" aria-label="إرسال">${svcIcon('<path d="M20 12H5M11 6l-6 6 6 6"/>')}</button><button type="button" class="aisend stop" id="astop" hidden aria-label="إيقاف">${svcIcon('<rect x="7" y="7" width="10" height="10" rx="1.5"/>')}</button></div>
@@ -201,7 +203,7 @@ async function vAsk(q){
  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();ta.form.requestSubmit()}});
  $("#am").onchange=e=>{CONV.mode=e.target.value;$$("[data-act=aisvc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===CONV.mode))};
  $("#ac").onchange=e=>{const v=e.target.value;if(v==="multi"){/* اختيار أكثر من قسم (طلب المدير ١٤ نوفمبر) */const cur=(CONV.col||"").split(",").filter(Boolean),box=document.createElement("div");box.className="card acmulti";box.innerHTML=`<b>ابحث في:</b> ${["dawah","turath","ithra"].map(c=>`<label class="chk"><input type="checkbox" value="${c}"${cur.includes(c)?" checked":""}> ${esc(COL[c])}</label>`).join(" ")} <button type="button" class="btn s p">تم</button>`;const old=$(".acmulti");if(old)old.remove();e.target.closest("div").after(box);box.querySelector("button").onclick=()=>{const sel=[...box.querySelectorAll("input:checked")].map(x=>x.value);CONV.bookId="";CONV.col=sel.length===3?"":sel.join(",");box.remove();const s=$("#ac");let o=s.querySelector("option[value*=',']");if(o)o.remove();if(CONV.col.includes(",")){o=document.createElement("option");o.value=CONV.col;o.textContent=sel.map(c=>COL[c]).join(" + ");s.insertBefore(o,s.querySelector('option[value="multi"]'))}s.value=CONV.col};e.target.value=CONV.bookId?"book:"+CONV.bookId:CONV.col;return}if(v==="pick"){e.target.value=CONV.bookId?"book:"+CONV.bookId:CONV.col;return pickBook()}if(v.startsWith("book:")){CONV.bookId=v.slice(5);CONV.col=""}else{CONV.bookId="";CONV.col=v}};
- $("#astop").onclick=()=>ASKCTL&&ASKCTL.abort();if(!fresh)$("#msgs").lastElementChild&&window.scrollTo(0,document.body.scrollHeight)}
+ $("#astop").onclick=()=>ASKCTL&&ASKCTL.abort();if(sh)window.scrollTo(0,0);else if(!fresh)$("#msgs").lastElementChild&&window.scrollTo(0,document.body.scrollHeight)}
 function pickBook(){const all=lib.books.filter(b=>!b.demo&&!isArt(b)).sort((x,y)=>x.title.localeCompare(y.title,"ar"));
  openSheet("اختر كتابًا",`<input id="pbq" type="search" placeholder="ابحث بالعنوان أو المؤلف"><div id="pbl" class="pbl"></div>`,()=>{const draw=()=>{const w=norm($("#pbq").value).split(/\s+/).filter(Boolean);$("#pbl").innerHTML=all.filter(b=>w.every(k=>norm(b.title+" "+A(b.authorId).name).includes(k))).slice(0,60).map(b=>`<button data-act="aipick" data-id="${b.id}"><b>${esc(b.title)}</b><span>${esc(A(b.authorId).name)}</span></button>`).join("")||'<p class="mut">لا نتائج.</p>'};$("#pbq").oninput=draw;draw()})}
 function setBookScope(id){const b=B(id);if(!b)return;CONV.bookId=id;CONV.col="";const s=$("#ac");if(!s)return;let o=s.querySelector('option[value^="book:"]');if(!o){o=document.createElement("option");s.insertBefore(o,s.lastElementChild)}o.value="book:"+id;o.textContent=(isArt(b)?"هذا المقال":"الكتاب")+": "+b.title;s.value=o.value}
@@ -213,7 +215,7 @@ function fillAnswer(d,m){const {body,follow}=aiSplit(m.content);d.classList.add(
  const bar=document.createElement("div");bar.className="mact";const c=document.createElement("button");c.className="btn s";c.textContent="نسخ";
  c.onclick=async()=>{try{await navigator.clipboard.writeText(body.replace(/\[\[([^\]\s]+?):(\d+)\]\]/g,(x,id,p)=>{const b=B(id);return b?`(${b.title}${PL(b,+p-1)?"، "+PL(b,+p-1):""})`:""})+"\n— "+SITENAME);c.textContent="تم النسخ"}catch(e){}};
  const q=document.createElement("button");q.className="btn s";q.textContent="صمّم الاقتباس";q.onclick=()=>{const t=plain(body.replace(/\[\[[^\]]+\]\]/g,"").replace(/^#+\s*/gm,"").replace(/\*\*/g,"")).trim();pendingQ={t:t.length>600?t.slice(0,600)+"…":t,src:"المساعد العلمي — "+SITENAME};location.hash="#/qabasat"};
- bar.append(c,q);if(typeof ASKL!=="undefined")bar.append(ASKL.bar(m));d.appendChild(bar)}
+ if(typeof ASKSH!=="undefined"&&m.content.length>30)bar.append(ASKSH.button(m));bar.append(c,q);if(typeof ASKL!=="undefined")bar.append(ASKL.bar(m));d.appendChild(bar)}
 async function askSubmit(f){const ta=f.querySelector("[name=m]"),text=ta.value.trim();if(!text||ASKCTL)return;
  if(!Auth.user)return needLogin("المساعد العلمي متاح لأعضاء المكتبة مجانًا. أنشئ حسابك أو سجّل الدخول، ثم اسأل ما شئت.");
  ["aihub","aisvcw"].forEach(id=>{const e=$("#"+id);if(e)e.hidden=true});const w=$(".aiwrap");if(w)w.classList.remove("fresh");
@@ -226,7 +228,7 @@ async function askSubmit(f){const ta=f.querySelector("[name=m]"),text=ta.value.t
  const turns=CONV.messages.slice(-10).map(m=>({role:m.role,content:m.content}));while(turns.length&&turns[0].role!=="user")turns.shift();
  const o={turns,mode:CONV.mode,col:CONV.col,bookId:CONV.bookId,signal:ASKCTL.signal,onStatus:status,
   onText:t=>{if(!t.trim())return;live=true;clearInterval(tick);st.textContent="";out.classList.add("aimd");out.innerHTML=md(aiSplit(t).body)+'<span class="caret"></span>'}};
- try{const ans=await AI.ask(o);const am={role:"assistant",content:ans||"لم تصل إجابة، أعد المحاولة.",searches:o.searches||[]};if(o.meta&&o.meta.expert)am.expert=o.meta.expert;if(ans&&typeof ASKL!=="undefined")ASKL.log(am,text,o);CONV.messages.push(am);out.classList.add("done");fillAnswer(out,am);await Chats.save(CONV)}
+ try{const ans=await AI.ask(o);const am={role:"assistant",content:ans||"لم تصل إجابة، أعد المحاولة.",searches:o.searches||[]};if(o.meta&&o.meta.expert)am.expert=o.meta.expert;if(o.meta&&o.meta.rq)am.rq=o.meta.rq;if(o.sign&&ans){const i=ans.indexOf(o.sign.a);if(i>=0)am.sv={s:o.sign.s,i,n:o.sign.a.length}/* ختم الجواب وموضعه من النص، لرابط المشاركة */}if(ans&&typeof ASKL!=="undefined")ASKL.log(am,text,o);CONV.messages.push(am);out.classList.add("done");fillAnswer(out,am);await Chats.save(CONV)}
  catch(e){const part=e&&e.text;if(part){const am={role:"assistant",content:part+"\n\n(انقطعت الإجابة)"};CONV.messages.push(am);fillAnswer(out,am)}
   else if(e&&e.code==="cancelled")out.innerHTML='<span class="mut">أُوقفت الإجابة.</span>';
   else out.innerHTML=`<span class="mut">${esc((e&&(AIERR[e.code]||e.message))||"تعذرت الإجابة، حاول مرة أخرى.")}</span>`}

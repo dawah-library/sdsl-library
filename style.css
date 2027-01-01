@@ -3512,3 +3512,11 @@ body.phome .top .hsearch{display:none}
 :is(.snr .snb,.shbox) p.shp.en{margin-inline-start:18px}
 :is(.snr .snb,.shbox) p.shp.en::before{background:none;border:1.5px solid var(--gold);width:7px;height:7px}
 :is(.snr,.shbox) .hon.g{display:inline-block}
+/* مشاركة إجابات المساعد (askshare.js) */
+.mact{flex-wrap:wrap}
+.askshr section{padding:12px 0;border-top:1px solid var(--line)}.askshr section:first-child{border-top:0;padding-top:0}
+.askshr h4{margin:0 0 8px}.askshr p{margin:0 0 10px}.askshr textarea,.shurl{width:100%;box-sizing:border-box}
+.shr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.shr>*{flex:none}
+.shimg{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.shimg img{height:260px;width:auto;border:1px solid var(--line);border-radius:8px;flex:none}
+.shban{margin-bottom:12px}
+.mdnt{border-inline-start:3px solid var(--gold);padding-inline-start:10px;color:var(--mut)}
