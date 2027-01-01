@@ -42,10 +42,21 @@ def main():
     M = {}; intro = next((b["id"] for b in new if b["vol"] == 0), new[0]["id"])
 
     def by_number(old):
+        H = []  # (الصفحة، موضع الحديث في الجديد)، ثم أطول سلسلة صاعدة منها: رقم تكرر في كتاب آخر لا يرد القارئ إليه
+        for i, t in enumerate(pages(old)):
+            for l in t.split("\n"):
+                k = l.startswith("%% ") and keys(l); x = k and (first.get(k) or first.get(k[1]))
+                if x: H.append((i, x))
+        best = []
+        for i, x in H:
+            p = max((b for b in best if b[2] <= x), key=lambda b: b[0], default=None); best.append(((p[0] if p else 0) + 1, i, x, p))
+        b = max(best, key=lambda b: b[0]); good = []
+        while b: good.append((b[1], b[2])); b = b[3]
+        at = defaultdict(list)
+        for i, x in reversed(good): at[i].append(x)
         cur = None; out = []
-        for t in pages(old):
-            ks = [k for l in t.split("\n") for k in [l.startswith("%% ") and keys(l)] if k]; at = [first.get(k) or first.get(k[1]) for k in ks]; at = [x for x in at if x]
-            out.append(at[0] if at else cur); cur = at[-1] if at else cur
+        for i in range(len(pages(old))):
+            out.append(at[i][0] if at[i] else cur); cur = at[i][-1] if at[i] else cur
         nx = None
         for i in range(len(out) - 1, -1, -1):
             if out[i]: nx = out[i]
