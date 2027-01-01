@@ -183,6 +183,7 @@ async function vAsk(q){
  const so=(v,l,c)=>`<option value="${v}"${c===v?" selected":""}>${l}</option>`,cb=CONV.bookId&&B(CONV.bookId),fresh=!CONV.messages.length;
  let recent="";if(fresh&&Auth.user){try{const l=(await Chats.list()).slice(0,4);if(l.length)recent=`<h3 class="aih">محادثاتك الأخيرة</h3><div class="airecent">${l.map(c=>`<a href="#/ask?id=${encodeURIComponent(c.id)}"><b>${esc(c.title||"محادثة")}</b><span>${esc(ago(c.updated_at))}</span></a>`).join("")}</div>`}catch(e){}}
  if(parse().p[0]!=="ask"&&parse().p[0]!=="ai")return;
+ /* إعادة رسم الصفحة (تأخر الفهرس أو الجلسة) لا تُضيع ما كُتب ولا تغلق اللوحة */const was=$(".askbox [name=m]"),wasP=was&&!$("#axpanel").hidden,wasF=was&&document.activeElement===was;if(was&&!pre&&!q.new)pre=was.value;
  view(`<div class="aiwrap${fresh?" fresh":""}">
  <section class="aihero" id="aihub"${fresh?"":" hidden"}>
   <h2>المساعد العلمي</h2><p>اسأل، فيجيبك من كتب المكتبة ومقالاتها وفتاواها، ويوثّق كل نقل بالكتاب والصفحة.</p></section>
@@ -199,7 +200,7 @@ async function vAsk(q){
   <h3 class="aih">جرّب أن تسأل</h3><div class="aiex">${AIEX.map(t=>`<button data-act="aiex">${esc(t)}</button>`).join("")}</div>${Auth.user?"":'<section id="aismp"></section>'}</div></div>`);aiSamples();
  CONV.messages.forEach(m=>addMsg(m));
  const ta=$(".askbox [name=m]"),grow=()=>{ta.style.height="auto";if(ta.value)ta.style.height=ta.scrollHeight+"px";else ta.style.height=""};/* الخانة تكبر مع النص حتى الحد الأعلى في style.css */ta.addEventListener("input",grow);if(pre)grow();
- ta.form.addEventListener("change",aiOptLbl);aiOptLbl();
+ ta.form.addEventListener("change",aiOptLbl);aiOptLbl();if(wasP&&!q.new)aiOptOpen(true);if(wasF)ta.focus();
  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&(!e.isTrusted/* إرسال الحوار الصوتي */||matchMedia("(pointer:fine)").matches)){e.preventDefault();ta.form.requestSubmit()}});
  $("#am").onchange=e=>{CONV.mode=e.target.value;$$("[data-act=aisvc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===CONV.mode))};
  $("#ac").onchange=e=>{const v=e.target.value;if(v==="multi"){/* اختيار أكثر من قسم (طلب المدير ١٤ نوفمبر) */const cur=(CONV.col||"").split(",").filter(Boolean),box=document.createElement("div");box.className="card acmulti";box.innerHTML=`<b>ابحث في:</b> ${["dawah","turath","ithra"].map(c=>`<label class="chk"><input type="checkbox" value="${c}"${cur.includes(c)?" checked":""}> ${esc(COL[c])}</label>`).join(" ")} <button type="button" class="btn s p">تم</button>`;const old=$(".acmulti");if(old)old.remove();e.target.closest("div").after(box);box.querySelector("button").onclick=()=>{const sel=[...box.querySelectorAll("input:checked")].map(x=>x.value);CONV.bookId="";CONV.col=sel.length===3?"":sel.join(",");box.remove();const s=$("#ac");let o=s.querySelector("option[value*=',']");if(o)o.remove();if(CONV.col.includes(",")){o=document.createElement("option");o.value=CONV.col;o.textContent=sel.map(c=>COL[c]).join(" + ");s.insertBefore(o,s.querySelector('option[value="multi"]'))}s.value=CONV.col;aiOptLbl()};e.target.value=CONV.bookId?"book:"+CONV.bookId:CONV.col;return}if(v==="pick"){e.target.value=CONV.bookId?"book:"+CONV.bookId:CONV.col;return pickBook()}if(v.startsWith("book:")){CONV.bookId=v.slice(5);CONV.col=""}else{CONV.bookId="";CONV.col=v}};
