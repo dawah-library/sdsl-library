@@ -589,9 +589,10 @@ def note(s):
     return s.translate(AR)
 
 
-def save(cfg, pages, toc, st):
+def save(cfg, pages, toc, st, pl=None):
     """ملف الكتاب في vols وسجله في الفهرس؛ مخفي (hidden) حتى يعتمده المدير، ولا يُمس الإخفاء بعد رفعه."""
     bk = {"id": cfg["id"], "toc": toc, "pages": pages}
+    if pl: bk["pl"] = pl
     p = os.path.join(ROOT, "vols", cfg["id"] + ".json")
     json.dump(bk, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     cp = os.path.join(ROOT, "data", "catalog.json"); lk = open(os.path.join(BP.CACHE, "catalog.lock"), "w"); fcntl.flock(lk, fcntl.LOCK_EX); cat = json.load(open(cp, encoding="utf-8"))
@@ -605,6 +606,10 @@ def save(cfg, pages, toc, st):
            "source": "تعليقات الشيخ ياسر برهامي في دروسه على «المنهاج شرح صحيح مسلم بن الحجاج» للإمام النووي، على ترتيب مجلدات التفريغ وصفحاته ومواضع التعليق فيه؛ "
                      "ونص شرح النووي كاملًا من نسخة المكتبة، وأحاديث صحيح مسلم من نسخة المكتبة (طبعة محمد فؤاد عبد الباقي)",
            "added": (old or {}).get("added") or __import__("datetime").date.today().isoformat()}
+    if not cfg["scan"]:  # المقدمة: بلا مصورة ولا تعليق
+        for k in ("scan", "imgN", "fnLabel", "fnCount"): rec.pop(k)
+        rec.update(shNote="مقدمة الإمام مسلم بالخط الغامق، ثم شرح الإمام النووي. ليس للشيخ تعليق على المقدمة، وشرحه يبدأ من كتاب الإيمان.",
+                   source="مقدمة «المنهاج شرح صحيح مسلم بن الحجاج» للإمام النووي، ومقدمة صحيح مسلم، من نسختي المكتبة؛ وليس للشيخ ياسر برهامي تعليق عليها")
     if not old: rec["hidden"] = True; rec["hw"] = "rev"; cat["books"].append(rec)
     else:
         for k in ("hidden", "hw"):

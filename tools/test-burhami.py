@@ -6,7 +6,7 @@ cat = {b["id"]: b for b in json.load(open(os.path.join(ROOT, "data", "catalog.js
 for f in sorted(glob.glob(os.path.join(ROOT, "vols", "burhamimuslim-v*.json"))):
     b = json.load(open(f, encoding="utf-8")); c = cat.get(b["id"]); n = 0
     if not c: err.append(b["id"] + " ليس في الفهرس"); continue
-    if len(b["pages"]) != c["n"] or c["n"] != c["imgN"]: err.append(b["id"] + ": عدد الصفحات لا يوافق المصورة")
+    if len(b["pages"]) != c["n"] or c["n"] != c.get("imgN", c["n"]): err.append(b["id"] + ": عدد الصفحات لا يوافق المصورة")
     for i, t in enumerate(b["pages"]):
         m = re.split(r"\n_{4,}\n", t, maxsplit=1); w = "%s ص %d" % (b["id"], i + 1)
         if t.startswith("______\n"): m = ["", t.split("\n", 1)[1]]
@@ -21,6 +21,6 @@ for f in sorted(glob.glob(os.path.join(ROOT, "vols", "burhamimuslim-v*.json"))):
         if re.search("[\ue000\x01□�]", t): err.append(w + ": بقايا ترميز")
         if "المطبعة العامرة" in m[0]: err.append(w + ": خاتمة الناشر في متن مسلم")
         n += len(refs)
-    if n != c["fnCount"]: err.append("%s: التعليقات %d والمسجل %d" % (b["id"], n, c["fnCount"]))
+    if n != c.get("fnCount", 0): err.append("%s: التعليقات %d والمسجل %d" % (b["id"], n, c.get("fnCount", 0)))
     tot += n
 print("\n".join(err[:40]) or "سليم: %d تعليقًا، كل منها في موضعه" % tot); sys.exit(bool(err))
