@@ -1,0 +1,64 @@
+name: "إصلاح ٢: User-Agent متصفح في عيّنات R2 + حذف أدوات التشخيص"
+# أداة إصلاح لمرة واحدة (النسخة الثانية): تعدّل .github/workflows/ops-r2-samples.yml بإضافة
+# User-Agent وAccept في طلب /api/r2put وفي تنزيل المصورة، وتحذف أدوات التشخيص المؤقتة، وتودع
+# عبر tools/git-save.sh (الذي يعالج تعارض main أثناء التشغيل) — النسخة الأولى فشلت في الرفع.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  fix:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: التعديل والحذف
+        run: |
+          python3 - <<'PY'
+          import hashlib, sys
+          p = ".github/workflows/ops-r2-samples.yml"
+          s = open(p, encoding="utf-8").read()
+          before = hashlib.sha256(s.encode()).hexdigest()
+          UA = ('          UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
+                '(KHTML, like Gecko) Chrome/131.0 Safari/537.36"\n')
+          old1 = ('              r = urllib.request.Request(os.environ["SITE"] + "/api/r2put?pdf=" + bid, '
+                  'headers={"Authorization": "Bearer " + tok})')
+          new1 = ('              r = urllib.request.Request(os.environ["SITE"] + "/api/r2put?pdf=" + bid, '
+                  'headers={"Authorization": "Bearer " + tok, "User-Agent": UA, '
+                  '"Accept": "application/json,text/plain,*/*"})')
+          if UA not in s:
+              anchor = '          ids = [x for x in os.environ["IDS"].split() if x]\n'
+              if anchor not in s:
+                  sys.exit("::error::لم أجد موضع تعريف المتغيرات")
+              s = s.replace(anchor, UA + anchor, 1)
+          if old1 in s:
+              s = s.replace(old1, new1, 1)
+          elif '"User-Agent": UA' not in s:
+              sys.exit("::error::لم أجد سطر طلب r2put كما هو متوقع")
+          old2 = '              urllib.request.urlretrieve(url, pdf)\n'
+          new2 = ('              with urllib.request.urlopen(urllib.request.Request(url, '
+                  'headers={"User-Agent": UA}), timeout=120) as resp, open(pdf, "wb") as fh:\n'
+                  '                  fh.write(resp.read())\n')
+          if old2 in s:
+              s = s.replace(old2, new2, 1)
+          elif 'headers={"User-Agent": UA}), timeout=120)' not in s:
+              sys.exit("::error::لم أجد سطر تنزيل المصورة كما هو متوقع")
+          open(p, "w", encoding="utf-8").write(s)
+          after = hashlib.sha256(s.encode()).hexdigest()
+          print("::notice::sha256 قبل %s بعد %s" % (before[:16], after[:16]))
+          print("::notice::أسطر User-Agent:", s.count("User-Agent"))
+          print("::notice::بقي urlretrieve:", "urlretrieve(url, pdf)" in s)
+          PY
+          for f in .github/workflows/tmp-r2why.yml .github/workflows/tmp-r2why2.yml .github/workflows/tmp-fix-r2ua.yml .github/workflows/tmp-fix-r2ua2.yml; do
+            if [ -f "$f" ]; then git rm -q "$f" && echo "حُذف $f"; fi
+          done
+      - name: الإيداع
+        run: |
+          set -uo pipefail
+          git status --porcelain | head -20
+          bash tools/git-save.sh "أداة دائمة: عيّنات R2 — User-Agent متصفح لتفادي حجب Cloudflare 1010، وحذف أدوات التشخيص المؤقتة"
+          git fetch -q origin main
+          echo "VERIFY_UA $(git show origin/main:.github/workflows/ops-r2-samples.yml | grep -c 'User-Agent')"
+          echo "VERIFY_TMP $(git ls-tree -r --name-only origin/main .github/workflows | grep -c 'tmp-r2why\|tmp-fix-r2ua')"
