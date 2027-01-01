@@ -2,7 +2,11 @@
 """فحص «شرح صحيح مسلم: تعليقات الشيخ ياسر برهامي»: لكل رقم في الصفحة تعليقه، ولا رقم في الحاشية بلا موضع، ولا بقايا ترميز."""
 import glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
-cat = {b["id"]: b for b in json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))["books"]}; err = []; tot = 0
+cat = {b["id"]: b for b in json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))["books"]}
+# سجلات تنتظر الدمج (tools/sharh_std.py register) تُفحص كأنها في الفهرس
+PD = os.path.join(ROOT, "data", "sharh-std-pending.json")
+for b in (json.load(open(PD, encoding="utf-8")) if os.path.exists(PD) else []): cat.setdefault(b["id"], b)
+err = []; tot = 0
 for f in sorted(glob.glob(os.path.join(ROOT, "vols", "burhamimuslim-v*.json"))):
     b = json.load(open(f, encoding="utf-8")); c = cat.get(b["id"]); n = 0
     if not c: err.append(b["id"] + " ليس في الفهرس"); continue
