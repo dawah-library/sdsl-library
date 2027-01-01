@@ -109,7 +109,7 @@
    "w": 377,
    "sure": true,
    "near": 0.2,
-   "state": "new",
+   "state": "in",
    "id": "029-8"
   },
   {
@@ -217,7 +217,7 @@
    "w": 280,
    "sure": false,
    "near": 0.28,
-   "state": "new",
+   "state": "in",
    "id": "029-17"
   },
   {
@@ -241,7 +241,7 @@
    "w": 392,
    "sure": false,
    "near": 0.3,
-   "state": "new",
+   "state": "in",
    "id": "029-19"
   },
   {

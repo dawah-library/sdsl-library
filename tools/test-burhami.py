@@ -5,7 +5,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = str.make
 cat = {b["id"]: b for b in json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))["books"]}
 # سجلات تنتظر الدمج (tools/sharh_std.py register) تُفحص كأنها في الفهرس
 PD = os.path.join(ROOT, "data", "sharh-std-pending.json")
-for b in (json.load(open(PD, encoding="utf-8")) if os.path.exists(PD) else []): cat.setdefault(b["id"], b)
+for b in (json.load(open(PD, encoding="utf-8")) if os.path.exists(PD) else []):
+    cat.setdefault(b["id"], b); f = os.path.join(ROOT, "vols", b["id"] + ".json")
+    if os.path.exists(f) and os.path.getsize(f) == b.get("size"): cat[b["id"]] = dict(cat[b["id"]], **{k: b[k] for k in ("n", "fnCount") if k in b})
 err = []; tot = 0
 for f in sorted(glob.glob(os.path.join(ROOT, "vols", "burhamimuslim-v*.json"))):
     b = json.load(open(f, encoding="utf-8")); c = cat.get(b["id"]); n = 0
