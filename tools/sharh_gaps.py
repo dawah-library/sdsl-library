@@ -10,7 +10,7 @@
 
 لا يدخل الكتاب شيء بلا مراجعة (state=ok)، والمتن والتعليقات المطبوعة لا تتغير.
 """
-import collections, glob, json, os, re, sys, tempfile
+import collections, glob, json, math, os, re, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools"))
 from burhami_align import norm
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"); EN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
@@ -32,6 +32,36 @@ def stem(w):
 COMMON = {stem(w) for w in "في من على الى عن ان انه انها هذا هذه ذلك الذي التي ما لا لم لن قد كان يكون هو هي او ثم اذا كما يعني قال يقول نقول الله صلي عليه وسلم رسول النبي كل بعد قبل مع عند اي ايضا لان فلا ولا وهو وهي بن ابن عنه رضي رحمه تعالي طيب نعم هنا".split()}
 
 
+# المفرغون صاغوا كلام الشيخ بالفصحى، فلا يُعرف ما كتبوه بتتابع الألفاظ، بل بأصول كلماته النادرة متقاربةً في المطبوع.
+# الحدّان مقيسان على درس حقيقي (045): ما هو في الحاشية ٠٫٢٦ فأكثر بالسماع الأول و٠٫٣٥ بالثاني، وهو نفسه إذا حُذفت حاشيته ٠٫٢٠ فأقل غالبًا.
+NEAR1, NEAR2, NEARF, RV = .28, .34, .5, 2
+EGY = set("ده دي دا اللي احنا ايه بس زي عشان كده كدا يبقي مش لما بتاع بتاعه بتاعنا خلاص تلاقي شويه حاجه حاجات واحد الواحد ناس الناس انسان الانسان يوم يقوم بقي فيه وفيه علي الي دول دلوقتي طب ليه ازاي برضه برده انت انا يجي لو اصلا فعلا جدا زمان غير عايز عنده".split())
+
+AMI = set("ده دي دا اللي احنا ايه بس زي عشان كده كدا يبقي مش بتاع بتاعه بتاعنا شويه حاجه بقي دول دلوقتي طب ليه ازاي برضه برده عايز".split())  # لا تقع في الفصيح
+
+
+def root(w):
+    w = re.sub(r"^(?:وال|فال|بال|كال|لل|ال)(?=\w{2})", "", w); w = re.sub(r"^[وف](?=\w{3})", "", w); w = re.sub(r"^(?:هي|بي|بت|هت|بن|سي|ست)(?=\w{3})", "", w); w = re.sub(r"^[يتن](?=\w{3})", "", w)
+    if len(w) > 4: w = re.sub(r"(?:هما|كما|ها|هم|نا|وا|ون|ين|ان|ات|يه|ه|ي|ك)$", "", w)
+    return w[:1] + re.sub("[اوي]", "", w[1:]) if len(w) > 3 else w
+def roots(W): return [x for x in (root(w) for w in W if w not in COMMON and w not in EGY and len(w) > 2) if len(x) > 1]
+
+
+def near(ws, S, R):
+    """نصيب الكلمات النادرة من الكلام التي وردت متقاربة في المطبوع (١ كله، ٠ لا شيء منه)."""
+    if not R.df: R.df.update(w for p in R.all for w in roots(p))
+    N = sum(R.df.values()); g = lambda w: math.log(N / (1 + R.df.get(w, 0))); ws = set(ws); tot = sum(map(g, ws))
+    if not tot: return 1.0
+    sp = max(25, int(1.5 * len(ws))); m = collections.Counter()
+    for z in {(w, j // sp) for j, w in enumerate(S) if w in ws}: m[z[1]] += g(z[0])
+    return max([0] + [sum(map(g, ws & set(S[max(0, (z - 1) * sp):(z + 2) * sp]))) / tot for z, _ in m.most_common(5)])
+
+
+def printed(ws, v, limit):
+    """أهو في المطبوع؟ العامي أُعيدت صياغته فيكفيه القليل، والفصيح نُقل بلفظه فلا يُقبل فيه إلا الكثير."""
+    return v >= (limit if sum(w in AMI for w in ws) >= .04 * len(ws) else NEARF)
+
+
 def split(t):
     if t.startswith("______\n"): return "", t.split("\n", 1)[1]
     m = re.split(r"\n_{4,}\n", t, maxsplit=1); return m[0], m[1] if len(m) > 1 else ""
@@ -40,7 +70,7 @@ def split(t):
 class Ref:
     """الكتاب المطبوع كلمةً كلمة: الصلب وحده لمعرفة الموضع، والصلب والحاشية لمعرفة ما قيل."""
     def __init__(s, books):
-        s.pg, s.body, s.at, s.all, s.first = [], [], [], [], []
+        s.pg, s.body, s.at, s.all, s.first, s.df = [], [], [], [], [], collections.Counter()
         for bid, pages in books:
             for i, t in enumerate(pages):
                 b, n = split(t); k = len(s.pg); s.first.append(len(s.body)); s.pg.append((bid, i + 1)); s.all.append(norm(b) + norm(n))
@@ -81,20 +111,7 @@ def gaps(R, segs):
     c = [0]
     for x in cov: c.append(c[-1] + x)
     dens = [(c[min(n, i + 8)] - c[max(0, i - 7)]) / (min(n, i + 8) - max(0, i - 7)) for i in range(n)]
-    # نوافذ المطبوع لمعرفة ما أُعيدت صياغته بالفصحى
-    idx = collections.defaultdict(list)
-    for j, w in enumerate(S):
-        if w not in COMMON: idx[w].append(j)
-    def near(ws):
-        ws = {w for w in ws if w not in COMMON and len(w) > 2}
-        if not ws: return 1.0
-        m = collections.Counter(); span = max(30, int(1.6 * len(ws)))
-        for w in ws:
-            for z in {j // span for j in idx.get(w, ())}: m[z] += 1
-        if not m: return 0.0
-        best = 0
-        for z, _ in m.most_common(4): U = set(S[max(0, (z - 1) * span):(z + 2) * span]); best = max(best, len(ws & U) / len(ws))
-        return best
+    SR = roots(T)
     SEGW = collections.defaultdict(list)
     for i, k in enumerate(own): SEGW[k].append(i)
     bad = []  # على حد الجمل لا الكلمات
@@ -105,12 +122,27 @@ def gaps(R, segs):
         if not bad[k]: k += 1; continue
         j = k
         while j + 1 < len(segs) and (bad[j + 1] or j + 2 < len(segs) and bad[j + 2] and len(SEGW.get(j + 1, [])) <= 5): j += 1
-        I = [i for z in range(k, j + 1) for i in SEGW.get(z, [])]; ws = [X[i] for i in I]; txt = " ".join(segs[z][2].strip() for z in range(k, j + 1))
-        r = near(ws)
-        if len(ws) >= MIN and r < .62 and not OPENING(txt, k, j, len(segs)):
-            pre = [q for i, q in A if i < I[0]]; post = [q for i, q in A if i > I[-1]]
+        # الكلام الطويل يُنظر فيه قطعةً قطعة، فقد يكون بعضه في المطبوع وبعضه فائتًا
+        Q, z = [], k
+        while z <= j:
+            e, c2 = z, len(SEGW.get(z, []))
+            while e < j and c2 < 45: e += 1; c2 += len(SEGW.get(e, []))
+            if Q and c2 < 20: z0 = Q.pop()[0]
+            else: z0 = z
+            Q.append((z0, e)); z = e + 1
+        V = []; runs = []
+        for z, e in Q:
+            ws = [W[i] for y in range(z, e + 1) for i in SEGW.get(y, [])]
+            if not printed(ws, near(roots(ws), SR, R), NEAR1): V.append((z, e))
+        for z, e in V:
+            if runs and runs[-1][1] + 1 == z: runs[-1][1] = e
+            else: runs.append([z, e])
+        for z0, e0 in runs:
+            I = [i for z in range(z0, e0 + 1) for i in SEGW.get(z, [])]; txt = " ".join(segs[z][2].strip() for z in range(z0, e0 + 1))
+            if len(I) < MIN or OPENING(txt, z0, e0, len(segs)): continue
+            v = near(roots([W[i] for i in I]), SR, R); pre = [q for i, q in A if i < I[0]]; post = [q for i, q in A if i > I[-1]]
             q = pre[-1] + 3 if pre else post[0] if post else None; sure = bool(pre and post and R.at[post[0]][0] - R.at[pre[-1]][0] <= 2)
-            p = R.at[min(q, len(R.at) - 1)][0]; out.append({"t0": round(segs[k][0]), "t1": round(segs[j][1]), "x": txt, "b": R.pg[p][0], "p": R.pg[p][1], "w": sum(1 for z in range(R.first[p], min(q, len(R.at) - 1) + 1)), "sure": sure, "near": round(r, 2), "state": "new"})
+            p = R.at[min(q, len(R.at) - 1)][0]; out.append({"t0": round(segs[z0][0]), "t1": round(segs[e0][1]), "x": txt, "b": R.pg[p][0], "p": R.pg[p][1], "w": sum(1 for z in range(R.first[p], min(q, len(R.at) - 1) + 1)), "sure": sure, "near": round(v, 2), "state": "new"})
         k = j + 1
     return [R.pg[a], R.pg[b]], round(sum(cov) / max(1, n), 2), out
 
@@ -137,7 +169,7 @@ def vols(st):
 def hear(T, p):
     """المحرك الأسرع أولًا (نوافذ ٢٠ ثانية تُقسم مقاطع قصيرة بأزمنة تقريبية)، وإلا faster-whisper."""
     W = T._fc_windows(p) if os.environ.get("GAPS_ENGINE", "fc") == "fc" else None
-    if W is None: return T._fw_segments(p)
+    if W is None: return T._fw_segments(p, prompt=False)  # التمهيد يجعله يختلق «رحمه الله، قال رسول الله» عند السكوت
     o = []
     for a, t in W:
         w = t.split(); m = max(1, round(len(w) / 11)); L = [w[i * len(w) // m:(i + 1) * len(w) // m] for i in range(m)]; d = T.FC_WIN / m
@@ -169,17 +201,33 @@ def compare(sid):
     for x in pl["lessons"]:
         f = LIS % (sid, x["no"]); o = OUT % (sid, x["no"]); d = jl(f)
         was = jl(o); V = V or vols(pl["set"])
-        if not d or was and (was["range"] or was.get("v") == len(V)): continue  # ما لم يُعرف موضعه يُعاد إذا زاد مجلد
+        if not d or was and was.get("rv") == RV and (was["range"] or was.get("v") == len(V)) or was and any(g["state"] != "new" for g in was["items"]): continue  # ما لم يُعرف موضعه يُعاد إذا زاد مجلد
         R = R or Ref(V); rng, cv, G = gaps(R, d["s"])
         for i, g in enumerate(G): g["id"] = "%s-%d" % (x["no"], i + 1)
-        jw(o, {"no": x["no"], "title": x["title"], "u": x["mp3"], "range": rng, "cov": cv, "v": len(V), "items": G}); tot += len(G)
+        jw(o, {"no": x["no"], "title": x["title"], "u": x["mp3"], "range": rng, "cov": cv, "v": len(V), "rv": RV, "items": G}); tot += len(G)
         print(x["no"], "لم يُعرف موضعه" if not rng else "%s ص %d–%s ص %d، في المطبوع %d٪، والنقص %d موضعًا" % (*rng[0], *rng[1], cv * 100, len(G)), flush=True)
     print("مواضع النقص الجديدة:", tot)
 
 
+def again(T, c):
+    """السماع الثاني بـCohere وحده: Groq Whisper يختلق عبارات ويبدّل العامية فلا يُراجع عليه. والرفض حدٌّ في الدقيقة، فيُنتظر ثم يُعاد."""
+    import time
+    for k in range(3):
+        try: time.sleep(3.2); return T.cohere_transcribe(c).strip()
+        except RuntimeError as e:
+            if "429" not in str(e) or k == 2: raise
+            T.CO_OFF.clear(); time.sleep(65)
+
+
+def settle(R, g):
+    """السماع الثاني أصح لفظًا: إن وُجد كلامه في الصفحات التي حول موضعه فليس نقصًا."""
+    k = R.pg.index((g["b"], g["p"])); W = norm(g["y"]); g["near"] = round(near(roots(W), roots([w for p in R.all[max(0, k - 3):k + 7] for w in p]), R), 2)
+    if printed(W, g["near"], NEAR2): g["state"] = "in"
+
+
 def recheck(sid, cap):
     import subprocess, transcribe as T
-    n = 0
+    n = 0; R = Ref(vols(plan(sid)["set"]))
     for f in sorted(glob.glob(P("data/sharh-gaps", sid, "*.json"))):
         d = json.load(open(f, encoding="utf-8")); todo = [g for g in d["items"] if g["state"] == "new" and not g.get("y")]
         if not todo or n >= cap: continue
@@ -188,9 +236,10 @@ def recheck(sid, cap):
             for g in todo:
                 if n >= cap: break
                 c = os.path.join(tmp, "c.ogg"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(max(0, g["t0"] - 2)), "-to", str(g["t1"] + 2), "-i", src, "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "24k", c], check=True)
-                for fn in (T.cohere_transcribe, T.groq_whisper):
-                    try: g["y"] = fn(c).strip(); g["ag"] = round(T._agree(g["x"], g["y"]), 2); n += 1; break
-                    except Exception as e: print(str(e)[:120], flush=True)
+                try: g["y"] = again(T, c); g["ag"] = round(T._agree(g["x"], g["y"]), 2); n += 1; settle(R, g)
+                except Exception as e:
+                    print(g["id"], str(e)[:120], flush=True)
+                    if T.CO_OFF: cap = n; break  # نفدت الحصة: الباقي في التشغيلة التالية
         json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("سُمع ثانية:", n)
 

@@ -226,13 +226,13 @@ def gemini_audio_old(path):
             except Exception as e: err = str(e)[:120]; continue
     raise RuntimeError("Gemini: %s" % err)
 
-def _fw_segments(path):
+def _fw_segments(path, prompt=True):
     from faster_whisper import WhisperModel
     global WM
     try: WM
     except NameError: WM = WhisperModel(os.environ.get("TR_WHISPER", "large-v3-turbo"), device="cpu", compute_type="int8")
-    segs, _ = WM.transcribe(path, language="ar", vad_filter=True, beam_size=5, condition_on_previous_text=True,
-                            initial_prompt="درس علمي شرعي باللغة العربية الفصحى: بسم الله الرحمن الرحيم، الحمد لله، قال الله تعالى، قال رسول الله صلى الله عليه وسلم، رضي الله عنه، رحمه الله.")
+    segs, _ = WM.transcribe(path, language="ar", vad_filter=True, beam_size=5, condition_on_previous_text=prompt,
+                            initial_prompt=None if not prompt else "درس علمي شرعي باللغة العربية الفصحى: بسم الله الرحمن الرحيم، الحمد لله، قال الله تعالى، قال رسول الله صلى الله عليه وسلم، رضي الله عنه، رحمه الله.")
     return [(sg.start, sg.end, sg.text.strip()) for sg in segs if sg.text.strip()]
 
 
@@ -258,6 +258,7 @@ def _fc_windows(path):
                 print("  تثبيت FastConformer (nemo)…", flush=True)
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch", "torchaudio", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True)
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "nemo_toolkit[asr]"], check=True)
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "protobuf>=6.31.1"], check=True)  # onnx مبني على 6.31، وتثبيت nemo ينزل به إلى 5.29 فلا يعمل
             import nemo.collections.asr as nemo_asr
             FCM = nemo_asr.models.ASRModel.from_pretrained(FC_MODEL, map_location="cpu"); FCM.eval()
         except Exception as e:
