@@ -81,17 +81,21 @@ jobs:
           checks = [("lessons", summ.get("lessons"), 146), ("notes", summ.get("notes"), 3326),
                     ("toc", (summ.get("toc") or [None, None])[1], 423)]
           for k, (npages, nbytes, rng) in EXP.items():
-              vol = int(k)
-              ent = [x for x in rep if x.get("vol") == vol and "why" not in x]
+              bid = "tfqfss2n" + k
+              ent = [x for x in rep if x.get("id") == bid and "why" not in x]
               if len(ent) != 1:
-                  sys.exit("::error::الدرس %d: عدد المداخل %d" % (vol, len(ent)))
+                  sys.exit("::error::%s: عدد المداخل %d" % (bid, len(ent)))
               e = ent[0]
               ed = e.get("edited") or ""
               at = e.get("at")
               okp = ed == "%d/%d" % (npages, npages) and isinstance(at, int) and rng[0] <= at <= rng[1]
-              print("LESSON %d edited=%s at=%s range=%s %s" % (vol, ed, at, rng, "OK" if okp else "MISMATCH"))
+              print("LESSON %s vol=%s edited=%s at=%s range=%s %s" % (bid, e.get("vol"), ed, at, rng, "OK" if okp else "MISMATCH"))
               if not okp:
-                  sys.exit("::error::الدرس %d لا يطابق: edited=%s at=%s" % (vol, ed, at))
+                  sys.exit("::error::%s لا يطابق: edited=%s at=%s" % (bid, ed, at))
+          inlist = [x for x in built if x in json.loads(Path("data/tf-approved.json").read_text(encoding="utf-8"))]
+          print("APPROVED_HAS %d/8: %s" % (len(inlist), " ".join(inlist)))
+          if len(inlist) != 8:
+              sys.exit("::error::قائمة الاعتماد لا تضم الثمانية")
           out = summ.get("out") or []
           print("OUT", json.dumps(out, ensure_ascii=False))
           if len(out) != 1 or (out[0][0] if isinstance(out[0], list) else out[0]) != 17:
