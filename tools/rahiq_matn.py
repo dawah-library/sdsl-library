@@ -11,7 +11,7 @@
 
 python3 tools/rahiq_matn.py [--check] [--src ملف.json] [rahiq-v01 ...]
 """
-import collections, difflib, json, os, re, sys, urllib.request
+import collections, difflib, json, os, re, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools"))
 from burhami_align import norm  # noqa: E402
@@ -91,9 +91,25 @@ def page(S, p, op, log):
     return "\n".join(out), op, n
 
 
+META = {"rahiq-v": {"matn": "الرحيق المختوم", "matnA": "صفي الرحمن المباركفوري", "source": "نسخة مصفوفة من كتاب «شرح الرحيق المختوم» للشيخ ياسر برهامي؛ يُقابل نصها على مصورتها، وكلام صاحب الرحيق مميَّز بمقابلته على كتابه، والترقيم ترقيم هذه النسخة."},
+        "madar-v": {"matn": "منار السبيل في شرح الدليل", "matnA": "إبراهيم بن ضويان"}}
+
+
+def meta():
+    """اسم المتن المشروح في الفهرس: به يميز المراجع الآلي المتن من الشرح، ويظهر بيانه للقارئ."""
+    f = "data/catalog.json"; c = json.load(open(f, encoding="utf-8")); n = 0
+    for b in c["books"]:
+        new = next((m for k, m in META.items() if b["id"].startswith(k)), None)
+        if new and b.get("matn") != new["matn"]: b.update(new); n += 1
+    if n: c["version"] = int(time.time() * 1000); json.dump(c, open(f, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("بيانات المتن في الفهرس: حُدّث %d" % n)
+
+
 def main():
     a = sys.argv[1:]; check = "--check" in a; sp = a[a.index("--src") + 1] if "--src" in a else None
-    os.chdir(ROOT); S = Src(source(sp)); S.g2 = collections.defaultdict(list)
+    os.chdir(ROOT)
+    if not check: meta()
+    S = Src(source(sp)); S.g2 = collections.defaultdict(list)
     for i in range(len(S.w) - 4): S.g2[(S.w[i], S.w[i + 1])].append(i)
     cat = {b["id"]: b for b in json.load(open("data/catalog.json", encoding="utf-8"))["books"]}; rep = {}
     for bid in [x for x in a if x.startswith("rahiq-")] or sorted(k for k in cat if k.startswith("rahiq-v")):

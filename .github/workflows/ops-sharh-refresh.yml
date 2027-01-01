@@ -44,4 +44,4 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/rahiq_matn.py
-          bash tools/git-save.sh "شرح الرحيق المختوم: تمييز كلام المباركفوري في الصفحات المراجعة" data/books/rahiq-v*.json
+          bash tools/git-save.sh "شرح الرحيق المختوم: تمييز كلام المباركفوري في الصفحات المراجعة" data/books/rahiq-v*.json data/catalog.json
