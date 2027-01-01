@@ -147,7 +147,7 @@ def add(name, sheikh=None, url=None, st=None, force=False):
         x["state"] = o["state"] if o and o["state"] != "review" else "review" if not u or cnt[u] > 1 or twin else "pending"
         if x["state"] == "review": x["why"] = "بلا تسجيل صوتي" if not u else "درس مكرر"
     if not L: return {"state": "none", "why": "القسم بلا دروس", "u": url}
-    L.sort(key=lambda x: int(x["no"])); jw("%s/%s.json" % (SER, sid), {"v": 2, "sid": sid, "t": title, "sheikh": sh, "a": aid, "url": url, "mode": "gaps" if st else "book", **({"set": st} if st else {}), **{k: v for k, v in (old or {}).items() if k in ("last", "pause", "added")}, **({} if old else {"added": time.strftime("%Y-%m-%d")}), "at": time.strftime("%Y-%m-%d"), "lessons": L})
+    L.sort(key=lambda x: int(x["no"])); jw("%s/%s.json" % (SER, sid), {"v": 2, "sid": sid, "t": title, "sheikh": sh, "a": aid, "url": url, "mode": "gaps" if st else "book", **({"set": st} if st else {}), **{k: v for k, v in (old or {}).items() if k in ("first", "last", "pause", "added")}, **({} if old else {"added": time.strftime("%Y-%m-%d")}), "at": time.strftime("%Y-%m-%d"), "lessons": L})
     bad = sum(x["state"] == "review" for x in L); return {"state": "done", "sid": sid, "t": title, "s": sh, "n": len(L), "rev": bad, "u": url}
 
 
