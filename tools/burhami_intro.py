@@ -23,6 +23,8 @@ def build():
             for k, x in enumerate(CUT.split(l)):
                 if k == 0 and S and S[-1][2] != "h": S[-1][1] += " " + x
                 else: S.append([i, x.strip(), ""])
+    for k in range(1, len(S)):  # «(فصل)» انكسر قوسها بين العنوان وما بعده
+        if S[k - 1][2] == "h": S[k][1] = re.sub(r"^\) *", "", S[k][1])
     S = [s for s in S if s[1]]; at0 = next(k for k, s in enumerate(S) if s[0] >= 42)
     while at0 and S[at0 - 1][0] >= 41 and "ونشرع الآن" not in S[at0 - 1][1]: at0 -= 1
     # متن المقدمة: كل صفحة من نسخة المكتبة كتلة
