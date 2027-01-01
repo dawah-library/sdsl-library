@@ -1,0 +1,70 @@
+name: "أداة دائمة: تشخيص مسار النطاق (نسخة الملخص) (Workers routes / Pages domains / DNS)"
+# أداة دائمة (ops-). تقرأ عبر Cloudflare API: مسارات العمال للنطاق، مشاريع Pages ونطاقاتها،
+# نشرات مشروع sdsl-library الأخيرة، وسجلات DNS للنطاق — وتكتب النتيجة في verify/cf-diag.txt.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACCT: e54869c38d968d8f54d1a011d6cacca4
+    steps:
+      - uses: actions/checkout@v4
+      - name: القراءة
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request, urllib.error
+          tok = os.environ.get("CF_TOKEN") or ""
+          acct = os.environ.get("ACCT")
+          out = []
+          def call(path):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path,
+                                           headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+              try:
+                  r = json.loads(urllib.request.urlopen(req, timeout=60).read())
+                  return r.get("success"), r.get("result"), r.get("errors")
+              except urllib.error.HTTPError as e:
+                  try: body = json.loads(e.read())
+                  except Exception: body = {}
+                  return False, None, body.get("errors") or str(e)
+              except Exception as e:
+                  return False, None, str(e)
+          s, zones, err = call("/zones?name=dawahlibrary.org")
+          zid = (zones or [{}])[0].get("id") if s else None
+          out.append("ZONE dawahlibrary.org id=%s ok=%s err=%s" % (zid, s, err))
+          if zid:
+              s, r, err = call("/zones/%s/workers/routes" % zid)
+              out.append("WORKERS_ROUTES ok=%s err=%s" % (s, err))
+              for x in (r or []): out.append("  ROUTE pattern=%s script=%s" % (x.get("pattern"), x.get("script")))
+              s, r, err = call("/zones/%s/dns_records?name=dawahlibrary.org" % zid)
+              out.append("DNS ok=%s err=%s" % (s, err))
+              for x in (r or []): out.append("  DNS type=%s content=%s proxied=%s" % (x.get("type"), x.get("content"), x.get("proxied")))
+          s, projects, err = call("/accounts/%s/pages/projects" % acct)
+          out.append("PAGES_PROJECTS ok=%s err=%s" % (s, err))
+          for p in (projects or []):
+              d = p.get("domains") or []
+              out.append("  PROJECT %s subdomain=%s domains=%s latest=%s" % (p.get("name"), p.get("subdomain"), d, (p.get("latest_deployment") or {}).get("id")))
+          s, dom, err = call("/accounts/%s/pages/projects/sdsl-library/domains" % acct)
+          out.append("SDSL_DOMAINS ok=%s err=%s" % (s, err))
+          for x in (dom or []): out.append("  DOMAIN %s status=%s" % (x.get("name"), x.get("status")))
+          s, deps, err = call("/accounts/%s/pages/projects/sdsl-library/deployments?per_page=5" % acct)
+          out.append("SDSL_DEPLOYMENTS ok=%s err=%s" % (s, err))
+          for x in (deps or []):
+              out.append("  DEPLOY id=%s env=%s branch=%s sha=%s created=%s stage=%s" % (
+                  x.get("id"), x.get("environment"), (x.get("deployment_trigger") or {}).get("metadata", {}).get("branch"),
+                  ((x.get("deployment_trigger") or {}).get("metadata", {}).get("commit_hash") or "")[:8],
+                  x.get("created_on"), (x.get("latest_stage") or {}).get("name")))
+          open("verify/cf-diag.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("\n".join(out))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("```\n"+"\n".join(out)+"\n```\n")
+          PYEOF
+      - name: الإيداع
+        run: |
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add verify/cf-diag.txt && git commit -m "تشخيص مسار النطاق: Workers routes وPages domains وDNS" -q || echo "لا تغيير"
+          git push -q origin HEAD:main || echo "::warning::تعذّر الدفع"
