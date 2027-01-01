@@ -1,0 +1,122 @@
+name: "أداة دائمة: دمج دروس التفريغ في شرح فقه السنة (fiqh_sharh)"
+# أداة دائمة (ops-). تبني كتب الدروس الثمانية من مسودات tfedit (استبدال pages بحقل f فقط، والباقي موروث)،
+# تتحقق من حجم كل ملف بالبايت، تحدّث n/size في الفهرس وتزيل dupOf/mergedPage من 070، تضيف المعرّفات إلى
+# data/tf-approved.json، تشغّل tools/fiqh_sharh.py، وتتحقق من تقريره (146 درسًا، 3326 حاشية، toc 423،
+# والثمانية N/N بمداها، وout فيه الدرس 17 وحده). أي اختلاف = توقف بلا إيداع.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = تنفيذ وإيداع", type: string, default: "false" }
+permissions:
+  contents: write
+concurrency: { group: ops-fiqh-sharh, cancel-in-progress: false }
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: البناء والتحقق
+        env:
+          APPLY: ${{ inputs.apply }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          EXP = {"064": (8, 19021, (287, 292)), "065": (9, 25362, (291, 296)), "066": (12, 39117, (294, 303)),
+                 "067": (10, 27300, (302, 307)), "068": (8, 20309, (305, 310)), "069": (10, 24684, (309, 314)),
+                 "070": (9, 19326, (312, 319)), "071": (10, 23954, (317, 322))}
+          cat = json.loads(Path("data/catalog.json").read_text(encoding="utf-8"))
+          B = {b["id"]: b for b in cat["books"]}
+          built = {}
+          for k, (npages, nbytes, rng) in EXP.items():
+              bid = "tfqfss2n" + k
+              bp = Path("data/books/%s.json" % bid)
+              lp = Path("data/tfedit/%s.json" % bid)
+              if not bp.is_file() or not lp.is_file():
+                  sys.exit("::error::ملف مفقود لـ %s" % bid)
+              cur = json.loads(bp.read_text(encoding="utf-8"))
+              layer = json.loads(lp.read_text(encoding="utf-8"))
+              keys = sorted(layer["pages"], key=int)
+              if len(keys) != npages:
+                  sys.exit("::error::%s عدد صفحات الطبقة %d لا %d" % (bid, len(keys), npages))
+              cur["pages"] = [layer["pages"][x]["f"] for x in keys]
+              raw = json.dumps(cur, ensure_ascii=False, separators=(",", ":")).encode()
+              if len(raw) != nbytes:
+                  sys.exit("::error::%s الحجم %d لا %d" % (bid, len(raw), nbytes))
+              bp.write_bytes(raw)
+              b = B.get(bid)
+              if b is None:
+                  sys.exit("::error::%s ليس في الفهرس" % bid)
+              b["n"] = npages
+              b["size"] = nbytes
+              if bid == "tfqfss2n070":
+                  b.pop("dupOf", None)
+                  b.pop("mergedPage", None)
+              built[bid] = (npages, nbytes, rng)
+              print("BUILT %s pages=%d bytes=%d" % (bid, npages, nbytes))
+          cat["version"] = int(__import__("time").time() * 1000)
+          Path("data/catalog.json").write_text(json.dumps(cat, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          ap = Path("data/tf-approved.json")
+          lst = json.loads(ap.read_text(encoding="utf-8"))
+          added = [i for i in built if i not in lst]
+          lst.extend(added)
+          ap.write_text(json.dumps(lst, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+          print("APPROVED added %s (total %d)" % (" ".join(added) or "(لا جديد)", len(lst)))
+          r = subprocess.run([sys.executable, "tools/fiqh_sharh.py"], capture_output=True, text=True)
+          print(r.stdout[-3000:])
+          if r.returncode != 0:
+              sys.exit("::error::فشل fiqh_sharh: %s" % (r.stderr or r.stdout)[-400:])
+          summ = None
+          for line in reversed(r.stdout.strip().split("\n")):
+              line = line.strip()
+              if line.startswith("{") and '"lessons"' in line:
+                  summ = json.loads(line); break
+          if not summ:
+              sys.exit("::error::لا تقرير في المخرجات")
+          print("SUMMARY", json.dumps(summ, ensure_ascii=False))
+          rep = json.loads(Path("data/fq-sharh-report.json").read_text(encoding="utf-8"))["lessons"]
+          checks = [("lessons", summ.get("lessons"), 146), ("notes", summ.get("notes"), 3326),
+                    ("toc", (summ.get("toc") or [None, None])[1], 423)]
+          for k, (npages, nbytes, rng) in EXP.items():
+              vol = int(k)
+              ent = [x for x in rep if x.get("vol") == vol and "why" not in x]
+              if len(ent) != 1:
+                  sys.exit("::error::الدرس %d: عدد المداخل %d" % (vol, len(ent)))
+              e = ent[0]
+              ed = e.get("edited") or ""
+              at = e.get("at")
+              okp = ed == "%d/%d" % (npages, npages) and isinstance(at, int) and rng[0] <= at <= rng[1]
+              print("LESSON %d edited=%s at=%s range=%s %s" % (vol, ed, at, rng, "OK" if okp else "MISMATCH"))
+              if not okp:
+                  sys.exit("::error::الدرس %d لا يطابق: edited=%s at=%s" % (vol, ed, at))
+          out = summ.get("out") or []
+          print("OUT", json.dumps(out, ensure_ascii=False))
+          if len(out) != 1 or (out[0][0] if isinstance(out[0], list) else out[0]) != 17:
+              sys.exit("::error::out لا يحوي الدرس 17 وحده: %s" % out)
+          bad = [(k, got, want) for k, got, want in checks if got != want]
+          for k, got, want in checks:
+              print("CHECK %s got=%s want=%s %s" % (k, got, want, "OK" if got == want else "MISMATCH"))
+          if bad:
+              sys.exit("::error::أرقام مخالفة: %s" % bad)
+          print("::notice::كل الأرقام تطابق قياس المطور")
+          PYEOF
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط"; git checkout -- data 2>/dev/null || true; exit 0; fi
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add data/books/tfqfss2n064.json data/books/tfqfss2n065.json data/books/tfqfss2n066.json data/books/tfqfss2n067.json \
+                  data/books/tfqfss2n068.json data/books/tfqfss2n069.json data/books/tfqfss2n070.json data/books/tfqfss2n071.json \
+                  data/books/trmwanw2x7-v01.json data/catalog.json data/fq-sharh-report.json
+          git diff --cached --name-only | tee /tmp/ch.txt
+          if [ "$(wc -l < /tmp/ch.txt)" -gt 11 ]; then echo "::error::أكثر من 11 ملفًا"; exit 1; fi
+          if git commit -q -m "شرح فقه السنة: كتب الدروس 064-071 من مسودات tfedit ثم دمجها في المجلد الجامع"; then
+            for i in 1 2 3 4 5; do
+              git pull --rebase -q origin main || true
+              if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+              sleep 3
+            done
+            echo "::error::تعذّر الدفع"; exit 1
+          else
+            echo "::warning::لا تغيير"; exit 0
+          fi
