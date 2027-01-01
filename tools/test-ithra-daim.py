@@ -27,4 +27,12 @@ U = lambda h: [(("2026-12-06", "b", "b1", "كتاب", "", 1, h), J.nz(h), J.word
 t("صلة ثابتة من العنوان", J.match("التوبة النصوح", [], U("التوبة النصوح"), idf))
 t("كلمة واحدة مشتركة لا تكفي", not J.match("العذر بالجهل", [], U("كشف الجهل بأحكام الصيام"), idf))
 t("المعرّف لا يوافق المنكَّر", J.has(J.nz("فضل الدعاء"), "الدعاء") and not J.has(J.nz("دعاء نوح على قومه"), "الدعاء"))
+# ق-٩٣: الظاهر بلا مراجعة يتقدم، والعقيدة ثم الفقه أولًا، وما ردّه المدقق يُخفى إلا ما اعتُمد بعينه
+t("العقيدة ثم الفقه ثم غيرهما", G.shown_pri("aqeeda", {}) < G.shown_pri("fiqh", {}) < G.shown_pri("aqeeda", {"gx": {"v": "fix"}}) < -2 < -1 < G.shown_pri("adab", {}))
+import json, tempfile
+T0, PM = tempfile.mkdtemp(), P.M; P.M = T0; os.makedirs(os.path.join(T0, "fiqh", "e"))
+for i, e in (("fiqh-1", {"ok": 0}), ("fiqh-2", {"ok": 1}), ("fiqh-3", {"ok": 0, "man": 1})): G.jw(P.ep("fiqh", i), e)
+G.jw(os.path.join(T0, "fiqh", "_tree.json"), {"b": [{"f": [{"m": [{"id": "fiqh-%d" % j, "e": 1, "ok": 1} for j in (1, 2, 3)]}]}]})
+for j in (1, 2, 3): G.hide_rejected("fiqh", "fiqh-%d" % j)
+t("المردود وحده يُخفى", [m["ok"] for m in P.each(P.tree_of("fiqh")[1])] == [0, 1, 1]); P.M = PM
 print("نجح %d فحصًا" % n)
