@@ -64,7 +64,7 @@ def main():
         return out
     for b in cat["books"]:
         if b.get("set") == "nawawiburhami": M[b["id"]] = [in_intro(l) or x for l, x in zip(jl("vols/%s.json" % b["id"])["pl"], by_number(b["id"]))]
-    # كتاب الإيمان: موضع كل صفحة منه في المجلد الأول من البناء نفسه (tools/burhami_iman.py)؛ وما بعده من شرح النووي كصفحة طبعته نفسها في النسخة المجمعة
+    # كتاب الإيمان: موضع كل صفحة منه في المجلد الأول (data/sharh/iman-pages.json)؛ وما بعده من شرح النووي كصفحة طبعته نفسها في النسخة المجمعة
     iman = jl("data/books/p1f08a935.json"); lab = {}; im = jl("data/sharh/iman-pages.json")
     for b in cat["books"]:
         if b.get("set") == "nawawiburhami":

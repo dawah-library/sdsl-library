@@ -18,6 +18,11 @@ from burhami_align import align, norm  # noqa: E402
 
 # المجلد: ملف التفريغ، وحدوده في نسختي المكتبة: بداية القسم ونهايته بأول سطر عنوان (المجلد، النص بعد التطبيع) أو برقم الصفحة
 BOOKS = {
+    "iman": {"id": "burhamimuslim-v01", "scan": "p1f08a935", "src": "iman_src", "front": 13, "fronthead": "ترجمة الإمام النووي من طبقات الشافعية", "vol": 1,
+        # عناوين قطعها صف نسخة المكتبة: أولها، وآخر عبارة منها
+        "heads": [("باب السؤال عن أركان", "أركان الإسلام"), ("باب بيان أركان الإسلام ودعائمه", "ودعائمه العظام"), ("باب الدعاء إلى الشهادتين", "وشرائع الإسلام"),
+                  ("باب الدليل على صحة إسلام", "شيء من الوسائل)"), ("باب الدليل على أن من رضي بالله", "المعاصي الكبائر)")], "name": "كتاب الإيمان",
+        "nw": [(1, "كتاب الايمان"), (3, "كتاب الطهارة")], "ms": ["كتاب الايمان", "كتاب الطهارة"]},
     "tahara": {"id": "burhamimuslim-v02", "scan": "p69369cf8", "pdf": "كتاب الطهارة وكتاب الحيض", "vol": 2, "name": "كتاب الطهارة وكتاب الحيض",
         "nw": [(3, "كتاب الطهارة"), (4, "كتاب الصلاة")], "ms": ["كتاب الطهارة", "كتاب الصلاة"]},
     "salat": {"ref": [(93, 3, "التسبيح وتكبيرات"), (235, 2, "التخلف عنها")], "id": "burhamimuslim-v03", "scan": "pff8b77a2", "pdf": "كتاب الصلاة", "vol": 3, "name": "كتاب الصلاة",
@@ -149,6 +154,19 @@ def unhead(lines, paras, mh):
     return out
 
 
+def rehead(L, heads):
+    """عنوان قطعه صف النسخة يُرد إليه تمامه، ويُرد إلى الشرح ما ليس منه."""
+    for a, z in heads:
+        a = norm(a); H = [i for i, l in enumerate(L) if l["h"] and (norm(l["t"]) + [w for x in L[i + 1:i + 4] for w in norm(x["t"])])[:len(a)] == a]
+        if len(H) != 1: sys.exit("عنوان heads وُجد %d مرة: %s" % (len(H), a))
+        i = H[0]; j = i; t = L[i]["t"]
+        while z not in t: j += 1; t += " " + L[j]["t"]
+        k = t.index(z) + len(z); h, r = t[:k], t[k:].strip(); m = re.search(r"\[\d+\]", h)
+        if m: h = h.replace(m[0], ""); r = (m[0] + " " + r).strip()
+        L[i:j + 1] = [{"t": re.sub(r"[()]| +(?= )", "", h).strip(), "h": True, "at": L[i]["at"]}] + ([{"t": r, "h": False, "at": L[j]["at"]}] if r else [])
+    return L
+
+
 def muslim(cfg):
     L = []
     for i, pg in enumerate(load("data/books/muslim.json")["pages"]):
@@ -160,6 +178,7 @@ def muslim(cfg):
             if L and not L[-1]["h"] and re.match(r"[،؛.]", l): L[-1]["t"] += l; continue
             # عنوان انكسر على سطرين: «باب كذا،» ثم تتمته
             if l and L and L[-1]["h"] and L[-1]["t"].rstrip()[-1:] == "،" and not re.match(r"#|[٠-٩]+ - |\(?ح?دثن|و?حدثن", BP.MK.sub("", l)): L[-1]["t"] += " " + l; continue
+            if re.fullmatch(r"[٠-٩]+ -|\(\^?[٠-٩]+\)\.?", l): continue  # رقم أو علامة حاشية انفردت بسطر
             if l: L.append({"t": re.sub(r"^#+ *", "", l), "h": l.startswith("#"), "at": (i + 1,)})
     return sect(L, *cfg["ms"])
 
@@ -364,7 +383,7 @@ def emit(p, paras, side, toks, notes_at, hadith, st, ins=(), end=True):
             if len(norm(W[s])) > 1 and cnt[s] >= len(norm(W[s])) - 1: w = W[s]; cov.add(s)
             elif norm(c) == norm(tk): w = W[s]
             else:
-                b = core(tk)[1]; ok = ("".join(norm(b)), "".join(norm(c))) in st["take"]; w = W[s] if ok else a + (b or c) + z; st["var"].append((" ".join(W[max(0, s - 2):s + 3]), tk))
+                b = core(tk)[1]; ok = {("".join(norm(b)), "".join(norm(c)) + y) for y in ("", "@" + "".join(norm(W[s + 1] if s + 1 < len(W) else "")))} & st["take"]; w = W[s] if ok else a + (b or c) + z; st["var"].append((" ".join(W[max(0, s - 2):s + 3]), tk))
             # علامة قائمة برأسها قبل الكلمة أو بعدها
             if s == 1 and re.fullmatch(r"[-–•]", W[0]): w = "- " + w
             if s + 1 < len(W) and re.fullmatch(r"[-–][:،.]?", W[s + 1]) and not (z[-1:] in ".:" and z and len(W[s + 1]) == 1): w += " " + W[s + 1]
@@ -383,8 +402,8 @@ def emit(p, paras, side, toks, notes_at, hadith, st, ins=(), end=True):
 
 
 def build(key):
-    cfg = BOOKS[key]; D = BP.parse(cfg["pdf"]); st = {"added": 0, "runs": [], "var": [], "err": [], "kept": [], "rep": [], "ins": []}
-    st["take"] = {tuple("".join(norm(y)) for y in x.split(">")) for x in cfg.get("take", "").split() + load("tools/burhami-take.json").get(key, [])}
+    cfg = BOOKS[key]; D = __import__(cfg["src"]).load()[0] if cfg.get("src") else BP.parse(cfg["pdf"]); st = {"added": 0, "runs": [], "var": [], "err": [], "kept": [], "rep": [], "ins": []}
+    st["take"] = {tuple("@".join("".join(norm(z)) for z in y.split("@")) for y in x.split(">")) for x in cfg.get("take", "").split() + load("tools/burhami-take.json").get(key, [])}
     paras = []; ML = muslim(cfg); ms = " ".join(w for l in ML for w in norm(l["t"])); op = [False]
     side = defaultdict(list); want = dict.fromkeys(cfg.get("aside", []), 0)
     for pi, pg in enumerate(D):
@@ -427,9 +446,10 @@ def build(key):
                     if L: n["t"] = n["t"][:-1] + [(n["t"][-1:] or [""])[0] + " " + L[0]] + list(L[1:])
                 n["more"] = []
     fl = [w for p in paras for t in p["w"] for w in norm(t)]; bi = dict.fromkeys(zip(fl, fl[1:])); bi["w"] = set(fl)
-    N, M = Side(split_joined(unhead(nawawi(cfg), paras, [set(norm(l["t"])) for l in ML if l["h"]]), bi)), Side(ML)
+    N, M = Side(split_joined(rehead(unhead(nawawi(cfg), paras, [set(norm(l["t"])) for l in ML if l["h"]]), cfg.get("heads", [])), bi)), Side(ML)
     st["cut"] = [(a["t"][-50:], b["t"][:50]) for a, b in zip(N.lines, N.lines[1:]) if b.get("cut")]
-    body = [i for i, p in enumerate(paras) if not p["f"].startswith(HEAD)]
+    front = cfg.get("front", 0)  # صفحات التعريف بالمؤلفَين أول الملف: من المفرغين، تُثبت كما هي
+    body = [i for i, p in enumerate(paras) if not p["f"].startswith(HEAD) and p["pg"] >= front]
     # الفقرة للنووي أو لمسلم: بخطها، ثم بما يطابقها أكثر
     A, mn = match(paras, N, body); B, mm = match(paras, M, body)
     cn, cm = Counter(A[i][0] for i in mn), Counter(B[i][0] for i in mm)
@@ -486,6 +506,11 @@ def build(key):
     pages = [[] for _ in D]; pages[0].append("# " + cfg["name"]); toc = [{"t": cfg["name"], "p": 1, "l": 1}]
     hp = []
     for p in range(len(paras)):
+        if paras[p]["pg"] < front:
+            W = paras[p]["w"]; R = paras[p]["r"]; t = " ".join(w + "".join("\x01%d\x01" % x for x in at[(p, i)] if i in R) for i, w in enumerate(W)); h = len(W) < 7 and norm(t)[:1] == ["التعريف"]
+            if not W and R: h = True; t = cfg["fronthead"] + "".join("\x01%d\x01" % x for i in R for x in at[(p, i)])  # عنوان بخط مزخرف لا يُفك
+            if h: toc.append({"t": re.sub("\x01.*", "", t), "p": paras[p]["pg"] + 1, "l": 2})
+            pages[paras[p]["pg"]].append(("# " if h else "") + t); continue
         if p not in isM: 
             for w in paras[p]["r"]:
                 hp += [(paras[p]["pg"], x) for x in at[(p, w)]]  # علّق الشيخ على عنوان الباب: الرقم على العنوان الآتي
@@ -589,6 +614,16 @@ def note(s):
     return s.translate(AR)
 
 
+def save_pending(cfg, pages, toc):
+    """مجلد سجله في الفهرس من قبل: يُكتب ملفه، ويُحدَّث سجله بعد الدمج (sharh_std.py register)، ثم يعود إليه ما قُبل من استدراكات التسجيل."""
+    import sharh_gaps, sharh_std
+    json.dump({"id": cfg["id"], "toc": toc, "pages": pages}, open(os.path.join(ROOT, "vols", cfg["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    sharh_std.recount([cfg["id"]]); pp = os.path.join(ROOT, sharh_std.PEND); L = json.load(open(pp, encoding="utf-8")); e = next(b for b in L if b["id"] == cfg["id"])
+    e.update(scan=cfg["scan"], imgN=len(pages), source="تعليقات الشيخ ياسر برهامي في دروسه على «المنهاج شرح صحيح مسلم بن الحجاج» للإمام النووي، من ملف التفريغ الأصلي وعلى ترتيب صفحاته ومواضع التعليق فيه؛ "
+             "ونص شرح النووي كاملًا وأحاديث صحيح مسلم من نسختي المكتبة")
+    json.dump(L, open(pp, "w", encoding="utf-8"), ensure_ascii=False, indent=0); sharh_gaps.apply("as1cbf3f0", False)
+
+
 def save(cfg, pages, toc, st, pl=None):
     """ملف الكتاب في vols وسجله في الفهرس؛ مخفي (hidden) حتى يعتمده المدير، ولا يُمس الإخفاء بعد رفعه."""
     bk = {"id": cfg["id"], "toc": toc, "pages": pages}
@@ -638,4 +673,4 @@ if __name__ == "__main__":
     bad = {w: n for w, n in st["miss"].items() if (w not in {a for a, _ in st["take"]})}
     if sum(bad.values()) > 5: st["err"].append("كلمات من المتنين سقطت: %s" % bad)
     if st["err"]: sys.exit("لم يُكتب: %d خطأ" % len(st["err"]))
-    if "--check" not in sys.argv: save(cfg, pages, toc, st); print("كُتب vols/%s.json" % cfg["id"])
+    if "--check" not in sys.argv: save_pending(cfg, pages, toc) if cfg.get("src") else save(cfg, pages, toc, st); print("كُتب vols/%s.json" % cfg["id"])

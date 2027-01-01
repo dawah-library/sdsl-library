@@ -8,6 +8,7 @@ on:
       shards: { description: "عدد الأجهزة (JSON)", required: false, default: "[0,1,2,3,4,5]" }
   schedule:
     - cron: "22 19 * * *"
+    - cron: "52 8 * * *"   # بُعيد تجدد حصة Gemini: لنظر المدقق، وجولة المساء تجدها نافدة
 permissions:
   contents: write
 concurrency: { group: sharh-gaps, cancel-in-progress: false }

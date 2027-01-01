@@ -353,7 +353,7 @@ def register():
     """سجلات كتب بُنيت في طلب دمج: تدخل الفهرس مخفيةً بعد الدمج. الفهرس يتغير كل دقائق، فلو حمله الطلب تعارض دائمًا."""
     cat = jl(CAT); have = {b["id"]: b for b in cat["books"]}; L = jl(PEND, []); new = [b for b in L if b["id"] not in have and not b.get("sync")]; c = 0
     for b in L:  # عدد التعليقات والحجم لما تغير من الكتب، ما دام الملف هو الذي حُسب له
-        o = have.get(b["id"]); w = {k: b.get(k) for k in ("n", "size", "fnCount")}
+        o = have.get(b["id"]); w = {k: b[k] for k in ("n", "size", "fnCount", "scan", "imgN", "source") if k in b}
         if o and any(o.get(k) != v for k, v in w.items()) and path_of(b["id"]) and os.path.getsize(os.path.join(ROOT, path_of(b["id"]))) == b.get("size"): o.update(w); c += 1
     for b in new:
         if not path_of(b["id"]) or len(jl(path_of(b["id"]))["pages"]) != b["n"]: raise SystemExit("سجل لا يوافق ملفه: " + b["id"])
