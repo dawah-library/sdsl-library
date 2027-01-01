@@ -148,8 +148,8 @@ def hear(T, p):
 def listen(sid, k, n, mins):
     import time, transcribe as T
     t0 = time.time(); done = 0
-    pl = plan(sid); late = pl.get("last") or []  # أقسام لم يُبنَ شرحها بعد تُسمع آخرًا
-    for j, x in enumerate(sorted(pl["lessons"], key=lambda x: x["sec"] in late)):
+    pl = plan(sid); late, early = pl.get("last") or [], pl.get("first") or []  # أقسام لم يُبنَ شرحها بعد تُسمع آخرًا، وما يُنتظر التسجيل لتصحيحه يُسمع أولًا
+    for j, x in enumerate(sorted(pl["lessons"], key=lambda x: (x["sec"] not in early, x["sec"] in late))):
         if j % n != k or not x.get("mp3") or x["state"] == "review" or os.path.exists(P(LIS % (sid, x["no"]))): continue
         if time.time() - t0 > mins * 60: print("انتهى الوقت، ويُستكمل في التشغيلة التالية"); break
         try:
