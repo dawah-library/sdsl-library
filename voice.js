@@ -71,7 +71,7 @@ const VOICE = (() => {
     const b = document.createElement("button"); b.type = "button"; b.className = "vmic"; b.title = "البحث بالصوت"; b.setAttribute("aria-label", "البحث بالصوت"); b.innerHTML = MIC;
     // الميكروفون داخل الخانة نفسها (كمحركات البحث): غلاف نسبي يحمل الخانة والزر في طرفها
     const ta = inp.tagName === "TEXTAREA", inbox = inp.parentElement && inp.parentElement.classList.contains("aiin");
-    if (inbox) { inp.insertAdjacentElement("afterend", b); b.classList.add("vin"); }
+    if (inbox) { const sl = inp.parentElement.querySelector("[data-mic]"); if (sl) { sl.before(b); b.title = "اسأل بصوتك"; b.setAttribute("aria-label", b.title); } else inp.insertAdjacentElement("afterend", b); b.classList.add("vin"); }
     else { const w = document.createElement("span"); w.className = "vfield" + (ta ? " vta" : ""); if (inp.style.flex) w.style.flex = inp.style.flex; if (inp.style.width) { w.style.width = inp.style.width; inp.style.width = ""; }
       if (inp.style.maxWidth) w.style.maxWidth = inp.style.maxWidth; const af = document.activeElement === inp; inp.parentNode.insertBefore(w, inp); w.appendChild(inp); w.appendChild(b); if (af) inp.focus(); }
     let h = null; const ask = ta || inp.dataset.nosubmit !== undefined;
