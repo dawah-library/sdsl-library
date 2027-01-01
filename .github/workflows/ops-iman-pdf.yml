@@ -15,4 +15,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q pdfminer.six fonttools pymupdf
       - run: python3 tools/iman_pdf.py
-      - run: bash tools/git-save.sh "كتاب الإيمان: نص الملف الأصلي" data/sharh/iman-pdf.json
+      - run: |
+          bash tools/git-save.sh "كتاب الإيمان: نص الملف الأصلي" data/sharh/iman-pdf.json
