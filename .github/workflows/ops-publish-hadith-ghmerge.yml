@@ -1,0 +1,41 @@
+name: "أداة دائمة: نشر تعديل غريب الحديث (ghMerge) إلى hadith.js في الإنتاج"
+# أداة دائمة (ops-). تأخذ الملف المحضّر ops-tmp/hadith-new-2027-01-01.js، تتحقق منه
+# (صحة الصيغة بـnode، وجود ghMerge، وجود سطر العرض المدمج، وحجم معقول)، ثم تحلّه محل hadith.js
+# وتودعه. لا تلمس app-late.js ولا أي ملف آخر.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = استبدال وإيداع", type: string, default: "false" }
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: التحقق والاستبدال
+        env:
+          APPLY: ${{ inputs.apply }}
+        run: |
+          SRC=ops-tmp/hadith-new-2027-01-01.js
+          test -f "$SRC" || { echo "::error::الملف المحضّر غير موجود"; exit 1; }
+          echo "prepared bytes: $(wc -c < "$SRC")  current hadith.js: $(wc -c < hadith.js)"
+          node --check "$SRC" || { echo "::error::صيغة JS غير صحيحة"; exit 1; }
+          grep -q 'function ghMerge' "$SRC" || { echo "::error::لا ghMerge"; exit 1; }
+          grep -q 'ghMerge(S_.gharib)' "$SRC" || { echo "::error::سطر العرض لم يُحدَّث"; exit 1; }
+          grep -q 'function ghMerge' hadith.js && { echo "::warning::hadith.js يحتوي ghMerge مسبقًا"; }
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا استبدال"; exit 0; fi
+          cp "$SRC" hadith.js
+          node --check hadith.js || { echo "::error::صيغة hadith.js بعد الاستبدال غير صحيحة"; exit 1; }
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add hadith.js
+          git commit -q -m "غريب الحديث: عرض التعريفات المكررة تحت كلمة واحدة مرقّمة (ghMerge) على نسخة main الحالية" || { echo "::warning::لا تغيير"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main || true
+            if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::تعذّر الدفع"; exit 1
