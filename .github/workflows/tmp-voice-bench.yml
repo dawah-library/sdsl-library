@@ -6,9 +6,9 @@ on:
 permissions: { contents: read }
 jobs:
   bench:
-    strategy: { fail-fast: false, matrix: { e: [qwen, oss, gemma, cohere, gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash] } }
+    strategy: { fail-fast: false, matrix: { e: ["0,1,2","3,4,5","6,7","8,9"] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - env:
