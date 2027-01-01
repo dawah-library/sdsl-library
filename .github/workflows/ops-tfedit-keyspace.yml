@@ -1,0 +1,106 @@
+name: "أداة دائمة: رفع مسودات التفريغ إلى مساحة tfedit في R2 والتحقق من المساحتين"
+# أداة دائمة (ops-). ترفع data/tfedit (من git عند الحاجة) أو الملفات المحلية إلى tfedit/<id>.json
+# عبر /api/r2put برمز OIDC، ثم تتحقق من وجود الكائن في المساحتين: books/<id>.json وtfedit/<id>.json،
+# وتكتب إيصالًا في verify/tfedit-keyspace.txt. لا تحذف شيئًا ولا تلمس books/<id>.json.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = رفع فعلي", type: string, default: "false" }
+permissions:
+  contents: write
+  id-token: write
+concurrency: { group: ops-tfedit-keyspace, cancel-in-progress: false }
+jobs:
+  up:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      IDS: "trmx4o4vrj tfqab1fs tfqfss2n044 tfqfss2n031 tfqfss2n022 tfqab0fs tfqfss2n034 tfqfss2n036 tfqfss2n021 tfqfss2n040 tfqfssl01 tfqab2fs tfqfss2n037 tfqfsth23 tfqfss2n033 tfqfss2n056 tfqfss2n049 tfqfss2n043 tfqfss2n035 tfqfss2n061 tfqfsth09 tfqfss2n055 tfqfsth25 tfqfss2n046 tfqfsth17 tfqfss2n030 tfqfss2n018 tfqfsth04 tfqfss2n017 tfqfss2n060 tfqfsth12 tfqfsth13 tfqfss2n010 tfqfss2n015 tfqfss2n027 tfqfss2n020 tfqfss2n023 tfqfsth02 tfqfss2n058 tfqfsth01 tfqfss2n014 tfqfss2n024 tfqfss2n059 tfqfsth08 tfqfss2n062 tfqfsth18 tfqfss2n051 tfqfss2n039 tfqfsth11 tfqfss2n045 tfqfss2n032 tfqfsth22 tfqfss2n019 tfqfsth21 tfqfss2n011 tfqfsth10 tfqfsth07 tfqfss2n025 tfqfssl02 tfqfsth06 tfqfsth16 tfqfsth14 tfqfsth05 tfqfss2n012 tfqfsth15 tfqfss2n026 tfqfss2n013 tfqfsth20 tfqfsth03 tfqfsth19 tfqfss2n038 tfqfss2n042 tfqfsth24 tfqfss2n053"
+      SITE_URL: https://dawahlibrary.org
+      APPLY: ${{ github.event.inputs.apply }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: الرفع والتحقق
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, pathlib, subprocess, sys, time, urllib.request, urllib.error, urllib.parse
+          SITE = os.environ["SITE_URL"].rstrip("/")
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          APPLY = os.environ.get("APPLY") == "true"
+          ids = os.environ["IDS"].split()
+          u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+          r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          tok = json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+          def post(body):
+              rq = urllib.request.Request(SITE + "/api/r2put", data=json.dumps(body).encode(), method="POST",
+                                          headers={"content-type": "application/json", "authorization": "Bearer " + tok, **UA})
+              return json.loads(urllib.request.urlopen(rq, timeout=120).read())
+          # المسودات تُقرأ من تاريخ ca5477db (آخر إيداع قبل الحذف)
+          src = "/tmp/drafts"
+          pathlib.Path(src).mkdir(exist_ok=True)
+          got = {}
+          for bid in ids:
+              p = pathlib.Path(src) / (bid + ".json")
+              if p.exists(): got[bid] = p; continue
+              try:
+                  out = subprocess.run(["git", "show", "ca5477db:data/tfedit/%s.json" % bid], capture_output=True, check=True).stdout
+                  p.write_bytes(out); got[bid] = p
+              except Exception as e:
+                  print("::warning::لا مسودة في git", bid, repr(e)[:60])
+          print("::notice::مسودات مقروءة من git:", len(got))
+          keys = ["tfedit/%s.json" % b for b in got]
+          lines = ["MODE apply=%s DRAFTS=%d" % (APPLY, len(got))]
+          if APPLY:
+              urls = {}
+              for i in range(0, len(keys), 100):
+                  urls.update(post({"keys": keys[i:i+100]})["urls"])
+              lines.append("SIGNED %d/%d" % (len(urls), len(keys)))
+              ok = fail = 0
+              for bid, p in got.items():
+                  k = "tfedit/%s.json" % bid
+                  if k not in urls: fail += 1; lines.append("NOSIGN %s" % bid); continue
+                  body = p.read_bytes()
+                  for t in range(4):
+                      try:
+                          urllib.request.urlopen(urllib.request.Request(urls[k], data=body, method="PUT",
+                                                  headers={"Content-Type": "application/json", **UA}), timeout=300).read()
+                          ok += 1; lines.append("PUT-OK %s %d" % (bid, len(body))); break
+                      except Exception as e:
+                          if t == 3: fail += 1; lines.append("PUT-FAIL %s %r" % (bid, e))
+                          else: time.sleep(2 * (t + 1))
+              lines.append("UPLOADED %d FAILED %d" % (ok, fail))
+          # تحقق من المساحتين
+          both = {"books": ["books/%s.json" % b for b in got], "tfedit": keys}
+          res = {}
+          for space, ks in both.items():
+              cu = {}
+              for i in range(0, len(ks), 100):
+                  cu.update(post({"check": ks[i:i+100]})["check"])
+              present = []
+              for k in ks:
+                  u2 = cu.get(k)
+                  if not u2: continue
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(u2, headers={"Range": "bytes=0-0", **UA}), timeout=60) as rr:
+                          if rr.status in (200, 206): present.append(k)
+                  except Exception: pass
+              res[space] = present
+              lines.append("SPACE %s present=%d/%d" % (space, len(present), len(ks)))
+          for bid in got:
+              b1 = ("books/%s.json" % bid) in res["books"]
+              b2 = ("tfedit/%s.json" % bid) in res["tfedit"]
+              lines.append("PAIR %s books=%s tfedit=%s" % (bid, b1, b2))
+          lines.append("NOTE tfqfss2n053 خارج الفهرس وليس له نص كتاب في git — يُترك كما هو")
+          pathlib.Path("verify").mkdir(exist_ok=True)
+          pathlib.Path("verify/tfedit-keyspace.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines[-6:]))
+          PYEOF
+      - name: الإيداع
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -f verify/tfedit-keyspace.txt ] || exit 0
+          bash tools/git-save.sh "أداة دائمة: إيصال مساحة مفاتيح مسودات التفريغ" verify/tfedit-keyspace.txt
