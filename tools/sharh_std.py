@@ -88,20 +88,25 @@ def paginate(t, size=2500):
     return pages + ([cur.strip()] if cur.strip() else [])
 
 
-def add(files, title, author, topic="t18", col="dawah", source=""):
+def add(files, title, author, topic="t18", col="dawah", source="", text=None, extra=None):
+    """extra(الملف) ← حقول الدرس: كتاب يكمل دروسه على دفعات (tools/tafrigh_ready.py)، رقم الدرس vol. ويعيد حينئذ {الملف: معرّفه}."""
     cat = jl(CAT)
     if not any(a["id"] == author for a in cat["authors"]): raise SystemExit("الشيخ غير موجود في المؤلفين: " + author)
-    texts = [(f, read(f)) for f in files]; scans = [f for f, t in texts if t is None]
+    texts = [(f, (text or {}).get(f) or read(f)) for f in files]; scans = [f for f, t in texts if t is None]
     if scans: raise SystemExit("ملف مصور بلا نص، يدخل من «رفع وتحويل» في الإدارة ليُقرأ من صوره ثم تكمله هذه الآلية: " + "، ".join(scans))
-    sid = "sh" + hashlib.md5((title + author).encode()).hexdigest()[:8]; old = {b["id"] for b in cat["books"]}; new = []
+    sid = "sh" + hashlib.md5((title + author).encode()).hexdigest()[:8]; old = {b["id"]: b for b in cat["books"]}; new = []; ids = {}
     for k, (f, t) in enumerate(texts, 1):
-        i = sid if len(texts) == 1 else "%s-d%03d" % (sid, k)
-        if i in old: raise SystemExit("موجود من قبل: " + i)
+        x = extra(f) if extra else {}; k = x.get("vol") or k; one = len(texts) == 1 and not extra; i = ids[f] = sid if one else "%s-d%03d" % (sid, k)
+        if i in old and not extra: raise SystemExit("موجود من قبل: " + i)
         pages = paginate(t); toc = [{"t": l[2:][:90], "p": n + 1} for n, p in enumerate(pages) for l in p.split("\n") if l.startswith("# ")]
-        jw("data/books/%s.json" % i, {"id": i, "toc": toc, "pages": pages})
-        new.append({"id": i, "title": title + ("" if len(texts) == 1 else " — الدرس %d" % k), "authorId": author, "topicId": topic, "col": col, "type": "book", "n": len(pages), "size": os.path.getsize(P("data/books/%s.json" % i)),
-                    "source": source or "تفريغ مكتوب، ملفه الأصلي: " + os.path.basename(f), "added": TODAY, "hidden": True, "hw": "rev", "notf": 1, **({} if len(texts) == 1 else {"set": sid, "setTitle": title, "vol": k, "vols": len(texts)})})
-    cat["books"] += new; save_cat(cat); print("أضيف مخفيًّا:", sid, "(%d ملفًا)" % len(new)); return sid
+        jw("data/books/%s.json" % i, {"id": i, "toc": toc, "pages": pages}); m = {"n": len(pages), "size": os.path.getsize(P("data/books/%s.json" % i))}
+        if i in old: old[i].update(m, **x); continue  # نسخة أصح من الدرس نفسه
+        new.append({"id": i, "title": title + ("" if one else " — الدرس %d" % k), "authorId": author, "topicId": topic, "col": col, "type": "book", **m,
+                    "source": source or "تفريغ مكتوب، ملفه الأصلي: " + os.path.basename(f), "added": TODAY, "hidden": True, "hw": "rev", "notf": 1, **({} if one else {"set": sid, "setTitle": title, "vol": k, "vols": len(texts)}), **x})
+    cat["books"] += new; n = sum(b.get("set") == sid for b in cat["books"])
+    for b in cat["books"]:
+        if b.get("set") == sid: b["vols"] = n
+    save_cat(cat); print("أضيف مخفيًّا:", sid, "(%d ملفًا)" % len(new)); return ids if extra else sid
 
 
 # ---------- ٢) معرفة المتن ----------
@@ -383,7 +388,7 @@ def publish(e, ok):
     e["review"] = ok
     cat = jl(CAT); by = {b["id"]: b for b in cat["books"]}; N = group(cat, e["out"]); V = group(cat, e["matn"]["id"]); rep = jl("%s/%s.json" % (REP, e["id"]))["lessons"]; lim, z = [], 0
     for b in V: z += len(jl(path_of(b["id"]))["pages"]); lim.append(z)
-    for b in N + [x for x in V if e["matn"].get("from") == "turath"]: b.pop("hidden", None); b.pop("hw", None)
+    for b in N + [x for x in V if e["matn"].get("from") == "turath"]: b.pop("hidden", None); b.pop("hw", None); b["pubAt"] = TODAY  # تاريخ ظهوره: منه يبدأ إثراء الأقسام به
     for r in rep:
         b = by.get(r["id"])
         if b and not b.get("mergedInto"):

@@ -35,4 +35,7 @@ for i, e in (("fiqh-1", {"ok": 0}), ("fiqh-2", {"ok": 1}), ("fiqh-3", {"ok": 0, 
 G.jw(os.path.join(T0, "fiqh", "_tree.json"), {"b": [{"f": [{"m": [{"id": "fiqh-%d" % j, "e": 1, "ok": 1} for j in (1, 2, 3)]}]}]})
 for j in (1, 2, 3): G.hide_rejected("fiqh", "fiqh-%d" % j)
 t("المردود وحده يُخفى", [m["ok"] for m in P.each(P.tree_of("fiqh")[1])] == [0, 1, 1]); P.M = PM
+import importlib.util as _iu; _s = _iu.spec_from_file_location("iw", __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "ithra-write.py")); W = _iu.module_from_spec(_s); _s.loader.exec_module(W)
+SRC = "التوبة النصوح أن يقلع العبد عن الذنب ويندم على ما فات ويعزم ألا يعود إليه أبدًا، وهذا قول السلف"; X = "بيّن الشيخ أحمد فريد أن التوبة ليست كلمة تقال، بل عمل يجمع ترك الذنب والندم والعزم، فقال: «أن يقلع العبد عن الذنب ويندم على ما فات»، فمن اكتفى باللسان وقلبه معلق بالمعصية لم يأت بها على وجهها كما دلت عليه عبارته."
+t("زيادة بنقل صحيح تُقبل", not W.gate({"h": "حقيقة التوبة النصوح", "x": X}, SRC)); t("نقل بُدّل لفظه يُرد", W.gate({"h": "حقيقة التوبة النصوح", "x": X.replace("يقلع العبد", "يترك المسلم")}, SRC)); t("زيادة بلا نقل تُرد", W.gate({"h": "حقيقة التوبة النصوح", "x": X.replace("«", "").replace("»", "")}, SRC)); t("آية ليست في المصدر تُرد", W.gate({"h": "حقيقة التوبة النصوح", "x": X + " ﴿توبوا إلى الله توبة نصوحا﴾"}, SRC))
 print("نجح %d فحصًا" % n)

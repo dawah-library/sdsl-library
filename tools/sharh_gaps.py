@@ -4,6 +4,7 @@
     python3 tools/sharh_gaps.py listen <السلسلة> --shard 0/8   # سماع كل درس بالمحرك المحلي المجاني (بأزمنته)، بلا حصة
     python3 tools/sharh_gaps.py compare <السلسلة>              # ما ليس في المطبوع ← data/sharh-gaps/<السلسلة>/<الدرس>.json
     python3 tools/sharh_gaps.py recheck <السلسلة>              # سماع ثانٍ لمواضع النقص وحدها بالمحرك الأدق
+    python3 tools/sharh_gaps.py judge <السلسلة>                # مدقق Gemini يسمع الموضع نفسه: يغلق ما ليس نقصًا، ويقترح نص الباقي وموضعه
     python3 tools/sharh_gaps.py show <السلسلة> [الدرس]         # للمراجعة: الكلام بقراءتيه، وما قبله في المطبوع
     python3 tools/sharh_gaps.py ok <السلسلة> <الرقم> [نص مصحح] | no <السلسلة> <الرقم> سبب
     python3 tools/sharh_gaps.py apply <السلسلة> [--check]      # يضع المقبول وحده حاشيةً في موضعه، بعزوه إلى الدرس ووقته
@@ -162,8 +163,12 @@ def OPENING(t, k, j, n):
 # ---------- الملفات ----------
 plan = lambda sid: jl("data/transcribe/series/%s.json" % sid) or sys.exit("لا خطة لهذه السلسلة: " + sid)
 LIS, OUT = "data/transcribe/listen/%s/%s.json", "data/sharh-gaps/%s/%s.json"
+def bpath(i): return next((p for p in ("vols/%s.json" % i, "data/books/%s.json" % i) if os.path.exists(P(p))), None)
 def vols(st):
-    F = sorted(glob.glob(P("vols", st + "-v*.json"))); return [(b["id"], b["pages"]) for b in (json.load(open(f, encoding="utf-8")) for f in F)]
+    """مجلدات الشرح أو دروسه بترتيبها: من vols، وإلا من الفهرس (كتاب واحد أو سلسلة دروس)."""
+    F = sorted(glob.glob(P("vols", st + "-v*.json")))
+    if not F: F = [P(p) for p in (bpath(b["id"]) for b in sorted((b for b in jl("data/catalog.json")["books"] if (b.get("set") == st or b["id"] == st) and not b.get("mergedInto")), key=lambda b: b.get("vol") or 0)) if p]
+    return [(b["id"], b["pages"]) for b in (json.load(open(f, encoding="utf-8")) for f in F)]
 
 
 def hear(T, p):
@@ -260,10 +265,55 @@ def recheck(sid, cap):
     print("سُمع ثانية:", n)
 
 
+JUDGE = """أنت محقق علمي يقابل تسجيل درس شرعي بالشرح المطبوع منه. المقطع الصوتي المرفق من «{t}» للشيخ {s}، ظُن أن كلامه فات المطبوع.
+استمع إليه، وقابله بصفحات المطبوع الآتية (الصلب، ثم بعد ______ حواشي هي كلام الشيخ).
+اجعل "v":"no" إن كان: قراءةً من المتن أو من كتاب آخر، أو سلامًا أو دعاءً أو كلامًا مع الحاضرين، أو معناه موجود في المطبوع، أو لا يتضح لفظه.
+واجعل "v":"add" إن كان كلامًا علميًّا للشيخ ليس في المطبوع، واكتب:
+"f": كلامه كما قاله، عاميته إلى الفصحى بأقرب لفظ بلا زيادة معنى ولا نقصه، والآية بلفظ المصحف بين ﴿ ﴾ والحديث بين « »، ولا تكتب ما لم تسمعه؛
+"p": رقم الصفحة التي يتعلق بها من الأرقام المذكورة، و"a": عبارة من صلب تلك الصفحة بحروفها (٣ إلى ٨ كلمات) يوضع التعليق بعدها؛
+"why": سبب الحكم في سطر.
+أخرج JSON وحده: {{"v":"add|no","f":"","p":0,"a":"","why":""}}
+سماع آلي سابق، فيه أخطاء: {y}
+{pages}"""
+
+
+def suggest(T, d, pl, g, clip):
+    """حكم المدقق بسماع المقطع نفسه: ما ليس نقصًا يُغلق، وما ظنه فائتًا يبقى اقتراحًا للمراجعة ولا يدخل الكتاب وحده."""
+    import base64
+    pg = jl(bpath(g["b"]))["pages"]; R = range(max(1, g["p"] - 1), min(len(pg), g["p"] + 2) + 1)
+    r = T.gemini_call([{"text": JUDGE.format(t=d["title"], s=pl["sheikh"], y=g.get("y") or g["x"], pages="\n\n".join("[صفحة %d]\n%s" % (k, pg[k - 1][:6000]) for k in R))}, {"inline_data": {"mime_type": "audio/ogg", "data": base64.b64encode(open(clip, "rb").read()).decode()}}], timeout=300)
+    r = json.loads(re.search(r"\{[\s\S]*\}", r)[0]); why = str(r.get("why") or "")[:200]
+    if r.get("v") == "no": g.update(state="no", why=why, by="gemini"); return
+    v = {"p": int(r["p"]), "a": str(r["a"]).strip(), "f": str(r["f"]).strip(), "why": why}
+    b = split(pg[v["p"] - 1])[0] if v["p"] in R else ""
+    if v["f"] and v["a"] and re.search(anchor(v["a"]), b): g["sg"] = v
+    else: g["sgx"] = 1  # موضعه المقترح ليس في الصفحة: يُترك للمراجع
+
+
+def judge(sid, cap):
+    import subprocess, transcribe as T
+    pl = plan(sid); n = c = 0
+    for f in sorted(glob.glob(P("data/sharh-gaps", sid, "*.json"))):
+        d = json.load(open(f, encoding="utf-8")); W = [g for g in d["items"] if g["state"] == "new" and g.get("y") and not g.get("sg") and not g.get("sgx")]
+        if not W or n >= cap: continue
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "a"); rq = T.urllib.request.Request(d["u"], headers={"User-Agent": "Mozilla/5.0 dawahlibrary-transcribe/1.0"}); open(src, "wb").write(T.urllib.request.urlopen(rq, timeout=900).read())
+            for g in W[:cap - n]:
+                q = os.path.join(tmp, "c.ogg"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(max(0, g["t0"] - 3)), "-to", str(g["t1"] + 3), "-i", src, "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "24k", q], check=True); n += 1
+                try: suggest(T, d, pl, g, q); c += g["state"] == "no"
+                except T.Defer as e: print("تعذر المدقق:", str(e)[:120]); cap = n; break
+                except Exception as e: print(g["id"], repr(e)[:120], flush=True)
+        json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("نظر المدقق في:", n, "وأغلق:", c)
+
+
+def anchor(a): return r"(?: \([٠-٩]+\))?\s+".join(map(re.escape, re.sub(r" \([٠-٩]+\)", "", a).split()))
+
+
 def spot(b, g):
     """موضع الاستدراك: عند العبارة التي عيّنها المراجع (a)، وإلا فحيث كان الشيخ يقرأ."""
     if not g.get("a"): return place(b, g["w"])
-    m = re.search(r"(?: \([٠-٩]+\))?\s+".join(map(re.escape, re.sub(r" \([٠-٩]+\)", "", g["a"]).split())), b)
+    m = re.search(anchor(g["a"]), b)
     if not m: sys.exit("عبارة الموضع ليست في الصفحة: %s: %s" % (g["id"], g["a"]))
     return m.end()
 
@@ -277,8 +327,8 @@ def show(sid, no):
     for _, d in each(sid, no):
         for g in d["items"]:
             if g["state"] != "new": continue
-            b, _ = split(jl("vols/%s.json" % g["b"])["pages"][g["p"] - 1])
-            print("\n== %s | الدرس %s د %s | %s ص %d%s | توافق السماعين %s\n.. %s ◆\n١: %s\n٢: %s" % (g["id"], d["no"], at(g["t0"]), g["b"], g["p"], "" if g["sure"] else " (الموضع تقريبي)", g.get("ag", "-"), b[max(0, place(b, g["w"]) - 140):place(b, g["w"])].replace("\n", " / "), g["x"], g.get("y", "-")))
+            b, _ = split(jl(bpath(g["b"]))["pages"][g["p"] - 1])
+            sg = g.get("sg") or {}; print("\n== %s | الدرس %s د %s | %s ص %d%s | توافق السماعين %s\n.. %s ◆\n١: %s\n٢: %s" % (g["id"], d["no"], at(g["t0"]), g["b"], g["p"], "" if g["sure"] else " (الموضع تقريبي)", g.get("ag", "-"), b[max(0, place(b, g["w"]) - 140):place(b, g["w"])].replace("\n", " / "), g["x"], g.get("y", "-")) + ("\nاقتراح المدقق: ص %s عند «%s»: %s (%s)" % (sg["p"], sg["a"], sg["f"], sg["why"]) if sg else ""))
 
 
 def verdict(sid, i, st, txt):
@@ -286,6 +336,7 @@ def verdict(sid, i, st, txt):
         for g in d["items"]:
             if g["id"] == i:
                 g["state"] = st
+                if st == "ok" and g.get("sg"): g.update({k: g["sg"][k] for k in ("p", "a", "f")})  # قبول اقتراح المدقق بعد مراجعته
                 if txt: g["f" if st == "ok" else "why"] = txt
                 json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1); return
     sys.exit("لا موضع بهذا الرقم")
@@ -323,7 +374,7 @@ def apply(sid, check):
             if g["state"] == "ok": by[g["b"], g["p"]].append((d, g))
     B, add = {}, collections.Counter()
     for (bid, p), L in sorted(by.items()):
-        b = B.setdefault(bid, jl("vols/%s.json" % bid)); t = b["pages"][p - 1]; T = []
+        b = B.setdefault(bid, jl(bpath(bid))); t = b["pages"][p - 1]; T = []
         for d, g in sorted(L, key=lambda v: (v[1]["w"], v[1]["t0"])):
             tag = "[%s %s، الدقيقة %s]" % (MARK, d["no"].translate(AR), at(g["t0"]))
             if tag in t: continue  # وُضع من قبل
@@ -333,7 +384,7 @@ def apply(sid, check):
         if r is None: left.append("%s ص %d: أرقام الصفحة لا توافق حواشيها" % (bid, p)); continue
         b["pages"][p - 1] = r; n += len(T); add[bid] += len(T)
     if not check and n:
-        for bid, b in B.items(): json.dump(b, open(P("vols", bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        for bid, b in B.items(): json.dump(b, open(P(bpath(bid)), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         import sharh_std; sharh_std.recount(add)
     print("وُضع" if not check else "سيوضع", n, "استدراكًا", *left, sep="\n" if left else " ")
 
@@ -341,9 +392,15 @@ def apply(sid, check):
 def todo(sid, shards):
     """للمهمة: السلسلة التي بقيت فيها دروس لم تُسمع (أو لم يُسمع نقصها ثانية)، وأجهزتها."""
     L = [sid] if sid != "-" else [os.path.basename(f)[:-5] for f in sorted(glob.glob(P("data/transcribe/series/*.json"))) if not os.path.basename(f).startswith("_")]
+    import time; W = []
     for i in L:
-        pl = plan(i)
+        pl = jl("data/transcribe/series/%s.json" % i) or {}
         if pl.get("mode") != "gaps" or pl.get("pause"): continue
+        W.append((i, pl, len(glob.glob(P("data/transcribe/listen", i, "*.json")))))
+    # السلسلة الجديدة أولًا (ثلاثة دروس تكفي للتحقق أن التسجيل لهذا الشرح)، ثم يوم للأولى ويوم لبقية السلاسل بالدور
+    new, old, day = [w for w in W if w[2] < 3], [w for w in W if w[2] >= 3], int(time.time() // 86400)
+    if len(old) > 1 and day % 2: r = old[1:]; k = day // 2 % len(r); old = r[k:] + r[:k] + old[:1]
+    for i, pl, _ in new + old:
         left = sum(1 for x in pl["lessons"] if x.get("mp3") and x["state"] != "review" and not os.path.exists(P(LIS % (i, x["no"])))); k = json.loads(shards)[:max(1, left)]
         if left or any(g["state"] == "new" and not g.get("y") for _, d in each(i) for g in d["items"]): print("sid=%s\nshards=%s\nn=%d" % (i, json.dumps(k), len(k))); return
     print("sid=")
@@ -356,6 +413,7 @@ def main(a):
         k, n = map(int, opt("--shard", "0/1").split("/")); listen(sid, k, n, float(opt("--minutes", "300")))
     elif c == "compare": compare(sid)
     elif c == "recheck": recheck(sid, int(opt("--max", "150")))
+    elif c == "judge": judge(sid, int(opt("--max", "60")))
     elif c == "show": show(sid, a[2] if len(a) > 2 else None)
     elif c in ("ok", "no"): verdict(sid, a[2], c, " ".join(a[3:]))
     elif c == "apply": apply(sid, "--check" in a)

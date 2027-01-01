@@ -1,0 +1,1310 @@
+{
+ "v": 2,
+ "sid": "trtrmwanw2x7",
+ "t": "شرح فقه السنة",
+ "sheikh": "ياسر برهامي",
+ "a": "a2",
+ "url": "",
+ "mode": "gaps",
+ "set": "trmwanw2x7",
+ "added": "2027-01-01",
+ "at": "2027-01-01",
+ "lessons": [
+  {
+   "id": "trtrmwanw2x7-1",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس ٢",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/002-2013-3-26.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/002-2013-3-26.mp3",
+   "no": "001",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-2",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 3",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/003-2013-4-2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/003-2013-4-2.mp3",
+   "no": "002",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-3",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 4",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/004-2013-4-9.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/00-mokadema/004-2013-4-9.mp3",
+   "no": "003",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-4",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 5",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/001-2013-4-16-aqsam-almyaah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/001-2013-4-16-aqsam-almyaah.mp3",
+   "no": "004",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-5",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 6",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-2013-4-23-aqsam-almyaah-2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-2013-4-23-aqsam-almyaah-2.mp3",
+   "no": "005",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-6",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 7",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/003-2013-5-7-7okm-allo3ab.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/003-2013-5-7-7okm-allo3ab.mp3",
+   "no": "006",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-7",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 8",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/004-2013-9-3-anwa3-alngasa.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/004-2013-9-3-anwa3-alngasa.mp3",
+   "no": "007",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-8",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 9",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/005-2013-9-10-anwa3-alngasa-2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/005-2013-9-10-anwa3-alngasa-2.mp3",
+   "no": "008",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-9",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 10",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/006-2013-9-17-anwa3-alngasa-3.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/006-2013-9-17-anwa3-alngasa-3.mp3",
+   "no": "009",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-10",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 11",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/007-2013-9-17-tayher-albadan-thawb.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/007-2013-9-17-tayher-albadan-thawb.mp3",
+   "no": "010",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-11",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 12",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/008-2013-10-1-qdaa2-alhaja.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/008-2013-10-1-qdaa2-alhaja.mp3",
+   "no": "011",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-12",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 13",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/009-2013-10-8-sonan-alfetra.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/009-2013-10-8-sonan-alfetra.mp3",
+   "no": "012",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-13",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 14",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/010-2013-10-22-alwdoo2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/010-2013-10-22-alwdoo2.mp3",
+   "no": "013",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-14",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 15",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/011-2013-10-29-fraaed-alwdoo2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/011-2013-10-29-fraaed-alwdoo2.mp3",
+   "no": "014",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-15",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 16",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/012-2013-11-5-sonan-alwdoo2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/012-2013-11-5-sonan-alwdoo2.mp3",
+   "no": "015",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-16",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 18",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/013-2013-11-12-ma-la-ynqood-alwdoo2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/013-2013-11-12-ma-la-ynqood-alwdoo2.mp3",
+   "no": "016",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-17",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 19",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/014-2013-11-19-most7baat-alwdoo2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/014-2013-11-19-most7baat-alwdoo2.mp3",
+   "no": "017",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-18",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 20",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/015-2013-11-26-almas7-3la-alkhoffyn.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/015-2013-11-26-almas7-3la-alkhoffyn.mp3",
+   "no": "018",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-19",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 21",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/016-2013-12-3-algkosel.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/016-2013-12-3-algkosel.mp3",
+   "no": "019",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-20",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 22",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/017-2013-12-10-ma-ya7rom-3la-algonob.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/017-2013-12-10-ma-ya7rom-3la-algonob.mp3",
+   "no": "020",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-21",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 23",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/018-2013-12-17-aghsaal-most7bba.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/018-2013-12-17-aghsaal-most7bba.mp3",
+   "no": "021",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-22",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 24",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/019-2013-12-24-msaeal-aghsaal.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/019-2013-12-24-msaeal-aghsaal.mp3",
+   "no": "022",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-23",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 25",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/020-2013-12-31-altyammom.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/020-2013-12-31-altyammom.mp3",
+   "no": "023",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-24",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 26",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/021-2014-1-7-altyammom-2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/021-2014-1-7-altyammom-2.mp3",
+   "no": "024",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-25",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 27",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/022-2014-1-14-almas7-3la-algabera.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/022-2014-1-14-almas7-3la-algabera.mp3",
+   "no": "025",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-26",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 28",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/023-2014-1-21-al7yd.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/023-2014-1-21-al7yd.mp3",
+   "no": "026",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-27",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 29",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/024-2014-1-28-alnefaas.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/024-2014-1-28-alnefaas.mp3",
+   "no": "027",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-28",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 30",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/025-2014-2-11-este7ada.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/01-altahara/025-2014-2-11-este7ada.mp3",
+   "no": "028",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-29",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 31",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/001-2014-2-18-moqaddema.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/001-2014-2-18-moqaddema.mp3",
+   "no": "029",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-30",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 32",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/002-2014-2-25-trq-alsalat.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/002-2014-2-25-trq-alsalat.mp3",
+   "no": "030",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-31",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 33",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/010.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/010.mp3",
+   "no": "031",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-32",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 34",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/011.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/011.mp3",
+   "no": "032",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-33",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 35",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/012-byna-alazan-wleqama.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/012-byna-alazan-wleqama.mp3",
+   "no": "033",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-34",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 36",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/013-shrot-alsalah-1.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/013-shrot-alsalah-1.mp3",
+   "no": "034",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-35",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 37",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/014-shrot-alsalah-2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/014-shrot-alsalah-2.mp3",
+   "no": "035",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-36",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 38",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/015-shrot-alsalah-3.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/015-shrot-alsalah-3.mp3",
+   "no": "036",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-37",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 39",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/017-faraed-alsalah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/017-faraed-alsalah.mp3",
+   "no": "037",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-38",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 40",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/018-faraed-alsalah-2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/018-faraed-alsalah-2.mp3",
+   "no": "038",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-39",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 41",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/019-faraed-alsalah-3.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/019-faraed-alsalah-3.mp3",
+   "no": "039",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-40",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 42",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/020-sonan-alsalah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/020-sonan-alsalah.mp3",
+   "no": "040",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-41",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 43",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/021-sonan-alsalah2.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/021-sonan-alsalah2.mp3",
+   "no": "041",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-42",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 44",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/022-sonaalsalah3.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/022-sonaalsalah3.mp3",
+   "no": "042",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-43",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 45",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/023-sonanalsalah4.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/023-sonanalsalah4.mp3",
+   "no": "043",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-44",
+   "sec": "",
+   "title": "شرح فقه السنة — الدرس 46",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/024-sonanalsalah5.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/024-sonanalsalah5.mp3",
+   "no": "044",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-45",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة هيئات الركوع",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/025-sonanalsalah6.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/025-sonanalsalah6.mp3",
+   "no": "045",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-46",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة كيفية الهوى إلى السجود والرفع منه",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/026-sonanalsalah7.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/026-sonanalsalah7.mp3",
+   "no": "046",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-47",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة صفة الجلوس بين السجدتين",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/027-sonanalsalah8.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/027-sonanalsalah8.mp3",
+   "no": "047",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-48",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة التشهد الأول",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/028-sonanalsalah9.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/028-sonanalsalah9.mp3",
+   "no": "048",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-49",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة الدعاء فى التشهد الأخير وقبل السلام",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/029-sonanalsalah10.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/029-sonanalsalah10.mp3",
+   "no": "049",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-50",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة الأذكار والأدعية بعد السلام . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/030-sonanalsalah11.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/030-sonanalsalah11.mp3",
+   "no": "050",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-51",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة سنة الفجر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/031-sonanalsalah12.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/031-sonanalsalah12.mp3",
+   "no": "051",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-52",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة السنن غير المؤكدة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/032-sonanalsalah13.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/032-sonanalsalah13.mp3",
+   "no": "052",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-53",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة الوتر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/033-sonanalsalah14.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/033-sonanalsalah14.mp3",
+   "no": "053",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-54",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة القنوت . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/034-sonanalsalah15.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/034-sonanalsalah15.mp3",
+   "no": "054",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-55",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة قيام الليل . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/035-sonanalsalah16.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/035-sonanalsalah16.mp3",
+   "no": "055",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-56",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة قيام رمضان . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/036-sonanalsalah17.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/036-sonanalsalah17.mp3",
+   "no": "056",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-57",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة صلاة الاستخارة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/037-sonanalsalah18.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/037-sonanalsalah18.mp3",
+   "no": "057",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-58",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة صلاة التوبة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/038-sonanalsalah19.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/038-sonanalsalah19.mp3",
+   "no": "058",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-59",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة صلاة الاستسقاء . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/039-sonanalsalah20.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/039-sonanalsalah20.mp3",
+   "no": "059",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-60",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة سجود التلاوة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/040-sonanalsalah21.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/040-sonanalsalah21.mp3",
+   "no": "060",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-61",
+   "sec": "",
+   "title": "تابع باب سنن الصلاة سجدة الشكر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/041-sonanalsalah22.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/041-sonanalsalah22.mp3",
+   "no": "061",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-62",
+   "sec": "",
+   "title": "صلاة الجماعة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/042-slatgma3ah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/042-slatgma3ah.mp3",
+   "no": "062",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-63",
+   "sec": "",
+   "title": "باب صلاة الجماعة - استحباب تخفيف الإمام . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/043-slatgma3ah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/043-slatgma3ah.mp3",
+   "no": "063",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-64",
+   "sec": "",
+   "title": "جواز انتقال الإمام مأموما . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-alsalah/044-slatgma3ah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-alsalah/044-slatgma3ah.mp3",
+   "no": "064",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-65",
+   "sec": "",
+   "title": "أعذار التخلف عن الجماعة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/045-slatgma3ah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/045-slatgma3ah.mp3",
+   "no": "065",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-66",
+   "sec": "",
+   "title": "من لا تصح إمامتهم . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/046-slatgma3ah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/046-slatgma3ah.mp3",
+   "no": "066",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-67",
+   "sec": "",
+   "title": "باب الصلاة في المساجد . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/048-slalah-feqh-sonnah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/048-slalah-feqh-sonnah.mp3",
+   "no": "067",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-68",
+   "sec": "",
+   "title": "باب الصلاة في المساجد كراهة نشد الضالة والبيع والشراء والشعر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/049-slalah-feqh-sonnah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/049-slalah-feqh-sonnah.mp3",
+   "no": "068",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-69",
+   "sec": "",
+   "title": "باب الصلاة -المواضع المنهى عن الصلاة فيها . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/050-slalah-feqh-sonnah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/050-slalah-feqh-sonnah.mp3",
+   "no": "069",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-70",
+   "sec": "",
+   "title": "باب الصلاة - تابع المواضع المنهى عن الصلاة فيها . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/052-slalah-feqh-sonnah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/052-slalah-feqh-sonnah.mp3",
+   "no": "070",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-71",
+   "sec": "",
+   "title": "تابع ما يباح فى الصلاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/054-slalah-feqh-sonnah.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/054-slalah-feqh-sonnah.mp3",
+   "no": "071",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-72",
+   "sec": "",
+   "title": "مكروهات الصلاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-056.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-056.mp3",
+   "no": "072",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-73",
+   "sec": "",
+   "title": "الصلاة عند مغالبة النوم . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-057.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-057.mp3",
+   "no": "073",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-74",
+   "sec": "",
+   "title": "قضاء الصلاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-058.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-058.mp3",
+   "no": "074",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-75",
+   "sec": "",
+   "title": "صلاة الخوف . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-059.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-059.mp3",
+   "no": "075",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-76",
+   "sec": "",
+   "title": "صلاة السفر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-060.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-060.mp3",
+   "no": "076",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-77",
+   "sec": "",
+   "title": "متى يتم المسافر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-061.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-061.mp3",
+   "no": "077",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-78",
+   "sec": "",
+   "title": "التطوع في السفر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-062.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-062.mp3",
+   "no": "078",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-79",
+   "sec": "",
+   "title": "الجمع بسبب المرض أو العذر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-063.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-063.mp3",
+   "no": "079",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-80",
+   "sec": "",
+   "title": "أدعية السفر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-064.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-064.mp3",
+   "no": "080",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-81",
+   "sec": "",
+   "title": "استحباب كثرة الصلاة والسلام على النبي ليلة الجمعة ويومها . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-065.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-065.mp3",
+   "no": "081",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-82",
+   "sec": "",
+   "title": "مشروعية التنفل قبل الجمعة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-066.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-066.mp3",
+   "no": "082",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-83",
+   "sec": "",
+   "title": "خطبة الجمعة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-067.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-067.mp3",
+   "no": "083",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-84",
+   "sec": "",
+   "title": "استحباب رفع الصوت بالخطبة وتقصيرها والاهتمام بها . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-068.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-068.mp3",
+   "no": "084",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-85",
+   "sec": "",
+   "title": "الصلاة في زحام- صلاة الجمعة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-069.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-069.mp3",
+   "no": "085",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-86",
+   "sec": "",
+   "title": "مخالفة الطريق- صلاة العيدين . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-alsalah/salah-070.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-alsalah/salah-070.mp3",
+   "no": "086",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-87",
+   "sec": "",
+   "title": "اللعب واللهو والغناء والأكل في الأعياد- صلاة العيدين . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-alsalah/salah-071.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-alsalah/salah-071.mp3",
+   "no": "087",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-88",
+   "sec": "",
+   "title": "أدب السنة في المرض والطب . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-001.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-001.mp3",
+   "no": "088",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-89",
+   "sec": "",
+   "title": "الطبيب الكافر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-002.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-002.mp3",
+   "no": "089",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-90",
+   "sec": "",
+   "title": "العلاج بالرقى والأدعية . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-003.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-003.mp3",
+   "no": "090",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-91",
+   "sec": "",
+   "title": "منع المريض من السكن بين الأصحاء . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-004.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-004.mp3",
+   "no": "091",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-92",
+   "sec": "",
+   "title": "استحباب الدعاء والذكر لمن حضر عند الميت . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-005.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-005.mp3",
+   "no": "092",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-93",
+   "sec": "",
+   "title": "جواز إعداد الكفن والقبر قبل الموت . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-007.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-007.mp3",
+   "no": "093",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-94",
+   "sec": "",
+   "title": "الشهداء الذين يغسلون ويصلى عليهم . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-008.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-008.mp3",
+   "no": "094",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-95",
+   "sec": "",
+   "title": "التيمم للميت عند العجز عن الماء . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-009.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-009.mp3",
+   "no": "095",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-96",
+   "sec": "",
+   "title": "شروط الصلاة على الميت . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-010.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-010.mp3",
+   "no": "096",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-97",
+   "sec": "",
+   "title": "كيفية صلاة الجنازة.. الدعاء بعد التكبيرة الرابعة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-011.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-011.mp3",
+   "no": "097",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-98",
+   "sec": "",
+   "title": "الصلاة على الشهيد . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-012.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-012.mp3",
+   "no": "098",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-99",
+   "sec": "",
+   "title": "الصلاة على الغائب . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-013.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-013.mp3",
+   "no": "099",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-100",
+   "sec": "",
+   "title": "ما يكره مع الجنازة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-014.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-014.mp3",
+   "no": "100",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-101",
+   "sec": "",
+   "title": "الدفن . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-015.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-015.mp3",
+   "no": "101",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-102",
+   "sec": "",
+   "title": "السنة في بناء المقابر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-016.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-016.mp3",
+   "no": "102",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-103",
+   "sec": "",
+   "title": "تحريم المساجد والسرج على المقابر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-017.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-017.mp3",
+   "no": "103",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-104",
+   "sec": "",
+   "title": "النهى عن الجلوس على القبر والاستناد إليه والمشي عليه . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-018.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-018.mp3",
+   "no": "104",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-105",
+   "sec": "",
+   "title": "النهي عن سب الأموات . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-019.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-019.mp3",
+   "no": "105",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-106",
+   "sec": "",
+   "title": "صفة زيارة القبور . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-021.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-021.mp3",
+   "no": "106",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-107",
+   "sec": "",
+   "title": "زيارة النساء . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-022.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-022.mp3",
+   "no": "107",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-108",
+   "sec": "",
+   "title": "أولاد المسلمين وأولاد المشركين . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-023.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-023.mp3",
+   "no": "108",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-109",
+   "sec": "",
+   "title": "سؤال القبر وعذابه ونعيمه . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-024.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-024.mp3",
+   "no": "109",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-110",
+   "sec": "",
+   "title": "مستقر الأرواح . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-025.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/005-guna2ez/guna2ez-025.mp3",
+   "no": "110",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-111",
+   "sec": "",
+   "title": "مقدمة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-001.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-001.mp3",
+   "no": "111",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-112",
+   "sec": "",
+   "title": "الترهيب من منعها . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-002.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-002.mp3",
+   "no": "112",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-113",
+   "sec": "",
+   "title": "حكم مانعها . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-003.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-003.mp3",
+   "no": "113",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-114",
+   "sec": "",
+   "title": "شرط النية في أداء الزكاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-004.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-004.mp3",
+   "no": "114",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-115",
+   "sec": "",
+   "title": "الدعاء للمزكي . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-005.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-005.mp3",
+   "no": "115",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-116",
+   "sec": "",
+   "title": "زكاة الدين . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-006.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-006.mp3",
+   "no": "116",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-117",
+   "sec": "",
+   "title": "زكاة صداق المرأة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-007.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-007.mp3",
+   "no": "117",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-118",
+   "sec": "",
+   "title": "زكاة التجارة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-008.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-008.mp3",
+   "no": "118",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-119",
+   "sec": "",
+   "title": "زكاة الزروع والثمار . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-009.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-009.mp3",
+   "no": "119",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-120",
+   "sec": "",
+   "title": "نصاب زكاة الزروع والثمار . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-010.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-010.mp3",
+   "no": "120",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-121",
+   "sec": "",
+   "title": "الزكاة في الأرض الخراجية . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-011.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-011.mp3",
+   "no": "121",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-122",
+   "sec": "",
+   "title": "الأكل من الزرع . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-012.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-012.mp3",
+   "no": "122",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-123",
+   "sec": "",
+   "title": "زكاة الإبل . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-013.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-013.mp3",
+   "no": "123",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-124",
+   "sec": "",
+   "title": "زكاة الركاز والمعدن . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-014.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-014.mp3",
+   "no": "124",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-125",
+   "sec": "",
+   "title": "زكاة المال المستفاد . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-015.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-015.mp3",
+   "no": "125",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-126",
+   "sec": "",
+   "title": "هلاك المال بعد وجوب الزكاة وقبل الأداء . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-016.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-016.mp3",
+   "no": "126",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-127",
+   "sec": "",
+   "title": "الفرار من الزكاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-017.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-017.mp3",
+   "no": "127",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-128",
+   "sec": "",
+   "title": "العاملون على الزكاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-018.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-018.mp3",
+   "no": "128",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-129",
+   "sec": "",
+   "title": "وفي الرقاب . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-019.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-019.mp3",
+   "no": "129",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-130",
+   "sec": "",
+   "title": "توزيع الزكاة على المستحقين كلهم أو بعضهم . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-020.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-020.mp3",
+   "no": "130",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-131",
+   "sec": "",
+   "title": "ممن يحرم عليهم الصدقة الآباء والأبناء . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-021.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-021.mp3",
+   "no": "131",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-132",
+   "sec": "",
+   "title": "استحباب إعطاء الصدقة للصالحين . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-022.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-022.mp3",
+   "no": "132",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-133",
+   "sec": "",
+   "title": "إسقاط الدين عن الزكاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-023.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-023.mp3",
+   "no": "133",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-134",
+   "sec": "",
+   "title": "زكاة الفطر . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-024.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-024.mp3",
+   "no": "134",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-135",
+   "sec": "",
+   "title": "هل في المال حق سوى الزكاة . د/ ياسر برهامي",
+   "page": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-025.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Video/dr-yasser/salasel/feqh-alsonnah/003-zukah/zukah-025.mp3",
+   "no": "135",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-136",
+   "sec": "",
+   "title": "مقدمة كتاب الصيام \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/001-2013-5-14-moqaddema.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/001-2013-5-14-moqaddema.mp3",
+   "no": "136",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-137",
+   "sec": "",
+   "title": "وجوب صوم رمضان \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/003-2013-6-4-thboot-alshahr.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/003-2013-6-4-thboot-alshahr.mp3",
+   "no": "137",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-138",
+   "sec": "",
+   "title": "بم يثبت الشهر \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/004-2013-6-18-ekhtlaf-almtale3.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/004-2013-6-18-ekhtlaf-almtale3.mp3",
+   "no": "138",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-139",
+   "sec": "",
+   "title": "اختلاف المطالع \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/005-2013-6-23-3laman-ygebo-syamrmdan.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/005-2013-6-23-3laman-ygebo-syamrmdan.mp3",
+   "no": "139",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-140",
+   "sec": "",
+   "title": "على من يجب صيام رمضان ؟ \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/006-2013-6-25-qdaa2-alsyaam.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/006-2013-6-25-qdaa2-alsyaam.mp3",
+   "no": "140",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-141",
+   "sec": "",
+   "title": "من يرخص لهم في الفطر ويجب عليهم القضاء ؟ \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/007-2013-6-26-ayam-alnahy.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/007-2013-6-26-ayam-alnahy.mp3",
+   "no": "141",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-142",
+   "sec": "",
+   "title": "الأيام المنهي عن صيامها \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/008-2013-7-2-syam-altatw3.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/008-2013-7-2-syam-altatw3.mp3",
+   "no": "142",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-143",
+   "sec": "",
+   "title": "صيام التطوع \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/009-2013-7-3-adab-alsyam.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/009-2013-7-3-adab-alsyam.mp3",
+   "no": "143",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-144",
+   "sec": "",
+   "title": "آداب الصيام \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/002-2013-5-21-wjoob-alsyam.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/002-2013-5-21-wjoob-alsyam.mp3",
+   "no": "144",
+   "state": "pending"
+  }
+ ]
+}
