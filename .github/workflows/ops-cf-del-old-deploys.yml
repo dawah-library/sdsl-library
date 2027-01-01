@@ -1,0 +1,65 @@
+name: "أداة دائمة: حذف نشرات Pages القديمة المسماة (لإزالة أصل مسودات tfedit)"
+# أداة دائمة (ops-). تحذف النشرات الأربع المسماة فقط، وترفض الحذف إن كان أحدها هو أحدث نشرة إنتاجية.
+# تسمّي كل نشرة قبل حذفها، وتقيس المسار المجرد بعد كل حذف. لا تمسّ المحتوى ولا git.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = حذف فعلي", type: string, default: "false" }
+permissions: {}
+jobs:
+  del:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACCT: e54869c38d968d8f54d1a011d6cacca4
+      APPLY: ${{ inputs.apply }}
+      TARGETS: "d6135763-2f2c-442b-8e0d-9fd5a52590a0 cce4d922-949c-4738-83f2-99b1c6293a74 92aa58af-f4b0-4738-949e-25bdf5849d5a cc7faa0d-5155-4bef-be0a-a8a5e8b7bdd0"
+    steps:
+      - name: الحذف والقياس
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, time, urllib.request, urllib.error
+          tok = os.environ["CF_TOKEN"]; acct = os.environ["ACCT"]
+          APPLY = (os.environ.get("APPLY") or "") == "true"
+          targets = os.environ["TARGETS"].split()
+          def call(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body else None,
+                                           headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+              try: return json.loads(urllib.request.urlopen(req, timeout=90).read())
+              except urllib.error.HTTPError as e:
+                  try: return json.loads(e.read())
+                  except Exception: return {"success": False, "errors": [{"message": str(e)}]}
+              except Exception as e:
+                  return {"success": False, "errors": [{"message": str(e)}]}
+          out = []
+          base = "/accounts/%s/pages/projects/sdsl-library/deployments" % acct
+          d = call("GET", base + "?per_page=20")
+          deps = d.get("result") or []
+          out.append("deployments listed=%d success=%s" % (len(deps), d.get("success")))
+          prod = [x for x in deps if x.get("environment") == "production"]
+          newest = prod[0]["id"] if prod else None
+          out.append("newest_production=%s" % newest)
+          for x in deps[:8]:
+              out.append("  %s env=%s created=%s" % (x["id"], x.get("environment"), x.get("created_on")))
+          for t in targets:
+              if t == newest:
+                  out.append("REFUSE %s هو أحدث نشرة إنتاجية — لا يُحذف" % t); continue
+              if not APPLY:
+                  out.append("DRY %s" % t); continue
+              r = call("DELETE", base + "/" + t)
+              out.append("DELETE %s success=%s errors=%s" % (t, r.get("success"), json.dumps(r.get("errors") or [], ensure_ascii=False)[:300]))
+              time.sleep(4)
+              try:
+                  rq = urllib.request.Request("https://dawahlibrary.org/data/tfedit/tfqab1fs.json", headers={"User-Agent": "Mozilla/5.0 ops"})
+                  resp = urllib.request.urlopen(rq, timeout=30)
+                  out.append("   measure tfedit -> %s %d bytes" % (resp.status, len(resp.read())))
+              except urllib.error.HTTPError as e:
+                  out.append("   measure tfedit -> %s" % e.code)
+              except Exception as e:
+                  out.append("   measure tfedit -> ERR %s" % e)
+          print("\n".join(out))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("```\n" + "\n".join(out) + "\n```\n")
+          PYEOF
