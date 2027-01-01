@@ -5,31 +5,86 @@
  },
  "quota": {
   "day": "20270101",
-  "ok": 364,
-  "rej": 18,
-  "rej_pct": 5,
+  "ok": 1999,
+  "rej": 87,
+  "rej_pct": 4,
   "models": [
    {
+    "n": "gemini-flash-lite-latest",
+    "ok": 1431,
+    "rej": 9
+   },
+   {
     "n": "gemini-3.1-flash-lite",
-    "ok": 191,
+    "ok": 439,
+    "rej": 11
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 54,
+    "rej": 9
+   },
+   {
+    "n": "gemini-flash-latest",
+    "ok": 29,
     "rej": 10
    },
    {
-    "n": "gemini-flash-lite-latest",
-    "ok": 172,
-    "rej": 7
+    "n": "gemini-3.8-flash",
+    "ok": 13,
+    "rej": 10
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 11,
+    "rej": 8
+   },
+   {
+    "n": "gemini-pro-latest",
+    "ok": 0,
+    "rej": 18
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 17,
+    "rej": 0
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 4,
+    "rej": 9
    },
    {
     "n": "gemini-3.5-flash-lite",
     "ok": 1,
-    "rej": 1
+    "rej": 3
    }
   ],
   "jobs": [
    {
+    "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
+    "ok": 1373,
+    "rej": 11
+   },
+   {
     "n": "تمارين الطلائع (إجابات مقترحة من الدروس)",
     "ok": 286,
     "rej": 15
+   },
+   {
+    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
+    "ok": 120,
+    "rej": 0
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 53,
+    "rej": 32
+   },
+   {
+    "n": "صف التفريغات وتنسيقها (آلي)",
+    "ok": 56,
+    "rej": 11
    },
    {
     "n": "بطاقات التعريف بالكتب",
@@ -37,20 +92,35 @@
     "rej": 2
    },
    {
-    "n": "صف التفريغات وتنسيقها (آلي)",
-    "ok": 28,
-    "rej": 1
+    "n": "شبهات وردود — استخراج الشبهات من مكتبة الدعوة وجمع الردود من كل المحتوى",
+    "ok": 23,
+    "rej": 12
    },
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 11,
+    "ok": 23,
     "rej": 0
+   },
+   {
+    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
+    "ok": 14,
+    "rej": 0
+   },
+   {
+    "n": "متابعة التسجيل الصوتي",
+    "ok": 6,
+    "rej": 3
+   },
+   {
+    "n": "رحلة التفسير",
+    "ok": 6,
+    "rej": 1
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2027-01-01T07:28Z",
+ "at": "2027-01-01T14:53Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -216,19 +286,19 @@
   },
   {
    "name": "GEMINI_API_KEY_30",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_31",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_32",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
@@ -240,43 +310,43 @@
   },
   {
    "name": "GEMINI_API_KEY_34",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_35",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_36",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_37",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_38",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_39",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   },
   {
    "name": "GEMINI_API_KEY_40",
-   "status": "quota",
+   "status": "ok",
    "type": "AQ",
    "project": "p30"
   }
