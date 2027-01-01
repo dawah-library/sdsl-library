@@ -5,6 +5,9 @@ name: الآلية الموحدة للشروح
 on:
   schedule:
     - cron: "43 6 * * *"  # بعد جولة صف التفريغات
+  push:  # كتب بُنيت في طلب دمج: تدخل الفهرس مخفيةً بعد دمجه
+    branches: [main]
+    paths: ["data/sharh-std-pending.json"]
   workflow_dispatch:
     inputs:
       action:
@@ -36,13 +39,15 @@ jobs:
       - name: ربط الشروح بمتونها وبناؤها
         if: ${{ steps.s.outputs.on == 'true' }}
         env:
-          ACTION: ${{ inputs.action || 'auto' }}
+          ACTION: ${{ github.event_name == 'push' && 'register' || inputs.action || 'auto' }}
           ID: ${{ inputs.id }}
           OK: ${{ inputs.ok }}
         run: |
           set -euo pipefail
           python3 tools/test-sharh-std.py
+          python3 tools/sharh_std.py register
           case "$ACTION" in
+            register) python3 tools/test-burhami.py ;;
             auto) python3 tools/sharh_std.py auto ;;
             publish) python3 tools/sharh_std.py publish "$ID" --ok "$OK" ;;
             build) python3 tools/sharh_std.py build "$ID" --show ;;

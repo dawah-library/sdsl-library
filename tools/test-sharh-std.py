@@ -59,6 +59,10 @@ with q: S.build(e); ok(S.check(), "الفحص بعد تعديل اليد")
 ok("فانتبهوا له" in S.jl(p)["pages"][n], "ضاع تعديل اليد")
 with q: S.publish(e, "8/8")
 c = {b["id"]: b for b in S.jl(S.CAT)["books"]}; ok(not c[b["id"]].get("hidden") and c[i].get("hidden") and c[i]["mergedInto"] == b["id"] and os.path.exists(S.P(S.path_of(i))), "النشر والتحويل")
+# سجلات تنتظر الدمج: تدخل مخفيةً مرة واحدة
+S.jw(S.PEND, [B("ghayr", "قائم"), {"id": "jadid", "title": "جديد", "n": 1}]); S.jw("vols/jadid.json", {"id": "jadid", "pages": ["نص"]})
+with q: S.register(); S.register()
+L = [b for b in S.jl(S.CAT)["books"] if b["id"] in ("jadid", "ghayr")]; ok(len(L) == 2 and next(b for b in L if b["id"] == "jadid")["hidden"] and next(b for b in L if b["id"] == "ghayr")["title"] != "قائم", "إدخال السجلات المنتظرة")
 # السجل الحقيقي
 S.ROOT = F.ROOT = ROOT; ok(S.check(), "سجل المكتبة")
 print("\n".join("✗ " + x for x in bad) or "✓ الآلية الموحدة للشروح: %d من %d تعليقًا في موضعه المعلوم، والمتن لم يتغير" % (right, len(want))); sys.exit(bool(bad))

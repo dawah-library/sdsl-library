@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""الآلية الموحدة للشروح: أيًّا كان باب دخول الشرح (صوت مفرَّغ، نص، وورد، PDF) ينتهي إلى شكل واحد (طلب المدير ١ يناير ٢٠٢٧، ق-٨٥).
+"""الآلية الموحدة للشروح: أيًّا كان باب دخول الشرح (صوت مفرَّغ، نص، وورد، PDF) ينتهي إلى شكل واحد (طلب المدير ١ يناير ٢٠٢٧، ق-٨٦).
 
 المتن كما هو بترقيم صفحاته، وتعليق الشيخ حاشيةً برقمها عند موضعه، وما قرأه من المتن لا يُكرر. بلا نموذج ولا حصة.
     python3 tools/sharh_std.py add <ملف...> --title "شرح كذا" --author a2   # ملف ← كتاب مخفي في الفهرس
@@ -8,6 +8,7 @@
     python3 tools/sharh_std.py build <معرّف> [--check] [--show]   # يجلب المتن إن لزم ويبني الكتاب مخفيًّا
     python3 tools/sharh_std.py auto                # ما سبق كله لكل جديد (sharh-std.yml يوميًّا)
     python3 tools/sharh_std.py publish <معرّف> --ok 8/8   # بعد مراجعة العينة واعتماد المدير: يُظهر الكتاب ويحوّل الدروس إلى مواضعها بلا حذف
+    python3 tools/sharh_std.py register            # يُدخل سجلات data/sharh-std-pending.json في الفهرس مخفيةً (تعمل بعد الدمج)
     python3 tools/sharh_std.py check               # فحص كل كتاب بُني بهذه الآلية (في الفحوص الآلية)
 المواصفة: docs/sharh-standard.md"""
 import collections, datetime, hashlib, html, json, os, re, subprocess, sys, time, urllib.request, zipfile
@@ -17,7 +18,7 @@ import fiqh_sharh as F  # noqa: E402  محرك المقابلة: قراءة ال
 from burhami_align import lis, norm  # noqa: E402
 
 P = lambda *a: os.path.join(ROOT, *a)
-REG, CAT, REP = "data/sharh-std.json", "data/catalog.json", "data/sharh-std"
+REG, CAT, REP, PEND = "data/sharh-std.json", "data/catalog.json", "data/sharh-std", "data/sharh-std-pending.json"
 SURE, MAYBE = .5, .2   # نصيب الدروس التي عُرف موضعها من المتن: يُقبل آليًّا، أو يُعرض على المراجع
 CHUNK = 1600           # كلمات المقطع الواحد حين لا يكون الشرح مقسمًا دروسًا
 TODAY = datetime.date.today().isoformat()
@@ -332,6 +333,16 @@ def scan(cat, R):
     print("جديد في السجل:", len(new)); return len(new)
 
 
+def register():
+    """سجلات كتب بُنيت في طلب دمج: تدخل الفهرس مخفيةً بعد الدمج. الفهرس يتغير كل دقائق، فلو حمله الطلب تعارض دائمًا."""
+    cat = jl(CAT); have = {b["id"] for b in cat["books"]}; new = [b for b in jl(PEND, []) if b["id"] not in have]
+    for b in new:
+        if not path_of(b["id"]) or len(jl(path_of(b["id"]))["pages"]) != b["n"]: raise SystemExit("سجل لا يوافق ملفه: " + b["id"])
+        cat["books"].append(dict(b, hidden=True, hw=b.get("hw") or "rev"))
+    if new: save_cat(cat)
+    print("أُدخل في الفهرس مخفيًّا:", len(new))
+
+
 def waiting(cat, e):
     """مصورة لم يكتمل تدقيق نصها: لا يُبنى على نص لم يُعتمد."""
     g = jl("data/text-gate.json") or {}; off = set(g.get("b") or {}) - set(g.get("allow") or []); return [b["id"] for b in group(cat, e["id"]) if b["id"] in off or b.get("ocr") and b.get("lite") or not path_of(b["id"])]
@@ -388,6 +399,7 @@ def main(a):
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     c = a[0] if a else ""
     if c == "check": sys.exit(not check())
+    if c == "register": return register()
     if c == "add":
         v = {opt(k) for k in ("--title", "--author", "--topic", "--source")}; fl = [x for x in a[1:] if not x.startswith("--") and x not in v]
         if not fl or not opt("--title") or not opt("--author"): raise SystemExit(__doc__)

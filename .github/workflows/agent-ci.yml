@@ -28,6 +28,8 @@ jobs:
               *.json) python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" ;;
             esac
           done
+      - name: ملفات الواجهة مقروءة لا مضغوطة
+        run: python3 tools/check-readable.py
       - name: شمول صفحة التعريف
         run: python3 tools/check-about.py
       - name: قيم الطلائع (مطابقة الآيات والأحاديث واكتمال المواقف)

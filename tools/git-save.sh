@@ -4,6 +4,8 @@
 msg="$1"; shift
 # لا يحفظ في main إلا تشغيل على main: تشغيل فرع (طلب دمج أو فرع وكيل) كان يرفع إيداعات الفرع نفسها إلى main
 if [ -n "${GITHUB_REF:-}" ] && [ "${GITHUB_REF}" != "refs/heads/main" ] && [ "${GIT_SAVE_ANY_BRANCH:-}" != "1" ]; then echo "تشغيل على ${GITHUB_REF}: لا يُحفظ في main"; exit 0; fi
+# ملف واجهة مضغوط (نسخة الموقع المنشورة) لا يُكتب فوق أصله المقروء (ق-٨٥)
+case " $* " in *.js\ *) if [ -f tools/check-readable.py ]; then python3 tools/check-readable.py || exit 1; fi;; esac
 git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"; git config core.quotepath off
 # بقايا تعارض من استرجاع autostash (ملف تشغيل غير محفوظ عدّله main أيضًا، كسجل tools/aigw-state) تترك الفهرس «غير مدموج»
 # فتفشل كل محاولة تالية بـ«Cannot autostash» ويضيع ناتج التشغيل (١٢ ديسمبر)؛ فتُعاد هذه الملفات إلى نسخة الإيداع، ونسختها المحلية باقية في stash.
