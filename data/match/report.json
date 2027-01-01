@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01 07:40",
+ "at": "2027-01-01 11:52",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -8996,31 +8996,99 @@
   },
   "tio4315-v01": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ١",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 9,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.003,
+   "shift": -1,
+   "linear": false,
+   "weak": [
+    0
+   ],
+   "nweak": 1,
+   "fixed": [
+    "خريطة صفحات (1 صفحة خارج الترتيب البسيط)",
+    "1 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
   },
   "tio4315-v02": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٢",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v03": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٣",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v04": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٤",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v05": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٥",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v06": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٦",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v07": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٧",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio20642-v01": {
    "t": "جمهرة مقالات أحمد شاكر — ج ١",

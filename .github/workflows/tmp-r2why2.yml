@@ -1,0 +1,65 @@
+name: "تشخيص: r2put برمز OIDC مع User-Agent متصفح (يكتب verify/r2why2.json)"
+# تشخيص لمرة واحدة: يطلب رمز OIDC كما تفعل أداة العيّنات، يطلب /api/r2put، ويكتب رمز الرد
+# وجسمه في verify/r2why2.json ليُقرأ من raw. لا يلمس كتابًا ولا فهرسًا. لا يكتب الرابط الموقّع.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  why:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: اطلب r2put واكتب السبب
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, urllib.request, urllib.error
+          tu = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+          tr = urllib.request.Request(tu, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          tok = json.loads(urllib.request.urlopen(tr, timeout=30).read())["value"]
+          parts = tok.split(".")
+          def dec(s):
+              s += "=" * (-len(s) % 4)
+              return json.loads(base64.urlsafe_b64decode(s))
+          p = dec(parts[1])
+          out = {"claims": {k: p.get(k) for k in ("aud","ref","repository","event_name","iss","sub","repository_owner")},
+                 "token_len": len(tok), "segments": len(parts)}
+          UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          req = urllib.request.Request("https://dawahlibrary.org/api/r2put?pdf=basam-v01",
+                                       headers={"Authorization": "Bearer " + tok,
+                                                "User-Agent": UA,
+                                                "Accept": "application/json,text/plain,*/*"})
+          try:
+              r = urllib.request.urlopen(req, timeout=60)
+              body = r.read().decode("utf-8", "replace")
+              out["status"] = r.status
+              try:
+                  u = json.loads(body).get("url", "")
+                  from urllib.parse import urlparse
+                  pr = urlparse(u)
+                  out["url_host"] = pr.netloc
+                  out["url_path"] = pr.path
+                  out["url_has_signature"] = bool(pr.query)
+                  out["body"] = "<signed url withheld>"
+              except Exception:
+                  out["body"] = body[:400]
+          except urllib.error.HTTPError as e:
+              out["status"] = e.code
+              out["body"] = e.read().decode("utf-8", "replace")[:800]
+          except Exception as e:
+              out["status"] = "exception"
+              out["body"] = repr(e)[:400]
+          os.makedirs("verify", exist_ok=True)
+          open("verify/r2why2.json", "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=1))
+          print(json.dumps(out, ensure_ascii=False))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain verify/r2why2.json)" ]; then
+            bash tools/git-save.sh "تشخيص: سبب رفض r2put عبر OIDC" verify/r2why2.json
+          else
+            echo "لا تغيير"
+          fi

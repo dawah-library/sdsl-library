@@ -519,7 +519,8 @@ def main():
         # الكتاب المشروح وسلسلة الشرح (تُكمَّل بدروس لاحقة): it.ser سلسلة قائمة، it.ctx الكتاب المشروح
         import series as SR
         if it.get("trt"): meta["trt"] = it["trt"][:200]  # عنوان الدرس الموضوعي من منشوره (fq-feed.py) لإسناده إلى باب الطبعة في fq-assign.py
-        if it.get("ser"): SR.cont(cat, it["ser"], meta, unit="الدرس")
+        if it.get("ser") and not SR.cont(cat, it["ser"], meta, vol=it.get("vol"), unit="الدرس") and it.get("sert"):  # أول درس من سلسلة مستجلبة (silsila.py)
+            meta.update({"set": it["ser"], "setTitle": it["sert"], "vol": it.get("vol") or 1, "title": "%s — الدرس %d" % (it["sert"], it.get("vol") or 1)})
         if it.get("ctx") and not meta.get("sharh") and not meta.get("matn"):
             mid, mname = SR.matn_of(cat, it["ctx"])
             if mid: meta["sharh"] = mid

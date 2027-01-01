@@ -64,15 +64,15 @@ def main():
         return out
     for b in cat["books"]:
         if b.get("set") == "nawawiburhami": M[b["id"]] = [in_intro(l) or x for l, x in zip(jl("vols/%s.json" % b["id"])["pl"], by_number(b["id"]))]
-    # كتاب الإيمان: صفحة المصورة معلومة لكل صفحة (pmap)؛ وما بعده من شرح النووي كصفحة طبعته نفسها في النسخة المجمعة
-    iman = jl("data/books/p1f08a935.json"); lab = {}
+    # كتاب الإيمان: موضع كل صفحة منه في المجلد الأول من البناء نفسه (tools/burhami_iman.py)؛ وما بعده من شرح النووي كصفحة طبعته نفسها في النسخة المجمعة
+    iman = jl("data/books/p1f08a935.json"); lab = {}; im = jl("data/sharh/iman-pages.json")
     for b in cat["books"]:
         if b.get("set") == "nawawiburhami":
             for i, l in enumerate(jl("vols/%s.json" % b["id"]).get("pl", [])): lab.setdefault(l, M[b["id"]][i])
     L = []
     for i, l in enumerate(iman["pl"]):
-        q = iman["pmap"][i] if i >= 150 else 0
-        L.append([by["p1f08a935"], q] if q else lab.get(l) or (L[-1] if L and i >= 159 else [intro, 1]))
+        q = im["at"][i + 1 - im["from"]] if 0 <= i + 1 - im["from"] < len(im["at"]) else 0
+        L.append([SET + "-v01", q] if q else lab.get(l) or (L[-1] if L and i >= 159 else [intro, 1]))
     M["p1f08a935"] = L; M["minhajmuslim-v01"] = L[:len(pages("minhajmuslim-v01"))]
     M["minhajmuslim-v00"] = [lab.get(l, [intro, 1]) for l in jl("vols/minhajmuslim-v00.json")["pl"]]
     for k, v in M.items():

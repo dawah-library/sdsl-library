@@ -1,0 +1,18 @@
+{
+ "claims": {
+  "aud": "sdsl-library",
+  "ref": "refs/heads/main",
+  "repository": "dawah-library/sdsl-library",
+  "event_name": "workflow_dispatch",
+  "iss": "https://token.actions.githubusercontent.com",
+  "sub": "repo:dawah-library@230177259/sdsl-library@1429748343:ref:refs/heads/main",
+  "repository_owner": "dawah-library"
+ },
+ "token_len": 2068,
+ "segments": 3,
+ "status": 200,
+ "url_host": "e54869c38d968d8f54d1a011d6cacca4.r2.cloudflarestorage.com",
+ "url_path": "/dawah-books/books/basam-v01/book.pdf",
+ "url_has_signature": true,
+ "body": "<signed url withheld>"
+}
