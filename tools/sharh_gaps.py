@@ -225,9 +225,25 @@ def settle(R, g):
     if printed(W, g["near"], NEAR2): g["state"] = "in"
 
 
+def again_in_print(sid):
+    """بعد كل زيادة في الكتاب: ما صار في المطبوع يُغلق قبل السماع الثاني والمراجعة."""
+    R = Ref(vols(plan(sid)["set"])); n = 0
+    for f in sorted(glob.glob(P("data/sharh-gaps", sid, "*.json"))):
+        d = json.load(open(f, encoding="utf-8")); c = 0
+        for g in d["items"]:
+            if g["state"] != "new": continue
+            if g.get("y"): settle(R, g)
+            else:
+                k = R.pg.index((g["b"], g["p"])); W = norm(g["x"])
+                if printed(W, near(roots(W), roots([w for q in R.all[max(0, k - 3):k + 7] for w in q]), R), NEAR2): g["state"] = "in"
+            c += g["state"] == "in"
+        if c: json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1); n += c
+    print("صار في المطبوع:", n); return R
+
+
 def recheck(sid, cap):
     import subprocess, transcribe as T
-    n = 0; R = Ref(vols(plan(sid)["set"]))
+    n = 0; R = again_in_print(sid)
     for f in sorted(glob.glob(P("data/sharh-gaps", sid, "*.json"))):
         d = json.load(open(f, encoding="utf-8")); todo = [g for g in d["items"] if g["state"] == "new" and not g.get("y")]
         if not todo or n >= cap: continue
@@ -242,6 +258,14 @@ def recheck(sid, cap):
                     if T.CO_OFF: cap = n; break  # نفدت الحصة: الباقي في التشغيلة التالية
         json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("سُمع ثانية:", n)
+
+
+def spot(b, g):
+    """موضع الاستدراك: عند العبارة التي عيّنها المراجع (a)، وإلا فحيث كان الشيخ يقرأ."""
+    if not g.get("a"): return place(b, g["w"])
+    m = re.search(r"(?: \([٠-٩]+\))?\s+".join(map(re.escape, re.sub(r" \([٠-٩]+\)", "", g["a"]).split())), b)
+    if not m: sys.exit("عبارة الموضع ليست في الصفحة: %s: %s" % (g["id"], g["a"]))
+    return m.end()
 
 
 def each(sid, no=None):
@@ -303,17 +327,14 @@ def apply(sid, check):
         for d, g in sorted(L, key=lambda v: (v[1]["w"], v[1]["t0"])):
             tag = "[%s %s، الدقيقة %s]" % (MARK, d["no"].translate(AR), at(g["t0"]))
             if tag in t: continue  # وُضع من قبل
-            T.append((place(split(t)[0], g["w"]), re.sub(r"\s*\n\s*", " ", g.get("f") or g.get("y") or g["x"]).strip() + " " + tag))
+            T.append((spot(split(t)[0], g), re.sub(r"\s*\n\s*", " ", g.get("f") or g.get("y") or g["x"]).strip() + " " + tag))
         if not T: continue
         r = insert(t, T)
         if r is None: left.append("%s ص %d: أرقام الصفحة لا توافق حواشيها" % (bid, p)); continue
         b["pages"][p - 1] = r; n += len(T); add[bid] += len(T)
     if not check and n:
         for bid, b in B.items(): json.dump(b, open(P("vols", bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-        cat = jl("data/catalog.json")
-        for c in cat["books"]:
-            if c["id"] in add: c["fnCount"] = c.get("fnCount", 0) + add[c["id"]]; c["size"] = os.path.getsize(P("vols", c["id"] + ".json"))
-        cat["version"] = int(__import__("time").time() * 1000); jw("data/catalog.json", cat, separators=(",", ":"))
+        import sharh_std; sharh_std.recount(add)
     print("وُضع" if not check else "سيوضع", n, "استدراكًا", *left, sep="\n" if left else " ")
 
 

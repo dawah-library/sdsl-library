@@ -6,7 +6,7 @@
 - شرح النووي كاملًا من نسخة المكتبة، وقبل كل موضع حديثُ مسلم بإسناده من نسختها («%% »)، بأبوابه.
 - التعليق الذي رقمه في الصلب يوضع على كلمته. وما ضاع رقمه يوضع على ما يوافقه من الحديث أو الشرح، مع حفظ ترتيب الأصل.
 - أسانيد مسلم التي كُتبت في الحاشية تُحذف منها (فهي الآن في الصلب)، والمشوه والمشكوك فيه يُحجز ولا يُنسب إلى الشيخ.
-القرارات الفردية (تصحيح، حجز، موضع) في data/sharh/iman-notes.json: {"الصفحة/الرقم": {"s": "ok|hold|drop", "t": نص مصحح, "fix": ["خطأ>صواب"], "a": عبارة الموضع, "why": السبب}}
+القرارات الفردية (تصحيح، حجز، موضع) في data/sharh/iman-notes.json: {"الصفحة/الرقم": {"s": "ok|hold|drop", "t": نص مصحح, "fix": ["خطأ>صواب"], "a": عبارة الموضع, "src": الدرس الذي شهد له, "why": السبب}}
     python3 tools/burhami_iman.py [--check] [--list]     # --list: ما حُجز وما وُضع بالتقريب
     python3 tools/burhami_iman.py --verify               # يقابل كل تعليق بتسجيلات الدروس (data/transcribe/listen) ويطبع شاهد كل مشكوك فيه
 """
@@ -178,10 +178,15 @@ def build():
                 if s == "hold": d = {"why": "مشوه من التحويل"}
             if (i, k) in seen: s, d = "hold", {"why": "رقم مكرر"}
             seen.add((i, k)); st[s] += 1
-            if s == "ok": L.append({"id": "%d/%d" % (i, k), "k": k, "t": t, "at": None if d.get("a") else R.get((i, k)), "a": d.get("a")})
+            if s == "ok": L.append({"id": "%d/%d" % (i, k), "k": k, "t": t, "at": None if d.get("a") else R.get((i, k)), "a": d.get("a"), "src": d.get("src")})
             elif s == "hold": held.append({"id": "%d/%d" % (i, k), "why": d.get("why", ""), "t": x})
         # ما ضاع رقمه: أوفق موضع له من الحديث أو الشرح، بترتيب الأصل
-        z = min(len(F.w), start.get(i + 1, len(F.w)) + 900); a0 = max(0, start.get(i, 0) - 500); U = [x for x in L if not x["at"]]; run = []
+        z = min(len(F.w), start.get(i + 1, len(F.w)) + 900); a0 = max(0, start.get(i, 0) - 500); U = [x for x in L if not x["at"] and not x["src"]]; run = []
+        for x in L:  # موضعه من التسجيل: العبارة التي كان الشيخ يقرؤها حين علق
+            if not x["src"]: continue
+            g = norm(x["a"]); mid = start.get(i, 0); H = [q for q in IX.get(g[0], []) if F.w[q:q + len(g)] == g and abs(q - mid) < 7500]
+            if not H: sys.exit("عبارة الموضع لم توجد: %s %s" % (x["id"], x["a"]))
+            x["at"] = F.at[min(H, key=lambda q: abs(q - mid)) + len(g) - 1]
         for x in U:
             if x["a"]:
                 g = norm(x["a"]); H = [q for q in IX.get(g[0], []) if F.w[q:q + len(g)] == g and a0 - 2500 <= q < z + 2500]
@@ -304,25 +309,31 @@ def check(E, F, out, res):
     return err
 
 
-def verify(out, held):
-    """شاهد كل تعليق من التسجيل: نسبة كلماته النادرة التي قيلت متقاربة في درس واحد."""
+def verify(E, F, out, held):
+    """شاهد كل تعليق من التسجيل: نصيب كلماته النادرة التي قيلت متقاربة في الدروس التي تغطي صفحته، ومعه أعلى نصيب له في دروس بعيدة (ما يقع مصادفة)."""
     import sharh_gaps as SG
-    T = []
-    for f in sorted(glob.glob(os.path.join(Z.ROOT, "data/transcribe/listen/as1cbf3f0/*.json"))):
-        if int(os.path.basename(f)[:3]) > 46: continue
-        W = [(SG.stem(w), a) for a, b, t in json.load(open(f, encoding="utf-8"))["s"] for w in norm(t)]; I = collections.defaultdict(list)
-        for q, (w, _) in enumerate(W): I[w].append(q)
-        T.append((os.path.basename(f)[:-5], W, I))
-    res = []
+    res, _ = render(E, F, out); first = {}; c = 1
+    for i in range(P0, P1 + 1): c = max(c, F.pages.get(i, c)); first[i] = c
+    R = SG.Ref(SG.vols("burhamimuslim")); T = {}
+    for f in sorted(glob.glob(os.path.join(Z.ROOT, "data/sharh-gaps/as1cbf3f0/*.json"))):
+        g = json.load(open(f, encoding="utf-8")); no = g["no"]
+        if int(no) > 44 or not g["range"]: continue
+        W, at = [], []
+        for a, b, t in json.load(open(os.path.join(Z.ROOT, "data/transcribe/listen/as1cbf3f0/%s.json" % no), encoding="utf-8"))["s"]:
+            for w in SG.roots(norm(t)): W.append(w); at.append(a)
+        lo, hi = [(y[1] if y[0] == CFG["id"] else 1 if y[0].endswith("v00") else 999) for y in g["range"]]; T[no] = (lo, hi, W, at)
+    def best(ws, W):
+        v = SG.near(ws, W, R); return v
+    o = []
     for x in [dict(y, s="ok") for y in out] + [dict(y, s="hold") for y in held]:
-        v = [SG.stem(w) for w in norm(clean(x["t"]))]; K = {w for w in v if w not in SG.COMMON and len(w) > 2}; g3 = set(zip(v, v[1:], v[2:])); b = (0, 0, "", 0)
-        for no, W, I in T:
-            span = max(40, int(1.8 * len(v))); c = collections.Counter(j // span for w in K for j in set(q // span * span for q in I.get(w, ())))
-            for z, _ in c.most_common(3):
-                S = [w for w, _ in W[max(0, (z - 1) * span):(z + 2) * span]]; r = len(K & set(S)) / max(1, len(K)); h = len(g3 & set(zip(S, S[1:], S[2:])))
-                b = max(b, (round(r + min(.3, .1 * h), 2), h, no, W[min(len(W) - 1, z * span)][1]))
-        res.append((x["s"], x["id"], *b, x["t"]))
-    return res, [t[0] for t in T]
+        p = first[int(x["id"].split("/")[0])]; ws = SG.roots(norm(clean(x["t"])))
+        L = [n for n, t in T.items() if t[0] - 3 <= p <= t[1] + 3]; far = [n for n, t in T.items() if t[1] + 25 < p or t[0] - 25 > p]
+        v = max([(best(ws, T[n][2]), n) for n in L] or [(0, "")]); z = max([best(ws, T[n][2]) for n in far[::4]] or [0])
+        k = 0
+        if v[1] and ws:  # وقت الموضع: أكثف نافذة
+            W, at = T[v[1]][2:]; S = set(ws); sp = max(25, int(1.5 * len(S))); c = collections.Counter(q // sp for q, w in enumerate(W) if w in S); k = at[c.most_common(1)[0][0] * sp] if c else 0
+        o.append({"s": x["s"], "id": x["id"], "v": round(v[0], 2), "z": round(z, 2), "no": v[1], "t0": k, "n": len(set(ws)), "why": x.get("why", ""), "t": x["t"]})
+    return o
 
 
 def save(res, toc, n, first):
@@ -334,8 +345,7 @@ def save(res, toc, n, first):
     cp, pp = (os.path.join(Z.ROOT, "data", x) for x in ("catalog.json", "sharh-std-pending.json"))
     cat = json.load(open(cp, encoding="utf-8")); P = json.load(open(pp, encoding="utf-8")); new = {"n": len(res), "size": os.path.getsize(f), "fnCount": n}
     old = next((b for b in cat["books"] if b["id"] == CFG["id"]), None); wait = next((b for b in P if b["id"] == CFG["id"]), None)
-    if old:
-        old.update(new); cat["version"] = int(__import__("time").time() * 1000); json.dump(cat, open(cp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); return
+    if not wait and old: wait = {"id": CFG["id"], "sync": 1}; P.append(wait)  # الفهرس يُحدَّث بعد الدمج: sharh_std.py register
     if not wait:
         m = next(b for b in cat["books"] + P if b["id"] == "burhamimuslim-v03")
         wait = {k: v for k, v in m.items() if k not in ("scan", "imgN")}; P.append(wait)
@@ -347,8 +357,7 @@ def save(res, toc, n, first):
 if __name__ == "__main__":
     E, F, out, held, approx, st, lone, nb, nm = build()
     if "--verify" in sys.argv:
-        res, T = verify(out, held); print("دروس سُمعت:", T)
-        for r in sorted(res, key=lambda r: r[2]): print("%s %s شاهد %.2f (ثلاثيات %d) الدرس %s ث %d | %s" % (*r[:6], r[6][:140].replace("\n", " ")))
+        for r in sorted(verify(E, F, out, held), key=lambda r: (r["s"], r["v"])): print("%(s)s %(id)s شاهد %(v).2f بعيد %(z).2f كلمات %(n)d الدرس %(no)s ث %(t0)d | " % r + r["why"][:25] + " | " + r["t"][:170].replace("\n", " "))
         sys.exit()
     res, toc = render(E, F, out); err = check(E, F, out, res)
     print("صفحات %d، عناوين %d، تعليقات %d %s، بالتقريب %d، محجوز %d، مطابقة الأصل %d من %d، أبواب زائدة على النووي %d، أطول صفحة %d" % (len(res), len(toc), len(out), dict(st), len(approx), len(held), nm, nb, len(lone), max(map(len, res))))
@@ -361,3 +370,4 @@ if __name__ == "__main__":
     if "--check" not in sys.argv:
         save(res, toc, len(out), F.pages); json.dump({"note": "تعليقات في النسخة النصية القديمة لكتاب الإيمان لم تدخل المجلد: مشوهة من التحويل، أو ضاع رقمها ولم يُعرف موضعها، أو لم يثبت أنها من كلام الشيخ. تُراجع على التسجيل (tools/burhami_iman.py --verify).", "items": held},
                   open(os.path.join(Z.ROOT, "data/sharh/iman-held.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        import sharh_gaps; sharh_gaps.apply("as1cbf3f0", False)  # ما أُكمل من التسجيل لا يضيع بإعادة البناء

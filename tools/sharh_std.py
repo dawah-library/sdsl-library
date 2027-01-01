@@ -333,14 +333,28 @@ def scan(cat, R):
     print("جديد في السجل:", len(new)); return len(new)
 
 
+def recount(ids):
+    """عدد تعليقات كتب تغيرت وحجمها: في سجلات الانتظار، فتدخل الفهرس بعد الدمج (والفهرس نفسه لا يوضع في طلب دمج)."""
+    L = jl(PEND, []); R = re.compile(r"(?<=\S) \(([٠-٩]{1,2})\)(?=[\s».،؛:)\]}؟!\"]|$)")
+    for i in ids:
+        pg = jl(path_of(i))["pages"]; n = sum(len(R.findall(re.sub(r"^%% [٠-٩]+ - \([٠-٩]+\)", "%%", l))) for t in pg for l in re.split(r"\n_{4,}\n", "" if t.startswith("______\n") else t, maxsplit=1)[0].split("\n"))
+        e = next((b for b in L if b["id"] == i), None)
+        if not e: e = {"id": i, "sync": 1}; L.append(e)
+        e.update(n=len(pg), size=os.path.getsize(os.path.join(ROOT, path_of(i))), fnCount=n)
+    json.dump(L, open(os.path.join(ROOT, PEND), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+
+
 def register():
     """سجلات كتب بُنيت في طلب دمج: تدخل الفهرس مخفيةً بعد الدمج. الفهرس يتغير كل دقائق، فلو حمله الطلب تعارض دائمًا."""
-    cat = jl(CAT); have = {b["id"] for b in cat["books"]}; new = [b for b in jl(PEND, []) if b["id"] not in have]
+    cat = jl(CAT); have = {b["id"]: b for b in cat["books"]}; L = jl(PEND, []); new = [b for b in L if b["id"] not in have and not b.get("sync")]; c = 0
+    for b in L:  # عدد التعليقات والحجم لما تغير من الكتب، ما دام الملف هو الذي حُسب له
+        o = have.get(b["id"]); w = {k: b.get(k) for k in ("n", "size", "fnCount")}
+        if o and any(o.get(k) != v for k, v in w.items()) and path_of(b["id"]) and os.path.getsize(os.path.join(ROOT, path_of(b["id"]))) == b.get("size"): o.update(w); c += 1
     for b in new:
         if not path_of(b["id"]) or len(jl(path_of(b["id"]))["pages"]) != b["n"]: raise SystemExit("سجل لا يوافق ملفه: " + b["id"])
         cat["books"].append(dict(b, hidden=True, hw=b.get("hw") or "rev"))
-    if new: save_cat(cat)
-    print("أُدخل في الفهرس مخفيًّا:", len(new))
+    if new or c: save_cat(cat)
+    print("أُدخل في الفهرس مخفيًّا:", len(new), "وحُدّث عدد:", c)
 
 
 def waiting(cat, e):

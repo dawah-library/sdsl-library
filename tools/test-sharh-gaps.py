@@ -64,4 +64,5 @@ for i, t in enumerate(pg):
     ok(G.norm(b2) == G.norm(b), "تغير الصلب ص %d" % (i + 1)); ok(refs == list(range(1, len(refs) + 1)), "ترقيم ص %d: %s" % (i + 1, refs))
     ok(sorted(G.norm(n2)) == sorted(G.norm(G.split(t)[1]) + G.norm("كلام مستدرك [%s ١، الدقيقة ١:٠٠]" % G.MARK)), "تغيرت الحواشي ص %d" % (i + 1))
 ok(n > .9 * sum(1 for t in pg if len(G.norm(G.split(t)[0])) >= 60), "صفحات لا تقبل الاستدراك")
+ok("أ ب (١) ج د"[:G.spot("أ ب (١) ج د", {"a": "ب ج"})] == "أ ب (١) ج", "عبارة الموضع بينها رقم حاشية")
 print("✓ الاستدراك: عُثر على %d من %d تعليقًا محذوفًا في مواضعها، و%d صفحة قبلت الإضافة بلا تغير" % (found, len(gone), n))

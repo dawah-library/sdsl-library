@@ -133,7 +133,7 @@
    "w": 373,
    "sure": true,
    "near": 0.36,
-   "state": "new",
+   "state": "in",
    "id": "030-10"
   },
   {
@@ -145,7 +145,7 @@
    "w": 373,
    "sure": true,
    "near": 0.24,
-   "state": "new",
+   "state": "in",
    "id": "030-11"
   },
   {
@@ -157,7 +157,7 @@
    "w": 373,
    "sure": true,
    "near": 0.33,
-   "state": "new",
+   "state": "in",
    "id": "030-12"
   },
   {
@@ -169,7 +169,7 @@
    "w": 373,
    "sure": true,
    "near": 0.22,
-   "state": "new",
+   "state": "in",
    "id": "030-13"
   },
   {
@@ -469,7 +469,7 @@
    "w": 360,
    "sure": true,
    "near": 0.27,
-   "state": "new",
+   "state": "in",
    "id": "030-38"
   },
   {
@@ -481,7 +481,7 @@
    "w": 49,
    "sure": true,
    "near": 0.18,
-   "state": "new",
+   "state": "in",
    "id": "030-39"
   },
   {
@@ -517,7 +517,7 @@
    "w": 477,
    "sure": true,
    "near": 0.2,
-   "state": "new",
+   "state": "in",
    "id": "030-42"
   },
   {
