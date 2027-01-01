@@ -44,7 +44,9 @@ R = G.Ref([(bid, cut), B[1]]); rng, cv, I = G.gaps(R, S)
 ok(rng and rng[0][0] == bid and rng[0][1] <= 81 and rng[1][1] >= 107, "مدى الدرس: %s" % rng)
 found, off = 0, 0
 for p, x in gone:
-    w = set(G.norm(x)); h = [g for g in I if len(w & set(G.norm(g["x"]))) >= .5 * len(w)]
+    w = set(G.norm(x)); h = [g for g in I if abs(g["p"] - p) <= 2 and len(w & set(G.norm(g["x"]))) >= .25 * len(w)]  # الطويل قد يأتي قطعًا
+    if len(w & {y for g in h for y in G.norm(g["x"])}) < .5 * len(w): h = []
+    if "-v" in sys.argv and not h: print("فات ص", p, len(w), x[:200])
     found += bool(h); off += bool(h) and abs(h[0]["p"] - p) > 1
 extra = [g for g in I if not any(len(set(G.norm(g["x"])) & set(G.norm(x))) >= .5 * len(set(G.norm(g["x"]))) for _, x in gone)]
 if "-v" in sys.argv: print(rng, cv, len(I), "المحذوف", len(gone), "عُثر", found, "بعيد", off, "زائد", [g["x"][:150] for g in extra])
