@@ -11,6 +11,10 @@ const FHR = (() => {
   const norm = s => String(s || "").replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, "").replace(/[إأآٱ]/g, "ا")
     .replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "").replace(/[^ء-ي0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   const PER = 40;
+  // الرسم عند الفتح: كان فهرس الآيات يرسم نحو ٨٢ ألف عنصر دفعة واحدة فيثقل الجوال؛ فجسم كل مدخل مطوي يُكتب حين يُفتح أول مرة
+  let LZ = [];
+  const lazy = (cls, sum, fn, open) => open ? `<details class="${cls}" open><summary>${sum}</summary>${fn()}</details>` : `<details class="${cls}" data-fhz="${LZ.push(fn) - 1}"><summary>${sum}</summary></details>`;
+  document.addEventListener("toggle", e => { const d = e.target, i = d.dataset && d.dataset.fhz; if (i === undefined || !d.open) return; delete d.dataset.fhz; const f = LZ[+i]; if (f) d.insertAdjacentHTML("beforeend", f()); }, true);
 
   function occ(M, list) {   // المواضع مجمّعة بالكتاب
     const by = new Map();
@@ -29,7 +33,7 @@ const FHR = (() => {
     const k = norm(q), f = k ? rows.filter(r => norm(r[0]).includes(k)) : rows;
     const part = f.slice((pg - 1) * PER, pg * PER);
     return `<p class="mut">${n(f.length)} مدخلًا${k ? ` تطابق «${esc(q)}»` : ""}.</p>
-    ${part.map(([t, list]) => `<details class="fhitem"><summary><b>${esc(t)}</b> ${cnt(list)}</summary>${extra ? extra(t) : ""}${occ(M, list)}</details>`).join("") || '<p class="note">لا نتائج.</p>'}
+    ${part.map(([t, list]) => lazy("fhitem", `<b>${esc(t)}</b> ${cnt(list)}`, () => (extra ? extra(t) : "") + occ(M, list))).join("") || '<p class="note">لا نتائج.</p>'}
     ${pager(f.length, pg, tab, q)}`;
   }
 
@@ -45,8 +49,7 @@ const FHR = (() => {
       if (!su.length) return `<p class="note">لا آيات تطابق «${esc(q)}». جرّب اسم السورة أو كلمات من نص الآية كما في المصحف.</p>`;
       return `<p class="mut">${k ? `سور فيها آيات تطابق «${esc(q)}»: ${n(su.length)}` : `${n(Object.keys(A.a).length)} آية في ${n(su.length)} سورة`}. افتح السورة لترى آياتها ومواضعها.</p>
       ${su.map(s => { const ks = k && !norm(sname(s)).includes(k) ? by[s].filter(x => norm(atxt(x)).includes(k)) : by[s];
-        return `<details class="fhitem"${k ? " open" : ""}><summary><b>${esc(sname(s))}</b> <span class="mut">${n(ks.length)} آية</span></summary>
-        ${ks.map(x => `<details class="fhsub"><summary>﴿${esc(atxt(x))}﴾ <span class="mut">[${n(x.split(":")[1])}]</span> ${cnt(A.a[x])}</summary>${occ(M, A.a[x])}</details>`).join("")}</details>`; }).join("")}`;
+        return lazy("fhitem", `<b>${esc(sname(s))}</b> <span class="mut">${n(ks.length)} آية</span>`, () => ks.map(x => lazy("fhsub", `﴿${esc(atxt(x))}﴾ <span class="mut">[${n(x.split(":")[1])}]</span> ${cnt(A.a[x])}`, () => occ(M, A.a[x]))).join(""), !!k && su.length <= 12); }).join("")}`;
     }
     if (tab === "hadith") {
       const H = await get("hadith"); if (!H) return "";
@@ -89,7 +92,7 @@ const FHR = (() => {
     view(head);
     const f = document.querySelector('[data-form="fhq"]');
     if (f) f.onsubmit = e => { e.preventDefault(); const v = f.q.value.trim(); location.hash = "#/fihris/" + tab + (v ? "?q=" + encodeURIComponent(v) : ""); };
-    const box = document.getElementById("fhbody"); if (box) box.innerHTML = await body(M, tab, s, pg);
+    const box = document.getElementById("fhbody"); if (box) { LZ = []; box.innerHTML = await body(M, tab, s, pg); }
   }
   return { view: show };
 })();
