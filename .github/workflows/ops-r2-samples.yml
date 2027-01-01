@@ -65,4 +65,5 @@ jobs:
           json.dump(man, open(os.path.join("verify", "samples", "manifest.json"), "w"), ensure_ascii=False, indent=1)
           PY
       - name: الحفظ
-        run: bash tools/git-save.sh "أداة دائمة: عيّنات صفحات مصورة من R2 للمحاذاة" verify/samples
+        run: |
+          bash tools/git-save.sh "أداة دائمة: عيّنات صفحات مصورة من R2 للمحاذاة" verify/samples
