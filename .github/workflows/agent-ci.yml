@@ -48,6 +48,8 @@ jobs:
         run: python3 tools/test-tafrigh-fmt.py && python3 tools/test-rawi.py && python3 tools/test-burhami.py && python3 tools/burhami_iman.py --check && python3 tools/test-fiqh-sharh.py && python3 tools/test-rahiq.py && python3 tools/test-sharh-std.py && python3 tools/test-silsila.py && python3 tools/test-sharh-gaps.py
       - name: أداة حفظ نتائج المهام (لا ضياع صامت)
         run: bash tools/test-git-save.sh
+      - name: سلسلة التسجيل الصوتي الآلي
+        run: python3 tools/test-voice-auto.py
       - name: فحص الأسرار
         run: |
           base="${{ github.event.pull_request.base.sha }}"
