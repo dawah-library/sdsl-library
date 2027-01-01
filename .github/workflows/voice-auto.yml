@@ -1,16 +1,37 @@
-name: قياس مراجع التشكيل
+name: متابعة التسجيل الصوتي
+# ق-٨٨ (طلب المدير ١ يناير ٢٠٢٧): كل يوم، بلا انتظار طلب: مراجعة تشكيل الجديد من «معنى الحديث» ورحلة التفسير، ثم تسجيله بالصوت المعتمد، ثم نشر ما طابق لفظه وحده (tools/voice-auto.py).
+# المراجعة نحو ثلاثين طلبًا صغيرًا من حصة شرح السنة، والتسجيل على الخادم بلا حصة. مفتاح الإيقاف: voice_auto.
 on:
-  push:
-    branches: [claude/practical-hamilton-cwsszz]
-    paths: [tools/voice-review.py]
-permissions: { contents: read }
+  schedule:
+    - cron: "41 20 * * *"
+  workflow_dispatch:
+    inputs:
+      hadith: { description: "كم حديثًا", required: false, default: "4" }
+      tafsir: { description: "كم مقطع تفسير", required: false, default: "2" }
+permissions:
+  contents: write
+concurrency: { group: voice-auto, cancel-in-progress: false }
 jobs:
-  bench:
+  prep:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
+    outputs: { m: "${{ steps.p.outputs.m }}" }
     steps:
       - uses: actions/checkout@v4
-      - env:
+        with: { ref: main }
+      - id: s
+        run: python3 -c 'import json;s=json.load(open("data/switches.json"))["s"];print("on=%s"%("false" if s.get("all_jobs") is False or s.get("voice_auto") is False else "true"))' | tee -a "$GITHUB_OUTPUT"
+      - name: نصوص رحلة التفسير كما يقطّعها الموقع
+        if: steps.s.outputs.on == 'true'
+        continue-on-error: true
+        run: |
+          i=$(python3 tools/voice-auto.py segs); [ -n "$i" ] || exit 0
+          mkdir -p /tmp/pw && (cd /tmp/pw && npm i --silent --no-fund playwright@1 && npx playwright install --with-deps chromium >/dev/null)
+          NODE_PATH=/tmp/pw/node_modules node tools/rihla-segs.js /tmp/segs.json $i
+      - id: p
+        name: مراجعة التشكيل
+        if: steps.s.outputs.on == 'true'
+        env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -56,4 +77,49 @@ jobs:
           GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
           GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
           TJ_KEY_ROLE: "sharh"
-        run: python3 -u tools/voice-review.py bench qwen,oss,gemma,cohere,gemini-3.8-flash,gemini-3.6-flash
+        run: python3 -u tools/voice-auto.py prep "${{ github.event.inputs.hadith || '4' }}" "${{ github.event.inputs.tafsir || '2' }}" /tmp/segs.json
+      - name: حفظ ما صُحح
+        if: steps.s.outputs.on == 'true'
+        run: bash tools/git-save.sh "مراجعة تشكيل ما يُسجَّل صوتًا" data/tashkeel/_sharh data/tafsir/_voice.json data/qa/voice-auto.json tools/aigw-state
+  rec:
+    needs: prep
+    if: ${{ needs.prep.outputs.m && needs.prep.outputs.m != '[]' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: { x: "${{ fromJSON(needs.prep.outputs.m) }}" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/tools/\n/data/sharh/c/\n/data/tashkeel/_sharh/\n/data/tafsir/_voice.json\n/data/quran/quran.json\n/data/hadith/k/bukhari/\n/data/*.json" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: التثبيت
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq ffmpeg libsndfile1 >/dev/null
+          pip install -q voxcpm soundfile faster-whisper rapidfuzz && pip uninstall -q -y torch torchaudio torchvision torchcodec
+          pip install -q torch==2.8.0 torchaudio==2.8.0 torchvision==0.23.0 torchcodec==0.7.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: التسجيل وفحص اللفظ
+        env: { K: "${{ matrix.x.k }}", I: "${{ matrix.x.i }}" }
+        run: |
+          mkdir -p /tmp/out; if [ "$K" = s ]; then python -u tools/nass-audio.py gen "$I" && cp /tmp/na/sharh-* /tmp/out/; else python -u tools/rihla-audio.py gen "$I" && cp /tmp/ra/* /tmp/out/; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "r-${{ strategy.job-index }}", path: /tmp/out, retention-days: 7 }
+  pub:
+    needs: [prep, rec]
+    if: ${{ always() && needs.rec.result != 'skipped' && needs.prep.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "r-*", path: /tmp/r, merge-multiple: true }
+      - name: النشر بعد فحص اللفظ
+        run: |
+          python3 tools/voice-auto.py finish /tmp/r
+          cd /tmp/r
+          for g in sharh tafsir; do if [ -s up-$g.txt ]; then xargs gh release upload audio-$g -R "$GITHUB_REPOSITORY" --clobber < up-$g.txt; fi; done
+          cd "$GITHUB_WORKSPACE" && bash tools/git-save.sh "تسجيل معنى الأحاديث والآيات بالصوت المعتمد" data/sharh/audio.json data/tafsir/audio.json data/qa/voice-auto.json
