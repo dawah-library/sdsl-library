@@ -2,6 +2,24 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-100001283101619",
+   "k": "p77256621900379",
+   "u": "https://www.facebook.com/permalink.php",
+   "t": 1798799409,
+   "text": "لو جربت تخلي الذكاء الاصطناعي يعملك سيارة \nبس شغال على المجاني 😉🤣",
+   "at": "2027-01-01T15:15:13.317Z"
+  },
+  {
+   "src": "fb-naderalssaqqa",
+   "k": "p50592933230218",
+   "u": "https://www.facebook.com/NaderALssaqqa",
+   "t": 1798751267,
+   "text": "#لاتهنيني_بعام_ليس_عامي\n#أناشيد_بدون_موسيقى #نشيد #بدون_موسيقى #اكسبلورexplore",
+   "video": true,
+   "shared": true,
+   "at": "2027-01-01T15:16:40.403Z"
+  },
+  {
    "src": "fb-rsaa2l",
    "k": "p86614846972474",
    "u": "https://www.facebook.com/Rsaa2l/posts/pfbid0ErvHvL2Jh7suY2VfgLSiSVrZVFnkrMCo6jjDRDcipqJNQy9sf9oKYTDXT2icJCxQl",
@@ -34,6 +52,16 @@
    "text": "برومو العبادات القلبية في رمضان  | دورة انطلاقة رمضانية | الشيخ / ياسر برهامي\n\nرابط الفيسبوك \nhttps://www.facebook.com/share/v/1D2qp373p5/\n\nرابط اليوتيوب \nhttps://youtu.be/LQGliFhG9h4?si=es7k6Rjx3lfZ0Kxh\n\nرابط الانستجرام \nhttps://www.instagram.com/reel/DhnbkYQwYTn/?utm_source=ig_web_copy_link&cnvx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==",
    "video": true,
    "at": "2026-12-31T21:37:34.760Z"
+  },
+  {
+   "src": "fb-memara60",
+   "k": "p69335156533677",
+   "u": "https://www.facebook.com/memara60",
+   "t": 1798727896,
+   "text": "برومو العبادات القلبية في رمضان  | دورة انطلاقة رمضانية | الشيخ / ياسر برهامي",
+   "video": true,
+   "shared": true,
+   "at": "2027-01-01T15:15:56.916Z"
   },
   {
    "src": "fb-msoaslm",
@@ -4124,28 +4152,28 @@
    "wn": 0
   },
   "fb-memara60": {
-   "at": "2026-12-31T04:51:01.106Z",
+   "at": "2027-01-01T15:15:56.916Z",
    "n": 1,
-   "lastNew": "2026-12-31T04:51:01.106Z",
-   "lastSeen": "2026-12-31T04:51:01.106Z",
+   "lastNew": "2027-01-01T15:15:56.916Z",
+   "lastSeen": "2027-01-01T15:15:56.916Z",
    "wn": 0
   },
   "fb-abdelghaffartaha3": {
-   "at": "2026-12-31T04:51:28.409Z",
+   "at": "2027-01-01T15:16:23.190Z",
    "n": 0,
    "lastNew": "2026-12-21T07:02:32.294Z",
    "lastSeen": "2026-12-21T07:02:32.294Z",
    "wn": 0
   },
   "fb-naderalssaqqa": {
-   "at": "2026-12-31T04:51:45.824Z",
+   "at": "2027-01-01T15:16:40.403Z",
    "n": 1,
-   "lastNew": "2026-12-31T04:51:45.824Z",
-   "lastSeen": "2026-12-31T04:51:45.824Z",
+   "lastNew": "2027-01-01T15:16:40.403Z",
+   "lastSeen": "2027-01-01T15:16:40.403Z",
    "wn": 0
   },
   "fb-alshykhmstfydyab": {
-   "at": "2026-12-31T04:52:12.198Z",
+   "at": "2027-01-01T15:17:06.675Z",
    "n": 0,
    "lastNew": "2026-12-01T11:05:22.943Z",
    "lastSeen": "2026-12-09T22:31:58.653Z",
@@ -4380,14 +4408,14 @@
   },
   "fb-100001283101619": {
    "wn": 0,
-   "at": "2026-12-31T04:50:17.012Z",
+   "at": "2027-01-01T15:15:13.317Z",
    "n": 1,
-   "lastNew": "2026-12-31T04:50:17.012Z",
-   "lastSeen": "2026-12-31T04:50:17.012Z"
+   "lastNew": "2027-01-01T15:15:13.317Z",
+   "lastSeen": "2027-01-01T15:15:13.317Z"
   },
   "fb-ibrahimaabaza": {
    "wn": 0,
-   "at": "2026-12-31T04:50:43.972Z",
+   "at": "2027-01-01T15:15:39.918Z",
    "n": 0,
    "lastNew": "2026-12-21T07:01:40.230Z",
    "lastSeen": "2026-12-29T21:26:32.720Z"
@@ -4500,6 +4528,6 @@
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2027-01-01T13:59:16.768Z",
- "lastAdded": 0
+ "lastRun": "2027-01-01T15:17:09.728Z",
+ "lastAdded": 3
 }
