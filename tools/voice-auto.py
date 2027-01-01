@@ -5,8 +5,8 @@
   python3 tools/voice-auto.py segs                 مقاطع التفسير المرشحة (لـ tools/rihla-segs.js)
   python3 tools/voice-auto.py prep <كم حديثًا> <كم مقطعًا> <ملف مقاطع التفسير>
   python3 tools/voice-auto.py finish <مجلد التسجيلات>   يكتب البيانات، ويطبع ما يُرفع في up-sharh.txt وup-tafsir.txt"""
-import datetime, glob, importlib.util as iu, json, os, re, shutil, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); LOG = os.path.join(D, "qa", "voice-auto.json"); DAY = datetime.date.today().isoformat()
+import datetime, glob, importlib.util as iu, json, os, re, shutil, sys, time
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); LOG = os.path.join(D, "qa", "voice-auto.json"); DAY = datetime.date.today().isoformat(); T0 = time.time()
 
 
 def mod(n):
@@ -44,7 +44,7 @@ def prep(nh, nt, sf):
     L = jl("qa", "voice-auto.json", d={}); S, T = [], []
     def log(i, h, r): L[i] = {"at": DAY, "sig": h, "n": (L[i].get("n", 1) + (L[i].get("st") not in ("مراجَع", "تعذر")) if (L.get(i) or {}).get("sig") == h else 1), **r}
     for n, f, h in hadiths(L):
-        if len(S) >= nh: break
+        if len(S) >= nh or time.time() - T0 > 2100: break
         i = "bukhari:" + n; s = json.load(open(os.path.join(D, "sharh", "c", f), encoding="utf-8"))[i]["s"]; P = jl("tashkeel", "_sharh", f); fx, op, dead = [], [], False
         for k in ("murad", "ijmali", "usul"):
             if not s.get(k): continue
@@ -57,7 +57,7 @@ def prep(nh, nt, sf):
         if not op: S.append(n)
     G = json.load(open(sf, encoding="utf-8")) if os.path.exists(sf) else {}; W = jl("tafsir", "_voice.json")
     for i, K in G.items():
-        if len(T) >= nt: break
+        if len(T) >= nt or time.time() - T0 > 2700: break
         h = TK.fnv("\n".join(K))
         if not K or not due(L, i, h): continue
         if any(len(V.MARK.findall(t)) < 0.45 * len(re.findall("[\u0621-\u064a]", t)) for t in K.values()): print(i, "ينتظر التشكيل"); continue

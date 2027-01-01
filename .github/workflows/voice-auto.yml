@@ -3,7 +3,7 @@ name: متابعة التسجيل الصوتي
 # المراجعة نحو ثلاثين طلبًا صغيرًا من حصة شرح السنة، والتسجيل على الخادم بلا حصة. مفتاح الإيقاف: voice_auto.
 on:
   schedule:
-    - cron: "41 20 * * *"
+    - cron: "11 9 * * *"   # بعد تجدد حصة Gemini (08:00) بساعة
   workflow_dispatch:
     inputs:
       hadith: { description: "كم حديثًا", required: false, default: "4" }
@@ -14,7 +14,7 @@ concurrency: { group: voice-auto, cancel-in-progress: false }
 jobs:
   prep:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     outputs: { m: "${{ steps.p.outputs.m }}" }
     steps:
       - uses: actions/checkout@v4
