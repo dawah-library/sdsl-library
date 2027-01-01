@@ -21,7 +21,7 @@ HEAD = re.compile(r"^\s*شرح الر\S+ ا\S+\s*[-–—]\s*الج\S+ ال\S+\s
 
 
 def source(path=None):
-    d = json.load(open(path, encoding="utf-8")) if path else json.loads(urllib.request.urlopen(SRC, timeout=60).read())
+    d = json.load(open(path, encoding="utf-8")) if path else json.loads(urllib.request.urlopen(urllib.request.Request(SRC, headers={"User-Agent": "sdsl-library"}), timeout=60).read())
     t = " ".join(re.sub(r"<[^>]+>", " ", x["text"]) for x in d["pages"])
     return re.sub(r"\(\s*[\d٠-٩¬]+\s*\)|[¬]", " ", t.replace("ﷺ", " صلى الله عليه وسلم "))
 
