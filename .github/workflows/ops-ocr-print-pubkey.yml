@@ -1,0 +1,40 @@
+name: "أداة دائمة: طبع المفتاح العام المشتق من سر المحرر (للتوثيق ولتحديث المتغير)"
+# أداة دائمة (ops-). تقرأ سر البيئة OCR_EDITORIAL_SIGNER_PEM_B64 داخل التشغيل، تشتق منه
+# المفتاح العام، وتطبعه كاملًا في ملخص التشغيل مع بصمته SHA256. المفتاح العام ليس سرًّا.
+# لا توقّع شيئًا ولا تودع شيئًا.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pub:
+    environment: ocr-editorial-signing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: الاشتقاق والطبع
+        env:
+          SIGNER_B64: ${{ secrets.OCR_EDITORIAL_SIGNER_PEM_B64 }}
+          PUBLIC_PEM: ${{ vars.OCR_LITE_APPROVAL_PEM }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIGNER_B64:-}" ]; then echo "::error::لا سر OCR_EDITORIAL_SIGNER_PEM_B64"; exit 1; fi
+          printf '%s' "$SIGNER_B64" | base64 -d > /tmp/signer.pem
+          openssl pkey -in /tmp/signer.pem -pubout -out /tmp/derived.pem
+          FP=$(openssl pkey -pubin -in /tmp/derived.pem -outform DER | openssl dgst -sha256 -r | cut -c1-64)
+          {
+            echo '### المفتاح العام المشتق من سر المحرر'
+            echo ''
+            echo 'بصمة SHA256 (DER): `'"$FP"'`'
+            echo ''
+            echo '```'
+            cat /tmp/derived.pem
+            echo '```'
+            echo ''
+            echo '### المفتاح العام الحالي في المتغير (للمقارنة)'
+            echo '```'
+            printf '%s\n' "${PUBLIC_PEM:-}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "FP_DERIVED=$FP"
+          rm -f /tmp/signer.pem
