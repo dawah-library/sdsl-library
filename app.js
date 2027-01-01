@@ -2368,7 +2368,19 @@ function renderTicker(){const t=$("#ticker");if(t){t.hidden=true;return}const ke
  const one=n.slice().reverse().map(b=>`<a href="#/book/${b.id}/1" dir="rtl"><b>${esc(b.setTitle||b.title)}</b> <span>— ${isArt(b)?"مقال: ":""}${esc(A(b.authorId).name)}</span></a>`).join("");$("#tt").innerHTML=one+one;$("#tt").style.setProperty("--dur",(n.length*7)+"s");t.hidden=false;if(typeof HX!=="undefined")HX.apply()}
 function parse(){const h=(location.hash.startsWith("#/")?location.hash.slice(1):"")||(location.pathname.replace(/^\/index\.html$/,"/")||"/")+location.search;const[p,qs]=h.split("?");return{p:p.split("/").filter(Boolean).map(decodeURIComponent).map((x,i)=>i?x:x.toLowerCase().replace(/\.html$/,"")),q:Object.fromEntries(new URLSearchParams(qs||""))}}
 (function(){const b=document.querySelector('[data-act="uilang"]');if(b)b.textContent=S.ui==="en"?"ع":"إنجليزي"})();
-function route(){const v0=parse().p[0]||"";if(window.MODS&&!MODS.done&&!MODS.core.has(v0)){const m=$("#app");if(m&&!m.querySelector("[data-modwait]"))m.innerHTML='<p class="mut" data-modwait style="padding:30px 0;text-align:center">جارٍ تحميل القسم…</p>';
+/* عنوان المتصفح ورأس الصفحة: كانت أكثر الأقسام تفتح بالعنوان العام نفسه، أو بعنوان الكتاب الذي غادره القارئ.
+   القسم الذي يضع عنوانه بنفسه لا يُمس، وما سواه يأخذ عنوانه من أول رأس في الصفحة؛ وإن لم يكن فيها h1 عُدَّ أول رأس رئيسًا لقارئ الشاشة. */
+const PTITLE=(()=>{let auto="",ob=null,tm=0,end=0,last=null;const landed=location.pathname.replace(/^\/index\.html$/,"/")!=="/"&&!location.hash.startsWith("#/");
+ const fix=()=>{tm=0;const m=$("#app"),v=parse().p[0]||"";if(!m||m.querySelector("[data-modwait]"))return;
+  const hs=[...m.querySelectorAll("h1,h2")].filter(h=>!h.closest("details:not([open]),[hidden],dialog")&&h.textContent.trim().length>1),h=hs[0],nm={talaea:"الطلائع"}[v];if(!h&&!nm)return;
+  if(h&&!m.querySelector("h1,[aria-level='1']")){h.setAttribute("role","heading");h.setAttribute("aria-level","1")}
+  if(!v||auto==="\u0000"||document.title!==auto&&/[ء-ي]/.test(document.title))return;
+  const bk=v==="book"&&B(parse().p[1]);if(bk||!h){auto=(bk?bk.setTitle||bk.title:nm)+" — "+SITENAME;document.title=auto;return}
+  const c=h.cloneNode(true);c.querySelectorAll("button,svg,small,.mut,.chip,.btn").forEach(x=>x.remove());const t=c.textContent.replace(/\s+/g," ").trim().slice(0,90);if(t){auto=t+" — "+SITENAME;document.title=auto}};
+ return{route(){const k=location.pathname+location.search+location.hash;if(k===last)return;const first=last===null;last=k;
+  if(!(first&&landed)){auto=SITENAME;document.title=auto}else auto="\u0000";
+  const m=$("#app");if(!m)return;if(ob)ob.disconnect();end=Date.now()+20000;ob=new MutationObserver(()=>{if(Date.now()>end){ob.disconnect();return}if(!tm)tm=setTimeout(fix,120)});ob.observe(m,{childList:true,subtree:true})}}})();
+function route(){PTITLE.route();const v0=parse().p[0]||"";if(window.MODS&&!MODS.done&&!MODS.core.has(v0)){const m=$("#app");if(m&&!m.querySelector("[data-modwait]"))m.innerHTML='<p class="mut" data-modwait style="padding:30px 0;text-align:center">جارٍ تحميل القسم…</p>';
  /* الأداء (٦ ديسمبر ٢٠٢٦): وحدة القسم وحدها أولًا ثم العرض، والبقية في الخلفية؛ فإن احتاج العرض وحدة لم تصل (ReferenceError) انتظر الكل كما كان */
  const nd=MODS.need&&MODS.need(v0),h0=(parse().p||[]).join("/");MODS.start();if(!nd){MODS.ready.then(()=>route());return}
  const all=()=>MODS.ready.then(()=>{if((parse().p||[]).join("/")===h0)routeNow()});
