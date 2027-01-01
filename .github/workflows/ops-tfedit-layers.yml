@@ -9,6 +9,9 @@ on:
       p1: { description: "الجزء 1 من الحزمة", type: string, default: "" }
       p2: { description: "الجزء 2", type: string, default: "" }
       p3: { description: "الجزء 3", type: string, default: "" }
+      p4: { description: "الجزء 4", type: string, default: "" }
+      p5: { description: "الجزء 5", type: string, default: "" }
+      p6: { description: "الجزء 6", type: string, default: "" }
       apply: { description: "true = كتابة وإيداع", type: string, default: "false" }
 permissions:
   contents: write
@@ -26,12 +29,15 @@ jobs:
           P1: ${{ inputs.p1 }}
           P2: ${{ inputs.p2 }}
           P3: ${{ inputs.p3 }}
+          P4: ${{ inputs.p4 }}
+          P5: ${{ inputs.p5 }}
+          P6: ${{ inputs.p6 }}
           APPLY: ${{ inputs.apply }}
         run: |
           python3 - <<'PYEOF'
           import base64, gzip, json, os, re, sys, time
           from pathlib import Path
-          blob = "".join((os.environ.get(k) or "").strip() for k in ("P1", "P2", "P3"))
+          blob = "".join((os.environ.get(k) or "").strip() for k in ("P1", "P2", "P3", "P4", "P5", "P6"))
           if not blob:
               sys.exit("::error::لا حزمة")
           try:
