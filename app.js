@@ -646,7 +646,7 @@ function volCont(c,key,e,vol){const g=c.books.filter(b=>b.set===key||(b.id===key
  const v=+vol||Math.max(...c.books.filter(b=>b.set===base.set&&b.id!==e.id).map(b=>b.vol||1))+1;Object.assign(e,{set:base.set,setTitle:base.setTitle,vol:v,cont:key});
  ["authorId","topicId","col"].forEach(k=>{if(base[k])e[k]=base[k]});["sharh","matn","matnA","sharhOn","fnLabel"].forEach(k=>{if(base[k]&&!e[k])e[k]=base[k]});
  if(!e.title||volSplit(e.title)[0]===volSplit(base.setTitle)[0])e.title=base.setTitle+" — ج "+v;return true}
-/* استجلاب سلسلة من «أنا السلفي» باسمها (طلب المدير ١ يناير ٢٠٢٧، ق-٨٧): الطلب في _ask.json ينفذه tools/silsila.py خلال دقائق، وما تعدد فيه الاسم يُختار منه */
+/* استجلاب سلسلة من «أنا السلفي» باسمها (طلب المدير ١ يناير ٢٠٢٧، ق-٨٨): الطلب في _ask.json ينفذه tools/silsila.py خلال دقائق، وما تعدد فيه الاسم يُختار منه */
 const SILP="data/transcribe/series/_ask.json";
 function silForm(){setTimeout(silList,300);return`<details class="hfold"><summary>📥 استجلاب شرح أو دورة من «أنا السلفي» باسمها</summary><form id="silf" data-form="noop" style="padding-bottom:12px"><label>اسم الشرح أو الدورة</label><input name="t" required minlength="4" maxlength="160" placeholder="مثل: شرح العقيدة الواسطية">
  <label>الشيخ</label><input name="s" required maxlength="80" list="silsh" placeholder="مثل: ياسر برهامي" autocomplete="off"><datalist id="silsh">${lib.authors.filter(a=>(a.col||"dawah")==="dawah").map(a=>`<option value="${esc(a.name)}">`).join("")}</datalist>

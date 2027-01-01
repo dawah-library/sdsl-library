@@ -23,7 +23,7 @@ jobs:
           pip install -q yt-dlp faster-whisper "av<16"
       - name: تغذية الطابور بدروس «شرح فقه السنة» بالترتيب (ق-٣٢، بلا Gemini)
         run: python3 tools/fq-feed.py
-      - name: تغذية الطابور بالسلاسل المستجلبة باسمها (ق-٨٧، بلا Gemini)
+      - name: تغذية الطابور بالسلاسل المستجلبة باسمها (ق-٨٨، بلا Gemini)
         run: python3 tools/silsila.py feed
       - name: التفريغ
         env:
