@@ -1,0 +1,35 @@
+name: استجلاب سلسلة شرح باسمها من أنا السلفي
+# ق-٨٧ (طلب المدير ١ يناير ٢٠٢٧): يُطلب الشرح باسمه فتُجلب صوتياته بترتيبها وتدخل طابور التفريغ. بلا نموذج ولا حصة. docs/silsila.md
+on:
+  push:
+    branches: [main]
+    paths: ["data/transcribe/series/_ask.json"]
+  workflow_dispatch:
+    inputs:
+      name: { description: "اسم الشرح أو الدورة", required: false, default: "" }
+      sheikh: { description: "الشيخ", required: false, default: "" }
+      url: { description: "رابط القسم (اختياري)", required: false, default: "" }
+      set: { description: "شرح مطبوع عندنا لإكمال ما فاته (اختياري)", required: false, default: "" }
+permissions:
+  contents: write
+  actions: write   # تشغيل التفريغ بعد إدخال الدروس طابوره
+concurrency: { group: silsila, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: البحث والترتيب
+        env: { NAME: "${{ inputs.name }}", SHEIKH: "${{ inputs.sheikh }}", URL: "${{ inputs.url }}", SET: "${{ inputs.set }}" }
+        run: |
+          if [ -n "$NAME" ]; then
+            a=(add "$NAME"); [ -n "$SHEIKH" ] && a+=(--sheikh "$SHEIKH"); [ -n "$URL" ] && a+=(--url "$URL"); [ -n "$SET" ] && a+=(--set "$SET")
+            python3 tools/silsila.py "${a[@]}"
+          else python3 tools/silsila.py ask; fi
+          python3 tools/silsila.py feed | tee /tmp/feed.txt
+      - run: bash tools/git-save.sh "استجلاب سلسلة شرح باسمها" data/transcribe
+      - name: بدء التفريغ
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if ! grep -q "دخل الطابور الآن: 0" /tmp/feed.txt; then gh workflow run transcribe.yml --ref main; fi

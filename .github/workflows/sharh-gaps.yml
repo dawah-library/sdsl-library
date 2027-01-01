@@ -1,0 +1,60 @@
+name: استدراك ما فات المفرغين من كلام الشيخ
+# ق-٨٧ (طلب المدير ١ يناير ٢٠٢٧): تُسمع دروس السلسلة بالمحرك المحلي المجاني، وتُقابل بالشرح المطبوع، ولا يدخل الكتاب شيء إلا بعد المراجعة. docs/silsila.md
+on:
+  workflow_dispatch:
+    inputs:
+      sid: { description: "السلسلة", required: false, default: "" }
+      minutes: { description: "دقائق السماع لكل جهاز", required: false, default: "300" }
+      shards: { description: "عدد الأجهزة (JSON)", required: false, default: "[0,1,2,3,4,5]" }
+  schedule:
+    - cron: "22 19 * * *"
+permissions:
+  contents: write
+concurrency: { group: sharh-gaps, cancel-in-progress: false }
+env:
+  SID_IN: ${{ inputs.sid }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { sid: "${{ steps.p.outputs.sid }}", shards: "${{ steps.p.outputs.shards }}", n: "${{ steps.p.outputs.n }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: { SH: "${{ inputs.shards || '[0,1,2,3,4,5]' }}" }
+        run: python3 tools/sharh_gaps.py todo "${SID_IN:--}" "$SH" >> "$GITHUB_OUTPUT"
+  listen:
+    needs: plan
+    if: needs.plan.outputs.sid != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy: { fail-fast: false, matrix: { k: "${{ fromJSON(needs.plan.outputs.shards) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q faster-whisper "av<16"
+      - env: { SID: "${{ needs.plan.outputs.sid }}", MIN: "${{ inputs.minutes || '300' }}", K: "${{ matrix.k }}", N: "${{ needs.plan.outputs.n }}" }
+        run: python3 tools/sharh_gaps.py listen "$SID" --shard "$K/$N" --minutes "$MIN"
+      - uses: actions/upload-artifact@v4
+        with: { name: "listen-${{ matrix.k }}", path: data/transcribe/listen, if-no-files-found: ignore, retention-days: 7 }
+  compare:
+    needs: [plan, listen]
+    if: always() && needs.plan.outputs.sid != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "listen-*", path: data/transcribe/listen, merge-multiple: true }
+      - run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: المقابلة، ثم سماع ثانٍ لمواضع النقص وحدها
+        env:
+          SID: ${{ needs.plan.outputs.sid }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+        run: |
+          python3 tools/sharh_gaps.py compare "$SID"
+          bash tools/git-save.sh "استدراك الشرح: دروس سُمعت وقوبلت بالمطبوع" data/transcribe/listen data/sharh-gaps
+          python3 tools/sharh_gaps.py recheck "$SID" --max 200
+          bash tools/git-save.sh "استدراك الشرح: سماع ثانٍ لمواضع النقص" data/sharh-gaps
