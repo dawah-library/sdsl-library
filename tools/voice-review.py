@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """مراجعة تشكيل ما سيُسجَّل صوتًا قبل تسجيله (ق-٨٨) — docs/hadith-voice.md
 كل محرك يُعطى النص مرقَّم الكلمات، ويعيد الكلمات الخاطئة الضبط وحدها. ولا يُقبل تغيير حرف، ولا تصحيح انفرد به محرك واحد.
-  python3 tools/voice-review.py bench [محركات]   القياس على ما صُحّح باليد (data/qa/voice-gold.json)"""
+  python3 tools/voice-review.py bench <محرك>   القياس على ما صُحّح باليد (data/qa/voice-gold.json)"""
 import concurrent.futures as cf, collections, json, os, re, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools"))
 MARK = re.compile("[\u064b-\u0652\u0670]")
@@ -45,16 +45,12 @@ def ask(eng, t):
     return O
 
 
-def bench(E):
-    G = json.load(open(os.path.join(ROOT, "data", "qa", "voice-gold.json"), encoding="utf-8")); R = collections.defaultdict(dict)
-    def one(e):
-        for k, g in enumerate(G): t0 = time.time(); R[e][k] = ask(e, g["before"]); print(e, g["id"], len(R[e][k]) if R[e][k] is not None else "تعذر", round(time.time() - t0), flush=True)
-    T_ = {k: {i: b for i, (a, b) in enumerate(zip(g["before"].split(), g["mine"].split())) if a != b} for k, g in enumerate(G)}
-    free = [e for e in E if e in FREE]; gem = [e for e in E if e not in FREE]
-    with cf.ThreadPoolExecutor(8) as x: list(x.map(one, free + gem[:1]))
-    for e in gem[1:]: one(e)  # نموذج Gemini متغير مشترك في tashjir، فلا يتوازى
-    print("RESULT " + json.dumps({"r": R, "t": T_}, ensure_ascii=False))
+def bench(e):
+    """سطر RESULT لكل نص؛ والنصوص تتوازى في المحركات المجانية، ولا تتوازى في Gemini (له فاصل بين طلباته)."""
+    G = json.load(open(os.path.join(ROOT, "data", "qa", "voice-gold.json"), encoding="utf-8"))
+    def one(k): t0 = time.time(); r = ask(e, G[k]["before"]); print("RESULT " + json.dumps([e, k, r, round(time.time() - t0)], ensure_ascii=False), flush=True)
+    with cf.ThreadPoolExecutor(2 if e in FREE else 1) as x: list(x.map(one, range(len(G))))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "bench": bench(sys.argv[2].split(","))
+    if sys.argv[1] == "bench": bench(sys.argv[2])
