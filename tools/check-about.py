@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda f: open(os.path.join(ROOT, f), encoding="utf-8").read()
 IGNORE = {"about", "account", "admin", "uploads", "contact", "pick", "tarjama", "murihat"}  # صفحات إدارية أو مساعدة لا خدمات مستقلة
 app, about, idx = rd("app.js"), rd("about.js"), rd("index.html")
-routes = set(r for c in re.findall(r'if\(((?:v==="[a-z]+"\|?\|?)+)\)\s*return\s+v[A-Z]', app) for r in re.findall(r'"([a-z]+)"', c)) | set(re.findall(r'href="#/([a-z]+)', idx))
+routes = set(r for c in re.findall(r'if\(((?:[\w$]+==="[a-z]+"\|?\|?)+)\)\s*return\s+v[A-Z]', app) for r in re.findall(r'"([a-z]+)"', c)) | set(re.findall(r'href="#/([a-z]+)', idx))
 covered = set(" ".join(re.findall(r'\["[^"]+", "[^"]+", "([a-z ]+)"\]', about)).split())
 mods = set(re.findall(r'<script src="([a-z0-9-]+)\.js"', idx))
 try: mods |= set(re.findall(r'"([a-z0-9-]+)\.js"', rd("mods.js")))  # الوحدات المؤجلة (mods.js)
