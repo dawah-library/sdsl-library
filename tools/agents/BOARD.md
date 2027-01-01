@@ -89,3 +89,4 @@
 | D30 | تهدئة القارئ وإصلاح خانات البحث، وصفحات الفصول الثابتة لمحركات البحث (ق-٦٦) | app.js، side.js، style.css، tools/kitab.py، cf-deploy.yml | منجزة (٣٠ ديسمبر، طلب المدير) | docs/kitab-pages.md |
 | D31 | متابعة المواقع المرجعية ومقارنتها وأفكار التطوير في «دراسة الموقع» (ق-٦٧) | dev.js، tools/rivals-watch.py، data/rivals.json، data/rival-ideas.json | منجزة (٣٠ ديسمبر، طلب المدير) | تُتابع آليًّا |
 | D32 | مشاركة إجابات المساعد العلمي برابط ومنشور وصور وملف (ق-٩١) | askshare.js، api/askshare.js، lib/ask-share.js، api/ask.js، askx.js، app-late.js، api/page.js | منجزة (١ يناير ٢٠٢٧، طلب المدير) | docs/ask-share.md |
+| D33 | مراجعة شاملة للموقع وقياس التضارب بين الوكلاء، وفحص ما يُرفع مباشرة إلى main | docs/audit-2027-01-01.md، boot-flag.yml، _headers | منجزة (١ يناير ٢٠٢٧، طلب المدير)؛ مواد الموسوعات المردودة ⛔ تنتظر المدير | docs/audit-2027-01-01.md |
