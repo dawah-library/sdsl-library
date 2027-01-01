@@ -1,0 +1,50 @@
+name: "أداة دائمة: تطهير ذاكرة حافة Cloudflare لمسارات محددة"
+# أداة دائمة (ops-). تطلب من Cloudflare API تطهير قائمة روابط (حتى 30 لكل طلب) من ذاكرة الحافة،
+# وتطبع نتيجة كل دفعة. لا تلمس المحتوى ولا النشر. المفتاح من سر المستودع CLOUDFLARE_API_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "روابط مفصولة بمسافة (افتراضيًا مسارات مسودات التفريغ الـ74)"
+        type: string
+        default: ""
+permissions: {}
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DEFAULT_URLS: "https://dawahlibrary.org/data/tfedit/trmx4o4vrj.json https://dawahlibrary.org/data/tfedit/tfqab1fs.json https://dawahlibrary.org/data/tfedit/tfqfss2n044.json https://dawahlibrary.org/data/tfedit/tfqfss2n031.json https://dawahlibrary.org/data/tfedit/tfqfss2n022.json https://dawahlibrary.org/data/tfedit/tfqab0fs.json https://dawahlibrary.org/data/tfedit/tfqfss2n034.json https://dawahlibrary.org/data/tfedit/tfqfss2n036.json https://dawahlibrary.org/data/tfedit/tfqfss2n021.json https://dawahlibrary.org/data/tfedit/tfqfss2n040.json https://dawahlibrary.org/data/tfedit/tfqfssl01.json https://dawahlibrary.org/data/tfedit/tfqab2fs.json https://dawahlibrary.org/data/tfedit/tfqfss2n037.json https://dawahlibrary.org/data/tfedit/tfqfsth23.json https://dawahlibrary.org/data/tfedit/tfqfss2n033.json https://dawahlibrary.org/data/tfedit/tfqfss2n056.json https://dawahlibrary.org/data/tfedit/tfqfss2n049.json https://dawahlibrary.org/data/tfedit/tfqfss2n043.json https://dawahlibrary.org/data/tfedit/tfqfss2n035.json https://dawahlibrary.org/data/tfedit/tfqfss2n061.json https://dawahlibrary.org/data/tfedit/tfqfsth09.json https://dawahlibrary.org/data/tfedit/tfqfss2n055.json https://dawahlibrary.org/data/tfedit/tfqfsth25.json https://dawahlibrary.org/data/tfedit/tfqfss2n046.json https://dawahlibrary.org/data/tfedit/tfqfsth17.json https://dawahlibrary.org/data/tfedit/tfqfss2n030.json https://dawahlibrary.org/data/tfedit/tfqfss2n018.json https://dawahlibrary.org/data/tfedit/tfqfsth04.json https://dawahlibrary.org/data/tfedit/tfqfss2n017.json https://dawahlibrary.org/data/tfedit/tfqfss2n060.json https://dawahlibrary.org/data/tfedit/tfqfsth12.json https://dawahlibrary.org/data/tfedit/tfqfsth13.json https://dawahlibrary.org/data/tfedit/tfqfss2n010.json https://dawahlibrary.org/data/tfedit/tfqfss2n015.json https://dawahlibrary.org/data/tfedit/tfqfss2n027.json https://dawahlibrary.org/data/tfedit/tfqfss2n020.json https://dawahlibrary.org/data/tfedit/tfqfss2n023.json https://dawahlibrary.org/data/tfedit/tfqfsth02.json https://dawahlibrary.org/data/tfedit/tfqfss2n058.json https://dawahlibrary.org/data/tfedit/tfqfsth01.json https://dawahlibrary.org/data/tfedit/tfqfss2n014.json https://dawahlibrary.org/data/tfedit/tfqfss2n024.json https://dawahlibrary.org/data/tfedit/tfqfss2n059.json https://dawahlibrary.org/data/tfedit/tfqfsth08.json https://dawahlibrary.org/data/tfedit/tfqfss2n062.json https://dawahlibrary.org/data/tfedit/tfqfsth18.json https://dawahlibrary.org/data/tfedit/tfqfss2n051.json https://dawahlibrary.org/data/tfedit/tfqfss2n039.json https://dawahlibrary.org/data/tfedit/tfqfsth11.json https://dawahlibrary.org/data/tfedit/tfqfss2n045.json https://dawahlibrary.org/data/tfedit/tfqfss2n032.json https://dawahlibrary.org/data/tfedit/tfqfsth22.json https://dawahlibrary.org/data/tfedit/tfqfss2n019.json https://dawahlibrary.org/data/tfedit/tfqfsth21.json https://dawahlibrary.org/data/tfedit/tfqfss2n011.json https://dawahlibrary.org/data/tfedit/tfqfsth10.json https://dawahlibrary.org/data/tfedit/tfqfsth07.json https://dawahlibrary.org/data/tfedit/tfqfss2n025.json https://dawahlibrary.org/data/tfedit/tfqfssl02.json https://dawahlibrary.org/data/tfedit/tfqfsth06.json https://dawahlibrary.org/data/tfedit/tfqfsth16.json https://dawahlibrary.org/data/tfedit/tfqfsth14.json https://dawahlibrary.org/data/tfedit/tfqfsth05.json https://dawahlibrary.org/data/tfedit/tfqfss2n012.json https://dawahlibrary.org/data/tfedit/tfqfsth15.json https://dawahlibrary.org/data/tfedit/tfqfss2n026.json https://dawahlibrary.org/data/tfedit/tfqfss2n013.json https://dawahlibrary.org/data/tfedit/tfqfsth20.json https://dawahlibrary.org/data/tfedit/tfqfsth03.json https://dawahlibrary.org/data/tfedit/tfqfsth19.json https://dawahlibrary.org/data/tfedit/tfqfss2n038.json https://dawahlibrary.org/data/tfedit/tfqfss2n042.json https://dawahlibrary.org/data/tfedit/tfqfsth24.json https://dawahlibrary.org/data/tfedit/tfqfss2n053.json"
+      IN_URLS: ${{ inputs.urls }}
+    steps:
+      - name: التطهير
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          tok = os.environ.get("CF_TOKEN") or ""
+          if not tok:
+              raise SystemExit("::error::لا سر CLOUDFLARE_API_TOKEN")
+          urls = (os.environ.get("IN_URLS") or os.environ.get("DEFAULT_URLS") or "").split()
+          print("::notice::عدد الروابط المطلوب تطهيرها:", len(urls))
+          def call(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body else None,
+                                           headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+              return json.loads(urllib.request.urlopen(req, timeout=60).read())
+          z = (call("GET", "/zones?name=dawahlibrary.org").get("result") or [{}])[0].get("id")
+          if not z:
+              raise SystemExit("::error::لم أجد منطقة dawahlibrary.org")
+          print("::notice::zone", z)
+          ok = bad = 0
+          for k in range(0, len(urls), 30):
+              chunk = urls[k:k + 30]
+              try:
+                  r = call("POST", "/zones/%s/purge_cache" % z, {"files": chunk})
+                  print("::notice::دفعة %d-%d success=%s errors=%s" % (k, k + len(chunk), r.get("success"), r.get("errors") or ""))
+                  if r.get("success"): ok += len(chunk)
+                  else: bad += len(chunk)
+              except Exception as e:
+                  bad += len(chunk); print("::warning::فشل دفعة %d: %r" % (k, e))
+          print("::notice::المطهَّر %d، الفاشل %d" % (ok, bad))
+          PYEOF
