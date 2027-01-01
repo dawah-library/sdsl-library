@@ -2,6 +2,7 @@
 """فهرس قراءة «شرح السنة» للزائر: data/sharh/toc.json
 الأحاديث المشروحة مرتبة على كتب الصحيح وأبوابه، بلا المحجوب (hold) الذي ينتظر إعادة الشرح.
 البنية: {n, h, b:[{b, t, c:[{c: اسم الكتاب, i:[[رقم الحديث, معرّف الشرح, ملفه, الطرف, الصحابي, الباب]]}]}]}
+وbk/<كتاب>.json لسائر الكتب التسعة (طلب المدير ١ يناير ٢٠٢٧): الشرح نفسه على ترتيب كل كتاب رُويَ فيه الحديث، برقمه ولفظه فيه؛ وعدد كل كتاب في toc.json (k).
 يستدعيه tools/sharh-ai.py بعد كل جولة، ويُشغَّل وحده: python3 tools/sharh-toc.py"""
 import glob, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +53,25 @@ def sindex(C, IT, POS):
     for b, d in out.items():
         with open(os.path.join(S, "sx", b + ".json"), "w", encoding="utf-8") as fh: json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
 
+def perbook(C, IT, POS):
+    """لكل كتاب غير البخاري: أول رواية فيه لكل حديث مشروح، على كتبه وأبوابه."""
+    K_ = []; os.makedirs(os.path.join(S, "bk"), exist_ok=True)
+    for b in ORDER[1:]:
+        D = jl(os.path.join(K, b + ".json"), {}); M = jl(os.path.join(S, "map", b + ".json"), {}); ch, seen, MT, kt = [], set(), {}, 0
+        for i, x in enumerate(D.get("items") or []):
+            kt = kt or bool(x[3]); e = M.get(str(x[0]))
+            if not e or e[0] in seen or e[0] not in C: continue
+            g = i // 500
+            if g not in MT: MT[g] = jl(os.path.join(K, b, "m%d.json" % g), {})
+            m = MT[g].get(str(x[0]))
+            if not plain(m): continue
+            seen.add(e[0]); name = (x[3] or "").strip(" .") or ("المقدمة" if not kt and any(y[3] for y in D["items"]) else "")
+            if not ch or ch[-1]["c"] != name: ch.append({"c": name, "i": []})
+            ch[-1]["i"].append([str(x[0]), e[0], C[e[0]], shown(m, tarf(x) or tarf(x, 1)), x[5] or "", x[4] or ""])
+        with open(os.path.join(S, "bk", b + ".json"), "w", encoding="utf-8") as fh: json.dump({"b": b, "t": D.get("t") or b, "c": ch}, fh, ensure_ascii=False, separators=(",", ":"))
+        if seen: K_.append([b, D.get("t") or b, len(seen)])
+    return K_
+
 def main():
     C, held = {}, 0
     for f in sorted(glob.glob(os.path.join(S, "c", "*.json"))):
@@ -73,7 +93,7 @@ def main():
             if not ch or ch[-1]["c"] != name: ch.append({"c": name, "i": []})
             ch[-1]["i"].append([str(x[0]), e[0], C[e[0]], tr, x[5] or "", x[4] or ""])
         if ch: out.append({"b": b, "t": D.get("t") or b, "c": ch})
-    o = {"n": len(seen), "h": held, "b": out}
+    o = {"n": len(seen), "h": held, "k": perbook(C, IT, POS), "b": out}
     with open(os.path.join(S, "toc.json"), "w", encoding="utf-8") as fh: json.dump(o, fh, ensure_ascii=False, separators=(",", ":"))
     sindex(C, IT, POS)
     print("فهرس شرح السنة: %d شرحًا منشورًا، %d محجوبًا لإعادة الشرح، %d بلا موضع" % (len(seen), held, len(set(C) - seen)))
