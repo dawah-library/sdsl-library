@@ -11,6 +11,7 @@ permissions:
 jobs:
   sign:
     if: github.ref == 'refs/heads/main'
+    environment: ocr-editorial-signing  # السر مفتاح خاص محفوظ كسر بيئة، لا سر مستودع
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
