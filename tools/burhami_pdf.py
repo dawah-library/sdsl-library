@@ -140,20 +140,37 @@ def tidy(s):
     return s.strip()
 
 
+def undup(a, b):
+    """خلل في إخراج بعض الملفات: آخر كلمة في السطر تُكتب ثانية أول السطر التالي."""
+    x, y = a.split()[-1:], b.split()[:1]
+    if x and x == y and len(MK.sub("", x[0])) > 3 and MK.sub("", x[0]) not in ("دكا", "صفا"): DUP.append(x[0]); return a.rstrip()[:-len(x[0])]
+    return a
+
+
+DUP = []
+
+
 def isep(cs):
     return len(cs) > 20 and not any(c[0].strip() for c in cs)
 
 
+def bare(cs):
+    """سطر حاشية أوله رقم مرفوع بعده قوس واحد: «١) …»."""
+    v = [c for c in cs if c[0].strip()]; j = 0
+    while j < len(v) and v[j][0].isdigit() and v[j][5] <= v[-1][5] * 0.75: j += 1
+    return 0 < j < len(v) and v[j][0] == ")"
+
+
 def parse(name):
     """[{b: فقرات الصلب [{f: الخط، w: [كلمة…]، r: {موضع الكلمة: [أرقام]}}]، n: [[الرقم أو None للتتمة، [فقرات]]…]}…]"""
-    P = raw(name); out = []
+    P = raw(name); out = []; last = max([i for i, pg in enumerate(P) if sum(bare(cs) for y, cs in rows(pg))] or [-1])
     body = []
-    for pg in P:
+    for pi, pg in enumerate(P):
         R = rows(pg); sep = False; b = []; nt = []; para = None; npara = True
         xs = [min(c[1] for c in cs if c[0].strip()) for y, cs in R if any(c[0].strip() for c in cs) and 62 < y < 735]
         left = sorted(xs)[len(xs) // 4] if xs else 0
         for y, cs in R:
-            if isep(cs) and y > 62: sep = True; continue
+            if isep(cs) and y > 62 and not cs[0][4].startswith("DTP"): sep = True; continue  # فراغات خط الترويسة ليست فاصلًا
             vis = [c for c in cs if c[0].strip()]
             if not vis or y < 62: continue
             t = "".join(c[0] for c in vis)
@@ -169,6 +186,10 @@ def parse(name):
                         j = k + 1; d = ""
                         while j < len(cs) and (cs[j][0].isdigit() or not cs[j][0].strip()): d += cs[j][0].strip(); j += 1
                         if d and j < len(cs) and cs[j][0] == ")": s += " \x01%s\x01 " % d[::-1]; k = j + 1; continue
+                    if cs[k][0].isdigit() and pi <= last and not s.rstrip().endswith(("(", "[", "/")) and (s.strip() or not re.match(r"\d+\s*[.ـ–-]", "".join(c[0] for c in cs[k:]))):  # رقم بلا قوسين (أول كتاب الصلاة)
+                        d = ""
+                        while k < len(cs) and cs[k][0].isdigit(): d += cs[k][0]; k += 1
+                        s += " \x01%s\x01 " % d[::-1]; continue
                     s += cs[k][6]; k += 1
                 if para is None: para = {"f": font, "s": ""}; b.append(para)
                 elif para["f"] != font and len(vis) > 6: para = {"f": font, "s": ""}; b.append(para)
@@ -179,15 +200,66 @@ def parse(name):
                 if vis[0][0] == "(":
                     j = 1; d = ""
                     while j < len(vis) and vis[j][0].isdigit(): d += vis[j][0]; j += 1
-                    if d and j < len(vis) and vis[j][0] == ")" and (vis[0][5] < size - 1.5 or j + 1 == len(vis)): m = int(d[::-1])
+                    if d and j < len(vis) and vis[j][0] == ")" and (vis[0][5] <= size - 1.5 or j + 1 == len(vis)): m = int(d[::-1])
+                if bare(cs):
+                    j = 0; d = ""
+                    while vis[j][0].isdigit(): d += vis[j][0]; j += 1
+                    m = int(d[::-1])
                 if m is not None:
                     q = cs.index(vis[j]); nt.append([m, [""]]); cs = cs[q + 1:]
                 elif not nt: nt.append([None, [""]])
                 elif npara or vis[0][0] in "-–•": nt[-1][1].append("")
-                nt[-1][1][-1] += " " + "".join(c[6] for c in cs); npara = short
+                s = "".join(c[6] for c in cs); nt[-1][1][-1] = undup(nt[-1][1][-1], s) + " " + s; npara = short
         for p in b: finish(p)
+        if nt and nt[0][0] is None and not any(k == 1 for k, _ in nt) and any(1 in L for p in b for L in p["r"].values()):  # «(١)» بحجم النص أول الحاشية
+            m = re.match(r"\s*\(\s*1\s*\)", nt[0][1][0])
+            if m: nt[0] = [1, [nt[0][1][0][m.end():]] + nt[0][1][1:]]
         out.append({"b": [p for p in b if p["w"]], "n": [[k, [x for x in map(tidy, L) if x]] for k, L in nt]})
+    reconcile(out)
     return out
+
+
+def reconcile(D):
+    """أرقام كُتبت بحجم النص لا مرفوعة: «(٢)» في الصلب بلا تعليق يقابله إلا هي، أو «(١) …» أول فقرة في الحاشية رقمُها في الصلب بلا تعليق."""
+    flat = lambda: ([(pi, x) for pi, g in enumerate(D) for p in g["b"] for w in sorted(p["r"]) for x in p["r"][w]], [(pi, k) for pi, g in enumerate(D) for k, _ in g["n"] if k is not None])
+    for _ in range(400):
+        R, N = flat(); i = j = 0; done = True
+        ok = lambda i, j: i < len(R) and j < len(N) and R[i][1] == N[j][1] and N[j][0] - R[i][0] in (0, 1)
+        while i < len(R) or j < len(N):
+            if ok(i, j): i += 1; j += 1; continue
+            if i < len(R) and split_note(D, *R[i]): done = False; break
+            if j < len(N) and lift(D, *N[j]): done = False; break
+            if ok(i + 1, j): i += 1
+            elif ok(i, j + 1): j += 1
+            else: i += 1; j += 1
+        if done: return
+
+
+def split_note(D, pi, x):
+    for q in (pi, pi + 1):
+        for g in D[q:q + 1]:
+            for a, (k, L) in enumerate(g["n"]):
+                for b, t in enumerate(L):
+                    m = re.match(r"\(\s*%d\s*\)[.\s]*" % x, t)
+                    if not m or (k == x and b == 0) or k is not None and k >= x: continue
+                    new = [x, [t[m.end():]] + L[b + 1:]]; g["n"][a] = [k, L[:b]]; g["n"].insert(a + 1, new)
+                    if k is None and not L[:b]: g["n"].pop(a)
+                    return True
+    return False
+
+
+def lift(D, pi, x):
+    for q in (pi, pi - 1):
+        H = [(p, i) for p in (D[q]["b"] if q >= 0 else []) for i, w in enumerate(p["w"]) if "(%d)" % x in w]
+        if len(H) == 1:
+            p, i = H[0]; t = p["w"][i].replace("(%d)" % x, "", 1)
+            if t: p["w"][i] = t; p["r"].setdefault(i, []).append(x); p["r"][i].sort()
+            else:
+                R = {}; p["w"].pop(i)
+                for k, L in p["r"].items(): R.setdefault(k if k < i else max(k - 1, 0), []).extend(L)
+                R.setdefault(max(i - 1, 0), []).append(x); p["r"] = R
+            return True
+    return False
 
 
 def finish(p):
@@ -202,7 +274,10 @@ def finish(p):
         else: W.append(x)
         M[i] = len(W) - 1
     p["w"] = W; p["r"] = {}
-    for i, L in r.items(): p["r"].setdefault(M.get(i, -1), []).extend(L)
+    for i, L in sorted(r.items()):
+        k = M.get(i, -1)
+        if k > 0 and W[k] == W[k - 1] and p["r"].get(k - 1) == L: continue  # الكلمة المكررة ورقمها (انظر undup)
+        p["r"].setdefault(k, []).extend(L)
 
 
 if __name__ == "__main__":

@@ -9,14 +9,18 @@ for f in sorted(glob.glob(os.path.join(ROOT, "vols", "burhamimuslim-v*.json"))):
     if len(b["pages"]) != c["n"] or c["n"] != c["imgN"]: err.append(b["id"] + ": عدد الصفحات لا يوافق المصورة")
     for i, t in enumerate(b["pages"]):
         m = re.split(r"\n_{4,}\n", t, maxsplit=1); w = "%s ص %d" % (b["id"], i + 1)
+        if t.startswith("______\n"): m = ["", t.split("\n", 1)[1]]
         notes = [int(x.translate(D)) for x in re.findall(r"(?m)^\(([٠-٩]+)\) ", m[1])] if len(m) > 1 else []
         # رقم الموضع: بعد مسافة، ولا يتبع رقم حديث ولا يكون داخل كلام
-        refs = [int(x.translate(D)) for l in m[0].split("\n") for x in re.findall(r"(?<=\S) \(([٠-٩]{1,2})\)(?!\S)", re.sub(r"^%% [٠-٩]+ - \([٠-٩]+\)", "%%", l))]
-        if notes != list(range(1, len(notes) + 1)): err.append(w + ": أرقام التعليقات %s" % notes)
-        if refs != notes: err.append(w + ": المواضع %s والتعليقات %s" % (refs, notes))
+        refs = [int(x.translate(D)) for l in m[0].split("\n") for x in re.findall(r"(?<=\S) \(([٠-٩]{1,2})\)(?=[\s».،؛:)\]}؟!\"]|$)", re.sub(r"^%% [٠-٩]+ - \([٠-٩]+\)", "%%", l))]
+        # أرقام المواضع متتابعة من ١، ولكل منها تعليقه بترتيبه (وقد يكون داخل التعليق قائمة مرقمة للشيخ أو نقل بحواشيه)
+        if refs != list(range(1, len(refs) + 1)): err.append(w + ": أرقام المواضع %s" % refs)
+        it = iter(notes)
+        if not all(r in it for r in refs): err.append(w + ": المواضع %s والتعليقات %s" % (refs, notes))
         if not t.strip(): err.append(w + ": بلا نص")
         if re.search("[\ue000\x01□�]", t): err.append(w + ": بقايا ترميز")
-        n += len(notes)
+        if "المطبعة العامرة" in m[0]: err.append(w + ": خاتمة الناشر في متن مسلم")
+        n += len(refs)
     if n != c["fnCount"]: err.append("%s: التعليقات %d والمسجل %d" % (b["id"], n, c["fnCount"]))
     tot += n
 print("\n".join(err[:40]) or "سليم: %d تعليقًا، كل منها في موضعه" % tot); sys.exit(bool(err))
