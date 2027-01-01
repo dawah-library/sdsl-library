@@ -1,0 +1,41 @@
+name: "أداة دائمة: تحديث حواشي شرح فقه السنة من طبقات التحرير"
+# تبني data/books/trmwanw2x7-v01.json من متن «فقه السنة» (vols/fiqhsunna-v01.json) ودروس الشيخ ياسر برهامي
+# بأداة tools/fiqh_sharh.py: المتن كما هو بلا تغيير، وتعليق الشيخ وحده في الحاشية عند موضعه، وما قرأه من المتن لا يُكرر.
+# بلا نموذج ولا حصة. تعمل بعد كل جولة تحرير يومية للتفريغات، وباليد. والبوابة تفشل إن تغيّر المتن أو ضاع موضع حاشية.
+# وما عُدّل باليد في صفحة يبقى ما دام تعليقها لم يتغير. التفصيل: docs/fiqh-sharh.md
+# التراجع: تشغيل هذه الأداة بالمدخل restore = sha الالتزام السابق، فتعيد الملف كما كان في إيداع واحد.
+on:
+  workflow_run:
+    workflows: ["صف التفريغات وتنسيقها (آلي)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      restore:
+        description: "اختياري: sha لإرجاع data/books/trmwanw2x7-v01.json كما كان (تراجع)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: ops-sharh-refresh, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: تراجع إلى نسخة سابقة
+        if: ${{ github.event.inputs.restore != '' }}
+        run: |
+          set -euo pipefail
+          git checkout "${{ github.event.inputs.restore }}" -- data/books/trmwanw2x7-v01.json
+          python3 -c "import json;d=json.load(open('data/books/trmwanw2x7-v01.json',encoding='utf-8'));print('::notice::أُعيد الملف، صفحات:',len(d['pages']))"
+          bash tools/git-save.sh "شرح فقه السنة ج1: إرجاع حواشي الدروس إلى ${{ github.event.inputs.restore }}" data/books
+      - name: بناء الكتاب المشروح من المتن والدروس المحررة
+        if: ${{ github.event.inputs.restore == '' }}
+        run: |
+          set -euo pipefail
+          python3 tools/test-fiqh-sharh.py
+          python3 tools/fiqh_sharh.py
+          python3 tools/qref-fix.py trmwanw2x7-v01
+          git diff --stat
+          bash tools/git-save.sh "شرح فقه السنة ج١: تعليق الشيخ ياسر برهامي من آخر الدروس المحررة" data/books/trmwanw2x7-v01.json data/catalog.json data/qref data/fq-sharh-report.json

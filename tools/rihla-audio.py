@@ -33,6 +33,8 @@ def publish(d):
         R = jl("%s/ra-%s.json" % (d, i.replace(":", "-")))
         if not R: continue
         if any(k not in R or R[k]["t"] != t for k, t in S.items()): print(i, "لم يُنشر: تغيّر نصه أو نقص"); continue
+        bad = [q[1] for k in S for q in R[k]["p"] if q[0] > N.BAD]
+        if bad: print(i, "لم يُنشر، لفظه مخالف:", bad); continue
         M["items"].update({k: [R[k]["sec"], R[k]["h"]] for k in S}); M["done"] = sorted(set(M["done"]) | {i}); print(i, "منشور", len(S))
     json.dump(M, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 

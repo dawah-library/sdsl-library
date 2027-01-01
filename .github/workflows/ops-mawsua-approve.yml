@@ -1,0 +1,65 @@
+name: "أداة دائمة: اعتماد مسودات الموسوعات من حزمة"
+# أداة دائمة (ops-): تقرأ data/publish/mawsua-approve/files.json = {"expect_ok":{قسم:عدد},"files":[{"path","b64"}]}
+# وتكتب ملفات _tree.json كما هي في الحزمة، ثم تتحقق: JSON سليم، والمسار داخل data/mawsua،
+# وأن الفرق عن HEAD في الحقل ok وحده، وأن عدد المواد لم يتغيّر، وأن عدد المعتمد لكل قسم = المتوقع.
+on:
+  push:
+    paths:
+      - "data/publish/mawsua-approve/files.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-mawsua-approve, cancel-in-progress: false }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        run: |
+          python3 - <<'PY'
+          import json, base64, subprocess, sys, collections
+          b = json.load(open("data/publish/mawsua-approve/files.json", encoding="utf-8"))
+          exp = b.get("expect_ok") or {}
+          files = b.get("files") or []
+          if not files: sys.exit("::error::حزمة فارغة")
+          def walk(d):
+              for bb in d.get("b") or []:
+                  for fa in bb.get("f") or []:
+                      for m in fa.get("m") or []:
+                          yield m
+          written = []
+          for it in files:
+              p = it.get("path") or ""
+              if not p.startswith("data/mawsua/") or not p.endswith("/_tree.json"):
+                  sys.exit("::error::مسار غير مسموح: %s" % p)
+              raw = base64.b64decode(it["b64"])
+              new = json.loads(raw.decode("utf-8"))
+              old = json.loads(subprocess.run(["git","show","HEAD:"+p], capture_output=True, text=True).stdout)
+              om, nm = list(walk(old)), list(walk(new))
+              if len(om) != len(nm): sys.exit("::error::%s: عدد المواد تغيّر %d -> %d" % (p, len(om), len(nm)))
+              ch = 0
+              for a, c in zip(om, nm):
+                  for k in set(a) | set(c):
+                      if k == "ok": continue
+                      if a.get(k) != c.get(k): sys.exit("::error::%s: تغيّر حقل غير ok (%s)" % (p, k))
+                  if a.get("ok") != c.get("ok"):
+                      ch += 1
+                      if a.get("ok"): sys.exit("::error::%s: مادة معتمدة تغيّرت" % p)
+                      if not c.get("ok"): sys.exit("::error::%s: اعتماد لم يُكتب" % p)
+              sec = p.split("/")[2]
+              okc = sum(1 for m in nm if m.get("ok"))
+              if exp and sec in exp and okc != exp[sec]:
+                  sys.exit("::error::%s: المعتمد %d لا %d" % (sec, okc, exp[sec]))
+              open(p, "wb").write(raw)
+              written.append((sec, ch, okc))
+          print("::notice::كُتبت %d ملفًا: %s" % (len(written), written))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain data/mawsua)" ]; then
+            bash tools/git-save.sh "اعتماد مسودات الموسوعات: ١٤١٢ مادة بنص في ١٣ قسمًا (قرار المالك 322120776)" data/mawsua
+          else
+            echo "لا تغيير للإيداع"
+          fi

@@ -1,6 +1,6 @@
 {
- "at": "2026-12-30T09:26:15Z",
- "total": 311,
+ "at": "2027-01-01T09:53:24Z",
+ "total": 326,
  "rows": [
   {
    "id": "basam-v01",
@@ -222,89 +222,109 @@
    "id": "fiqhmanhaji-v01",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1: الطهارة والصلاة",
    "n": 272,
-   "done": 272,
+   "done": 0,
    "vol": 1,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v02",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 2: الزكاة والصيام والحج",
    "n": 192,
-   "done": 192,
+   "done": 0,
    "vol": 2,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v03",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 3: الأيمان والنذور والكفارات",
    "n": 136,
-   "done": 136,
+   "done": 0,
    "vol": 3,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v04",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 4: الأحوال الشخصية",
    "n": 230,
-   "done": 230,
+   "done": 0,
    "vol": 4,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v05",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 5: الوقف والوصية والفرائض",
    "n": 278,
-   "done": 278,
+   "done": 0,
    "vol": 5,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v06",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 6: المعاوضات وما يلحق بها",
    "n": 200,
-   "done": 200,
+   "done": 0,
    "vol": 6,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v07",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 7: المعاملات",
    "n": 230,
-   "done": 230,
+   "done": 0,
    "vol": 7,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
   },
   {
    "id": "fiqhmanhaji-v08",
    "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 8: الجنايات والحدود وتوابعها والإمامة العظمى",
    "n": 285,
-   "done": 285,
+   "done": 0,
    "vol": 8,
    "author": "مصطفى سعيد الخن ومصطفى ديب البغا وعلي الشربجي",
-   "state": "ok",
-   "first_len": 395,
-   "last_len": 395
+   "state": "not_started"
+  },
+  {
+   "id": "fqhmanhaji-v01",
+   "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 1",
+   "n": 561,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
+  },
+  {
+   "id": "fqhmanhaji-v02",
+   "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 2",
+   "n": 465,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
+  },
+  {
+   "id": "fqhmanhaji-v03",
+   "title": "الفقه المنهجي على مذهب الإمام الشافعي — ج 3",
+   "n": 719,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
+  },
+  {
+   "id": "ibnfaris-ishtishhad-311076464",
+   "title": "أبيات الاستشهاد للعلامة ابن فارس: دراسة وشرح، يليه ذيل أبيات الاستشهاد — محمد بن إبراهيم الحمد",
+   "n": 239,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
   },
   {
    "id": "khatlan-awraq-1005487",
@@ -457,6 +477,15 @@
    "done": 0,
    "vol": 14,
    "author": "الشيخ أحمد حطيبة",
+   "state": "not_started"
+  },
+  {
+   "id": "muwatta-imla-311116334",
+   "title": "الموطأ في الإملاء",
+   "n": 56,
+   "done": 0,
+   "vol": null,
+   "author": "",
    "state": "not_started"
   },
   {
@@ -1462,12 +1491,10 @@
    "id": "p6d0fbf2f",
    "title": "عودوا إلى خير الهدي",
    "n": 224,
-   "done": 224,
+   "done": 0,
    "vol": null,
    "author": "",
-   "state": "ok",
-   "first_len": 389,
-   "last_len": 389
+   "state": "not_started"
   },
   {
    "id": "p73f52cab",
@@ -2586,6 +2613,15 @@
    "state": "not_started"
   },
   {
+   "id": "qawaid-imla-311118111",
+   "title": "قواعد الإملاء — د. فهمي النجار",
+   "n": 46,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
+  },
+  {
    "id": "rahiq-v01",
    "title": "شرح الرحيق المختوم — ج 1",
    "n": 682,
@@ -2637,6 +2673,78 @@
    "done": 0,
    "vol": 6,
    "author": "",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v01",
+   "title": "السلسبيل في شرح الدليل — ج 1",
+   "n": 473,
+   "done": 0,
+   "vol": 1,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v02",
+   "title": "السلسبيل في شرح الدليل — ج 2",
+   "n": 468,
+   "done": 0,
+   "vol": 2,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v03",
+   "title": "السلسبيل في شرح الدليل — ج 3",
+   "n": 475,
+   "done": 0,
+   "vol": 3,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v04",
+   "title": "السلسبيل في شرح الدليل — ج 4",
+   "n": 496,
+   "done": 0,
+   "vol": 4,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v05",
+   "title": "السلسبيل في شرح الدليل — ج 5",
+   "n": 506,
+   "done": 0,
+   "vol": 5,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v06",
+   "title": "السلسبيل في شرح الدليل — ج 6",
+   "n": 552,
+   "done": 0,
+   "vol": 6,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v07",
+   "title": "السلسبيل في شرح الدليل — ج 7",
+   "n": 588,
+   "done": 0,
+   "vol": 7,
+   "author": "سعد بن تركي الخثلان",
+   "state": "not_started"
+  },
+  {
+   "id": "salsabil-v08",
+   "title": "السلسبيل في شرح الدليل — ج 8",
+   "n": 575,
+   "done": 0,
+   "vol": 8,
+   "author": "سعد بن تركي الخثلان",
    "state": "not_started"
   },
   {
@@ -2766,6 +2874,15 @@
    "state": "not_started"
   },
   {
+   "id": "usul-imla-311116333",
+   "title": "أصول الإملاء — د. عبداللطيف محمد الخطيب",
+   "n": 227,
+   "done": 0,
+   "vol": null,
+   "author": "",
+   "state": "not_started"
+  },
+  {
    "id": "uthaymin-durus-v01",
    "title": "الدروس الفقهية من المحاضرات الجامعية — ج 1",
    "n": 768,
@@ -2821,9 +2938,9 @@
   }
  ],
  "counts": {
-  "ok": 9,
+  "ok": 0,
   "missing": 0,
   "partial": 0,
-  "not_started": 302
+  "not_started": 326
  }
 }

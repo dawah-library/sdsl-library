@@ -5,8 +5,9 @@
  "source": "مجلد Google Drive من المالك (311232232) — نسخة مصورة",
  "n": 719,
  "id": "fqhmanhaji-v03",
- "ocr_done": 719,
+ "ocr_done": 0,
  "sitepdf": true,
- "ocr_state": "held_text_source",
- "textSource": "shamela:6369"
+ "ocr_state": "missing",
+ "textSource": "shamela:6369",
+ "ocr_audit_at": "2026-12-31T09:56:48Z"
 }

@@ -27,7 +27,17 @@ for d in doms:
     if not any(e.get("domain") == d for e in E): err.append("ميدان بلا خبير: " + d)
 # الشمول: الأقسام
 IGNORE = {"pick"}
-routes = set(re.findall(r'(?<![\w$.])v==="([a-z-]+)"', rd("app.js"))) - IGNORE
+# اسم متغير الموجّه يتغير إذا ضُغط app.js (كان v)، فيُعرف من مقارنته بـbarnamaj، وتُؤخذ المقارنات من دالته وحدها
+def router(src):
+    m = re.search(r'(?<![\w$.])([\w$]+)==="barnamaj"', src)
+    if not m: return set()
+    hits = [(x.start(), x.group(1)) for x in re.finditer(r'(?<![\w$.])%s==="([a-z-]+)"' % re.escape(m.group(1)), src)]
+    k = next(i for i, h in enumerate(hits) if h[0] == m.start()); lo = hi = k
+    while lo and hits[lo][0] - hits[lo - 1][0] < 3000: lo -= 1
+    while hi + 1 < len(hits) and hits[hi + 1][0] - hits[hi][0] < 3000: hi += 1
+    return {h[1] for h in hits[lo:hi + 1]}
+routes = router(rd("app.js")) - IGNORE
+if len(routes) < 60: err.append("لم تُقرأ أقسام الموجّه من app.js (قُرئ %d)؛ راجع router في هذا الفاحص" % len(routes))
 cov = {s for e in E for s in e.get("sections", [])}
 miss = sorted(routes - cov)
 if miss: err.append("أقسام بلا خبير: " + "، ".join("#/" + r for r in miss))

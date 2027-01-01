@@ -82,6 +82,14 @@
    "rows": 301168,
    "tables": 65,
    "errors": {}
+  },
+  {
+   "d": "2027-01-01",
+   "key": "backups/db/2027-01-01.json.gz",
+   "kb": 7823.9,
+   "rows": 415801,
+   "tables": 70,
+   "errors": {}
   }
  ]
 }

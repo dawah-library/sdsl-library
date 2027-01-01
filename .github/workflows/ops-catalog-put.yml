@@ -1,0 +1,71 @@
+name: "أداة دائمة: كتابة data/catalog.json من data/publish/catalog-put"
+# أداة دائمة (ops-): تكتب الفهرس كاملًا من حزمة base64 بعد تحقق صارم:
+# عدد الكتب 2424، المؤلفون 555، قائمة النقل 24 كتابًا صارت turath، المستثنى 6 وw240 بقوا dawah،
+# وversion ارتفع. لا تكتب شيئًا آخر ولا تمسّ أي ملف غير data/catalog.json.
+on:
+  push:
+    paths:
+      - "data/publish/catalog-put/*.json"
+      - ".github/workflows/ops-catalog-put.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-put, cancel-in-progress: false }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: الكتابة والتحقق
+        run: |
+          cp data/catalog.json /tmp/catalog.before.json
+          python3 - <<'PY'
+          import base64, glob, json, os, sys
+          files = sorted(glob.glob("data/publish/catalog-put/*.json"))
+          if not files: sys.exit("::error::لا حزمة")
+          data = None
+          for f in files:
+              for it in json.load(open(f, encoding="utf-8")):
+                  if it.get("path") != "data/catalog.json": sys.exit("::error::مسار غير مسموح: %s" % it.get("path"))
+                  data = base64.b64decode(it["b64"])
+          if not data: sys.exit("::error::حزمة فارغة")
+          new = json.loads(data.decode("utf-8"))
+          old = json.load(open("/tmp/catalog.before.json", encoding="utf-8"))
+          if new == old: print("::notice::مطابق سابقًا، لا تغيير"); sys.exit(0)
+          MOVE = ["basatin-v00","p591d5156","p4f6e01ac","p9050f8d7","p6d0fbf2f","basam-v01","basam-v02","basam-v03","basam-v04","basam-v05","basam-v06","basam-v07","fiqhmanhaji-v01","fiqhmanhaji-v02","fiqhmanhaji-v03","fiqhmanhaji-v04","fiqhmanhaji-v05","fiqhmanhaji-v06","fiqhmanhaji-v07","fiqhmanhaji-v08","fqhmanhaji-v01","fqhmanhaji-v02","fqhmanhaji-v03","dalilwaiz-v01"]
+          KEEP = ["p50e20a8c","pf50e596d","p298d5391","p9a800f6c","pf4d25aec","p00b5595d"]
+          if len(new["books"]) != 2424: sys.exit("::error::عدد الكتب %d" % len(new["books"]))
+          if len(new.get("authors") or []) != 555: sys.exit("::error::عدد المؤلفين %d" % len(new.get("authors") or []))
+          B = {b["id"]: b for b in new["books"]}
+          for i in MOVE:
+              if B.get(i, {}).get("col") != "turath": sys.exit("::error::%s ليس turath" % i)
+          for i in KEEP:
+              if i in B and B[i].get("col") != "dawah": sys.exit("::error::المستثنى %s تغيّر" % i)
+          A = {a["id"]: a for a in (new.get("authors") or [])}
+          for i in ("w237","w238"):
+              if A.get(i, {}).get("col") != "turath": sys.exit("::error::المؤلف %s ليس turath" % i)
+          if A.get("w240", {}).get("col") != "dawah": sys.exit("::error::w240 تغيّر")
+          if int(new.get("version") or 0) <= int(old.get("version") or 0): sys.exit("::error::version لم يرتفع")
+          OB = {b["id"]: b for b in old["books"]}
+          changed = [i for i in B if OB.get(i) != B[i]]
+          bad = []
+          for i in changed:
+              a1 = {k:v for k,v in OB[i].items() if k != "col"}; b1 = {k:v for k,v in B[i].items() if k != "col"}
+              if a1 != b1: bad.append(i)
+          if bad: sys.exit("::error::تغيّر غير col في: %s" % bad)
+          OA = {a["id"]: a for a in (old.get("authors") or [])}
+          achanged = [i for i in A if OA.get(i) != A[i]]
+          abad = [i for i in achanged if {k:v for k,v in OA[i].items() if k!="col"} != {k:v for k,v in A[i].items() if k!="col"}]
+          if abad: sys.exit("::error::تغيّر غير col في المؤلفين: %s" % abad)
+          open("data/catalog.json","wb").write(data)
+          print("::notice::كُتب الفهرس | كتب %d مؤلفون %d | تغيّرت %d كتب و%d مؤلفين | version %s -> %s" % (len(new["books"]), len(new.get("authors") or []), len(changed), len(achanged), old.get("version"), new.get("version")))
+          print("::notice::كتب dawah الآن: %d" % sum(1 for b in new["books"] if b.get("col")=="dawah"))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain data/catalog.json)" ]; then
+            bash tools/git-save.sh "الفهرس: نقل ٢٤ كتابًا وسجلي مؤلف من «الدعوة» إلى «المكتبة العامة» (قرار المالك 319329940)" data/catalog.json
+          else
+            echo "لا تغيير للإيداع"
+          fi

@@ -172,7 +172,8 @@ def gate(task=None):
     sp = float(pol.get("stop_pct", pol.get("warn_pct", 80)) or 80)
     eff_task = bt + mine * dv
     eff_total = bsum + used * dv
-    if total and eff_total >= total * sp / 100:
+    fl = int(total * float((pol.get("floor_pct") or {}).get(task, 0) or 0) / 100)  # أرضية دنيا: قاطع الإجمالي لا يحجب مهمة لم تبلغ أرضيتها بعد (٣١ ديسمبر: شبهات وردود كانت تُحجب بعد أن يستهلك التدقيق معظم الإجمالي فتنقطع بلا نشر)
+    if total and eff_total >= total * sp / 100 and not (fl and eff_task < fl):
         raise Blocked("قاطع %d%%: الإجمالي اليومي بلغ %d من %d" % (sp, eff_total, total))
     eff_quota = quota + borrowed  # الحصة الفعلية بعد إعادة التوزيع، فيبقى الاقتراض ممكنًا ضمن قاطع الإجمالي
     if eff_quota and eff_task >= eff_quota * sp / 100:

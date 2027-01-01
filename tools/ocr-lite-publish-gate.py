@@ -123,6 +123,10 @@ def dump_like(raw,d):
  else:st=dict(ensure_ascii=False,separators=(',',':'))
  return json.dumps(d,**st)+('\n' if raw.endswith('\n') else '')
 
+# قرار المالك (تلغرام 324784257، ٣١ ديسمبر ٢٠٢٦): نُشرت نصوص هذه الكتب الآلية كما هي مع لافتة «تحت المراجعة»
+# في الواجهة، لأن المالك أمر بالنشر رغم أنها لم تُدقَّق. ليست اعتمادًا: لا إيصال ولا توقيع، ولا تُعدّ مراجَعة.
+OWNER_UNREVIEWED_PUBLISH = {'data/books/p6d0fbf2f.json', 'data/books/basatin-v00.json', 'data/books/rahiq-v04.json'}
+
 def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-receipts')):
  """Put unapproved lite pages back to their published text; return the new held map."""
  if not SHA.fullmatch(base) or not SHA.fullmatch(head):raise ValueError('invalid commit identity')
@@ -143,6 +147,7 @@ def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-re
   if (root/path).read_bytes()!=hr.stdout:raise ValueError('candidate working tree differs from validated Git object: '+path)
   ap=approved_book(path,root,key)
   if ap and ap==hashlib.sha256(hr.stdout).hexdigest():continue
+  if path in OWNER_UNREVIEWED_PUBLISH:continue  # نشر بأمر المالك بلا اعتماد (انظر أعلاه)
   br=subprocess.run(['git','show',base+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
   old=json.loads(br.stdout) if br.returncode==0 else {}
   new=json.loads(hr.stdout); x,b=pages(old); y,a=pages(new)

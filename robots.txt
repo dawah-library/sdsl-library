@@ -4,21 +4,6 @@ Allow: /$
 Allow: /book/*/1$
 # OPEN-BATCHES (تُوسَّع بالتدريج بعد قياس /__fnstat؛ المصدر data/seo/open-batches.json)
 Allow: /book/trmwanw2x7/
-Allow: /book/tfqab0fs/
-Allow: /book/tfqab1fs/
-Allow: /book/tfqab2fs/
-Allow: /book/tfqfsth01/
-Allow: /book/tfqfsth02/
-Allow: /book/tfqfsth03/
-Allow: /book/tfqfsth04/
-Allow: /book/tfqfsth05/
-Allow: /book/tfqfsth06/
-Allow: /book/tfqfsth07/
-Allow: /book/tfqfsth08/
-Allow: /book/tfqfsth09/
-Allow: /book/tfqfsth10/
-Allow: /book/tfqfsth11/
-Allow: /book/tfqfsth12/
 Disallow: /book/*/
 Disallow: /api/
 Disallow: /au/

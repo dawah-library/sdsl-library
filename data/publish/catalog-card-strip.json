@@ -1,0 +1,27 @@
+[
+ {
+  "id": "fiqhmanhaji-v02",
+  "drop": [
+   "card.publisher"
+  ]
+ },
+ {
+  "id": "fiqhmanhaji-v05",
+  "drop": [
+   "card.publisher"
+  ]
+ },
+ {
+  "id": "fiqhmanhaji-v07",
+  "drop": [
+   "card.publisher"
+  ]
+ },
+ {
+  "id": "fiqhmanhaji-v08",
+  "drop": [
+   "card.publisher",
+   "card.subtitle"
+  ]
+ }
+]
