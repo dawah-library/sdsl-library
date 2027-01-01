@@ -782,5 +782,173 @@
   ],
   "at": "2026-12-31",
   "rev": 1
+ },
+ "bukhari:318": {
+  "st": "muhkam",
+  "s": [
+   "alamhadith-v01:503",
+   "alamhadith-v01:504",
+   "fathbari-v01:255",
+   "fathbari-v01:256",
+   "fathbari-v02:465",
+   "fathbari-v02:466",
+   "fathbari-v03:498",
+   "fathbari-v03:499",
+   "fathbarirajab-v00:100",
+   "fathbarirajab-v00:101",
+   "fathbarirajab-v00:675",
+   "fathbarirajab-v00:676",
+   "fathrabbani-v19:203",
+   "fathrabbani-v19:204",
+   "nawawimuslim-v06:176",
+   "nawawimuslim-v06:177",
+   "sinditirmidhi-v01:470",
+   "sinditirmidhi-v01:471",
+   "tawdihmulaqqin-v05:108",
+   "tawdihmulaqqin-v05:109",
+   "tawdihmulaqqin-v08:128",
+   "tawdihmulaqqin-v08:129",
+   "tawdihmulaqqin-v11:498",
+   "tawdihmulaqqin-v11:499"
+  ],
+  "at": "2027-01-01",
+  "rev": 1,
+  "t": "ادعى الطحاوي نسخ الأمر بخروج الحيض وذوات الخدور إلى العيدين لاحتمال أن يكون ذلك في أول الإسلام لتكثير المسلمين إرهابًا للعدو [[fathbari-v02:466]]. ورُدَّ بأن النسخ لا يثبت بالاحتمال، وأن الحديث باقٍ على عمومه لم ينسخه شيء ولا أحاله [[tawdihmulaqqin-v08:129]]. وذكر ابن بطال أن ادعاء النسخ يحتاج معرفة تاريخ الوقت والنسخ لا يثبت إلا باليقين [[tawdihmulaqqin-v08:129]].",
+  "q": "والحديث باق على عمومه لم ينسخه شيء ولا أحاله، والنسخ لا يثبت إلا باليقين، وأيضًا فإن النساء لسن ممن يُرهب بهن على العدو",
+  "r": "tawdihmulaqqin-v08:129"
+ },
+ "bukhari:313": {
+  "st": "no",
+  "s": [
+   "alamhadith-v02:74",
+   "alamhadith-v02:75",
+   "fathbari-v03:417",
+   "fathbari-v03:418",
+   "fathbarirajab-v00:95",
+   "fathbarirajab-v00:96",
+   "mufhim-v03:299",
+   "mufhim-v03:300",
+   "nawawimuslim-v08:138",
+   "nawawimuslim-v08:139",
+   "naylawtar-v04:386",
+   "subulsalam-v01:589",
+   "tarhtathrib-v05:16",
+   "tarhtathrib-v05:30",
+   "tawdihmulaqqin-v05:86",
+   "tawdihmulaqqin-v05:87"
+  ],
+  "at": "2027-01-01",
+  "rev": 1
+ },
+ "bukhari:201": {
+  "st": "no",
+  "s": [
+   "alamhadith-v03:212",
+   "alamhadith-v03:213",
+   "fathbari-v07:342",
+   "fathbari-v07:343",
+   "fathbarirajab-v00:439",
+   "fathbarirajab-v00:440",
+   "fathrabbani-v02:38",
+   "fathrabbani-v02:59",
+   "fathrabbani-v19:249",
+   "fathrabbani-v22:231"
+  ],
+  "at": "2027-01-01",
+  "rev": 1
+ },
+ "bukhari:230": {
+  "st": "no",
+  "s": [
+   "awnmabud-v02:20",
+   "awnmabud-v02:21",
+   "fathrabbani-v01:252",
+   "fathrabbani-v02:112",
+   "fathrabbani-v18:270",
+   "fathwadud-v01:249",
+   "fathwadud-v01:250",
+   "maalimsunan-v01:114",
+   "maalimsunan-v01:115",
+   "subulsalam-v01:41"
+  ],
+  "at": "2027-01-01",
+  "rev": 1
+ },
+ "bukhari:255": {
+  "st": "no",
+  "s": [
+   "alamhadith-v01:205",
+   "alamhadith-v01:206",
+   "awnmabud-v01:257",
+   "awnmabud-v01:258",
+   "fathbari-v01:853",
+   "fathbari-v01:854",
+   "fathbarirajab-v01:270",
+   "fathbarirajab-v01:271",
+   "fathrabbani-v02:131",
+   "fathwadud-v01:166",
+   "fathwadud-v01:167",
+   "maalimsunan-v01:79",
+   "maalimsunan-v01:80",
+   "mufhim-v01:573",
+   "mufhim-v01:574",
+   "naylawtar-v01:294"
+  ],
+  "at": "2027-01-01",
+  "rev": 1
+ },
+ "bukhari:258": {
+  "st": "no",
+  "s": [
+   "alamhadith-v03:659",
+   "alamhadith-v03:660",
+   "fathbari-v10:383",
+   "fathbari-v10:384",
+   "fathbarirajab-v00:77",
+   "fathbarirajab-v00:78",
+   "fathbarirajab-v00:98",
+   "fathbarirajab-v00:99",
+   "fathbarirajab-v01:256",
+   "fathbarirajab-v01:257",
+   "fathrabbani-v21:256",
+   "tarhtathrib-v05:72",
+   "tarhtathrib-v07:133",
+   "tarhtathrib-v08:133"
+  ],
+  "at": "2027-01-01",
+  "rev": 1,
+  "why": "ردته المراجعة: التنبيه يتعلق بدعوى الداودي النسخ في أحكام التماثيل والصور، بينما الأحاديث المسبوقة في التنبيه (كالحديث 258 و260 و295 و316) تتعلق بحكم اغتسال الزوجين من إناء واحد ولا علاقة لها بدعوى النسخ المذكورة."
+ },
+ "bukhari:208": {
+  "st": "no",
+  "s": [
+   "tawdihmulaqqin-v04:364",
+   "tawdihmulaqqin-v04:365"
+  ],
+  "at": "2027-01-01",
+  "rev": 1
+ },
+ "bukhari:278": {
+  "st": "no",
+  "s": [
+   "fathbari-v01:712",
+   "fathbari-v01:713",
+   "fathbarirajab-v00:61",
+   "fathbarirajab-v00:62",
+   "fathrabbani-v02:117",
+   "fathrabbani-v02:73",
+   "fathrabbani-v16:223",
+   "mufhim-v01:562",
+   "mufhim-v01:563",
+   "sayljarrar-v01:66",
+   "sindinasai-v01:105",
+   "sindinasai-v01:106",
+   "tawdihmulaqqin-v04:632",
+   "tawdihmulaqqin-v04:633",
+   "tawdihmulaqqin-v28:487",
+   "tawdihmulaqqin-v28:488"
+  ],
+  "at": "2027-01-01",
+  "rev": 1
  }
 }
