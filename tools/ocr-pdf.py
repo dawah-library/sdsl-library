@@ -1136,7 +1136,8 @@ def plan():
                 try: nbad[b["id"]] = sum(1 for t in json.load(open(os.path.join(DATA, "books", b["id"] + ".json"), encoding="utf-8"))["pages"] if page_bad(t))
                 except Exception: nbad[b["id"]] = 0
             # كل كتاب محوَّل يُدقَّق تلقائيًا دون انتظار طلب الإدارة (طلب المدير ٦ نوفمبر)؛ والطلب المباشر يقدّمه في الترتيب
-            need = [b for b in cat["books"] if b.get("ocr") and (b.get("unrev") or b.get("lite") or b.get("unc") or nbad.get(b["id"]) or b["id"] in req) and (b.get("img") == "r2" or os.path.exists(os.path.join(ROOT, b.get("pdfLocal") or "pdf/%s.pdf" % b["id"])))]
+            # ومعه كل كتاب له مصورة في المخزن ونصه لم يُقابل بها (lite) وإن لم يُعلَّم بـocr: كانت كتب التجهيز تبقى خارج الطابور (مثل مدار الدليل وشرح الرحيق)
+            need = [b for b in cat["books"] if (b.get("ocr") or (b.get("lite") and b.get("pdf") == "r2")) and (b.get("unrev") or b.get("lite") or b.get("unc") or nbad.get(b["id"]) or b["id"] in req) and ("r2" in (b.get("img"), b.get("pdf")) or os.path.exists(os.path.join(ROOT, b.get("pdfLocal") or "pdf/%s.pdf" % b["id"])))]
             skip_p = os.path.join(DATA, "review-skip.json")
             if os.path.exists(skip_p):  # كتب موقوفة بقرار إداري (مثل من أعلام السلف: لا محاولة إلا بلقطة معتمدة مؤرخة)
                 skip = set((json.load(open(skip_p, encoding="utf-8")) or {}).get("items") or [])
@@ -1195,6 +1196,9 @@ def rereview(bid):
     ١) التي فاتتها مراجعة Gemini (نص Tesseract)  ٢) التي قرأها النموذج الخفيف  ٣) التي فيها كلمات مشكوك فيها."""
     sp = os.path.join(DATA, "books", bid + ".json")
     sh = json.load(open(sp, encoding="utf-8"))
+    if "lite" not in sh and "ocr" not in sh:  # الفهرس يعدّ صفحاته غير مقابلة ولا قائمة بها في ملفه: تدخل كلها
+        m0 = next((x for x in json.load(open(os.path.join(DATA, "catalog.json"), encoding="utf-8"))["books"] if x["id"] == bid), {})
+        if m0.get("lite") and not m0.get("ocr"): sh["lite"] = [i for i, t in enumerate(sh["pages"]) if t.strip()]
     unrev, lite, unc0 = sorted(set(sh.get("unrev") or [])), sorted(set(sh.get("lite") or [])), dict(sh.get("unc") or {})
     # الأولوية: ما فاتته المراجعة، ثم مواضع الشك (وهي قليلة وأثرها كبير)، ثم بقية الصفحات الخفيفة بما بقي من الحصة
     uncp = [int(k) for k in sorted(unc0, key=lambda k: -len(unc0[k])) if int(k) not in unrev]
@@ -1206,6 +1210,7 @@ def rereview(bid):
     pmap = sh.get("pmap") or []  # صفحة النص ← صفحة المصورة (من أداة المطابقة) إن اختلف الترتيب
     cat_path = os.path.join(DATA, "catalog.json"); cat = json.load(open(cat_path, encoding="utf-8"))
     b = next((x for x in cat["books"] if x["id"] == bid), None)
+    if b and not b.get("ocr") and b.get("lite"): b["ocr"] = True  # دخل طابور المقابلة بالمصورة
     global BOOKHINT
     BOOKHINT = book_hint(cat, b)
     pdf = local_pdf(bid) if idx else None
