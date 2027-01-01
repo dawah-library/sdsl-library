@@ -1,0 +1,367 @@
+{
+ "trmx4o4vrj": {
+  "catalog": {
+   "hidden": true,
+   "n": 12,
+   "vf": null,
+   "type": "book",
+   "tags": [
+    "tafrigh"
+   ]
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "qadd",
+    "fna",
+    "fnaSrc"
+   ],
+   "pages_type": "list",
+   "pages": 12,
+   "nonempty": 12
+  },
+  "r2": {
+   "bytes": 68683,
+   "keys": [
+    "id",
+    "pages",
+    "t",
+    "a",
+    "n",
+    "built",
+    "model",
+    "held"
+   ],
+   "pages_type": "dict",
+   "pages": 11,
+   "first": {
+    "key": "1",
+    "type": "dict",
+    "subkeys": [
+     "f",
+     "r",
+     "m",
+     "g"
+    ]
+   },
+   "has_pl": false,
+   "has_toc": false,
+   "has_qadd": false
+  }
+ },
+ "tfqab1fs": {
+  "catalog": {
+   "hidden": true,
+   "n": 10,
+   "vf": null,
+   "type": "book",
+   "tags": [
+    "tafrigh"
+   ]
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "fix",
+    "qadd",
+    "unc",
+    "fna",
+    "fnaSrc"
+   ],
+   "pages_type": "list",
+   "pages": 10,
+   "nonempty": 10
+  },
+  "r2": {
+   "bytes": 65469,
+   "keys": [
+    "id",
+    "pages",
+    "t",
+    "a",
+    "n",
+    "built",
+    "model",
+    "held"
+   ],
+   "pages_type": "dict",
+   "pages": 8,
+   "first": {
+    "key": "1",
+    "type": "dict",
+    "subkeys": [
+     "f",
+     "r",
+     "m",
+     "g"
+    ]
+   },
+   "has_pl": false,
+   "has_toc": false,
+   "has_qadd": false
+  }
+ },
+ "tfqfss2n025": {
+  "catalog": {
+   "hidden": true,
+   "n": 7,
+   "vf": null,
+   "type": "book",
+   "tags": [
+    "tafrigh"
+   ]
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "fna",
+    "fnaSrc"
+   ],
+   "pages_type": "list",
+   "pages": 7,
+   "nonempty": 7
+  },
+  "r2": {
+   "bytes": 26352,
+   "keys": [
+    "id",
+    "t",
+    "a",
+    "n",
+    "built",
+    "model",
+    "note",
+    "pages"
+   ],
+   "pages_type": "dict",
+   "pages": 3,
+   "first": {
+    "key": "3",
+    "type": "dict",
+    "subkeys": [
+     "f",
+     "r",
+     "v"
+    ]
+   },
+   "has_pl": false,
+   "has_toc": false,
+   "has_qadd": false
+  }
+ },
+ "tfqab0fs": {
+  "catalog": {
+   "hidden": true,
+   "n": 10,
+   "vf": null,
+   "type": "book",
+   "tags": [
+    "tafrigh"
+   ]
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "qadd",
+    "fna",
+    "fnaSrc"
+   ],
+   "pages_type": "list",
+   "pages": 10,
+   "nonempty": 10
+  },
+  "r2": {
+   "bytes": 52411,
+   "keys": [
+    "id",
+    "pages",
+    "t",
+    "a",
+    "n",
+    "built",
+    "model"
+   ],
+   "pages_type": "dict",
+   "pages": 10,
+   "first": {
+    "key": "1",
+    "type": "dict",
+    "subkeys": [
+     "f",
+     "r",
+     "g",
+     "v"
+    ]
+   },
+   "has_pl": false,
+   "has_toc": false,
+   "has_qadd": false
+  }
+ },
+ "p59c75278": {
+  "catalog": {
+   "hidden": null,
+   "n": 40,
+   "vf": null,
+   "type": "book",
+   "tags": [
+    "furqan:السياسة الشرعية",
+    "tafrigh"
+   ]
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "pl",
+    "qfix",
+    "qadd",
+    "qaTry",
+    "unc"
+   ],
+   "pages_type": "list",
+   "pages": 40,
+   "nonempty": 40
+  },
+  "r2": {
+   "http": 404
+  }
+ },
+ "trmwanw2x7": {
+  "catalog": {
+   "hidden": null,
+   "n": 7,
+   "vf": null,
+   "type": "book",
+   "tags": [
+    "tafrigh"
+   ]
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "qadd",
+    "st",
+    "qfix",
+    "fna",
+    "fnaSrc"
+   ],
+   "pages_type": "list",
+   "pages": 7,
+   "nonempty": 7
+  },
+  "r2": {
+   "http": 404
+  }
+ },
+ "tfqfss2n053": {
+  "catalog": null,
+  "repo": null,
+  "r2": {
+   "bytes": 37834,
+   "keys": [
+    "id",
+    "t",
+    "a",
+    "n",
+    "built",
+    "model",
+    "pages"
+   ],
+   "pages_type": "dict",
+   "pages": 9,
+   "first": {
+    "key": "1",
+    "type": "dict",
+    "subkeys": [
+     "f",
+     "r",
+     "m",
+     "e",
+     "g",
+     "v"
+    ]
+   },
+   "has_pl": false,
+   "has_toc": false,
+   "has_qadd": false
+  }
+ },
+ "basam-v01": {
+  "catalog": {
+   "hidden": true,
+   "n": 567,
+   "vf": null,
+   "type": "book",
+   "tags": []
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "pl",
+    "unc",
+    "qadd"
+   ],
+   "pages_type": "list",
+   "pages": 567,
+   "nonempty": 547
+  },
+  "r2": {
+   "bytes": 1077987,
+   "keys": [
+    "id",
+    "pages",
+    "toc",
+    "pl",
+    "unc",
+    "qadd"
+   ],
+   "pages_type": "list",
+   "pages": 567,
+   "first": {
+    "key": "0",
+    "type": "str",
+    "len": 218
+   },
+   "has_pl": true,
+   "has_toc": true,
+   "has_qadd": true
+  }
+ },
+ "taqrib-fatawa-v01": {
+  "catalog": {
+   "hidden": true,
+   "n": 879,
+   "vf": 1,
+   "type": "book",
+   "tags": []
+  },
+  "repo": {
+   "keys": [
+    "id",
+    "pages",
+    "pl",
+    "toc"
+   ],
+   "pages_type": "list",
+   "pages": 879,
+   "nonempty": 879
+  },
+  "r2": {
+   "http": 404
+  }
+ }
+}
