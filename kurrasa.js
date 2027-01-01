@@ -564,7 +564,7 @@ const KUR = (() => {
   /* ---------- التفريغات في القارئ: كما أُلقي / منسَّق ومدقَّق / بأسلوب كتابي ---------- */
   const TFE = new Map();
   /* مسودة التفريغ تُقرأ من المخزن الخاص عبر api/booktext برمز الموظف، لا من ملف عام. */
-  const tfDraft = async id => { try { const r = await fetch("api/booktext?b=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + ((typeof Auth !== "undefined" && Auth.token) || "") }, cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const tfDraft = async id => { try { const r = await fetch("api/booktext?b=" + encodeURIComponent(id) + "&draft=1", { headers: { Authorization: "Bearer " + ((typeof Auth !== "undefined" && Auth.token) || "") }, cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
   async function tfReader(b, p) {
     if (!(typeof isTranscript === "function" ? isTranscript(b) : (b.tags || []).includes("tafrigh"))) return; const rb = $("#rb"), paper = $("#paper"); if (!rb || !paper || $(".tfseg")) return;
     if (!TFE.has(b.id)) TFE.set(b.id, tfDraft(b.id)); const d = await TFE.get(b.id), pg = d && d.pages && d.pages[String(p)];

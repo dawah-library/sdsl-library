@@ -1,5 +1,6 @@
 // دالة خادم: نص الكتاب المخفي (وفهرسه) من مخزن R2 الخاص، خلف تحقق إداري في الخادم.
 // GET /api/booktext?b=<id>[&idx=1]   مع Authorization: Bearer <رمز الدخول>
+// GET /api/booktext?b=<id>&draft=1   مسودة التفريغ من tfedit/<id>.json (للموظفين دائمًا، مخفيًا كان الكتاب أو ظاهرًا)
 // GET /api/booktext?b=<id>&check=1   وجود الكائن فقط (بلا محتوى)، للمشغّل والتحقق
 // مفاتيح المخزن: books/<id>.json (النص) و idx/<id>.json (الفهرس).
 // المتغيرات: R2_ACCOUNT_ID، R2_ACCESS_KEY_ID، R2_SECRET_ACCESS_KEY، R2_BUCKET،
@@ -69,18 +70,20 @@ module.exports = async (req, res) => {
   if (!E("R2_ACCOUNT_ID") || !E("R2_ACCESS_KEY_ID") || !E("R2_SECRET_ACCESS_KEY") || !E("R2_BUCKET")) return out(503, { message: "مخزن النصوص غير مهيأ بعد." });
   const sp = new URL(req.url, "http://x").searchParams, b = sp.get("b") || "";
   if (!/^[A-Za-z0-9_.-]{1,80}$/.test(b)) return out(400, { message: "كتاب غير صالح." });
-  if (!isHidden(b)) return out(404, { message: "هذا الكتاب ليس مخفيًا؛ نصه على مساره العام." });
+  const draft = sp.get("draft") === "1";
+  if (!draft && !isHidden(b)) return out(404, { message: "هذا الكتاب ليس مخفيًا؛ نصه على مساره العام." });
   const tok = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   const me = await who(tok);
   if (!me) return out(401, { message: "نص هذا الكتاب للإدارة والمحررين." });
-  const kind = sp.get("idx") ? "idx" : "text", key = (kind === "idx" ? "idx/" : "books/") + b + ".json";
+  const kind = draft ? "draft" : (sp.get("idx") ? "idx" : "text");
+  const key = draft ? "tfedit/" + b + ".json" : ((kind === "idx" ? "idx/" : "books/") + b + ".json");
   if (sp.get("check")) {
     try { const r = await fetch(presign(key, 60), { headers: { Range: "bytes=0-0" } }); return out(200, { book: b, kind, exists: r.ok, status: r.status }); }
     catch (e) { return out(502, { book: b, kind, exists: false, error: String(e && e.message || e) }); }
   }
   let r;
   try { r = await fetch(presign(key, 60)); } catch (e) { return out(502, { message: "تعذر الوصول إلى المخزن." }); }
-  if (r.status === 404) return out(404, { message: kind === "idx" ? "لا فهرس لهذا الكتاب في المخزن." : "لا نص لهذا الكتاب في المخزن." });
+  if (r.status === 404) return out(404, { message: kind === "draft" ? "لا مسودة لهذا الكتاب في المخزن." : (kind === "idx" ? "لا فهرس لهذا الكتاب في المخزن." : "لا نص لهذا الكتاب في المخزن.") });
   if (!r.ok) return out(502, { message: "تعذر قراءة النص من المخزن (" + r.status + ")." });
   const body = Buffer.from(await r.arrayBuffer());
   await logRead(me, b, kind);

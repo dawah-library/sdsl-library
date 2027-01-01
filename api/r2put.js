@@ -79,8 +79,8 @@ module.exports = async (req, res) => {
       return out(200, { url: presignGet("inbox-archive/" + rf, 900) });
     }
     const ex = new URL(req.url, "http://x").searchParams.get("ex") || "";
-    if (ex) {  // توقيع قراءة لمفتاح نص أو فهرس كتاب (books|idx)/<id>.json — للتحقق من الوجود بنطاق bytes=0-0 بلا جلسة بشرية
-      if (!/^(books|idx)\/[A-Za-z0-9_-]{1,80}\.json$/.test(ex)) return out(400, { message: "bad key" });
+    if (ex) {  // توقيع قراءة لمفتاح نص أو فهرس كتاب (books|idx|tfedit)/<id>.json — للتحقق من الوجود بنطاق bytes=0-0 بلا جلسة بشرية
+      if (!/^(books|idx|tfedit)\/[A-Za-z0-9_-]{1,80}\.json$/.test(ex)) return out(400, { message: "bad key" });
       return out(200, { url: presignGet(ex, 900), key: ex });
     }
     const name = new URL(req.url, "http://x").searchParams.get("f") || "";
@@ -119,10 +119,10 @@ module.exports = async (req, res) => {
   if (!body || typeof body !== "object") { const ch = []; for await (const c of req) ch.push(c); try { body = JSON.parse(Buffer.concat(ch).toString() || "{}"); } catch (e) { body = {}; } }
   // فحص وجود نصوص وفهارس الكتب: روابط قراءة موقّعة لمجموعة مفاتيح (حتى 200) في استدعاء واحد،
   // فيجري سير العمل الفحص بنطاق bytes=0-0 على R2 مباشرة (بلا جلسة بشرية وبلا استهلاك حد الاستدعاءات الفرعية للدالة).
-  const chk = (Array.isArray(body.check) ? body.check : []).filter(k => typeof k === "string" && /^(books|idx)\/[A-Za-z0-9_-]{1,80}\.json$/.test(k)).slice(0, 200);
+  const chk = (Array.isArray(body.check) ? body.check : []).filter(k => typeof k === "string" && /^(books|idx|tfedit)\/[A-Za-z0-9_-]{1,80}\.json$/.test(k)).slice(0, 200);
   if (chk.length) { const cu = {}; chk.forEach(k => { cu[k] = presignGet(k, 900); }); return out(200, { check: cu }); }
   // صور الكتب وملفاتها، والنسخة الاحتياطية الأسبوعية لقاعدة البيانات (tools/db-backup.py)
-  const keys = (body.keys || []).filter(k => /^murihat\/[A-Za-z0-9_-]{1,80}\/(video\.(mp4|webm|mov)|th\.jpg)$/.test(k) || /^books\/[A-Za-z0-9_-]{1,80}\/(p\d{4}\.webp|book\.pdf)$/.test(k) || /^(books|idx)\/[A-Za-z0-9_-]{1,80}\.json$/.test(k) || /^backups\/db\/\d{4}-\d{2}-\d{2}\.json\.gz$/.test(k) || /^inbox-archive\/[A-Za-z0-9._-]{1,120}$/.test(k) || /^prep\/[A-Za-z0-9_-]{1,80}\/(book\.pdf|book\.epub|meta\.json|txt\/p\d{5}\.txt|txt\/p\d{4}\.txt)$/.test(k)).slice(0, 200);
+  const keys = (body.keys || []).filter(k => /^murihat\/[A-Za-z0-9_-]{1,80}\/(video\.(mp4|webm|mov)|th\.jpg)$/.test(k) || /^books\/[A-Za-z0-9_-]{1,80}\/(p\d{4}\.webp|book\.pdf)$/.test(k) || /^(books|idx|tfedit)\/[A-Za-z0-9_-]{1,80}\.json$/.test(k) || /^backups\/db\/\d{4}-\d{2}-\d{2}\.json\.gz$/.test(k) || /^inbox-archive\/[A-Za-z0-9._-]{1,120}$/.test(k) || /^prep\/[A-Za-z0-9_-]{1,80}\/(book\.pdf|book\.epub|meta\.json|txt\/p\d{5}\.txt|txt\/p\d{4}\.txt)$/.test(k)).slice(0, 200);
   const urls = {}; keys.forEach(k => { urls[k] = presignPut(k, 3600); });
   out(200, { urls });
 };
