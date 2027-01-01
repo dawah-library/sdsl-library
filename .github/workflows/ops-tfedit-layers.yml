@@ -1,0 +1,96 @@
+name: "أداة دائمة: كتابة طبقات التفريغ في data/tfedit"
+# أداة دائمة (ops-). تستقبل حزمة مضغوطة (gzip+base64) مقسّمة على ثلاثة حقول، تفكّها إلى قائمة
+# [{path,b64}]، وتكتب ملفات data/tfedit/<id>.json فقط بعد تحقق: المسار مسموح، JSON صالح،
+# المعرّف يطابق اسم الملف، عدد الصفحات = n. تُسجّل المدخلات الجديدة في data/tfedit/_list.json،
+# ثم تقرأ كل ملف بعد كتابته وتطبع عدد صفحاته وغير الفارغة (تحقق من الملف لا من علامة النجاح).
+on:
+  workflow_dispatch:
+    inputs:
+      p1: { description: "الجزء 1 من الحزمة", type: string, default: "" }
+      p2: { description: "الجزء 2", type: string, default: "" }
+      p3: { description: "الجزء 3", type: string, default: "" }
+      apply: { description: "true = كتابة وإيداع", type: string, default: "false" }
+permissions:
+  contents: write
+concurrency: { group: ops-tfedit-layers, cancel-in-progress: false }
+jobs:
+  put:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: الكتابة والتحقق
+        env:
+          P1: ${{ inputs.p1 }}
+          P2: ${{ inputs.p2 }}
+          P3: ${{ inputs.p3 }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          python3 - <<'PYEOF'
+          import base64, gzip, json, os, re, sys, time
+          from pathlib import Path
+          blob = "".join((os.environ.get(k) or "").strip() for k in ("P1", "P2", "P3"))
+          if not blob:
+              sys.exit("::error::لا حزمة")
+          try:
+              items = json.loads(gzip.decompress(base64.b64decode(blob)).decode("utf-8"))
+          except Exception as e:
+              sys.exit("::error::تعذّر فك الحزمة: %r" % e)
+          ALLOW = re.compile(r"^data/tfedit/[A-Za-z0-9_.-]+\.json$")
+          wrote = []
+          for it in items:
+              p, b = it.get("path", ""), it.get("b64", "")
+              if not ALLOW.match(p):
+                  sys.exit("::error::مسار غير مسموح: %s" % p)
+              data = base64.b64decode(b)
+              d = json.loads(data.decode("utf-8"))
+              bid = Path(p).stem
+              if d.get("id") != bid:
+                  sys.exit("::error::%s: المعرّف في الملف %r" % (bid, d.get("id")))
+              pages = d.get("pages") or {}
+              if not isinstance(pages, dict) or not pages:
+                  sys.exit("::error::%s: لا صفحات" % bid)
+              if int(d.get("n") or 0) != len(pages):
+                  sys.exit("::error::%s: n=%s وعدد الصفحات %d" % (bid, d.get("n"), len(pages)))
+              Path(p).parent.mkdir(parents=True, exist_ok=True)
+              Path(p).write_bytes(data)
+              wrote.append((bid, len(pages), len(data), d.get("t") or ""))
+              print("::notice::كتب %s (%d صفحة، %d بايت)" % (bid, len(pages), len(data)))
+          lp = Path("data/tfedit/_list.json")
+          lst = json.loads(lp.read_text(encoding="utf-8")) if lp.is_file() else {}
+          added = []
+          today = time.strftime("%Y-%m-%d", time.gmtime())
+          for bid, npages, _n, title in wrote:
+              if bid in lst:
+                  lst[bid]["n"] = npages
+                  lst[bid]["upd"] = today
+                  continue
+              lst[bid] = {"t": title or "شرح فقه السنة", "n": npages, "of": npages,
+                          "done": 0, "mk": 0, "held": 0, "upd": today}
+              added.append(bid)
+          lp.write_text(json.dumps(lst, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("LIST_ADDED %s" % (" ".join(added) if added else "(لا جديد)"))
+          print("=== تحقق بعد الكتابة ===")
+          for bid, npages, nbytes, _t in wrote:
+              d = json.loads(Path("data/tfedit/%s.json" % bid).read_text(encoding="utf-8"))
+              pg = d.get("pages") or {}
+              ne = sum(1 for v in pg.values() if isinstance(v, dict) and any((str(x) or "").strip() for x in v.values()))
+              print("VERIFY %s pages=%d pages_with_text=%d bytes=%d" % (bid, len(pg), ne, nbytes))
+          print("TOTAL %d" % len(wrote))
+          PYEOF
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط"; git checkout -- data/tfedit 2>/dev/null || true; exit 0; fi
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add data/tfedit
+          git diff --cached --name-only | tee /tmp/ch.txt
+          if git commit -q -m "طبقات تفريغ: دروس 064-071 من شرح فقه السنة (في data/tfedit)"; then
+            for i in 1 2 3 4 5; do
+              git pull --rebase -q origin main || true
+              if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+              sleep 3
+            done
+            echo "::error::تعذّر الدفع"; exit 1
+          else
+            echo "::warning::لا تغيير"; exit 0
+          fi
