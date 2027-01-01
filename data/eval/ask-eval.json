@@ -1,7 +1,7 @@
 {
- "at": "2027-01-01T02:29:17.860Z",
+ "at": "2027-01-01T07:56:20.229Z",
  "n": 100,
- "pagesIndexed": 1093493,
+ "pagesIndexed": 1093507,
  "summary": {
   "full": {
    "book_at8": 98,
@@ -1449,8 +1449,8 @@
    "page": 1,
    "full": {
     "terms": 4,
-    "bookRank": 26,
-    "pageRank": 25
+    "bookRank": 28,
+    "pageRank": 27
    },
    "short": {
     "terms": 3,
@@ -1459,8 +1459,8 @@
    },
    "relaxed": {
     "terms": 4,
-    "bookRank": 26,
-    "pageRank": 25
+    "bookRank": 28,
+    "pageRank": 27
    }
   },
   {
