@@ -372,8 +372,8 @@ const ASKX = (() => {
   async function addFiles(files) {
     const ta = document.querySelector(".askbox [name=m]");
     for (const f of files) {
-      if (/^audio\/|^video\/webm/.test(f.type)) { toast("🎙 يفرّغ «" + f.name + "»…"); try { const t = await VOICE.stt(f); if (ta) ta.value = (ta.value ? ta.value + "\n" : "") + t; toast("✓ فُرِّغ الملف الصوتي إلى نص السؤال"); } catch (e) { toast("تعذّر التفريغ: " + e.message); } continue; }
-      if (/^text\/|\.(txt|md)$/i.test(f.type || f.name)) { const t = await f.text(); if (ta) ta.value += "\n\n«" + t.slice(0, 12000) + "»"; continue; }
+      if (/^audio\/|^video\/webm/.test(f.type)) { toast("🎙 يفرّغ «" + f.name + "»…"); try { const t = await VOICE.stt(f); if (ta) ta.value = (ta.value ? ta.value + "\n" : "") + t, ta.dispatchEvent(new Event("input")); toast("✓ فُرِّغ الملف الصوتي إلى نص السؤال"); } catch (e) { toast("تعذّر التفريغ: " + e.message); } continue; }
+      if (/^text\/|\.(txt|md)$/i.test(f.type || f.name)) { const t = await f.text(); if (ta) { ta.value += "\n\n«" + t.slice(0, 12000) + "»"; ta.dispatchEvent(new Event("input")); } continue; }
       if (!/^image\/|application\/pdf/.test(f.type)) { toast("صيغة غير مدعومة: " + f.name); continue; }
       if (f.size > 6e6) { toast("الملف أكبر من ٦ ميجابايت: " + f.name); continue; }
       const x = await shrink(f); ATT.push({ name: f.name, mime: x.mime, data: x.data });
@@ -383,17 +383,18 @@ const ASKX = (() => {
   async function arm(form) {
     if (form.dataset.ax) return; form.dataset.ax = 1; const c = await cfg(), XR = await xreg(), o = O(), so = (v, l, s) => `<option value="${v}"${s === v ? " selected" : ""}>${l}</option>`;
     const vis = may(c, "vision", "ask_vision"), web = may(c, "web", "ask_web"), mdl = may(c, "models", "ask_models"), E = c.engines || {};
-    form.insertAdjacentHTML("beforeend", `<div id="axatt" class="axatt"></div><div class="axbar">
-      ${vis ? `<label class="btn s" title="إرفاق صورة أو ملف PDF أو نص أو صوت">📎 إرفاق<input type="file" id="axf" multiple accept="image/*,application/pdf,text/plain,.md,audio/*" hidden></label>` : `<label class="btn s" title="إرفاق ملف صوتي يُفرَّغ إلى نص">🎙 ملف صوتي<input type="file" id="axf" accept="audio/*" hidden></label>`}
-      <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
+    // زر الإرفاق أول شريط الخانة، وبقية الخيارات في لوحة واحدة (طلب المدير ١ يناير ٢٠٢٧)
+    const clip = (t, ac, m) => `<label class="aiatt" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" id="axf"${m} accept="${ac}" aria-label="${t}"></label>`;
+    form.querySelector(".aibar").insertAdjacentHTML("afterbegin", vis ? clip("إرفاق صورة أو ملف PDF أو نص أو صوت", "image/*,application/pdf,text/plain,.md,audio/*", " multiple") : clip("إرفاق ملف صوتي يُفرَّغ إلى نص", "audio/*", ""));
+    form.querySelector(".aiopts").insertAdjacentHTML("beforeend", `<div class="axf"><label for="axform">شكل الجواب</label><select data-o="form" id="axform">${so("generated", "بحسب السؤال", o.form)}${so("brief", "موجز مع مراجعه", o.form)}${so("jami", "جامع مفصّل", o.form)}${so("composed", "نصوص بألفاظها مع عزوها", o.form)}${so("guide", "روابط مواضع للقراءة", o.form)}</select></div>`);
+    form.querySelector(".axpanel").insertAdjacentHTML("beforeend", `<details class="axopt"><summary>خيارات أدق</summary><div class="axmore">
         ${isAdmin() ? `<label>الخبير <a href="#/experts" class="mut" style="font-size:.85em">(سجل الخبراء)</a></label><select data-o="expert">${so("auto", "تلقائي (يُختار بحسب السؤال)", o.expert)}${(XR.experts || []).map(x => so(x.id, x.name + " — " + x.title, o.expert)).join("")}${so("off", "بلا خبير (المساعد العام)", o.expert)}</select>` : ""}
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
         <label>مصادر الإجابة</label><select data-o="src">${so("auto", "المصادر الثلاثة معًا بتوازن", o.src === "all" ? "auto" : o.src)}${so("dfirst", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
-      </div></details>${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
-    // شكل الجواب ظاهر بجوار نوع الخدمة ونطاق البحث (ق-٤١)
-    const opt = form.querySelector(".aiopts"); if (opt) opt.insertAdjacentHTML("beforeend", `<select data-o="form" aria-label="شكل الجواب">${so("generated", "الجواب: بحسب السؤال", o.form)}${so("brief", "موجز مع مراجعه", o.form)}${so("jami", "جامع مفصّل", o.form)}${so("composed", "نصوص بألفاظها مع عزوها", o.form)}${so("guide", "روابط مواضع للقراءة", o.form)}</select>`);
+      </div></details><div class="axbar">${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
+    if (typeof aiOptLbl === "function") aiOptLbl();
     form.addEventListener("change", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } if (e.target.id === "axf") { addFiles([...e.target.files]); e.target.value = ""; } });
     form.addEventListener("input", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } });
     const ta = form.querySelector("[name=m]"); if (ta && vis) { ta.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); addFiles(f); } });
@@ -413,7 +414,7 @@ const ASKX = (() => {
   }
   // يُضاف إلى شريط كل إجابة: استمع، وتصدير Word وMarkdown
   new MutationObserver(() => { document.querySelectorAll(".msg.a .mact:not([data-ax])").forEach(bar => { bar.dataset.ax = 1; const m = bar.closest(".msg"), idx = [...document.querySelectorAll("#msgs .msg")].indexOf(m), msg = (typeof CONV !== "undefined" && CONV && CONV.messages[idx]) || null, t = msg ? msg.content : (() => { const k = m.cloneNode(true); k.querySelectorAll(".mact,.xpb,button").forEach(x => x.remove()); return k.innerText; })();
-      if (TALK) talkAns(bar); bar.insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button><button class="btn s" data-act="axdoc">⬇ Word</button><button class="btn s" data-act="axmd">⬇ Markdown</button>`); bar._t = t; });
+      if (TALK) talkAns(bar); const mr = bar.querySelector(".mmore"); (mr || bar).insertAdjacentHTML(mr ? "beforebegin" : "beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button>`); (mr ? mr.lastElementChild : bar).insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axdoc">تنزيل Word</button><button class="btn s" data-act="axmd">تنزيل Markdown</button>`); bar._t = t; });
     document.querySelectorAll("form.askbox:not([data-ax])").forEach(arm); }).observe(document.documentElement, { childList: true, subtree: true });
   let MIC = null;
   /* الحوار الصوتي (من أفكار «زاد»، docs/zad-study.md): دمج «اسأل بصوتك» و«🔊 استمع» القائمَين في حلقة واحدة:
@@ -432,7 +433,7 @@ const ASKX = (() => {
   addEventListener("popstate", () => TALK && talkSet(false)); addEventListener("hashchange", () => TALK && talkSet(false));
   document.addEventListener("click", async e => { const el = e.target.closest("[data-act^=ax]"); if (!el) return; const a = el.dataset.act;
     if (a === "axrm") { ATT.splice(+el.dataset.i, 1); paint(); }
-    else if (a === "axsay") speak(el.parentElement._t, el); else if (a === "axdoc") exportAns(el.parentElement._t, "doc"); else if (a === "axmd") exportAns(el.parentElement._t, "md");
+    else if (a === "axsay") speak(el.closest(".mact")._t, el); else if (a === "axdoc") exportAns(el.closest(".mact")._t, "doc"); else if (a === "axmd") exportAns(el.closest(".mact")._t, "md");
     else if (a === "axmic") { const ta = document.querySelector(".askbox [name=m]"); if (MIC) { MIC.stop(); return; } el.classList.add("on"); el.innerHTML = `<span class="vmic on">${VOICE.MIC}</span> أنهِ التسجيل`;
       MIC = VOICE.dictate(ta, { append: true, onError: m => toast("🎤 " + m), onEnd: () => { MIC = null; el.classList.remove("on"); el.innerHTML = `<span class="vmic">${VOICE.MIC}</span> اسأل بصوتك`; } }); }
     else if (a === "axtalk") { if (TALK) return talkSet(false); if (typeof VOICE === "undefined" && window.MODS && MODS.one) await MODS.one("voice.js"); talkSet(true); talkListen(); }
