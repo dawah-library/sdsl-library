@@ -1427,21 +1427,33 @@
   "2027-01-01": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 196,
-    "429": 0,
+    "429": 2,
     "err": 0,
-    "skip": 0
+    "skip": 41
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 31,
-    "429": 6,
+    "ok": 34,
+    "429": 8,
     "err": 0,
-    "skip": 106
+    "skip": 144
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 112,
-    "429": 0,
+    "429": 2,
     "err": 0,
-    "skip": 0
+    "skip": 38
+   },
+   "groq|openai/gpt-oss-120b": {
+    "ok": 9,
+    "429": 2,
+    "err": 0,
+    "skip": 29
+   },
+   "cf|@cf/openai/gpt-oss-120b": {
+    "ok": 0,
+    "429": 2,
+    "err": 0,
+    "skip": 37
    }
   }
  }
