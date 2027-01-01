@@ -13,7 +13,7 @@ SAY = re.compile(r"هذا الحديث|(?<!\S)(?:و|ف)?(?:في الحديث|ا�
 TAR = re.compile(r"الراجح|الصحيح أن|والصواب|الأقرب|والأظهر|نرجح|أرجح")
 HAD = re.compile(r"(?:قال|وقال|وقوله|عن|وعن)[^.]{0,40}(?:ﷺ|صلى الله عليه وسلم|رضي الله عن)|رواه|متفق عليه")
 # كتب نصُّها كلام غير الشيخ (تعليقه عليه في الحاشية وحدها؛ ق-٤٤)، وشروحه المربوطة تظهر من sharh-dawah.py
-SKIP = re.compile(r"^(nawawiburhami|minhajmuslim|p1f08a935)")
+SKIP = re.compile(r"^(nawawiburhami|burhamimuslim|minhajmuslim|p1f08a935)")
 J = lambda p, d=None: json.load(open(p, encoding="utf-8")) if os.path.exists(p) else d
 
 

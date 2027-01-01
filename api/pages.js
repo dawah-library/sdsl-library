@@ -5,12 +5,12 @@
 // متغيرات Vercel: R2_ACCOUNT_ID، R2_ACCESS_KEY_ID، R2_SECRET_ACCESS_KEY، R2_BUCKET، SUPABASE_URL، SUPABASE_ANON_KEY
 const crypto = require("crypto");
 const fs = require("../lib/fs"), path = require("path");
-let HID = null, HIDT = 0;
+let HID = null, HIDT = 0, SCN = null;
 function dlOn() { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/switches.json"), "utf8")).s.downloads === true; } catch (e) { return false; } }
 // معرّفات الكتب المخفية من الفهرس (تُخزَّن دقيقة واحدة)؛ تعذّر القراءة يُعامل كأن الكتاب مخفي (فشل مغلق)
 function hidden(b) {
   try {
-    if (!HID || Date.now() - HIDT > 60e3) { const cat = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/catalog.json"), "utf8")); HID = new Map(cat.books.map(x => [x.id, { h: !!x.hidden, n: x.img === "r2" ? (x.imgN | 0) : 0 }])); HIDT = Date.now(); }
+    if (!HID || Date.now() - HIDT > 60e3) { const cat = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/catalog.json"), "utf8")); SCN = new Set(cat.books.filter(x => x.scan && !x.hidden).map(x => x.scan)); /* مصورةٌ يعرضها كتاب ظاهر (scan) */ HID = new Map(cat.books.map(x => [x.id, { h: !!x.hidden && !SCN.has(x.id), n: x.img === "r2" ? (x.imgN | 0) : 0 }])); HIDT = Date.now(); }
     return HID.has(b) ? HID.get(b).h : true;
   } catch (e) { return true; }
 }

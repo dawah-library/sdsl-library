@@ -1,0 +1,57 @@
+name: الآلية الموحدة للشروح
+# كل شرح دخل الموقع من أي باب (تفريغ صوتي، نص، وورد، PDF): يُعرف متنه بشاهد من نصه، ويُستجلب إن لم يكن عندنا،
+# ويُوضع كلام الشيخ حاشيةً على المتن في مواضعه. بلا نموذج ولا حصة. والناتج مخفي حتى تُراجع عينته ويُعتمد.
+# المفتاح: sharh_std في «الإدارة ← الخدمات والمفاتيح». المواصفة: docs/sharh-standard.md
+on:
+  schedule:
+    - cron: "43 6 * * *"  # بعد جولة صف التفريغات
+  push:  # كتب بُنيت في طلب دمج: تدخل الفهرس مخفيةً بعد دمجه
+    branches: [main]
+    paths: ["data/sharh-std-pending.json"]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "auto للجديد كله، أو find أو build أو publish لشرح واحد"
+        type: choice
+        options: [auto, find, build, publish]
+        default: auto
+      id:
+        description: "معرّف الشرح أو السلسلة (لغير auto)"
+        default: ""
+      ok:
+        description: "للنشر: نتيجة مراجعة العينة، مثل 8/8"
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: sharh-std, cancel-in-progress: false }
+jobs:
+  std:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: المفتاح
+        id: s
+        run: |
+          python3 -c "import json,os
+          s=json.load(open('data/switches.json')).get('s') or {}
+          open(os.environ['GITHUB_OUTPUT'],'a').write('on=%s\n' % ('false' if s.get('all_jobs') is False or s.get('sharh_std') is False else 'true'))"
+      - name: ربط الشروح بمتونها وبناؤها
+        if: ${{ steps.s.outputs.on == 'true' }}
+        env:
+          ACTION: ${{ github.event_name == 'push' && 'register' || inputs.action || 'auto' }}
+          ID: ${{ inputs.id }}
+          OK: ${{ inputs.ok }}
+        run: |
+          set -euo pipefail
+          python3 tools/test-sharh-std.py
+          python3 tools/sharh_std.py register
+          case "$ACTION" in
+            register) python3 tools/test-burhami.py ;;
+            auto) python3 tools/sharh_std.py auto ;;
+            publish) python3 tools/sharh_std.py publish "$ID" --ok "$OK" ;;
+            build) python3 tools/sharh_std.py build "$ID" --show ;;
+            find) python3 tools/sharh_std.py find "$ID" ;;
+          esac
+          python3 tools/sharh_std.py check
+          bash tools/git-save.sh "الآلية الموحدة للشروح: $ACTION $ID" data/sharh-std.json data/sharh-std data/catalog.json vols data/books
