@@ -98,19 +98,22 @@ def main():
             n = int(n)
             m = M.get(str(x[0])) or x[6] or ""
             best, bs = None, 0
+            head = nz(m)[:5]
             # الأرقام قد تختلف بين الطبعات بفرق يتغير تدريجيًا: يُبحث حول الرقم نفسه ثم حول آخر فرق ثبت
             for base in dict.fromkeys((n, n + off)):
                 for d in (0, -1, 1, -2, 2, -3, 3, -4, 4, -6, 6, -8, 8, -12, 12):
                     for h in by.get(base + d, []):
                         t = tok.get(id(h)) or tok.setdefault(id(h), set(nz(h["text"])))
                         s = sim(m, t)
+                        if b == "tirmidhi" and s < .85 and base + d == n and len(head) == 5 and " ".join(head) in " ".join(nz(h["text"])):
+                            s = .85  # الرقم نفسه ومطلع المتن نفسه، واختلفت صيغ الكلمات بعده (الترمذي ٢٣٠٦)
                         if s > bs:
                             best, bs = h, s
                     if bs >= 0.85:
                         break
                 if bs >= 0.85:
                     break
-            if (not best or bs < 0.7) and len([w for w in nz(m) if len(w) > 2]) >= 6:
+            if (not best or bs < (0.85 if b == "tirmidhi" and not re.match(r"و?(حدثن|اخبرن)", " ".join(nz(m))) else 0.7)) and len([w for w in nz(m) if len(w) > 2]) >= 6:
                 # بحث عام بالألفاظ النادرة للمتن عند اختلاف الترتيب، ويُشترط تطابق أعلى
                 if inv is None:
                     inv, df = {}, {}
@@ -119,11 +122,12 @@ def main():
                         for w in t:
                             inv.setdefault(w, []).append(h)
                 cand = {}
-                for w in sorted(set(w for w in nz(m) if len(w) > 2), key=lambda w: len(inv.get(w, ())))[:4]:
+                for w in sorted(set(w for w in nz(m) if len(w) > 2 and (b != "tirmidhi" or w in inv)), key=lambda w: len(inv.get(w, ())))[:4]:
                     for h in inv.get(w, [])[:400]:
                         cand[id(h)] = h
                 ok = [(abs(int(h["hadithnumber"]) - n - off), -s, h) for h in cand.values() for s in [sim(m, tok[id(h)])] if s >= 0.85]
-                best, bs = (min(ok, key=lambda z: (z[0], z[1]))[2], 0.85) if ok else (None, 0)  # الأقرب موضعًا عند تكرار المتن
+                # المطابقة الناقصة قرب الرقم تُترك لمطابقة أتم في موضع آخر: أذكار «لا إله إلا الله وحده» تتشابه (الترمذي ٣٤٥٦)؛ وللترمذي وحده، فما سواه لم يُراجع أثره
+                if ok: best, bs = min(ok, key=lambda z: (z[0], z[1]))[2], 0.85  # الأقرب موضعًا عند تكرار المتن
             if not best or bs < 0.7:
                 if b == "tirmidhi" and n == 12:
                     raise RuntimeError("غاب مصدر الترمذي 12؛ أوقف التوليد للمراجعة")
