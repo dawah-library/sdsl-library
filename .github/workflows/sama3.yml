@@ -1,0 +1,21 @@
+name: سماع سريع للسلسلتين (فرع مستقل)
+on:
+  push:
+    branches: [tafrigh-madarij]
+    paths: ["sama3.py"]
+permissions: { contents: write }
+concurrency: { group: sama3, cancel-in-progress: false }
+jobs:
+  tr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tafrigh-madarij }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg libsndfile1 >/dev/null
+          pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu && pip install -q --no-deps -r nemo.lock
+      - run: python3 sama3.py ${{ matrix.k }} 8
