@@ -1,7 +1,7 @@
 {
- "at": "2027-01-01T07:56:20.229Z",
+ "at": "2027-01-02T02:45:34.665Z",
  "n": 100,
- "pagesIndexed": 1093507,
+ "pagesIndexed": 1084182,
  "summary": {
   "full": {
    "book_at8": 98,
@@ -274,8 +274,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 47,
-    "pageRank": 39
+    "bookRank": 46,
+    "pageRank": 38
    },
    "relaxed": {
     "terms": 9,
@@ -574,8 +574,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 287,
-    "pageRank": 289
+    "bookRank": 288,
+    "pageRank": 290
    },
    "relaxed": {
     "terms": 12,
@@ -749,18 +749,18 @@
    "page": 1,
    "full": {
     "terms": 8,
-    "bookRank": 988,
-    "pageRank": 1054
+    "bookRank": 959,
+    "pageRank": 1021
    },
    "short": {
     "terms": 3,
-    "bookRank": 426,
-    "pageRank": 441
+    "bookRank": 399,
+    "pageRank": 410
    },
    "relaxed": {
     "terms": 8,
-    "bookRank": 988,
-    "pageRank": 1054
+    "bookRank": 959,
+    "pageRank": 1021
    }
   },
   {
@@ -1034,8 +1034,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 70,
-    "pageRank": 63
+    "bookRank": 71,
+    "pageRank": 64
    },
    "relaxed": {
     "terms": 5,
@@ -1534,8 +1534,8 @@
    },
    "short": {
     "terms": 3,
-    "bookRank": 13,
-    "pageRank": 13
+    "bookRank": 14,
+    "pageRank": 14
    },
    "relaxed": {
     "terms": 12,
