@@ -2810,7 +2810,7 @@
 "pdf": 365,
 "card": 284,
 "tash": 14,
-"lite": 70,
+"lite": 68,
 "unrev": 204,
 "pending": 16196,
 "prep_avg": 49.5,
@@ -2836,7 +2836,7 @@
 "server_search": false,
 "workflows": 257,
 "api": 22,
-"sw": "sdsl-v919",
+"sw": "sdsl-v920",
 "plan_done": 7,
 "plan_n": 27,
 "search_console": true
