@@ -24,6 +24,7 @@ for j, n in enumerate((m[0]["i"], m[1]["i"])):
 json.dump({k: {"t": t, "p": [[0, t, t]], "sec": 2, "h": "h"} for k, t in K.items()}, open(D + "/ra-78-17.json", "w")); A.finish(D)
 L = json.load(open(T + "/data/qa/voice-auto.json")); I = json.load(open(T + "/data/sharh/audio.json"))["items"]
 assert L["bukhari:" + m[0]["i"]]["st"] == L["78:17"]["st"] == "منشور" and L["bukhari:" + m[1]["i"]]["st"] == "خالف لفظه"
-assert "bukhari:" + m[0]["i"] in I and "bukhari:" + m[1]["i"] not in I and len(I) == len(json.load(open(R + "/data/sharh/audio.json"))["items"]) + 1
+I0 = json.load(open(R + "/data/sharh/audio.json"))["items"]; a, b = ("bukhari:" + x["i"] for x in m[:2])  # ما سبق تسجيله وتغيّر نصه يُعاد في موضعه، فلا يزيد العدد
+assert a in I and I[a] != I0.get(a) and I.get(b) == I0.get(b) and set(I) == set(I0) | {a}
 assert open(D + "/up-tafsir.txt").read().split() == ["k1.mp3", "k2.mp3"] and open(D + "/up-sharh.txt").read().strip() == "bukhari-%s.mp3" % m[0]["i"]
 shutil.rmtree(T); print("سلسلة التسجيل الآلي سليمة")
