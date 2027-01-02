@@ -57,6 +57,11 @@ def visible():
     return {m["id"] for f in glob.glob(os.path.join(D, "mawsua", "*", "_tree.json")) for m in PUB.each(jl(f, {"b": []})) if m.get("e") and m.get("ok")}
 
 
+def fixq():
+    """ما أُخفي حتى يُصحح (mawsua_publish.py hide): أول الدور حتى لا يطول غيابه."""
+    return {m["id"] for f in glob.glob(os.path.join(D, "mawsua", "*", "_tree.json")) for m in PUB.each(jl(f, {"b": []})) if m.get("fixq")}
+
+
 def shown_pri(k, o):
     """أولوية الظاهر للزائر ولم يعتمده المدقق: العقيدة والفقه قبل كل شيء، ثم مراجعتهما الثانية، وسائر الموسوعات بعد تحديثات المنشور."""
     if k in FIRST: return (-6 if not o.get("gx") else -4) + FIRST[k]
@@ -64,7 +69,7 @@ def shown_pri(k, o):
 
 
 def targets():
-    out, VIS = [], visible()
+    out, VIS, FQ = [], visible(), fixq()
     for f in sorted(glob.glob(os.path.join(D, "mawsua", "*", "e", "*.json"))):
         if f.endswith(".prev.json"): continue
         k = f.split(os.sep)[-3]; o = jl(f, {}) or {}
@@ -77,7 +82,7 @@ def targets():
         if reviewed(o) and not PUB.again(o): continue
         late = 0 if o.get("ok") or upd or o.get("id") in VIS else 2 if PUB.check(dict(o, gx={})) else 0  # مسودة لا تجتاز الفحص الآلي (مصدرها لم يكتمل تدقيقه مثلًا): آخر الدور
         shown = o.get("id") in VIS and not o.get("ok") and not upd
-        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": shown_pri(k, o) if shown else -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
+        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": -7 if o.get("id") in FQ else shown_pri(k, o) if shown else -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
                     "x": "faqih" if o.get("meth") == "fiqh3" else ("aqadi" if o.get("meth") == "disc3" else "bahith")})
     for f in sorted(glob.glob(os.path.join(D, "bidaya", "l", "*.json"))):
         o = jl(f, {}) or {}
