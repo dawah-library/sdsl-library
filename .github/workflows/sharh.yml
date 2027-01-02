@@ -43,7 +43,7 @@ jobs:
     needs: gate
     if: ${{ needs.gate.outputs.on == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 285
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - name: أحدث حالة عدّاد Gemini قبل أي طلب
@@ -143,10 +143,57 @@ jobs:
           TJ_KEY_ROLE: "sharh"  # دراسة المفاتيح (١٢ ديسمبر ٢٠٢٦): المفاتيح العشرون بتوزيع gkeys بدل المفتاح الأول وحده؛ السقف من ميزانية gbudget
           SHARH_MAX: ${{ github.event.inputs.max || '12' }}
           SHARH_DAY: ${{ github.event.inputs.max || '5' }}  # الجديد في اليوم كله لا في الجولة: خمسة بدقة، والباقي لتوحيد السابق (ق-٥٨)
-          SHARH_UPG_MAX: "20"  # تعزيز المشروح سابقًا بالشروح الجديدة ومجموع الروايات (طلب المدير ٢٧ ديسمبر)؛ والسقف حصة شرح السنة ١٢٪ في gbudget
+          SHARH_UPG_MAX: "4"  # تعزيز المشروح سابقًا بالشروح الجديدة ومجموع الروايات (طلب المدير ٢٧ ديسمبر)؛ والسقف حصة شرح السنة ١٢٪ في gbudget
           SHARH_ONLY: ${{ github.event.inputs.only }}
-          SHARH_MINUTES: "90"
+          SHARH_MINUTES: "60"
         run: python3 tools/sharh-ai.py
+      - name: تحرير الشروح — معنى يشرح الحديث ولا يعيد لفظه، وفوائد بلا تكرار (ق-١٠٠)
+        if: always() && steps.probe.outputs.ok == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+          TJ_KEY_ROLE: "sharh"
+          THR_MAX: "10"
+          THR_MINUTES: "40"
+        run: timeout 2700 python3 tools/sharh_tahrir.py || echo "::warning::لم يكتمل التحرير؛ يُستكمل في الجولة التالية"
       - name: التنبيه على النسخ
         if: always() && steps.probe.outputs.ok == 'true'
         env:
@@ -294,7 +341,7 @@ jobs:
         run: timeout 2700 python3 tools/sharh-mashayikh.py --imams || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
       - name: ضبط عزو كل فائدة إلى صفحتها — بلا نموذج
         if: always()
-        run: python3 tools/sharh_cite.py --apply || true
+        run: python3 tools/sharh_cite.py --apply || true; python3 tools/sharh_tahrir.py --clean || true  # ولا يبقى مكرر بلفظه بعد كل المراحل (ق-١٠٠)
       - name: تمييز حواشي الأصل (أسانيد الكتاب المشروح) عن تعليق الشارح — بلا نموذج
         if: always()
         run: python3 tools/fn-asl.py

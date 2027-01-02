@@ -43,7 +43,7 @@ const RIHLA = (() => {
     const tx = s => { s = String(s || "").trim(); const R = /(?:\s*\[\[[^\]\s]+?:\d+\]\])+/g; let z, out = "", at = 0; while ((z = R.exec(s))) { const K = [...new Set([...z[0].matchAll(/\[\[([^\]]+)\]\]/g)].map(m => m[1]))]; out += HSH.sym(esc(s.slice(at, z.index))) + AZW.mark(K.map(no), () => K.map(f => HSH.refLink(f)).join(" ")); at = z.index + z[0].length; } return ay(out + HSH.sym(esc(s.slice(at)))); };
     const FD = J("sdsl:rihla:fold", {}), sec = (t, h) => h ? `<details class="sns" data-k="${t}"${(FD[t] ?? 1) ? "" : " open"}><summary><h3>${t}</h3></summary><div>${h}</div></details>` : "", ul = a => (a || []).length ? `<ul>${a.map(t => `<li>${HSH.hd(t, tx)}</li>`).join("")}</ul>` : "";
     // كلام الإمامين والمشايخ مبثوث في أركان الفوائد بحسب نوعه، بعزوه كسائرها (ق-٧٨)
-    const mix = ks => [...(c.imm || []), ...(c.msh || [])].filter(y => ks.includes(y.g || "adab")).map(y => `${y.t} [[${y.r}]]`);
+    const mix = ks => [...(c.imm || []), ...(c.msh || [])].filter(y => ks.includes(y.g || "adab") && !HSH.same(y.t, c)).map(y => `${y.t} [[${y.r}]]`);
     const dl = (a, w, m) => (a || []).length ? `<dl>${a.map(g => `<div><dt>${ay(esc(g[w]))}</dt><dd>${tx(HSH.tidy(g[m]))}</dd></div>`).join("")}</dl>` : "";
     const body = sec("غريب الألفاظ", dl(S_.gharib, "w", "m")) + sec("معنى الآيات", (S_.maana || []).map(t => HSH.paras(t, tx)).join("")) + sec("سبب النزول", HSH.paras(S_.nuzul, tx)) + sec("مناسبة الآيات", HSH.paras(S_.munasaba, tx))
       + FW.map(([f, n]) => { const ks = f === "lugha" ? ["lugha", "balagha"] : [f]; return sec(n, ul([...HSH.fwOf(S_, ks), ...mix(ks)])); }).join("") + sec("أقوال المفسرين", dl(S_.aqwal, "q", "a"));

@@ -93,3 +93,4 @@
 | D34 | إصلاح نواقص المراجعة الشاملة (ق-٩٦) | app.js، api/page.js، fihris.js، data/catalog.json، tools/test-routes.js | منجزة (١ يناير ٢٠٢٧، طلب المدير) |
 | D35 | أرشفة المهام المؤقتة وفحص كل رفع مباشر (ق-٩٧) | tools/archive/workflows، boot-flag.yml، tools/check-decisions.py | منجزة (٢ يناير ٢٠٢٧، تفويض المدير) |
 | D36 | نظام حركة موحد للواجهة (ق-٩٨) | haraka.css، haraka.js، app.js، audio.js، about.js | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/haraka.md |
+| D37 | تحرير شرح السنة ورحلة التفسير بلا تكرار (ق-١٠٠) | tools/sharh_tahrir.py، tools/sharh-ai.py، tools/tafsir-ai.py، sharh.yml، hadith.js، rihla.js | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/sharh-tahrir.md |
