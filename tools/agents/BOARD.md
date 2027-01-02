@@ -91,3 +91,4 @@
 | D32 | مشاركة إجابات المساعد العلمي برابط ومنشور وصور وملف (ق-٩١) | askshare.js، api/askshare.js، lib/ask-share.js، api/ask.js، askx.js، app-late.js، api/page.js | منجزة (١ يناير ٢٠٢٧، طلب المدير) | docs/ask-share.md |
 | D33 | مراجعة شاملة للموقع وقياس التضارب بين الوكلاء، وفحص ما يُرفع مباشرة إلى main | docs/audit-2027-01-01.md، boot-flag.yml، _headers | منجزة (١ يناير ٢٠٢٧، طلب المدير)؛ مواد الموسوعات المردودة ⛔ تنتظر المدير | docs/audit-2027-01-01.md |
 | D34 | إصلاح نواقص المراجعة الشاملة (ق-٩٦) | app.js، api/page.js، fihris.js، data/catalog.json، tools/test-routes.js | منجزة (١ يناير ٢٠٢٧، طلب المدير) |
+| D35 | أرشفة المهام المؤقتة وفحص كل رفع مباشر (ق-٩٧) | tools/archive/workflows، boot-flag.yml، tools/check-decisions.py | منجزة (٢ يناير ٢٠٢٧، تفويض المدير) |
