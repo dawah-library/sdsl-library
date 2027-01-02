@@ -238,12 +238,12 @@ def main():
     R, cat, T = check(set(a) if c == "gate" else None)
     if c == "gate":
         if not T: sys.exit("::error::فهرس «تراث» غير متاح، فلا يُحكم على الهوية الآن")
-        tg = (jl(P("data", "text-gate.json"), {}) or {}).get("b") or {}
-        for b in cat["books"]:  # يظهر بصوره: فلا بد أن تكون جاهزة، وأن يكون نصه الخام محجوبًا
+        tg = jl(P("data", "text-gate.json"), {}) or {}; tg = {**(tg.get("b") or {}), **(tg.get("open") or {})}  # محجوب نصه، أو ثبتت صحة ٧٠٪ منه (ق-١٠١)
+        for b in cat["books"]:  # يظهر بصوره: فلا بد أن تكون جاهزة، وأن يكون نصه قد قيس: محجوبًا أو بالغًا الحد
             if b["id"] not in a or not b.get("pdf") or not (int(b.get("lite") or 0) or b.get("hw") == "ocr"): continue
             k = b.get("set") or b["id"]
             if not b.get("img"): R[k]["bad"]["proof"] = "صور صفحات %s لم تُجهز (r2.yml)" % b["id"]
-            elif b["id"] not in tg: R[k]["bad"]["proof"] = "نص %s الآلي غير محجوب في data/text-gate.json" % b["id"]
+            elif b["id"] not in tg: R[k]["bad"]["proof"] = "نص %s الآلي لم يُقس في data/text-gate.json" % b["id"]
             elif not stored(b["id"]): R[k]["bad"]["proof"] = "الفهرس يقول إن صور %s جاهزة، والمخزن لا يجدها (prep-promote.yml بـforce=1)" % b["id"]
         bad = [r for r in R.values() if r["bad"]]
         for r in bad: print("::error::%s «%s»: %s" % (r["id"], r["t"], "؛ ".join(NAMES[f] + ": " + w for f, w in r["bad"].items())))

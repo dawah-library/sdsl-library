@@ -113,7 +113,6 @@ def main():
 
     books = [b for b in cat["books"] if (b.get("col", "dawah") == "dawah" or b.get("upl")) and b.get("type", "book") == "book" and not b.get("demo")]
     out, dispatch = {}, set()
-    raw_text = {}  # درجة سلامة النص قبل السقف: من مقاييس ظهور النص للزائر (tools/textgate.py، ق-١٠١)
     sw = (jl(D("switches.json"), {}) or {}).get("s") or {}
     au_only = set(jl(D("audio", "_settings.json"), {}).get("only") or [])
     tj_off = sw.get("tashjir") is False or sw.get("all_jobs") is False  # الموقوف لا يُضاف إلى طابوره فلا تتكدس الطلبات
@@ -201,7 +200,6 @@ def main():
             rate = (pct - p0) / days
             if rate > 0.05:
                 eta = round((100 - pct) / rate, 1)
-        raw_text[bid] = text_raw
         out[bid] = {"t": b.get("setTitle") or b.get("title"), "a": b.get("authorId"), "topic": b.get("topicId"), "added": b.get("added"), "n": n,
                     "pct": pct, "text": round(text_pct, 1), "q": sc, "grade": g.get("grade") or ("" if scanned else "نص بلا مصورة"), "ver": (g.get("ver") or {}).get("rate"), "unproven": unproven, "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
 
@@ -238,7 +236,10 @@ def main():
            "ready": ready, "books": out, "inbox": inbox}
     json.dump(res, open(D("progress.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     import textgate
-    json.dump(textgate.build(cat["books"], sqa, raw_text), open(D("text-gate.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    try: otg = json.load(open(D("text-gate.json"), encoding="utf-8"))
+    except (OSError, ValueError): otg = {}
+    tg = textgate.build(cat["books"], sqa, otg)
+    json.dump(tg, open(D("text-gate.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     open(os.path.join(ROOT, ".progress-dispatch"), "w").write("\n".join(sorted(dispatch)))
     for bid, r in sorted(out.items(), key=lambda kv: -kv[1]["pct"]):
         print("%5.1f%%  %s  ← %s%s" % (r["pct"], r["t"], r["next"], ("  (≈%s يوم)" % r["eta"]) if r["eta"] else ""))

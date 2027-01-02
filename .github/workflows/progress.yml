@@ -30,6 +30,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/progress.py
       - run: bash tools/git-save.sh "متابعة إنجاز الكتب" data/progress.json data/text-gate.json
+      - name: المجلدات تباعًا (يظهر كل مجلد بلغ الحد من الأعمال المأذون بها، ق-١٠١)
+        run: |
+          python3 tools/textgate.py reveal
+          [ -z "$(git status --porcelain data/catalog.json)" ] || bash tools/git-save.sh "ظهور مجلد بلغ حد الظهور" data/catalog.json
+          [ ! -s .reveal-img ] || gh workflow run r2.yml -f ids="$(cat .reveal-img)"
+        env:
+          GH_TOKEN: ${{ github.token }}
       # تنبيه جاهزية الرفع عند تغيّر مستواه (أخضر/أصفر/أحمر) — tools/progress.py readiness()
       - if: always()
         run: '[ -s .ready-change ] && python3 tools/notify.py "$(cat .ready-change)" || true'
