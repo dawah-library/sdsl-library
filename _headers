@@ -68,6 +68,9 @@
 /audio.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/azw.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /backnav.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -168,6 +171,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /icons.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/identity.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /igcards.js
