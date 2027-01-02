@@ -217,9 +217,18 @@ def approve(ids, note):
         if L: print("  ✗", i, L[:3]); continue
         tp, t = tree_of(k); e.update(ok=1, okAt=TODAY); jw(ep(k, i), e)
         for m in each(t):
-            if m["id"] == i: m["ok"] = 1
+            if m["id"] == i: m["ok"] = 1; m.pop("fixq", None)
         jw(tp, t); n += 1; log(id=i, mawsua=k, stage="publish", agent="claude", result="pass", note=note)
     print("اعتُمد %d من %d" % (n, len(ids)))
+
+
+def hide(ids, note):
+    """إخفاء مؤقت حتى تُصحح المادة (بلا حذف): تبقى بنصها وتحديثها المقترح، وعلامة fixq تقدّمها في دور المدقق، ولا تظهر إلا باعتماد (approve)."""
+    for i in ids:
+        k = i.split("-")[0]; tp, t = tree_of(k); hit = [m for m in each(t) if m["id"] == i and m.get("ok")]
+        if not hit or (jl(ep(k, i)) or {}).get("ok"): print("  ✗", i, "ليست ظاهرة من المخطط وحده"); continue
+        for m in hit: m["ok"] = 0; m["fixq"] = 1
+        jw(tp, t); log(id=i, mawsua=k, stage="hide", agent="claude", result="ok", note=note); print("  ⊘", i, hit[0]["t"])
 
 
 def revert(ids):
@@ -237,6 +246,7 @@ def main():
     elif a[0] == "refix": refix("--dry" in a)
     elif a[0] == "approve": approve([x for x in a[1:] if not x.startswith("--")], os.environ.get("NOTE", "اعتماد المدير"))
     elif a[0] == "revert": revert(a[1:])
+    elif a[0] == "hide": hide(a[1:], os.environ.get("NOTE", "أُخفيت حتى تُصحح"))
     else:
         for tp in sorted(glob.glob(os.path.join(M, "*", "_tree.json"))):
             k = os.path.basename(os.path.dirname(tp)); C = collections.Counter(); ok = []
@@ -246,7 +256,7 @@ def main():
                 if not e: continue
                 L = check(e); C.update({re.split(r"[:«]", x)[0].strip() for x in L}); ok += [] if L else [m["id"]]
             print(k, "يجتاز", len(ok), dict(C)); print("   ", " ".join(ok))
-    if a[0] in ("auto", "approve", "revert") and "--dry" not in a: counts()
+    if a[0] in ("auto", "approve", "revert", "hide") and "--dry" not in a: counts()
 
 
 if __name__ == "__main__": main()
