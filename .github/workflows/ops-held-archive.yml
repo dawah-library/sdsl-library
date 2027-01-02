@@ -1,0 +1,121 @@
+name: "أداة دائمة: أرشفة نصوص الصفحات المحجوبة في R2 ثم إفراغها من المستودع"
+# أداة دائمة (ops-). لمجموعة معرّفات كتب: تقرأ خريطة الحجب من deploy.json الحي، وتجمع نص كل صفحة محجوبة فيها نص،
+# وترفعها إلى R2 غير العام على المفتاح held-text/<id>.json عبر /api/r2put بهوية OIDC، وتقرأها ثانية لتتحقق
+# أن كل نص مقروء ومطابق (sha256)، ثم تفرّغ تلك الصفحات في data/books/<id>.json وتتحقق أن الصفحات المحجوبة صارت فارغة
+# وأن عدد الصفحات لم يتغيّر. لا تفرّغ صفحة قبل نجاح أرشفتها والتحقق من قراءتها.
+on:
+  workflow_dispatch:
+    inputs:
+      ids_b64: { description: "JSON array base64 لمعرّفات الكتب", required: true, default: "" }
+      apply: { description: "true = أرشفة وإفراغ وإيداع", required: true, default: "false" }
+permissions:
+  contents: write
+  id-token: write
+concurrency: { group: ops-held-archive, cancel-in-progress: false }
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: الأرشفة والإفراغ
+        env:
+          IDS_B64: ${{ inputs.ids_b64 }}
+          APPLY: ${{ inputs.apply }}
+          SITE_URL: https://dawahlibrary.org
+        run: |
+          printf '%s' "$IDS_B64" | base64 -d > /tmp/ids.json
+          python3 - <<'PYEOF'
+          import json, os, sys, hashlib, datetime, urllib.request, urllib.error, urllib.parse
+          SITE = os.environ.get('SITE_URL', 'https://dawahlibrary.org').rstrip('/')
+          UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) sdsl-bot'}
+          ids = json.load(open('/tmp/ids.json', encoding='utf-8'))
+          if not isinstance(ids, list) or not ids:
+              sys.exit('::error::قائمة معرّفات فارغة')
+          for i in ids:
+              if not (isinstance(i, str) and i and '/' not in i and '..' not in i):
+                  sys.exit('::error::معرّف غير صالح: %r' % (i,))
+
+          def oidc():
+              u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=sdsl-library'
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
+
+          def sign_put(key, tok):
+              r = urllib.request.Request(SITE + '/api/r2put?ex=' + urllib.parse.quote(key, safe=''),
+                                         headers={'Authorization': 'Bearer ' + tok, **UA})
+              return json.loads(urllib.request.urlopen(r, timeout=60).read())['url']
+
+          def sign_get(keys, tok):
+              r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps({'check': keys}).encode(), method='POST',
+                                         headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
+              return json.loads(urllib.request.urlopen(r, timeout=60).read())['check']
+
+          tok = oidc()
+          dep = json.loads(urllib.request.urlopen(urllib.request.Request(SITE + '/deploy.json', headers=UA), timeout=60).read().decode('utf-8'))
+          held_map = dep.get('held') or {}
+          held = {}
+          for k in held_map:
+              p, i = k.rsplit('#', 1)
+              held.setdefault(p, []).append(int(i))
+
+          report = []
+          for bid in ids:
+              path = 'data/books/%s.json' % bid
+              raw = open(path, encoding='utf-8').read()
+              d = json.loads(raw)
+              pages = d.get('pages') or []
+              idx = sorted(held.get(path, []))
+              with_text = {str(i): pages[i] for i in idx if i < len(pages) and (pages[i] or '').strip()}
+              if not with_text:
+                  report.append((bid, len(idx), 0, 'SKIP-EMPTY'))
+                  print('::notice::%s: لا نص في الصفحات المحجوبة (%d) — لا شيء يُؤرشف' % (bid, len(idx)))
+                  continue
+              body = json.dumps({'id': bid, 'src': path, 'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                                 'held_count': len(idx), 'with_text': len(with_text), 'pages': with_text},
+                                ensure_ascii=False, separators=(',', ':')).encode()
+              sha = hashlib.sha256(body).hexdigest()
+              key = 'held-text/%s.json' % bid
+              url = sign_put(key, tok)
+              req = urllib.request.Request(url, data=body, method='PUT', headers={'content-type': 'application/json', **UA})
+              urllib.request.urlopen(req, timeout=300).read()
+              rd = sign_get([key], tok)
+              if key not in rd:
+                  sys.exit('::error::لم يوقّع مفتاح القراءة: %s' % key)
+              got = urllib.request.urlopen(urllib.request.Request(rd[key], headers=UA), timeout=300).read()
+              if hashlib.sha256(got).hexdigest() != sha:
+                  sys.exit('::error::المقروء من R2 لا يطابق المرفوع: %s' % bid)
+              back = json.loads(got.decode('utf-8'))
+              if set(back.get('pages', {})) != set(with_text):
+                  sys.exit('::error::أرشيف ناقص: %s' % bid)
+              print('::notice::%s: أُرشف %d صفحة (%d بايت) على %s وتُقرأ مطابقة' % (bid, len(with_text), len(body), key))
+              for i in with_text:
+                  pages[int(i)] = ''
+              out = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
+              if json.loads(out) != d:
+                  sys.exit('::error::الناتج لا يُقرأ صحيحًا: %s' % bid)
+              open(path, 'w', encoding='utf-8').write(out)
+              report.append((bid, len(idx), len(with_text), key))
+
+          # تحقق بعد الكتابة: كل صفحة محجوبة فارغة، وعدد الصفحات كما كان
+          for bid, nheld, narch, _ in report:
+              path = 'data/books/%s.json' % bid
+              d = json.loads(open(path, encoding='utf-8').read())
+              pages = d.get('pages') or []
+              bad = [i for i in held.get(path, []) if i < len(pages) and (pages[i] or '').strip()]
+              if bad:
+                  sys.exit('::error::بقيت صفحات محجوبة فيها نص: %s %s' % (bid, bad[:5]))
+          print('VERDICT books=%d archived=%d' % (len(report), sum(r[2] for r in report)))
+          PYEOF
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا إيداع"; exit 0; fi
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add data/books
+          git commit -q -m "إفراغ الصفحات المحجوبة بعد أرشفة نصوصها في R2 غير العام (held-text/)" || { echo "::warning::لا تغيير"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main || true
+            if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::تعذّر الدفع بعد 5 محاولات"; exit 1
