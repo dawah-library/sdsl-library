@@ -1183,9 +1183,13 @@ def local_pdf(bid):
     dest = os.path.join(PDFDIR, bid + ".pdf")
     if os.path.exists(dest): return dest
     try:
-        url = oidc_get("/api/r2put?pdf=" + bid)["url"]
         os.makedirs(PDFDIR, exist_ok=True)
-        with urllib.request.urlopen(url, timeout=600) as r, open(dest, "wb") as out: shutil.copyfileobj(r, out, 1 << 20)
+        for q in ("pdf", "prep"):  # موضع القارئ، ثم مسار التجهيز لما لم يُرقَّ بعد (prep-promote.yml)
+            try:
+                with urllib.request.urlopen(oidc_get("/api/r2put?%s=%s" % (q, bid))["url"], timeout=600) as r, open(dest + ".part", "wb") as out: shutil.copyfileobj(r, out, 1 << 20)
+                os.replace(dest + ".part", dest); break
+            except urllib.error.HTTPError as e:
+                if e.code != 404 or q == "prep": raise
         print("نُزّلت النسخة المصورة من المخزن:", bid); return dest
     except Exception as e:
         print("تعذر تنزيل النسخة المصورة", bid, e); return None
