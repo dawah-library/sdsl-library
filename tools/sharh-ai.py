@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
 import sharh_cite as SC  # noqa: E402  ضبط العزو والنمط الموحد، بلا نموذج
 from sharh_near import Near, bugha_muslim  # noqa: E402  جمع روايات الحديث الواحد
+import sharh_tahrir as TH  # noqa: E402  منع التكرار (ق-١٠٢)
 import tashjir as T  # noqa: E402  gemini بالمفاتيح المحجوزة لخدمات الكتب وبدائل النماذج
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); H = os.path.join(D, "hadith"); OUT = os.path.join(D, "sharh")
@@ -252,35 +253,25 @@ def page_matn(B_, b, n):
     return t
 
 
-def pick_queue(BK, covered, HOLD, MAX):
-    """طابور الجولة: بالتناوب على الكتب التسعة، دورةً بعد دورة، حتى ٣×MAX أو نفاد الكتب.
-    (كان الطابور يمتلئ من البخاري وحده فيتوقف قبل بقية الكتب ما دام فيه غير مشروح.)
-    الأرقام العشرية أحاديث مستقلة تدخل كغيرها؛ وكانت `if "." in n` تُقصيها دائمًا.
-    قاعدة المتن القصير باقية كما هي عمدًا: لا تُوسَّع إلا بعيّنة مُراجعة."""
-    pools = {}
+def pick_queue(BK, covered, HOLD, MAX, skip=lambda b, n: False):
+    """طابور الجولة متتابعًا على ترتيب الكتب (ق-١٠٣، طلب المدير ٢ يناير ٢٠٢٧): البخاري حتى يتم، ثم ما ليس له رواية مشروحة في صحيح مسلم،
+    ثم ما بقي في أبي داود، وهكذا إلى آخر ORDER. وما شُرحت روايته في كتاب سابق «مشروح» (covered) في كل كتاب فلا يُختار ثانية.
+    (كان بالتناوب على الكتب التسعة منذ ٢٨ ديسمبر، فكان يُشرح من مسلم وأبي داود ما ستأتي روايته في البخاري.)
+    ولا يتوقف الطابور عند عقبة: الكتاب المحجوز (HOLD) يُتجاوز إلى ما بعده، وما لا متن له أو تعذر شرحه (skip) يُتجاوز إلى الحديث التالي.
+    الأرقام العشرية أحاديث مستقلة تدخل كغيرها. قاعدة المتن القصير باقية كما هي عمدًا: لا تُوسَّع إلا بعيّنة مُراجعة."""
+    out = []
     for b in ORDER:
         if b not in BK or b in HOLD: continue
-        arr = []
         for x in BK[b]["items"]:
             n = str(x[0])
-            if covered(b, n): continue
+            if covered(b, n) or skip(b, n): continue
             m = BK[b]["m"].get(n) or ""
             if len(words(body(m))) < 3:  # ليس متنًا مخزونًا (إحالة أو عنوان): يُقرأ من صفحة الكتاب
                 m = page_matn(BK[b], b, n)
                 if not m: continue
                 BK[b]["m"][n] = m
-            arr.append((b, n))
-            if len(arr) >= MAX * 3: break
-        if arr: pools[b] = arr
-    out = []
-    while len(out) < MAX * 3:
-        moved = False
-        for b in ORDER:
-            p = pools.get(b)
-            if not p: continue
-            out.append(p.pop(0)); moved = True
-            if len(out) >= MAX * 3: break
-        if not moved: break
+            out.append((b, n))
+            if len(out) >= MAX * 3: return out
     return out
 
 
@@ -337,7 +328,12 @@ def main():
     for n, k in bugha_muslim(jl(os.path.join(D, "books", "bukhari.json"), {}).get("pages") or []).items():
         x, y = ("bukhari", n), ("muslim", k); sc = NRS.pair(x, y)
         if sc >= .12: TRUST.setdefault(x, {})[y] = TRUST.setdefault(y, {})[x] = (1.0, 1.0, 99)
-    def variants(key): return {**NRS.of(key), **TRUST.get(key, {})}
+    # ما روجع باليد (ق-١٠٣): رواية فاتت المطابقة تُضم، وضمّ خاطئ يُمنع
+    FX = jl(os.path.join(OUT, "riw-fix.json"), {}); NO = {frozenset((tuple(a.split(":")), tuple(b.split(":")))) for a, b in (FX.get("no") or {}).items()}
+    for a, b in (FX.get("yes") or {}).items():
+        x, y = tuple(a.split(":")), tuple(b.split(":"))
+        if all(k[1] in BK.get(k[0], {"pos": {}})["pos"] for k in (x, y)): TRUST.setdefault(x, {})[y] = TRUST.setdefault(y, {})[x] = (1.0, 1.0, 99)
+    def variants(key): return {k: v for k, v in {**NRS.of(key), **TRUST.get(key, {})}.items() if frozenset((key, k)) not in NO}
     MAP = {b: jl(os.path.join(OUT, "map", b + ".json"), {}) for b in ORDER}
     st = jl(os.path.join(OUT, "_state.json"), {"done": 0, "books": {}})
     # المحجوب لعيب في شرحه (hold) يُعاد شرحه أولًا، ويبقى محجوبًا عن الزائر حتى يصح
@@ -346,6 +342,10 @@ def main():
         held = set(sorted((cid for f in glob.glob(os.path.join(OUT, "c", "*.json")) for cid, r in jl(f, {}).items() if r.get("redo")), key=lambda c: int(re.sub(r"\D", "", c.split(":")[1]) or 0))[:int(os.environ.get("SHARH_DAY", "5"))])
     for b in MAP: MAP[b] = {n: v for n, v in MAP[b].items() if v[0] not in held}
     covered = lambda b, n: n in MAP.get(b, {})
+    def failing(b, n):
+        """تعذر ثلاثًا: يُعاد كل عشرة أيام ولا يستهلك حصة كل جولة، ولا يشغل مكانًا في الطابور."""
+        fl = (st.get("fail") or {}).get("%s:%s" % (b, n))
+        return bool(fl and fl[0] >= 3 and time.time() - time.mktime(time.strptime(fl[1], "%Y-%m-%d")) < 10 * 86400)
     def collect():
         """يعيد جمع روايات كل حديث مشروح بالمطابقة الحالية (بلا نموذج): ما فات من الكتب التسعة يُضم إليه فيُعاد تعزيزه بلفظه، والمشروح مرتين في موضعين يُحال أحدهما إلى الآخر (sib) (ق-٥٨)."""
         F = {fp: jl(fp, {}) for fp in sorted(glob.glob(os.path.join(OUT, "c", "*.json")))}; best, sibs, add = {}, {}, 0
@@ -383,7 +383,7 @@ def main():
     todo = []
     only = os.environ.get("SHARH_ONLY", "").strip()
     if only: b, n = only.split(":"); todo = [(b, n)]
-    else: todo = pick_queue(BK, covered, HOLD, MAX)
+    else: todo = pick_queue(BK, covered, HOLD, MAX, failing)
     if not only: again = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in again if not covered(*x)] + [x for x in todo if x not in again]  # المحجوب والمُعاد أولًا
     # المرشحون من الشروح الموضوعية: فهرس مقاطع لمتون العمل وحده (قراءة كل كتاب مرة واحدة)
     want = {}
@@ -434,8 +434,7 @@ def main():
         if covered(b, n): continue
         seed = (b, n)
         if not only and join(seed): continue
-        fl = (st.get("fail") or {}).get("%s:%s" % seed)
-        if fl and fl[0] >= 3 and not only and time.time() - time.mktime(time.strptime(fl[1], "%Y-%m-%d")) < 10 * 86400: continue  # تعذر ثلاثًا: يُعاد كل عشرة أيام ولا يستهلك حصة كل جولة
+        if not only and failing(b, n): continue
         near = variants(seed); mem = [seed] + sorted((x for x in set(NB.get(seed, ())) | set(near) if (x in near or akin(BK[b]["m"].get(n), BK[x[0]]["m"].get(x[1]))) and not covered(*x) and x != seed), key=lambda x: (ORDER.index(x[0]), float(x[1]) if re.match(r"^[\d.]+$", x[1]) else 0))[:40]
         # الروايات: متن كل رواية مع كتابها ورقمها (المختلف لفظه أولًا)
         seen, var = set(), []
@@ -480,7 +479,7 @@ def main():
         cid = "%s:%s" % seed
         if jm: out["jami"] = jm
         rec = {"id": cid, "mem": [[x[0], x[1]] for x in mem], "riw": [[x[0], x[1]] for x, _ in var[:14]], "s": out, "refs": refs, "at": time.strftime("%Y-%m-%d"), "rev": UPG_REV if jm or len(var) < 2 else UPG_REV - 1}  # بالقالب المستقر نفسه، فلا يُعاد إلا إذا تعذر مجموع رواياته أو جدّت له رواية
-        SC.fix(rec, pick_refs(mem, BK))  # ضبط عزو كل فائدة إلى صفحتها، وما بقي مشكوكًا تراجعه جولة التوحيد
+        SC.fix(rec, pick_refs(mem, BK)); TH.clean(rec)  # ضبط عزو كل فائدة إلى صفحتها، وما بقي مشكوكًا تراجعه جولة التوحيد
         fn = "%s-%d" % (b, BK[b]["pos"].get(n, 0) // 100)
         fp = os.path.join(OUT, "c", fn + ".json"); C = jl(fp, {}); C[cid] = rec; js(fp, C)
         for x in mem:
@@ -511,16 +510,19 @@ PROMPT = """أنت شارح للحديث النبوي على منهج أهل ا�
 {ex}
 
 المطلوب:
-١) غريب الحديث: معاني المفردات الغريبة وحدها كما في الشروح.
-٢) الشرح الإجمالي، وهو أهم المطلوب: دمجٌ وجمعٌ بين كل الشروح المرسلة في نص واحد متصل، يذكر ما قيل في الحديث وفي كل جملة منه بترتيب ألفاظه والتفسير الوارد فيها،
-   ويختار أشهر ما قيل دون تفاصيل الخلاف والاعتراضات. ويدخل فيه — إن وُجد في الشروح وحدها — بيان المبهم، والنسخ، والتخصيص والتقييد، والمجمل والمبيَّن؛
+١) غريب الحديث: معاني المفردات الغريبة وحدها من ألفاظ هذا الحديث، كل كلمة مرة واحدة بمعنى موجز.
+٢) الشرح الإجمالي، وهو أهم المطلوب: اكتبه لقارئ غير متخصص يريد أن يفهم الحديث، لا أن يُعاد عليه لفظه. من فقرتين إلى خمس، يفصل بينها سطر جديد:
+   ابدأ في جملة أو جملتين بالموقف الذي قيل فيه الحديث، أو القاعدة التي يقررها، أو تعريف ما يتوقف عليه فهمه. ولا تبدأ بـ«يدور الحديث» ولا «في قوله».
+   ثم امضِ معه على ترتيبه كله: كل عبارة تشرحها بلفظ الحديث نفسه بين «» داخل السياق، ثم «أي:» ثم المراد بها، ثم ما ينبني عليه من حكم أو أثر، وأجب عن السؤال الذي يخطر للقارئ: لماذا قيل هذا؟ ولماذا خُص هذا بالذكر؟
+   والجملة التي لا تزيد القارئ على لفظ الحديث شيئًا لا تكتبها. لغة سهلة، بلا إعراب ولا إسناد ولا فروق روايات: موضعها الفوائد. والقصة تُسرد مترابطة ببيان دوافعها.
+   واختر أشهر ما قيل دون تفاصيل الخلاف والاعتراضات. ويدخل فيه — إن وُجد في الشروح وحدها — بيان المبهم، والنسخ، والتخصيص والتقييد، والمجمل والمبيَّن؛
    ولا تذكر شيئًا من ذلك إن لم يرد في الشروح (فليس لكل حديث ناسخ أو مخصص).
    ولا تجزم بنسخ حديث إلا إذا نص الشراح على أنه قول أكثر العلماء أو إجماعهم، وبيّن الحكم المنسوخ بعينه وناسخه. وما كان احتمالًا أو قولًا لبعضهم فاذكره خلافًا بلا جزم.
 ٣) ما تزيده الروايات الأخرى من ألفاظ ومعانٍ، منسوبًا إلى كتابها، إن وُجد.
-٤) الفوائد المستنبطة، مرتبةً بحسب الأهمية في كل قسم (الأعم الأشهر أولًا): عقدية، فقهية، تربوية وأدبية، علمية (أصول الفهم والاستنباط وآداب الطلب)، لغوية، بلاغية، حديثية (لطائف الإسناد، والعلل وأجوبتها، والرجال، وإشكالات الرواية، وقواعد أهل الحديث؛ ولا يُذكر انتقاد على الصحيحين إلا بجوابه). الفوائد البلاغية (المعاني والبيان والبديع: كالتقديم والتأخير والحصر والتشبيه والاستعارة والكناية والطباق) لا تذكر إلا ما نصّ عليه الشراح في النصوص المرسلة.
+٤) الفوائد المستنبطة، من واحدة إلى خمس في القسم، والقليل المتقن خير من الكثير، مرتبةً بحسب الأهمية (الأعم الأشهر أولًا): عقدية، فقهية، تربوية وأدبية، علمية (أصول الفهم والاستنباط وآداب الطلب)، لغوية، بلاغية، حديثية (لطائف الإسناد، والعلل وأجوبتها، والرجال، وإشكالات الرواية، وقواعد أهل الحديث؛ ولا يُذكر انتقاد على الصحيحين إلا بجوابه). الفوائد البلاغية (المعاني والبيان والبديع: كالتقديم والتأخير والحصر والتشبيه والاستعارة والكناية والطباق) لا تذكر إلا ما نصّ عليه الشراح في النصوص المرسلة.
 ٥) {jami}
 {orgn}
-الجمع والانتقاء: خذ من كل الشروح المرسلة أجود ما قيل وأشهره، واعرضه في مكان واحد بلا تكرار؛ فإن اتفقت فائدتان معنًى فاذكرها مرة واحدة وأتبعها بمرجعيها معًا. لا تكرر فائدة بين الأقسام ولا بينها وبين الشرح الإجمالي حرفيًا.
+الجمع والانتقاء: خذ من كل الشروح المرسلة أجود ما قيل وأشهره، واعرضه في مكان واحد بلا تكرار؛ فإن اتفقت فائدتان معنًى فاذكرها مرة واحدة وأتبعها بمرجعيها معًا. ولا تكرر معنى بين الأقسام، ولا بينها وبين الشرح الإجمالي أو الغريب، ولو اختلف اللفظ.
 ضوابط ملزمة:
 - العزو بالصيغة [[المرجع]] كما أُرسل، لكل جملة في الشرح الإجمالي ولكل فائدة، وإلى الصفحة التي فيها المعنى نفسه. وما لا تجد له مرجعًا فلا تكتبه.
 - لا تتكلم عن «النصوص المرسلة» ولا عن كفايتها. فإن لم يكن في النصوص شرح لهذا الحديث بعينه فأخرج {{}} وحدها.
@@ -530,7 +532,7 @@ PROMPT = """أنت شارح للحديث النبوي على منهج أهل ا�
 أخرج JSON وحده:
 {{"jami": [{{"k": "b|z|l", "r": "bukhari:1", "t": "القطعة بحروفها"}}],
  "gharib": [{{"w": "الكلمة", "m": "معناها [[مرجع]]"}}],
- "ijmali": "الشرح الإجمالي الجامع: فقرات متصلة بترتيب جمل الحديث، بعزو كل جملة",
+ "ijmali": "المعنى: فقرات مترابطة بينها \\n، بعزو كل جملة",
  "riwayat": "ما تزيده الروايات الأخرى، أو فارغ",
  "fawaid": {{"aqida": ["فائدة [[مرجع]]"], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": [], "hadith": []}}}}
 """
@@ -549,17 +551,16 @@ UPG = """أنت تعزز شرحًا موجودًا لحديث نبوي بما ف
 {ex}
 
 المطلوب:
-١) fawaid: فوائد جديدة لم تُذكر في القائمة، منتقاة من أجود ما في النصوص وحدها، بلا تكرار لمعنى قائم ولا فيما بينها، وكل فائدة معزوة [[المرجع]]، موجزة، مرتبة من الأهم: العقدية والفقهية والتربوية والعلمية واللغوية والبلاغية والحديثية مما نصّ عليه الشراح. لا تضف من عندك.
-٢) ijmali_plus: جملة إلى ثلاث جمل تتمم الشرح الإجمالي بمعنى مهم في النصوص لم يذكره، كل جملة معزوة [[المرجع]]، أو فارغة.
-٣) gharib: مفردات غريبة لم تُشرح، بالعزو.
-٤) orig: الفوائد القائمة المأخوذة من لفظ رواية غير الأولى: رقمها ورمز الرواية واللفظ بحروفه منها.
-٥) drop: أرقام فوائد قائمة لا تتعلق بهذا الحديث أصلًا (دخلت من شرح حديث مجاور)، ولا تذكر إلا ما تقطع به.
-٦) cites: كل فائدة قائمة عليها علامة «(راجع عزوها)»: رقمها i والمرجع r الذي ورد فيه معناها نفسه من النصوص المرسلة. فإن لم تجد معناها في شيء منها فاجعل r فارغًا "" ولا تتكلف لها مرجعًا.
-٧) {jami}
+١) fawaid: خمس فوائد جديدة على الأكثر، لم يُذكر معناها في القائمة ولا في الشرح الإجمالي ولو بلفظ آخر، منتقاة من أجود ما في النصوص وحدها، بلا تكرار لمعنى قائم ولا فيما بينها، وكل فائدة معزوة [[المرجع]]، موجزة، مرتبة من الأهم: العقدية والفقهية والتربوية والعلمية واللغوية والبلاغية والحديثية مما نصّ عليه الشراح. لا تضف من عندك.
+٢) gharib: مفردات غريبة من ألفاظ هذا الحديث لم تُشرح، بالعزو.
+٣) orig: الفوائد القائمة المأخوذة من لفظ رواية غير الأولى: رقمها ورمز الرواية واللفظ بحروفه منها.
+٤) drop: أرقام فوائد قائمة لا تتعلق بهذا الحديث أصلًا (دخلت من شرح حديث مجاور)، ولا تذكر إلا ما تقطع به.
+٥) cites: كل فائدة قائمة عليها علامة «(راجع عزوها)»: رقمها i والمرجع r الذي ورد فيه معناها نفسه من النصوص المرسلة. فإن لم تجد معناها في شيء منها فاجعل r فارغًا "" ولا تتكلف لها مرجعًا.
+٦) {jami}
 {orgn}
 - القول الذي حكاه الشارح ثم ضعّفه لا يُذكر على أنه الشرح. وصفات الله تعالى تُثبت على ما يليق به بلا تأويل ولا تشبيه، والعمل من الإيمان حقيقةً، والتبرك بذات النبي ﷺ وآثاره خاص به.
 أخرج JSON وحده:
-{{"fawaid": {{"aqida": [], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": [], "hadith": []}}, "ijmali_plus": "", "gharib": [{{"w": "", "m": ""}}],
+{{"fawaid": {{"aqida": [], "fiqh": [], "adab": [], "ilm": [], "lugha": [], "balagha": [], "hadith": []}}, "gharib": [{{"w": "", "m": ""}}],
  "orig": [{{"i": 1, "r": "muslim:1907", "l": "اللفظ"}}], "drop": [], "cites": [{{"i": 2, "r": "المرجع كما أُرسل"}}], "jami": [{{"k": "b|z|l", "r": "bukhari:1", "t": "القطعة بحروفها"}}]}}
 """
 
@@ -630,19 +631,17 @@ def upgrade(limit, cat, rep, BK):
             for k, vs in out["fawaid"].items():
                 if k not in ("aqida", "fiqh", "adab", "ilm", "lugha", "balagha", "hadith") or not isinstance(vs, list): continue
                 for v in vs:
-                    if not isinstance(v, str): continue
+                    if not isinstance(v, str) or add >= 6: continue
                     v = re.sub(r"\[\[([^\]]+)\]\]", lambda m: m.group(0) if m.group(1) in ok else "", v); v = cite(v)
-                    if len(v) < 12 or not re.search(r"\[\[", v) or dup(v, seen): continue
+                    if len(v) < 12 or not re.search(r"\[\[", v) or dup(v, seen) or any(TH.twin(v, w) for ws in fw.values() for w in ws): continue
                     fw.setdefault(k, []).append(v); seen.append(sig(v)); add += 1
-            plus = cite(str(out.get("ijmali_plus") or ""))
-            if "[[" in plus and not META.search(plus) and not dup(plus, [sig(s.get("ijmali") or "")]): s["ijmali"] = (s.get("ijmali") or "").rstrip() + "\n" + plus
             have = {" ".join(words(str(g.get("w") or ""))) for g in s.get("gharib") or [] if isinstance(g, dict)}
             for g in out.get("gharib") or []:
                 if isinstance(g, dict) and g.get("w") and "[[" in cite(str(g.get("m") or "")) and " ".join(words(str(g["w"]))) not in have: s.setdefault("gharib", []).append({"w": g["w"], "m": cite(g["m"])})
             jm = jami_ok(out.get("jami"), mt)
             if jm: s["jami"] = jm
             txt = json.dumps(s, ensure_ascii=False); rec["refs"] = rec["refs"] + [r for r in refs if r not in rec["refs"] and "[[%s]]" % r in txt]
-            s["fawaid"] = fw; rec["s"] = s; rec["rev"] = UPG_REV; rec["uni"] = rec.get("uni", 0) + late; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
+            s["fawaid"] = fw; rec["s"] = s; TH.clean(rec); rec["rev"] = UPG_REV; rec["uni"] = rec.get("uni", 0) + late; rec["upg"] = time.strftime("%Y-%m-%d"); changed = True; n += 1
             rep.append("- تعزيز %s: +%d فائدة%s%s" % (cid, add, "، ومجموع رواياته" if s.get("jami") else "", "، ورُفعت %d لا تخصه" % len(rec["dropped"]) if rec.get("dropped") else "")); print(rep[-1], flush=True)
             js(fp, C)  # يُحفظ كل تعزيز فور إنجازه، فلا يضيع بعطل ما بعده
         if changed: js(fp, C)

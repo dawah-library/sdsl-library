@@ -52,7 +52,7 @@ def main():
         W = {"pages": {}, "src": "text"}
         for i, pg in enumerate(txt):
             if not isinstance(pg, str): continue
-            heads = [re.sub(r"^[@#\s]+", "", l).strip() for l in pg.split("\n") if re.match(r"^\s*(?:@@\s*)?#+\s*سُ?ورَ?ةُ?", l)]
+            heads = [re.sub(r"^[@#*\s]+|[@*\s]+$", "", l) for l in pg.split("\n") if "|" not in l and re.match(r"^\s*سوره ", " ".join(nz(l)))]
             rows = []
             for l in pg.split("\n"):
                 c = [x.strip() for x in l.strip().strip("|").split("|")]
@@ -96,9 +96,30 @@ def main():
               if not r: print("  تعذّر", grp, flush=True); continue
               for p, pg in zip(grp, (r.get("pages") or []) + [{}] * 3): W["pages"][str(p)] = pg
               js(os.path.join(OUT, "_work.json"), W); print("  ص", grp, sum(len((W["pages"][str(p)] or {}).get("rows") or []) for p in grp), "سطرًا", flush=True)
-    # التجميع بالترتيب: تتبع السورة من الترويسات وعناوين البدء، والتحقق من الكلمة في نص الآية
+    # الطريق من نص الكتاب: سور كل صفحة من فهرس المطبوع، والآية برقمها، فإن أخطأ الرقم فأقرب آية بعد ما سبق فيها الكلمة
     out, cur, miss, okn = {}, None, [], 0
-    for p in sorted(W["pages"], key=int):
+    sk = lambda x: re.sub("[ءاوي]", "", x)  # هيكل الحروف: الرسم العثماني يحذف الألف والواو والياء والهمزة أحيانًا
+    def has(s_, a_, w_):
+        if s_ not in ayat or not 1 <= a_ <= len(ayat[s_]): return False
+        Y = nz(ayat[s_][a_ - 1]); J_ = sk(" ".join(Y)); H = {sk(y) for y in Y}; N = [sk(x) for x in nz(w_)[:2]]; G = [x for x in N if len(x) > 1]
+        return all(x in J_ for x in G) if G else bool(N) and all(x in H for x in N)
+    if txt_mode:
+        toc = [(sid(x["t"]), x["p"]) for x in jl(os.path.join(ROOT, "data", "books", bk["id"] + ".json"), {}).get("toc") or [] if sid(x["t"])]
+        idx = [(int(n.translate(AR)), int(q.translate(AR))) for pg in txt[-8:] if isinstance(pg, str) for n, q in re.findall(r"\|\s*([٠-٩\d]+)\s*\|\s*(?:سُ?ورَ?ةُ?)[^|]*\|\s*([٠-٩\d]+)\s*(?=\|)", pg)]  # فهرس السور المطبوع آخر الكتاب: رقم السورة وصفحتها
+        st = {s: q for s, q in idx if 1 <= s <= 114}; [st.setdefault(s, p) for s, p in toc]; print("سور الفهرس:", len(st), [s for s in range(1, 115) if s not in st], [s for s in range(2, 115) if s in st and s - 1 in st and st[s] < st[s - 1]])
+        prev = (1, 0); fixed = 0
+        for p in sorted(W["pages"], key=int):
+            P = int(p); S = [s for s in sorted(st) if st[s] <= P and all(st[z] >= P for z in st if z == s + 1)]
+            for row in W["pages"][p].get("rows") or []:
+                a, w, m = int(row["a"]), str(row["w"]).strip(" ﴿﴾()"), str(row["m"]).strip()
+                if not w or not m or re.match(r"\[?[آا]ياتها|سور[ةه] ", DIA.sub("", w)): continue
+                C = [(s, a) for s in S if has(s, a, w) and (s, a) >= (prev[0], prev[1] - 1)]
+                if not C: C = [(s, k) for s in S for k in range(1, len(ayat[s]) + 1) if prev <= (s, k) and (s > prev[0] or k <= prev[1] + 12) and len(sk("".join(nz(w)))) > 2 and has(s, k, w)][:1]; fixed += bool(C)
+                if not C: miss.append([P, prev[0], a, w]); continue
+                s, k = C[0]; prev = max(prev, (s, k)); out.setdefault(s, {}).setdefault(str(k), []).append([w, m]); okn += 1
+        print("رُدّ رقمها إلى موضع الكلمة:", fixed)
+    else:
+      for p in sorted(W["pages"], key=int):
         pg = W["pages"][p] or {}
         if sid(pg.get("start") or ""): pass
         elif sid(pg.get("sura") or ""): cur = cur if cur and cur > sid(pg["sura"]) else sid(pg["sura"])
@@ -110,12 +131,8 @@ def main():
             w, m = str(row.get("w") or "").strip(" ﴿﴾()"), str(row.get("m") or "").strip()
             if not cur or not w or not m: continue
             s = cur
-            # إن لم توجد الكلمة في الآية فلعل السورة تغيّرت: جرّب السورة التالية
-            def has(s_, a_):
-                sk = lambda t: re.sub("[اوي]", "", t)  # هيكل الحروف: الرسم العثماني يحذف الألف والواو والياء أحيانًا
-                return s_ in ayat and 1 <= a_ <= len(ayat[s_]) and all(sk(x) in sk(" ".join(nz(ayat[s_][a_ - 1]))) for x in nz(w)[:2])
-            if not has(s, a) and has(s + 1, a): s = cur = s + 1
-            if not has(s, a): miss.append([p, s, a, w]); continue
+            if not has(s, a, w) and has(s + 1, a, w): s = cur = s + 1  # لعل السورة تغيّرت
+            if not has(s, a, w): miss.append([p, s, a, w]); continue
             out.setdefault(s, {}).setdefault(str(a), []).append([w, m]); okn += 1
     for s, d in out.items(): js(os.path.join(OUT, "%d.json" % s), d)
     js(os.path.join(OUT, "_meta.json"), {"src": "السراج في بيان غريب القرآن، د. محمد بن عبد العزيز الخضيري، دار المنهاج، الرياض، ط١ ١٤٣٥هـ", "rows": okn, "suras": len(out), "miss": miss[:500], "pages": len(W["pages"]), "done": 1 if W.get("src") == "text" or len(W["pages"]) >= int(n) - 2 else 0, "via": W.get("src", "images")})

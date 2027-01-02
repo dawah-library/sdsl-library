@@ -122,6 +122,24 @@ def bugha_matn(lines, m):
     # لا يُستبدل المعروض إلا بأتم منه: فإن كان المعروض لفظًا في متابعة طويلة بقيت بعد المتن
     if more and len(have & W(" ".join(more))) > .6 * len(have) and len(have) > 6: r += " " + " ".join(more)
     return re.sub(r"\s+", " ", REFBLK.sub("", r)).strip()
+TCOM = re.compile(r"^(?:و?هذا (?:حديث|الحديث|أصح|قول|الباب)|و?هكذا|و?في الباب|و?في الحديث|و?في هذا الباب|و?قد (?:روي|روى|رواه|رووا|اختلف|ذهب|رخص|كره)|و?حديث [ء-ي]+ .{0,80}حديث|حديث |و?العمل على|و?قال (?:أبو|محمد|أحمد|ابن|عبد|غير|بعض|إسحاق|قتيبة|الشافعي|سفيان|وكيع|بكر)|و?(?:لا )?نعرف|إنما |و?ذكر |سمعت |و?روى |_|#|[٠-٩\d]+ -)")
+TEND = re.compile(r"\s*(?:\(ح\)\s*و?حدثن|و?في الباب عن|هذا حديث (?:حسن|غريب|صحيح|ضعيف|قد رو|رو)|هكذا حدثنا|و?قد روي هذا الحديث|حديث [ء-ي ]{2,40} حديث (?:حسن|غريب|صحيح))")
+def tirmidhi_matn(lines, m):
+    """نسخة الترمذي تُغلق علامة التنصيص عند أول طرف الحديث: «إنما الأعمال بالنية،» وإنما لامرئ ما نوى…، فكان المتن يُقطع هناك في ٢١٩٩ حديثًا
+    (٢ يناير ٢٠٢٧، ق-١٠٢). المتن من أول التنصيص إلى آخر فقرته، ويُكمَّل من الفقرة التالية إن قطعتها نهاية الصفحة، ولا يدخل كلام الترمذي بعده."""
+    L = [x for x in (PAGEMARK.sub(" ", x).strip() for x in lines) if x]; T_ = ""
+    for x in L:
+        d = DIA.sub("", x)
+        if T_ and (re.search(r"[.؟!]\s*»?\s*$", T_) or TCOM.match(d)): break
+        T_ += (" " if T_ else "") + x
+        if d.startswith("_"): break
+    i = T_.find("«")
+    if i < 0: return m
+    r = T_[i:]; pos = [k for k, c in enumerate(r) if not DIA.match(c)]; b = "".join(r[k] for k in pos); z = TEND.search(b)
+    if z: r = r[:pos[z.start()]]
+    r = re.sub(r"\s+", " ", re.sub("[«»]", "", r)).strip()[:4000]
+    sk = lambda x: re.sub(r"[^ء-ي]", "", DIA.sub("", x))
+    return r if len(sk(r)) > len(sk(m)) and sk(m.split(" … ")[0])[:30] in sk(r) else m
 GLOSS = re.compile(r"(?<=[.\])»])\s*\(([^()]{2,70})\)\s+(?=(\S+))")
 NEXTN = re.compile(r"(?:^|\s)([٠-٩\d]{1,4}\s*-\s+(?=[(«]?[ء-ي]))")
 def cut_gloss(m, lead=""):
@@ -152,6 +170,7 @@ def parse(bid):
             if re.match(r"^(?:و)?(?:حدثنا|حدثني|أخبرنا|أخبرني|أنبأنا)", DIA.sub("", m)): m = revoc(matn(t0), t)  # النص المشكول: صيغ البحث تعمل على المجرد، والمتن يُحفظ بتشكيله
             ok = len(nz(m)) >= 12  # الشرط على النص قبل التنقية: الجواب القصير («نعم.») متن صحيح بعد القطع فلا يسقط الحديث
             if bid == "bukhari": m = bugha_matn(cur["l"], clean_bugha(m) or m); m = cut_gloss(m, t[:400])
+            if bid == "tirmidhi": m = tirmidhi_matn(cur["l"], m)
             if ok and len(nz(m)) >= (2 if bid == "bukhari" else 12): items.append([cur["n"], cur["v"], cur["p"], kitab, bab, sahabi(t0), " ".join(nz(m).split()[:7]), m])
         cur = None
     for vid, p, pg in pages_of(bid):
@@ -180,8 +199,10 @@ def parse(bid):
     close()
     return items
 def main():
-    os.makedirs(OUT, exist_ok=True); lst = {}
+    only = set(sys.argv[1:])  # كتب بعينها: python3 tools/kutub.py tirmidhi
+    os.makedirs(OUT, exist_ok=True); lst = json.load(open(os.path.join(OUT, "_list.json"), encoding="utf-8")) if only else {}
     for bid, title in BOOKS:
+        if only and bid not in only: continue
         if not pages_of(bid): continue
         L = parse(bid)
         seen = set(); rows, M = [], {}; voc = HK.index(HK.load(bid, base=OUT)); M0, L0 = {}, {}
@@ -208,6 +229,6 @@ def main():
         json.dump({"t": title, "items": rows}, open(os.path.join(OUT, bid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         lst[bid] = {"t": title, "n": len(rows), "seq": 1 if NUMD[0] < len(rows) * 0.5 else 0}; print(title, len(rows))
     json.dump(lst, open(os.path.join(OUT, "_list.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    import subprocess; subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hadith_rawi.py")] + "bukhari muslim abudawud nasai tirmidhi ibnmajah muwatta darimi musnadahmad".split(), check=True)  # الراوي ومطلع الحديث
+    import subprocess; subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hadith_rawi.py")] + [b for b in "bukhari muslim abudawud nasai tirmidhi ibnmajah muwatta darimi musnadahmad".split() if not only or b in only], check=True)  # الراوي ومطلع الحديث
 if __name__ == "__main__":
     main()
