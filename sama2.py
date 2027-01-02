@@ -1,4 +1,4 @@
-"""سماع ثالث ورابع مستقلان: Qwen3-ASR (ويُعان بنص المدارج في موضعه) وNVIDIA FastConformer العربي. الناتج out/<المادة>/<الرقم>.<الأداة>.json"""
+"""سماع ثالث ورابع مستقلان: Qwen3-ASR (بلا نص المدارج، لأنه ينسخه) وNVIDIA FastConformer العربي. الناتج out/<المادة>/<الرقم>.<الأداة>.json"""
 import argparse, collections, gzip, json, os, re, subprocess, time, urllib.parse, urllib.request
 import sharh_tr as s
 N = lambda t: re.sub(r"\s+", " ", re.sub(r"[^ء-ي ]", " ", re.sub("[إأآٱ]", "ا", re.sub("[\u064b-\u0652\u0670\u0640]", "", t))).replace("ى", "ي").replace("ة", "ه")).strip()
@@ -37,7 +37,8 @@ def main():
         m = Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.float32, device_map="cpu", max_inference_batch_size=1, max_new_tokens=512); R = Ref()
         W = [g for r in json.load(open("%s/%03d.json" % (out, o.no), encoding="utf-8"))["rows"] for g in r["seg"]]; T = []
         for (x, y), p in zip(C, P):
-            c = R.near(" ".join(g[1] for g in W if x - 8 <= g[0] <= y + 4)); T.append({"t": m.transcribe(audio=p, context=TERMS + "\n" + c, language="Arabic")[0].text, "ctx": bool(c)}); print(round(x), T[-1]["t"][:80], flush=True)
+            c = R.near(" ".join(g[1] for g in W if x - 8 <= g[0] <= y + 4)); T.append({"t": m.transcribe(audio=p, context=TERMS,  # لا يُعطى نص المدارج: جُرِّب فصار ينسخه بدل أن يسمع
+                 language="Arabic")[0].text, "ctx": False}); print(round(x), T[-1]["t"][:80], flush=True)
     else:
         import nemo.collections.asr as A
         m = A.models.ASRModel.from_pretrained("nvidia/stt_ar_fastconformer_hybrid_large_pc_v1.0"); m.eval()
