@@ -42,7 +42,7 @@ const MAWS = (() => {
     if (!P || !(P.order || []).length) return "";
     return `<li>مصادر الدعوة بترتيب الاعتماد: ${P.order.map((o, i) => `${toAr(i + 1)}. <b>${esc(o[1])}</b>${P.n && P.n[o[0]] ? ` (${toAr(P.n[o[0]])})` : ""} — ${esc(o[2] || "")}`).join("؛ ")}.</li>
       <li>كتب المشايخ وشروحهم هي المصدر الأساسي، ثم تُكمَّل الأبواب والمسائل من الكتب العلمية المعتمدة المشهورة في كل فن، مع العناية بكتب المحققين من أهل السنة قديمًا وحديثًا (ابن تيمية، وابن القيم، وابن رجب، وابن كثير، والذهبي، والشاطبي، وشراح الحديث، وأئمة اللغة والأدب والتاريخ).</li>
-      <li>تُعرض النصوص والتقريرات بلا ذكر للأسماء في سياق الكلام، والعزو بعلامة المرجع بعد النقل: اضغط العلامة لبطاقة المرجع، واضغط عليها مطوّلًا للانتقال إلى المرجع المرقَّم في المصادر، والمصادر كاملة في آخر المادة.</li>
+      <li>تُعرض النصوص والتقريرات بلا ذكر للأسماء في سياق الكلام، والعزو بعلامة المرجع بعد النقل: اضغط العلامة لنافذة العزو، واضغط عليها مطوّلًا للنزول إلى المرجع المرقَّم في آخر المادة، واضغط مطوّلًا على المرجع هناك لفتح موضعه في الكتاب.</li>
       ${(P.authors || []).length ? `<li>المقالات مقصورة مبدئيًّا على المشايخ والكتّاب المعتمدين لأنها تمثل التوجه العلمي المعتمد في الدعوة لا آراء فردية: ${P.authors.map(esc).join("، ")}.</li>` : ""}`;
   }
   // منهج الموسوعة الفقهية: المسارات، ومراجعها في المكتبة بمذاهبها وأدوارها، والمراجع المطلوب إضافتها
@@ -160,7 +160,8 @@ const MAWS = (() => {
     const I = await getJ(R + "_index.json"), x = ((I || {}).items || []).find(y => y.k === k) || { n: k };
     const LK = ((await links(k)).m || {})[id] || [];
     if (!E || !(E.ok || m.ok || adm())) return view(crumbs([x.n, "#/mawsua/" + k]) + (m ? `<h2>${esc(m.t)}</h2>` : "") + '<div class="note">هذه المسألة قيد التحرير والمراجعة.</div>' + linksHtml(LK));
-    const tags = Object.keys(E.src || {}), num = Object.fromEntries(tags.map((g, n) => [g, n + 1])), sup = c => { if (!window.__mwLP) { window.__mwLP = 1; try { MODS.one("app-late.js"); } catch (e) { } } return c.map(g => `<span class="cit"><button type="button" class="mwfn linkbtn" data-mw="fn" data-n="${num[g]}" title="${esc(E.src[g].t)}" aria-label="المرجع والعزو ${toAr(num[g])}"><svg viewBox="0 0 20 16" aria-hidden="true" style="width:1em;height:.8em;display:inline-block"><rect x="1" y="1.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 5.5h10M5 8.3h10M5 11h6.5" stroke="currentColor" stroke-width="1.3"/></svg></button></span>`).join(""); };
+    const tags = Object.keys(E.src || {}), num = Object.fromEntries(tags.map((g, n) => [g, n + 1])), sup = c => (c || []).length ? AZW.mark([...new Set(c)].map(g => ["mwsrc-" + num[g], num[g]]), () => [...new Set(c)].map(g => `<a class="cite" href="#/book/${esc(E.src[g].b)}/${E.src[g].p}">(${where(E.src[g])})</a>`).join(" ")) : "";  // علامة العزو (azw.js، ق-٩٩)
+    const qOf = g => ((E.q || []).find(q => q.c === g) || {}).t;
     const where = s => `«${esc(s.t)}»${s.a ? " — " + esc(s.a) : ""}${s.v ? "، ج " + toAr(s.v) : ""}، ص ${toAr(s.p)}${s.d ? " (" + esc(s.d) + ")" : ""}`;
     const prev = L.slice(0, i).reverse().find(vis), next = L.slice(i + 1).find(vis), seeL = (E.see || []).map(s => L.find(y => norm(y.t) === norm(s))).filter(y => y && vis(y) && y.id !== id);
     view(crumbs([x.n, "#/mawsua/" + k], [m.bab, "#/mawsua/" + k + "?b=" + (m.bi + 1)]) + `<article class="mwart">
@@ -173,7 +174,7 @@ const MAWS = (() => {
       ${E.fq ? (E.meth === "disc3" ? dqView(E, sup, ((I || {}).disc || {})[k]) : fqView(E, sup, where, num)) : (E.s || []).map(s => `<section data-mwl="${lvOf(s.h, s.p)}"><h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${p.ty === "نقل" ? "«" + esc(p.t) + "»" : esc(p.t)}${sup(p.c)}${p.ty && p.ty !== "تحرير" ? tyB(p.ty) : ""}</p>`).join("")}</section>`).join("")}
       ${lvNote(E)}
       ${(E.q || []).length ? `<section data-mwl="m"><h3>نصوص مختارة</h3>${E.q.map(q => `<blockquote class="mwq">«${esc(q.t)}» <small>— ${where(E.src[q.c])} <a href="#/book/${esc(E.src[q.c].b)}/${E.src[q.c].p}?h=${encodeURIComponent(q.t.slice(0, 40))}">موضعه</a></small></blockquote>`).join("")}</section>` : ""}
-      ${E.fq ? fqRefs(E, where, num) : `<section class="mwsrc"><h3>المصادر</h3><ol>${tags.map(g => `<li id="mwsrc-${num[g]}"><span class="tag">${srcTag(E.src[g])}</span> <a href="#/book/${esc(E.src[g].b)}/${E.src[g].p}">${where(E.src[g])}</a></li>`).join("")}</ol></section>`}
+      ${E.fq ? fqRefs(E, where, num) : `<section class="mwsrc"><h3>المصادر</h3>${AZW.HINT}<ol class="azl">${tags.map(g => AZW.li("mwsrc-" + num[g], num[g], `<span class="tag">${srcTag(E.src[g])}</span> <a href="#/book/${esc(E.src[g].b)}/${E.src[g].p}">${where(E.src[g])}</a>`, qOf(g))).join("")}</ol></section>`}
       ${k === "tafsir" ? '<div id="mwrh"></div>' : ""}${E.okBy === "auto" && E.chg ? `<p class="mut">حُدِّثت المادة في ${esc(E.okAt || "")} (${esc(E.chg.why || "")})${(E.chg.add || []).length ? "، ومنه: " + E.chg.add.slice(0, 3).map(t => esc(typeof t === "string" ? t : t.t || "")).join("، ") : ""}.</p>` : ""}${linksHtml(LK)}${nvHtml(E)}${histHtml(E)}
       <details class="mwmapd"><summary>${ic("network", 16)} خريطة الباب وموضع المسألة فيه</summary>${mapHtml(k, t.b[m.bi], id)}</details>
       ${seeL.length ? `<p><b>مسائل ذات صلة:</b> ${seeL.map(y => `<a class="chip" href="#/mawsua/${k}/${y.id}">${esc(y.t)}</a>`).join(" ")}</p>` : ""}
@@ -238,10 +239,10 @@ const MAWS = (() => {
   }
   // المراجع مجموعة بالمسارات، ثم «للتوسع»: مواضع أخرى من المسألة في المراجع لم يُنقل منها (E.more)
   function fqRefs(E, where, num) {
-    const tags = Object.keys(E.src || {}), grp = ["dawah", "madh", "muq", "sharh", "asl", "tahqiq", "sanad"], li = g => `<li id="mwsrc-${num[g]}" value="${num[g]}"><span class="tag">${srcTag(E.src[g])}</span>${E.src[g].r && ROLE[E.src[g].r] ? ` <small class="mut">${ROLE[E.src[g].r]}</small>` : ""} <a href="#/book/${esc(E.src[g].b)}/${E.src[g].p}">${where(E.src[g])}</a>${E.src[g].u ? ` <a class="mut" href="${esc(E.src[g].u)}" target="_blank" rel="noopener">↗</a>` : ""}</li>`;
+    const tags = Object.keys(E.src || {}), grp = ["dawah", "madh", "muq", "sharh", "asl", "tahqiq", "sanad"], li = g => AZW.li("mwsrc-" + num[g], num[g], `<span class="tag">${srcTag(E.src[g])}</span>${E.src[g].r && ROLE[E.src[g].r] ? ` <small class="mut">${ROLE[E.src[g].r]}</small>` : ""} <a href="#/book/${esc(E.src[g].b)}/${E.src[g].p}">${where(E.src[g])}</a>${E.src[g].u ? ` <a class="mut" href="${esc(E.src[g].u)}" target="_blank" rel="noopener">↗</a>` : ""}`, ((E.q || []).find(q => q.c === g) || {}).t);
     const by = tr => tags.filter(g => (E.src[g].tr || (E.src[g].k === "d" ? "dawah" : E.meth === "disc3" ? "asl" : "muq")) === tr);
     const more = E.more || [];
-    return `<section class="mwsrc mwfq"><h3><span class="mwn">${toAr(FQN[0] + 1)}</span> المراجع والتوسعات</h3>${grp.map(tr => by(tr).length ? `<h4>${TRK[tr]}</h4><ol>${by(tr).map(li).join("")}</ol>` : "").join("")}
+    return `<section class="mwsrc mwfq"><h3><span class="mwn">${toAr(FQN[0] + 1)}</span> المراجع والتوسعات</h3>${AZW.HINT}${grp.map(tr => by(tr).length ? `<h4>${TRK[tr]}</h4><ol class="azl">${by(tr).map(li).join("")}</ol>` : "").join("")}
       ${more.length ? `<details data-mwl="a"><summary>للتوسع: مواضع أخرى للمسألة في المراجع (${toAr(more.length)})</summary><ul class="mwlist">${more.map(x => `<li><span class="tag">${TRK[x.tr] || "مرجع"}${MDH[x.m] ? " — " + MDH[x.m] : ""}</span> <a href="#/book/${esc(x.b)}/${x.p}">«${esc(x.t)}»${x.a ? " — " + esc(x.a) : ""}${x.v ? "، ج " + toAr(x.v) : ""}، ص ${toAr(x.p)}</a></li>`).join("")}</ul></details>` : ""}</section>`;
   }
   const nvHtml = E => { const L = (E.fq && E.fq.nv) || E.nv || []; return L.length ? `<details class="card mwnv" data-mwl="m"><summary>${ic("shield", 16)} ضبط النسبة: ما تعذر التحقق من نسبته (${toAr(L.length)})</summary><ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""; };
@@ -251,38 +252,16 @@ const MAWS = (() => {
     if (!c) return ""; const L = (t, a) => (a || []).length ? `<li><b>${t}:</b> ${a.map(esc).join("؛ ")}</li>` : "";
     return `<ul class="mwchg"><li><b>السبب:</b> ${esc(c.why || "")}${c.p ? ` <small class="mut">(الفقرات: ${toAr(c.p[0])} ← ${toAr(c.p[1])})</small>` : ""}</li>${L("مصادر أُضيفت", c.add)}${L("أقسام أُضيفت", c.secs_add)}${L("مذاهب أُضيفت", c.mdh_add)}${c.dawah_add ? `<li><b>أقوال لمشايخ الدعوة أُضيفت:</b> ${toAr(c.dawah_add)}</li>` : ""}${(c.drop || []).length ? `<li class="mwwarn"><b>مصادر في المنشور لم يُعزَ إليها في التحديث (راجعها قبل الاعتماد):</b> ${c.drop.map(esc).join("؛ ")}</li>` : ""}${L("أقسام لم تعد", c.secs_drop)}${L("تصحيحات مدقق Gemini (طُبقت في التحديث)", c.fix)}${(c.gnote || []).length ? `<li class="mwwarn"><b>ملاحظات مدقق Gemini للمراجعة (لم تُطبق آليًّا):</b> ${c.gnote.map(esc).join("؛ ")}</li>` : ""}</ul>`;
   }
-  // بطاقة المرجع المختصرة عند الضغط على رقم العزو؛ والحواشي الكاملة باقية في آخر المادة (طلب المدير، ٢١ نوفمبر)
-  function closePop() { const p = document.getElementById("mwpop"); if (p) p.remove(); }
-  function fnPop(el) {
-    const E = window.__mwE; if (!E) return; const n = +el.dataset.n, g = Object.keys(E.src || {})[n - 1], s = g && E.src[g]; if (!s) return;
-    const was = document.getElementById("mwpop"); closePop(); if (was && was.dataset.n == n && was.dataset.at === el.dataset.at) return;
-    const bk = (typeof B === "function" && B(s.b)) || null, qt = (E.q || []).find(q => q.c === g);
-    const p = document.createElement("div"); p.id = "mwpop"; p.className = "mwpop"; p.dataset.n = n; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "المرجع " + n);
-    p.innerHTML = `<button type="button" class="mwpx" aria-label="إغلاق" data-mwpx>×</button><p class="mwpn"><b>${toAr(n)}</b> <span class="tag">${srcTag(s)}</span></p>
-      <p class="mwpt"><b>«${esc(s.t)}»</b>${s.a ? `<br><span class="mut">${esc(s.a)}</span>` : ""}<br><span class="mut">${bk && typeof PL === "function" ? esc(PL(bk, s.p - 1) || "ص " + toAr(s.p)) : "ص " + toAr(s.p)}</span></p>
-      ${qt ? `<blockquote class="mwq">«${esc(qt.t.length > 220 ? qt.t.slice(0, 220) + "…" : qt.t)}»</blockquote>` : ""}
-      <div class="row"><a class="btn s p" href="#/book/${esc(s.b)}/${s.p}${qt ? "?h=" + encodeURIComponent(qt.t.slice(0, 40)) : ""}">افتح الموضع</a><button type="button" class="btn s" data-mw="fnall" data-n="${n}">في الحواشي ↓</button></div>`;
-    document.body.appendChild(p);
-    const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 24); p.style.width = w + "px";
-    let left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), innerWidth - w - 12), top = r.bottom + 8 + scrollY;
-    if (r.bottom + p.offsetHeight + 16 > innerHeight && r.top > p.offsetHeight + 16) top = r.top + scrollY - p.offsetHeight - 8;
-    p.style.left = left + scrollX + "px"; p.style.top = top + "px";
-  }
-  document.addEventListener("click", e => { const p = document.getElementById("mwpop"); if (!p) return; if (e.target.closest("[data-mwpx]") || (!p.contains(e.target) && !e.target.closest('[data-mw="fn"]'))) closePop(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
-  addEventListener("hashchange", closePop);
   function show(q, k, id, l) { q = q || {}; if (!k) return home(q); if (k === "talaea" && !id && typeof TLE !== "undefined") return TLE.show(q); if (id === "test" && typeof MSB !== "undefined") return MSB.show(q, k, l); if (!id) return enc(k, q); return art(k, decodeURIComponent(id), q); }
 
   document.addEventListener("submit", e => { const f = e.target.closest('[data-form="mwq"]'); if (!f) return; e.preventDefault(); location.hash = "#/mawsua?q=" + encodeURIComponent(f.q.value.trim()); }, true);
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-mw]"); if (!el) return; const a = el.dataset.mw, k = el.dataset.k, st = el.parentNode.querySelector(".mwst") || { textContent: "" };
-    if (a === "fn") { fnPop(el); return; }
     if (a === "lv" || a === "lvup") { const A = el.closest(".mwart"), bs = [...A.querySelectorAll('[data-mw="lv"]')], v = a === "lv" ? el.dataset.v : (bs[1] || {}).dataset.v;
-      closePop(); lvSet(A, v); try { localStorage.setItem("mw_lv", v); } catch (x) { }
+      lvSet(A, v); try { localStorage.setItem("mw_lv", v); } catch (x) { }
       if (a === "lvup") { bs[1].focus({ preventScroll: true }); bs[1].scrollIntoView({ block: "center" }); } return; }
     if (a === "jump") { e.preventDefault(); const t = document.getElementById("mws-" + el.dataset.n); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "link") return navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => toast("نُسخ الرابط"));
-    if (a === "fnall") { closePop(); const t = document.getElementById("mwsrc-" + el.dataset.n); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("hl"); setTimeout(() => t.classList.remove("hl"), 1800); } return; }
     if (a === "edit") { const b = document.querySelector(".mwedit"); if (b) { b.hidden = !b.hidden; if (!b.hidden) b.querySelector("textarea").focus(); } return; }
     if (a === "copy") { const E = window.__mwE; if (!E) return; const tg = Object.keys(E.src || {}), n = Object.fromEntries(tg.map((g, i) => [g, i + 1]));
       const txt = `${E.t}\n\n${E.lead || ""}\n\n` + E.s.map(s => s.h + "\n" + s.p.map(p => p.t + " " + p.c.map(c => "[" + n[c] + "]").join("")).join("\n")).join("\n\n") + "\n\nالمصادر:\n" + tg.map(g => `[${n[g]}] ${E.src[g].t}${E.src[g].a ? "، " + E.src[g].a : ""}، ص ${E.src[g].p}`).join("\n") + "\n" + location.href;

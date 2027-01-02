@@ -62,6 +62,7 @@ const CMPAI = (() => {
   }
   // النتيجة: {summary, axes:[{axis, agree:[{point, refs:[ref]}], differ:[{point, views:[{book, view, refs:[ref]}]}]}], notes}
   const refLink = r => { const m = /^([^:\s]+):(\d+)$/.exec(String(r || "").trim()); if (!m || !B(m[1])) return ""; const b = B(m[1]); return `<a class="cref" href="#/book/${esc(m[1])}/${m[2]}">${esc(typeof SK !== "undefined" ? SK.shortT(b.setTitle || b.title, 34) : (b.setTitle || b.title))} ${esc(String(PL(b, +m[2] - 1) || "ص " + toAr(+m[2])).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]))}</a>`; };
+  const refsI = a => { const h = refs(a); return h ? citeBox(h) : ""; };  // في أثناء الكلام: علامة عزو (ق-٩٩)؛ وفي خانة «الموضع»: روابط ظاهرة
   const refs = a => (a || []).map(refLink).filter(Boolean).join(" ");
   /* للمذاكرة (S1): مقياس اتفاق كل محور (إنفوجرافيك)، وجدول مقارنة جامع (المسائل × الكتب)، واختبار «لمن هذا القول؟» من أوجه الاختلاف */
   const N = (n, w, c) => typeof SK !== "undefined" ? SK.cnt(n, w, c) : toAr(n) + " " + w;
@@ -74,7 +75,7 @@ const CMPAI = (() => {
     const R = c.result || {}, rows = []; (R.axes || []).forEach(a => (a.differ || []).forEach(x => rows.push({ a: a.axis, x })));
     if (!rows.length) return '<p class="mut">لا أوجه اختلاف مسجلة لعرضها في جدول.</p>';
     const ids = [...new Set([...(c.books || []), ...rows.flatMap(r => (r.x.views || []).map(v => v.book))])].filter(Boolean);
-    let last = ""; return `<div class="cmpmx"><table class="kurtb"><thead><tr><th>المسألة</th>${ids.map(id => `<th>${esc(bn(id))}</th>`).join("")}</tr></thead><tbody>${rows.map(r => { const h = r.a !== last ? `<tr class="cmxa"><td colspan="${ids.length + 1}">${esc(r.a || "")}</td></tr>` : ""; last = r.a; return h + `<tr><th>${esc(r.x.point || "")}</th>${ids.map(id => { const v = (r.x.views || []).find(y => y.book === id); return `<td>${v ? esc(v.view || "") + " " + refs(v.refs) : '<span class="mut">—</span>'}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+    let last = ""; return `<div class="cmpmx"><table class="kurtb"><thead><tr><th>المسألة</th>${ids.map(id => `<th>${esc(bn(id))}</th>`).join("")}</tr></thead><tbody>${rows.map(r => { const h = r.a !== last ? `<tr class="cmxa"><td colspan="${ids.length + 1}">${esc(r.a || "")}</td></tr>` : ""; last = r.a; return h + `<tr><th>${esc(r.x.point || "")}</th>${ids.map(id => { const v = (r.x.views || []).find(y => y.book === id); return `<td>${v ? esc(v.view || "") + " " + refsI(v.refs) : '<span class="mut">—</span>'}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>`;
   }
   function quiz(c) {
     const R = (c || {}).result || {}, bn = id => { const b = B(id); return b ? title(b) : id; }, it = [];
@@ -96,7 +97,7 @@ const CMPAI = (() => {
       <div class="row cmpst">${hasD ? '<div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-cmpv="ax" aria-pressed="true">بالمحاور</button><button type="button" data-cmpv="mx" aria-pressed="false">جدول جامع</button></div><button class="btn s" data-cmpquiz="1">🎯 اختبر نفسك: أيّ الكتب قرّر هذا؟</button>' : ""}${typeof SK !== "undefined" ? '<button class="btn s" data-cmpdl="1">⬇ تحميل PDF بغلاف</button>' : ""}</div>
       ${hasD ? `<div class="cmpmxw" hidden>${matrix(c, bn)}</div>` : ""}<div class="cmpaxw">
       ${(R.axes || []).map((a, i) => `<section class="cmpax" id="cmpax${i}"><h4>${esc(a.axis || "")}</h4>
-        ${(a.agree || []).length ? `<h5>✅ أوجه الاتفاق</h5><ul>${a.agree.map(x => `<li>${esc(x.point || "")} ${refs(x.refs)}</li>`).join("")}</ul>` : ""}
+        ${(a.agree || []).length ? `<h5>✅ أوجه الاتفاق</h5><ul>${a.agree.map(x => `<li>${esc(x.point || "")} ${refsI(x.refs)}</li>`).join("")}</ul>` : ""}
         ${(a.differ || []).length ? `<h5>↔️ أوجه الاختلاف</h5>${a.differ.map(x => `<div class="cmpdif"><b>${esc(x.point || "")}</b><table class="kurtb"><tr><th>الكتاب</th><th>الموقف</th><th>الموضع</th></tr>${(x.views || []).map(v => `<tr><td>${esc(bn(v.book))}</td><td>${esc(v.view || "")}</td><td>${refs(v.refs) || '<span class="mut">بلا إحالة — يُتحقق منه</span>'}</td></tr>`).join("")}</table></div>`).join("")}` : ""}</section>`).join("")}
       </div>${R.notes ? `<p class="mut">${esc(R.notes)}</p>` : ""}<p class="note">مقارنة آلية من نصوص الكتب في المكتبة؛ راجع المواضع المحال إليها قبل الاعتماد عليها أو نسبة قول إلى مؤلف.</p></article>`;
   }

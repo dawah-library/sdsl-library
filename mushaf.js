@@ -19,12 +19,12 @@ const MUS = (() => {
     if (BIG[k]) { await load(); const D = await bigPage(k, pageOf(s, a)), g = (D.g || []).find(x => x[0] === s && x[1] <= a && a <= x[2]); return g ? { t: g[3], a: g[1], b: g[2] } : { t: "" }; }
     const T = await tf(k, s), t = T[a]; if (!t || typeof t !== "string") return { t: t || "" }; let x = a, y = a; while (T[x - 1] === t) x--; while (T[y + 1] === t) y++; return { t, a: x, b: y }; }
   const TFS = [["mokhtasar", "المختصر في التفسير"], ["muyassar", "التفسير الميسر"], ["saddi", "تفسير السعدي"], ["ibnkathir", "تفسير ابن كثير"], ["tabari", "تفسير الطبري"], ["qurtubi", "تفسير القرطبي"], ["siraj", "السراج في غريب القرآن"]];
-  // عرض نص التفسير: ﴿الآيات﴾ و{الآيات} بخط المصحف، والحواشي [[…]] أرقامًا مرفوعة مع قائمتها في آخر المقطع
+  // عرض نص التفسير: ﴿الآيات﴾ و{الآيات} بخط المصحف، والحواشي [[…]] أرقامًا (AZW.num) مع قائمتها في آخر المقطع
   function tfHtml(t) { t = String(t || "").replace(/^[\s\S]*\[التفسير\]\s*/, "").trim(); const fn = [];
-    const body = t.split(/(\[\[[\s\S]*?\]\])/).map(x => { if (/^\[\[[\s\S]*\]\]$/.test(x)) { fn.push(x.slice(2, -2).trim()); return `<sup class="tfn">${AR(fn.length)}</sup>`; }
+    const body = t.split(/(\[\[[\s\S]*?\]\])/).map(x => { if (/^\[\[[\s\S]*\]\]$/.test(x)) { const id = AZW.nid(); fn.push([id, x.slice(2, -2).trim()]); return AZW.num(id, fn.length); }
       return esc(x).replace(/﴿([^﴾]{1,600})﴾/g, '<span class="ptq">﴿$1﴾</span>').replace(/\{\s*([^{}\d][^{}]{0,400}?)\s*\}/g, '<span class="ptq">﴿$1﴾</span>'); }).join("");
     const P = body.split(/\n{2,}/).map(x => x.trim()).filter(Boolean).map(x => `<p>${x.replace(/\n/g, "<br>")}</p>`).join("");
-    return P + (fn.length ? `<details class="tfns"><summary>الحواشي (${AR(fn.length)})</summary><ol>${fn.map(x => `<li>${esc(x).replace(/\n+/g, "<br>")}</li>`).join("")}</ol></details>` : ""); }
+    return P + (fn.length ? `<details class="tfns"><summary>الحواشي (${AR(fn.length)})</summary><ol class="azl">${fn.map(([id, x], i) => AZW.li(id, i + 1, esc(x).replace(/\n+/g, "<br>"))).join("")}</ol></details>` : ""); }
   const grpLbl = (g, s) => g.b > g.a ? `<p class="tfgr">تفسير الآيات ${AR(g.a)}–${AR(g.b)} معًا${pageOf(s, g.a) !== pageOf(s, g.b) ? ` <small>(الصفحات ${AR(pageOf(s, g.a))}–${AR(pageOf(s, g.b))})</small>` : ""}</p>` : "";
   const sjTxt = v => Array.isArray(v) ? v.map(([w, m]) => "﴿" + w + "﴾: " + m).join("\n") : (v || "");
   const sk = t => strip(String(t || "")).replace(/[^\u0621-\u064A]/g, "").replace(/[أإآٱ]/g, "ا").replace(/[اوىي]/g, "");  // «السراج في بيان غريب القرآن»: يُضاف متى وُجد مصدر موثوق (نسخة spa5k الموسومة به هي تفسير السعدي في الحقيقة)

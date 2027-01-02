@@ -18,7 +18,7 @@ const BRN = (() => {
   const GAP = [1, 3, 7], ORD = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
   const st = () => { const b = (S.brn = S.brn || {}); b.l = b.l || {}; b.f = b.f || {}; b.rv = b.rv || {}; b.p = b.p || {}; return b; };
   const save = () => { saveS(); try { Prefs.push(); } catch (e) { } };
-  const cite = (t, L) => esc(t || "").replace(/\[\[([^\]]+)\]\]/g, (m, r) => { const s_ = (L.src || []).find(x => x.ref === r), lab = esc(s_ ? s_.src : r), [id, pg] = r.split(":"); return /^(q|tf|arbain)$/.test(id) ? `<sup class="bdc">[${lab}]</sup>` : `<a class="bdc" href="#/book/${esc(id)}/${esc(pg || 1)}">[${lab}]</a>`; });
+  const cite = (t, L) => esc(t || "").replace(/\[\[([^\]]+)\]\]/g, (m, r) => { const s_ = (L.src || []).find(x => x.ref === r), lab = esc(s_ ? s_.src : r), [id, pg] = r.split(":"); return id === "q" ? ` <span class="bdc">[${lab}]</span>` : citeBox(/^(tf|arbain)$/.test(id) ? lab : `<a class="cite" href="#/book/${esc(id)}/${esc(pg || 1)}">(${lab})</a>`); });
   const hrs = h => h[0] === h[1] ? ar(h[0]) : ar(h[0]) + "–" + ar(h[1]);
   const dur = m => m < 60 ? ar(Math.max(5, Math.round(m / 5) * 5)) + " دقيقة" : ar(Math.round(m / 6) / 10) + " ساعة";
   const idx = async () => ((await get("bidaya/index.json")) || { lessons: {} }).lessons;

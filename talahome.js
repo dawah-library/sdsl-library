@@ -116,7 +116,7 @@ const TLH = (() => {
   const RAWB = p => "https://raw.githubusercontent.com/" + (CFG.repo || "dawah-library/sdsl-library") + "/main/data/bidaya/" + p;
   const getB = async p => { for (const u of [RAWB(p) + "?t=" + Math.floor(Date.now() / 300e3), "data/bidaya/" + p]) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) { } } return null; };
   const staff = () => typeof isAdmin === "function" && isAdmin();
-  const cite = (t, L) => esc(t || "").replace(/\[\[([^\]]+)\]\]/g, (m, r) => { const s_ = (L.src || []).find(x => x.ref === r); const [id, pg] = r.split(":"); return /^(q|tf|arbain)$/.test(id) ? `<sup class="bdc" title="${esc(s_ ? s_.src : r)}">[${esc(s_ ? s_.src : r)}]</sup>` : `<a class="bdc" href="#/book/${esc(id)}/${esc(pg || 1)}" title="${esc(s_ ? s_.src : r)}">[${esc(s_ ? s_.src : r)}]</a>`; });
+  const cite = (t, L) => esc(t || "").replace(/\[\[([^\]]+)\]\]/g, (m, r) => { const s_ = (L.src || []).find(x => x.ref === r); const [id, pg] = r.split(":"); const lab = esc(s_ ? s_.src : r); return id === "q" ? ` <span class="bdc">[${lab}]</span>` : citeBox(/^(tf|arbain)$/.test(id) ? lab : `<a class="cite" href="#/book/${esc(id)}/${esc(pg || 1)}">(${lab})</a>`); });
   async function bidaya(q, ctx) {
     const plan = await getB("plan.json"), idx = (await getB("index.json")) || { lessons: {} }, MG = (await getB("merge.json")) || null; if (!plan) return ctx.view_(ctx.head("البداية", true) + '<p class="note">تعذّر تحميل المنهج.</p></div>');
     const DUP = (MG && MG.dup) || {};
