@@ -43,7 +43,7 @@ jobs:
       - name: حارس المساعد العلمي (السرية والنطاق والتكلفة)
         run: python3 tools/check-azw.py && node tools/test-routes.js && node tools/test-ask-guard.js && node tools/test-ask-e2e.js && node tools/test-askshare.js
       - name: الإثراء الدوري (شروط النشر الآلي وربط الجديد)
-        run: python3 tools/test-ithra-daim.py && python3 tools/test-digital-apply.py && python3 tools/test-ocr-lite-publish-gate.py
+        run: python3 tools/test-ithra-daim.py && python3 tools/test-digital-apply.py && python3 tools/test-ocr-lite-publish-gate.py && node tools/test-marks.js
       - name: ضابط الأمانة في تنسيق التفريغات
         run: python3 tools/test-tafrigh-fmt.py && python3 tools/test-rawi.py && python3 tools/test-burhami.py && python3 tools/burhami_sharh.py iman --check && python3 tools/test-fiqh-sharh.py && python3 tools/test-rahiq.py && python3 tools/test-textgate.py && python3 tools/test-sharh-std.py && python3 tools/test-silsila.py && python3 tools/test-sharh-gaps.py && python3 tools/test-tafrigh-ready.py && python3 tools/test-sharh-tahrir.py && python3 tools/test-sharh-queue.py && python3 tools/test-tafsir-tahrir.py && python3 tools/test-identity.py
       - name: أداة حفظ نتائج المهام (لا ضياع صامت)
