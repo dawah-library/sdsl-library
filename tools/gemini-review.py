@@ -15,7 +15,7 @@
   python3 tools/gemini-review.py [--max N]   يدقق (GEMINI_REVIEW_MAX، الافتراضي ٢٠ مادة) ويكتب .gemini-review.txt للإشعار
 المرشحات: ما خُتم eng بالمحرك المجاني (aigw:…) أو «texts» (مسودة شبهة مجمعة من النصوص بلا نموذج)، وما بُني بعد تحويل الموسوعات
 إلى المحرك المجاني (١٢ ديسمبر) ولا ختم له. والأولوية: المنشور الظاهر للزوار، ثم التحديثات المقترحة، ثم المسودات."""
-import datetime, glob, hashlib, json, os, re, sys
+import datetime, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mawsua_publish as PUB
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -498,8 +498,9 @@ def main():
     mx = int(a[a.index("--max") + 1]) if "--max" in a else int(os.environ.get("GEMINI_REVIEW_MAX", "20"))
     os.environ.pop("AIGW_PRIMARY", None); os.environ.pop("AIGW_FALLBACK", None)  # التدقيق بـ Gemini وحده
     import tashjir as T
-    rep, n = [], 0
+    rep, n, end = [], 0, time.time() + 60 * float(os.environ.get("GEMINI_REVIEW_MIN", "45"))  # يقف قبل حد المهمة ليُحفظ ما رُوجع (ق-٩٥)
     for t in T_[:mx]:
+        if time.time() > end: rep.append("- توقف: انتهى وقت الجولة (يُستكمل في الجولة التالية)"); break
         try: line = review_one(T, t)
         except Exception as e: line = "تعذر %s %s: %s" % (t["kind"], t["id"], str(e)[:120])
         if line is None: rep.append("- توقف: حصة Gemini (يُستكمل في الجولة التالية)"); break
