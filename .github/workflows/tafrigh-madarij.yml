@@ -1,0 +1,44 @@
+name: تفريغ شرح المدارج (فرع مستقل)
+on:
+  push:
+    branches: [tafrigh-madarij]
+    paths: ["queue.txt"]
+permissions: { contents: write }
+concurrency: { group: tafrigh-madarij, cancel-in-progress: false }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.q.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        run: python3 -c "import re;print('m=['+','.join(re.findall(r'\d+',open('queue.txt').read()))+']')" >> "$GITHUB_OUTPUT"
+  tr:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: { no: "${{ fromJSON(needs.list.outputs.m) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q faster-whisper numpy
+      - env: { COHERE_API_KEY: "${{ secrets.COHERE_API_KEY }}" }
+        run: python3 sharh_tr.py --item dr-yasser-mudareg-1 --only ${{ matrix.no }} --out out
+      - uses: actions/upload-artifact@v4
+        with: { name: "d${{ matrix.no }}", path: out/, if-no-files-found: error }
+  save:
+    needs: tr
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add out; git diff --cached --quiet && exit 0
+          git commit -qm "تفريغ دروس من شرح المدارج (مسودة آلية)"; git push -q origin HEAD:tafrigh-madarij
