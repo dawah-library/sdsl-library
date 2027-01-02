@@ -40,7 +40,7 @@ def clean(t): return re.sub(r"\s+", " ", re.sub(r"<[^>]+>|^#+\s*|@@|\*\*|\[\^?[\
 
 def sources():
     cat = J(os.path.join(D, "catalog.json")); A = {a["id"]: a.get("name", "") for a in cat.get("authors") or []}
-    gate = J(os.path.join(D, "text-gate.json"), {}); low = {b for b, v in (gate.get("b") or {}).items() if v < gate.get("th", 80)} - set(gate.get("allow") or [])
+    gate = J(os.path.join(D, "text-gate.json"), {}); low = set(gate.get("b") or {})
     for b in cat["books"]:
         # المخفي وما حُجب نصه عن الزائر لضعف تدقيقه لا يُنقل منه؛ وكتب الحديث نفسها ليست كلامًا عليه
         if b.get("col") != "dawah" or b.get("hidden") or b["id"] in low or b.get("dupOf") or SKIP.match(b["id"]): continue

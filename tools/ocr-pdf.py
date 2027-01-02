@@ -104,7 +104,7 @@ def _load_quality():
     import importlib.util
     try:
         sp = importlib.util.spec_from_file_location("ocr_quality", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ocr-quality.py"))
-        m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.page_bad
+        m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return lambda t: m.page_bad(t) or m.foreign(t)  # ومنها ما تسرب فيه كلام النموذج (ق-١٠١)
     except Exception as e:
         print("تعذر تحميل كاشف الجودة:", e); return lambda t: False
 page_bad = _load_quality()

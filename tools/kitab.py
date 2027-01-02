@@ -102,7 +102,7 @@ def doc(**k):
 def plan():
     """الكتب المختارة وتقسيمها، تحت سقف العدد: القصيرة أولًا ثم الطويلة، والجزء يطول إن ضاق السقف."""
     cfg = J("data/seo/kitab.json", {}) or {}; cap, mn = int(cfg.get("cap", 1400)), int(cfg.get("min", 7)); skip, first = cfg.get("skip") or {}, cfg.get("first") or []
-    c = J("data/catalog.json"); gate = (J("data/text-gate.json", {}) or {}).get("b") or {}; ready = _ready()
+    c = J("data/catalog.json"); TG = J("data/text-gate.json", {}) or {}; gate = {**(TG.get("b") or {}), **(TG.get("pg") or {})}; ready = _ready()
     L = [b for b in c["books"] if ready(b, gate) and b["id"] not in skip and b.get("type", "book") == "book"]
     L.sort(key=lambda b: (b["id"] not in first, bool(b.get("set")), b.get("added") or "", b["id"])); got = []
     for b in L:

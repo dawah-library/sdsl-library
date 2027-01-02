@@ -12,7 +12,7 @@ const cut = (s, n) => { s = plain(s).replace(/\s+/g, " "); return s.length > n ?
 function cat() { if (!CAT) { CAT = read("data/catalog.json"); CAT.merged = new Map(CAT.books.filter(b => b.hidden && b.mergedInto).map(b => [b.id, b])); CAT.books = CAT.books.filter(b => !b.hidden); } return CAT; } // المخفي لا يُعرض لمحركات البحث
 function aidx() { if (!AIDX) { try { AIDX = (read("data/articles/index.json").items || []).filter(x => !x.h); } catch (e) { return []; } } return AIDX; }
 // بوابة ظهور النص (ق-٣٠، ق-٥٧): نص الكتاب المصور الذي لم يكتمل تدقيقه لا يُكتب في الصفحة لمحركات البحث ومعاينة الروابط كما لا يراه الزائر
-let GATE = null; const gated = b => { if (!GATE) { try { GATE = read("data/text-gate.json").b || {}; } catch (e) { return false; } } return !!(b.pdf && b.id in GATE); };
+let GATE = null; const gated = (b, p) => { if (!GATE) { try { GATE = read("data/text-gate.json"); } catch (e) { return false; } } return !!(b.pdf && (b.id in (GATE.b || {}) || ((GATE.pg || {})[b.id] || []).includes(p))); };
 let OGSM = null; const OGS = () => { if (!OGSM) { try { OGSM = read("data/og-sections.json"); } catch (e) { return {}; } } return OGSM; }; // بطاقات الأقسام من tools/og_text_cards.py
 const author = id => (cat().authors.find(a => a.id === id) || {});
 const topic = id => (cat().topics.find(t => t.id === id) || {});
@@ -94,7 +94,7 @@ async function build(p, q, base) {
     const it = await findItem(seg[1], base.replace(/\/$/, "")); if (!it) { r.noindex = true; r.title = "غير موجود — " + SITE; return r; }
     const b = it.b, a = author(b.authorId), art = b.type === "article", n = it.pages ? it.pages.length : (b.n || 1);
     const pg = Math.min(Math.max(1, parseInt(seg[2]) || 1), n), lbl = it.pl && it.pl[pg - 1] && !/^(?:ج\s*0\s*)?ص\s*0$/.test(String(it.pl[pg - 1]).trim()) ? it.pl[pg - 1] : (art ? "" : "ص " + pg);
-    const name = b.setTitle ? b.title : b.title, tg = !art && gated(b), txt = it.pages && !tg ? String(it.pages[pg - 1] || "").replace(/-*\s*NO\s+PAGE\s+NO\s*-*/gi, "\n") : "";
+    const name = b.setTitle ? b.title : b.title, tg = !art && gated(b, pg), txt = it.pages && !tg ? String(it.pages[pg - 1] || "").replace(/-*\s*NO\s+PAGE\s+NO\s*-*/gi, "\n") : "";
     if (tg && pg > 1) r.noindex = true;
     r.title = name + (lbl && n > 1 ? " — " + lbl : "") + (a.name ? " | " + a.name : "");
     r.ogt = name + (pg > 1 && lbl && n > 1 ? " — " + lbl : "");

@@ -45,7 +45,7 @@ jobs:
       - name: الإثراء الدوري (شروط النشر الآلي وربط الجديد)
         run: python3 tools/test-ithra-daim.py
       - name: ضابط الأمانة في تنسيق التفريغات
-        run: python3 tools/test-tafrigh-fmt.py && python3 tools/test-rawi.py && python3 tools/test-burhami.py && python3 tools/burhami_sharh.py iman --check && python3 tools/test-fiqh-sharh.py && python3 tools/test-rahiq.py && python3 tools/test-sharh-std.py && python3 tools/test-silsila.py && python3 tools/test-sharh-gaps.py && python3 tools/test-tafrigh-ready.py && python3 tools/test-identity.py
+        run: python3 tools/test-tafrigh-fmt.py && python3 tools/test-rawi.py && python3 tools/test-burhami.py && python3 tools/burhami_sharh.py iman --check && python3 tools/test-fiqh-sharh.py && python3 tools/test-rahiq.py && python3 tools/test-textgate.py && python3 tools/test-sharh-std.py && python3 tools/test-silsila.py && python3 tools/test-sharh-gaps.py && python3 tools/test-tafrigh-ready.py && python3 tools/test-identity.py
       - name: أداة حفظ نتائج المهام (لا ضياع صامت)
         run: bash tools/test-git-save.sh
       - name: سلسلة التسجيل الصوتي الآلي
