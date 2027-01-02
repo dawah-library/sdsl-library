@@ -36,12 +36,14 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: tafrigh-madarij }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with: { python-version: "${{ matrix.l.e == 'nemo' && '3.13' || '3.12' }}" }
       - run: |
           (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg libsndfile1 >/dev/null
-          if [ "${{ matrix.l.e }}" = qwen ]; then V=""; G=qwen-asr; else V="==2.7.1"; G="nemo_toolkit[asr]==2.4.0"; fi
-          pip install -q "torch$V" "torchaudio$V" --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "torch$V" "$G"
+          if [ "${{ matrix.l.e }}" = qwen ]; then
+            pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q qwen-asr
+          else
+            pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu && pip install -q --no-deps -r nemo.lock
+          fi
       - run: python3 sama2.py --item "${{ matrix.l.item }}" --no "${{ matrix.l.no }}" --engine "${{ matrix.l.e }}"
       - name: حفظ
         run: |
