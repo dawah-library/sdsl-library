@@ -28,8 +28,8 @@ jobs:
           APPLY: ${{ inputs.apply }}
           SITE_URL: https://dawahlibrary.org
         run: |
-          printf '%s' "$IDS_B64" | base64 -d > /tmp/ids.json 2>/dev/null || echo '[]' > /tmp/ids.json
-          printf '%s' "$FIXES_B64" | base64 -d > /tmp/fixes.json 2>/dev/null || echo '[]' > /tmp/fixes.json
+          : > /tmp/ids.json; if [ -n "$IDS_B64" ]; then printf '%s' "$IDS_B64" | base64 -d > /tmp/ids.json 2>/dev/null || : > /tmp/ids.json; fi; [ -s /tmp/ids.json ] || echo '[]' > /tmp/ids.json
+          : > /tmp/fixes.json; if [ -n "$FIXES_B64" ]; then printf '%s' "$FIXES_B64" | base64 -d > /tmp/fixes.json 2>/dev/null || : > /tmp/fixes.json; fi; [ -s /tmp/fixes.json ] || echo '[]' > /tmp/fixes.json
           python3 - <<'PYEOF'
           import json, os, sys, hashlib, datetime, urllib.request, urllib.error, urllib.parse
           SITE = os.environ.get('SITE_URL', 'https://dawahlibrary.org').rstrip('/')
