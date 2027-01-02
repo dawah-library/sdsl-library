@@ -35,6 +35,7 @@
   "/vendor/*",
   "/verify/*",
   "/vols/*",
+  "/vols-hidden/*",
   "/worker/*",
   "/404.html",
   "/ed.png",
