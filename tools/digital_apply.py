@@ -7,11 +7,9 @@
 وما لم يوافق يبقى كما هو وينتظر القراءة. ويُرد الكتاب كله إن كانت الموافقة العامة ضعيفة: طبعة أخرى أو كتاب آخر.
 الظهور بعد ذلك لـtools/textgate.py وحده. والأصل محفوظ في تاريخ المستودع، والصفحات المكتوبة في dverified.
 التوزيع: tools/digital_place.py. التشغيل: digital-match.yml بمدخل replace."""
-import html, json, os, re, sys, time, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+import html, json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 MIN_HIT, MIN_ALL, MAX_LOST = 0.5, 0.75, 0.03
-UA = {"User-Agent": "Mozilla/5.0 (compatible; DawahLibraryBot/1.0; +https://dawahlibrary.org)"}
 # رموز الثناء في «تراث» لا ترسمها خطوط الأجهزة كلها
 HON = {"\ufd40": "رحمه الله", "\ufd41": "رضي الله عنه", "\ufd42": "رضي الله عنها", "\ufd43": "رضي الله عنهم", "\ufd44": "رضي الله عنهما", "\ufd45": "رضي الله عنهن",
        "\ufd47": "عليه السلام", "\ufd48": "عليهم السلام", "\ufd49": "عليهما السلام", "\ufd4a": "عليه الصلاة والسلام", "\ufd4c": "صلى الله عليه وآله وسلم",
@@ -22,23 +20,12 @@ FIX = {"36157": [("سدد خطاكم", "رضي الله عنه")]}
 
 
 def fetch(tid):
-    def one(pg):
-        for i in range(6):
-            try: return json.loads(urllib.request.urlopen(urllib.request.Request("https://api.turath.io/page?book_id=%s&pg=%d" % (tid, pg), headers=UA), timeout=30).read())
-            except urllib.error.HTTPError as e:
-                if e.code == 404: return {}
-            except Exception: pass
-            time.sleep(1.5 * (i + 1))
-        raise SystemExit("::error::تعذر جلب الصفحة %d من %s: لا يُكتب نص ناقص" % (pg, tid))
-    out, pg = [], 1
-    with ThreadPoolExecutor(6) as ex:
-        while pg < 6000:
-            L = list(ex.map(one, range(pg, pg + 60))); pg += 60
-            for d in L:
-                m = json.loads(d.get("meta") or "{}")
-                if (d.get("text") or "").strip(): out.append({"text": d["text"], "page": m.get("page"), "vol": str(m.get("vol") or "")})
-            if not any((d.get("text") or "").strip() for d in L): return out
-    return out
+    """الكتاب كله بطلب واحد (files.turath.io)؛ واجهة الصفحات تحد الطلبات المتتابعة (429) فلا تُستعمل."""
+    import importlib.util; os.environ.setdefault("TIO_BOOK", str(tid)); os.environ.setdefault("TIO_ID", "x")
+    sp = importlib.util.spec_from_file_location("tio", os.path.join(HERE, "import-turathio.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    r = m.v3(tid)
+    if not r: raise OSError("تعذر جلب الكتاب %s من تراث" % tid)
+    return [{"text": p["text"], "page": p["meta"]["page"], "vol": str(p["meta"]["vol"] or "")} for _, p in sorted(r[2].items()) if p["text"].strip()]
 
 
 def prep(t):
@@ -47,6 +34,7 @@ def prep(t):
     t = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", t)))
     for k, v in HON.items(): t = t.replace(k, " " + v + " ")
     t = re.sub(r"(\[([^\]\[]{3,40})\])\s*\(([^()]{3,40})\)", lambda m: m.group(1) if _k(m.group(2)) == _k(m.group(3)) else m.group(0), t)  # العزو مكرر في الأصل
+    t = re.sub(r"[ \t]*-[ \t]*ﷺ[ \t]*-[ \t]*|(?<=[\u0621-\u064a\u064b-\u0652])ﷺ[ \t]*-[ \t]*", " ﷺ ", t)  # «- ﷺ -»، وقد يسقط أوله: «النبيﷺ -»
     return re.sub(r"\n{2,}", "\n", re.sub(r"[ \t]+", " ", t)).strip()
 
 
@@ -106,7 +94,8 @@ def garbled(run, b, least=0.5):
 def missing(old, near, known, n=5):
     """كلام سليم متصل في صفحتنا (n كلمات فأكثر يعرفها المعجم) لا يوجد في النص الإلكتروني: سقط أو طبعة أخرى. → أول عبارة منه."""
     from digital_place import key
-    a = [k for k in map(key, (old or "").split()) if len(k) > 1]; b = [k for k in map(key, near.split()) if len(k) > 1]; V = set(b); run = []
+    old, near = (re.sub("ﷺ", " صلى الله عليه وسلم ", re.sub("ﷻ", " جل جلاله ", t or "")) for t in (old, near))  # الرمز والعبارة سواء
+    a = [k for k in map(key, old.split()) if len(k) > 1]; b = [k for k in map(key, near.split()) if len(k) > 1]; V = set(b); run = []
     G = {tuple(b[i:i + 2]) for i in range(len(b) - 1)}
     for i, w in enumerate(a + [""]):
         hit = w in V and (tuple(a[i:i + 2]) in G or tuple(a[max(0, i - 1):i + 1]) in G)
@@ -176,7 +165,9 @@ def main():
     dry = "--dry" in sys.argv; got, K = {}, None; cp = os.path.join(ROOT, "data", "catalog.json"); bad = 0
     for a in [x for x in sys.argv[1:] if not x.startswith("--")]:
         bid, tid, vol = (a.split(":") + [""])[:3]; p = os.path.join(ROOT, "data", "books", bid + ".json"); sh = json.load(open(p, encoding="utf-8"))
-        dig = [{**d, "text": prep(d["text"])} for d in got.setdefault(tid, got.get(tid) or fetch(tid)) if not vol or d["vol"] == vol]
+        try: got[tid] = got.get(tid) or fetch(tid)
+        except OSError as e: print("::error::%s: %s" % (bid, e), flush=True); bad = 1; continue
+        dig = [{**d, "text": prep(d["text"])} for d in got[tid] if not vol or d["vol"] == vol]
         for x, y in FIX.get(tid, []):
             for d in dig: d["text"] = re.sub(r"\s+".join(map(re.escape, x.split())), y, d["text"])
         if not dig: print("::error::%s: لا نص في تراث %s %s" % (bid, tid, vol)); bad = 1; continue
