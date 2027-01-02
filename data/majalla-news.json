@@ -1,5 +1,5 @@
 {
-"updated": "2027-01-01T23:56:59Z",
+"updated": "2027-01-02T03:52:03Z",
 "sources": [
 {
 "name": "آخر الأنباء",
@@ -126,6 +126,16 @@
 "src": "بوابة الفتح",
 "sid": "fath",
 "cat": "egypt",
+"nosum": 1
+},
+{
+"title": "القوات المسلحة اليمنية تعلن تنفيذ 2101 عملية استهداف بينها 62 غارة ضد الحوثيين وتدمير منصتي صواريخ ومسيّرات في تعز",
+"url": "https://akheralanbaa.com/ar/510138-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B3%D9%84%D8%AD%D8%A9-%D8%A7%D9%84%D9%8A%D9%85%D9%86%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%AA%D9%86%D9%81%D9%8A%D8%B0-2101-%D8%B9%D9%85%D9%84%D9%8A%D8%A9-%D8%A7%D8%B3%D8%AA%D9%87%D8%AF%D8%A7%D9%81-%D8%A8%D9%8A%D9%86%D9%87%D8%A7-62-%D8%BA%D8%A7%D8%B1%D8%A9-%D8%B6%D8%AF-%D8%A7%D9%84%D8%AD%D9%88%D8%AB%D9%8A%D9%8A%D9%86-%D9%88%D8%AA%D8%AF%D9%85%D9%8A%D8%B1-%D9%85%D9%86%D8%B5%D8%AA%D9%8A-%D8%B5%D9%88%D8%A7%D8%B1%D9%8A%D8%AE-%D9%88%D9%85%D8%B3%D9%8A%D8%B1%D8%A7%D8%AA-%D9%81%D9%8A-%D8%AA%D8%B9%D8%B2",
+"date": "2027-01-01T12:41:14Z",
+"sum": "",
+"src": "آخر الأنباء",
+"sid": "akher",
+"cat": "region",
 "nosum": 1
 },
 {
@@ -3036,16 +3046,6 @@
 "src": "آخر الأنباء",
 "sid": "akher",
 "cat": "region",
-"nosum": 1
-},
-{
-"title": "\"سليمان\" يشارك في اللقاء الجماهيري بمنشية الجمال بحضور نائب المحافظ والقيادات التنفيذية",
-"url": "https://news.google.com/rss/articles/CBMijANBVV95cUxPZ1R4Zk9hQlVWZlBaS0xhel95allDR0RLY0RiSzEyeC1vZzdCU0tHUmtKTVhQSER6M0tfMlFoNEF5c1hQQTJZVmx3UkYyRTJIeVhLX1JfYnp1b29mWm96NUg4dllVeXFCc2RXVzNGR2IySVZFbm5ES2p0eFJwd0F1a2N2cVBmLTVFM3NZZHhQYU10SElCbTlEaWpGbEl6eXBjNDlLV1RTQTkyVmJpT1E2QXg2VmVKWldCN1FFNk1WRzN4ZnNBNzRKQXhpX1h0dWdjUk1YVF9RLVlZMUcteVltcE0xQTNCSktURk1sdm1salZ1Y0F2YlZhekwtSElSY2s2VEppWTdMRGlndW0teFAwRTlRUEk5R3B1SnRnTEluNUdtazgwSUgyUk84RV9nQnJMVWcxNk15b3FLbXVEQS1CbnY4SXVxOXFlYXZvVHJ1aEl3bTIwX3lCMUZwUU54cTd5WVVKREQ2SjlFWFlfeDNWNHBpYTlIaktPLTdvbXVOYkptX29Kb05DZHkxc1k?oc=5",
-"date": "2026-12-18T07:52:45Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "egypt",
 "nosum": 1
 }
 ]
