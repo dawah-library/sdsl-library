@@ -1,0 +1,50 @@
+name: سماع إضافي (فرع مستقل)
+on:
+  push:
+    branches: [tafrigh-madarij]
+    paths: ["sama2.txt"]
+permissions: { contents: write }
+concurrency: { group: sama2-madarij, cancel-in-progress: false }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.q.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tafrigh-madarij }
+      - id: q
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json, os
+          M = []
+          for l in open("sama2.txt", encoding="utf-8"):
+              l = l.split("#")[0].strip()
+              if not l: continue
+              item, n = l.split(":")
+              for no in n.split(","):
+                  for e in ("qwen", "nemo"):
+                      if not os.path.exists("out/%s/%03d.%s.json" % (item.strip(), int(no), e)): M.append({"item": item.strip(), "no": int(no), "e": e})
+          print("m=" + json.dumps(M[:250]))
+          P
+  tr:
+    needs: list
+    if: needs.list.outputs.m != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: { fail-fast: false, max-parallel: 6, matrix: { l: "${{ fromJSON(needs.list.outputs.m) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tafrigh-madarij }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg libsndfile1 >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          if [ "${{ matrix.l.e }}" = qwen ]; then pip install -q qwen-asr; else pip install -q "nemo_toolkit[asr]"; fi
+      - run: python3 sama2.py --item "${{ matrix.l.item }}" --no "${{ matrix.l.no }}" --engine "${{ matrix.l.e }}"
+      - name: حفظ
+        run: |
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add out; git diff --cached --quiet && exit 1
+          git commit -qm "سماع إضافي (${{ matrix.l.e }}) للدرس ${{ matrix.l.no }}"
+          for i in $(seq 12); do git pull -q --rebase origin tafrigh-madarij && git push -q origin HEAD:tafrigh-madarij && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
