@@ -1,12 +1,12 @@
 name: "أداة دائمة: تصحيح مداخل فهرس في كتاب"
-# أداة دائمة (ops-): تصحّح مدخلًا واحدًا أو أكثر في toc كتاب واحد، بتحقق صارم لكل مدخل:
-# الحالي يطابق «before» حرفًا بحرف، ويُستبدل بـ«after»، ثم يُتحقق أن عدد مداخل الفهرس لم يتغيّر، وأن كل مدخل
-# آخر بقي كما هو، وأن كل مفتاح أعلى آخر (pages, fna, fnaSrc, qadd, pl, qfix) لم يمسّ، وأن n لم يتغيّر.
-# الحزمة base64: {"book","items":[{"index","before","after"}...]} أو المدخل المفرد {"book","index","before","after"}.
+# أداة دائمة (ops-): تصحّح مدخلًا أو أكثر في toc كتاب واحد، أو تُعيد مفاتيح عليا محذوفة (set) بتحقق صارم.
+# الحزمة base64 أحد شكلين:
+#   {"book","items":[{"index","before","after"}...]}  ← تعديل مداخل الفهرس
+#   {"book","require_absent":["fna","fnaSrc"],"set":{"fna":{...},"fnaSrc":"..."}}  ← استعادة مفاتيح عليا
 on:
   workflow_dispatch:
     inputs:
-      b64: { description: "JSON base64: {book, items[]}", required: true, default: "" }
+      b64: { description: "JSON base64: {book, items[]} أو {book, set{}}", required: true, default: "" }
       note: { description: "وصف الإيداع", required: false, default: "أداة دائمة: تصحيح مداخل فهرس" }
 permissions:
   contents: write
@@ -27,13 +27,39 @@ jobs:
           import json, sys
           p = json.load(open("/tmp/tocfix.json", encoding="utf-8"))
           book = p.get("book") or ""
-          items = p.get("items")
-          if not items and isinstance(p.get("index"), int):
-              items = [{"index": p["index"], "before": p.get("before"), "after": p.get("after")}]
-          if not book or not isinstance(items, list) or not items:
+          if not book:
               sys.exit("::error::حزمة ناقصة أو غير صالحة")
           path = "data/books/%s.json" % book
           obj = json.loads(open(path, encoding="utf-8").read())
+          before_keys = list(obj.keys())
+
+          if isinstance(p.get("set"), dict) and p["set"]:
+              for k in p.get("require_absent") or []:
+                  if k in obj:
+                      sys.exit("::error::المفتاح %s موجود مسبقًا — لا استعادة" % k)
+              for k, v in p["set"].items():
+                  if k in obj:
+                      sys.exit("::error::المفتاح %s موجود مسبقًا" % k)
+                  obj[k] = v
+                  print("::notice::استعادة %s (%s بايت)" % (k, len(json.dumps(v, ensure_ascii=False).encode())))
+              out = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+              back = json.loads(out)
+              if back != obj:
+                  sys.exit("::error::الناتج لا يُقرأ صحيحًا")
+              for k in p["set"]:
+                  if back.get(k) != p["set"][k]:
+                      sys.exit("::error::المفتاح %s لم يُكتب صحيحًا" % k)
+              if [k for k in before_keys if k not in back]:
+                  sys.exit("::error::فُقد مفتاح أثناء الكتابة")
+              open(path, "w", encoding="utf-8").write(out)
+              print("VERDICT book=%s set=%s keys=%d" % (book, ",".join(p["set"].keys()), len(back)))
+              sys.exit(0)
+
+          items = p.get("items")
+          if not items and isinstance(p.get("index"), int):
+              items = [{"index": p["index"], "before": p.get("before"), "after": p.get("after")}]
+          if not isinstance(items, list) or not items:
+              sys.exit("::error::حزمة ناقصة أو غير صالحة")
           toc = obj.get("toc") or []
           idxs = [it.get("index") for it in items]
           if len(set(idxs)) != len(idxs):
