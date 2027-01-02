@@ -1,4 +1,4 @@
-# مطابقة النسخ المصورة بالنصية — 2027-01-02 06:10
+# مطابقة النسخ المصورة بالنصية — 2027-01-02 10:57
 
 ## توضيح الأحكام من بلوغ المرام — ج 1: الطهارة - الصلاة (١–١٦١)
 - تعذر: HTTP Error 404: Not Found
@@ -97,16 +97,4 @@
 - تعذر: max() iterable argument is empty
 
 ## بلوغ المرام من أدلة الأحكام
-- تعذر: max() iterable argument is empty
-
-## ألفية ابن مالك
-- تعذر: max() iterable argument is empty
-
-## الأدب المفرد
-- تعذر: max() iterable argument is empty
-
-## سنن ابن ماجه
-- تعذر: max() iterable argument is empty
-
-## جامع بيان العلم وفضله
 - تعذر: max() iterable argument is empty
