@@ -345,7 +345,9 @@ def build(check=False, show=None):
         p = r["at"]; bab = [k for k, a in BABS if a <= p][-1]; t = [x["t"] for x in heads if x["p"] <= p and x["p"] >= p - 6]
         les.append({"t": "الدرس %s%s" % (str(r["vol"]).translate(AR), (" · " + re.sub(r"\s*[:：.]\s*$", "", t[-1]) if t else "") + (" (تتمة)" if any(x.get("extra") and x["id"] == r["id"] and x is not r for x in rep) else "")), "p": p, "les": 1, "bab": bab, "n": r["vol"]})
     toc = sorted(heads + sorted(les, key=lambda x: x["n"]), key=lambda x: x["p"])
-    new = {**{k: v for k, v in old.items() if k not in ("fna", "fnaSrc", "pages", "toc", "qfix", "qadd", "unc")}, "qfix": qfix, "toc": toc, "pages": pages}
+    # fna/fnaSrc/unc: تُنقل كما هي من الملف القديم — كانت تُسقط هنا فيضيع عرض الحواشي مع كل تجميع (3fd9508).
+    kept_extra = {k: old[k] for k in ("fna", "fnaSrc", "unc") if k in old}
+    new = {**{k: v for k, v in old.items() if k not in ("fna", "fnaSrc", "pages", "toc", "qfix", "qadd", "unc")}, **kept_extra, "qfix": qfix, "toc": toc, "pages": pages}
     done = [r for r in rep if "why" not in r]
     summ = {"lessons": len(done), "notes": cnt, "pages_with_notes": len(by), "read_words": sum(r["read_words"] for r in done), "note_words": sum(r["note_words"] for r in done), "words": sum(r["words"] for r in done), "toc": [len(old["toc"]), len(toc)], "out": [(r["vol"], r["id"]) for r in rep if "why" in r]}
     print(json.dumps(summ, ensure_ascii=False))
