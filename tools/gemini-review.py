@@ -107,25 +107,44 @@ def M_notes(pg):
 
 
 def page_text(b, p):
-    if b not in _PG:
-        P = None
-        for cand in (os.path.join(D, "books", b + ".json"), os.path.join(ROOT, "vols", b + ".json")):
-            if os.path.exists(cand): P = (jl(cand, {}) or {}).get("pages"); break
-        _PG[b] = P
-    P = _PG[b]
+    """نص صفحة العزو من الكتب والفتاوى والمقالات معًا (كانت المقالات تُسقط صامتةً، فيمنع المدقق النشر لغياب مصادرها، ق-٩٥)."""
+    P = PUB.pages(b)
     try: p = int(p)
     except Exception: return ""
     if not P or not (1 <= p <= len(P)): return ""
-    if b in _NB: return M_notes(P[p - 1])  # تعليق الشيخ وحده، لا كلام النووي الذي يعلّق عليه
+    if b in _NB:  # تعليق الشيخ مميز من كلام النووي الذي يعلّق عليه
+        return M_notes(P[p - 1]) + "\n(ومتن الصفحة، وليس فيه تعليق مميز للشيخ؛ والأصل أنه من كلام النووي أو مسلم فلا يُنسب إلى الشيخ: " + re.sub(r"<[^>]+>", "", P[p - 1])[:1500] + ")"
     return P[p - 1]  # رقم الصفحة في العزو = ترتيبها في نص الكتاب (مقيس: ٩٠ من ٩٣ اقتباسًا)
 
 
-def sources_block(src, lim=6, per=1600):
+def cited(o, tag):
+    """كلام المادة المعزو إلى هذا المصدر."""
     L = []
-    for tag, s in list((src or {}).items()):
-        if len(L) >= lim: break
+    def walk(x):
+        if isinstance(x, dict):
+            if tag in (x.get("c") or []): L.append(" ".join(str(x.get(f) or "") for f in ("t", "nass")))
+            for v in x.values(): walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+    walk({f: o.get(f) for f in ("fq", "s", "q")})
+    return " ".join(L)
+
+
+def window(t, want, per):
+    """من الصفحة الطويلة: القطع الأقرب إلى الكلام المعزو إليها بترتيبها، لا أولها وحده."""
+    if len(t) <= per: return t
+    W = set(w for w in PUB.norm(want).split() if len(w) > 3); n = 800
+    C = [t[i:i + n] for i in range(0, len(t), n)]
+    best = sorted(range(len(C)), key=lambda i: (-len(W & set(PUB.norm(C[i]).split())), i))[:max(1, per // n)]
+    return " … ".join(C[i] for i in sorted(best))
+
+
+def sources_block(src, lim=16, per=2400, o=None):
+    L = []
+    for tag, s in list((src or {}).items())[:lim]:
         t = page_text(s.get("b", ""), s.get("p"))
-        if t: L.append("[%s] «%s» — %s، ص %s:\n%s" % (tag, s.get("t", ""), s.get("a", ""), s.get("p"), t[:per]))
+        if t: t = window(t, cited(o or {}, tag), per)
+        L.append("[%s] «%s» — %s، ص %s:\n%s" % (tag, s.get("t", ""), s.get("a", ""), s.get("p"), t or "(تعذر فتح نص هذا الموضع في الأداة: لا يُمنع النشر لغيابه وحده، واذكره في note)"))
     return "\n\n".join(L)
 
 
@@ -141,7 +160,8 @@ PROMPT = """أنت المدقق العلمي الأخير في مكتبة الد
 يقع الناقص بعدها، وnew العبارة نفسها متبوعة بالمضاف (ولا تضف إلا ما في المصدر المرفق أو ما تقطع بصحته من نص آية أو حديث).
 ٦) الإثراء والتحسين: فائدة لازمة أو دليل أو قول معتبر في نصوص المصادر المرفقة لم تذكره المادة، وعبارة ركيكة تُحسَّن بلا تغيير معناها؛
 بالطريقة نفسها (مرساة فريدة ثم المضاف)، ولا تزد على ثلاث إضافات، ولا تُضف شيئًا لا يدل عليه مصدر.
-٧) الترتيب والصياغة: تصوير المسألة ثم الحكم ثم الأقوال بأدلتها ثم الترجيح، بلا تكرار فقرة بين قسمين، وبعبارة فقهية منضبطة؛ وما لا يُصحح بتبديل نص فاذكره في note.
+٧) بنية الملف ليست من المادة: القسم s والحقل fq نسختان من الكلام نفسه للعرض فلا يُعدّ ذلك تكرارًا، والخانة الفارغة لا تظهر للقارئ فلا يمنع فراغها النشر.
+٨) الترتيب والصياغة: تصوير المسألة ثم الحكم ثم الأقوال بأدلتها ثم الترجيح، بلا تكرار فقرة بين قسمين، وبعبارة فقهية منضبطة؛ وما لا يُصحح بتبديل نص فاذكره في note.
 أخرج JSON وحده:
 {{"v":"ok|fix|reject","why":"خلاصة الحكم في سطر","fix":[{{"old":"النص الخطأ بحروفه","new":"الصواب","why":"السبب"}}],"note":["ملاحظات لا تُصحح بتبديل نص (مثل مصدر لا يدل على المعزو إليه)"],"pub":true,"must":["ما يمنع النشر"]}}
 pub: true إذا كانت المادة بعد تطبيق تصحيحاتك صالحة للنشر علميًّا ونصيًّا؛ وfalse إذا بقي فيها خطأ أو عزو لا يدل عليه مصدره أو نسبة مشكوك فيها، واذكره في must.
@@ -248,7 +268,7 @@ def review_one(T, t):
     if t["kind"] == "shbpub": return review_shbpub(T, t)
     if t["kind"] == "mawsua":
         o = jl(t["f"], {}); body = strip_meta(o)
-        r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src")))
+        r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src"), o=o))
         if r is None: return None
         if r["v"] == "reject" and not t["f"].endswith(".new.json"): hide_rejected(t["k"], t["id"])  # ردّ التحديث المقترح لا يمس المنشور
         notes = [str(x)[:300] for x in r.get("note") or [] if x] + ["يمنع النشر: " + str(x)[:280] for x in r.get("must") or [] if x]
