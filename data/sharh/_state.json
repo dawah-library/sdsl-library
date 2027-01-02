@@ -12,15 +12,15 @@
   "darimi": 30
  },
  "cover": {
-  "bukhari": "547/7131",
-  "muslim": "180/7537",
-  "abudawud": "78/7360",
-  "nasai": "235/5716",
-  "tirmidhi": "29/3505",
-  "ibnmajah": "101/4259",
-  "musnadahmad": "531/25473",
-  "muwatta": "19/1796",
-  "darimi": "60/3415"
+  "bukhari": "548/7131",
+  "muslim": "190/7537",
+  "abudawud": "101/7360",
+  "nasai": "252/5716",
+  "tirmidhi": "78/3505",
+  "ibnmajah": "113/4259",
+  "musnadahmad": "536/25473",
+  "muwatta": "22/1796",
+  "darimi": "70/3415"
  },
  "wait": [],
  "skipped": [
