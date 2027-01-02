@@ -29,7 +29,11 @@ def jl(p, d=None):
     except FileNotFoundError: return d
 def jw(p, o, **k):
     os.makedirs(os.path.dirname(P(p)), exist_ok=True); json.dump(o, open(P(p), "w", encoding="utf-8"), ensure_ascii=False, **(k or {"separators": (",", ":")}))
-def path_of(i): return next((p for p in ("data/books/%s.json" % i, "vols/%s.json" % i) if os.path.exists(P(p))), None)
+def path_of(i): return next((p for p in ("data/books/%s.json" % i, "vols/%s.json" % i, "vols-hidden/%s.json" % i) if os.path.exists(P(p))), None)
+HIDDEN_SETS = ("nawawiburhami", "durmasun")
+def out_path(i):
+    """كتب المجموعات المخفية تُكتب في vols-hidden/ غير المنشور، لا في vols/ العام (قرار المالك ٢ يناير ٢٠٢٧)."""
+    return ("vols-hidden/%s.json" if (i == "minhajmuslim-v00" or i.rsplit("-v", 1)[0] in HIDDEN_SETS) else "vols/%s.json") % i
 def group(cat, i):
     """مجلدات الكتاب أو دروسه بترتيبها: يُعرف باسم السلسلة (set) أو بمعرّف الكتاب."""
     return sorted((b for b in cat["books"] if b.get("set") == i or b["id"] == i), key=lambda b: b.get("vol") or 0)
@@ -309,9 +313,9 @@ def build(e, check=False, show=False):
         i = "%s-v%02d" % (o, k) if multi else o; n = len(x["pages"]); pg = out[z:z + n]; z += n
         H_[i] = [F.H(t) for t in pg]; cur = (jl(path_of(i)) or {}).get("pages") if path_of(i) else []  # ما عُدّل باليد يبقى ما دام تعليق الصفحة لم يتغير
         pg = [c if j < len(last.get(i, [])) and last[i][j] == H_[i][j] != F.H(c) else t for j, (t, c) in enumerate(zip(pg, list(cur) + pg[len(cur):]))]
-        jw("vols/%s.json" % i, {"id": i, "toc": x["toc"], "pages": pg, **({"pl": x["pl"]} if x.get("pl") else {})})
+        jw(out_path(i), {"id": i, "toc": x["toc"], "pages": pg, **({"pl": x["pl"]} if x.get("pl") else {})})
         r = {"id": i, "title": title + (" — ج %d" % k if multi else ""), "authorId": G[0]["authorId"], "topicId": G[0]["topicId"], "col": G[0]["col"], "type": "book", "kind": "taliq", "std": 1, "vf": 1, "big": 1, "notf": 1, "sharh": b["id"], "fnLabel": label,
-             "n": n, "size": os.path.getsize(P("vols/%s.json" % i)), "fnCount": sum(len(re.findall(r"(?m)^\([\d٠-٩]+\) ", t.split(label + ":\n", 1)[1])) for t in pg if label + ":\n" in t), **({"set": o, "setTitle": title, "vol": k, "vols": len(V)} if multi else {}),
+             "n": n, "size": os.path.getsize(P(out_path(i))), "fnCount": sum(len(re.findall(r"(?m)^\([\d٠-٩]+\) ", t.split(label + ":\n", 1)[1])) for t in pg if label + ":\n" in t), **({"set": o, "setTitle": title, "vol": k, "vols": len(V)} if multi else {}),
              "shNote": "المتن كاملًا كما هو بترقيم صفحاته، وتعليق الشيخ %s في الحاشية برقمه عند موضعه. وما قرأه الشيخ من لفظ المتن لم يُكرر في التعليق." % name,
              "source": "المتن: %s. والشرح: %s" % (b.get("setTitle") or b["title"], G[0].get("source") or title), "added": (recs.get(i) or {}).get("added") or TODAY}
         old = recs.get(i)
