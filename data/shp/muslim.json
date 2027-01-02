@@ -10,129 +10,129 @@
   {
    "w": "burhami",
    "kind": "tafrigh",
-   "t": "شرح صحيح مسلم — الشيخ ياسر برهامي",
+   "t": "شرح صحيح مسلم: تعليقات الشيخ ياسر برهامي على المنهاج للنووي",
    "a": "a2",
    "col": "#a3462f",
    "vols": [
     {
-     "b": "p1f08a935",
+     "b": "burhamimuslim-v00",
      "m": null
     },
     {
-     "b": "p69369cf8",
+     "b": "burhamimuslim-v01",
      "m": null
     },
     {
-     "b": "pff8b77a2",
+     "b": "burhamimuslim-v02",
      "m": null
     },
     {
-     "b": "p74e3b604",
+     "b": "burhamimuslim-v03",
      "m": null
     },
     {
-     "b": "p7d7be28c",
+     "b": "burhamimuslim-v04",
      "m": null
     },
     {
-     "b": "p8eb73902",
+     "b": "burhamimuslim-v05",
      "m": null
     },
     {
-     "b": "p015f44bc",
+     "b": "burhamimuslim-v06",
      "m": null
     },
     {
-     "b": "p79fed76f",
+     "b": "burhamimuslim-v07",
      "m": null
     },
     {
-     "b": "p62abd85b",
+     "b": "burhamimuslim-v08",
      "m": null
     },
     {
-     "b": "pc7ccd2a5",
+     "b": "burhamimuslim-v09",
      "m": null
     },
     {
-     "b": "p54be7fca",
+     "b": "burhamimuslim-v10",
      "m": null
     },
     {
-     "b": "p0c50b1a6",
+     "b": "burhamimuslim-v11",
      "m": null
     },
     {
-     "b": "p770dc172",
+     "b": "burhamimuslim-v12",
      "m": null
     },
     {
-     "b": "p24b0c45f",
+     "b": "burhamimuslim-v13",
      "m": null
     },
     {
-     "b": "pa6ecf74a",
+     "b": "burhamimuslim-v14",
      "m": null
     },
     {
-     "b": "pf4545de7",
+     "b": "burhamimuslim-v15",
      "m": null
     },
     {
-     "b": "pc565e3ed",
+     "b": "burhamimuslim-v16",
      "m": null
     },
     {
-     "b": "pd7c20261",
+     "b": "burhamimuslim-v17",
      "m": null
     },
     {
-     "b": "p2ed81f54",
+     "b": "burhamimuslim-v18",
      "m": null
     },
     {
-     "b": "pbfb165a7",
+     "b": "burhamimuslim-v19",
      "m": null
     },
     {
-     "b": "pc8f08516",
+     "b": "burhamimuslim-v20",
      "m": null
     },
     {
-     "b": "pc535b970",
+     "b": "burhamimuslim-v21",
      "m": null
     },
     {
-     "b": "p1c08fdc1",
+     "b": "burhamimuslim-v22",
      "m": null
     },
     {
-     "b": "p32862651",
+     "b": "burhamimuslim-v23",
      "m": null
     },
     {
-     "b": "p31149803",
+     "b": "burhamimuslim-v24",
      "m": null
     },
     {
-     "b": "minhajmuslim-v01",
+     "b": "burhamimuslim-v25",
      "m": null
     }
    ],
    "log": {
-    "up": 25,
-    "done": 4,
-    "segs": 2262,
+    "up": 26,
+    "done": 26,
+    "segs": 7653,
     "ok": 0,
-    "auto": 140,
-    "rev": 2118,
-    "none": 4
+    "auto": 7602,
+    "rev": 0,
+    "none": 51
    }
   }
  ],
- "rev": 2118,
+ "rev": 0,
  "prog": 0,
- "at": "2026-12-03",
+ "at": "2027-01-02",
  "pubAt": "2026-11-20",
  "note": "مشروع جامع لشروح صحيح مسلم (قديمة وحديثة ولمشايخ الدعوة)؛ يُضاف كل شرح جديد إليه شرحًا مستقلًا بلونه"
 }
