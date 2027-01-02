@@ -15,7 +15,12 @@ KEY = re.compile(r"^(?:%% )?([٠-٩]+) - [(\[]([٠-٩]+)[)\]]")
 
 def jl(p): return json.load(open(os.path.join(ROOT, p), encoding="utf-8"))
 def jw(p, o): json.dump(o, open(os.path.join(ROOT, p), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-def pages(i): return jl(next(p for p in ("vols/%s.json" % i, "data/books/%s.json" % i) if os.path.exists(os.path.join(ROOT, p))))["pages"]
+def pages(i): return jl(next(p for p in ("vols/%s.json" % i, "vols-hidden/%s.json" % i, "data/books/%s.json" % i) if os.path.exists(os.path.join(ROOT, p))))["pages"]
+def hv(i):
+    """كتب المجموعات المخفية صارت في vols-hidden/ (خارج حزمة النشر)؛ نقرأ منها مع بديل vols/."""
+    for p in ("vols-hidden/%s.json" % i, "vols/%s.json" % i):
+        if os.path.exists(os.path.join(ROOT, p)): return jl(p)
+    raise FileNotFoundError(i)
 
 
 def keys(l):
@@ -63,18 +68,18 @@ def main():
             else: out[i] = nx
         return out
     for b in cat["books"]:
-        if b.get("set") == "nawawiburhami": M[b["id"]] = [in_intro(l) or x for l, x in zip(jl("vols/%s.json" % b["id"])["pl"], by_number(b["id"]))]
+        if b.get("set") == "nawawiburhami": M[b["id"]] = [in_intro(l) or x for l, x in zip(hv(b["id"])["pl"], by_number(b["id"]))]
     # كتاب الإيمان: موضع كل صفحة منه في المجلد الأول (data/sharh/iman-pages.json)؛ وما بعده من شرح النووي كصفحة طبعته نفسها في النسخة المجمعة
     iman = jl("data/books/p1f08a935.json"); lab = {}; im = jl("data/sharh/iman-pages.json")
     for b in cat["books"]:
         if b.get("set") == "nawawiburhami":
-            for i, l in enumerate(jl("vols/%s.json" % b["id"]).get("pl", [])): lab.setdefault(l, M[b["id"]][i])
+            for i, l in enumerate(hv(b["id"]).get("pl", [])): lab.setdefault(l, M[b["id"]][i])
     L = []
     for i, l in enumerate(iman["pl"]):
         q = im["at"][i + 1 - im["from"]] if 0 <= i + 1 - im["from"] < len(im["at"]) else 0
         L.append([SET + "-v01", q] if q else lab.get(l) or (L[-1] if L and i >= 159 else [intro, 1]))
     M["p1f08a935"] = L; M["minhajmuslim-v01"] = L[:len(pages("minhajmuslim-v01"))]
-    M["minhajmuslim-v00"] = [lab.get(l, [intro, 1]) for l in jl("vols/minhajmuslim-v00.json")["pl"]]
+    M["minhajmuslim-v00"] = [lab.get(l, [intro, 1]) for l in hv("minhajmuslim-v00")["pl"]]
     for k, v in M.items():
         if not all(x and 1 <= x[1] <= B[x[0]]["n"] for x in v): sys.exit("خريطة ناقصة: %s %s" % (k, [i + 1 for i, x in enumerate(v) if not x][:5]))
     old = []
