@@ -122,6 +122,7 @@ jobs:
                   os.remove(src); os.remove(dst)
                 print('  صفحات %d–%d من %d'%(a,e,n))
               b['img']='r2'; b['imgN']=n; b['pdf']='r2'
+              if bid in allowed and ratio<0.9: b['typeset']=True  # ملف نصي الأصل: يُكتب ذلك للقارئ ولا يُسمى مسحًا لطبعة
               print('::notice::رُقّي %s: %d صفحة، متوسط %.0f ك.ب'%(bid,n,total/n/1024))
           cat['version']=int(time.time()*1000)
           json.dump(cat,open(cat_path,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
