@@ -113,13 +113,7 @@ def main():
 
     books = [b for b in cat["books"] if (b.get("col", "dawah") == "dawah" or b.get("upl")) and b.get("type", "book") == "book" and not b.get("demo")]
     out, dispatch = {}, set()
-    # بوابة ظهور النص (ق-٣٠، اقتراح المدير ١٣ ديسمبر ٢٠٢٦): الكتاب المصور لا يظهر نصه للزائر حتى يُدقَّق ٨٠٪ منه على صوره
-    # (معيار «مرور الصفحات بالتدقيق على صورها» المحدود بصحة الألفاظ، لا التشكيل)؛ وقبل ذلك تُعرض المصورة وحدها. الإدارة ترى النص دائمًا.
-    gate_old = jl(D("text-gate.json"), {}) or {}
-    GATE_TH = float(gate_old.get("th") or 80)
-    GATE_TEXT = float(gate_old.get("min_text") or 70)
-    gate_allow = set(gate_old.get("allow") or [])  # كتب فتحها المدير يدويًّا رغم النسبة
-    tgate = {}
+    raw_text = {}  # درجة سلامة النص قبل السقف: من مقاييس ظهور النص للزائر (tools/textgate.py، ق-٨٥)
     sw = (jl(D("switches.json"), {}) or {}).get("s") or {}
     au_only = set(jl(D("audio", "_settings.json"), {}).get("only") or [])
     tj_off = sw.get("tashjir") is False or sw.get("all_jobs") is False  # الموقوف لا يُضاف إلى طابوره فلا تتكدس الطلبات
@@ -174,7 +168,7 @@ def main():
         text_pct = 100.0 * text_pts / text_w
         # سقف ٦٠٪ لما لم تثبت مطابقته: كتاب مصور لم تُقس عينته، أو نص مركب/مفرغ آليًّا (طلب المدير ١٢ ديسمبر، ق-٢٣)
         unproven = (scanned and not img_only and not g.get("verified")) or (not scanned and P_.get("ver", 0.7) < 0.7 and not b.get("verified"))
-        text_raw = text_pct  # الدرجة المقيسة قبل السقف: عليها بوابة ظهور النص (ق-٥٧)
+        text_raw = text_pct  # الدرجة المقيسة قبل السقف: من مقاييس ظهور النص (ق-٥٧، ق-٨٥)
         if unproven: text_pct = min(text_pct, 60.0)
         # بوابة الخدمات: درجة الحصر ٩٠ فأكثر (جاهز للإطلاق) ← تُحتسب كاملة؛ ٧٥–٩٠ ← نصفها؛ دون ذلك ← لا شيء
         sc = g.get("score")
@@ -207,12 +201,7 @@ def main():
             rate = (pct - p0) / days
             if rate > 0.05:
                 eta = round((100 - pct) / rate, 1)
-        rv = next((x["f"] for x in st if x["k"] == "rev"), 1.0)
-        # الشرطان (ق-٥٧): التدقيق على الصور دون th (٨٠)، أو سلامة النص المقيسة دون min_text (٧٠) ولو كانت المقابلة صفحةً بصفحة ملغاة (nomatch)
-        if g.get("kind") == "text" and b.get("pdf") and bid not in gate_allow:
-            low = [rv * 100] if not b.get("nomatch") and rv * 100 < GATE_TH else []
-            if text_raw < GATE_TEXT: low.append(text_raw)
-            if low: tgate[bid] = round(min(low))
+        raw_text[bid] = text_raw
         out[bid] = {"t": b.get("setTitle") or b.get("title"), "a": b.get("authorId"), "topic": b.get("topicId"), "added": b.get("added"), "n": n,
                     "pct": pct, "text": round(text_pct, 1), "q": sc, "grade": g.get("grade") or ("" if scanned else "نص بلا مصورة"), "ver": (g.get("ver") or {}).get("rate"), "unproven": unproven, "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
 
@@ -246,9 +235,8 @@ def main():
     res = {"upd": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "speed": speed, "pending_pages": tot, "lite_h": th,
            "ready": ready, "books": out, "inbox": inbox}
     json.dump(res, open(D("progress.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    json.dump({"th": GATE_TH, "min_text": GATE_TEXT, "allow": sorted(gate_allow), "b": dict(sorted(tgate.items())),
-               "note": "ق-٣٠: الكتب المصورة التي لم يبلغ تدقيقها على صورها الحد (th٪): يُعرض للزائر المصورة وحدها. allow: كتب يفتحها المدير يدويًّا."},
-              open(D("text-gate.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    import textgate
+    json.dump(textgate.build(cat["books"], sqa, raw_text), open(D("text-gate.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     open(os.path.join(ROOT, ".progress-dispatch"), "w").write("\n".join(sorted(dispatch)))
     for bid, r in sorted(out.items(), key=lambda kv: -kv[1]["pct"]):
         print("%5.1f%%  %s  ← %s%s" % (r["pct"], r["t"], r["next"], ("  (≈%s يوم)" % r["eta"]) if r["eta"] else ""))

@@ -135,7 +135,7 @@ def talk(u):
     if not _A:
         cat = J(os.path.join(D, "catalog.json")); _A["b"] = {b["id"]: b for b in cat["books"]}; _A["n"] = {x["id"]: x["name"] for x in cat["authors"]}; _A["m"] = J(os.path.join(D, "sharh", "mashayikh.json"))["n"]
         _A["i"] = {b: a for a, X in L.SM.IMAMS.items() for b in X}; _A["ix"] = {x["id"]: x for x in J(os.path.join(D, "articles", "index.json"))["items"]}; _A["f"] = {}
-        g = J(os.path.join(D, "text-gate.json"), {}) or {}; _A["low"] = {b for b, v in (g.get("b") or {}).items() if v < g.get("th", 80)} - set(g.get("allow") or [])
+        g = J(os.path.join(D, "text-gate.json"), {}) or {}; _A["low"] = set(g.get("b") or {})
     _, s, a, b, _ = u; X = loc(s).get("%d-%d" % (a, b)) or {}; g = {x for i in range(a, b + 1) for x in L.grams(L.ayah(s, i), 3)}; out, per = {}, collections.Counter()
     def cut(t, n):
         W = [(m.start(), norm(m.group())) for m in re.finditer(r"\S+", t)]; V = [(p, w) for p, w in W if w and " " not in w]; at = next((V[i][0] for i in range(len(V) - 2) if " ".join(x[1] for x in V[i:i + 3]) in g), 0); return t[max(0, at - 900):at + n]
