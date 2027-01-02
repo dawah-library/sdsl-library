@@ -9,6 +9,6 @@
  "ocr_done": 0,
  "authorGuess": true,
  "note": "مقال 16 صفحة",
- "ocr_state": "verified",
- "ocr_audit_at": "2027-01-01T11:05:09Z"
+ "ocr_state": "missing",
+ "ocr_audit_at": "2027-01-02T10:27:36Z"
 }

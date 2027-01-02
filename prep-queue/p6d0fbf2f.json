@@ -9,8 +9,8 @@
  "id": "p6d0fbf2f",
  "ocr_done": 0,
  "textLayer": true,
- "ocr_state": "verified",
- "ocr_audit_at": "2027-01-01T10:45:03Z",
+ "ocr_state": "missing",
+ "ocr_audit_at": "2027-01-02T10:07:32Z",
  "ocr_done_fixed_at": "2026-12-29T12:34:17Z",
  "ocr_done_note": "flag was stale: text verified by developer verdict on batch1 (alignment samples vs page images); pages read from prep text"
 }
