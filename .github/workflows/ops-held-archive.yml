@@ -104,81 +104,128 @@ jobs:
               Q = set()
 
           tok = oidc()
+          dep = json.loads(urllib.request.urlopen(urllib.request.Request(SITE + '/deploy.json?t=' + str(int(datetime.datetime.now().timestamp())), headers=UA), timeout=120).read().decode('utf-8'))
+          HELD = {}
+          for k in (dep.get('held') or {}):
+              p, i = k.rsplit('#', 1); HELD.setdefault(p.rsplit('/', 1)[-1][:-5], set()).add(int(i))
+          DRY = os.environ.get('APPLY') != 'true'
+          ARCH_SHA = {}
           report = []
           for bid in ids:
               path = 'data/books/%s.json' % bid
               if not os.path.exists(path):
-                  report.append((bid, 'NOFILE', 0)); continue
+                  report.append((bid, 'NOFILE', 0, 0)); continue
               if bid in Q or proof_active(bid):
-                  report.append((bid, 'EXCLUDED(proof)', 0)); continue
+                  report.append((bid, 'EXCLUDED(proof)', 0, 0)); continue
               d = json.loads(open(path, encoding='utf-8').read())
               pages = d.get('pages') or []
+              # أرقام pg في text-gate تبدأ من ١، وفهارس deploy.json.held تبدأ من ٠: كلاهما يُحوَّل إلى فهرس
               if bid in B and float(B[bid]) < KEEP:
-                  idx = list(range(len(pages))); mode = 'ALL(b<%g)' % KEEP
+                  tgt = set(range(len(pages))); mode = 'ALL(b<%g)' % KEEP
               elif bid in PG:
-                  idx = [i for i in (PG[bid] or []) if isinstance(i, int)]; mode = 'PG'
+                  tgt = set(p - 1 for p in (PG[bid] or []) if isinstance(p, int) and p >= 1); mode = 'PG'
               else:
-                  report.append((bid, 'NOT-GATED', 0)); continue
-              with_text = {str(i): pages[i] for i in idx if i < len(pages) and (pages[i] or '').strip()}
-              if not with_text:
-                  report.append((bid, 'EMPTY', 0)); continue
-              body = json.dumps({'id': bid, 'src': path, 'mode': mode, 'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                                 'pages_count': len(with_text), 'pages': with_text},
-                                ensure_ascii=False, separators=(',', ':')).encode()
-              key = 'inbox-archive/held-text-%s.json' % bid
-              url = sign_put(key, tok)
-              resp = urllib.request.urlopen(urllib.request.Request(url, data=body, method='PUT', headers={'content-type': 'application/json', **UA}), timeout=300)
-              resp.read()
-              et = (resp.headers.get('ETag') or '').strip('"').lower()
-              if et != hashlib.md5(body).hexdigest():
-                  sys.exit('::error::ETag من R2 لا يطابق بصمة المحتوى: %s (%s)' % (bid, et or 'بلا ETag'))
-              base = url.split('?')[0]
+                  tgt = set(); mode = 'HELD'
+              h = set(i for i in HELD.get(bid, set()) if 0 <= i < len(pages))
+              if h:
+                  tgt |= h; mode = mode + ('+held' if mode != 'HELD' else 'held')
+              if not tgt:
+                  report.append((bid, 'NOT-GATED', 0, 0)); continue
+              old = {}
               try:
-                  urllib.request.urlopen(urllib.request.Request(base, headers=UA), timeout=30).read()
-                  sys.exit('::error::الأرشيف مقروء بلا توقيع (عام): %s' % key)
+                  rd0 = sign_get('held-text-%s.json' % bid, tok)
+                  if rd0:
+                      got0 = urllib.request.urlopen(urllib.request.Request(rd0, headers=UA), timeout=300).read()
+                      got0b = urllib.request.urlopen(urllib.request.Request(rd0, headers=UA), timeout=300).read()
+                      if hashlib.sha256(got0).hexdigest() != hashlib.sha256(got0b).hexdigest():
+                          sys.exit('::error::قراءتان مختلفتان من الأرشيف (غير مستقر): %s' % bid)
+                      a = json.loads(got0.decode('utf-8'))
+                      old = (a.get('pages') or {})
+                      if a.get('id') != bid or int(a.get('pages_count') or -1) != len(old) or any((v or '') == '' for v in old.values()):
+                          sys.exit('::error::سجل الأرشيف غير متسق: %s' % bid)
+                      ARCH_SHA[bid] = hashlib.sha256(got0).hexdigest()
               except urllib.error.HTTPError as e:
-                  if e.code not in (400, 401, 403):
-                      sys.exit('::error::قراءة بلا توقيع أعادت %s للمفتاح %s' % (e.code, key))
-              rd = None
-              try:
-                  rd = sign_get('held-text-%s.json' % bid, tok)
-              except urllib.error.HTTPError as e:
-                  if e.code not in (400, 403):
-                      raise
-              if rd:
-                  got = urllib.request.urlopen(urllib.request.Request(rd, headers=UA), timeout=300).read()
-                  if hashlib.sha256(got).hexdigest() != hashlib.sha256(body).hexdigest():
-                      sys.exit('::error::المقروء من R2 لا يطابق المرفوع: %s' % bid)
-                  back = json.loads(got.decode('utf-8'))
-                  if set(back.get('pages', {})) != set(with_text):
-                      sys.exit('::error::أرشيف ناقص: %s' % bid)
-                  if bid == 'p12cfcdaa':
-                      print('::notice::p12cfcdaa: صفحة 33 في الأرشيف المقروء = %d حرفًا' % len((back.get('pages') or {}).get('32') or ''))
-                  proof = 'مقروء ومطابق'
-              else:
-                  print('::warning::%s: لا مسار قراءة موقّعة بعد، التحقق بـ ETag وحده' % bid)
-                  proof = 'ETag فقط'
-              print('::notice::%s [%s]: أُرشف %d صفحة (%d بايت) على %s؛ %s، والقراءة بلا توقيع مرفوضة' % (bid, mode, len(with_text), len(body), key, proof))
-              for i in with_text:
-                  pages[int(i)] = ''
+                  if e.code not in (400, 403, 404): raise
+              except Exception:
+                  old = {}
+              restored = 0
+              for k2, txt in old.items():
+                  i = int(k2)
+                  if i < len(pages) and i not in tgt and not (pages[i] or '').strip() and (txt or '').strip():
+                      pages[i] = txt; restored += 1
+              with_text = {str(i): pages[i] for i in tgt if i < len(pages) and (pages[i] or '').strip()}
+              if not with_text and not restored:
+                  report.append((bid, 'EMPTY', 0, 0)); continue
+              merged = dict(old); merged.update(with_text)
+              if with_text and not DRY:
+                  body = json.dumps({'id': bid, 'src': path, 'mode': mode, 'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                                     'pages_count': len(merged), 'pages': merged},
+                                    ensure_ascii=False, separators=(',', ':')).encode()
+                  key = 'inbox-archive/held-text-%s.json' % bid
+                  url = sign_put(key, tok)
+                  resp = urllib.request.urlopen(urllib.request.Request(url, data=body, method='PUT', headers={'content-type': 'application/json', **UA}), timeout=300)
+                  resp.read()
+                  et = (resp.headers.get('ETag') or '').strip('"').lower()
+                  if et != hashlib.md5(body).hexdigest():
+                      sys.exit('::error::ETag من R2 لا يطابق بصمة المحتوى: %s (%s)' % (bid, et or 'بلا ETag'))
+                  base = url.split('?')[0]
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(base, headers=UA), timeout=30).read()
+                      sys.exit('::error::الأرشيف مقروء بلا توقيع (عام): %s' % key)
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (400, 401, 403):
+                          sys.exit('::error::قراءة بلا توقيع أعادت %s للمفتاح %s' % (e.code, key))
+                  rd = None
+                  try:
+                      rd = sign_get('held-text-%s.json' % bid, tok)
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (400, 403):
+                          raise
+                  if rd:
+                      got = urllib.request.urlopen(urllib.request.Request(rd, headers=UA), timeout=300).read()
+                      if hashlib.sha256(got).hexdigest() != hashlib.sha256(body).hexdigest():
+                          sys.exit('::error::المقروء من R2 لا يطابق المرفوع: %s' % bid)
+                      back = json.loads(got.decode('utf-8'))
+                      if set(back.get('pages', {})) != set(merged):
+                          sys.exit('::error::أرشيف ناقص: %s' % bid)
+                      proof = 'مقروء ومطابق'
+                  else:
+                      print('::warning::%s: لا مسار قراءة موقّعة بعد، التحقق بـ ETag وحده' % bid)
+                      proof = 'ETag فقط'
+                  print('::notice::%s [%s]: أُرشف %d صفحة (%d بايت) على %s؛ %s، والقراءة بلا توقيع مرفوضة' % (bid, mode, len(with_text), len(body), key, proof))
+              elif with_text:
+                  print('::notice::%s [%s]: (فحص) سيُؤرشف %d صفحة على inbox-archive/held-text-%s.json' % (bid, mode, len(with_text), bid))
+                  for i in with_text:
+                      pages[int(i)] = ''
+              if DRY:
+                      continue
+              if restored:
+                  print('::notice::%s: استُرجع %d صفحة من الأرشيف (كانت أُفرغت بغير موضعها؛ sha256 للسجل %s)' % (bid, restored, ARCH_SHA.get(bid, '')[:16]))
               out = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
               if json.loads(out) != d:
                   sys.exit('::error::الناتج لا يُقرأ صحيحًا: %s' % bid)
               open(path, 'w', encoding='utf-8').write(out)
-              report.append((bid, mode, len(with_text)))
+              report.append((bid, mode, len(with_text), restored))
 
-          # (٢) تحقق بعد الكتابة: كل صفحة مستهدفة فارغة، وعدد الصفحات كما هو
-          for bid, mode, n in report:
-              if n == 0:
+          # (٢) تحقق بعد الكتابة: كل صفحة مستهدفة فارغة، والمسترجعة غير فارغة
+          for bid, mode, n, restored in report:
+              if not n and not restored:
                   continue
               path = 'data/books/%s.json' % bid
               d = json.loads(open(path, encoding='utf-8').read())
               pages = d.get('pages') or []
-              idx = list(range(len(pages))) if mode.startswith('ALL') else [i for i in (PG.get(bid) or []) if isinstance(i, int)]
-              bad = [i for i in idx if i < len(pages) and (pages[i] or '').strip()]
+              if bid in B and float(B[bid]) < KEEP:
+                  tgt = set(range(len(pages)))
+              elif bid in PG:
+                  tgt = set(p - 1 for p in (PG[bid] or []) if isinstance(p, int) and p >= 1)
+              else:
+                  tgt = set()
+              tgt |= set(i for i in HELD.get(bid, set()) if 0 <= i < len(pages))
+              bad = [i for i in sorted(tgt) if i < len(pages) and (pages[i] or '').strip()]
               if bad:
                   sys.exit('::error::بقيت صفحات فيها نص: %s %s' % (bid, bad[:5]))
-          print('VERDICT books=%d archived_pages=%d' % (len([r for r in report if r[2]]), sum(r[2] for r in report)))
+          arch = sum(r[2] for r in report); rest = sum(r[3] for r in report)
+          print('VERDICT books=%d archived_pages=%d restored_pages=%d' % (len([r for r in report if r[2] or r[3]]), arch, rest))
           PYEOF
           if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا إيداع"; exit 0; fi
           git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
