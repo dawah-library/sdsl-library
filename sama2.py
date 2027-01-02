@@ -41,7 +41,11 @@ def main():
                  language="Arabic")[0].text, "ctx": False}); print(round(x), T[-1]["t"][:80], flush=True)
     else:
         import nemo.collections.asr as A
-        m = A.models.ASRModel.from_pretrained("nvidia/stt_ar_fastconformer_hybrid_large_pc_v1.0"); m.eval()
+        if o.engine == "sabeq":
+            from huggingface_hub import hf_hub_download
+            m = A.models.EncDecHybridRNNTCTCBPEModel.restore_from(hf_hub_download("MostafaAhmed98/Sabeq-ASR", "model.nemo"), map_location="cpu")
+        else: m = A.models.ASRModel.from_pretrained("nvidia/stt_ar_fastconformer_hybrid_large_pc_v1.0", map_location="cpu")
+        m.eval(); print("تحميل", round(time.time() - t0), flush=True)
         T = [{"t": getattr(h, "text", h)} for h in m.transcribe(P, batch_size=4)]
     json.dump({"no": o.no, "title": title, "engine": o.engine, "rows": [dict(at=round(x, 1), to=round(y, 1), **t) for (x, y), t in zip(C, T)]}, open("%s/%03d.%s.json" % (out, o.no, o.engine), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("ثانية", round(time.time() - t0), "طول", round(C[-1][1]))

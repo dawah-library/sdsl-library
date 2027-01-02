@@ -1,0 +1,20 @@
+name: حصر سلاسل أنا السلفي (فرع مستقل)
+on:
+  push:
+    branches: [tafrigh-madarij]
+    paths: ["fihris_salafy.py"]
+permissions: { contents: write }
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tafrigh-madarij }
+      - run: |
+          mkdir -p main/tools main/data/transcribe/series
+          for f in tools/silsila.py data/catalog.json; do curl -sfL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/main/$f" -o "main/$f"; done
+          python3 fihris_salafy.py
+          git config user.name "sdsl-bot"; git config user.email "sdsl-bot@users.noreply.github.com"
+          git add fihris-salafy.json; git commit -qm "حصر سلاسل أنا السلفي الصوتية"
+          for i in $(seq 12); do git pull -q --rebase origin tafrigh-madarij && git push -q origin HEAD:tafrigh-madarij && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
