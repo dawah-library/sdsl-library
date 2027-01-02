@@ -24,6 +24,8 @@ def key(w):
 def sim(a, b):
     if a == b: return 1.0
     if not a or not b or abs(len(a) - len(b)) > max(len(a), len(b)) / 2: return 0.0
+    # حد أعلى سريع من الحروف المشتركة يسقط أكثر الأزواج، ولا يغيّر النتيجة
+    if 2 * sum(min(a.count(c), b.count(c)) for c in set(a)) < 0.6 * (len(a) + len(b)): return 0.0
     r = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
     return r if r >= 0.6 else 0.0
 

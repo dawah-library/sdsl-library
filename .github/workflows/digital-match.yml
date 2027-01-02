@@ -6,6 +6,7 @@ on:
       pairs: { description: "id:tid,id:tid (فارغ عند الاسترجاع)", required: false, default: "" }
       apply_limit: { description: "تطبيق (رفع علامة التدقيق) على أول N صفحة بلغت العتبة؛ 0 = قياس فقط", required: false, default: "0" }
       undo: { description: "مسار ملف undo لاسترجاع دفعة (data/match/undo-*.json)", required: false, default: "" }
+      replace: { description: "كتابة نص تراث على صفحات المصورة: معرّفنا:رقم_turath[:المجلد] مفصولة بمسافات (tools/digital_apply.py)", required: false, default: "" }
 permissions:
   contents: write
 concurrency:
@@ -23,7 +24,9 @@ jobs:
           DM_MAXPG: "0"
           APPLY_LIMIT: ${{ github.event.inputs.apply_limit }}
           UNDO: ${{ github.event.inputs.undo }}
+          REPLACE: ${{ github.event.inputs.replace }}
         run: |
+          if [ -n "$REPLACE" ]; then python3 tools/digital_apply.py $REPLACE || echo "::warning::لم يُكتب بعضها"; exit 0; fi
           if [ -n "$UNDO" ]; then DM_UNDO="$UNDO" python3 tools/digital-match.py; exit 0; fi
           IFS=',' read -ra P <<< "$PAIRS"
           for x in "${P[@]}"; do
