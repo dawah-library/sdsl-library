@@ -220,7 +220,7 @@ const ED = (() => {
   // ===== «أضف إلى هذا الكتاب» (للإدارة وفريق رفع الكتب والملفات فقط): مدخل واحد لطبعة أخرى أو مجلد جديد أو تفريغ =====
   const staff = () => typeof can === "function" && (can("upload") || can("convert") || can("tafrigh_upload"));
   const addBtn = b => staff() ? `<p class="addto"><button class="btn s" data-act="edadd" data-id="${esc(b.id)}">＋ أضف إلى هذا الكتاب</button></p>` : "";
-  const isTf = b => (b.tags || []).includes("tafrigh") || !!b.sharh || !!b.matn;
+  const isTf = b => (b.tags || []).includes("tafrigh") || !!b.sharh && !b.lnk || !!b.matn;
   // تفريغات مربوطة بالكتاب (مخفية أو منشورة): للإدارة فقط ليراجعها المشرف
   const trStrip = b => { if (!staff()) return ""; const k = b.set || b.id, L = lib.books.filter(x => x.id !== b.id && (x.sharh === b.id || x.sharh === k) && (x.set || x.id) !== k);
     const u = new Map(); L.forEach(x => { const s = x.set || x.id; if (!u.has(s)) u.set(s, x); });

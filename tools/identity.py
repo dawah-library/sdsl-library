@@ -4,6 +4,8 @@
 فحص مستقل لكل كتاب، الظاهر والمخفي، بلا حصة، من شواهد لا علاقة لها بمن أدخل الكتاب:
   • فهرس «تراث»: الكتاب المستجلب منه يُعرف برقمه، وغيره بعنوانه؛ ومنه المؤلف والفن.
   • صفحة العنوان المطبوعة (data/qa/authors-verify.json، يقرؤها tools/author-verify.py في المهمة نفسها).
+الشرح يُنسب إلى شارحه لا إلى صاحب المتن (تنبيه المدير ٢ يناير ٢٠٢٧): فاسم صاحب المتن على الغلاف ليس مخالفة، وشرح مسجل باسم صاحب
+المتن مخالفة، والشرح الذي متنه عندنا يُربط به (sharh في الفهرس).
   • بطاقة الكتاب المستخرجة من نصه، وصفحاته الأولى.
 ولا يُغيَّر الفهرس إلا بما في data/identity.json (ok صحيح كما هو، وfix تصحيح ثابت بشاهده)، ولا يُكتب فوق تعديل لاحق (was).
 
@@ -18,7 +20,7 @@ CAT, DEC, OUT, REP = P("data", "catalog.json"), P("data", "identity.json"), P("d
 jl = lambda p, d=None: json.load(open(p, encoding="utf-8")) if os.path.exists(p) else d
 _s = importlib.util.spec_from_file_location("author_verify", P("tools", "author-verify.py")); AV = importlib.util.module_from_spec(_s); _s.loader.exec_module(AV)
 TODAY = datetime.date.today().isoformat()
-NAMES = {"author": "المؤلف", "title": "العنوان", "topic": "القسم", "col": "المكتبة", "proof": "الشاهد"}
+NAMES = {"author": "المؤلف", "title": "العنوان", "topic": "القسم", "col": "المكتبة", "proof": "الشاهد", "matn": "المتن المشروح"}
 # فن الكتاب في فهرس «تراث» ← أقسامنا المقبولة له؛ وما ليس هنا (الجوامع، كتب عامة، الفهارس) لا يُحكم به
 CATS = {1: "t1", 2: "t1 t19", 3: "t2 t12 t15", 4: "t12 t2 t16 t15", 5: "t12", 6: "t3 t4 t11 t6", 7: "t3 t4 t11", 8: "t3 t13", 9: "t3 t13", 10: "t13 t3 t11", 11: "t14", 12: "t4 t14",
         14: "t4", 15: "t4", 16: "t4", 17: "t4", 18: "t4", 19: "t4", 20: "t7 t4", 21: "t4", 22: "t4 t1", 23: "t6 t11 t17 t20", 24: "t5", 25: "t18 t5", 26: "t18 t5", 27: "t18", 28: "t18",
@@ -62,6 +64,22 @@ def same(a, b, alias):
     return AV.same(n(a), n(b)) or any({n(a), n(b)} <= {n(x) for x in g} for g in alias)
 
 
+SHARH = re.compile(r" (ال|ل|ب|بال)?(شرح|شروح|حاشيه|تعليق|تعليقات|شرحها|شرحه) | علي (متن|كتاب|شرح) ")
+DROP = {"متن", "كتاب", "نص", "مشكول"}
+
+
+def find_matn(k, title, W):
+    """الكتاب المشروح: كتاب عندنا عنوانه داخل عنوان هذا الشرح. يعيد مدخله أو None."""
+    S = " " + " ".join(AV.bare(re.sub(r"[()«»]", " ", title))) + " "
+    if not SHARH.search(S) or " مختصر " in S: return None
+    best, n = None, 0
+    for k2, v in W.items():
+        w = [x for x in key(v[0].get("setTitle") or v[0].get("title")).split() if x not in DROP]; m = " ".join(w)
+        if k2 == k or not (len(w) >= 2 or len(m) >= 8) or SHARH.search(" " + m + " ") or m == S.strip(): continue
+        if any(" " + p + m + " " in S for p in ("", "ل", "ب")) and len(w) > n: best, n = v[0], len(w)
+    return best
+
+
 def first_text(b):
     t = jl(P("data", "books", b["id"] + ".json")) or {}
     return " ".join((t.get("pages") or [])[:5])
@@ -89,12 +107,17 @@ def find_turath(T, b, name, title, alias):
     return None, None
 
 
-def judge(v, A, T, V, dec, text=None):
+def judge(v, A, T, V, dec, text=None, W=None):
     """الحكم على كتاب: المخالفات، وما ثبت، والمقترح."""
     b = v[0]; k = b.get("set") or b["id"]; title = b.get("setTitle") or b.get("title") or ""; name = (A.get(b.get("authorId")) or {}).get("name", ""); alias = dec.get("alias") or []
     bad, proof, prop = {}, [], {}
     ok = (dec.get("ok") or {}).get(k) or {}
     card = b.get("card") or {}; ver = V.get(b["id"]) or {}
+    nm_ = lambda i: (A.get(i) or {}).get("name", ""); W = W or {}
+    m = next((z for q in W.values() for z in q if z["id"] == b.get("sharh")), None) or find_matn(k, title, W)
+    ma = [nm_(m.get("authorId"))] if m else []; ma += [b["matnA"]] if b.get("matnA") else []
+    is_sharh = bool(m or b.get("matn") or SHARH.search(" " + " ".join(AV.bare(title)) + " "))
+    of_matn = lambda n: is_sharh and any(same(n, a, alias) for a in ma)  # الاسم المقروء اسم صاحب المتن
     x, how = find_turath(T, b, name, title, alias) if T else (None, None)
     if x:
         ta = T["a"].get(str(x["author_id"]), "")
@@ -105,21 +128,30 @@ def judge(v, A, T, V, dec, text=None):
         if allow and b.get("topicId") not in allow.split(): bad["topic"] = "فنه في «تراث» غير هذا القسم"; prop["topic"] = allow.split()[0]
     if ver.get("main"):
         if same(ver["main"], name, alias) or AV.matches(ver, name): proof.append("صفحة العنوان: " + ver["main"]); bad.pop("author", None); prop.pop("author", None)
+        elif of_matn(ver["main"]): proof.append("صاحب المتن على صفحة العنوان: " + ver["main"])
         else: bad["author"] = "على صفحة العنوان: " + ver["main"]; prop["author"] = ver["main"]
+        sh = next((z.get("n") for z in ver.get("names") or [] if isinstance(z, dict) and re.search("شرح|تعليق|شارح|حاشي", z.get("role") or "")), None)
+        if is_sharh and sh and not same(sh, name, alias): bad["author"] = "الشارح على صفحة العنوان: " + sh; prop["author"] = sh
     if ver.get("title"):
         a, c = set(key(ver["title"]).split()), set(key(title).split())
         if a and c and len(a & c) * 2 < min(len(a), len(c)): bad["title"] = "على صفحة العنوان: " + ver["title"]; prop["title"] = ver["title"]
     if not proof and not ver.get("main") and "author" not in bad:
         t = text if text is not None else first_text(b); nt = " ".join(AV.bare(t)); nm = " ".join(AV.bare(name))
-        if card.get("author") and not same(card["author"], name, alias): bad["author"] = "في أول الكتاب: " + card["author"]; prop["author"] = card["author"]
+        if card.get("author") and of_matn(card["author"]): proof.append("صاحب المتن في أول الكتاب: " + card["author"])
+        elif card.get("author") and not same(card["author"], name, alias): bad["author"] = "في أول الكتاب: " + card["author"]; prop["author"] = card["author"]
         elif nm and nm in nt: proof.append("الاسم في صفحاته الأولى")
         elif card.get("author"): proof.append("البطاقة: " + card["author"])
     if "title" not in bad and not x and not ver.get("title") and (b.get("ocr") or b.get("col") == "dawah"):
-        W = set(key(title).split()); t = text if text is not None else first_text(b)
-        if W and len(W & set(AV.bare(t + " " + (card.get("title") or "")))) * 2 < len(W): bad["title"] = "لم يُعثر على العنوان في صفحاته الأولى"
+        w = set(key(title).split()); t = text if text is not None else first_text(b)
+        if w and len(w & set(AV.bare(t + " " + (card.get("title") or "")))) * 2 < len(w): bad["title"] = "لم يُعثر على العنوان في صفحاته الأولى"
     if "topic" not in bad and not (x and CATS.get(x.get("cat_id"))):
         r = next((r for p, r in RULES if re.search(p, key(title))), None)
         if r and b.get("topicId") not in r.split(): bad["topic"] = "العنوان ظاهر في قسم آخر"; prop["topic"] = r.split()[0]
+    if m and same(nm_(m.get("authorId")), name, alias) and "author" not in bad: bad["author"] = "شرح مسجل باسم صاحب المتن: يُنسب إلى شارحه"
+    if "author" in bad and not is_sharh and prop.get("author"):  # قد يكون شرحًا لكتاب هذا المؤلف ولم يُكتب ذلك في عنوانه
+        o = next((z[0] for q, z in W.items() if q != k and same(nm_(z[0].get("authorId")), prop["author"], alias)), None)
+        if o: bad["author"] += " (وله كتب في الموقع: تأكد أن الكتاب ليس شرحًا لأحدها، فالشرح لشارحه)"; prop.pop("author")
+    if m and not b.get("sharh"): bad["matn"] = "شرح لكتاب «%s» لـ%s وهو في الموقع غير مربوط به" % (m.get("setTitle") or m.get("title"), nm_(m.get("authorId"))); prop["matn"] = m["id"]
     if not b.get("topicId"): bad["topic"] = "بلا قسم"
     ac = (A.get(b.get("authorId")) or {}).get("col")
     if ac == "dawah" and b.get("col") == "turath": bad["col"] = "المؤلف من مشايخ الدعوة والكتاب في قسم آخر"
@@ -132,10 +164,10 @@ def judge(v, A, T, V, dec, text=None):
 
 def check(ids=None, T=None):
     cat = jl(CAT); dec = jl(DEC, {}) or {}; A = {a["id"]: a for a in cat["authors"]}; V = jl(AV.OUT, {}) or {}
-    T = T or turath(); R = {}
-    for k, v in works(cat).items():
+    T = T or turath(); R = {}; W = works(cat)
+    for k, v in W.items():
         if ids and k not in ids and not any(b["id"] in ids for b in v): continue
-        R[k] = judge(v, A, T, V, dec)
+        R[k] = judge(v, A, T, V, dec, W=W)
     return R, cat, bool(T)
 
 
@@ -152,7 +184,7 @@ def write(R, cat):
     open(REP, "w", encoding="utf-8").write("\n".join(L) + "\n"); return bad, un
 
 
-FIELDS = {"topicId", "authorId", "title", "setTitle", "col", "source"}
+FIELDS = {"topicId", "authorId", "title", "setTitle", "col", "source", "sharh", "matn", "matnA", "lnk"}
 
 
 def apply(cat, dec):
@@ -167,6 +199,7 @@ def apply(cat, dec):
                 if not a: A.append(new); done.append("مؤلف جديد: " + new["name"])
                 new = new["id"]
             elif fld == "authorId" and not any(a["id"] == new for a in A): sys.exit("مؤلف غير موجود: %s" % new)
+            elif fld == "sharh" and not any(b["id"] == new for b in cat["books"]): sys.exit("متن غير موجود: %s" % new)
             elif fld == "topicId" and not any(t["id"] == new for t in cat["topics"]): sys.exit("قسم غير موجود: %s" % new)
             for b in v:
                 if fld == "title" and len(v) > 1: sys.exit("عنوان المجلدات يصحح بـsetTitle: " + k)
@@ -195,6 +228,12 @@ def main():
     R, cat, T = check(set(a) if c == "gate" else None)
     if c == "gate":
         if not T: sys.exit("::error::فهرس «تراث» غير متاح، فلا يُحكم على الهوية الآن")
+        tg = (jl(P("data", "text-gate.json"), {}) or {}).get("b") or {}
+        for b in cat["books"]:  # يظهر بصوره: فلا بد أن تكون جاهزة، وأن يكون نصه الخام محجوبًا
+            if b["id"] not in a or not b.get("pdf") or not (int(b.get("lite") or 0) or b.get("hw") == "ocr"): continue
+            k = b.get("set") or b["id"]
+            if not b.get("img"): R[k]["bad"]["proof"] = "صور صفحات %s لم تُجهز (r2.yml)" % b["id"]
+            elif b["id"] not in tg: R[k]["bad"]["proof"] = "نص %s الآلي غير محجوب في data/text-gate.json" % b["id"]
         bad = [r for r in R.values() if r["bad"]]
         for r in bad: print("::error::%s «%s»: %s" % (r["id"], r["t"], "؛ ".join(NAMES[f] + ": " + w for f, w in r["bad"].items())))
         if bad: sys.exit("لم تثبت هوية %d كتابًا: يُصحح أو يُعتمد في data/identity.json" % len(bad))

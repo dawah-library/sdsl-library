@@ -22,6 +22,15 @@ d = {"title": "بصائر في الفتن", "authorId": "y", "topicId": "t19", "
 assert "author" in J(d, {"x": {"title": "بصائر في الفتن", "main": "محمد إسماعيل المقدم", "names": []}}); assert not J(d, {"x": {"title": "بصائر في الفتن", "main": "ياسر برهامي", "names": []}})
 # نص لا علاقة له بالعنوان، وكتاب الدعوة في قسم التراث، وبلا شاهد
 assert "title" in J(d, text="متممة الآجرومية في علم العربية ياسر برهامي"); assert "col" in J({**d, "col": "turath"}, text="بصائر في الفتن ياسر برهامي"); assert list(J(d, text="بصائر في الفتن")) == ["proof"]
+# الشرح: يُنسب إلى شارحه ويُربط بمتنه، واسم صاحب المتن على الغلاف ليس مخالفة، ونسبة الشرح إلى صاحب المتن مخالفة
+W = {"w": [{"id": "w", "title": "العقيدة الواسطية", "authorId": "q"}]}; AA = {**A, "q": {"id": "q", "name": "ابن تيمية", "col": "turath"}}
+S = {"id": "x", "title": "شرح العقيدة الواسطية", "authorId": "y", "topicId": "t1", "col": "dawah"}; C = {"x": {"title": "العقيدة الواسطية", "main": "ابن تيمية", "names": []}}
+H = lambda b, V=C: I.judge([b], AA, T, V, D, "", W)
+r = H(S); assert list(r["bad"]) == ["matn"] and r["prop"] == {"matn": "w"}, r
+assert not H({**S, "sharh": "w"})["bad"]; assert "author" in H({**S, "authorId": "q", "sharh": "w"})["bad"]
+r = H({**S, "sharh": "w"}, {"x": {"main": "ابن تيمية", "names": [{"n": "محمد بن صالح العثيمين", "role": "شرح"}]}}); assert r["prop"]["author"] == "محمد بن صالح العثيمين"
+# كتاب بلا لفظ «شرح» وعلى غلافه مؤلف له كتب عندنا: تنبيه بلا اقتراح تغيير
+r = H({**S, "title": "الفوائد السلفية"}, {"x": {"main": "ابن تيمية", "names": []}}); assert "ليس شرحًا" in r["bad"]["author"] and "author" not in r["prop"]
 # التطبيق: يصحح المسجل القديم وحده، ولا يكتب فوق ما غُيّر بعده، ولا يتكرر
 cat = {"authors": [dict(A["a"])], "topics": [{"id": "t3"}, {"id": "t4"}], "books": [{"id": "x", "topicId": "t3", "authorId": "a"}, {"id": "z", "topicId": "t4"}]}
 fx = {"fix": {"x": {"set": {"topicId": ["t3", "t4"], "authorId": ["a", {"id": "n", "name": "جديد"}]}}, "z": {"set": {"topicId": ["t3", "t2x"[:0] or "t3"]}}}}
