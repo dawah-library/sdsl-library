@@ -130,3 +130,31 @@ const SUNNA = (() => {
   window.addEventListener("hashchange", () => { [rec, rcm].forEach(o => { if (o) { o.chain = 0; o.au.pause(); } }); });
   return { view: view_ };
 })();
+
+
+/* إصلاح 2027-01-02 — مراجع «شرح السنة» (a.srcn) لا تفعل شيئًا عند النقر.
+   الموضع: يُلحق في آخر ملف sunna.js (بعد تعريف IIFE، لا داخله).
+   الشرط: app-late.js محمّل قبل sunna.js (وهو كذلك في قائمة السكربتات).
+   الأثر: نقر الرقم في متن الشرح يفتح بطاقة العزو (.cpop) بنص المرجع ورابطه إلى صفحة الكتاب،
+   بدل أن يفتح قائمة «المراجع» في أسفل الصفحة دون تمرير (فيظهر كأنه لا يعمل).
+   إن لم توجد البطاقة (cpopOpen غير متاح) يرجع إلى التمرير إلى المرجع نفسه. */
+
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a.srcn[data-snr]");
+  if (!a || !a.closest("article.snr")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  var n = a.dataset.snr;
+  var li = document.getElementById("snr" + n);
+  var rf = document.querySelector("details.snrefs");
+  if (rf) rf.open = true;
+  if (!li) {
+    if (rf) rf.scrollIntoView({ block: "center" });
+    return;
+  }
+  if (typeof cpopOpen === "function") {
+    cpopOpen(a, li.innerHTML, (li.innerText || "").trim());
+  } else {
+    li.scrollIntoView({ block: "center" });
+  }
+}, true);
