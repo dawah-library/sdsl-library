@@ -58,6 +58,12 @@ jobs:
                   sys.exit('::error::الواجهة لم توقّع المفتاح %s (عرضت %s)' % (key, sorted((j.get('urls') or {}).keys())[:5]))
               return u
 
+          def sign_get(name, tok):
+              r = urllib.request.Request(SITE + '/api/r2put?rf=' + urllib.parse.quote(name, safe=''),
+                                           headers={'Authorization': 'Bearer ' + tok, **UA})
+              j = json.loads(urllib.request.urlopen(r, timeout=60).read())
+              return j.get('url')
+
           # ملاحظة: /api/r2put يوقّع القراءة لـ books|idx|tfedit/*.json (?ex=) ولملف inbox-archive
           # بالاسم المحدد (?rf= لملفات up*.pdf و au*.*)؛ لا مسار قراءة موقّعة لـ inbox-archive/*.json.
           # فالتحقق من الأرشيف يجري بـ ETag من R2 نفسه (MD5 للمحتوى) + إثبات أن القراءة بلا توقيع مرفوضة.
@@ -111,9 +117,28 @@ jobs:
                   urllib.request.urlopen(urllib.request.Request(base, headers=UA), timeout=30).read()
                   sys.exit('::error::الأرشيف مقروء بلا توقيع (عام): %s' % key)
               except urllib.error.HTTPError as e:
-                  if e.code not in (401, 403):
+                  if e.code not in (400, 401, 403):
                       sys.exit('::error::قراءة بلا توقيع أعادت %s للمفتاح %s' % (e.code, key))
-              print('::notice::%s [%s]: أُرشف %d صفحة (%d بايت) على %s؛ ETag مطابق والقراءة بلا توقيع مرفوضة' % (bid, mode, len(with_text), len(body), key))
+              rd = None
+              try:
+                  rd = sign_get('held-text-%s.json' % bid, tok)
+              except urllib.error.HTTPError as e:
+                  if e.code not in (400, 403):
+                      raise
+              if rd:
+                  got = urllib.request.urlopen(urllib.request.Request(rd, headers=UA), timeout=300).read()
+                  if hashlib.sha256(got).hexdigest() != hashlib.sha256(body).hexdigest():
+                      sys.exit('::error::المقروء من R2 لا يطابق المرفوع: %s' % bid)
+                  back = json.loads(got.decode('utf-8'))
+                  if set(back.get('pages', {})) != set(with_text):
+                      sys.exit('::error::أرشيف ناقص: %s' % bid)
+                  if bid == 'p12cfcdaa':
+                      print('::notice::p12cfcdaa: صفحة 33 في الأرشيف المقروء = %d حرفًا' % len((back.get('pages') or {}).get('32') or ''))
+                  proof = 'مقروء ومطابق'
+              else:
+                  print('::warning::%s: لا مسار قراءة موقّعة بعد، التحقق بـ ETag وحده' % bid)
+                  proof = 'ETag فقط'
+              print('::notice::%s [%s]: أُرشف %d صفحة (%d بايت) على %s؛ %s، والقراءة بلا توقيع مرفوضة' % (bid, mode, len(with_text), len(body), key, proof))
               for i in with_text:
                   pages[int(i)] = ''
               out = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
