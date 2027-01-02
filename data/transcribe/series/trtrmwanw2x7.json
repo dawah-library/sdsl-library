@@ -8,7 +8,7 @@
  "mode": "gaps",
  "set": "trmwanw2x7",
  "added": "2027-01-01",
- "at": "2027-01-01",
+ "at": "2027-01-02",
  "lessons": [
   {
    "id": "trtrmwanw2x7-1",
@@ -1304,6 +1304,42 @@
    "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/002-2013-5-21-wjoob-alsyam.mp3",
    "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/002-2013-5-21-wjoob-alsyam.mp3",
    "no": "144",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-145",
+   "sec": "",
+   "title": "مباحات الصيام \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/010-2013-7-6-moba7at-alsyam.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/010-2013-7-6-moba7at-alsyam.mp3",
+   "no": "145",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-146",
+   "sec": "",
+   "title": "مبطلات الصيام \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/011-2013-7-7-mobtelat-alsyam.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/011-2013-7-7-mobtelat-alsyam.mp3",
+   "no": "146",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-147",
+   "sec": "",
+   "title": "قضاء رمضان \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/012-2013-7-8-qdaa2-ramadan.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/012-2013-7-8-qdaa2-ramadan.mp3",
+   "no": "147",
+   "state": "pending"
+  },
+  {
+   "id": "trtrmwanw2x7-148",
+   "sec": "",
+   "title": "ليلة القدر \" فقه السنة\" .د/ياسر برهامى",
+   "page": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/013-2013-7-9-qdaa2-ramadan.mp3",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/004-alsyam/013-2013-7-9-qdaa2-ramadan.mp3",
+   "no": "148",
    "state": "pending"
   }
  ]
