@@ -253,35 +253,25 @@ def page_matn(B_, b, n):
     return t
 
 
-def pick_queue(BK, covered, HOLD, MAX):
-    """طابور الجولة: بالتناوب على الكتب التسعة، دورةً بعد دورة، حتى ٣×MAX أو نفاد الكتب.
-    (كان الطابور يمتلئ من البخاري وحده فيتوقف قبل بقية الكتب ما دام فيه غير مشروح.)
-    الأرقام العشرية أحاديث مستقلة تدخل كغيرها؛ وكانت `if "." in n` تُقصيها دائمًا.
-    قاعدة المتن القصير باقية كما هي عمدًا: لا تُوسَّع إلا بعيّنة مُراجعة."""
-    pools = {}
+def pick_queue(BK, covered, HOLD, MAX, skip=lambda b, n: False):
+    """طابور الجولة متتابعًا على ترتيب الكتب (ق-١٠٢، طلب المدير ٢ يناير ٢٠٢٧): البخاري حتى يتم، ثم ما ليس له رواية مشروحة في صحيح مسلم،
+    ثم ما بقي في أبي داود، وهكذا إلى آخر ORDER. وما شُرحت روايته في كتاب سابق «مشروح» (covered) في كل كتاب فلا يُختار ثانية.
+    (كان بالتناوب على الكتب التسعة منذ ٢٨ ديسمبر، فكان يُشرح من مسلم وأبي داود ما ستأتي روايته في البخاري.)
+    ولا يتوقف الطابور عند عقبة: الكتاب المحجوز (HOLD) يُتجاوز إلى ما بعده، وما لا متن له أو تعذر شرحه (skip) يُتجاوز إلى الحديث التالي.
+    الأرقام العشرية أحاديث مستقلة تدخل كغيرها. قاعدة المتن القصير باقية كما هي عمدًا: لا تُوسَّع إلا بعيّنة مُراجعة."""
+    out = []
     for b in ORDER:
         if b not in BK or b in HOLD: continue
-        arr = []
         for x in BK[b]["items"]:
             n = str(x[0])
-            if covered(b, n): continue
+            if covered(b, n) or skip(b, n): continue
             m = BK[b]["m"].get(n) or ""
             if len(words(body(m))) < 3:  # ليس متنًا مخزونًا (إحالة أو عنوان): يُقرأ من صفحة الكتاب
                 m = page_matn(BK[b], b, n)
                 if not m: continue
                 BK[b]["m"][n] = m
-            arr.append((b, n))
-            if len(arr) >= MAX * 3: break
-        if arr: pools[b] = arr
-    out = []
-    while len(out) < MAX * 3:
-        moved = False
-        for b in ORDER:
-            p = pools.get(b)
-            if not p: continue
-            out.append(p.pop(0)); moved = True
-            if len(out) >= MAX * 3: break
-        if not moved: break
+            out.append((b, n))
+            if len(out) >= MAX * 3: return out
     return out
 
 
@@ -338,7 +328,12 @@ def main():
     for n, k in bugha_muslim(jl(os.path.join(D, "books", "bukhari.json"), {}).get("pages") or []).items():
         x, y = ("bukhari", n), ("muslim", k); sc = NRS.pair(x, y)
         if sc >= .12: TRUST.setdefault(x, {})[y] = TRUST.setdefault(y, {})[x] = (1.0, 1.0, 99)
-    def variants(key): return {**NRS.of(key), **TRUST.get(key, {})}
+    # ما روجع باليد (ق-١٠٢): رواية فاتت المطابقة تُضم، وضمّ خاطئ يُمنع
+    FX = jl(os.path.join(OUT, "riw-fix.json"), {}); NO = {frozenset((tuple(a.split(":")), tuple(b.split(":")))) for a, b in (FX.get("no") or {}).items()}
+    for a, b in (FX.get("yes") or {}).items():
+        x, y = tuple(a.split(":")), tuple(b.split(":"))
+        if all(k[1] in BK.get(k[0], {"pos": {}})["pos"] for k in (x, y)): TRUST.setdefault(x, {})[y] = TRUST.setdefault(y, {})[x] = (1.0, 1.0, 99)
+    def variants(key): return {k: v for k, v in {**NRS.of(key), **TRUST.get(key, {})}.items() if frozenset((key, k)) not in NO}
     MAP = {b: jl(os.path.join(OUT, "map", b + ".json"), {}) for b in ORDER}
     st = jl(os.path.join(OUT, "_state.json"), {"done": 0, "books": {}})
     # المحجوب لعيب في شرحه (hold) يُعاد شرحه أولًا، ويبقى محجوبًا عن الزائر حتى يصح
@@ -347,6 +342,10 @@ def main():
         held = set(sorted((cid for f in glob.glob(os.path.join(OUT, "c", "*.json")) for cid, r in jl(f, {}).items() if r.get("redo")), key=lambda c: int(re.sub(r"\D", "", c.split(":")[1]) or 0))[:int(os.environ.get("SHARH_DAY", "5"))])
     for b in MAP: MAP[b] = {n: v for n, v in MAP[b].items() if v[0] not in held}
     covered = lambda b, n: n in MAP.get(b, {})
+    def failing(b, n):
+        """تعذر ثلاثًا: يُعاد كل عشرة أيام ولا يستهلك حصة كل جولة، ولا يشغل مكانًا في الطابور."""
+        fl = (st.get("fail") or {}).get("%s:%s" % (b, n))
+        return bool(fl and fl[0] >= 3 and time.time() - time.mktime(time.strptime(fl[1], "%Y-%m-%d")) < 10 * 86400)
     def collect():
         """يعيد جمع روايات كل حديث مشروح بالمطابقة الحالية (بلا نموذج): ما فات من الكتب التسعة يُضم إليه فيُعاد تعزيزه بلفظه، والمشروح مرتين في موضعين يُحال أحدهما إلى الآخر (sib) (ق-٥٨)."""
         F = {fp: jl(fp, {}) for fp in sorted(glob.glob(os.path.join(OUT, "c", "*.json")))}; best, sibs, add = {}, {}, 0
@@ -384,7 +383,7 @@ def main():
     todo = []
     only = os.environ.get("SHARH_ONLY", "").strip()
     if only: b, n = only.split(":"); todo = [(b, n)]
-    else: todo = pick_queue(BK, covered, HOLD, MAX)
+    else: todo = pick_queue(BK, covered, HOLD, MAX, failing)
     if not only: again = [tuple(c.split(":")) for c in sorted(held, key=lambda c: (ORDER.index(c.split(":")[0]), int(re.sub(r"\D", "", c.split(":")[1]) or 0)))]; todo = [x for x in again if not covered(*x)] + [x for x in todo if x not in again]  # المحجوب والمُعاد أولًا
     # المرشحون من الشروح الموضوعية: فهرس مقاطع لمتون العمل وحده (قراءة كل كتاب مرة واحدة)
     want = {}
@@ -435,8 +434,7 @@ def main():
         if covered(b, n): continue
         seed = (b, n)
         if not only and join(seed): continue
-        fl = (st.get("fail") or {}).get("%s:%s" % seed)
-        if fl and fl[0] >= 3 and not only and time.time() - time.mktime(time.strptime(fl[1], "%Y-%m-%d")) < 10 * 86400: continue  # تعذر ثلاثًا: يُعاد كل عشرة أيام ولا يستهلك حصة كل جولة
+        if not only and failing(b, n): continue
         near = variants(seed); mem = [seed] + sorted((x for x in set(NB.get(seed, ())) | set(near) if (x in near or akin(BK[b]["m"].get(n), BK[x[0]]["m"].get(x[1]))) and not covered(*x) and x != seed), key=lambda x: (ORDER.index(x[0]), float(x[1]) if re.match(r"^[\d.]+$", x[1]) else 0))[:40]
         # الروايات: متن كل رواية مع كتابها ورقمها (المختلف لفظه أولًا)
         seen, var = set(), []

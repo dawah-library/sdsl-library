@@ -4,7 +4,7 @@
 const SUNNA = (() => {
   const url = r => "#/hadith?t=sharh" + (r ? "&r=" + encodeURIComponent(r) : ""), J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   // id عنوان الصفحة، وsid الشرح نفسه: في ترتيب البخاري هما واحد، وفي سائر الكتب id رواية الكتاب (muslim:16) وsid شرحها (bukhari:8)
-  const flat = (T, own) => T.b.flatMap(b => b.c.flatMap(c => c.i.map(x => ({ b: b.b, bt: b.t, c: c.c || b.t, n: x[0], id: own ? b.b + ":" + x[0] : x[1], sid: x[1], f: x[2], t: x[3], s: x[4], bab: x[5] }))));
+  const flat = (T, own) => T.b.flatMap(b => b.c.flatMap(c => c.i.map(x => ({ b: b.b, bt: b.t, c: c.c || b.t, n: x[0], id: own ? b.b + ":" + x[0] : x[1], sid: x[1], f: x[2], t: x[3], s: x[4], bab: x[5], rep: x[6] }))));
   const nn = n => toAr(String(n).split(".")[0]), burl = b => "#/hadith?t=sharh" + (b && b !== "bukhari" ? "&b=" + b : "");  // 16.02 رواية ثانية تحت الرقم ١٦
   const bklist = async b => { const D = await HSH.btoc(b); return D && D.c ? { T: { b: [D] }, L: flat({ b: [D] }, 1) } : null; };
   const cnt = n => n === 1 ? "حديث واحد" : n === 2 ? "حديثان" : n <= 10 ? toAr(n) + " أحاديث" : toAr(n) + " حديثًا";
@@ -14,13 +14,13 @@ const SUNNA = (() => {
     if (q.r) { if (L.some(x => x.id === q.r)) return read(L, q.r);
       // رواية الحديث في كتاب آخر من التسعة: الشرح نفسه بلفظ ذلك الكتاب وعلى ترتيبه
       const [b, n] = q.r.split(":"), e = HSH.NINE.includes(b) && (await HSH.map(b))[n]; if (!e) return read(L, q.r); if (b === "bukhari") return read(L, e[0]);
-      const K = await bklist(b), i = K ? K.L.findIndex(x => x.sid === e[0]) : -1; if (i < 0) return read(L, e[0]); K.L[i] = Object.assign({}, K.L[i], { n, id: q.r }); return read(K.L, q.r); }
+      const K = await bklist(b), at = K ? K.L.findIndex(x => x.id === q.r) : -1, i = at >= 0 ? at : K ? K.L.findIndex(x => x.sid === e[0]) : -1; if (i < 0) return read(L, e[0]); K.L[i] = Object.assign({}, K.L[i], { n, id: q.r }); return read(K.L, q.r); }
     const K = q.b && q.b !== "bukhari" && (T.k || []).some(x => x[0] === q.b) ? await bklist(q.b) : null; return index(K ? K.T : T, K ? K.L : L, T, K ? q.b : "bukhari");
   }
   const num = t => t.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   /* البحث بلفظ من أي رواية (data/sharh/sx) أو برقم الحديث في أي كتاب من التسعة (data/sharh/map) */
   async function find(L, v) {
-    const t = num(v).trim(), by = new Map(L.map(x => [x.sid, x])), bk = L[0].b, at0 = HSH.NINE.indexOf(bk);
+    const t = num(v).trim(), by = new Map(L.filter(x => !x.rep).map(x => [x.sid, x])), bk = L[0].b, at0 = HSH.NINE.indexOf(bk);
     if (/^\d+$/.test(t)) {
       const M = await Promise.all(HSH.NINE.map(HSH.map)), out = [];
       HSH.NINE.forEach((b, i) => { const e = M[i][t], x = e && by.get(e[0]); if (x) out[b === bk ? "unshift" : "push"]({ x, u: b === "bukhari" ? e[0] : b + ":" + t, at: `${HSH.bname(b)} ${toAr(t)}` }); });
@@ -29,7 +29,7 @@ const SUNNA = (() => {
     }
     const w = HSH.norm(v).split(/\s+/).filter(k => k.length > 1); if (!w.length) return { out: [] };
     const S = Object.assign({}, ...await Promise.all([...new Set(L.map(x => x.sid.split(":")[0]))].map(HSH.sx))), ph = w.join(" "), hit = [];
-    L.forEach(x => { const h = S[x.sid] || "", o = HSH.norm(x.t + " " + x.s + " " + x.bab), p = h.indexOf(ph); if (p < 0 && !w.every(k => h.includes(k) || o.includes(k))) return;
+    L.forEach(x => { if (x.rep) return; const h = S[x.sid] || "", o = HSH.norm(x.t + " " + x.s + " " + x.bab), p = h.indexOf(ph); if (p < 0 && !w.every(k => h.includes(k) || o.includes(k))) return;
       const q = p >= 0 ? p : h.indexOf(w.find(k => h.includes(k)) || " "), a = q > 30 ? h.indexOf(" ", q - 30) + 1 : 0; hit.push({ x, r: p >= 0 ? 0 : 1, sn: h.slice(a, a + 110).replace(/\s\|\s/g, " … ") }); });
     return { out: hit.sort((a, b) => a.r - b.r), w };
   }
@@ -46,21 +46,22 @@ const SUNNA = (() => {
     f.addEventListener("submit", async e => { e.preventDefault(); clearTimeout(tm); await run(); const a = R.querySelectorAll("li a"); if (a.length === 1 || a.length && /^[\d٠-٩\s]+$/.test(f.q.value)) location.hash = a[0].getAttribute("href"); });
   }
   function index(T, L, T0, bk) {
-    const done = new Set(J("sdsl:sunna:done", [])), last = L.find(x => x.id === J("sdsl:sunna:last:" + bk, bk === "bukhari" ? J("sdsl:sunna:last", "") : "")), at = last || L[0], dn = L.filter(x => done.has(x.sid)).length, bu = bk === "bukhari", bn = HSH.bname(bk), C0 = T.b.flatMap(b => b.c).length;
+    const done = new Set(J("sdsl:sunna:done", [])), last = L.find(x => x.id === J("sdsl:sunna:last:" + bk, bk === "bukhari" ? J("sdsl:sunna:last", "") : "")), at = last || L[0], L1 = L.filter(x => !x.rep), dn = L1.filter(x => done.has(x.sid)).length, bu = bk === "bukhari", bn = HSH.bname(bk), C0 = T.b.flatMap(b => b.c).length;
     view(`<div class="snx"><p><a href="#/hadith">← الحديث النبوي</a></p><h2>شرح السنة</h2>
       <p class="snlead">اقرأ الحديث ثم شرحه مجموعًا من فتح الباري وأعلام الحديث وغيرهما من شروح المكتبة، حديثًا بعد حديث على ترتيب ${bu ? "صحيح البخاري" : bn}.</p>
       ${(T0.k || []).length ? `<div class="chips snbk" role="group" aria-label="الكتاب الذي يُعرض الشرح على ترتيبه">${[["bukhari", "صحيح البخاري", T0.n], ...T0.k].map(([b, t, n]) => `<a class="chip${b === bk ? " on" : ""}"${b === bk ? ' aria-current="true"' : ""} href="${burl(b)}">${esc(t)} <span class="mut">${toAr(n)}</span></a>`).join("")}</div>` : ""}
-      ${bu ? "" : `<p class="mut">هذه أحاديث ${esc(bn)} التي شُرحت روايتها في صحيح البخاري، بلفظها ورقمها في ${esc(bn)}.</p>`}
+      ${bu ? "" : `<p class="mut">هذه الأحاديث المشروحة في مواضعها من ${esc(bn)}، بلفظها ورقمها فيه. والشرح يجمع روايات الحديث من كتب السنة، فما شُرح في كتاب منها ظهر شرحه في سائرها.</p>`}
       <div class="sncont"><div><b>${last ? "تابع من حيث وقفت" : "ابدأ من أول حديث"}</b><span>${esc(at.c)}، الحديث ${nn(at.n)}</span></div><a class="btn p" href="${url(at.id)}">${last ? "تابع القراءة" : "ابدأ القراءة"}</a></div>
-      <p class="mut">${cnt(L.length)} مشروحًا حتى الآن${dn ? "، قرأت منها " + toAr(dn) : ""}. ويُضاف إليها تباعًا.</p>
+      <p class="mut">${cnt(L1.length)} مشروحًا حتى الآن${dn ? "، قرأت منها " + toAr(dn) : ""}. ويُضاف إليها تباعًا.</p>
       ${finder()}<details class="snch" id="snmf" hidden><summary><b>مفتاح تراجم البخاري كما بيّنه ابن حجر</b></summary><div class="sntrk2"></div></details><div id="snall">
-      ${T.b.map(b => b.c.map(c => `<details class="snch"${at.c === (c.c || b.t) || C0 === 1 ? " open" : ""}><summary><b>${esc(c.c || b.t)}</b> <span class="mut">${cnt(c.i.length)}</span></summary><div class="sntrk" data-kn="${b.b === "bukhari" ? esc(c.i.map(x => x[0]).join(",")) : ""}" hidden></div><ol>${c.i.map(x => `<li><a href="${url(bu ? x[1] : bk + ":" + x[0])}"><span class="snn">${nn(x[0])}</span><span>${esc(x[3])}…${x[5] ? `<small>${esc(x[5])}</small>` : ""}</span>${done.has(x[1]) ? '<span class="snok" title="قرأته">✓</span>' : ""}</a></li>`).join("")}</ol></details>`).join("")).join("")}</div></div>`);
+      ${T.b.map(b => b.c.map(c => `<details class="snch"${at.c === (c.c || b.t) || C0 === 1 ? " open" : ""}><summary><b>${esc(c.c || b.t)}</b> <span class="mut">${cnt(c.i.length)}</span></summary><div class="sntrk" data-kn="${b.b === "bukhari" ? esc(c.i.map(x => x[0]).join(",")) : ""}" hidden></div><ol>${c.i.map(x => `<li><a href="${url(bu ? x[1] : bk + ":" + x[0])}"><span class="snn">${nn(x[0])}</span><span>${esc(x[3])}…${x[5] || x[6] ? `<small>${esc(x[5] || "")}${x[6] ? `${x[5] ? "، " : ""}تقدم برقم ${nn(x[6])}` : ""}</small>` : ""}</span>${done.has(x[1]) ? '<span class="snok" title="قرأته">✓</span>' : ""}</a></li>`).join("")}</ol></details>`).join("")).join("")}</div></div>`);
     if (bu) HSH.mfth().then(h => { const d = document.getElementById("snmf"); if (h && d) { d.querySelector("div").innerHTML = h; d.hidden = false; } }).catch(() => {});
     document.querySelectorAll(".sntrk").forEach(async d => { for (const n of d.dataset.kn.split(",")) { const h = n && await HSH.trk(n).catch(() => ""); if (h) { d.innerHTML = h; d.hidden = false; return; } } });
     wire(L, on => { document.getElementById("snall").hidden = on; });
   }
   let auto = false;
   async function read(L, r) {
+    const me = L.find(y => y.id === r); L = L.filter(y => me && y.sid === me.sid ? y === me : !y.rep);  // ما تكرر في الكتاب الواحد يُفتح من موضعه، ولا يعود في القراءة المتصلة
     const k = L.findIndex(x => x.id === r); if (k < 0) return view(`<p><a href="${url()}">← شرح السنة</a></p><p class="note">هذا الشرح يُعاد تحريره الآن، أو لم يُكتب بعد.</p>`);
     const x = L[k], [c, m] = await Promise.all([HSH.rec(x.f, x.sid), HSH.matn(x.b, x.n)]); if (!c) return view(`<p><a href="${url()}">← شرح السنة</a></p><p class="note">تعذّر تحميل الشرح. تحقق من الاتصال ثم أعد المحاولة.</p>`);
     const bu = x.b === "bukhari", sib = (c.sib || []).map(i => L.find(y => y.sid === i)).filter(Boolean), S_ = c.v || c.s || {}, refs = [], P = L[k - 1], N = L[k + 1];

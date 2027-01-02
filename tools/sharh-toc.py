@@ -2,7 +2,7 @@
 """فهرس قراءة «شرح السنة» للزائر: data/sharh/toc.json
 الأحاديث المشروحة مرتبة على كتب الصحيح وأبوابه، بلا المحجوب (hold) الذي ينتظر إعادة الشرح.
 البنية: {n, h, b:[{b, t, c:[{c: اسم الكتاب, i:[[رقم الحديث, معرّف الشرح, ملفه, الطرف, الصحابي, الباب]]}]}]}
-وbk/<كتاب>.json لسائر الكتب التسعة (طلب المدير ١ يناير ٢٠٢٧): الشرح نفسه على ترتيب كل كتاب رُويَ فيه الحديث، برقمه ولفظه فيه؛ وعدد كل كتاب في toc.json (k).
+وbk/<كتاب>.json (وفيه سابع: رقم الموضع الأول إن تكرر الحديث في باب آخر) لسائر الكتب التسعة (طلب المدير ١ يناير ٢٠٢٧): الشرح نفسه على ترتيب كل كتاب رُويَ فيه الحديث، برقمه ولفظه فيه؛ وعدد كل كتاب في toc.json (k).
 يستدعيه tools/sharh-ai.py بعد كل جولة، ويُشغَّل وحده: python3 tools/sharh-toc.py"""
 import glob, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,20 +54,22 @@ def sindex(C, IT, POS):
         with open(os.path.join(S, "sx", b + ".json"), "w", encoding="utf-8") as fh: json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
 
 def perbook(C, IT, POS):
-    """لكل كتاب غير البخاري: أول رواية فيه لكل حديث مشروح، على كتبه وأبوابه."""
+    """لكل كتاب غير البخاري: مواضع كل حديث مشروح فيه، على كتبه وأبوابه. وإن تكرر في الكتاب ظهر في كل باب رُوي فيه (ق-١٠٢)،
+    ومعه رقم موضعه الأول؛ ولا يُكرر في الباب الواحد لاختلاف الطرق. والعدد (k) بالشروح لا بالمواضع."""
     K_ = []; os.makedirs(os.path.join(S, "bk"), exist_ok=True)
     for b in ORDER[1:]:
-        D = jl(os.path.join(K, b + ".json"), {}); M = jl(os.path.join(S, "map", b + ".json"), {}); ch, seen, MT, kt = [], set(), {}, 0
+        D = jl(os.path.join(K, b + ".json"), {}); M = jl(os.path.join(S, "map", b + ".json"), {}); ch, seen, MT, kt, at = [], {}, {}, 0, set()
         for i, x in enumerate(D.get("items") or []):
+            bab = "" if b == "musnadahmad" else x[4] or ""  # المسند على الصحابة لا على الأبواب
             kt = kt or bool(x[3]); e = M.get(str(x[0]))
-            if not e or e[0] in seen or e[0] not in C: continue
+            if not e or e[0] not in C or (e[0], x[3], bab) in at: continue
             g = i // 500
             if g not in MT: MT[g] = jl(os.path.join(K, b, "m%d.json" % g), {})
             m = MT[g].get(str(x[0]))
             if not plain(m): continue
-            seen.add(e[0]); name = (x[3] or "").strip(" .") or ("المقدمة" if not kt and any(y[3] for y in D["items"]) else "")
+            at.add((e[0], x[3], bab)); name = (x[3] or "").strip(" .") or ("المقدمة" if not kt and any(y[3] for y in D["items"]) else "")
             if not ch or ch[-1]["c"] != name: ch.append({"c": name, "i": []})
-            ch[-1]["i"].append([str(x[0]), e[0], C[e[0]], shown(m, tarf(x) or tarf(x, 1)), x[5] or "", x[4] or ""])
+            ch[-1]["i"].append([str(x[0]), e[0], C[e[0]], shown(m, tarf(x) or tarf(x, 1)), x[5] or "", bab] + ([seen[e[0]]] if e[0] in seen else [])); seen.setdefault(e[0], str(x[0]))
         with open(os.path.join(S, "bk", b + ".json"), "w", encoding="utf-8") as fh: json.dump({"b": b, "t": D.get("t") or b, "c": ch}, fh, ensure_ascii=False, separators=(",", ":"))
         if seen: K_.append([b, D.get("t") or b, len(seen)])
     return K_
