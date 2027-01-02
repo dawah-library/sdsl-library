@@ -213,6 +213,7 @@ def main():
             low = [rv * 100] if not b.get("nomatch") and rv * 100 < GATE_TH else []
             if text_raw < GATE_TEXT: low.append(text_raw)
             if low: tgate[bid] = round(min(low))
+        elif img_only and b.get("pdf") and bid not in gate_allow: tgate[bid] = 0  # مصورة بلا نص: تُعرض بصورها
         out[bid] = {"t": b.get("setTitle") or b.get("title"), "a": b.get("authorId"), "topic": b.get("topicId"), "added": b.get("added"), "n": n,
                     "pct": pct, "text": round(text_pct, 1), "q": sc, "grade": g.get("grade") or ("" if scanned else "نص بلا مصورة"), "ver": (g.get("ver") or {}).get("rate"), "unproven": unproven, "next": nxt["t"] if nxt else "اكتمل", "eta": eta, "st": st, "h": hist, "path": bid in in_paths}
 

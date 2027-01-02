@@ -107,7 +107,7 @@ def base(t):
 def inherit(cat):
     """المجلدات الجديدة لشرح قائم: ترث sharh وfnLabel وsharhOn من مجلد من مجموعتها (set — من خيار «مجلد جديد لكتاب موجود»
     عند الرفع أو التعرف الآلي في ocr-pdf.py)، أو من كتاب للمؤلف نفسه بالعنوان نفسه؛ وتُسجَّل في مشروع الشرح. يعيد عدد ما تغيّر في الفهرس."""
-    books = cat["books"]; src = [b for b in books if b.get("sharh")]; ch = 0
+    books = cat["books"]; src = [b for b in books if b.get("sharh") and not b.get("lnk")]; ch = 0  # lnk: صلة الشرح بمتنه للعرض وحده (tools/identity.py)
     sd = os.path.join(D, "shp"); projs = {f: json.load(open(os.path.join(sd, f), encoding="utf-8")) for f in sorted(os.listdir(sd))
                                           if f.endswith(".json") and not f.startswith("_")} if os.path.isdir(sd) else {}
     dirty = set()
@@ -140,7 +140,7 @@ def main():
     if inherit(cat):
         import time; cat["version"] = int(time.time() * 1000)
         json.dump(cat, open(os.path.join(D, "catalog.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    ids = sys.argv[1:] or [b["id"] for b in cat["books"] if b.get("sharh")]
+    ids = sys.argv[1:] or [b["id"] for b in cat["books"] if b.get("sharh") and not b.get("lnk")]
     by = {b["id"]: b for b in cat["books"]}; cache = {}
     for bid in ids:
         b = by.get(bid) or {}; src = b.get("sharh"); f = bpath(bid); sf = bpath(src) if src else None

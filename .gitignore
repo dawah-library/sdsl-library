@@ -27,3 +27,4 @@ dist/
 .shubuhat-report.txt
 .fb-export-report.txt
 .thb-cache/
+.identity.txt

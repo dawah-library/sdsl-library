@@ -5,6 +5,9 @@
 import json, os, shutil, sys
 from pathlib import Path
 OMIT = ('data/books/dvbidaya-l2.json', 'drive-inbox/dvbidaya-l2.json', 'prep-queue/dvbidaya-l2.json')
+# كتاب «البداية» المستوى الثاني يدخل النشر إذا أُظهر في الفهرس (موافقة المدير ٢ يناير ٢٠٢٧)
+if any(b.get('id') == 'dvbidaya-l2' and not b.get('hidden') for b in json.loads(Path('data/catalog.json').read_text(encoding='utf-8'))['books']):
+    OMIT = OMIT[1:]
 ASIDE = Path('/tmp/excluded-aside')
 try:
     ix = json.loads(Path('data/bidaya/index.json').read_text(encoding='utf-8'))
