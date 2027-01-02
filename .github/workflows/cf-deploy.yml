@@ -273,10 +273,17 @@ jobs:
           B="https://${{ steps.dep.outputs.sub }}"; fail=0; sleep 15
           chk(){ c=$(curl -s -o /tmp/b -w "%{http_code}" "$B$1"); echo "::notice::$1 → $c $(grep -o '<title>[^<]*' /tmp/b | head -1)"; [ "$c" = "$2" ] || fail=1; }
           while read xp; do [ -n "$xp" ] || continue; u=$(jq -rn --arg p "$xp" '$p|split("/")|map(@uri)|join("/")'); c=$(curl -s -o /dev/null -w "%{http_code}" "$B/$u?t=$(date +%s)" || true); [ "$c" = 404 ] || { echo "::error::$B/$xp عاد $c وكان يجب حجبه"; fail=1; }; done < /tmp/excluded.txt
+          # مسارات متقاعدة (حُذفت أو نُقلت من المستودع): يجب أن تختفي من الحزمة أيضًا — فجوة ٢ يناير ٢٠٢٧
+          if [ -f data/retired-paths.txt ]; then
+            while read xp; do [ -n "$xp" ] || continue; u=$(jq -rn --arg p "$xp" '$p|split("/")|map(@uri)|join("/")'); c=$(curl -s -o /dev/null -w "%{http_code}" "$B/$u?t=$(date +%s)" || true); [ "$c" = 404 ] || { echo "::error::مسار متقاعد $B/$xp عاد $c وكان يجب أن يختفي"; fail=1; }; done < data/retired-paths.txt
+          fi
           chk / 200; chk /quizzes 200; chk /summary 200; chk /talaea 200; chk /releases 200; chk /learn.js 200; chk /tala.js 200; chk /data/sx/_docs.json 200; chk /book/umdafiqh/3 200; chk /book/sv2562 200; chk /author/w53 200; chk /app.js 200; chk /data/catalog.json 200; chk /sitemap.xml 200
           c=$(curl -s -o /dev/null -w "%{http_code}" "$B/api/pages?check=1"); [ "$c" = 200 ] || echo "::warning::الكتب المصورة: مفاتيح R2 ناقصة ($c)"
           L=https://dawahlibrary.org
           while read xp; do [ -n "$xp" ] || continue; u=$(jq -rn --arg p "$xp" '$p|split("/")|map(@uri)|join("/")'); c=$(curl -s -o /dev/null -w "%{http_code}" "$L/$u?t=$(date +%s)" || true); [ "$c" = 404 ] || { echo "::error::حي: $L/$xp عاد $c وكان يجب حجبه"; fail=1; }; done < /tmp/excluded.txt
+          if [ -f data/retired-paths.txt ]; then
+            while read xp; do [ -n "$xp" ] || continue; u=$(jq -rn --arg p "$xp" '$p|split("/")|map(@uri)|join("/")'); c=$(curl -s -o /dev/null -w "%{http_code}" "$L/$u?t=$(date +%s)" || true); [ "$c" = 404 ] || { echo "::error::حي: مسار متقاعد $L/$xp عاد $c وكان يجب أن يختفي"; fail=1; }; done < data/retired-paths.txt
+          fi
           VR=""; v(){ curl -sL "$L/$1" | grep -q "$2" && VR="$VR ✓$3" || VR="$VR ✗$3"; }
           v "" 'aria-label="مكتبة الدعوة السلفية الرقمية — الرئيسية"' "الرأس بلا اسم"
           v app.js 'class="callig"' "العنوان المشكول"
@@ -351,4 +358,3 @@ jobs:
           K=d06f43ca0750d05af67a7238db81496c
           U=$(python3 -c 'import json;b="https://dawahlibrary.org/";print(json.dumps([b+p for p in ["","library?c=dawah","library?c=turath","articles","fatawa","ithra","alam","talaea","tashjir","radio","audio","authors","about"]]+[l for l in open("/tmp/kitab-changed.txt").read().split() if l]))' 2>/dev/null || echo '["https://dawahlibrary.org/"]')
           curl -s -o /dev/null -w "::notice::IndexNow → %{http_code}\n" -H "content-type: application/json" -d "{\"host\":\"dawahlibrary.org\",\"key\":\"$K\",\"keyLocation\":\"https://dawahlibrary.org/$K.txt\",\"urlList\":$U}" https://api.indexnow.org/indexnow
-
