@@ -1322,7 +1322,7 @@
   "p817362d4": {
    "t": "الأساس — ج ١",
    "pages": 1,
-   "at": "2027-01-01"
+   "at": "2027-01-02"
   },
   "pa0fe75d5": {
    "t": "الأساس — ج ٣",
@@ -7152,8 +7152,8 @@
  },
  "summary": {
   "at": "2027-01-02",
-  "books_last_run": 8,
-  "pages_last_run": 313,
+  "books_last_run": 2,
+  "pages_last_run": 5,
   "unknown_symbols_books": 19
  }
 }
