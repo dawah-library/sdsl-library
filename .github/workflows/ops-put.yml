@@ -1,6 +1,6 @@
 name: "أداة دائمة: كتابة ملفات محددة في المستودع من base64"
 # أداة دائمة (ops-): تكتب ملفات مساراتها ضمن قائمة مسموحة، من محتوى base64، في إيداع واحد.
-# المسموح: data/tfedit/*.json و data/tf-approved.json (لا تمسّ data/books ولا أي مسار آخر).
+# المسموح: data/tfedit/*.json و data/tf-approved.json و data/proof/*.json (لا تمسّ data/books ولا أي مسار آخر).
 on:
   workflow_dispatch:
     inputs:
@@ -32,7 +32,7 @@ jobs:
               items = json.loads(raw)
           except Exception as e:
               sys.exit("::error::bundle غير صالح: %s" % e)
-          ALLOW = (re.compile(r"^data/tfedit/[A-Za-z0-9_.-]+\.json$"), re.compile(r"^data/tf-approved\.json$"))
+          ALLOW = (re.compile(r"^data/tfedit/[A-Za-z0-9_.-]+\.json$"), re.compile(r"^data/tf-approved\.json$"), re.compile(r"^data/proof/[A-Za-z0-9_.-]+\.json$"))
           ok = 0
           for it in items:
               p, b = it.get("path",""), it.get("b64","")
@@ -49,4 +49,4 @@ jobs:
           PY
       - name: الإيداع
         run: |
-          bash tools/git-save.sh "${{ inputs.note }}" data/tfedit data/tf-approved.json
+          bash tools/git-save.sh "${{ inputs.note }}" data/tfedit data/tf-approved.json data/proof
