@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: هوية الكتاب قبل ظهوره (ق-١٠٠)
+        run: |
+          ids=$(python3 -c "import json;s=json.load(open('data/publish/catalog-unhide.json'));print('' if s.get('hidden') else ' '.join(s['ids']))")
+          [ -z "$ids" ] || python3 tools/identity.py gate $ids
       - name: الإظهار والتحقق
         run: |
           python3 - <<'PY'
