@@ -1,13 +1,17 @@
 name: "أداة دائمة: تطبيق رقعة موسوعة من data/publish/mawsua"
-# أداة دائمة (ops-): تُطبق كل رقعة في data/publish/mawsua لم تُسجَّل في applied.json ولم تكن مطبقة، بـgit apply،
-# ثم تتحقق: JSON سليم، وعدد مواد القسم زاد بعدد ملفات المواد المضافة بالضبط، وعداد المعتمد لم يتغيّر، وعدد النمو زاد بالمثل.
-# الأعداد تُقرأ من الشجرة قبل التطبيق وبعده ولا تُثبَّت في الملف (كانت 98 و10 فتقادمت مع الاعتمادات).
+# أداة دائمة (ops-): تُطبق كل رقعة في data/publish/mawsua لم تُسجَّل في applied.json، وتوسم مواد مسار الإيداع بـhand=1
+# (يحميها من النشر الآلي ومن الكتابة فوقها: tools/mawsua.py kept)، وتتحقق: JSON سليم، وعدد مواد القسم زاد بعدد ملفات
+# المواد المضافة بالضبط، وعداد المعتمد لم يتغيّر، وعدد النمو زاد بالمثل. ثم تودع. الأعداد تُقاس ولا تُثبَّت.
 on:
   push:
     paths:
       - "data/publish/mawsua/*.patch"
       - ".github/workflows/ops-mawsua-patch-apply.yml"
   workflow_dispatch:
+    inputs:
+      patch_b64: { description: "اختياري: الرقعة gzip+base64 لإيداعها أولًا", required: false, default: "" }
+      patch_name: { description: "اسم ملف الرقعة (مثل 2027-01-02-tarbiya-15.patch)", required: false, default: "" }
+      stamp_ids: { description: "اختياري: معرّفات مواد تُوسم hand=1 مفصولة بفواصل", required: false, default: "" }
 permissions:
   contents: write
 concurrency: { group: ops-mawsua-patch-apply, cancel-in-progress: false }
@@ -17,6 +21,46 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: إيداع الرقعة إن مُرِّرت
+        if: ${{ github.event.inputs.patch_b64 != '' }}
+        env:
+          PB: ${{ github.event.inputs.patch_b64 }}
+          PN: ${{ github.event.inputs.patch_name }}
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, os, re, sys
+          b = os.environ.get("PB") or ""
+          n = (os.environ.get("PN") or "").strip()
+          if not re.match(r"^[A-Za-z0-9_.-]+\.patch$", n):
+              sys.exit("::error::اسم رقعة غير صالح: %s" % n)
+          data = gzip.decompress(base64.b64decode(b))
+          p = "data/publish/mawsua/" + n
+          open(p, "wb").write(data)
+          print("::notice::أُودعت الرقعة %s (%d بايت)" % (p, len(data)))
+          PY
+      - name: وسم مسودات مسار الإيداع hand=1
+        if: ${{ github.event.inputs.stamp_ids != '' }}
+        env:
+          IDS: ${{ github.event.inputs.stamp_ids }}
+        run: |
+          cat > /tmp/stamp_hand.py <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          o = json.load(open(p, encoding="utf-8"))
+          if o.get("man") or o.get("hand"):
+              print("::notice::محمية سابقًا: %s" % p); raise SystemExit(0)
+          o["hand"] = 1
+          json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("::notice::وسم hand=1: %s" % p)
+          PY
+          n=0
+          for i in $(echo "$IDS" | tr ',' ' '); do
+            f=$(ls data/mawsua/*/e/"$i".json 2>/dev/null | head -1)
+            if [ -z "$f" ]; then echo "::error::لا ملف للمادة $i"; exit 1; fi
+            python3 /tmp/stamp_hand.py "$f"
+            n=$((n+1))
+          done
+          echo "::notice::عدد المواد الموسومة في هذا التشغيل: $n"
       - name: التطبيق والتحقق
         run: |
           shopt -s nullglob
@@ -44,10 +88,10 @@ jobs:
             echo "$n" >> /tmp/applied.txt
             applied=$((applied+1))
           done
-          if [ "$applied" -eq 0 ]; then echo "::notice::لا رقعة جديدة — لا تغيير"; exit 0; fi
           for f in $(git status --porcelain | awk '{print $2}'); do
             case "$f" in *.json) jq -e . "$f" >/dev/null || { echo "::error::JSON غير سليم: $f"; exit 1; };; esac
           done
+          if [ "$applied" -eq 0 ]; then echo "::notice::لا رقعة جديدة — لا تحقق عددي"; exit 0; fi
           added=$(git status --porcelain | awk '{print $2}' | grep -c "^data/mawsua/$sec/e/.*\.json$" || true)
           post_e=$(jq --arg s "$sec" '[..|objects|select(.k==$s and has("e"))][0].e' "$idx")
           post_ok=$(jq --arg s "$sec" '[..|objects|select(.k==$s and has("e"))][0].ok' "$idx")
@@ -73,7 +117,7 @@ jobs:
           print("applied.json:", d["applied"])
           PY
           fi
-          msg="موسوعات: رقعة مطوّر من data/publish/mawsua — $(cat verify/mawsua-apply.txt 2>/dev/null || echo تطبيق)"
+          msg="موسوعات: رقعة مطوّر من data/publish/mawsua — $(cat verify/mawsua-apply.txt 2>/dev/null || echo وسم مسودات hand=1)"
           paths="data/mawsua data/publish/mawsua"
           [ -f verify/mawsua-apply.txt ] && paths="$paths verify/mawsua-apply.txt"
           bash tools/git-save.sh "$msg" $paths
