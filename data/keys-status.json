@@ -5,52 +5,127 @@
  },
  "quota": {
   "day": "20270102",
-  "ok": 597,
-  "rej": 5,
-  "rej_pct": 1,
+  "ok": 1956,
+  "rej": 114,
+  "rej_pct": 6,
   "models": [
    {
+    "n": "gemini-flash-lite-latest",
+    "ok": 1077,
+    "rej": 10
+   },
+   {
     "n": "gemini-3.1-flash-lite",
-    "ok": 348,
+    "ok": 616,
     "rej": 2
    },
    {
-    "n": "gemini-flash-lite-latest",
-    "ok": 248,
-    "rej": 2
+    "n": "gemini-flash-latest",
+    "ok": 78,
+    "rej": 19
+   },
+   {
+    "n": "gemini-3-flash-preview",
+    "ok": 83,
+    "rej": 7
+   },
+   {
+    "n": "gemini-3.5-flash",
+    "ok": 53,
+    "rej": 11
+   },
+   {
+    "n": "gemini-3.6-flash",
+    "ok": 27,
+    "rej": 12
+   },
+   {
+    "n": "gemini-3.8-flash",
+    "ok": 12,
+    "rej": 17
+   },
+   {
+    "n": "gemini-3.7-flash",
+    "ok": 7,
+    "rej": 16
+   },
+   {
+    "n": "gemini-pro-latest",
+    "ok": 0,
+    "rej": 18
    },
    {
     "n": "gemini-3.5-flash-lite",
-    "ok": 1,
-    "rej": 1
+    "ok": 3,
+    "rej": 2
    }
   ],
   "jobs": [
    {
     "n": "تدقيق الكتب النصية (اقتراحات تصحيح)",
-    "ok": 475,
-    "rej": 3
+    "ok": 1405,
+    "rej": 16
    },
    {
     "n": "تحويل الكتب المصورة إلى نص",
-    "ok": 63,
+    "ok": 183,
+    "rej": 34
+   },
+   {
+    "n": "التنسيق الموحد لنصوص الكتب والتنظيف الآلي",
+    "ok": 120,
     "rej": 1
    },
    {
+    "n": "مدقق Gemini لما كتبه المحرك المجاني وأسماء المؤلفين",
+    "ok": 60,
+    "rej": 7
+   },
+   {
     "n": "صف التفريغات وتنسيقها (آلي)",
-    "ok": 31,
-    "rej": 1
+    "ok": 57,
+    "rej": 8
+   },
+   {
+    "n": "شبهات وردود — استخراج الشبهات من مكتبة الدعوة وجمع الردود من كل المحتوى",
+    "ok": 37,
+    "rej": 18
+   },
+   {
+    "n": "رحلة شرح السنة",
+    "ok": 13,
+    "rej": 21
    },
    {
     "n": "بطاقات التعريف بالكتب",
     "ok": 28,
     "rej": 0
+   },
+   {
+    "n": "إثراء الأقسام من كل جديد",
+    "ok": 16,
+    "rej": 5
+   },
+   {
+    "n": "هوية الكتب (العنوان والمؤلف والقسم)",
+    "ok": 18,
+    "rej": 0
+   },
+   {
+    "n": "تفريغ الصوتيات والمرئيات إلى كتب",
+    "ok": 11,
+    "rej": 0
+   },
+   {
+    "n": "رحلة التفسير",
+    "ok": 6,
+    "rej": 1
    }
   ]
  },
  "tts": {},
  "models": [],
- "at": "2027-01-02T08:41Z",
+ "at": "2027-01-02T13:32Z",
  "keys": [
   {
    "name": "GEMINI_API_KEY",
@@ -144,73 +219,73 @@
   },
   {
    "name": "GEMINI_API_KEY_16",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_17",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_18",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_19",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_20",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_21",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_22",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_23",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_24",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_25",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_26",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
   {
    "name": "GEMINI_API_KEY_27",
-   "status": "ok",
+   "status": "quota",
    "type": "AQ",
    "project": "p16"
   },
