@@ -23,6 +23,6 @@ T += [("كلام النموذج يُكشف", OQ.foreign("الفهرس\nLooking a
       ("واسم كتاب أجنبي ليس عيبًا", not OQ.foreign("كتاب The Origin of the Idea of God (1912) وهو كتاب معروف")), ("وعلامات التنسيق ليست عيبًا", not OQ.foreign("# المناقشة\n@@ # أكمل\n<< كتبه\n<< مصطفى دياب\n^{(١)} قال «كذا»"))]
 g = json.load(open(os.path.join(G.D, "text-gate.json"), encoding="utf-8")); cat = {b["id"]: b for b in json.load(open(os.path.join(G.D, "catalog.json"), encoding="utf-8"))["books"]}
 T += [("القائمة بلا استثناء يدوي", not g.get("allow")), ("لكل محجوب سببه", set(g["b"]) == set(g["why"])), ("والأرقام كلها دون الحد", all(v < g["th"] for v in g["b"].values())), ("ولكل محجوب مصورة", all(cat[i].get("pdf") for i in g["b"] if i in cat)),
-      ("ولا كتاب في القائمتين", not set(g["b"]) & set(g["open"]))]
+      ("ولا كتاب في القائمتين", not set(g["b"]) & set(g.get("open") or {}))]
 for a, b in T: print("✓" if b else "✗", a)
 sys.exit(not all(b for _, b in T))

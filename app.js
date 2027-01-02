@@ -1110,7 +1110,7 @@ let TGATE=null;const tgated=b=>!!(TGATE&&b&&b.pdf&&TGATE.b&&(b.id in TGATE.b)&&p
 /* نتائج البحث (ق-٦٠): الكتاب المحجوب نصه يُدل على موضعه في المصورة بلا عرض الجملة */
 const TGAT="ورد الكلام في هذه الصفحة. افتح موضعه في النسخة المصورة، فنصه قيد التدقيق.";
 /* سياسة واحدة للظهور والإخفاء (ق-١٠١، tools/textgate.py): المقاييس معلنة للقارئ بأرقامها وحدودها */
-const tgateWhy=id=>{const r=((TGATE&&TGATE.why)||{})[id];if(!r)return"";if(r.img)return"لا نص له بعد";const f=x=>toAr(Math.floor(x));
+const tgateWhy=id=>{const r=((TGATE&&TGATE.why)||{})[id];if(!r)return"";if(r.img)return"لا نص له بعد";if(r.p==null)return"";const f=x=>toAr(Math.floor(x));
  return`ثبتت صحة ${f(r.p)}٪ من صفحاته والمطلوب ${toAr(TGATE.th||70)}٪${r.d||r.c>=99?"":`، والمقابَل بالصور منه ${f(r.c)}٪`}`};
 /* صفحة واحدة معيبة في كتاب ظاهر: تُحجب وحدها */
 const pgated=(b,p)=>!!(TGATE&&b&&b.pdf&&TGATE.pg&&(TGATE.pg[b.id]||[]).includes(p)&&!canEditText());
