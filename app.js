@@ -1104,14 +1104,14 @@ if(!window.pdfjsLib){await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions
 // النسخ المصورة المحفوظة في المستودع (غير r2) مفتوحة للجميع؛ نسخ r2 الخاصة للأعضاء
 /* قرار المالك 73349588 (٧ ديسمبر ٢٠٢٦): صور صفحات الكتب المصورة تُعرض لكل زائر بجوار النص وبالتبادل معه، مع اسم الدار والمؤلف دون نسبتها إلينا (يلغي قرار «للأعضاء فقط»). الكتاب المخفي يبقى للإدارة، وتنزيل الملف كاملًا للأعضاء. الخادم (api/pages.js) يفرض الشرط نفسه */
 const pvOpen=b=>!b.hidden||isAdmin();
-/* بوابة ظهور النص (ق-٣٠، اقتراح المدير ١٣ ديسمبر ٢٠٢٦): الكتاب المصور الذي لم يبلغ تدقيقه على صوره ٨٠٪ يُعرض للزائر بمصورته وحدها،
+/* بوابة ظهور النص (ق-٣٠، اقتراح المدير ١٣ ديسمبر ٢٠٢٦): الكتاب المصور الذي لم تثبت صحة ٧٠٪ من صفحاته (ق-١٠١) يُعرض للزائر بمصورته وحدها،
    والإدارة والمحررون يرون النص ليراجعوه. القائمة data/text-gate.json يكتبها tools/progress.py */
 let TGATE=null;const tgated=b=>!!(TGATE&&b&&b.pdf&&TGATE.b&&(b.id in TGATE.b)&&pvOpen(b)&&!canEditText());
 /* نتائج البحث (ق-٦٠): الكتاب المحجوب نصه يُدل على موضعه في المصورة بلا عرض الجملة */
 const TGAT="ورد الكلام في هذه الصفحة. افتح موضعه في النسخة المصورة، فنصه قيد التدقيق.";
 /* سياسة واحدة للظهور والإخفاء (ق-١٠١، tools/textgate.py): المقاييس معلنة للقارئ بأرقامها وحدودها */
-const tgateWhy=id=>{const r=((TGATE&&TGATE.why)||{})[id];if(!r)return"";if(r.img)return"لا نص له بعد";const f=x=>toAr(Math.floor(x*10)/10).replace(".","٫"),o=(k,t,v,l)=>(r.bad||"").includes(k)?`${t} ${f(v)}٪ والمطلوب ${toAr(l)}٪`:"";
- return[o("c","ما قوبل من صفحاته بالصور",r.c,TGATE.th||80),r.k==="m"||r.u==null?o("m",r.k==="m"?"مطابقة العينة المقيسة للصور":"صحة الألفاظ",r.m,r.k==="m"?TGATE.match||99:TGATE.words||80):(r.bad||"").includes("m")?`الكلمات غير المعروفة ${f(r.u)}٪ والحد ${f(TGATE.max_unk||2.4)}٪`:"",o("s","سلامة النص العامة",r.s||0,TGATE.min_text||70)].filter(Boolean).join("، و")};
+const tgateWhy=id=>{const r=((TGATE&&TGATE.why)||{})[id];if(!r)return"";if(r.img)return"لا نص له بعد";const f=x=>toAr(Math.floor(x));
+ return`ثبتت صحة ${f(r.p)}٪ من صفحاته والمطلوب ${toAr(TGATE.th||70)}٪${r.d||r.c>=99?"":`، والمقابَل بالصور منه ${f(r.c)}٪`}`};
 /* صفحة واحدة معيبة في كتاب ظاهر: تُحجب وحدها */
 const pgated=(b,p)=>!!(TGATE&&b&&b.pdf&&TGATE.pg&&(TGATE.pg[b.id]||[]).includes(p)&&!canEditText());
 const PGNOTE='<p class="note tgate">📖 نص هذه الصفحة وحدها محجوب حتى تُعاد قراءته على صورتها، وبقية الكتاب ظاهرة.</p>';
