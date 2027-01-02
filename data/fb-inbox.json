@@ -2,6 +2,15 @@
  "v": 1,
  "items": [
   {
+   "src": "fb-ahmdbdalslammady",
+   "k": "p56246766825434",
+   "u": "https://www.facebook.com/ahmd.bd.alslam.mady/videos/1056246766825434/",
+   "t": 1798865053,
+   "text": "#رياض_الصالحين ١٢٥\nإستحباب التبشير",
+   "video": true,
+   "at": "2027-01-02T05:24:53.027Z"
+  },
+  {
    "src": "fb-ragababomo3awya",
    "k": "p42239088763296",
    "u": "https://www.facebook.com/ragab.abomo3awya/posts/pfbid02d1ZHpKiBWdKfNcTn3x57N8B5WEN3omug9EG31iyX4C5seDUidtmuJDDktrktcJUZl",
@@ -4317,31 +4326,31 @@
    "wn": 0
   },
   "fb-abwhatmlabdaltwab": {
-   "at": "2026-12-31T14:49:56.932Z",
+   "at": "2027-01-02T05:24:01.682Z",
    "n": 0,
    "lastNew": "2026-11-21T23:18:08.930Z",
    "lastSeen": "2026-11-29T09:15:53.376Z",
    "wn": 0
   },
   "fb-amarhelal": {
-   "at": "2026-12-31T14:50:13.977Z",
+   "at": "2027-01-02T05:24:18.897Z",
    "n": 0,
    "lastNew": "2026-12-18T12:37:29.947Z",
    "lastSeen": "2026-12-25T16:18:53.285Z",
    "wn": 0
   },
   "fb-yasserabdrabelrasol": {
-   "at": "2026-12-31T14:50:31.275Z",
+   "at": "2027-01-02T05:24:35.958Z",
    "n": 2,
    "lastNew": "2026-12-28T09:42:17.401Z",
-   "lastSeen": "2026-12-31T14:50:31.275Z",
+   "lastSeen": "2027-01-02T05:24:35.958Z",
    "wn": 0
   },
   "fb-ahmdbdalslammady": {
-   "at": "2026-12-31T14:50:48.723Z",
-   "n": 0,
-   "lastNew": "2026-12-30T09:17:11.227Z",
-   "lastSeen": "2026-12-30T09:17:11.227Z",
+   "at": "2027-01-02T05:24:53.027Z",
+   "n": 1,
+   "lastNew": "2027-01-02T05:24:53.027Z",
+   "lastSeen": "2027-01-02T05:24:53.027Z",
    "wn": 0
   },
   "fb-drelsayedabdelhady7": {
@@ -4403,16 +4412,16 @@
    "lastSeen": "2026-12-21T13:22:26.612Z"
   },
   "fb-mhmwdbdalhmydalsqlany": {
-   "at": "2026-12-31T14:51:05.800Z",
+   "at": "2027-01-02T05:25:19.363Z",
    "n": 0,
    "wn": 0
   },
   "fb-ahmedalhamdon": {
-   "at": "2026-12-31T14:51:23.134Z",
+   "at": "2027-01-02T05:25:36.662Z",
    "n": 1,
    "wn": 0,
    "lastNew": "2026-12-30T09:17:54.168Z",
-   "lastSeen": "2026-12-31T14:51:23.134Z"
+   "lastSeen": "2027-01-02T05:25:36.662Z"
   },
   "fb-musabamingaber": {
    "at": "2026-12-31T19:36:12.396Z",
@@ -4591,6 +4600,6 @@
   "fb-daslamsbry",
   "fb-yahiaalsafy"
  ],
- "lastRun": "2027-01-02T03:38:43.136Z",
- "lastAdded": 0
+ "lastRun": "2027-01-02T05:25:39.709Z",
+ "lastAdded": 1
 }
