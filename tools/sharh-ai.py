@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
 import sharh_cite as SC  # noqa: E402  ضبط العزو والنمط الموحد، بلا نموذج
 from sharh_near import Near, bugha_muslim  # noqa: E402  جمع روايات الحديث الواحد
-import sharh_tahrir as TH  # noqa: E402  منع التكرار (ق-١٠٠)
+import sharh_tahrir as TH  # noqa: E402  منع التكرار (ق-١٠١)
 import tashjir as T  # noqa: E402  gemini بالمفاتيح المحجوزة لخدمات الكتب وبدائل النماذج
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); H = os.path.join(D, "hadith"); OUT = os.path.join(D, "sharh")

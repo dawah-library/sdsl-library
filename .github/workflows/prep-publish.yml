@@ -23,6 +23,5 @@ jobs:
           git config user.name "sdsl-bot"
           git config user.email "sdsl-bot@users.noreply.github.com"
           git add data/books data/catalog.json
-          git diff --cached --quiet && exit 0
-          git commit -qm "نشر نص كتب معتمدة الإظهار: ${{ github.event.inputs.ids }}"
-          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          # الفهرس سطر واحد: النسخ فوق main كان يمحو تعديل غيرها، فيُدمج حقلًا حقلًا
+          bash tools/git-save.sh "نشر نص كتب معتمدة الإظهار: ${{ github.event.inputs.ids }}"

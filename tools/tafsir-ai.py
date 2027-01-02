@@ -12,7 +12,7 @@ os.environ.setdefault("TJ_KEY_ROLE", "sharh")
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import sharh_cite as SC
 def mod(n, f): s = importlib.util.spec_from_file_location(n, os.path.join(HERE, f)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-import sharh_tahrir as TH  # noqa: E402  كشف التكرار (ق-١٠٠)
+import sharh_tahrir as TH  # noqa: E402  كشف التكرار (ق-١٠١)
 L = mod("tl", "tafsir-loc.py"); J, norm, D, OUT = L.J, L.norm, L.D, L.OUT
 C, PF = os.path.join(OUT, "c"), os.path.join(OUT, "_pend.json")
 FK = ("aqida", "fiqh", "adab", "ulum", "lugha", "balagha")
@@ -245,7 +245,7 @@ def auto(rec, ok):
         else: fix.append([t, why])
     return fix  # فقرات المعنى المردودة تُصلح ولا تُحذف
 def once(rec, before=()):
-    """كل معنى مرة واحدة (ق-١٠٠): يرفع الفائدة المكررة بلفظها لما في المقطع أو في مقاطع السورة السابقة (before)، ويحفظها في dropped. بلا نموذج."""
+    """كل معنى مرة واحدة (ق-١٠١): يرفع الفائدة المكررة بلفظها لما في المقطع أو في مقاطع السورة السابقة (before)، ويحفظها في dropped. بلا نموذج."""
     seen = [x for p in rec["s"]["maana"] for x in TH.sents(p)] + list(before); n = 0
     for kind, t, rm in walk(rec):
         if kind != "فائدة" and not kind.startswith("كلام"): continue

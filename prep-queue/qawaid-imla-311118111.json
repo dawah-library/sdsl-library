@@ -4,12 +4,12 @@
  "topic": "t15",
  "src": "delivered:311118111",
  "pdf": null,
- "ocr_state": "verified",
+ "ocr_state": "missing",
  "bytes": 3204455,
  "note": "مُبين — مرجع لعلم الإملاء (توجيه 311099589)",
  "id": "qawaid-imla-311118111",
  "n": 46,
  "ocr_done": 0,
  "ocr_verified_at": "2026-12-30T15:16:09Z",
- "ocr_audit_at": "2027-01-01T11:10:41Z"
+ "ocr_audit_at": "2027-01-02T10:33:07Z"
 }
