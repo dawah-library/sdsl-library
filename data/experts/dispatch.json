@@ -1725,6 +1725,10 @@
   "tfqfss5n011",
   "tfqfss5n012",
   "tfqfss5n013",
+  "tfqfss5n014",
+  "tfqfss5n015",
+  "tfqfss6n001",
+  "tfqfss6n002",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2473,6 +2477,36 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss5n014",
+   "t": "شرح فقه السنة — الدرس 151",
+   "col": "dawah",
+   "added": "2027-01-02",
+   "at": "2027-01-02",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss5n010",
    "t": "شرح فقه السنة — الدرس 147",
