@@ -91,8 +91,8 @@ def locate(R, W):
     dens = lambda p: sum(V.get(p + d, 0) for d in range(-3, 4)); best = max(V, key=dens); top = dens(best)
     if top < 12: return None
     a = b = best
-    while any(dens(a - d) >= max(6, .08 * top) for d in (1, 2, 3)) and best - a < 60: a -= 1
-    while any(dens(b + d) >= max(6, .08 * top) for d in (1, 2, 3, 4)) and b - best < 60: b += 1
+    while a > 0 and any(dens(a - d) >= max(6, .08 * top) for d in (1, 2, 3)) and best - a < 60: a -= 1
+    while b + 1 < len(R.pg) and any(dens(b + d) >= max(6, .08 * top) for d in (1, 2, 3, 4)) and b - best < 60: b += 1
     from burhami_align import lis
     A = lis(sorted((i, q) for g, q in hit if a <= R.at[q][0] <= b for i in g)); return a, b, A
 

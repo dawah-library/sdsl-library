@@ -13,7 +13,7 @@ on:
       action:
         description: "auto للجديد كله، أو find أو build أو publish لشرح واحد"
         type: choice
-        options: [auto, find, build, publish]
+        options: [auto, find, build, publish, burhami-switch]
         default: auto
       id:
         description: "معرّف الشرح أو السلسلة (لغير auto)"
@@ -53,7 +53,8 @@ jobs:
             auto) python3 tools/sharh_std.py auto; python3 tools/sharh_watch.py auto ;;   # ثم ربط كل شرح بتسجيله
             publish) python3 tools/sharh_std.py publish "$ID" --ok "$OK" ;;
             build) python3 tools/sharh_std.py build "$ID" --show ;;
+            burhami-switch) python3 tools/test-burhami.py; python3 tools/burhami_switch.py ;;   # إظهار شرح صحيح مسلم وإخفاء نسخه القديمة بلا حذف (موافقة المدير ٢ يناير ٢٠٢٧)
             find) python3 tools/sharh_std.py find "$ID" ;;
           esac
           python3 tools/sharh_std.py check
-          bash tools/git-save.sh "الآلية الموحدة للشروح: $ACTION $ID" data/sharh-std.json data/sharh-std data/catalog.json vols data/books data/transcribe/series data/transcribe/ready data/qa/tafrigh-ready.json
+          bash tools/git-save.sh "الآلية الموحدة للشروح: $ACTION $ID" data/sharh-std.json data/sharh-std data/catalog.json data/merged-pages.json data/shp vols data/books data/transcribe/series data/transcribe/ready data/qa/tafrigh-ready.json
