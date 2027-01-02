@@ -46,7 +46,12 @@ jobs:
           def sign_put(key, tok):
               r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps({'keys': [key]}).encode(), method='POST',
                                          headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
-              return json.loads(urllib.request.urlopen(r, timeout=60).read())['urls'][key]
+              j = json.loads(urllib.request.urlopen(r, timeout=60).read())
+              u = (j.get('urls') or {}).get(key)
+              if not u:
+                  print('::notice::مفاتيح موقّعة: %s' % sorted((j.get('urls') or {}).keys())[:5])
+                  sys.exit('::error::الواجهة لم توقّع المفتاح %s' % key)
+              return u
 
           def sign_get(keys, tok):
               r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps({'check': keys}).encode(), method='POST',
@@ -77,7 +82,7 @@ jobs:
                                  'held_count': len(idx), 'with_text': len(with_text), 'pages': with_text},
                                 ensure_ascii=False, separators=(',', ':')).encode()
               sha = hashlib.sha256(body).hexdigest()
-              key = 'held-text/%s.json' % bid
+              key = 'inbox-archive/held-text-%s.json' % bid
               url = sign_put(key, tok)
               req = urllib.request.Request(url, data=body, method='PUT', headers={'content-type': 'application/json', **UA})
               urllib.request.urlopen(req, timeout=300).read()
