@@ -1,0 +1,1 @@
+VERDICT sec=tarbiya pre_e=98 post_e=113 ok=98 growth=215 added=15 applied=1
