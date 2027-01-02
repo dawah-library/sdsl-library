@@ -12,6 +12,7 @@ os.environ.setdefault("TJ_KEY_ROLE", "sharh")
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import sharh_cite as SC
 def mod(n, f): s = importlib.util.spec_from_file_location(n, os.path.join(HERE, f)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+import sharh_tahrir as TH  # noqa: E402  كشف التكرار (ق-١٠٠)
 L = mod("tl", "tafsir-loc.py"); J, norm, D, OUT = L.J, L.norm, L.D, L.OUT
 C, PF = os.path.join(OUT, "c"), os.path.join(OUT, "_pend.json")
 FK = ("aqida", "fiqh", "adab", "ulum", "lugha", "balagha")
@@ -36,11 +37,11 @@ ASK = """أنت مفسر على منهج السلف الصالح أهل السن
 
 المطلوب:
 ١) "t": عنوان للمقطع من ٣ إلى ٨ كلمات، يدل على موضوعه.
-٢) "maana": المعنى الإجمالي، وهو أهم المطلوب: دمجٌ بين التفاسير في فقرات متصلة على ترتيب الآيات، من فقرتين إلى ست، بعبارة سهلة جميلة قريبة من ألفاظ المفسرين. مهّد بجملة عن موضوع الآيات أو صلتها بما قبلها، ثم ضع لفظ الآية بين ﴿ ﴾ وبيّن المراد به وما ينبني عليه، ولا تكتفِ بإبدال كلمة بمرادفها، وكل معنى مرة واحدة. واختر أشهر ما قيل وأقواه، بلا أسانيد ولا تفاصيل خلاف. لكل فقرة مرجع فأكثر.
-٣) "gharib": الكلمات الغريبة وحدها ومعانيها.
+٢) "maana": المعنى الإجمالي، وهو أهم المطلوب: دمجٌ بين التفاسير في فقرات متصلة على ترتيب الآيات، من فقرتين إلى ست، بعبارة سهلة جميلة قريبة من ألفاظ المفسرين. مهّد بجملة عن موضوع الآيات أو صلتها بما قبلها، ثم كل لفظ تشرحه من الآيات بين ﴿ ﴾ في سياق الكلام، ثم «أي:» ثم المراد به وما ينبني عليه. وأجب من نصوص المفسرين عن السؤال الذي يخطر للقارئ: لماذا خُص هذا بالذكر؟ وما صلته بما بعده؟ جمل قصيرة، ولا ترصّ المترادفات، ولا تكتفِ بإبدال كلمة بمرادفها، وكل معنى مرة واحدة. ولا أدعية ولا خطاب لله بلسانك. واختر أشهر ما قيل وأقواه، بلا أسانيد ولا تفاصيل خلاف. لكل فقرة مرجع فأكثر.
+٣) "gharib": الكلمات الغريبة وحدها، لكل كلمة معنى واحد موجز من كلمة إلى ثماني كلمات.
 ٤) "nuzul": سبب النزول إن ذكره المفسرون بما يُعتمد، بصيغة من ذكره منهم. وما ضعفوه أو اختلفوا في ثبوته فلا تذكره، أو اذكر حالَه كما قالوا. وفارغ إن لم يرد.
 ٥) "aqwal": ما اختلف فيه المفسرون من السلف اختلافًا ينفع القارئ: "q" موضع الخلاف، و"a" الأقوال بأصحابها وما رجحه ابن جرير أو ابن كثير أو غيرهما إن رجحوا. ولا ترجح أنت. وفارغ إن لم يكن.
-٦) "munasaba": صلة المقطع بما قبله أو بمقصد السورة إن نصوا عليها، وإلا فارغ.
+٦) "munasaba": صلة المقطع بما قبله أو بمقصد السورة في جملة إن نصوا عليها ولم تذكرها في المعنى، وإلا فارغ.
 ٧) "fawaid": الفوائد المستنبطة، والأهم أولًا، من واحدة إلى أربع في القسم، بلا تكرار فيما بينها ولا للمعنى ولا للغريب: aqida عقدية، fiqh فقهية، adab هدايات وتربية وعمل بالآية، ulum علوم القرآن (قراءات متواترة وأثرها، وتفسير القرآن بالقرآن، ونظائر)، lugha لغوية وإعراب له أثر في المعنى، balagha بلاغية نص عليها المفسرون.
 ضوابط ملزمة:
 - العزو [[المرجع]] كما أُرسل في آخر كل فقرة وكل فائدة، وإلى الصفحة التي فيها المعنى نفسه. وما لا مرجع له لا يُكتب. ولا تزد من علمك شيئًا.
@@ -79,6 +80,9 @@ CHECK = """راجع بأشد الاحتياط تفسيرًا قبل نشره. ك
 البنود:
 {items}
 
+فوائد سبقت في مقاطع السورة (للمقارنة وحدها، لا تراجعها):
+{prev}
+
 الصفحات:
 {ex}
 
@@ -87,7 +91,7 @@ CHECK = """راجع بأشد الاحتياط تفسيرًا قبل نشره. ك
 ٢) قول حكاه المفسر ثم رده، ولم يُبيَّن رده.
 ٣) تأويل لصفة من صفات الله تعالى، أو ما يخالف عقيدة السلف.
 ٤) حديث ضعفه المفسر أو خبر إسرائيلي ذُكر محتجًّا به.
-٥) لا تعلق له بهذا المقطع، أو ناقص المعنى، أو ركيك، أو مكرر لبند قبله.
+٥) لا تعلق له بهذا المقطع، أو ناقص المعنى، أو ركيك، أو مكرر لبند قبله أو لفائدة سبقت ولو اختلف اللفظ؛ والفائدة التي لا تزيد على «المعنى» أو «الغريب» أو «الأقوال» مكررة. ولا ترفض فقرة «المعنى» لأن فائدة بعدها تعيدها، بل ارفض الفائدة.
 أخرج JSON وحده: {{"bad": [{{"i": رقم البند المرفوض, "why": "السبب بإيجاز"}}], "n": عدد البنود التي راجعتها}}"""
 
 FIX = """فقرات من تفسير مقطع من القرآن ردّتها المراجعة، ومع كل فقرة سبب ردها. أعد كتابة كل فقرة من نصوص التفاسير المرسلة وحدها بما يزيل السبب.
@@ -197,6 +201,22 @@ def auto(rec, ok):
         if rm: rm()
         else: fix.append([t, why])
     return fix  # فقرات المعنى المردودة تُصلح ولا تُحذف
+def once(rec, before=()):
+    """كل معنى مرة واحدة (ق-١٠٠): يرفع الفائدة المكررة بلفظها لما في المقطع أو في مقاطع السورة السابقة (before)، ويحفظها في dropped. بلا نموذج."""
+    seen = [x for p in rec["s"]["maana"] for x in TH.sents(p)] + list(before); n = 0
+    for kind, t, rm in walk(rec):
+        if kind != "فائدة" and not kind.startswith("كلام"): continue
+        if any(TH.twin(t, x) for x in seen): rm(); rec.setdefault("dropped", []).append([kind, t, "مكرر"]); n += 1
+        else: seen.append(t)
+    return n
+def plain(rec):
+    """ما يُرد من صياغة المعنى بلا نموذج: كل آية تُشرح منصصة، والشرح يزيد على لفظها."""
+    M = rec["s"]["maana"]; ay = ayat(int(rec["id"].split(":")[0]), rec["a"], rec["b"]) if rec.get("id") else ""; bad = []
+    if M and TH.STOCK.match(M[0]): bad.append([M[0], "يبدأ بعبارة مكرورة؛ مهّد بموضوع الآيات"])
+    for p in M:
+        if len(QT.findall(p)) and TH.nw(QT.sub(" ", TH.bare(p))) < 8: bad.append([p, "يذكر الآية ولا يشرحها"])
+    if M and ay and not any(QT.search(p) for p in M): bad.append([M[0], "لفظ الآيات غير منصص بين ﴿ ﴾ في أثناء الشرح"])
+    return bad
 def picks(o, tk, u):
     _, s, a, b, _ = u; Y = norm(" ".join(L.Q[s][a - 1:b])); imm, msh = [], []
     for x in (o.get("f") if isinstance(o, dict) else None) or []:
@@ -260,7 +280,7 @@ def main():
             if out is None: print("تعذر المحرك (حصة)"); break
             S = shape(out)
             if not S or not S["maana"]: print(i, "رد غير صالح"); P["try"] = P.get("try", 0) + 1; pend[i] = P; js(PF, pend); continue
-            rec = {"s": S, "imm": [], "msh": [], "a": a, "b": b, "t": re.sub(r"\[\[.*?\]\]|[﴿﴾.]", "", str(out.get("t") or t0)).strip()[:90] or t0}; P = pend[i] = {"rec": rec, "ok": ok, "try": P.get("try", 0), "fix": auto(rec, set(ok))}; js(PF, pend)
+            rec = {"s": S, "imm": [], "msh": [], "id": i, "a": a, "b": b, "t": re.sub(r"\[\[.*?\]\]|[﴿﴾.]", "", str(out.get("t") or t0)).strip()[:90] or t0}; P = pend[i] = {"rec": rec, "ok": ok, "try": P.get("try", 0), "fix": auto(rec, set(ok)) + plain(rec)}; js(PF, pend)
         rec = P["rec"]
         if not P.get("pk") and tk:
             out = T.gemini(PICK.format(sura=SUR, ab=AB, ayat=AY, have="\n".join("- " + REF.sub("", t)[:260] for _, t, _ in walk(rec)), ex="\n\n".join("[[%s]] (%s)\n%s" % (r, v[0], v[2]) for r, v in tk.items())))
@@ -279,8 +299,9 @@ def main():
             P["try"] = P.get("try", 0) + 1
             if P["try"] >= 3 or not rec["s"]["maana"]: pend[i] = {"try": P["try"]}
             js(PF, pend); continue
+        before = [t for r in get(s).values() if r["a"] < a for L_ in r["s"]["fawaid"].values() for t in L_]; once(rec, before) and print("  رُفع المكرر")
         W = walk(rec); need = list(dict.fromkeys(r for _, t, _ in W for r in refs(t))); page = lambda r: tk[r][2] if r in tk and not r.startswith(("ibnkathir", "tabari")) else SC.page(r)
-        out = T.gemini(CHECK.format(sura=SUR, ab=AB, ayat=AY, items="\n".join("【%d】 (%s) %s" % (k + 1, w[0], w[1]) for k, w in enumerate(W)), ex="\n\n".join("[[%s]]\n%s" % (r, page(r)[:5000]) for r in need)))
+        out = T.gemini(CHECK.format(sura=SUR, ab=AB, ayat=AY, items="\n".join("【%d】 (%s) %s" % (k + 1, w[0], w[1]) for k, w in enumerate(W)), prev="\n".join("- " + REF.sub("", t)[:200] for t in before) or "—", ex="\n\n".join("[[%s]]\n%s" % (r, page(r)[:5000]) for r in need)))
         if not isinstance(out, dict) or not isinstance(out.get("bad"), list) or out.get("n") != len(W): print(i, "تعذرت المراجعة؛ حُفظت المسودة"); 
         else:
             bad = {x.get("i"): str(x.get("why") or "") for x in out["bad"] if isinstance(x, dict)}; fail = 0
