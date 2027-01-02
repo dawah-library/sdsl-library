@@ -13,7 +13,7 @@ on:
       action:
         description: "auto للجديد كله، أو find أو build أو publish لشرح واحد"
         type: choice
-        options: [auto, find, build, publish, burhami-switch]
+        options: [auto, find, build, publish, burhami-switch, twin]
         default: auto
       id:
         description: "معرّف الشرح أو السلسلة (لغير auto)"
@@ -54,6 +54,7 @@ jobs:
             publish) python3 tools/sharh_std.py publish "$ID" --ok "$OK" ;;
             build) python3 tools/sharh_std.py build "$ID" --show ;;
             burhami-switch) python3 tools/test-burhami.py; python3 tools/burhami_switch.py ;;   # إظهار شرح صحيح مسلم وإخفاء نسخه القديمة بلا حذف (موافقة المدير ٢ يناير ٢٠٢٧)
+            twin) python3 tools/twin_merge.py "$ID" ;;   # كتاب رُفع مرتين: «الباقية:المخفاة»، بموافقة المدير
             find) python3 tools/sharh_std.py find "$ID" ;;
           esac
           python3 tools/sharh_std.py check
