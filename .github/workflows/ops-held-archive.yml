@@ -85,12 +85,32 @@ jobs:
                   open(path, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
                   print('::notice::تصحيح %s#%d: %d → %d حرفًا' % (bid, i, len(old or ''), len(txt)))
 
+          # (٠) استثناء دائم: كتاب له ملف تدقيق نشط (data/proof/<id>.json بصفحات) أو مدخل في _queue.json
+          # لا يُفرَّغ حتى يبلغ keep؛ لأن رقع التدقيق find/replace مربوطة بنص الملف، والإفراغ يقطع الخط.
+          def proof_active(bid):
+              p = 'data/proof/%s.json' % bid
+              if not os.path.exists(p):
+                  return False
+              try:
+                  d = json.loads(open(p, encoding='utf-8').read() or '{}')
+              except Exception:
+                  return True
+              if isinstance(d, dict) and (d.get('pages') or d.get('fixes') or d.get('patch')):
+                  return True
+              return bool(isinstance(d, list) and d)
+          try:
+              Q = set(x.get('id') for x in (json.loads(open('data/proof/_queue.json', encoding='utf-8').read()).get('items') or []) if isinstance(x, dict))
+          except Exception:
+              Q = set()
+
           tok = oidc()
           report = []
           for bid in ids:
               path = 'data/books/%s.json' % bid
               if not os.path.exists(path):
                   report.append((bid, 'NOFILE', 0)); continue
+              if bid in Q or proof_active(bid):
+                  report.append((bid, 'EXCLUDED(proof)', 0)); continue
               d = json.loads(open(path, encoding='utf-8').read())
               pages = d.get('pages') or []
               if bid in B and float(B[bid]) < KEEP:
@@ -163,7 +183,7 @@ jobs:
           if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا إيداع"; exit 0; fi
           git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
           git add data/books
-          git commit -q -m "إفراغ الصفحات المحجوبة (b<keep و pg) بعد أرشفة نصوصها في R2 غير العام" || { echo "::warning::لا تغيير"; exit 0; }
+          git commit -q -m "أرشفة نصوص الصفحات المحجوبة في R2 ثم إفراغها (بحسب المعيار b<keep و pg، مع استثناء الكتب ذات التدقيق النشط) + أي تصحيحات صفحات ممررة" || { echo "::warning::لا تغيير"; exit 0; }
           for i in 1 2 3 4 5; do
             git pull --rebase -q origin main || true
             if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
