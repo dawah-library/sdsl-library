@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed guard for new/changed OCR lite pages relative to the live Git SHA.
 A receipt is verified with a public key supplied by the trusted deploy environment.
-No approval key configured means no changed lite page can be published, except in a book
-whose text passed the 70% policy (threshold_open: owner order, 2 January 2027).
+No approval key configured means no changed lite page can be published.
 
 Hold mode (--hold OUT [--held-prev FILE]): instead of failing the whole deploy, each
 unapproved page is put back in the working tree to the text that is already published
@@ -128,27 +127,6 @@ def dump_like(raw,d):
 # في الواجهة، لأن المالك أمر بالنشر رغم أنها لم تُدقَّق. ليست اعتمادًا: لا إيصال ولا توقيع، ولا تُعدّ مراجَعة.
 OWNER_UNREVIEWED_PUBLISH = {'data/books/p6d0fbf2f.json', 'data/books/basatin-v00.json', 'data/books/rahiq-v04.json'}
 
-def threshold_open(head):
- """أمر المدير ٢ يناير ٢٠٢٧: الحارس يتبع سياسة الظهور الواحدة (ق-١٠١، tools/textgate.py)، بلا توقيع لكل كتاب.
- → {path: أرقام صفحاته المعيبة}. ما في open بلغ نصه ٧٠٪ فيُنشر المصحح، إلا صفحاته المعيبة (pg) فتبقى محجوبة.
- وكل ما سواه محجوب: دون الحد، أو لم يُقس، أو مخفي، أو تعذرت قراءة الملف (فشل مغلق)."""
- def load(f):
-  r=subprocess.run(['git','show',head+':data/'+f],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
-  try:return json.loads(r.stdout) if r.returncode==0 else None
-  except ValueError:return None
- g,cat=load('text-gate.json'),load('catalog.json')
- if not isinstance(g,dict) or not isinstance(cat,dict):return {}
- keep=g.get('keep'); op=g.get('open'); pg=g.get('pg') or {}; shut=g.get('b') or {}
- if not isinstance(op,dict) or not isinstance(keep,(int,float)) or keep<65:return {}
- out={}
- for b in cat.get('books') or []:
-  i=b.get('id'); p=op.get(i)
-  if b.get('hidden') or i in shut or not isinstance(p,(int,float)):continue
-  if p<keep and b.get('lvl') not in ('rev','ok'):continue
-  bad={int(x)-1 for x in pg.get(i) or []}
-  for d in ('data/books/','vols/'):out[d+i+'.json']=bad
- return out
-
 def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-receipts')):
  """Put unapproved lite pages back to their published text; return the new held map."""
  if not SHA.fullmatch(base) or not SHA.fullmatch(head):raise ValueError('invalid commit identity')
@@ -161,7 +139,7 @@ def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-re
   if st not in ('A','M','D'):raise ValueError(f'unexpected status {st} for {path}')
   status[path]=st
  for path in held_prev:status.setdefault(path,'M')
- held={}; cache={}; opened=threshold_open(head)
+ held={}; cache={}
  for path in sorted(status):
   if status[path]=='D':continue
   hr=subprocess.run(['git','show',head+':'+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
@@ -178,8 +156,9 @@ def hold(base,head,held_prev,root=Path('.'),key=None,receipts=Path('tools/ocr-re
   changed=False
   for i in sorted(idx):
    if i>=len(y):continue
-   if path in opened and i not in opened[path]:continue  # بلغ الكتاب حد الظهور: يُنشر نص الصفحة المصحح
-   if i in prev:frm=prev[i]; txt,lit=published(path,i,frm,cache)
+   if i in prev:
+    frm=prev[i]; txt,lit=published(path,i,frm,cache)
+    if txt is not None and txt.strip(): txt=None   # صفحة محجوبة لكن منشورها فيه نص: تُفرَّغ لا تُستعاد (فجوة ٢ يناير ٢٠٢٧)
    else:
     frm=base if i<len(x) else None; txt,lit=(x[i],i in b) if i<len(x) else (None,False)
    # An existing hold remains authoritative even if the candidate drops its lite marker.
