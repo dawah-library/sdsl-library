@@ -53,17 +53,31 @@ JUDGE = """أنت مراجع أخير لزيادة تُنشر للزوار في 
 أخرج JSON وحده: {{"v":"ok|reject","why":"","fix":[{{"old":"","new":""}}]}}"""
 
 
-def source(b, p, n=3, per=6500):
-    """نص الموضع: كلام الشيخ وحده إن كان الكتاب تعليقًا على متن."""
-    import mawsua as M
+def pages(b):
     pg = (jl(D + "/books/%s.json" % b) or jl(ROOT + "/vols/%s.json" % b) or {}).get("pages")
     if pg is None:  # مقال أو فتوى
         import importlib; s = importlib.util.spec_from_file_location("mine", os.path.join(HERE, "shubuhat-mine.py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); pg = m.art_pages(b) or []
+    return pg
+
+
+def source(b, p, n=3, per=6500):
+    """نص الموضع: كلام الشيخ وحده إن كان الكتاب تعليقًا على متن."""
+    import mawsua as M; pg = pages(b)
     e = next((x for x in M.CAT["books"] if x["id"] == b), {}); f = M.notes_of if M.note_only(e) or e.get("std") else (lambda t: t)
     return "\n".join(f(t) for t in pg[max(0, int(p or 1) - 1):int(p or 1) - 1 + n])[:per]
 
 
 nz = lambda s: " ".join(re.sub(r"[^ء-ي ]", " ", re.sub("[أإآٱ]", "ا", re.sub(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]", "", s or ""))).split())
+def where(x, p, pg):
+    """صفحة أول عبارة منقولة بين الصفحات الثلاث المقروءة: المرجع يفتح على موضع النقل لا على أول المقروء."""
+    p = int(p or 1); T = [nz(t) for t in pg[p - 1:p + 2]]
+    for q in re.findall(r"«([^«»]{15,})»", x):
+        for w in (8, 4):  # وقد تنقسم العبارة بين صفحتين، فيُعرف أولها
+            k = " ".join(nz(q).split()[:w]); h = [i for i, t in enumerate(T) if k in t]
+            if len(k) >= 12 and h: return p + h[0]
+    return p
+
+
 def gate(r, src, Q=None):
     """ما يمنع قبول الزيادة، أو لا شيء."""
     x, h, S = str(r.get("x") or "").strip(), str(r.get("h") or "").strip(), nz(src); n = len(x.split())
@@ -129,7 +143,7 @@ def main():
                 if not why: o = {"h": r["h"], "x": r["x"]}; G.apply_fixes(o, j.get("fix")); why = gate(o, src, Q)
         except RuntimeError as e: print(e); break  # يُعاد في الجولة القادمة
         seen[k] = why or "ok"; print("✓" if not why else "✗", s, t[:50], "←", x["t"][:40], why, flush=True)
-        if not why: p = ADD + "/%s.json" % s; z = jl(p, {}) or {"note": "tools/ithra-write.py", "m": {}}; z["m"].setdefault(i, []).append({**o, "b": x["b"], "p": x.get("p") or 1, "t": x["t"], "a": x.get("a"), "at": TODAY}); z["at"] = TODAY; jw(p, z); ok += 1
+        if not why: p = ADD + "/%s.json" % s; z = jl(p, {}) or {"note": "tools/ithra-write.py", "m": {}}; z["m"].setdefault(i, []).append({**o, "b": x["b"], "p": where(o["x"], x.get("p"), pages(x["b"])), "t": x["t"], "a": x.get("a"), "at": TODAY}); z["at"] = TODAY; jw(p, z); ok += 1
         jw(SEEN, seen)
     jw(SEEN, seen); print("نُظر في:", n, "ونُشر:", ok)
 

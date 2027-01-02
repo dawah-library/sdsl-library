@@ -38,4 +38,7 @@ assert I.apply(cat, fx) and cat["books"] == [{"id": "x", "topicId": "t4", "autho
 c2 = copy.deepcopy(cat); assert not I.apply(cat, fx) and cat == c2
 # القرارات المحفوظة صالحة للفهرس الحالي
 c = I.jl(I.CAT); I.apply(c, I.jl(I.DEC)); ids = {a["id"] for a in c["authors"]}; assert len(ids) == len(c["authors"]) and all(b.get("authorId") in ids for b in c["books"] if b.get("type", "book") == "book" and b.get("authorId"))
+# البوابة تسأل المخزن: غياب الصور أو تعذر السؤال يمنع الإظهار
+def _bad(): raise OSError()
+assert I.stored("x", lambda: b'{"pdf":true,"p1":true}') and not I.stored("x", lambda: b'{"pdf":false,"p1":false}') and not I.stored("x", _bad)
 print("هوية الكتب: كل الفحوص ناجحة")

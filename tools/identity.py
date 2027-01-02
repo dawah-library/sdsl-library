@@ -216,6 +216,16 @@ def covers(ids):
         if pdf: subprocess.run(["pdftoppm", "-r", "60", "-jpeg", "-f", "1", "-l", "5", pdf, "out/covers/" + i], check=False)
 
 
+def stored(i, get=None):
+    """هل صور الكتاب في المخزن حقًّا؟ علامة img في الفهرس لا تكفي («الرحيق» ج ٢، ٢ يناير ٢٠٢٧)؛ وتعذر السؤال يمنع الإظهار."""
+    u = "https://dawahlibrary.org/api/pages?check=1&obj=" + i
+    get = get or (lambda: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "sdsl-bot"}), timeout=30).read())
+    for _ in range(3):
+        try: return json.loads(get()).get("p1") is True
+        except Exception: continue
+    return False
+
+
 def main():
     c, a = sys.argv[1], [x for x in sys.argv[2:] if not x.startswith("--")]
     if c == "covers": return covers(a)
@@ -234,6 +244,7 @@ def main():
             k = b.get("set") or b["id"]
             if not b.get("img"): R[k]["bad"]["proof"] = "صور صفحات %s لم تُجهز (r2.yml)" % b["id"]
             elif b["id"] not in tg: R[k]["bad"]["proof"] = "نص %s الآلي غير محجوب في data/text-gate.json" % b["id"]
+            elif not stored(b["id"]): R[k]["bad"]["proof"] = "الفهرس يقول إن صور %s جاهزة، والمخزن لا يجدها (prep-promote.yml بـforce=1)" % b["id"]
         bad = [r for r in R.values() if r["bad"]]
         for r in bad: print("::error::%s «%s»: %s" % (r["id"], r["t"], "؛ ".join(NAMES[f] + ": " + w for f, w in r["bad"].items())))
         if bad: sys.exit("لم تثبت هوية %d كتابًا: يُصحح أو يُعتمد في data/identity.json" % len(bad))
