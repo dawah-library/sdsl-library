@@ -201,7 +201,7 @@ const HDS = (() => {
   const mshOf = async (c, d) => c && c.id && c._f ? ((await sget((d || "msh") + "/" + c._f + ".json"))[c.id] || {}).f || [] : [];
   /* فوائد الإمامين والمشايخ مبثوثة في أركان الفوائد بحسب نوعها (g أو c)، بعزوها كسائر الفوائد (طلب المدير ٣٠ ديسمبر، ق-٧٨) */
   const MXK = { sharh: "ilm", jam: "ilm", istinbat: "fiqh", hikma: "adab", tarjih: "fiqh" }, mixK = x => { const k = x.g || x.c; return FW.some(f => f[0] === k) ? k : MXK[k] || "ilm"; };
-  /* الفائدة المبثوثة لا تظهر إن كان معناها بلفظه في فوائد الحديث نفسها (ق-١٠١): يتفق ٨٥٪ من ألفاظ الأقصر ونصف ألفاظهما معًا */
+  /* الفائدة المبثوثة لا تظهر إن كان معناها بلفظه في فوائد الحديث نفسها (ق-١٠٢): يتفق ٨٥٪ من ألفاظ الأقصر ونصف ألفاظهما معًا */
   const bag = t => new Set(norm(String(t || "").replace(/\[\[[^\]]*\]\]|‹[^›]*›/g, " ")).split(/\s+/).filter(w => w.length > 2)), same = (t, c) => { const A = bag(t); return A.size > 4 && Object.values(((c && c.s) || {}).fawaid || {}).flat().some(v => { const B = bag(v), n = [...A].filter(w => B.has(w)).length; return n >= .85 * Math.min(A.size, B.size) && n >= .5 * (A.size + B.size - n); }); };
   const mixOf = async c => { const TV = c && c._f && typeof TK !== "undefined" && S.tash ? await TK.sharh(c._f) : {}, out = []; for (const d of ["imm", "msh"]) (await mshOf(c, d)).forEach((x, i) => same(x.t, c) || out.push({ d, i, r: x.r, k: mixK(x), t: TK_voc(x.t, TV) })); return out; };
   const TK_voc = (t, m) => typeof TK !== "undefined" && Object.keys(m || {}).length ? TK.voc(t, m) : t;

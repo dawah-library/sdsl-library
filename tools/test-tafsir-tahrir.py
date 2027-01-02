@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""فحص رحلة التفسير (ق-١٠١): لا يتكرر معنى بلفظه في المقطع ولا بين مقاطع السورة، والآية بنص المصحف، ولكل بند مرجع، والأداة ترفع المكرر وتحفظه."""
+"""فحص رحلة التفسير (ق-١٠٢): لا يتكرر معنى بلفظه في المقطع ولا بين مقاطع السورة، والآية بنص المصحف، ولكل بند مرجع، والأداة ترفع المكرر وتحفظه."""
 import importlib.util, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import sharh_tahrir as T
 sp = importlib.util.spec_from_file_location("ta", os.path.join(H, "tafsir-ai.py")); A = importlib.util.module_from_spec(sp); sp.loader.exec_module(A)

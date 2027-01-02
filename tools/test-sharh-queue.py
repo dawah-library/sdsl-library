@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""فحص ترتيب الشرح وظهوره في كل الكتب (ق-١٠٢): python3 tools/test-sharh-queue.py"""
+"""فحص ترتيب الشرح وظهوره في كل الكتب (ق-١٠٣): python3 tools/test-sharh-queue.py"""
 import collections, glob, importlib.util, json, os, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(R, "tools"))
 sp = importlib.util.spec_from_file_location("sa", os.path.join(R, "tools", "sharh-ai.py")); A = importlib.util.module_from_spec(sp); sp.loader.exec_module(A)

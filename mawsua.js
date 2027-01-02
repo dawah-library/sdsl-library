@@ -169,7 +169,7 @@ const MAWS = (() => {
       ${NE ? `<div class="note mwrev">${ic("history", 18)} ${showNew ? "تعرض الآن <b>التحديث المقترح</b>" : "لهذه المادة <b>تحديث مقترح</b>"} من مصادر جديدة لمشايخ الدعوة (${esc(NE.built || "")})${(NE.new || []).length ? ": " + NE.new.map(b => `«${esc(((typeof B === "function" && B(b)) || {}).title || b)}»`).join("، ") : ""}.
         ${chgHtml(NE.chg)}
         <div class="row">${showNew ? `<a class="btn s" href="#/mawsua/${k}/${encodeURIComponent(id)}">عرض المنشور</a>` : `<a class="btn s" href="#/mawsua/${k}/${encodeURIComponent(id)}?rev=1">عرض التحديث</a>`}<button class="btn s p" data-mw="rev" data-k="${k}" data-id="${esc(id)}">✓ اعتماد التحديث ونشره</button><button class="btn s" data-mw="norev" data-k="${k}" data-id="${esc(id)}">رفض التحديث</button> <span class="mwst mut"></span></div></div>` : ""}
-      ${E.upd && (E.new || []).length && !NE ? `<p class="mut mwupd">${ic("sparkles", 14)} دُعِّمت هذه المادة في ${esc(E.upd)} من: ${E.new.map(b => `«${esc(((typeof B === "function" && B(b)) || {}).title || b)}»`).join("، ")}</p>` : ""}
+      ${E.upd && updBooks(E).length && !NE ? `<p class="mut mwupd">${ic("sparkles", 14)} دُعِّمت هذه المادة في ${esc(E.upd)} من: ${updBooks(E).map(t => `«${esc(t)}»`).join("، ")}</p>` : ""}
       ${E.lead ? `<p class="mwlead">${esc(E.lead)}</p>` : ""}
       ${E.fq ? (E.meth === "disc3" ? dqView(E, sup, ((I || {}).disc || {})[k]) : fqView(E, sup, where, num)) : (E.s || []).map(s => `<section data-mwl="${lvOf(s.h, s.p)}"><h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${p.ty === "نقل" ? "«" + esc(p.t) + "»" : esc(p.t)}${sup(p.c)}${p.ty && p.ty !== "تحرير" ? tyB(p.ty) : ""}</p>`).join("")}</section>`).join("")}
       ${lvNote(E)}
@@ -195,6 +195,8 @@ const MAWS = (() => {
     tgt.insertAdjacentHTML("afterend", `<details class="mwtoc"><summary>محتويات المادة</summary><ol>${H.map((h, n) => `<li><a href="#" data-mw="jump" data-n="${n}">${esc(h.textContent)}</a></li>`).join("")}</ol></details>`);
   }
   // تنبيه المبتدئ إلى أن وراء الخلاصة خلافًا أو تفصيلًا، فلا يظنها كل ما في المسألة
+  // أسماء الكتب الظاهرة التي دُعِّمت بها المادة؛ والكتاب المخفي لا يُذكر ولا يظهر رمزه الداخلي
+  const updBooks = E => [...new Set((E.new || []).map(b => ((typeof B === "function" && B(b)) || {}).title).filter(Boolean))];
   const lvNote = E => `<p class="note mwlvn">${((E.fq || {}).aqwal || []).length > 1 ? "هذه خلاصة المسألة، وفيها أقوال لأهل العلم بأدلتها" : "هذه خلاصة المسألة، وللتفصيل والأدلة"} — <button type="button" class="linkbtn" data-mw="lvup">اعرض المزيد</button></p>`;
   // ---------- عرض المسألة الفقهية بالهيكل التسعي (E.fq) ----------
   const FQN = [0]; // ترقيم أقسام المسألة متتابعًا بحسب ما وُجد منها

@@ -103,7 +103,7 @@ def lesson_text(b, lay=None, moved=False):
         if f and re.search(r"\n_{4,}\n", f): f = re.sub(r"\s*\(\s*[\d٠-٩]{1,2}\s*\)", "", re.split(r"\n_{4,}\n", f)[0])  # تخريج أضافه المحرر الآلي
         ed += bool(f); out.append(f or r)
     t = "\n".join(re.sub(r"(?m)^\s*#{1,6}\s.*$", "", x) if (L.get(str(i + 1)) or {}).get("f") and str(i + 1) not in held else x for i, x in enumerate(out))  # عناوين المحرر الآلي ليست من كلام الشيخ
-    t = GHOST.sub(" ", t); t = re.sub(r"(?m)^\s*(?:#{1,6}|@@|::|<<)\s*", "", t).replace("%%", ""); t = re.sub(r"(?m)^\s*_{4,}\s*$", "", t).replace("**", "")
+    t = re.sub(r"[A-Za-z][A-Za-z ,،']{15,}", " ", GHOST.sub(" ", t)); t = re.sub(r"(?m)^\s*(?:#{1,6}|@@|::|<<)\s*", "", t).replace("%%", ""); t = re.sub(r"(?m)^\s*_{4,}\s*$", "", t).replace("**", "")
     return re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n", t)).strip(), ed, len(raw)
 
 

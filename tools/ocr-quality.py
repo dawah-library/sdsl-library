@@ -58,6 +58,20 @@ def shattered(t):
 GLYPH = re.compile(r"اهلل|[ء-ي][ً-ْ]*\s?[HIJLMDSU](?![A-Za-z])")
 
 
+# كلام النموذج عن عمله («Looking at the image» ونحوه) أو برمجة تسربت إلى الصفحة، أو سطور رموز لا معنى لها (ق-١٠١). ولا يدخل فيه اسم كتاب أجنبي نقله المؤلف
+CHAT = re.compile(r"```|\bimport \w+ as\b|\bLooking at the\b|\b[Tt]he (?:draft|image|instructions?)\b|\bmy draft\b|\bI(?:'ll| will) (?:merge|ignore|go|use|keep)\b|\bWait[،,]")
+MARKS = re.compile(r"^\s*(?:<<|>>|@@|%%|#+|[oO]\s)|\^\{|[#«»﴿﴾()\[\]{}•…✓✗×*،؛:.!؟\"'“”/|\-–—_=+]")
+SYM = re.compile(r"[<>~^\\$¢£§©®€¥¬¦`]")
+
+
+def foreign(t):
+    """صفحة فيها ما ليس من الكتاب يقينًا: كلام النموذج أو رموز مشوهة. تُحجب وحدها عن الزائر وتُعاد قراءتها."""
+    if CHAT.search(t or ""): return True
+    w = [x for l in re.sub(r"\[[^\]]*\]", "", t or "").split("\n") if not l.strip().startswith("|") for x in MARKS.sub(" ", l).split()]
+    n = sum(1 for x in w if SYM.search(x)) + len(re.findall(r"<\d*\s?\d*>", t or ""))
+    return n >= 8 and n >= 0.05 * len(w)
+
+
 def page_bad(t):
     s = score(t)
     if not s: return False
@@ -75,7 +89,7 @@ def main():
         sp = os.path.join(D, "books", b["id"] + ".json")
         if not os.path.exists(sp): continue
         sh = json.load(open(sp, encoding="utf-8"))
-        bad = [i for i, p in enumerate(sh["pages"]) if page_bad(p)]
+        bad = [i for i, p in enumerate(sh["pages"]) if page_bad(p) or foreign(p)]
         old = set(sh.get("unrev") or [])
         new = sorted(old | set(bad))
         if bad: rep.append("%s «%s»: %d صفحة مشوهة من %d%s" % (b["id"], b.get("title", ""), len(bad), len(sh["pages"]), " (جديدة %d)" % len(set(bad) - old) if set(bad) - old else ""))

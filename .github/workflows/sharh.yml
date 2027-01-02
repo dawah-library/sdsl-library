@@ -147,7 +147,7 @@ jobs:
           SHARH_ONLY: ${{ github.event.inputs.only }}
           SHARH_MINUTES: "60"
         run: python3 tools/sharh-ai.py
-      - name: تحرير الشروح — معنى يشرح الحديث ولا يعيد لفظه، وفوائد بلا تكرار (ق-١٠١)
+      - name: تحرير الشروح — معنى يشرح الحديث ولا يعيد لفظه، وفوائد بلا تكرار (ق-١٠٢)
         if: always() && steps.probe.outputs.ok == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -341,7 +341,7 @@ jobs:
         run: timeout 2700 python3 tools/sharh-mashayikh.py --imams || echo "::warning::لم تكتمل المرحلة؛ تُستكمل في الجولة التالية"
       - name: ضبط عزو كل فائدة إلى صفحتها — بلا نموذج
         if: always()
-        run: python3 tools/sharh_cite.py --apply || true; python3 tools/sharh_tahrir.py --clean || true  # ولا يبقى مكرر بلفظه بعد كل المراحل (ق-١٠١)
+        run: python3 tools/sharh_cite.py --apply || true; python3 tools/sharh_tahrir.py --clean || true  # ولا يبقى مكرر بلفظه بعد كل المراحل (ق-١٠٢)
       - name: تمييز حواشي الأصل (أسانيد الكتاب المشروح) عن تعليق الشارح — بلا نموذج
         if: always()
         run: python3 tools/fn-asl.py

@@ -15,7 +15,7 @@
   python3 tools/gemini-review.py [--max N]   يدقق (GEMINI_REVIEW_MAX، الافتراضي ٢٠ مادة) ويكتب .gemini-review.txt للإشعار
 المرشحات: ما خُتم eng بالمحرك المجاني (aigw:…) أو «texts» (مسودة شبهة مجمعة من النصوص بلا نموذج)، وما بُني بعد تحويل الموسوعات
 إلى المحرك المجاني (١٢ ديسمبر) ولا ختم له. والأولوية: المنشور الظاهر للزوار، ثم التحديثات المقترحة، ثم المسودات."""
-import datetime, glob, hashlib, json, os, re, sys
+import datetime, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mawsua_publish as PUB
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -57,6 +57,11 @@ def visible():
     return {m["id"] for f in glob.glob(os.path.join(D, "mawsua", "*", "_tree.json")) for m in PUB.each(jl(f, {"b": []})) if m.get("e") and m.get("ok")}
 
 
+def fixq():
+    """ما أُخفي حتى يُصحح (mawsua_publish.py hide): أول الدور حتى لا يطول غيابه."""
+    return {m["id"] for f in glob.glob(os.path.join(D, "mawsua", "*", "_tree.json")) for m in PUB.each(jl(f, {"b": []})) if m.get("fixq")}
+
+
 def shown_pri(k, o):
     """أولوية الظاهر للزائر ولم يعتمده المدقق: العقيدة والفقه قبل كل شيء، ثم مراجعتهما الثانية، وسائر الموسوعات بعد تحديثات المنشور."""
     if k in FIRST: return (-6 if not o.get("gx") else -4) + FIRST[k]
@@ -64,7 +69,7 @@ def shown_pri(k, o):
 
 
 def targets():
-    out, VIS = [], visible()
+    out, VIS, FQ = [], visible(), fixq()
     for f in sorted(glob.glob(os.path.join(D, "mawsua", "*", "e", "*.json"))):
         if f.endswith(".prev.json"): continue
         k = f.split(os.sep)[-3]; o = jl(f, {}) or {}
@@ -77,7 +82,7 @@ def targets():
         if reviewed(o) and not PUB.again(o): continue
         late = 0 if o.get("ok") or upd or o.get("id") in VIS else 2 if PUB.check(dict(o, gx={})) else 0  # مسودة لا تجتاز الفحص الآلي (مصدرها لم يكتمل تدقيقه مثلًا): آخر الدور
         shown = o.get("id") in VIS and not o.get("ok") and not upd
-        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": shown_pri(k, o) if shown else -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
+        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": -7 if o.get("id") in FQ else shown_pri(k, o) if shown else -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
                     "x": "faqih" if o.get("meth") == "fiqh3" else ("aqadi" if o.get("meth") == "disc3" else "bahith")})
     for f in sorted(glob.glob(os.path.join(D, "bidaya", "l", "*.json"))):
         o = jl(f, {}) or {}
@@ -102,25 +107,44 @@ def M_notes(pg):
 
 
 def page_text(b, p):
-    if b not in _PG:
-        P = None
-        for cand in (os.path.join(D, "books", b + ".json"), os.path.join(ROOT, "vols", b + ".json")):
-            if os.path.exists(cand): P = (jl(cand, {}) or {}).get("pages"); break
-        _PG[b] = P
-    P = _PG[b]
+    """نص صفحة العزو من الكتب والفتاوى والمقالات معًا (كانت المقالات تُسقط صامتةً، فيمنع المدقق النشر لغياب مصادرها، ق-٩٥)."""
+    P = PUB.pages(b)
     try: p = int(p)
     except Exception: return ""
     if not P or not (1 <= p <= len(P)): return ""
-    if b in _NB: return M_notes(P[p - 1])  # تعليق الشيخ وحده، لا كلام النووي الذي يعلّق عليه
+    if b in _NB:  # تعليق الشيخ مميز من كلام النووي الذي يعلّق عليه
+        return M_notes(P[p - 1]) + "\n(ومتن الصفحة، وليس فيه تعليق مميز للشيخ؛ والأصل أنه من كلام النووي أو مسلم فلا يُنسب إلى الشيخ: " + re.sub(r"<[^>]+>", "", P[p - 1])[:1500] + ")"
     return P[p - 1]  # رقم الصفحة في العزو = ترتيبها في نص الكتاب (مقيس: ٩٠ من ٩٣ اقتباسًا)
 
 
-def sources_block(src, lim=6, per=1600):
+def cited(o, tag):
+    """كلام المادة المعزو إلى هذا المصدر."""
     L = []
-    for tag, s in list((src or {}).items()):
-        if len(L) >= lim: break
+    def walk(x):
+        if isinstance(x, dict):
+            if tag in (x.get("c") or []): L.append(" ".join(str(x.get(f) or "") for f in ("t", "nass")))
+            for v in x.values(): walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+    walk({f: o.get(f) for f in ("fq", "s", "q")})
+    return " ".join(L)
+
+
+def window(t, want, per):
+    """من الصفحة الطويلة: القطع الأقرب إلى الكلام المعزو إليها بترتيبها، لا أولها وحده."""
+    if len(t) <= per: return t
+    W = set(w for w in PUB.norm(want).split() if len(w) > 3); n = 800
+    C = [t[i:i + n] for i in range(0, len(t), n)]
+    best = sorted(range(len(C)), key=lambda i: (-len(W & set(PUB.norm(C[i]).split())), i))[:max(1, per // n)]
+    return " … ".join(C[i] for i in sorted(best))
+
+
+def sources_block(src, lim=16, per=2400, o=None):
+    L = []
+    for tag, s in list((src or {}).items())[:lim]:
         t = page_text(s.get("b", ""), s.get("p"))
-        if t: L.append("[%s] «%s» — %s، ص %s:\n%s" % (tag, s.get("t", ""), s.get("a", ""), s.get("p"), t[:per]))
+        if t: t = window(t, cited(o or {}, tag), per)
+        L.append("[%s] «%s» — %s، ص %s:\n%s" % (tag, s.get("t", ""), s.get("a", ""), s.get("p"), t or "(تعذر فتح نص هذا الموضع في الأداة: لا يُمنع النشر لغيابه وحده، واذكره في note)"))
     return "\n\n".join(L)
 
 
@@ -132,11 +156,12 @@ PROMPT = """أنت المدقق العلمي الأخير في مكتبة الد
 ٤) الأخطاء اللغوية والنحوية الظاهرة، والكلام الركيك أو المكرر أو المبتور.
 ٥) ما فات المادة: كلمة سقطت فاختل المعنى، أو تتمة آية أو حديث أو قول مبتورة، أو قيد لازم من نص المصدر المرفق أغفلته.
 لا تعيد كتابة المادة، ولا تصحح ما هو صواب، ولا تضف معلومة بلا مصدر. اذكر كل خطأ بنصه الخطأ منقولًا بحروفه كما في المادة
-(عبارة قصيرة تكفي لتعيينها، لا تتجاوز سطرين)، والصواب الذي يحل محله، وسببه. وللإضافة: اجعل old عبارة قصيرة من المادة بحروفها
+(عبارة قصيرة تكفي لتعيينها، لا تتجاوز سطرين، منسوخة من نص المادة لا بصيغة الحقول مثل "tasw": [])، والصواب الذي يحل محله، وسببه. وللإضافة: اجعل old عبارة قصيرة من المادة بحروفها
 يقع الناقص بعدها، وnew العبارة نفسها متبوعة بالمضاف (ولا تضف إلا ما في المصدر المرفق أو ما تقطع بصحته من نص آية أو حديث).
 ٦) الإثراء والتحسين: فائدة لازمة أو دليل أو قول معتبر في نصوص المصادر المرفقة لم تذكره المادة، وعبارة ركيكة تُحسَّن بلا تغيير معناها؛
 بالطريقة نفسها (مرساة فريدة ثم المضاف)، ولا تزد على ثلاث إضافات، ولا تُضف شيئًا لا يدل عليه مصدر.
-٧) الترتيب والصياغة: تصوير المسألة ثم الحكم ثم الأقوال بأدلتها ثم الترجيح، بلا تكرار فقرة بين قسمين، وبعبارة فقهية منضبطة؛ وما لا يُصحح بتبديل نص فاذكره في note.
+٧) بنية الملف ليست من المادة: القسم s والحقل fq نسختان من الكلام نفسه للعرض فلا يُعدّ ذلك تكرارًا، والخانة الفارغة لا تظهر للقارئ فلا يمنع فراغها النشر.
+٨) الترتيب والصياغة: تصوير المسألة ثم الحكم ثم الأقوال بأدلتها ثم الترجيح، بلا تكرار فقرة بين قسمين، وبعبارة فقهية منضبطة؛ وما لا يُصحح بتبديل نص فاذكره في note.
 أخرج JSON وحده:
 {{"v":"ok|fix|reject","why":"خلاصة الحكم في سطر","fix":[{{"old":"النص الخطأ بحروفه","new":"الصواب","why":"السبب"}}],"note":["ملاحظات لا تُصحح بتبديل نص (مثل مصدر لا يدل على المعزو إليه)"],"pub":true,"must":["ما يمنع النشر"]}}
 pub: true إذا كانت المادة بعد تطبيق تصحيحاتك صالحة للنشر علميًّا ونصيًّا؛ وfalse إذا بقي فيها خطأ أو عزو لا يدل عليه مصدره أو نسبة مشكوك فيها، واذكره في must.
@@ -165,6 +190,28 @@ def ask(T, expert, what, body, src_txt):
     return r if isinstance(r, dict) and r.get("v") in ("ok", "fix", "reject") else None
 
 
+def field_fix(o, old, new, skip):
+    """تصحيح كُتب بصيغة الحقل («"who": "أ"» ← «"who": "ب"»): يُطبق على القائل والعنوان والإحالة وحدها، إذا كان موضعه واحدًا (أو نسختيه في المتن وfq)، والإحالة الجديدة من مصادر المادة. وما أضاف نصًّا جديدًا يبقى للمراجعة (ق-٩٥)."""
+    try: a, b = json.loads("{%s}" % old.rstrip(",")), json.loads("{%s}" % new.rstrip(","))
+    except ValueError: return False
+    k = next(iter(a), None)
+    if len(a) != 1 or list(b) != [k] or k not in ("who", "h", "c") or type(a[k]) is not type(b[k]) or not a[k] or not b[k]: return False
+    if k == "c" and not all(isinstance(x, str) and x in (o.get("src") or {}) for x in b[k]): return False
+    N = []
+    def walk(x, top):
+        if isinstance(x, dict):
+            if x.get(k) == a[k]: N.append(x)
+            for kk, vv in x.items():
+                if not (top and kk in skip): walk(vv, False)
+        elif isinstance(x, list):
+            for vv in x: walk(vv, False)
+    walk(o, True)
+    body = lambda x: json.dumps(x.get("t") or x.get("p") or "", ensure_ascii=False)
+    if not N or len(N) > 1 and (not (N[0].get("t") or N[0].get("p")) or len({body(x) for x in N}) > 1): return False
+    for x in N: x[k] = b[k]
+    return True
+
+
 def apply_fixes(o, fixes):
     """يطبق كل تصحيح يوجد نصه الخطأ بحروفه مرة واحدة في نصوص المادة (لا في الحقول الإدارية)؛ ويعيد (المطبق، غير المطبق)."""
     done, left = [], []
@@ -181,14 +228,17 @@ def apply_fixes(o, fixes):
             elif isinstance(x, list):
                 for j, vv in enumerate(x): walk(vv, path + [j])
             elif isinstance(x, str) and old in x:
-                hits.append((path, x.count(old)))
+                hits.append((path, x.count(old), x))
         walk(o, [])
+        mirror = len(hits) > 1 and old not in new and all(h[1] == 1 and h[2] == hits[0][2] for h in hits)  # الفقرة نفسها بنسختيها (المتن وfq): موضع واحد، فيُطبق ولو طال البديل
         # مواد الموسوعات تُكتب فقراتها مرتين (المتن s، والحقول fq)، فكان ٦٨٠ تصحيحًا صحيحًا يُترك لأنه «متكرر» (ق-٧١): يُبدل التصويب اليسير في مواضعه كلها
-        if len(hits) == 1 and hits[0][1] == 1 or hits and len(old) >= 4 and len(new) <= 1.6 * len(old) + 25 and old not in new and not re.match(r"^[\[(][^\])]*[\])]$", old):
-            for path, _ in hits:
+        if len(hits) == 1 and hits[0][1] == 1 or mirror or hits and len(old) >= 4 and len(new) <= 1.6 * len(old) + 25 and old not in new and not re.match(r"^[\[(][^\])]*[\])]$", old):
+            for path, *_ in hits:
                 ref = o
                 for key in path[:-1]: ref = ref[key]
                 ref[path[-1]] = ref[path[-1]].replace(old, new)
+            done.append("«%s» ← «%s»%s" % (old[:120], new[:120], (" (%s)" % str(fx.get("why") or "")[:160]) if fx.get("why") else ""))
+        elif not hits and field_fix(o, old, new, skip):
             done.append("«%s» ← «%s»%s" % (old[:120], new[:120], (" (%s)" % str(fx.get("why") or "")[:160]) if fx.get("why") else ""))
         else:
             left.append("«%s» ← «%s» (%s)%s" % (old[:120], new[:120], str(fx.get("why") or "")[:160], " — لم يُعثر على النص بحروفه" if not hits else " — النص متكرر فلم يُبدل آليًّا"))
@@ -218,7 +268,7 @@ def review_one(T, t):
     if t["kind"] == "shbpub": return review_shbpub(T, t)
     if t["kind"] == "mawsua":
         o = jl(t["f"], {}); body = strip_meta(o)
-        r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src")))
+        r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src"), o=o))
         if r is None: return None
         if r["v"] == "reject" and not t["f"].endswith(".new.json"): hide_rejected(t["k"], t["id"])  # ردّ التحديث المقترح لا يمس المنشور
         notes = [str(x)[:300] for x in r.get("note") or [] if x] + ["يمنع النشر: " + str(x)[:280] for x in r.get("must") or [] if x]
@@ -498,8 +548,9 @@ def main():
     mx = int(a[a.index("--max") + 1]) if "--max" in a else int(os.environ.get("GEMINI_REVIEW_MAX", "20"))
     os.environ.pop("AIGW_PRIMARY", None); os.environ.pop("AIGW_FALLBACK", None)  # التدقيق بـ Gemini وحده
     import tashjir as T
-    rep, n = [], 0
+    rep, n, end = [], 0, time.time() + 60 * float(os.environ.get("GEMINI_REVIEW_MIN", "45"))  # يقف قبل حد المهمة ليُحفظ ما رُوجع (ق-٩٥)
     for t in T_[:mx]:
+        if time.time() > end: rep.append("- توقف: انتهى وقت الجولة (يُستكمل في الجولة التالية)"); break
         try: line = review_one(T, t)
         except Exception as e: line = "تعذر %s %s: %s" % (t["kind"], t["id"], str(e)[:120])
         if line is None: rep.append("- توقف: حصة Gemini (يُستكمل في الجولة التالية)"); break

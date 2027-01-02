@@ -1,13 +1,21 @@
-name: "أداة دائمة: دمج بطاقتي شبهات (s78+s83 و s88+s90) وإسقاط الأصلين"
-# أداة دائمة (ops-). تقرأ الحمولة من data/publish/shubuhat-merge-2cards-20270101.json،
-# تُحدّث بطاقتي s78 وs88، وتحذف s83 وs90، دون إعادة ترقيم (93 ← 91).
-# تتحقق قبل الإيداع من بقاء كل معرّف آخر في مكانه ومن العددين 93 و91.
+name: "أداة دائمة: دمج بطاقات شبهات من رقعة في data/publish"
+# أداة دائمة (ops-). تقرأ رقعة بالشكل {"cards":[...],"meta":{"operations":[...]}} من مسار داخل المستودع،
+# تحدّث البطاقات المدمجة بكل حقولها (عدا id وnum)، وتحذف بطاقات عمليات delete، بلا إعادة ترقيم.
+# التحقق قبل الإيداع: وجود كل معرّف مدمج، مطابقة الحذف للمتوقع، تطابق عمليات update مع البطاقات،
+# عدم تغيّر num، العدد قبل/بعد كما هو مطلوب، بقاء ترتيب بقية المعرّفات، ومطابقة cites لكل بطاقة لما في الرقعة.
+# تُكتب data/shubuhat.json بصيغة الملف نفسها (indent=2 وسطر أخير) بعد التحقق من أنها تُعيد إنتاج الملف الحالي.
 on:
   workflow_dispatch:
     inputs:
-      apply: { description: "true = تنفيذ وإيداع", type: string, default: "false" }
+      patch: { description: "مسار الرقعة داخل المستودع (data/publish/...)", required: true, default: "" }
+      before: { description: "عدد البطاقات قبل (تحقق)", required: true, default: "" }
+      after: { description: "عدد البطاقات بعد (تحقق)", required: true, default: "" }
+      drops: { description: "المعرّفات المحذوفة المتوقعة، مفصولة بفواصل", required: true, default: "" }
+      updated: { description: "اختياري: قيمة updated الجديدة", required: false, default: "" }
+      apply: { description: "true = تنفيذ وإيداع", required: true, default: "false" }
 permissions:
   contents: write
+concurrency: { group: ops-shubuhat-merge, cancel-in-progress: false }
 jobs:
   merge:
     if: github.ref == 'refs/heads/main'
@@ -18,54 +26,86 @@ jobs:
         with: { fetch-depth: 0 }
       - name: التطبيق والتحقق
         env:
+          PATCH: ${{ inputs.patch }}
+          BEFORE: ${{ inputs.before }}
+          AFTER: ${{ inputs.after }}
+          DROPS: ${{ inputs.drops }}
+          UPDATED: ${{ inputs.updated }}
           APPLY: ${{ inputs.apply }}
         run: |
           python3 - <<'PYEOF'
-          import json, hashlib, sys
+          import json, os, sys, hashlib
           from pathlib import Path
-          p = Path('data/shubuhat.json')
-          d = json.loads(p.read_text(encoding='utf-8'))
-          items = d['items']
+          patch_path = (os.environ.get("PATCH") or "").strip()
+          if not patch_path or not Path(patch_path).exists():
+              sys.exit("::error::مسار الرقعة غير موجود: %s" % patch_path)
+          before_exp = int((os.environ.get("BEFORE") or "0").strip())
+          after_exp = int((os.environ.get("AFTER") or "0").strip())
+          drops_exp = {x.strip() for x in (os.environ.get("DROPS") or "").split(",") if x.strip()}
+          updated = (os.environ.get("UPDATED") or "").strip()
+          p = Path("data/shubuhat.json")
+          raw = p.read_text(encoding="utf-8")
+          d = json.loads(raw)
+          items = d["items"]
           before = len(items)
-          payload = json.loads(Path('data/publish/shubuhat-merge-2cards-20270101.json').read_text(encoding='utf-8'))
-          merged = {c['id']: c for c in payload['cards']}
-          ops = payload['meta']['operations']
-          FIELDS = ('q', 'claim', 'brief', 'flaws', 'folds', 'cites', 'corner', 'ax')
-          byid = {c['id']: c for c in items}
-          if not set(merged) <= set(byid):
-              sys.exit('::error::معرّف مدمج غير موجود في الملف الحي')
-          for cid, mc in merged.items():
-              for f in FIELDS:
-                  if f in mc:
-                      byid[cid][f] = mc[f]
-          drops = {o['id'] for o in ops if o['op'] == 'delete'}
-          if drops != {'s83', 's90'}:
-              sys.exit('::error::عمليات الحذف غير متوقعة: %s' % sorted(drops))
-          keep = [c for c in items if c['id'] not in drops]
-          d['items'] = keep
-          d['updated'] = '2027-01-01'
-          after = len(keep)
-          print('BEFORE %d AFTER %d DROPPED %s' % (before, after, sorted(drops)))
-          if not (before == 93 and after == 91):
-              sys.exit('::error::العدد غير متوقع %d -> %d' % (before, after))
-          ids_before = [c['id'] for c in items if c['id'] not in drops]
-          ids_after = [c['id'] for c in keep]
+          byid = {}
+          for c in items:
+              if c["id"] in byid:
+                  sys.exit("::error::معرّف مكرر في الملف الحي: %s" % c["id"])
+              byid[c["id"]] = c
+          pay = json.loads(Path(patch_path).read_text(encoding="utf-8"))
+          cards = pay.get("cards") or []
+          ops = (pay.get("meta") or {}).get("operations") or []
+          if not cards or not ops:
+              sys.exit("::error::الرقعة بلا بطاقات أو بلا عمليات")
+          for c in cards:
+              if c["id"] not in byid:
+                  sys.exit("::error::معرّف مدمج غير موجود في الملف الحي: %s" % c["id"])
+          drops = {o["id"] for o in ops if o.get("op") == "delete"}
+          if drops != drops_exp:
+              sys.exit("::error::عمليات الحذف غير متوقعة: %s (المتوقع %s)" % (sorted(drops), sorted(drops_exp)))
+          upd_ids = {o["id"] for o in ops if o.get("op") == "update"}
+          if upd_ids != {c["id"] for c in cards}:
+              sys.exit("::error::عمليات update لا تطابق البطاقات: %s" % sorted(upd_ids))
+          for c in cards:
+              tgt = byid[c["id"]]
+              if "num" in c and tgt.get("num") != c["num"]:
+                  sys.exit("::error::الرقعة تغيّر num للبطاقة %s (%s -> %s)" % (c["id"], tgt.get("num"), c["num"]))
+              for k, v in c.items():
+                  if k in ("id", "num"):
+                      continue
+                  tgt[k] = v
+          keep = [c for c in items if c["id"] not in drops]
+          ids_before = [c["id"] for c in items if c["id"] not in drops]
+          ids_after = [c["id"] for c in keep]
           if ids_before != ids_after:
-              sys.exit('::error::تغيّر الترتيب أو الترقيم')
-          for cid in ('s78', 's88'):
-              if keep[ids_after.index(cid)]['q'] != merged[cid]['q']:
-                  sys.exit('::error::لم تُحدَّث %s' % cid)
-          for cid in ('s83', 's90'):
+              sys.exit("::error::تغيّر الترتيب أو الترقيم")
+          for cid in drops:
               if cid in ids_after:
-                  sys.exit('::error::لم يُحذف %s' % cid)
-          txt = json.dumps(d, ensure_ascii=False, indent=1)
-          print('SHA256', hashlib.sha256(txt.encode()).hexdigest()[:16])
-          Path('data/shubuhat.json').write_text(txt + '\n', encoding='utf-8')
+                  sys.exit("::error::لم يُحذف %s" % cid)
+          for c in cards:
+              live = keep[ids_after.index(c["id"])]
+              if "cites" in c and live.get("cites") != c["cites"]:
+                  sys.exit("::error::cites في %s لا تطابق الرقعة" % c["id"])
+              print("::notice::%s: cites=%d" % (c["id"], len(live.get("cites") or [])))
+          if before != before_exp or len(keep) != after_exp:
+              sys.exit("::error::العدد غير متوقع %d -> %d (المطلوب %d -> %d)" % (before, len(keep), before_exp, after_exp))
+          d["items"] = keep
+          if updated:
+              d["updated"] = updated
+          txt = json.dumps(d, ensure_ascii=False, indent=2) + "\n"
+          if json.loads(txt) != d:
+              sys.exit("::error::الناتج لا يُقرأ صحيحًا")
+          if json.dumps(json.loads(raw), ensure_ascii=False, indent=2) + "\n" != raw:
+              print("::warning::صيغة الملف الحالي ليست indent=2 + سطر أخير؛ سيُعاد تنسيقه")
+          print("BEFORE %d AFTER %d DROPPED %s" % (before, len(keep), sorted(drops)))
+          print("SHA256 %s" % hashlib.sha256(txt.encode()).hexdigest()[:16])
+          p.write_text(txt, encoding="utf-8")
           PYEOF
           if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا إيداع"; exit 0; fi
           git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
           git add data/shubuhat.json
-          git commit -q -m "دمج بطاقتي شبهات: تحديث s78 وs88 وحذف s83 وs90 (93 ← 91)" || { echo "::warning::لا تغيير للإيداع"; exit 0; }
+          git commit -q -m "شبهات: دمج بطاقتين من رقعة ${{ inputs.patch }} وحذف ${{ inputs.drops }}" || { echo "::warning::لا تغيير للإيداع"; exit 0; }
           for i in 1 2 3 4 5; do
             git pull --rebase -q origin main || true
             if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi

@@ -12,7 +12,7 @@ os.environ.setdefault("TJ_KEY_ROLE", "sharh")
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import sharh_cite as SC
 def mod(n, f): s = importlib.util.spec_from_file_location(n, os.path.join(HERE, f)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-import sharh_tahrir as TH  # noqa: E402  كشف التكرار (ق-١٠١)
+import sharh_tahrir as TH  # noqa: E402  كشف التكرار (ق-١٠٢)
 L = mod("tl", "tafsir-loc.py"); J, norm, D, OUT = L.J, L.norm, L.D, L.OUT
 C, PF = os.path.join(OUT, "c"), os.path.join(OUT, "_pend.json")
 FK = ("aqida", "fiqh", "adab", "ulum", "lugha", "balagha")
@@ -185,7 +185,7 @@ def talk(u):
     if not _A:
         cat = J(os.path.join(D, "catalog.json")); _A["b"] = {b["id"]: b for b in cat["books"]}; _A["n"] = {x["id"]: x["name"] for x in cat["authors"]}; _A["m"] = J(os.path.join(D, "sharh", "mashayikh.json"))["n"]
         _A["i"] = {b: a for a, X in L.SM.IMAMS.items() for b in X}; _A["ix"] = {x["id"]: x for x in J(os.path.join(D, "articles", "index.json"))["items"]}; _A["f"] = {}
-        g = J(os.path.join(D, "text-gate.json"), {}) or {}; _A["low"] = {b for b, v in (g.get("b") or {}).items() if v < g.get("th", 80)} - set(g.get("allow") or [])
+        g = J(os.path.join(D, "text-gate.json"), {}) or {}; _A["low"] = set(g.get("b") or {})
     _, s, a, b, _ = u; X = loc(s).get("%d-%d" % (a, b)) or {}; g = {x for i in range(a, b + 1) for x in L.grams(L.ayah(s, i), 3)}; out, per = {}, collections.Counter()
     def cut(t, n):
         W = [(m.start(), norm(m.group())) for m in re.finditer(r"\S+", t)]; V = [(p, w) for p, w in W if w and " " not in w]; at = next((V[i][0] for i in range(len(V) - 2) if " ".join(x[1] for x in V[i:i + 3]) in g), 0); return t[max(0, at - 900):at + n]
@@ -245,7 +245,7 @@ def auto(rec, ok):
         else: fix.append([t, why])
     return fix  # فقرات المعنى المردودة تُصلح ولا تُحذف
 def once(rec, before=()):
-    """كل معنى مرة واحدة (ق-١٠١): يرفع الفائدة المكررة بلفظها لما في المقطع أو في مقاطع السورة السابقة (before)، ويحفظها في dropped. بلا نموذج."""
+    """كل معنى مرة واحدة (ق-١٠٢): يرفع الفائدة المكررة بلفظها لما في المقطع أو في مقاطع السورة السابقة (before)، ويحفظها في dropped. بلا نموذج."""
     seen = [x for p in rec["s"]["maana"] for x in TH.sents(p)] + list(before); n = 0
     for kind, t, rm in walk(rec):
         if kind != "فائدة" and not kind.startswith("كلام"): continue

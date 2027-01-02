@@ -93,5 +93,5 @@
 | D34 | إصلاح نواقص المراجعة الشاملة (ق-٩٦) | app.js، api/page.js، fihris.js، data/catalog.json، tools/test-routes.js | منجزة (١ يناير ٢٠٢٧، طلب المدير) |
 | D35 | أرشفة المهام المؤقتة وفحص كل رفع مباشر (ق-٩٧) | tools/archive/workflows، boot-flag.yml، tools/check-decisions.py | منجزة (٢ يناير ٢٠٢٧، تفويض المدير) |
 | D36 | نظام حركة موحد للواجهة (ق-٩٨) | haraka.css، haraka.js، app.js، audio.js، about.js | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/haraka.md |
-| D37 | تحرير شرح السنة ورحلة التفسير بلا تكرار (ق-١٠١) | tools/sharh_tahrir.py، tools/sharh-ai.py، tools/tafsir-ai.py، sharh.yml، hadith.js، rihla.js | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/sharh-tahrir.md |
-| D38 | ترتيب كتب شرح السنة وظهور المشروح في مواضعه (ق-١٠٢) | tools/sharh-ai.py، tools/sharh_near.py، tools/sharh-toc.py، tools/kutub.py، sunna.js، data/sharh/riw-fix.json | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/hadith-display.md |
+| D37 | تحرير شرح السنة ورحلة التفسير بلا تكرار (ق-١٠٢) | tools/sharh_tahrir.py، tools/sharh-ai.py، tools/tafsir-ai.py، sharh.yml، hadith.js، rihla.js | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/sharh-tahrir.md |
+| D38 | ترتيب كتب شرح السنة وظهور المشروح في مواضعه (ق-١٠٣) | tools/sharh-ai.py، tools/sharh_near.py، tools/sharh-toc.py، tools/kutub.py، sunna.js، data/sharh/riw-fix.json | بانتظار الدمج (claude، ٢ يناير ٢٠٢٧، طلب المدير) | docs/hadith-display.md |

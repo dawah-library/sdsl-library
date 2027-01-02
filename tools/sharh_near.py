@@ -48,7 +48,7 @@ class Near:
     @staticmethod
     def good(lo, hi, s):
         """حدود مجرَّبة على ٢٤٤ حديثًا مشروحًا (٢٨ ديسمبر ٢٠٢٦): المتن القصير يُطلب له اتفاق أتم، والطويل يكفيه قدر كبير من لفظه."""
-        if s >= 20 and lo >= .85 and hi >= .45: return True  # المتن القصير المتطابق: «ويل للأعقاب من النار» (٢ يناير ٢٠٢٧، ق-١٠٢)
+        if s >= 20 and lo >= .85 and hi >= .45: return True  # المتن القصير المتطابق: «ويل للأعقاب من النار» (٢ يناير ٢٠٢٧، ق-١٠٣)
         return s >= 28 and (lo >= .5 and hi >= .2 or lo >= .42 and hi >= .33 and s >= 45 or s >= 70 and lo >= .38 and hi >= .15 or s >= 120 and lo >= .35 and hi >= .1 or s >= 50 and lo >= .6 and hi >= .08)
 
 

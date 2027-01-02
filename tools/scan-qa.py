@@ -184,7 +184,7 @@ def audit_book(b, sh):
          "ocr": bool(b.get("ocr")), "hidden": bool(b.get("hidden"))}
     if textlen < max(50, n * 3):
         r.update(kind="image", score=None, grade="مصورة فقط", issues=["لا نص للكتاب (مصورة فقط أو قيد التحويل)"]); return r
-    bad = [i for i, p in enumerate(P) if OQ.page_bad(p)]
+    bad = [i for i, p in enumerate(P) if OQ.page_bad(p) or ((b.get("ocr") or b.get("pdf")) and OQ.foreign(p))]
     S = [shingles(p) for p in P]
     dup = [i for i in range(1, n) if len(S[i]) >= 20 and len(S[i - 1]) >= 20 and len(S[i] & S[i - 1]) / min(len(S[i]), len(S[i - 1])) > 0.4]
     wc = [len(words(p)) for p in P]

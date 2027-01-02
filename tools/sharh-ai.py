@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os as _kr; _kr.environ.setdefault("TJ_KEY_ROLE", "sharh")  # حصة الأداة من المفاتيح
 import sharh_cite as SC  # noqa: E402  ضبط العزو والنمط الموحد، بلا نموذج
 from sharh_near import Near, bugha_muslim  # noqa: E402  جمع روايات الحديث الواحد
-import sharh_tahrir as TH  # noqa: E402  منع التكرار (ق-١٠١)
+import sharh_tahrir as TH  # noqa: E402  منع التكرار (ق-١٠٢)
 import tashjir as T  # noqa: E402  gemini بالمفاتيح المحجوزة لخدمات الكتب وبدائل النماذج
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "data"); H = os.path.join(D, "hadith"); OUT = os.path.join(D, "sharh")
@@ -254,7 +254,7 @@ def page_matn(B_, b, n):
 
 
 def pick_queue(BK, covered, HOLD, MAX, skip=lambda b, n: False):
-    """طابور الجولة متتابعًا على ترتيب الكتب (ق-١٠٢، طلب المدير ٢ يناير ٢٠٢٧): البخاري حتى يتم، ثم ما ليس له رواية مشروحة في صحيح مسلم،
+    """طابور الجولة متتابعًا على ترتيب الكتب (ق-١٠٣، طلب المدير ٢ يناير ٢٠٢٧): البخاري حتى يتم، ثم ما ليس له رواية مشروحة في صحيح مسلم،
     ثم ما بقي في أبي داود، وهكذا إلى آخر ORDER. وما شُرحت روايته في كتاب سابق «مشروح» (covered) في كل كتاب فلا يُختار ثانية.
     (كان بالتناوب على الكتب التسعة منذ ٢٨ ديسمبر، فكان يُشرح من مسلم وأبي داود ما ستأتي روايته في البخاري.)
     ولا يتوقف الطابور عند عقبة: الكتاب المحجوز (HOLD) يُتجاوز إلى ما بعده، وما لا متن له أو تعذر شرحه (skip) يُتجاوز إلى الحديث التالي.
@@ -328,7 +328,7 @@ def main():
     for n, k in bugha_muslim(jl(os.path.join(D, "books", "bukhari.json"), {}).get("pages") or []).items():
         x, y = ("bukhari", n), ("muslim", k); sc = NRS.pair(x, y)
         if sc >= .12: TRUST.setdefault(x, {})[y] = TRUST.setdefault(y, {})[x] = (1.0, 1.0, 99)
-    # ما روجع باليد (ق-١٠٢): رواية فاتت المطابقة تُضم، وضمّ خاطئ يُمنع
+    # ما روجع باليد (ق-١٠٣): رواية فاتت المطابقة تُضم، وضمّ خاطئ يُمنع
     FX = jl(os.path.join(OUT, "riw-fix.json"), {}); NO = {frozenset((tuple(a.split(":")), tuple(b.split(":")))) for a, b in (FX.get("no") or {}).items()}
     for a, b in (FX.get("yes") or {}).items():
         x, y = tuple(a.split(":")), tuple(b.split(":"))

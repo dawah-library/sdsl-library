@@ -54,7 +54,7 @@ def sindex(C, IT, POS):
         with open(os.path.join(S, "sx", b + ".json"), "w", encoding="utf-8") as fh: json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
 
 def perbook(C, IT, POS):
-    """لكل كتاب غير البخاري: مواضع كل حديث مشروح فيه، على كتبه وأبوابه. وإن تكرر في الكتاب ظهر في كل باب رُوي فيه (ق-١٠٢)،
+    """لكل كتاب غير البخاري: مواضع كل حديث مشروح فيه، على كتبه وأبوابه. وإن تكرر في الكتاب ظهر في كل باب رُوي فيه (ق-١٠٣)،
     ومعه رقم موضعه الأول؛ ولا يُكرر في الباب الواحد لاختلاف الطرق. والعدد (k) بالشروح لا بالمواضع."""
     K_ = []; os.makedirs(os.path.join(S, "bk"), exist_ok=True)
     for b in ORDER[1:]:
