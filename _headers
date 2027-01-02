@@ -149,6 +149,12 @@
 /hadith.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/haraka.css
+  Cache-Control: public, max-age=60, must-revalidate
+
+/haraka.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /health.js
   Cache-Control: public, max-age=60, must-revalidate
 

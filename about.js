@@ -2,7 +2,7 @@
    قاعدة ثابتة: كل خدمة جديدة تُضاف إلى الموقع تُدرج هنا في ABOUT_SECS (في القسم المناسب) في الإيداع نفسه.
    العنصر: [الاسم، الوصف، "مسارات الصفحات التي يغطيها"]. وtools/check-about.py (مهمة about-check.yml) يفحص عند كل إيداع
    أن كل صفحة في موجّه app.js وكل ملف خدمة في index.html مذكوران هنا، وإلا نبّه الإدارة. ABOUT_MODULES: ملفات الخدمات المغطاة. */
-const ABOUT_MODULES = "askshare start refs inedit listen sunna rihla rijal madarasa sitemap studykit secdef takhrij certs hijri welcome track early fmt related wsx prt claims talahome talaqiyam talaweek talahalaqa barnamaj talakid talahifz talahadith talamag qfix story khutab talavid secteams misbar mawsua athar portal saff brain naql config i18n armorph cmpai reviews sharh eleven outreach search app askx social community audio words qa tashjir igcards export docx hifz dm paths dawah manage eds team alam ithra support releases majalla learn tala study kurrasa mutun stats groups standards guide mushaf hadith tamarin arabic fbin side icons dev proof about talaplay talaqasas voice video videos motionkit vstudio tr praise app-late murihat shubuhat fatwa draft experts fihris";
+const ABOUT_MODULES = "haraka askshare start refs inedit listen sunna rihla rijal madarasa sitemap studykit secdef takhrij certs hijri welcome track early fmt related wsx prt claims talahome talaqiyam talaweek talahalaqa barnamaj talakid talahifz talahadith talamag qfix story khutab talavid secteams misbar mawsua athar portal saff brain naql config i18n armorph cmpai reviews sharh eleven outreach search app askx social community audio words qa tashjir igcards export docx hifz dm paths dawah manage eds team alam ithra support releases majalla learn tala study kurrasa mutun stats groups standards guide mushaf hadith tamarin arabic fbin side icons dev proof about talaplay talaqasas voice video videos motionkit vstudio tr praise app-late murihat shubuhat fatwa draft experts fihris";
 const ABOUT_SECS = [
   ["المحتوى", [
     ["خطب الجمعة", "قسم متكامل للخطباء: لكل موضوع ثلاثة نماذج مختلفة البناء (ميسرة مباشرة، وعلمية تأصيلية، وبلاغية مؤثرة) مقسمة إلى الخطبتين، بأدلة مرتبة بحسب ورودها، ومعاني الكلمات من معاجم المكتبة، والتفسير المختصر، وشروح الحديث، والمراجع بعلامات تفاعلية تفتح المصدر في المكتبة؛ وبحث بالعنوان والكلمة والآية والحديث والمضمون، وتصنيف موضوعي وموسمي يُدار من الإدارة، وتقويم الجمعات بالهجري والمواسم القريبة؛ ووضع إلقاء بخط كبير وشاشة مضاءة وتمرير تلقائي واستئناف الموضع، وتحميل PDF وWord وصور ونص بمقاسات A4 ونصف A4 وربعه مع حواشٍ سفلية؛ والإعداد من مكتبة الدعوة السلفية أولًا (خطب «موعظة الأسبوع» ومقالات صوت السلف وفتاواه وكتب المشايخ) بتحقق آلي من نص كل آية وحديث ونقل في مصدره، ولا يُنشر إلا بعد مراجعة علمية واعتماد، مع متابعة دورية للمواسم والمواد الجديدة والمقترحات.", "khutab"],
@@ -248,10 +248,11 @@ async function abLive() {
     ["مادة في الموسوعات", n.mawsua], ["بطاقة في الشبهات والردود", n.shubuhat], ["كتابًا في قسم الحديث", n.hadith_books], ["خدمة في الموقع", L.services]].filter(x => x[1]);
   const sv = (L.new_services || []).filter(x => x.date).slice(0, 6), bk = (L.new_books || []).slice(0, 6);
   box.innerHTML = `<h3>المكتبة اليوم</h3>
-  <div class="dwgrid">${stats.map(([t, v]) => `<div class="dwc"><b>${f(v)}</b><p>${esc(t)}</p></div>`).join("")}</div>
+  <div class="dwgrid">${stats.map(([t, v]) => `<div class="dwc" data-k="${esc(t)}"><b data-n="${+v || 0}">${f(v)}</b><p>${esc(t)}</p></div>`).join("")}</div>
   ${sv.length ? `<h4>أُضيف إلى خدمات المكتبة حديثًا</h4><div class="dwgrid">${sv.map(x => `<div class="dwc"><b>${x.route ? `<a href="#/${esc(x.route)}">${esc(x.name)}</a>` : esc(x.name)}</b><p>${esc(x.desc)}${/[.؛،]$/.test(x.desc) ? "" : "…"}</p><p class="mut">${esc(x.sec)} · ${d(x.date)}</p></div>`).join("")}</div>` : ""}
   ${bk.length ? `<h4>أحدث ما أُضيف من كتب مكتبة الدعوة</h4><ul>${bk.map(b => `<li><a href="#/book/${esc(b.id)}">${esc(b.title)}</a>${b.author ? ` — ${esc(b.author)}` : ""}</li>`).join("")}</ul>` : ""}
   <p class="mut">يُحدَّث هذا الجزء آليًّا كل أسبوع؛ آخر تحديث ${d(L.updated)}.</p>`;
+  if (window.HRK) HRK.nums(box);
 }
 
 /* شروط الاستخدام وسياسة الحقوق والتصحيح (#/terms) — من إطار الحوكمة docs/governance.md (١٣ ديسمبر ٢٠٢٦).

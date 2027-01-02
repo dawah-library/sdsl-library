@@ -1,0 +1,91 @@
+/* haraka.css — نظام الحركة الموحد للواجهة (٢ يناير ٢٠٢٧، ق-٩٨؛ التفاصيل docs/haraka.md)
+   لا لون جديد ولا خط جديد: الحركة وحدها. الأفكار من مكتبات الواجهات المفتوحة، والكود مكتوب للموقع بلا React.
+   القاعدة: الدخول أبطأ من الخروج، ولا ارتداد، وكل حركة لها بديل عند «تقليل الحركة». */
+:root{
+  --hr-out:cubic-bezier(.22,1,.36,1);      /* وصول هادئ: الأزرار والتبويبات */
+  --hr-sheet:cubic-bezier(.32,.72,0,1);    /* اللوحات المنزلقة */
+  --hr-in:cubic-bezier(.4,0,1,1);          /* الخروج */
+  --hr-fast:140ms; --hr-mid:260ms; --hr-slow:420ms;
+}
+
+/* ١) استجابة الضغط: خاصية scale مستقلة عن transform فلا تلغي حركات القوالب */
+@media (prefers-reduced-motion:no-preference){
+  .btn:not([disabled]):not([aria-disabled=true]):active,.chip:active,.top .ic:active,.hqbtn button:active,.tools-grid button:active,#nightfab:active,#dock a:active svg{scale:.96}
+  :root .btn.btn,:root .chip.chip{transition:scale var(--hr-fast) var(--hr-out),transform var(--hr-fast) var(--hr-out),box-shadow .2s,background .2s,border-color .2s}
+  .top .ic,.hqbtn button,.tools-grid button,#nightfab{transition:scale var(--hr-fast) var(--hr-out),background .2s}
+}
+
+/* ٢) اللوحة المنزلقة والنافذة: دخول وخروج (كان الإغلاق اختفاءً مفاجئًا). المتصفح الأقدم يبقى على سلوكه السابق */
+@supports (transition-behavior:allow-discrete){
+  @media (prefers-reduced-motion:no-preference){
+    .sheet{animation:none;transition:transform var(--hr-slow) var(--hr-sheet),display var(--hr-slow) allow-discrete}
+    .sheet[hidden]{transform:translateY(calc(100% + 24px));pointer-events:none;transition-duration:var(--hr-mid)}
+    .sheet-bg{transition:opacity var(--hr-slow) ease-out,display var(--hr-slow) allow-discrete}
+    .sheet-bg[hidden]{opacity:0;pointer-events:none;transition-duration:var(--hr-mid)}
+    #dlg{opacity:0;transform:translateY(10px) scale(.98);transition:opacity 180ms var(--hr-in),transform 180ms var(--hr-in),overlay 180ms allow-discrete,display 180ms allow-discrete}
+    #dlg[open]{opacity:1;transform:none;transition-duration:var(--hr-mid);transition-timing-function:var(--hr-out)}
+    #dlg::backdrop{opacity:0;transition:opacity 180ms,overlay 180ms allow-discrete,display 180ms allow-discrete}
+    #dlg[open]::backdrop{opacity:1}
+    @starting-style{
+      .sheet:not([hidden]){transform:translateY(calc(100% + 24px))}
+      .sheet-bg:not([hidden]){opacity:0}
+      #dlg[open]{opacity:0;transform:translateY(10px) scale(.98)}
+      #dlg[open]::backdrop{opacity:0}
+    }
+  }
+}
+.sheet-h{touch-action:none}
+.sheet.hr-drag{transition:none!important}
+
+/* ٣) التبويبات: مؤشر الاختيار ينزلق من موضعه القديم إلى الجديد */
+.tabs.hr-tabs{position:relative;isolation:isolate}
+.hr-ghost{position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box;padding:0!important;margin:0!important}
+.tabs.hr-tabs [aria-selected=true]{background:none!important;box-shadow:none!important;border-color:transparent!important}
+
+/* ٤) الأرقام الدوّارة: الرقم الأخير يحفظ العرض والعمود يدور فوقه، فلا يتحرك ما حوله */
+/* em لا span: بعض البطاقات تنسّق كل span داخلها */
+.hr-num{font-style:normal;display:inline-flex;direction:ltr;unicode-bidi:isolate}
+.hr-num>i{position:relative;display:inline-block;overflow:hidden;font-style:normal;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.hr-num>i>u{visibility:hidden;text-decoration:none}
+.hr-num>i>s{position:absolute;inset-inline:0;top:0;text-decoration:none;text-align:center;will-change:transform}
+.hr-num>i>s>q{display:block;quotes:none}.hr-num>i>s>q::before,.hr-num>i>s>q::after{content:none}
+
+/* ٥) رسالة التنبيه: وصول هادئ، وعلامة صح تُرسم عند النجاح */
+#toast{transition:opacity 180ms var(--hr-in),transform 180ms var(--hr-in)}
+#toast.on{transition:opacity var(--hr-mid) var(--hr-out),transform var(--hr-slow) var(--hr-out)}
+#toast .hr-ok{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-inline-end:7px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#toast .hr-ok path{stroke-dasharray:24;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){#toast.on .hr-ok path{animation:hrok .36s .12s var(--hr-out) backwards}}
+@keyframes hrok{from{stroke-dashoffset:24}}
+
+/* ٦) هيكل انتظار القسم بدل سطر وحيد في صفحة فارغة؛ يتأخر لحظة فلا يومض إن وصل القسم سريعًا */
+.hr-sk{display:grid;gap:12px;max-width:760px;margin:6px auto 0}
+.hr-sk i{display:block;height:74px;border-radius:14px;background:var(--line);opacity:.5}
+.hr-sk i:first-child{height:30px;width:46%}
+@media (prefers-reduced-motion:no-preference){
+  .hr-sk{animation:hrin .25s .18s backwards}
+  .hr-sk i{animation:hrsk 1.5s ease-in-out infinite}.hr-sk i:nth-child(2){animation-delay:.12s}.hr-sk i:nth-child(3){animation-delay:.24s}.hr-sk i:nth-child(4){animation-delay:.36s}
+}
+@keyframes hrin{from{opacity:0}}
+@keyframes hrsk{50%{opacity:.24}}
+
+/* ٧) طي المجموعات وفتحها في القوائم الجانبية والرئيسية (لا يشمل فهرس القارئ حتى لا يختل التمرير إلى الموضع) */
+@supports (interpolate-size:allow-keywords){
+  @media (prefers-reduced-motion:no-preference){
+    .side details,details.hfold{interpolate-size:allow-keywords}
+    .side details::details-content,details.hfold::details-content{block-size:0;overflow:clip;transition:block-size var(--hr-mid) var(--hr-out),content-visibility var(--hr-mid) allow-discrete}
+    .side details[open]::details-content,details.hfold[open]::details-content{block-size:auto}
+  }
+}
+
+/* ٨) النهاري والليلي: دائرة تتسع من الزر نفسه (haraka.js) */
+:root.hr-theme::view-transition-old(root),:root.hr-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+:root.hr-theme::view-transition-old(root){z-index:0}:root.hr-theme::view-transition-new(root){z-index:1}
+
+/* ٩) الترتيب بالسحب (قائمة بث الإذاعة) */
+.hr-h{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;display:inline-grid;place-items:center;min-width:40px;min-height:40px}
+.hr-sorting li{transition:transform var(--hr-mid) var(--hr-out)}
+.hr-sorting li.hr-lift{transition:box-shadow .2s;position:relative;z-index:5;box-shadow:0 12px 28px rgba(0,0,0,.18);cursor:grabbing}
+.hr-sorting li.hr-drop{transition:transform 220ms var(--hr-out),box-shadow .2s;box-shadow:none}
+.hr-sorting{user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.hr-sorting li,.hr-sorting li.hr-drop{transition:none}}
