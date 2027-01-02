@@ -44,9 +44,9 @@ jobs:
               return json.loads(urllib.request.urlopen(r, timeout=30).read())['value']
 
           def sign_put(key, tok):
-              r = urllib.request.Request(SITE + '/api/r2put?ex=' + urllib.parse.quote(key, safe=''),
-                                         headers={'Authorization': 'Bearer ' + tok, **UA})
-              return json.loads(urllib.request.urlopen(r, timeout=60).read())['url']
+              r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps({'keys': [key]}).encode(), method='POST',
+                                         headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
+              return json.loads(urllib.request.urlopen(r, timeout=60).read())['urls'][key]
 
           def sign_get(keys, tok):
               r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps({'check': keys}).encode(), method='POST',
