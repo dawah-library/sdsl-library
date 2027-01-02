@@ -127,7 +127,7 @@ document.addEventListener("click",e=>{const cb=e.target.closest(".cbx");
  e.preventDefault();e.stopPropagation();if(CPOP.src===cb)return cpopClose();
  if(cb.dataset.fn){const dg=x=>String(x).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),k=dg(cb.dataset.fn),fb=cb.closest(".rd")&&cb.closest(".rd").querySelector(".fnb");
   const hp=fnParas(fb,k),ht=hp&&hp.map(x=>x.textContent);
-  return cpopOpen(cb,ht?ht.map(x=>`<p>${esc(x)}</p>`).join(""):'<p class="mut">لم يُعثر على نص الحاشية في هذه الصفحة؛ قد تكون في الصفحة التالية.</p>',ht&&ht.join("\n"))}
+  return cpopOpen(cb,ht?ht.map(x=>`<p>${esc(x)}</p>`).join("")+`<button type="button" class="azgo" data-azfn="1">الحاشية ↓</button>`:'<p class="mut">لم يُعثر على نص الحاشية في هذه الصفحة؛ قد تكون في الصفحة التالية.</p>',ht&&ht.join("\n"))}
  const t=cb.parentNode.querySelector(".cbt");cpopOpen(cb,t?t.innerHTML:"",t&&t.innerText)},true);
 function md(t){const lines=esc(t).split("\n");let h="",inList=false;
  const inline=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[([^\]\s]+?):(\d+)\]\]/g,(m,id,p)=>{const b=B(id);if(!b||+p<1||(b.n&&+p>b.n))return'<span class="mut">[مرجع غير موجود]</span>';return citeBox(`<a class="cite" href="#/book/${id}/${p}">(${esc(b.title)}${PL(b,+p-1)?"، "+esc(PL(b,+p-1)):""})</a>`)});

@@ -770,9 +770,8 @@ const HISTORY=[
  ["2011–2012م","مشاركة حزب النور في انتخابات مجلس الشعب.",4]];
 const HSRC=[["المكتبة الشاملة: بيانات الشيخ محمد إسماعيل المقدم","https://shamela.ws/book/96278"],["صوت السلف: ترجمة الشيخ ياسر برهامي","https://salafvoice.com/article.aspx?a=8"],["المرجع: أحمد فريد / عبد المنعم الشحات","https://areq.net/m/أحمد_فريد.html"],["المرجع: سعيد عبد العظيم","https://areq.net/m/سعيد_عبد_العظيم.html"],["المرجع: عبد المنعم الشحات","https://areq.net/m/عبد_المنعم_الشحات.html"]];
 function vHistory(){view(`<div class="page"><h2>تاريخ الدعوة السلفية بمصر</h2><p class="mut">خط زمني مختصر جُمع من التراجم والمصادر المنشورة، ويُستكمل بما تعتمده الجمعية.</p>
- <ol class="timeline">${HISTORY.map(([d,t,s])=>`<li><b>${esc(d)}</b><p>${esc(t)} <a class="srcn" href="${esc(HSRC[s][1])}" target="_blank" rel="noopener" title="${esc(HSRC[s][0])}">[${s+1}]</a></p></li>`).join("")}</ol>
- <h3>المصادر</h3><ol class="srcs">${HSRC.map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ol>
- <p class="note">هذه الصفحة مسودة؛ ترسل الجمعية تاريخ الدعوة المعتمد فيوضع مكانها.</p></div>`)}
+ <ol class="timeline">${HISTORY.map(([d,t,s])=>`<li><b>${esc(d)}</b><p>${esc(t)}${citeBox(`<a class="cite" href="${esc(HSRC[s][1])}" target="_blank" rel="noopener">${esc(HSRC[s][0])}</a>`)}</p></li>`).join("")}</ol>
+  <p class="note">هذه الصفحة مسودة؛ ترسل الجمعية تاريخ الدعوة المعتمد فيوضع مكانها.</p></div>`)}
 function vContact(){view(`<div class="page"><h2>تواصل مع المكتبة</h2><p>يسعدنا تواصلكم لاقتراح كتاب، أو تصحيح خطأ في نص، أو إرسال ملفات كتب المشايخ، أو أي استفسار عن المكتبة.</p>
  <a class="wa" href="${waLink("السلام عليكم، أتواصل معكم من مكتبة الدعوة السلفية الرقمية.")}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg> تواصل عبر واتساب</a>
  <p class="mut" dir="ltr" style="text-align:right">+${WA}</p>
@@ -2734,16 +2733,12 @@ document.addEventListener("click",e=>{const b=e.target.closest(".fnbk");if(!b)re
  if(!m){toast("موضع هذه الحاشية في الصفحة السابقة");return}
  const c=m.closest(".cit");c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.remove("fnhit");void c.offsetWidth;c.classList.add("fnhit");setTimeout(()=>c.classList.remove("fnhit"),2200);try{m.focus({preventScroll:true})}catch(x){}});
 // تبديل كتلة الحواشي أسفل الشرح (يُحفظ الاختيار)
-document.addEventListener("click",e=>{const b=e.target.closest(".cftg");if(!b)return;S.citefoot=!S.citefoot;try{saveS();applyLook()}catch(x){}if(typeof Prefs!=="undefined"&&Prefs.push)try{Prefs.push()}catch(x){}});
+document.addEventListener("click",e=>{const b=e.target.closest(".cftg");if(!b)return;const ow=b.closest(".azopen");if(ow){ow.classList.remove("azopen");if(!S.citefoot)return}S.citefoot=!S.citefoot;try{saveS();applyLook()}catch(x){}if(typeof Prefs!=="undefined"&&Prefs.push)try{Prefs.push()}catch(x){}});
 
 // تخصيص الرئيسية: تفعيل آلية إخفاء الأقسام
 try{HX.init()}catch(e){console.warn("hx",e)}
 
-// (٢٠ ديسمبر) لا تُجمع أرقام حواشي الكتب (.cit.fnc) هنا: حواشي الكتاب تُعرض من نصه في .fns، وكان جمعها يكرر «الحواشي» بقائمة أرقام بلا نص.
-// كتلة الحواشي التلقائية: لكل نص فيه عزو (.cit) تُجمع مراجعه في قائمة أسفله، تظهر بخيار القارئ (S.citefoot). النصوص التي لا عزو فيها لا تُنشأ لها كتلة.
-(function(){let T=0;const run=()=>{const app=document.getElementById("app");if(!app)return;const g=new Map();app.querySelectorAll(".cit").forEach(c=>{if(c.closest(".cfwrap")||c.classList.contains("fnc")||c.closest(".fns,.fnb"))return;const r=c.closest(".rd,.jwt,.shbox,.hdc,article")||app;(g.get(r)||g.set(r,[]).get(r)).push(c)});g.forEach((cs,r)=>{if(r.querySelector(":scope .cfwrap, :scope > .cfauto"))return;const seen=new Set(),li=[];cs.forEach(c=>{const t=c.querySelector(".cbt");if(!t)return;const h=t.innerHTML.trim();if(!h||seen.has(h))return;seen.add(h);li.push(`<li>${h}</li>`)});if(!li.length)return;const w=document.createElement("div");w.className="cfwrap cfauto";w.innerHTML=`<button type="button" class="cftg" aria-label="إظهار أو طي الحواشي">الحواشي (${li.length})</button><ol class="cfoot">${li.join("")}</ol>`;r.appendChild(w)})};
- const go=()=>{clearTimeout(T);T=setTimeout(run,350)};
- const start=()=>{const a=document.getElementById("app");if(!a)return setTimeout(start,500);new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains("cfwrap")))))go()}).observe(a,{childList:true,subtree:true});go()};start()})();
+// الحاشية المجموعة آليًّا من علامات العزو: gather في azw.js (ق-٩٩). ولا تُجمع فيها أرقام حواشي الكتب، فهي معروضة من نصها في .fns
 
 
 /* مدّ الأبيات (كشيدة) للعرض فقط: يُضاف حرف المدّ داخل عناصر .ksh غير قابلة للتحديد فلا يتغير نص الكتاب.

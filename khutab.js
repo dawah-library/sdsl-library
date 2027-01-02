@@ -76,19 +76,22 @@ const KHT = (() => {
     h = h.replace(/\{q:(\d+):(\d+)(?:-(\d+))?\}/g, (m, s, a, b) => { const t = qtxt(C.tp, +s, +a, b ? +b : 0); return `<span class="khqi">﴿${E(t || "…")}﴾ <small>${qcite(+s, +a, b ? +b : 0)}</small></span>`; });
     h = h.replace(/\{([hav]):([\w-]+)\}/g, (m, k, id) => { const e = (C.tp.ev || {})[id]; return e ? `«${E(e.t)}»` : m; });
     h = h.replace(/\*\*(.+?)\*\*/g, '<mark class="khimp">$1</mark>');
-    h = h.replace(/\[\^([\w-]+)\]/g, (m, id) => refMark(id, C));
+    h = C.refMode === "mark" ? h.replace(/(?:\s*\[\^[\w-]+\])+/g, m => { const I = [...new Set([...m.matchAll(/\[\^([\w-]+)\]/g)].map(x => x[1]))].filter(id => (C.tp.refs || {})[id]); I.forEach(id => { if (!C.refs.has(id)) C.refs.set(id, C.refs.size + 1); });
+      return I.length ? AZW.mark(I.map(id => ["khr-" + C.refs.get(id), C.refs.get(id)]), I.map(id => refA(C.tp.refs[id])).join("، ")) : ""; }) : h.replace(/\[\^([\w-]+)\]/g, (m, id) => refMark(id, C));
     return h;
   }
   /* ملفات PDF المطبوعة: كل مرجع ودليل وترويسة رابط مطلق حي (Chrome يُسقط الروابط النسبية في iframe فارغ) */
   const lk = (C, h, path) => C.mode === "print" && path ? `<a href="${E(location.origin + "/" + path)}" style="color:inherit;text-decoration:none">${h}</a>` : h;
   const bookPath = (b, p) => b ? "book/" + encodeURIComponent(b) + (p ? "/" + encodeURIComponent(p) : "") : "";
   function refLabel(r) { if (!r) return ""; const bt = r.t || (typeof lib !== "undefined" && (lib.books.find(b => b.id === r.b) || {}).title) || r.b || ""; return bt + (r.p && !/^sv/.test(r.b || "") ? "، ص " + A2(r.pl || r.p) : ""); }
+  const refA = r => `<a class="cite" href="#/book/${E(r.b)}/${r.p || 1}">${E(refLabel(r))}</a>`;
+  /* حاشية الخطبة: مراجعها مرقمة بترتيب ورودها (ق-٩٩) */
+  const refNotes = (tp, C) => C.refs.size ? `<section class="khnotes"><h4>الحاشية: المراجع (${A2(C.refs.size)})</h4>${AZW.HINT}<ol class="azl">${[...C.refs].map(([id, n]) => AZW.li("khr-" + n, n, refA(tp.refs[id]), tp.refs[id].q)).join("")}</ol></section>` : "";
   function refMark(id, C) {
     const r = (C.tp.refs || {})[id]; if (!r || C.refMode === "hide") return "";
     if (C.refMode === "inline") return ` <small class="khrin">(${lk(C, E(refLabel(r)), bookPath(r.b, r.p))})</small>`;
     if (C.refMode === "foot") { C.fn.push(lk(C, E(refLabel(r)), bookPath(r.b, r.p)) + (r.q ? " — «" + E(r.q) + "»" : "")); return `<sup class="fnm">*</sup>`; }
-    if (!C.refs.has(id)) C.refs.set(id, C.refs.size + 1);
-    return `<sup class="khref" data-r="${E(id)}" tabindex="0" role="button" aria-label="المرجع">${A2(C.refs.get(id))}</sup>`;
+    return "";
   }
   function evCite(e) { return e.k === "h" ? [e.src, e.g && !String(e.src || "").includes(e.g) ? e.g : ""].filter(Boolean).join("، ") : [e.who, e.src].filter(Boolean).join("، "); }
   function evBlock(b, C) {
@@ -268,7 +271,7 @@ const KHT = (() => {
       <div class="khview"><div class="chips" role="tablist">${tabs.map(([k, i, t]) => `<a class="chip${k === tab ? " x" : ""}" href="#/khutab/${encodeURIComponent(s)}?m=${mk}&v=${k}">${IC(i, 15)} ${t}</a>`).join("")}</div>
        <div class="khtools" aria-label="خيارات العرض"><button data-kh="fs" data-d="-1" title="تصغير الخط">ا−</button><button data-kh="fs" data-d="1" title="تكبير الخط">ا+</button><button data-kh="lh" title="المسافات بين الأسطر">↕</button><button data-kh="gap" title="المسافات بين الفقرات">¶</button><button data-kh="theme" title="الوضع الليلي">${IC("moon-star", 15)}</button><button data-kh="refs" aria-pressed="${!!pf.refs}" title="إظهار المراجع أو إخفاؤها">${pf.refs ? "المراجع ✓" : "المراجع ✗"}</button><button data-kh="notes" aria-pressed="${!!pf.notes}" title="تنبيهات الخطيب">${pf.notes ? "التنبيهات ✓" : "التنبيهات ✗"}</button></div></div>
       ${tab === "k" || tab === "e" ? `<nav class="khparts">${parts.map(p => `<a href="javascript:void 0" data-kh="part" data-n="${p.n}">${E(p.title)}</a>`).join("")}<span class="mut">${A2(evL.length)} دليلًا • ≈ ${A2(mins(M.words))} دقيقة</span></nav>` : ""}
-      <article class="khtext${pf.theme === "dark" ? " khdark" : ""}" style="--khfs:${pf.fs}rem;--khlh:${pf.lh};--khgap:${pf.gap}em" data-s="${E(s)}" data-m="${mk}">${body}</article>
+      <article class="khtext${pf.theme === "dark" ? " khdark" : ""}" style="--khfs:${pf.fs}rem;--khlh:${pf.lh};--khgap:${pf.gap}em" data-s="${E(s)}" data-m="${mk}">${body}</article>${tab === "k" || tab === "e" ? refNotes(tp, C) : ""}
       ${typeof JADID !== "undefined" ? JADID.slot("khutab", s) : ""}
       ${sim.length ? `<section><h3>خطب ذات صلة</h3><div class="khgrid">${sim.map(x => card(x)).join("")}</div></section>` : ""}
       ${(tp.src || []).length ? `<section class="mut"><h4>مصادر إعداد الموضوع في المكتبة</h4><ul class="khsv">${tp.src.map(b => `<li><a href="#/book/${E(b)}/1">${E(bookT(b))}</a></li>`).join("")}</ul></section>` : ""}
@@ -301,14 +304,6 @@ const KHT = (() => {
     return `<p class="mut">العزو المختصر يظهر في المتن علامةً صغيرة؛ اضغطها لبيانات المصدر، أو افتح المصدر في المكتبة مباشرة.</p>
       <h4>مراجع هذه الخطبة</h4>${used.length ? `<ol class="khrefs">${used.map(([id, n]) => { const r = tp.refs[id]; return `<li value="${n}"><a href="#/book/${E(r.b)}/${r.p || 1}">${E(refLabel(r))}</a>${r.q ? `<blockquote>«${E(r.q)}»</blockquote>` : ""}${r.ok === false ? ' <span class="khbad">لم يُتحقق</span>' : ""}</li>`; }).join("")}</ol>` : '<p class="mut">لا علامات مراجع في هذا النموذج.</p>'}
       <h4>مصادر الأدلة</h4><ul class="khrefs">${evs.map(e => `<li>«${E(e.t.split(" ").slice(0, 8).join(" "))}…» — ${E(evCite(e))}: ${e.lib ? `<a href="#/hadith/x/${E(e.lib)}">قسم الحديث</a> • ` : ""}<a href="#/book/${E(e.b || (e.vs || {}).b)}/${e.p || (e.vs || {}).p || 1}">${E(bookT(e.b || (e.vs || {}).b))}</a>${e.ok ? ' <span class="khgood">✓</span>' : ""}</li>`).join("")}</ul>`;
-  }
-  /* نافذة المرجع */
-  function refPop(el) {
-    document.querySelectorAll(".khpop").forEach(x => x.remove());
-    const art = el.closest("[data-s]"), tp = TP[art && art.dataset.s]; if (!tp) return; const r = (tp.refs || {})[el.dataset.r]; if (!r) return;
-    const d = document.createElement("div"); d.className = "khpop"; d.setAttribute("role", "dialog");
-    d.innerHTML = `<b>${E(refLabel(r))}</b>${r.q ? `<p>«${E(r.q)}»</p>` : ""}<p><a href="#/book/${E(r.b)}/${r.p || 1}">افتح المصدر في المكتبة ←</a></p><button class="x" aria-label="إغلاق">✕</button>`;
-    document.body.appendChild(d); const b = el.getBoundingClientRect(); d.style.top = (scrollY + b.bottom + 6) + "px"; d.style.left = Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, b.left - d.offsetWidth / 2)) + "px";
   }
   /* معنى الكلمة من معاجم المكتبة (data/gloss) */
   async function glossPop(word, x, y) {
@@ -370,7 +365,7 @@ const KHT = (() => {
     .khqi{font-family:"Amiri Quran",Amiri,serif;color:#0f5c4d}.khqi small{font-family:Amiri;font-size:.72em}
     mark.khimp{background:none;color:inherit;font-weight:700;border-bottom:.35mm solid #b88a2e}.khtr{color:#7a5a12;font-style:italic}.khnote{font-size:.8em;color:#666;border:.2mm dashed #aaa;padding:.1em .4em}.khnote span{font-weight:700}
     .khdua{text-align:center!important;color:#0f5c4d}.khpoem{display:flex;justify-content:space-around;gap:1em}.khrin{font-size:.7em;color:#666}
-    sup.fnm,sup.khref{font-size:.65em;color:#b88a2e;font-family:Amiri}.khpf{border-top:.3mm solid #c9b27a;margin-top:1mm;padding-top:1mm;font-size:${(o.fs * .68).toFixed(1)}pt;line-height:1.45;color:#333}.khpf p{margin:0}.khpf:empty{display:none}
+    sup.fnm{font-size:.65em;color:#b88a2e;font-family:Amiri}.khpf{border-top:.3mm solid #c9b27a;margin-top:1mm;padding-top:1mm;font-size:${(o.fs * .68).toFixed(1)}pt;line-height:1.45;color:#333}.khpf p{margin:0}.khpf:empty{display:none}
     .khpn{text-align:center;font-size:${o.P.hd}pt;color:#7a6a40;margin-top:1mm}.khcover{text-align:center;color:#0f5c4d;margin-bottom:.6em}.khcover h1{font-size:1.45em;margin:0}.khcover p{margin:0;font-size:.8em;color:#7a6a40}`;
   let FONTCSS = null;
   async function fontsEmbed() {
@@ -727,7 +722,6 @@ const KHT = (() => {
   });
   document.addEventListener("click", async e => {
     const pop = e.target.closest(".khpop .x"); if (pop) return pop.parentElement.remove();
-    const rf = e.target.closest("sup.khref"); if (rf) { e.preventDefault(); return refPop(rf); }
     if (!e.target.closest(".khpop")) document.querySelectorAll(".khpop").forEach(x => x.remove());
     const wq = e.target.closest(".khtext .khhd p, .khtext .khay p, .khtext .khat p, .khdtext .khhd p");
     if (wq && !e.target.closest("a,cite,sup") && !document.querySelector(".khdlv")) { const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (r && r.startContainer.nodeType === 3) { const s = r.startContainer.textContent, i = r.startOffset; const a = s.slice(0, i).search(/[^\s«»،.:؛]+$/), b = s.slice(i).search(/[\s«»،.:؛]/); const w = s.slice(a < 0 ? i : a, b < 0 ? s.length : i + b); if (w && w.length > 1) glossPop(w, e.clientX, e.clientY); } }
