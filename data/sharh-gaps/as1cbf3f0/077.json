@@ -1,0 +1,32 @@
+{
+ "no": "077",
+ "title": "010- تابع باب التشهد فى الصلاة",
+ "u": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/010.mp3",
+ "range": [
+  [
+   "burhamimuslim-v03",
+   113
+  ],
+  [
+   "burhamimuslim-v03",
+   130
+  ]
+ ],
+ "cov": 0.76,
+ "v": 26,
+ "rv": 2,
+ "items": [
+  {
+   "t0": 1208,
+   "t1": 1226,
+   "x": "استحضر ان حطان هو الذي قال ذلك فهو حطان كمستعد انه ينفع نفسه تهمة قال هذه الكلمات وذلك شدد ابو موسى حتى لا يتكلم اي انسان بما لا يدري وانما يتكلم بما ورد",
+   "b": "burhamimuslim-v03",
+   "p": 124,
+   "w": 79,
+   "sure": true,
+   "near": 0.26,
+   "state": "new",
+   "id": "077-1"
+  }
+ ]
+}
