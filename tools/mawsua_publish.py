@@ -181,7 +181,7 @@ def auto(cap=30, dry=False):
             np = ep(k, m["id"], ".new"); old = jl(ep(k, m["id"])); N = jl(np)
             if not old or old.get("ok") and not N: continue
             pub = bool(old.get("ok")); E = N or old; c = E.get("chg") or {}
-            r = "عدّلها المدير بيده" if old.get("man") else verdict(E)
+            r = ("عدّلها المدير بيده" if old.get("man") else "مسودة وكيل موثقة (hand)") if (old.get("man") or old.get("hand")) else verdict(E)
             if not r: L = check(E) or (losses(old, E) if pub else []); r = re.split(r"[:«]", L[0])[0].strip() if L else ""
             if r: why[("تحديث: " if pub else "مسودة: ") + r] += 1; continue
             done.append((k, m["id"], m["t"], "تحديث" if pub else "أول نشر"))

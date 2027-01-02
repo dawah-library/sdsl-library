@@ -757,7 +757,7 @@ def build(e, tree, todo, boost=None, why="", P=None):
         w = why or ("مصدر جديد" if nb else (("ترقية إلى منهج الموسوعة الفقهية المقارنة" if P["fiqh"] else "ترقية إلى المنهج العلمي الموسع") if old else "التحرير الأول"))
         if old:
             ent["chg"] = changes(old, ent, w); ent["hist"] = hist(old, ent, w)
-            if review or old.get("man"):  # التحديث المحافظ: المنشور باقٍ، والمقترح بجواره حتى تراجعه الإدارة وتعتمده
+            if review or old.get("man") or old.get("hand"):  # التحديث المحافظ: المنشور باقٍ، والمقترح بجواره حتى تراجعه الإدارة وتعتمده
                 ent["ok"] = 0
                 M.jw(os.path.join(M.OUT, e[0], "e", m["id"] + ".new.json"), ent); m["rev"] = 1; done += 1
                 print("  ↻ تحديث مقترح:", m["t"], "— مواضع", len(src), flush=True)
