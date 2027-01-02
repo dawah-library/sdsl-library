@@ -1459,15 +1459,15 @@
   "2027-01-02": {
    "cf|@cf/google/gemma-4-26b-a4b-it": {
     "ok": 185,
-    "429": 3,
+    "429": 4,
     "err": 0,
-    "skip": 49
+    "skip": 54
    },
    "groq|qwen/qwen3.8-27b": {
-    "ok": 16,
-    "429": 7,
+    "ok": 17,
+    "429": 8,
     "err": 0,
-    "skip": 182
+    "skip": 187
    },
    "cf|@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
     "ok": 139,
@@ -1476,14 +1476,14 @@
     "skip": 49
    },
    "groq|openai/gpt-oss-120b": {
-    "ok": 9,
+    "ok": 15,
     "429": 1,
     "err": 0,
     "skip": 39
    },
    "cf|@cf/openai/gpt-oss-120b": {
     "ok": 0,
-    "429": 1,
+    "429": 2,
     "err": 0,
     "skip": 46
    },

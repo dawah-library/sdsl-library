@@ -60,6 +60,16 @@
    "tf_flag": 0,
    "tf_fail": 12,
    "tf_rejected_quote": 0
+  },
+  {
+   "at": "2027-01-02",
+   "tr_ok": 33,
+   "tr_flag": 7,
+   "tr_fail": 0,
+   "tf_checked": 0,
+   "tf_flag": 0,
+   "tf_fail": 3,
+   "tf_rejected_quote": 0
   }
  ],
  "queue": [
@@ -506,6 +516,69 @@
    "why": "مدهش means \"amazing\", not the exclamation \"Wow\"",
    "by": "groq",
    "at": "2026-12-26"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "الربا والمعاملات البنكية",
+   "en": "Usury and Banking",
+   "why": "The Arabic explicitly mentions 'banking transactions' (المعاملات البنكية), but the English only says 'Banking', omitting the specific aspect of transactions/deals.",
+   "by": "groq",
+   "at": "2027-01-02"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "كل المقاطع",
+   "en": "All tracks",
+   "why": "‘كل المقاطع’ means ‘all sections/clips’, not specifically ‘tracks’",
+   "by": "groq",
+   "at": "2027-01-02"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "أُزيلت العلامة",
+   "en": "Bookmark removed",
+   "why": "‘أُزيلت العلامة’ refers to a tag/label being removed, not a bookmark",
+   "by": "groq",
+   "at": "2027-01-02"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "علامات التوقف",
+   "en": "Bookmarks",
+   "why": "‘علامات التوقف’ means ‘stop marks/signs’, not ‘Bookmarks’",
+   "by": "groq",
+   "at": "2027-01-02"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "أسد الغابة في معرفة الصحابة — ج ٥",
+   "en": "Usd al-Ghabah fi Ma'rifat al-Sahabah — Vol. 5",
+   "why": "Transliteration is incorrect (‘أسد’ → ‘Asad’, not ‘Usd’) and no translation provided",
+   "by": "groq",
+   "at": "2027-01-02"
+  },
+  {
+   "kind": "tr",
+   "src": "ui",
+   "ar": "لم أحفظه",
+   "en": "Forgot",
+   "why": "‘لم أحفظه’ means ‘I didn’t save it/record it’, not ‘Forgot’",
+   "by": "groq",
+   "at": "2027-01-02"
+  },
+  {
+   "kind": "tr",
+   "src": "cat",
+   "ar": "الجامع لأحكام الصيام وأعمال شهر رمضان",
+   "en": "Al-Jami' li Ahkam al-Siyam wa A'mal Shahr Ramadan",
+   "why": "Only transliterated, not translated",
+   "by": "groq",
+   "at": "2027-01-02"
   }
  ]
 }
