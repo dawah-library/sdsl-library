@@ -66,10 +66,20 @@ jobs:
               runs = rr.get('workflow_runs') or []
               dep = [x for x in runs if (x.get('path') or '').endswith('cf-deploy.yml')]
               say('تشغيلات على بصمة الحي: %d، منها cf-deploy: %d' % (len(runs), len(dep)))
-              if not dep:
-                  fatal.append('لا تشغيل cf-deploy لهذه البصمة (%s): النشرة خرجت من طريق خارج المسار' % live[:12])
-              else:
+              if dep:
                   say('نتائج cf-deploy لهذه البصمة: %s' % ','.join(sorted({str(x.get('conclusion')) for x in dep})))
+              else:
+                  # نشر مشغَّل بـworkflow_run: بصمة التشغيل هي بصمة التشغيل المُطلِق لا بصمة الشجرة المنشورة،
+                  # فلا يوجد تشغيل يحمل بصمة الحي. المطابقة الصحيحة بالزمن: تشغيل cf-deploy كان قائمًا لحظة النشر ونجح.
+                  at = (d or {}).get('at') or ''
+                  runs2 = gh('/repos/%s/actions/workflows/cf-deploy.yml/runs?per_page=50' % REPO).get('workflow_runs') or []
+                  near = [x for x in runs2 if at and (x.get('created_at') or '') <= at <= (x.get('updated_at') or '')]
+                  okn = [x for x in near if x.get('conclusion') == 'success']
+                  say('مطابقة زمنية عند %s: cf-deploy قائم حينها %d، ناجح %d' % (at or '؟', len(near), len(okn)))
+                  if okn:
+                      say('نشر مؤكد زمنيًا: cf-deploy #%s (بصمة التشغيل %s)' % (okn[-1].get('id'), (okn[-1].get('head_sha') or '')[:12]))
+                  else:
+                      fatal.append('لا تشغيل cf-deploy ناجح كان قائمًا عند لحظة النشر (%s) للبصمة %s: النشرة خرجت من طريق خارج المسار' % (at or '؟', live[:12]))
           hid = []
           c, b = get(SITE + '/data/catalog.json?t=' + t)
           if c != 200:
