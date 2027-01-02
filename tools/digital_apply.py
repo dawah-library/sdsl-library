@@ -17,6 +17,9 @@ HON = {"\ufd40": "رحمه الله", "\ufd41": "رضي الله عنه", "\ufd4
        "\ufd47": "عليه السلام", "\ufd48": "عليهم السلام", "\ufd49": "عليهما السلام", "\ufd4a": "عليه الصلاة والسلام", "\ufd4c": "صلى الله عليه وآله وسلم",
        "\ufd4d": "عليها السلام", "\ufd4e": "تبارك وتعالى", "\ufd4f": "رحمهم الله", "\ufdfe": "سبحانه وتعالى", "\ufdff": "عز وجل"}
 
+# عبارة دخيلة وضعها ناسخ النص مكان غيرها، ثبتت بمقابلة صفحاتنا: {رقم تراث: [(الدخيل، الصواب)]}
+FIX = {"36157": [("سدد خطاكم", "رضي الله عنه")]}
+
 
 def fetch(tid):
     def one(pg):
@@ -113,14 +116,37 @@ def missing(old, near, known, n=5):
     return ""
 
 
-def lex(min_n=12, books=70):
-    """ألفاظ شائعة في الكتب الإلكترونية وحدها (بلا مصورة)، فلا يدخلها تشويه القراءة الآلية."""
+def grams(T):
     import collections; from digital_place import key
-    c, n = collections.Counter(), 0
+    return collections.Counter(g for t in T for w in [[k for k in map(key, (t or "").split()) if k]] for g in zip(w, w[1:]))
+
+
+def strange(new, old, least=8):
+    """عبارات تكررت في النص الإلكتروني ولا تكاد توجد في صفحاتنا ولا في سائر الكتب: استبدال آلي أفسد الأصل («سدد خطاكم» مكان «رضي الله عنه»)."""
+    a, b = grams(new), grams(old); L, R = {}, {}
+    for (x, y), c in a.items(): L[x] = L.get(x, 0) + c; R[y] = R.get(y, 0) + c
+    # والدخيل كلمتاه متلازمتان لا تفترقان، بخلاف تجاور كلمات الكتاب نفسه
+    C = {g for g, c in a.items() if c >= least and b[g] <= c // 20 and c >= 0.8 * max(L[g[0]], R[g[1]])}
+    for t in corpus() if C else ():
+        C -= set(grams([t]))
+        if not C: break
+    return sorted((" ".join(g), a[g]) for g in C)
+
+
+def corpus(books=70):
+    """صفحات الكتب الإلكترونية (بلا مصورة)."""
+    n = 0
     for b in json.load(open(os.path.join(ROOT, "data", "catalog.json"), encoding="utf-8"))["books"]:
         f = os.path.join(ROOT, "data", "books", b["id"] + ".json")
-        if b.get("pdf") or b.get("ocr") or b.get("lite") or not os.path.exists(f) or n >= books: continue
-        c.update(w for t in json.load(open(f, encoding="utf-8")).get("pages") or [] for w in re.sub("[\u0610-\u061a\u064b-\u065f\u0670\u0640]", "", t).split()); n += 1
+        if b.get("pdf") or b.get("ocr") or b.get("lite") or not os.path.exists(f): continue
+        yield from json.load(open(f, encoding="utf-8")).get("pages") or []; n += 1
+        if n >= books: return
+
+
+def lex(min_n=12):
+    """ألفاظ شائعة في الكتب الإلكترونية وحدها، فلا يدخلها تشويه القراءة الآلية."""
+    import collections; from digital_place import key
+    c = collections.Counter(w for t in corpus() for w in re.sub("[\u0610-\u061a\u064b-\u065f\u0670\u0640]", "", t).split())
     k = collections.Counter()
     for w, x in c.items(): k[key(w)] += x
     return {w for w, x in k.items() if x >= min_n}
@@ -151,11 +177,15 @@ def main():
     for a in [x for x in sys.argv[1:] if not x.startswith("--")]:
         bid, tid, vol = (a.split(":") + [""])[:3]; p = os.path.join(ROOT, "data", "books", bid + ".json"); sh = json.load(open(p, encoding="utf-8"))
         dig = [{**d, "text": prep(d["text"])} for d in got.setdefault(tid, got.get(tid) or fetch(tid)) if not vol or d["vol"] == vol]
+        for x, y in FIX.get(tid, []):
+            for d in dig: d["text"] = re.sub(r"\s+".join(map(re.escape, x.split())), y, d["text"])
         if not dig: print("::error::%s: لا نص في تراث %s %s" % (bid, tid, vol)); bad = 1; continue
         rows, lost, st = place(sh["pages"], dig); R = [r for r in rows if r["n"] >= 25]
         ok = sum(r["hit"] >= MIN_HIT for r in R) / max(1, len(R)); al = st["aligned"] / max(1, st["digital_words"])
         print("%s ← تراث %s: صفحات موافقة %.0f٪، كلمات موافقة %.0f٪، حواشٍ لم توضع %d" % (bid, a, 100 * ok, 100 * al, len(lost)))
         if ok < MIN_ALL or al < 0.6: print("::error::%s: الموافقة ضعيفة (طبعة أخرى أو كتاب آخر)، فلم يُكتب شيء" % bid, flush=True); bad = 1; continue
+        odd = strange([r["text"] for r in rows], sh["pages"])
+        if odd: print("::error::%s: عبارات دخيلة متكررة في النص الإلكتروني، تُراجع وتُضاف إلى FIX: %s؛ لم يُكتب شيء" % (bid, odd[:12]), flush=True); bad = 1; continue
         K = K or lex(); lost = []; done = merge(sh, rows, tid, K, lost)
         print("صفحات فيها عندنا ما ليس في النص الإلكتروني (لم تُمس): %d\n  %s" % (len(lost), "\n  ".join("ص %d: %s" % x for x in lost[:8])))
         if len(lost) > MAX_LOST * len(R): print("::error::%s: السقط كثير، فالنص الإلكتروني من طبعة أخرى؛ لم يُكتب شيء" % bid); bad = 1; continue
