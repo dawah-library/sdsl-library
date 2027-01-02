@@ -16,7 +16,7 @@ def words(item, no):
                 t = B[min(a, len(B) - 1)][0] if B else r["at"]
                 out += [[B[a + q][0] if op == "equal" else t, x, op != "equal"] for q, x in enumerate(A[i:j])]
             W = W[:k[0]] + out if k else W + out
-    for e in ("qwen", "nemo"):
+    for e in ("nemo",):  # qwen استُبعد: أخطاؤه في هذا الصوت أكثر من السماع الأصلي
         p = "out/%s/%03d.%s.json" % (item, no, e)
         if not os.path.exists(p): continue
         V = [w for r in json.load(open(p, encoding="utf-8"))["rows"] for w in r["t"].split()]
