@@ -110,6 +110,28 @@ jobs:
               p, i = k.rsplit('#', 1); HELD.setdefault(p.rsplit('/', 1)[-1][:-5], set()).add(int(i))
           DRY = os.environ.get('APPLY') != 'true'
           ARCH_SHA = {}
+          # قائمة التدقيق النشط: مصدر واحد يقرأه حارس cf-deploy وcheck-gate-text.py عند المطور
+          today = datetime.date.today().isoformat()
+          excl = sorted(set(b for b in ids if b in Q or proof_active(b)))
+          prev = {}
+          if os.path.exists('data/audit/active.json'):
+              try:
+                  pj = json.loads(open('data/audit/active.json', encoding='utf-8').read())
+                  prev = pj.get('since') or {}
+              except Exception:
+                  prev = {}
+          since = {b: (prev.get(b) or today) for b in excl}
+          os.makedirs('data/audit', exist_ok=True)
+          active = {'ids': excl, 'why': 'كتب لها تدقيق نشط: data/proof/<id>.json فيه pages غير فارغة أو مدخل في data/proof/_queue.json — تُستثنى من الإفراغ حتى تبلغ keep', 'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'since': since}
+          open('data/audit/active.json', 'w', encoding='utf-8').write(json.dumps(active, ensure_ascii=False, indent=1) + '\n')
+          print('::notice::قائمة التدقيق النشط: %d كتابًا في data/audit/active.json' % len(excl))
+          for b in excl:
+              try:
+                  age = (datetime.date.today() - datetime.date.fromisoformat(since[b])).days
+              except Exception:
+                  age = 0
+              if age > 30:
+                  print('::warning::%s على قائمة التدقيق منذ %d يومًا بلا خروج — للمراجعة' % (b, age))
           report = []
           for bid in ids:
               path = 'data/books/%s.json' % bid
@@ -229,8 +251,8 @@ jobs:
           PYEOF
           if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا إيداع"; exit 0; fi
           git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
-          git add data/books
-          git commit -q -m "أرشفة نصوص الصفحات المحجوبة في R2 ثم إفراغها (بحسب المعيار b<keep و pg، مع استثناء الكتب ذات التدقيق النشط) + أي تصحيحات صفحات ممررة" || { echo "::warning::لا تغيير"; exit 0; }
+          git add data/books data/audit
+          git commit -q -m "أرشفة نصوص الصفحات المحجوبة في R2 ثم إفراغها (b<keep ∪ pg بإزاحة p−1 ∪ held) مع تحديث data/audit/active.json واسترجاع أي صفحة أُفرغت بغير موضعها" || { echo "::warning::لا تغيير"; exit 0; }
           for i in 1 2 3 4 5; do
             git pull --rebase -q origin main || true
             if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
