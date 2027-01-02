@@ -197,13 +197,13 @@ jobs:
                   print('::notice::%s [%s]: (فحص) سيُؤرشف %d صفحة على inbox-archive/held-text-%s.json' % (bid, mode, len(with_text), bid))
                   for i in with_text:
                       pages[int(i)] = ''
-              if DRY:
-                      continue
               if restored:
                   print('::notice::%s: استُرجع %d صفحة من الأرشيف (كانت أُفرغت بغير موضعها؛ sha256 للسجل %s)' % (bid, restored, ARCH_SHA.get(bid, '')[:16]))
               out = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
               if json.loads(out) != d:
                   sys.exit('::error::الناتج لا يُقرأ صحيحًا: %s' % bid)
+              if DRY:
+                  report.append((bid, mode, len(with_text), restored)); continue
               open(path, 'w', encoding='utf-8').write(out)
               report.append((bid, mode, len(with_text), restored))
 
