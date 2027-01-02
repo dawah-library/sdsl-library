@@ -288,6 +288,7 @@ def aigw_fallback(prompt, force=False):
     xs = ((_sysi().get("systemInstruction") or {}).get("parts") or [{}])[0].get("text") or ""
     sysm = (xs + "\n\n" if xs else "") + "أخرج JSON صالحًا فقط بلا شرح ولا أسوار شيفرة."
     out, prov, model = aigw.call(os.environ.get("AIGW_TASK", "general"), sysm, p, max_tokens=int(os.environ.get("AIGW_MAX_TOKENS", "6000")))
+    if out and "quran" in out: import quran_marks; out = quran_marks.strip(out)  # رموز بعض المحركات حول الآيات لا تصل إلى الزائر (ق-٩٥)
     if not out:
         return None
     try:
