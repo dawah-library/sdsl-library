@@ -172,7 +172,12 @@ def again(e):
     return g.get("v") in ("ok", "fix") and int(g.get("pass") or 1) < 2 and bool(verdict(e))
 
 
+AUTO_PUBLISH = False  # قرار المالك (٢ يناير ٢٠٢٧): لا نشر آلي لأي مسودة بعد الآن، بما فيها مسودات المسار الآلي؛ كل نشر باعتماد صريح من #/mawsua
+
+
 def auto(cap=30, dry=False):
+    if not AUTO_PUBLISH:
+        print("النشر الآلي موقوف بقرار المالك (٢ يناير ٢٠٢٧): لا تُنشر مسودة إلا باعتماد صريح"); return []
     why, done = collections.Counter(), []
     for tp in sorted(glob.glob(os.path.join(M, "*", "_tree.json"))):
         k = os.path.basename(os.path.dirname(tp)); t = jl(tp); ch = False
