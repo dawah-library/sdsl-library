@@ -53,10 +53,14 @@ jobs:
                   sys.exit('::error::الواجهة لم توقّع المفتاح %s' % key)
               return u
 
-          def sign_get(keys, tok):
-              r = urllib.request.Request(SITE + '/api/r2put', data=json.dumps({'check': keys}).encode(), method='POST',
-                                         headers={'content-type': 'application/json', 'authorization': 'Bearer ' + tok, **UA})
-              return json.loads(urllib.request.urlopen(r, timeout=60).read())['check']
+          def sign_get(name, tok):
+              r = urllib.request.Request(SITE + '/api/r2put?rf=' + urllib.parse.quote(name, safe=''),
+                                         headers={'Authorization': 'Bearer ' + tok, **UA})
+              j = json.loads(urllib.request.urlopen(r, timeout=60).read())
+              u = j.get('url')
+              if not u:
+                  sys.exit('::error::لم يُوقّع رابط القراءة %s: %s' % (name, sorted(j.keys())))
+              return u
 
           tok = oidc()
           dep = json.loads(urllib.request.urlopen(urllib.request.Request(SITE + '/deploy.json', headers=UA), timeout=60).read().decode('utf-8'))
@@ -86,10 +90,8 @@ jobs:
               url = sign_put(key, tok)
               req = urllib.request.Request(url, data=body, method='PUT', headers={'content-type': 'application/json', **UA})
               urllib.request.urlopen(req, timeout=300).read()
-              rd = sign_get([key], tok)
-              if key not in rd:
-                  sys.exit('::error::لم يوقّع مفتاح القراءة: %s' % key)
-              got = urllib.request.urlopen(urllib.request.Request(rd[key], headers=UA), timeout=300).read()
+              rd = sign_get('held-text-%s.json' % bid, tok)
+              got = urllib.request.urlopen(urllib.request.Request(rd, headers=UA), timeout=300).read()
               if hashlib.sha256(got).hexdigest() != sha:
                   sys.exit('::error::المقروء من R2 لا يطابق المرفوع: %s' % bid)
               back = json.loads(got.decode('utf-8'))
