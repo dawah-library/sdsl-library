@@ -243,7 +243,9 @@ def main():
             if left:
                 r["eta"] = round(left / speed + 2, 1)  # + يومان تقريبًا للتشكيل والخدمات
     ready = readiness(books, out, inbox, tot, speed, old.get("ready") or {}, th)
-    res = {"upd": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "speed": speed, "pending_pages": tot, "lite_h": th,
+    # net_daily_delta = صافي تغيّر الصفحات المتبقية في اليوم (قد يكون سالبًا عند التقدّم)، لا سرعة.
+    # معدل التدقيق الموجب هو ready.speed. (سمّاه المالك 2027-01-02: الحقل «speed» كان مضلِّلًا للمستهلك الخارجي.)
+    res = {"upd": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "net_daily_delta": speed, "pending_pages": tot, "lite_h": th,
            "ready": ready, "books": out, "inbox": inbox}
     json.dump(res, open(D("progress.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"th": GATE_TH, "min_text": GATE_TEXT, "allow": sorted(gate_allow), "b": dict(sorted(tgate.items())),
