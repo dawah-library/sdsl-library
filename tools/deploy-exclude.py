@@ -51,7 +51,7 @@ if drafts.exists() or drafts.is_symlink():
 # حزمة النشر تجاوزت حد Cloudflare Pages (٢٠ ألف ملف، ٢٧ ديسمبر): مجلدات التجهيز الداخلية
 # (إعدادات الطابور ومصورات scan-inbox الخام) لا يقرؤها الزائر من النشر، فتُخرج من الحزمة مؤقتًا.
 # data/tfedit (١ يناير): مسودات تفريغ غير منشورة — تُخرج من الحزمة، وغيابها يُفحص 404 بعد الرفع.
-for d in ('prep-queue', 'scan-inbox', 'books-intake', 'data/tfedit'):  # books-intake: حزم تسليم مُبين (ليست من خدمة الموقع)؛ سابقًا data/idx-ner: فهرس الأعلام المساعد (١٥٣٦ ملفًا) — يُعاد متى انتقل إلى R2
+for d in ('prep-queue', 'scan-inbox', 'books-intake', 'data/tfedit', 'vols-hidden'):  # books-intake: حزم تسليم مُبين (ليست من خدمة الموقع)؛ سابقًا data/idx-ner: فهرس الأعلام المساعد (١٥٣٦ ملفًا) — يُعاد متى انتقل إلى R2
     dp = Path(d)
     if dp.is_dir():
         files = sorted(str(f) for f in dp.rglob('*') if f.is_file())
