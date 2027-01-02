@@ -138,7 +138,8 @@
    "a": false,
    "w": "لأنها أمور مستحدثة في الوسائل لا في أصل الدين.",
    "ax": 1,
-   "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it"
+   "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it",
+   "rv": 1
   },
   {
    "k": "tf",
@@ -146,7 +147,8 @@
    "a": true,
    "w": "لأن البدعة الشرعية هي كل طريقة مخترعة في الدين تضاهي الطريقة الشرعية ويقصد بها التقرب إلى الله.",
    "ax": 1,
-   "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it"
+   "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it",
+   "rv": 1
   }
  ],
  "fardi": [],

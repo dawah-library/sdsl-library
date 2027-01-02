@@ -121,7 +121,8 @@
    "a": false,
    "w": "النطق في موضعه هو الذي يعد من أشرف الخصال.",
    "ax": 1,
-   "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it"
+   "eng": "aigw:cf|@cf/google/gemma-4-26b-a4b-it",
+   "rv": 1
   }
  ],
  "fardi": [],
