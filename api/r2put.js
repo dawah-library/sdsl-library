@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
     }
     const rf = new URL(req.url, "http://x").searchParams.get("rf") || "";
     if (rf) {  // نسخة الملف المؤرشفة في R2 (inbox-archive/<الاسم>): تنزيل بلا رسوم نقل، للمهام أولًا
-      if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg))$/.test(rf)) return out(400, { message: "bad name" });
+      if (!/^(up[0-9a-z]{4,30}\.pdf|au[0-9a-z]{4,30}\.(mp3|m4a|aac|ogg|opus|wav|webm|flac|amr|3gp|mp4|mov|mkv|avi|wmv|mpeg|mpg)|[A-Za-z0-9._-]{1,120}\.json)$/.test(rf)) return out(400, { message: "bad name" });
       return out(200, { url: presignGet("inbox-archive/" + rf, 900) });
     }
     const ex = new URL(req.url, "http://x").searchParams.get("ex") || "";
