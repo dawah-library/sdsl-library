@@ -1,5 +1,5 @@
 {
-"updated": "2027-01-02T12:05:54Z",
+"updated": "2027-01-02T17:05:42Z",
 "sources": [
 {
 "name": "آخر الأنباء",
@@ -15,6 +15,17 @@
 }
 ],
 "items": [
+{
+"title": "مصر بوابة الـ 78 مليار دولار.. «المصدرين» تكشف روشتة تحويل السوق المحلية إلى مركز تصديري لأفريقيا وأوروبا",
+"url": "https://fath-news.com/ar/584770-%D9%85%D8%B5%D8%B1-%D8%A8%D9%88%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84-78-%D9%85%D9%84%D9%8A%D8%A7%D8%B1-%D8%AF%D9%88%D9%84%D8%A7%D8%B1-%D8%A7%D9%84%D9%85%D8%B5%D8%AF%D8%B1%D9%8A%D9%86-%D8%AA%D9%83%D8%B4%D9%81-%D8%B1%D9%88%D8%B4%D8%AA%D8%A9-%D8%AA%D8%AD%D9%88%D9%8A%D9%84-%D8%A7%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A%D8%A9-%D8%A5%D9%84%D9%89-%D9%85%D8%B1%D9%83%D8%B2-%D8%AA%D8%B5%D8%AF%D9%8A%D8%B1%D9%8A-%D9%84%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7-%D9%88%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7",
+"date": "2027-01-02T13:30:57Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "world",
+"nosum": 1,
+"top": 1
+},
 {
 "title": "الجامعة العربية تدين الاعتداءات الإيرانية على دول الخليج وتطالب بوقف التصعيد",
 "url": "https://fath-news.com/ar/584761-%D8%A7%D9%84%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%AA%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%A7%D8%B9%D8%AA%D8%AF%D8%A7%D8%A1%D8%A7%D8%AA-%D8%A7%D9%84%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D8%AF%D9%88%D9%84-%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC-%D9%88%D8%AA%D8%B7%D8%A7%D9%84%D8%A8-%D8%A8%D9%88%D9%82%D9%81-%D8%A7%D9%84%D8%AA%D8%B5%D8%B9%D9%8A%D8%AF",
@@ -206,8 +217,7 @@
 "src": "بوابة الفتح",
 "sid": "fath",
 "cat": "world",
-"nosum": 1,
-"top": 1
+"nosum": 1
 },
 {
 "title": "الصين تتوعد بـ«تدابير مضادة حازمة» رداً على قانون أميركي يحظر بيع السيارات الصينية حتى عام 2042",
@@ -277,6 +287,16 @@
 "src": "بوابة الفتح",
 "sid": "fath",
 "cat": "egypt",
+"nosum": 1
+},
+{
+"title": "إيران: تفكيك شبكة توزيع أسلحة تابعة للموساد داخل البلاد",
+"url": "https://fath-news.com/ar/584719-%D8%A5%D9%8A%D8%B1%D8%A7%D9%86-%D8%AA%D9%81%D9%83%D9%8A%D9%83-%D8%B4%D8%A8%D9%83%D8%A9-%D8%AA%D9%88%D8%B2%D9%8A%D8%B9-%D8%A3%D8%B3%D9%84%D8%AD%D8%A9-%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%B3%D8%A7%D8%AF-%D8%AF%D8%A7%D8%AE%D9%84-%D8%A7%D9%84%D8%A8%D9%84%D8%A7%D8%AF",
+"date": "2026-12-31T20:47:43Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "region",
 "nosum": 1
 },
 {
@@ -356,6 +376,16 @@
 "sum": "",
 "src": "آخر الأنباء",
 "sid": "akher",
+"cat": "region",
+"nosum": 1
+},
+{
+"title": "مصر وإريتريا تدينان اعتداءات الدعم السريع على الحدود الشرقية للسودان انطلاقًا من إثيوبيا",
+"url": "https://fath-news.com/ar/584701-%D9%85%D8%B5%D8%B1-%D9%88%D8%A5%D8%B1%D9%8A%D8%AA%D8%B1%D9%8A%D8%A7-%D8%AA%D8%AF%D9%8A%D9%86%D8%A7%D9%86-%D8%A7%D8%B9%D8%AA%D8%AF%D8%A7%D8%A1%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D8%B3%D8%B1%D9%8A%D8%B9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AD%D8%AF%D9%88%D8%AF-%D8%A7%D9%84%D8%B4%D8%B1%D9%82%D9%8A%D8%A9-%D9%84%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86-%D8%A7%D9%86%D8%B7%D9%84%D8%A7%D9%82%D8%A7-%D9%85%D9%86-%D8%A5%D8%AB%D9%8A%D9%88%D8%A8%D9%8A%D8%A7",
+"date": "2026-12-31T14:19:35Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
 "cat": "region",
 "nosum": 1
 },
@@ -1721,16 +1751,6 @@
 "nosum": 1
 },
 {
-"title": "رئيس الوزراء يتوجه إلى البحرين في زيارة رسمية لتعزيز التعاون الاقتصادي والاستثماري",
-"url": "https://news.google.com/rss/articles/CBMi1AJBVV95cUxORE1HVHhYRHFDOE93Mm00R1Y0MmZ0NVoyR1VZVjRpM2p2ekowQkhuT3FIczJackpfTjlkUXpqRHJEdHFLeWRuSEZ0MTZ2cVdsRWtkVlZueVgzaUs0YjFTSWxYXzVrLTNvbGlCSDRuakVqWUZueTRmVTVhTkZOeFF5bkJ5Z04wMUg1TWxqUWozdUwtYTgxRTBzbzBmZjgwSGtMdHFQTXJIdTc0N1BNSE90TFVlU0h6SE9Zc2J1MUhzN0MwZWlHdXBNM0pWeTRXX1kyUmQ2dXcxRWZDcUh2SklfSGdFM09HUl9mdDBLaHhZaURpcUh6N1E1NHpHcnk5MGxNVWhNSVZRc3pDaXBxY3lHSDlfa3E4QVU0ZG1fX3NLOG00VGVmSVgxQUJOZFdzZHN0QmtYWVFMX0ZPUElneVYxWndGTFNhU0tQSkFhb01BWGdhNEE4?oc=5",
-"date": "2026-12-27T13:58:51Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "region",
-"nosum": 1
-},
-{
 "title": "معالجة مشكلة تجمعات ورشح المياه",
 "url": "https://news.google.com/rss/articles/CBMiogJBVV95cUxQV01VS2hlR2lPdkY2VGFrNVRSalhCc0RuMFM3bXBCSVFLbVJUaGtOX1JGNFpmVVpEcEM2QUoxalBhT2VMN2ZZOGdWRlF5MEE0RE1la1BqRUpiN3dxX3VaeF9iMHQxNEJyeVV5YV9jRF90b0JvbXRHMGxVcUtuc1ZjYWNuNk50R0JjNllMYUlaYzRsbEVucGVXR25LWnFDck1ET2dnMzk2eXpQWjFSWlkycmlkNDJsbDk2VnZqOXZsR3lUWGlxMUw5bEZ2QURiV3ZWZm1OaEF5SDdaYUNNQ2VjTFI2U042NEFPZjZ3VzVfU1FaVFdYSEN4SXpVbmJ0dTFjTEJDUVZkZnRKZFpDaEYyOWtXYTlTSkRTUW5wUUlBQl9HQQ?oc=5",
 "date": "2026-12-27T13:58:51Z",
@@ -1748,6 +1768,16 @@
 "src": "بوابة الفتح",
 "sid": "fath",
 "cat": "egypt",
+"nosum": 1
+},
+{
+"title": "استشهاد 3 فلسطينيين بينهم طفل في غارات وإطلاق نار إسرائيلي على قطاع غزة",
+"url": "https://fath-news.com/ar/tags/%D8%A7%D8%B3%D8%AA%D8%B4%D9%87%D8%A7%D8%AF-3-%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D9%8A%D9%86-%D8%A8%D9%8A%D9%86%D9%87%D9%85-%D8%B7%D9%81%D9%84-%D9%81%D9%8A-%D8%BA%D8%A7%D8%B1%D8%A7%D8%AA",
+"date": "2026-12-27T13:58:48Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "muslims",
 "nosum": 1
 },
 {
@@ -1809,6 +1839,17 @@
 "sid": "fath",
 "cat": "egypt",
 "nosum": 1
+},
+{
+"title": "مدبولي يصل البحرين في زيارة رسمية لتعزيز التعاون الاقتصادي والاستثماري",
+"url": "https://fath-news.com/ar/584429-%D9%85%D8%AF%D8%A8%D9%88%D9%84%D9%8A-%D9%8A%D8%B5%D9%84-%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86-%D9%81%D9%8A-%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%84%D8%AA%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%88%D9%86-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A-%D9%88%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A",
+"date": "2026-12-27T07:13:26Z",
+"sum": "",
+"src": "بوابة الفتح",
+"sid": "fath",
+"cat": "region",
+"nosum": 1,
+"also": []
 },
 {
 "title": "سعر الذهب اليوم الأحد 27 ديسمبر 2026.. أسعار الذهب في مصر",
@@ -3007,46 +3048,6 @@
 "src": "حزب النور",
 "sid": "nour",
 "cat": "nour"
-},
-{
-"title": "إيران.. تقديرات ترجح اغتيال مسؤول بشركة تقنية بتفجير سيارتين",
-"url": "https://akheralanbaa.com/ar/509680-%D8%A5%D9%8A%D8%B1%D8%A7%D9%86-%D8%AA%D9%82%D8%AF%D9%8A%D8%B1%D8%A7%D8%AA-%D8%AA%D8%B1%D8%AC%D8%AD-%D8%A7%D8%BA%D8%AA%D9%8A%D8%A7%D9%84-%D9%85%D8%B3%D8%A4%D9%88%D9%84-%D8%A8%D8%B4%D8%B1%D9%83%D8%A9-%D8%AA%D9%82%D9%86%D9%8A%D8%A9-%D8%A8%D8%AA%D9%81%D8%AC%D9%8A%D8%B1-%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%8A%D9%86",
-"date": "2026-12-20T16:18:16Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "region",
-"nosum": 1
-},
-{
-"title": "وزير الصحة يترأس اجتماع اللجنة العليا للمرصد الوطني للإدمان ويؤكد أهمية توحيد البيانات لمواجهة الظاهرة",
-"url": "https://akheralanbaa.com/ar/509677-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D9%8A%D8%AA%D8%B1%D8%A3%D8%B3-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9-%D8%A7%D9%84%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7-%D9%84%D9%84%D9%85%D8%B1%D8%B5%D8%AF-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A-%D9%84%D9%84%D8%A5%D8%AF%D9%85%D8%A7%D9%86-%D9%88%D9%8A%D8%A4%D9%83%D8%AF-%D8%A3%D9%87%D9%85%D9%8A%D8%A9-%D8%AA%D9%88%D8%AD%D9%8A%D8%AF-%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%84%D9%85%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%B8%D8%A7%D9%87%D8%B1%D8%A9",
-"date": "2026-12-20T15:52:16Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "وزراء الصحة والتنمية المحلية والطيران المدني يعقدون الاجتماع الرابع للمجلس القومي للسياحة الصحية",
-"url": "https://akheralanbaa.com/ar/509675-%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D9%88%D8%A7%D9%84%D8%AA%D9%86%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%B7%D9%8A%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A-%D9%8A%D8%B9%D9%82%D8%AF%D9%88%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9-%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9-%D9%84%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%82%D9%88%D9%85%D9%8A-%D9%84%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D9%8A%D8%A9",
-"date": "2026-12-20T15:04:47Z",
-"sum": "",
-"src": "آخر الأنباء",
-"sid": "akher",
-"cat": "egypt",
-"nosum": 1
-},
-{
-"title": "تحركات ميدانية لنواب \"النور\" تستهدف تطوير شبكة الطرق والمواصلات.. رصف الطرق الداخلية وإنشاء الكباري وتأمين المزلقانات وتحسين النقل الجماعي",
-"url": "https://fath-news.com/ar/584000-%D8%AA%D8%AD%D8%B1%D9%83%D8%A7%D8%AA-%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A%D8%A9-%D9%84%D9%86%D9%88%D8%A7%D8%A8-%D8%A7%D9%84%D9%86%D9%88%D8%B1-%D8%AA%D8%B3%D8%AA%D9%87%D8%AF%D9%81-%D8%AA%D8%B7%D9%88%D9%8A%D8%B1-%D8%B4%D8%A8%D9%83%D8%A9-%D8%A7%D9%84%D8%B7%D8%B1%D9%82-%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B5%D9%84%D8%A7%D8%AA-%D8%B1%D8%B5%D9%81-%D8%A7%D9%84%D8%B7%D8%B1%D9%82-%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D8%A9-%D9%88%D8%A5%D9%86%D8%B4%D8%A7%D8%A1-%D8%A7%D9%84%D9%83%D8%A8%D8%A7%D8%B1%D9%8A-%D9%88%D8%AA%D8%A3%D9%85%D9%8A%D9%86-%D8%A7%D9%84%D9%85%D8%B2%D9%84%D9%82%D8%A7%D9%86%D8%A7%D8%AA-%D9%88%D8%AA%D8%AD%D8%B3%D9%8A%D9%86-%D8%A7%D9%84%D9%86%D9%82%D9%84-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B9%D9%8A",
-"date": "2026-12-20T13:18:39Z",
-"sum": "",
-"src": "بوابة الفتح",
-"sid": "fath",
-"cat": "nour",
-"nosum": 1
 }
 ]
 }
