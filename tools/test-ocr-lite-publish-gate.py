@@ -63,6 +63,32 @@ class OCRHoldTests(unittest.TestCase):
         candidate = self.commit('Reviewed original')
         self.assertEqual(self.check_hold(baseline, candidate, {BOOK: {0: published}}), {})
 
+    def gate_commit(self, gate, hidden=False, lvl=None):
+        Path('data/text-gate.json').write_text(gate if isinstance(gate, str) else json.dumps({'keep': 65, **gate}))
+        Path('data/catalog.json').write_text(json.dumps({'books': [{'id': 'test-book', 'hidden': hidden, 'lvl': lvl}]}))
+        Path(BOOK).write_text(json.dumps({'pages': ['Corrected', 'Garbled'], 'lite': [1]}))
+        git('add', '-A'); git('commit', '-qm', 'gate')
+        return git('rev-parse', 'HEAD')
+
+    def test_book_over_threshold_is_released_except_bad_pages(self):
+        base = self.commit('Old OCR', lite=True)
+        head = self.gate_commit({'open': {'test-book': 88.9}, 'pg': {'test-book': [2]}})
+        self.assertEqual(self.check_hold(base, head, {BOOK: {0: None}}), {f'{BOOK}#1': None})
+        self.assertEqual(json.loads(Path(BOOK).read_text())['pages'], ['Corrected', ''])
+
+    def test_everything_else_stays_held(self):
+        for gate, hidden in (({'b': {'test-book': 12}, 'open': {}}, False), ({'open': {'test-book': 90}}, True), ({'open': {'test-book': 60}}, False),
+                             ({'open': {'test-book': 90}, 'keep': 10}, False), ({'b': {'test-book': 1}, 'open': {'test-book': 90}}, False), ({}, False), ('broken', False)):
+            base = self.commit('Old OCR', lite=True)
+            head = self.gate_commit(gate, hidden)
+            self.assertEqual(self.check_hold(base, head, {BOOK: {0: None}}), {f'{BOOK}#0': None, f'{BOOK}#1': None}, gate)
+            git('reset', '-q', '--hard')
+
+    def test_owner_approved_level_is_released_below_threshold(self):
+        base = self.commit('Old OCR', lite=True)
+        head = self.gate_commit({'open': {'test-book': 20}}, lvl='ok')
+        self.assertEqual(self.check_hold(base, head, {BOOK: {0: None}}), {})
+
 
 if __name__ == '__main__':
     unittest.main()
