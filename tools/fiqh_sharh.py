@@ -340,13 +340,20 @@ def build(check=False, show=None):
         pages.append(t)
     gate(M, src, pages, kept)
     heads = [x for x in old["toc"] if not x.get("les")]; les = []
-    # عنوان الدرس القائم يبقى: تصحيحات العناوين في الفهرس لا تُطمس مع كل تجميع (قرار المالك 2027-01-02).
-    kept_les_t = {x.get("n"): x.get("t") for x in old["toc"] if x.get("les") and x.get("n") is not None}
+    # عنوان الدرس القائم وموضعه يبقيان: تصحيحات الفهرس اليدوية لا تُطمس مع كل تجميع (قرار المالك 2027-01-02).
+    # المفتاح (n, p) أولًا لتمييز الدروس المكررة الرقم، ثم n إن كان فريدًا.
+    old_les = [x for x in old["toc"] if x.get("les") and x.get("n") is not None]
+    cnt_n = {}
+    for x in old_les:
+        cnt_n[x["n"]] = cnt_n.get(x["n"], 0) + 1
+    kept_by_np = {(x["n"], x.get("p")): x for x in old_les}
+    kept_single = {x["n"]: x for x in old_les if cnt_n.get(x["n"]) == 1}
     for r in rep:
         if "why" in r: continue
         p = r["at"]; bab = [k for k, a in BABS if a <= p][-1]; t = [x["t"] for x in heads if x["p"] <= p and x["p"] >= p - 6]
         gen_t = "الدرس %s%s" % (str(r["vol"]).translate(AR), (" · " + re.sub(r"\s*[:：.]\s*$", "", t[-1]) if t else "") + (" (تتمة)" if any(x.get("extra") and x["id"] == r["id"] and x is not r for x in rep) else ""))
-        les.append({"t": kept_les_t.get(r["vol"]) or gen_t, "p": p, "les": 1, "bab": bab, "n": r["vol"]})
+        old_e = kept_by_np.get((r["vol"], p)) or kept_single.get(r["vol"]) or {}
+        les.append({"t": old_e.get("t") or gen_t, "p": old_e.get("p") or p, "les": 1, "bab": bab, "n": r["vol"]})
     toc = sorted(heads + sorted(les, key=lambda x: x["n"]), key=lambda x: x["p"])
     # fna/fnaSrc/unc: تُنقل كما هي من الملف القديم — كانت تُسقط هنا فيضيع عرض الحواشي مع كل تجميع (3fd9508).
     kept_extra = {k: old[k] for k in ("fna", "fnaSrc", "unc") if k in old}
