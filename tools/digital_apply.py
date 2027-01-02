@@ -10,7 +10,7 @@
 import html, json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
-MIN_HIT, MIN_ALL, MAX_LOST = 0.5, 0.75, 0.05
+MIN_HIT, MIN_ALL, MAX_LOST = 0.5, 0.75, 0.03
 UA = {"User-Agent": "Mozilla/5.0 (compatible; DawahLibraryBot/1.0; +https://dawahlibrary.org)"}
 # رموز الثناء في «تراث» لا ترسمها خطوط الأجهزة كلها
 HON = {"\ufd40": "رحمه الله", "\ufd41": "رضي الله عنه", "\ufd42": "رضي الله عنها", "\ufd43": "رضي الله عنهم", "\ufd44": "رضي الله عنهما", "\ufd45": "رضي الله عنهن",
@@ -86,6 +86,20 @@ def tidy(T):
     return [re.sub(r" +([،؛:.؟!])", r"\1", re.sub(r" {2,}", " ", t)).strip() for t in T]
 
 
+def garbled(run, b, least=0.5):
+    """هل العبارة قراءة مشوهة لكلام موجود؟ أعلى محاذاة مرتبة لكلماتها في موضع واحد من النص الإلكتروني (قيس الحد على ثلاثة كتب)."""
+    from digital_place import sim
+    R = [w for w in run if len(w) > 2]; w = len(run) + 2; V = {x: [sim(r, x) for r in R] for x in set(b)}
+    for j, x in enumerate(b):
+        if not any(V[x]): continue
+        W = b[j:j + w]; S = [0.0] * (len(W) + 1)
+        for i in range(len(R)):
+            p = S[:]
+            for q, y in enumerate(W): S[q + 1] = max(p[q + 1], S[q], p[q] + V[y][i])
+        if S[-1] >= least * len(R): return True
+    return False
+
+
 def missing(old, near, known, n=5):
     """كلام سليم متصل في صفحتنا (n كلمات فأكثر يعرفها المعجم) لا يوجد في النص الإلكتروني: سقط أو طبعة أخرى. → أول عبارة منه."""
     from digital_place import key
@@ -94,7 +108,7 @@ def missing(old, near, known, n=5):
     for i, w in enumerate(a + [""]):
         hit = w in V and (tuple(a[i:i + 2]) in G or tuple(a[max(0, i - 1):i + 1]) in G)
         if w and not hit and w in known: run.append(w); continue
-        if len(run) >= n and sum(len(w) > 2 for w in run) >= n: return " ".join(run)
+        if len(run) >= n and sum(len(w) > 2 for w in run) >= n and not garbled(run, b): return " ".join(run)
         run = []
     return ""
 
