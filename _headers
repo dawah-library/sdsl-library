@@ -56,6 +56,9 @@
 /armorph.js
   Cache-Control: public, max-age=60, must-revalidate
 
+/askshare.js
+  Cache-Control: public, max-age=60, must-revalidate
+
 /askx.js
   Cache-Control: public, max-age=60, must-revalidate
 
@@ -144,6 +147,12 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /hadith.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/haraka.css
+  Cache-Control: public, max-age=60, must-revalidate
+
+/haraka.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /health.js
@@ -369,6 +378,9 @@
   Cache-Control: public, max-age=60, must-revalidate
 
 /team.js
+  Cache-Control: public, max-age=60, must-revalidate
+
+/tfedit-link.js
   Cache-Control: public, max-age=60, must-revalidate
 
 /tr.js

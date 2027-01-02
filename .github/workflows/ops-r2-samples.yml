@@ -1,9 +1,10 @@
 name: "أداة دائمة: عيّنات صفحات مصورة من R2 (لإثبات المحاذاة)"
-# أداة دائمة (ops-): تنزّل صفحات عيّنة من مخزن R2 (books/<id>/p<NNNN>.webp) إلى verify/samples/<id>/ ثم تحفظها في المستودع،
-# ليقرأها المشغّل ويقيس محاذاة النص لصفحات المصورة. لا تلمس أي كتاب ولا الفهرس ولا تحذف شيئًا.
+# أداة دائمة (ops-): تجلب مصورة الكتاب من مخزن R2 عبر مسار الموقع المعتمد (/api/r2put?pdf=<id> برمز OIDC)،
+# ترسم منها صفحات عيّنة، وتحفظها في verify/samples/<id>/ مع manifest.json. لا تلمس كتابًا ولا فهرسًا ولا تحذف شيئًا.
 # التشغيل: تلقائيًا عند رفع هذا الملف، أو يدويًا بـ workflow_dispatch مع تحديد الكتب والصفحات.
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/ops-r2-samples.yml"
   workflow_dispatch:
@@ -18,50 +19,49 @@ on:
         default: "5 30 60 100 150 200 300 400"
 permissions:
   contents: write
+  id-token: write
 concurrency: { group: r2-samples, cancel-in-progress: false }
 jobs:
   samples:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      R2_BUCKET: ${{ secrets.R2_BUCKET }}
       IDS: ${{ github.event.inputs.ids || 'basam-v01 basam-v02 basam-v03 basam-v04 basam-v05 basam-v06 basam-v07' }}
       PAGES: ${{ github.event.inputs.pages || '5 30 60 100 150 200 300 400' }}
+      SITE: "https://dawahlibrary.org"
     steps:
       - uses: actions/checkout@v4
-      - name: تجهيز boto3
-        run: pip install -q --break-system-packages boto3
-      - name: تنزيل الصفحات
+      - name: تجهيز poppler
+        run: (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get install -y -qq poppler-utils
+      - name: جلب المصورة ورسم العيّنات
         run: |
           python3 - <<'PY'
-          import os, json, boto3
-          from botocore.exceptions import ClientError
-          s3 = boto3.client("s3",
-              endpoint_url="https://%s.r2.cloudflarestorage.com" % os.environ["R2_ACCOUNT_ID"],
-              aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-              aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
-              region_name="auto")
-          bucket = os.environ["R2_BUCKET"]
+          import os, json, subprocess, urllib.request
+          tu = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+          tr = urllib.request.Request(tu, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          tok = json.loads(urllib.request.urlopen(tr, timeout=30).read())["value"]
           ids = [x for x in os.environ["IDS"].split() if x]
           pages = [int(x) for x in os.environ["PAGES"].split() if x]
-          man = {"at": os.environ.get("GITHUB_SHA", ""), "books": {}}
+          man = {"books": {}}
           for bid in ids:
+              r = urllib.request.Request(os.environ["SITE"] + "/api/r2put?pdf=" + bid, headers={"Authorization": "Bearer " + tok})
+              url = json.loads(urllib.request.urlopen(r, timeout=60).read())["url"]
+              pdf = "/tmp/%s.pdf" % bid
+              urllib.request.urlretrieve(url, pdf)
               d = os.path.join("verify", "samples", bid)
               os.makedirs(d, exist_ok=True)
               got = []
               for p in pages:
-                  key = "books/%s/p%04d.webp" % (bid, p)
-                  out = os.path.join(d, "p%04d.webp" % p)
+                  out = os.path.join(d, "p%04d" % p)
                   try:
-                      s3.download_file(bucket, key, out)
-                      got.append({"page": p, "bytes": os.path.getsize(out)})
-                  except ClientError as e:
-                      print("تخطٍّ", key, e.response.get("Error", {}).get("Code"))
-              man["books"][bid] = {"count": len(got), "pages": got}
-              print(bid, "نُزّل", len(got), "من", len(pages))
+                      subprocess.run(["pdftoppm", "-r", "150", "-f", str(p), "-l", str(p), "-png", "-singlefile", pdf, out], check=True)
+                      got.append({"page": p, "bytes": os.path.getsize(out + ".png")})
+                  except subprocess.CalledProcessError as e:
+                      print("تخطٍّ", bid, p, e)
+              man["books"][bid] = {"pdf_bytes": os.path.getsize(pdf), "count": len(got), "pages": got}
+              print(bid, "صفحات ناجحة", len(got), "من", len(pages), "| حجم المصورة", os.path.getsize(pdf))
+              os.remove(pdf)
           json.dump(man, open(os.path.join("verify", "samples", "manifest.json"), "w"), ensure_ascii=False, indent=1)
           PY
       - name: الحفظ

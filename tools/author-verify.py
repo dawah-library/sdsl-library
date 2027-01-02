@@ -86,13 +86,13 @@ def read_title(O, b):
 def books():
     cat = jl(os.path.join(D, "catalog.json"), {"books": [], "authors": []})
     A = {a["id"]: a.get("name", "") for a in cat.get("authors") or []}
-    out = []
+    out, seen = [], set()
     for b in cat["books"]:
-        if (b.get("col") or "dawah") != "dawah" or b.get("type", "book") != "book" or b.get("hidden") or b.get("demo"): continue
+        if (b.get("col") or "dawah") != "dawah" or b.get("type", "book") != "book" or b.get("mergedInto") or b.get("demo"): continue
         if not (b.get("pdf") == "r2" or b.get("img") == "r2"): continue
-        if b.get("vol") and int(b.get("vol") or 1) > 1: continue  # المجلد الأول يكفي للمجموعة
-        out.append((b, A.get(b.get("authorId"), "")))
-    return out
+        if b.get("vol") and int(b.get("vol") or 1) > 1 and b.get("set") in seen: continue  # مجلد واحد يكفي للمجموعة
+        seen.add(b.get("set")); out.append((b, A.get(b.get("authorId"), "")))
+    return sorted(out, key=lambda x: not x[0].get("hidden"))  # المخفي المنتظر للإظهار أولًا
 
 
 def report(R):

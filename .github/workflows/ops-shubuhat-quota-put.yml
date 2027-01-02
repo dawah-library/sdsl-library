@@ -20,7 +20,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64, glob, json, os, sys
-          ALLOW = {"tools/gbudget.py","tools/shubuhat-publish.py","tools/tashjir.py","data/gemini-budget.json",".github/workflows/shubuhat-mine.yml"}
+          ALLOW = {"tools/gbudget.py","tools/shubuhat-publish.py","tools/tashjir.py","data/gemini-budget.json",".github/workflows/shubuhat-mine.yml","shubuhat.js"}
           wrote = []
           for f in sorted(glob.glob("data/publish/shubuhat-put/*.json")):
               for it in json.load(open(f, encoding="utf-8")):
@@ -42,7 +42,7 @@ jobs:
           print("::notice::floor_pct =", pol.get("floor_pct"), "| shares shubuhat =", (pol.get("shares_pct") or {}).get("shubuhat"))
           if pol.get("floor_pct", {}).get("shubuhat") != 2: sys.exit("::error::floor_pct.shubuhat ليس 2")
           wf = open(".github/workflows/shubuhat-mine.yml", encoding="utf-8").read()
-          if 'cron: "23 2 * * *"' not in wf: sys.exit("::error::كرون شبهات لم ينتقل إلى 02:23 UTC")
+          if 'cron: "13 8 * * *"' not in wf: sys.exit("::error::كرون شبهات ليس 08:13 UTC (النافذة المتفق عليها 00:00 المحيط الهادئ)")
           if 'cron: "23 15 * * *"' in wf: sys.exit("::error::كرون 15:23 ما زال موجودًا")
           if "floor_pct" not in open("tools/gbudget.py", encoding="utf-8").read(): sys.exit("::error::gbudget بلا أرضية")
           if "brk = " not in open("tools/shubuhat-publish.py", encoding="utf-8").read(): sys.exit("::error::shubuhat-publish بلا تسجيل سبب")

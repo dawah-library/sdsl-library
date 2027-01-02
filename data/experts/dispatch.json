@@ -1,6 +1,6 @@
 {
  "note": "سجل موزّع الخبراء (tools/dispatch.py): لكل كتاب جديد خبراؤه والأقسام التي يغذيها وما وُضع له في الطوابير.",
- "at": "2027-01-01",
+ "at": "2027-01-02",
  "seen": [
   "abdrazzaq-v01",
   "abdrazzaq-v02",
@@ -190,7 +190,32 @@
   "bidayatmujtahid",
   "bukhari",
   "bulugh",
+  "burhamimuslim-v00",
+  "burhamimuslim-v01",
+  "burhamimuslim-v02",
+  "burhamimuslim-v03",
+  "burhamimuslim-v04",
+  "burhamimuslim-v05",
+  "burhamimuslim-v06",
   "burhamimuslim-v07",
+  "burhamimuslim-v08",
+  "burhamimuslim-v09",
+  "burhamimuslim-v10",
+  "burhamimuslim-v11",
+  "burhamimuslim-v12",
+  "burhamimuslim-v13",
+  "burhamimuslim-v14",
+  "burhamimuslim-v15",
+  "burhamimuslim-v16",
+  "burhamimuslim-v17",
+  "burhamimuslim-v18",
+  "burhamimuslim-v19",
+  "burhamimuslim-v20",
+  "burhamimuslim-v21",
+  "burhamimuslim-v22",
+  "burhamimuslim-v23",
+  "burhamimuslim-v24",
+  "burhamimuslim-v25",
   "burhanzarkashi-v01",
   "burhanzarkashi-v02",
   "burhanzarkashi-v03",
@@ -1688,6 +1713,14 @@
   "tfqfss4n024",
   "tfqfss4n025",
   "tfqfss5n001",
+  "tfqfss5n002",
+  "tfqfss5n003",
+  "tfqfss5n004",
+  "tfqfss5n005",
+  "tfqfss5n006",
+  "tfqfss5n007",
+  "tfqfss5n008",
+  "tfqfss5n009",
   "tfqfssl01",
   "tfqfssl02",
   "tfqfsth01",
@@ -2436,6 +2469,104 @@
   "zuhdahmad-v01"
  ],
  "log": [
+  {
+   "id": "tfqfss5n006",
+   "t": "شرح فقه السنة — الدرس 143",
+   "col": "dawah",
+   "added": "2027-01-01",
+   "at": "2027-01-01",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "tfqfss5n002",
+   "t": "شرح فقه السنة — الدرس 139",
+   "col": "dawah",
+   "added": "2027-01-01",
+   "at": "2027-01-01",
+   "x": [
+    {
+     "id": "sharih",
+     "s": 3.0
+    },
+    {
+     "id": "faqih",
+     "s": 3.0
+    }
+   ],
+   "feeds": [
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
+  {
+   "id": "burhamimuslim-v02",
+   "t": "شرح صحيح مسلم: كتاب الطهارة وكتاب الحيض",
+   "col": "dawah",
+   "added": "2027-01-01",
+   "at": "2027-01-01",
+   "x": [
+    {
+     "id": "muhaddith",
+     "s": 7.0
+    },
+    {
+     "id": "faqih",
+     "s": 6
+    },
+    {
+     "id": "manhaji",
+     "s": 4.5
+    }
+   ],
+   "feeds": [
+    {
+     "k": "sharh",
+     "t": "شرح السنة"
+    },
+    {
+     "k": "mawsua",
+     "t": "الموسوعات"
+    },
+    {
+     "k": "shubuhat",
+     "t": "شبهات وردود"
+    }
+   ],
+   "acts": [
+    "طابور استخراج الشبهات"
+   ]
+  },
   {
    "id": "tfqfss4n023",
    "t": "شرح فقه السنة — الدرس 135",

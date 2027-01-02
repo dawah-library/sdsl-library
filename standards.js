@@ -74,7 +74,7 @@ function stdLevels() {
    <ul>${by[k].slice(0, 60).map(b => `<li><a href="#/book/${esc(b.id)}/1">${esc(b.title)}</a>${k === "auto" ? ` <span class="mut">(${toAr((b.unrev || 0) + (b.lite || 0) + (b.unc || 0))} صفحة)</span>` : ""}</li>`).join("") || '<li class="mut">لا شيء</li>'}${by[k].length > 60 ? `<li class="mut">و${toAr(by[k].length - 60)} أخرى</li>` : ""}</ul></details>`).join("")}</div>
   <p class="mut">ينتقل الكتاب من «نص آلي» إلى «مراجَع آليًا» تلقائيًا حين يُنهي المدقق الآلي كل صفحاته؛ و«مراجَع» و«معتمد» تضبطهما الإدارة من «إدارة المواد ← تعديل ← مستوى الاعتماد»، ويُسجَّل تاريخ الاعتماد في بطاقة الكتاب.</p>`;
 }
-// الكتب المعروضة بمصورتها وحدها الآن، الأقرب إلى الظهور أولًا، وما ينقص كل كتاب (ق-٨٥)
+// الكتب المعروضة بمصورتها وحدها الآن، الأقرب إلى الظهور أولًا، وما ينقص كل كتاب (ق-١٠١)
 function stdGate() {
   if (typeof TGATE === "undefined" || !TGATE || !TGATE.b) return "";
   const l = Object.keys(TGATE.b).map(B).filter(b => b && !b.hidden).sort((x, y) => TGATE.b[y.id] - TGATE.b[x.id]); if (!l.length) return "";

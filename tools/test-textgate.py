@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""فحص سياسة ظهور النص (ق-٨٥)، ومطابقة القائمة المنشورة لها."""
+"""فحص سياسة ظهور النص (ق-١٠١)، ومطابقة القائمة المنشورة لها."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import textgate as G

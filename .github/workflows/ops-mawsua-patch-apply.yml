@@ -1,12 +1,17 @@
 name: "أداة دائمة: تطبيق رقعة موسوعة من data/publish/mawsua"
-# أداة دائمة (ops-): تقرأ ملفات data/publish/mawsua/*.patch وتطبقها بـgit apply على الشجرة،
-# ثم تتحقق من صحة JSON للملفات الملموسة ومن أعداد الفهرس (tarbiya e=98، ok=10)، وتودع.
+# أداة دائمة (ops-): تُطبق كل رقعة في data/publish/mawsua لم تُسجَّل في applied.json، وتوسم مواد مسار الإيداع بـhand=1
+# (يحميها من النشر الآلي ومن الكتابة فوقها: tools/mawsua.py kept)، وتتحقق: JSON سليم، وعدد مواد القسم زاد بعدد ملفات
+# المواد المضافة بالضبط، وعداد المعتمد لم يتغيّر، وعدد النمو زاد بالمثل. ثم تودع. الأعداد تُقاس ولا تُثبَّت.
 on:
   push:
     paths:
       - "data/publish/mawsua/*.patch"
       - ".github/workflows/ops-mawsua-patch-apply.yml"
   workflow_dispatch:
+    inputs:
+      patch_b64: { description: "اختياري: الرقعة gzip+base64 لإيداعها أولًا", required: false, default: "" }
+      patch_name: { description: "اسم ملف الرقعة (مثل 2027-01-02-tarbiya-15.patch)", required: false, default: "" }
+      stamp_ids: { description: "اختياري: معرّفات مواد تُوسم hand=1 مفصولة بفواصل", required: false, default: "" }
 permissions:
   contents: write
 concurrency: { group: ops-mawsua-patch-apply, cancel-in-progress: false }
@@ -16,44 +21,103 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: إيداع الرقعة إن مُرِّرت
+        if: ${{ github.event.inputs.patch_b64 != '' }}
+        env:
+          PB: ${{ github.event.inputs.patch_b64 }}
+          PN: ${{ github.event.inputs.patch_name }}
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, os, re, sys
+          b = os.environ.get("PB") or ""
+          n = (os.environ.get("PN") or "").strip()
+          if not re.match(r"^[A-Za-z0-9_.-]+\.patch$", n):
+              sys.exit("::error::اسم رقعة غير صالح: %s" % n)
+          data = gzip.decompress(base64.b64decode(b))
+          p = "data/publish/mawsua/" + n
+          open(p, "wb").write(data)
+          print("::notice::أُودعت الرقعة %s (%d بايت)" % (p, len(data)))
+          PY
+      - name: وسم مسودات مسار الإيداع hand=1
+        if: ${{ github.event.inputs.stamp_ids != '' }}
+        env:
+          IDS: ${{ github.event.inputs.stamp_ids }}
+        run: |
+          cat > /tmp/stamp_hand.py <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          o = json.load(open(p, encoding="utf-8"))
+          if o.get("man") or o.get("hand"):
+              print("::notice::محمية سابقًا: %s" % p); raise SystemExit(0)
+          o["hand"] = 1
+          json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("::notice::وسم hand=1: %s" % p)
+          PY
+          n=0
+          for i in $(echo "$IDS" | tr ',' ' '); do
+            f=$(ls data/mawsua/*/e/"$i".json 2>/dev/null | head -1)
+            if [ -z "$f" ]; then echo "::error::لا ملف للمادة $i"; exit 1; fi
+            python3 /tmp/stamp_hand.py "$f"
+            n=$((n+1))
+          done
+          echo "::notice::عدد المواد الموسومة في هذا التشغيل: $n"
       - name: التطبيق والتحقق
         run: |
           shopt -s nullglob
           files=(data/publish/mawsua/*.patch)
-          if [ ${#files[@]} -eq 0 ]; then echo "لا رقعة"; exit 0; fi
+          if [ ${#files[@]} -eq 0 ]; then echo "::notice::لا رقعة"; exit 0; fi
+          sec=$(grep -h '^diff --git' "${files[@]}" | sed -n 's#.*a/data/mawsua/\([^/]*\)/e/.*#\1#p' | sort -u | head -1)
+          [ -n "$sec" ] || sec=tarbiya
+          idx=data/mawsua/_index.json
+          gr=data/mawsua/_growth.json
+          man=data/publish/mawsua/applied.json
+          [ -f "$man" ] || echo '{"applied":[]}' > "$man"
+          pre_e=$(jq --arg s "$sec" '[..|objects|select(.k==$s and has("e"))][0].e' "$idx")
+          pre_ok=$(jq --arg s "$sec" '[..|objects|select(.k==$s and has("e"))][0].ok' "$idx")
+          pre_g=$(jq '.items|length' "$gr")
+          echo "::notice::قبل ($sec): e=$pre_e ok=$pre_ok growth=$pre_g"
+          : > /tmp/applied.txt
+          applied=0
           for p in "${files[@]}"; do
-            echo "::notice::رقعة: $p"
-            if git apply --reverse --check "$p" 2>/dev/null; then echo "::notice::مطبقة سابقًا، تخطٍّ"; continue; fi
-            git apply --check -v "$p" || { echo "::error::الرقعة لا تنطبق على الشجرة الحالية"; exit 1; }
-            git apply "$p" || { echo "::error::فشل التطبيق"; exit 1; }
-            echo "$p" >> /tmp/applied.txt
+            n=$(basename "$p")
+            if jq -e --arg n "$n" '.applied | index($n)' "$man" >/dev/null 2>&1; then echo "::notice::مسجَّلة كمطبقة: $n"; continue; fi
+            if git apply --reverse --check "$p" 2>/dev/null; then echo "::notice::مطبقة سابقًا: $n"; echo "$n" >> /tmp/applied.txt; continue; fi
+            git apply --check "$p" || { echo "::error::الرقعة لا تنطبق على الشجرة الحالية: $n"; exit 1; }
+            git apply "$p" || { echo "::error::فشل التطبيق: $n"; exit 1; }
+            echo "::notice::طُبقت: $n"
+            echo "$n" >> /tmp/applied.txt
+            applied=$((applied+1))
           done
-          git status --porcelain | sed 's/^/::notice::/'
-          python3 - <<'PY'
-          import json, subprocess, sys
-          paths = [l[3:].strip() for l in subprocess.run(["git","status","--porcelain"], capture_output=True, text=True).stdout.splitlines() if l.strip()]
-          for f in paths:
-              if f.endswith(".json"):
-                  json.load(open(f, encoding="utf-8"))
-                  print("::notice::JSON سليم: %s" % f)
-          idx = json.load(open("data/mawsua/_index.json", encoding="utf-8"))
-          def nodes(o, out):
-              if isinstance(o, dict):
-                  if o.get("k") == "tarbiya" and "e" in o: out.append(o)
-                  for v in o.values(): nodes(v, out)
-              elif isinstance(o, list):
-                  for v in o: nodes(v, out)
-              return out
-          t = nodes(idx, [])
-          if len(t) != 1: sys.exit("::error::عدد عقد tarbiya %d" % len(t))
-          print("::notice::tarbiya e=%s ok=%s rev=%s" % (t[0].get("e"), t[0].get("ok"), t[0].get("rev")))
-          if t[0].get("e") != 98: sys.exit("::error::عدد عناصر التربية ليس 98")
-          if t[0].get("ok") != 10: sys.exit("::error::عداد المعتمد تغيّر عن 10")
-          PY
+          for f in $(git status --porcelain | awk '{print $2}'); do
+            case "$f" in *.json) jq -e . "$f" >/dev/null || { echo "::error::JSON غير سليم: $f"; exit 1; };; esac
+          done
+          if [ "$applied" -eq 0 ]; then echo "::notice::لا رقعة جديدة — لا تحقق عددي"; exit 0; fi
+          added=$(git status --porcelain | awk '{print $2}' | grep -c "^data/mawsua/$sec/e/.*\.json$" || true)
+          post_e=$(jq --arg s "$sec" '[..|objects|select(.k==$s and has("e"))][0].e' "$idx")
+          post_ok=$(jq --arg s "$sec" '[..|objects|select(.k==$s and has("e"))][0].ok' "$idx")
+          post_g=$(jq '.items|length' "$gr")
+          echo "::notice::بعد ($sec): e=$post_e ok=$post_ok growth=$post_g added=$added"
+          [ "$post_ok" = "$pre_ok" ] || { echo "::error::عداد المعتمد تغيّر: $pre_ok -> $post_ok"; exit 1; }
+          [ "$post_e" = "$((pre_e+added))" ] || { echo "::error::عدد مواد $sec $post_e لا $((pre_e+added))"; exit 1; }
+          [ "$post_g" = "$((pre_g+added))" ] || { echo "::error::عدد النمو $post_g لا $((pre_g+added))"; exit 1; }
+          echo "VERDICT sec=$sec pre_e=$pre_e post_e=$post_e ok=$post_ok growth=$post_g added=$added applied=$applied" > verify/mawsua-apply.txt
+          cat verify/mawsua-apply.txt
       - name: الإيداع
         run: |
-          if [ -f /tmp/applied.txt ]; then
-            bash tools/git-save.sh "موسوعة التربية: باب ٣-٣-١ و٣-٣-٣ (رقعة المطوّر، الفهرس 96→98، المعتمد ١٠)" data/mawsua
-          else
-            echo "لا تغيير للإيداع"
+          if ! git status --porcelain | grep -q .; then echo "::notice::لا تغيير للإيداع"; exit 0; fi
+          if [ -s /tmp/applied.txt ]; then
+          python3 - <<'PY'
+          import json, os
+          m = "data/publish/mawsua/applied.json"
+          d = json.load(open(m, encoding="utf-8")) if os.path.exists(m) else {"applied": []}
+          for n in open("/tmp/applied.txt", encoding="utf-8").read().split():
+              if n not in d["applied"]:
+                  d["applied"].append(n)
+          json.dump(d, open(m, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("applied.json:", d["applied"])
+          PY
           fi
+          msg="موسوعات: رقعة مطوّر من data/publish/mawsua — $(cat verify/mawsua-apply.txt 2>/dev/null || echo وسم مسودات hand=1)"
+          paths="data/mawsua data/publish/mawsua"
+          [ -f verify/mawsua-apply.txt ] && paths="$paths verify/mawsua-apply.txt"
+          bash tools/git-save.sh "$msg" $paths

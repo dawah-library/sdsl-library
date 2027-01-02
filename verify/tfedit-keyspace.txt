@@ -1,0 +1,6 @@
+MODE apply=True DRAFTS=0
+SIGNED 0/0
+UPLOADED 0 FAILED 0
+SPACE books present=0/0
+SPACE tfedit present=0/0
+NOTE tfqfss2n053 خارج الفهرس وليس له نص كتاب في git — يُترك كما هو

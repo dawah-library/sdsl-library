@@ -1,0 +1,74 @@
+name: "أداة دائمة: دمج بطاقتي شبهات (s78+s83 و s88+s90) وإسقاط الأصلين"
+# أداة دائمة (ops-). تقرأ الحمولة من data/publish/shubuhat-merge-2cards-20270101.json،
+# تُحدّث بطاقتي s78 وs88، وتحذف s83 وs90، دون إعادة ترقيم (93 ← 91).
+# تتحقق قبل الإيداع من بقاء كل معرّف آخر في مكانه ومن العددين 93 و91.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = تنفيذ وإيداع", type: string, default: "false" }
+permissions:
+  contents: write
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: التطبيق والتحقق
+        env:
+          APPLY: ${{ inputs.apply }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, hashlib, sys
+          from pathlib import Path
+          p = Path('data/shubuhat.json')
+          d = json.loads(p.read_text(encoding='utf-8'))
+          items = d['items']
+          before = len(items)
+          payload = json.loads(Path('data/publish/shubuhat-merge-2cards-20270101.json').read_text(encoding='utf-8'))
+          merged = {c['id']: c for c in payload['cards']}
+          ops = payload['meta']['operations']
+          FIELDS = ('q', 'claim', 'brief', 'flaws', 'folds', 'cites', 'corner', 'ax')
+          byid = {c['id']: c for c in items}
+          if not set(merged) <= set(byid):
+              sys.exit('::error::معرّف مدمج غير موجود في الملف الحي')
+          for cid, mc in merged.items():
+              for f in FIELDS:
+                  if f in mc:
+                      byid[cid][f] = mc[f]
+          drops = {o['id'] for o in ops if o['op'] == 'delete'}
+          if drops != {'s83', 's90'}:
+              sys.exit('::error::عمليات الحذف غير متوقعة: %s' % sorted(drops))
+          keep = [c for c in items if c['id'] not in drops]
+          d['items'] = keep
+          d['updated'] = '2027-01-01'
+          after = len(keep)
+          print('BEFORE %d AFTER %d DROPPED %s' % (before, after, sorted(drops)))
+          if not (before == 93 and after == 91):
+              sys.exit('::error::العدد غير متوقع %d -> %d' % (before, after))
+          ids_before = [c['id'] for c in items if c['id'] not in drops]
+          ids_after = [c['id'] for c in keep]
+          if ids_before != ids_after:
+              sys.exit('::error::تغيّر الترتيب أو الترقيم')
+          for cid in ('s78', 's88'):
+              if keep[ids_after.index(cid)]['q'] != merged[cid]['q']:
+                  sys.exit('::error::لم تُحدَّث %s' % cid)
+          for cid in ('s83', 's90'):
+              if cid in ids_after:
+                  sys.exit('::error::لم يُحذف %s' % cid)
+          txt = json.dumps(d, ensure_ascii=False, indent=1)
+          print('SHA256', hashlib.sha256(txt.encode()).hexdigest()[:16])
+          Path('data/shubuhat.json').write_text(txt + '\n', encoding='utf-8')
+          PYEOF
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا إيداع"; exit 0; fi
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add data/shubuhat.json
+          git commit -q -m "دمج بطاقتي شبهات: تحديث s78 وs88 وحذف s83 وs90 (93 ← 91)" || { echo "::warning::لا تغيير للإيداع"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main || true
+            if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::تعذّر الدفع بعد 5 محاولات"; exit 1

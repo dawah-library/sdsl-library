@@ -1,7 +1,9 @@
-MODE apply=false check=true
-TIME 2026-12-30T08:17:19Z
-ملفات مرشحة: 103 من 56 كتابًا مخفيًا
-::notice::توقيع مفاتيح الفحص: 103/103
-::notice::فحص الوجود: موجود 103، مفقود 0 من 103
-RESULT apply=False check=True uploaded=0 failed=0
+MODE apply=true check=true
+TIME 2027-01-01T15:42:07Z
+ملفات مرشحة: 406 من 223 كتابًا مخفيًا
+::notice::توقيع مفاتيح الرفع: 406/406
+::notice::r2-text-sync: رُفع 406، فشل 0
+::notice::توقيع مفاتيح الفحص: 406/406
+::notice::فحص الوجود: موجود 406، مفقود 0 من 406
+RESULT apply=True check=True uploaded=406 failed=0
 EXIT 0

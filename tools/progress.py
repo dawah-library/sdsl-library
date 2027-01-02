@@ -113,7 +113,7 @@ def main():
 
     books = [b for b in cat["books"] if (b.get("col", "dawah") == "dawah" or b.get("upl")) and b.get("type", "book") == "book" and not b.get("demo")]
     out, dispatch = {}, set()
-    raw_text = {}  # درجة سلامة النص قبل السقف: من مقاييس ظهور النص للزائر (tools/textgate.py، ق-٨٥)
+    raw_text = {}  # درجة سلامة النص قبل السقف: من مقاييس ظهور النص للزائر (tools/textgate.py، ق-١٠١)
     sw = (jl(D("switches.json"), {}) or {}).get("s") or {}
     au_only = set(jl(D("audio", "_settings.json"), {}).get("only") or [])
     tj_off = sw.get("tashjir") is False or sw.get("all_jobs") is False  # الموقوف لا يُضاف إلى طابوره فلا تتكدس الطلبات
@@ -168,7 +168,7 @@ def main():
         text_pct = 100.0 * text_pts / text_w
         # سقف ٦٠٪ لما لم تثبت مطابقته: كتاب مصور لم تُقس عينته، أو نص مركب/مفرغ آليًّا (طلب المدير ١٢ ديسمبر، ق-٢٣)
         unproven = (scanned and not img_only and not g.get("verified")) or (not scanned and P_.get("ver", 0.7) < 0.7 and not b.get("verified"))
-        text_raw = text_pct  # الدرجة المقيسة قبل السقف: من مقاييس ظهور النص (ق-٥٧، ق-٨٥)
+        text_raw = text_pct  # الدرجة المقيسة قبل السقف: من مقاييس ظهور النص (ق-٥٧، ق-١٠١)
         if unproven: text_pct = min(text_pct, 60.0)
         # بوابة الخدمات: درجة الحصر ٩٠ فأكثر (جاهز للإطلاق) ← تُحتسب كاملة؛ ٧٥–٩٠ ← نصفها؛ دون ذلك ← لا شيء
         sc = g.get("score")
@@ -232,7 +232,9 @@ def main():
             if left:
                 r["eta"] = round(left / speed + 2, 1)  # + يومان تقريبًا للتشكيل والخدمات
     ready = readiness(books, out, inbox, tot, speed, old.get("ready") or {}, th)
-    res = {"upd": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "speed": speed, "pending_pages": tot, "lite_h": th,
+    # net_daily_delta = صافي تغيّر الصفحات المتبقية في اليوم (قد يكون سالبًا عند التقدّم)، لا سرعة.
+    # معدل التدقيق الموجب هو ready.speed. (سمّاه المالك 2027-01-02: الحقل «speed» كان مضلِّلًا للمستهلك الخارجي.)
+    res = {"upd": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "net_daily_delta": speed, "pending_pages": tot, "lite_h": th,
            "ready": ready, "books": out, "inbox": inbox}
     json.dump(res, open(D("progress.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     import textgate

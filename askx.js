@@ -284,22 +284,22 @@ AI.viaServer = async function (o) {
   XCOL = XO.body.col !== undefined ? XO.body.col : o.col; scope.col = XCOL; scope.bal = !XO.body.first && o.mode !== "draft";  // اختيار العضو لمصادر الإجابة يقدَّم على سياق الصفحة
   if (XO.att.length) contents[contents.length - 1].parts = XO.att.map(a => ({ inlineData: { mimeType: a.mime, data: a.data } })).concat(contents[contents.length - 1].parts);
   const label = (n, a) => n === "recall_knowledge" ? "يراجع ذاكرته العلمية عن: «" + (a.query || "") + "»" : n === "quran_ayah" ? "يراجع نص الآية في المصحف" : n === "find_ayah" ? "يحدد موضع الآية في المصحف" : n === "hadith_lookup" ? "يبحث عن الحديث في كتب السنة" : n === "word_meaning" ? "يراجع معنى «" + (a.word || "") + "» في المعاجم" : n === "person_bio" ? "يراجع ترجمة «" + (a.name || "") + "»" : n === "search_library" ? "يبحث في المكتبة عن: «" + (a.query || "") + "»" : n === "get_page" ? "يقرأ " + (a.ref || "") : n === "book_outline" ? "يطالع فهرس الكتاب" : "يراجع قائمة " + (n === "list_authors" ? "المؤلفين" : "الكتب");
-  let acc = "", retries = 0, POOL = "", IMGS = [], IMGN = 0, DARK = false, gotSrc = false, meta = null;
+  let SIG = "", FSIG = ""; /* ختم الخادم على الجواب: يُنشأ به رابط المشاركة (askshare.js) */ let acc = "", retries = 0, POOL = "", IMGS = [], IMGN = 0, DARK = false, gotSrc = false, meta = null;
   const KNOW = ["ask", "research", "compare", "gather", "summarize", "plan", "quiz"];
   const noSrcNote = a => (!gotSrc && KNOW.includes(o.mode) && a.length > 300 && !/لم أجد في (مصادر|كتب) المكتبة|لم أجد في المصادر/.test(a.slice(0, 1200))) ? "> تنبيه: لم يجد المساعد في مصادر المكتبة ما يوثّق جواب هذا السؤال، فما يليه غير موثّق منها. أعد الصياغة بعبارات المسألة الشرعية، أو ضيّق «مصادر الإجابة» من خيارات الإجابة.\n\n" + a : a;
   const CK = (() => { try { if (o.mode !== "ask" || o.bookId || XO.att.length || XO.body.web || o.turns.length !== 1) return null; return location.origin + "/__askq/" + encodeURIComponent(_qn(o.turns[0].content).slice(0, 160)) + "?" + [XCOL || "", (XO.body.style || {}).form || "", (XO.body.style || {}).basis || "", XO.body.first || ""].join("|"); } catch (e) { return null; } })();
-  if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
-  if (CK && (XO.body.style || {}).form === "generated" && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready" }; o.onText(t); return t; } } } catch (e) { } }
+  if (CK) { try { const C = await caches.open("sdsl-ask-v1"), h = await C.match(CK); if (h) { const j = await h.json(); if (j && j.a && Date.now() - j.at < 7 * 864e5) { o.searches = j.searches || []; if (j.sg) o.sign = { s: j.sg, a: j.a.trim() }; o.onText(j.a); return "> من ذاكرة جهازك: جواب محفوظ لنفس السؤال بحرفيته (قد لا يشمل أحدث إضافات المكتبة).\n\n" + j.a; } } } catch (e) { } }
+  if (CK && (XO.body.style || {}).form === "generated" && XO.body.engine === "auto" && (!XO.body.expert || XO.body.expert === "auto")) { try { const sw = typeof swx === "function" ? await swx() : {}; if (sw.ask_ready !== false) { o.onStatus("يبحث عن جواب محفوظ لهذا السؤال…"); const ask = Auth.token && sw.ask_match !== false ? async (q, c) => { try { const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "content-type": "application/json", Authorization: "Bearer " + Auth.token }, body: JSON.stringify({ op: "match", q, c }) }); return r.ok ? +(await r.json()).n || 0 : 0; } catch (e) { return 0; } } : null; const L = await SX.ready(o.turns[0].content, XCOL, ask); if (L) { const t = SX.readyText(L, o.turns[0].content); o.searches = []; o.meta = { engine: "ready", rq: L[0].q }; o.onText(t); return t; } } } catch (e) { } }
   const fixQuotes = async (a, bad) => {
     try {
       const cs = contents.concat([{ role: "model", parts: [{ text: a }] }, { role: "user", parts: [{ text: "راجعتُ نقولك على النصوص التي أعادتها الأدوات فلم توجد هذه العبارات فيها بحروفها:\n" + bad.slice(0, 12).map(x => "- «" + x.slice(0, 300) + "»").join("\n") + "\nأعد الجواب كاملًا كما هو، ولا تغيّر فيه إلا هذه المواضع: ضع مكان كل عبارة لفظها بحروفه من نتائج الأدوات أعلاه مع مرجعها؛ فإن لم تجده فيها فاحذفها، أو اذكر معناها بلا علامتي «» . لا تكتب تعليقًا على المراجعة." }] }]);
       const r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal || AbortSignal.timeout(60000), headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents: cs, mode: o.mode, col: XCOL, bookId: o.bookId, round: 1, last: true }, XO.body)) });
       if (!r.ok) return ""; let t = "";
-      for (const l of (await r.text()).split("\n")) { let e; try { e = JSON.parse(l); } catch (x) { continue; } if (e.t === "text") t += e.v; else if (e.t === "replace") t = e.v; else if (e.t === "error") return ""; }
+      for (const l of (await r.text()).split("\n")) { let e; try { e = JSON.parse(l); } catch (x) { continue; } if (e.t === "text") t += e.v; else if (e.t === "replace") t = e.v; else if (e.t === "done" && e.sg) FSIG = e.sg; else if (e.t === "error") return ""; }
       return /انقطع الجواب قبل تمامه/.test(t) ? "" : t.trim();
     } catch (e) { return ""; }
   };
-  const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
+  const saveC = a => { if (CK && a && a.length > 400) try { caches.open("sdsl-ask-v1").then(C => C.put(CK, new Response(JSON.stringify({ at: Date.now(), a: a.slice(0, 8e4), sg: SIG, searches: used }), { headers: { "content-type": "application/json" } }))); } catch (e) { } };
   for (let round = 0; round < maxR; round++) {
     let r;
     try { r = await apiFetch(CFG.askEndpoint, { method: "POST", signal: o.signal, headers: Object.assign({ "content-type": "application/json" }, Auth.token ? { Authorization: "Bearer " + Auth.token } : {}), body: JSON.stringify(Object.assign({ v: 2, contents, mode: o.mode, col: XCOL, bookId: o.bookId, round, last: round === maxR - 1 }, XO.body)) }); }
@@ -307,9 +307,10 @@ AI.viaServer = async function (o) {
     if (!r.ok || !/ndjson/.test(r.headers.get("content-type") || "")) { let j = {}; try { j = await r.json(); } catch (e) { }
       if (j.code === "no_key") throw { code: "nokey" };
       throw { code: "server", message: (j.error === "paused" && j.message) || j.error || j.message || "تعذرت الإجابة، حاول لاحقًا." }; }
-    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", calls = null, parts = null, err = null; acc = "";
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", calls = null, parts = null, err = null; acc = ""; SIG = "";
     try { for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let nl;
       while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line) continue; let ev; try { ev = JSON.parse(line); } catch (e) { continue; }
+        if (ev.t === "done" && ev.sg) SIG = ev.sg;
         if (ev.t === "text") { acc += ev.v; o.onText(acc); } else if (ev.t === "replace") { acc = ev.v; o.onText(acc); } else if (ev.t === "calls") { calls = ev.calls; parts = ev.parts; } else if (ev.t === "status") o.onStatus(ev.v); else if (ev.t === "expert") { meta = Object.assign(meta || {}, { expert: { id: ev.id, name: ev.name } }); o.onStatus(ev.name + " — " + (ev.title || "") + " يتولى الجواب…"); } else if (ev.t === "done" && (ev.engine || ev.model)) meta = Object.assign(meta || {}, { engine: ev.engine || "", model: ev.model || "" }); else if (ev.t === "meta") meta = Object.assign(meta || {}, { ms: ev.ms || 0 });
         else if (ev.t === "error") { err = ev; } } } }
     catch (e) { if (e.name === "AbortError") { if (acc) throw { text: acc }; throw { code: "cancelled" }; } if (acc) throw { text: acc };
@@ -320,8 +321,8 @@ AI.viaServer = async function (o) {
       acc = splitRefs(acc);
       // مراجعة النقول (ق-٤١): ما نُقل بين «» ولم يوجد بحروفه في النصوص المسترجعة يُعاد إلى النموذج مرة واحدة؛ ولا يُقبل التصحيح إلا إن قلّت به المخالفة ولم يُختصر الجواب
       const bad = KNOW.includes(o.mode) ? badQuotes(acc, POOL, IMGS) : [];
-      if (bad.length && !DARK && !/انقطع الجواب قبل تمامه/.test(acc)) { o.onStatus("يطابق النقول على نصوصها…"); const f = splitRefs(await fixQuotes(acc, bad)); if (f.length >= acc.length * .6 && badQuotes(f, POOL, IMGS).length < bad.length) { acc = f; o.onText(acc); } }
-      o.searches = used; o.meta = meta; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL, IMGS, DARK) + scanNote(acc); }
+      if (bad.length && !DARK && !/انقطع الجواب قبل تمامه/.test(acc)) { o.onStatus("يطابق النقول على نصوصها…"); const f = splitRefs(await fixQuotes(acc, bad)); if (f.length >= acc.length * .6 && badQuotes(f, POOL, IMGS).length < bad.length) { acc = f; SIG = FSIG; o.onText(acc); } }
+      o.searches = used; o.meta = meta; if (SIG) o.sign = { s: SIG, a: acc.trim() }; saveC(acc); return noSrcNote(acc) + quoteCheck(acc, POOL, IMGS, DARK) + scanNote(acc); }
     if (acc.trim()) o.onStatus(acc.trim().split("\n").pop().slice(0, 140));
     o.onText("");
     contents.push({ role: "model", parts });
@@ -371,8 +372,8 @@ const ASKX = (() => {
   async function addFiles(files) {
     const ta = document.querySelector(".askbox [name=m]");
     for (const f of files) {
-      if (/^audio\/|^video\/webm/.test(f.type)) { toast("🎙 يفرّغ «" + f.name + "»…"); try { const t = await VOICE.stt(f); if (ta) ta.value = (ta.value ? ta.value + "\n" : "") + t; toast("✓ فُرِّغ الملف الصوتي إلى نص السؤال"); } catch (e) { toast("تعذّر التفريغ: " + e.message); } continue; }
-      if (/^text\/|\.(txt|md)$/i.test(f.type || f.name)) { const t = await f.text(); if (ta) ta.value += "\n\n«" + t.slice(0, 12000) + "»"; continue; }
+      if (/^audio\/|^video\/webm/.test(f.type)) { toast("🎙 يفرّغ «" + f.name + "»…"); try { const t = await VOICE.stt(f); if (ta) ta.value = (ta.value ? ta.value + "\n" : "") + t, ta.dispatchEvent(new Event("input")); toast("✓ فُرِّغ الملف الصوتي إلى نص السؤال"); } catch (e) { toast("تعذّر التفريغ: " + e.message); } continue; }
+      if (/^text\/|\.(txt|md)$/i.test(f.type || f.name)) { const t = await f.text(); if (ta) { ta.value += "\n\n«" + t.slice(0, 12000) + "»"; ta.dispatchEvent(new Event("input")); } continue; }
       if (!/^image\/|application\/pdf/.test(f.type)) { toast("صيغة غير مدعومة: " + f.name); continue; }
       if (f.size > 6e6) { toast("الملف أكبر من ٦ ميجابايت: " + f.name); continue; }
       const x = await shrink(f); ATT.push({ name: f.name, mime: x.mime, data: x.data });
@@ -382,17 +383,18 @@ const ASKX = (() => {
   async function arm(form) {
     if (form.dataset.ax) return; form.dataset.ax = 1; const c = await cfg(), XR = await xreg(), o = O(), so = (v, l, s) => `<option value="${v}"${s === v ? " selected" : ""}>${l}</option>`;
     const vis = may(c, "vision", "ask_vision"), web = may(c, "web", "ask_web"), mdl = may(c, "models", "ask_models"), E = c.engines || {};
-    form.insertAdjacentHTML("beforeend", `<div id="axatt" class="axatt"></div><div class="axbar">
-      ${vis ? `<label class="btn s" title="إرفاق صورة أو ملف PDF أو نص أو صوت">📎 إرفاق<input type="file" id="axf" multiple accept="image/*,application/pdf,text/plain,.md,audio/*" hidden></label>` : `<label class="btn s" title="إرفاق ملف صوتي يُفرَّغ إلى نص">🎙 ملف صوتي<input type="file" id="axf" accept="audio/*" hidden></label>`}
-      <details class="axopt"><summary class="btn s">⚙️ خيارات الإجابة</summary><div class="axpanel">
+    // زر الإرفاق أول شريط الخانة، وبقية الخيارات في لوحة واحدة (طلب المدير ١ يناير ٢٠٢٧)
+    const clip = (t, ac, m) => `<label class="aiatt" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" id="axf"${m} accept="${ac}" aria-label="${t}"></label>`;
+    form.querySelector(".aibar").insertAdjacentHTML("afterbegin", vis ? clip("إرفاق صورة أو ملف PDF أو نص أو صوت", "image/*,application/pdf,text/plain,.md,audio/*", " multiple") : clip("إرفاق ملف صوتي يُفرَّغ إلى نص", "audio/*", ""));
+    form.querySelector(".aiopts").insertAdjacentHTML("beforeend", `<div class="axf"><label for="axform">شكل الجواب</label><select data-o="form" id="axform">${so("generated", "بحسب السؤال", o.form)}${so("brief", "موجز مع مراجعه", o.form)}${so("jami", "جامع مفصّل", o.form)}${so("composed", "نصوص بألفاظها مع عزوها", o.form)}${so("guide", "روابط مواضع للقراءة", o.form)}</select></div>`);
+    form.querySelector(".axpanel").insertAdjacentHTML("beforeend", `<details class="axopt"><summary>خيارات أدق</summary><div class="axmore">
         ${isAdmin() ? `<label>الخبير <a href="#/experts" class="mut" style="font-size:.85em">(سجل الخبراء)</a></label><select data-o="expert">${so("auto", "تلقائي (يُختار بحسب السؤال)", o.expert)}${(XR.experts || []).map(x => so(x.id, x.name + " — " + x.title, o.expert)).join("")}${so("off", "بلا خبير (المساعد العام)", o.expert)}</select>` : ""}
         ${mdl ? `<label>النموذج</label><select data-o="engine">${so("auto", "تلقائي (الأنسب للمهمة)", o.engine)}${E.claude !== false ? so("claude", "Claude — تحليل وتحرير عميق", o.engine) : ""}${E.gemini !== false ? so("gemini", "Gemini — سريع وطويل السياق", o.engine) : ""}${E.groq !== false ? so("groq", "نموذج مفتوح (Groq) — سريع", o.engine) : ""}</select>` : ""}
         <label>مصادر الإجابة</label><select data-o="src">${so("auto", "المصادر الثلاثة معًا بتوازن", o.src === "all" ? "auto" : o.src)}${so("dfirst", "مكتبة الدعوة أولًا ثم بقية المصادر", o.src)}${so("dawah", "مكتبة الدعوة السلفية فقط", o.src)}${so("turath", "المكتبة العامة فقط", o.src)}${so("ithra", "المصادر الإثرائية فقط", o.src)}</select>
         <label>أساس الجواب</label><select data-o="basis">${so("mix", "متوازن", o.basis)}${so("naql", "النقل من الكتب", o.basis)}${so("tahlil", "التحليل", o.basis)}${so("istintaj", "الاستنتاج", o.basis)}</select>
         ${web ? `<label>مصادر خارجية (أسماء مواقع)</label><input data-o="sites" dir="ltr" placeholder="dorar.net islamweb.net" value="${esc(o.sites)}"><label>أو روابط صفحات</label><textarea data-o="urls" rows="2" dir="ltr" placeholder="https://…">${esc(o.urls)}</textarea><small class="mut">المسموح: ${esc((c.webDomains || []).join("، "))}${c.webAnyDomain ? " وغيرها" : ""}</small>` : ""}
-      </div></details>${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
-    // شكل الجواب ظاهر بجوار نوع الخدمة ونطاق البحث (ق-٤١)
-    const opt = form.querySelector(".aiopts"); if (opt) opt.insertAdjacentHTML("beforeend", `<select data-o="form" aria-label="شكل الجواب">${so("generated", "الجواب: بحسب السؤال", o.form)}${so("brief", "موجز مع مراجعه", o.form)}${so("jami", "جامع مفصّل", o.form)}${so("composed", "نصوص بألفاظها مع عزوها", o.form)}${so("guide", "روابط مواضع للقراءة", o.form)}</select>`);
+      </div></details><div class="axbar">${may(c, "stt", "ask_stt") && may(c, "tts", "ask_tts") && (window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis ? `<button type="button" class="btn s" data-act="axtalk" aria-pressed="false" title="تسأل بصوتك فيُرسل السؤال بعد سكوتك، ويُقرأ الجواب، ثم يعود الميكروفون للسؤال التالي">🗣 حوار صوتي</button>` : ""}${isAdmin() || can("ask_cfg") ? `<button type="button" class="btn s" data-act="axcfg">🛠 إعدادات المساعد</button>` : ""}</div>`);
+    if (typeof aiOptLbl === "function") aiOptLbl();
     form.addEventListener("change", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } if (e.target.id === "axf") { addFiles([...e.target.files]); e.target.value = ""; } });
     form.addEventListener("input", e => { const x = e.target.closest("[data-o]"); if (x) { const n = O(); n[x.dataset.o] = x.value; ls("o", n); } });
     const ta = form.querySelector("[name=m]"); if (ta && vis) { ta.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); addFiles(f); } });
@@ -412,7 +414,7 @@ const ASKX = (() => {
   }
   // يُضاف إلى شريط كل إجابة: استمع، وتصدير Word وMarkdown
   new MutationObserver(() => { document.querySelectorAll(".msg.a .mact:not([data-ax])").forEach(bar => { bar.dataset.ax = 1; const m = bar.closest(".msg"), idx = [...document.querySelectorAll("#msgs .msg")].indexOf(m), msg = (typeof CONV !== "undefined" && CONV && CONV.messages[idx]) || null, t = msg ? msg.content : (() => { const k = m.cloneNode(true); k.querySelectorAll(".mact,.xpb,button").forEach(x => x.remove()); return k.innerText; })();
-      if (TALK) talkAns(bar); bar.insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button><button class="btn s" data-act="axdoc">⬇ Word</button><button class="btn s" data-act="axmd">⬇ Markdown</button>`); bar._t = t; });
+      if (TALK) talkAns(bar); const mr = bar.querySelector(".mmore"); (mr || bar).insertAdjacentHTML(mr ? "beforebegin" : "beforeend", `<button class="btn s" data-act="axsay">🔊 استمع</button>`); (mr ? mr.lastElementChild : bar).insertAdjacentHTML("beforeend", `<button class="btn s" data-act="axdoc">تنزيل Word</button><button class="btn s" data-act="axmd">تنزيل Markdown</button>`); bar._t = t; });
     document.querySelectorAll("form.askbox:not([data-ax])").forEach(arm); }).observe(document.documentElement, { childList: true, subtree: true });
   let MIC = null;
   /* الحوار الصوتي (من أفكار «زاد»، docs/zad-study.md): دمج «اسأل بصوتك» و«🔊 استمع» القائمَين في حلقة واحدة:
@@ -431,7 +433,7 @@ const ASKX = (() => {
   addEventListener("popstate", () => TALK && talkSet(false)); addEventListener("hashchange", () => TALK && talkSet(false));
   document.addEventListener("click", async e => { const el = e.target.closest("[data-act^=ax]"); if (!el) return; const a = el.dataset.act;
     if (a === "axrm") { ATT.splice(+el.dataset.i, 1); paint(); }
-    else if (a === "axsay") speak(el.parentElement._t, el); else if (a === "axdoc") exportAns(el.parentElement._t, "doc"); else if (a === "axmd") exportAns(el.parentElement._t, "md");
+    else if (a === "axsay") speak(el.closest(".mact")._t, el); else if (a === "axdoc") exportAns(el.closest(".mact")._t, "doc"); else if (a === "axmd") exportAns(el.closest(".mact")._t, "md");
     else if (a === "axmic") { const ta = document.querySelector(".askbox [name=m]"); if (MIC) { MIC.stop(); return; } el.classList.add("on"); el.innerHTML = `<span class="vmic on">${VOICE.MIC}</span> أنهِ التسجيل`;
       MIC = VOICE.dictate(ta, { append: true, onError: m => toast("🎤 " + m), onEnd: () => { MIC = null; el.classList.remove("on"); el.innerHTML = `<span class="vmic">${VOICE.MIC}</span> اسأل بصوتك`; } }); }
     else if (a === "axtalk") { if (TALK) return talkSet(false); if (typeof VOICE === "undefined" && window.MODS && MODS.one) await MODS.one("voice.js"); talkSet(true); talkListen(); }

@@ -1,0 +1,115 @@
+name: "أداة دائمة: نقل مسودات التفريغ من المستودع العام إلى R2 الخاص"
+# أداة دائمة (ops-). ترفع data/tfedit/<id>.json إلى مخزن R2 الخاص على المفتاح books/<id>.json
+# عبر /api/r2put برمز OIDC (لا مفاتيح في GitHub)، ثم تفحص وجود كل كائن بنطاق bytes=0-0،
+# وتكتب إيصالًا في verify/tfedit-r2-receipt.txt. لا تحذف شيئًا من المستودع في هذه المرحلة.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = رفع فعلي (وإلا فحص فقط)", type: string, default: "false" }
+      ids: { description: "معرّفات مفصولة بمسافة (اتركه فارغًا للقائمة المعتمدة)", type: string, default: "" }
+permissions:
+  contents: write
+  id-token: write
+concurrency: { group: ops-tfedit-r2, cancel-in-progress: false }
+jobs:
+  move:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE_URL: https://dawahlibrary.org
+      APPLY: ${{ github.event.inputs.apply }}
+      IDS_IN: ${{ github.event.inputs.ids }}
+      DEFAULT_IDS: "trmx4o4vrj tfqab1fs tfqfss2n044 tfqfss2n031 tfqfss2n022 tfqab0fs tfqfss2n034 tfqfss2n036 tfqfss2n021 tfqfss2n040 tfqfssl01 tfqab2fs tfqfss2n037 tfqfsth23 tfqfss2n033 tfqfss2n056 tfqfss2n049 tfqfss2n043 tfqfss2n035 tfqfss2n061 tfqfsth09 tfqfss2n055 tfqfsth25 tfqfss2n046 tfqfsth17 tfqfss2n030 tfqfss2n018 tfqfsth04 tfqfss2n017 tfqfss2n060 tfqfsth12 tfqfsth13 tfqfss2n010 tfqfss2n015 tfqfss2n027 tfqfss2n020 tfqfss2n023 tfqfsth02 tfqfss2n058 tfqfsth01 tfqfss2n014 tfqfss2n024 tfqfss2n059 tfqfsth08 tfqfss2n062 tfqfsth18 tfqfss2n051 tfqfss2n039 tfqfsth11 tfqfss2n045 tfqfss2n032 tfqfsth22 tfqfss2n019 tfqfsth21 tfqfss2n011 tfqfsth10 tfqfsth07 tfqfss2n025 tfqfssl02 tfqfsth06 tfqfsth16 tfqfsth14 tfqfsth05 tfqfss2n012 tfqfsth15 tfqfss2n026 tfqfss2n013 tfqfsth20 tfqfsth03 tfqfsth19 tfqfss2n038 tfqfss2n042 tfqfsth24 tfqfss2n053"
+    steps:
+      - uses: actions/checkout@v4
+      - name: الرفع والفحص
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, pathlib, sys, time, urllib.request, urllib.error
+          SITE = os.environ.get("SITE_URL", "https://dawahlibrary.org").rstrip("/")
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sdsl-bot"}
+          APPLY = os.environ.get("APPLY") == "true"
+          ids = (os.environ.get("IDS_IN") or os.environ.get("DEFAULT_IDS") or "").split()
+          ROOT = pathlib.Path(".")
+          def oidc():
+              u = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sdsl-library"
+              r = urllib.request.Request(u, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+              return json.loads(urllib.request.urlopen(r, timeout=30).read())["value"]
+          tok = oidc()
+          def post(body):
+              r = urllib.request.Request(SITE + "/api/r2put", data=json.dumps(body).encode(), method="POST",
+                                         headers={"content-type": "application/json", "authorization": "Bearer " + tok, **UA})
+              return json.loads(urllib.request.urlopen(r, timeout=120).read())
+          files = {}
+          missing = []
+          for bid in ids:
+              p = ROOT / "data" / "tfedit" / (bid + ".json")
+              if p.exists(): files[bid] = p
+              else: missing.append(bid)
+          print("::notice::مرشحة %d، موجودة %d، مفقودة %d" % (len(ids), len(files), len(missing)))
+          if missing: print("::warning::مفقودة: %s" % " ".join(missing))
+          keys = ["books/%s.json" % b for b in files]
+          lines = ["MODE apply=%s TIME %s" % (APPLY, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
+                   "CANDIDATES %d FOUND %d MISSING %d" % (len(ids), len(files), len(missing))]
+          if not APPLY:
+              for b in list(files)[:10]: lines.append("dry-run %s %d bytes" % (b, files[b].stat().st_size))
+              lines.append("DRY-RUN ONLY")
+              pathlib.Path("verify").mkdir(exist_ok=True)
+              pathlib.Path("verify/tfedit-r2-receipt.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+              print("\n".join(lines)); sys.exit(0)
+          urls = {}
+          for i in range(0, len(keys), 100):
+              urls.update(post({"keys": keys[i:i+100]})["urls"])
+          miss_sign = [k for k in keys if k not in urls]
+          lines.append("SIGNED %d/%d" % (len(urls), len(keys)))
+          if miss_sign: lines.append("UNSIGNED %s" % " ".join(miss_sign[:5]))
+          ok = fail = 0
+          for b, p in files.items():
+              key = "books/%s.json" % b
+              if key not in urls: fail += 1; lines.append("PUT-NOSIGN %s" % b); continue
+              body = p.read_bytes()
+              done = False
+              for t in range(4):
+                  try:
+                      urllib.request.urlopen(urllib.request.Request(urls[key], data=body, method="PUT",
+                                             headers={"Content-Type": "application/json", **UA}), timeout=300).read()
+                      ok += 1; done = True
+                      lines.append("PUT-OK %s %d" % (b, len(body)))
+                      break
+                  except Exception as e:
+                      if t == 3: lines.append("PUT-FAIL %s %r" % (b, e))
+                      else: time.sleep(2 * (t + 1))
+              if not done: fail += 1
+          lines.append("UPLOADED %d FAILED %d" % (ok, fail))
+          cu = {}
+          for i in range(0, len(keys), 100):
+              cu.update(post({"check": keys[i:i+100]})["check"])
+          exists = absent = 0
+          for b in files:
+              key = "books/%s.json" % b
+              u = cu.get(key)
+              if not u: absent += 1; lines.append("CHECK-NOSIGN %s" % b); continue
+              try:
+                  rq = urllib.request.Request(u, headers={"Range": "bytes=0-0", **UA})
+                  with urllib.request.urlopen(rq, timeout=60) as r:
+                      if r.status in (200, 206): exists += 1; lines.append("EXISTS %s" % b)
+                      else: absent += 1; lines.append("ABSENT %s %d" % (b, r.status))
+              except urllib.error.HTTPError as e:
+                  absent += 1; lines.append("ABSENT %s %d" % (b, e.code))
+              except Exception as e:
+                  absent += 1; lines.append("ABSENT %s %r" % (b, e))
+          lines.append("EXISTS %d ABSENT %d" % (exists, absent))
+          lines.append("VERDICT %s" % ("ALL-PRESENT" if (exists == len(files) and absent == 0) else "INCOMPLETE"))
+          pathlib.Path("verify").mkdir(exist_ok=True)
+          pathlib.Path("verify/tfedit-r2-receipt.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines[-6:]))
+          PYEOF
+      - name: إيداع الإيصال
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -f verify/tfedit-r2-receipt.txt ] || exit 0
+          bash tools/git-save.sh "أداة دائمة: إيصال نقل مسودات التفريغ إلى R2" verify/tfedit-r2-receipt.txt
+          git fetch -q origin main
+          head -3 verify/tfedit-r2-receipt.txt || true

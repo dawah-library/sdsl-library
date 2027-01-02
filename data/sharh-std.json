@@ -1,0 +1,182 @@
+{
+ "note": "سجل الشروح: متن كل شرح وحاله. form: lessons شرح يُوضع على متنه، printed كتاب ألفه الشيخ يبقى على طبعته، free سلسلة بلا متن، own له أداته الخاصة. tools/sharh_std.py وdocs/sharh-standard.md",
+ "items": [
+  {
+   "id": "burhamimuslim",
+   "t": "شرح صحيح مسلم: تعليقات الشيخ ياسر برهامي على المنهاج للنووي",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/burhami_sharh.py",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "linked",
+    "sid": "as1cbf3f0",
+    "by": "أنا السلفي: شرح صحيح مسلم",
+    "url": "https://anasalafy.com/ar/category/شرح-صحيح-مسلم",
+    "at": "2027-01-01",
+    "heard": 81,
+    "ok": 81,
+    "cov": 0.56,
+    "new": 704,
+    "add": 1
+   }
+  },
+  {
+   "id": "nawawiburhami",
+   "t": "شرح المنهاج",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/minhaj-book.py",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "نسخة قديمة، والعمل في الشرح الموحد burhamimuslim"
+   }
+  },
+  {
+   "id": "minhajmuslim",
+   "t": "تفريغ شرح الشيخ ياسر برهامي لكتاب المنهاج للنووي على صحيح مسلم",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/minhaj-book.py",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "نسخة قديمة، والعمل في الشرح الموحد burhamimuslim"
+   }
+  },
+  {
+   "id": "p1f08a935",
+   "t": "تعليقات على شرح النووي لصحيح مسلم",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/burhami_sharh.py",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "نسخة قديمة، والعمل في الشرح الموحد burhamimuslim"
+   }
+  },
+  {
+   "id": "trmwanw2x7",
+   "t": "شرح فقه السنة",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/fiqh_sharh.py",
+   "added": "2027-01-01",
+   "audio": {
+    "sid": "trtrmwanw2x7",
+    "n": 144,
+    "by": "رابط التفريغ",
+    "heard": 140,
+    "ok": 140,
+    "cov": 0.76,
+    "new": 359,
+    "add": 0,
+    "state": "linked",
+    "at": "2027-01-02"
+   }
+  },
+  {
+   "id": "rahiq",
+   "t": "شرح الرحيق المختوم",
+   "form": "own",
+   "state": "keep",
+   "tool": "tools/rahiq_matn.py",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "wait",
+    "why": "يُقابل بعد اكتمال نصه"
+   }
+  },
+  {
+   "id": "p25133794",
+   "t": "المنة شرح اعتقاد أهل السنة",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "كتاب ألفه الشيخ، وليس تفريغًا"
+   }
+  },
+  {
+   "id": "pb73bc08d",
+   "t": "كشف الشبهات  تعليقات د.طلعت مرزوق",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "كتاب ألفه الشيخ، وليس تفريغًا"
+   }
+  },
+  {
+   "id": "p274f1526",
+   "t": "ذكريات د.ياسر برهامي",
+   "form": "free",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "wait",
+    "why": "يُقابل بعد اكتمال نصه"
+   }
+  },
+  {
+   "id": "p59c75278",
+   "t": "بحث الإمامة",
+   "form": "free",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "بحث مكتوب لا درس صوتي"
+   }
+  },
+  {
+   "id": "p349fd979",
+   "t": "فضل الغني الحميد — تعليقات هامة على كتاب التوحيد",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "كتاب ألفه الشيخ، وليس تفريغًا"
+   }
+  },
+  {
+   "id": "p9a7f8dce",
+   "t": "شرح العقيدة الواسطية",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "كتاب ألفه الشيخ، وليس تفريغًا"
+   }
+  },
+  {
+   "id": "paa8ce390",
+   "t": "أسماء الله الحسنى شرح وبيان",
+   "form": "printed",
+   "state": "keep",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "skip",
+    "why": "كتاب ألفه الشيخ، وليس تفريغًا"
+   }
+  },
+  {
+   "id": "madar",
+   "t": "مدار الدليل على منار السبيل (شرح أحمد حطيبة)",
+   "form": "own",
+   "state": "keep",
+   "aq": "منار السبيل",
+   "added": "2027-01-01",
+   "audio": {
+    "state": "wait",
+    "why": "يُقابل بعد اكتمال نصه"
+   }
+  }
+ ]
+}

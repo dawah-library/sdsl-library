@@ -49,8 +49,22 @@ def reviewed(o):
 
 
 # ---------- المرشحات ----------
+FIRST = {"aqeeda": 0, "fiqh": 1}  # ق-٩٥: العقيدة ثم الفقه قبل سائر الموسوعات
+
+
+def visible():
+    """ما يراه الزائر: علامته ok في المخطط (_tree.json) ولو لم يُعتمد ملفه؛ وكانت ١٤٠٠ مادة من الاعتماد الجماعي تُحسب مسودات فتتأخر (ق-٩٥)."""
+    return {m["id"] for f in glob.glob(os.path.join(D, "mawsua", "*", "_tree.json")) for m in PUB.each(jl(f, {"b": []})) if m.get("e") and m.get("ok")}
+
+
+def shown_pri(k, o):
+    """أولوية الظاهر للزائر ولم يعتمده المدقق: العقيدة والفقه قبل كل شيء، ثم مراجعتهما الثانية، وسائر الموسوعات بعد تحديثات المنشور."""
+    if k in FIRST: return (-6 if not o.get("gx") else -4) + FIRST[k]
+    return -0.5 if not o.get("gx") else 0.5
+
+
 def targets():
-    out = []
+    out, VIS = [], visible()
     for f in sorted(glob.glob(os.path.join(D, "mawsua", "*", "e", "*.json"))):
         if f.endswith(".prev.json"): continue
         k = f.split(os.sep)[-3]; o = jl(f, {}) or {}
@@ -61,8 +75,9 @@ def targets():
         upd = isnew and bool((jl(f[:-9] + ".json", {}) or {}).get("ok"))
         # الاعتماد كله بالمدقق (طلب المدير ٣٠ ديسمبر): كل مادة لم تُراجع تدخل الدور أيًّا كان كاتبها، ويُعاد مرة ما لم يُجَز، أو كان حساسًا
         if reviewed(o) and not PUB.again(o): continue
-        late = 0 if o.get("ok") or upd else 2 if PUB.check(dict(o, gx={})) else 0  # مسودة لا تجتاز الفحص الآلي (مصدرها لم يكتمل تدقيقه مثلًا): آخر الدور
-        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
+        late = 0 if o.get("ok") or upd or o.get("id") in VIS else 2 if PUB.check(dict(o, gx={})) else 0  # مسودة لا تجتاز الفحص الآلي (مصدرها لم يكتمل تدقيقه مثلًا): آخر الدور
+        shown = o.get("id") in VIS and not o.get("ok") and not upd
+        out.append({"kind": "mawsua", "k": k, "f": f, "id": o.get("id"), "t": o.get("t"), "pri": shown_pri(k, o) if shown else -2 if o.get("ok") and not o.get("gx") and (o.get("okAt") or "") >= "2026-12-30" else -1 if upd else late + (1 if isnew else (0 if o.get("ok") else 2)) + (1 if reviewed(o) and not o.get("ok") else 0),
                     "x": "faqih" if o.get("meth") == "fiqh3" else ("aqadi" if o.get("meth") == "disc3" else "bahith")})
     for f in sorted(glob.glob(os.path.join(D, "bidaya", "l", "*.json"))):
         o = jl(f, {}) or {}
@@ -186,6 +201,16 @@ def stamp(o, r, n):
     o["gx"]["sig"] = sig(o)
 
 
+def hide_rejected(k, i):
+    """ما ردّه المدقق وهو ظاهر من المخطط وحده (بلا اعتماد في ملفه) يُخفى حتى يُصحح ويُجاز (ق-٧١، ق-٩٥)؛ وما اعتُمد بعينه أو عدّله المدير لا يُمس."""
+    o = jl(PUB.ep(k, i), {}) or {}
+    if o.get("ok") or o.get("man"): return False
+    tp, t = PUB.tree_of(k); hit = [m for m in PUB.each(t) if m.get("id") == i and m.get("ok")]
+    for m in hit: m["ok"] = 0
+    if hit: jw(tp, t); PUB.log(id=i, mawsua=k, stage="hide", agent="gemini-review", result="reject", note="ردّها المدقق فأُخفيت حتى تُصحح")
+    return bool(hit)
+
+
 def review_one(T, t):
     if t["kind"] == "hadith": return review_hadith(T, t)
     if t["kind"] == "tr": return review_tr(T, t)
@@ -195,6 +220,7 @@ def review_one(T, t):
         o = jl(t["f"], {}); body = strip_meta(o)
         r = ask(T, t["x"], "مادة موسوعية: «%s»" % o.get("t", ""), body, sources_block(o.get("src")))
         if r is None: return None
+        if r["v"] == "reject" and not t["f"].endswith(".new.json"): hide_rejected(t["k"], t["id"])  # ردّ التحديث المقترح لا يمس المنشور
         notes = [str(x)[:300] for x in r.get("note") or [] if x] + ["يمنع النشر: " + str(x)[:280] for x in r.get("must") or [] if x]
         if r["v"] == "ok" and not r.get("fix") and not notes:
             if isinstance(o.get("chg"), dict): o["chg"]["gnote"] = []  # ملاحظات المراجعة السابقة زالت بإجازته
@@ -478,6 +504,7 @@ def main():
         except Exception as e: line = "تعذر %s %s: %s" % (t["kind"], t["id"], str(e)[:120])
         if line is None: rep.append("- توقف: حصة Gemini (يُستكمل في الجولة التالية)"); break
         rep.append("- " + line); n += 1; print(line, flush=True)
+    PUB.counts()  # أعداد المنشور بعد إخفاء المردود
     msg = "🔎 <b>مدقق Gemini لما كتبه المحرك المجاني</b>: %d من %d مادة\n%s" % (n, len(T_), "\n".join(rep[:40]))
     open(os.path.join(ROOT, ".gemini-review.txt"), "w", encoding="utf-8").write(msg)
     print(msg)

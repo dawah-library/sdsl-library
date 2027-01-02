@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01 07:40",
+ "at": "2027-01-02 06:10",
  "books": {
   "p6c9b38fc": {
    "t": "لماذا انتميت إلى الدعوة السلفية",
@@ -8996,31 +8996,99 @@
   },
   "tio4315-v01": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ١",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 9,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.003,
+   "shift": -1,
+   "linear": false,
+   "weak": [
+    0
+   ],
+   "nweak": 1,
+   "fixed": [
+    "خريطة صفحات (1 صفحة خارج الترتيب البسيط)",
+    "1 صفحة لا تشبه صورتها ← إعادة القراءة"
+   ]
   },
   "tio4315-v02": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٢",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v03": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٣",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v04": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٤",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v05": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٥",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v06": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٦",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio4315-v07": {
    "t": "جريدة «الشريعة» النبوية المحمدية — ج ٧",
-   "err": "cannot access local variable 'fixed' where it is not associated with a value"
+   "textPages": 8,
+   "pdfPages": 8,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.0,
+   "shift": 0,
+   "linear": true,
+   "weak": [],
+   "nweak": 0,
+   "fixed": []
   },
   "tio20642-v01": {
    "t": "جمهرة مقالات أحمد شاكر — ج ١",
@@ -9118,6 +9186,64 @@
     "خريطة صفحات (283 صفحة خارج الترتيب البسيط)",
     "379 صفحة لا تشبه صورتها ← إعادة القراءة"
    ]
+  },
+  "tio14240-v01": {
+   "t": "الكتاب والسنة يجب أن يكونا مصدر القوانين في مصر ومعه «الشرع واللغة» — ج ١",
+   "textPages": 93,
+   "pdfPages": 94,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.648,
+   "shift": 0,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (44 صفحة خارج الترتيب البسيط)"
+   ]
+  },
+  "tio14243-v01": {
+   "t": "حكم الجاهلية — ج ١",
+   "textPages": 258,
+   "pdfPages": 264,
+   "offset": 0,
+   "full": 1,
+   "avg": 0.775,
+   "shift": 2,
+   "linear": false,
+   "weak": [],
+   "nweak": 0,
+   "fixed": [
+    "خريطة صفحات (1 صفحة خارج الترتيب البسيط)"
+   ]
+  },
+  "basam-v01": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 1: الطهارة - الصلاة (١–١٦١)",
+   "err": "HTTP Error 404: Not Found"
+  },
+  "basam-v02": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 2: تابع الصلاة (١٦٢–٣٨٦)",
+   "err": "HTTP Error 404: Not Found"
+  },
+  "basam-v03": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 3: تابع الصلاة - الصيام (٣٨٧–٥٩١)",
+   "err": "HTTP Error 404: Not Found"
+  },
+  "basam-v04": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 4: الحج - البيوع (٥٩٢–٧٧١)",
+   "err": "HTTP Error 404: Not Found"
+  },
+  "basam-v05": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 5: تابع البيوع - النكاح (٧٧٢–٩٧٧)",
+   "err": "HTTP Error 404: Not Found"
+  },
+  "basam-v06": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 6: تابع النكاح - الجهاد (٩٧٨–١١٤٨)",
+   "err": "HTTP Error 404: Not Found"
+  },
+  "basam-v07": {
+   "t": "توضيح الأحكام من بلوغ المرام — ج 7: الأطعمة - الجامع (١١٤٩–١٣٧١)",
+   "err": "HTTP Error 404: Not Found"
   }
  }
 }

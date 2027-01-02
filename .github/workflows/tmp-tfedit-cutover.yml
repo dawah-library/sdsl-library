@@ -1,0 +1,89 @@
+name: "قطع مسودات التفريغ: قراءة محمية + حذف الملفات العامة"
+# أداة لمرة واحدة (tmp-): (1) تعيد تسمية أداة النقل إلى اسمها الصحيح ops-tfedit-r2.yml،
+# (2) تحوّل قراءة مسودة التفريغ في kurrasa.js من data/tfedit/<id>.json العام إلى api/booktext المحمي،
+# (3) تُخرج data/tfedit من قائمة حفظ transcribe.yml (يبقى _queue.json فقط)،
+# (4) تحذف ملفات المسودات الـ74 من المستودع العام بعد إثبات وجودها في R2 (الإيصال ALL-PRESENT).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cutover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IDS: "trmx4o4vrj tfqab1fs tfqfss2n044 tfqfss2n031 tfqfss2n022 tfqab0fs tfqfss2n034 tfqfss2n036 tfqfss2n021 tfqfss2n040 tfqfssl01 tfqab2fs tfqfss2n037 tfqfsth23 tfqfss2n033 tfqfss2n056 tfqfss2n049 tfqfss2n043 tfqfss2n035 tfqfss2n061 tfqfsth09 tfqfss2n055 tfqfsth25 tfqfss2n046 tfqfsth17 tfqfss2n030 tfqfss2n018 tfqfsth04 tfqfss2n017 tfqfss2n060 tfqfsth12 tfqfsth13 tfqfss2n010 tfqfss2n015 tfqfss2n027 tfqfss2n020 tfqfss2n023 tfqfsth02 tfqfss2n058 tfqfsth01 tfqfss2n014 tfqfss2n024 tfqfss2n059 tfqfsth08 tfqfss2n062 tfqfsth18 tfqfss2n051 tfqfss2n039 tfqfsth11 tfqfss2n045 tfqfss2n032 tfqfsth22 tfqfss2n019 tfqfsth21 tfqfss2n011 tfqfsth10 tfqfsth07 tfqfss2n025 tfqfssl02 tfqfsth06 tfqfsth16 tfqfsth14 tfqfsth05 tfqfss2n012 tfqfsth15 tfqfss2n026 tfqfss2n013 tfqfsth20 tfqfsth03 tfqfsth19 tfqfss2n038 tfqfss2n042 tfqfsth24 tfqfss2n053"
+    steps:
+      - uses: actions/checkout@v4
+      - name: التحقق من الإيصال أولًا
+        run: |
+          python3 - <<'PYEOF'
+          import os, pathlib, sys
+          rc = pathlib.Path("verify/tfedit-r2-receipt.txt")
+          if not rc.exists():
+              sys.exit("::error::لا إيصال نقل في المستودع")
+          t = rc.read_text(encoding="utf-8")
+          if "VERDICT ALL-PRESENT" not in t:
+              sys.exit("::error::الإيصال ليس ALL-PRESENT — لا حذف")
+          ids = os.environ["IDS"].split()
+          absent = [i for i in ids if ("EXISTS %s" % i) not in t]
+          print("::notice::الإيصال ALL-PRESENT، والمعرّفات المطلوبة %d، غير المؤكدة %d" % (len(ids), len(absent)))
+          if absent:
+              sys.exit("::error::معرّفات بلا إثبات: %s" % " ".join(absent[:5]))
+          PYEOF
+      - name: التعديلات
+        run: |
+          python3 - <<'PYEOF'
+          import os, pathlib, sys
+          # (1) اسم الأداة
+          bad = pathlib.Path(".github/workflows/ops-tfedit-r2 (3).yml")
+          good = pathlib.Path(".github/workflows/ops-tfedit-r2.yml")
+          if bad.exists() and not good.exists():
+              os.rename(bad, good); print("::notice::أُعيدت تسمية أداة النقل إلى ops-tfedit-r2.yml")
+          elif good.exists() and bad.exists():
+              os.remove(bad); print("::notice::حُذفت النسخة ذات اللاحقة")
+          # (2) قراءة مسودة التفريغ: من الملف العام إلى api/booktext المحمي
+          p = pathlib.Path("kurrasa.js"); s = p.read_text(encoding="utf-8")
+          helper = ('  const TFE = new Map();\n'
+                    '  /* مسودة التفريغ تُقرأ من المخزن الخاص عبر api/booktext برمز الموظف، لا من ملف عام. */\n'
+                    '  const tfDraft = async id => { try { const r = await fetch("api/booktext?b=" + encodeURIComponent(id), '
+                    '{ headers: { Authorization: "Bearer " + ((typeof Auth !== "undefined" && Auth.token) || "") }, cache: "no-store" }); '
+                    'return r.ok ? await r.json() : null; } catch (e) { return null; } };\n')
+          if "const tfDraft" not in s:
+              if "  const TFE = new Map();\n" not in s:
+                  sys.exit("::error::لم أجد موضع TFE في kurrasa.js")
+              s = s.replace("  const TFE = new Map();\n", helper, 1)
+          a = 'TFE.set(b.id, getJ("tfedit/" + b.id + ".json"))'
+          b = 'TFE.set(b.id, tfDraft(b.id))'
+          c = 'TFE.set(id, getJ("tfedit/" + id + ".json"))'
+          d = 'TFE.set(id, tfDraft(id))'
+          n1 = s.count(a); n2 = s.count(c)
+          s = s.replace(a, b).replace(c, d)
+          if 'tfedit/"' in s:
+              sys.exit("::error::بقي مسار tfedit العام في kurrasa.js")
+          p.write_text(s, encoding="utf-8")
+          print("::notice::kurrasa.js: استُبدل %d و%d قراءة عامة" % (n1, n2))
+          # (3) transcribe.yml: لا يُحفظ مجلد المسودات، يبقى الطابور
+          t = pathlib.Path(".github/workflows/transcribe.yml"); y = t.read_text(encoding="utf-8")
+          old = "data/transcribe data/tfedit data/fq-index.json"
+          new = "data/transcribe data/tfedit/_queue.json data/fq-index.json"
+          if old in y:
+              y = y.replace(old, new, 1); t.write_text(y, encoding="utf-8"); print("::notice::transcribe.yml: قُصر الحفظ على data/tfedit/_queue.json")
+          elif new in y:
+              print("::notice::transcribe.yml مطبَّق سابقًا")
+          else:
+              sys.exit("::error::لم أجد قائمة الحفظ في transcribe.yml")
+          PYEOF
+          removed=0
+          for id in $IDS; do f="data/tfedit/$id.json"; if [ -f "$f" ]; then git rm -q "$f" && removed=$((removed+1)); fi; done
+          echo "REMOVED $removed"
+          ls data/tfedit | head -5; echo "count $(ls data/tfedit | wc -l)"
+      - name: الإيداع
+        run: |
+          set -uo pipefail
+          bash tools/git-save.sh "قطع مسودات التفريغ: قراءة محمية عبر api/booktext، وحذف 74 ملف مسودة من المستودع العام، وتسمية أداة النقل" .github/workflows/ops-tfedit-r2.yml kurrasa.js .github/workflows/transcribe.yml data/tfedit/_queue.json
+          git fetch -q origin main
+          echo "VERIFY_DRAFTS $(git ls-tree -r --name-only origin/main data/tfedit | grep -c '\.json$')"
+          echo "VERIFY_READ $(git show origin/main:kurrasa.js | grep -c 'api/booktext')"
+          echo "VERIFY_PUBLIC $(git show origin/main:kurrasa.js | grep -c 'tfedit/\"')"

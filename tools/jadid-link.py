@@ -70,8 +70,8 @@ def units(frm):
     for a, k in M.art_items():
         if (a.get("ad") or "") >= frm: U.append((a["ad"], k, a["id"], a["t"], M.AUTH.get(a.get("a"), ""), 1, a["t"]))
     for b in M.CAT["books"]:
-        if (b.get("added") or "") < frm or not M.is_src_book(b) or M.note_only(b): continue
-        t = b.get("setTitle") or b["title"]; o = (b["added"], M.book_kind(b), b["id"], t, M.AUTH.get(b.get("authorId"), ""))
+        if max(b.get("added") or "", b.get("pubAt") or "") < frm or not M.is_src_book(b) or M.note_only(b): continue
+        t = b.get("setTitle") or b["title"]; o = (max(b["added"], b.get("pubAt") or ""), M.book_kind(b), b["id"], t, M.AUTH.get(b.get("authorId"), ""))
         if (b.get("set") or b["id"]) not in seen: seen.add(b.get("set") or b["id"]); U.append(o + (1, t))
         for c in ((jl("books/%s.json" % b["id"]) or jl("../vols/%s.json" % b["id"]) or {}).get("toc") or []):
             if isinstance(c.get("p"), int) and 6 <= len(c.get("t") or "") <= 140: U.append(o + (c["p"], c["t"]))

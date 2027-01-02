@@ -1,0 +1,45 @@
+name: "أداة دائمة: تطهير كل ذاكرة الحافة للنطاق (Purge Everything)"
+# أداة دائمة (ops-). تنادي purge_everything لمنطقة dawahlibrary.org عبر Cloudflare API،
+# ثم تقيس مسارين مرجعيين وتطبع النتيجة. لا تلمس المحتوى ولا النشر. المفتاح من سر CLOUDFLARE_API_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm: { description: "اكتب purge-all للتأكيد", type: string, default: "" }
+permissions: {}
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: التطهير الكامل والقياس
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          tok = os.environ.get("CF_TOKEN") or ""
+          if not tok:
+              raise SystemExit("::error::لا سر CLOUDFLARE_API_TOKEN")
+          if (os.environ.get("CONFIRM") or "") != "purge-all":
+              raise SystemExit("::error::لم يُؤكَّد الطلب (confirm != purge-all)")
+          def call(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body else None,
+                                           headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+              return json.loads(urllib.request.urlopen(req, timeout=90).read())
+          z = (call("GET", "/zones?name=dawahlibrary.org").get("result") or [{}])[0].get("id")
+          if not z:
+              raise SystemExit("::error::لم أجد منطقة dawahlibrary.org")
+          print("::notice::zone", z)
+          try:
+              r = call("POST", "/zones/%s/purge_cache" % z, {"purge_everything": True})
+              print("::notice::purge_everything success=%s errors=%s" % (r.get("success"), r.get("errors") or ""))
+          except Exception as e:
+              raise SystemExit("::error::فشل التطهير الكامل: %r" % (e,))
+          PYEOF
+      - name: القياس بعد التطهير
+        run: |
+          for u in "https://dawahlibrary.org/data/tfedit/tfqab1fs.json" "https://dawahlibrary.org/data/books/fiqmanhaji-v01.json"; do
+            printf '%s -> %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code} %{size_download}' "$u")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

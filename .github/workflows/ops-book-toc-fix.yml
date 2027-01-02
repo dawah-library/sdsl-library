@@ -1,0 +1,102 @@
+name: "أداة دائمة: تصحيح مداخل فهرس في كتاب"
+# أداة دائمة (ops-): تصحّح مدخلًا أو أكثر في toc كتاب واحد، أو تُعيد مفاتيح عليا محذوفة (set) بتحقق صارم.
+# الحزمة base64 أحد شكلين:
+#   {"book","items":[{"index","before","after"}...]}  ← تعديل مداخل الفهرس
+#   {"book","require_absent":["fna","fnaSrc"],"set":{"fna":{...},"fnaSrc":"..."}}  ← استعادة مفاتيح عليا
+on:
+  workflow_dispatch:
+    inputs:
+      b64: { description: "JSON base64: {book, items[]} أو {book, set{}}", required: true, default: "" }
+      note: { description: "وصف الإيداع", required: false, default: "أداة دائمة: تصحيح مداخل فهرس" }
+permissions:
+  contents: write
+concurrency: { group: ops-book-toc-fix, cancel-in-progress: false }
+jobs:
+  fix:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: التصحيح والتحقق
+        env:
+          B64: ${{ inputs.b64 }}
+        run: |
+          printf '%s' "$B64" | base64 -d > /tmp/tocfix.json
+          python3 - <<'PY'
+          import json, sys
+          p = json.load(open("/tmp/tocfix.json", encoding="utf-8"))
+          book = p.get("book") or ""
+          if not book:
+              sys.exit("::error::حزمة ناقصة أو غير صالحة")
+          path = "data/books/%s.json" % book
+          obj = json.loads(open(path, encoding="utf-8").read())
+          before_keys = list(obj.keys())
+
+          if isinstance(p.get("set"), dict) and p["set"]:
+              for k in p.get("require_absent") or []:
+                  if k in obj:
+                      sys.exit("::error::المفتاح %s موجود مسبقًا — لا استعادة" % k)
+              for k, v in p["set"].items():
+                  if k in obj:
+                      sys.exit("::error::المفتاح %s موجود مسبقًا" % k)
+                  obj[k] = v
+                  print("::notice::استعادة %s (%s بايت)" % (k, len(json.dumps(v, ensure_ascii=False).encode())))
+              out = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+              back = json.loads(out)
+              if back != obj:
+                  sys.exit("::error::الناتج لا يُقرأ صحيحًا")
+              for k in p["set"]:
+                  if back.get(k) != p["set"][k]:
+                      sys.exit("::error::المفتاح %s لم يُكتب صحيحًا" % k)
+              if [k for k in before_keys if k not in back]:
+                  sys.exit("::error::فُقد مفتاح أثناء الكتابة")
+              open(path, "w", encoding="utf-8").write(out)
+              print("VERDICT book=%s set=%s keys=%d" % (book, ",".join(p["set"].keys()), len(back)))
+              sys.exit(0)
+
+          items = p.get("items")
+          if not items and isinstance(p.get("index"), int):
+              items = [{"index": p["index"], "before": p.get("before"), "after": p.get("after")}]
+          if not isinstance(items, list) or not items:
+              sys.exit("::error::حزمة ناقصة أو غير صالحة")
+          toc = obj.get("toc") or []
+          idxs = [it.get("index") for it in items]
+          if len(set(idxs)) != len(idxs):
+              sys.exit("::error::فهرس مكرر في الحزمة")
+          for it in items:
+              i = it.get("index"); before = it.get("before"); after = it.get("after")
+              if not isinstance(i, int) or not (0 <= i < len(toc)):
+                  sys.exit("::error::فهرس خارج المدى: %s" % i)
+              if not isinstance(before, dict) or not isinstance(after, dict):
+                  sys.exit("::error::before/after غير صالحين عند %d" % i)
+              if after.get("n") != before.get("n"):
+                  sys.exit("::error::تغيّر رقم الدرس n عند %d" % i)
+              cur = toc[i]
+              if json.dumps(cur, ensure_ascii=False, sort_keys=True) != json.dumps(before, ensure_ascii=False, sort_keys=True):
+                  sys.exit("::error::المدخل %d لا يطابق before: %s" % (i, json.dumps(cur, ensure_ascii=False)))
+          old_rest = {k: v for k, v in obj.items() if k != "toc"}
+          new_toc = list(toc)
+          for it in items:
+              new_toc[it["index"]] = it["after"]
+              print("::notice::%d: %s -> %s" % (it["index"], it["before"].get("t"), it["after"].get("t")))
+          new = dict(obj); new["toc"] = new_toc
+          if {k: v for k, v in new.items() if k != "toc"} != old_rest:
+              sys.exit("::error::تغيّر مفتاح أعلى غير الفهرس")
+          if len(new_toc) != len(toc):
+              sys.exit("::error::تغيّر عدد مداخل الفهرس")
+          changed = set(idxs)
+          for i, (a, b) in enumerate(zip(toc, new_toc)):
+              if i not in changed and a != b:
+                  sys.exit("::error::تغيّر مدخل آخر عند %d" % i)
+          out = json.dumps(new, ensure_ascii=False, separators=(",", ":"))
+          if json.loads(out) != new:
+              sys.exit("::error::الناتج لا يُقرأ صحيحًا")
+          open(path, "w", encoding="utf-8").write(out)
+          print("::notice::عدد المداخل: %d (لم يتغيّر)" % len(new_toc))
+          print("VERDICT book=%s items=%d toc=%d" % (book, len(items), len(new_toc)))
+          PY
+      - name: الإيداع
+        run: |
+          if ! git status --porcelain | grep -q .; then echo "::notice::لا تغيير"; exit 0; fi
+          bash tools/git-save.sh "${{ inputs.note }}" data/books

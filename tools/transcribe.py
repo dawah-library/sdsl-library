@@ -226,13 +226,13 @@ def gemini_audio_old(path):
             except Exception as e: err = str(e)[:120]; continue
     raise RuntimeError("Gemini: %s" % err)
 
-def _fw_segments(path):
+def _fw_segments(path, prompt=True):
     from faster_whisper import WhisperModel
     global WM
     try: WM
     except NameError: WM = WhisperModel(os.environ.get("TR_WHISPER", "large-v3-turbo"), device="cpu", compute_type="int8")
-    segs, _ = WM.transcribe(path, language="ar", vad_filter=True, beam_size=5, condition_on_previous_text=True,
-                            initial_prompt="درس علمي شرعي باللغة العربية الفصحى: بسم الله الرحمن الرحيم، الحمد لله، قال الله تعالى، قال رسول الله صلى الله عليه وسلم، رضي الله عنه، رحمه الله.")
+    segs, _ = WM.transcribe(path, language="ar", vad_filter=True, beam_size=5, condition_on_previous_text=prompt,
+                            initial_prompt=None if not prompt else "درس علمي شرعي باللغة العربية الفصحى: بسم الله الرحمن الرحيم، الحمد لله، قال الله تعالى، قال رسول الله صلى الله عليه وسلم، رضي الله عنه، رحمه الله.")
     return [(sg.start, sg.end, sg.text.strip()) for sg in segs if sg.text.strip()]
 
 
@@ -258,6 +258,7 @@ def _fc_windows(path):
                 print("  تثبيت FastConformer (nemo)…", flush=True)
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch", "torchaudio", "--index-url", "https://download.pytorch.org/whl/cpu"], check=True)
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "nemo_toolkit[asr]"], check=True)
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "protobuf>=6.31.1"], check=True)  # onnx مبني على 6.31، وتثبيت nemo ينزل به إلى 5.29 فلا يعمل
             import nemo.collections.asr as nemo_asr
             FCM = nemo_asr.models.ASRModel.from_pretrained(FC_MODEL, map_location="cpu"); FCM.eval()
         except Exception as e:
@@ -519,7 +520,8 @@ def main():
         # الكتاب المشروح وسلسلة الشرح (تُكمَّل بدروس لاحقة): it.ser سلسلة قائمة، it.ctx الكتاب المشروح
         import series as SR
         if it.get("trt"): meta["trt"] = it["trt"][:200]  # عنوان الدرس الموضوعي من منشوره (fq-feed.py) لإسناده إلى باب الطبعة في fq-assign.py
-        if it.get("ser"): SR.cont(cat, it["ser"], meta, unit="الدرس")
+        if it.get("ser") and not SR.cont(cat, it["ser"], meta, vol=it.get("vol"), unit="الدرس") and it.get("sert"):  # أول درس من سلسلة مستجلبة (silsila.py)
+            meta.update({"set": it["ser"], "setTitle": it["sert"], "vol": it.get("vol") or 1, "title": "%s — الدرس %d" % (it["sert"], it.get("vol") or 1)})
         if it.get("ctx") and not meta.get("sharh") and not meta.get("matn"):
             mid, mname = SR.matn_of(cat, it["ctx"])
             if mid: meta["sharh"] = mid

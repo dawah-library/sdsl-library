@@ -58,7 +58,7 @@ def shattered(t):
 GLYPH = re.compile(r"اهلل|[ء-ي][ً-ْ]*\s?[HIJLMDSU](?![A-Za-z])")
 
 
-# كلام النموذج عن عمله («Looking at the image» ونحوه) أو برمجة تسربت إلى الصفحة، أو سطور رموز لا معنى لها (ق-٨٥). ولا يدخل فيه اسم كتاب أجنبي نقله المؤلف
+# كلام النموذج عن عمله («Looking at the image» ونحوه) أو برمجة تسربت إلى الصفحة، أو سطور رموز لا معنى لها (ق-١٠١). ولا يدخل فيه اسم كتاب أجنبي نقله المؤلف
 CHAT = re.compile(r"```|\bimport \w+ as\b|\bLooking at the\b|\b[Tt]he (?:draft|image|instructions?)\b|\bmy draft\b|\bI(?:'ll| will) (?:merge|ignore|go|use|keep)\b|\bWait[،,]")
 MARKS = re.compile(r"^\s*(?:<<|>>|@@|%%|#+|[oO]\s)|\^\{|[#«»﴿﴾()\[\]{}•…✓✗×*،؛:.!؟\"'“”/|\-–—_=+]")
 SYM = re.compile(r"[<>~^\\$¢£§©®€¥¬¦`]")

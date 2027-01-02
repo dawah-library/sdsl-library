@@ -115,6 +115,12 @@ import mawsua_fiqh as F  # noqa: E402  منهج الموسوعة الفقهية 
 import mawsua_disc as DS  # noqa: E402  المنهج الموسع لسائر الموسوعات (data/mawsua/_disc.json)
 
 
+
+def kept(E):
+    """مادة محمية من الكتابة الآلية والاعتماد التلقائي: عدّلها المدير (man) أو وردت بمسار الإيداع اليدوي الموثق (hand)."""
+    return bool(isinstance(E, dict) and (E.get("man") or E.get("hand")))
+
+
 def _ntok(s):
     """ألفاظ الاسم للمطابقة: بلا ألقاب، و«عبد X» لفظ واحد، وبلا «ال» التعريف (عبدالمنعم = عبد المنعم، سيد = السيد)."""
     s = nz(re.sub(r"^\s*(الشيخ|الدكتور|المهندس|د\.|م\.)\s*", "", s or "")); s = re.sub(r"\bعبد\s+", "عبد", s)
@@ -380,7 +386,7 @@ def build(e, n=20, ids=None, boost=None, why=""):
         w = why or ("مصدر جديد" if nb else ("إعادة التحرير" if old else "التحرير الأول"))
         if old: ent["chg"] = F.changes(old, ent, w)
         ent["hist"] = F.hist(old, ent, w)
-        if old and (old.get("man") or REVIEW):  # التحديث المحافظ: المنشور باقٍ، والتحديث مقترح بجواره بسجل تغييره حتى تعتمده الإدارة
+        if old and (kept(old) or REVIEW):  # التحديث المحافظ: المنشور باقٍ، والتحديث مقترح بجواره بسجل تغييره حتى تعتمده الإدارة
             ent["ok"] = 0
             jw(os.path.join(OUT, k, "e", m["id"] + ".new.json"), ent); m["rev"] = 1; done += 1; print("  ↻ تحديث مقترح:", m["t"], flush=True)
             glog({"k": k, "id": m["id"], "t": m["t"], "do": "rev", "b": nb}); jw(tp, tree); continue
@@ -656,7 +662,7 @@ def index():
 
 
 def fix_existing():
-    """المواد المحررة قبل قرار ٢١ نوفمبر: تُزال الأسماء من سياقها، وتُعتمد وتُنشر (ما لم تُعدَّل يدويًّا)، وتوضع في الطابور لإعادة تحريرها بالسياسة الجديدة."""
+    """المواد المحررة قبل قرار ٢١ نوفمبر: تُزال الأسماء من سياقها فقط. لا تعتمد ولا تنشر شيئًا، ولا تضع المواد المحمية (man/hand) في طابور إعادة التحرير. تُشغَّل بـ--yes صريحًا."""
     n, rq = 0, []
     for e in ENC:
         tp = os.path.join(OUT, e[0], "_tree.json"); tree = jl(tp)
@@ -671,14 +677,14 @@ def fix_existing():
                     E_["lead"] = unname(E_.get("lead", ""), nm)
                     for s_ in E_.get("s") or []:
                         for p_ in s_.get("p") or []: p_["t"] = unname(p_["t"], nm)
-                    if not E_.get("man"): E_["ok"] = 1; E_["auto"] = 1; m["ok"] = 1
+                    # لا اعتماد تلقائي (٢ يناير ٢٠٢٧): كان هذا السطر يعتمد كل مادة بلا man فيرفع ok إلى 1 بلا بوابة مراجعة؛ أُلغي، وok يبقى كما هو حتى تعتمد الإدارة.
                     jw(ep, E_); n += 1
-                    if not E_.get("man") and not E_.get("v2"): ids.append(m["id"])
+                    if not kept(E_) and not E_.get("v2"): ids.append(m["id"])
         jw(tp, tree)
         if ids: rq.append({"k": e[0], "do": "build", "n": len(ids), "ids": ids, "redo": "v2"})
     qp = os.path.join(OUT, "_queue.json"); Q = jl(qp, {"items": []}) or {"items": []}
     Q["items"] = rq + [x for x in Q["items"] if x.get("redo") != "v2"]; jw(qp, Q)
-    print("  أُصلحت ونُشرت %d مادة، وأعيد تحريرها في الطابور: %d" % (n, sum(len(x["ids"]) for x in rq)))
+    print("  أُصلحت %d مادة (بلا اعتماد تلقائي)، وأُدخلت في طابور إعادة التحرير: %d" % (n, sum(len(x["ids"]) for x in rq)))
 
 
 class _G:
@@ -691,7 +697,9 @@ F.init(_G()); DS.init(_G())
 
 def main():
     a = sys.argv[1:]; E = {e[0]: e for e in ENC}
-    if a and a[0] == "fix": fix_existing(); index(); return
+    if a and a[0] == "fix":
+        if "--yes" not in a: sys.exit("fix معطّلة: تحتاج --yes صريحًا (لا اعتماد تلقائي ولا كتابة فوق المسودات المحمية)")
+        fix_existing(); index(); return
     if a and a[0] == "grow": grow(); index(); return
     if a and a[0] == "link": link(); return
     if a and a[0] == "plan2":

@@ -345,7 +345,8 @@ module.exports = async (req, res) => {
   const tries = await askTries(deep);
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" });
   // كل ما يخرج إلى المتصفح يمر بمرشّح التسريب: يُستبدل الجواب بالرد الثابت إن ظهر فيه شيء من الموجّه، وتُحذف أسماء الأدوات
-  const send = AG.guardStream(o => res.write(JSON.stringify(o) + "\n"), secret);
+  const SHR = require("../lib/ask-share.js");  // ختم الجواب ليُشارك برابط (ق-٩١)
+  const send = AG.guardStream(SHR.sealer(o => res.write(JSON.stringify(o) + "\n"), SHR.questionOf(contents), [AG.REFUSE_SECRET, AG.REFUSE_SCOPE]), secret);
   // نبضة كل ٨ ثوانٍ: تفكير النماذج في الأسئلة الثقيلة قد يطول فيقطع الوسيط الاتصال الصامت (نحو ١٠٠ ثانية) قبل أول نص
   const hb = setInterval(() => { try { send({ t: "ping" }); } catch (e) { } }, 8000), _end = res.end.bind(res); res.end = (...a) => { clearInterval(hb); return _end(...a); };
   if (dropped) send({ t: "status", v: "تحليل المرفقات غير مفعّل لحسابك؛ أُرسل السؤال بلا مرفقات." });

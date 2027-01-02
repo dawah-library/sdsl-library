@@ -8,6 +8,6 @@
  "authorId": "a1",
  "n": 54,
  "ocr_done": 0,
- "ocr_state": "verified",
- "ocr_audit_at": "2026-12-31T10:10:07Z"
+ "ocr_state": "missing",
+ "ocr_audit_at": "2027-01-02T09:54:00Z"
 }

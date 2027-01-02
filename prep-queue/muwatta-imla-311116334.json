@@ -4,12 +4,12 @@
  "topic": "t15",
  "src": "delivered:311116334",
  "pdf": null,
- "ocr_state": "verified",
+ "ocr_state": "missing",
  "bytes": 2139153,
  "note": "مُبين — مرجع لعلم الإملاء (توجيه 311099589)",
  "id": "muwatta-imla-311116334",
  "n": 56,
  "ocr_done": 0,
  "ocr_verified_at": "2026-12-30T15:01:41Z",
- "ocr_audit_at": "2026-12-31T10:00:41Z"
+ "ocr_audit_at": "2027-01-02T09:44:34Z"
 }

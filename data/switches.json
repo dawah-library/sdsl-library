@@ -25,6 +25,7 @@
   "ask_match": false,
   "curate": false,
   "tafrigh_fmt": true,
+  "sharh_std": true,
   "hiddenTextViaR2": true
  }
 }

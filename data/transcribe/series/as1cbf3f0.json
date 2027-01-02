@@ -1,0 +1,4161 @@
+{
+ "v": 2,
+ "sid": "as1cbf3f0",
+ "t": "شرح صحيح مسلم",
+ "sheikh": "ياسر برهامي",
+ "a": "a2",
+ "url": "https://anasalafy.com/ar/category/شرح-صحيح-مسلم",
+ "mode": "gaps",
+ "set": "burhamimuslim",
+ "added": "2027-01-01",
+ "at": "2027-01-01",
+ "lessons": [
+  {
+   "id": "14146",
+   "sec": "001- كتاب الإيمان",
+   "title": "001- التعريف بالإمامين مسلم والنووي وشرح أول حديث حديث جبريل",
+   "page": "https://anasalafy.com/ar/14146-001-التعريف-بالإمامين-مسلم-والنووي-وشرح-أول",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/001.mp3",
+   "no": "001",
+   "state": "pending"
+  },
+  {
+   "id": "14147",
+   "sec": "001- كتاب الإيمان",
+   "title": "002- تابع شرح أول حديث (حديث جبريل) وبحث كل مؤمن مسلم وليس كل مسلم مؤمن",
+   "page": "https://anasalafy.com/ar/14147-002-تابع-شرح-أول-حديث-حديث-جبريل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/002.mp3",
+   "no": "002",
+   "state": "pending"
+  },
+  {
+   "id": "14148",
+   "sec": "001- كتاب الإيمان",
+   "title": "003- تابع شرح أول حديث حديث جبريل",
+   "page": "https://anasalafy.com/ar/14148-003-تابع-شرح-أول-حديث-حديث-جبريل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/003.mp3",
+   "no": "003",
+   "state": "pending"
+  },
+  {
+   "id": "14149",
+   "sec": "001- كتاب الإيمان",
+   "title": "004- تابع حديث جبريل : أشراط الساعة وباب بيان الصلوات التي هي أحد أركان الإسلام",
+   "page": "https://anasalafy.com/ar/14149-004-تابع-حديث-جبريل-أشراط-الساعة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/004.mp3",
+   "no": "004",
+   "state": "pending"
+  },
+  {
+   "id": "14150",
+   "sec": "001- كتاب الإيمان",
+   "title": "005- باب السؤال عن أركان الإيمان إلى باب بيان أركان الإسلام ودعائمه العظام",
+   "page": "https://anasalafy.com/ar/14150-005-باب-السؤال-عن-أركان-الإيمان-إلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/005.mp3",
+   "no": "005",
+   "state": "pending"
+  },
+  {
+   "id": "14151",
+   "sec": "001- كتاب الإيمان",
+   "title": "006- باب الأمر بالإيمان بالله تعإلى وشرائع الدين والدعاء إليه وحفظه وتبليغه من لم يبلغه",
+   "page": "https://anasalafy.com/ar/14151-006-باب-الأمر-بالإيمان-بالله-تعإلى-وشرائع",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/006.mp3",
+   "no": "006",
+   "state": "pending"
+  },
+  {
+   "id": "14152",
+   "sec": "001- كتاب الإيمان",
+   "title": "007- باب الدعاء إلى الشهادتين وشرائع الإسلام وباب الأمر بقتال الناس حتى يقولوا لا إله إلا الله",
+   "page": "https://anasalafy.com/ar/14152-007-باب-الدعاء-إلى-الشهادتين-وشرائع-الإسلام",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/007.mp3",
+   "no": "007",
+   "state": "pending"
+  },
+  {
+   "id": "14153",
+   "sec": "001- كتاب الإيمان",
+   "title": "008- تابع باب الأمر بقتال الناس حتى يقولوا لا إله إلا الله محمد رسول الله",
+   "page": "https://anasalafy.com/ar/14153-008-تابع-باب-الأمر-بقتال-الناس-حتى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/008.mp3",
+   "no": "008",
+   "state": "pending"
+  },
+  {
+   "id": "14154",
+   "sec": "001- كتاب الإيمان",
+   "title": "009- تكملة باب الأمر بقتال الناس حتى يقولوا لا إله إلا الله محمد رسول الله ويقيموا الصلاة ويؤتوا الزكاة",
+   "page": "https://anasalafy.com/ar/14154-009-تكملة-باب-الأمر-بقتال-الناس-حتى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/009.mp3",
+   "no": "009",
+   "state": "pending"
+  },
+  {
+   "id": "14155",
+   "sec": "001- كتاب الإيمان",
+   "title": "010- باب الدليل على صحة إسلام من حضرته الوفاة ......وباب الدليل على أن من مات على التوحيد دخل الجنة",
+   "page": "https://anasalafy.com/ar/14155-010-باب-الدليل-على-صحة-إسلام-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/010.mp3",
+   "no": "010",
+   "state": "pending"
+  },
+  {
+   "id": "14156",
+   "sec": "001- كتاب الإيمان",
+   "title": "011- تابع باب من مات على التوحيد دخل الجنة وبحث في عقائد التوحيد",
+   "page": "https://anasalafy.com/ar/14156-011-تابع-باب-من-مات-على-التوحيد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/011.mp3",
+   "no": "011",
+   "state": "pending"
+  },
+  {
+   "id": "14157",
+   "sec": "001- كتاب الإيمان",
+   "title": "012- تكملة باب من مات على التوحيد دخل الجنة وبحث حق الله على العباد",
+   "page": "https://anasalafy.com/ar/14157-012-تكملة-باب-من-مات-على-التوحيد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/012.mp3",
+   "no": "012",
+   "state": "pending"
+  },
+  {
+   "id": "14158",
+   "sec": "001- كتاب الإيمان",
+   "title": "013- من باب الدليل على أن من رضي بالله ربا .......إلى باب وجوب محبة رسول الله أكثر من الأهل والولد",
+   "page": "https://anasalafy.com/ar/14158-013-من-باب-الدليل-على-أن-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/013.mp3",
+   "no": "013",
+   "state": "pending"
+  },
+  {
+   "id": "14159",
+   "sec": "001- كتاب الإيمان",
+   "title": "014- من باب الدليل على أن من خصال الإيمان أن يحب لأخيه ...إلى باب بيان كون النهي عن المنكر من",
+   "page": "https://anasalafy.com/ar/14159-014-من-باب-الدليل-على-أن-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/014.mp3",
+   "no": "014",
+   "state": "pending"
+  },
+  {
+   "id": "14160",
+   "sec": "001- كتاب الإيمان",
+   "title": "015- تابع باب كون النهي عن المنكر من الإيمان وأن الإيمان يزيد وينقص ومباحث فيه",
+   "page": "https://anasalafy.com/ar/14160-015-تابع-باب-كون-النهي-عن-المنكر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/015.mp3",
+   "no": "015",
+   "state": "pending"
+  },
+  {
+   "id": "14161",
+   "sec": "001- كتاب الإيمان",
+   "title": "016- تكملة باب بيان كون النهي عن المنكر من الإيمان إلى باب بيان أنه لا يدخل الجنة إلا المؤمنون",
+   "page": "https://anasalafy.com/ar/14161-016-تكملة-باب-بيان-كون-النهي-عن",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/016.mp3",
+   "no": "016",
+   "state": "pending"
+  },
+  {
+   "id": "14162",
+   "sec": "001- كتاب الإيمان",
+   "title": "017- من باب بيان أن الدين النصيحة إلى باب بيان نقصان الإيمان بالمعاصي",
+   "page": "https://anasalafy.com/ar/14162-017-من-باب-بيان-أن-الدين-النصيحة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/017.mp3",
+   "no": "017",
+   "state": "pending"
+  },
+  {
+   "id": "14163",
+   "sec": "001- كتاب الإيمان",
+   "title": "018- من باب بيان خصال المنافق إلى باب تسمية العبد الآبق كافرا",
+   "page": "https://anasalafy.com/ar/14163-018-من-باب-بيان-خصال-المنافق-إلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/018.mp3",
+   "no": "018",
+   "state": "pending"
+  },
+  {
+   "id": "14164",
+   "sec": "001- كتاب الإيمان",
+   "title": "019- من باب بيان كفر من قال مطرنا بالنوء إلى باب بيان إطلاق اسم الكفر على من ترك الصلاة",
+   "page": "https://anasalafy.com/ar/14164-019-من-باب-بيان-كفر-من-قال",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/019.mp3",
+   "no": "019",
+   "state": "pending"
+  },
+  {
+   "id": "14165",
+   "sec": "001- كتاب الإيمان",
+   "title": "020- من باب كون الإيمان بالله تعالى أفضل الأعمال إلى باب كون الشرك أقبح الذنوب",
+   "page": "https://anasalafy.com/ar/14165-020-من-باب-كون-الإيمان-بالله-تعالى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/020.mp3",
+   "no": "020",
+   "state": "pending"
+  },
+  {
+   "id": "14166",
+   "sec": "001- كتاب الإيمان",
+   "title": "021- الكبائر وأكبرها",
+   "page": "https://anasalafy.com/ar/14166-021-الكبائر-وأكبرها",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/021.mp3",
+   "no": "021",
+   "state": "pending"
+  },
+  {
+   "id": "14167",
+   "sec": "001- كتاب الإيمان",
+   "title": "022- باب تحريم الكبر وباب الدليل على أن من مات لا يشرك بالله شيئا دخل الجنة ومن مات مشركا دخل",
+   "page": "https://anasalafy.com/ar/14167-022-باب-تحريم-الكبر-وباب-الدليل-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/022.mp3",
+   "no": "022",
+   "state": "pending"
+  },
+  {
+   "id": "14168",
+   "sec": "001- كتاب الإيمان",
+   "title": "023- باب تحريم قتل الكافر بعد قوله لا إله إلا الله إلى باب غلظ تحريم إسبال الإزار",
+   "page": "https://anasalafy.com/ar/14168-023-باب-تحريم-قتل-الكافر-بعد-قوله",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/023.mp3",
+   "no": "023",
+   "state": "pending"
+  },
+  {
+   "id": "14169",
+   "sec": "001- كتاب الإيمان",
+   "title": "024- باب تحريم قتل الإنسان نفسه إلى باب الدليل على أن قاتل نفسه لا يكفر",
+   "page": "https://anasalafy.com/ar/14169-024-باب-تحريم-قتل-الإنسان-نفسه-إلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/024.mp3",
+   "no": "024",
+   "state": "pending"
+  },
+  {
+   "id": "14170",
+   "sec": "001- كتاب الإيمان",
+   "title": "025- من باب في الريح الطيبة التي تكون قرب القيامة إلى باب صدق الإيمان وإخلاصه",
+   "page": "https://anasalafy.com/ar/14170-025-من-باب-في-الريح-الطيبة-التي",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/025.mp3",
+   "no": "025",
+   "state": "pending"
+  },
+  {
+   "id": "14171",
+   "sec": "001- كتاب الإيمان",
+   "title": "026- باب بيان أنه سبحانه لم يكلف إلا ما يطاق إلى باب بيان الوسوسة في الإيمان",
+   "page": "https://anasalafy.com/ar/14171-026-باب-بيان-أنه-سبحانه-لم-يكلف",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/026.mp3",
+   "no": "026",
+   "state": "pending"
+  },
+  {
+   "id": "14172",
+   "sec": "001- كتاب الإيمان",
+   "title": "027- باب وعيد من اقتطع حق مسلم بيمينه وباب الدليل على أن من قصد أخذ مال غيره بغير حق",
+   "page": "https://anasalafy.com/ar/14172-027-باب-وعيد-من-اقتطع-حق-مسلم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/027.mp3",
+   "no": "027",
+   "state": "pending"
+  },
+  {
+   "id": "14173",
+   "sec": "001- كتاب الإيمان",
+   "title": "028- باب استحقاق الوالي الغاش لرعيته النار وباب رفع الأمانة والإيمان من بعض القلوب",
+   "page": "https://anasalafy.com/ar/14173-028-باب-استحقاق-الوالي-الغاش-لرعيته-النار",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/028.mp3",
+   "no": "028",
+   "state": "pending"
+  },
+  {
+   "id": "14174",
+   "sec": "001- كتاب الإيمان",
+   "title": "029- من باب بيان أن الإسلام بدأ غريبا إلى باب زيادة طمأنينة القلب بتظاهر الأدلة",
+   "page": "https://anasalafy.com/ar/14174-029-من-باب-بيان-أن-الإسلام-بدأ",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/029.mp3",
+   "no": "029",
+   "state": "pending"
+  },
+  {
+   "id": "14175",
+   "sec": "001- كتاب الإيمان",
+   "title": "030- باب وجوب الإيمان برسالة نبينا محمد إلى جميع الناس ... وباب نزول عيسى بن مريم حاكما بشريعة نبينا",
+   "page": "https://anasalafy.com/ar/14175-030-باب-وجوب-الإيمان-برسالة-نبينا-محمد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/030.mp3",
+   "no": "030",
+   "state": "pending"
+  },
+  {
+   "id": "14176",
+   "sec": "001- كتاب الإيمان",
+   "title": "031- باب الزمان الذي لا يقبل فيه الإيمان وباب بدء الوحي إلى رسول الله",
+   "page": "https://anasalafy.com/ar/14176-031-باب-الزمان-الذي-لا-يقبل-فيه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/031.mp3",
+   "no": "031",
+   "state": "pending"
+  },
+  {
+   "id": "14177",
+   "sec": "001- كتاب الإيمان",
+   "title": "032- باب الإسراء برسول الله صلى الله عليه وسلم وفرض الصلوات",
+   "page": "https://anasalafy.com/ar/14177-032-باب-الإسراء-برسول-الله-صلى-الله",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/032.mp3",
+   "no": "032",
+   "state": "pending"
+  },
+  {
+   "id": "14178",
+   "sec": "001- كتاب الإيمان",
+   "title": "033- تابع باب الإسراء برسول الله",
+   "page": "https://anasalafy.com/ar/14178-033-تابع-باب-الإسراء-برسول-الله",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/033.mp3",
+   "no": "033",
+   "state": "pending"
+  },
+  {
+   "id": "14179",
+   "sec": "001- كتاب الإيمان",
+   "title": "034- تكملة باب الإسراء برسول الله ...إلى باب ذكر المسيح بن مريم والمسيح الدجال",
+   "page": "https://anasalafy.com/ar/14179-034-تكملة-باب-الإسراء-برسول-الله-إلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/034.mp3",
+   "no": "034",
+   "state": "pending"
+  },
+  {
+   "id": "14180",
+   "sec": "001- كتاب الإيمان",
+   "title": "035- من باب في ذكر سدرة المنتهى إلى باب في قوله عليه السلام إن الله لا ينام",
+   "page": "https://anasalafy.com/ar/14180-035-من-باب-في-ذكر-سدرة-المنتهى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/035.mp3",
+   "no": "035",
+   "state": "pending"
+  },
+  {
+   "id": "14181",
+   "sec": "001- كتاب الإيمان",
+   "title": "036- باب إثبات رؤية المؤمنين في الآخرة ربهم وباب معرفة طريق الرؤية",
+   "page": "https://anasalafy.com/ar/14181-036-باب-إثبات-رؤية-المؤمنين-في-الآخرة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/036.mp3",
+   "no": "036",
+   "state": "pending"
+  },
+  {
+   "id": "14182",
+   "sec": "001- كتاب الإيمان",
+   "title": "037- تكملة باب معرفة طريق الرؤية إلى باب إثبات الشفاعة وإخراج الموحدين من النار",
+   "page": "https://anasalafy.com/ar/14182-037-تكملة-باب-معرفة-طريق-الرؤية-إلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/037.mp3",
+   "no": "037",
+   "state": "pending"
+  },
+  {
+   "id": "14183",
+   "sec": "001- كتاب الإيمان",
+   "title": "038- تكملة باب إثبات الشفاعة إلى باب أدنى أهل الجنة منزلة فيها",
+   "page": "https://anasalafy.com/ar/14183-038-تكملة-باب-إثبات-الشفاعة-إلى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/038.mp3",
+   "no": "038",
+   "state": "pending"
+  },
+  {
+   "id": "14184",
+   "sec": "001- كتاب الإيمان",
+   "title": "039- تابع باب أدنى أهل الجنة منزلة فيها",
+   "page": "https://anasalafy.com/ar/14184-039-تابع-باب-أدنى-أهل-الجنة-منزلة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/039.mp3",
+   "no": "039",
+   "state": "pending"
+  },
+  {
+   "id": "14185",
+   "sec": "001- كتاب الإيمان",
+   "title": "040- تابع أيضا باب أدنى أهل الجنة منزلة فيها",
+   "page": "https://anasalafy.com/ar/14185-040-تابع-أيضا-باب-أدنى-أهل-الجنة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/040.mp3",
+   "no": "040",
+   "state": "pending"
+  },
+  {
+   "id": "14186",
+   "sec": "001- كتاب الإيمان",
+   "title": "041- تكملة باب أدنى أهل الجنة منزلة فيها",
+   "page": "https://anasalafy.com/ar/14186-041-تكملة-باب-أدنى-أهل-الجنة-منزلة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/041.mp3",
+   "no": "041",
+   "state": "pending"
+  },
+  {
+   "id": "14187",
+   "sec": "001- كتاب الإيمان",
+   "title": "042- من باب قول النبي صلى الله عليه وسلم أنا أول الناس يشفع في الجنة ....إلى باب موالاة المؤمنين",
+   "page": "https://anasalafy.com/ar/14187-042-من-باب-قول-النبي-صلى-الله",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/042.mp3",
+   "no": "042",
+   "state": "pending"
+  },
+  {
+   "id": "14188",
+   "sec": "001- كتاب الإيمان",
+   "title": "043- باب الدليل على دخول طوائف من المؤمنين الجنة بغير حساب ولا عذاب",
+   "page": "https://anasalafy.com/ar/14188-043-باب-الدليل-على-دخول-طوائف-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/043.mp3",
+   "no": "043",
+   "state": "pending"
+  },
+  {
+   "id": "14189",
+   "sec": "001- كتاب الإيمان",
+   "title": "044- باب كون هذه الأمة نصف أهل الجنة وباب قوله يقول الله لآدم أخرج بعث النار ...(( آخر كتاب الإيمان))",
+   "page": "https://anasalafy.com/ar/14189-044-باب-كون-هذه-الأمة-نصف-أهل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/001-aleman/044.mp3",
+   "no": "044",
+   "state": "pending"
+  },
+  {
+   "id": "14190",
+   "sec": "002- كتاب الطهارة",
+   "title": "001- باب فضل الوضوء",
+   "page": "https://anasalafy.com/ar/14190-001-باب-فضل-الوضوء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/001.mp3",
+   "no": "045",
+   "state": "pending"
+  },
+  {
+   "id": "14191",
+   "sec": "002- كتاب الطهارة",
+   "title": "002- من باب وجوب الطهارة للصلاة الى باب الصلوات الخمس و الجمعة الى الجمعة و رمضان الى رمضان مكفرات",
+   "page": "https://anasalafy.com/ar/14191-002-من-باب-وجوب-الطهارة-للصلاة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/002.mp3",
+   "no": "046",
+   "state": "pending"
+  },
+  {
+   "id": "14192",
+   "sec": "002- كتاب الطهارة",
+   "title": "003- من باب الذكر المستحب عقب الوضوء الى باب وجوب غسل الرجلين باكملهما",
+   "page": "https://anasalafy.com/ar/14192-003-من-باب-الذكر-المستحب-عقب-الوضوء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/003.mp3",
+   "no": "047",
+   "state": "pending"
+  },
+  {
+   "id": "14193",
+   "sec": "002- كتاب الطهارة",
+   "title": "004- من باب وجوب استيعاب جميع اجزاء محل الطهارة الى باب تبلغ الحلية حيث يبلغ الوضوء",
+   "page": "https://anasalafy.com/ar/14193-004-من-باب-وجوب-استيعاب-جميع-اجزاء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/004.mp3",
+   "no": "048",
+   "state": "pending"
+  },
+  {
+   "id": "14194",
+   "sec": "002- كتاب الطهارة",
+   "title": "005- باب فضل اسباغ الوضوء على المكاره الى باب خصال الفطرة",
+   "page": "https://anasalafy.com/ar/14194-005-باب-فضل-اسباغ-الوضوء-على-المكاره",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/005.mp3",
+   "no": "049",
+   "state": "pending"
+  },
+  {
+   "id": "14195",
+   "sec": "002- كتاب الطهارة",
+   "title": "006- تكملة باب خصال الفطرة الى باب الاستنجاء بالماء من البراز",
+   "page": "https://anasalafy.com/ar/14195-006-تكملة-باب-خصال-الفطرة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/006.mp3",
+   "no": "050",
+   "state": "pending"
+  },
+  {
+   "id": "14196",
+   "sec": "002- كتاب الطهارة",
+   "title": "007- باب المسح على الخفين و باب المسح على الناصية و العمامة",
+   "page": "https://anasalafy.com/ar/14196-007-باب-المسح-على-الخفين-و-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/007.mp3",
+   "no": "051",
+   "state": "pending"
+  },
+  {
+   "id": "14197",
+   "sec": "002- كتاب الطهارة",
+   "title": "008- باب التوقيت فى المسح على الخفين الى باب كراهة غمس المتوضىء و غيره يده",
+   "page": "https://anasalafy.com/ar/14197-008-باب-التوقيت-فى-المسح-على-الخفين",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/008.mp3",
+   "no": "052",
+   "state": "pending"
+  },
+  {
+   "id": "14198",
+   "sec": "002- كتاب الطهارة",
+   "title": "009- باب حكم ولوغ الكلب",
+   "page": "https://anasalafy.com/ar/14198-009-باب-حكم-ولوغ-الكلب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/009.mp3",
+   "no": "053",
+   "state": "pending"
+  },
+  {
+   "id": "14199",
+   "sec": "002- كتاب الطهارة",
+   "title": "010- من باب النهى عن البول فى الماء الراكد الى باب وجوب غسل البول و غيره",
+   "page": "https://anasalafy.com/ar/14199-010-من-باب-النهى-عن-البول-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/010.mp3",
+   "no": "054",
+   "state": "pending"
+  },
+  {
+   "id": "14200",
+   "sec": "002- كتاب الطهارة",
+   "title": "011- باب حكم وبل الطفل الصغير و كيفية غسله و باب حكم المنى",
+   "page": "https://anasalafy.com/ar/14200-011-باب-حكم-وبل-الطفل-الصغير-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/011.mp3",
+   "no": "055",
+   "state": "pending"
+  },
+  {
+   "id": "14201",
+   "sec": "002- كتاب الطهارة",
+   "title": "012- باب نجاسة الدم و باب الدليل على نجاسة البول ...... نهاية الكتاب",
+   "page": "https://anasalafy.com/ar/14201-012-باب-نجاسة-الدم-و-باب-الدليل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/002-altahara/012.mp3",
+   "no": "056",
+   "state": "pending"
+  },
+  {
+   "id": "14202",
+   "sec": "003- كتاب الحيض",
+   "title": "001- باب مباشرة الحائض دون الازار",
+   "page": "https://anasalafy.com/ar/14202-001-باب-مباشرة-الحائض-دون-الازار",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/001.mp3",
+   "no": "057",
+   "state": "pending"
+  },
+  {
+   "id": "14203",
+   "sec": "003- كتاب الحيض",
+   "title": "002- من باب الاضجاع مع الحائض فى لحاف واحد الى باب الممذى",
+   "page": "https://anasalafy.com/ar/14203-002-من-باب-الاضجاع-مع-الحائض-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/002.mp3",
+   "no": "058",
+   "state": "pending"
+  },
+  {
+   "id": "14204",
+   "sec": "003- كتاب الحيض",
+   "title": "003- من باب غسل الوجه و اليدين اذا استيقظ من النوم الى باب وجوب غسل فرج المراة بخروج المنى منها",
+   "page": "https://anasalafy.com/ar/14204-003-من-باب-غسل-الوجه-و-اليدين",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/003.mp3",
+   "no": "059",
+   "state": "pending"
+  },
+  {
+   "id": "14205",
+   "sec": "003- كتاب الحيض",
+   "title": "004- باب صفة منى الرجل و المراة .... و باب صفة غسل الجنابة",
+   "page": "https://anasalafy.com/ar/14205-004-باب-صفة-منى-الرجل-و-المراة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/004.mp3",
+   "no": "060",
+   "state": "pending"
+  },
+  {
+   "id": "14206",
+   "sec": "003- كتاب الحيض",
+   "title": "005- من باب القدر المستحب من الماء فى غسل الجنابة و غسل الرجل و .......الى باب استحباب استعمال الم",
+   "page": "https://anasalafy.com/ar/14206-005-من-باب-القدر-المستحب-من-الماء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/005.mp3",
+   "no": "061",
+   "state": "pending"
+  },
+  {
+   "id": "14207",
+   "sec": "003- كتاب الحيض",
+   "title": "006- باب المستحاضة و غسلها و صلاتها",
+   "page": "https://anasalafy.com/ar/14207-006-باب-المستحاضة-و-غسلها-و-صلاتها",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/006.mp3",
+   "no": "062",
+   "state": "pending"
+  },
+  {
+   "id": "14208",
+   "sec": "003- كتاب الحيض",
+   "title": "007- باب وجوب قضاء الصوم على الحائض .....الى باب تحريم النظر الى العورات",
+   "page": "https://anasalafy.com/ar/14208-007-باب-وجوب-قضاء-الصوم-على-الحائض",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/007.mp3",
+   "no": "063",
+   "state": "pending"
+  },
+  {
+   "id": "14209",
+   "sec": "003- كتاب الحيض",
+   "title": "008- باب جواز الاغتسال عريانا فى الخلاء الى باب نسخ الماء من الماء",
+   "page": "https://anasalafy.com/ar/14209-008-باب-جواز-الاغتسال-عريانا-فى-الخلاء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/008.mp3",
+   "no": "064",
+   "state": "pending"
+  },
+  {
+   "id": "14210",
+   "sec": "003- كتاب الحيض",
+   "title": "009- باب الوضوء مما مست النار الى باب طهارة جلود الميتة بالدباغ",
+   "page": "https://anasalafy.com/ar/14210-009-باب-الوضوء-مما-مست-النار-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/009.mp3",
+   "no": "065",
+   "state": "pending"
+  },
+  {
+   "id": "14211",
+   "sec": "003- كتاب الحيض",
+   "title": "010- باب التيمم",
+   "page": "https://anasalafy.com/ar/14211-010-باب-التيمم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/010.mp3",
+   "no": "066",
+   "state": "pending"
+  },
+  {
+   "id": "14212",
+   "sec": "003- كتاب الحيض",
+   "title": "011- باب الدليل على ان المسلم لا ينجس الى اخر الكتاب",
+   "page": "https://anasalafy.com/ar/14212-011-باب-الدليل-على-ان-المسلم-لا",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/003-al7ayd/011.mp3",
+   "no": "067",
+   "state": "pending"
+  },
+  {
+   "id": "14213",
+   "sec": "004- كتاب الصلاة",
+   "title": "001- باب بدا الاذان و باب الامر بشفع الاذان و ايتار الاقامة",
+   "page": "https://anasalafy.com/ar/14213-001-باب-بدا-الاذان-و-باب-الامر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/001.mp3",
+   "no": "068",
+   "state": "pending"
+  },
+  {
+   "id": "14214",
+   "sec": "004- كتاب الصلاة",
+   "title": "002- باب صفة الاذان الى باب الامساك عن الاغارة على قوم",
+   "page": "https://anasalafy.com/ar/14214-002-باب-صفة-الاذان-الى-باب-الامساك",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/002.mp3",
+   "no": "069",
+   "state": "pending"
+  },
+  {
+   "id": "14215",
+   "sec": "004- كتاب الصلاة",
+   "title": "003- باب استحباب القول مثل قول المؤذن .....و باب فضل الاذان و هروب الشيطان عند سماعه",
+   "page": "https://anasalafy.com/ar/14215-003-باب-استحباب-القول-مثل-قول-المؤذن",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/003.mp3",
+   "no": "070",
+   "state": "pending"
+  },
+  {
+   "id": "14216",
+   "sec": "004- كتاب الصلاة",
+   "title": "004- باب استحباب رفع اليدين حذو النكبين ...... و باب اثبات التكبير فى كل خفض و رفع",
+   "page": "https://anasalafy.com/ar/14216-004-باب-استحباب-رفع-اليدين-حذو-النكبين",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/004.mp3",
+   "no": "071",
+   "state": "pending"
+  },
+  {
+   "id": "14217",
+   "sec": "004- كتاب الصلاة",
+   "title": "005- باب وجوب قراءة الفاتحة فى كل ركعة",
+   "page": "https://anasalafy.com/ar/14217-005-باب-وجوب-قراءة-الفاتحة-فى-كل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/005.mp3",
+   "no": "072",
+   "state": "pending"
+  },
+  {
+   "id": "14218",
+   "sec": "004- كتاب الصلاة",
+   "title": "006- تابع باب وجوب قراءة الفاتحة فى كل ركعة",
+   "page": "https://anasalafy.com/ar/14218-006-تابع-باب-وجوب-قراءة-الفاتحة-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/006.mp3",
+   "no": "073",
+   "state": "pending"
+  },
+  {
+   "id": "14219",
+   "sec": "004- كتاب الصلاة",
+   "title": "007- تكملة باب وجوب قراءة الفاتحة",
+   "page": "https://anasalafy.com/ar/14219-007-تكملة-باب-وجوب-قراءة-الفاتحة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/007.mp3",
+   "no": "074",
+   "state": "pending"
+  },
+  {
+   "id": "14220",
+   "sec": "004- كتاب الصلاة",
+   "title": "008- باب نهى الامام عن جهره بالقراءة خلف امامه الى باب حجة من قال البسملة من اول كل سورة",
+   "page": "https://anasalafy.com/ar/14220-008-باب-نهى-الامام-عن-جهره-بالقراءة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/008.mp3",
+   "no": "075",
+   "state": "pending"
+  },
+  {
+   "id": "14221",
+   "sec": "004- كتاب الصلاة",
+   "title": "009- باب وضع يده اليمنى على اليسرى .....و باب التشهد فى الصلاة",
+   "page": "https://anasalafy.com/ar/14221-009-باب-وضع-يده-اليمنى-على-اليسرى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/009.mp3",
+   "no": "076",
+   "state": "pending"
+  },
+  {
+   "id": "14222",
+   "sec": "004- كتاب الصلاة",
+   "title": "010- تابع باب التشهد فى الصلاة",
+   "page": "https://anasalafy.com/ar/14222-010-تابع-باب-التشهد-فى-الصلاة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/010.mp3",
+   "no": "077",
+   "state": "pending"
+  },
+  {
+   "id": "14223",
+   "sec": "004- كتاب الصلاة",
+   "title": "011- تكملة باب التشهد فى الصلاة و باب الصلاة على النبى بعد التشهد",
+   "page": "https://anasalafy.com/ar/14223-011-تكملة-باب-التشهد-فى-الصلاة-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/011.mp3",
+   "no": "078",
+   "state": "pending"
+  },
+  {
+   "id": "14224",
+   "sec": "004- كتاب الصلاة",
+   "title": "012- تكملة باب الصلاة على النبى بعد التشهد الى باب استخلاف الامام اذا عرض له عذر",
+   "page": "https://anasalafy.com/ar/14224-012-تكملة-باب-الصلاة-على-النبى-بعد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/012.mp3",
+   "no": "079",
+   "state": "pending"
+  },
+  {
+   "id": "14225",
+   "sec": "004- كتاب الصلاة",
+   "title": "013- تكملة باب استخلاف الامام اذا عرض له عذر ....... و باب تقديم الجماعة من يصلى بهم اذا تاخر الامام",
+   "page": "https://anasalafy.com/ar/14225-013-تكملة-باب-استخلاف-الامام-اذا-عرض",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/013.mp3",
+   "no": "080",
+   "state": "pending"
+  },
+  {
+   "id": "14226",
+   "sec": "004- كتاب الصلاة",
+   "title": "014- تكملة باب تقديم الجماعة من يصلى بهم ..... الى باب الامر بالسكون فى الصلاة",
+   "page": "https://anasalafy.com/ar/14226-014-تكملة-باب-تقديم-الجماعة-من-يصلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/014.mp3",
+   "no": "081",
+   "state": "pending"
+  },
+  {
+   "id": "14227",
+   "sec": "004- كتاب الصلاة",
+   "title": "015- باب تسوية الصفوف الى باب خروج النساء الى المساجد",
+   "page": "https://anasalafy.com/ar/14227-015-باب-تسوية-الصفوف-الى-باب-خروج",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/015.mp3",
+   "no": "082",
+   "state": "pending"
+  },
+  {
+   "id": "14228",
+   "sec": "004- كتاب الصلاة",
+   "title": "016- تكملة باب خروج النساء الى المساجد الى باب الاستماع الى القراءة",
+   "page": "https://anasalafy.com/ar/14228-016-تكملة-باب-خروج-النساء-الى-المساجد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/016.mp3",
+   "no": "083",
+   "state": "pending"
+  },
+  {
+   "id": "14229",
+   "sec": "004- كتاب الصلاة",
+   "title": "017- باب الجهر بالقراءة فى الصبح ..... و باب القراءة فى الظهر و العصر",
+   "page": "https://anasalafy.com/ar/14229-017-باب-الجهر-بالقراءة-فى-الصبح",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/017.mp3",
+   "no": "084",
+   "state": "pending"
+  },
+  {
+   "id": "14230",
+   "sec": "004- كتاب الصلاة",
+   "title": "018- تكملة باب القراة فى الظهر و العصر و باب القراءة فى الصبح",
+   "page": "https://anasalafy.com/ar/14230-018-تكملة-باب-القراة-فى-الظهر-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/018.mp3",
+   "no": "085",
+   "state": "pending"
+  },
+  {
+   "id": "14231",
+   "sec": "004- كتاب الصلاة",
+   "title": "019- تكملة باب القراءة فى الصبح الى باب امر الائمة بتخفيف الصلاة فى تمام",
+   "page": "https://anasalafy.com/ar/14231-019-تكملة-باب-القراءة-فى-الصبح-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/019.mp3",
+   "no": "086",
+   "state": "pending"
+  },
+  {
+   "id": "14232",
+   "sec": "004- كتاب الصلاة",
+   "title": "020- باب اعتدال اركان الصلاة ..... الى باب ما يقول اذا رفع راسه من الركوع",
+   "page": "https://anasalafy.com/ar/14232-020-باب-اعتدال-اركان-الصلاة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/020.mp3",
+   "no": "087",
+   "state": "pending"
+  },
+  {
+   "id": "14233",
+   "sec": "004- كتاب الصلاة",
+   "title": "021- باب النهى عن قراءة القران فى الركوع و السجود و باب ما يقال فى الركوع و السجود",
+   "page": "https://anasalafy.com/ar/14233-021-باب-النهى-عن-قراءة-القران-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/021.mp3",
+   "no": "088",
+   "state": "pending"
+  },
+  {
+   "id": "14234",
+   "sec": "004- كتاب الصلاة",
+   "title": "022- تكملة باب ما يقال فى الركوع و السجود الى باب اعضاء السجود",
+   "page": "https://anasalafy.com/ar/14234-022-تكملة-باب-ما-يقال-فى-الركوع",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/022.mp3",
+   "no": "089",
+   "state": "pending"
+  },
+  {
+   "id": "14235",
+   "sec": "004- كتاب الصلاة",
+   "title": "023- باب الاعتدال فى السجود و باب ما يجمع صفة الصلاة",
+   "page": "https://anasalafy.com/ar/14235-023-باب-الاعتدال-فى-السجود-و-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/023.mp3",
+   "no": "090",
+   "state": "pending"
+  },
+  {
+   "id": "14236",
+   "sec": "004- كتاب الصلاة",
+   "title": "024- باب سترة المصلى",
+   "page": "https://anasalafy.com/ar/14236-024-باب-سترة-المصلى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/024.mp3",
+   "no": "091",
+   "state": "pending"
+  },
+  {
+   "id": "14237",
+   "sec": "004- كتاب الصلاة",
+   "title": "025- تكملة باب سترة المصلى الى باب الاعتراض بين يدى المصلى",
+   "page": "https://anasalafy.com/ar/14237-025-تكملة-باب-سترة-المصلى-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/025.mp3",
+   "no": "092",
+   "state": "pending"
+  },
+  {
+   "id": "14238",
+   "sec": "004- كتاب الصلاة",
+   "title": "026- باب الصلاة فى الثوب الواحد .... الى اول باب فى كتاب المساجد و مواضع الصلاة",
+   "page": "https://anasalafy.com/ar/14238-026-باب-الصلاة-فى-الثوب-الواحد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/004-alsalah-wa-bad2-alazan/026.mp3",
+   "no": "093",
+   "state": "pending"
+  },
+  {
+   "id": "14239",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "001- تكملة اول باب فى كتاب المساجد الى باب تحويل القبلة من القدس الى الكعبة",
+   "page": "https://anasalafy.com/ar/14239-001-تكملة-اول-باب-فى-كتاب-المساجد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/001.mp3",
+   "no": "094",
+   "state": "pending"
+  },
+  {
+   "id": "14240",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "002- باب النهى عن بناء المساجد على القبور ..... و باب فضل بناء المساجد",
+   "page": "https://anasalafy.com/ar/14240-002-باب-النهى-عن-بناء-المساجد-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/002.mp3",
+   "no": "095",
+   "state": "pending"
+  },
+  {
+   "id": "14241",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "003- باب الندب الى وضع الايدى على الركب فى الركوع .... الى باب تحريم الكلام فى الصلاة",
+   "page": "https://anasalafy.com/ar/14241-003-باب-الندب-الى-وضع-الايدى-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/003.mp3",
+   "no": "096",
+   "state": "pending"
+  },
+  {
+   "id": "14242",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "004- تكملة باب تحريم الكلام فى الصلاة",
+   "page": "https://anasalafy.com/ar/14242-004-تكملة-باب-تحريم-الكلام-فى-الصلاة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/004.mp3",
+   "no": "097",
+   "state": "pending"
+  },
+  {
+   "id": "14243",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "005- باب جواز لعن الشيطان فى اثناء الصلاة الى باب جواز الخطوة و الخطوتين فى الصلاة",
+   "page": "https://anasalafy.com/ar/14243-005-باب-جواز-لعن-الشيطان-فى-اثناء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/005.mp3",
+   "no": "098",
+   "state": "pending"
+  },
+  {
+   "id": "14244",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "006- باب كراهة الاختصار فى الصلاة الى باب كراهة الصلاة فى ثوب له اعلام",
+   "page": "https://anasalafy.com/ar/14244-006-باب-كراهة-الاختصار-فى-الصلاة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/006.mp3",
+   "no": "099",
+   "state": "pending"
+  },
+  {
+   "id": "14245",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "007- باب كراهة الصلاة بحضرة الطعام ........ الى باب نهى من اكل ثوما او بصلا",
+   "page": "https://anasalafy.com/ar/14245-007-باب-كراهة-الصلاة-بحضرة-الطعام",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/007.mp3",
+   "no": "100",
+   "state": "pending"
+  },
+  {
+   "id": "14246",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "008- باب النهى عن نشد الضالة فى المسجد و باب السهو فى الصلاة",
+   "page": "https://anasalafy.com/ar/14246-008-باب-النهى-عن-نشد-الضالة-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/008.mp3",
+   "no": "101",
+   "state": "pending"
+  },
+  {
+   "id": "14247",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "009- تابع باب السهو فى الصلاة و السجود له",
+   "page": "https://anasalafy.com/ar/14247-009-تابع-باب-السهو-فى-الصلاة-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/009.mp3",
+   "no": "102",
+   "state": "pending"
+  },
+  {
+   "id": "14248",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "010- تكملة باب السهو فى الصلاة و باب سجود التلاوة",
+   "page": "https://anasalafy.com/ar/14248-010-تكملة-باب-السهو-فى-الصلاة-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/010.mp3",
+   "no": "103",
+   "state": "pending"
+  },
+  {
+   "id": "14249",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "011- تكملة باب سجود التلاوة الى باب السلام للتحليل من الصلاة",
+   "page": "https://anasalafy.com/ar/14249-011-تكملة-باب-سجود-التلاوة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/011.mp3",
+   "no": "104",
+   "state": "pending"
+  },
+  {
+   "id": "14250",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "012- باب الذكر بعد الصلاة الى باب ما يستعاذ منه فى الصلاة",
+   "page": "https://anasalafy.com/ar/14250-012-باب-الذكر-بعد-الصلاة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/012.mp3",
+   "no": "105",
+   "state": "pending"
+  },
+  {
+   "id": "14251",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "013- باب استحباب الذكر بعد الصلاة و بيان صفته",
+   "page": "https://anasalafy.com/ar/14251-013-باب-استحباب-الذكر-بعد-الصلاة-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/013.mp3",
+   "no": "106",
+   "state": "pending"
+  },
+  {
+   "id": "14252",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "014- باب ما يقال بين تكبيرة الاحرام و القراءة الى باب متى يقوم الناس للصلاة",
+   "page": "https://anasalafy.com/ar/14252-014-باب-ما-يقال-بين-تكبيرة-الاحرام",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/014.mp3",
+   "no": "107",
+   "state": "pending"
+  },
+  {
+   "id": "14253",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "015- باب من ادرك ركعة من الصلاة فقد ادرك الصلاة و باب اوقات الصلوات الخمس",
+   "page": "https://anasalafy.com/ar/14253-015-باب-من-ادرك-ركعة-من-الصلاة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/015.mp3",
+   "no": "108",
+   "state": "pending"
+  },
+  {
+   "id": "14254",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "016- تكملة باب اوقات الصلوات الخمس",
+   "page": "https://anasalafy.com/ar/14254-016-تكملة-باب-اوقات-الصلوات-الخمس",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/016.mp3",
+   "no": "109",
+   "state": "pending"
+  },
+  {
+   "id": "14255",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "017- باب استحباب الابراد بالظهر فى شدة الحر ...... الى باب استحباب التبكير بالعصر",
+   "page": "https://anasalafy.com/ar/14255-017-باب-استحباب-الابراد-بالظهر-فى-شدة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/017.mp3",
+   "no": "110",
+   "state": "pending"
+  },
+  {
+   "id": "14256",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "018- باب التغليظ فى تفويت صلاة العصر و باب الدليل لمن قال الصلاة الوسطى هى صلاة العصر",
+   "page": "https://anasalafy.com/ar/14256-018-باب-التغليظ-فى-تفويت-صلاة-العصر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/018.mp3",
+   "no": "111",
+   "state": "pending"
+  },
+  {
+   "id": "14257",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "019- باب فضل صلاتى الصبح و العصر ...... الى باب وقت العشاء و تاخيرها",
+   "page": "https://anasalafy.com/ar/14257-019-باب-فضل-صلاتى-الصبح-و-العصر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/019.mp3",
+   "no": "112",
+   "state": "pending"
+  },
+  {
+   "id": "14258",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "020- باب استحباب التبكير بالصبح ......... الى باب فضل صلاة الجماعة",
+   "page": "https://anasalafy.com/ar/14258-020-باب-استحباب-التبكير-بالصبح-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/020.mp3",
+   "no": "113",
+   "state": "pending"
+  },
+  {
+   "id": "14259",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "021- تكملة باب فضل صلاة الجماعة الى باب فضل صلاة العشاء و الصبح فى جماعة",
+   "page": "https://anasalafy.com/ar/14259-021-تكملة-باب-فضل-صلاة-الجماعة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/021.mp3",
+   "no": "114",
+   "state": "pending"
+  },
+  {
+   "id": "14260",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "022- باب الرخصة فى التخلف عن الجماعة بعذر",
+   "page": "https://anasalafy.com/ar/14260-022-باب-الرخصة-فى-التخلف-عن-الجماعة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/022.mp3",
+   "no": "115",
+   "state": "pending"
+  },
+  {
+   "id": "14261",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "023- باب جواز الجماعة فى النافلة....الى باب فضل كثرة الخطا الى المساجد",
+   "page": "https://anasalafy.com/ar/14261-023-باب-جواز-الجماعة-فى-النافلةالى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/023.mp3",
+   "no": "116",
+   "state": "pending"
+  },
+  {
+   "id": "14262",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "024- باب المشى الى الصلاة تمحى به الخطايا ... الى باب من احق بالامامة",
+   "page": "https://anasalafy.com/ar/14262-024-باب-المشى-الى-الصلاة-تمحى-به",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/024.mp3",
+   "no": "117",
+   "state": "pending"
+  },
+  {
+   "id": "14263",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "025- باب استحباب القنوت فى جميع الصلواة اذا نزلت بالمسلمين نازلة و باب قضاء الفائتة",
+   "page": "https://anasalafy.com/ar/14263-025-باب-استحباب-القنوت-فى-جميع-الصلواة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/025.mp3",
+   "no": "118",
+   "state": "pending"
+  },
+  {
+   "id": "14264",
+   "sec": "005- كتاب المساجد ومواضع الصلاة",
+   "title": "026- تكملة باب قضاء الفائتة و الدخول فى كتاب صلاة المسافرين اول باب باب صلاة المسافرين و قصرها",
+   "page": "https://anasalafy.com/ar/14264-026-تكملة-باب-قضاء-الفائتة-و-الدخول",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/005-almasaged-%20wa-mawade3-alsalah/026.mp3",
+   "no": "119",
+   "state": "pending"
+  },
+  {
+   "id": "14265",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "001- تكملة باب صلاة المسافرين و قصرها و باب قصر الصلاة بمنى",
+   "page": "https://anasalafy.com/ar/14265-001-تكملة-باب-صلاة-المسافرين-و-قصرها",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/001.mp3",
+   "no": "120",
+   "state": "pending"
+  },
+  {
+   "id": "14266",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "002- باب الصلاة فى ارحال فى المطر و باب جواز صلاة النافلة على الدابة فى السفر",
+   "page": "https://anasalafy.com/ar/14266-002-باب-الصلاة-فى-ارحال-فى-المطر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/002.mp3",
+   "no": "121",
+   "state": "pending"
+  },
+  {
+   "id": "14267",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "003- باب جواز الجمع بين الصلاتين فى السفر الى باب كراهة الشروع فى النافلة بعد شروع المؤذن",
+   "page": "https://anasalafy.com/ar/14267-003-باب-جواز-الجمع-بين-الصلاتين-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/003.mp3",
+   "no": "122",
+   "state": "pending"
+  },
+  {
+   "id": "14268",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "004- باب ما يقول اذا دخل المسجد الى باب استحباب صلاة الضحى",
+   "page": "https://anasalafy.com/ar/14268-004-باب-ما-يقول-اذا-دخل-المسجد",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/004.mp3",
+   "no": "123",
+   "state": "pending"
+  },
+  {
+   "id": "14269",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "005- باب استحباب ركعتى سنة الفجر .....الى باب جواز النافلة قائما و قاعدا",
+   "page": "https://anasalafy.com/ar/14269-005-باب-استحباب-ركعتى-سنة-الفجر-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/005.mp3",
+   "no": "124",
+   "state": "pending"
+  },
+  {
+   "id": "14270",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "006- تكملة باب جواز النافلة قائما و قاعدا .... و باب صلاة الليل و عدد ركعات النبى",
+   "page": "https://anasalafy.com/ar/14270-006-تكملة-باب-جواز-النافلة-قائما-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/006.mp3",
+   "no": "125",
+   "state": "pending"
+  },
+  {
+   "id": "14271",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "007- باب جامع صلاة الليل",
+   "page": "https://anasalafy.com/ar/14271-007-باب-جامع-صلاة-الليل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/007.mp3",
+   "no": "126",
+   "state": "pending"
+  },
+  {
+   "id": "14272",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "008- باب صلاة الاوابين حين ترمض الفصال الى باب الترغيب فى الدعاء و الذكر فى اخر الليل",
+   "page": "https://anasalafy.com/ar/14272-008-باب-صلاة-الاوابين-حين-ترمض-الفصال",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/008.mp3",
+   "no": "127",
+   "state": "pending"
+  },
+  {
+   "id": "14273",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "009- باب الترغيب فى قيام رمضان .. الى باب الندب الاكيد الى قيلم ليلة القدر",
+   "page": "https://anasalafy.com/ar/14273-009-باب-الترغيب-فى-قيام-رمضان",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/009.mp3",
+   "no": "128",
+   "state": "pending"
+  },
+  {
+   "id": "14274",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "010- باب الدعاء فى صلاة الليل و قيامه",
+   "page": "https://anasalafy.com/ar/14274-010-باب-الدعاء-فى-صلاة-الليل-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/010.mp3",
+   "no": "129",
+   "state": "pending"
+  },
+  {
+   "id": "14275",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "011- تابع باب الدعاء فى صلاة الليل و قيامه",
+   "page": "https://anasalafy.com/ar/14275-011-تابع-باب-الدعاء-فى-صلاة-الليل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/011.mp3",
+   "no": "130",
+   "state": "pending"
+  },
+  {
+   "id": "14276",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "012- تابع ايضا باب الدعاء فى صلاة الليل",
+   "page": "https://anasalafy.com/ar/14276-012-تابع-ايضا-باب-الدعاء-فى-صلاة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/012.mp3",
+   "no": "131",
+   "state": "pending"
+  },
+  {
+   "id": "14277",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "013- تكملة باب الدعاء فى صلاة الليل و باب الحث على صلاة الوقت و ان قلت",
+   "page": "https://anasalafy.com/ar/14277-013-تكملة-باب-الدعاء-فى-صلاة-الليل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/013.mp3",
+   "no": "132",
+   "state": "pending"
+  },
+  {
+   "id": "14278",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "014- تكملة باب الحث على صلاة الوقت و باب استحباب صلاة النافلة فى بيته و جوازها فى المسجد",
+   "page": "https://anasalafy.com/ar/14278-014-تكملة-باب-الحث-على-صلاة-الوقت",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/014.mp3",
+   "no": "133",
+   "state": "pending"
+  },
+  {
+   "id": "14279",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "015- باب فضيلة العمل الدائم من قيام الليل و غيره الى باب تحسين الصوت بالقران",
+   "page": "https://anasalafy.com/ar/14279-015-باب-فضيلة-العمل-الدائم-من-قيام",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/015.mp3",
+   "no": "134",
+   "state": "pending"
+  },
+  {
+   "id": "14280",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "016- باب ذكر قراءة النبى لسةرة الفتح يوم فتح مكة الى باب فضل قراءة القران فى الصلاة",
+   "page": "https://anasalafy.com/ar/14280-016-باب-ذكر-قراءة-النبى-لسةرة-الفتح",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/016.mp3",
+   "no": "135",
+   "state": "pending"
+  },
+  {
+   "id": "14281",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "017- باب فضل قراءة القران و سورة البقرة الى باب فضل قراءة قل هو الله احد",
+   "page": "https://anasalafy.com/ar/14281-017-باب-فضل-قراءة-القران-و-سورة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/017.mp3",
+   "no": "136",
+   "state": "pending"
+  },
+  {
+   "id": "14282",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "018- باب فضل قراءة المعوذتين الى باب بيان ان القران على سبعة احرف",
+   "page": "https://anasalafy.com/ar/14282-018-باب-فضل-قراءة-المعوذتين-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/018.mp3",
+   "no": "137",
+   "state": "pending"
+  },
+  {
+   "id": "14283",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "019- تكملة باب بيان ان القران على سبعة احرف الى باب اسلام عمرو بن عبسة",
+   "page": "https://anasalafy.com/ar/14283-019-تكملة-باب-بيان-ان-القران-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/019.mp3",
+   "no": "138",
+   "state": "pending"
+  },
+  {
+   "id": "14284",
+   "sec": "006- كتاب صلاة المسافرين وقصرها",
+   "title": "020- باب لا تتحروا بصلاتكم طلوع الشمس و لاغروبها الى اخر الكتاب",
+   "page": "https://anasalafy.com/ar/14284-020-باب-لا-تتحروا-بصلاتكم-طلوع-الشمس",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/006-salat-almosaferen-wa-kasraha/020.mp3",
+   "no": "139",
+   "state": "pending"
+  },
+  {
+   "id": "14285",
+   "sec": "007- كتاب الجمعة",
+   "title": "001- اول كتاب الجمعة الى باب فى الانصات يوم الجمعة",
+   "page": "https://anasalafy.com/ar/14285-001-اول-كتاب-الجمعة-الى-باب-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/007-algom3a/001.mp3",
+   "no": "140",
+   "state": "pending"
+  },
+  {
+   "id": "14286",
+   "sec": "007- كتاب الجمعة",
+   "title": "002- باب فىالساعة التى فى يوم الجمعةالى باب فضل من استمع و انصت فى الخطبة",
+   "page": "https://anasalafy.com/ar/14286-002-باب-فىالساعة-التى-فى-يوم-الجمعةالى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/007-algom3a/002.mp3",
+   "no": "141",
+   "state": "pending"
+  },
+  {
+   "id": "14287",
+   "sec": "007- كتاب الجمعة",
+   "title": "003- باب صلاة الجمعة حين تزول الشمس الى باب تخفيف الصلاة و الخطبة",
+   "page": "https://anasalafy.com/ar/14287-003-باب-صلاة-الجمعة-حين-تزول-الشمس",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/007-algom3a/003.mp3",
+   "no": "142",
+   "state": "pending"
+  },
+  {
+   "id": "14288",
+   "sec": "007- كتاب الجمعة",
+   "title": "004- تكملة باب تخفيف الصلاة و الخطبة",
+   "page": "https://anasalafy.com/ar/14288-004-تكملة-باب-تخفيف-الصلاة-و-الخطبة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/007-algom3a/004.mp3",
+   "no": "143",
+   "state": "pending"
+  },
+  {
+   "id": "14289",
+   "sec": "007- كتاب الجمعة",
+   "title": "005- باب التحية و الامام يخطب الى اخر الكتاب",
+   "page": "https://anasalafy.com/ar/14289-005-باب-التحية-و-الامام-يخطب-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/007-algom3a/005.mp3",
+   "no": "144",
+   "state": "pending"
+  },
+  {
+   "id": "14290",
+   "sec": "008- كتاب صلاة العيدين",
+   "title": "001- اول باب فى كتاب صلاة العيدين",
+   "page": "https://anasalafy.com/ar/14290-001-اول-باب-فى-كتاب-صلاة-العيدين",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/008-al3edyn/001.mp3",
+   "no": "145",
+   "state": "pending"
+  },
+  {
+   "id": "14291",
+   "sec": "008- كتاب صلاة العيدين",
+   "title": "002- باب ذكر اباحة خروج النساء فى العيدين الى المصلى ..... الى اخر الكتاب",
+   "page": "https://anasalafy.com/ar/14291-002-باب-ذكر-اباحة-خروج-النساء-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/008-al3edyn/002.mp3",
+   "no": "146",
+   "state": "pending"
+  },
+  {
+   "id": "14292",
+   "sec": "009- كتاب الاستسقاء",
+   "title": "001- صلاة الاستسقاءو شروع الشيخ فى كتاب الكسوف",
+   "page": "https://anasalafy.com/ar/14292-001-صلاة-الاستسقاءو-شروع-الشيخ-فى-كتاب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/009-alesteska2/001.mp3",
+   "no": "147",
+   "state": "pending"
+  },
+  {
+   "id": "14293",
+   "sec": "010- كتاب الكسوف",
+   "title": "001- باب ذكر عذاب القبر فى صلاة الكسوف الى اخر الكتاب",
+   "page": "https://anasalafy.com/ar/14293-001-باب-ذكر-عذاب-القبر-فى-صلاة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/010-alkosof/001.mp3",
+   "no": "148",
+   "state": "pending"
+  },
+  {
+   "id": "14315",
+   "sec": "011- كتاب الجنائز",
+   "title": "001- باب تلقين المتى لا اله الا الله الى باب ما يقال عند المريض و الميت",
+   "page": "https://anasalafy.com/ar/14315-001-باب-تلقين-المتى-لا-اله-الا",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/001.mp3",
+   "no": "149",
+   "state": "pending"
+  },
+  {
+   "id": "14316",
+   "sec": "011- كتاب الجنائز",
+   "title": "002- باب فى اغماض الميت و الدعاء له اذا حضر الى باب فى الصبر على المصيبة عند الصدمة الاولى",
+   "page": "https://anasalafy.com/ar/14316-002-باب-فى-اغماض-الميت-و-الدعاء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/002.mp3",
+   "no": "150",
+   "state": "pending"
+  },
+  {
+   "id": "14317",
+   "sec": "011- كتاب الجنائز",
+   "title": "003- باب الميت يعذب ببكاء اهله عليه الى باب التشديد فى النياحة",
+   "page": "https://anasalafy.com/ar/14317-003-باب-الميت-يعذب-ببكاء-اهله-عليه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/003.mp3",
+   "no": "151",
+   "state": "pending"
+  },
+  {
+   "id": "14318",
+   "sec": "011- كتاب الجنائز",
+   "title": "004- باب نهى النساء عن اتباع الجنائز الى باب تسجية الميت",
+   "page": "https://anasalafy.com/ar/14318-004-باب-نهى-النساء-عن-اتباع-الجنائز",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/004.mp3",
+   "no": "152",
+   "state": "pending"
+  },
+  {
+   "id": "14319",
+   "sec": "011- كتاب الجنائز",
+   "title": "005- باب فى تحسين الكفن الى باب فيمن يثنى عليه خيرا او شرا",
+   "page": "https://anasalafy.com/ar/14319-005-باب-فى-تحسين-الكفن-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/005.mp3",
+   "no": "153",
+   "state": "pending"
+  },
+  {
+   "id": "14320",
+   "sec": "011- كتاب الجنائز",
+   "title": "006- باب ما جاء فى مستريح و مستراح منه الى باب الصلاة على القبر",
+   "page": "https://anasalafy.com/ar/14320-006-باب-ما-جاء-فى-مستريح-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/006.mp3",
+   "no": "154",
+   "state": "pending"
+  },
+  {
+   "id": "14321",
+   "sec": "011- كتاب الجنائز",
+   "title": "007- باب القيام للجنازة الى باب جعل القطيفة فى القبر",
+   "page": "https://anasalafy.com/ar/14321-007-باب-القيام-للجنازة-الى-باب-جعل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/007.mp3",
+   "no": "155",
+   "state": "pending"
+  },
+  {
+   "id": "14322",
+   "sec": "011- كتاب الجنائز",
+   "title": "008- باب الامر بتسوية القبر الى باب الصلاة على الجنازة فى المسجد",
+   "page": "https://anasalafy.com/ar/14322-008-باب-الامر-بتسوية-القبر-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/008.mp3",
+   "no": "156",
+   "state": "pending"
+  },
+  {
+   "id": "14323",
+   "sec": "011- كتاب الجنائز",
+   "title": "009- باب ما يقال عند الدخول على القبور و الدعاء لاهلها الى اخر الكتاب",
+   "page": "https://anasalafy.com/ar/14323-009-باب-ما-يقال-عند-الدخول-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/011-algana2ez/009.mp3",
+   "no": "157",
+   "state": "pending"
+  },
+  {
+   "id": "14324",
+   "sec": "012- كتاب الزكاة",
+   "title": "001- باب ليس فيما دون خمسة اوسق صدقة",
+   "page": "https://anasalafy.com/ar/14324-001-باب-ليس-فيما-دون-خمسة-اوسق",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/001.mp3",
+   "no": "158",
+   "state": "pending"
+  },
+  {
+   "id": "14325",
+   "sec": "012- كتاب الزكاة",
+   "title": "002- كيفية حساب الزكاة و باب ما فبه العشر الى باب الامر باخراج زكاة الفطر قبل الصلاة",
+   "page": "https://anasalafy.com/ar/14325-002-كيفية-حساب-الزكاة-و-باب-ما",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/002.mp3",
+   "no": "159",
+   "state": "pending"
+  },
+  {
+   "id": "14326",
+   "sec": "012- كتاب الزكاة",
+   "title": "003- باب اثم مانع الزكاة",
+   "page": "https://anasalafy.com/ar/14326-003-باب-اثم-مانع-الزكاة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/003.mp3",
+   "no": "160",
+   "state": "pending"
+  },
+  {
+   "id": "14327",
+   "sec": "012- كتاب الزكاة",
+   "title": "004- باب ارضاء السعاة الى باب الحث على النفقة و تبشير المنفق بالخلف",
+   "page": "https://anasalafy.com/ar/14327-004-باب-ارضاء-السعاة-الى-باب-الحث",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/004.mp3",
+   "no": "161",
+   "state": "pending"
+  },
+  {
+   "id": "14328",
+   "sec": "012- كتاب الزكاة",
+   "title": "005- باب فضل النفقة على العيال و ....... الى باب فضل النفقة و الصدقة على الاقربين و الزوج",
+   "page": "https://anasalafy.com/ar/14328-005-باب-فضل-النفقة-على-العيال-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/005.mp3",
+   "no": "162",
+   "state": "pending"
+  },
+  {
+   "id": "14329",
+   "sec": "012- كتاب الزكاة",
+   "title": "006- باب وصول ثواب الصدقة عن الميت له و باب ان اسم الصدقة يقع على كل شىء من المعروف",
+   "page": "https://anasalafy.com/ar/14329-006-باب-وصول-ثواب-الصدقة-عن-الميت-574",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/006.mp3",
+   "no": "163",
+   "state": "pending"
+  },
+  {
+   "id": "14330",
+   "sec": "012- كتاب الزكاة",
+   "title": "007- باب فى المنفق و الممسك الى باب قبول الصدقة من الكسب الصيب و تربيتها",
+   "page": "https://anasalafy.com/ar/14330-007-باب-فى-المنفق-و-الممسك-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/007.mp3",
+   "no": "164",
+   "state": "pending"
+  },
+  {
+   "id": "14331",
+   "sec": "012- كتاب الزكاة",
+   "title": "008- باب الحث على الصدقة الى باب فضل المنيحة",
+   "page": "https://anasalafy.com/ar/14331-008-باب-الحث-على-الصدقة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/008.mp3",
+   "no": "165",
+   "state": "pending"
+  },
+  {
+   "id": "14332",
+   "sec": "012- كتاب الزكاة",
+   "title": "009- من باب مثل المنفق والبخيل الى باب ما انفق العبد من مال مولاه",
+   "page": "https://anasalafy.com/ar/14332-009-من-باب-مثل-المنفق-والبخيل-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/009.mp3",
+   "no": "166",
+   "state": "pending"
+  },
+  {
+   "id": "14333",
+   "sec": "012- كتاب الزكاة",
+   "title": "010- من باب من جمع الصدقة الى باب فضل اخفاء الصدقة",
+   "page": "https://anasalafy.com/ar/14333-010-من-باب-من-جمع-الصدقة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/010.mp3",
+   "no": "167",
+   "state": "pending"
+  },
+  {
+   "id": "14334",
+   "sec": "012- كتاب الزكاة",
+   "title": "011- باب بيان ان افضل الصدقة ....الى باب كراهة المسالة للناس",
+   "page": "https://anasalafy.com/ar/14334-011-باب-بيان-ان-افضل-الصدقة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/011.mp3",
+   "no": "168",
+   "state": "pending"
+  },
+  {
+   "id": "14335",
+   "sec": "012- كتاب الزكاة",
+   "title": "012- باب من تحل له المسالةالى باب لو ان لابن ادم واديين لابتغى ثالثا",
+   "page": "https://anasalafy.com/ar/14335-012-باب-من-تحل-له-المسالةالى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/012.mp3",
+   "no": "169",
+   "state": "pending"
+  },
+  {
+   "id": "14336",
+   "sec": "012- كتاب الزكاة",
+   "title": "013- باب ليس الغنى عن كثرة العرض الى باب اعطاء من يخاف على ايمانه",
+   "page": "https://anasalafy.com/ar/14336-013-باب-ليس-الغنى-عن-كثرة-العرض-456",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/013.mp3",
+   "no": "170",
+   "state": "pending"
+  },
+  {
+   "id": "14337",
+   "sec": "012- كتاب الزكاة",
+   "title": "014- باب اعطاء المؤلفة قلوبهم و من يخاف على ايمانه ان لم يعطه و احتمال من سال بجفاء لجهلة",
+   "page": "https://anasalafy.com/ar/14337-014-باب-اعطاء-المؤلفة-قلوبهم-و-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/014.mp3",
+   "no": "171",
+   "state": "pending"
+  },
+  {
+   "id": "14338",
+   "sec": "012- كتاب الزكاة",
+   "title": "015- تكملة باب اعطاء الؤلفة قلوبهم على الاسلام و تصبر من قوى ايمانة و باب ذكر الخوارج و صفاتهم",
+   "page": "https://anasalafy.com/ar/14338-015-تكملة-باب-اعطاء-الؤلفة-قلوبهم-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/015.mp3",
+   "no": "172",
+   "state": "pending"
+  },
+  {
+   "id": "14339",
+   "sec": "012- كتاب الزكاة",
+   "title": "016- تكملة باب ذكر الخوارج و صفاتهم و باب التحريض على قتل الخوارج",
+   "page": "https://anasalafy.com/ar/14339-016-تكملة-باب-ذكر-الخوارج-و-صفاتهم-966",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/016.mp3",
+   "no": "173",
+   "state": "pending"
+  },
+  {
+   "id": "14340",
+   "sec": "012- كتاب الزكاة",
+   "title": "017- تكملة باب التحريض على قتل الخوارج الى باب ترك استعمال ال النبى على الصدقة",
+   "page": "https://anasalafy.com/ar/14340-017-تكملة-باب-التحريض-على-قتل-الخوارج-923",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/017.mp3",
+   "no": "174",
+   "state": "pending"
+  },
+  {
+   "id": "14341",
+   "sec": "012- كتاب الزكاة",
+   "title": "018- من باب اباحة الهدية للنبى و لبنى هاشم",
+   "page": "https://anasalafy.com/ar/14341-018-من-باب-اباحة-الهدية-للنبى-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/012-alzaka/018.mp3",
+   "no": "175",
+   "state": "pending"
+  },
+  {
+   "id": "14342",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "001- باب فضل شهر رمضان و باب وجوب صوم رمضان لرؤية الهلال و الفطر لرؤية الهلال",
+   "page": "https://anasalafy.com/ar/14342-001-باب-فضل-شهر-رمضان-و-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/001.mp3",
+   "no": "176",
+   "state": "pending"
+  },
+  {
+   "id": "14343",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "002- باب لا تقدموا رمضان بصوم يوم او يومين الى باب بيان معنى قوله شهرا عيد لا ينقصان",
+   "page": "https://anasalafy.com/ar/14343-002-باب-لا-تقدموا-رمضان-بصوم-يوم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/002.mp3",
+   "no": "177",
+   "state": "pending"
+  },
+  {
+   "id": "14344",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "003- باب بيان ان الدخول فى الصوم يحصل بطلوع الفجر",
+   "page": "https://anasalafy.com/ar/14344-003-باب-بيان-ان-الدخول-فى-الصوم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/003.mp3",
+   "no": "178",
+   "state": "pending"
+  },
+  {
+   "id": "14345",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "004- باب فضل السحور و تاكيد استحبابه",
+   "page": "https://anasalafy.com/ar/14345-004-باب-فضل-السحور-و-تاكيد-استحبابه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/004.mp3",
+   "no": "179",
+   "state": "pending"
+  },
+  {
+   "id": "14346",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "005- باب بيان وقت انقضاء الصوم و خروج النهار الى باب بيان ان القبلة فى الصوم ليست محرمة على من",
+   "page": "https://anasalafy.com/ar/14346-005-باب-بيان-وقت-انقضاء-الصوم-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/005.mp3",
+   "no": "180",
+   "state": "pending"
+  },
+  {
+   "id": "14347",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "006- باب صحة صوم من طلع عليه الفجر و هو جنب و باب تغليظ تحريم الجماع فى نهار رمضان على",
+   "page": "https://anasalafy.com/ar/14347-006-باب-صحة-صوم-من-طلع-عليه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/006.mp3",
+   "no": "181",
+   "state": "pending"
+  },
+  {
+   "id": "14348",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "007- باب جواز الصوم و الفطر فى رمضان للمسافر فى غير معصية ..... الى باب استحباب الفطر للحاج يوم عرفة",
+   "page": "https://anasalafy.com/ar/14348-007-باب-جواز-الصوم-و-الفطر-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/007.mp3",
+   "no": "182",
+   "state": "pending"
+  },
+  {
+   "id": "14349",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "008- باب صوم يوم عاشوراء الى باب من اكل فى عاشوراء فليكف بقية اليوم",
+   "page": "https://anasalafy.com/ar/14349-008-باب-صوم-يوم-عاشوراء-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/008.mp3",
+   "no": "183",
+   "state": "pending"
+  },
+  {
+   "id": "14350",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "009- باب النهى عن صوم يوم الفطر و يوم الاضحى الى باب بيان نسخ قوله تعالى و على الذين يطيقونه",
+   "page": "https://anasalafy.com/ar/14350-009-باب-النهى-عن-صوم-يوم-الفطر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/009.mp3",
+   "no": "184",
+   "state": "pending"
+  },
+  {
+   "id": "14351",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "010- باب قضاء رمضان فى شعبان و باب قضاء الصيام عن الميت",
+   "page": "https://anasalafy.com/ar/14351-010-باب-قضاء-رمضان-فى-شعبان-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/010.mp3",
+   "no": "185",
+   "state": "pending"
+  },
+  {
+   "id": "14352",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "011- باب الصائم يدعى لطعام فليقل انى صائم الى باب فضل الصيام فى سبيل الله لمن يطيقه",
+   "page": "https://anasalafy.com/ar/14352-011-باب-الصائم-يدعى-لطعام-فليقل-انى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/011.mp3",
+   "no": "186",
+   "state": "pending"
+  },
+  {
+   "id": "14353",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "012- باب جواز صوم النافلة بنية من النهار ..... الى باب النهى عن صوم الدهر لمن تضرر به",
+   "page": "https://anasalafy.com/ar/14353-012-باب-جواز-صوم-النافلة-بنية-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/012.mp3",
+   "no": "187",
+   "state": "pending"
+  },
+  {
+   "id": "14354",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "013- باب استحباب صيام ثلاثة ايام من كل شهر الى باب فضل صوم المحرم",
+   "page": "https://anasalafy.com/ar/14354-013-باب-استحباب-صيام-ثلاثة-ايام-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/013.mp3",
+   "no": "188",
+   "state": "pending"
+  },
+  {
+   "id": "14355",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "014- باب استحباب صوم ستة ايام من شوال الى باب فضل ليلة القدر والحث على طلبها",
+   "page": "https://anasalafy.com/ar/14355-014-باب-استحباب-صوم-ستة-ايام-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/014.mp3",
+   "no": "189",
+   "state": "pending"
+  },
+  {
+   "id": "14356",
+   "sec": "013&014- كتاب الصيام و كتاب الاعتكاف",
+   "title": "015- باب اعتكاف العشر الاواخر من رمضان الى باب صوم عشر ذى الحجة",
+   "page": "https://anasalafy.com/ar/14356-015-باب-اعتكاف-العشر-الاواخر-من-رمضان",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/013-alseyam/015.mp3",
+   "no": "190",
+   "state": "pending"
+  },
+  {
+   "id": "70628",
+   "sec": "015- كتاب الحج",
+   "title": "001- باب ما يباح للمحرم بحج أو عمرة وما لا يباح",
+   "page": "https://anasalafy.com/ar/70628-001-باب-ما-يباح-للمحرم-بحج-أو",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/001.mp3",
+   "no": "191",
+   "state": "pending"
+  },
+  {
+   "id": "70629",
+   "sec": "015- كتاب الحج",
+   "title": "002- باب مواقيت الحجة والعمرة",
+   "page": "https://anasalafy.com/ar/70629-002-باب-مواقيت-الحجة-والعمرة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/002.mp3",
+   "no": "192",
+   "state": "pending"
+  },
+  {
+   "id": "70630",
+   "sec": "015- كتاب الحج",
+   "title": "003- باب التلبية وصفتها ووقتها",
+   "page": "https://anasalafy.com/ar/70630-003-باب-التلبية-وصفتها-ووقتها",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/003.mp3",
+   "no": "193",
+   "state": "pending"
+  },
+  {
+   "id": "70631",
+   "sec": "015- كتاب الحج",
+   "title": "004- باب أمر أهل المدينة بالإحرام من عند مسجد ذي الحليفة ...وباب الطيب للمحرم عند الإحرام",
+   "page": "https://anasalafy.com/ar/70631-004-باب-أمر-أهل-المدينة-بالإحرام-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/004.mp3",
+   "no": "194",
+   "state": "pending"
+  },
+  {
+   "id": "70632",
+   "sec": "015- كتاب الحج",
+   "title": "005- باب تحريم الصيد للمحرم ..... وباب ما يندب للمحرم وغيره قتله من الدواب في الحل والحرم",
+   "page": "https://anasalafy.com/ar/70632-005-باب-تحريم-الصيد-للمحرم-وباب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/005.mp3",
+   "no": "195",
+   "state": "pending"
+  },
+  {
+   "id": "70633",
+   "sec": "015- كتاب الحج",
+   "title": "006- باب جواز حلق الرأس للمحرم إذا كان به أذى ووجوب الفدية لحلقه وبيان قدرها .... إلى باب جواز غسل",
+   "page": "https://anasalafy.com/ar/70633-006-باب-جواز-حلق-الرأس-للمحرم-إذا",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/006.mp3",
+   "no": "196",
+   "state": "pending"
+  },
+  {
+   "id": "70634",
+   "sec": "015- كتاب الحج",
+   "title": "007- باب ما يفعل بالمحرم إذا مات ..... إلى باب في المتعة بالحج والعمرة",
+   "page": "https://anasalafy.com/ar/70634-007-باب-ما-يفعل-بالمحرم-إذا-مات",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/007.mp3",
+   "no": "197",
+   "state": "pending"
+  },
+  {
+   "id": "14442",
+   "sec": "015- كتاب الحج",
+   "title": "008- باب حجة النبى صلى الله عليه و سلم شرح حديث جابر فى صفة حجته",
+   "page": "https://anasalafy.com/ar/14442-008-باب-حجة-النبى-صلى-الله-عليه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/008.mp3",
+   "no": "198",
+   "state": "pending"
+  },
+  {
+   "id": "14443",
+   "sec": "015- كتاب الحج",
+   "title": "009- تابع شرح حديث جابر الطويل فى صفة حجة النبى صلي الله عليه و سلم",
+   "page": "https://anasalafy.com/ar/14443-009-تابع-شرح-حديث-جابر-الطويل-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/009.mp3",
+   "no": "199",
+   "state": "pending"
+  },
+  {
+   "id": "14444",
+   "sec": "015- كتاب الحج",
+   "title": "010- تابع شرح حديث جابر الطويل فى صفة حجة النبى صلي الله عليه و سلم",
+   "page": "https://anasalafy.com/ar/14444-010-تابع-شرح-حديث-جابر-الطويل-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/010.mp3",
+   "no": "200",
+   "state": "pending"
+  },
+  {
+   "id": "14438",
+   "sec": "015- كتاب الحج",
+   "title": "011- باب بيان وجوه الاحرام و انه يجوز افراد الحج و التمتع و القران",
+   "page": "https://anasalafy.com/ar/14438-011-باب-بيان-وجوه-الاحرام-و-انه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/011.mp3",
+   "no": "201",
+   "state": "pending"
+  },
+  {
+   "id": "14439",
+   "sec": "015- كتاب الحج",
+   "title": "012- تابع باب بيان وجوه الاحرام و انه يجوز افراد الحج و التمتع و القران",
+   "page": "https://anasalafy.com/ar/14439-012-تابع-باب-بيان-وجوه-الاحرام-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/012.mp3",
+   "no": "202",
+   "state": "pending"
+  },
+  {
+   "id": "14440",
+   "sec": "015- كتاب الحج",
+   "title": "013- تابع باب بيان وجوه الاحرام و انه يجوز افراد الحج و التمتع و القران",
+   "page": "https://anasalafy.com/ar/14440-013-تابع-باب-بيان-وجوه-الاحرام-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/013.mp3",
+   "no": "203",
+   "state": "pending"
+  },
+  {
+   "id": "14441",
+   "sec": "015- كتاب الحج",
+   "title": "014- تابع باب بيان وجوه الاحرام و انه يجوز افراد الحج و التمتع و القران",
+   "page": "https://anasalafy.com/ar/14441-014-تابع-باب-بيان-وجوه-الاحرام-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/014.mp3",
+   "no": "204",
+   "state": "pending"
+  },
+  {
+   "id": "14445",
+   "sec": "015- كتاب الحج",
+   "title": "015- باب جواز التمتع",
+   "page": "https://anasalafy.com/ar/14445-015-باب-جواز-التمتع",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/015.mp3",
+   "no": "205",
+   "state": "pending"
+  },
+  {
+   "id": "14446",
+   "sec": "015- كتاب الحج",
+   "title": "016- تابع باب جواز التمتع",
+   "page": "https://anasalafy.com/ar/14446-016-تابع-باب-جواز-التمتع",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/016.mp3",
+   "no": "206",
+   "state": "pending"
+  },
+  {
+   "id": "14447",
+   "sec": "015- كتاب الحج",
+   "title": "017- باب بيان ان القارن لا يتحلل الا فى وقت تحلل الحاج المفردالى باب من احرم بالحج ثم قدم مكة",
+   "page": "https://anasalafy.com/ar/14447-017-باب-بيان-ان-القارن-لا-يتحلل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/017.mp3",
+   "no": "207",
+   "state": "pending"
+  },
+  {
+   "id": "14448",
+   "sec": "015- كتاب الحج",
+   "title": "018- باب ما يلزم من طاف بالبيت و سعى من البقاء على الاحرام الى باب تقليد الهدى و اشعاره",
+   "page": "https://anasalafy.com/ar/14448-018-باب-ما-يلزم-من-طاف-بالبيت",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/018.mp3",
+   "no": "208",
+   "state": "pending"
+  },
+  {
+   "id": "14449",
+   "sec": "015- كتاب الحج",
+   "title": "019- باب التقصير فى العمرة الى باب عدد عمر النبى و زمانهن",
+   "page": "https://anasalafy.com/ar/14449-019-باب-التقصير-فى-العمرة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/019.mp3",
+   "no": "209",
+   "state": "pending"
+  },
+  {
+   "id": "14450",
+   "sec": "015- كتاب الحج",
+   "title": "020- باب فضل العمرة فى رمضان الى باب استباب الرمل فى الطواف و العمرة و فى الطواف الاول من الحج",
+   "page": "https://anasalafy.com/ar/14450-020-باب-فضل-العمرة-فى-رمضان-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/020.mp3",
+   "no": "210",
+   "state": "pending"
+  },
+  {
+   "id": "14451",
+   "sec": "015- كتاب الحج",
+   "title": "021- باب استحباب استلام الركنيين اليمانيين فى الطواف دون الاخرين الى باب بيان ان السعى بين الصفا و المروة",
+   "page": "https://anasalafy.com/ar/14451-021-باب-استحباب-استلام-الركنيين-اليمانيين-فى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/021.mp3",
+   "no": "211",
+   "state": "pending"
+  },
+  {
+   "id": "14452",
+   "sec": "015- كتاب الحج",
+   "title": "022- تكملة باب بيان ان السعى بين الصفا و المروة ركن الى باب استحباب ادامة الحاج التلبية حتى يشرع في",
+   "page": "https://anasalafy.com/ar/14452-022-تكملة-باب-بيان-ان-السعى-بين",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/022.mp3",
+   "no": "212",
+   "state": "pending"
+  },
+  {
+   "id": "14453",
+   "sec": "015- كتاب الحج",
+   "title": "023- باب التلبية و التكبير فى الذهاب من منى الى عرفات فى يوم عرفة الى باب استحباب تقديم دفع الضعفة",
+   "page": "https://anasalafy.com/ar/14453-023-باب-التلبية-و-التكبير-فى-الذهاب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/023.mp3",
+   "no": "213",
+   "state": "pending"
+  },
+  {
+   "id": "14454",
+   "sec": "015- كتاب الحج",
+   "title": "024- باب رمى جمرة العقبة من بطن الوادى الى باب استحباب كون حصى الجمار بقدر حصى الخذف",
+   "page": "https://anasalafy.com/ar/14454-024-باب-رمى-جمرة-العقبة-من-بطن",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/024.mp3",
+   "no": "214",
+   "state": "pending"
+  },
+  {
+   "id": "14455",
+   "sec": "015- كتاب الحج",
+   "title": "025- باب بيان وقت استحباب الرمى الى باب من حلق قبل النحر او رمى قبل الرمى",
+   "page": "https://anasalafy.com/ar/14455-025-باب-بيان-وقت-استحباب-الرمى-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/025.mp3",
+   "no": "215",
+   "state": "pending"
+  },
+  {
+   "id": "14456",
+   "sec": "015- كتاب الحج",
+   "title": "026- تكملة باب من حلق قبل النحر او نحر قبل الرمى الى باب الاشتراك فى الهدى و اجزاء البقرة و",
+   "page": "https://anasalafy.com/ar/14456-026-تكملة-باب-من-حلق-قبل-النحر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/026.mp3",
+   "no": "216",
+   "state": "pending"
+  },
+  {
+   "id": "14457",
+   "sec": "015- كتاب الحج",
+   "title": "027- باب نحر البدن قياما مقيدة الى باب وجوب طواف الوداع و سقوطه عن الحائض",
+   "page": "https://anasalafy.com/ar/14457-027-باب-نحر-البدن-قياما-مقيدة-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/027.mp3",
+   "no": "217",
+   "state": "pending"
+  },
+  {
+   "id": "14458",
+   "sec": "015- كتاب الحج",
+   "title": "028- باب استحباب دخول الكعبة للحاج و غيره الى باب نقد الكعبة و بنائها",
+   "page": "https://anasalafy.com/ar/14458-028-باب-استحباب-دخول-الكعبة-للحاج-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/028.mp3",
+   "no": "218",
+   "state": "pending"
+  },
+  {
+   "id": "14459",
+   "sec": "015- كتاب الحج",
+   "title": "029- باب جدر الكعبة و بابها و باب الحج عن العاجز لزمانة وهرم او للموت",
+   "page": "https://anasalafy.com/ar/14459-029-باب-جدر-الكعبة-و-بابها-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/029.mp3",
+   "no": "219",
+   "state": "pending"
+  },
+  {
+   "id": "14460",
+   "sec": "015- كتاب الحج",
+   "title": "030- باب صحة حج الصبى و اجر من حج به الى باب سفر المراة مع محرم الى حج وغيره",
+   "page": "https://anasalafy.com/ar/14460-030-باب-صحة-حج-الصبى-و-اجر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/030.mp3",
+   "no": "220",
+   "state": "pending"
+  },
+  {
+   "id": "14461",
+   "sec": "015- كتاب الحج",
+   "title": "031- باب ما يقول اذا ركب الى سفر الحج وغيره الى باب التعربس بذى الحلبفة و الصلاة بها",
+   "page": "https://anasalafy.com/ar/14461-031-باب-ما-يقول-اذا-ركب-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/031.mp3",
+   "no": "221",
+   "state": "pending"
+  },
+  {
+   "id": "14462",
+   "sec": "015- كتاب الحج",
+   "title": "032- باب لا يحج بالبيت مشرك الى باب جواز الاقامة بمكة للمهاجر منها بعد فراغ الحج و العمرة ثلاث",
+   "page": "https://anasalafy.com/ar/14462-032-باب-لا-يحج-بالبيت-مشرك-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/032.mp3",
+   "no": "222",
+   "state": "pending"
+  },
+  {
+   "id": "14463",
+   "sec": "015- كتاب الحج",
+   "title": "033- باب تحريم مكة و صيدها و خلاها",
+   "page": "https://anasalafy.com/ar/14463-033-باب-تحريم-مكة-و-صيدها-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/033.mp3",
+   "no": "223",
+   "state": "pending"
+  },
+  {
+   "id": "14464",
+   "sec": "015- كتاب الحج",
+   "title": "034- باب النهى عن حمل السلاح بمكة بلا حاجة الى باب جواز دخول مكة بغير احرام",
+   "page": "https://anasalafy.com/ar/14464-034-باب-النهى-عن-حمل-السلاح-بمكة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/034.mp3",
+   "no": "224",
+   "state": "pending"
+  },
+  {
+   "id": "14465",
+   "sec": "015- كتاب الحج",
+   "title": "035- باب فضل المدينة و دعاء النبى فبها بالبركة",
+   "page": "https://anasalafy.com/ar/14465-035-باب-فضل-المدينة-و-دعاء-النبى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/035.mp3",
+   "no": "225",
+   "state": "pending"
+  },
+  {
+   "id": "14466",
+   "sec": "015- كتاب الحج",
+   "title": "036- تكملة باب فضل المدينة الى باب المدينة تنفى شرارها",
+   "page": "https://anasalafy.com/ar/14466-036-تكملة-باب-فضل-المدينة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/036.mp3",
+   "no": "226",
+   "state": "pending"
+  },
+  {
+   "id": "14467",
+   "sec": "015- كتاب الحج",
+   "title": "037- باب من اراد اهل المدينة بسوء اذابه الله الى باب فضل مسجد قباء",
+   "page": "https://anasalafy.com/ar/14467-037-باب-من-اراد-اهل-المدينة-بسوء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/014-alhag/037.mp3",
+   "no": "227",
+   "state": "pending"
+  },
+  {
+   "id": "14468",
+   "sec": "016- كتاب النكاح",
+   "title": "001- باب أن المسجد الذى اسس على التقوى هو مسجد النبى الى باب استحباب النكاح لمن تاقت نفسه اليه",
+   "page": "https://anasalafy.com/ar/14468-001-باب-أن-المسجد-الذى-اسس-على",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/001.mp3",
+   "no": "228",
+   "state": "pending"
+  },
+  {
+   "id": "14469",
+   "sec": "016- كتاب النكاح",
+   "title": "002- تكملة باب استحباب النكاح لمن تاقت نفسه اليه الى باب نكاح المتعة و بيان انه ابيح ثم نسخ",
+   "page": "https://anasalafy.com/ar/14469-002-تكملة-باب-استحباب-النكاح-لمن-تاقت",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/002.mp3",
+   "no": "229",
+   "state": "pending"
+  },
+  {
+   "id": "14470",
+   "sec": "016- كتاب النكاح",
+   "title": "003- تكملة باب نكاح المتعة و بيان انه ابيح ثم نسخ الى باب تحريم نكاح الجمع بين المراة و عمتها",
+   "page": "https://anasalafy.com/ar/14470-003-تكملة-باب-نكاح-المتعة-و-بيان",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/003.mp3",
+   "no": "230",
+   "state": "pending"
+  },
+  {
+   "id": "14471",
+   "sec": "016- كتاب النكاح",
+   "title": "004- تكملة باب تحريم الجمع بين المراة و عمتها الى باب تحريم الخطبة على خطبة اخيه",
+   "page": "https://anasalafy.com/ar/14471-004-تكملة-باب-تحريم-الجمع-بين-المراة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/004.mp3",
+   "no": "231",
+   "state": "pending"
+  },
+  {
+   "id": "14472",
+   "sec": "016- كتاب النكاح",
+   "title": "005- باب تحريم الشغار و بطلانه و باب الوفاء بالشروط فى النكاح",
+   "page": "https://anasalafy.com/ar/14472-005-باب-تحريم-الشغار-و-بطلانه-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/005.mp3",
+   "no": "232",
+   "state": "pending"
+  },
+  {
+   "id": "14473",
+   "sec": "016- كتاب النكاح",
+   "title": "006- باب استئذان الثيب فى النكاح بالنطق و البكر بالسكوت",
+   "page": "https://anasalafy.com/ar/14473-006-باب-استئذان-الثيب-فى-النكاح-بالنطق",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/006.mp3",
+   "no": "233",
+   "state": "pending"
+  },
+  {
+   "id": "14474",
+   "sec": "016- كتاب النكاح",
+   "title": "007- باب تزويج البكر الصغيرة الى باب ندب النظر الى وجه المراة و كفيها لمن يريد النكاح",
+   "page": "https://anasalafy.com/ar/14474-007-باب-تزويج-البكر-الصغيرة-الى-باب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/007.mp3",
+   "no": "234",
+   "state": "pending"
+  },
+  {
+   "id": "14475",
+   "sec": "016- كتاب النكاح",
+   "title": "008- باب الصداق وجواز تعليم قران و خاتم حديد و غير ذلك من قليل و كثير و استحباب كونه مائة",
+   "page": "https://anasalafy.com/ar/14475-008-باب-الصداق-وجواز-تعليم-قران-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/008.mp3",
+   "no": "235",
+   "state": "pending"
+  },
+  {
+   "id": "14476",
+   "sec": "016- كتاب النكاح",
+   "title": "009- باب فضيلة اعتاقه امته ثم يتزوجها",
+   "page": "https://anasalafy.com/ar/14476-009-باب-فضيلة-اعتاقه-امته-ثم-يتزوجها",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/009.mp3",
+   "no": "236",
+   "state": "pending"
+  },
+  {
+   "id": "14477",
+   "sec": "016- كتاب النكاح",
+   "title": "010- باب زواج زينب بنت جحش و نزول الحجاب و اتيات وليمة العرس الى باب الامر باجابة الداعى",
+   "page": "https://anasalafy.com/ar/14477-010-باب-زواج-زينب-بنت-جحش-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/010.mp3",
+   "no": "237",
+   "state": "pending"
+  },
+  {
+   "id": "14478",
+   "sec": "016- كتاب النكاح",
+   "title": "011- تكملة باب اجابة الداعى الى دعوة الى باب تحريم افشاء سر المراة",
+   "page": "https://anasalafy.com/ar/14478-011-تكملة-باب-اجابة-الداعى-الى-دعوة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/011.mp3",
+   "no": "238",
+   "state": "pending"
+  },
+  {
+   "id": "14479",
+   "sec": "016- كتاب النكاح",
+   "title": "012- باب حكم العزل",
+   "page": "https://anasalafy.com/ar/14479-012-باب-حكم-العزل",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/016-alnekah/012.mp3",
+   "no": "239",
+   "state": "pending"
+  },
+  {
+   "id": "14480",
+   "sec": "017- كتاب الرضاع",
+   "title": "001- باب تحريم وطء الحامل المسبية الى باب تحريم الرضاعة من ماء الفحل",
+   "page": "https://anasalafy.com/ar/14480-001-باب-تحريم-وطء-الحامل-المسبية-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/017-alreda3/001.mp3",
+   "no": "240",
+   "state": "pending"
+  },
+  {
+   "id": "14481",
+   "sec": "017- كتاب الرضاع",
+   "title": "002- باب تحريم ابنة الاخ من الرضاع الى باب انما الرضاعة من المجاعة",
+   "page": "https://anasalafy.com/ar/14481-002-باب-تحريم-ابنة-الاخ-من-الرضاع",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/017-alreda3/002.mp3",
+   "no": "241",
+   "state": "pending"
+  },
+  {
+   "id": "14482",
+   "sec": "017- كتاب الرضاع",
+   "title": "003- باب جواز وطء المسبية بعد الاستبراء و ان كان لها زوج انفسخ نكاحها بالسبى و باب الولد للفراش",
+   "page": "https://anasalafy.com/ar/14482-003-باب-جواز-وطء-المسبية-بعد-الاستبراء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/017-alreda3/003.mp3",
+   "no": "242",
+   "state": "pending"
+  },
+  {
+   "id": "14483",
+   "sec": "017- كتاب الرضاع",
+   "title": "004- باب العمل بإلحاق القائف الولد الى باب جواز هبتها نوبتها لضرتها",
+   "page": "https://anasalafy.com/ar/14483-004-باب-العمل-بإلحاق-القائف-الولد-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/017-alreda3/004.mp3",
+   "no": "243",
+   "state": "pending"
+  },
+  {
+   "id": "14484",
+   "sec": "017- كتاب الرضاع",
+   "title": "005- باب خير متاع الدنبا المراة الصالحة الى باب تحريم طلاق الحائض بغير رضاها",
+   "page": "https://anasalafy.com/ar/14484-005-باب-خير-متاع-الدنبا-المراة-الصالحة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/017-alreda3/005.mp3",
+   "no": "244",
+   "state": "pending"
+  },
+  {
+   "id": "14485",
+   "sec": "018- كتاب الطلاق",
+   "title": "001- نكملة باب تحربم طلاق الحائض بغير رضاها",
+   "page": "https://anasalafy.com/ar/14485-001-نكملة-باب-تحربم-طلاق-الحائض-بغير",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/018-altalak/001.mp3",
+   "no": "245",
+   "state": "pending"
+  },
+  {
+   "id": "14486",
+   "sec": "018- كتاب الطلاق",
+   "title": "002- تابع باب تحريم طلاق الحائض الى باب وجوب الكفارة على من حرم امراته ولم ينو طلاقها",
+   "page": "https://anasalafy.com/ar/14486-002-تابع-باب-تحريم-طلاق-الحائض-الى",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/018-altalak/002.mp3",
+   "no": "246",
+   "state": "pending"
+  },
+  {
+   "id": "14487",
+   "sec": "018- كتاب الطلاق",
+   "title": "003- تكملة باب وجوب الكفارة على من حرم امراته الى باب فى الايلاء و اعتزال النساء و تخييرهن",
+   "page": "https://anasalafy.com/ar/14487-003-تكملة-باب-وجوب-الكفارة-على-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/018-altalak/003.mp3",
+   "no": "247",
+   "state": "pending"
+  },
+  {
+   "id": "14488",
+   "sec": "018- كتاب الطلاق",
+   "title": "004- باب المطلقة ثلاثا لا نفقة لها",
+   "page": "https://anasalafy.com/ar/14488-004-باب-المطلقة-ثلاثا-لا-نفقة-لها",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/018-altalak/004.mp3",
+   "no": "248",
+   "state": "pending"
+  },
+  {
+   "id": "14489",
+   "sec": "018- كتاب الطلاق",
+   "title": "005- باب جواز خروج المعتدة البائن و المتوفى عنها زوجها الى باب وجوب الاحداد فى عدة الوفاة",
+   "page": "https://anasalafy.com/ar/14489-005-باب-جواز-خروج-المعتدة-البائن-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/018-altalak/005.mp3",
+   "no": "249",
+   "state": "pending"
+  },
+  {
+   "id": "14492",
+   "sec": "019- كتاب اللعان",
+   "title": "001- كتاب اللعان",
+   "page": "https://anasalafy.com/ar/14492-001-كتاب-اللعان",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/019-alle3an/001.mp3",
+   "no": "250",
+   "state": "pending"
+  },
+  {
+   "id": "14493",
+   "sec": "019- كتاب اللعان",
+   "title": "002- تكملة كتاب اللعان الى باب انما الولاء لمن اعتق",
+   "page": "https://anasalafy.com/ar/14493-002-تكملة-كتاب-اللعان-الى-باب-انما",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/019-alle3an/002.mp3",
+   "no": "251",
+   "state": "pending"
+  },
+  {
+   "id": "8390",
+   "sec": "020- كتاب العتق",
+   "title": "001- إنما الولاء لمن أعتق",
+   "page": "https://anasalafy.com/ar/8390-001-إنما-الولاء-لمن-أعتق",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/020-al3etk/001.mp3",
+   "no": "252",
+   "state": "pending"
+  },
+  {
+   "id": "8391",
+   "sec": "020- كتاب العتق",
+   "title": "002- النهي عن بيع الولاء و هبته",
+   "page": "https://anasalafy.com/ar/8391-002-النهي-عن-بيع-الولاء-و-هبته",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/020-al3etk/002.mp3",
+   "no": "253",
+   "state": "pending"
+  },
+  {
+   "id": "4790",
+   "sec": "021- كتاب البيوع",
+   "title": "001 تحريم بيع حبل الحبلة",
+   "page": "https://anasalafy.com/ar/4790-001-تحريم-بيع-حبل-الحبلة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/elbeya/001.mp3",
+   "no": "254",
+   "state": "pending"
+  },
+  {
+   "id": "4791",
+   "sec": "021- كتاب البيوع",
+   "title": "002 باب النهي عن تلقي الجلب",
+   "page": "https://anasalafy.com/ar/4791-002-باب-النهي-عن-تلقي-الجلب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/elbeya/002.mp3",
+   "no": "255",
+   "state": "pending"
+  },
+  {
+   "id": "4792",
+   "sec": "021- كتاب البيوع",
+   "title": "003 تحريم بيع صبرة التمر المجهولة",
+   "page": "https://anasalafy.com/ar/4792-003-تحريم-بيع-صبرة-التمر-المجهولة",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/elbeya/003.mp3",
+   "no": "256",
+   "state": "pending"
+  },
+  {
+   "id": "4793",
+   "sec": "021- كتاب البيوع",
+   "title": "004 النهي عن بيع الثمار قبل بدوّ",
+   "page": "https://anasalafy.com/ar/4793-004-النهي-عن-بيع-الثمار-قبل-بدو",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/elbeya/004.mp3",
+   "no": "257",
+   "state": "pending"
+  },
+  {
+   "id": "4788",
+   "sec": "022- كتاب المساقاة",
+   "title": "001 المعاملة بجز ء من الثمر و الزرع",
+   "page": "https://anasalafy.com/ar/4788-001-المعاملة-بجز-ء-من-الثمر-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/001.mp3",
+   "no": "258",
+   "state": "pending"
+  },
+  {
+   "id": "4789",
+   "sec": "022- كتاب المساقاة",
+   "title": "002 بــاب وضع الجوائح",
+   "page": "https://anasalafy.com/ar/4789-002-بــاب-وضع-الجوائح",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/002.mp3",
+   "no": "259",
+   "state": "pending"
+  },
+  {
+   "id": "8329",
+   "sec": "022- كتاب المساقاة",
+   "title": "03 - باب تحريم بيع فضل الماء (صحيح مسلم) باب المساقاه ( الأحد29-6-2008)",
+   "page": "https://anasalafy.com/ar/8329-03-باب-تحريم-بيع-فضل-الماء-590",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/003.mp3",
+   "no": "260",
+   "state": "pending"
+  },
+  {
+   "id": "8330",
+   "sec": "022- كتاب المساقاة",
+   "title": "04 - باب حل أجرة الحجامة و باب تحريم بيع الخمر ( المساقاة 6-7-2008 )",
+   "page": "https://anasalafy.com/ar/8330-04-باب-حل-أجرة-الحجامة-و-343",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/004.mp3",
+   "no": "261",
+   "state": "pending"
+  },
+  {
+   "id": "8331",
+   "sec": "022- كتاب المساقاة",
+   "title": "05 - تابع باب تحريم بيع الخمر ( المساقاة 13-7-2008 )",
+   "page": "https://anasalafy.com/ar/8331-05-تابع-باب-تحريم-بيع-الخمر-440",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/005.mp3",
+   "no": "262",
+   "state": "pending"
+  },
+  {
+   "id": "8332",
+   "sec": "022- كتاب المساقاة",
+   "title": "06 - باب الربا ( المساقاة 20-7-2008 )",
+   "page": "https://anasalafy.com/ar/8332-06-باب-الربا-المساقاة-20-7-2008-742",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/006.mp3",
+   "no": "263",
+   "state": "pending"
+  },
+  {
+   "id": "8333",
+   "sec": "022- كتاب المساقاة",
+   "title": "07- باب بيع الطعام مثلا بمثل كتاب المساقاة- صحيح مسلم د ياسر برهامي",
+   "page": "https://anasalafy.com/ar/8333-07-باب-بيع-الطعام-مثلا-بمثل-27-7-2008",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/007.mp3",
+   "no": "264",
+   "state": "pending"
+  },
+  {
+   "id": "8334",
+   "sec": "022- كتاب المساقاة",
+   "title": "08 - باب أخذ الحلال وترك الشبهات( المساقاة 3-8-2008 )",
+   "page": "https://anasalafy.com/ar/8334-08-باب-أخذ-الحلال-وترك-الشبهات-717",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/008.mp3",
+   "no": "265",
+   "state": "pending"
+  },
+  {
+   "id": "8335",
+   "sec": "022- كتاب المساقاة",
+   "title": "09 - باب بيع البعير واستثناءركوبه ( المساقاة 10-8-2008 )",
+   "page": "https://anasalafy.com/ar/8335-09-باب-بيع-البعير-واستثناءركوبه-579",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/009.mp3",
+   "no": "266",
+   "state": "pending"
+  },
+  {
+   "id": "8336",
+   "sec": "022- كتاب المساقاة",
+   "title": "010 -باب جواز بيع الحيوان بالحيوان من جنسه متفاضلا ( المساقاة 17-8-2008 )",
+   "page": "https://anasalafy.com/ar/8336-010-باب-جواز-بيع-الحيوان-بالحيوان-من",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almisakaa/010.mp3",
+   "no": "267",
+   "state": "pending"
+  },
+  {
+   "id": "8337",
+   "sec": "023- كتاب الفرائض",
+   "title": "001- بداية كتاب الفرائض (5-10-2008)",
+   "page": "https://anasalafy.com/ar/8337-001-بداية-كتاب-الفرائض-5-10-2008",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alfara2ed/001.mp3",
+   "no": "268",
+   "state": "pending"
+  },
+  {
+   "id": "8338",
+   "sec": "023- كتاب الفرائض",
+   "title": "002- باب ميراث الكلالة (12-10-2008)",
+   "page": "https://anasalafy.com/ar/8338-002-بـاب-مـيـراث-الـكـلالـة-12-10-2008",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alfara2ed/002.mp3",
+   "no": "269",
+   "state": "pending"
+  },
+  {
+   "id": "8339",
+   "sec": "024- كــتــاب الــهــبــات",
+   "title": "باب كراهة تفضيل بعض الأولاد فى الهبة إلى بداية كتاب الوصية (19-10-2008)",
+   "page": "https://anasalafy.com/ar/8339-باب-كراهة-تفضيل-بعض-الأولاد-فى-الهبة-858",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alhebat/001.mp3",
+   "no": "270",
+   "state": "pending"
+  },
+  {
+   "id": "8340",
+   "sec": "025- كتاب الوصية",
+   "title": "001 - باب الوصية بالثلث (26-10-2008)",
+   "page": "https://anasalafy.com/ar/8340-001-بــاب-الــوصــية-بالــثــلــث-26-10-2008",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alwasya/001.mp3",
+   "no": "271",
+   "state": "pending"
+  },
+  {
+   "id": "8341",
+   "sec": "025- كتاب الوصية",
+   "title": "002 - باب ما يلحق الإنسان من الثواب بعد وفاته (02-11-2008)",
+   "page": "https://anasalafy.com/ar/8341-002-بــاب-ما-يلــحق-الإنسان-من-224",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alwasya/002.mp3",
+   "no": "272",
+   "state": "pending"
+  },
+  {
+   "id": "8342",
+   "sec": "025- كتاب الوصية",
+   "title": "003 باب ترك الوصية لمن ليس له شئ يوصى فيه(9/11/2008)",
+   "page": "https://anasalafy.com/ar/8342-003-باب-ترك-الوصية-لمن-ليس-له",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alwasya/003.mp3",
+   "no": "273",
+   "state": "pending"
+  },
+  {
+   "id": "8343",
+   "sec": "026- كــتــاب الــنــذر",
+   "title": "001- باب الأمر بقضاء النذر (16-11-2008)",
+   "page": "https://anasalafy.com/ar/8343-001-باب-الأمر-بقضاء-النذر-16-11-2008-792",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alnazr/001.mp3",
+   "no": "274",
+   "state": "pending"
+  },
+  {
+   "id": "8344",
+   "sec": "026- كــتــاب الــنــذر",
+   "title": "002- باب فى كفارة النذر وبداية كتاب الايمان (مسلم23/11/2008)",
+   "page": "https://anasalafy.com/ar/8344-002-باب-فى-كفارة-النذر-وبداية-كتاب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/alnazr/002.mp3",
+   "no": "275",
+   "state": "pending"
+  },
+  {
+   "id": "8345",
+   "sec": "027- كتاب الأيمان",
+   "title": "باب اليمين على نية المستحلف(صحيح مسلم30/11/2008)",
+   "page": "https://anasalafy.com/ar/8345-باب-اليمين-على-نية-المستحلفصحيح-مسلم30112008",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/027-alayman/001.mp3",
+   "no": "276",
+   "state": "pending"
+  },
+  {
+   "id": "8346",
+   "sec": "027- كتاب الأيمان",
+   "title": "باب النهى عن الإصرار على اليمين فيما يتأذى به أهل الحالف مما ليس بحرام (مسلم 14/12/2008)",
+   "page": "https://anasalafy.com/ar/8346-باب-النهى-عن-الإصرار-على-اليمين-فيما-793",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/027-alayman/002.mp3",
+   "no": "277",
+   "state": "pending"
+  },
+  {
+   "id": "8347",
+   "sec": "027- كتاب الأيمان",
+   "title": "باب صحبة المماليك وكفارة من لطم عبده(صحيح مسلم)",
+   "page": "https://anasalafy.com/ar/8347-باب-صحبة-المماليك-وكفارة-من-لطم-عبدهصحيح-711",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/027-alayman/003.mp3",
+   "no": "278",
+   "state": "pending"
+  },
+  {
+   "id": "8386",
+   "sec": "028- كتاب القسامة والمحاربين والقصاص والديات",
+   "title": "001 - كتاب القسامة والمحاربين والقصاص والديات( 28-12-2008)",
+   "page": "https://anasalafy.com/ar/8386-001-كتاب-القسامة-والمحاربين-والقصاص-والديات-563",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almoharebeen/001.mp3",
+   "no": "279",
+   "state": "pending"
+  },
+  {
+   "id": "8387",
+   "sec": "028- كتاب القسامة والمحاربين والقصاص والديات",
+   "title": "002 - باب حكم المحاربين و المرتدين ( 4-1-2009)",
+   "page": "https://anasalafy.com/ar/8387-002-باب-حكم-المحاربين-و",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almoharebeen/002.mp3",
+   "no": "280",
+   "state": "pending"
+  },
+  {
+   "id": "13505",
+   "sec": "028- كتاب القسامة والمحاربين والقصاص والديات",
+   "title": "003 - باب إثبات القصاص فى الأسنان وما فى معناها ( 11-1-2009)",
+   "page": "https://anasalafy.com/ar/13505-003-باب-إثبات-القصاص-فى-الأسنان-243",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almoharebeen/003.mp3",
+   "no": "281",
+   "state": "pending"
+  },
+  {
+   "id": "8388",
+   "sec": "028- كتاب القسامة والمحاربين والقصاص والديات",
+   "title": "04 - باب المجازاة بالماء فى الأخرة وأنها أول ما يقضى فيه بين الناس يوم القيامة (الأحد 18/1/2008)",
+   "page": "https://anasalafy.com/ar/8388-04-باب-المجازاة-بالماء-فى-الأخرة-445",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almoharebeen/004.mp3",
+   "no": "282",
+   "state": "pending"
+  },
+  {
+   "id": "8389",
+   "sec": "028- كتاب القسامة والمحاربين والقصاص والديات",
+   "title": "05 - باب صحة الإقرار بالفتل وتمكين ولى القتيل من القصاص واستحاب طلب العفو منه (الأحد 25/1/2008)",
+   "page": "https://anasalafy.com/ar/8389-05-باب-صحة-الإقرار-بالفتل-وتمكين-801",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/almoharebeen/005.mp3",
+   "no": "283",
+   "state": "pending"
+  },
+  {
+   "id": "8393",
+   "sec": "029- كتاب الحدود",
+   "title": "001 - باب حد السرقة ونصابها (مسلم 1/2/2009)",
+   "page": "https://anasalafy.com/ar/8393-001-باب-حد-السرقة-ونصابها-مسلم-777",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/029-alhodod/001.mp3",
+   "no": "284",
+   "state": "pending"
+  },
+  {
+   "id": "8394",
+   "sec": "029- كتاب الحدود",
+   "title": "002 - باب قطع السارق الشريف وغيره والنهى عن الشفاعة فى الحدود (مسلم 8/2/2009)",
+   "page": "https://anasalafy.com/ar/8394-002-باب-قطع-السارق-الشريف-وغيره-855",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/029-alhodod/002.mp3",
+   "no": "285",
+   "state": "pending"
+  },
+  {
+   "id": "8395",
+   "sec": "029- كتاب الحدود",
+   "title": "003 - باب من اعترف على نفسه بالزنى (مسلم 15/2/2009)",
+   "page": "https://anasalafy.com/ar/8395-003-باب-من-اعترف-على-نفسه-479",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/029-alhodod/003.mp3",
+   "no": "286",
+   "state": "pending"
+  },
+  {
+   "id": "8396",
+   "sec": "029- كتاب الحدود",
+   "title": "004 - تابع باب من أعترف على نفسه بالزنى(27/2/1430ه)",
+   "page": "https://anasalafy.com/ar/8396-004-تابع-باب-من-أعترف-على-744",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/029-alhodod/004.mp3",
+   "no": "287",
+   "state": "pending"
+  },
+  {
+   "id": "13534",
+   "sec": "029- كتاب الحدود",
+   "title": "005 - تابع باب رجم اليهود أهل الذمة فى الزنى(4/3/1430ه)",
+   "page": "https://anasalafy.com/ar/13534-005-تابع-باب-رجم-اليهود-أهل-320",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/029-alhodod/005.mp3",
+   "no": "288",
+   "state": "pending"
+  },
+  {
+   "id": "13535",
+   "sec": "029- كتاب الحدود",
+   "title": "006 - باب قدر أسواط التعزير (11/3/1430ه)",
+   "page": "https://anasalafy.com/ar/13535-006-باب-قدر-أسواط-التعزير-1131430هـ-150",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/029-alhodod/006.mp3",
+   "no": "289",
+   "state": "pending"
+  },
+  {
+   "id": "13506",
+   "sec": "30- كتاب الأقضية",
+   "title": "001 - باب اليمين على المدعى (18/3/1430ه)",
+   "page": "https://anasalafy.com/ar/13506-001-باب-اليمين-على-المدعى-1831430هـ-237",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/030-alakdia/001.mp3",
+   "no": "290",
+   "state": "pending"
+  },
+  {
+   "id": "13507",
+   "sec": "30- كتاب الأقضية",
+   "title": "002 - باب النهى عن كثرة المسائل من غير حاجة (16/4/1430ه)",
+   "page": "https://anasalafy.com/ar/13507-002-باب-النهى-عن-كثرة-المسائل-328",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/030-alakdia/002.mp3",
+   "no": "291",
+   "state": "pending"
+  },
+  {
+   "id": "13508",
+   "sec": "30- كتاب الأقضية",
+   "title": "003- باب بيان أجر الحاكم إذا أجتهد فأصاب أو أخطأ (23-4-1430)",
+   "page": "https://anasalafy.com/ar/13508-003-باب-بيان-أجر-الحاكم-إذا-أجتهد-958",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/030-alakdia/003.mp3",
+   "no": "292",
+   "state": "pending"
+  },
+  {
+   "id": "13509",
+   "sec": "30- كتاب الأقضية",
+   "title": "004- باب كراهة قضاء القاضى وهو غضبان (22-5-1430)",
+   "page": "https://anasalafy.com/ar/13509-004-باب-كراهة-قضاء-القاضى-وهو-غضبان-798",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/030-alakdia/004.mp3",
+   "no": "293",
+   "state": "pending"
+  },
+  {
+   "id": "13510",
+   "sec": "031- كتاب اللـقـطـة",
+   "title": "001- مقدمة كتاب اللقطة (الأحد 24-5-2009)",
+   "page": "https://anasalafy.com/ar/13510-001-مقدمة-كتاب-اللقطة-الأحد-24-5-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/031-allokata/001.mp3",
+   "no": "294",
+   "state": "pending"
+  },
+  {
+   "id": "13511",
+   "sec": "031- كتاب اللـقـطـة",
+   "title": "002- باب استحباب المواساة بفضول المال (الأحد 31-5-2009)",
+   "page": "https://anasalafy.com/ar/13511-002-باب-استحباب-المواساة-بفضول-المال-الأحد-984",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/031-allokata/002.mp3",
+   "no": "295",
+   "state": "pending"
+  },
+  {
+   "id": "13512",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "001- باب تأمير الإمام الأمراء على البعوث و وصيته إياهم بأداب الغزو .(الأحد 7-6-2009)",
+   "page": "https://anasalafy.com/ar/13512-001-باب-تأمير-الإمام-الأمراء-على-البعوث-976",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/001.mp3",
+   "no": "296",
+   "state": "pending"
+  },
+  {
+   "id": "13513",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "002- تابع باب تأمير الإمام الأمراء على البعوث و وصيته إياهم بأداب الغزو .(الأحد 14-6-2009)",
+   "page": "https://anasalafy.com/ar/13513-002-تابع-باب-تأمير-الإمام-الأمراء-على-342",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/002.mp3",
+   "no": "297",
+   "state": "pending"
+  },
+  {
+   "id": "13514",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "003- باب فى الأمر بالتيسير وترك التنفير.(الأحد 21-6-2009)",
+   "page": "https://anasalafy.com/ar/13514-003-باب-فى-الأمر-بالتيسير-وترك-التنفيرالأحد-183",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/003.mp3",
+   "no": "298",
+   "state": "pending"
+  },
+  {
+   "id": "13515",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "004- باب استحباب الدعاء بالنصر عند لقاء العدو.(الأحد 28-6-2009)",
+   "page": "https://anasalafy.com/ar/13515-004-باب-استحباب-الدعاء-بالنصر-عند-لقاء-848",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/004.mp3",
+   "no": "299",
+   "state": "pending"
+  },
+  {
+   "id": "13516",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "005-باب استحقاق القاتل سلب القتيل..(الأحد 5-7-2009)",
+   "page": "https://anasalafy.com/ar/13516-005-باب-استحقاق-القاتل-سلب-القتيلالأحد-5-7-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/005.mp3",
+   "no": "300",
+   "state": "pending"
+  },
+  {
+   "id": "13517",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "006- تابع باب استحقاق القاتل سلب القتيل..(الأحد 12-7-2009)",
+   "page": "https://anasalafy.com/ar/13517-006-تابع-باب-استحقاق-القاتل-سلب-القتيلالأحد-415",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/006.mp3",
+   "no": "301",
+   "state": "pending"
+  },
+  {
+   "id": "13518",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "007- باب قول النبى\" لا نورث ما تركنا ،فهو صدقة \"(الأحد 19-7-2009)",
+   "page": "https://anasalafy.com/ar/13518-007-باب-قول-النبى-لا-نورث-ما-294",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/007.mp3",
+   "no": "302",
+   "state": "pending"
+  },
+  {
+   "id": "13519",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "008- باب الإمداد بالملائكة فى غزوة بدر وإباحة الغنائم (الأحد 26-7-2009)",
+   "page": "https://anasalafy.com/ar/13519-008-باب-الإمداد-بالملائكة-فى-غزوة-بدر-538",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/008.mp3",
+   "no": "303",
+   "state": "pending"
+  },
+  {
+   "id": "13520",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "009- باب جواز قتال من نقض العهد(الأحد 2-8-2009)",
+   "page": "https://anasalafy.com/ar/13520-009-باب-جواز-قتال-من-نقض-العهدالأحد-293",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/009.mp3",
+   "no": "304",
+   "state": "pending"
+  },
+  {
+   "id": "13521",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "010- باب رد المهاجرين إلى الأنصار منائحهم من الشجر(الأحد 9-8-2009)",
+   "page": "https://anasalafy.com/ar/13521-010-باب-رد-المهاجرين-إلى-الأنصار-منائحهم-301",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/010.mp3",
+   "no": "305",
+   "state": "pending"
+  },
+  {
+   "id": "13522",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "011- باب كتاب النبى صلى الله عليه وسلم إلى هرقل يدعوه إلى الإسلام.(الأحد 16-8-2009)",
+   "page": "https://anasalafy.com/ar/13522-011-باب-كتاب-النبى-صلى-الله-عليه-731",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/011.mp3",
+   "no": "306",
+   "state": "pending"
+  },
+  {
+   "id": "13523",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "012- باب فى غزوة حنين.(الأحد 27-9-2009)",
+   "page": "https://anasalafy.com/ar/13523-012-باب-فى-غزوة-حنينالأحد-27-9-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/012.mp3",
+   "no": "307",
+   "state": "pending"
+  },
+  {
+   "id": "13524",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "013- باب فى غزوة الطائف.(الأحد 4-10-2009)",
+   "page": "https://anasalafy.com/ar/13524-013-باب-فى-غزوة-الطائفالأحد-4-10-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/013.mp3",
+   "no": "308",
+   "state": "pending"
+  },
+  {
+   "id": "13525",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "014- باب فى صلح الحديبية.(الأحد 11-10-2009)",
+   "page": "https://anasalafy.com/ar/13525-014-باب-فى-صلح-الحديبيةالأحد-11-10-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/014.mp3",
+   "no": "309",
+   "state": "pending"
+  },
+  {
+   "id": "13526",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "015- باب الوفاء بالعهد.(الأحد 18-10-2009)",
+   "page": "https://anasalafy.com/ar/13526-015-باب-الوفاء-بالعهدالأحد-18-10-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/015.mp3",
+   "no": "310",
+   "state": "pending"
+  },
+  {
+   "id": "13527",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "016- باب ما لقى النبى من أذى المشركين والمنافقين.(الأحد 25-10-2009)",
+   "page": "https://anasalafy.com/ar/13527-016-باب-ما-لقى-النبى-من-أذى-484",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/016.mp3",
+   "no": "311",
+   "state": "pending"
+  },
+  {
+   "id": "13528",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "017- باب قتل أبي جهل.(الأحد 1-11-2009)",
+   "page": "https://anasalafy.com/ar/13528-017-باب-قتل-أبي-جهلالأحد-1-11-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/017.mp3",
+   "no": "312",
+   "state": "pending"
+  },
+  {
+   "id": "13529",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "018- باب غزوة خيبر..(الأحد 8-11-2009)",
+   "page": "https://anasalafy.com/ar/13529-018-باب-غزوة-خيبرالأحد-8-11-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/018.mp3",
+   "no": "313",
+   "state": "pending"
+  },
+  {
+   "id": "13530",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "019-باب غزوة ذى قرد وغيرها.(الأحد 15-11-2009)",
+   "page": "https://anasalafy.com/ar/13530-019-باب-غزوة-ذى-قرد-وغيرهاالأحد-15-11-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/019.mp3",
+   "no": "314",
+   "state": "pending"
+  },
+  {
+   "id": "13531",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "020- باب غزوة النساء مع الرجال.(الأحد 6-12-2009)",
+   "page": "https://anasalafy.com/ar/13531-020-باب-غزوة-النساء-مع-الرجالالأحد-6-12-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/020.mp3",
+   "no": "315",
+   "state": "pending"
+  },
+  {
+   "id": "13532",
+   "sec": "032- كتاب الجهاد والسير",
+   "title": "021- باب عدد غزوات النبى .(الأحد 13-12-2009).",
+   "page": "https://anasalafy.com/ar/13532-021-باب-عدد-غزوات-النبى-الأحد-13-12-2009",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/032-algehad/021.mp3",
+   "no": "316",
+   "state": "pending"
+  },
+  {
+   "id": "13533",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "001- باب الناس تبع لقريش والخلافة فى قريش.(الأحد 20-12-2009)",
+   "page": "https://anasalafy.com/ar/13533-001-باب-الناس-تبع-لقريش-والخلافة-فى-686",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/001.mp3",
+   "no": "317",
+   "state": "pending"
+  },
+  {
+   "id": "13630",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "002- باب النهى عن طلب الإمارة والحرص عليه.(الأحد 27-12-2009)",
+   "page": "https://anasalafy.com/ar/13630-002-باب-النهى-عن-طلب-الإمارة-والحرص-949",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/002.mp3",
+   "no": "318",
+   "state": "pending"
+  },
+  {
+   "id": "14703",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "003- باب كراهة الإمارة بغير ضرورة.(الأحد 3-1-2010)",
+   "page": "https://anasalafy.com/ar/14703-003-باب-كراهة-الإمارة-بغير-ضرورةالأحد-3-1-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/003.mp3",
+   "no": "319",
+   "state": "pending"
+  },
+  {
+   "id": "14705",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "004- تابع باب فضيلة الإمام العادل وعقوبة الجائر.( الأحد 10-1-2010)",
+   "page": "https://anasalafy.com/ar/14705-004-تابع-باب-فضيلة-الإمام-العادل-وعقوبة-548",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/004.mp3",
+   "no": "320",
+   "state": "pending"
+  },
+  {
+   "id": "14706",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "005- باب تحريم هدايا العمال.( الأحد 17-1-2010)",
+   "page": "https://anasalafy.com/ar/14706-005-باب-تحريم-هدايا-العمال-الأحد-17-1-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/005.mp3",
+   "no": "321",
+   "state": "pending"
+  },
+  {
+   "id": "14707",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "006- باب الإمام جنة يقاتل به من ورائه ويتقى به..( الأحد 24-1-2010)",
+   "page": "https://anasalafy.com/ar/14707-006-باب-الإمام-جنة-يقاتل-به-من-443",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/006.mp3",
+   "no": "322",
+   "state": "pending"
+  },
+  {
+   "id": "14921",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "007- باب الإمام جنة يقاتل به من ورائه ويتقى به.( الأحد 31-1-2010)",
+   "page": "https://anasalafy.com/ar/14921-007-باب-الإمام-جنة-يقاتل-به-من-576",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/007.mp3",
+   "no": "323",
+   "state": "pending"
+  },
+  {
+   "id": "15032",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "008- باب الأمر بالصبر عند ظلم الولاة واستئثارهم.( الأحد 7-2-2010)",
+   "page": "https://anasalafy.com/ar/15032-008-باب-الأمر-بالصبر-عند-ظلم-الولاة-797",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/008.mp3",
+   "no": "324",
+   "state": "pending"
+  },
+  {
+   "id": "15078",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "009- باب وجوب ملازمة جماعة المسلمين عند ظهور الفتن( الأحد 14-2-2010)",
+   "page": "https://anasalafy.com/ar/15078-009-باب-وجوب-ملازمة-جماعة-المسلمين-عند-590",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/009.mp3",
+   "no": "325",
+   "state": "pending"
+  },
+  {
+   "id": "15213",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "010-باب استحباب مبايعة الإمام الجيش عند إرادة القتال.( الأحد 21-2-2010)",
+   "page": "https://anasalafy.com/ar/15213-010-باب-استحباب-مبايعة-الإمام-الجيش-عند-إرادة-600",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/010.mp3",
+   "no": "326",
+   "state": "pending"
+  },
+  {
+   "id": "15569",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "011- باب كيفية بيعة النساء.( الأحد 28-2-2010)",
+   "page": "https://anasalafy.com/ar/15569-011-باب-كيفية-بيعة-النساء-الأحد-28-2-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/011.mp3",
+   "no": "327",
+   "state": "pending"
+  },
+  {
+   "id": "15813",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "012 - باب فضل الجهاد والخروج فى سبيل الله تعالى( الأحد 7-3-2010)",
+   "page": "https://anasalafy.com/ar/15813-012-باب-فضل-الجهاد-والخروج-فى-715",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/012.mp3",
+   "no": "328",
+   "state": "pending"
+  },
+  {
+   "id": "16084",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "013 - باب فضل الجهاد والرباط.( الأحد 14-3-2010)",
+   "page": "https://anasalafy.com/ar/16084-013-باب-فضل-الجهاد-والرباط-الأحد-587",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/013.mp3",
+   "no": "329",
+   "state": "pending"
+  },
+  {
+   "id": "16295",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "014- باب سقوط فرض الجهاد عن المعذورين.( الأحد 21-3-2010)",
+   "page": "https://anasalafy.com/ar/16295-014-باب-سقوط-فرض-الجهاد-عن-المعذورين-929",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/014.mp3",
+   "no": "330",
+   "state": "pending"
+  },
+  {
+   "id": "16611",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "015- باب من قاتل للرياء والسمعة استحق النار.( الأحد 4-4-2010)",
+   "page": "https://anasalafy.com/ar/16611-015-باب-من-قاتل-للرياء-والسمعة-استحق-262",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/015.mp3",
+   "no": "331",
+   "state": "pending"
+  },
+  {
+   "id": "16744",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "016 - باب فضل الغزو فى البحر.( الأحد11-4-2010)",
+   "page": "https://anasalafy.com/ar/16744-016-باب-فضل-الغزو-فى-البحر-618",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/016.mp3",
+   "no": "332",
+   "state": "pending"
+  },
+  {
+   "id": "16956",
+   "sec": "033- كتاب الإمـــارة",
+   "title": "017- باب مراعاة مصلحة الدواب فى السير.( الأحد 18 -4-2010)",
+   "page": "https://anasalafy.com/ar/16956-017-باب-مراعاة-مصلحة-الدواب-فى-السير-970",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/033-alemara/017.mp3",
+   "no": "333",
+   "state": "pending"
+  },
+  {
+   "id": "17138",
+   "sec": "034- كـتـاب الـصـيــد و الـذبــائــح",
+   "title": "001- باب إذا غاب عنه الصيد ثم وجده.( الأحد 25-4-2010)",
+   "page": "https://anasalafy.com/ar/17138-001-بـاب-إذا-غاب-عنه-الصيد-ثم-689",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/034-sayd-wa-zaba2eh/001.mp3",
+   "no": "334",
+   "state": "pending"
+  },
+  {
+   "id": "17357",
+   "sec": "034- كـتـاب الـصـيــد و الـذبــائــح",
+   "title": "002- باب إباحة الضب.( الأحد 2-5-2010)",
+   "page": "https://anasalafy.com/ar/17357-002-باب-إباحة-الضب-الأحد-2-5-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/034-sayd-wa-zaba2eh/002.mp3",
+   "no": "335",
+   "state": "pending"
+  },
+  {
+   "id": "17390",
+   "sec": "035- كتاب الأضاحى",
+   "title": "001- كتاب الأضاحى- باب وقتها.( الأحد 9-5-2010)",
+   "page": "https://anasalafy.com/ar/17390-001-كتاب-الأضاحى-باب-وقتها-الأحد-9-5-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/035-adahy/001.mp3",
+   "no": "336",
+   "state": "pending"
+  },
+  {
+   "id": "17575",
+   "sec": "035- كتاب الأضاحى",
+   "title": "002- باب جواز الذبح بكل ما أنهر الدم.( الأحد 16-5-2010)",
+   "page": "https://anasalafy.com/ar/17575-002-باب-جواز-الذبح-بكل-ما-أنهر-427",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/035-adahy/002.mp3",
+   "no": "337",
+   "state": "pending"
+  },
+  {
+   "id": "17787",
+   "sec": "035- كتاب الأضاحى",
+   "title": "003- باب الفرع والعتيرة.( الأحد 23-5-2010)",
+   "page": "https://anasalafy.com/ar/17787-003-باب-الفرع-والعتيرة-الأحد-23-5-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/035-adahy/003.mp3",
+   "no": "338",
+   "state": "pending"
+  },
+  {
+   "id": "17908",
+   "sec": "036- كتاب الأشربة",
+   "title": "001- باب تحريم الخمر ( الأحد 30-5-2010)",
+   "page": "https://anasalafy.com/ar/17908-001-باب-تحريم-الخمر-الأحد-30-5-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/001.mp3",
+   "no": "339",
+   "state": "pending"
+  },
+  {
+   "id": "18055",
+   "sec": "036- كتاب الأشربة",
+   "title": "002- تابع باب تحريم الخمر-كتاب الأشربة-.( الأحد 6-6-2010)",
+   "page": "https://anasalafy.com/ar/18055-002-تابع-باب-تحريم-الخمر-كتاب-الأشربة-الأحد-392",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/002.mp3",
+   "no": "340",
+   "state": "pending"
+  },
+  {
+   "id": "18119",
+   "sec": "036- كتاب الأشربة",
+   "title": "003- باب عقوبة من شرب الخمر إذا لم يتب منها ( الأحد 13-6-2010)",
+   "page": "https://anasalafy.com/ar/18119-003-باب-عقوبة-من-شرب-الخمر-إذا-777",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/003.mp3",
+   "no": "341",
+   "state": "pending"
+  },
+  {
+   "id": "18337",
+   "sec": "036- كتاب الأشربة",
+   "title": "004- باب فى شرب النبيذ وتخمير الإناء-( الأحد 20-6-2010)",
+   "page": "https://anasalafy.com/ar/18337-004-باب-فى-شرب-النبيذ-وتخمير-الإناء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/004.mp3",
+   "no": "342",
+   "state": "pending"
+  },
+  {
+   "id": "18458",
+   "sec": "036- كتاب الأشربة",
+   "title": "005- باب كراهية الشرب قائما.( الأحد 27-6-2010)",
+   "page": "https://anasalafy.com/ar/18458-005-باب-كراهية-الشرب-قائما-الأحد-27-6-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/005.mp3",
+   "no": "343",
+   "state": "pending"
+  },
+  {
+   "id": "18651",
+   "sec": "036- كتاب الأشربة",
+   "title": "006- باب جواز استتباعه غيره إلى من يثق برضاه بذلك ( الأحد 4-7-2010)",
+   "page": "https://anasalafy.com/ar/18651-006-باب-جواز-استتباعه-غيره-إلى-من-769",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/006.mp3",
+   "no": "344",
+   "state": "pending"
+  },
+  {
+   "id": "18770",
+   "sec": "036- كتاب الأشربة",
+   "title": "007- باب جواز أكل المرق واستحباب أكل اليقطين-.( الأحد 11-5-2010)",
+   "page": "https://anasalafy.com/ar/18770-007-باب-جواز-أكل-المرق-واستحباب-أكل-785",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/007.mp3",
+   "no": "345",
+   "state": "pending"
+  },
+  {
+   "id": "18914",
+   "sec": "036- كتاب الأشربة",
+   "title": "008- باب إباحة أكل الثوم وأنه ينبغى لمن أراد خطاب الكبار تركه.( الأحد 18-7-2010)",
+   "page": "https://anasalafy.com/ar/18914-008-باب-إباحة-أكل-الثوم-وأنه-ينبغى-161",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/008.mp3",
+   "no": "346",
+   "state": "pending"
+  },
+  {
+   "id": "19031",
+   "sec": "036- كتاب الأشربة",
+   "title": "009- باب المؤمن يأكل فى معى واحد والكافر يأكل فى سبعة أمعاء.( الأحد 25-7-2010)",
+   "page": "https://anasalafy.com/ar/19031-009-باب-المؤمن-يأكل-فى-معى-واحد-903",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/36-alashreba/009.mp3",
+   "no": "347",
+   "state": "pending"
+  },
+  {
+   "id": "19772",
+   "sec": "037- كتاب اللباس والزينة",
+   "title": "001- باب تحريم استعمال إناء الذهب والفضة على الرجال والنساء.( الأحد 1-8-2010)",
+   "page": "https://anasalafy.com/ar/19772-001-باب-تحريم-استعمال-إناء-الذهب-والفضة-808",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/037-allebas/001.mp3",
+   "no": "348",
+   "state": "pending"
+  },
+  {
+   "id": "19773",
+   "sec": "037- كتاب اللباس والزينة",
+   "title": "002- تابع باب تحريم استعمال إناء الذهب والفضة.( الأحد 19-9-2010)",
+   "page": "https://anasalafy.com/ar/19773-002-تابع-باب-تحريم-استعمال-إناء-الذهب-977",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/037-allebas/002.mp3",
+   "no": "349",
+   "state": "pending"
+  },
+  {
+   "id": "19802",
+   "sec": "037- كتاب اللباس والزينة",
+   "title": "003- باب النهى عن لبس الرجل الثوب المعصفر.( الأحد 26-9-2010)",
+   "page": "https://anasalafy.com/ar/19802-003-باب-النهى-عن-لبس-الرجل-الثوب-787",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/037-allebas/003.mp3",
+   "no": "350",
+   "state": "pending"
+  },
+  {
+   "id": "20114",
+   "sec": "037- كتاب اللباس والزينة",
+   "title": "004- باب تحريم خاتم الذهب على الرجال ( الأحد 3-10-2010)",
+   "page": "https://anasalafy.com/ar/20114-004-باب-تحريم-خاتم-الذهب-على-الرجال-806",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/037-allebas/004.mp3",
+   "no": "351",
+   "state": "pending"
+  },
+  {
+   "id": "20200",
+   "sec": "037- كتاب اللباس والزينة",
+   "title": "005- باب استحباب النعل فى اليمنى أولا والخلع( الأحد 10-10-2010)",
+   "page": "https://anasalafy.com/ar/20200-005-باب-استحباب-النعل-فى-اليمنى-أولا-967",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/037-allebas/005.mp3",
+   "no": "352",
+   "state": "pending"
+  },
+  {
+   "id": "20389",
+   "sec": "037- كتاب اللباس والزينة",
+   "title": "006- باب كراهة الكلب و الجرس فى السفر.(الأحد 17-10-2010).",
+   "page": "https://anasalafy.com/ar/20389-006-باب-كراهة-الكلب-و-الجرس-فى-996",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/037-allebas/006.mp3",
+   "no": "353",
+   "state": "pending"
+  },
+  {
+   "id": "20585",
+   "sec": "038- كتاب الأداب",
+   "title": "001- باب النهى عن التكنى بأبى القاسم و بيان ما يستحب من الأسماء(الأحد 24-10-2010)",
+   "page": "https://anasalafy.com/ar/20585-001-باب-النهى-عن-التكنى-بأبى-القاسم-372",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/038-aladab/001.mp3",
+   "no": "354",
+   "state": "pending"
+  },
+  {
+   "id": "20819",
+   "sec": "038- كتاب الأداب",
+   "title": "002- باب جواز قوله لغير ابنه: يابنى واستحبابه للملاطفة(الأحد 31-10-2010)",
+   "page": "https://anasalafy.com/ar/20819-002-باب-جواز-قوله-لغير-ابنه-يابنى-489",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/038-aladab/002.mp3",
+   "no": "355",
+   "state": "pending"
+  },
+  {
+   "id": "20909",
+   "sec": "039- كتاب السلام",
+   "title": "001- باب يسلم الراكب على الماشى والقليل على الكثير(الأحد 7-11-2010).",
+   "page": "https://anasalafy.com/ar/20909-001-باب-يسلم-الراكب-على-الماشى-والقليل-737",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/001.mp3",
+   "no": "356",
+   "state": "pending"
+  },
+  {
+   "id": "21523",
+   "sec": "039- كتاب السلام",
+   "title": "002 باب جواز الإذن رفع حجاب أو نحوه من العلامات.(الأحد 21-11-2010)",
+   "page": "https://anasalafy.com/ar/21523-002-باب-جواز-الإذن-رفع-حجاب-أو-828",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/002.mp3",
+   "no": "357",
+   "state": "pending"
+  },
+  {
+   "id": "22081",
+   "sec": "039- كتاب السلام",
+   "title": "003- باب من أتى مجلسا فوجد فرجة فجلس فيها.(الأحد 28-11-2010)",
+   "page": "https://anasalafy.com/ar/22081-003-باب-من-أتى-مجلسا-فوجد-فرجة-645",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/003.mp3",
+   "no": "358",
+   "state": "pending"
+  },
+  {
+   "id": "22082",
+   "sec": "039- كتاب السلام",
+   "title": "004- باب تحريم مناجاة الاثنين دون الثالث بغير رضاه.(الأحد 5-12-2010)",
+   "page": "https://anasalafy.com/ar/22082-004-باب-تحريم-مناجاة-الاثنين-دون-الثالث-400",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/004.mp3",
+   "no": "359",
+   "state": "pending"
+  },
+  {
+   "id": "22122",
+   "sec": "039- كتاب السلام",
+   "title": "005- باب الطب والمرض والرقى.(الأحد 12-12-2010)",
+   "page": "https://anasalafy.com/ar/22122-005-باب-الطب-والمرض-والرقىالأحد-12-12-2010",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/005.mp3",
+   "no": "360",
+   "state": "pending"
+  },
+  {
+   "id": "22695",
+   "sec": "039- كتاب السلام",
+   "title": "006- باب استحباب الرقية من العين و النملة و الحمة و النظرة(الأحد 19-12-2010)",
+   "page": "https://anasalafy.com/ar/22695-006-باب-استحباب-الرقية-من-العين-و-131",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/006.mp3",
+   "no": "361",
+   "state": "pending"
+  },
+  {
+   "id": "22805",
+   "sec": "039- كتاب السلام",
+   "title": "007- باب لكل داء دواء واستحباب التداوى(الأحد 20-12-2010)",
+   "page": "https://anasalafy.com/ar/22805-007-باب-لكل-داء-دواء-واستحباب-التداوىالأحد-193",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/007.mp3",
+   "no": "362",
+   "state": "pending"
+  },
+  {
+   "id": "23137",
+   "sec": "039- كتاب السلام",
+   "title": "008- باب كراهة التداوى باللدود.(الأحد 2-1-2011)",
+   "page": "https://anasalafy.com/ar/23137-008-باب-كراهة-التداوى-باللدودالأحد-2-1-2011",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/008.mp3",
+   "no": "363",
+   "state": "pending"
+  },
+  {
+   "id": "23513",
+   "sec": "039- كتاب السلام",
+   "title": "009- باب لا عدوى ولا طيرة ولا هامة ولا صفر.(الأحد 9-1-2011)",
+   "page": "https://anasalafy.com/ar/23513-009-باب-لا-عدوى-ولا-طيرة-ولا-583",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/009.mp3",
+   "no": "364",
+   "state": "pending"
+  },
+  {
+   "id": "23879",
+   "sec": "039- كتاب السلام",
+   "title": "010- باب تحريم الكهانة و إتيان الكهان.(الأحد 16-1-2011)",
+   "page": "https://anasalafy.com/ar/23879-010-باب-تحريم-الكهانة-و-إتيان-الكهانالأحد-913",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/010.mp3",
+   "no": "365",
+   "state": "pending"
+  },
+  {
+   "id": "23880",
+   "sec": "039- كتاب السلام",
+   "title": "011- استحباب قتل الوزغ . (الأحد 23-1-2011)",
+   "page": "https://anasalafy.com/ar/23880-011-استحباب-قتل-الوزغ-الأحد-23-1-2011",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/039-alsalam/011.mp3",
+   "no": "366",
+   "state": "pending"
+  },
+  {
+   "id": "24192",
+   "sec": "040- كتاب الألفاظ من الأدب وغيرها",
+   "title": "001 - باب حكم إطلاق لفظة العبد والأمة والمولى والسيد.(الأحد 6-2-2011)",
+   "page": "https://anasalafy.com/ar/24192-001-باب-حكم-إطلاق-لفظة-العبد-706",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/040-alfaz-adab/001.mp3",
+   "no": "367",
+   "state": "pending"
+  },
+  {
+   "id": "24404",
+   "sec": "040- كتاب الألفاظ من الأدب وغيرها",
+   "title": "002- باب لا يخبر بتلعب الشيطان به فى المنام.(الأحد 20-2-2011)",
+   "page": "https://anasalafy.com/ar/24404-002-باب-لا-يخبر-بتلعب-الشيطان-به-335",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/040-alfaz-adab/002.mp3",
+   "no": "368",
+   "state": "pending"
+  },
+  {
+   "id": "24821",
+   "sec": "041- كتاب الفضائل",
+   "title": "001- باب فضل نسب النبى، و تسليم الحجر عليه قبل النبوة(الأحد 6-3-2011)",
+   "page": "https://anasalafy.com/ar/24821-001-باب-فضل-نسب-النبى-و-تسليم-595",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/001.mp3",
+   "no": "369",
+   "state": "pending"
+  },
+  {
+   "id": "24822",
+   "sec": "041- كتاب الفضائل",
+   "title": "002- باب توكله على الله تعالى وعصمة الله له من الناس(الأحد 13-3-2011)",
+   "page": "https://anasalafy.com/ar/24822-002-باب-توكله-على-الله-تعالى-وعصمة-558",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/002.mp3",
+   "no": "370",
+   "state": "pending"
+  },
+  {
+   "id": "25011",
+   "sec": "041- كتاب الفضائل",
+   "title": "003- باب إثبات حوض نبينا و صفاته.(الأحد 20-3-2011)",
+   "page": "https://anasalafy.com/ar/25011-003-باب-إثبات-حوض-نبينا-و-صفاتهالأحد-495",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/003.mp3",
+   "no": "371",
+   "state": "pending"
+  },
+  {
+   "id": "25253",
+   "sec": "041- كتاب الفضائل",
+   "title": "004- باب فى قتال جبريل وميكائيل عن النبي (الأحد 27-3-2011)",
+   "page": "https://anasalafy.com/ar/25253-004-باب-فى-قتال-جبريل-وميكائيل-عن-560",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/004.mp3",
+   "no": "372",
+   "state": "pending"
+  },
+  {
+   "id": "25343",
+   "sec": "041- كتاب الفضائل",
+   "title": "005- باب فى كثرة حيائه (الأحد 3-4-2011)",
+   "page": "https://anasalafy.com/ar/25343-005-باب-فى-كثرة-حيائه-الأحد-3-4-2011",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/005.mp3",
+   "no": "373",
+   "state": "pending"
+  },
+  {
+   "id": "25944",
+   "sec": "041- كتاب الفضائل",
+   "title": "006- باب مباعدته للآثام واختياره من المباح أسهله(الأحد 10-4-2011)",
+   "page": "https://anasalafy.com/ar/25944-006-باب-مباعدته-للآثام-واختياره-من-المباح-227",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/006.mp3",
+   "no": "374",
+   "state": "pending"
+  },
+  {
+   "id": "25945",
+   "sec": "041- كتاب الفضائل",
+   "title": "007- باب فى صفة النبي و أنه كان أحسن الناس وجها(الأحد 24-4-2011)",
+   "page": "https://anasalafy.com/ar/25945-007-باب-فى-صفة-النبي-و-أنه-992",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/007.mp3",
+   "no": "375",
+   "state": "pending"
+  },
+  {
+   "id": "25946",
+   "sec": "041- كتاب الفضائل",
+   "title": "008- باب فى أسمائه صلى الله عليه وسلم(الأحد 1-5-2011)",
+   "page": "https://anasalafy.com/ar/25946-008-باب-فى-أسمائه-صلى-الله-عليه-644",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/008.mp3",
+   "no": "376",
+   "state": "pending"
+  },
+  {
+   "id": "26229",
+   "sec": "041- كتاب الفضائل",
+   "title": "009- باب وجوب امتثال ما قاله شرعا (الأحد 8-5-2011)",
+   "page": "https://anasalafy.com/ar/26229-009-باب-وجوب-امتثال-ما-قاله-شرعا-142",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/009.mp3",
+   "no": "377",
+   "state": "pending"
+  },
+  {
+   "id": "26349",
+   "sec": "041- كتاب الفضائل",
+   "title": "010- باب من فضائل إبراهيم الخليل (الأحد 15-5-2011)",
+   "page": "https://anasalafy.com/ar/26349-010-باب-من-فضائل-إبراهيم-الخليل-الأحد-700",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/010.mp3",
+   "no": "378",
+   "state": "pending"
+  },
+  {
+   "id": "26866",
+   "sec": "041- كتاب الفضائل",
+   "title": "011- باب من فضائل يوسف.(الأحد 29-5-2011)",
+   "page": "https://anasalafy.com/ar/26866-011-باب-من-فضائل-يوسفالأحد-29-5-2011",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/011.mp3",
+   "no": "379",
+   "state": "pending"
+  },
+  {
+   "id": "80362",
+   "sec": "041- كتاب الفضائل",
+   "title": "012- باب من فضائل الخضر.(الأحد 5-6-2011)",
+   "page": "https://anasalafy.com/ar/80362-012-باب-من-فضائل-الخضرالأحد-5-6-2011",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/041-alfada2el/012.mp3",
+   "no": "380",
+   "state": "pending"
+  },
+  {
+   "id": "27264",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "001- كتاب فضائل الصحابة رضى الله تعالى عنهم.(الأحد19-6-2011)",
+   "page": "https://anasalafy.com/ar/27264-001-كتاب-فضائل-الصحابة-رضى-الله-تعالى-227",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/001.mp3",
+   "no": "381",
+   "state": "pending"
+  },
+  {
+   "id": "27934",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "002- باب من فضائل أبى بكر رضى الله تعالى عنه.(الأحد 10-7-2011)",
+   "page": "https://anasalafy.com/ar/27934-002-باب-من-فضائل-أبى-بكر-رضى-392",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/002.mp3",
+   "no": "382",
+   "state": "pending"
+  },
+  {
+   "id": "27935",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "003- باب من فضائل عمر رضى الله تعالى عنه.(الأحد 17-7-2011)",
+   "page": "https://anasalafy.com/ar/27935-003-باب-من-فضائل-عمر-رضى-الله-771",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/003.mp3",
+   "no": "383",
+   "state": "pending"
+  },
+  {
+   "id": "28938",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "004- باب من فضائل عثمان بن عفان رضى الله تعالى عنه",
+   "page": "https://anasalafy.com/ar/28938-004-باب-من-فضائل-عثمان-بن-عفان-706",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/004.mp3",
+   "no": "384",
+   "state": "pending"
+  },
+  {
+   "id": "29250",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "005- باب من فضائل علي بن أبن طالب",
+   "page": "https://anasalafy.com/ar/29250-005-باب-من-فضائل-علي-بن-أبن-966",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/005.mp3",
+   "no": "385",
+   "state": "pending"
+  },
+  {
+   "id": "29251",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "006- باب من فضائل أبي عبيدة بن الجراح",
+   "page": "https://anasalafy.com/ar/29251-006-باب-من-فضائل-أبي-عبيدة-بن-521",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/006.mp3",
+   "no": "386",
+   "state": "pending"
+  },
+  {
+   "id": "29668",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "007- باب فضائل خديجة أم المؤمنين",
+   "page": "https://anasalafy.com/ar/29668-007-باب-فضائل-خديجة-أم-المؤمنين",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/007.mp3",
+   "no": "387",
+   "state": "pending"
+  },
+  {
+   "id": "29933",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "008- باب في فضل عائشة رضي الله تعالى عنها",
+   "page": "https://anasalafy.com/ar/29933-008-باب-في-فضل-عائشة-رضي-الله-899",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/008.mp3",
+   "no": "388",
+   "state": "pending"
+  },
+  {
+   "id": "30129",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "009- باب فضائل فاطمة بنت النبي -صلى الله عليه وسلم",
+   "page": "https://anasalafy.com/ar/30129-009-باب-فضائل-فاطمة-بنت-النبي-صلى-982",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/009.mp3",
+   "no": "389",
+   "state": "pending"
+  },
+  {
+   "id": "30274",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "010- باب من فضائل أبي طلحة الأنصاري -رضي الله تعالى عنه",
+   "page": "https://anasalafy.com/ar/30274-010-باب-من-فضائل-أبي-طلحة-الأنصاري-763",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/010.mp3",
+   "no": "390",
+   "state": "pending"
+  },
+  {
+   "id": "30417",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "011- باب من فضائل أبى بن كعب وجماعة من الأنصار",
+   "page": "https://anasalafy.com/ar/30417-011-باب-من-فضائل-أبى-بن-كعب-998",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/011.mp3",
+   "no": "391",
+   "state": "pending"
+  },
+  {
+   "id": "30619",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "012- باب من فضائل جليبيب رضى الله عنه",
+   "page": "https://anasalafy.com/ar/30619-012-باب-من-فضائل-جليبيب-رضى-الله-149",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/012.mp3",
+   "no": "392",
+   "state": "pending"
+  },
+  {
+   "id": "31176",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "013- باب من فضائل عبد الله بن سلام رضي الله عنه",
+   "page": "https://anasalafy.com/ar/31176-013-باب-من-فضائل-عبد-الله-بن-191",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/013.mp3",
+   "no": "393",
+   "state": "pending"
+  },
+  {
+   "id": "31177",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "014- باب من فضائل أهل بدر وقصة حاطب بن أبي بلتعة",
+   "page": "https://anasalafy.com/ar/31177-014-باب-من-فضائل-أهل-بدر-وقصة-283",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/014.mp3",
+   "no": "394",
+   "state": "pending"
+  },
+  {
+   "id": "31448",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "015- باب من فضائل أبي سفيان بن حرب",
+   "page": "https://anasalafy.com/ar/31448-015-باب-من-فضائل-أبي-سفيان-بن-563",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/015.mp3",
+   "no": "395",
+   "state": "pending"
+  },
+  {
+   "id": "31449",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "016- باب من فضائل الأنصار -رضي الله تعالى عنهم",
+   "page": "https://anasalafy.com/ar/31449-016-باب-من-فضائل-الأنصار-رضي-الله-567",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/016.mp3",
+   "no": "396",
+   "state": "pending"
+  },
+  {
+   "id": "31626",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "017- باب خيار الناس",
+   "page": "https://anasalafy.com/ar/31626-017-باب-خيار-الناس",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/017.mp3",
+   "no": "397",
+   "state": "pending"
+  },
+  {
+   "id": "31968",
+   "sec": "042 - كتاب فضائل الصحابة رضى الله تعالى عنهم",
+   "title": "018- باب لا تأتي مائة سنة وعلى الأرض نفس منفوسة اليوم",
+   "page": "https://anasalafy.com/ar/31968-018-باب-لا-تأتي-مائة-سنة-وعلى-824",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/042-fda2el-sahaba/018.mp3",
+   "no": "398",
+   "state": "pending"
+  },
+  {
+   "id": "31758",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "001- باب بر الوالدين وأنهما أحق به",
+   "page": "https://anasalafy.com/ar/31758-001-باب-بر-الوالدين-وأنهما-أحق-به-246",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-001.mp3",
+   "no": "399",
+   "state": "pending"
+  },
+  {
+   "id": "31985",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "002- باب تفسير البر والإثم",
+   "page": "https://anasalafy.com/ar/31985-002-باب-تفسير-البر-والإثم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-002.mp3",
+   "no": "400",
+   "state": "pending"
+  },
+  {
+   "id": "32081",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "003- باب تحريم الظن والتجسس والتنافس والتناجش ونحوها",
+   "page": "https://anasalafy.com/ar/32081-003-باب-تحريم-الظن-والتجسس-والتنافس-والتناجش-942",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-003.mp3",
+   "no": "401",
+   "state": "pending"
+  },
+  {
+   "id": "32166",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "004- باب فضل عيادة المريض",
+   "page": "https://anasalafy.com/ar/32166-004-باب-فضل-عيادة-المريض",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-004.mp3",
+   "no": "402",
+   "state": "pending"
+  },
+  {
+   "id": "32295",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "005- باب تحريم الظلم",
+   "page": "https://anasalafy.com/ar/32295-005-باب-تحريم-الظلم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-005.mp3",
+   "no": "403",
+   "state": "pending"
+  },
+  {
+   "id": "32428",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "006- باب النهى عن السباب",
+   "page": "https://anasalafy.com/ar/32428-006-باب-النهى-عن-السباب",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-006.mp3",
+   "no": "404",
+   "state": "pending"
+  },
+  {
+   "id": "32499",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "007- باب من لعنه النبى أو سبه أو دعا عليه وليس هو أهلا لذلك...",
+   "page": "https://anasalafy.com/ar/32499-007-باب-من-لعنه-النبى-أو-سبه-738",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-007.mp3",
+   "no": "405",
+   "state": "pending"
+  },
+  {
+   "id": "32686",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "008- باب خلق الإنسان خلقا لا يتمالك..",
+   "page": "https://anasalafy.com/ar/32686-008-باب-خلق-الإنسان-خلقا-لا-يتمالك",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-008.mp3",
+   "no": "406",
+   "state": "pending"
+  },
+  {
+   "id": "32777",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "009-باب تحرى تعذيب الهرة ونحوها من الحيوان الذى لا يؤذى",
+   "page": "https://anasalafy.com/ar/32777-009-باب-تحرى-تعذيب-الهرة-ونحوها-من-الحيوان-979",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-009.mp3",
+   "no": "407",
+   "state": "pending"
+  },
+  {
+   "id": "32898",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "010-باب استحباب طلاقة الوجه عند اللقاء",
+   "page": "https://anasalafy.com/ar/32898-010-باب-استحباب-طلاقة-الوجه-عند-اللقاء",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-010.mp3",
+   "no": "408",
+   "state": "pending"
+  },
+  {
+   "id": "33082",
+   "sec": "043- كتاب البر والصلة والآداب",
+   "title": "011-باب إذا أحب الله عبدا ً حببه إلى عباده",
+   "page": "https://anasalafy.com/ar/33082-011-باب-إذا-أحب-الله-عبدا-حببه-662",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/043-berr-sela-adab/berr-sela-adab-011.mp3",
+   "no": "409",
+   "state": "pending"
+  },
+  {
+   "id": "33171",
+   "sec": "044- كتاب القدر",
+   "title": "001- باب كيفية خلق الآدمى فى بطن أمـه",
+   "page": "https://anasalafy.com/ar/33171-001-باب-كيفية-خلق-الآدمى-فى-بطن-761",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/044-alqadar/001-alqadr.mp3",
+   "no": "410",
+   "state": "pending"
+  },
+  {
+   "id": "33210",
+   "sec": "044- كتاب القدر",
+   "title": "002- باب حجاج آدم وموسى عليهما السلام",
+   "page": "https://anasalafy.com/ar/33210-002-باب-حجاج-آدم-وموسى-عليهما-السلام-218",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/044-alqadar/002-alqadr.mp3",
+   "no": "411",
+   "state": "pending"
+  },
+  {
+   "id": "33346",
+   "sec": "044- كتاب القدر",
+   "title": "003- باب كل شىء بقدر",
+   "page": "https://anasalafy.com/ar/33346-003-باب-كل-شىء-بقدر",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/044-alqadar/003-alqadr.mp3",
+   "no": "412",
+   "state": "pending"
+  },
+  {
+   "id": "33558",
+   "sec": "044- كتاب القدر",
+   "title": "004- باب بيان أن الآجال والأرزاق وغيرها لا تزيد ولا تنقص عما سبق به القدر",
+   "page": "https://anasalafy.com/ar/33558-004-باب-بيان-أن-الآجال-والأرزاق-وغيرها-641",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/044-alqadar/004-alqadr.mp3",
+   "no": "413",
+   "state": "pending"
+  },
+  {
+   "id": "33942",
+   "sec": "045- كتاب الــعــلم",
+   "title": "001- باب رفع العلم وقبضه وظهور الجهل والفتن في آخر الزمان",
+   "page": "https://anasalafy.com/ar/33942-001-باب-رفع-العلم-وقبضه-وظهور-الجهل-365",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/045-al3elm/001-al3elm.mp3",
+   "no": "414",
+   "state": "pending"
+  },
+  {
+   "id": "34002",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "001- باب الحث على ذكر الله تعالى",
+   "page": "https://anasalafy.com/ar/34002-001-باب-الحث-على-ذكر-الله-تعالى-462",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/001-alzekr.mp3",
+   "no": "415",
+   "state": "pending"
+  },
+  {
+   "id": "34112",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "002- باب العزم بالدعاء ولا يقل إن شئت",
+   "page": "https://anasalafy.com/ar/34112-002-باب-العزم-بالدعاء-ولا-يقل-إن-617",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/002-alzekr.mp3",
+   "no": "416",
+   "state": "pending"
+  },
+  {
+   "id": "34219",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "003- باب فضل الدعاء باللهم آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
+   "page": "https://anasalafy.com/ar/34219-003-باب-فضل-الدعاء-باللهم-آتنا-في-479",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/003-alzekr.mp3",
+   "no": "417",
+   "state": "pending"
+  },
+  {
+   "id": "34315",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "004- باب استحباب الاستغفار والاستكثار منه",
+   "page": "https://anasalafy.com/ar/34315-004-باب-استحباب-الاستغفار-والاستكثار-منه",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/004-alzekr.mp3",
+   "no": "418",
+   "state": "pending"
+  },
+  {
+   "id": "34427",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "005- باب التعوذ من العجز والكسل وغيره",
+   "page": "https://anasalafy.com/ar/34427-005-باب-التعوذ-من-العجز-والكسل-وغيره-453",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/005-alzekr.mp3",
+   "no": "419",
+   "state": "pending"
+  },
+  {
+   "id": "34514",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "006- باب ما يقول عند النوم وأخذ المضجع",
+   "page": "https://anasalafy.com/ar/34514-006-باب-ما-يقول-عند-النوم-وأخذ-416",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/006-alzekr.mp3",
+   "no": "420",
+   "state": "pending"
+  },
+  {
+   "id": "34701",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "007- باب التعوذ من شر ما عمل ومن شر ما لم يعمل",
+   "page": "https://anasalafy.com/ar/34701-007-باب-التعوذ-من-شر-ما-عمل-175",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/007-alzekr.mp3",
+   "no": "421",
+   "state": "pending"
+  },
+  {
+   "id": "34896",
+   "sec": "046- كتاب الذكر والدعاء والتوبة والاستغفار",
+   "title": "008- باب التسبيح أول النهار وعند النوم",
+   "page": "https://anasalafy.com/ar/34896-008-باب-التسبيح-أول-النهار-وعند-النوم",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/046-alzekr/008-alzekr.mp3",
+   "no": "422",
+   "state": "pending"
+  },
+  {
+   "id": "34942",
+   "sec": "047- كتاب الرقاق",
+   "title": "001- باب قصة أصحاب الغار الثلاثة والتوسل بصالح الأعمال",
+   "page": "https://anasalafy.com/ar/34942-001-باب-قصة-أصحاب-الغار-الثلاثة-والتوسل-602",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/047-alrekak/001-alrekak.mp3",
+   "no": "423",
+   "state": "pending"
+  },
+  {
+   "id": "35147",
+   "sec": "048- كتاب التوبة",
+   "title": "001- باب فضل دوام الذكر والفكر فى أمور الاخرة",
+   "page": "https://anasalafy.com/ar/35147-001-باب-فضل-دوام-الذكر-والفكر-فى-920",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/048-altawbah/001-altawbah.mp3",
+   "no": "424",
+   "state": "pending"
+  },
+  {
+   "id": "35764",
+   "sec": "048- كتاب التوبة",
+   "title": "002- باب قبول التوبة من الذنوب وإن تكررت الذنوب والتوبة",
+   "page": "https://anasalafy.com/ar/35764-002-باب-قبول-التوبة-من-الذنوب-وإن-283",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/048-altawbah/002-altawbah.mp3",
+   "no": "425",
+   "state": "pending"
+  },
+  {
+   "id": "35765",
+   "sec": "048- كتاب التوبة",
+   "title": "003- باب في سعة رحمة الله تعالى على المؤمنين..",
+   "page": "https://anasalafy.com/ar/35765-003-باب-في-سعة-رحمة-الله-تعالى-969",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/048-altawbah/003-altawbah.mp3",
+   "no": "426",
+   "state": "pending"
+  },
+  {
+   "id": "35888",
+   "sec": "048- كتاب التوبة",
+   "title": "004- باب في حديث الإفك وقبول توبة القاذف...",
+   "page": "https://anasalafy.com/ar/35888-004-باب-في-حديث-الإفك-وقبول-توبة-157",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/048-altawbah/004-altawbah.mp3",
+   "no": "427",
+   "state": "pending"
+  },
+  {
+   "id": "35965",
+   "sec": "049- كتاب صفات المنافقين و أحكامهم",
+   "title": "001- كتاب صفات المنافقين و أحكامهم (الأحد 16-9-2012)",
+   "page": "https://anasalafy.com/ar/35965-001-كـتـاب-صـفـات-الـمـنـافـقـيـن-و-أحـكامـهم-الأحد-594",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/049-monafkeen/001-monafkeen.mp3",
+   "no": "428",
+   "state": "pending"
+  },
+  {
+   "id": "36133",
+   "sec": "049- كتاب صفات المنافقين و أحكامهم",
+   "title": "002- كتاب صفات المنافقين و أحكامهم (الأحد 23-9-2012)",
+   "page": "https://anasalafy.com/ar/36133-002-كـتـاب-صـفـات-الـمـنـافـقـيـن-و-أحـكامـهم-الأحد-350",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/049-monafkeen/002-monafkeen.mp3",
+   "no": "429",
+   "state": "pending"
+  },
+  {
+   "id": "36134",
+   "sec": "050- كتاب صفة القيامة والجنة والنار",
+   "title": "001-كتاب صفة القيامة و الجنة و النار (الأحد 30-9-2012)",
+   "page": "https://anasalafy.com/ar/36134-001-كـتـاب-صفة-القيامة-و-الجنة-و-النار-820",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/050-kyamah/001-kyamah.mp3",
+   "no": "430",
+   "state": "pending"
+  },
+  {
+   "id": "37014",
+   "sec": "050- كتاب صفة القيامة والجنة والنار",
+   "title": "002-باب سؤال اليهود النبي عن الروح (الأحد 14-10-2012).",
+   "page": "https://anasalafy.com/ar/37014-002-باب-سؤال-اليهود-النبي-عن-الروح-الأحد-225",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/050-kyamah/002-kyamah.mp3",
+   "no": "431",
+   "state": "pending"
+  },
+  {
+   "id": "37015",
+   "sec": "050- كتاب صفة القيامة والجنة والنار",
+   "title": "003-باب طلب الكافر الفداء بملء الأرض ذهبا (الأحد 4-11-2012)",
+   "page": "https://anasalafy.com/ar/37015-003-باب-طلب-الكافر-الفداء-بملء-الأرض-ذهبا",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/050-kyamah/003-kyamah.mp3",
+   "no": "432",
+   "state": "pending"
+  },
+  {
+   "id": "37469",
+   "sec": "050- كتاب صفة القيامة والجنة والنار",
+   "title": "004- باب مثل المؤمن كالزرع ومثل الكافر كشجر الأرز (الأحد 18-11-2012)",
+   "page": "https://anasalafy.com/ar/37469-004-باب-مثل-المؤمن-كالزرع-ومثل-الكافر-684",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/050-kyamah/004-kyamah.mp3",
+   "no": "433",
+   "state": "pending"
+  },
+  {
+   "id": "80363",
+   "sec": "052- كتاب صفة القيامة والجنة والنار",
+   "title": "001-كتاب صفة القيامة و الجنة و النار (الأحد 30-9-2012)",
+   "page": "https://anasalafy.com/ar/80363-001-كـتـاب-صفة-القيامة-و-الجنة-و-النار-718",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/052-qeyamuh/001-kyamah.mp3",
+   "no": "434",
+   "state": "review",
+   "why": "درس مكرر"
+  },
+  {
+   "id": "80364",
+   "sec": "052- كتاب صفة القيامة والجنة والنار",
+   "title": "002-باب سؤال اليهود النبي عن الروح (الأحد 14-10-2012)",
+   "page": "https://anasalafy.com/ar/80364-002-باب-سؤال-اليهود-النبي-عن-الروح-الأحد-113",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/052-qeyamuh/002-kyamah.mp3",
+   "no": "435",
+   "state": "review",
+   "why": "درس مكرر"
+  },
+  {
+   "id": "80365",
+   "sec": "052- كتاب صفة القيامة والجنة والنار",
+   "title": "003- باب لا أحد أصبر على أذى من الله عز وجل (الأحد 4-11-2012)",
+   "page": "https://anasalafy.com/ar/80365-003-باب-لا-أحد-أصبر-على-أذى-436",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/052-qeyamuh/003-kyamah.mp3",
+   "no": "436",
+   "state": "review",
+   "why": "درس مكرر"
+  },
+  {
+   "id": "80366",
+   "sec": "052- كتاب صفة القيامة والجنة والنار",
+   "title": "004- باب مثل المؤمن كالزرع ومثل الكافر كشجر الأرز (الأحد 18-11-2012)",
+   "page": "https://anasalafy.com/ar/80366-004-باب-مثل-المؤمن-كالزرع-ومثل-الكافر-653",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/052-qeyamuh/004-kyamah.mp3",
+   "no": "437",
+   "state": "review",
+   "why": "درس مكرر"
+  },
+  {
+   "id": "37470",
+   "sec": "053- كتاب الجنة وصفة نعيمها و أهلها",
+   "title": "001- باب إكثار الأعمال والاجتهاد فى العبادة (الأحد 25-11-2012)",
+   "page": "https://anasalafy.com/ar/37470-001-باب-إكثار-الأعمال-والاجتهاد-فى-العبادة-335",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/051-aljannah/001-aljannah.mp3",
+   "no": "438",
+   "state": "pending"
+  },
+  {
+   "id": "37471",
+   "sec": "053- كتاب الجنة وصفة نعيمها و أهلها",
+   "title": "002- باب فى صفات الجنة وأهلها و تسبيحهم فيها بكرة وعشيا (الأحد 2-12-2012)",
+   "page": "https://anasalafy.com/ar/37471-002-باب-فى-صفات-الجنة-وأهلها-و-823",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/051-aljannah/002-aljannah.mp3",
+   "no": "439",
+   "state": "pending"
+  },
+  {
+   "id": "37571",
+   "sec": "053- كتاب الجنة وصفة نعيمها و أهلها",
+   "title": "003- باب النار يدخلها الجبارون و الجنة يدخلها الضعفاء (الأحد 9-12-2012)",
+   "page": "https://anasalafy.com/ar/37571-003-باب-النار-يدخلها-الجبارون-و-الجنة-424",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/051-aljannah/003-aljannah.mp3",
+   "no": "440",
+   "state": "pending"
+  },
+  {
+   "id": "37572",
+   "sec": "053- كتاب الجنة وصفة نعيمها و أهلها",
+   "title": "004- تابع باب النار يدخلها الجبارون و الجنة يدخلها الضعفاء (الأحد 16-12-2012)",
+   "page": "https://anasalafy.com/ar/37572-004-تابع-باب-النار-يدخلها-الجبارون-و-877",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/051-aljannah/004-aljannah.mp3",
+   "no": "441",
+   "state": "pending"
+  },
+  {
+   "id": "37573",
+   "sec": "053- كتاب الجنة وصفة نعيمها و أهلها",
+   "title": "005- باب فناء الدنيا وبيان الحشر يوم القيامة (الأحد 23-12-2012)",
+   "page": "https://anasalafy.com/ar/37573-005-باب-فناء-الدنيا-وبيان-الحشر-يوم-551",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/051-aljannah/005-aljannah.mp3",
+   "no": "442",
+   "state": "pending"
+  },
+  {
+   "id": "37850",
+   "sec": "053- كتاب الجنة وصفة نعيمها و أهلها",
+   "title": "006- باب عرض مقعد الميت من الجنة أو النار (الأحد 30-12-2012).",
+   "page": "https://anasalafy.com/ar/37850-006-باب-عرض-مقعد-الميت-من-الجنة-610",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/051-aljannah/006-aljannah.mp3",
+   "no": "443",
+   "state": "pending"
+  },
+  {
+   "id": "37851",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "001- باب اقتراب الفتن وفتح ردم يأجوج ومأجوج (الأحد 6-1-2013)",
+   "page": "https://anasalafy.com/ar/37851-001-باب-اقتراب-الفتن-وفتح-ردم-يأجوج-380",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/001-alfetan.mp3",
+   "no": "444",
+   "state": "pending"
+  },
+  {
+   "id": "38047",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "002- باب إذا تواجه المسلمان بسيفيهما (الأحد 13-1-2013)",
+   "page": "https://anasalafy.com/ar/38047-002-باب-إذا-تواجه-المسلمان-بسيفيهما-الأحد-699",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/002-alfetan.mp3",
+   "no": "445",
+   "state": "pending"
+  },
+  {
+   "id": "38048",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "003- باب الفتنة التي تموج كموج البحر (الأحد 20-1-2013)",
+   "page": "https://anasalafy.com/ar/38048-003-باب-الفتنة-التي-تموج-كموج-البحر-951",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/003-alfetan.mp3",
+   "no": "446",
+   "state": "pending"
+  },
+  {
+   "id": "38363",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "004- باب في الآيات التي تكون قبل الساعة (الأحد 27-1-2013)",
+   "page": "https://anasalafy.com/ar/38363-004-باب-في-الآيات-التي-تكون-قبل-704",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/004-alfetan.mp3",
+   "no": "447",
+   "state": "pending"
+  },
+  {
+   "id": "38364",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "005- باب لا تقوم الساعة حتى يمر الرجل بقبر الرجل فيتمنى أن يكون مكان الميت من البلاء. (الأحد 3-2-2013)",
+   "page": "https://anasalafy.com/ar/38364-005-باب-لا-تقوم-الساعة-حتى-يمر-363",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/005-alfetan.mp3",
+   "no": "448",
+   "state": "pending"
+  },
+  {
+   "id": "38786",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "006- باب ذكر ابن صياد (الأحد 24-2-2013)",
+   "page": "https://anasalafy.com/ar/38786-006-باب-ذكر-ابن-صياد-الأحد-24-2-2013",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/006-alfetan.mp3",
+   "no": "449",
+   "state": "pending"
+  },
+  {
+   "id": "38787",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "007- باب ذكر الدجال وصفته وما معه (الأحد 3-3-2013)",
+   "page": "https://anasalafy.com/ar/38787-007-باب-ذكر-الدجال-وصفته-وما-معه-998",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/007-alfetan.mp3",
+   "no": "450",
+   "state": "pending"
+  },
+  {
+   "id": "38975",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "008- باب فى صفة الدجال وتحريم المدينة عليه وقتله المؤمن وإحيائه (الأحد 10-3-2013)",
+   "page": "https://anasalafy.com/ar/38975-008-باب-فى-صفة-الدجال-وتحريم-المدينة-143",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/008-alfetan.mp3",
+   "no": "451",
+   "state": "pending"
+  },
+  {
+   "id": "39367",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "009- باب قصة الجساسة (الأحد 17-3-2013)",
+   "page": "https://anasalafy.com/ar/39367-009-باب-قصة-الجساسة-الأحد-17-3-2013",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/009-alfetan.mp3",
+   "no": "452",
+   "state": "pending"
+  },
+  {
+   "id": "39729",
+   "sec": "054 - كتاب الفتن وأشراط الساعة",
+   "title": "010- باب فضل العبادة فى الهرج (الأحد 24-3-2013)",
+   "page": "https://anasalafy.com/ar/39729-010-باب-فضل-العبادة-فى-الهرج-الأحد-850",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/054-alfetan/010-alfetan.mp3",
+   "no": "453",
+   "state": "pending"
+  },
+  {
+   "id": "39798",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "001- كتاب الزهد والرقائق (الأحد 31-3-2013)",
+   "page": "https://anasalafy.com/ar/39798-001-كتاب-الزهد-والرقائق-الأحد-31-3-2013",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/001-alzohed.mp3",
+   "no": "454",
+   "state": "pending"
+  },
+  {
+   "id": "39799",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "002- كتاب الزهد والرقائق (الأحد 7-4-2013)",
+   "page": "https://anasalafy.com/ar/39799-002-كتاب-الزهد-والرقائق-الأحد-7-4-2013",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/002-alzohed.mp3",
+   "no": "455",
+   "state": "pending"
+  },
+  {
+   "id": "40064",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "003- كتاب الزهد والرقائق (الأحد 14-4-2013)",
+   "page": "https://anasalafy.com/ar/40064-003-كتاب-الزهد-والرقائق-الأحد-14-4-2013",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/003-alzohed.mp3",
+   "no": "456",
+   "state": "pending"
+  },
+  {
+   "id": "40310",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "004 - \" باب النهي عن هتك الإنسان ستر نفسه \"",
+   "page": "https://anasalafy.com/ar/40310-004-باب-النهي-عن-هتك-216",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/004-alzohed.mp3",
+   "no": "457",
+   "state": "pending"
+  },
+  {
+   "id": "40311",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "005 - \" باب قصة أصحاب الأخدود والساحر والراهب والغلام \"",
+   "page": "https://anasalafy.com/ar/40311-005-باب-قصة-أصحاب-الأخدود-185",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/005-alzohed.mp3",
+   "no": "458",
+   "state": "pending"
+  },
+  {
+   "id": "41037",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "006 - \" باب حديث جابر الطويل \"",
+   "page": "https://anasalafy.com/ar/41037-006-باب-حديث-جابر-الطويل-603",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/006-alzohed.mp3",
+   "no": "459",
+   "state": "pending"
+  },
+  {
+   "id": "41038",
+   "sec": "055- كتاب الزهد و الرقائق",
+   "title": "007 - \" باب في حديث الهجرة ويقال له حديث الرحل \"",
+   "page": "https://anasalafy.com/ar/41038-007-باب-في-حديث-الهجرة-768",
+   "mp3": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/s7i7-moslim/055-alzohed/007-alzohed.mp3",
+   "no": "460",
+   "state": "pending"
+  }
+ ],
+ "first": [
+  "001- كتاب الإيمان"
+ ]
+}

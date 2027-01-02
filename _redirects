@@ -1,2 +1,3 @@
 /kurrasat /#/kurrasat 302
 /kurrasat/* /#/kurrasat/:splat 302
+/data/tfedit/* /404.html 404

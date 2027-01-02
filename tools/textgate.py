@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""سياسة ظهور نص الكتب المصورة وإخفائه (ق-٨٥): حكم واحد بمقاييس معلنة على كل كتاب له مصورة، في كل الأقسام، بلا استثناء يدوي.
+"""سياسة ظهور نص الكتب المصورة وإخفائه (ق-١٠١): حكم واحد بمقاييس معلنة على كل كتاب له مصورة، في كل الأقسام، بلا استثناء يدوي.
 يظهر النص بجوار المصورة إذا استوفى الثلاثة، وإلا عُرضت المصورة وحدها:
   c  المقابلة بالصور ≥ ٨٠٪      صفحات قُرئت على صورها ÷ كل الصفحات (لا تُحسب صفحة مرتين).
   m  صحة الألفاظ               إن قيست عينة على الصور: مطابقتها ≥ ٩٩٪ بعد عزل أسوأ صفحة (تُعاد قراءتها وحدها ولا تحجب الكتاب)؛
@@ -72,7 +72,9 @@ def build(books, sqa, raw_text):
     SQ = None; OQ = mod("ocr-quality"); out, why, pg = {}, {}, {}
     for b in books:
         g = sqa.get(b["id"]) or {}
-        if not b.get("pdf") or b.get("demo") or g.get("kind") == "image" or not (b.get("ocr") or g.get("kind") == "text"): continue
+        if not b.get("pdf") or b.get("demo"): continue
+        if g.get("kind") == "image": out[b["id"]], why[b["id"]] = 0, {"c": 0.0, "bad": "c", "img": 1}; continue  # مصورة بلا نص: تُعرض بصورها
+        if not (b.get("ocr") or g.get("kind") == "text"): continue
         sh = jl(os.path.join(D, "books", b["id"] + ".json")) or {}
         w, u = (g.get("parts") or {}).get("text"), g.get("unk")
         if w is None:
@@ -86,4 +88,4 @@ def build(books, sqa, raw_text):
             x = [i + 1 for i, t in enumerate(sh.get("pages") or []) if OQ.foreign(t)]
             if x: pg[b["id"]] = x
     return {"th": TH, "match": MATCH, "words": WORDS, "min_text": TEXT, "max_unk": MAX_UNK, "b": dict(sorted(out.items())), "why": dict(sorted(why.items())), "pg": dict(sorted(pg.items())),
-            "note": "ق-٨٥: يعرض للزائر المصورة وحدها لما في b. السبب في why: c المقابلة بالصور، m صحة الألفاظ (k: m عينة على الصور، w المعجم)، s السلامة العامة، bad ما لم يبلغ حده. pg صفحات في كتب ظاهرة فيها ما ليس من الكتاب، تُحجب وحدها. لا استثناء يدوي؛ وما يعتمده المدير يُضبط lvl=ok في بطاقته."}
+            "note": "ق-١٠١: يعرض للزائر المصورة وحدها لما في b. السبب في why: c المقابلة بالصور، m صحة الألفاظ (k: m عينة على الصور، w المعجم)، s السلامة العامة، bad ما لم يبلغ حده. pg صفحات في كتب ظاهرة فيها ما ليس من الكتاب، تُحجب وحدها. لا استثناء يدوي؛ وما يعتمده المدير يُضبط lvl=ok في بطاقته."}

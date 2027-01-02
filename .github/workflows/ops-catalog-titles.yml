@@ -1,0 +1,112 @@
+name: "أداة دائمة: تصحيح عناوين دروس tfqfss5n في الفهرس"
+# أداة دائمة (ops-). تكتب أداة المطوّر tools/fix-tfqfss5n-titles.py كما هي من script_b64، وتطبّق خريطتها
+# على data/catalog.json في HEAD مع تحقق صارم: 2465 كتابًا، 8 تغييرات فقط في حقل title وحده، ولا مدخل
+# أو حقل أعلى آخر يتغير (عدا version)، ثم ترفع version وتودع الملفين فقط.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = تنفيذ وإيداع", type: string, default: "false" }
+      script_b64: { description: "أداة المطوّر بترميز base64", type: string, default: "" }
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-titles, cancel-in-progress: false }
+jobs:
+  fix:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: التطبيق والتحقق
+        env:
+          APPLY: ${{ inputs.apply }}
+          SCRIPT_B64: ${{ inputs.script_b64 }}
+        run: |
+          python3 - <<'PYEOF'
+          import base64, copy, json, os, sys, time
+          from pathlib import Path
+          MAP = {
+              "tfqfss5n009": ("شرح فقه السنة — الدرس 146", "شرح فقه السنة — الدرس 139"),
+              "tfqfss5n002": ("شرح فقه السنة — الدرس 139", "شرح فقه السنة — الدرس 140"),
+              "tfqfss5n003": ("شرح فقه السنة — الدرس 140", "شرح فقه السنة — الدرس 141"),
+              "tfqfss5n004": ("شرح فقه السنة — الدرس 141", "شرح فقه السنة — الدرس 142"),
+              "tfqfss5n005": ("شرح فقه السنة — الدرس 142", "شرح فقه السنة — الدرس 143"),
+              "tfqfss5n006": ("شرح فقه السنة — الدرس 143", "شرح فقه السنة — الدرس 144"),
+              "tfqfss5n007": ("شرح فقه السنة — الدرس 144", "شرح فقه السنة — الدرس 145"),
+              "tfqfss5n008": ("شرح فقه السنة — الدرس 145", "شرح فقه السنة — الدرس 146"),
+          }
+          sb = (os.environ.get("SCRIPT_B64") or "").strip()
+          if sb:
+              body = base64.b64decode(sb).decode("utf-8")
+              for need in ("tfqfss5n009", "tfqfss5n002", "--apply"):
+                  if need not in body:
+                      sys.exit("::error::الأداة المرفقة لا تحوي %s" % need)
+              Path("tools/fix-tfqfss5n-titles.py").write_text(body, encoding="utf-8")
+              print("::notice::كُتبت الأداة كما هي (%d بايت)" % len(body.encode("utf-8")))
+          else:
+              print("::warning::لا script_b64")
+          p = Path("data/catalog.json")
+          raw = p.read_text(encoding="utf-8")
+          data = json.loads(raw)
+          n0 = len(data["books"])
+          if n0 != 2465:
+              sys.exit("::error::عدد الكتب %d لا 2465" % n0)
+          orig = copy.deepcopy(data)
+          ob = {b["id"]: b for b in orig["books"]}
+          nb = {b["id"]: b for b in data["books"]}
+          changed = []
+          for bid, (old, new) in MAP.items():
+              b = nb.get(bid)
+              if b is None:
+                  sys.exit("::error::%s غير موجود" % bid)
+              if b.get("title") == new:
+                  print("::notice::%s مصحّح سابقًا" % bid)
+                  continue
+              if b.get("title") != old:
+                  sys.exit("::error::%s عنوان غير متوقع: %r" % (bid, b.get("title")))
+              b["title"] = new
+              changed.append(bid)
+          if not changed:
+              print("::notice::لا تغيير")
+              raise SystemExit(0)
+          old_ver = int(orig.get("version") or 0)
+          data["version"] = max(int(time.time() * 1000), old_ver + 1)
+          out = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+          after = json.loads(out)
+          if len(after["books"]) != n0:
+              sys.exit("::error::عدد الكتب تغيّر")
+          ab = {b["id"]: b for b in after["books"]}
+          diff = sorted(i for i in ob if ob[i] != ab[i])
+          if diff != sorted(changed):
+              sys.exit("::error::تغيّر مدخل غير مستهدف: %s" % diff)
+          for i in diff:
+              keys = sorted(k for k in ob[i] if ob[i][k] != ab[i].get(k))
+              if keys != ["title"]:
+                  sys.exit("::error::%s تغيّر أكثر من العنوان: %s" % (i, keys))
+          for k in orig:
+              if k in ("books", "version"):
+                  continue
+              if orig[k] != after[k]:
+                  sys.exit("::error::تغيّر حقل أعلى غير version: %s" % k)
+          print("CHANGED %d: %s" % (len(changed), " ".join(changed)))
+          print("VERSION %s -> %s" % (old_ver, data["version"]))
+          for i in changed:
+              print("TITLE %s = %s" % (i, ab[i]["title"]))
+          p.write_text(out, encoding="utf-8")
+          PYEOF
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط"; git checkout -- data/catalog.json tools 2>/dev/null || true; exit 0; fi
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add data/catalog.json tools/fix-tfqfss5n-titles.py
+          git diff --cached --name-only | tee /tmp/ch.txt
+          if [ "$(wc -l < /tmp/ch.txt)" -gt 2 ]; then echo "::error::تغيّر أكثر من ملفين"; exit 1; fi
+          if git commit -q -m "تصحيح عناوين دروس tfqfss5n الثمانية (عنوان الدرس = وسم الملف + 137)"; then
+            for i in 1 2 3 4 5; do
+              git pull --rebase -q origin main || true
+              if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+              sleep 3
+            done
+            echo "::error::تعذّر الدفع"; exit 1
+          else
+            echo "::warning::لا تغيير"; exit 0
+          fi

@@ -1,0 +1,77 @@
+name: "أداة دائمة: تطبيق حزمة مدخلات فهرس من base64"
+# أداة دائمة (ops-): تستقبل حزمة مدخلات كتب (base64 لِـ JSON قائمة كائنات، كل واحد بـ id)،
+# وتستبدل كل مدخل في data/catalog.json نصيًا بلا إعادة تنسيق، وترفع version، وتتحقق أن
+# عدد الكتب لم يتغير وأن أي مدخل آخر بقي حرفًا بحرف. إعادة التطبيق لا تُحدث شيئًا (تخطٍّ).
+on:
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: "حزمة المدخلات: base64 لِـ JSON يحتوي قائمة كائنات كتب (كل واحد يحوي id)"
+        required: true
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: ops-catalog-set, cancel-in-progress: false }
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: التطبيق والتحقق
+        env:
+          BUNDLE_B64: ${{ inputs.bundle }}
+        run: |
+          printf '%s' "$BUNDLE_B64" | base64 -d > /tmp/bundle.json
+          python3 - <<'PY'
+          import json, sys, time
+          items = json.load(open("/tmp/bundle.json", encoding="utf-8"))
+          if not isinstance(items, list) or not items:
+              sys.exit("::error::الحزمة يجب أن تكون قائمة غير فارغة")
+          raw = open("data/catalog.json", encoding="utf-8").read()
+          cat = json.loads(raw); books = cat["books"]; n0 = len(books)
+          out = raw; applied = []; touched = set()
+          for new in items:
+              bid = new.get("id") or ""
+              if not bid:
+                  sys.exit("::error::مدخل بلا id")
+              cur = json.loads(out)
+              idx = [i for i, b in enumerate(cur["books"]) if isinstance(b, dict) and b.get("id") == bid]
+              if len(idx) != 1:
+                  sys.exit("::error::%s: عدد مطابقات المعرّف %d لا 1" % (bid, len(idx)))
+              old = cur["books"][idx[0]]
+              old_s = json.dumps(old, ensure_ascii=False, separators=(",", ":"))
+              new_s = json.dumps(new, ensure_ascii=False, separators=(",", ":"))
+              if old_s == new_s:
+                  print("::notice::%s مطبَّق سابقًا، تخطٍّ" % bid); continue
+              if out.count(old_s) != 1:
+                  sys.exit("::error::%s: الكائن القديم غير فريد نصيًا" % bid)
+              out = out.replace(old_s, new_s, 1)
+              applied.append(bid); touched.add(bid)
+          if not applied:
+              print("::notice::لا تغيير"); sys.exit(0)
+          chk = json.loads(out)
+          if len(chk["books"]) != n0:
+              sys.exit("::error::عدد الكتب تغيّر")
+          diffs = {i for i, (a, b) in enumerate(zip(books, chk["books"])) if a != b}
+          exp = {i for i, b in enumerate(chk["books"]) if b.get("id") in touched}
+          if diffs != exp:
+              sys.exit("::error::تغيّر مدخل غير مستهدف: %s" % sorted(diffs - exp))
+          old_ver = cat.get("version"); new_ver = int(time.time() * 1000)
+          needle = '"version":%d' % int(old_ver)
+          if needle not in out:
+              sys.exit("::error::تعذّر إيجاد version في الفهرس")
+          out = out.replace(needle, '"version":%d' % new_ver, 1)
+          open("data/catalog.json", "w", encoding="utf-8").write(out)
+          print("::notice::طُبّق %s، version %s -> %s، عدد الكتب %d كما هو" % (applied, old_ver, new_ver, n0))
+          for b in json.loads(open("data/catalog.json", encoding="utf-8").read())["books"]:
+              if b.get("id") in touched:
+                  print("::notice::تحقق %s: ocr=%s lvl=%s hidden=%s" % (b.get("id"), b.get("ocr"), b.get("lvl"), b.get("hidden")))
+          PY
+      - name: الإيداع
+        run: |
+          if [ -n "$(git status --porcelain data/catalog.json)" ]; then
+            bash tools/git-save.sh "أداة دائمة: تطبيق حزمة مدخلات فهرس" data/catalog.json
+          else
+            echo "لا تغيير للإيداع"
+          fi

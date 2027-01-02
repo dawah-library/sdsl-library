@@ -1,0 +1,89 @@
+name: "أداة دائمة: قاعدة WAF تحجب /data/tfedit/ على النطاق"
+# أداة دائمة (ops-). تُنشئ (أو تُحدّث) قاعدة في ruleset الطور http_request_firewall_custom
+# شرطها: بداية مسار الطلب بـ /data/tfedit/ — والإجراء block. ثم تقيس المسار (المتوقع 403)
+# ومسار كتاب مرجعي (المتوقع 200). لا تلمس النشر ولا المحتوى.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "true = إنشاء/تحديث القاعدة فعلًا", type: string, default: "false" }
+permissions: {}
+jobs:
+  waf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      APPLY: ${{ inputs.apply }}
+    steps:
+      - name: القاعدة والقياس
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request, urllib.error
+          tok = os.environ.get("CF_TOKEN") or ""
+          if not tok:
+              raise SystemExit("::error::لا سر CLOUDFLARE_API_TOKEN")
+          APPLY = (os.environ.get("APPLY") or "") == "true"
+          DESC = "ops: block /data/tfedit drafts"
+          EXPR = 'starts_with(http.request.uri.path, "/data/tfedit/")'
+          def call(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body else None,
+                                           headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+              try:
+                  return json.loads(urllib.request.urlopen(req, timeout=90).read())
+              except urllib.error.HTTPError as e:
+                  try: return json.loads(e.read())
+                  except Exception: return {"success": False, "errors": [{"message": str(e)}]}
+              except Exception as e:
+                  return {"success": False, "errors": [{"message": str(e)}]}
+          out = []
+          zr = call("GET", "/zones?name=dawahlibrary.org")
+          z = (zr.get("result") or [{}])[0].get("id")
+          out.append("zone %s" % z)
+          if not z:
+              out.append("ERR لا منطقة"); print("\n".join(out)); raise SystemExit(0)
+          rs = call("GET", "/zones/%s/rulesets?phase=http_request_firewall_custom" % z)
+          out.append("rulesets success=%s errors=%s" % (rs.get("success"), json.dumps(rs.get("errors") or [], ensure_ascii=False)[:300]))
+          entry = None
+          for r in (rs.get("result") or []):
+              if r.get("phase") == "http_request_firewall_custom" and r.get("kind") in ("zone", "root"):
+                  entry = r
+          if not entry and rs.get("result"):
+              entry = rs["result"][0]
+          if entry:
+              rid = entry.get("id")
+              full = call("GET", "/zones/%s/rulesets/%s" % (z, rid))
+              rules = (full.get("result") or {}).get("rules") or []
+              out.append("entrypoint %s rules=%d" % (rid, len(rules)))
+              have = [x for x in rules if x.get("description") == DESC]
+              body_rule = {"action": "block", "expression": EXPR, "description": DESC, "enabled": True}
+              if have:
+                  out.append("قاعدة موجودة مسبقًا id=%s" % have[0].get("id"))
+              elif APPLY:
+                  r = call("POST", "/zones/%s/rulesets/%s/rules" % (z, rid), body_rule)
+                  out.append("create success=%s errors=%s" % (r.get("success"), json.dumps(r.get("errors") or [], ensure_ascii=False)[:400]))
+              else:
+                  out.append("فحص فقط: ستُنشأ قاعدة block على %s" % EXPR)
+          else:
+              out.append("لا ruleset للطور؛ سأحاول إنشاء واحد")
+              if APPLY:
+                  r = call("POST", "/zones/%s/rulesets" % z, {"name": "ops tfedit block", "kind": "zone",
+                            "phase": "http_request_firewall_custom",
+                            "rules": [{"action": "block", "expression": EXPR, "description": DESC, "enabled": True}]})
+                  out.append("create-ruleset success=%s errors=%s" % (r.get("success"), json.dumps(r.get("errors") or [], ensure_ascii=False)[:400]))
+          if APPLY:
+              import time
+              time.sleep(5)
+              for uu in ("https://dawahlibrary.org/data/tfedit/tfqab1fs.json", "https://dawahlibrary.org/data/books/basam-v01.json"):
+                  try:
+                      rq = urllib.request.Request(uu, method="GET", headers={"User-Agent": "Mozilla/5.0 ops"})
+                      resp = urllib.request.urlopen(rq, timeout=30)
+                      out.append("%s -> %s %d bytes" % (uu, resp.status, len(resp.read())))
+                  except urllib.error.HTTPError as e:
+                      out.append("%s -> %s" % (uu, e.code))
+                  except Exception as e:
+                      out.append("%s -> ERR %s" % (uu, e))
+          print("\n".join(out))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("```\n" + "\n".join(out) + "\n```\n")
+          PYEOF

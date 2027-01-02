@@ -14,5 +14,13 @@
   "parts": 2,
   "sha256": "cdd871f1c3a5082db29d9f9d52ed14da8337aab47b0546c957dcd2f1d463c4f0",
   "restored": true
+ },
+ {
+  "date": "2027-01-02",
+  "files": 4112,
+  "mb": 62.4,
+  "parts": 2,
+  "sha256": "eb155e2ec763c0ae7ecb8eddc3b033501e3a402af0a376922e7b034f93c10c6c",
+  "restored": true
  }
 ]

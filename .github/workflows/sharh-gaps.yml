@@ -1,0 +1,105 @@
+name: استدراك ما فات المفرغين من كلام الشيخ
+# ق-٨٨ (طلب المدير ١ يناير ٢٠٢٧): تُسمع دروس السلسلة بالمحرك المحلي المجاني، وتُقابل بالشرح المطبوع، ولا يدخل الكتاب شيء إلا بعد المراجعة. docs/silsila.md
+on:
+  workflow_dispatch:
+    inputs:
+      sid: { description: "السلسلة", required: false, default: "" }
+      minutes: { description: "دقائق السماع لكل جهاز", required: false, default: "270" }
+      shards: { description: "عدد الأجهزة (JSON)", required: false, default: "[0,1,2,3,4,5]" }
+  schedule:
+    - cron: "22 19 * * *"
+    - cron: "52 8 * * *"   # بُعيد تجدد حصة Gemini: لنظر المدقق، وجولة المساء تجدها نافدة
+permissions:
+  contents: write
+concurrency: { group: sharh-gaps, cancel-in-progress: false }
+env:
+  SID_IN: ${{ inputs.sid }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { sid: "${{ steps.p.outputs.sid }}", shards: "${{ steps.p.outputs.shards }}", n: "${{ steps.p.outputs.n }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: { SH: "${{ inputs.shards || '[0,1,2,3,4,5]' }}" }
+        run: |
+          on=$(python3 -c "import json;s=json.load(open('data/switches.json')).get('s') or {};print('0' if s.get('all_jobs') is False or s.get('sharh_audio') is False else '1')")
+          if [ "$on" = 1 ]; then python3 tools/sharh_gaps.py todo "${SID_IN:--}" "$SH" >> "$GITHUB_OUTPUT"; else echo "sid=" >> "$GITHUB_OUTPUT"; fi
+  listen:
+    needs: plan
+    if: needs.plan.outputs.sid != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy: { fail-fast: false, matrix: { k: "${{ fromJSON(needs.plan.outputs.shards) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q faster-whisper "av<16"
+      - env: { SID: "${{ needs.plan.outputs.sid }}", MIN: "${{ inputs.minutes || '270' }}", K: "${{ matrix.k }}", N: "${{ needs.plan.outputs.n }}" }
+        run: python3 tools/sharh_gaps.py listen "$SID" --shard "$K/$N" --minutes "$MIN"
+      - uses: actions/upload-artifact@v4
+        with: { name: "listen-${{ matrix.k }}", path: data/transcribe/listen, if-no-files-found: ignore, retention-days: 7 }
+  compare:
+    needs: [plan, listen]
+    if: always() && needs.plan.outputs.sid != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "listen-*", path: data/transcribe/listen, merge-multiple: true }
+      - run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: المقابلة، ثم سماع ثانٍ لمواضع النقص وحدها
+        env:
+          SID: ${{ needs.plan.outputs.sid }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+          GEMINI_API_KEY_10: ${{ secrets.GEMINI_API_KEY_10 }}
+          GEMINI_API_KEY_11: ${{ secrets.GEMINI_API_KEY_11 }}
+          GEMINI_API_KEY_12: ${{ secrets.GEMINI_API_KEY_12 }}
+          GEMINI_API_KEY_13: ${{ secrets.GEMINI_API_KEY_13 }}
+          GEMINI_API_KEY_14: ${{ secrets.GEMINI_API_KEY_14 }}
+          GEMINI_API_KEY_15: ${{ secrets.GEMINI_API_KEY_15 }}
+          GEMINI_API_KEY_16: ${{ secrets.GEMINI_API_KEY_16 }}
+          GEMINI_API_KEY_17: ${{ secrets.GEMINI_API_KEY_17 }}
+          GEMINI_API_KEY_18: ${{ secrets.GEMINI_API_KEY_18 }}
+          GEMINI_API_KEY_19: ${{ secrets.GEMINI_API_KEY_19 }}
+          GEMINI_API_KEY_20: ${{ secrets.GEMINI_API_KEY_20 }}
+          GEMINI_API_KEY_21: ${{ secrets.GEMINI_API_KEY_21 }}
+          GEMINI_API_KEY_22: ${{ secrets.GEMINI_API_KEY_22 }}
+          GEMINI_API_KEY_23: ${{ secrets.GEMINI_API_KEY_23 }}
+          GEMINI_API_KEY_24: ${{ secrets.GEMINI_API_KEY_24 }}
+          GEMINI_API_KEY_25: ${{ secrets.GEMINI_API_KEY_25 }}
+          GEMINI_API_KEY_26: ${{ secrets.GEMINI_API_KEY_26 }}
+          GEMINI_API_KEY_27: ${{ secrets.GEMINI_API_KEY_27 }}
+          GEMINI_API_KEY_28: ${{ secrets.GEMINI_API_KEY_28 }}
+          GEMINI_API_KEY_29: ${{ secrets.GEMINI_API_KEY_29 }}
+          GEMINI_API_KEY_30: ${{ secrets.GEMINI_API_KEY_30 }}
+          GEMINI_API_KEY_31: ${{ secrets.GEMINI_API_KEY_31 }}
+          GEMINI_API_KEY_32: ${{ secrets.GEMINI_API_KEY_32 }}
+          GEMINI_API_KEY_33: ${{ secrets.GEMINI_API_KEY_33 }}
+          GEMINI_API_KEY_34: ${{ secrets.GEMINI_API_KEY_34 }}
+          GEMINI_API_KEY_35: ${{ secrets.GEMINI_API_KEY_35 }}
+          GEMINI_API_KEY_36: ${{ secrets.GEMINI_API_KEY_36 }}
+          GEMINI_API_KEY_37: ${{ secrets.GEMINI_API_KEY_37 }}
+          GEMINI_API_KEY_38: ${{ secrets.GEMINI_API_KEY_38 }}
+          GEMINI_API_KEY_39: ${{ secrets.GEMINI_API_KEY_39 }}
+          GEMINI_API_KEY_40: ${{ secrets.GEMINI_API_KEY_40 }}
+        run: |
+          python3 tools/sharh_gaps.py compare "$SID"
+          bash tools/git-save.sh "استدراك الشرح: دروس سُمعت وقوبلت بالمطبوع" data/transcribe/listen data/sharh-gaps
+          python3 tools/sharh_gaps.py recheck "$SID" --max 200
+          bash tools/git-save.sh "استدراك الشرح: سماع ثانٍ لمواضع النقص" data/sharh-gaps
+          python3 tools/sharh_gaps.py judge "$SID" --max 90
+          bash tools/git-save.sh "استدراك الشرح: نظر المدقق في المواضع" data/sharh-gaps

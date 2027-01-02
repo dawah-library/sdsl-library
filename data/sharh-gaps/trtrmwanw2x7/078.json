@@ -1,0 +1,32 @@
+{
+ "no": "078",
+ "title": "التطوع في السفر . د/ ياسر برهامي",
+ "u": "https://cdn.anasalafy.com/materials/Audio/dr-yasser/feqh-alsonnah/002-alsalah/salah-062.mp3",
+ "range": [
+  [
+   "trmwanw2x7-v01",
+   276
+  ],
+  [
+   "trmwanw2x7-v01",
+   332
+  ]
+ ],
+ "cov": 0.81,
+ "v": 2,
+ "rv": 2,
+ "items": [
+  {
+   "t0": 1475,
+   "t1": 1486,
+   "x": "قال صلي فيها قائمة إلا أن تقف الغرق رواه الدرق اثني والحاكم على عشرة الشيخين ما أظنه يصحه مرفوعا",
+   "b": "trmwanw2x7-v01",
+   "p": 287,
+   "w": 242,
+   "sure": true,
+   "near": 0.42,
+   "state": "new",
+   "id": "078-1"
+  }
+ ]
+}

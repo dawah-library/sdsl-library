@@ -7,8 +7,8 @@
  "id": "fqhmanhaji-v02",
  "ocr_done": 0,
  "sitepdf": true,
- "ocr_state": "verified",
+ "ocr_state": "missing",
  "ocr_verified_at": "2026-12-30T14:38:28Z",
  "textSource": "shamela:6369",
- "ocr_audit_at": "2026-12-31T09:56:35Z"
+ "ocr_audit_at": "2027-01-02T09:40:29Z"
 }

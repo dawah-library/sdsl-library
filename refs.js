@@ -38,8 +38,8 @@ const REFS = (() => {
     const L = f.querySelectorAll(".cit,.srcn,a.cite"), k = L[L.length - 1]; let q = ""; if (k) { const z = document.createRange(); z.setStartAfter(k); z.setEnd(f, f.childNodes.length); const g = document.createElement("div"); g.append(z.cloneContents()); q = clean(g); } const a = clean(b); return (q.split(" ").length >= 6 ? [q, a] : [a]).map(x => x.slice(0, 900)); }
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest('a[href*="/book/"]'); if (!a || /[?&]h=/.test(a.getAttribute("href"))) return; const h = href(a); if (!h) return; let q = [];
-    const li = a.closest(".snrefs li"), pop = a.closest(".cpop");
-    if (li) document.querySelectorAll('.snb [data-snr="' + li.id.slice(3) + '"]').forEach(m => q.push(claim(m)));
+    const li = a.closest(".azr"), pop = a.closest(".cpop"), nq = (a.closest(".azr,.azp,.shb-ms") || document.createElement("i")).querySelector(".azq");  // لفظ المنقول إن حُفظ مع العزو فهو أدق من ألفاظ الفقرة
+    if (nq) q.push([nq.textContent.slice(0, 900)]); else if (li) document.querySelectorAll('[data-az~="' + CSS.escape(li.id) + '"]').forEach(m => q.push(claim(m)));
     else if (pop) { const x = typeof CPOP !== "undefined" && CPOP.src; if (x) q = [claim(x)]; } else if (a.matches(".cite")) q = [claim(a)];
     q = q.filter(x => x.length && x[0].split(" ").length >= 4); try { q.length ? sessionStorage.setItem(K, JSON.stringify({ i: h[0], p: h[1], q: q.slice(0, 8) })) : sessionStorage.removeItem(K); } catch (x) {}
   }, true);
@@ -68,7 +68,9 @@ const JADID = (() => {
   const C = {}, T = { f: "فتوى", a: "مقال", s: "بيان", b: "كتاب", o: "كتاب دعوي" };
   const get = s => C[s] || (C[s] = fetch("data/jadid/" + s + ".json").then(r => r.ok ? r.json() : null).catch(() => null));
   const html = L => (L || []).length ? `<section class="card mwlinks"><h3>جديد المكتبة في هذا الموضوع</h3><p class="mut">أُضيف حديثًا لمشايخ الدعوة، ويُربط بالموضوع آليًّا من عنوانه.</p><ul class="mwlist">${L.map(x => `<li><span class="tag">${T[x.s] || "مصدر"}</span> <a href="#/book/${esc(x.b)}/${x.p || 1}">${x.h ? "«" + esc(x.h) + "» من " : ""}«${esc(x.t)}»${x.a ? " — " + esc(x.a) : ""}</a></li>`).join("")}</ul></section>` : "";
+  /* الزيادات المصوغة لكل قسم من الجديد (ق-٩٤، tools/ithra-write.py): مراجَعة، وكل واحدة بمصدرها */
+  const add = L => (L || []).length ? `<section class="card mwlinks jadadd" data-azbox><h3>زيادات من كتب المشايخ</h3>${L.map(x => `<h4>${esc(x.h)}</h4><p>${esc(x.x)} ${citeBox(`<a class="cite" href="#/book/${esc(x.b)}/${x.p || 1}">(${esc(x.t)}${x.a ? "، " + esc(x.a) : ""})</a>`)}</p>`).join("")}</section>` : "";
   /* موضع يُملأ بعد العرض: لا يؤخر الصفحة، ويبقى مخفيًّا إن لم يكن جديد */
-  let n = 0; const slot = (sec, id) => { const k = "jad" + (++n); get(sec).then(j => { const h = html(j && j.m && j.m[id]); if (!h) return; let c = 0; (function put() { const el = document.getElementById(k); if (el) { el.innerHTML = h; el.hidden = false; } else if (++c < 40) setTimeout(put, 100); })(); }); return `<div id="${k}" hidden></div>`; };
+  let n = 0; const slot = (sec, id) => { const k = "jad" + (++n); Promise.all([get("add/" + sec), get(sec)]).then(([w, j]) => { const h = add(w && w.m && w.m[id]) + html(j && j.m && j.m[id]); if (!h) return; let c = 0; (function put() { const el = document.getElementById(k); if (el) { el.innerHTML = h; el.hidden = false; } else if (++c < 40) setTimeout(put, 100); })(); }); return `<div id="${k}" hidden></div>`; };
   return { slot };
 })();

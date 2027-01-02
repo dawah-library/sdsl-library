@@ -23,6 +23,8 @@ jobs:
           pip install -q yt-dlp faster-whisper "av<16"
       - name: تغذية الطابور بدروس «شرح فقه السنة» بالترتيب (ق-٣٢، بلا Gemini)
         run: python3 tools/fq-feed.py
+      - name: تغذية الطابور بالسلاسل المستجلبة باسمها (ق-٨٨، بلا Gemini)
+        run: python3 tools/silsila.py feed
       - name: التفريغ
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -74,4 +76,4 @@ jobs:
       - name: إسناد الدروس الجديدة إلى مجلدات الطبعة وأبوابها (مقيس، وما لم يثبت يُسجَّل للمراجعة)
         run: python3 tools/fq-assign.py
       - run: |
-          bash tools/git-save.sh "تفريغ الصوتيات والمرئيات إلى كتب" data/books data/catalog.json data/transcribe data/tfedit data/fq-index.json data/fq-review.json
+          bash tools/git-save.sh "تفريغ الصوتيات والمرئيات إلى كتب" data/books data/catalog.json data/transcribe data/tfedit/_queue.json data/fq-index.json data/fq-review.json

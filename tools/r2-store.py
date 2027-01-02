@@ -73,13 +73,20 @@ def pages(pdf):
     return 0
 
 
-def store(s3, bid, pdf):
+def fetch(bid):
+    """ملف الكتاب من المخزن إلى مجلد مؤقت، بلا حفظ في المستودع."""
+    from importlib import util
+    argv, sys.argv = sys.argv, sys.argv[:1]; sp = util.spec_from_file_location("ocr_pdf", os.path.join(ROOT, "tools", "ocr-pdf.py")); O = util.module_from_spec(sp); sp.loader.exec_module(O); sys.argv = argv
+    return O.local_pdf(bid)
+
+
+def store(s3, bid, pdf, keep_pdf=False):
     from PIL import Image
     n = pages(pdf)
     if not n: print("  تعذر قراءة", pdf); return None
     pre = "books/%s/" % bid
-    if hasattr(s3, "prepare"): s3.prepare([pre + "book.pdf"] + [pre + "p%04d.webp" % k for k in range(1, n + 1)])
-    s3.upload_file(pdf, ENV["R2_BUCKET"], pre + "book.pdf",
+    if hasattr(s3, "prepare"): s3.prepare(([] if keep_pdf else [pre + "book.pdf"]) + [pre + "p%04d.webp" % k for k in range(1, n + 1)])
+    if not keep_pdf: s3.upload_file(pdf, ENV["R2_BUCKET"], pre + "book.pdf",
                    ExtraArgs={"ContentType": "application/pdf", "CacheControl": "public, max-age=31536000, immutable"})
     total = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -114,12 +121,16 @@ def main():
         if b.get("pdf", "").startswith("pdf/") and b["pdf"] != "pdf/%s.pdf" % b["id"]: continue  # مجلد يشارك ملف كتاب آخر
         if not want and (b.get("img") or not os.path.exists(local)): continue
         if os.path.exists(local): todo.append((b, local))
+        elif want and b.get("pdf") == "r2" and not b.get("img"): todo.append((b, None))  # ملفه في المخزن ولم تُجهز صور صفحاته
         elif want: print("لا توجد نسخة محلية للكتاب", b["id"])
     if not todo: print("لا جديد للرفع."); return
     s3 = client()
     for b, local in todo:
         print("==", b["id"], b.get("title", ""))
-        n = store(s3, b["id"], local)
+        got = local is None; local = local or fetch(b["id"])
+        if not local: continue
+        n = store(s3, b["id"], local, keep_pdf=got)
+        if got: os.remove(local)
         if not n: continue
         b["img"] = "r2"
         b["imgN"] = n
