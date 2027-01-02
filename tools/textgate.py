@@ -6,7 +6,8 @@
                               وإن لم تُقس: درجة المعجم ≥ ٨٠٪ (ما لا يُعرف من الكلمات ≤ ٢٫٤٪).
   s  سلامة النص العامة ≥ ٧٠٪   من الحصر الشامل (ق-٥٧)، لكتب الدعوة وحدها لأنها التي يشملها الحصر.
 والصفحة التي فيها ما ليس من الكتاب (كلام النموذج أو رموز مشوهة) تُحجب وحدها، ولا يُحجب الكتاب بسببها.
-ما راجعه الفريق أو اعتمده المدير (lvl: rev، ok) يظهر بلا قياس. وما نصه من نسخة إلكترونية موثقة لا تُطلب له المقابلة صفحةً بصفحة.
+ما راجعه الفريق أو اعتمده المدير (lvl: rev، ok) يظهر بلا قياس. وما نصه من نسخة إلكترونية موثقة لا تُطلب له
+المقابلة صفحةً بصفحة، ويكفيه نصف درجة المعجم (كشفًا للتشوه وحده)؛ وطبقة نص الـPDF ليست نسخة موثقة.
 الكتاب المخفي كله (hidden) شأن آخر: ينتظر اعتماد المدير، ولا تُظهره هذه الأداة. النتيجة data/text-gate.json يكتبها tools/progress.py."""
 import json, os, re
 
@@ -42,11 +43,11 @@ def match(v):
 def judge(b, cov, words, text=None, mt=None, stale=False, unk=None):
     """→ (يظهر؟، المقاييس). العينة القديمة (تغيّر نص صفحة منها) يُؤخذ بنجاحها، ولا يُؤخذ برسوبها لأن الخطأ أُصلح."""
     r = {"c": round(cov, 1)}; bad = []
-    digital = bool(DIGITAL.search(b.get("source") or ""))
+    digital = bool(DIGITAL.search(b.get("source") or "")) and b.get("ocrEngine") not in ("pdftext", "tesseract")
     if digital: r["d"] = 1
     if mt is not None and (mt >= MATCH or not stale): r.update(m=round(mt, 1), k="m"); ok = mt >= MATCH
     else:
-        r.update(m=round(words, 1), k="w"); ok = words >= WORDS
+        r.update(m=round(words, 1), k="w"); ok = words >= (WORDS / 2 if digital else WORDS)
         if unk is not None: r["u"] = round(unk, 1)  # ما لا يعرفه المعجم من الكلمات بالمئة: هو الذي يُعرض للقارئ
     if not ok: bad.append("m")
     if cov < TH and not digital and not b.get("nomatch"): bad.append("c")
