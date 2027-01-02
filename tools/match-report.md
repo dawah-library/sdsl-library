@@ -1,11 +1,112 @@
-# مطابقة النسخ المصورة بالنصية — 2027-01-01 14:02
+# مطابقة النسخ المصورة بالنصية — 2027-01-02 06:10
 
-## الكتاب والسنة يجب أن يكونا مصدر القوانين في مصر ومعه «الشرع واللغة» — ج ١ (tio14240-v01)
-- صفحات النص 93، المصورة 94، متوسط التطابق 65٪، إزاحة غالبة +0
-- صفحات لا تشبه صورتها: 0
-- التصحيح: خريطة صفحات (44 صفحة خارج الترتيب البسيط)
+## توضيح الأحكام من بلوغ المرام — ج 1: الطهارة - الصلاة (١–١٦١)
+- تعذر: HTTP Error 404: Not Found
 
-## حكم الجاهلية — ج ١ (tio14243-v01)
-- صفحات النص 258، المصورة 264، متوسط التطابق 78٪، إزاحة غالبة +2
-- صفحات لا تشبه صورتها: 0
-- التصحيح: خريطة صفحات (1 صفحة خارج الترتيب البسيط)
+## توضيح الأحكام من بلوغ المرام — ج 2: تابع الصلاة (١٦٢–٣٨٦)
+- تعذر: HTTP Error 404: Not Found
+
+## توضيح الأحكام من بلوغ المرام — ج 3: تابع الصلاة - الصيام (٣٨٧–٥٩١)
+- تعذر: HTTP Error 404: Not Found
+
+## توضيح الأحكام من بلوغ المرام — ج 4: الحج - البيوع (٥٩٢–٧٧١)
+- تعذر: HTTP Error 404: Not Found
+
+## توضيح الأحكام من بلوغ المرام — ج 5: تابع البيوع - النكاح (٧٧٢–٩٧٧)
+- تعذر: HTTP Error 404: Not Found
+
+## توضيح الأحكام من بلوغ المرام — ج 6: تابع النكاح - الجهاد (٩٧٨–١١٤٨)
+- تعذر: HTTP Error 404: Not Found
+
+## توضيح الأحكام من بلوغ المرام — ج 7: الأطعمة - الجامع (١١٤٩–١٣٧١)
+- تعذر: HTTP Error 404: Not Found
+
+## مع الناس — ج ١
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٢
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٣
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٥
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٦
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ١١
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ١٢
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ١٦
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ١٩
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٢٠
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٢١
+- تعذر: max() iterable argument is empty
+
+## موسوعة الأعمال الكاملة للإمام محمد الخضر حسين — ج ٢٥
+- تعذر: max() iterable argument is empty
+
+## خطط الشام — ج ١
+- تعذر: max() iterable argument is empty
+
+## عمل اليوم والليلة
+- تعذر: max() iterable argument is empty
+
+## صيد الخاطر
+- تعذر: max() iterable argument is empty
+
+## طريق الهجرتين وباب السعادتين
+- تعذر: max() iterable argument is empty
+
+## شفاء العليل
+- تعذر: max() iterable argument is empty
+
+## عمدة الأحكام من كلام خير الأنام
+- تعذر: max() iterable argument is empty
+
+## الكفاية في علم الرواية
+- تعذر: max() iterable argument is empty
+
+## اقتضاء العلم العمل
+- تعذر: max() iterable argument is empty
+
+## دليل الطالب لنيل المطالب
+- تعذر: max() iterable argument is empty
+
+## أخلاق العلماء
+- تعذر: max() iterable argument is empty
+
+## عمدة الفقه
+- تعذر: max() iterable argument is empty
+
+## صحيح البخاري
+- تعذر: max() iterable argument is empty
+
+## رياض الصالحين
+- تعذر: max() iterable argument is empty
+
+## بلوغ المرام من أدلة الأحكام
+- تعذر: max() iterable argument is empty
+
+## ألفية ابن مالك
+- تعذر: max() iterable argument is empty
+
+## الأدب المفرد
+- تعذر: max() iterable argument is empty
+
+## سنن ابن ماجه
+- تعذر: max() iterable argument is empty
+
+## جامع بيان العلم وفضله
+- تعذر: max() iterable argument is empty
