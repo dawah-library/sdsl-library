@@ -4,7 +4,7 @@ on:
     branches: [tafrigh-madarij]
     paths: ["sama2.txt"]
 permissions: { contents: write }
-concurrency: { group: sama2-madarij, cancel-in-progress: false }
+concurrency: { group: "sama2-${{ github.sha }}", cancel-in-progress: false }
 jobs:
   list:
     runs-on: ubuntu-latest
@@ -20,9 +20,9 @@ jobs:
           for l in open("sama2.txt", encoding="utf-8"):
               l = l.split("#")[0].strip()
               if not l: continue
-              item, n = l.split(":")
+              item, n, *g = [x.strip() for x in l.split(":")]
               for no in n.split(","):
-                  for e in ("qwen", "nemo"):
+                  for e in (g[0].split(",") if g else ("qwen", "nemo")):
                       if not os.path.exists("out/%s/%03d.%s.json" % (item.strip(), int(no), e)): M.append({"item": item.strip(), "no": int(no), "e": e})
           print("m=" + json.dumps(M[:250]))
           P
@@ -39,8 +39,9 @@ jobs:
         with: { python-version: "3.12" }
       - run: |
           (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg libsndfile1 >/dev/null
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          if [ "${{ matrix.l.e }}" = qwen ]; then pip install -q qwen-asr; else pip install -q "nemo_toolkit[asr]"; fi
+          if [ "${{ matrix.l.e }}" = qwen ]; then V=""; G=qwen-asr; else V="==2.7.1"; G="nemo_toolkit[asr]==2.4.0"; fi
+          pip install -q "torch$V" "torchaudio$V" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "torch$V" "$G"
       - run: python3 sama2.py --item "${{ matrix.l.item }}" --no "${{ matrix.l.no }}" --engine "${{ matrix.l.e }}"
       - name: حفظ
         run: |
