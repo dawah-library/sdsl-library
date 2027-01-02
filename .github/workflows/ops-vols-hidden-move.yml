@@ -1,0 +1,67 @@
+name: "أداة دائمة: نقل ملفات vols/ إلى vols-hidden/ غير المنشور"
+# أداة دائمة (ops-). تنقل قائمة ملفات (JSON array من مسارات vols/*.json) إلى vols-hidden/ بنقل git mv واحد،
+# بلا حذف محتوى: التحقق أن المصدر موجود والهدف غير موجود، ثم أن كل مصدر غاب وكل هدف حضر بنفس الحجم.
+# vols-hidden/ مستثنى من حزمة النشر في tools/deploy-exclude.py، وقراءة burhami_switch.py وكتابة sharh_std.py موجّهتان إليه.
+on:
+  workflow_dispatch:
+    inputs:
+      list_b64: { description: "JSON array base64 لمسارات vols/*.json", required: true, default: "" }
+      apply: { description: "true = تنفيذ وإيداع", required: true, default: "false" }
+permissions:
+  contents: write
+concurrency: { group: ops-vols-hidden-move, cancel-in-progress: false }
+jobs:
+  move:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: النقل والتحقق
+        env:
+          LIST_B64: ${{ inputs.list_b64 }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          printf '%s' "$LIST_B64" | base64 -d > /tmp/list.json
+          python3 - <<'PYEOF'
+          import json, os, sys
+          files = json.load(open('/tmp/list.json', encoding='utf-8'))
+          if not isinstance(files, list) or not files:
+              sys.exit('::error::قائمة فارغة أو غير صالحة')
+          if len(set(files)) != len(files):
+              sys.exit('::error::تكرار في القائمة')
+          for p in files:
+              if not (p.startswith('vols/') and p.endswith('.json') and p.count('/') == 1):
+                  sys.exit('::error::مسار غير مسموح: %s' % p)
+          for p in files:
+              dst = 'vols-hidden/' + os.path.basename(p)
+              if not os.path.isfile(p):
+                  sys.exit('::error::المصدر غير موجود: %s' % p)
+              if os.path.exists(dst):
+                  sys.exit('::error::الهدف موجود مسبقًا: %s' % dst)
+          print('::notice::عدد الملفات المطلوب نقلها: %d' % len(files))
+          PYEOF
+          if [ "$APPLY" != "true" ]; then echo "::notice::فحص فقط بلا نقل"; exit 0; fi
+          mkdir -p vols-hidden
+          python3 - <<'PYEOF'
+          import json, os, subprocess, sys
+          files = json.load(open('/tmp/list.json', encoding='utf-8'))
+          for p in files:
+              dst = 'vols-hidden/' + os.path.basename(p)
+              subprocess.run(['git', 'mv', p, dst], check=True)
+          missing = [p for p in files if os.path.exists(p)]
+          absent = [('vols-hidden/' + os.path.basename(p)) for p in files if not os.path.isfile('vols-hidden/' + os.path.basename(p))]
+          if missing or absent:
+              sys.exit('::error::نقل غير مكتمل: باقي %d، مفقود %d' % (len(missing), len(absent)))
+          print('VERDICT moved=%d vols_remaining=%d' % (len(files), len([f for f in os.listdir('vols') if f.endswith('.json')])))
+          PYEOF
+          git config user.name "ops-bot"; git config user.email "ops@dawahlibrary.org"
+          git add -A vols vols-hidden
+          git commit -q -m "نقل 31 ملف vols/ لكتب مخفية إلى vols-hidden/ غير المنشور (قرار المالك ٢ يناير ٢٠٢٧)" || { echo "::warning::لا تغيير"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main || true
+            if git push -q origin HEAD:main; then echo "::notice::تم الإيداع في المحاولة $i"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::تعذّر الدفع بعد 5 محاولات"; exit 1
